@@ -197,6 +197,7 @@ Public Class ConsistencyCheckingHandler
     Public Async Function CheckTransaction(App As CustomerApp, T As Transaction, trList As List(Of Transaction), appList As List(Of CustomerApp), Optional DS As DataSet = Nothing) As Task
         Try
             If T.type = eTransactionType.Incoming Then
+                App = appList.FirstOrDefault(Function(x) x.bankID.EnsureHexPrefix.ToLower = T.toAddress.EnsureHexPrefix.ToLower)
                 Await CheckIncoming(T, App, DS).ConfigureAwait(False)
                 Return
             End If
@@ -387,6 +388,22 @@ Public Class ConsistencyCheckingHandler
         End Try
     End Function
 
+    Public Shared Function IsSameAddress(source As String, destination_s As String) As Boolean
+        If source = Nothing OrElse destination_s = Nothing Then
+            Return False
+        End If
+        If source <> destination_s Then
+            Dim addrs = destination_s.Split({","c}, StringSplitOptions.RemoveEmptyEntries)
+            Return addrs.Contains(source)
+        Else
+            Return True
+        End If
+    End Function
+
+    Public Shared Function SatoshiToCurrency(amount As Decimal, coin As CryptoCoin) As Decimal
+        Return amount / CDec(Math.Pow(10, coin.Decimals))
+    End Function
+
     Private Async Function CheckIncoming(T As Transaction, A As CustomerApp, DS As DataSet) As Task
         If String.IsNullOrEmpty(T.txID) AndAlso Not String.IsNullOrEmpty(T.txIDBB) Then
             ' BB path
@@ -406,8 +423,8 @@ Public Class ConsistencyCheckingHandler
                 d.amount = CDec(output.Amount)
                 d.To = A.bankID
             End If
-            If T.toAddress.ToLower <> d.To.ToLower Then Info(T, "Wrong to address in incoming transaction: " & T.toAddress)
-            If T.toAmount <> (CDec(d.amount) / CDec(Math.Pow(10, coin.Decimals))) Then Info(T, "Wrong amount in incoming transaction: " & T.toAmount.ToString)
+            If Not IsSameAddress(T.toAddress.ToLower, d.To.ToLower) Then Info(T, "Wrong to address in incoming transaction: " & T.toAddress)
+            If T.toAmount <> SatoshiToCurrency(d.amount, coin) AndAlso SatoshiToCurrency(d.btcOutputs.Where(Function(x) x.Address.ToLower = T.toAddress.ToLower).Select(Function(x) CDec(x.Amount)).Sum(), coin) <> T.toAmount Then Info(T, "Wrong amount in incoming transaction: " & T.toAmount.ToString)
             If Not String.IsNullOrEmpty(A.bbWallet) Then
                 Dim bbCoin = CoinList.FindCoin(coin.bbCoinCode, "BB")
                 Dim Rows = DS.Tables("book").Select("opCode=1")
@@ -563,14 +580,14 @@ Public Class ConsistencyCheckingHandler
                             If b("txID").ToString().EnsureHexPrefix.ToLower <> rt("txID").ToString.EnsureHexPrefix.ToLower Then Info(T, "Wrong txID in burn coin task: " & b("txID").ToString())
                             If b("confirmStatus") <> 2 Then
                                 Info(T, "Wrong status for burn coin task: " & b("confirmStatus").ToString)
-                                Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
-                                If tr.IsFinished AndAlso tr.IsSuccessful Then
-                                    Dim pList As New List(Of SqlParameter)
-                                    pList.Add(New SqlParameter("@id", b("id")))
-                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
-                                    pList.Add(New SqlParameter("@opTxId", tr.TxId))
-                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                                End If
+                                'Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
+                                'If tr.IsFinished AndAlso tr.IsSuccessful Then
+                                '    Dim pList As New List(Of SqlParameter)
+                                '    pList.Add(New SqlParameter("@id", b("id")))
+                                '    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                                '    pList.Add(New SqlParameter("@opTxId", tr.TxId))
+                                '    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                                'End If
                             End If
                             If String.IsNullOrEmpty(b("opTxID").ToString) Then
                                 Info(T, "TxID for burn task is empty")
@@ -671,14 +688,14 @@ Public Class ConsistencyCheckingHandler
                             If b("txID").ToString().EnsureHexPrefix.ToLower <> rt("txID").ToString.EnsureHexPrefix.ToLower Then Info(T, "Wrong txID in burn coin task: " & b("txID").ToString())
                             If b("confirmStatus") <> 2 Then
                                 Info(T, "Wrong status for burn coin task: " & b("confirmStatus").ToString)
-                                Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
-                                If tr.IsFinished AndAlso tr.IsSuccessful Then
-                                    Dim pList As New List(Of SqlParameter)
-                                    pList.Add(New SqlParameter("@id", b("id")))
-                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
-                                    pList.Add(New SqlParameter("@opTxId", tr.TxId))
-                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                                End If
+                                'Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
+                                'If tr.IsFinished AndAlso tr.IsSuccessful Then
+                                '    Dim pList As New List(Of SqlParameter)
+                                '    pList.Add(New SqlParameter("@id", b("id")))
+                                '    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                                '    pList.Add(New SqlParameter("@opTxId", tr.TxId))
+                                '    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                                'End If
                             End If
                             If String.IsNullOrEmpty(b("opTxID").ToString) Then
                                 Info(T, "TxID for burn task is empty")
@@ -840,14 +857,14 @@ Public Class ConsistencyCheckingHandler
                     If Not rcoin.isWyreBlockchain AndAlso T.Network.ToLower <> "xrp" AndAlso T.Details.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = b("txID").ToString().EnsureHexPrefix.ToLower) Is Nothing Then Info(T, "Wrong txID in burn coin task: " & b("txID").ToString())
                     If b("confirmStatus") <> 2 Then
                         Info(T, "Wrong status for burn coin task: " & b("confirmStatus").ToString)
-                        Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
-                        If tr.IsFinished AndAlso tr.IsSuccessful Then
-                            Dim pList As New List(Of SqlParameter)
-                            pList.Add(New SqlParameter("@id", b("id")))
-                            pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
-                            pList.Add(New SqlParameter("@opTxId", tr.TxId))
-                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                        End If
+                        'Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
+                        'If tr.IsFinished AndAlso tr.IsSuccessful Then
+                        '    Dim pList As New List(Of SqlParameter)
+                        '    pList.Add(New SqlParameter("@id", b("id")))
+                        '    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                        '    pList.Add(New SqlParameter("@opTxId", tr.TxId))
+                        '    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                        'End If
                     End If
                     If String.IsNullOrEmpty(b("opTxID").ToString) Then
                         Info(T, "TxID for burn task is empty")
@@ -875,14 +892,14 @@ Public Class ConsistencyCheckingHandler
                             If m("amount") <> T.toAmount Then Info(T, "Wrong amount in mint coin task")
                             If m("confirmStatus") <> 2 Then
                                 Info(T, "Wrong status for mint coin task: " & m("confirmStatus").ToString)
-                                Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(m("taskID"))).ConfigureAwait(False)
-                                If tr.IsFinished AndAlso tr.IsSuccessful Then
-                                    Dim pList As New List(Of SqlParameter)
-                                    pList.Add(New SqlParameter("@id", m("id")))
-                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
-                                    pList.Add(New SqlParameter("@opTxId", tr.TxId))
-                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                                End If
+                                'Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(m("taskID"))).ConfigureAwait(False)
+                                'If tr.IsFinished AndAlso tr.IsSuccessful Then
+                                '    Dim pList As New List(Of SqlParameter)
+                                '    pList.Add(New SqlParameter("@id", m("id")))
+                                '    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                                '    pList.Add(New SqlParameter("@opTxId", tr.TxId))
+                                '    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                                'End If
                             End If
                             If String.IsNullOrEmpty(m("opTxID").ToString) Then
                                 Info(T, "TxID for mint task is empty")
@@ -988,14 +1005,14 @@ Public Class ConsistencyCheckingHandler
                 If m("txID").ToString().EnsureHexPrefix.ToLower <> T.txID.EnsureHexPrefix.ToLower Then Info(T, "Wrong txID in mint coin task: " & m("txID").ToString())
                 If m("confirmStatus") <> 2 Then
                     Info(T, "Wrong status for mint coin task: " & m("confirmStatus").ToString)
-                    Dim tr = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(CInt(m("taskID"))).ConfigureAwait(False)
-                    If tr.IsFinished AndAlso tr.IsSuccessful Then
-                        Dim pList As New List(Of SqlParameter)
-                        pList.Add(New SqlParameter("@id", m("id")))
-                        pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
-                        pList.Add(New SqlParameter("@opTxId", tr.TxId))
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                    End If
+                    'Dim tr = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(CInt(m("taskID"))).ConfigureAwait(False)
+                    'If tr.IsFinished AndAlso tr.IsSuccessful Then
+                    '    Dim pList As New List(Of SqlParameter)
+                    '    pList.Add(New SqlParameter("@id", m("id")))
+                    '    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                    '    pList.Add(New SqlParameter("@opTxId", tr.TxId))
+                    '    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                    'End If
                 End If
                 If String.IsNullOrEmpty(m("opTxID").ToString) Then Info(T, "TxID for mint task is empty")
                 Dim mint = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(m("opTxID").ToString, path.toCoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
@@ -1024,14 +1041,14 @@ Public Class ConsistencyCheckingHandler
             If b("txID").ToString().EnsureHexPrefix.ToLower <> T.txID.EnsureHexPrefix.ToLower Then Info(T, "Wrong txID in burn coin task: " & b("txID").ToString())
             If b("confirmStatus") <> 2 Then
                 Info(T, "Wrong status for burn coin task: " & b("confirmStatus").ToString)
-                Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
-                If tr.IsFinished AndAlso tr.IsSuccessful Then
-                    Dim pList As New List(Of SqlParameter)
-                    pList.Add(New SqlParameter("@id", b("id")))
-                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
-                    pList.Add(New SqlParameter("@opTxId", tr.TxId))
-                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                End If
+                'Dim tr = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(b("taskID"))).ConfigureAwait(False)
+                'If tr.IsFinished AndAlso tr.IsSuccessful Then
+                '    Dim pList As New List(Of SqlParameter)
+                '    pList.Add(New SqlParameter("@id", b("id")))
+                '    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                '    pList.Add(New SqlParameter("@opTxId", tr.TxId))
+                '    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                'End If
             End If
             If String.IsNullOrEmpty(b("opTxID").ToString) Then Info(T, "TxID for burn task is empty")
             Dim burn = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(b("opTxID").ToString, path.fromCoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
@@ -1181,10 +1198,13 @@ Public Class ConsistencyCheckingHandler
                     If CInt(row("opCode")) <> eBBOpCode.Burn Then Info(T, "Wrong BB transaction burn opCode : " & row("opCode").ToString)
                     If CDec(row("amount")) <> T.fromAmount Then Info(T, "Wrong BB transaction burn amount : " & row("amount").ToString)
                     If row("address").ToString.ToLower <> bbWalletAddress.ToLower Then Info(T, "Wrong BB transaction burn address : " & row("address").ToString)
-                    Dim burnResult = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(row("taskID"))).ConfigureAwait(False)
-                    If Not burnResult.IsFinished Then Info(T, "BB transaction burn task is not completed yet : " & row("taskID").ToString)
-                    Dim burnDet = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(burnResult.TxId, bbCoin, CryptoExtDataHelper.CreateExtData(Customer))
-                    If burnDet Is Nothing Then Info(T, "Burn transaction details not found : " & row("taskID").ToString & " / " & burnResult.TxId)
+                    'Dim burnResult = Await GlobalStaffingCrypto.Crypto.GetBurnTokensTaskResult(CInt(row("taskID"))).ConfigureAwait(False)
+                    'If Not burnResult.IsFinished Then Info(T, "BB transaction burn task is not completed yet : " & row("taskID").ToString)
+                    If Not BBCoinProcessor.IsFinished(row) Then Info(T, "BB transaction burn task is not completed yet : " & row("taskID").ToString)
+                    'Dim burnDet = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(burnResult.TxId, bbCoin, CryptoExtDataHelper.CreateExtData(Customer))
+                    'If burnDet Is Nothing Then Info(T, "Burn transaction details not found : " & row("taskID").ToString & " / " & burnResult.TxId)
+                    Dim burnDet = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(row("opTxId"), bbCoin, CryptoExtDataHelper.CreateExtData(Customer))
+                    If burnDet Is Nothing Then Info(T, "Burn transaction details not found : " & row("taskID").ToString & " / " & row("opTxId"))
                     If burnDet.To.ToLower <> bbWalletAddress.ToLower Then Info(T, "Wrong BB burn address : " & burnDet.To)
                     If (CDec(burnDet.amount) / CDec(Math.Pow(10, bbCoin.Decimals))) <> T.fromAmount Then Info(T, "Wrong BB burn amount : " & (CDec(burnDet.amount) / CDec(Math.Pow(10, bbCoin.Decimals))).ToString)
                 End If

@@ -238,11 +238,13 @@
   <ItemGroup>
     <Compile Include="AccountingService.vb" />
     <Compile Include="Attributes\CustomerHandlerDataProviderAttribute.vb" />
+    <Compile Include="BBCoinProcessor.vb" />
     <Compile Include="BBTransactionProcessor.vb" />
     <Compile Include="CommonHandlers\AdjustTransactionHandler.vb" />
     <Compile Include="CommonHandlers\CoinRateHandler.vb" />
     <Compile Include="CommonHandlers\CoinRateProviders\CoinRateDto.vb" />
     <Compile Include="CommonHandlers\CommonAgreementHandler.vb" />
+    <Compile Include="CommonHandlers\CommonBBCoinProcessorHandler.vb" />
     <Compile Include="CommonHandlers\CommonDepositSchedule.vb" />
     <Compile Include="CommonHandlers\CommonPendingTransactionHandler.vb" />
     <Compile Include="CommonHandlers\CommonQbTransactionHandler.vb" />

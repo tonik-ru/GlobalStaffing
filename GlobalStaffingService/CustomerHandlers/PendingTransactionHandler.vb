@@ -2133,22 +2133,24 @@ Public Class PendingTransactionHandler
             If newConfirmStatus <> eTransactionStatus.Processing Then
                 If newConfirmStatus = eTransactionStatus.Complete AndAlso wal IsNot Nothing AndAlso wal.CustomerID = CustomerID AndAlso Not fromCoin.isbbEthBlockchain Then
                     Dim bbC = Coins.FindCoin(code, "BB")
-                    Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, wal.BBaddress, T.toAmount, (TE.TxID & ":" & TE.To).ToLower).ConfigureAwait(False)
-                    Logger.Info("Step4 completed " & T.id.ToString, String.Join(", ", "executed mint BB: " & T.txID, taskID, wal.BBaddress, T.toAmount, bbC.CoinCode, bbC.Network))
-                    Dim pLst As New List(Of SqlParameter)
-                    pLst.Add(New SqlParameter("@id", -1L))
-                    pLst.Add(New SqlParameter("@customerID", CustomerID))
-                    pLst.Add(New SqlParameter("@opCode", 1)) 'eBBOpCode.Mint
-                    pLst.Add(New SqlParameter("@coinCode", bbC.CoinCode))
-                    pLst.Add(New SqlParameter("@address", wal.BBaddress))
-                    pLst.Add(New SqlParameter("@amount", T.toAmount))
-                    pLst.Add(New SqlParameter("@taskID", taskID))
-                    pLst.Add(New SqlParameter("@txID", T.txID))
-                    pLst.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing)) 'eTransactionStatus.Processing
-                    pLst.Add(New SqlParameter("@parentTransactionID", T.id))
+                    'Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbC, wal.BBaddress, T.toAmount, (TE.TxID & ":" & TE.To).ToLower).ConfigureAwait(False)
+                    Logger.Info("Step4 completed " & T.id.ToString, String.Join(", ", "requested mint BB: " & T.txID, wal.BBaddress, T.toAmount, bbC.CoinCode, bbC.Network))
+                    'Dim pLst As New List(Of SqlParameter)
+                    'pLst.Add(New SqlParameter("@id", -1L))
+                    'pLst.Add(New SqlParameter("@customerID", CustomerID))
+                    'pLst.Add(New SqlParameter("@opCode", 1)) 'eBBOpCode.Mint
+                    'pLst.Add(New SqlParameter("@coinCode", bbC.CoinCode))
+                    'pLst.Add(New SqlParameter("@address", wal.BBaddress))
+                    'pLst.Add(New SqlParameter("@amount", T.toAmount))
+                    'pLst.Add(New SqlParameter("@taskID", taskID))
+                    'pLst.Add(New SqlParameter("@txID", T.txID))
+                    'pLst.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing)) 'eTransactionStatus.Processing
+                    'pLst.Add(New SqlParameter("@parentTransactionID", T.id))
 
-                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pLst.ToArray).ConfigureAwait(False)
-                    Dim bbRow = CInt(DT.Rows(0)("id"))
+                    'Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pLst.ToArray).ConfigureAwait(False)
+                    'Dim bbRow = CInt(DT.Rows(0)("id"))
+                    Dim requestID = (TE.TxID & ":" & TE.To).ToLower
+                    Dim bbRow = Await BBCoinProcessor.RequestMintCoin(requestID, CustomerID, bbC.CoinCode, wal.BBaddress, T.toAmount, T.txID, T.id)
 
                     Dim tmpWTo = If(Wto, New CustomerAccount With {.App = New CustomerApp With {.bbWallet = wal.BBaddress}})
                     Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbC.CoinCode, T.toAmount, tmpWTo).ConfigureAwait(False)
@@ -2521,22 +2523,26 @@ Public Class PendingTransactionHandler
                             Dim bbCoin = Coins.FindCoin(coin.bbCoinCode, "BB")
                             If bbCoin IsNot Nothing Then
                                 Dim W = Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
-                                Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, If(W IsNot Nothing, W.bbAddress, T.fromWalletBB), T.fromAmount, "RefundBB" & T.id).ConfigureAwait(False)
-                                If taskID > 0 Then
-                                    pList.Clear()
-                                    pList.Add(New SqlParameter("@id", -1L))
-                                    pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                                    pList.Add(New SqlParameter("@opCode", eBBOpCode.Mint))
-                                    pList.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
-                                    pList.Add(New SqlParameter("@address", T.fromWalletBB))
-                                    pList.Add(New SqlParameter("@amount", T.fromAmount))
-                                    pList.Add(New SqlParameter("@taskID", taskID))
-                                    pList.Add(New SqlParameter("@txID", T.txID))
-                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
-                                    pList.Add(New SqlParameter("@parentTransactionID", T.id))
+                                Dim mintAddress = If(W IsNot Nothing, W.bbAddress, T.fromWalletBB)
+                                'Dim taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, If(W IsNot Nothing, W.bbAddress, T.fromWalletBB), T.fromAmount, "RefundBB" & T.id).ConfigureAwait(False)
+                                'If taskID > 0 Then
+                                '    pList.Clear()
+                                '    pList.Add(New SqlParameter("@id", -1L))
+                                '    pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                                '    pList.Add(New SqlParameter("@opCode", eBBOpCode.Mint))
+                                '    pList.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
+                                '    pList.Add(New SqlParameter("@address", T.fromWalletBB))
+                                '    pList.Add(New SqlParameter("@amount", T.fromAmount))
+                                '    pList.Add(New SqlParameter("@taskID", taskID))
+                                '    pList.Add(New SqlParameter("@txID", T.txID))
+                                '    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+                                '    pList.Add(New SqlParameter("@parentTransactionID", T.id))
 
-                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
-                                End If
+                                '    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray).ConfigureAwait(False)
+                                'End If
+
+                                Dim requestID = "RefundBB" & T.id
+                                Await BBCoinProcessor.RequestMintCoin(requestID, T.CustomerID, bbCoin.CoinCode, mintAddress, T.fromAmount, T.txID, T.id)
                             End If
                         End If
                         Dim rT As New Transaction With {.id = tID, .Details = New List(Of TransactionDetail)}
@@ -4001,22 +4007,24 @@ Public Class PendingTransactionHandler
 
                             If P.Type = eDestinationProfileType.Wallet AndAlso Not String.IsNullOrEmpty(T.toWalletBB) AndAlso ((Wto IsNot Nothing AndAlso Wto.customerID = CustomerID) OrElse reserveDest) Then
                                 Dim bbCoin = Coins.FindCoin(toCoin.bbCoinCode, "BB")
-                                Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.ExchangeAmount, (result.txID & ":" & T.toAddress).ToLower).ConfigureAwait(False)
-                                Dim pL As New List(Of SqlParameter)
-                                pL.Add(New SqlParameter("@id", -1L))
-                                pL.Add(New SqlParameter("@customerID", CustomerID))
-                                pL.Add(New SqlParameter("@opCode", eBBOpCode.Mint))
-                                pL.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
-                                pL.Add(New SqlParameter("@address", T.toWalletBB))
-                                pL.Add(New SqlParameter("@amount", result.ExchangeAmount))
-                                pL.Add(New SqlParameter("@taskID", task))
-                                pL.Add(New SqlParameter("@txID", result.txID))
-                                pL.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
-                                pL.Add(New SqlParameter("@parentTransactionID", T.id))
+                                'Dim task = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, result.ExchangeAmount, (result.txID & ":" & T.toAddress).ToLower).ConfigureAwait(False)
+                                'Dim pL As New List(Of SqlParameter)
+                                'pL.Add(New SqlParameter("@id", -1L))
+                                'pL.Add(New SqlParameter("@customerID", CustomerID))
+                                'pL.Add(New SqlParameter("@opCode", eBBOpCode.Mint))
+                                'pL.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
+                                'pL.Add(New SqlParameter("@address", T.toWalletBB))
+                                'pL.Add(New SqlParameter("@amount", result.ExchangeAmount))
+                                'pL.Add(New SqlParameter("@taskID", task))
+                                'pL.Add(New SqlParameter("@txID", result.txID))
+                                'pL.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+                                'pL.Add(New SqlParameter("@parentTransactionID", T.id))
 
-                                Dim DTbook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pL.ToArray).ConfigureAwait(False)
+                                'Dim DTbook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pL.ToArray).ConfigureAwait(False)
 
-                                Dim bbRow = CInt(DTbook(0)("id"))
+                                'Dim bbRow = CInt(DTbook(0)("id"))
+                                Dim requestID = (result.txID & ":" & T.toAddress).ToLower
+                                Dim bbRow = Await BBCoinProcessor.RequestMintCoin(requestID, CustomerID, bbCoin.CoinCode, T.toWalletBB, result.ExchangeAmount, result.txID, T.id)
                                 Try
                                     'this is a hack! we need appId here!!! BUT this is app of a different customer
                                     Dim tmpWTo = If(Wto, New CustomerAccount With {.App = New CustomerApp With {.bbWallet = T.toWalletBB}})
@@ -4111,7 +4119,7 @@ Public Class PendingTransactionHandler
                             T.toWalletBB = Wto.bbAddress
                         End If
                         If (reserveDest AndAlso T.type <> eTransactionType.Consolidation) OrElse Not String.IsNullOrEmpty(T.toWalletBB) AndAlso (Wto IsNot Nothing AndAlso Wto.customerID = CustomerID) Then
-                            Dim taskID As Integer = 0
+                            'Dim taskID As Integer = 0
                             Dim bbCoin = Coins.FindCoin(toCoin.bbCoinCode, "BB")
                             Dim bbAmount As Decimal = 0
                             If result.OutputAmount > 0 Then
@@ -4119,26 +4127,38 @@ Public Class PendingTransactionHandler
                             ElseIf result.ExchangeAmount > 0 Then
                                 bbAmount = result.ExchangeAmount
                             End If
-                            If bbAmount > 0 Then taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, bbAmount, (result.txID & ":" & T.toAddress).ToLower).ConfigureAwait(False)
-                            If taskID > 0 Then
-                                Dim pL As New List(Of SqlParameter)
-                                pL.Add(New SqlParameter("@id", -1L))
-                                pL.Add(New SqlParameter("@customerID", CustomerID))
-                                pL.Add(New SqlParameter("@opCode", eBBOpCode.Mint))
-                                pL.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
-                                pL.Add(New SqlParameter("@address", T.toWalletBB))
-                                pL.Add(New SqlParameter("@amount", bbAmount))
-                                pL.Add(New SqlParameter("@taskID", taskID))
-                                pL.Add(New SqlParameter("@txID", result.txID))
-                                pL.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
-                                pL.Add(New SqlParameter("@parentTransactionID", T.id))
+                            If bbAmount > 0 Then
+                                Dim requestID = (result.txID & ":" & T.toAddress).ToLower
+                                Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Mint, requestID)
+                                If existingBBCoinBook Is Nothing Then
+                                    Await BBCoinProcessor.RequestMintCoin(requestID, CustomerID, bbCoin.CoinCode, T.toWalletBB, bbAmount, result.txID, T.id)
+                                    Return
+                                End If
+                                'taskID = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, T.toWalletBB, bbAmount, (result.txID & ":" & T.toAddress).ToLower).ConfigureAwait(False)
 
-                                Dim DTbook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pL.ToArray).ConfigureAwait(False)
+                                If Not BBCoinProcessor.IsFinished(existingBBCoinBook) Then
+                                    Return
+                                ElseIf Not BBCoinProcessor.IsSuccessful(existingBBCoinBook) Then
+                                    pList.Add(New SqlParameter("@lastError", $"Warning! Mint coin failed {bbCoin} amount: {bbAmount}"))
+                                End If
+                                'Dim pL As New List(Of SqlParameter)
+                                'pL.Add(New SqlParameter("@id", -1L))
+                                'pL.Add(New SqlParameter("@customerID", CustomerID))
+                                'pL.Add(New SqlParameter("@opCode", eBBOpCode.Mint))
+                                'pL.Add(New SqlParameter("@coinCode", bbCoin.CoinCode))
+                                'pL.Add(New SqlParameter("@address", T.toWalletBB))
+                                'pL.Add(New SqlParameter("@amount", bbAmount))
+                                'pL.Add(New SqlParameter("@taskID", taskID))
+                                'pL.Add(New SqlParameter("@txID", result.txID))
+                                'pL.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
+                                'pL.Add(New SqlParameter("@parentTransactionID", T.id))
 
-                                Dim bbRow = CInt(DTbook(0)("id"))
+                                'Dim DTbook = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pL.ToArray).ConfigureAwait(False)
+
+                                'Dim bbRow = CInt(DTbook(0)("id"))
                                 Try
                                     Dim tmpWTo = If(Wto, New CustomerAccount With {.App = New CustomerApp With {.bbWallet = T.toWalletBB}})
-                                    Await AccountingMintCoin(bbRow, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, tmpWTo).ConfigureAwait(False)
+                                    Await AccountingMintCoin(existingBBCoinBook.Id, T.fromAmountFiat, bbCoin.CoinCode, result.SentAmount, tmpWTo).ConfigureAwait(False)
                                 Catch ex As Exception
                                     Logger.Info($"Accounting on minting in Step8. T.id: {T.id}", ex.ToString())
                                 End Try

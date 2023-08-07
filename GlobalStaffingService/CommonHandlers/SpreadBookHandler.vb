@@ -96,22 +96,33 @@ Public Class SpreadBookHandler
 
         Dim coin = CoinList.FindCoin(coinCode)
         Dim bbCoin = CoinList.FindCoin(coin.bbCoinCode, "BB")
-        i.mintTaskId = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, receivingBBwallet, coinAmount, "SpreadMint-" & i.id)
+        Dim requestID = "SpreadMint-" & i.id
+        Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Mint, requestID)
+        If existingBBCoinBook Is Nothing Then
+            Await BBCoinProcessor.RequestMintCoin(requestID, receivingCustomerId, bbCoin.CoinCode, receivingBBwallet, coinAmount, "SpreadMint-" & i.id)
+            Return False
+        End If
+        If Not existingBBCoinBook.TaskID.HasValue OrElse existingBBCoinBook.TaskID = 0 Then
+            Return False
+        End If
+        i.mintTaskId = existingBBCoinBook.TaskID.Value
+        'i.mintTaskId = Await GlobalStaffingCrypto.Crypto.MintCoin(bbCoin, receivingBBwallet, coinAmount, "SpreadMint-" & i.id)
         'I.exchangeTaskID = I.mintTaskId
 
-        Dim pl = ParametersList.Create("@id", -1L) _
-            .Add("@customerID", receivingCustomerId) _
-            .Add("@opCode", 1) _ 'eBBOpCode.Mint
-            .Add("@coinCode", bbCoin.CoinCode) _
-            .Add("@address", receivingBBwallet) _
-            .Add("@amount", coinAmount) _
-            .Add("@taskID", i.mintTaskId) _
-            .Add("@txID", "SpreadMint-" & i.id) _
-            .Add("@confirmStatus", eTransactionStatus.Processing)
-        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pl)
-        i.bbBookID = CInt(DT.Rows(0)("id"))
+        'Dim pl = ParametersList.Create("@id", -1L) _
+        '    .Add("@customerID", receivingCustomerId) _
+        '    .Add("@opCode", 1) _ 'eBBOpCode.Mint
+        '    .Add("@coinCode", bbCoin.CoinCode) _
+        '    .Add("@address", receivingBBwallet) _
+        '    .Add("@amount", coinAmount) _
+        '    .Add("@taskID", i.mintTaskId) _
+        '    .Add("@txID", "SpreadMint-" & i.id) _
+        '    .Add("@confirmStatus", eTransactionStatus.Processing)
+        'Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pl)
+        'i.bbBookID = CInt(DT.Rows(0)("id"))
+        i.bbBookID = existingBBCoinBook.Id
 
-        pl = ParametersList.Create("@id", i.id) _
+        Dim pl = ParametersList.Create("@id", i.id) _
             .Add("@currentStatus", eTransactionStatus.Processing) _
             .Add("@bbBookID", i.bbBookID)
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pl)
@@ -120,22 +131,30 @@ Public Class SpreadBookHandler
     End Function
 
     Private Async Function ProcessStep4(I As income) As Task(Of Boolean)
-        Dim resp = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(I.mintTaskId)
+        'Dim resp = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(I.mintTaskId)
 
-        If Not resp.IsFinished Then
+        'If Not resp.IsFinished Then
+        '    Return False
+        'End If
+
+        Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByID(I.bbBookID)
+        If Not BBCoinProcessor.IsFinished(existingBBCoinBook) Then
             Return False
         End If
 
-        Dim pList = ParametersList.Create("@id", I.bbBookID) _
-            .Add("@confirmStatus", If(resp.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled)) _
-            .Add("@opTxId", resp.TxId)
-        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList)
+        Dim isSuccessful = BBCoinProcessor.IsSuccessful(existingBBCoinBook)
+
+        'Dim pList As New List(Of SqlParameter)
+        'pList.Add(New SqlParameter("@id", I.bbBookID))
+        'pList.Add(New SqlParameter("@confirmStatus", If(resp.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled)))
+        'pList.Add(New SqlParameter("@opTxId", resp.TxId))
+        'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBBCoinBook", pList.ToArray)
 
         Dim pl = ParametersList.Create("@id", I.id) _
-                .Add("@currentStatus", If(resp.IsSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled))
+                .Add("@currentStatus", If(isSuccessful, eTransactionStatus.Complete, eTransactionStatus.Cancelled))
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pl)
 
-        If Not resp.IsSuccessful Then
+        If Not isSuccessful Then
             Logger.Log("SpreadBookHandler.ProcessStep4", $"Spread Mint failed. taskID: {I.exchangeTaskID } / spreadID: {I.id} / bbBooID: {I.bbBookID}")
         End If
         Return True

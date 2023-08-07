@@ -14,6 +14,7 @@ Public Class BBCoinBook
     Public Property UpdateDate As DateTime?
     Public Property ConfirmStatus As eTransactionStatus
     Public Property ParentTransactionID As Integer?
+    Public Property RequestID As String
 
 
     Public Sub New()
@@ -34,5 +35,6 @@ Public Class BBCoinBook
         ConfirmStatus = DirectCast(CInt(r.Field(Of Byte)("confirmStatus")), eTransactionStatus)
         ParentTransactionID = r.Field(Of Integer?)("parentTransactionID")
         opTxID = r.Field(Of String)("opTxId")
+        RequestID = r.Field(Of String)("requestID")
     End Sub
 End Class
