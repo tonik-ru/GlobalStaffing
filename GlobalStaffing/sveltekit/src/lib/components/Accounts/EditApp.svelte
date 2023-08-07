@@ -43,6 +43,7 @@
 		<div class="col-12 mpt-3">
 			<Dropdown
 				label="Auto-Forward To"
+				disabled
 				forceDefault={[{ displayNameShort: 'Off', GroupID: 0 }]}
 				items={$AccountsInterface.objects.forwardToWallets}
 				itemsConstructor="text:displayNameShort,value:GroupID"

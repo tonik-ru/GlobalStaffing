@@ -253,12 +253,14 @@
 							{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
 								<div class="col-12">
 									<Dropdown
+										disabled
 										label="Auto-Forward To"
 										forceDefault={[{ name: 'Off', GroupID: 0 }]}
 										items={$AccountsInterface.objects.forwardToWallets}
 										itemsConstructor="text:name,value:GroupID"
 										bind:selectedValue={$AccountsInterface.account.forwardToGroupID}
 									/>
+									<small>Auto-Forward setup temporarily disabled.</small>
 								</div>
 							{/if}
 

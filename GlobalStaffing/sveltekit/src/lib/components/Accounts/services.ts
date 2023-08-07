@@ -950,22 +950,23 @@ export const appSettingsGetApp = async (appID: number) => {
 };
 
 export const appSettings = async (appID, lockedType?) => {
-	const _AppSettingsInterface = get(AppSettingsInterface);
-	await getForwardToAccounts(appID);
-	const app = await appSettingsGetApp(appID);
-	if (app) {
-		console.log(app);
-		_AppSettingsInterface.app = app;
-		_AppSettingsInterface.ui.open = true;
-		if (lockedType === eAppLockType.NftStorage) {
-			// If app is NFT storage than we check for automatic hosting payments setting and warn a user if they have it set to "automatic"
-			_AppSettingsInterface.ui.message = 'Please note that when setting up the auto forward feature, any fees associated with transfers and machines will be deducted from the forwarded to wallet.';
-		} else {
-			_AppSettingsInterface.ui.message = '';
-		}
-	}
+	return false; // TEMP
+	// const _AppSettingsInterface = get(AppSettingsInterface);
+	// await getForwardToAccounts(appID);
+	// const app = await appSettingsGetApp(appID);
+	// if (app) {
+	// 	console.log(app);
+	// 	_AppSettingsInterface.app = app;
+	// 	_AppSettingsInterface.ui.open = true;
+	// 	if (lockedType === eAppLockType.NftStorage) {
+	// 		// If app is NFT storage than we check for automatic hosting payments setting and warn a user if they have it set to "automatic"
+	// 		_AppSettingsInterface.ui.message = 'Please note that when setting up the auto forward feature, any fees associated with transfers and machines will be deducted from the forwarded to wallet.';
+	// 	} else {
+	// 		_AppSettingsInterface.ui.message = '';
+	// 	}
+	// }
 
-	storeUpdate(AppSettingsInterface, _AppSettingsInterface);
+	// storeUpdate(AppSettingsInterface, _AppSettingsInterface);
 };
 
 export const appSettingsSave = async () => {

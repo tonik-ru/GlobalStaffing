@@ -845,11 +845,8 @@ export class Accounts {
 				: null,
 			{},
 			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
-			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount ? { text: 'Set Auto-Forward', value: a.id, onClick: () => appSettings(a.appID) } : null,
-			// a.multiCoin ? { text: a.showSubAccounts ? 'Collapse Wallets' : ' Expand Wallets', onClick: () => a.showSubAccounts = !a.showSubAccounts } : null,
+			// (a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount ? { text: 'Set Auto-Forward', value: a.id, onClick: () => appSettings(a.appID) } : null,
 			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null
-			// isSettings && a.type == 4 ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a.app[0]), class: 'text-danger' } : null,
-			// advancedMode ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a, true), class: 'text-danger' } : null
 		];
 
 		return items;

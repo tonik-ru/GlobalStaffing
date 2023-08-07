@@ -24,6 +24,7 @@
 		iconOnly: boolean | undefined = undefined,
 		iconClass: string = '',
 		coinCode: string = '',
+		tip: string = '',
 		showCoinCode = false,
 		clipboard: string = '',
 		validate: string = ''; // pass id or class of parent that wraps fields to validate before save !! OR element object
@@ -201,6 +202,7 @@
 <button
 	class="btn btn-{kind}{size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center' ? 'jc-between' : ''}"
 	class:disabled
+	data-tip={tip || undefined}
 	on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
 	on:click|preventDefault={postFunction}
 	on:click|preventDefault={clipboard != '' ? () => handleClipboard() : undefined}

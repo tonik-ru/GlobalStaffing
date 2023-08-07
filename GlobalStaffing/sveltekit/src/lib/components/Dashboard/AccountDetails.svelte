@@ -224,7 +224,17 @@
 											<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{$ForwardToGroupName}</span>
 										</span>
 									{:else if !account.forwardToGroupID && (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet)}
-										<Button text="Set Auto-Forward" icon="forward" size="xxs" kind="default" className="round mt-2 das-s" iconClass="text-success" onClick={() => appSettings(account.appID)} />
+										<!-- <Button
+											text="Set Auto-Forward"
+											disabled
+											tip="Temporarily Disabled"
+											icon="forward"
+											size="xxs"
+											kind="default"
+											className="round mt-2 das-s"
+											iconClass="text-success"
+											onClick={() => appSettings(account.appID)}
+										/> -->
 									{/if}
 								{/if}
 							</div>
@@ -282,7 +292,17 @@
 								<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{$ForwardToGroupName}</span>
 							</span>
 						{:else if !$ForwardToGroupName && (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet)}
-							<Button text="Set Auto-Forward" icon="forward" iconClass="text-success" kind="default" size="xs" className="round" onClick={() => nftAppForwardToPopup()} />
+							<!-- <Button
+								text="Set Auto-Forward"
+								disabled
+								tip="Temporarily Disabled"
+								icon="forward"
+								iconClass="text-success"
+								kind="default"
+								size="xs"
+								className="round"
+								onClick={() => nftAppForwardToPopup()}
+							/> -->
 						{/if}
 					</div>
 

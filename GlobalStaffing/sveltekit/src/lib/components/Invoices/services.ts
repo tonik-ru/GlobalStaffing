@@ -68,7 +68,9 @@ export class Invoices {
 		let fpObj: any = {};
 		if (_InvoicesInterface.data.workingData && _InvoicesInterface.data.recipient && _InvoicesInterface.data.workingData.paymentMapping.length) {
 			fpObj = _InvoicesInterface.data.workingData.paymentMapping.find((i: iInvoicePaymentMapping) => i.receipientID === _InvoicesInterface.data.recipient?.id);
-			fpObj['clientNote'] = _InvoicesInterface.clientNote;
+			if (fpObj) {
+				fpObj['clientNote'] = _InvoicesInterface.clientNote;
+			}
 		}
 		if (_InvoicesInterface.data.workingData && _InvoicesInterface.data.workingData['invoices'][0]['items'].length > 0) {
 			for (let index = 0; index < _InvoicesInterface.data.workingData['invoices'][0]['items'].length; index++) {
@@ -233,7 +235,7 @@ export class Invoices {
 
 	loadInvoice = async (invoice?: any, confirmed = false) => {
 		const _InvoicesInterface = get(InvoicesInterface);
-
+		debugger;
 		if (invoice) {
 			_InvoicesInterface.states.invoiceID = invoice.id;
 			if (!confirmed && invoice.markPaidDate && !invoice.markPaidDate.startsWith('000')) {
