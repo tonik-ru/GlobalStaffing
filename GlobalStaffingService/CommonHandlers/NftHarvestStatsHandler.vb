@@ -56,9 +56,9 @@ Public Class NftHarvestStatsHandler
                                 Using client = New Net.WebClient()
                                     Dim url As String
                                     If Val(H.userID) > 0 Then
-                                        url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={H.accessKey}&coin={rCoin("coin")}&limit=500&user_id={H.userID}"
+                                        url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={H.accessKey}&coin={rCoin("coin")}&limit=50000&user_id={H.userID}"
                                     Else
-                                        url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={H.accessKey}&coin={rCoin("coin")}&limit=500"
+                                        url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={H.accessKey}&coin={rCoin("coin")}&limit=50000"
                                     End If
 
                                     Dim res As String

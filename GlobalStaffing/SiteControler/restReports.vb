@@ -226,7 +226,8 @@ Public Class restReports
         Dim output As String = ""
         Dim mediaType As String = "application/json"
         Dim groupCols As New List(Of String)
-        Dim aggregateCols As New List(Of String)
+        Dim aggregateColsSum As New List(Of String)
+        Dim aggregateColsAvg As New List(Of String)
 
         Select Case req.Report.id
             Case 1 'Gain/Loss Transaction Details FIFO
@@ -400,7 +401,7 @@ Public Class restReports
                 breakdownList.Add(dt.Select())
                 If showTotal Then
                     groupCols.Add("Client")
-                    aggregateCols.Add("Units")
+                    aggregateColsSum.Add("Units")
                 End If
 
             Case 6 'Mining Billing
@@ -420,7 +421,7 @@ Public Class restReports
                 '                                End Sub)
                 If showTotal Then
                     groupCols.AddRange(New String() {"Client"})
-                    aggregateCols.AddRange(New String() {"Hosting", "Management", "Credits", "Coupons", "Balance", "Paid", "Received"})
+                    aggregateColsSum.AddRange(New String() {"Hosting", "Management", "Credits", "Coupons", "Balance", "Paid", "Received"})
                 End If
             Case 7 'credits and coupons
                 Dim clientName = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
@@ -449,6 +450,10 @@ Public Class restReports
                 If breakdown = "1" Then params.Add(New SqlParameter("@breakdown", 1))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncome2", params.ToArray)
                 breakdownList.Add(dt.Select())
+
+                groupCols.AddRange(New String() {""})
+                aggregateColsSum.AddRange(New String() {"deposits USD", "hostingFee", "net profit"})
+                aggregateColsAvg.AddRange(New String() {"deposits USD", "hostingFee", "net profit"})
             Case 9 'Mining Hosting invoices
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
@@ -481,13 +486,13 @@ Public Class restReports
             Case RunReportInput.eResponseType.CSV
                 output = BuildDelimited(breakdownList, ",")
             Case RunReportInput.eResponseType.Pdf
-                output = BuildPDF(breakdownList, groupCols, aggregateCols)
+                output = BuildPDF(breakdownList, groupCols, aggregateColsSum, aggregateColsAvg)
             Case RunReportInput.eResponseType.RawData
-                output = ConvertDataset(breakdownList, groupCols, aggregateCols)
+                output = ConvertDataset(breakdownList, groupCols, aggregateColsSum, aggregateColsAvg)
             Case RunReportInput.eResponseType.Tab
                 output = BuildDelimited(breakdownList, vbTab)
             Case RunReportInput.eResponseType.Excel
-                output = BuildExcel(breakdownList, dateColumn, groupCols, aggregateCols)
+                output = BuildExcel(breakdownList, dateColumn, groupCols, aggregateColsSum, aggregateColsAvg)
         End Select
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -536,7 +541,7 @@ Public Class restReports
         Return output.ToString
     End Function
 
-    Friend Shared Function BuildPDF(breakdownList As List(Of DataRow()), groupCols As List(Of String), aggregateCols As List(Of String)) As String
+    Friend Shared Function BuildPDF(breakdownList As List(Of DataRow()), groupCols As List(Of String), aggregateColsSum As List(Of String), aggregateColsAvg As List(Of String)) As String
         If breakdownList.Count = 0 OrElse breakdownList(0).Count = 0 Then
             Return ""
         End If
@@ -544,7 +549,8 @@ Public Class restReports
         Dim output As New StringBuilder
         output.Append("<!doctype html><html><head><meta charset ='utf-8'><title>Export</title></head><body>")
         For Each list In breakdownList
-            Dim aggregateVals As New Dictionary(Of String, Decimal)
+            Dim aggregateValsSum As New Dictionary(Of String, Decimal)
+            Dim aggregateValsAvg As New Dictionary(Of String, Decimal)
 
             If breakdownList.Count > 1 Then
                 output.Append("<div style='page-break-before: always; page-break-after: always; width: 100%; text-align: center'>")
@@ -594,7 +600,7 @@ Public Class restReports
 
                     output.Append("<tr>")
                     For Each C As DataColumn In item.Table.Columns
-                        If groupCols.Contains(C.ColumnName) AndAlso aggregateVals.Count > 0 Then
+                        If groupCols.Contains(C.ColumnName) AndAlso aggregateValsSum.Count > 0 Then
                             output.Append("<td align='left' valign='top' style='padding: 5px 10px; border-bottom: 1px solid #ccc;'>&nbsp;</td>")
                         Else
                             output.Append("<td align='left' valign='top' style='padding: 5px 10px; border-bottom: 1px solid #ccc;'>" & item(C).ToString & "</td>")
@@ -602,22 +608,32 @@ Public Class restReports
                     Next
                     output.Append("</tr>")
 
-                    For Each C As DataColumn In item.Table.Columns
-                        If aggregateCols.Contains(C.ColumnName) Then
-                            If aggregateVals.ContainsKey(C.ColumnName) Then
-                                aggregateVals(C.ColumnName) += item(C)
-                            Else
-                                aggregateVals.Add(C.ColumnName, item(C))
+                    If aggregateColsSum.Count > 0 Then
+                        For Each C As DataColumn In item.Table.Columns
+                            If aggregateColsSum.Contains(C.ColumnName) Then
+                                If aggregateValsSum.ContainsKey(C.ColumnName) Then
+                                    aggregateValsSum(C.ColumnName) += item(C)
+                                Else
+                                    aggregateValsSum.Add(C.ColumnName, item(C))
+                                End If
+                                If aggregateColsAvg.Contains(C.ColumnName) Then
+                                    If aggregateValsAvg.ContainsKey(C.ColumnName) Then
+                                        aggregateValsAvg(C.ColumnName) += 1
+                                    Else
+                                        aggregateValsAvg.Add(C.ColumnName, 1)
+                                    End If
+                                End If
                             End If
-                        End If
-                    Next
+                        Next
+                    End If
 
-                    If aggregateVals.Count > 0 Then
+
+                    If aggregateValsSum.Count > 0 Then
                         If i = list.Count - 1 OrElse nextValue <> currentValue Then
                             output.Append("<tr>")
                             For Each C As DataColumn In item.Table.Columns
-                                If aggregateCols.Contains(C.ColumnName) Then
-                                    output.Append("<th align='left' style='font-size: 15px; line-height: 17px; border-top: 2px  solid #ccc; padding: 10px 0px 10px;' width='45%'>" & aggregateVals(C.ColumnName) & "</th>")
+                                If aggregateColsSum.Contains(C.ColumnName) Then
+                                    output.Append("<th align='left' style='font-size: 15px; line-height: 17px; border-top: 2px  solid #ccc; padding: 10px 0px 10px;' width='45%'>" & aggregateValsSum(C.ColumnName) & "</th>")
                                 ElseIf item.Table.Columns(0) Is C Then
                                     output.Append("<th align='left' style='font-size: 15px; line-height: 17px; border-top: 2px  solid #ccc; padding: 10px 0px 10px;' width='45%'>Total</th>")
                                 Else
@@ -625,7 +641,22 @@ Public Class restReports
                                 End If
                             Next
                             output.Append("</tr>")
-                            aggregateVals.Clear()
+
+                            If aggregateValsAvg.Count > 0 Then
+                                output.Append("<tr>")
+                                For Each C As DataColumn In item.Table.Columns
+                                    If aggregateColsAvg.Contains(C.ColumnName) Then
+                                        output.Append("<th align='left' style='font-size: 15px; line-height: 17px; border-top: 2px  solid #ccc; padding: 10px 0px 10px;' width='45%'>" & Math.Round(aggregateValsSum(C.ColumnName) / aggregateValsAvg(C.ColumnName), 2) & "</th>")
+                                    ElseIf item.Table.Columns(0) Is C Then
+                                        output.Append("<th align='left' style='font-size: 15px; line-height: 17px; border-top: 2px  solid #ccc; padding: 10px 0px 10px;' width='45%'>Avg</th>")
+                                    Else
+                                        output.Append("<th align='left' style='font-size: 15px; line-height: 17px; border-top: 2px  solid #ccc; padding: 10px 0px 10px;' width='45%'>&nbsp;</th>")
+                                    End If
+                                Next
+                                output.Append("</tr>")
+                            End If
+
+                            aggregateValsSum.Clear()
                         End If
                         currentValue = nextValue
                     End If
@@ -644,7 +675,7 @@ Public Class restReports
         Return Convert.ToBase64String(raw)
     End Function
 
-    Friend Shared Function BuildExcel(breakdownList As List(Of DataRow()), DateColumn As DataColumn, groupCols As List(Of String), aggregateCols As List(Of String)) As String
+    Friend Shared Function BuildExcel(breakdownList As List(Of DataRow()), DateColumn As DataColumn, groupCols As List(Of String), aggregateColsSum As List(Of String), aggregateColsAvg As List(Of String)) As String
         If breakdownList.Count = 0 OrElse breakdownList(0).Count = 0 Then
             Return ""
         End If
@@ -654,7 +685,8 @@ Public Class restReports
 
         Using package = New ExcelPackage()
             For Each list In breakdownList
-                Dim aggregateVals As New Dictionary(Of String, Decimal)
+                Dim aggregateValsSum As New Dictionary(Of String, Decimal)
+                Dim aggregateValsAvg As New Dictionary(Of String, Decimal)
 
                 Dim title As String
                 If breakdownList.Count > 0 AndAlso DateColumn IsNot Nothing Then
@@ -713,7 +745,7 @@ Public Class restReports
                         row += 1
                         col = 1
                         For Each C As DataColumn In item.Table.Columns
-                            If groupCols.Contains(C.ColumnName) AndAlso aggregateVals.Count > 0 Then
+                            If groupCols.Contains(C.ColumnName) AndAlso aggregateValsSum.Count > 0 Then
                                 sheet.Cells(row, col).Value = ""
                             Else
                                 sheet.Cells(row, col).Value = item(C).ToString
@@ -721,23 +753,33 @@ Public Class restReports
                             col += 1
                         Next
 
-                        For Each C As DataColumn In item.Table.Columns
-                            If aggregateCols.Contains(C.ColumnName) Then
-                                If aggregateVals.ContainsKey(C.ColumnName) Then
-                                    aggregateVals(C.ColumnName) += Val(item(C))
-                                Else
-                                    aggregateVals.Add(C.ColumnName, Val(item(C)))
+                        If aggregateColsSum.Count > 0 Then
+                            For Each C As DataColumn In item.Table.Columns
+                                If aggregateColsSum.Contains(C.ColumnName) Then
+                                    If aggregateValsSum.ContainsKey(C.ColumnName) Then
+                                        aggregateValsSum(C.ColumnName) += Val(item(C))
+                                    Else
+                                        aggregateValsSum.Add(C.ColumnName, Val(item(C)))
+                                    End If
+                                    If aggregateColsAvg.Contains(C.ColumnName) Then
+                                        If aggregateValsAvg.ContainsKey(C.ColumnName) Then
+                                            aggregateValsAvg(C.ColumnName) += 1
+                                        Else
+                                            aggregateValsAvg.Add(C.ColumnName, 1)
+                                        End If
+                                    End If
                                 End If
-                            End If
-                        Next
+                            Next
+                        End If
 
-                        If aggregateVals.Count > 0 Then
+
+                        If aggregateValsSum.Count > 0 Then
                             If i = list.Count - 1 OrElse nextValue <> currentValue Then
                                 row += 1
                                 col = 1
                                 For Each C As DataColumn In item.Table.Columns
-                                    If aggregateCols.Contains(C.ColumnName) Then
-                                        sheet.Cells(row, col).Value = aggregateVals(C.ColumnName)
+                                    If aggregateColsSum.Contains(C.ColumnName) Then
+                                        sheet.Cells(row, col).Value = aggregateValsSum(C.ColumnName)
                                     ElseIf item.Table.Columns(0) Is C Then
                                         sheet.Cells(row, col).Value = "Total"
                                     Else
@@ -745,7 +787,22 @@ Public Class restReports
                                     End If
                                     col += 1
                                 Next
-                                aggregateVals.Clear()
+
+                                If aggregateValsAvg.Count > 0 Then
+                                    row += 1
+                                    col = 1
+                                    For Each C As DataColumn In item.Table.Columns
+                                        If aggregateColsAvg.Contains(C.ColumnName) Then
+                                            sheet.Cells(row, col).Value = Math.Round(aggregateValsSum(C.ColumnName) / aggregateValsAvg(C.ColumnName), 2)
+                                        ElseIf item.Table.Columns(0) Is C Then
+                                            sheet.Cells(row, col).Value = "Avg"
+                                        Else
+                                            sheet.Cells(row, col).Value = ""
+                                        End If
+                                        col += 1
+                                    Next
+                                End If
+                                aggregateValsSum.Clear()
                             End If
                             currentValue = nextValue
                         End If
@@ -759,7 +816,7 @@ Public Class restReports
         Return Convert.ToBase64String(output)
     End Function
 
-    Friend Shared Function ConvertDataset(breakdownList As List(Of DataRow()), groupCols As List(Of String), aggregateCols As List(Of String)) As String
+    Friend Shared Function ConvertDataset(breakdownList As List(Of DataRow()), groupCols As List(Of String), aggregateColsSum As List(Of String), aggregateColsAvg As List(Of String)) As String
         Dim output As New List(Of ExportSheet)
 
         If breakdownList.Count = 0 OrElse breakdownList(0).Count = 0 Then
@@ -767,7 +824,9 @@ Public Class restReports
         End If
 
         For Each list In breakdownList
-            Dim aggregateVals As New Dictionary(Of String, Decimal)
+            Dim aggregateValsSum As New Dictionary(Of String, Decimal)
+            Dim aggregateValsAvg As New Dictionary(Of String, Decimal)
+
             Dim s = New ExportSheet With {.Name = "Sheet" & output.Count + 1}
             Dim cols As DataColumn()
             ReDim cols(list(0).Table.Columns.Count - 1)
@@ -806,7 +865,7 @@ Public Class restReports
 
                     Dim row = New ExportRow With {.Values = New List(Of ExportValue)}
                     For Each C As DataColumn In item.Table.Columns
-                        If groupCols.Contains(C.ColumnName) AndAlso aggregateVals.Count > 0 Then
+                        If groupCols.Contains(C.ColumnName) AndAlso aggregateValsSum.Count > 0 Then
                             row.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = "System.String", .Value = ""})
                         Else
                             row.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = item(C).ToString})
@@ -814,29 +873,53 @@ Public Class restReports
                     Next
                     s.Items.Add(row)
 
-                    For Each C As DataColumn In item.Table.Columns
-                        If aggregateCols.Contains(C.ColumnName) Then
-                            If aggregateVals.ContainsKey(C.ColumnName) Then
-                                aggregateVals(C.ColumnName) += Val(item(C).ToString)
-                            Else
-                                aggregateVals.Add(C.ColumnName, Val(item(C).ToString))
+                    If aggregateColsSum.Count > 0 Then
+                        For Each C As DataColumn In item.Table.Columns
+                            If aggregateColsSum.Contains(C.ColumnName) Then
+                                If aggregateValsSum.ContainsKey(C.ColumnName) Then
+                                    aggregateValsSum(C.ColumnName) += Val(item(C).ToString)
+                                Else
+                                    aggregateValsSum.Add(C.ColumnName, Val(item(C).ToString))
+                                End If
+                                If aggregateColsAvg.Contains(C.ColumnName) Then
+                                    If aggregateValsAvg.ContainsKey(C.ColumnName) Then
+                                        aggregateValsAvg(C.ColumnName) += 1
+                                    Else
+                                        aggregateValsAvg.Add(C.ColumnName, 1)
+                                    End If
+                                End If
                             End If
-                        End If
-                    Next
+                        Next
+                    End If
 
-                    If aggregateVals.Count > 0 Then
+                    If aggregateValsSum.Count > 0 Then
                         If i = list.Count - 1 OrElse nextValue <> currentValue Then
                             Dim gRow = New ExportRow With {.Values = New List(Of ExportValue), .Type = eExportRowType.Footer}
                             For Each C As DataColumn In item.Table.Columns
-                                If aggregateCols.Contains(C.ColumnName) Then
-                                    gRow.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = aggregateVals(C.ColumnName)})
+                                If aggregateColsSum.Contains(C.ColumnName) Then
+                                    gRow.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = aggregateValsSum(C.ColumnName)})
                                 Else
                                     gRow.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = "System.String", .Value = ""})
                                 End If
                             Next
                             If gRow.Values(0).Value = "" Then gRow.Values(0).Value = "Total"
                             s.Items.Add(gRow)
-                            aggregateVals.Clear()
+
+
+                            If aggregateValsAvg.Count > 0 Then
+                                gRow = New ExportRow With {.Values = New List(Of ExportValue), .Type = eExportRowType.Footer}
+                                For Each C As DataColumn In item.Table.Columns
+                                    If aggregateColsAvg.Contains(C.ColumnName) Then
+                                        gRow.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = Math.Round(aggregateValsSum(C.ColumnName) / aggregateValsAvg(C.ColumnName), 2)})
+                                    Else
+                                        gRow.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = "System.String", .Value = ""})
+                                    End If
+                                Next
+                                If gRow.Values(0).Value = "" Then gRow.Values(0).Value = "Avg"
+                                s.Items.Add(gRow)
+                            End If
+
+                            aggregateValsSum.Clear()
                         End If
                         currentValue = nextValue
                     End If

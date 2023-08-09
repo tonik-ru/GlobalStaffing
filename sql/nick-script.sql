@@ -52,6 +52,10 @@ if not exists(select top 1 1 from sys.columns where object_id=object_id('transac
 	ALTER TABLE dbo.transactions ADD notVisible bit NULL
 GO
 
+if not exists(select top 1 1 from sys.columns where object_id=object_id('bbCoinBook') and name='requestID')
+    ALTER TABLE bbCoinBook ADD requestID nvarchar(300)
+GO
+
 IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftPendingBalance'))
 begin
 	CREATE TABLE dbo.customerNftPendingBalance
@@ -9036,13 +9040,14 @@ ALTER PROCEDURE [dbo].[spSaveBBCoinBook] @id BIGINT
    ,@confirmStatus TINYINT = 1
    ,@parentTransactionID INT = NULL
    ,@opTxId NVARCHAR(300) = NULL
+   ,@requestID NVARCHAR(300) = NULL
 AS
 BEGIN
-	if @id <= 0 and exists(select top 1 1 from bbCoinBook where @customerID =customerID and @opCode=opCode and @txid=txID and [address] = @address)
-		select @id=id from bbCoinBook where @customerID =customerID and @opCode=opCode and @txid=txID and [address] = @address
+	if @id <= 0
+		select top 1 @id=id from bbCoinBook where @opCode=opCode and (@requestID =requestID or (@customerID =customerID and @txid=txID and [address] = @address))
     IF @id <= 0
     BEGIN
-        INSERT INTO dbo.bbCoinBook (customerID, createDate, opCode, coinCode, [address], amount, taskID, txID, updateDate, confirmStatus, parentTransactionID, opTxId)
+        INSERT INTO dbo.bbCoinBook (customerID, createDate, opCode, coinCode, [address], amount, taskID, txID, updateDate, confirmStatus, parentTransactionID, opTxId, requestID)
         SELECT @customerID
            ,ISNULL(@createDate, GETDATE())
            ,@opCode
@@ -9054,7 +9059,8 @@ BEGIN
            ,GETDATE()
            ,@confirmStatus
            ,@parentTransactionID
-           ,@opTxId;
+           ,@opTxId
+           ,@requestID;
         SELECT @id = SCOPE_IDENTITY();
     END;
     ELSE
@@ -9062,6 +9068,7 @@ BEGIN
         UPDATE dbo.bbCoinBook
         SET confirmStatus = ISNULL(@confirmStatus, confirmStatus)
            ,opTxId = ISNULL(@opTxId, opTxId)
+           ,taskID = ISNULL(@taskID, taskID)
         WHERE id = @id;
     END;
 
@@ -10409,4 +10416,35 @@ as
 	and dateadd(hour,6,isnull(r.lastCheckDate,'1/1/2000')) < getdate()
 	and appGroupID not in (select fromGroupID from transactions where confirmStatus in (1,4,5,6,7,8,9))
 	and (minBalanceFiat > 0 and appGroupID not in (select toGroupID from transactions where confirmStatus in (1,4,5,6,7,8,9)))
+GO
+
+ALTER PROCEDURE [dbo].[spGetBBCoinBook]
+	@id BIGINT = NULL
+   ,@customerID int = NULL
+   ,@parentTransactionID INT = NULL
+   ,@txID NVARCHAR(300) = NULL
+   ,@opCode TINYINT = NULL
+   ,@opTxId NVARCHAR(300) = NULL
+   ,@resolveBurnByMint BIT = 0
+   ,@status int = NULL
+   ,@requestID nvarchar(300) = NULL
+AS
+BEGIN
+	IF @resolveBurnByMint = 1
+		SELECT bb.* FROM dbo.bbCoinBook bm
+		INNER JOIN dbo.bbCoinBook bb ON bb.parentTransactionID = bm.parentTransactionID AND bb.opCode = 2
+		WHERE bm.opTxId = @opTxId;
+	ELSE
+		SELECT *
+		FROM bbCoinBook
+		WHERE (@id IS NOT NULL AND id = @id)
+			  OR
+			   ((@customerID IS NULL OR @customerID = customerID)
+				AND (@parentTransactionID IS NULL OR @parentTransactionID = parentTransactionID)
+				AND (@opCode IS NULL OR @opCode = opCode)
+				AND (@txID IS NULL OR @txID = txID)
+				AND (@opTxId IS NULL OR @opTxId = opTxId)
+				AND (@status IS NULL OR @status = confirmStatus)
+				AND (@requestID IS NULL OR @requestID = requestID));
+END
 GO
