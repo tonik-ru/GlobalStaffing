@@ -449,7 +449,7 @@
 														<div class="col-{sub.multiCoin ? 7 : 7}">
 															<div class="d-flex flex-row ai-stretch jc-e gap-2 gap-md-2">
 																<div class="d-flex flex-column ai-e jc-c">
-																	<span class="fs110 mfs80 t-6 lh-1" style="margin-bottom: 2px;">
+																	<span class="fs100 mfs80 t-6 lh-1" style="margin-bottom: 2px;">
 																		<span class="d-flex ai-c gap-1">
 																			{FormatString.Currency(sub.coins[0].balanceFiat)}
 																			{#if !sub.multiCoin && $AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode]}
@@ -457,12 +457,12 @@
 																					icon="time-left"
 																					className="text-success"
 																					data-tip="Pending Balance {FormatString.Currency($AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode].pendingBalanceFiat)}"
-																					size={12}
+																					size={11}
 																				/>
 																			{/if}
 																		</span>
 																	</span>
-																	<span class="fs85 mfs70 lh-1 mfs80">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span>
+																	<span class="fs75 mfs70 lh-1 mfs80">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span>
 																</div>
 																<Context className="text-start" kind="white" items={core.generateSubAccountContextItems(sub)} />
 															</div>
