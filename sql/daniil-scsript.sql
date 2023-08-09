@@ -14,7 +14,7 @@ ALTER PROCEDURE [dbo].[spGetBBCoinBook]
    ,@opTxId NVARCHAR(300) = NULL
    ,@resolveBurnByMint BIT = 0
    ,@status int = NULL
-   ,@requestID int = NULL
+   ,@requestID nvarchar(300) = NULL
 AS
 BEGIN
 	IF @resolveBurnByMint = 1
