@@ -77,10 +77,14 @@ export class Invoices {
 				// _InvoicesInterface.data.workingData['invoices'][0]['items'][index]['price'] = _InvoicesInterface.data.workingData['invoices'][0]['items'][index]['price']; //yangqs
 			}
 		}
-		const passObjWorking = {
-			invoice: _InvoicesInterface.data.workingData && _InvoicesInterface.data.workingData['invoices'][0],
-			forcePayment: fpObj
+		let passObjWorking = {
+			invoice: _InvoicesInterface.data.workingData && _InvoicesInterface.data.workingData['invoices'][0]
+			// forcePayment: _InvoicesInterface.forcePayment ? fpObj : undefined
 		};
+
+		if (_InvoicesInterface.forcePayment) {
+			passObjWorking['forcePayment'] = fpObj;
+		}
 
 		const passObjWorking_items = passObjWorking.invoice?.items;
 		if (Array.isArray(passObjWorking_items) && passObjWorking_items.length) {

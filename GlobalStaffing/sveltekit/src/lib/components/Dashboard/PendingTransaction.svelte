@@ -62,8 +62,16 @@
 						<span class="nowrap lh-1">
 							{data.outgoing ? '-' + FormatString.Currency(data.fromAmountFiat) : FormatString.Currency(data.toAmountFiat)}
 						</span>
-						<span class="lh-1 mt-1 fs80 t-4">
-							{data.outgoing ? '-' + data.fromAmount + ' ' + data.fromCoinCode : data.toAmount + ' ' + data.toCoinCode}
+						<span class="lh-1 mt-1 fs80 t-4 nowrap">
+							{#if data.outgoing}
+								{#if data.fromAmount === -100}
+									DUST
+								{:else}
+									-{data.fromAmount + ' ' + data.fromCoinCode}
+								{/if}
+							{:else}
+								{data.toAmount + ' ' + data.toCoinCode}
+							{/if}
 						</span>
 					</div>
 					{#if data.lastError && data.confirmStatus != 2}

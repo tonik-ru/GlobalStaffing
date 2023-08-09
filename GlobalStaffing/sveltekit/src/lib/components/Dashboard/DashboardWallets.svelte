@@ -411,11 +411,11 @@
 						{#if a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 							<div class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c p-r" class:active={a.showSubAccounts}>
 								{#if a.showSubAccounts}
-									<div class="d-flex w100 flex-column gap-2">
+									<div class="d-flex w100 flex-column gap-1">
 										{#each a.subAccounts as sub, i}
 											{#if sub.coins && sub.coins.length}
 												<!-- transition:fly|local={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-												<div class="mw_i dt bg-white ss br-100 p-1 ps-2 w100 c-p" on:click={(e) => handleClick(e, sub)} on:keyup>
+												<div class="mw_i dt bg-white ss br-100 ps-2 ps-1 w100 c-p" on:click={(e) => handleClick(e, sub)} on:keyup>
 													<div class="row ai-c nowrap">
 														<div class="col-5">
 															<div class="d-flex flex-row ai-c gap-2">
@@ -427,12 +427,13 @@
 																</div>
 															</div>
 														</div>
-														{#if !sub.multiCoin}
+														<!-- {#if !sub.multiCoin}
 															<div class="col-4 mfs70">
 																{#if $AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode]}
 																	<div class="d-flex flex-row ai-c jc-s gap-1" data-tip="Pending Balance (Auto Withdrawal)">
 																		<SvgIcon icon="time-left" className="me-1" size={18} />
 																		<div class="d-flex flex-column">
+																			<span class="fs70 text-muted">Pending Balance</span>
 																			<span class="fs90 t-6 lh-1" style="margin-bottom: 1px;">
 																				{FormatString.Currency($AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode].pendingBalanceFiat)}
 																			</span>
@@ -444,12 +445,24 @@
 																	</div>
 																{/if}
 															</div>
-														{/if}
-														<div class="col-{sub.multiCoin ? 7 : 3}">
+														{/if} -->
+														<div class="col-{sub.multiCoin ? 7 : 7}">
 															<div class="d-flex flex-row ai-stretch jc-e gap-2 gap-md-2">
 																<div class="d-flex flex-column ai-e jc-c">
-																	<span class="fs110 mfs80 t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
-																	<span class="fs90 mfs70 lh-1 mfs80">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span>
+																	<span class="fs110 mfs80 t-6 lh-1" style="margin-bottom: 2px;">
+																		<span class="d-flex ai-c gap-1">
+																			{FormatString.Currency(sub.coins[0].balanceFiat)}
+																			{#if !sub.multiCoin && $AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode]}
+																				<SvgIcon
+																					icon="time-left"
+																					className="text-success"
+																					data-tip="Pending Balance {FormatString.Currency($AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode].pendingBalanceFiat)}"
+																					size={12}
+																				/>
+																			{/if}
+																		</span>
+																	</span>
+																	<span class="fs85 mfs70 lh-1 mfs80">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span>
 																</div>
 																<Context className="text-start" kind="white" items={core.generateSubAccountContextItems(sub)} />
 															</div>
@@ -574,7 +587,7 @@
 		transition: all 0.3s ease;
 	}
 	.mw_wrp.active {
-		padding: 20px 15px 10px;
+		padding: 10px 10px 5px;
 	}
 
 	.mw_wrp .mw_exp {
