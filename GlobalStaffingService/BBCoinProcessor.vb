@@ -6,10 +6,11 @@ Imports System.Configuration
 Imports System.Data.SqlClient
 
 Public Class BBCoinProcessor
-    Protected Shared CN As SqlConnection
-    Shared Sub New()
-        CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-    End Sub
+    Protected Shared ReadOnly Property CN() As SqlConnection
+        Get
+            Return New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        End Get
+    End Property
 
     Public Shared Async Function GetBBCoinBookByID(id As Integer) As Task(Of BBCoinBook)
         Dim pl = ParametersList.Create("id", id)
