@@ -265,7 +265,7 @@ Public Class restTransactions
                     ForcePayment.clientProfileID = GetProfile(ForcePayment.customerID, ActiveCustomer.Name, ForcePayment.clientCoin, ForcePayment.clientNetwork, ActiveCustomer.company, ActiveCustomer.address1, ActiveCustomer.address2, ActiveCustomer.city, ActiveCustomer.state, ActiveCustomer.zip, ActiveCustomer.country).ID
                 End If
 
-                Dim DTp As DataTable = SessionBasket.ProfilesForCustomerAsync(ActiveCustomer.ID).GetAwaiter.GetResult.Tables(0)
+                Dim DTp As DataTable = SessionBasket.ProfilesForCustomerAsync(ForcePayment.customerID).GetAwaiter.GetResult.Tables(0)
                 Dim Profile = DTp.Select("id = " & ForcePayment.clientProfileID).Select(Function(x) New DestinationProfile(x))(0)
 
                 params.Clear()

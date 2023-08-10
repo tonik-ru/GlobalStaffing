@@ -9715,7 +9715,7 @@ begin
 		and confirmStatus = 2
 		and t.toGroupID = @groupID
 		and t.createDate >= @fromDt 
-		and t.createDate < @toDt 
+		and t.createDate < dateadd(day,1,@toDt)
 	group by isnull(cat.id,-1), isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end)
 	order by 1
 
@@ -9734,7 +9734,7 @@ begin
 		and confirmStatus = 2
 		and t.fromGroupID = @groupID 
 		and t.createDate >= @fromDt 
-		and t.createDate < @toDt 
+		and t.createDate < dateadd(day,1,@toDt) 
 	group by  isnull(cat.id,-2), isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
 		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,
 		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end
@@ -9758,7 +9758,7 @@ begin
 		and confirmStatus = 2
 		and t.type in (1,2,3,10,5,6,7,9)
 		and t.createDate >= @fromDt 
-		and t.createDate < @toDt 
+		and t.createDate < dateadd(day,1,@toDt) 
 
 	group by case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
 		case when cat.name is null then '' when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
@@ -9785,7 +9785,7 @@ begin
 		and confirmStatus = 2
 		and t.toGroupID = @groupID
 		and t.createDate >= @fromDt 
-		and t.createDate < @toDt 
+		and t.createDate < dateadd(day,1,@toDt) 
 	group by isnull(cat.id,-1), year(t.createdate), month(t.createDate), isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end)
 	order by 1,2,3
 
@@ -9805,7 +9805,7 @@ begin
 		and confirmStatus = 2
 		and t.fromGroupID = @groupID
 		and t.createDate >= @fromDt 
-		and t.createDate < @toDt 
+		and t.createDate < dateadd(day,1,@toDt) 
 	group by isnull(cat.id,-2) ,
 		year(t.createdate), month(t.createDate), 
 		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
@@ -9832,7 +9832,7 @@ begin
 		and confirmStatus = 2
 		and t.type in (1,2,3,10,5,6,7,9)
 		and t.createDate >= @fromDt 
-		and t.createDate < @toDt 
+		and t.createDate < dateadd(day,1,@toDt) 
 
 	group by year(t.createdate), month(t.createDate),
 		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
@@ -10415,7 +10415,7 @@ as
 	where r.deleteDate is null
 	and dateadd(hour,6,isnull(r.lastCheckDate,'1/1/2000')) < getdate()
 	and appGroupID not in (select fromGroupID from transactions where confirmStatus in (1,4,5,6,7,8,9))
-	and (minBalanceFiat > 0 and appGroupID not in (select toGroupID from transactions where confirmStatus in (1,4,5,6,7,8,9)))
+	and (isnull(minBalanceFiat,0) = 0 or appGroupID not in (select toGroupID from transactions where confirmStatus in (1,4,5,6,7,8,9)))
 GO
 
 ALTER PROCEDURE [dbo].[spGetBBCoinBook]
