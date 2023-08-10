@@ -5212,6 +5212,12 @@ table.pr0 th:last-of-type {
 		color: var(--text-color) !important;
 	}
 
+	.h-default-hover:hover,
+	.h-default-hover.active {
+		background: var(--bg-default-hover) !important;
+		color: var(--text-color) !important;
+	}
+
 	.bba-h-primary:hover,
 	.bba-h-primary.active {
 		background: var(--bba-primary) !important;

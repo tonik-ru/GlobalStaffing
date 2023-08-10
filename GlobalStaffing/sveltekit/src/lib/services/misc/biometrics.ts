@@ -1,0 +1,53 @@
+import { themeIDs } from '$lib/services/misc/themes';
+import { themeID, accountInformation } from '$lib/services/utilities/stores';
+import { get } from 'svelte/store';
+
+const createBiometric = async () => {
+	if (typeof window === 'undefined') return;
+
+	if (window.PublicKeyCredential) {
+		const _themeID = get(themeID);
+		const _accountInformation = get(accountInformation);
+		const activeTheme = themeIDs[_themeID];
+		const uid_buffer = new Int32Array([_accountInformation.uid]).buffer;
+
+		// Get the challenge from your server
+		const challengeString = await fetchChallengeFromServer();
+
+		const options: CredentialCreationOptions = {
+			publicKey: {
+				rp: { id: activeTheme.domain, name: activeTheme.name },
+				user: { id: uid_buffer, name: _accountInformation.emailAddress, displayName: _accountInformation.firstName },
+				challenge: Uint8Array.from(challengeString, (c) => c.charCodeAt(0)),
+				pubKeyCredParams: [{ type: 'public-key', alg: -7 }]
+			}
+		};
+
+		try {
+			const credential = await navigator.credentials.create(options);
+			// Send this credential object back to your server for verification
+			const response = await sendCredentialToServer(credential);
+			if (response.ok) {
+				// Successfully authenticated with biometrics
+			} else {
+				// Handle failure
+			}
+		} catch (err) {
+			// Handle errors such as cancellation by the user
+			console.error(err);
+		}
+	} else {
+		// wah-wah, back to passwords for you
+	}
+};
+
+// Replace these functions with actual implementations to interact with your server
+async function fetchChallengeFromServer() {
+	return '3232121321321321321';
+	// Fetch a challenge from your server
+}
+
+async function sendCredentialToServer(credential) {
+	return { ok: true };
+	// Send the credential to your server for verification
+}

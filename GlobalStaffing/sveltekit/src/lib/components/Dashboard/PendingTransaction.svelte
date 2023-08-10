@@ -126,15 +126,16 @@
 	}
 	:global(.trans_p:not(.inDetails).hover, .trans_p:not(.inDetails).active) {
 		border-radius: 23px !important;
-		padding-top: 12px !important;
-		padding-bottom: 12px !important;
 		padding-right: 30px !important;
+		background: var(--bg-default-hover);
 	}
 	:global(.activity_side_arrow) {
 		opacity: 0;
+		right: 10px;
 		transition: all 0.2s ease;
 	}
 	:global(.hover .activity_side_arrow) {
+		right: 0;
 		opacity: 1;
 	}
 	:global(.transactionExtras) {

@@ -322,7 +322,12 @@
 												{/if}
 											</span>
 										{/if}
-										<span class="t-6 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs90 lh-sm acc_name">{a.displayNameDashboard}</span>
+										<span class="t-6 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs90 lh-sm acc_name ai-c">
+											{a.displayNameDashboard}
+											{#if $device.desktop}
+												<SvgIcon icon="arrow-right" className="accNameArrow" size={11} />
+											{/if}
+										</span>
 										<span class="dn-i">{a.address}</span>
 									</div>
 								</div>
@@ -422,8 +427,11 @@
 																<span on:click={() => core.details(sub)} on:keyup>
 																	<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 																</span>
-																<div class="d-flex flex-column ai-s">
+																<div class="d-flex flex-row ai-c gap-1">
 																	<span class="fs110 lh-1 t-6">{sub.displayNameDashboard}</span>
+																	{#if $device.desktop}
+																		<SvgIcon icon="arrow-right" className="accNameArrow" size={11} />
+																	{/if}
 																</div>
 															</div>
 														</div>
@@ -634,6 +642,15 @@
 		.account_i:hover,
 		.mw_i:hover {
 			background: var(--bg-whitesmoke) !important;
+		}
+		:global(.accNameArrow) {
+			opacity: 0 !important;
+			transform: translateX(-10px);
+			transition: all 0.2s ease;
+		}
+		:global(.account_i:hover .accNameArrow, .mw_i:hover .accNameArrow) {
+			opacity: 1 !important;
+			transform: translateX(0px);
 		}
 	}
 

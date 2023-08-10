@@ -55,6 +55,7 @@
     <TypeScriptCompile Include="src\iconsViewer.ts" />
     <TypeScriptCompile Include="src\index.test.ts" />
     <TypeScriptCompile Include="src\lib\main-shared.ts" />
+    <TypeScriptCompile Include="src\lib\services\misc\biometrics.ts" />
     <TypeScriptCompile Include="src\registerSW.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\credits\+page.ts" />

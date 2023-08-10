@@ -61,7 +61,7 @@
 	const checkUpdate = async () => {
 		if ('serviceWorker' in navigator) {
 			const _registration = await getReg();
-			if (_registration) {
+			if (_registration && typeof _registration.update !== 'undefined') {
 				_registration.update();
 			}
 		}
