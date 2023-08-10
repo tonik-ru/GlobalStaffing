@@ -299,7 +299,7 @@ Public Class BBTransactionProcessor
                         rows = dtBook.Select("opCode=2")
                         If rows.Length = 0 Then
                             ' Requst for burn coins
-                            Await BBCoinProcessor.RequestBurnCoin(GetRequestID(T), T.CustomerID, bbCoinTo.CoinCode, HandlerBase.bbWalletAddress, amountBB, T.txIDBB, T.id)
+                            Await BBCoinProcessor.RequestBurnCoin(GetRequestID(T), T.CustomerID, bbCoin.CoinCode, HandlerBase.bbWalletAddress, amountBB, T.txIDBB, T.id)
                         Else
                             burnDone = BBCoinProcessor.IsFinished(rows(0))
                         End If
