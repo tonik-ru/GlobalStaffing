@@ -116,7 +116,7 @@ Public Class TranferRuleHandler
                 transactionID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0).Item("id"))
 
                 If rule.invoiceLine <> "" Then
-                    Await MakeInvoice(rule.customerID, transactionID, rule.invoiceLine, outAmountUSD)
+                    Await MakeInvoice(rule.customerID, fundProfile.addressID, transactionID, rule.invoiceLine, outAmountUSD)
                 End If
             End If
 
@@ -164,7 +164,7 @@ Public Class TranferRuleHandler
                 transactionID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0).Item("id"))
 
                 If rule.invoiceLine <> "" Then
-                    Await MakeInvoice(rule.customerID, transactionID, rule.invoiceLine, inAmountUSD)
+                    Await MakeInvoice(rule.customerID, fundProfile.addressID, transactionID, rule.invoiceLine, inAmountUSD)
                 End If
             End If
 
@@ -173,7 +173,7 @@ Public Class TranferRuleHandler
 
     End Function
 
-    Private Async Function MakeInvoice(CustomerID As Integer, TransactionID As Integer, invoiceLine As String, amountUSD As Decimal) As Task(Of Boolean)
+    Private Async Function MakeInvoice(CustomerID As Integer, addressID As Integer, TransactionID As Integer, invoiceLine As String, amountUSD As Decimal) As Task(Of Boolean)
         Dim newInvoice = New GlobalStaffing.Invoice() With {
                     .id = -1,
                     .items = New List(Of GlobalStaffing.InvoiceItem),
@@ -182,7 +182,8 @@ Public Class TranferRuleHandler
                     .networkFee = 0,
                     .tax = 0,
                     .shipping = 0,
-                    .memo = ""}
+                    .memo = "",
+                    .addressID = addressID}
 
         newInvoice.items.Add(New GlobalStaffing.InvoiceItem() With {
                     .ID = -1,

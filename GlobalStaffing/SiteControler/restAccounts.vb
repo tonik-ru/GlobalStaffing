@@ -494,7 +494,7 @@ Public Class restAccounts
             output.authentication = auth
         End If
 
-        If output.errors.Count = 0 AndAlso output.authentication IsNot Nothing AndAlso output.authentication.success Then
+        If output.errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
             Dim extKey As String = ""
             Dim groupID As Integer = 0
             If app.status <> eStatus.Deleted AndAlso clearSecretKey Then

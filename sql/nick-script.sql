@@ -10323,7 +10323,7 @@ as
 	end
 GO
 
-create or ALTER   proc [dbo].[spSaveCustomerTransferRule]
+create or ALTER proc [dbo].[spSaveCustomerTransferRule]
 @id int,
 @appGroupID int = NULL,
 @customerID int = NULL,
@@ -10379,7 +10379,7 @@ begin
 			invoiceLine = isnull(@invoiceLine,invoiceLine),
 			lastCheckDate = isnull(@lastCheckDate,lastCheckDate),
 			updateBy = isnull(@updateBy,updateBy),
-			updateDate = getdate()
+			updateDate = case when @updateBy is not null then getdate() else updateDate end
 		where id = @id
 		and (@versionStamp is null or @versionStamp = versionStamp)
 		
