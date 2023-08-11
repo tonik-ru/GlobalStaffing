@@ -12,10 +12,10 @@ Public Class ReCaptchaClassGS
 
         Return captchaResponse.Success
     End Function
-    Public Shared Function ValidateV3(ByVal EncodedResponse As String) As String
+    Public Shared Function ValidateV3(PrivateKey As String, ByVal EncodedResponse As String) As String
         Dim client = New System.Net.WebClient()
 
-        Dim PrivateKey As String = "6LcQeAgdAAAAAEmHMBHimGrt1XjQn_Rx0iHIzFnm"
+        'Dim PrivateKey As String = "6LcQeAgdAAAAAEmHMBHimGrt1XjQn_Rx0iHIzFnm"
 
         Dim GoogleReply = client.DownloadString(String.Format("https://www.google.com/recaptcha/api/siteverify?secret={0}&response={1}", PrivateKey, EncodedResponse))
 

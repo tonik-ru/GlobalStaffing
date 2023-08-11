@@ -10,6 +10,7 @@ Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports HtmlAgilityPack
 Imports Newtonsoft.Json
+Imports PlaidApiClient.Models
 
 <WorkingPeriod(900, 800)>
 Public Class NftHarvestStatsHandler
@@ -247,8 +248,12 @@ Public Class NftHarvestStatsHandler
                                 Using client = New Net.WebClient()
                                     Dim url = $"https://billing.ezil.me/v2/accounts/{H.accessKey}"
                                     Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
-                                    balances = Newtonsoft.Json.JsonConvert.DeserializeObject(Of zilBalances)(res)
+                                    balances = Newtonsoft.Json.JsonConvert.DeserializeObject(Of zilBalances)(res, New JsonSerializerSettings With {.NullValueHandling = NullValueHandling.Ignore})
                                 End Using
+
+                                If balances.created_at < #1/1/2000# Then
+                                    Continue For
+                                End If
 
                                 For Each B As zilBalance In balances.balances
                                     If B.amount = 0 Then
@@ -678,8 +683,8 @@ Public Class zilBalances
 End Class
 
 Public Class zilPromocode
-    Public Property cashback_share As Single
-    Public Property expires_at As Date
+    Public Property cashback_share As Single?
+    Public Property expires_at As Date?
     Public Property code As String
 End Class
 

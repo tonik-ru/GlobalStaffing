@@ -56,6 +56,10 @@ if not exists(select top 1 1 from sys.columns where object_id=object_id('bbCoinB
     ALTER TABLE bbCoinBook ADD requestID nvarchar(300)
 GO
 
+if not exists(select top 1 1 from sys.columns where object_id=object_id('theme') and name='recaptchaServer')
+	alter table theme add recaptchaServer nvarchar(50) null, recaptchaClient nvarchar(50) null
+GO
+
 IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftPendingBalance'))
 begin
 	CREATE TABLE dbo.customerNftPendingBalance

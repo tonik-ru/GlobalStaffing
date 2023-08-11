@@ -3,6 +3,7 @@
     Public Property errors As List(Of DataItem)
     Public Property waitingURL As String
     Public captcha As Boolean
+    Public Property captchaKey As String
     Public block As Boolean
     Public Property data As Object
     Public Property lookup As Dictionary(Of String, List(Of LookupItem))

@@ -50,7 +50,7 @@ Public Class restUsers
         If blockError Is Nothing AndAlso validationError Is Nothing Then
             Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
             If attempts.Count > captchaAttempts OrElse req.captcha <> "" Then
-                If req.captcha = "" OrElse ReCaptchaClassGS.ValidateV3(req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
+                If req.captcha = "" OrElse ReCaptchaClassGS.ValidateV3(SessionBasket.CurrentTheme("").recaptchaServer, req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
                     Dim mes = BlockCheck(True, False, False, "", "", "")
                     If mes = "" Then
                         softError = New DataItem() With {.ID = 10, .Value = LabelMgr.GetText(LabelMgr.eType.Err, "loginCaptcha"), .Value3 = "badCaptcha"}
@@ -338,6 +338,7 @@ Public Class restUsers
 
                 If blockError Is Nothing AndAlso softError IsNot Nothing Then
                     output.captcha = True
+                    output.captchaKey = SessionBasket.CurrentTheme("").recaptchaClient
                     output.errors.Add(softError)
                 Else
                     output.errors.Add(blockError)
@@ -418,7 +419,7 @@ Public Class restUsers
                 Case eRegisterStep.VerifyCaptcha
                     Dim V As Visitor = SessionBasket.CurrentVisitor
                     Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
-                    If req.captcha = "" OrElse ReCaptchaClassGS.ValidateV3(req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
+                    If req.captcha = "" OrElse ReCaptchaClassGS.ValidateV3(SessionBasket.CurrentTheme("").recaptchaServer, req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
                         Dim mes = BlockCheck(True, False, False, "", "", "")
                         If mes = "" Then
                             'soft error

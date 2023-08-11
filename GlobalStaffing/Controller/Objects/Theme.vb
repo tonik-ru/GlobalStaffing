@@ -38,6 +38,8 @@ Public Class Theme
     Public Property cloudFlareEmail As String
     Public Property cloudFlareAPI As String
     Public Property cloudFlareAccountID As String
+    Public Property recaptchaServer As String
+    Public Property recaptchaClient As String
 
     Public Property Terms As String
     Public Property Privacy As String
@@ -64,6 +66,8 @@ Public Class Theme
         cloudFlareEmail = R("cloudFlareEmail").ToString
         cloudFlareAPI = R("cloudFlareAPI").ToString
         cloudFlareAccountID = R("cloudFlareAccountID").ToString
+        recaptchaClient = R("recaptchaClient").ToString
+        recaptchaServer = R("recaptchaServer").ToString
 
         masterWyreApiKey = R("masterWyreApiKey").ToString
         masterWyreApiSecret = R("masterWyreApiSecret").ToString
