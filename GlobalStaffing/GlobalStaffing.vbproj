@@ -473,6 +473,7 @@
     </Compile>
     <Compile Include="Controller\Auth\AuthAttributeBase.vb" />
     <Compile Include="Controller\Auth\bbaAuthorizeAttrubute.vb" />
+    <Compile Include="Controller\Biz\ApiClientFactory.vb" />
     <Compile Include="Controller\Biz\Model\BinanceExchangeInfoDto.vb" />
     <Compile Include="Controller\Biz\Model\BinanceRateDto.vb" />
     <Compile Include="Controller\Biz\Model\RateInfo.vb" />
@@ -500,6 +501,8 @@
     <Compile Include="Controller\Objects\Dto\coinBalance.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditInput.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditResult.vb" />
+    <Compile Include="Controller\Objects\Dto\CreateSpritzUserInput.vb" />
+    <Compile Include="Controller\Objects\Dto\CreateSpritzBillAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\dustAccountsInput.vb" />
     <Compile Include="Controller\Objects\Dto\dustAccountsResult.vb" />
     <Compile Include="Controller\Objects\Dto\ExportNFTAssetsInput.vb" />
@@ -512,6 +515,8 @@
     <Compile Include="Controller\Objects\Dto\GetProfilesResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetRecipientCategoriesResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetReportsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\ListSpritzBillAccountsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\RefreshSpritzAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetTicketsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionFeesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetWyreDepositsInput.vb" />
@@ -528,11 +533,16 @@
     <Compile Include="Controller\Objects\Dto\SaveRecipientCategoryResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveWyreDepositInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveWyreDepositResult.vb" />
+    <Compile Include="Controller\Objects\Dto\FindInstitutionsInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SpritzAccountInfo.vb" />
+    <Compile Include="Controller\Objects\Dto\SpritzBillAccountDto.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewCredit.vb" />
     <Compile Include="Controller\Objects\Dto\UnblockUserInput.vb" />
     <Compile Include="Controller\Objects\Dto\VerifyIdentityInput.vb" />
     <Compile Include="Controller\Objects\Dto\WyreDeposit.vb" />
     <Compile Include="Controller\Objects\KYCcustomer.vb" />
+    <Compile Include="Controller\Objects\ObjectMapper.vb" />
+    <Compile Include="Controller\Objects\SpritzAccountData.vb" />
     <Compile Include="Core\CacheManager\JsonCacheSerializer.vb" />
     <Compile Include="Controller\Biz\Services\Nft\NftTokenService.vb" />
     <Compile Include="Controller\Objects\AccountCoin.vb" />
@@ -771,6 +781,7 @@
       <DependentUpon>reports.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="SiteControler\RestBase.vb" />
     <Compile Include="SiteControler\restDeposit.vb" />
     <Compile Include="SiteControler\TransactionsSaveInvoiceV2Input.vb" />
     <Compile Include="Transactions - Copy.aspx.designer.vb">
@@ -1125,6 +1136,10 @@
     <ProjectReference Include="..\RightSignatureApi\RightsignatureApi.csproj">
       <Project>{debb5ae5-46f3-425a-a3e6-4ea8be8fb0ca}</Project>
       <Name>RightsignatureApi</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Spritz\SpritzApi\SpritzApi.csproj">
+      <Project>{c65c3198-778a-4242-9e0f-bf44b8d5cd7f}</Project>
+      <Name>SpritzApi</Name>
     </ProjectReference>
     <ProjectReference Include="..\SumSub\SumSub.csproj">
       <Project>{c20c2127-1562-440d-bdeb-8f996b204efc}</Project>

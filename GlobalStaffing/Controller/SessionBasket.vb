@@ -261,7 +261,7 @@ Public Class SessionBasket
         Public Lon As String = ""
     End Class
     Public Shared Function GetLocation(ByVal IP As String) As IpLocation
-        If String.IsNullOrEmpty(IP) Then
+        If String.IsNullOrEmpty(IP) OrElse IsLocalAccess() Then
             Return New IpLocation
         End If
 
@@ -472,6 +472,13 @@ Public Class SessionBasket
             End If
         End Set
     End Property
+
+    Public Shared Function GetAppById(id As Integer) As App
+        Dim app = Apps.Select.Select(Function(x) New App(x)).FirstOrDefault(Function(x) x.id = id)
+        If app Is Nothing Then Throw New ApplicationException("Application not found")
+        Return app
+    End Function
+
     Public Shared Property Apps(CustomerID As Integer) As DataTable
         Get
             Dim DS As DataSet

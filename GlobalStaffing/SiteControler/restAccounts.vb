@@ -1,8 +1,11 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports Org.BouncyCastle.Ocsp
+Imports PlaidApiClient.Models
 Imports VaultClient
 
 Public Class restAccounts
+    Inherits RestBase
 
     Public Shared Function getAccounts(Request As HttpRequestMessage, req As AccountsInput) As HttpResponseMessage
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
@@ -1160,5 +1163,76 @@ Public Class restAccounts
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
+    End Function
+
+    Public Shared Function CreateSpritzUser(request As HttpRequestMessage, req As CreateSpritzUserInput) As HttpResponseMessage
+        Dim apiClient = Biz.ApiClientFactory.CreateSpriztApiClient(SessionBasket.CurrentTheme(Nothing))
+        Dim u = apiClient.CreateUser(req.Email).GetAwaiter().GetResult()
+        'here we must create CustomerApp and save u.ApiKey
+        Dim data = New SpritzAccountData With {.Id = u.UserId, .Email = u.Email}
+        Dim dataStr = ObjectMapper.Stringify(data)
+
+        apiClient.SetApiKey(u.ApiKey)
+        Dim v = apiClient.GetUserVerification().GetAwaiter().GetResult()
+        data.KycUrl = v.Identity.VerificationUrl
+        dataStr = ObjectMapper.Stringify(data)
+        'save CustomerApp once more
+
+        Dim output = New SpritzAccountInfoDto With {.KycComplete = False, .KycUrl = v.Identity.VerificationUrl}
+
+        Return OK(request, output)
+    End Function
+
+    Public Shared Function RefreshSpritzUser(request As HttpRequestMessage, req As RefreshSpritzAccountInput) As HttpResponseMessage
+        Dim app = SessionBasket.GetAppById(req.AppId)
+
+        Dim apiClient = Biz.ApiClientFactory.CreateSpriztApiClient(SessionBasket.CurrentTheme(Nothing), app.apiKey)
+        Dim u = apiClient.GetCurrentUser().GetAwaiter().GetResult()
+
+        Dim data = New SpritzAccountData With {.Id = u.Id, .Email = u.Email, .KycStatus = u.KycStatus.CognitoKycFlow.Status, .KycComplete = u.KycStatus.CognitoKycFlow.Status = "complete", .KycUrl = u.KycStatus.CognitoKycFlow.ShareableUrl}
+        Dim dataStr = ObjectMapper.Stringify(data)
+        'save to CusomerApp
+
+        Dim output = New SpritzAccountInfoDto() With {.KycStatus = data.KycStatus, .KycComplete = data.KycComplete, .KycUrl = data.KycUrl}
+
+        Return OK(request, output)
+    End Function
+
+    Public Shared Function FindSpritzInstitutions(request As HttpRequestMessage, req As FindInstitutionsInput) As HttpResponseMessage
+        Dim apiClient = Biz.ApiClientFactory.CreateSpriztApiClient(SessionBasket.CurrentTheme(Nothing))
+        Dim r = apiClient.FindBillInstitutions(req.Keyword, DirectCast(req.BillType, Spritz.GraphQL.BillType)).GetAwaiter().GetResult()
+
+        Dim output = r.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name}).ToList()
+        Return OK(request, output)
+    End Function
+
+    Public Shared Function GetSpritzBillTypes(request As HttpRequestMessage) As HttpResponseMessage
+        Dim res = [Enum].GetValues(GetType(Spritz.GraphQL.BillType)) _
+            .Cast(Of Spritz.GraphQL.BillType) _
+            .Select(Function(x) New DataItem With {.ID = CInt(x), .Value = $"{x}"}) _
+            .ToList()
+        Return OK(request, res)
+    End Function
+
+    Public Shared Function CreateSpritzBillAccount(request As HttpRequestMessage, req As CreateSpritzBillAccountInput) As HttpResponseMessage
+        Dim app = SessionBasket.GetAppById(req.AppId)
+
+        Dim apiClient = Biz.ApiClientFactory.CreateSpriztApiClient(SessionBasket.CurrentTheme(Nothing), app.apiKey)
+        Dim acc = apiClient.CreateBillAccount(req.InstitutionId, req.AccountNumber).GetAwaiter().GetResult()
+        Dim output = New SpritzBillAccountDto With {.Id = acc.Id, .Name = acc.Name, .Institution = acc.Institution.Name}
+
+        'save to DestinationProfile
+        Dim appData = ObjectMapper.Stringify(output)
+
+        Return OK(request, output)
+    End Function
+
+    Public Shared Function ListSpritzBillAccounts(request As HttpRequestMessage, req As ListSpritzBillAccountsInput) As HttpResponseMessage
+        Dim app = SessionBasket.GetAppById(req.AppId)
+
+        Dim apiClient = Biz.ApiClientFactory.CreateSpriztApiClient(SessionBasket.CurrentTheme(Nothing), app.apiKey)
+        Dim r = apiClient.ListBillAcconts().GetAwaiter().GetResult()
+        Dim output = r.Select(Function(x) New SpritzBillAccountDto With {.Id = x.Id, .Name = x.Name, .Institution = x.Institution.Name}).ToList()
+        Return OK(request, output)
     End Function
 End Class
