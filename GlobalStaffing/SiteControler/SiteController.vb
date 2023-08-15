@@ -159,6 +159,12 @@ Public Class SiteController
     Public Function sessionSettings(<FromBody> req As SessionSettingsInput) As HttpResponseMessage
         Return restCommon.sessionSettings(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getCaptchaKey() As HttpResponseMessage
+        Return restCommon.getCaptchaKey(Request)
+    End Function
+
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
@@ -1122,6 +1128,12 @@ Public Class SiteController
             res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(New DataItem() With {.ID = "critical", .Value = ex.Message}), Encoding.UTF8, "application/json")
             Return res
         End Try
+    End Function
+
+
+    <Controller.Auth.UserAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getUniqueID() As HttpResponseMessage
+        Return restUsers.GetUniqueID(Request)
     End Function
 
     <HttpPost>

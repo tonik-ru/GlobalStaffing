@@ -39,6 +39,7 @@ Public Class User
     Public Property NotificationsChanges As Integer
 
     Public Property SuperUser As Boolean
+    Public Property UniqueID As String
 
     Public Sub New()
     End Sub
@@ -61,6 +62,8 @@ Public Class User
 
     Private Sub PopulateUser(staturR As DataRow, uR As DataRow, FingerprintData As Dictionary(Of String, String), ProfileRestrictions As List(Of Integer))
         With Me
+            .UniqueID = Guid.NewGuid.ToString
+
             .ID = uR.Item("id")
             .Username = uR.Item("Username").ToString
             .Email = uR.Item("emailAddress").ToString

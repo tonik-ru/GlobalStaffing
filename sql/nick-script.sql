@@ -3197,6 +3197,10 @@ as
 		inner join @nfts as ids on ids.customerID = c.id 
 		inner join etherToken t on t.coinCode = app.bankName and t.isCredit = 1
 		cross apply dbo.ftAvailableBalanaceV2(app.customerID,app.bankID,app.bankName,0) b
+
+	select s.nftID,max(stamp) 'stamp' from nftMiningStats s
+		inner join @nfts as ids on ids.nftID = s.nftID 
+	group by s.nftID 
 GO
 
 ALTER proc [dbo].[spGetReport]
@@ -10344,7 +10348,7 @@ as
 
 if @appGroupID = 0
 	update customerTransferRule set deleteDate = getdate() where id = @id
-else 
+else if @id <= 0
 begin
 	select @minBalanceFiat = isnull(@minBalanceFiat,0),
 		@maxBalanceFiat = isnull(@maxBalanceFiat,0),
@@ -10364,38 +10368,35 @@ begin
 	if @fundProfileID > 0 and exists(select 1 from destinationProfile where id = @fundProfileID and isnull(preferredNetwork,'')='')
 		THROW 50000,'UVE:Profile must have preferred network defined',1
 
-	if @id <= 0
-	begin
+	insert into customerTransferRule (appGroupID,customerID,minBalanceFiat,maxBalanceFiat,transferAmountFiat,fundAppGroupID,fundProfileID,invoiceLine,createDate,createBy)
+	select @appGroupID,@customerID,@minBalanceFiat,@maxBalanceFiat,@transferAmountFiat,@fundAppGroupID,@fundProfileID,@invoiceLine,getdate(),@updateBy 
 
-		insert into customerTransferRule (appGroupID,customerID,minBalanceFiat,maxBalanceFiat,transferAmountFiat,fundAppGroupID,fundProfileID,invoiceLine,createDate,createBy)
-		select @appGroupID,@customerID,@minBalanceFiat,@maxBalanceFiat,@transferAmountFiat,@fundAppGroupID,@fundProfileID,@invoiceLine,getdate(),@updateBy 
-
-		select @id = SCOPE_IDENTITY()
-	end
-	else
-	begin
-		update customerTransferRule set
-			minBalanceFiat = isnull(@minBalanceFiat,minBalanceFiat),
-			maxBalanceFiat = isnull(@maxBalanceFiat,maxBalanceFiat),
-			transferAmountFiat = isnull(@transferAmountFiat,transferAmountFiat),
-			fundAppGroupID = isnull(@fundAppGroupID,fundAppGroupID),
-			fundProfileID = isnull(@fundProfileID,fundProfileID),
-			invoiceLine = isnull(@invoiceLine,invoiceLine),
-			lastCheckDate = isnull(@lastCheckDate,lastCheckDate),
-			updateBy = isnull(@updateBy,updateBy),
-			updateDate = case when @updateBy is not null then getdate() else updateDate end
-		where id = @id
-		and (@versionStamp is null or @versionStamp = versionStamp)
+	select @id = SCOPE_IDENTITY()
+end
+else
+begin
+	update customerTransferRule set
+		minBalanceFiat = isnull(@minBalanceFiat,minBalanceFiat),
+		maxBalanceFiat = isnull(@maxBalanceFiat,maxBalanceFiat),
+		transferAmountFiat = isnull(@transferAmountFiat,transferAmountFiat),
+		fundAppGroupID = isnull(@fundAppGroupID,fundAppGroupID),
+		fundProfileID = isnull(@fundProfileID,fundProfileID),
+		invoiceLine = isnull(@invoiceLine,invoiceLine),
+		lastCheckDate = isnull(@lastCheckDate,lastCheckDate),
+		updateBy = isnull(@updateBy,updateBy),
+		updateDate = case when @updateBy is not null then getdate() else updateDate end
+	where id = @id
+	and (@versionStamp is null or @versionStamp = versionStamp)
 		
-		if @@ROWCOUNT = 0
-		begin
-			declare @errMes nvarchar(max)
-			set @errMes = N'Rule information is outdated. ID:' + convert(varchar(20),@id)
-			RAISERROR (@errMes, 16, 1)
-			return -1
-		end
+	if @@ROWCOUNT = 0
+	begin
+		declare @errMes nvarchar(max)
+		set @errMes = N'Rule information is outdated. ID:' + convert(varchar(20),@id)
+		RAISERROR (@errMes, 16, 1)
+		return -1
 	end
 end
+
 select 'id' = @id
 GO
 

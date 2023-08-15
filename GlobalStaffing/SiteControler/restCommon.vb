@@ -99,6 +99,11 @@ Public Class restCommon
         Return res
     End Function
 
+    Public Shared Function getCaptchaKey(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(SessionBasket.CurrentTheme("").recaptchaClient, Encoding.UTF8, "application/json")
+        Return res
+    End Function
     Public Shared Function sessionSettings(Request As HttpRequestMessage, req As SessionSettingsInput) As HttpResponseMessage
         Dim output As New sessionSettingsResult
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer

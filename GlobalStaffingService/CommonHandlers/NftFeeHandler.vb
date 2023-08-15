@@ -30,6 +30,7 @@ Public Class NftFeeHandler
             DS.Tables(5).TableName = "dist"
             DS.Tables(6).TableName = "asset"
             DS.Tables(7).TableName = "credit"
+            DS.Tables(8).TableName = "harvest"
             DS.Relations.Add("coins", DS.Tables("customer").Columns("customerID"), DS.Tables("coin").Columns("customerID"))
             DS.Relations.Add("nfts", DS.Tables("customer").Columns("customerID"), DS.Tables("nft").Columns("customerID"))
             DS.Relations.Add("trans", DS.Tables("nft").Columns("id"), DS.Tables("tran").Columns("nftID"))
@@ -37,6 +38,7 @@ Public Class NftFeeHandler
             DS.Relations.Add("dists", DS.Tables("nft").Columns("id"), DS.Tables("dist").Columns("nftID"))
             DS.Relations.Add("assets", DS.Tables("nft").Columns("id"), DS.Tables("asset").Columns("nftID"))
             DS.Relations.Add("credits", DS.Tables("customer").Columns("customerID"), DS.Tables("credit").Columns("customerID"))
+            DS.Relations.Add("harvests", DS.Tables("nft").Columns("id"), DS.Tables("harvest").Columns("nftID"))
 
             For Each rC As DataRow In DS.Tables("customer").Rows
                 'If rC("customerID") = 41 Then
@@ -50,6 +52,13 @@ Public Class NftFeeHandler
 
                     'skip NFT if no assets assigned to it
                     If assets.Count = 0 Then
+                        Continue For
+                    End If
+
+                    'skip NFT if recent statistics were not harvested
+                    Dim harvestR = rNFT.GetChildRows("harvests").FirstOrDefault
+                    If harvestR Is Nothing OrElse CDate(harvestR("stamp")).AddHours(2) < Now Then
+                        Logger.Log("NftFeeHandler.RunAsync", $"NFT Fee was aborted. Fresh statistics is missing. nftid: {rNFT("id").ToString}")
                         Continue For
                     End If
 

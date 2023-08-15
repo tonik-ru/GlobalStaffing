@@ -338,7 +338,6 @@ Public Class restUsers
 
                 If blockError Is Nothing AndAlso softError IsNot Nothing Then
                     output.captcha = True
-                    output.captchaKey = SessionBasket.CurrentTheme("").recaptchaClient
                     output.errors.Add(softError)
                 Else
                     output.errors.Add(blockError)
@@ -358,6 +357,12 @@ Public Class restUsers
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function GetUniqueID(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(SessionBasket.CurrentVisitor.User.UniqueID, Encoding.UTF8, "application/json")
         Return res
     End Function
 
