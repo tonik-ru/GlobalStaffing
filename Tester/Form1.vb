@@ -209,7 +209,7 @@ Public Class Form1
 
         ' IZKBbf5FjMtBSmrXvLffT7ozRXO/DYjyUa/PLRJuMLFjbLsoyqyco8GZPjPk5Qfw5wlma/LWaISDqgDqxihIr3EYyUf2PKISuKG5YpRzNx1QjwJwcKxBnwJa0esHacunWPWcjmtRH7sJHBL0fj9LdxD+YG3kU3glg1yUtPf3xOOtyH0tg/FHKCLwudE8JX/qOgPzLRtAU2pwKNB3A0etXw==
 
-        Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
+        'Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
 
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
