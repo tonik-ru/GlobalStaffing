@@ -307,7 +307,7 @@ Public Class restTransactions
                     params.Add(New SqlParameter("@toWalletBB", W.bbWallet))
                 End If
                 params.Add(New SqlParameter("@externalPrivateInvoiceID", Invoice.id))
-                Dim DT = GlobalStaffing.DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray())
+                Dim DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
                 output.paymentTransactionID = DT.Rows(0)("id")
             End If
             '    If Invoice.status <> eStatus.Deleted AndAlso Invoice.paymentMethods IsNot Nothing AndAlso Invoice.paymentMethods.Count > 0 Then
@@ -689,7 +689,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-            DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
         End If
 
         If req.Speed > eTransferSpeed.Auto Then
@@ -699,7 +699,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@transactionSpeeed", req.Speed))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
-            DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
         End If
 
         If req.ChangeInvoice Then
@@ -711,7 +711,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-            DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
         End If
 
         If req.ChangeSource Then
@@ -727,7 +727,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-            DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -1200,7 +1200,7 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
             End If
 
-            DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
             output.transactionID = transactionID
             output.sourcewallet = WalletFrom.Address
@@ -1800,7 +1800,7 @@ Public Class restTransactions
                 .Add("externalPrivateInvoiceID", req.invoiceId) _
                 .Add("customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID) _
                 .Add("createBy", DBNull.Value)
-            DB.ExecuteNonQuery(GetCN(), "spSaveTransaction", pl)
+            Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(pl, False)
 
             pl = ParametersList.Create("id", req.invoiceId) _
                 .Add("customerID", 0) _
@@ -1879,7 +1879,7 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-                DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray())
+                Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
 
                 SessionBasket.Schedules = Nothing
             End If

@@ -158,7 +158,7 @@ Public Class ArchiveAppHandler
                                         If Not String.IsNullOrEmpty(toApp.bbWallet) Then
                                             pList.Add(New SqlParameter("@toWalletBB", toApp.bbWallet))
                                         End If
-                                        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                        Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                                         Dim transactionID As Integer = DT.Rows(0)("id")
 
                                         If coin.CoinCode.ToLower = "btc" Then

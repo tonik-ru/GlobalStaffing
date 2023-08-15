@@ -459,7 +459,7 @@ Public Class siteTransfer
                 params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
             End If
 
-            DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
             'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
@@ -924,7 +924,7 @@ Public Class siteTransfer
                 params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
             End If
 
-            DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
             'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)

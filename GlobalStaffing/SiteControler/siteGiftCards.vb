@@ -708,7 +708,7 @@ Public Class siteGiftCards
         If bbW IsNot Nothing Then
             params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
         End If
-        DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+        DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
         Dim transactionID As Integer = DT.Rows(0).Item("id")
 
         'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
@@ -1039,7 +1039,7 @@ Public Class siteGiftCards
         params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
         params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-        Dim DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+        Dim DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
 
         Return Search(Request)
     End Function

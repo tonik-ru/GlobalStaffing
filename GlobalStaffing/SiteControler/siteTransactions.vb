@@ -674,7 +674,7 @@ Public Class siteTransactions
         params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
         params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-        DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+        Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
@@ -748,7 +748,7 @@ Public Class siteTransactions
         params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
         params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-        DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+        Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
@@ -766,7 +766,7 @@ Public Class siteTransactions
         params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
         params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-        DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+        Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
@@ -949,7 +949,7 @@ Public Class siteTransactions
                 plist.Add(New SqlParameter("@fromNetwork", "ETH"))
                 plist.Add(New SqlParameter("@network", "ETH"))
                 plist.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
-                DB.ExecuteDT(CN, "spSaveTransaction", plist.ToArray())
+                Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(plist, False)
             End If
         Next
 

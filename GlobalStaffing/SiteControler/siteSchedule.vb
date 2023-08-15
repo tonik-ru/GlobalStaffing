@@ -86,7 +86,7 @@ Public Class siteSchedule
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
-                DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray())
+                Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
 
                 SessionBasket.Schedules = Nothing
             End If

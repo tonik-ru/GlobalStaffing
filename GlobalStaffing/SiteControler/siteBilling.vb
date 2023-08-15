@@ -63,7 +63,7 @@ Public Class siteBilling
                 If bbW IsNot Nothing Then
                     params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                 End If
-                DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
 
                 Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
                 Return res

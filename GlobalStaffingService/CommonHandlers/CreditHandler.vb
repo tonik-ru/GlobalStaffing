@@ -121,7 +121,7 @@ Public Class CreditHandler
             params.Add(New SqlParameter("@createBy", DBNull.Value))
             params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
 
-            Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
+            Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(params).ConfigureAwait(False)
             Dim transactionID As Integer = CInt(dt.Rows(0).Item("id"))
 
 

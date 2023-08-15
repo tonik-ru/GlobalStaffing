@@ -517,7 +517,7 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@fromWalletBB", T.To))
                     pList.Add(New SqlParameter("@toWalletBB", "0x0000000000000000000000000000000000000000"))
                     Try
-                        Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                     Catch ex As Exception
                         Continue For
                     End Try
@@ -562,7 +562,7 @@ Public Class IncomingTransactionHandler
                     params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
 
                     Try
-                        dt = GlobalStaffing.DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(params).ConfigureAwait(False)
                         Dim transactionID As Integer = dt.Rows(0).Item("id")
                     Catch ex As Exception
                         Continue For
@@ -734,8 +734,8 @@ Public Class IncomingTransactionHandler
         pList.Add(New SqlParameter("@destinationProfileID", IncomingProfileID))
         pList.Add(New SqlParameter("@createBy", DBNull.Value))
         pList.Add(New SqlParameter("@notes", "existing gas converted into amount"))
-        Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
-        Dim tID = CInt(ds.Tables(0).Rows(0)("id"))
+        Dim dtT As DataTable = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
+        Dim tID = CInt(dtT.Rows(0)("id"))
         Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, tID, 0, -amountFiat, -amountFiat, eTransactrionFeeType.Gas, "", 0, 0).ConfigureAwait(False)
 
     End Function
@@ -841,7 +841,7 @@ Public Class IncomingTransactionHandler
            .Add("parentTransactionId", transactionId) _
            .Add("notes", $"wallet consolidation for WYRE")
 
-        Dim dt = Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1.ToArray()).ConfigureAwait(False)
+        Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pl1).ConfigureAwait(False)
         Dim txId = dt.Rows(0).Field(Of Integer)("id")
         Logger.Info($"CreateWyreConsolidations", $"Created WYRE consolidation. IncomingTx: {t.TxID}, TxId: {txId}")
     End Function
@@ -1035,7 +1035,7 @@ Public Class IncomingTransactionHandler
             If wal IsNot Nothing AndAlso Not String.IsNullOrEmpty(wal.BBaddress) Then
                 pList.Add(New SqlParameter("@toWalletBB", wal.BBaddress))
             End If
-            Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+            Dim dt As DataTable = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
             Dim txID As Integer = dt.Rows(0)("id")
 
             'Dim invoice As New GlobalStaffing.Invoice() With {
@@ -1101,7 +1101,7 @@ Public Class IncomingTransactionHandler
             If wal IsNot Nothing AndAlso Not String.IsNullOrEmpty(wal.BBaddress) Then
                 pList.Add(New SqlParameter("@toWalletBB", wal.BBaddress))
             End If
-            Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+            Dim dt As DataTable = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
             Dim txID As Integer = dt.Rows(0)("id")
 
             'Dim invoice As New GlobalStaffing.Invoice() With {

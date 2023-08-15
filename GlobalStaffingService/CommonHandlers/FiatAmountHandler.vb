@@ -38,7 +38,7 @@ Public Class FiatAmountHandler
                 pLst.Add(New SqlParameter("@id", R("id")))
                 pLst.Add(New SqlParameter("@customerID", R("customerID")))
                 pLst.Add(New SqlParameter("@createBy", DBNull.Value))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pLst.ToArray).ConfigureAwait(False)
+                Await GlobalStaffing.Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pLst).ConfigureAwait(False)
             End If
 
             If lastId < R("id") Then

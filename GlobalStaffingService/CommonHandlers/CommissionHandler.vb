@@ -74,7 +74,7 @@ Public Class CommissionHandler
                         If R("bbWallet").ToString <> "" Then
                             pList.Add(New SqlParameter("@toWalletBB", R("bbWallet").ToString))
                         End If
-                        dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                        dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                         tID = CInt(dt.Rows(0)("id"))
 
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCommission", New SqlParameter() {New SqlParameter("@ids", R("ids")), New SqlParameter("payoutTransactionID", tID)}).ConfigureAwait(False)

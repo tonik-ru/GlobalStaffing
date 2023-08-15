@@ -226,7 +226,7 @@ Public Class FloatingWalletHandler
                                 pList.Add(New SqlParameter("@fromNetwork", coin.Network))
                                 pList.Add(New SqlParameter("@network", coin.Network))
                                 pList.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
-                                DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                                 Dim transactionID As Integer = DT.Rows(0)("id")
 
                                 Dim T As New Transaction With {.id = transactionID, .Details = New List(Of TransactionDetail)}
@@ -265,7 +265,7 @@ Public Class FloatingWalletHandler
                                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                                     pList.Add(New SqlParameter("@confirmDate", Now))
-                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                                 End If
                             Next
                             If walletsToProcess.Count > 0 Then

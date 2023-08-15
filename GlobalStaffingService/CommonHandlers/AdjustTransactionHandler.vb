@@ -108,7 +108,7 @@ Public Class AdjustTransactionHandler
                         pList.Add(New SqlParameter("@txID", D.txID))
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
 
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                     Else
                         If D.isGas Then
                             Dim X = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(D.txID, ReplenishmentHandler.ethcoin).ConfigureAwait(False)

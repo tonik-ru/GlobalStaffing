@@ -560,7 +560,7 @@ Public Class BalanceTrackingHandler
             End If
 
 
-            DT = Await DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
+            DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(params).ConfigureAwait(False)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
             'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(Customer.ID, Customer.ReserveID)

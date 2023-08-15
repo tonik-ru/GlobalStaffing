@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Threading
+Imports System.Threading.Tasks
 Imports GlobalStaffingCrypto
 Imports GlobalStaffing
 Imports Nethereum.Hex.HexConvertors.Extensions
@@ -14,6 +15,7 @@ Imports System.Net.Http
 Imports System.Text
 Imports System.Globalization
 Imports VaultClient
+Imports System.ComponentModel
 
 Public Class Form1
     Private mainThread As Thread
@@ -207,6 +209,9 @@ Public Class Form1
 
         ' IZKBbf5FjMtBSmrXvLffT7ozRXO/DYjyUa/PLRJuMLFjbLsoyqyco8GZPjPk5Qfw5wlma/LWaISDqgDqxihIr3EYyUf2PKISuKG5YpRzNx1QjwJwcKxBnwJa0esHacunWPWcjmtRH7sJHBL0fj9LdxD+YG3kU3glg1yUtPf3xOOtyH0tg/FHKCLwudE8JX/qOgPzLRtAU2pwKNB3A0etXw==
 
+        Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
+
+
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
@@ -218,13 +223,13 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 364)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 346)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.SpreadBookHandler))
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TranferRuleHandler))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TranferRuleHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CustomerClosingHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TransactionDurationCheckHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingHandler))
@@ -662,6 +667,12 @@ Public Class Form1
         Dim bbEthCoin = New CryptoCoin With {.CoinCode = "BBETH", .ContractAddress = "0x25C48a1ebB90eA1817E4494f9E29640cB7444973", .Decimals = 18, .isBBNetwork = True, .Network = "BB"}
         Dim bbWattCoin = New CryptoCoin With {.CoinCode = "BBWATT", .ContractAddress = "0x2b254dCc310F56871D44ABB976a4fA1725Eb4920", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
         Dim bbWCRCoin = New CryptoCoin With {.CoinCode = "BBWCR", .ContractAddress = "0x0787E22BE9Dece0E6E128FE5be6455A1D526573f", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim bbDogeCoin = New CryptoCoin With {.CoinCode = "BBDOGE", .ContractAddress = "0x32D3D41e690F73BeF386ebE5bb706755A39A80b8", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
+        Dim bbWBtcCoin = New CryptoCoin With {.CoinCode = "BBWBTC", .ContractAddress = "0x9cc52d4D3BEb154d6B012F2a7f0561346FF91a58", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
+        Dim bbEtcCoin = New CryptoCoin With {.CoinCode = "BBETC", .ContractAddress = "0x8f0a5edc05ae3fBDAdE53dA64C54E3d0DC1b994a", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
+        Dim bbLtcCoin = New CryptoCoin With {.CoinCode = "BBLTC", .ContractAddress = "0x5ABef7a5507667100bb11770988D9A1c5254607B", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
+        Dim bbWCPCoin = New CryptoCoin With {.CoinCode = "BBWCP", .ContractAddress = "0xc993608479e9c3ea6ff9d907685f55f97483bd6c", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim bbZilCoin = New CryptoCoin With {.CoinCode = "BBZIL", .ContractAddress = "0xCA91544B01A8Df27aaF460b96A6F15E0Af26dd9E", .Decimals = 12, .isBBNetwork = True, .Network = "BB"}
 
         Dim frm As New BurnMintForm
         frm.btnAction.Text = "Mint BB"
@@ -680,8 +691,21 @@ Public Class Form1
                     coin = bbWattCoin
                 Case "BBWCR"
                     coin = bbWCRCoin
+                Case "BBWCP"
+                    coin = bbWCPCoin
+                Case "BBWBTC"
+                    coin = bbWBtcCoin
+                Case "BBLTC"
+                    coin = bbLtcCoin
+                Case "BBETC"
+                    coin = bbEtcCoin
+                Case "BBDOGE"
+                    coin = bbDogeCoin
+                Case "BBZIL"
+                    coin = bbZilCoin
                 Case Else
-                    coin = bbUsdcCoin
+                    MsgBox("Selected coin not implemented yet!", MsgBoxStyle.Critical)
+                    Return
             End Select
             Dim ready As Boolean = False
             Dim ticket = Await GlobalStaffingCrypto.Crypto.MintCoin(coin, frm.Address, frm.Amount, Guid.NewGuid.ToString)
@@ -694,7 +718,7 @@ Public Class Form1
                         Clipboard.SetText(res.TxId)
                         MsgBox("Success: " & res.TxId, MsgBoxStyle.Information)
                     Else
-                        MsgBox("Burn BB failed", MsgBoxStyle.Critical)
+                        MsgBox("Mint BB failed", MsgBoxStyle.Critical)
                     End If
                 End If
             End While
@@ -716,6 +740,12 @@ Public Class Form1
         Dim bbEthCoin = New CryptoCoin With {.CoinCode = "BBETH", .ContractAddress = "0x25C48a1ebB90eA1817E4494f9E29640cB7444973", .Decimals = 18, .isBBNetwork = True, .Network = "BB"}
         Dim bbWattCoin = New CryptoCoin With {.CoinCode = "BBWATT", .ContractAddress = "0x2b254dCc310F56871D44ABB976a4fA1725Eb4920", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
         Dim bbWCRCoin = New CryptoCoin With {.CoinCode = "BBWCR", .ContractAddress = "0x0787E22BE9Dece0E6E128FE5be6455A1D526573f", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim bbDogeCoin = New CryptoCoin With {.CoinCode = "BBDOGE", .ContractAddress = "0x32D3D41e690F73BeF386ebE5bb706755A39A80b8", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
+        Dim bbWBtcCoin = New CryptoCoin With {.CoinCode = "BBWBTC", .ContractAddress = "0x9cc52d4D3BEb154d6B012F2a7f0561346FF91a58", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
+        Dim bbEtcCoin = New CryptoCoin With {.CoinCode = "BBETC", .ContractAddress = "0x8f0a5edc05ae3fBDAdE53dA64C54E3d0DC1b994a", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
+        Dim bbLtcCoin = New CryptoCoin With {.CoinCode = "BBLTC", .ContractAddress = "0x5ABef7a5507667100bb11770988D9A1c5254607B", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
+        Dim bbWCPCoin = New CryptoCoin With {.CoinCode = "BBWCP", .ContractAddress = "0xc993608479e9c3ea6ff9d907685f55f97483bd6c", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
+        Dim bbZilCoin = New CryptoCoin With {.CoinCode = "BBZIL", .ContractAddress = "0xCA91544B01A8Df27aaF460b96A6F15E0Af26dd9E", .Decimals = 12, .isBBNetwork = True, .Network = "BB"}
 
         Dim frm As New BurnMintForm
         frm.btnAction.Text = "Burn BB"
@@ -734,8 +764,21 @@ Public Class Form1
                     coin = bbWattCoin
                 Case "BBWCR"
                     coin = bbWCRCoin
+                Case "BBWCP"
+                    coin = bbWCPCoin
+                Case "BBWBTC"
+                    coin = bbWBtcCoin
+                Case "BBLTC"
+                    coin = bbLtcCoin
+                Case "BBETC"
+                    coin = bbEtcCoin
+                Case "BBDOGE"
+                    coin = bbDogeCoin
+                Case "BBZIL"
+                    coin = bbZilCoin
                 Case Else
-                    coin = bbUsdcCoin
+                    MsgBox("Selected coin not implemented yet!", MsgBoxStyle.Critical)
+                    Return
             End Select
             Dim ready As Boolean = False
             Dim ticket = Await GlobalStaffingCrypto.Crypto.BurnCoin(coin, frm.Address, frm.Amount, Guid.NewGuid.ToString)
@@ -1245,5 +1288,9 @@ END CATCH
     Private Sub btnMassiveMove_Click(sender As Object, e As EventArgs) Handles btnMassiveMove.Click
         Dim frm = New frmMassiveMove()
         frm.ShowDialog()
+    End Sub
+
+    Private Sub Form1_Closing(sender As Object, e As CancelEventArgs) Handles Me.Closing
+        TransactionProcessor.ExitRequested = True
     End Sub
 End Class

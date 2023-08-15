@@ -1,11 +1,17 @@
 ﻿Public Class Transaction
     Private _id As Integer
 
+    Public dt As DataTable
+
     Public Sub New()
 
     End Sub
     Public Sub New(CN As SqlClient.SqlConnection, R As DataRow)
+        Update(R)
+    End Sub
 
+    Public Sub Update(R As DataRow)
+        dt = R.Table
         id = GlobalStaffing.Common.ConvertInteger(R("id"))
         CustomerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
         ScheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
@@ -92,6 +98,7 @@
         ThemeId = Common.ConvertInteger(R("themeId"))
         exchangeProviderType = CType(Common.ConvertInteger(R("exchangeProviderType")), eExchangeProviderType)
         exchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
+
     End Sub
 
     Public Property CustomerID As Integer

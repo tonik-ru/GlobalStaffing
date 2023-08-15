@@ -483,7 +483,7 @@ Public Class ReplenishmentHandler
                 If bbW IsNot Nothing Then
                     params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                 End If
-                DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
+                DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(params).ConfigureAwait(False)
                 Dim transactionID As Integer = CInt(DT.Rows(0).Item("id"))
 
                 'Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GlobalStaffing.ReservePoolMgr.ReserveLock(CustomerID, reserveID)
@@ -658,7 +658,7 @@ Public Class ReplenishmentHandler
                 params.Add(New SqlParameter("@fromNetwork", CheckingWallet.network))
                 params.Add(New SqlParameter("@network", "ETH"))
 
-                DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
+                DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(params).ConfigureAwait(False)
                 Dim transactionID As Integer = CInt(DT.Rows(0).Item("id"))
 
 

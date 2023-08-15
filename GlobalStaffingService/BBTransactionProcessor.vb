@@ -166,7 +166,7 @@ Public Class BBTransactionProcessor
                 pList.Add(New SqlParameter("@customerID", T.CustomerID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@lastError", "Processing may take up to 1 hour. Preparing " & rCoin.CoinCode & " reserve."))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                 Return eTransactionStatus.Pending
             End If
 
@@ -178,7 +178,7 @@ Public Class BBTransactionProcessor
             pList.Add(New SqlParameter("@customerID", T.CustomerID))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PrepareReserve))
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
 
             'Return eTransactionStatus.Pending
         End If
@@ -239,7 +239,7 @@ Public Class BBTransactionProcessor
                 pList.Add(New SqlParameter("@confirmStatusBB", T.confirmStatusBB))
                 pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
 
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                 Return eTransactionStatus.Processing
             Else
                 Throw New Exception("Source wallet not found tID: " & T.id)
@@ -256,7 +256,7 @@ Public Class BBTransactionProcessor
                     pList.Add(New SqlParameter("@customerID", T.CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
-                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                 End If
 
                 If bbdetails IsNot Nothing Then bbdetails.Status = True
@@ -291,7 +291,7 @@ Public Class BBTransactionProcessor
                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
                             pList.Add(New SqlParameter("@toAmount", T.toAmount))
                             pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
-                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
 
                         Else
                             mintDone = BBCoinProcessor.IsFinished(rows(0))
@@ -313,7 +313,7 @@ Public Class BBTransactionProcessor
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                 pList.Add(New SqlParameter("@fromAmount", amountBB))
                                 pList.Add(New SqlParameter("@fromAmountFiat", amountBBFiat))
-                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                             End If
 
                             Return eTransactionStatus.Complete
@@ -326,7 +326,7 @@ Public Class BBTransactionProcessor
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
                         pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.TransferingReserve))
                         pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
 
                         ' send reserve sequence step(5)
                         If RT.reserveWalletID = 0 Then
@@ -352,7 +352,7 @@ Public Class BBTransactionProcessor
                                         pList.Add(New SqlParameter("@customerID", T.CustomerID))
                                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                         pList.Add(New SqlParameter("@lastError", te.LastError.ToString()))
-                                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                                     End If
                                     Return eTransactionStatus.Cancelled
                                 End If
@@ -371,7 +371,7 @@ Public Class BBTransactionProcessor
                                 pList.Add(New SqlParameter("@customerID", T.CustomerID))
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                 pList.Add(New SqlParameter("@txID", te.TxID))
-                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
 
                                 Return eTransactionStatus.Processing
                             Else
@@ -401,7 +401,7 @@ Public Class BBTransactionProcessor
                                         pList.Add(New SqlParameter("@customerID", T.CustomerID))
                                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                         pList.Add(New SqlParameter("@lastError", te.LastError.Message))
-                                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                                     End If
                                     Return eTransactionStatus.Cancelled
                                 End If
@@ -420,7 +420,7 @@ Public Class BBTransactionProcessor
                                 pList.Add(New SqlParameter("@customerID", T.CustomerID))
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                 pList.Add(New SqlParameter("@txID", te.TxID))
-                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
 
                                 Return eTransactionStatus.Processing
                             End If
@@ -486,7 +486,7 @@ Public Class BBTransactionProcessor
                                 pList.Add(New SqlParameter("@customerID", T.CustomerID))
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                 pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.BurnBB))
-                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                                 'Else
                                 '    Throw New Exception("Burn coins task not started tID: " & T.id)
                                 'End If
@@ -512,40 +512,40 @@ Public Class BBTransactionProcessor
 
                                     Return eTransactionStatus.Complete
                                 End If
-                                Return eTransactionStatus.Processing
-                            End If
-                        ElseIf Status = eTransactionStatus.Cancelled Then
-                            Dim lastErr = "Reserve transaction was failed"
-                            Try
-                                Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
-                            Catch ex As Exception
-                                If ex.ToString.IndexOf("Transaction stuck id") < 0 Then
-                                    lastErr += ": " & ex.Message
-                                End If
-                            End Try
-                            pList.Clear()
-                            pList.Add(New SqlParameter("@lastError", lastErr))
-                            pList.Add(New SqlParameter("@id", T.id))
-                            pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                            Return eTransactionStatus.Cancelled
+                            Return eTransactionStatus.Processing
                         End If
+                    ElseIf Status = eTransactionStatus.Cancelled Then
+                        Dim lastErr = "Reserve transaction was failed"
+                        Try
+                            Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
+                        Catch ex As Exception
+                            If ex.ToString.IndexOf("Transaction stuck id") < 0 Then
+                                lastErr += ": " & ex.Message
+                            End If
+                        End Try
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@lastError", lastErr))
+                        pList.Add(New SqlParameter("@id", T.id))
+                        pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                            Return eTransactionStatus.Cancelled
                     End If
-                Else 'SendReserves=False
-                    'return complete
-                    Return eTransactionStatus.Complete
                 End If
-            ElseIf Status = eTransactionStatus.Cancelled Then
-                pList.Clear()
-                pList.Add(New SqlParameter("@id", T.id))
-                pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Cancelled))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                Await PendingTransactionHandler.FakeRefund(T).ConfigureAwait(False)
-                Return eTransactionStatus.Cancelled
+            Else 'SendReserves=False
+                'return complete
+                Return eTransactionStatus.Complete
             End If
+        ElseIf Status = eTransactionStatus.Cancelled Then
+            pList.Clear()
+            pList.Add(New SqlParameter("@id", T.id))
+            pList.Add(New SqlParameter("@customerID", T.CustomerID))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Cancelled))
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                Await PendingTransactionHandler.FakeRefund(T).ConfigureAwait(False)
+            Return eTransactionStatus.Cancelled
+        End If
         End If
         Return eTransactionStatus.Processing
     End Function

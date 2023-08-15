@@ -115,7 +115,7 @@ Public Class RefundWalletHandler
                                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending)) ' Got new transaction, next step is to start to refund to incomingAddress
                                     pList.Add(New SqlParameter("@confirmDate", Now))
-                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                                     balance -= T.Amount
                                     Dim reserve As Decimal = 0
                                     If T.Coin.CoinCode.ToLower = "eth" Then
@@ -154,7 +154,7 @@ Public Class RefundWalletHandler
                                 If parentID > 0 Then pList.Add(New SqlParameter("@parentTransactionID", parentID))
                                 If profileID > 0 Then pList.Add(New SqlParameter("@destinationProfileID", profileID))
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                                Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                                Dim dtSave As DataTable = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                                 balance -= T.Amount
                             End If
                         Next
@@ -188,7 +188,7 @@ Public Class RefundWalletHandler
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
-                    Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                    Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                 Catch ex As Exception
                     If Not isDisposed Then
                         Logger.Log("RefundWalletHandler.RunAsync.ExceptionHandler. CustomerID:" & CustomerID, ex)
@@ -302,7 +302,7 @@ Public Class RefundWalletHandler
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending)) ' Got new transaction, next step is to start to refund to incomingAddress
                                 pList.Add(New SqlParameter("@confirmDate", Now))
-                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                                 balance -= T.Amount
                                 Dim reserve As Decimal = 0
                                 If T.Coin.CoinCode.ToLower = "eth" Then
@@ -341,7 +341,7 @@ Public Class RefundWalletHandler
                             If parentID > 0 Then pList.Add(New SqlParameter("@parentTransactionID", parentID))
                             If profileID > 0 Then pList.Add(New SqlParameter("@destinationProfileID", profileID))
                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                            Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                            Dim dtSave As DataTable = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                             balance -= T.Amount
                         End If
                     Next
@@ -375,7 +375,7 @@ Public Class RefundWalletHandler
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
-                    Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                    Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                 Catch ex As Exception
                     If Not isDisposed Then
                         Logger.Log("RefundWalletHandler.RunAsync.ExceptionHandler. CustomerID:" & CustomerID, ex)
@@ -412,7 +412,7 @@ Public Class RefundWalletHandler
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 pList.Add(New SqlParameter("@refundTxID", te.TxID))
                 pList.Add(New SqlParameter("@sendTxDate", Now))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
             End If
         Finally
             SubTask.Exit()
@@ -464,7 +464,7 @@ Public Class RefundWalletHandler
                 pList.Add(New SqlParameter("@confirmStatus", status))
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 pList.Add(New SqlParameter("@toWallet", IncomingAddress))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
             End If
         Finally
             SubTask.Exit()
@@ -516,7 +516,7 @@ Public Class RefundWalletHandler
                 pList.Add(New SqlParameter("@confirmStatusBB", status))
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 'pList.Add(New SqlParameter("@toWallet", IncomingAddress))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
             End If
         Finally
             SubTask.Exit()

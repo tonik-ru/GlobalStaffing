@@ -168,7 +168,7 @@ Public Class restBilling
                 If bbW IsNot Nothing Then
                     params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                 End If
-                DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
             Catch ex As Exception
                 errors.Add(New DataItem With {.ID = "critical", .Value = ex.Message})
             End Try

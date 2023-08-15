@@ -56,7 +56,7 @@ Public Class GasStationCollectionHandler
                 If profile.HasValue AndAlso profile.Value > 0 Then
                     params.Add(New SqlParameter("@destinationProfileID", profile))
                 End If
-                Await DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(params).ConfigureAwait(False)
             Next
         Catch ex As Exception
             Logger.Log("GasStationCollectionHandler.RunAsync", ex)

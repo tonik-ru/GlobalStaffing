@@ -40,6 +40,7 @@ Public Class Service1
         ExitRequested = False
         HandlerBase.ExitRequested = False
         CommonHandlerBase.ExitRequested = False
+        TransactionProcessor.ExitRequested = False
         Dim p = System.Diagnostics.Process.GetCurrentProcess()
         p.ProcessorAffinity() = (p.ProcessorAffinity().ToInt64() And (-4))
 
@@ -60,6 +61,7 @@ Public Class Service1
         ExitRequested = True
         HandlerBase.ExitRequested = True
         CommonHandlerBase.ExitRequested = True
+        TransactionProcessor.ExitRequested = True
         RemoveHandler AppDomain.CurrentDomain.UnhandledException, AddressOf AppDomainUnhandledException
     End Sub
 

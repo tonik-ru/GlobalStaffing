@@ -2,6 +2,7 @@
 Imports System.Data.SqlClient
 Imports System.Numerics
 Imports GlobalStaffing
+Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto
 Imports Nethereum.Hex.HexConvertors.Extensions
 Imports Nethereum.Hex.HexTypes
@@ -337,7 +338,7 @@ Public Class Form1
                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
                             pList.Add(New SqlParameter("@createDate", #1/1/2019#))
                             pList.Add(New SqlParameter("@notes", "auto ledger adjustment " & Today.ToShortDateString))
-                            Dim dsSave As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                            Dim dtSave As DataTable = Await ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                         End If
                     End If
                 Else

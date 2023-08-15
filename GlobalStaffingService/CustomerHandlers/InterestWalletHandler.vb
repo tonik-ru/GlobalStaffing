@@ -589,8 +589,8 @@ Public Class InterestWalletHandler
                         If bbW IsNot Nothing Then
                             pList.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                         End If
-                        DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
-                        Dim tID = CInt(DS.Tables(0).Rows(0)("id"))
+                        Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
+                        Dim tID = CInt(DT.Rows(0)("id"))
 
                     End If
                 Next
@@ -808,7 +808,7 @@ Public Class InterestWalletHandler
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 pList.Add(New SqlParameter("@lastError", lastException.Message))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
 
                 If lastException.ToString.Contains("Transfer limit exceeded") Then
                     Await CancelTransactionWithError(T, A, Nothing, "Transfer limit exceeded").ConfigureAwait(False)

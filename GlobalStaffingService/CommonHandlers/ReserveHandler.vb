@@ -595,7 +595,7 @@ Public Class ReserveHandler
             .Add("confirmStatus", eTransactionStatus.Pending) _
             .Add("notes", $"wallet consolidation for Pool {tr.PoolId}")
 
-        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1.ToArray()).ConfigureAwait(False)
+        Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pl1.ToArray).ConfigureAwait(False)
         Dim txId = dt.Rows(0).Field(Of Integer)("id")
 
         Dim pl2 = ParametersList.Create("transactionId", txId) _
@@ -1060,7 +1060,7 @@ Public Class ReserveHandler
         'pList.Add(New SqlParameter("@createBy", DBNull.Value))
         'pList.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Fast))
 
-        'DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+        'DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
         'Dim tID = CInt(DT.Rows(0)("id"))
 
         'Dim PublicInvoice = New Invoice With {.items = New List(Of InvoiceItem)}

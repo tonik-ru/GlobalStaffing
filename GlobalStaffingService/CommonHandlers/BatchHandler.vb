@@ -49,7 +49,7 @@ Public Class BatchHandler
                         params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                     End If
 
-                    Dim dtR = Await DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray).ConfigureAwait(False)
+                    Dim dtR = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(params).ConfigureAwait(False)
 
 
                     params = New List(Of SqlParameter)

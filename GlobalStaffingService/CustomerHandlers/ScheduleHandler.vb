@@ -104,7 +104,7 @@ Public Class ScheduleHandler
                         If bbW IsNot Nothing Then
                             pList.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
                         End If
-                        Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                        Dim dt As DataTable = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                         Dim txID As Integer = dt.Rows(0)("id")
 
                         'If reserveAmount.Value > 0 Then
@@ -122,7 +122,7 @@ Public Class ScheduleHandler
                         pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                        dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                        dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
 
 
                         Await Task.Delay(5000).ConfigureAwait(False) 'make sure transactions will not have exact the same date if there are more than one schedule waiting to be executed

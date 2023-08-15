@@ -516,7 +516,7 @@ Public Class CustomerClosingHandler
             pl1.Add("toWalletBB", bbW.BBaddress)
         End If
 
-        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1).ConfigureAwait(False)
+        Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pl1.ToArray).ConfigureAwait(False)
         Dim transactionId = dt.Rows(0).Field(Of Integer)("id")
 
 
@@ -563,7 +563,7 @@ Public Class CustomerClosingHandler
             pl1.Add("fromWalletBB", acc.bbWallet)
         End If
 
-        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1).ConfigureAwait(False)
+        Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pl1.ToArray).ConfigureAwait(False)
         Dim transactionId = dt.Rows(0).Field(Of Integer)("id")
 
 
@@ -610,7 +610,7 @@ Public Class CustomerClosingHandler
             pl1.Add("fromWalletBB", bbW.BBaddress)
         End If
 
-        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1).ConfigureAwait(False)
+        Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pl1.ToArray).ConfigureAwait(False)
         Await PendingTransactionHandler.InsertTransactionFeeAsync(cc.CustomerId, 0, 0, -amount, -amount, eTransactrionFeeType.AccountClosing, "", 0, 0).ConfigureAwait(False)
         'dt.Rows(0).Field(Of Integer)("id")
         cc.ConfirmStatus = eCustomerClosingStatus.Step5
@@ -643,7 +643,7 @@ Public Class CustomerClosingHandler
             pl1.Add("fromWalletBB", app.bbWallet)
         End If
 
-        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pl1).ConfigureAwait(False)
+        Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pl1.ToArray).ConfigureAwait(False)
         Dim transactionId = dt.Rows(0).Field(Of Integer)("id")
         det.TransactionId = transactionId
 
