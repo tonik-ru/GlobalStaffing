@@ -419,7 +419,7 @@
 									<div class="d-flex w100 flex-column gap-1">
 										{#each a.subAccounts as sub, i}
 											{#if sub.coins && sub.coins.length}
-												<!-- transition:fly|local={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
+												<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
 												<div class="mw_i dt bg-white ss br-100 ps-2 ps-1 w100 c-p" on:click={(e) => handleClick(e, sub)} on:keyup>
 													<div class="row ai-c nowrap">
 														<div class="col-5">

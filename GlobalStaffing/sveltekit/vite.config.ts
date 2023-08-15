@@ -76,17 +76,24 @@ function buildSprite(): Plugin | undefined {
 	const cache = new Map();
 	const options: any = {};
 	console.log('build sprite');
-	compilerIcons(cache, options, { iconDirs: [path.resolve(process.cwd(), 'src/assets/content/icons')], symbolId: '[name]' })
+	compilerIcons(cache, options, {
+		iconDirs: [path.resolve(process.cwd(), 'src/assets/content/icons')],
+		symbolId: '[name]'
+	})
 		.then((response: any) => {
-			fs.writeFile(production ? `./build/sprites-${ICONSSPRITESVERSION}.svg` : 'src/assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, (err) => {
-				if (err) {
-					console.error(err);
-					return;
-				} else {
-					console.log('Successfully write sprite file');
-					return;
+			fs.writeFile(
+				production ? `./build/sprites-${ICONSSPRITESVERSION}.svg` : 'src/assets/sprites.svg',
+				`<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`,
+				(err) => {
+					if (err) {
+						console.error(err);
+						return;
+					} else {
+						console.log('Successfully write sprite file');
+						return;
+					}
 				}
-			});
+			);
 		})
 		.catch((err: any) => console.log(err));
 	return;
@@ -130,10 +137,15 @@ const config: UserConfig = {
 		deleteFolderRecursive('./build'),
 		deleteViteConfigBackups(),
 		sveltekit(),
-		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
-			injectAsStyleTag: true,
-			async: true
-		}),
+		ViteWebfontDownload(
+			[
+				'https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'
+			],
+			{
+				injectAsStyleTag: true,
+				async: true
+			}
+		),
 		viteCommonjs(),
 		viteStaticCopy({
 			targets: viteStaticCopyTargets

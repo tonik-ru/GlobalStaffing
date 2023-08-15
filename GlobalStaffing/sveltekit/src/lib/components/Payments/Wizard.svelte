@@ -197,7 +197,7 @@
 
 		<svelte:fragment slot="footSlot">
 			{#if $device.desktop && $PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
-				<div transition:fly|local={{ duration: 200, x: -30, delay: 150 }} class="p-a" style="left:0;">
+				<div transition:fly={{ duration: 200, x: -30, delay: 150 }} class="p-a" style="left:0;">
 					<Button icon="arrow-left" kind="transparent" size="lg" text="Back" className="btn-w1 round" onClick={() => payments.navigate(false)} />
 				</div>
 			{/if}
@@ -206,7 +206,7 @@
 		{#if !$PaymentsInterface.ui.transactionSuccess}
 			<div class="d-flex flex-row ai-c jc-between mb-4">
 				{#if $device.desktop && $PaymentsInterface.ui.showDoneButton && $PaymentsInterface.ui.doneButtonFunction}
-					<div transition:fly|local={{ duration: 200, x: -30 }} class="wiz_back p-a z3 me-3" style="right:0">
+					<div transition:fly={{ duration: 200, x: -30 }} class="wiz_back p-a z3 me-3" style="right:0">
 						<Button kind="link" size="sm" text="Done" onClick={$PaymentsInterface.ui.doneButtonFunction} />
 					</div>
 				{/if}

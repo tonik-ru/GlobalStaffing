@@ -68,7 +68,8 @@
 				if (e.key == 'Escape') {
 					let activeElement = <HTMLElement>document.activeElement;
 					if (!activeElement) return;
-					if (activeElement.role == 'button' || activeElement.nodeName == 'A') activeElement.style.outline = 'none';
+					if (activeElement.role == 'button' || activeElement.nodeName == 'A')
+						activeElement.style.outline = 'none';
 				}
 			});
 		}
@@ -115,7 +116,11 @@
 
 <svelte:head>
 	<title>{webName}</title>
-	<meta id="viewport" name="viewport" content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no" />
+	<meta
+		id="viewport"
+		name="viewport"
+		content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no"
+	/>
 	<meta
 		name="description"
 		content="Chimpion created the first ever online banking for the crypto community. Allowing you to safely and securely centralize all your crypto and bank accounts in one place."
@@ -126,21 +131,71 @@
 	{/if} -->
 	{#if appStarted}
 		{#if isProduction}
-			<link rel="stylesheet" href="{/ContentTheme/}{$themeID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__" />
-			<link rel="apple-touch-icon" sizes="180x180" href="/ContentTheme/{$themeID}/favicon/apple-touch-icon.png?v=__AppVersion__" />
-			<link rel="icon" type="image/png" sizes="32x32" href="/ContentTheme/{$themeID}/favicon/favicon-32x32.png?v=__AppVersion__" />
-			<link rel="icon" type="image/png" sizes="16x16" href="/ContentTheme/{$themeID}/favicon/favicon-16x16.png?v=__AppVersion__" />
-			<link rel="mask-icon" href="/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg?v=__AppVersion__" color={themeSettings.maskIconColor} />
-			<link rel="shortcut icon" href="/ContentTheme/{$themeID}/favicon/favicon.ico?v=__AppVersion__" />
-			<link rel="manifest" crossorigin="use-credentials" href="/ContentTheme/{$themeID}/favicon/manifest.json?v=__AppVersion__" />
+			<link
+				rel="stylesheet"
+				href="{/ContentTheme/}{$themeID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__"
+			/>
+			<link
+				rel="apple-touch-icon"
+				sizes="180x180"
+				href="/ContentTheme/{$themeID}/favicon/apple-touch-icon.png?v=__AppVersion__"
+			/>
+			<link
+				rel="icon"
+				type="image/png"
+				sizes="32x32"
+				href="/ContentTheme/{$themeID}/favicon/favicon-32x32.png?v=__AppVersion__"
+			/>
+			<link
+				rel="icon"
+				type="image/png"
+				sizes="16x16"
+				href="/ContentTheme/{$themeID}/favicon/favicon-16x16.png?v=__AppVersion__"
+			/>
+			<link
+				rel="mask-icon"
+				href="/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg?v=__AppVersion__"
+				color={themeSettings.maskIconColor}
+			/>
+			<link
+				rel="shortcut icon"
+				href="/ContentTheme/{$themeID}/favicon/favicon.ico?v=__AppVersion__"
+			/>
+			<link
+				rel="manifest"
+				crossorigin="use-credentials"
+				href="/ContentTheme/{$themeID}/favicon/manifest.json?v=__AppVersion__"
+			/>
 		{:else}
 			<link rel="stylesheet" href="{assets}/ContentTheme/{$themeID}/webapp-theme.css" />
-			<link rel="apple-touch-icon" sizes="180x180" href="{assets}/ContentTheme/{$themeID}/favicon/apple-touch-icon.png" />
-			<link rel="icon" type="image/png" sizes="32x32" href="{assets}/ContentTheme/{$themeID}/favicon/favicon-32x32.png" />
-			<link rel="icon" type="image/png" sizes="16x16" href="{assets}/ContentTheme/{$themeID}/favicon/favicon-16x16.png" />
-			<link rel="mask-icon" href="{assets}/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
+			<link
+				rel="apple-touch-icon"
+				sizes="180x180"
+				href="{assets}/ContentTheme/{$themeID}/favicon/apple-touch-icon.png"
+			/>
+			<link
+				rel="icon"
+				type="image/png"
+				sizes="32x32"
+				href="{assets}/ContentTheme/{$themeID}/favicon/favicon-32x32.png"
+			/>
+			<link
+				rel="icon"
+				type="image/png"
+				sizes="16x16"
+				href="{assets}/ContentTheme/{$themeID}/favicon/favicon-16x16.png"
+			/>
+			<link
+				rel="mask-icon"
+				href="{assets}/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg"
+				color={themeSettings.maskIconColor}
+			/>
 			<link rel="shortcut icon" href="{assets}/ContentTheme/{$themeID}/favicon/favicon.ico" />
-			<link rel="manifest" crossorigin="use-credentials" href="{assets}/ContentTheme/{$themeID}/favicon/manifest.json" />
+			<link
+				rel="manifest"
+				crossorigin="use-credentials"
+				href="{assets}/ContentTheme/{$themeID}/favicon/manifest.json"
+			/>
 		{/if}
 
 		<!-- PWA COLORS AND ICONS -->
@@ -152,7 +207,10 @@
 	{/if}
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+	<link
+		href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap"
+		rel="stylesheet"
+	/>
 </svelte:head>
 {#if appStarted}
 	<HelloBar />

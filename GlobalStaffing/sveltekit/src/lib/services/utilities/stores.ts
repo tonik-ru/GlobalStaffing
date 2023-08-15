@@ -46,59 +46,81 @@ class SessionSettingsInitial implements iSessionSettingsResult {
 	headerMenu = {};
 }
 export const sessionSettings = writable<iSessionSettingsResult>(new SessionSettingsInitial());
-export const accountInformation = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
-	// if ($sessionSettings == undefined) {
-	// 	return undefined;
-	// }
-	const newObj = {
-		uid: $sessionSettings.uid,
-		cid: $sessionSettings.cid,
-		emailAddress: $sessionSettings.emailAddress,
-		customerName: $sessionSettings.customerName,
-		customerState: $sessionSettings.customerState,
-		firstName: $sessionSettings.firstName,
-		isLoggedIn: $sessionSettings.isLoggedIn,
-		isSuperUser: $sessionSettings.isSuperUser,
-		isMasterUser: $sessionSettings.isMasterUser,
-		kycLevel: $sessionSettings.kycLevel,
-		kycApproved: $sessionSettings.kycApproved,
-		kycSubmitted: $sessionSettings.kycSubmitted,
-		kycRejectReasons: $sessionSettings.kycRejectReasons,
-		loginStatus: $sessionSettings.loginStatus,
-		systemState: $sessionSettings.systemState,
-		captchaNeeded: $sessionSettings.captchaNeeded,
-		publicInvoice: $sessionSettings.publicInvoice,
-		accountingToken: $sessionSettings.accountingToken,
-		reserveID: $sessionSettings.reserveID
-	};
-	return newObj;
-});
+export const accountInformation = derived(
+	sessionSettings,
+	($sessionSettings: iSessionSettingsResult) => {
+		// if ($sessionSettings == undefined) {
+		// 	return undefined;
+		// }
+		const newObj = {
+			uid: $sessionSettings.uid,
+			cid: $sessionSettings.cid,
+			emailAddress: $sessionSettings.emailAddress,
+			customerName: $sessionSettings.customerName,
+			customerState: $sessionSettings.customerState,
+			firstName: $sessionSettings.firstName,
+			isLoggedIn: $sessionSettings.isLoggedIn,
+			isSuperUser: $sessionSettings.isSuperUser,
+			isMasterUser: $sessionSettings.isMasterUser,
+			kycLevel: $sessionSettings.kycLevel,
+			kycApproved: $sessionSettings.kycApproved,
+			kycSubmitted: $sessionSettings.kycSubmitted,
+			kycRejectReasons: $sessionSettings.kycRejectReasons,
+			loginStatus: $sessionSettings.loginStatus,
+			systemState: $sessionSettings.systemState,
+			captchaNeeded: $sessionSettings.captchaNeeded,
+			publicInvoice: $sessionSettings.publicInvoice,
+			accountingToken: $sessionSettings.accountingToken,
+			reserveID: $sessionSettings.reserveID
+		};
+		return newObj;
+	}
+);
 export const escrow = writable(0);
-export const approvals = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.approvals);
-export const notifications = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.notifications);
+export const approvals = derived(
+	sessionSettings,
+	($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.approvals
+);
+export const notifications = derived(
+	sessionSettings,
+	($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.notifications
+);
 export const pendingInvoices = writable(0);
 
-export const tokenDate = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.tokenDt);
+export const tokenDate = derived(
+	sessionSettings,
+	($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.tokenDt
+);
+export const captchaKey = writable('');
 
-export const themeID = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.theme);
+export const themeID = derived(
+	sessionSettings,
+	($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.theme
+);
 // 1 BBA, 2 GS, 4 CHIMPION, 5 WATTUM
 
-export const dictVersion = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.dictDt);
-export const accountLocale = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
-	if ($sessionSettings == undefined) {
-		return undefined;
+export const dictVersion = derived(
+	sessionSettings,
+	($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.dictDt
+);
+export const accountLocale = derived(
+	sessionSettings,
+	($sessionSettings: iSessionSettingsResult) => {
+		if ($sessionSettings == undefined) {
+			return undefined;
+		}
+		const newObj = {
+			countryCode: $sessionSettings.countryCode,
+			locale: $sessionSettings.locale,
+			currency: $sessionSettings.currency,
+			cryptoDefault: $sessionSettings.cryptoDefault,
+			decimals: $sessionSettings.decimals,
+			thousands: $sessionSettings.thousands,
+			currencyFormat: $sessionSettings.currencyFormat
+		};
+		return newObj;
 	}
-	const newObj = {
-		countryCode: $sessionSettings.countryCode,
-		locale: $sessionSettings.locale,
-		currency: $sessionSettings.currency,
-		cryptoDefault: $sessionSettings.cryptoDefault,
-		decimals: $sessionSettings.decimals,
-		thousands: $sessionSettings.thousands,
-		currencyFormat: $sessionSettings.currencyFormat
-	};
-	return newObj;
-});
+);
 
 // export const menus = writable<tMenus>({});
 
@@ -124,7 +146,10 @@ export const publicTokens = derived(sessionSettings, ($sessionSettings: iSession
 	if ($sessionSettings == undefined) {
 		return undefined;
 	}
-	let publicTokens = $sessionSettings.publicTokens && $sessionSettings.publicTokens.length > 0 ? $sessionSettings.publicTokens : undefined;
+	let publicTokens =
+		$sessionSettings.publicTokens && $sessionSettings.publicTokens.length > 0
+			? $sessionSettings.publicTokens
+			: undefined;
 	if (publicTokens) {
 		publicTokens = publicTokens.filter((item: any) => !item.isCredit);
 		return publicTokens;
@@ -150,7 +175,10 @@ export const allTokens = derived(sessionSettings, ($sessionSettings: iSessionSet
 	if ($sessionSettings == undefined) {
 		return undefined;
 	}
-	let publicTokens = $sessionSettings.publicTokens && $sessionSettings.publicTokens.length > 0 ? $sessionSettings.publicTokens : undefined;
+	let publicTokens =
+		$sessionSettings.publicTokens && $sessionSettings.publicTokens.length > 0
+			? $sessionSettings.publicTokens
+			: undefined;
 	if (publicTokens) {
 		publicTokens = publicTokens.filter((item: any) => item.network);
 		return publicTokens;
@@ -204,7 +232,12 @@ interface themeData {
 export const themeData: Writable<themeData> = writable({
 	statusBarColor: '#FFFFFF',
 	darkMode: false,
-	defaults: { statusBarColor: '#FFFFFF', statusBarColor_dark: '#000', bgPanelsColor: '#FFFFFF', bgPanelsColor_dark: '#000' }
+	defaults: {
+		statusBarColor: '#FFFFFF',
+		statusBarColor_dark: '#000',
+		bgPanelsColor: '#FFFFFF',
+		bgPanelsColor_dark: '#000'
+	}
 });
 
 class StoreObjectData {
@@ -217,7 +250,11 @@ class StoreObject extends StoreObjectData {
 }
 class MultiStoreObject {
 	store = {} as Writable<any> | undefined; // select existing writable store
-	set: ({ object?: string; key?: string; value: any } | null)[] | undefined | Array<any> | Record<any, any> = [];
+	set:
+		| ({ object?: string; key?: string; value: any } | null)[]
+		| undefined
+		| Array<any>
+		| Record<any, any> = [];
 }
 export class UpdateStore extends StoreObject {
 	update = async () => {
@@ -270,7 +307,11 @@ interface suConfig {
 	replace: boolean; // if true it will replace whole store with new value instead of of looking for matching keys and updating its values
 }
 
-export const storeUpdate = async (store: Writable<any>, updateArray: Array<storeUpdate> | storeUpdate | number | string | undefined, suConfig = { replace: false }) => {
+export const storeUpdate = async (
+	store: Writable<any>,
+	updateArray: Array<storeUpdate> | storeUpdate | number | string | undefined,
+	suConfig = { replace: false }
+) => {
 	store.update((v) => {
 		if (Array.isArray(updateArray) && !suConfig.replace) {
 			for (const object of updateArray) {
@@ -308,7 +349,8 @@ export const storeUpdate = async (store: Writable<any>, updateArray: Array<store
 							} else if (selector.length == 3) {
 								v[selector[0]][selector[1]][selector[2]] = _updateArrayStoreObject[key];
 							} else if (selector.length == 4) {
-								v[selector[0]][selector[1]][selector[2]][selector[3]] = _updateArrayStoreObject[key];
+								v[selector[0]][selector[1]][selector[2]][selector[3]] =
+									_updateArrayStoreObject[key];
 							}
 						}
 					}

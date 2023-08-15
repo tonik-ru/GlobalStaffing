@@ -5,9 +5,17 @@
 	import Data from '$lib/services/utilities/data';
 	import Storage from '$lib/services/utilities/storage';
 	import CompanySwitch from './CompanySwitch.svelte';
-	import { scrollY } from 'svelte-window-stores/viewport';
+	import { scrollY } from '$lib/services/misc/window-stores/viewport';
 	import Hamburger from './Hamburger.svelte';
-	import { device, mobilesearch, src, runA11yKeyup, isProduction, assets, contentTheme } from '$lib/services/utilities/general';
+	import {
+		device,
+		mobilesearch,
+		src,
+		runA11yKeyup,
+		isProduction,
+		assets,
+		contentTheme
+	} from '$lib/services/utilities/general';
 	import Notifications from './Notifications.svelte';
 	import Wizard from '../Payments/Wizard.svelte';
 	import { onDestroy, onMount } from 'svelte';
@@ -38,14 +46,23 @@
 			if (!$route.params[reservedURLParameters.payment_wizard_key]) {
 				openWizard = false;
 			} else if (
-				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay ||
-				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer ||
-				$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw
+				$route.params[reservedURLParameters.payment_wizard_key] ==
+					reservedURLParameters.payment_wizard_value.pay ||
+				$route.params[reservedURLParameters.payment_wizard_key] ==
+					reservedURLParameters.payment_wizard_value.transfer ||
+				$route.params[reservedURLParameters.payment_wizard_key] ==
+					reservedURLParameters.payment_wizard_value.withdraw
 			) {
 				startingType = 0;
-				if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) {
+				if (
+					$route.params[reservedURLParameters.payment_wizard_key] ==
+					reservedURLParameters.payment_wizard_value.pay
+				) {
 					startingType = 1;
-				} else if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw) {
+				} else if (
+					$route.params[reservedURLParameters.payment_wizard_key] ==
+					reservedURLParameters.payment_wizard_value.withdraw
+				) {
 					startingType = 2;
 				}
 				openWizard = true;
@@ -114,21 +131,34 @@
 	afterNavigate(async () => {
 		if (
 			openWizard &&
-			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.pay &&
-			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.transfer &&
-			$route.params[reservedURLParameters.payment_wizard_key] != reservedURLParameters.payment_wizard_value.withdraw
+			$route.params[reservedURLParameters.payment_wizard_key] !=
+				reservedURLParameters.payment_wizard_value.pay &&
+			$route.params[reservedURLParameters.payment_wizard_key] !=
+				reservedURLParameters.payment_wizard_value.transfer &&
+			$route.params[reservedURLParameters.payment_wizard_key] !=
+				reservedURLParameters.payment_wizard_value.withdraw
 		) {
 			openWizard = false;
 		} else if (
-			(!openWizard && $route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) ||
-			$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.transfer ||
-			$route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw
+			(!openWizard &&
+				$route.params[reservedURLParameters.payment_wizard_key] ==
+					reservedURLParameters.payment_wizard_value.pay) ||
+			$route.params[reservedURLParameters.payment_wizard_key] ==
+				reservedURLParameters.payment_wizard_value.transfer ||
+			$route.params[reservedURLParameters.payment_wizard_key] ==
+				reservedURLParameters.payment_wizard_value.withdraw
 		) {
 			openWizard = true;
 			startingType = 0;
-			if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.pay) {
+			if (
+				$route.params[reservedURLParameters.payment_wizard_key] ==
+				reservedURLParameters.payment_wizard_value.pay
+			) {
 				startingType = 1;
-			} else if ($route.params[reservedURLParameters.payment_wizard_key] == reservedURLParameters.payment_wizard_value.withdraw) {
+			} else if (
+				$route.params[reservedURLParameters.payment_wizard_key] ==
+				reservedURLParameters.payment_wizard_value.withdraw
+			) {
 				startingType = 2;
 			}
 		}
@@ -154,7 +184,11 @@
 	};
 </script>
 
-<div id="bbHeader" class="container-fluid p0 w100 {$route.isDashboard && $device.mobile ? 'bbH_dash' : ''}" bind:this={ref}>
+<div
+	id="bbHeader"
+	class="container-fluid p0 w100 {$route.isDashboard && $device.mobile ? 'bbH_dash' : ''}"
+	bind:this={ref}
+>
 	{#if $permissions.isLoggedIn}
 		<Notifications />
 	{/if}
@@ -163,9 +197,20 @@
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
 		{#if !$device.mobile}
-			<header class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c bg-blur {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}" bind:this={refHeader}>
+			<header
+				class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c bg-blur {$scrollY < 90 ||
+				!$device.desktop
+					? 'p-r'
+					: 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}"
+				bind:this={refHeader}
+			>
 				{#if $mobilesearch.search}
-					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
+					<Search
+						autoFocus
+						element={$mobilesearch.searchParent}
+						child={$mobilesearch.searchChild}
+						className="mx-3"
+					/>
 				{:else}
 					<Device type="desktop,tablet">
 						<div class="flex-1 ai-c jc-s d-flex">
@@ -183,32 +228,59 @@
 					</Device>
 					<div class={!wide ? 'container' : 'container-fluid'}>
 						<div class="d-flex jc-s gap-2 p-r">
-							<Hamburger className="flex-shrink-0 align-self-center {wide ? 'ms-2' : ''}" bind:hamburgerActive bind:passFunction />
+							<Hamburger
+								className="flex-shrink-0 align-self-center {wide ? 'ms-2' : ''}"
+								bind:hamburgerActive
+								bind:passFunction
+							/>
 							<Device type="desktop">
 								<div class="bbMenu d-flex gap-4 p-r ai-c">
 									<!-- MENUS-->
 									<a href="/" class:active={$page.url.pathname === '/'}>Dashboard</a>
 									{#if $permissions.activity}
-										<a href="/activity" class:active={$page.url.pathname.includes('/activity')}>Activity</a>
+										<a href="/activity" class:active={$page.url.pathname.includes('/activity')}
+											>Activity</a
+										>
 									{/if}
 
 									{#if $permissions.pay}
-										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp(1)} on:click={() => handleWizardOpen(1)}>Pay</span>
+										<span
+											class="link"
+											role="button"
+											tabindex="0"
+											on:keyup={handleKeyUp(1)}
+											on:click={() => handleWizardOpen(1)}>Pay</span
+										>
 									{/if}
 
 									{#if $permissions.transfer}
-										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp(0)} on:click={() => handleWizardOpen(0)}>Transfer</span>
+										<span
+											class="link"
+											role="button"
+											tabindex="0"
+											on:keyup={handleKeyUp(0)}
+											on:click={() => handleWizardOpen(0)}>Transfer</span
+										>
 									{/if}
 
 									{#if $permissions.invoices}
-										<a href="/invoices" class:active={$page.url.pathname.includes('/invoices')}>Request Payment</a>
+										<a href="/invoices" class:active={$page.url.pathname.includes('/invoices')}
+											>Request Payment</a
+										>
 									{/if}
 
 									<!-- {#if $permissions.NFTView || $permissions.NFTEdit}
 										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp2('/mining')} on:click={() => goto('/mining')}>Mining</span>
 									{/if} -->
 									{#if $permissions.clients || $permissions.compliance || $permissions.NFTView || $permissions.NFTEdit}
-										<span class="link" class:active={$page.url.pathname.includes('/backoffice')} role="button" tabindex="0" on:keyup={handleKeyUp2('/backoffice')} on:click={() => goto('/backoffice')}>
+										<span
+											class="link"
+											class:active={$page.url.pathname.includes('/backoffice')}
+											role="button"
+											tabindex="0"
+											on:keyup={handleKeyUp2('/backoffice')}
+											on:click={() => goto('/backoffice')}
+										>
 											Backoffice
 										</span>
 									{/if}
@@ -266,7 +338,11 @@
 							</Device>
 							<Device type="mobile">
 								<div class="flex-1 ai-c jc-c d-flex" on:keyup on:click={() => goto('/')}>
-									<img class="bbLogo" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt="logo" />
+									<img
+										class="bbLogo"
+										src={`${contentTheme}/${$themeID}/logo-icon.svg`}
+										alt="logo"
+									/>
 								</div>
 							</Device>
 							<Device type="desktop,tablet">
@@ -289,7 +365,11 @@
 		{:else}
 			<div class="hdr_ham_title w100 d-flex ai-c jc-c p-r">
 				<div class="p-a l-l hdr_ham_tb d-flex ai-c jc-c">
-					<Hamburger className="flex-shrink-0 align-self-center z5" bind:hamburgerActive bind:passFunction />
+					<Hamburger
+						className="flex-shrink-0 align-self-center z5"
+						bind:hamburgerActive
+						bind:passFunction
+					/>
 				</div>
 				<div class="pageName t-6 fs110 d-flex ai-c jc-c">{$page.data.title}</div>
 				{#if $route.isDashboard}

@@ -285,7 +285,7 @@
 							{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
 								{#if $HelpdeskInterface.objects.zammadTicketData !== undefined && !$HelpdeskInterface.objects.zammadTicketData.hideReply}
 									<SectionReveal bind:reveal={showReplyForm} text="Add Reply">
-										<div class="d-flex flex-row gap-2 flex-wrap mt-3" transition:fade|local>
+										<div class="d-flex flex-row gap-2 flex-wrap mt-3" transition:fade>
 											{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
 												<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} required label="Write your reply" className="w100" />
 												<span class="flex-break" />
@@ -484,7 +484,7 @@
 
 									{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
 										<SectionReveal bind:reveal={showReplyForm} text="Add Reply">
-											<div class="d-flex flex-row gap-2 flex-wrap mt-3" transition:fade|local>
+											<div class="d-flex flex-row gap-2 flex-wrap mt-3" transition:fade>
 												{#if $HelpdeskInterface.objects.ticket.statusName.toString().toLowerCase() != 'resolved'}
 													<TextArea bind:value={$HelpdeskInterface.ticket.notes[0].note} required label="Write your reply" className="w100" />
 													<span class="flex-break" />

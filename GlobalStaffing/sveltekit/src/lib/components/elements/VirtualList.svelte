@@ -1,7 +1,7 @@
 <svelte:options accessors />
 
 <script lang="ts">
-	import { viewportSize } from 'svelte-window-stores/viewport';
+	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { onMount, tick, createEventDispatcher, onDestroy } from 'svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);

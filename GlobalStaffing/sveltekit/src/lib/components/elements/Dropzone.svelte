@@ -150,7 +150,7 @@
 	</ol>
 {/if}
 {#if flashRejectedFiles}
-	<span transition:scale|local={{ start: 0.8, duration: 300, opacity: 0 }} class="db bg-danger bg-danger-text br-100 p-2 text-center">
+	<span transition:scale={{ start: 0.8, duration: 300, opacity: 0 }} class="db bg-danger bg-danger-text br-100 p-2 text-center">
 		{rejectedFiles.length + rejectedDueExisting} file{rejectedFiles.length > 1 ? 's' : ''} rejected
 	</span>
 {/if}

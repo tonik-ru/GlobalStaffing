@@ -1,7 +1,13 @@
 import { writable, get } from 'svelte/store';
 import fetch, { fetchCache } from '$lib/services/utilities/fetch';
 import Storage from '$lib/services/utilities/storage';
-import { UpdateStore, themeID, storeUpdate, userAccounts } from '$lib/services/utilities/stores';
+import {
+	UpdateStore,
+	themeID,
+	storeUpdate,
+	userAccounts,
+	captchaKey
+} from '$lib/services/utilities/stores';
 import { collectFingerprint } from '$lib/services/utilities/fingerprint';
 import fullPageLoader from '$lib/components/loaders/FullpageLoader';
 // import topPageLoader from '../loaders/topPageLoader';
@@ -62,7 +68,9 @@ type userLogoffConfig = {
 	allowPublic?: boolean;
 };
 
-export const userLogoff = async (config: userLogoffConfig = { auto: false, refresh: true, force: false, allowPublic: true }) => {
+export const userLogoff = async (
+	config: userLogoffConfig = { auto: false, refresh: true, force: false, allowPublic: true }
+) => {
 	const url = location.pathname;
 	const _page = get(page);
 	const _route = get(route);
@@ -98,7 +106,10 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	if (config.refresh) {
 		if (config.auto) {
 			const locationStore = location.href;
-			if (!_page || (_page && _page.route && _page.route.id && _page.route.id.indexOf('(public)') < 0)) {
+			if (
+				!_page ||
+				(_page && _page.route && _page.route.id && _page.route.id.indexOf('(public)') < 0)
+			) {
 				storage.setCookie('ral', locationStore, config.auto === 'expired' ? 0.05 : 0.003);
 			}
 			if (config.auto === 'expired') {
@@ -149,6 +160,14 @@ export const handleInvite = async (type: string) => {
 };
 
 export const runCaptcha = async () => {
+	let _captchaKey = get(captchaKey);
+	if (!_captchaKey) {
+		const response = await fetch.POSTJSON('getCaptchaKey', {});
+		if (response.ok) {
+			let res = await response.json();
+			_captchaKey = res;
+		}
+	}
 	fullPageLoader(true);
 	const recaptcha = await load('6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr');
 	const token = await recaptcha.execute('login');
@@ -196,7 +215,11 @@ export const loadState = async (state: any) => {
 			loginState('login');
 			removeURLQuery('temp');
 		}
-	} else if (state && state.params && (state.params.reset2fa !== undefined || state.params.resetq !== undefined)) {
+	} else if (
+		state &&
+		state.params &&
+		(state.params.reset2fa !== undefined || state.params.resetq !== undefined)
+	) {
 		// RESET 2FA BY LINK
 		if (account.isLoggedIn) {
 			const _Login = new Login();
@@ -334,9 +357,12 @@ export class Register {
 				_RegisterInterface.states.activeStep = 'user';
 
 				/* prefill fields if available (invite) */
-				if (_RegisterInterface.objects.registerObj['emailAddress']) this.email = _RegisterInterface.objects.registerObj['emailAddress'];
-				if (_RegisterInterface.objects.registerObj['firstName']) this.fName = _RegisterInterface.objects.registerObj['firstName'];
-				if (_RegisterInterface.objects.registerObj['lastName']) this.lName = _RegisterInterface.objects.registerObj['lastName'];
+				if (_RegisterInterface.objects.registerObj['emailAddress'])
+					this.email = _RegisterInterface.objects.registerObj['emailAddress'];
+				if (_RegisterInterface.objects.registerObj['firstName'])
+					this.fName = _RegisterInterface.objects.registerObj['firstName'];
+				if (_RegisterInterface.objects.registerObj['lastName'])
+					this.lName = _RegisterInterface.objects.registerObj['lastName'];
 			}
 
 			// VERIFIED REGISTER FORM
@@ -410,7 +436,12 @@ export class Register {
 		if (regParent) regParent.scrollIntoView({ behavior: 'smooth' });
 		const _RegisterInterface = get(RegisterInterface);
 
-		if (!_RegisterInterface.states.activeStep && !_RegisterInterface.states.regCompleted && !_RegisterInterface.states.registerForm && !_RegisterInterface.states.terms) {
+		if (
+			!_RegisterInterface.states.activeStep &&
+			!_RegisterInterface.states.regCompleted &&
+			!_RegisterInterface.states.registerForm &&
+			!_RegisterInterface.states.terms
+		) {
 			_RegisterInterface.states.terms = true;
 		}
 
@@ -643,7 +674,10 @@ export class Login {
 			// 2FA
 			if (_LoginInterface.objects.loginObj.status == 20) {
 				loginScreen('login');
-				if (_LoginInterface.objects.loginObj.data && _LoginInterface.objects.loginObj.data.entryKey) {
+				if (
+					_LoginInterface.objects.loginObj.data &&
+					_LoginInterface.objects.loginObj.data.entryKey
+				) {
 					// add this when done testin:  && !loginObj.data.exists
 					loginState('create2fa');
 				} else {
@@ -676,7 +710,11 @@ export class Login {
 			}
 
 			// TEMP PASS PASSWORD PASSED, NEEDS AUTHENTICATION
-			if (this.tempPass && _LoginInterface.objects.loginObj.authentication && !_LoginInterface.objects.loginObj.authentication.success) {
+			if (
+				this.tempPass &&
+				_LoginInterface.objects.loginObj.authentication &&
+				!_LoginInterface.objects.loginObj.authentication.success
+			) {
 				if (_LoginInterface.objects.loginObj.authentication.sms) {
 					loginState('tempPassConfirm');
 					return;
@@ -721,13 +759,20 @@ export class Login {
 			LoginInterface.update((value) => (value = _LoginInterface));
 		} else {
 			const err = (_LoginInterface.objects.error = await res.json());
-			if (err && err.errors && Array.isArray(err.errors) && err.errors[0] && err.errors[0].ID === 'info') {
+			if (
+				err &&
+				err.errors &&
+				Array.isArray(err.errors) &&
+				err.errors[0] &&
+				err.errors[0].ID === 'info'
+			) {
 				// handle password reset code sent to user // else show error normally
 				if (_LoginInterface.states.reset) {
 					modal.modalProps = { message: true };
 					modal.modalOpen = true;
 					modal.modalTitle = 'Password Reset Code Sent';
-					modal.modalHTML = 'If you have entered a <b>valid email address</b>, check your inbox for a reset code link.';
+					modal.modalHTML =
+						'If you have entered a <b>valid email address</b>, check your inbox for a reset code link.';
 					modal.create();
 				}
 			}
@@ -880,7 +925,12 @@ export class Login {
 		this.passObj['a2'] = this.a2;
 		this.passObj['a3'] = this.a3;
 		await this.userLogin(this.passObj);
-		delete this.passObj['q1'], this.passObj['q2'], this.passObj['q3'], this.passObj['a1'], this.passObj['a2'], this.passObj['a3'];
+		delete this.passObj['q1'],
+			this.passObj['q2'],
+			this.passObj['q3'],
+			this.passObj['a1'],
+			this.passObj['a2'],
+			this.passObj['a3'];
 	};
 
 	requestPassResetCode = async () => {
@@ -958,19 +1008,41 @@ export class KYC {
 
 		// upload business documents before submitting kyc form if business kyc
 		if (_KYCInterface.objects.businessDocuments || _KYCInterface.objects.EINDocument) {
-			if (_KYCInterface.objects.businessDocuments && _KYCInterface.objects.businessDocuments.accepted && _KYCInterface.objects.businessDocuments.accepted.FILES) {
-				for (let i = 0; i < _KYCInterface.objects.businessDocuments.accepted.FILES.event.target.files.length; i++) {
+			if (
+				_KYCInterface.objects.businessDocuments &&
+				_KYCInterface.objects.businessDocuments.accepted &&
+				_KYCInterface.objects.businessDocuments.accepted.FILES
+			) {
+				for (
+					let i = 0;
+					i < _KYCInterface.objects.businessDocuments.accepted.FILES.event.target.files.length;
+					i++
+				) {
 					const data: any = await new FormData();
-					data.append('file', _KYCInterface.objects.businessDocuments.accepted.FILES.event.target.files[i]);
+					data.append(
+						'file',
+						_KYCInterface.objects.businessDocuments.accepted.FILES.event.target.files[i]
+					);
 					data.append('type', '5');
 					const upload = await fetch.POSTFILE('SaveKYCdoc', data);
 				}
 			}
 
-			if (_KYCInterface.objects.EINDocument && _KYCInterface.objects.EINDocument.accepted && _KYCInterface.objects.EINDocument.accepted.FILES) {
-				for (let i = 0; i < _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files.length; i++) {
+			if (
+				_KYCInterface.objects.EINDocument &&
+				_KYCInterface.objects.EINDocument.accepted &&
+				_KYCInterface.objects.EINDocument.accepted.FILES
+			) {
+				for (
+					let i = 0;
+					i < _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files.length;
+					i++
+				) {
 					const data: any = await new FormData();
-					data.append('file', _KYCInterface.objects.EINDocument.accepted.FILES.event.target.files[i]);
+					data.append(
+						'file',
+						_KYCInterface.objects.EINDocument.accepted.FILES.event.target.files[i]
+					);
 					data.append('type', '4');
 					const upload = await fetch.POSTFILE('SaveKYCdoc', data);
 				}
@@ -987,7 +1059,11 @@ export class KYC {
 				_KYCInterface.objects.kycDataNew = this.kycObj['data'];
 			}
 
-			if (_KYCInterface.objects.kycData && _KYCInterface.objects.kycData.sumSubToken && _KYCInterface.objects.kycData.kycMode == 'user') {
+			if (
+				_KYCInterface.objects.kycData &&
+				_KYCInterface.objects.kycData.sumSubToken &&
+				_KYCInterface.objects.kycData.kycMode == 'user'
+			) {
 				this.wizardStep(2);
 			}
 
@@ -1201,9 +1277,17 @@ export class KYC {
 			rejected: undefined
 		};
 
-		if (type == 5 && _KYCInterface.objects.businessDocuments && _KYCInterface.objects.businessDocuments.accepted) {
+		if (
+			type == 5 &&
+			_KYCInterface.objects.businessDocuments &&
+			_KYCInterface.objects.businessDocuments.accepted
+		) {
 			files.accepted = _KYCInterface.objects.businessDocuments.accepted;
-		} else if (type == 4 && _KYCInterface.objects.EINDocument && _KYCInterface.objects.EINDocument.accepted) {
+		} else if (
+			type == 4 &&
+			_KYCInterface.objects.EINDocument &&
+			_KYCInterface.objects.EINDocument.accepted
+		) {
 			files.accepted = _KYCInterface.objects.EINDocument.accepted;
 		}
 
@@ -1240,7 +1324,8 @@ export class KYC {
 
 	handleRemoveFile = (index: number, type: number) => {
 		const _KYCInterface = get(KYCInterface);
-		const files = type == 5 ? _KYCInterface.objects.businessDocuments : _KYCInterface.objects.EINDocument;
+		const files =
+			type == 5 ? _KYCInterface.objects.businessDocuments : _KYCInterface.objects.EINDocument;
 
 		files.accepted.splice(index, 1);
 		files.accepted = [...files.accepted];

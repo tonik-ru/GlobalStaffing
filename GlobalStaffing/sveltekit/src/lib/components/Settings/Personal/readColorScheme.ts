@@ -1,6 +1,6 @@
 import { get } from 'svelte/store';
 import Storage from '$lib/services/utilities/storage';
-import { ColorScheme, prefersColorScheme } from 'svelte-window-stores/appearance';
+import { ColorScheme, prefersColorScheme } from '$lib/services/misc/window-stores/appearance';
 import { themeData, storeUpdate } from '$lib/services/utilities/stores';
 import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 

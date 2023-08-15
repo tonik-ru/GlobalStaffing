@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, Grid, SvgIcon, Context, Modal, Tabs, EachBlock } from '$lib/services/elements';
 	import { onDestroy, onMount, tick } from 'svelte';
-	import type { ComponentType, SvelteComponentTyped } from 'svelte';
+	import type { ComponentType, SvelteComponent } from 'svelte';
 	import Format, { FormatString } from '$lib/services/utilities/format';
 	import ActivityLoader from '../../loaders/ActivityLoader.svelte';
 	import { ReportsFactory, type passBuild } from '../../Reports/services';
