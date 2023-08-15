@@ -164,7 +164,7 @@ export const runCaptcha = async () => {
 	if (!_captchaKey) {
 		const response = await fetch.POSTJSON('getCaptchaKey', {});
 		if (response.ok) {
-			let res = await response.json();
+			let res = await response.text();
 			_captchaKey = res;
 		}
 	}
