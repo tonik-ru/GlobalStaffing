@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
-	import { Input, ModalHandler, SvgIcon, Countdown } from '$lib/services/elements';
+	import { Input, ModalHandler, Button, Countdown } from '$lib/services/elements';
 	import Storage from '$lib/services/utilities/storage';
 	import { Regex } from '$lib/services/utilities/regex';
 	const dispatch = createEventDispatcher();
@@ -48,6 +48,15 @@
 	const rejectAgreement = () => {
 		userAgreement = true;
 		storage.deleteCookie('fiatBankAgreement');
+	};
+
+	const browserClipboardReadSupport =
+		navigator && navigator.clipboard && navigator.clipboard.read !== undefined ? true : false;
+	const autoClipboardFAGrab = async () => {
+		const clipboardContents = await navigator.clipboard.readText();
+		if (clipboardContents && clipboardContents.length === 6) {
+			authentication.twoFA = clipboardContents;
+		}
 	};
 
 	onMount(() => {
@@ -205,36 +214,48 @@
 			{/if}
 
 			{#if data.twoFA}
-				<div class="p-r mx-auto mb-2 w100 maxW70">
-					<Input
-						minLength="6"
-						maxLength="6"
-						type="search"
-						inputmode="numeric"
-						preventPattern={Regex.twoFa()}
-						rejectPattern={Regex.twoFa()}
-						required="silent"
-						nativeAutocomplete={false}
-						placeholder="2FA Code"
-						name="2fa"
-						bind:value={authentication.twoFA}
-						componentClass=" s__2 mx-auto w100 text-center border-round"
-					/>
-					<div class="p-a l-r" style="top:2px;">
-						<Countdown
-							isClock
-							restartOnReachEnd
-							devideFactor={2}
-							pulse={4}
-							pause={pauseCountDowns}
-							timeBasedClass={{ timeleft: 3, class: 'danger' }}
-							tiny
-							reverse
-							style="width:25px;"
-							className="p-2 m-0 text-muted-light"
-							on:done={() => (authentication.twoFA = '')}
+				<div class="mx-auto mb-2 w100 maxW70 d-flex ai-c">
+					<div class="p-r">
+						<Input
+							minLength="6"
+							maxLength="6"
+							type="search"
+							inputmode="numeric"
+							preventPattern={Regex.twoFa()}
+							rejectPattern={Regex.twoFa()}
+							required="silent"
+							nativeAutocomplete={false}
+							placeholder="2FA Code"
+							name="2fa"
+							bind:value={authentication.twoFA}
+							componentClass=" s__2 mx-auto w100 text-center border-round"
 						/>
+						<div class="p-a l-r" style="top:5px;">
+							<Countdown
+								isClock
+								restartOnReachEnd
+								devideFactor={2}
+								pulse={4}
+								pause={pauseCountDowns}
+								timeBasedClass={{ timeleft: 3, class: 'danger' }}
+								tiny
+								reverse
+								style="width:25px;"
+								className="p-2 m-0 text-muted-light"
+								on:done={() => (authentication.twoFA = '')}
+							/>
+						</div>
 					</div>
+					{#if browserClipboardReadSupport}
+						<Button
+							size="xl"
+							className=""
+							icon="clipboard"
+							kind="white"
+							onClick={autoClipboardFAGrab}
+							data-tip="Paste from clipboard"
+						/>
+					{/if}
 				</div>
 			{/if}
 
