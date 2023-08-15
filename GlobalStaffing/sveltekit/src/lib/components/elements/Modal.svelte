@@ -547,7 +547,7 @@
 		{#if open}
 			<div
 				{id}
-				in:fade={{ duration: 80 }}
+				in:fade|global={{ duration: 80 }}
 				class="bbModal {fullSize ? 'full' : ''} kind-{kind}"
 				bind:this={ref}
 				data-count={modals}
@@ -558,7 +558,7 @@
 				{#if $device.desktop || (!$device.desktop && !fullSize)}
 					<div
 						class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}"
-						in:animateBG
+						in:animateBG|global
 					/>
 				{/if}
 				{#if allowTopClose && fullSize && $device.desktop}
@@ -592,7 +592,7 @@
 					style="width:100vw; max-width:{width}px;"
 				>
 					<div
-						in:animate
+						in:animate|global
 						bind:this={refBox}
 						class="OBox d-flex {$device.desktop
 							? 'flex-row flex-wrap flex-dc'
@@ -695,7 +695,7 @@
 								class:pt0={(title || icon) && !fullSize}
 								class:mt-4={fullSize && !hideSubTitle && (title || $$slots.subtitle)}
 								class:bg-white={look == 'crystal'}
-								in:animateContent
+								in:animateContent|global
 								bind:offsetHeight={obContentHeight}
 							>
 								<div class="w100" data-routify-scroll="lock">
@@ -715,7 +715,7 @@
 						{/if}
 						<!-- OB FOOT -->
 						<div
-							in:animateContent
+							in:animateContent|global
 							class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize
 								? 'gap-2'
 								: 'gap-1'} {fullSize && !$device.desktop
