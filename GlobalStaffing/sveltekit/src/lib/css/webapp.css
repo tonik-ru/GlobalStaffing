@@ -1383,6 +1383,10 @@ body .AlignCenter,
 	width: var(--control-size-md);
 	height: var(--control-size-md);
 }
+.btn-circle.xs {
+	width: var(--control-size-xs);
+	height: var(--control-size-xs);
+}
 .btn-circle.sm {
 	width: var(--control-size-sm);
 	height: var(--control-size-sm);
