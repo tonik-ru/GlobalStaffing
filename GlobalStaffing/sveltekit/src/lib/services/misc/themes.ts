@@ -12,14 +12,14 @@
 // 	'www.coretechminingapp.com': 9
 // };
 export const themeIDs = {
-	1: { domain: 'account.chimpion.io', name: 'BBA Technology' },
-	2: { domain: 'www.globaltest.com', name: 'Global Staffing' },
-	5: { domain: 'admin.wattumone.com', name: 'Mining One' },
-	6: { domain: 'www.ezblockchainapp.com', name: 'EZ Blockchain' },
-	7: { domain: 'www.adblockchainaccount.com', name: 'ADBlockchain Bank' },
-	8: { domain: 'www.hashswaps.com', name: 'Hashswaps' },
-	9: { domain: 'www.coretechminingapp.com', name: 'Coretech Mining' },
-	10: { domain: 'dashboard.mintingdome.com', name: 'Minting Dome' }
+	1: { domain: 'account.chimpion.io', name: 'BBA Technology', api: 'api.chimpion.io' },
+	2: { domain: 'portal.globalstaffing.io', name: 'Global Staffing', api: 'api.globalstaffing.io' },
+	5: { domain: 'admin.wattumone.com', name: 'Mining One', api: 'api.wattumone.com' },
+	6: { domain: 'www.ezblockchainapp.com', name: 'EZ Blockchain', api: 'api.ezblockchainapp.com' },
+	7: { domain: 'www.adblockchainaccount.com', name: 'ADBlockchain Bank', api: 'api.adblockchainaccount.com' },
+	8: { domain: 'www.hashswaps.com', name: 'Hashswaps', api: 'api.hashswaps.com' },
+	9: { domain: 'www.coretechminingapp.com', name: 'Coretech Mining', api: 'api.coretechminingapp.com' },
+	10: { domain: 'dashboard.mintingdome.com', name: 'Minting Dome', api: 'api.mintingdome.com' }
 };
 
 export let themeBuildProcess = (appVersionND?) => {

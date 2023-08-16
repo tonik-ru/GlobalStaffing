@@ -1,7 +1,12 @@
 import { isProduction, isServerMode } from './general';
 import { goto } from '$app/navigation';
+import { themeData } from './stores';
+import { get } from 'svelte/store';
 
-export const LOCATION_API = isProduction && !isServerMode ? '/v1' : isServerMode ? 'https://localhost:44339' : 'https://www.globaltest.com/v1';
+const _themeData = get(themeData);
+console.log(_themeData);
+
+export const LOCATION_API = isProduction && !isServerMode ? `${_themeData}/v1` : isServerMode ? 'https://localhost:44339' : 'https://www.globaltest.com/v1';
 export const LOCALHOST = 'http://localhost:5555';
 export const LOCATION_ORIGIN = typeof location !== 'undefined' ? location.origin : '';
 

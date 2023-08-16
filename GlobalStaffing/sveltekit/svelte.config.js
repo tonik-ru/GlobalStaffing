@@ -1,5 +1,6 @@
-import adapter from '@sveltejs/adapter-static';
+// import adapter from '@sveltejs/adapter-static';
 // import adapter from '@sveltejs/adapter-auto';
+import adapter from '@sveltejs/adapter-cloudflare';
 import { vitePreprocess } from '@sveltejs/kit/vite';
 
 /** @type {import('@sveltejs/kit').Config} */
@@ -11,10 +12,17 @@ const config = {
 	// 	sourceMap: true
 	// }),
 	kit: {
+		// adapter: adapter({
+		// 	fallback: 'index.html', // SET TO INDEX.HTML for SW old cache reasons, add default document type index.html in IIS to run locally!
+		// 	pages: 'build',
+		// 	assets: 'build'
+		// }),
 		adapter: adapter({
-			fallback: 'index.html', // SET TO INDEX.HTML for SW old cache reasons, add default document type index.html in IIS to run locally!
-			pages: 'build',
-			assets: 'build'
+			// See below for an explanation of these options
+			routes: {
+				include: ['/*'],
+				exclude: ['<all>']
+			}
 		}),
 		// adapter: adapter(),
 		prerender: { entries: [] }

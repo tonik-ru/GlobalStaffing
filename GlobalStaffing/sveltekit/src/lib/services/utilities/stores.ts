@@ -198,10 +198,17 @@ interface themeDataDefaults {
 	bgPanelsColor: string;
 	bgPanelsColor_dark: string;
 }
+interface themeDataDoamin {
+	domain: string;
+	name: string;
+	id: number;
+	api: string;
+}
 interface themeData {
 	statusBarColor: string;
 	darkMode: boolean;
 	defaults: themeDataDefaults;
+	domain: themeDataDoamin;
 }
 export const themeData: Writable<themeData> = writable({
 	statusBarColor: '#FFFFFF',
@@ -211,6 +218,12 @@ export const themeData: Writable<themeData> = writable({
 		statusBarColor_dark: '#000',
 		bgPanelsColor: '#FFFFFF',
 		bgPanelsColor_dark: '#000'
+	},
+	domain: {
+		domain: '',
+		name: '',
+		id: 0,
+		api: ''
 	}
 });
 

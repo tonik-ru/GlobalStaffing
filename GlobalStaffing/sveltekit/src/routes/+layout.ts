@@ -106,10 +106,18 @@ export const load = async ({ params }) => {
 	const tID = get(themeID);
 	// tID = $themeID;
 	const themeSettings: Theme = new Theme(tID);
+	const _themeID = get(themeID);
+	const _themeName = themeIDs[_themeID]?.name ? themeIDs[_themeID].name : '';
+	const _themeDomain = themeIDs[_themeID]?.domain ? themeIDs[_themeID].domain : '';
+	const _themeAPI = themeIDs[_themeID]?.api ? themeIDs[_themeID].api : '';
 	// webName = themeSettings.themeName;
 	themeData.update((value) => {
 		value.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
 		value.defaults.statusBarColor = themeSettings.statusBarColor;
+		value.domain.domain = _themeDomain;
+		value.domain.name = _themeName;
+		value.domain.id = _themeID;
+		value.domain.api = _themeAPI;
 		return value;
 	});
 	// $themeData.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
