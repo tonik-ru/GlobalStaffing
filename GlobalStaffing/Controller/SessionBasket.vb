@@ -4186,6 +4186,8 @@ Public Class SessionBasket
 
     Public Shared ReadOnly Property SendWyreCountries() As List(Of DataItem)
         Get
+            Return New List(Of DataItem)()
+
             Dim key As String = "SendWyreCountries"
             Dim output As List(Of DataItem)
 
