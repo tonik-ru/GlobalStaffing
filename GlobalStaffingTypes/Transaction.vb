@@ -107,7 +107,7 @@
             Return _id
         End Get
         Set(value As Integer)
-            If _id > 0 Then
+            If _id > 0 AndAlso _id <> value Then
                 Throw New Exception("ID of " & _id & " cannot be changed to " & value)
             Else
                 _id = value
