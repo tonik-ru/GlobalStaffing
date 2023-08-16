@@ -1,4 +1,6 @@
-﻿Imports GlobalStaffing.DbAccess
+﻿Option Strict On
+Imports GlobalStaffing.DbAccess
+Imports GlobalStaffingCrypto.Core
 Imports Soss.Client
 Imports System.CodeDom
 Imports System.Data.SqlClient
@@ -10,12 +12,7 @@ Namespace Biz.Services
     Public Class TransactionsService
         Inherits BaseService
 
-        Public Shared ReadOnly Property latestTransactionIDKey
-            Get
-                Return "LatestTransactionID"
-            End Get
-        End Property
-
+        Const latestTransactionIDKey As String = "LatestTransactionID"
 
         Public Async Function GetTransactionById(id As Integer, customerId As Integer) As Task(Of Transaction)
             Dim pl = ParametersList.Create("id", id).Add("customerID", customerId).Add("type", -1)
@@ -27,29 +24,25 @@ Namespace Biz.Services
         Private Shared cacheLock As New SemaphoreSlim(1, 1)
 
         Private Async Function UpdateTransactionIDAsync(dt As DataTable) As Task
-            Await cacheLock.WaitAsync().ConfigureAwait(False)
-            Try
-                Dim lID = If(cache.Retrieve(latestTransactionIDKey, False), 0)
-                Dim nID = CInt(dt.Rows(0)("id"))
-                If nID > CInt(lID) Then
-                    cache.Insert(latestTransactionIDKey, nID, New CreatePolicy(TimeSpan.FromDays(1)), True, False)
-                End If
-            Finally
-                cacheLock.Release()
-            End Try
+            Using Await cacheLock.UseWaitAsync().ConfigureAwait(False)
+                UpdateTransactionIDImp(dt)
+            End Using
         End Function
+
         Private Sub UpdateTransactionID(dt As DataTable)
-            cacheLock.Wait()
-            Try
-                Dim lID = If(cache.Retrieve(latestTransactionIDKey, False), 0)
-                Dim nID = CInt(dt.Rows(0)("id"))
-                If nID > CInt(lID) Then
-                    cache.Insert(latestTransactionIDKey, nID, New CreatePolicy(TimeSpan.FromDays(1)), True, False)
-                End If
-            Finally
-                cacheLock.Release()
-            End Try
+            Using cacheLock.UseWait()
+                UpdateTransactionIDImp(dt)
+            End Using
         End Sub
+
+        Private Sub UpdateTransactionIDImp(dt As DataTable)
+            Dim lID = If(cache.Retrieve(latestTransactionIDKey, False), 0)
+            Dim nID = CInt(dt.Rows(0)("id"))
+            If nID > CInt(lID) Then
+                cache.Insert(latestTransactionIDKey, nID, New CreatePolicy(TimeSpan.FromDays(1)), True, False)
+            End If
+        End Sub
+
         Public Async Function SaveTransactionDTAsync(pList As IEnumerable(Of SqlParameter), Optional IgnoreHackCheck As Boolean = True) As Task(Of DataTable)
             Return Await SaveTransactionDTAsync(Nothing, pList, IgnoreHackCheck).ConfigureAwait(False)
         End Function
@@ -60,7 +53,7 @@ Namespace Biz.Services
             End If
             Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             Dim paramID = pList.FirstOrDefault(Function(x) {"id", "@id"}.Contains(x.ParameterName.ToLower()))
-            If dt.Rows.Count > 0 AndAlso (paramID Is Nothing OrElse paramID.Value <= 0) Then
+            If dt.Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
                 Await UpdateTransactionIDAsync(dt).ConfigureAwait(False)
             End If
             If T IsNot Nothing Then
@@ -72,13 +65,14 @@ Namespace Biz.Services
         Public Function SaveTransactionDT(pList As IEnumerable(Of SqlParameter), Optional IgnoreHackCheck As Boolean = True) As DataTable
             Return SaveTransactionDT(Nothing, pList, IgnoreHackCheck)
         End Function
+
         Public Function SaveTransactionDT(T As Transaction, pList As IEnumerable(Of SqlParameter), Optional IgnoreHackCheck As Boolean = True) As DataTable
             If Not IgnoreHackCheck Then
                 DB.HackSafe(pList.ToArray())
             End If
             Dim dt = DB.ExecuteDTV2(CN, "spSaveTransaction", pList.ToArray())
             Dim paramID = pList.FirstOrDefault(Function(x) {"id", "@id"}.Contains(x.ParameterName.ToLower()))
-            If dt.Rows.Count > 0 AndAlso (paramID Is Nothing OrElse paramID.Value <= 0) Then
+            If dt.Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
                 UpdateTransactionID(dt)
             End If
             If T IsNot Nothing Then
@@ -90,7 +84,7 @@ Namespace Biz.Services
         Public ReadOnly Property LatestTransactionID As Integer
             Get
                 Dim lID = If(cache.Retrieve(latestTransactionIDKey, False), 0)
-                Return lID
+                Return CInt(lID)
             End Get
         End Property
 
