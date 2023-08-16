@@ -75,7 +75,9 @@
         If sendTxDate < #1/1/2000# Then
             sendTxDate = createDate
         End If
-        ActiveTransactions = 0 'Common.ConvertInteger(R("activeTransactions"))
+        If R.Table.Columns.Contains("activeTransactions") Then
+            ActiveTransactions = 0 'Common.ConvertInteger(R("activeTransactions"))
+        End If
         'inv = Nothing
         'If externalPrivateInvoiceID > 0 AndAlso CN IsNot Nothing Then
         '    inv = New GlobalStaffing.InvoiceBase()

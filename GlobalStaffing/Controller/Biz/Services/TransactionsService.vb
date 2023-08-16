@@ -56,9 +56,9 @@ Namespace Biz.Services
             If dt.Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
                 Await UpdateTransactionIDAsync(dt).ConfigureAwait(False)
             End If
-            'If T IsNot Nothing Then
-            '    T.Update(dt.Rows(0))
-            'End If
+            If T IsNot Nothing Then
+                T.Update(dt.Rows(0))
+            End If
             Return dt
         End Function
 
@@ -75,9 +75,9 @@ Namespace Biz.Services
             If dt.Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
                 UpdateTransactionID(dt)
             End If
-            'If T IsNot Nothing Then
-            '    T.Update(dt.Rows(0))
-            'End If
+            If T IsNot Nothing Then
+                T.Update(dt.Rows(0))
+            End If
             Return dt
         End Function
 
