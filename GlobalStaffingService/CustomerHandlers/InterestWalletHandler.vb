@@ -686,7 +686,7 @@ Public Class InterestWalletHandler
                         Dim BB As New BBTransactionProcessor(Me.Customer.themeURL, T.ParentTransaction, reserveID, address, FiatCode, T.amount)
                         Dim status = Await BB.Process().ConfigureAwait(False)
                         If status = eTransactionStatus.Cancelled Then
-                            Await CancelTransactionWithError(T, A, Nothing, "Cancelled on bb processing").ConfigureAwait(False)
+                            Await CancelTransactionWithError(T, A, Nothing, "Cancelled on bb processing" & If(String.IsNullOrWhiteSpace(BB.LastError), $": {BB.LastError}", "")).ConfigureAwait(False)
                             Return
                         ElseIf status = eTransactionStatus.Complete Then
                             Dim pList As New List(Of SqlParameter)

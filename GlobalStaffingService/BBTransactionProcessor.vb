@@ -28,6 +28,12 @@ Public Class BBTransactionProcessor
     Protected themeURL As String
     Protected gasSpeed As String
     Protected fromCoin As CryptoCoin
+    Private innerLastError As String
+    Public ReadOnly Property LastError As String
+        Get
+            Return innerLastError
+        End Get
+    End Property
 
     Public Sub New(ThemeURL As String, T As Transaction, reserveID As Integer, toAddress As String, FiatCode As String, Optional amount As Decimal = 0, Optional finalDestination As Boolean = True)
         Me.themeURL = ThemeURL
@@ -210,6 +216,7 @@ Public Class BBTransactionProcessor
 
                 Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, app.bbWallet, app.bbSecretKey, Nothing, app.bbSecretKeyID, Nothing, HandlerBase.bbWalletAddress, bbCoin, amountBB * CDec(Math.Pow(10, bbCoin.Decimals)), "fastest", Nothing, False).ConfigureAwait(False)
                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                    innerLastError = If(te?.LastError?.Message, "Unexpected error")
                     Return eTransactionStatus.Cancelled
                 End If
                 Await AccountingTakeBB().ConfigureAwait(False)
@@ -346,14 +353,7 @@ Public Class BBTransactionProcessor
                                 Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, app.bankID, app.SecretKey, app.SignerKey, app.secretKeyID, app.signerKeyID, RT.toWallet, rCoin, RT.amount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                     Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
-                                    If te?.LastError IsNot Nothing Then
-                                        pList.Clear()
-                                        pList.Add(New SqlParameter("@id", T.id))
-                                        pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                                        pList.Add(New SqlParameter("@lastError", te.LastError.ToString()))
-                                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
-                                    End If
+                                    innerLastError = If(te?.LastError?.Message, "Unexpected error")
                                     Return eTransactionStatus.Cancelled
                                 End If
                                 Await AccountingTakeReserve().ConfigureAwait(False)
@@ -395,14 +395,7 @@ Public Class BBTransactionProcessor
                                 Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, amount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False, False, "reserveWithdrawal" & T.id.ToString).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                     Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
-                                    If te?.LastError IsNot Nothing Then
-                                        pList.Clear()
-                                        pList.Add(New SqlParameter("@id", T.id))
-                                        pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                                        pList.Add(New SqlParameter("@lastError", te.LastError.Message))
-                                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
-                                    End If
+                                    innerLastError = If(te?.LastError?.Message, "Unexpected error")
                                     Return eTransactionStatus.Cancelled
                                 End If
                                 Await AccountingTakeReserve().ConfigureAwait(False)
@@ -512,40 +505,36 @@ Public Class BBTransactionProcessor
 
                                     Return eTransactionStatus.Complete
                                 End If
-                            Return eTransactionStatus.Processing
-                        End If
-                    ElseIf Status = eTransactionStatus.Cancelled Then
-                        Dim lastErr = "Reserve transaction was failed"
-                        Try
-                            Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
-                        Catch ex As Exception
-                            If ex.ToString.IndexOf("Transaction stuck id") < 0 Then
-                                lastErr += ": " & ex.Message
+                                Return eTransactionStatus.Processing
                             End If
-                        End Try
-                        pList.Clear()
-                        pList.Add(New SqlParameter("@lastError", lastErr))
-                        pList.Add(New SqlParameter("@id", T.id))
-                        pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                        ElseIf Status = eTransactionStatus.Cancelled Then
+                            Dim lastErr = "Reserve transaction was failed"
+                            Try
+                                Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
+                            Catch ex As Exception
+                                If ex.ToString.IndexOf("Transaction stuck id") < 0 Then
+                                    lastErr += ": " & ex.Message
+                                End If
+                            End Try
+                            innerLastError = lastErr
                             Return eTransactionStatus.Cancelled
+                        End If
                     End If
+                Else 'SendReserves=False
+                    'return complete
+                    Return eTransactionStatus.Complete
                 End If
-            Else 'SendReserves=False
-                'return complete
-                Return eTransactionStatus.Complete
-            End If
-        ElseIf Status = eTransactionStatus.Cancelled Then
-            pList.Clear()
-            pList.Add(New SqlParameter("@id", T.id))
-            pList.Add(New SqlParameter("@customerID", T.CustomerID))
-            pList.Add(New SqlParameter("@createBy", DBNull.Value))
-            pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Cancelled))
+            ElseIf Status = eTransactionStatus.Cancelled Then
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", T.id))
+                pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Cancelled))
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                 Await PendingTransactionHandler.FakeRefund(T).ConfigureAwait(False)
-            Return eTransactionStatus.Cancelled
-        End If
+                innerLastError = "BB Transaction canceled by blockchain"
+                Return eTransactionStatus.Cancelled
+            End If
         End If
         Return eTransactionStatus.Processing
     End Function
