@@ -1,12 +1,13 @@
 import { writable, get, type Writable } from 'svelte/store';
-import fullPageLoader from '$lib/components/loaders/FullpageLoader';
+// import fullPageLoader from '$lib/components/loaders/FullpageLoader';
 import topPageLoader from '$lib/components/loaders/topPageLoader';
+import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
 import Storage from './storage';
 import { LOCATION_API } from './urls';
 import { userLogoff } from '$lib/components/Login/services';
 import { isProduction } from './general';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
-import { latestFetchStatus, storeUpdate, route, sessionSettings } from './stores';
+import { latestFetchStatus, storeUpdate, route, fetchPendingCount } from './stores';
 import { gotoAdvanced } from './urls';
 
 const storage = new Storage();
@@ -26,9 +27,7 @@ export const fetchCache: Writable<Array<FetchCacheObject>> = writable([]);
 
 function handleURL(actionName = '') {
 	if (actionName.startsWith('http')) return actionName;
-	actionName = actionName.startsWith('/api/Site/')
-		? actionName
-		: '/api/Site/' + (actionName.startsWith('/') ? actionName.split('/')[1] : actionName);
+	actionName = actionName.startsWith('/api/Site/') ? actionName : '/api/Site/' + (actionName.startsWith('/') ? actionName.split('/')[1] : actionName);
 	actionName = LOCATION_API + actionName;
 	return actionName;
 }
@@ -87,10 +86,7 @@ class Fetch extends abortFetch {
 		let sid;
 		let forceGetSid = false;
 		const sidDt = storage.get('sidDt');
-		const dateSid =
-			sidDt && sidDt != 'undefined'
-				? new Date(sidDt).getTime()
-				: new Date(Date.UTC(0, 0, 0, 0, 0, 0)).getTime();
+		const dateSid = sidDt && sidDt != 'undefined' ? new Date(sidDt).getTime() : new Date(Date.UTC(0, 0, 0, 0, 0, 0)).getTime();
 		const dateNow = new Date().getTime();
 		const resultInMinutes = Math.round((dateSid - dateNow) / 60000);
 		if (resultInMinutes < 0) forceGetSid = true;
@@ -125,6 +121,7 @@ class Fetch extends abortFetch {
 			headers['sid'] = sid;
 			headers['lin'] = lin;
 		}
+
 		// if (options && options.cache) {
 		// 	headers['Cache-Control'] = `public, max-age=${options.cacheMaxAgeSeconds}`;
 		// 	headers['Pragma'] = `public, max-age=${options.cacheMaxAgeSeconds}`;
@@ -273,12 +270,7 @@ export const startSessionExpireCountdown = () => {
 	//19 minutes // 1140000
 };
 
-const runFetch = async (
-	actionName: string,
-	config: any,
-	silent = false,
-	options?: fetchOptions
-): Promise<any> => {
+const runFetch = async (actionName: string, config: any, silent = false, options?: fetchOptions): Promise<any> => {
 	latestFetchStatus.update((n) => -1); // while pending
 	if (
 		!isProduction ||
@@ -315,9 +307,7 @@ const runFetch = async (
 		let _fetchCacheFind: FetchCacheObject | undefined = undefined;
 		let index = -1;
 		if (config && config.body) {
-			index = _fetchCache.findIndex(
-				(i) => i.cacheName === actionName && i.cachePayload === config.body
-			);
+			index = _fetchCache.findIndex((i) => i.cacheName === actionName && i.cachePayload === config.body);
 			_fetchCacheFind = _fetchCache[index];
 		}
 		if (_fetchCacheFind) {
@@ -333,9 +323,7 @@ const runFetch = async (
 			}
 		}
 	} else {
-		const index = _fetchCache.findIndex(
-			(i) => i.cacheName === actionName && i.cachePayload === config.body
-		);
+		const index = _fetchCache.findIndex((i) => i.cacheName === actionName && i.cachePayload === config.body);
 		const _fetchCacheFind = _fetchCache[index];
 		if (_fetchCacheFind) {
 			_fetchCache = _fetchCache.splice(index, 1);
@@ -350,15 +338,16 @@ const runFetch = async (
 	}
 
 	let run;
+	let fetchCount = 0;
 	if (!serveCache) {
+		fetchCount += 1;
+		fetchPendingCount.update((n) => fetchCount);
 		run = await fetch(actionName, config);
+		console.log(actionName);
 		const contentType = run.headers.get('content-type');
 		if (contentType && contentType.indexOf('application/json') !== -1) {
 			if (!run.ok) {
-				if (
-					!run.headers.get('Content-Type') ||
-					!run.headers.get('Content-Type')?.startsWith('application/json')
-				) {
+				if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type')?.startsWith('application/json')) {
 					console.log('Server did not return application/json object');
 					if (!silent) {
 						// fullPageLoader(false);
@@ -413,6 +402,9 @@ const runFetch = async (
 				latestFetchStatus.update((n) => 200);
 			}
 		}
+		fetchCount -= 1;
+		if (fetchCount < 0) fetchCount = 0;
+		fetchPendingCount.update((n) => fetchCount);
 	} else {
 		run = {
 			ok: true,
@@ -443,8 +435,7 @@ const sessionErrorsHandler = (error: any) => {
 			modal.modalType = '';
 			modal.modalOpen = true;
 			modal.modalTitle = 'Missing Permissions';
-			modal.modalText =
-				'Your user is missing permissions to view this page. Please check with your account manager or contact our support team.';
+			modal.modalText = 'Your user is missing permissions to view this page. Please check with your account manager or contact our support team.';
 			modal.modalProps = {
 				kind: 'full',
 				actionText: 'Contact Support',
@@ -493,7 +484,8 @@ const redirectToLogin = (hard = false) => {
 
 const loadersCount = 0;
 const loader = (open: boolean) => {
-	fullPageLoader(open);
+	// fullPageLoader(open);
+	bbaLoaderComponent({ open: open });
 	// if (open ? loadersCount <= 0 : loadersCount > 0) {
 	// 	topPageLoader({ open: open, lock: lock });
 	// }

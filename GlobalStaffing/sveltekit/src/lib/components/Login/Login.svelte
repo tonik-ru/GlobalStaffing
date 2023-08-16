@@ -15,8 +15,11 @@
 	import { ModalCreate } from '../modals/modalHandler';
 	import { goto } from '$app/navigation';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
+	// import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 
 	export let state: any = {};
+
+	// bbaLoaderComponent({ open: true });
 
 	const core = new Login();
 	const modalCreate = new ModalCreate();

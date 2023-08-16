@@ -5,7 +5,8 @@ import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountsIncludingSub, storeUpdate } from '$lib/services/utilities/stores';
 import { round } from '$lib/services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
-import fullPageLoader from '../loaders/FullpageLoader';
+import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
+// import fullPageLoader from '../loaders/FullpageLoader';
 import _ from '$lib/services/utilities/languages';
 import { Transactions as DashboardTransactions } from '../Dashboard/services';
 import { page } from '$app/stores';
@@ -498,7 +499,8 @@ export class Transactions {
 
 	saveTransaction = async () => {
 		this.closeModal();
-		fullPageLoader();
+		// fullPageLoader();
+		bbaLoaderComponent({ open: true });
 		const _TransactionsInterface = get(TransactionsInterface);
 		const { transactionID, notes } = _TransactionsInterface.modal;
 		const response = await fetch.POSTJSONSILENT('SaveTransaction', {
@@ -523,11 +525,13 @@ export class Transactions {
 		}
 		modal.modalOpen = true;
 		modal.create();
-		fullPageLoader(false);
+		// fullPageLoader(false);
+		bbaLoaderComponent({ open: false });
 	};
 
 	saveQBOStatus = async (status: string | number, id = '') => {
-		fullPageLoader();
+		// fullPageLoader();
+		bbaLoaderComponent({ open: true });
 		const _TransactionsInterface = get(TransactionsInterface);
 		let selectedIDs;
 		if (id != '') {
@@ -561,7 +565,8 @@ export class Transactions {
 		}
 		modal.modalOpen = true;
 		modal.create();
-		fullPageLoader(false);
+		// fullPageLoader(false);
+		bbaLoaderComponent({ open: false });
 	};
 
 	closeModal = () => {
@@ -572,7 +577,8 @@ export class Transactions {
 	};
 
 	cancelTransaction = async (id: number) => {
-		fullPageLoader();
+		// fullPageLoader();
+		bbaLoaderComponent({ open: true });
 		const response = await fetch.POSTJSONSILENT('SaveTransaction', {
 			ID: id,
 			Cancel: true
@@ -599,7 +605,8 @@ export class Transactions {
 		}
 		modal.modalOpen = true;
 		modal.create();
-		fullPageLoader(false);
+		// fullPageLoader(false);
+		bbaLoaderComponent({ open: false });
 	};
 
 	checkAllRows = (checked: boolean) => {

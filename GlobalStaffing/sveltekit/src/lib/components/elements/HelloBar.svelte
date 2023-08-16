@@ -79,28 +79,15 @@
 		class:bg-danger={$helloBar.config.type === 'error'}
 	>
 		{#key $helloBar.config.timeout}
-			<div
-				class="flow"
-				in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout, easing: undefined }}
-			/>
+			<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout, easing: undefined }} />
 		{/key}
 		{#key $helloBar.config.title}
-			<div
-				class="d-flex w100 ai-c jc-c p-2 {$device.mobile ? 'gap-1 flex-column' : 'gap-2 '}"
-				in:fly={{ y: -50, duration: 300 }}
-			>
+			<div class="d-flex w100 ai-c jc-c p-2 {$device.mobile ? 'gap-1 flex-column' : 'gap-2 '}" in:fly={{ y: -50, duration: 300 }}>
 				{#if $helloBar.config.title}
-					<span
-						class="bb_hb_title t-6 nowrap lh-1"
-						class:text-white={$helloBar.config.type !== 'info'}>{$helloBar.config.title}</span
-					>
+					<span class="bb_hb_title t-6 nowrap lh-1" class:text-white={$helloBar.config.type !== 'info'}>{$helloBar.config.title}</span>
 				{/if}
 				{#if $helloBar.config.message}
-					<span
-						class="bb_hb_message t-4 lh-1"
-						class:text-white={$helloBar.config.type !== 'info'}
-						class:text-center={$device.mobile}
-					>
+					<span class="bb_hb_message t-4 lh-1" class:text-white={$helloBar.config.type !== 'info'} class:text-center={$device.mobile}>
 						{#if $helloBar.config.title && !$device.mobile}
 							–
 						{/if}

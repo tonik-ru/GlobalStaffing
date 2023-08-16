@@ -860,6 +860,7 @@
     <Content Include="src\lib\components\Invoices\ViewInvoice.svelte" />
     <Content Include="src\lib\components\loaders\ActivityLoader.svelte" />
     <Content Include="src\lib\components\loaders\ApprovalsLoader.svelte" />
+    <Content Include="src\lib\components\loaders\BBALoader.svelte" />
     <Content Include="src\lib\components\loaders\components\ActivityAndGasLoader.svelte" />
     <Content Include="src\lib\components\loaders\components\GasStationLoader.svelte" />
     <Content Include="src\lib\components\loaders\components\HeaderLoader.svelte" />

@@ -10,7 +10,6 @@ import { generatePDFfromBlob, scrollTo } from '$lib/services/utilities/general';
 import { gotoAdvanced } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { getSessionSettings } from '$lib/main-shared';
-import fullPageLoader from '../loaders/FullpageLoader';
 import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '$lib/services/utilities/format';
@@ -1048,7 +1047,6 @@ export class Transactions {
 		};
 
 		if (type == 'view' && isITransactionView1(a)) {
-			fullPageLoader();
 			const ticket = {
 				id: a.ID,
 				type: 'viewTicket',
