@@ -40,6 +40,8 @@ Public Class LiabilityFundsHandler
     End Function
 
     Private Async Function ProcessPool(p As ReservePool) As Task
+        If p.ID = 2 Then Return
+
         Dim bbRest = Await ReservePoolMgr.LoadBBMintedAmountRests()
         Dim coinLiabilities = New List(Of CoinLiability)()
 
