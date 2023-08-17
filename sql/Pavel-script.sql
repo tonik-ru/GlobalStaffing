@@ -79,10 +79,10 @@ DECLARE @availableBalanceDeposit DECIMAL(36,18), @availableBalanceWithdraw DECIM
 declare @fromGroupID int = null, @toGroupID int = null
 declare @mes nvarchar(500) 
 
-if @fromAmountFiat<0 or @toAmount<0 or @toAmountFiat<0 
+if @fromAmountFiat<0 or @toAmount<=0 or @toAmountFiat<0 
 begin
 -- fromAmount can be negative in dust or percent transactions
-	set @mes = 'Coin amounts must be non-negative';
+	set @mes = 'Coin amounts must be positive';
 	THROW 50000,@mes,1
 end
 
