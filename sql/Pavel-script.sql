@@ -78,6 +78,13 @@ DECLARE @availableBalanceDeposit DECIMAL(36,18), @availableBalanceWithdraw DECIM
 
 declare @fromGroupID int = null, @toGroupID int = null
 
+if @fromAmountFiat<0 or @toAmount<0 or @toAmountFiat<0 
+begin
+-- fromAmount can be negative in dust or percent transactions
+	set @mes = 'Coin amounts must be non-negative';
+	THROW 50000,@mes,1
+end
+
 --return existing pending-refund record if exists
 if @id <= 0 and @type=8 and @parentTransactionID is not null and exists(select 1 from transactions where parentTransactionID = @parentTransactionID and confirmStatus = 0 and type = 8)
 begin
