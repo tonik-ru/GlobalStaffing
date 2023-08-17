@@ -77,6 +77,7 @@ declare @runningBalanceWithdraw money = null, @runningBalanceWithdrawCoin money 
 DECLARE @availableBalanceDeposit DECIMAL(36,18), @availableBalanceWithdraw DECIMAL(36, 18), @availableBalanceFiatDeposit MONEY, @availableBalanceFiatWithdraw MONEY
 
 declare @fromGroupID int = null, @toGroupID int = null
+declare @mes nvarchar(500) 
 
 if @fromAmountFiat<0 or @toAmount<0 or @toAmountFiat<0 
 begin
@@ -188,7 +189,6 @@ IF @depositWalletID = @withdrawWalletID
 
 if @id <= 0
 begin
-	declare @mes nvarchar(500) 
 	if @destinationProfileID is null and @type in  (1,8)
 		select @destinationProfileID = id from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =1
 	else if  @destinationProfileID is null and @type in (2,3)
