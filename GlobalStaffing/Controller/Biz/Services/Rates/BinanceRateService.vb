@@ -272,7 +272,7 @@ Namespace Biz.Services.Rates
                 End If
                 rate = rate * curRate
             Next
-
+            If rate <= 0 Then Throw New Exception("Invalid coin conversion rate or not ready yet")
             Dim decimals = Await GetCoinRoundingDecimals(toCoinCode).ConfigureAwait(False)
             Return Math.Floor(rate * amount * CDec(Math.Pow(10, decimals))) / CDec(Math.Pow(10, decimals))
         End Function
