@@ -19,7 +19,15 @@ Public Module WebApiConfig
             "http://localhost:5001",
             "https://www.globaltest.com",
             "http://www.globaltest.com",
-            "https://test.globalstaffing.io"
+            "https://test.globalstaffing.io",
+            "https://account.chimpion.io",
+            "https://portal.globalstaffing.io",
+            "https://admin.wattumone.com",
+            "https://www.ezblockchainapp.com",
+            "https://www.adblockchainaccount.com",
+            "https://www.hashswaps.com",
+            "https://www.coretechminingapp.com",
+            "https://dashboard.mintingdome.com"
         }
 
         Dim cors = New EnableCorsAttribute(String.Join(",", allowedDomains.ToArray()), "*", "*")
