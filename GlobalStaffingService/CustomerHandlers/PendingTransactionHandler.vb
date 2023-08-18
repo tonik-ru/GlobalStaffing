@@ -929,7 +929,7 @@ Public Class PendingTransactionHandler
            .Add("createBy", DBNull.Value) _
            .Add("lastError", errorText)
 
-        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(t, pl).ConfigureAwait(False)
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(t, pl.ToArray).ConfigureAwait(False)
     End Function
 
     Private Async Function CancelPendingTransaction(t As Transaction, p As DestinationProfile, wFrom As CustomerAccount, wTo As CustomerAccount, errorText As String, Optional forceCancel As Boolean = False) As Task
@@ -944,7 +944,7 @@ Public Class PendingTransactionHandler
                 .Add("confirmStatus", eTransactionStatus.Cancelled) _
                 .Add("confirmDate", Now)
 
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(t, pl).ConfigureAwait(False)
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(t, pl.ToArray).ConfigureAwait(False)
             Await FakeRefund(t).ConfigureAwait(False)
             GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, t.fromAddress, t.fromCoinCode)
             Try

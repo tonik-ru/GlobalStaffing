@@ -3605,7 +3605,7 @@ begin
 				assets.value('(MinerName/text())[1]', 'nvarchar(100)') AS MinerName,
 				assets.value('(Description/text())[1]', 'nvarchar(100)') AS Description,
 				assets.value('(MinerPower/text())[1]', 'decimal(38,12)') AS MinerPower,
-				assets.value('(OutputTH/text())[1]', 'decimal(8,2)') AS OutputTH,
+				assets.value('(OutputTH/text())[1]', 'decimal(10,4)') AS OutputTH,
 				assets.value('(Brand/text())[1]', 'nvarchar(100)') AS Brand,
 				assets.value('(Address/text())[1]', 'nvarchar(50)') AS Address,
 				assets.value('(IP/text())[1]', 'nvarchar(50)') AS IP,
@@ -3807,6 +3807,14 @@ declare @runningBalanceWithdraw money = null, @runningBalanceWithdrawCoin money 
 DECLARE @availableBalanceDeposit DECIMAL(36,18), @availableBalanceWithdraw DECIMAL(36, 18), @availableBalanceFiatDeposit MONEY, @availableBalanceFiatWithdraw MONEY
 
 declare @fromGroupID int = null, @toGroupID int = null
+declare @mes nvarchar(500) 
+
+if @fromAmountFiat<0 or @toAmount<=0 or @toAmountFiat<0 
+begin
+-- fromAmount can be negative in dust or percent transactions
+	set @mes = 'Coin amounts must be non-negative';
+	THROW 50000,@mes,1
+end
 
 --return existing pending-refund record if exists
 if @id <= 0 and @type=8 and @parentTransactionID is not null and exists(select 1 from transactions where parentTransactionID = @parentTransactionID and confirmStatus = 0 and type = 8)
@@ -3911,7 +3919,6 @@ IF @depositWalletID = @withdrawWalletID
 
 if @id <= 0
 begin
-	declare @mes nvarchar(500) 
 	if @destinationProfileID is null and @type in  (1,8)
 		select @destinationProfileID = id from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =1
 	else if  @destinationProfileID is null and @type in (2,3)
@@ -4452,9 +4459,85 @@ end
 
 commit transaction
 
-select id, txID, fromAmount 
-from transactions 
-where id = @id
+select t.customerID 
+	  ,t.[id]
+      ,t.[scheduleID]
+      ,t.[parentTransactionID]
+      ,'destinationProfileID' = isnull(t.destinationProfileID, (select top 1 id from destinationProfile where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))
+      ,t.[fromWallet]
+      ,t.[toWallet]
+      ,t.[fromCoinCode]
+      ,t.[toCoinCode]
+      ,t.[fromAmount]
+      ,t.[fromAmountFiat]
+      ,t.[toAmount]
+      ,t.[toAmountFiat]
+      ,t.[txID]
+      ,t.[confirmStatus]
+      ,t.[confirmDate]
+      ,t.[type]
+      ,t.[createDate]
+      ,t.[createBy]
+      ,t.[notes]
+      ,t.[externalPrivateInvoiceID] 
+      ,t.[externalPublicInvoiceID] 
+	  ,t.[externalSalesInvoiceID]
+      ,t.[internalInvoiceID]
+	  ,t.[invoice]
+	  ,t.[po]
+	  ,t.transactionSpeeed
+	  ,t.allowedSlippage 
+	  ,t.exchangeTicketID
+	  ,t.exchangeState
+	  ,t.exchangePauseReason 
+	  ,t.exchangeData 
+	  ,t.agreementID
+	  ,t.timeToComplete
+	  ,t.replenishAmountFiat
+	  ,'lastError' = left(t.lastError,300)
+	  ,t.lastErrorDate 
+	  ,t.withdrawInvoiceID   
+	  ,t.refundTxID  
+	  ,t.archiveDate 
+	  ,t.reserveProfileID
+	  ,t.reserveAmount 
+	  ,t.toAmountFixed
+	  ,t.fromAmountFixed  
+	  ,t.estimateFee
+	  ,t.fromNetwork 
+	  ,t.network
+	  ,t.exchangeProviderType
+	  ,t.exchangeProviderAppID 
+	  ,t.cancelBy 
+	  ,t.lostTxID
+	  ,t.sendTxDate
+	  ,t.toGroupID
+	  ,t.fromGroupID 
+	  ,'gasStatus' = case when dGas.id is null or dGas.status = 2 then 2 else 4 end 
+	  ,'feeStatus' = isnull(case when (tFee.id > 0 and tFee.confirmStatus is null) or tFee.confirmStatus in (2,3) then 2 else tFee.confirmStatus end,0)
+	  ,t.fromWalletBB
+	  ,t.toWalletBB
+	  ,t.txIDBB
+  	  ,t.confirmStatusBB
+	  ,t.lastError
+	  ,t.exchangeStateDate
+	  ,t.notVisible
+	  ,c.themeID
+from transactions t
+left join (select d.transactionID, 'id' = max(d.id)
+			from transactionDetails d
+			where transactionID > 0
+			and isGas = 1
+			group by d.transactionID) as detailIDs2 on t.id = detailIDs2.transactionID 
+left join transactionDetails dGas on dGas.id = detailIDs2.id 
+left join (select parentTransactionID, id = max(id)
+			from transactions
+			where parentTransactionID > 0
+			and type = 10
+			group by parentTransactionID) as tFeeIDs on tFeeIDs.parentTransactionID = t.id 
+left join transactions tFee on tFee.id = tFeeIDs.id 
+LEFT JOIN dbo.customer c ON c.id = t.customerID
+where t.id = @id
 
 select d.* 
 from transactionDetails d inner join transactions t on t.id = d.transactionID 
@@ -9055,6 +9138,11 @@ BEGIN
 		select top 1 @id=id from bbCoinBook where @opCode=opCode and (@requestID =requestID or (@customerID =customerID and @txid=txID and [address] = @address))
     IF @id <= 0
     BEGIN
+		if @amount <=0 
+		begin
+			declare @mes nvarchar(80)= 'Coin amount must be positive';
+			THROW 50000,@mes,1;
+		end
         INSERT INTO dbo.bbCoinBook (customerID, createDate, opCode, coinCode, [address], amount, taskID, txID, updateDate, confirmStatus, parentTransactionID, opTxId, requestID)
         SELECT @customerID
            ,ISNULL(@createDate, GETDATE())

@@ -446,7 +446,7 @@ Public Class restNFT
 
                     params.Clear()
                     params.Add(New SqlParameter("@id", -1))
-                    params.Add(New SqlParameter("@customerID", dtOwners.Rows(0)("masterCustomerID")))
+                    params.Add(New SqlParameter("@customerID", CreatorCustomerID))
                     params.Add(New SqlParameter("@groupID", DBNull.Value))
                     params.Add(New SqlParameter("@name", "nft " & Left(Join(names, ","), 100)))
                     params.Add(New SqlParameter("@SecretKeyID", depositWallet.EncodedKey))
@@ -474,7 +474,7 @@ Public Class restNFT
                     End If
                     params.Clear()
                     params.Add(New SqlParameter("@id", -1))
-                    params.Add(New SqlParameter("@customerID", dtOwners.Rows(0)("masterCustomerID")))
+                    params.Add(New SqlParameter("@customerID", CreatorCustomerID))
                     params.Add(New SqlParameter("@typeID", eAccountType.InternalUse))
                     params.Add(New SqlParameter("@name", "nft payout - " & Left(Join(names, ","), 100)))
                     params.Add(New SqlParameter("@appID", miningCoin.depositAppId))
@@ -482,7 +482,7 @@ Public Class restNFT
                     DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
                 Next
 
-                SessionBasket.Apps(dtOwners.Rows(0)("masterCustomerID")) = Nothing
+                SessionBasket.Apps(CreatorCustomerID) = Nothing
 
                 Dim harvestXml = ""
                 If req.nftType = Models.eNftContractType.eZil Then
