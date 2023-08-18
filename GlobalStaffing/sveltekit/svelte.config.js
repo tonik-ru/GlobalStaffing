@@ -1,7 +1,22 @@
-// import adapter from '@sveltejs/adapter-static';
+import adapterStatic from '@sveltejs/adapter-static';
 // import adapter from '@sveltejs/adapter-auto';
 import adapter from '@sveltejs/adapter-cloudflare';
 import { vitePreprocess } from '@sveltejs/kit/vite';
+
+const cloudflareMode = typeof process.env.CF_PAGES === 'undefined' ? false : true;
+
+const adapterSetting = cloudflareMode
+	? adapter({
+			routes: {
+				include: ['/*'],
+				exclude: ['/_app/*', '/assets/*', '/ContentTheme/*']
+			}
+	  })
+	: adapterStatic({
+			fallback: 'index.html', // SET TO INDEX.HTML for SW old cache reasons, add default document type index.html in IIS to run locally!
+			pages: 'build',
+			assets: 'build'
+	  });
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
@@ -17,13 +32,7 @@ const config = {
 		// 	pages: 'build',
 		// 	assets: 'build'
 		// }),
-		adapter: adapter({
-			// See below for an explanation of these options
-			routes: {
-				include: ['/*'],
-				exclude: ['<all>']
-			}
-		}),
+		adapter: adapterSetting,
 		// adapter: adapter(),
 		prerender: { entries: [] }
 	},

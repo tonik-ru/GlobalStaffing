@@ -1,4 +1,4 @@
-import { isProduction, isServerMode } from './general';
+import { isProduction, isServerMode } from '$lib/services/utilities/general';
 import { goto } from '$app/navigation';
 import { themeData } from './stores';
 import { get } from 'svelte/store';

@@ -23,18 +23,20 @@ if (!production) {
 	buildSprite();
 }
 
+const cloudflareMode = typeof process.env.CF_PAGES === 'undefined' ? false : true;
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
-const ICONSSPRITESVERSION = 1011;
-// const VENDORVERSION = 1009;
+const buildPath = cloudflareMode ? './.svelte-kit/cloudflare' : './build';
+
+const ICONSSPRITESVERSION = 1014;
 
 function deleteOldSprites(): Plugin | undefined {
 	if (!production) return;
-	fs.readdir('./build/', (err, files) => {
+	fs.readdir(`${buildPath}/assets/`, (err, files) => {
 		if (err) return;
 		files.forEach((file) => {
 			if (file.startsWith('sprites-')) {
-				fs.unlinkSync(`./build/${file}`);
+				fs.unlinkSync(`${buildPath}/assets/${file}`);
 			}
 		});
 	});
@@ -81,19 +83,15 @@ function buildSprite(): Plugin | undefined {
 		symbolId: '[name]'
 	})
 		.then((response: any) => {
-			fs.writeFile(
-				production ? `./build/sprites-${ICONSSPRITESVERSION}.svg` : 'src/assets/sprites.svg',
-				`<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`,
-				(err) => {
-					if (err) {
-						console.error(err);
-						return;
-					} else {
-						console.log('Successfully write sprite file');
-						return;
-					}
+			fs.writeFile(production ? `${buildPath}/assets/sprites-${ICONSSPRITESVERSION}.svg` : 'src/assets/sprites.svg', `<svg xmlns="http://www.w3.org/2000/svg">${response.insertHtml}</svg>`, (err) => {
+				if (err) {
+					console.error(err);
+					return;
+				} else {
+					console.log('Successfully write sprite file');
+					return;
 				}
-			);
+			});
 		})
 		.catch((err: any) => console.log(err));
 	return;
@@ -134,18 +132,13 @@ const config: UserConfig = {
 		emptyOutDir: true
 	},
 	plugins: [
-		deleteFolderRecursive('./build'),
+		// deleteFolderRecursive('./build'),
 		deleteViteConfigBackups(),
 		sveltekit(),
-		ViteWebfontDownload(
-			[
-				'https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'
-			],
-			{
-				injectAsStyleTag: true,
-				async: true
-			}
-		),
+		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
+			injectAsStyleTag: true,
+			async: true
+		}),
 		viteCommonjs(),
 		viteStaticCopy({
 			targets: viteStaticCopyTargets
