@@ -263,6 +263,9 @@ Namespace Biz.Services.Rates
             For Each r In route
                 Dim curRate = 1D
                 If Not dt.HasValue Then
+                    If allRates.ContainsKey(r.Symbol.symbol) = False Then
+                        Throw New Exception("Conversion rate is not available. Will retry shortly")
+                    End If
                     curRate = allRates(r.Symbol.symbol)
                 Else
                     curRate = Await GetHistorySymbolRate(r.Symbol.symbol, dt.Value).ConfigureAwait(False)
