@@ -261,16 +261,13 @@ Namespace Biz.Services.Rates
             End If
             Dim rate = 1D
             For Each r In route
-                Dim curRate = 1D
+                Dim curRate = 0D
                 If Not dt.HasValue Then
-                    If allRates.ContainsKey(r.Symbol.symbol) = False Then
-                        Throw New Exception("Conversion rate is not available. Will retry shortly")
-                    End If
-                    curRate = allRates(r.Symbol.symbol)
+                    allRates.TryGetValue(r.Symbol.symbol, curRate)
                 Else
                     curRate = Await GetHistorySymbolRate(r.Symbol.symbol, dt.Value).ConfigureAwait(False)
                 End If
-                If r.FromCoinCode = r.Symbol.quoteAsset Then
+                If r.FromCoinCode = r.Symbol.quoteAsset AndAlso curRate > 0 Then
                     curRate = 1D / curRate
                 End If
                 rate = rate * curRate

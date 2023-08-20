@@ -40,6 +40,8 @@ Public Class Theme
     Public Property cloudFlareAccountID As String
     Public Property recaptchaServer As String
     Public Property recaptchaClient As String
+    Public Property spritzIntegrationKey As String
+    Public Property spritzApiKey As String
 
     Public Property Terms As String
     Public Property Privacy As String
@@ -233,7 +235,10 @@ Public Class Theme
 
         Try
             Dim parts As String() = Split(fileName, "~")
-            Using reader As IO.StreamReader = New IO.StreamReader(Me.ThemePath & "/" & fileName.Replace("~", "/"))
+            Dim filePath = Me.ThemePath & "/" & fileName.Replace("~", "/")
+            If Not IO.File.Exists(filePath) Then Return False
+
+            Using reader As IO.StreamReader = New IO.StreamReader(filePath)
                 If type = ContentTypes.Css Then ' AndAlso fileName.Contains("_min") = False Then
                     output.Append(StripWhitespace(reader.ReadToEnd, parts(0), If(fileName.Contains("~"), parts(1), "")) & vbCrLf)
                 ElseIf type = ContentTypes.Js Then

@@ -5,4 +5,6 @@
     BitPay = 4
     Withdraw = 5
     BitRefill = 6
+    SpritzBill = 7
+    SpritzBank = 8
 End Enum
