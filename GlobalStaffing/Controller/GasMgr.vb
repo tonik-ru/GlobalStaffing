@@ -257,6 +257,7 @@ Public Class GasMgr
             cache.Insert("lock-" & key, sharedLock, New CreatePolicy(1), False, False)
 
             Try
+                cache.Remove(key)
                 cache.Insert(key, output, New CreatePolicy(2, True), True, False)
 
                 Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

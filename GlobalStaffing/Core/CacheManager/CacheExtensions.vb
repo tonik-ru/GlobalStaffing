@@ -90,6 +90,9 @@ Namespace Core.CacheManager
                 lockAcquired = True
 
                 res = Await factory().ConfigureAwait(False)
+                If forceReload Then
+                    cache.Remove(key)
+                End If
                 cache.Insert(key, res, New CreatePolicy(timeoutMinutes, True), True, False)
             Catch ex As Soss.Client.ObjectExistsException
                 res = cache.PollForCachedObj(Of T)(key)
@@ -118,6 +121,9 @@ Namespace Core.CacheManager
                 lockAcquired = True
 
                 res = factory()
+                If forceReload Then
+                    cache.Remove(key)
+                End If
                 cache.Insert(key, res, New CreatePolicy(timeoutMinutes, True), True, False)
             Catch ex As Soss.Client.ObjectExistsException
                 res = cache.PollForCachedObj(Of T)(key)
