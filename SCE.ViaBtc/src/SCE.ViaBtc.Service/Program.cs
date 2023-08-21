@@ -26,7 +26,7 @@ namespace SCE.ViaBtc.Service
             }
             else
             {
-                var s = new ViaBtcService();
+                var s = new ViaBtcService() { IsDebugMode = true };
                 s.Start();
                 Console.WriteLine("Press any key to stop");
                 Console.ReadKey();

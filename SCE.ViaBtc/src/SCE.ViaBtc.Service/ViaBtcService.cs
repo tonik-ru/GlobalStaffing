@@ -31,6 +31,8 @@ namespace SCE.ViaBtc.Service
         private Thread processingTelegramNotifications;
         private Thread processingPushViaBtcToken;
 
+        public bool IsDebugMode { get; set; } = false;
+
         #endregion
 
         #region ctors
@@ -160,7 +162,8 @@ namespace SCE.ViaBtc.Service
 
                 if (processingTelegramBot == null)
                 {
-                    StartTelegramBot();
+                    if(!IsDebugMode)
+                        StartTelegramBot();
                 }
             }
         }
@@ -177,7 +180,8 @@ namespace SCE.ViaBtc.Service
         private void EnableTimers()
         {
             tmrMain.Enabled = true;
-            tmrTelegramUsers.Enabled = true;
+            if (!IsDebugMode)
+                tmrTelegramUsers.Enabled = true;
         }
 
         private void DisableTimers()
