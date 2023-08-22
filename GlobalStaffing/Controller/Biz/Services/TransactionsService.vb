@@ -4,11 +4,13 @@ Imports GlobalStaffingCrypto.Core
 Imports Soss.Client
 Imports System.CodeDom
 Imports System.Data.SqlClient
+Imports System.Runtime.CompilerServices
 Imports System.Threading
 Imports System.Threading.Tasks
 
 
 Namespace Biz.Services
+
     Public Class TransactionsService
         Inherits BaseService
 
@@ -51,6 +53,26 @@ Namespace Biz.Services
             If Not IgnoreHackCheck Then
                 DB.HackSafe(pList.ToArray())
             End If
+            If T IsNot Nothing Then
+                Dim row As DataRow = T.dt.Select($"id={T.id}").FirstOrDefault()
+                If row IsNot Nothing AndAlso pList.Count < 7 AndAlso
+                    pList.ParameterExistsAndEqual("id", T.id) AndAlso
+                    pList.ParameterExistsAndEqual("customerID", T.CustomerID) AndAlso
+                    pList.ParameterExistsAndEqual("createBy", DBNull.Value) AndAlso
+                    pList.ParameterExistsAndLess("confirmDate", GlobalStaffing.Common.ConvertDate(row("confirmDate")).AddMinutes(2)) AndAlso
+                    (pList.Count = 4 OrElse pList.ParameterExistsAndEqual("confirmStatus", row("confirmStatus"))) AndAlso
+                    (pList.Count = 5 OrElse pList.ParameterExistsAndEqual("txID", row("txID")) OrElse pList.ParameterExistsAndEqual("lastError", row("lastError"))) Then
+                    ' Now exit without saving. All data is the same as on start current step. we will save every 2 minutes only
+                    Dim retDT As New DataTable
+                    retDT.Columns.Add("id", GetType(Integer))
+                    retDT.Columns.Add("txID", GetType(String))
+                    retDT.Columns.Add("fromAmount", GetType(Decimal))
+                    retDT.Rows.Add(T.id, T.txID, T.fromAmount)
+                    Return retDT
+                End If
+            End If
+
+
             Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             Dim paramID = pList.FirstOrDefault(Function(x) {"id", "@id"}.Contains(x.ParameterName.ToLower()))
             If dt.Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
@@ -89,4 +111,39 @@ Namespace Biz.Services
         End Property
 
     End Class
+    Public Module extIEnumerableOfSqlParameter
+        <Extension()>
+        Public Function ParameterExistsAndEqual(L As IEnumerable(Of SqlParameter), name As String, value As Object) As Boolean
+            Dim p = L.FirstOrDefault(Function(x) x.ParameterName = name OrElse x.ParameterName = $"@{name}")
+            If p Is Nothing Then Return False
+            If Convert.IsDBNull(p.Value) AndAlso Convert.IsDBNull(value) Then Return True
+            If Convert.IsDBNull(p.Value) = False AndAlso Convert.IsDBNull(value) = False Then
+                Select Case p.DbType
+                    Case DbType.Int16, DbType.Int32, DbType.Int64, DbType.Byte, DbType.SByte, DbType.UInt16, DbType.UInt32, DbType.UInt64
+                        If CLng(p.Value) = CLng(value) Then Return True
+                    Case DbType.AnsiString, DbType.AnsiStringFixedLength, DbType.String, DbType.StringFixedLength, DbType.Xml
+                        If p.Value.ToString.Equals(value.ToString, StringComparison.InvariantCultureIgnoreCase) Then Return True
+                    Case Else
+                        'add more if you need another types
+                End Select
+            End If
+            Return False
+        End Function
+
+        <Extension()>
+        Public Function ParameterExistsAndLess(L As IEnumerable(Of SqlParameter), name As String, value As Object) As Boolean
+            Dim p = L.FirstOrDefault(Function(x) x.ParameterName = name OrElse x.ParameterName = $"@{name}")
+            If p Is Nothing Then Return False
+            If Convert.IsDBNull(p.Value) AndAlso Convert.IsDBNull(value) Then Return True
+            If Convert.IsDBNull(p.Value) = False AndAlso Convert.IsDBNull(value) = False Then
+                Select Case p.DbType
+                    Case DbType.Date, DbType.Time, DbType.DateTime, DbType.DateTime2, DbType.DateTimeOffset
+                        If CDate(p.Value) < CDate(value) Then Return True
+                    Case Else
+                        'add more if you need another types
+                End Select
+            End If
+            Return False
+        End Function
+    End Module
 End Namespace

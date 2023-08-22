@@ -11,7 +11,7 @@ Imports Nethereum.Contracts.Standards.ERC1155.ContractDefinition
 
 Public Class TransactionProcessor
     Public Shared ExitRequested As Boolean = False
-    Public Shared LatestTransactionID As Integer = -1
+    Public Shared LatestTransactionID As Integer
     Public Shared Logger As New Logger
     Public Shared ConnStr As String
 
@@ -33,9 +33,7 @@ Public Class TransactionProcessor
 
         Dim custR As DataRow = dsCustomers.Tables(0).Select($"id={T.CustomerID}").First
 
-#Disable Warning BC40000 ' Type or member is obsolete
         Dim instance As PendingTransactionHandler = Activator.CreateInstance(GetType(PendingTransactionHandler))
-#Enable Warning BC40000 ' Type or member is obsolete
         instance.TaskName = $"PendingTransactionHandler customerid: {T.CustomerID} TID: {T.id}"
         instance.StartTime = Now
         'Dim hri As HandlerRunInfo = Nothing
@@ -48,9 +46,7 @@ Public Class TransactionProcessor
         Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(T.CustomerID).ConfigureAwait(False)
         instance.Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
         Handler = instance
-#Disable Warning BC42358 ' Because this call is not awaited, execution of the current method continues before the call is completed
-        Task.Run(AddressOf Process)
-#Enable Warning BC42358 ' Because this call is not awaited, execution of the current method continues before the call is completed
+        Dim tsk = Task.Run(AddressOf Process)
     End Function
 
     Shared Sub New()
@@ -64,16 +60,72 @@ Public Class TransactionProcessor
         End Get
     End Property
     Public Shared Async Function RunAsync() As Task
+        LatestTransactionID = -1
         While Not ExitRequested
             Try
                 If Not ServicePaused Then
                     Await CheckNewTransactions().ConfigureAwait(False)
                 End If
+                Await CheckNewCommands().ConfigureAwait(False)
             Catch ex As Exception
                 Logger.Log("TransactionProcessor.RunAsync", ex)
             End Try
             If Not ExitRequested Then Await Task.Delay(1000)
         End While
+    End Function
+
+    Private Shared WaitTask As Task
+
+    Private Shared Async Function CheckNewCommands() As Task
+        If WaitTask Is Nothing OrElse WaitTask.IsCompleted Then
+            WaitTask = Task.Delay(TimeSpan.FromSeconds(30))
+            Dim t = Task.Run(Async Sub()
+                                 Dim DT = Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetCommands", {}).ConfigureAwait(False)
+                                 Dim tasks = DT?.Select.Select(Async Function(x)
+                                                                   Dim cmd = x("command").ToString
+                                                                   Dim parts = Split(cmd)
+                                                                   Await ParseAndExecuteCommand(parts).ConfigureAwait(False)
+                                                               End Function).ToList()
+                                 Await Task.WhenAll(tasks).ConfigureAwait(False)
+                             End Sub
+                             )
+        End If
+    End Function
+
+    Private Shared Function ParseAndExecuteCommand(parts As IEnumerable(Of String)) As Task
+        Dim ID As Integer
+        Select Case parts(0).ToLower
+            Case "pause", "p"
+                Select Case parts(1)
+                    Case "service", "s"
+                        ServicePaused = True
+                    Case "customer", "c"
+                        If Integer.TryParse(parts(2), ID) Then
+                            Service1.CustomerSetPause(ID, True)
+                        End If
+                    Case "transaction", "t"
+                        If Integer.TryParse(parts(2), ID) Then
+                            Dim p As TransactionProcessor = Nothing
+                            If trList.TryGetValue(ID, p) Then
+                                p.Paused = True
+                            End If
+                        End If
+                End Select
+            Case "unpause"
+                Select Case parts(1)
+                    Case "service", "s"
+                        ServicePaused = False
+                    Case "customer", "c"
+                        If Integer.TryParse(parts(2), ID) Then
+                            Service1.CustomerSetPause(ID, False)
+                        End If
+                    Case "transaction", "t"
+                        Dim p As TransactionProcessor = Nothing
+                        If trList.TryGetValue(ID, p) Then
+                            p.Paused = False
+                        End If
+                End Select
+        End Select
     End Function
 
     Private Shared Async Function CheckNewTransactions() As Task
@@ -90,7 +142,9 @@ Public Class TransactionProcessor
         pList.Add(New SqlParameter("@type", -1))
         pList.Add(New SqlParameter("@status", -1))
         Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
-        'If DS.Tables.Count < 2 Then Throw New Exception("Data error")
+
+        Array.ForEach(DS.Tables(0).Select("id>74000"), Sub(x) DS.Tables(0).Rows.Remove(x))
+        Array.ForEach(DS.Tables(1).Select("transactionID>74000"), Sub(x) DS.Tables(1).Rows.Remove(x))
 
         DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
 
@@ -103,8 +157,6 @@ Public Class TransactionProcessor
             Dim P As New TransactionProcessor(row)
             trList.Add(id, P)
         Next
-        'LatestTransactionID = IDs.Max()
-        'LatestTransactionID = cachedID
     End Function
 
     Private Shared Async Function LoadTransaction(id As Integer) As Task(Of DataSet)
@@ -159,7 +211,13 @@ Public Class TransactionProcessor
 
     Private Function Defer(tm As TimeSpan) As Task
         Dim t = Task.Run(Async Sub()
-                             Await Task.Delay(tm)
+                             Dim td = Task.Delay(tm)    ' start requested delay counter
+                             ' now wait till requested delay will count off.
+                             ' we will check if exit requested every second while waiting requested delay.
+                             ' if so then exit immediately and skip transaction processing
+                             While Await Task.WhenAny(Task.Delay(TimeSpan.FromSeconds(1)), td).ConfigureAwait(False) IsNot td
+                                 If ExitRequested Then Return
+                             End While
                              Await Me.Process().ConfigureAwait(False)
                          End Sub)
         Return t
@@ -171,76 +229,84 @@ Public Class TransactionProcessor
             Return _Paused
         End Get
         Set(value As Boolean)
-            If _Paused AndAlso value = False Then
-                Dim DS = LoadTransaction(T.id).GetAwaiter().GetResult()
-                Dim R = DS.Tables(0).Select($"id={T.id}").FirstOrDefault()
-                If R IsNot Nothing Then
-                    T = New Transaction(CN, R)
-                End If
-            End If
-            _Paused = value
+            Task.Run(Async Sub()
+                         If _Paused AndAlso value = False Then
+                             Dim DS = Await LoadTransaction(T.id).ConfigureAwait(False)
+                             Dim R = DS.Tables(0).Select($"id={T.id}").FirstOrDefault()
+                             If R IsNot Nothing Then
+                                 T = New Transaction(CN, R)
+                             End If
+                         End If
+                         _Paused = value
+                     End Sub
+                )
         End Set
     End Property
 
     Protected Async Function Process() As Task
+        Service1.IncrementWorkingThreads(T.CustomerID)
         Try
-            If Paused Then
-                Defer(TimeSpan.FromSeconds(2))
-                Return
-            End If
-            If Service1.isPaused(T.CustomerID) Then
+            Try
+                If Paused OrElse ServicePaused Then
+                    Defer(TimeSpan.FromSeconds(2))
+                    Return
+                End If
+                If Service1.isPaused(T.CustomerID) Then
+                    Defer(TimeSpan.FromMinutes(1))
+                    Return
+                End If
+
+                If T.confirmStatus = eTransactionStatus.Cancelled OrElse T.confirmStatus = eTransactionStatus.Complete Then
+                    RemoveTransaction(T.id)
+                    Return
+                End If
+
+                If T.type = eTransactionType.Refund Then
+                    Return
+                End If
+
+                If Not Await AllowProceed().ConfigureAwait(False) OrElse
+                Not Await HandlerBase.LockTransaction(T.id).ConfigureAwait(False) Then
+                    Defer(TimeSpan.FromSeconds(2))
+                    Return
+                End If
+
+                Try
+                    Select Case T.confirmStatus
+                        Case eTransactionStatus.Pending
+                            If Await AllowToProceed().ConfigureAwait(False) Then
+                                If T.type = eTransactionType.VendorAutoPay OrElse trList.Values.FirstOrDefault(Function(x) x.T.CustomerID = T.CustomerID AndAlso x.T.fromAddress.ToLower = T.fromAddress.ToLower AndAlso x.T.confirmStatus < 7 AndAlso x.T.id < T.id AndAlso x.T.fromCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.T.fromNetwork.ToLower = T.fromNetwork.ToLower) Is Nothing Then
+                                    Await Handler.ProcessStep1(T).ConfigureAwait(False)
+                                End If
+                            End If
+                        Case eTransactionStatus.Processing
+                            Await Handler.ProcessStep4(T).ConfigureAwait(False)
+                        Case eTransactionStatus.ProcessingInt
+                            Await Handler.ProcessStep5(T).ConfigureAwait(False)
+                        Case eTransactionStatus.Step6
+                            Await Handler.ProcessStep6(T).ConfigureAwait(False)
+                        Case eTransactionStatus.Step7
+                            Await Handler.ProcessStep7(T).ConfigureAwait(False)
+                        Case eTransactionStatus.SentToDestination
+                            Await Handler.ProcessStep8(T).ConfigureAwait(False)
+                        Case eTransactionStatus.bbBurn
+                            Await Handler.ProcessStep9(T).ConfigureAwait(False)
+                    End Select
+                Finally
+                    HandlerBase.ReleaseTransaction(T.id)
+                End Try
+            Catch ex As Exception
                 Defer(TimeSpan.FromMinutes(1))
                 Return
-            End If
-
-            If T.confirmStatus = eTransactionStatus.Cancelled OrElse T.confirmStatus = eTransactionStatus.Complete Then
-                RemoveTransaction(T.id)
-                Return
-            End If
-
-            If T.type = eTransactionType.Refund Then
-                Return
-            End If
-
-            If Not Await AllowProceed().ConfigureAwait(False) OrElse
-                Not Await HandlerBase.LockTransaction(T.id).ConfigureAwait(False) Then
-                Defer(TimeSpan.FromSeconds(2))
-                Return
-            End If
-
-            Try
-                Select Case T.confirmStatus
-                    Case eTransactionStatus.Pending
-                        If Await AllowToProceed().ConfigureAwait(False) Then
-                            If T.type = eTransactionType.VendorAutoPay OrElse trList.Values.FirstOrDefault(Function(x) x.T.CustomerID = T.CustomerID AndAlso x.T.fromAddress.ToLower = T.fromAddress.ToLower AndAlso x.T.confirmStatus < 7 AndAlso x.T.id < T.id AndAlso x.T.fromCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.T.fromNetwork.ToLower = T.fromNetwork.ToLower) Is Nothing Then
-                                Await Handler.ProcessStep1(T).ConfigureAwait(False)
-                            End If
-                        End If
-                    Case eTransactionStatus.Processing
-                        Await Handler.ProcessStep4(T).ConfigureAwait(False)
-                    Case eTransactionStatus.ProcessingInt
-                        Await Handler.ProcessStep5(T).ConfigureAwait(False)
-                    Case eTransactionStatus.Step6
-                        Await Handler.ProcessStep6(T).ConfigureAwait(False)
-                    Case eTransactionStatus.Step7
-                        Await Handler.ProcessStep7(T).ConfigureAwait(False)
-                    Case eTransactionStatus.SentToDestination
-                        Await Handler.ProcessStep8(T).ConfigureAwait(False)
-                    Case eTransactionStatus.bbBurn
-                        Await Handler.ProcessStep9(T).ConfigureAwait(False)
-                End Select
-            Finally
-                HandlerBase.ReleaseTransaction(T.id)
             End Try
-        Catch ex As Exception
-            Defer(TimeSpan.FromMinutes(1))
-            Return
+            If (T.confirmStatus = eTransactionStatus.Pending OrElse T.confirmStatus = eTransactionStatus.Step6) AndAlso T.createDate.AddDays(3) < Now Then
+                Defer(TimeSpan.FromMinutes(30))
+                Return
+            End If
+            Defer(TimeSpan.FromSeconds(5))
+        Finally
+            Service1.DecrementWorkingThreads(T.CustomerID)
         End Try
-        If (T.confirmStatus = eTransactionStatus.Pending OrElse T.confirmStatus = eTransactionStatus.Step6) AndAlso T.createDate.AddDays(3) < Now Then
-            Defer(TimeSpan.FromMinutes(1))
-            Return
-        End If
-        Defer(TimeSpan.FromSeconds(5))
     End Function
 
     Private Async Function AllowToProceed() As Task(Of Boolean)
