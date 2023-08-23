@@ -12,8 +12,12 @@ begin
 	begin try
 		declare @maxID int
 		select @maxID = max(id) from controlCommands
-		select * from controlCommands where id<=@maxID
-		delete from controlCommands where id<=@maxID
+		if @maxID is not null
+		begin
+			select * from controlCommands where id<=@maxID
+			delete from controlCommands where id<=@maxID
+		end
+		else select * from controlCommands
 	end try
 	begin catch
 		if @@trancount>0
