@@ -15,8 +15,8 @@ Public Class CommonPendingTransactionHandler
             pList.Add(New SqlParameter("@status", -1))
             Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
             If DS.Tables.Count > 1 Then
-                Array.ForEach(DS.Tables(0).Select("id<90000"), Sub(x) DS.Tables(0).Rows.Remove(x))
-                Array.ForEach(DS.Tables(1).Select("transactionID<90000"), Sub(x) DS.Tables(1).Rows.Remove(x))
+                'Array.ForEach(DS.Tables(0).Select("id<90000"), Sub(x) DS.Tables(0).Rows.Remove(x))
+                'Array.ForEach(DS.Tables(1).Select("transactionID<90000"), Sub(x) DS.Tables(1).Rows.Remove(x))
 
                 If DS.Tables(0).Rows.Count = 0 Then Return
                 DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))

@@ -210,7 +210,7 @@ Public Class Form1
         ' IZKBbf5FjMtBSmrXvLffT7ozRXO/DYjyUa/PLRJuMLFjbLsoyqyco8GZPjPk5Qfw5wlma/LWaISDqgDqxihIr3EYyUf2PKISuKG5YpRzNx1QjwJwcKxBnwJa0esHacunWPWcjmtRH7sJHBL0fj9LdxD+YG3kU3glg1yUtPf3xOOtyH0tg/FHKCLwudE8JX/qOgPzLRtAU2pwKNB3A0etXw==
 
         'Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
-
+        TransactionProcessor.ExitRequested = True
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))
@@ -223,11 +223,12 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 346)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 364)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
 
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonBBCoinProcessorHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.SpreadBookHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TranferRuleHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CustomerClosingHandler))
@@ -397,27 +398,29 @@ Public Class Form1
     End Function
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click
-        Dim p = System.Diagnostics.Process.GetCurrentProcess()
-        p.ProcessorAffinity() = (p.ProcessorAffinity().ToInt64() And (-4))
+        TransactionProcessor.ExitRequested = False
+        Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
+        'Dim p = System.Diagnostics.Process.GetCurrentProcess()
+        'p.ProcessorAffinity() = (p.ProcessorAffinity().ToInt64() And (-4))
 
-        Dim f = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors) As Boolean
-                    Return True
-                End Function
+        'Dim f = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors) As Boolean
+        '            Return True
+        '        End Function
 
-        Net.ServicePointManager.ServerCertificateValidationCallback = f
+        'Net.ServicePointManager.ServerCertificateValidationCallback = f
 
-        If service Is Nothing Then service = New GlobalStaffingService.Service1
-        service.ExitRequested = False
-        If mainThread Is Nothing _
-                OrElse mainThread.ThreadState = ThreadState.Aborted _
-                OrElse mainThread.ThreadState = ThreadState.Stopped _
-                OrElse mainThread.ThreadState = ThreadState.Suspended Then
-            mainThread = New Thread(AddressOf service.mainLoop)
-        End If
+        'If service Is Nothing Then service = New GlobalStaffingService.Service1
+        'service.ExitRequested = False
+        'If mainThread Is Nothing _
+        '        OrElse mainThread.ThreadState = ThreadState.Aborted _
+        '        OrElse mainThread.ThreadState = ThreadState.Stopped _
+        '        OrElse mainThread.ThreadState = ThreadState.Suspended Then
+        '    mainThread = New Thread(AddressOf service.mainLoop)
+        'End If
 
-        If Not mainThread.IsAlive Then
-            mainThread.Start()
-        End If
+        'If Not mainThread.IsAlive Then
+        '    mainThread.Start()
+        'End If
 
     End Sub
 

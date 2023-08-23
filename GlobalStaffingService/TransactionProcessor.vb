@@ -1,4 +1,5 @@
 ﻿Imports System.CodeDom
+Imports System.Collections.Concurrent
 Imports System.Configuration
 Imports System.Data.SqlClient
 Imports System.Reflection
@@ -16,7 +17,7 @@ Public Class TransactionProcessor
     Public Shared ConnStr As String
 
 
-    Protected Shared trList As New Dictionary(Of Integer, TransactionProcessor)
+    Protected Shared trList As New ConcurrentDictionary(Of Integer, TransactionProcessor)
 
     Protected T As Transaction
 
@@ -92,7 +93,7 @@ Public Class TransactionProcessor
         End If
     End Function
 
-    Private Shared Function ParseAndExecuteCommand(parts As IEnumerable(Of String)) As Task
+    Private Shared Async Function ParseAndExecuteCommand(parts As IEnumerable(Of String)) As Task
         Dim ID As Integer
         Select Case parts(0).ToLower
             Case "pause", "p"
@@ -143,8 +144,8 @@ Public Class TransactionProcessor
         pList.Add(New SqlParameter("@status", -1))
         Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
 
-        Array.ForEach(DS.Tables(0).Select("id>74000"), Sub(x) DS.Tables(0).Rows.Remove(x))
-        Array.ForEach(DS.Tables(1).Select("transactionID>74000"), Sub(x) DS.Tables(1).Rows.Remove(x))
+        'Array.ForEach(DS.Tables(0).Select("id>74000"), Sub(x) DS.Tables(0).Rows.Remove(x))
+        'Array.ForEach(DS.Tables(1).Select("transactionID>74000"), Sub(x) DS.Tables(1).Rows.Remove(x))
 
         DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
 
@@ -155,7 +156,7 @@ Public Class TransactionProcessor
 
             Dim row = DS.Tables(0).Select($"id={id}").First
             Dim P As New TransactionProcessor(row)
-            trList.Add(id, P)
+            trList.TryAdd(id, P)
         Next
     End Function
 
@@ -175,7 +176,8 @@ Public Class TransactionProcessor
     End Function
 
     Private Shared Sub RemoveTransaction(id As Integer)
-        trList.Remove(id)
+        Dim p As TransactionProcessor = Nothing
+        trList.TryRemove(id, p)
     End Sub
 
     Protected Shared Async Function LoadCustomers() As Task(Of DataSet)
