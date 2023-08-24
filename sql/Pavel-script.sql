@@ -9,8 +9,7 @@ as
 begin
 	declare @maxID int
 	select @maxID = max(id) from controlCommands
-	if @maxID is not null
-		select * from controlCommands where id<=@maxID
-		delete from controlCommands where id<=@maxID
+	select * from controlCommands where id<=@maxID
+	delete from controlCommands where id<=@maxID
 end
 GO
