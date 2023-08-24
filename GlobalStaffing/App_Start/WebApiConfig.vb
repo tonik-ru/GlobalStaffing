@@ -19,7 +19,7 @@ Public Module WebApiConfig
             "http://localhost:5001",
             "https://www.globaltest.com",
             "http://www.globaltest.com",
-            "https://test.globalstaffing.io",
+            "https://www.zephyrmining.com",
             "https://account.chimpion.io",
             "https://portal.globalstaffing.io",
             "https://admin.wattumone.com",
