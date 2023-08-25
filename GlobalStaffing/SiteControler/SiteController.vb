@@ -57,17 +57,17 @@ Public Class SiteController
             Dim params As New List(Of SqlClient.SqlParameter)
             If customerID > 0 Then params.Add(New SqlClient.SqlParameter("@customerID", customerID))
             If userID > 0 Then params.Add(New SqlClient.SqlParameter("@userID", userID))
-            params.Add(New SqlClient.SqlParameter("@url", Web.HttpContext.Current.Request.Url.ToString))
+            params.Add(New SqlClient.SqlParameter("@url", SessionBasket.RequestURL.ToString))
             params.Add(New SqlClient.SqlParameter("@txt", Text))
             Dim DT = DB.ExecuteDT(CN, "spSaveErrorLog", params.ToArray)
             errID = DT.rows(0)("id")
         Catch ex As Exception
-            IO.File.AppendAllText("c:\log\controllerError.txt", Now & " user: " & User & " customer: " & Customer & " url: " & Web.HttpContext.Current.Request.Url.ToString & vbCrLf & ex.ToString & vbCrLf & "============" & vbCrLf)
+            IO.File.AppendAllText("c:\log\controllerError.txt", Now & " user: " & User & " customer: " & Customer & " url: " & SessionBasket.RequestURL.ToString & vbCrLf & ex.ToString & vbCrLf & "============" & vbCrLf)
             errID = 0
         End Try
 
         If errID = 0 Then
-            IO.File.AppendAllText("c:\log\controllerError.txt", Now & " user: " & User & " customer: " & Customer & " url: " & Web.HttpContext.Current.Request.Url.ToString & vbCrLf & Text & vbCrLf & "============" & vbCrLf)
+            IO.File.AppendAllText("c:\log\controllerError.txt", Now & " user: " & User & " customer: " & Customer & " url: " & SessionBasket.RequestURL.ToString & vbCrLf & Text & vbCrLf & "============" & vbCrLf)
         End If
 
         Return errID

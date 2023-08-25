@@ -9,6 +9,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Runtime.Remoting.Contexts;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Security.Principal;
@@ -19,6 +20,7 @@ using System.Web;
 using System.Web.Http;
 using System.Web.Http.Filters;
 using System.Web.Http.Results;
+using static GlobalStaffing.DangerScore;
 
 #endregion
 
@@ -38,8 +40,8 @@ namespace PaymentGateway.Controllers.Auth
 
         private string GetIP(bool CheckForward = false)
         {
-            string ip = null;
-            if (CheckForward)
+            string ip = HttpContext.Current.Request.ServerVariables["HTTP_CF_CONNECTING_IP"];
+            if (CheckForward && string.IsNullOrEmpty(ip))
             {
                 ip = HttpContext.Current.Request.ServerVariables["HTTP_X_FORWARDED_FOR"];
             }

@@ -365,7 +365,7 @@ Public Class Global_asax
                         End If
                 End Select
 
-                Dim Theme As Theme = SessionBasket.CurrentTheme(Request.Url.Host)
+                Dim Theme As Theme = SessionBasket.CurrentTheme("")
 
                 Web.HttpContext.Current.Items("_themeID") = Theme.ID
             End If

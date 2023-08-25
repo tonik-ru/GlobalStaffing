@@ -7,6 +7,7 @@ Imports System.Numerics
 Imports GlobalStaffing.Core.CacheManager
 Imports System.Threading
 Imports GlobalStaffingCrypto.Core
+Imports Org.BouncyCastle.Asn1.Ocsp
 
 <Serializable()>
 Public Class SessionBasket
@@ -2757,8 +2758,7 @@ Public Class SessionBasket
                 End Try
 
                 If errMes <> "" Then
-                    Dim r = Web.HttpContext.Current.Request.Url.ToString
-                    IO.File.AppendAllText("c:\log\CFipBlock.txt", Now & " IP: " & IpAddress & vbCrLf & errMes.Replace(vbCr, "").Replace(vbLf, " ") & vbCrLf & url & " " & json & vbCrLf & r & vbCrLf & vbCrLf)
+                    IO.File.AppendAllText("c:\log\CFipBlock.txt", Now & " IP: " & IpAddress & vbCrLf & errMes.Replace(vbCr, "").Replace(vbLf, " ") & vbCrLf & url & " " & json & vbCrLf & RequestURL.ToString & vbCrLf & vbCrLf)
                     'Throw New Exception(errMes)
                 End If
             End If
@@ -3283,69 +3283,69 @@ Public Class SessionBasket
                 }
 
             Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
-                'Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
-                Dim network As DataItem = SessionBasket.AvailableNetworks(OutputCoin.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
-                If network Is Nothing AndAlso (RequestRequired = True OrElse reservePoolExists = False) Then
-                    Throw New Exception("Output coin network wasn't found")
-                End If
-                If network Is Nothing Then
-                    response.Results = New ExchangeService.EstimateTransferResponse() {}
-                End If
-                For Each res In response.Results
-                    Dim gasFee = res.Fees.FirstOrDefault(Function(x) x.FeeType = ExchangeService.FeeType.Network)
-                    Dim out As New FeeInfo
-                    Dim anonumous As eAnonymousType
-                    If SendAnonymously Then
-                        anonumous = eAnonymousType.Monero
-                    Else
-                        anonumous = eAnonymousType.None
-                    End If
-                    If IncludeProfit Then
-                        If feetype = eFeeType.GlossBased Then
-                            out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
-                            out.ReceivingFee = 0
-                        Else
-                            out.FeeDetails = New SortedDictionary(Of String, Decimal)
-
-                            Dim trueCost As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
-                            Dim price As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
-                            Dim serviceFee As Decimal = price - trueCost
-
-                            If Direction = eTransferDirection.Sending Then
-                                out.ReceivingFee = trueCost - If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
-                                out.SendingFee = serviceFee + If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
-
-                                out.FeeDetails.Add("Gas", If(gasFee IsNot Nothing, gasFee.AmountUSD, 0))
-                                out.FeeDetails.Add("Service Fee", serviceFee)
-                            ElseIf Direction = eTransferDirection.Receiving Then
-                                out.SendingFee = price
-                                out.ReceivingFee = 0
-
-                                out.FeeDetails.Add("Gas", If(gasFee IsNot Nothing, gasFee.AmountUSD, 0))
-                                out.FeeDetails.Add("Service Fee", serviceFee)
-                                out.FeeDetails.Add("Exchange Fee", trueCost)
-                            End If
-                        End If
-                    Else
-                        If Direction = eTransferDirection.Sending Then
-                            out.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
-                            out.SendingFee = If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
-                        Else
-                            out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
-                            out.ReceivingFee = 0
-                        End If
-                    End If
-                    out.Network = res.Network
-                    out.Type = feetype
-
-                    If network?.ID = res.Network Then
-                        out.Choosen = True
-                    End If
-
-                    output.Add(out)
-                Next
+            'Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
+            Dim network As DataItem = SessionBasket.AvailableNetworks(OutputCoin.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
+            If network Is Nothing AndAlso (RequestRequired = True OrElse reservePoolExists = False) Then
+                Throw New Exception("Output coin network wasn't found")
             End If
-            If RequestRequired = False Then
+            If network Is Nothing Then
+                response.Results = New ExchangeService.EstimateTransferResponse() {}
+            End If
+            For Each res In response.Results
+                Dim gasFee = res.Fees.FirstOrDefault(Function(x) x.FeeType = ExchangeService.FeeType.Network)
+                Dim out As New FeeInfo
+                Dim anonumous As eAnonymousType
+                If SendAnonymously Then
+                    anonumous = eAnonymousType.Monero
+                Else
+                    anonumous = eAnonymousType.None
+                End If
+                If IncludeProfit Then
+                    If feetype = eFeeType.GlossBased Then
+                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        out.ReceivingFee = 0
+                    Else
+                        out.FeeDetails = New SortedDictionary(Of String, Decimal)
+
+                        Dim trueCost As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount  'true exchange cost
+                        Dim price As Decimal = GetTransferFeeWithProfit(Customer, res.Fees, usdAmount, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        Dim serviceFee As Decimal = price - trueCost
+
+                        If Direction = eTransferDirection.Sending Then
+                            out.ReceivingFee = trueCost - If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
+                            out.SendingFee = serviceFee + If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
+
+                            out.FeeDetails.Add("Gas", If(gasFee IsNot Nothing, gasFee.AmountUSD, 0))
+                            out.FeeDetails.Add("Service Fee", serviceFee)
+                        ElseIf Direction = eTransferDirection.Receiving Then
+                            out.SendingFee = price
+                            out.ReceivingFee = 0
+
+                            out.FeeDetails.Add("Gas", If(gasFee IsNot Nothing, gasFee.AmountUSD, 0))
+                            out.FeeDetails.Add("Service Fee", serviceFee)
+                            out.FeeDetails.Add("Exchange Fee", trueCost)
+                        End If
+                    End If
+                Else
+                    If Direction = eTransferDirection.Sending Then
+                        out.ReceivingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        out.SendingFee = If(gasFee IsNot Nothing, gasFee.AmountUSD, 0)
+                    Else
+                        out.SendingFee = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, anonumous, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None).Amount
+                        out.ReceivingFee = 0
+                    End If
+                End If
+                out.Network = res.Network
+                out.Type = feetype
+
+                If network?.ID = res.Network Then
+                    out.Choosen = True
+                End If
+
+                output.Add(out)
+            Next
+        End If
+        If RequestRequired = False Then
             Dim gas = GasMgr.NetworkFeeV2(OutputCoin, Speed) * transfers
             If InputCoin.isBtcBlockchain Then
                 'Dim te = Bitcoin.PrepareSendAsync(FromAccount.Address, pk, ToAccount.Address, InputCoin, amount, Speed).GetAwaiter.getresult()
@@ -4997,7 +4997,7 @@ Public Class SessionBasket
 
         Try
             If URL = "" Then
-                URL = Web.HttpContext.Current.Request.Url.Host.ToLower
+                URL = RequestURL.Host.ToLower
             Else
                 URL = URL.ToLower
                 '            Return Nothing
@@ -5013,6 +5013,15 @@ Public Class SessionBasket
 
         theme = List.FirstOrDefault(Function(x) String.Compare(x.URL, URL, True) = 0 OrElse String.Compare(x.URL, "www." & URL, True) = 0)
         If theme Is Nothing Then
+            'Dim strText As String = ""
+            'Dim nvcSV As System.Collections.Specialized.NameValueCollection = Web.HttpContext.Current.Request.ServerVariables
+            'Dim arrKeys() As String = nvcSV.AllKeys
+            'Dim iCnt As Integer = 0
+            'For iCnt = 0 To arrKeys.Length - 1
+            '    strText &= UCase(arrKeys(iCnt)) & " - " & nvcSV.Get(iCnt).ToString & vbCrLf
+            'Next
+            'IO.File.AppendAllText("c:\log\badTheme.txt", $"{Now} - requestURL:{RequestURL.ToString} / host:{URL} / referrer:{Web.HttpContext.Current.Request.UrlReferrer} / origin:{Web.HttpContext.Current.Request.ServerVariables("HTTP_ORIGIN")}{vbCrLf}{  (New System.Diagnostics.StackTrace).ToString()}{vbCrLf}{vbCrLf}")
+
             theme = List(1)
             '0 = Blockchain
             '1 = GS
@@ -5102,6 +5111,15 @@ Public Class SessionBasket
         End If
 
         Return rnd.Next(Min, Max)
+    End Function
+
+    Public Shared Function RequestURL() As Uri
+        Dim url As String = Web.HttpContext.Current.Request.ServerVariables("HTTP_ORIGIN")
+        If Not String.IsNullOrEmpty(url) Then
+            Return New Uri(url)
+        Else
+            Return Web.HttpContext.Current.Request.Url
+        End If
     End Function
 
     Private Shared HandlerManagementD As IReadOnlyDictionary(Of String, Boolean)
