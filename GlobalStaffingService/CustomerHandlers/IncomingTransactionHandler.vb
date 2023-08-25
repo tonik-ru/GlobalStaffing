@@ -673,33 +673,6 @@ Public Class IncomingTransactionHandler
 
         'startBlock = CULng(trans.Max(Function(x) x.BlockNumber))
 
-        If skipWallets.Count = 0 Then
-            'if we didn't load any block from Wyre, do not change block number in database
-            'this is because we don't have 'blockNumber' for wyre, but we use transaction date as blockNumber
-            'and we actually load all new transaction in reverse order (latest to oldest)
-            'also for Wyre we use blocknumber of the last processed block (not current blockchain block!) 
-            If coin.isWyreBlockchain() AndAlso startBlock >= lastProcessedBlock Then
-                Return startBlock
-            End If
-            Dim curLastBlock = endblock
-            If coin.isWyreBlockchain() Then
-                curLastBlock = lastProcessedBlock
-            End If
-
-            Dim pLst As New List(Of SqlParameter)
-            pLst.Add(New SqlParameter("@id", CustomerID))
-            pLst.Add(New SqlParameter("@storageLastBlock", CLng(curLastBlock)))
-            If sameBlockchainCoins(0).isEthBlockchain Then
-                pLst.Add(New SqlParameter("@blockchain", "ETH"))
-            ElseIf sameBlockchainCoins(0).isbbEthBlockchain Then
-                pLst.Add(New SqlParameter("@blockchain", "BBETH"))
-            ElseIf sameBlockchainCoins(0).isBtcBlockchain Then
-                pLst.Add(New SqlParameter("@blockchain", "BTC"))
-            Else
-                pLst.Add(New SqlParameter("@blockchain", coin.Network))
-            End If
-            Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pLst.ToArray()).ConfigureAwait(False)
-        End If
         DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & " safe exit")
         Return endblock
     End Function
