@@ -1,0 +1,67 @@
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    name: Build BBA
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Build BBA
+        run: npm install && npm run build
+
+      # Save build output as artifact
+      - name: Archive production artifacts
+        uses: actions/upload-artifact@master
+        with:
+          name: built-assets
+          path: .svelte-kit/cloudflare
+
+  deploy-1:
+    name: Deploy GS
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Download built assets
+        uses: actions/download-artifact@master
+        with:
+          name: built-assets
+          path: .svelte-kit/cloudflare
+
+      - name: Publish GS
+        uses: cloudflare/pages-action@1
+        with:
+          apiToken: ${{ secrets.GS_CF_API }}
+          accountId: ${{ secrets.GS_CF_ID }}
+          projectName: bba
+          directory: .svelte-kit/cloudflare
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy-2:
+    name: Deploy ZEPHYRMINING
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Download built assets
+        uses: actions/download-artifact@master
+        with:
+          name: built-assets
+          path: .svelte-kit/cloudflare
+
+      - name: Publish ZEPHYRMINING
+        uses: cloudflare/pages-action@1
+        with:
+          apiToken: ${{ secrets.ZEPHYRMINING_CF_API }}
+          accountId: ${{ secrets.ZEPHYRMINING_CF_ID }}
+          projectName: bba
+          directory: .svelte-kit/cloudflare
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
