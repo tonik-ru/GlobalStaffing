@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "3.06",
+	"version": "3.07",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -37,7 +37,8 @@
 		"vite-plugin-static-copy": "^0.15.0",
 		"vite-plugin-svg-icons": "^2.0.1",
 		"vite-plugin-webfont-dl": "^3.6.0",
-		"vitest": "^0.32.2"
+		"vitest": "^0.32.2",
+		"wrangler": "^3.6.0"
 	},
 	"dependencies": {
 		"@capacitor/android": "^5.0.4",

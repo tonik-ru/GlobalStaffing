@@ -23,10 +23,13 @@ if (!production) {
 	buildSprite();
 }
 
-const cloudflareMode = typeof process.env.CF_PAGES === 'undefined' ? false : true;
+const cloudflareMode = typeof process.env.CF_PAGES !== 'undefined' || typeof process.env.GITHUB_ENV !== 'undefined' ? true : false;
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 
 const buildPath = cloudflareMode ? './.svelte-kit/cloudflare' : './build';
+
+console.log(cloudflareMode);
+console.log(buildPath);
 
 const ICONSSPRITESVERSION = 1014;
 

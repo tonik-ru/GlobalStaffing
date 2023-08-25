@@ -3,7 +3,7 @@ import adapterStatic from '@sveltejs/adapter-static';
 import adapter from '@sveltejs/adapter-cloudflare';
 import { vitePreprocess } from '@sveltejs/kit/vite';
 
-const cloudflareMode = typeof process.env.CF_PAGES === 'undefined' ? false : true;
+const cloudflareMode = typeof process.env.CF_PAGES !== 'undefined' || typeof process.env.GITHUB_ENV !== 'undefined' ? true : false;
 
 const adapterSetting = cloudflareMode
 	? adapter({
