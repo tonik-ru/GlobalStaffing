@@ -75,12 +75,15 @@ Public Class LiabilityFundsHandler
         Logger.Info("LiabilityFundsHandler", coinsStrs)
     End Function
 
-    Private Async Function PopulateBinanceBalance(coinLiabilities As List(Of CoinLiability)) As Task
+    Private Async Function PopulateBinanceBalance(p As ReservePool, coinLiabilities As List(Of CoinLiability)) As Task
         If _binanceBalances Is Nothing Then
             _binanceBalances = Await GlobalStaffingCrypto.Crypto.ListBinanceBalancesV2()
         End If
 
-        Dim allBalances = _binanceBalances.Accounts.SelectMany(Function(x) x.Balances).ToList()
+        Dim allBalances = _binanceBalances.Accounts _
+            .Where(Function(x) (Not x.PoolId.HasValue AndAlso p.ID = 1) OrElse If(x.PoolId, 0) = p.ID) _
+            .SelectMany(Function(x) x.Balances) _
+            .ToList()
 
         For Each curL In coinLiabilities
             Dim coinBalance = allBalances.Where(Function(x) String.Compare(x.Asset, curL.Coin, True) = 0) _
@@ -117,13 +120,12 @@ Public Class LiabilityFundsHandler
     End Function
 
     Private Async Function PopulateAvailableFunds(p As ReservePool, coinLiabilities As List(Of CoinLiability)) As Task
-        'put all Binance balances to Pool 1
-        If p.ID = 1 Then
-            Await PopulateBinanceBalance(coinLiabilities)
+        If Not ReservePoolMgr.IsWyrePool(p.ID) Then
+            Await PopulateBinanceBalance(p, coinLiabilities)
         End If
 
         If ReservePoolMgr.IsWyrePool(p.ID) Then
-            Await PopulateWyreBalance(coinLiabilities)
+            'Await PopulateWyreBalance(coinLiabilities)
             Return
         End If
 

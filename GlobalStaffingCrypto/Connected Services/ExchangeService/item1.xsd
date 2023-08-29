@@ -352,6 +352,7 @@
       <xs:element minOccurs="0" name="Credentials" nillable="true" type="tns:ExchangeApi" />
       <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
       <xs:element minOccurs="0" name="ExchangeAccountToUse" type="tns:ExchangeAccountUseType" />
+      <xs:element minOccurs="0" name="PoolId" nillable="true" type="xs:int" />
       <xs:element minOccurs="0" name="Proxy" nillable="true" type="tns:ProxyAccount" />
     </xs:sequence>
   </xs:complexType>
@@ -736,6 +737,7 @@
   <xs:complexType name="TransactionInfo">
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="BlockNumber" type="xs:int" />
       <xs:element minOccurs="0" name="Date" type="xs:dateTime" />
       <xs:element minOccurs="0" name="FromAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="FromAddressTag" nillable="true" type="xs:string" />
@@ -884,6 +886,7 @@
       <xs:element minOccurs="0" name="CustomerId" nillable="true" type="xs:int" />
       <xs:element minOccurs="0" name="Email" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Error" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="PoolId" nillable="true" type="xs:int" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="BalanceAccountInfo" nillable="true" type="tns:BalanceAccountInfo" />

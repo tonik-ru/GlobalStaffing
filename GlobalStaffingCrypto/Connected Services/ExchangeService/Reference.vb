@@ -2174,6 +2174,9 @@ Namespace ExchangeService
         Private ExchangeAccountToUseField As ExchangeService.ExchangeAccountUseType
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private PoolIdField As System.Nullable(Of Integer)
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ProxyField As ExchangeService.ProxyAccount
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -2221,6 +2224,19 @@ Namespace ExchangeService
                 If (Me.ExchangeAccountToUseField.Equals(value) <> true) Then
                     Me.ExchangeAccountToUseField = value
                     Me.RaisePropertyChanged("ExchangeAccountToUse")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property PoolId() As System.Nullable(Of Integer)
+            Get
+                Return Me.PoolIdField
+            End Get
+            Set
+                If (Me.PoolIdField.Equals(value) <> true) Then
+                    Me.PoolIdField = value
+                    Me.RaisePropertyChanged("PoolId")
                 End If
             End Set
         End Property
@@ -3690,6 +3706,9 @@ Namespace ExchangeService
         Private AmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BlockNumberField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private DateField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -3726,6 +3745,19 @@ Namespace ExchangeService
                 If (Me.AmountField.Equals(value) <> true) Then
                     Me.AmountField = value
                     Me.RaisePropertyChanged("Amount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BlockNumber() As Integer
+            Get
+                Return Me.BlockNumberField
+            End Get
+            Set
+                If (Me.BlockNumberField.Equals(value) <> true) Then
+                    Me.BlockNumberField = value
+                    Me.RaisePropertyChanged("BlockNumber")
                 End If
             End Set
         End Property
@@ -4532,6 +4564,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ErrorField As String
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private PoolIdField As System.Nullable(Of Integer)
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -4603,6 +4638,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.ErrorField, value) <> true) Then
                     Me.ErrorField = value
                     Me.RaisePropertyChanged("Error")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property PoolId() As System.Nullable(Of Integer)
+            Get
+                Return Me.PoolIdField
+            End Get
+            Set
+                If (Me.PoolIdField.Equals(value) <> true) Then
+                    Me.PoolIdField = value
+                    Me.RaisePropertyChanged("PoolId")
                 End If
             End Set
         End Property
