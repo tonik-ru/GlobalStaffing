@@ -98,14 +98,18 @@ Public Class CustomerClosingHandler
 
     End Function
 
-    Private Async Function AssignCustomerClosing(customerID As Integer) As Task
+    Public Async Function AssignCustomerClosing(customerID As Integer, Optional preserveToPool As Boolean = True) As Task
         Dim apps = GetAppsForCustomer(customerID)
         Dim cc As New CustomerClosing() With {
             .Id = 0,
+            .Dt = Now,
             .ConfirmStatus = 0,
             .CustomerId = customerID,
             .Details = New List(Of CustomerClosingDetails),
-            .CreatedByUserId = 0
+            .CreatedByUserId = 0,
+            .GasStationBalanceFiat = 0,
+            .GasStationTransactionId = 0,
+            .EstimatedWithdrawalFeeFiat = 0
             }
         Await _custClosingService.SaveAsync(cc).ConfigureAwait(False)
 
@@ -113,10 +117,15 @@ Public Class CustomerClosingHandler
 
         For Each A In apps
             If Not String.IsNullOrEmpty(A.apiKey) OrElse (String.IsNullOrEmpty(A.secretKeyID) AndAlso String.IsNullOrEmpty(A.bbSecretKeyID)) Then Continue For
+            If A.lockedType = eAppLockType.NftStorage Then Continue For
+
             Dim coin = CoinList.FindCoin(A.bankName, A.Network)
-            Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.Preferred > 0 AndAlso x.coinCode.ToLower = A.bankName.ToLower AndAlso x.network.ToLower = A.Network.ToLower)
-            If rw Is Nothing Then rw = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = A.bankName.ToLower AndAlso x.network.ToLower = A.Network.ToLower)
-            Dim preserveWallet = If(rw Is Nothing, coin.preserveWallet, rw.address)
+            Dim rw As ReserveWallet = Nothing
+            If preserveToPool Then
+                rw = pool.Wallets.FirstOrDefault(Function(x) x.Preferred > 0 AndAlso x.coinCode.ToLower = A.bankName.ToLower AndAlso x.network.ToLower = A.Network.ToLower)
+                If rw Is Nothing Then rw = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = A.bankName.ToLower AndAlso x.network.ToLower = A.Network.ToLower)
+            End If
+            Dim preserveWallet = If(rw Is Nothing OrElse Not preserveToPool, coin.preserveWallet, rw.address)
 
             Dim d = New CustomerClosingDetails With {
                 .CustomerClosingId = cc.Id,
@@ -184,7 +193,7 @@ Public Class CustomerClosingHandler
             Dim app = _apps.FirstOrDefault(Function(x) x.ID = incomingWallet.AppID)
             If app Is Nothing Then Throw New CustomerClosingException($"ClosingId: {cc.Id}, Primary app not found")
             Dim bal = Await GetAppBalance(app).ConfigureAwait(False)
-            If bal.AmountCoin < additionalFeeFundsNeeded Then
+            If bal.AmountCoin < additionalFeeFundsNeeded AndAlso cc.CreatedByUserId > 0 Then
                 Await SendToPrimaryForGas(cc, additionalFeeFundsNeeded).ConfigureAwait(False)
                 cc.GasStationTransactionId = Await CreateGasReplenishment(cc, cust, additionalFeeFundsNeeded).ConfigureAwait(False)
                 Await _custClosingService.SaveAsync(cc).ConfigureAwait(False)

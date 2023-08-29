@@ -1,5 +1,6 @@
 ﻿
 Imports System.Numerics
+Imports Nethereum.Contracts.Standards.ENS.ENSRegistry.ContractDefinition
 Imports Nethereum.Hex.HexConvertors.Extensions
 Imports Newtonsoft.Json
 
@@ -22,6 +23,7 @@ Namespace EthDTO
         Public Property receipt As Receipt
         Public Property abiType As AbiFunc
         Public Property logs As List(Of Log)
+        Public Property transferEvents As List(Of Nethereum.Contracts.EventLog(Of Nethereum.StandardTokenEIP20.ContractDefinition.TransferEventDTO))
     End Class
 
     Public Class Receipt

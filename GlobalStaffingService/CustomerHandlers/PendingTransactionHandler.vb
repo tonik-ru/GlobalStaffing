@@ -1146,7 +1146,15 @@ Public Class PendingTransactionHandler
                     If Not feeFailed AndAlso T.feeStatus = eTransactionStatus.Unknown AndAlso Customer.RunBatch = False AndAlso T.type <> eTransactionType.ServiceReplenish AndAlso fromCoin.isCredit = False Then
                         Dim Theme = SessionBasket.CurrentTheme(Me.Customer.themeURL)
                         Dim cID = Theme.masterCustomerID
-                        If T.CustomerID <> cID Then 'skip check if sending from master account. example: replenishing fees
+                        Dim skipChecking = False
+                        If T.type = eTransactionType.AccountClosing Then
+                            Dim s As New CustomerClosingService()
+                            Dim closing = Await s.FindClosingsByCustomer(T.CustomerID).ConfigureAwait(False)
+                            If closing IsNot Nothing AndAlso closing.FirstOrDefault IsNot Nothing AndAlso closing.FirstOrDefault.CreatedByUserId = 0 Then
+                                skipChecking = True
+                            End If
+                        End If
+                        If T.CustomerID <> cID AndAlso skipChecking = False Then 'skip check if sending from master account. example: replenishing fees
                             Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
                             Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat, 0, 0)
                             Select Case cf("result")
@@ -3444,9 +3452,9 @@ Public Class PendingTransactionHandler
 
                                 Try
                                     Dim taskID As String = "T" + T.id.ToString()
-                                    If System.Reflection.Assembly.GetEntryAssembly().GetName().Name = "Tester" Then
-                                        taskID = Nothing
-                                    End If
+                                    'If System.Reflection.Assembly.GetEntryAssembly().GetName().Name = "Tester" Then
+                                    '    taskID = Nothing
+                                    'End If
 
                                     Dim speed As GlobalStaffingCrypto.ExchangeService.ExchangeUrgency
                                     Select Case T.transactionSpeed

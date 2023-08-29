@@ -138,6 +138,40 @@ Public Class EthBase
         End Try
     End Function
 
+    Public Async Function GetTransactionWithLogs(txID As String) As Task(Of TransactionFB)
+        Dim ret As TransactionFB = Nothing
+        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            Dim T = Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID), 3).ConfigureAwait(False)
+            If T Is Nothing Then Return Nothing
+            Dim R = Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID), 3).ConfigureAwait(False)
+            ret = New TransactionFB
+            ret.blockHeight = T.BlockNumber.ToUlong
+            ret.blockTime = Await GetBlockDateAsync(web3, T.BlockNumber).ConfigureAwait(False)
+            ret.fee = R?.CumulativeGasUsed
+            ret.from = T.From
+            ret.gasLimit = T.Gas
+            ret.gasPrice = T.GasPrice
+            ret.logs = R.Logs.Select(Function(x) New Log() With {
+                                         .address = x("address"),
+                                         .data = x("data"),
+                                         .logIndex = New HexBigInteger(x("logIndex")).ToUlong,
+                                         .name = "",
+                                         .topics = x("topics").Select(Function(y) y.ToString()).ToList,
+                                         .events = Nothing}).ToList
+            ret.transferEvents = R.DecodeAllEvents(Of TransferEventDTO)
+            ret.nonce = T.Nonce.ToUlong
+            ret.receipt = New Receipt() With {.Status = R.Status.ToUlong}
+            ret.transactionIndex = T.TransactionIndex.ToUlong
+            ret.txid = T.TransactionHash
+            ret.value = T.Value
+            ret._to = T.To
+        Finally
+            NodeAccessLimit.Release(1)
+        End Try
+        Return ret
+    End Function
+
     Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
         If coin.CoinCode.ToLower = "btc" Then Return 0
         If String.IsNullOrEmpty(TE.TxID) Then Return 0

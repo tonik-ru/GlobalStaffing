@@ -8,13 +8,18 @@ Imports Nethereum.Hex.HexTypes
 
 Public Class Crypto
     Protected Shared _Eth As New EthBase
-    Protected Shared bbEth As New bbEth
+    Protected Shared _bbEth As New bbEth
     Protected Shared EthMultiSig As New EthMultiSig
     Protected Shared blockchainAccessors As Dictionary(Of String, IBlockchainAccess) = New Dictionary(Of String, IBlockchainAccess)()
     Protected Shared wyreApiKeyService As IWyreApiKeyService
     Public Shared ReadOnly Property Eth As EthBase
         Get
             Return _Eth
+        End Get
+    End Property
+    Public Shared ReadOnly Property bbEth As EthBase
+        Get
+            Return _bbEth
         End Get
     End Property
     Private Shared Sub Log(text As String)
