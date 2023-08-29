@@ -2673,7 +2673,8 @@ Public Class PendingTransactionHandler
 
 
         For Each type As ExchangeService.FeeType In [Enum].GetValues(GetType(ExchangeService.FeeType))
-            list = Fees.Where(Function(x) x.FeeType = type).ToArray
+            'for consolidation transactions record all fees even if fee was included into native coin transaction (skip fake negative)
+            list = Fees.Where(Function(x) x.FeeType = type AndAlso (T.type <> eTransactionType.Consolidation OrElse x.Coin IsNot Nothing)).ToArray
             If list.Count > 0 Then
                 If CN Is Nothing Then
                     CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

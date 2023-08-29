@@ -493,6 +493,7 @@ Public Class NftFeeHandler
                                         fromTotalCoin = toTotalCoin
                                     End If
 
+                                    Dim availVendor As Decimal
                                     If coinCode = tranR("toCoinCode").ToString AndAlso fromAddress = tranR("toWallet").ToString AndAlso fromAddressBB = tranR("toWallet").ToString AndAlso network = tranR("network").ToString Then
                                         'if paying with original source make sure there is enough funds to cover it.  take as much as possible if not enough
                                         Dim C As CryptoCoin
@@ -504,6 +505,7 @@ Public Class NftFeeHandler
                                         Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False))
                                         Dim availFiat = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, fiatCode, avail).ConfigureAwait(False)
                                         If Math.Floor(availFiat) < Math.Floor(totalFiat) Then
+                                            availVendor = Await GlobalStaffing.CoinRates.ConvertAmountAsync(fiatCode, rNFT("vendorCoinCode"), availFiat).ConfigureAwait(False)
                                             'take full balance
                                             pList.Clear()
                                             pList.Add(New SqlParameter("@id", -1))
@@ -513,7 +515,7 @@ Public Class NftFeeHandler
                                             pList.Add(New SqlParameter("@fromCoinCode", coinCode))
                                             pList.Add(New SqlParameter("@toCoinCode", rNFT("vendorCoinCode")))
                                             pList.Add(New SqlParameter("@fromAmount", avail))
-                                            pList.Add(New SqlParameter("@toAmount", avail))
+                                            pList.Add(New SqlParameter("@toAmount", availVendor))
                                             pList.Add(New SqlParameter("@fromAmountFiat", availFiat))
                                             pList.Add(New SqlParameter("@toAmountFiat", availFiat))
                                             pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
@@ -544,6 +546,7 @@ Public Class NftFeeHandler
                                         End If
                                     End If
 
+                                    availVendor = Await GlobalStaffing.CoinRates.ConvertAmountAsync(fiatCode, rNFT("vendorCoinCode"), totalFiat).ConfigureAwait(False)
                                     pList.Clear()
                                     pList.Add(New SqlParameter("@id", -1))
                                     pList.Add(New SqlParameter("@customerID", customerID))
@@ -552,7 +555,7 @@ Public Class NftFeeHandler
                                     pList.Add(New SqlParameter("@fromCoinCode", coinCode))
                                     pList.Add(New SqlParameter("@toCoinCode", rNFT("vendorCoinCode")))
                                     pList.Add(New SqlParameter("@fromAmount", fromTotalCoin))
-                                    pList.Add(New SqlParameter("@toAmount", toTotalCoin))
+                                    pList.Add(New SqlParameter("@toAmount", availVendor))
                                     pList.Add(New SqlParameter("@fromAmountFiat", totalFiat))
                                     pList.Add(New SqlParameter("@toAmountFiat", totalFiat))
                                     pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
