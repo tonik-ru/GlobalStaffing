@@ -232,7 +232,7 @@ Public Class CustomerClosingHandler
 
             Dim ab = Await GetAppBalance(app).ConfigureAwait(False)
             Dim amountCoin = ab.AmountCoin
-            If amountCoin <= 0 OrElse cc.CreatedByUserId = 0 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
+            If amountCoin <= 0 OrElse ab.AmountFiat < 50 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
             'd.AmountCoin = amountCoin
             d.BalanceAmountCoin = amountCoin
             d.BalanceAmountFiat = Await CoinRates.ConvertAmountAsync(app.bankName, cust.fiatCode, amountCoin).ConfigureAwait(False)
@@ -291,7 +291,7 @@ Public Class CustomerClosingHandler
 
             Dim ab = Await GetAppBalance(app).ConfigureAwait(False)
             Dim amountCoin = ab.AmountCoin
-            If amountCoin <= 0 OrElse cc.CreatedByUserId = 0 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
+            If amountCoin <= 0 OrElse ab.AmountFiat < 50 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
             'd.AmountCoin = amountCoin
 
             Await CreateTransferToExternal(app, d).ConfigureAwait(False)
@@ -483,7 +483,7 @@ Public Class CustomerClosingHandler
         'first we try to find USDC-ETH wallet
         Dim bestWallet = Await FindBestWalletForGas(cust, amount, True).ConfigureAwait(False)
         If bestWallet Is Nothing Then
-            If amount < 11 Then amount = 11
+            If amount < 50 Then amount = 50
             bestWallet = Await FindBestWalletForGas(cust, amount, False).ConfigureAwait(False)
         End If
 
@@ -710,6 +710,7 @@ Public Class CustomerClosingHandler
         If _appBalances.TryGetValue(app.ID, cb) Then Return cb
 
         cb = Await _custService.GetAvailableBalanceAsync(app.customerID, app.bankID, app.bankName, False).ConfigureAwait(False)
+        cb.AmountFiat = Await CoinRates.ConvertAmountAsync(app.bankName, "USD", cb.AmountCoin).ConfigureAwait(False)
         _appBalances(app.ID) = cb
         Return cb
     End Function
