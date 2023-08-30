@@ -1018,7 +1018,7 @@ Public Class PendingTransactionHandler
                 End If
 
                 Dim toCustomer = Await customerService.GetById(wal.CustomerID).ConfigureAwait(False)
-                isSameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer))
+                isSameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer) AndAlso Customer.ReserveID = toCustomer.ReserveID)
             Else
                 toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                 If toCoin Is Nothing Then
