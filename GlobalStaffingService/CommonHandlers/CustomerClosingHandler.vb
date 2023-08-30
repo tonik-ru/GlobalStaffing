@@ -232,7 +232,7 @@ Public Class CustomerClosingHandler
 
             Dim ab = Await GetAppBalance(app).ConfigureAwait(False)
             Dim amountCoin = ab.AmountCoin
-            If amountCoin <= 0 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
+            If amountCoin <= 0 OrElse cc.CreatedByUserId = 0 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
             'd.AmountCoin = amountCoin
             d.BalanceAmountCoin = amountCoin
             d.BalanceAmountFiat = Await CoinRates.ConvertAmountAsync(app.bankName, cust.fiatCode, amountCoin).ConfigureAwait(False)
@@ -291,7 +291,7 @@ Public Class CustomerClosingHandler
 
             Dim ab = Await GetAppBalance(app).ConfigureAwait(False)
             Dim amountCoin = ab.AmountCoin
-            If amountCoin <= 0 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
+            If amountCoin <= 0 OrElse cc.CreatedByUserId = 0 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
             'd.AmountCoin = amountCoin
 
             Await CreateTransferToExternal(app, d).ConfigureAwait(False)
