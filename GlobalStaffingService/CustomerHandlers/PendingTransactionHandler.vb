@@ -603,13 +603,15 @@ Public Class PendingTransactionHandler
                 (T.type = eTransactionType.ServiceReplenish OrElse
                  T.type = eTransactionType.ServiceFee OrElse
                  T.type = eTransactionType.ServiceTax OrElse
-                 T.type = eTransactionType.VendorAutoPay))
+                 T.type = eTransactionType.VendorAutoPay OrElse
+                 T.type = eTransactionType.AccountClosing))
 
         If output = True AndAlso T.confirmStatus = eTransactionStatus.Pending Then
             If CheckAutoPay AndAlso Not (T.type = eTransactionType.ServiceReplenish OrElse
                  T.type = eTransactionType.ServiceFee OrElse
                  T.type = eTransactionType.ServiceTax OrElse
-                 T.type = eTransactionType.VendorAutoPay) Then
+                 T.type = eTransactionType.VendorAutoPay OrElse
+                 T.type = eTransactionType.AccountClosing) Then
 
                 If DS Is Nothing Then
                     DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 6), New SqlParameter("@status", -1)}).ConfigureAwait(False)

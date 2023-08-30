@@ -255,6 +255,7 @@ Public Class CustomerClosingHandler
             If d.TransactionId.HasValue = False Then Continue For
             If d.CustomerAppId = incomingWallet.AppID AndAlso (d.TransactionId.HasValue = False OrElse d.TransactionId.Value = 0) Then Continue For
             Dim tx = Await _transactionsService.GetTransactionById(d.TransactionId.Value, cc.CustomerId).ConfigureAwait(False)
+            If tx Is Nothing Then Continue For ' dusting transaction was deleted due to zero wallet balance
             If tx.confirmStatus = eTransactionStatus.Complete Then
                 d.AmountCoin = tx.toAmount
                 d.AmountFiat = tx.toAmountFiat
@@ -291,7 +292,7 @@ Public Class CustomerClosingHandler
 
             Dim ab = Await GetAppBalance(app).ConfigureAwait(False)
             Dim amountCoin = ab.AmountCoin
-            If amountCoin <= 0 OrElse ab.AmountFiat < 50 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
+            If amountCoin <= 0 Then Continue For ' Customer pays transaction fee. send even if amount less than fee.
             'd.AmountCoin = amountCoin
 
             Await CreateTransferToExternal(app, d).ConfigureAwait(False)
