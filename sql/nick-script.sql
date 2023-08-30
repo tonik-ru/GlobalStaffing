@@ -3555,7 +3555,10 @@ begin
 	begin
 		if exists (select 1 from customerNftAsset a inner join
 						(SELECT assets.value('(SerialNumber/text())[1]', 'nvarchar(100)') AS SerialNumber
-						FROM  @details.nodes('/ArrayOfNFTAsset/NFTAsset') AS a(assets)) as data on a.serialNumber = data.SerialNumber)
+						FROM  @details.nodes('/ArrayOfNFTAsset/NFTAsset') AS a(assets)) as data on a.serialNumber = data.SerialNumber
+					where a.deleteDate is null
+					)
+					
 			THROW 50000,'One or more serial numbers already exists',1
 		if exists (select * from 
 						(SELECT assets.value('(SerialNumber/text())[1]', 'nvarchar(100)') AS SerialNumber,
@@ -3565,11 +3568,17 @@ begin
 			THROW 50000,'One or more items have wrong power consumption',1
 	end
 
-
-	insert into customerNft (createDate,type,tokenID, contractTokenID,contractAddress,mintTaskID,name,vendorAppID,vendorFees,serviceFee,serviceAppID,startDate,locationId,locationCost, customerID, harvestData )
-	select getdate(), @type, @tokenID, @contractTokenID, @contractAddress, @mintTaskID, @name, @vendorAppID,@vendorFees,@serviceFee,@serviceAppID,@startDate,@locationID,@locationCost, @customerID, @harvestData
+	if @tokenID is null and exists(select 1 from customerNft where tokenID is null and type=@type and name=@name and locationID = @locationID and customerID = @customerID)
+	begin --recover newly created record in case there was a crash
+		select @id = id from customerNft where tokenID is null and type=@type and name=@name and locationID = @locationID and customerID = @customerID
+	end
+	else
+	begin
+		insert into customerNft (createDate,type,tokenID, contractTokenID,contractAddress,mintTaskID,name,vendorAppID,vendorFees,serviceFee,serviceAppID,startDate,locationId,locationCost, customerID, harvestData )
+		select getdate(), @type, @tokenID, @contractTokenID, @contractAddress, @mintTaskID, @name, @vendorAppID,@vendorFees,@serviceFee,@serviceAppID,@startDate,@locationID,@locationCost, @customerID, @harvestData
 	
-	select @id = SCOPE_IDENTITY()  
+		select @id = SCOPE_IDENTITY()  
+	end
 
 	if isnull(@depostAppIDs,'') != ''
 		insert into  customerNftDepositApps (nftID,depositAppID,hostingFee) 
@@ -3816,7 +3825,7 @@ DECLARE @availableBalanceDeposit DECIMAL(36,18), @availableBalanceWithdraw DECIM
 declare @fromGroupID int = null, @toGroupID int = null
 declare @mes nvarchar(500) 
 
-if @fromAmountFiat<0 or @toAmount<=0 or @toAmountFiat<0 
+if @confirmStatus not in(2,3) and (@fromAmountFiat<0 or @toAmount<=0 or @toAmountFiat<0) 
 begin
 -- fromAmount can be negative in dust or percent transactions
 	set @mes = 'Coin amounts must be non-negative';
@@ -7978,8 +7987,9 @@ BEGIN
 END
 GO
 
-create or alter PROCEDURE [dbo].[spGetCustomerClosings]
+create or ALTER   PROCEDURE [dbo].[spGetCustomerClosings]
 	@id INT = null,
+	@customerID INT = null,
 	@confirmStatus INT = null
 AS
 BEGIN
@@ -7991,7 +8001,8 @@ BEGIN
 	SELECT cc.id
     FROM dbo.customerClosing cc
     WHERE (@id IS NULL OR cc.id = @id)
-          AND (@confirmStatus IS NULL OR cc.confirmStatus = @confirmStatus OR (@confirmStatus = -1 AND cc.confirmStatus between 1 and 9 ));
+          AND (@confirmStatus IS NULL OR cc.confirmStatus = @confirmStatus OR (@confirmStatus = -1 AND cc.confirmStatus between 1 and 9 ))
+		  AND (@customerID IS NULL OR cc.customerId =@customerID)
 
 	SELECT * FROM dbo.customerClosing cc
 	WHERE cc.id IN (SELECT ids.id FROM @idTable ids);
