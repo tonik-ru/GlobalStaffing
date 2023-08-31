@@ -41,9 +41,10 @@
 						size="xl"
 						search
 						required
-						placeholder="Select Source"
+						placeholder={$PaymentsInterface.objects.fromAccounts.length ? 'Select Source' : 'No Funded Accounts Available'}
 						accounts={$PaymentsInterface.objects.fromAccounts}
 						label="Source"
+						disabled={!$PaymentsInterface.objects.fromAccounts.length}
 						bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID}
 						on:select={() => payments.wizardAccounts(1)}
 					/>

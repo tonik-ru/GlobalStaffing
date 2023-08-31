@@ -52,9 +52,19 @@
 					<ToggleButton label="Type of payment" buttonClass="nowrap" iconSize={15} spread items={$PaymentsInterface.ui.wizardStepsBar.payOptions} />
 				</div> -->
 				<div class="col-12">
-					<Dropdown size="xl" search required placeholder="Select Source" accounts={sourceAccounts} label="Source of payment" bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID} />
+					<Dropdown
+						size="xl"
+						search
+						required
+						placeholder={sourceAccounts.length ? 'Select Source' : 'No Funded Accounts Available'}
+						accounts={sourceAccounts}
+						label="Source of payment"
+						bind:selectedValue={$PaymentsInterface.transactionInput.fromAccountID}
+						disabled={!sourceAccounts.length}
+					/>
 					<!-- PAY only allowed to be made from income and storage wallets! type 1 and 2-->
 				</div>
+
 				<div class="col-12">
 					<span class="d-flex flex-row gap-2 ai-c">
 						<Label text="Who are you paying?" className="m0 p0" />
