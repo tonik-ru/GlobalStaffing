@@ -6,16 +6,14 @@
 	let payments = new Payments();
 	let walletAddrPattern: any;
 
-	$: network = $NewProfile.preferredNetwork;
-
 	const getNetworksPattern = async (getNetworks = true) => {
 		walletAddrPattern = null;
 		if ($NewProfile.toCoinCode && getNetworks) {
 			await payments.availableNetworks($NewProfile.toCoinCode);
 		}
-		if ($PaymentsInterface.ui.profileAvailableNetworks.length && network) {
+		if ($PaymentsInterface.ui.profileAvailableNetworks.length && $NewProfile.preferredNetwork) {
 			$PaymentsInterface.ui.profileAvailableNetworks.forEach((element: any) => {
-				if (element.network == network) walletAddrPattern = element.regex;
+				if (element.network === $NewProfile.preferredNetwork) walletAddrPattern = element.regex;
 			});
 		}
 	};
@@ -70,7 +68,6 @@
 			moreItemsTop
 			ticket
 			on:select={() => {
-				console.log('network select');
 				getNetworksPattern(false);
 				getAvailableExchangeProviders();
 			}}
