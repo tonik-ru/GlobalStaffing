@@ -17,6 +17,7 @@ Imports System.Diagnostics.Eventing.Reader
 Imports Nethereum.ABI.Util
 Imports GlobalStaffing.DbAccess
 Imports Org.BouncyCastle.Asn1
+Imports CoinChangeApi.Model
 
 Public Class PendingTransactionHandlerDataProviderAttribute
     Inherits CustomerHandlerDataProviderAttribute
@@ -1397,6 +1398,12 @@ Public Class PendingTransactionHandler
                         P.Type = eDestinationProfileType.Wallet AndAlso
                         Not forceExchange Then
 
+                            Dim bal = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False))
+                            If bal < amount Then
+                                cancelingReason = "Not enough balance to complete transaction. Required: " & amount / CDec(Math.Pow(10, fromCoin.Decimals))
+                                Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
+                                Return False
+                            End If
                             Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode, amount)
                             Dim status = Await bp.Process().ConfigureAwait(False)
                             If originalFromAmount < 0 OrElse T.toAmount <> amount OrElse T.fromAmount <> amount Then
