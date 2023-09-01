@@ -1391,9 +1391,9 @@ Public Class PendingTransactionHandler
                         P.Type = eDestinationProfileType.Wallet AndAlso
                         Not forceExchange Then
 
-                            Dim bal = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False))
+                            Dim bal = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                             If bal < amount Then
-                                cancelingReason = "Not enough balance to complete transaction. Required: " & amount / CDec(Math.Pow(10, fromCoin.Decimals))
+                                cancelingReason = "Not enough balance to complete transaction. Required: " & amount
                                 Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
                                 Return False
                             End If
