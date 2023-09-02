@@ -1,0 +1,74 @@
+﻿Imports System.Web
+
+Public Class appTransferRule
+    Public Sub New()
+
+    End Sub
+
+    Public Sub New(r As DataRow)
+        id = GlobalStaffing.Common.ConvertInteger(r("id"))
+        typeID = DirectCast(GlobalStaffing.Common.ConvertInteger(r("typeID")), eRuleType)
+        appID = GlobalStaffing.Common.ConvertInteger(r("appID"))
+        minBalanceFiat = GlobalStaffing.Common.ConvertDecimal(r("minBalanceFiat"))
+        maxBalanceFiat = GlobalStaffing.Common.ConvertDecimal(r("maxBalanceFiat"))
+        transferAmountFiat = GlobalStaffing.Common.ConvertDecimal(r("transferAmountFiat"))
+        fundAppGroupID = GlobalStaffing.Common.ConvertInteger(r("fundAppGroupID"))
+        invoiceLine = GlobalStaffing.Common.ConvertString(r("invoiceLine"))
+
+        If r.Table.Columns.Contains("lastCheckDate") Then 'called from service handler
+            appGroupID = GlobalStaffing.Common.ConvertInteger(r("appGroupID"))
+            customerID = GlobalStaffing.Common.ConvertInteger(r("customerID"))
+            isBillPay = GlobalStaffing.Common.ConvertBoolean(r("billPay"))
+            lastCheckDate = GlobalStaffing.Common.ConvertDate(r("lastCheckDate"))
+            versionStamp = GlobalStaffing.Common.ConvertLong(r("versionStamp"))
+        End If
+
+        Dim rows = r.GetChildRows("targets")
+        If rows IsNot Nothing AndAlso rows.Count > 0 Then
+            Distributions = r.GetChildRows("targets").Select(Function(x) New Distribution(x)).ToList
+        End If
+
+    End Sub
+
+    Public Property id As Integer
+    Public Property typeID As eRuleType
+    Public Property appID As Integer
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property appGroupID As Integer
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property customerID As Integer
+    Public Property minBalanceFiat As Decimal
+    Public Property maxBalanceFiat As Decimal
+    Public Property transferAmountFiat As Decimal
+    Public Property fundAppGroupID As Integer
+    Public Property invoiceLine As String
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property isBillPay As Boolean
+    Public Property Distributions As List(Of Distribution)
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property lastCheckDate As DateTime
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property versionStamp As Int64
+
+    Public Overrides Function ToString() As String
+        Return $"customerID: {customerID} / ruleID: {id} / appID: {appID} / typeID: {typeID}"
+    End Function
+
+    Public Class Distribution
+        Public Sub New()
+        End Sub
+        Public Sub New(R As DataRow)
+            AppGroupID = GlobalStaffing.Common.ConvertInteger(R("AppGroupID"))
+            ProfileID = GlobalStaffing.Common.ConvertInteger(R("ProfileID"))
+            Percentage = GlobalStaffing.Common.ConvertInteger(R("Percentage"))
+        End Sub
+        Public Property AppGroupID As Integer
+        Public Property ProfileID As Integer
+        Public Property Percentage As Integer
+
+        Public Overrides Function ToString() As String
+            Return $"app: {AppGroupID} / profile: {ProfileID } / percent: {Percentage }"
+        End Function
+    End Class
+    Public Enum eRuleType As Integer
+        None = 0
+        AutoForward = 1
+        AutoForwardSplit = 2
+        MaintainBalance = 3
+    End Enum
+End Class

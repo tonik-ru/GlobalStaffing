@@ -492,7 +492,7 @@ Public Class restAccounts
             End If
         End If
 
-        If output.errors.Count = 0 AndAlso req.data.transferRule IsNot Nothing AndAlso req.data.transferRule.fundProfileID > 0 Then
+        If output.errors.Count = 0 AndAlso req.data.transferRule IsNot Nothing AndAlso req.data.transferRule.Distributions.Exists(Function(x) x.ProfileID > 0) Then
             Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "TranfserRule", 0, "Authentication Needed")
             output.authentication = auth
         End If
@@ -732,6 +732,9 @@ Public Class restAccounts
         End If
 
         If app.transferRule IsNot Nothing AndAlso app.transferRule.status <> eStatus.Existing Then
+            Dim formatSettings As New Newtonsoft.Json.JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
+            Dim jsonTargets = Newtonsoft.Json.JsonConvert.SerializeObject(app.transferRule.Distributions, formatSettings)
+
             params.Clear()
             params.Add(New SqlParameter("@id", app.transferRule.id))
             params.Add(New SqlParameter("@appGroupID", If(app.status = eStatus.Deleted, 0, app.groupID)))
@@ -740,7 +743,7 @@ Public Class restAccounts
             params.Add(New SqlParameter("@maxBalanceFiat", app.transferRule.maxBalanceFiat))
             params.Add(New SqlParameter("@transferAmountFiat", app.transferRule.transferAmountFiat))
             params.Add(New SqlParameter("@fundAppGroupID", app.transferRule.fundAppGroupID))
-            params.Add(New SqlParameter("@fundProfileID", app.transferRule.fundProfileID))
+            params.Add(New SqlParameter("@targets", jsonTargets))
             params.Add(New SqlParameter("@invoiceLine", app.transferRule.invoiceLine))
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
 

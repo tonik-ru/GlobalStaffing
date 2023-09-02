@@ -442,7 +442,7 @@ Public Class Account
         Public Property isBB As Boolean
         Public Property isRemoveAllowed As Boolean
         Public Property forwardToGroupID As Integer
-        Public Property transferRule As App.AppTransferRule
+        Public Property transferRule As appTransferRule
         Public Property status As eStatus
 
         Public Property subAccounts As List(Of AccountView3)

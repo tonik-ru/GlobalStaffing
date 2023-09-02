@@ -115,32 +115,25 @@
     End Sub
 
     Public Class AppTransferRule
-        Public Property id As Integer
-        Public Property minBalanceFiat As Decimal
-        Public Property maxBalanceFiat As Decimal
-        Public Property transferAmountFiat As Decimal
-        Public Property fundAppGroupID As Integer
-        Public Property fundProfileID As Integer
-        Public Property invoiceLine As String
+        Inherits GlobalStaffing.appTransferRule
         Public Property status As eStatus
+        Public ReadOnly Property isAutoForward As Boolean
+        Public ReadOnly Property isTranfer As Boolean
 
         Public Sub New()
         End Sub
         Public Sub New(R As DataRow)
-            id = R("id")
-            minBalanceFiat = Common.ConvertDecimal(R("minBalanceFiat"))
-            maxBalanceFiat = Common.ConvertDecimal(R("maxBalanceFiat"))
-            transferAmountFiat = Common.ConvertDecimal(R("transferAmountFiat"))
-            fundAppGroupID = Common.ConvertInteger(R("fundAppGroupID"))
-            fundProfileID = Common.ConvertInteger(R("fundProfileID"))
-            invoiceLine = Common.ConvertString(R("invoiceLine"))
+            MyBase.New(R)
 
-            isAutoForward = (minBalanceFiat = 0 AndAlso maxBalanceFiat = 0)
-            isTranfer = (fundAppGroupID > 0)
+            If Distributions Is Nothing Then
+                Distributions = New List(Of Distribution)
+                Distributions.Add(New Distribution With {.AppGroupID = GlobalStaffing.Common.ConvertInteger(R("fundAppGroupID")), .Percentage = 100})
+            End If
+
+            isTranfer = Not Distributions.Exists(Function(x) x.ProfileID > 0)
             status = eStatus.Existing
         End Sub
 
-        Public ReadOnly Property isAutoForward As Boolean
-        Public ReadOnly Property isTranfer As Boolean
     End Class
+
 End Class

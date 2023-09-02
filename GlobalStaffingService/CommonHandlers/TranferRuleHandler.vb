@@ -1,5 +1,6 @@
 ﻿Option Strict On
 Imports System.Data.SqlClient
+Imports System.Runtime.InteropServices
 Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
@@ -11,21 +12,28 @@ Public Class TranferRuleHandler
     Protected Overrides Async Function RunAsync() As Task
         'Return
 
-        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetCustomerTransferRules", Nothing)
-        Dim rules = DT.Select().Select(Function(r) New appTransferRule(r)).ToList
+        Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomerTransferRules", Nothing)
+        DS.Tables(0).TableName = "rule"
+        DS.Tables(1).TableName = "target"
+        DS.Relations.Add(New DataRelation("targets", DS.Tables("rule").Columns("id"), DS.Tables("target").Columns("ruleID")))
+
+        Dim rules = DS.Tables("rule").Select().Select(Function(r) New appTransferRule(r)).ToList
 
         For Each rule In rules
+            If rule.isBillPay Then
+                If Now.Hour < 1 OrElse (Now.Hour = 1 AndAlso Now.Minute < 20) Then
+                    Continue For 'don't process between 12am and 1:20am.. NftFeeHandler is not processing fees because viaBTC stats might not be ready yet
+                End If
+            End If
+
             Dim monitoredApp As CustomerApp = Nothing
             Dim fundApp As CustomerApp = Nothing
             Dim fundProfile As DestinationProfile = Nothing
-            Dim destinationWallet As String = ""
             Dim outAmountUSD As Decimal = 0
             Dim outAmountCoin As Decimal = 0
             Dim inAmountUSD As Decimal = 0
             Dim inAmountCoin As Decimal = 0
             Dim transactionID As Integer = 0
-
-
             monitoredApp = SessionBasket.Apps(rule.customerID).Select($"id={rule.appID}").Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
 
             Dim monitoredCoin As CryptoCoin
@@ -53,7 +61,7 @@ Public Class TranferRuleHandler
                     outAmountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, outAmountUSD)
                 End If
             End If
-            If rule.minBalanceFiat > availableBalanceFiat Then
+            If rule.fundAppGroupID > 0 AndAlso rule.minBalanceFiat > availableBalanceFiat Then
                 inAmountUSD = Math.Ceiling(rule.minBalanceFiat - availableBalanceFiat)
                 inAmountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, inAmountUSD)
             End If
@@ -63,62 +71,81 @@ Public Class TranferRuleHandler
                 Continue For
             End If
 
-
-            If rule.fundAppGroupID > 0 Then
-                fundApp = SessionBasket.Apps(rule.customerID).Select($"groupID={rule.fundAppGroupID}").Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
-                destinationWallet = fundApp.bankID
-
-                fundProfile = (Await SessionBasket.ProfilesForCustomerAsync(rule.customerID)).Tables(0).Select("incomingTransfer = 1 and locked = 1").Select(Function(x) New DestinationProfile(x)).FirstOrDefault
-            ElseIf rule.fundProfileID > 0 Then
-                fundProfile = (Await SessionBasket.ProfilesForCustomerAsync(rule.customerID)).Tables(0).Select($"id={rule.fundProfileID }").Select(Function(x) New DestinationProfile(x)).FirstOrDefault
-                destinationWallet = fundProfile.toAddress
-            End If
-
             If outAmountUSD > 0 Then
-                Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@id", -1))
-                params.Add(New SqlParameter("@customerID", rule.customerID))
-                If fundApp IsNot Nothing Then
-                    params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
-                Else
-                    params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
-                End If
-                params.Add(New SqlParameter("@destinationProfileID", fundProfile.ID))
-                params.Add(New SqlParameter("@fromWallet", monitoredApp.bankID.ToLower))
-                If String.IsNullOrEmpty(monitoredApp.bbWallet) = False Then
-                    params.Add(New SqlParameter("@fromWalletBB", monitoredApp.bbWallet))
-                End If
-                If fundApp IsNot Nothing Then
-                    params.Add(New SqlParameter("@toWallet", fundApp.bankID))
-                    If String.IsNullOrEmpty(fundApp.bbWallet) = False Then
-                        params.Add(New SqlParameter("@toWalletBB", fundApp.bbWallet))
+                For Each D In rule.Distributions
+                    fundApp = Nothing
+                    fundProfile = Nothing
+                    Dim destinationWallet As String = ""
+                    Dim amountUSD As Decimal
+                    Dim amountCoin As Decimal
+                    If D.Percentage = 100 Then
+                        amountUSD = outAmountUSD
+                        amountCoin = outAmountCoin
+                    Else
+                        amountUSD = outAmountUSD * D.Percentage / 100
+                        amountCoin = outAmountCoin * D.Percentage / 100
                     End If
-                    params.Add(New SqlParameter("@toCoinCode", fundApp.bankName))
-                    params.Add(New SqlParameter("@network", fundApp.Network))
-                Else
-                    params.Add(New SqlParameter("@toWallet", fundProfile.toAddress))
-                    params.Add(New SqlParameter("@toCoinCode", fundProfile.toCoinCode))
-                    params.Add(New SqlParameter("@network", fundProfile.PreferredNetwork))
-                End If
-                params.Add(New SqlParameter("@fromCoinCode", monitoredApp.bankName.ToUpper))
-                params.Add(New SqlParameter("@fromAmountFiat", outAmountUSD))
-                params.Add(New SqlParameter("@fromAmount", outAmountCoin))
-                params.Add(New SqlParameter("@toAmountFiat", outAmountUSD))
-                params.Add(New SqlParameter("@fromAmountFixed", 1))
-                params.Add(New SqlParameter("@fromNetwork", monitoredApp.Network))
 
-                params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
-                params.Add(New SqlParameter("@confirmDate", Now))
-                params.Add(New SqlParameter("@createBy", DBNull.Value))
-                params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
+                    If D.AppGroupID > 0 Then
+                        fundApp = SessionBasket.Apps(rule.customerID).Select($"groupID={rule.appGroupID}").Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
+                        destinationWallet = fundApp.bankID
 
-                DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray)
-                transactionID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0).Item("id"))
+                        fundProfile = (Await SessionBasket.ProfilesForCustomerAsync(rule.customerID)).Tables(0).Select("incomingTransfer = 1 and locked = 1").Select(Function(x) New DestinationProfile(x)).FirstOrDefault
+                    ElseIf D.ProfileID > 0 Then
+                        fundProfile = (Await SessionBasket.ProfilesForCustomerAsync(rule.customerID)).Tables(0).Select($"id={D.ProfileID }").Select(Function(x) New DestinationProfile(x)).FirstOrDefault
+                        destinationWallet = fundProfile.toAddress
+                    End If
 
-                If rule.invoiceLine <> "" Then
-                    Await MakeInvoice(rule.customerID, fundProfile.addressID, transactionID, rule.invoiceLine, outAmountUSD)
-                End If
+                    If amountUSD > 0 Then
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@id", -1))
+                        params.Add(New SqlParameter("@customerID", rule.customerID))
+                        If fundApp IsNot Nothing Then
+                            params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
+                        Else
+                            params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
+                        End If
+                        params.Add(New SqlParameter("@destinationProfileID", fundProfile.ID))
+                        params.Add(New SqlParameter("@fromWallet", monitoredApp.bankID.ToLower))
+                        If String.IsNullOrEmpty(monitoredApp.bbWallet) = False Then
+                            params.Add(New SqlParameter("@fromWalletBB", monitoredApp.bbWallet))
+                        End If
+                        If fundApp IsNot Nothing Then
+                            params.Add(New SqlParameter("@toWallet", fundApp.bankID))
+                            If String.IsNullOrEmpty(fundApp.bbWallet) = False Then
+                                params.Add(New SqlParameter("@toWalletBB", fundApp.bbWallet))
+                            End If
+                            params.Add(New SqlParameter("@toCoinCode", fundApp.bankName))
+                            params.Add(New SqlParameter("@network", fundApp.Network))
+                        Else
+                            params.Add(New SqlParameter("@toWallet", fundProfile.toAddress))
+                            params.Add(New SqlParameter("@toCoinCode", fundProfile.toCoinCode))
+                            params.Add(New SqlParameter("@network", fundProfile.PreferredNetwork))
+                        End If
+                        params.Add(New SqlParameter("@fromCoinCode", monitoredApp.bankName.ToUpper))
+                        params.Add(New SqlParameter("@fromAmountFiat", amountUSD))
+                        params.Add(New SqlParameter("@fromAmount", amountCoin))
+                        params.Add(New SqlParameter("@toAmountFiat", amountUSD))
+                        params.Add(New SqlParameter("@fromAmountFixed", 1))
+                        params.Add(New SqlParameter("@fromNetwork", monitoredApp.Network))
+
+                        params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                        params.Add(New SqlParameter("@confirmDate", Now))
+                        params.Add(New SqlParameter("@createBy", DBNull.Value))
+                        params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
+
+                        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray)
+                        transactionID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0).Item("id"))
+
+                        If rule.invoiceLine <> "" Then
+                            Await MakeInvoice(rule.customerID, fundProfile.addressID, transactionID, rule.invoiceLine, amountUSD)
+                        End If
+                    End If
+                Next
             End If
+
+
+
 
             If inAmountUSD > 0 Then
                 Dim coin = (Await GetCoinList()).FindCoin(fundApp.bankName, fundApp.Network)
@@ -133,6 +160,8 @@ Public Class TranferRuleHandler
             End If
 
             If inAmountUSD > 0 Then
+                fundApp = SessionBasket.Apps(rule.customerID).Select($"groupID={rule.appGroupID}").Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
+
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", rule.customerID))
@@ -160,7 +189,7 @@ Public Class TranferRuleHandler
                 params.Add(New SqlParameter("@createBy", DBNull.Value))
                 params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
 
-                DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray)
+                Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray)
                 transactionID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0).Item("id"))
 
                 If rule.invoiceLine <> "" Then
@@ -214,37 +243,5 @@ Public Class TranferRuleHandler
         Return True
     End Function
 
-    Public Class appTransferRule
-        Public Sub New()
 
-        End Sub
-
-        Public Sub New(r As DataRow)
-            id = GlobalStaffing.Common.ConvertInteger(r("id"))
-            appID = GlobalStaffing.Common.ConvertInteger(r("appID"))
-            appGroupID = GlobalStaffing.Common.ConvertInteger(r("appGroupID"))
-            customerID = GlobalStaffing.Common.ConvertInteger(r("customerID"))
-            minBalanceFiat = GlobalStaffing.Common.ConvertDecimal(r("minBalanceFiat"))
-            maxBalanceFiat = GlobalStaffing.Common.ConvertDecimal(r("maxBalanceFiat"))
-            transferAmountFiat = GlobalStaffing.Common.ConvertDecimal(r("transferAmountFiat"))
-            fundAppGroupID = GlobalStaffing.Common.ConvertInteger(r("fundAppGroupID"))
-            fundProfileID = GlobalStaffing.Common.ConvertInteger(r("fundProfileID"))
-            invoiceLine = GlobalStaffing.Common.ConvertString(r("invoiceLine"))
-            lastCheckDate = GlobalStaffing.Common.ConvertDate(r("lastCheckDate"))
-            versionStamp = GlobalStaffing.Common.ConvertLong(r("versionStamp"))
-        End Sub
-
-        Public Property id As Integer
-        Public Property appID As Integer
-        Public Property appGroupID As Integer
-        Public Property customerID As Integer
-        Public Property minBalanceFiat As Decimal
-        Public Property maxBalanceFiat As Decimal
-        Public Property transferAmountFiat As Decimal
-        Public Property fundAppGroupID As Integer
-        Public Property fundProfileID As Integer
-        Public Property invoiceLine As String
-        Public Property lastCheckDate As DateTime
-        Public Property versionStamp As Int64
-    End Class
 End Class
