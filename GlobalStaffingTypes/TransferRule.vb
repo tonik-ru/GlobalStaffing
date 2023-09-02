@@ -67,8 +67,9 @@ Public Class appTransferRule
     End Class
     Public Enum eRuleType As Integer
         None = 0
-        AutoForward = 1
-        AutoForwardSplit = 2
-        MaintainBalance = 3
+        AutoForwardDust = 1
+        AutoForwardPartial = 2
+        AutoForwardSplit = 3
+        MaintainBalance = 4
     End Enum
 End Class

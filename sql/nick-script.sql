@@ -10455,7 +10455,6 @@ as
 			r.maxBalanceFiat,
 			r.transferAmountFiat,
 			r.fundAppGroupID,
-			r.fundProfileID,
 			r.invoiceLine
 		from customerTransferRule r 
 			inner join customerTransferRuleTarget t on r.id = t.ruleID 
@@ -10483,6 +10482,7 @@ create or ALTER proc [dbo].[spSaveCustomerTransferRule]
 as
 
 declare @t table (appGroupID int, profileID int, percentage int)
+declare @typeID int 
 
 if isnull(@targets,'') != ''
 begin
@@ -10524,18 +10524,23 @@ begin
 
 	if @fundAppGroupID = 0 set @fundAppGroupID = null
 
-	insert into customerTransferRule (appGroupID,customerID,minBalanceFiat,maxBalanceFiat,transferAmountFiat,fundAppGroupID,invoiceLine,createDate,createBy)
-	select @appGroupID,@customerID,@minBalanceFiat,@maxBalanceFiat,@transferAmountFiat,@fundAppGroupID,@invoiceLine,getdate(),@updateBy 
+	if (select count(*) from @t) > 1
+		set @typeID = 3 --autoForward split
+	else if @transferAmountFiat > 0
+		set @typeID = 2 --autoForward partial
+	else if isnull(@minBalanceFiat,0) = 0
+		set @typeID = 1 --autoForward dust
+	else if isnull(@minBalanceFiat,0) > 0
+		set @typeID = 4 --maintain balance
+
+	insert into customerTransferRule (typeid,appGroupID,customerID,minBalanceFiat,maxBalanceFiat,transferAmountFiat,fundAppGroupID,invoiceLine,createDate,createBy)
+	select @typeid,@appGroupID,@customerID,@minBalanceFiat,@maxBalanceFiat,@transferAmountFiat,@fundAppGroupID,@invoiceLine,getdate(),@updateBy 
 
 	select @id = SCOPE_IDENTITY()
 end
 else
 begin
 	update customerTransferRule set
-		minBalanceFiat = isnull(@minBalanceFiat,minBalanceFiat),
-		maxBalanceFiat = isnull(@maxBalanceFiat,maxBalanceFiat),
-		transferAmountFiat = isnull(@transferAmountFiat,transferAmountFiat),
-		fundAppGroupID = isnull(@fundAppGroupID,fundAppGroupID),
 		invoiceLine = isnull(@invoiceLine,invoiceLine),
 		lastCheckDate = isnull(@lastCheckDate,lastCheckDate),
 		updateBy = isnull(@updateBy,updateBy),
@@ -10591,7 +10596,6 @@ as
 		r.maxBalanceFiat,
 		r.transferAmountFiat,
 		r.fundAppGroupID,
-		r.fundProfileID,
 		r.invoiceLine,
 		r.lastCheckDate,
 		'billPay' = case when bills.fromGroupID > 0 then 1 else 0 end,
