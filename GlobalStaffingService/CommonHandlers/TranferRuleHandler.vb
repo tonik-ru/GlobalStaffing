@@ -87,7 +87,7 @@ Public Class TranferRuleHandler
                     End If
 
                     If D.AppGroupID > 0 Then
-                        fundApp = SessionBasket.Apps(rule.customerID).Select($"groupID={rule.appGroupID}").Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
+                        fundApp = SessionBasket.Apps(rule.customerID).Select($"groupID={D.AppGroupID}").Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
                         destinationWallet = fundApp.bankID
 
                         fundProfile = (Await SessionBasket.ProfilesForCustomerAsync(rule.customerID)).Tables(0).Select("incomingTransfer = 1 and locked = 1").Select(Function(x) New DestinationProfile(x)).FirstOrDefault

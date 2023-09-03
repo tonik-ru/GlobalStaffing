@@ -4481,6 +4481,20 @@ begin
 		update transactions set fromAmountFiat = @fromAmount where id = @id
 	end
 
+	--trigger transferRules for outgoing and transfers (new income is triggered in spInsertIncomingTransaction
+	if @extConfirmStatus != 2 and @confirmStatus = 2
+	begin
+		update customerTransferRule set 
+			lastCheckDate=DATEADD(day,-1,getdate()) 
+		where appGroupID = (select toGroupID from transactions where id = @id and type=9) 
+		and deleteDate is null and typeID != 4
+
+		update customerTransferRule set 
+			lastCheckDate=DATEADD(day,-1,getdate()) 
+		where appGroupID = (select fromGroupID from transactions where id = @id and type in (5,6)) 
+		and deleteDate is null and typeID = 4
+	end
+
 	--record system spending when replenishing system gas wallet
 	if @extConfirmStatus != 2 and @confirmStatus = 2 and exists(select 1 from transactions where id = @id and notes like 'gas replenish:%')
 	begin
@@ -6261,8 +6275,8 @@ AS
 			select @withdrawWalletID,@newid, dbo.fAvailableBalanace(@customerID,@fromWallet, 0) - isnull(@amountFiat,0) 
 		*/
 
-		if exists(select 1 from customerTransferRule where appGroupID = @toGroupID and deleteDate is null and maxBalanceFiat = 0 and minBalanceFiat = 0)
-			update customerTransferRule set lastCheckDate=DATEADD(day,-1,getdate()) where appGroupID = @toGroupID and deleteDate is null and maxBalanceFiat = 0 and minBalanceFiat = 0
+		if exists(select 1 from customerTransferRule where appGroupID = @toGroupID and deleteDate is null and typeID != 4 )
+			update customerTransferRule set lastCheckDate=DATEADD(day,-1,getdate()) where appGroupID = @toGroupID and deleteDate is null and typeID != 4
 
 		select @newid id, @id oldID
 
