@@ -150,7 +150,7 @@ Namespace Core.CacheManager
             Next
 
             'Log(Store, "Object Poll Failed. Key:   " & key)
-            Throw New ApplicationException("Failed to poll from cache")
+            Throw New ApplicationException($"Failed to poll from cache [{key}]")
             Return Nothing
         End Function
 
