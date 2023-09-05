@@ -7,7 +7,7 @@ BEGIN
        ,@feeAmountFiat MONEY
 	   ,@tokenId INT
 	   ,@direction SMALLINT
-	   ,@splitAmount INT
+	   ,@splitAmount INT = -1
 	   ,@toWalletId INT
 	   ,@reserveId INT;
 
@@ -67,6 +67,7 @@ BEGIN
 						etTo.id
 					END,
 				--if no conversion, add half of amount to buy and sell
+				--need some other solution for BTC->BTC consolidation
 				@splitAmount = CASE WHEN etTo.id = etFrom.id THEN 2 ELSE 1 END
 		FROM dbo.consolidationTransaction ct
             INNER JOIN dbo.transactions tx ON tx.id = ct.transactionId
@@ -95,8 +96,8 @@ BEGIN
 		    ,1
 		    ,@id
 		    ,@tokenId
-		    ,CASE WHEN @direction = 0 THEN tx.toAmount ELSE tx.fromAmount END
-		    ,tx.toAmountFiat
+		    ,CASE WHEN @splitAmount = 2 THEN 0 ELSE CASE WHEN @direction = 0 THEN tx.toAmount ELSE tx.fromAmount END END
+		    ,CASE WHEN @splitAmount = 2 THEN 0 ELSE tx.toAmountFiat END
 		    ,@feeAmountFiat / CONVERT(FLOAT, @splitAmount)
 		    ,ABS(@direction - r.v)
         FROM dbo.consolidationTransaction ct
