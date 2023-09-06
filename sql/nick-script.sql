@@ -3851,7 +3851,7 @@ DECLARE @availableBalanceDeposit DECIMAL(36,18), @availableBalanceWithdraw DECIM
 declare @fromGroupID int = null, @toGroupID int = null
 declare @mes nvarchar(500) 
 
-if @confirmStatus not in(2,3) and (@fromAmountFiat<0 or @toAmount<=0 or @toAmountFiat<0) 
+if @confirmStatus not in(2,3) and (@fromAmountFiat<0 or ((@toAmount<=0 or @toAmountFiat<0) and isnull(@fromAmountFixed,0)=0)) 
 begin
 -- fromAmount can be negative in dust or percent transactions
 	set @mes = 'Coin amounts must be non-negative';
@@ -10455,13 +10455,21 @@ as
 			,a.groupID
 			,a.name
 			,[bankID]
-			,a.secretKeyID 
+			,a.secretKeyID
+			,a.signerKeyID 
 			,'bankName' = case when bankName is null and exchangeID is null then 'USDC' else [bankName] end
+			,a.network
 			,[createDate]
 			,archiveDate 
 			,archiveScanDate
-			,archiveLastTransferDate  
+			,archiveLastTransferDate
+			,bbWallet
+			,bbSecretKeyID 
+			,t.bbCoinCode
+			,providerId 
+			,providerData 
 		from customerApp a
+			left join etherToken t on a.bankName = t.coinCode and a.network=t.network and isnull(bbWallet,'') !=''
 		where a.deleteDate is null
 		and a.customerID = @customerID
 		and a.archiveDate is not null
