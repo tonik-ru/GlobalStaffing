@@ -137,6 +137,24 @@ Namespace Core.CacheManager
         End Function
 
         <Extension()>
+        Public Function GetOrAddUsingDS(Of T)(cache As NamedCache, key As String, factory As Func(Of DataSet), timeoutMinutes As Integer, useHttpContext As Boolean) As List(Of T)
+            If useHttpContext AndAlso Web.HttpContext.Current IsNot Nothing Then
+                Dim res = CType(Web.HttpContext.Current.Items($"_{key}"), List(Of T))
+                If res IsNot Nothing Then
+                    Return res
+                End If
+            End If
+
+            Dim ds = GetOrAddWithPolling(cache, key, factory, timeoutMinutes, False)
+            Dim res2 = ds.Tables(0).Select().Select(Function(x) CType(Activator.CreateInstance(GetType(T), x), T)).ToList()
+
+            If useHttpContext AndAlso Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items($"_{key}") = res2
+            End If
+            Return res2
+        End Function
+
+        <Extension()>
         Public Function PollForCachedObj(Of T)(cache As NamedCache, key As String) As T
             Const POLLING_ATTEMPTS As Integer = 300
             Const SLEEP_INTERVAL_MS As Integer = 100

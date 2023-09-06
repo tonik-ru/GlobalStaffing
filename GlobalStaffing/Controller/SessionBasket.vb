@@ -8,6 +8,7 @@ Imports GlobalStaffing.Core.CacheManager
 Imports System.Threading
 Imports GlobalStaffingCrypto.Core
 Imports Org.BouncyCastle.Asn1.Ocsp
+Imports GlobalStaffing.DbAccess
 
 <Serializable()>
 Public Class SessionBasket
@@ -15,6 +16,7 @@ Public Class SessionBasket
     Public Const visitorCacheMinutes As Integer = 45
     Public Const tokenCacheMinutes As Integer = 20
     Public Const useIntermediateThreshold As Decimal = 15000
+    Private Shared _cache As NamedCache
 
     Public Shared ReadOnly Property CN As SqlConnection
         Get
@@ -23,6 +25,10 @@ Public Class SessionBasket
     End Property
 
     Private Shared sharedLock As New Object
+
+    Shared Sub New()
+        _cache = Biz.Services.ServiceFactory.GetCache()
+    End Sub
 
     Public Shared ReadOnly Property CurrentSessionID() As String
         Get
@@ -570,22 +576,25 @@ Public Class SessionBasket
 
     Public Shared Property TransferRules() As List(Of App.AppTransferRule)
         Get
-            Dim output As List(Of App.AppTransferRule) = Nothing
-            If Web.HttpContext.Current IsNot Nothing Then
-                output = CType(Web.HttpContext.Current.Items("_TransferRules"), List(Of App.AppTransferRule))
-                If output IsNot Nothing Then
-                    Return output
-                End If
-            End If
+            'Dim output As List(Of App.AppTransferRule) = Nothing
+            'If Web.HttpContext.Current IsNot Nothing Then
+            '    output = CType(Web.HttpContext.Current.Items("_TransferRules"), List(Of App.AppTransferRule))
+            '    If output IsNot Nothing Then
+            '        Return output
+            '    End If
+            'End If
 
-            Dim DT = TransferRules(CurrentVisitor.ActiveCustomer.ID)
-            output = DT.Select.Select(Function(x) New App.AppTransferRule(x)).ToList
+            'Dim DT = TransferRules(CurrentVisitor.ActiveCustomer.ID)
+            'output = DT.Select.Select(Function(x) New App.AppTransferRule(x)).ToList
 
-            If Web.HttpContext.Current IsNot Nothing Then
-                Web.HttpContext.Current.Items("_TransferRules") = output
-            End If
+            'If Web.HttpContext.Current IsNot Nothing Then
+            '    Web.HttpContext.Current.Items("_TransferRules") = output
+            'End If
 
-            Return output
+            'Return output
+            Dim customerId = CurrentVisitor.ActiveCustomer.ID
+            Dim key = $"TransferRules{customerId}"
+            Return _cache.GetOrAddUsingDS(Of App.AppTransferRule)(key, Function() GetTransferRulesDSImp(customerId), 5, True)
         End Get
         Set(value As List(Of App.AppTransferRule))
             If value Is Nothing Then
@@ -645,6 +654,20 @@ Public Class SessionBasket
             End If
         End Set
     End Property
+
+    Private Shared Function GetTransferRulesDSImp(customerId As Integer) As DataSet
+        Dim pl = ParametersList.Create("@customerID", customerId)
+
+        Using CN
+            Dim ds = DB.ExecuteDS(CN, "spGetCustomerTransferRules", pl)
+            ds.RemotingFormat = SerializationFormat.Binary
+            ds.Tables(0).TableName = "rule"
+            ds.Tables(1).TableName = "target"
+            ds.Relations.Add(New DataRelation("targets", ds.Tables("rule").Columns("id"), ds.Tables("target").Columns("ruleID")))
+            Return ds
+        End Using
+    End Function
+
 
     Public Shared Property NFTInvoiceAddreessLookup() As DataTable
         Get
