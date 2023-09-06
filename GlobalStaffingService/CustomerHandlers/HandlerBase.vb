@@ -639,13 +639,18 @@ Public MustInherit Class HandlerBase
 
         SubTask.Enter("FindWallet")
         Try
-            Return Wallets.FirstOrDefault(Function(x)
-                                              If address.StartsWith("accID:") Then
-                                                  Return x.ID = address.Replace("accID:", "")
-                                              Else
-                                                  Return x.address.ToLower() = address.ToLower() AndAlso x.CoinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()
-                                              End If
-                                          End Function)
+            Dim W = Wallets.FirstOrDefault(Function(x)
+                                               If address.StartsWith("accID:") Then
+                                                   Return x.ID = address.Replace("accID:", "")
+                                               Else
+                                                   Return x.address.ToLower() = address.ToLower() AndAlso x.CoinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()
+                                               End If
+                                           End Function)
+            If W IsNot Nothing Then Return W
+            Dim A = Apps.SelectMany(Function(x) x.Archives.Where(Function(y) y.bankID.ToLower() = address.ToLower() AndAlso y.bankName.ToLower() = coinCode.ToLower() AndAlso y.Network.ToLower() = network.ToLower())).FirstOrDefault()
+            If A Is Nothing Then Return Nothing
+            W = Wallets.FirstOrDefault(Function(x) x.appGroupID = A.groupID)?.Clone(A)
+            Return W
         Finally
             SubTask.Exit()
         End Try

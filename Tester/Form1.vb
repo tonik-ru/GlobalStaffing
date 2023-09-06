@@ -16,6 +16,9 @@ Imports System.Text
 Imports System.Globalization
 Imports VaultClient
 Imports System.ComponentModel
+Imports GlobalStaffing.Biz.Services
+Imports FxResources.System
+Imports GlobalStaffing.DbAccess
 
 Public Class Form1
     Private mainThread As Thread
@@ -65,6 +68,10 @@ Public Class Form1
         Dim usdcRopsten = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0x4a78b6cd5723b4e1ce885d2041896cd6a95796e4", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
         Dim trxCoin = New CryptoCoin With {.CoinCode = "TRX", .ContractAddress = "", .Decimals = 6, .isBBNetwork = False, .Network = "TRX"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim pk = Await Common.GetVaultStringAsync("D+fuumZ7YLD5AzuFAxfx8wWrZMKlRBnhJd+TtFAbOo88OWjYwnZCUPnI+hmcmkcfWQVe+R7T0aLjZKbWpVFX/m5+QYgtWbvIPrARHCfquL8CnOutH665da/prOyiE35YF/YiPaDEOwlrvv+YDTq8CCTkhmCn80O4jdLd97jmaerk5U3mB+o9j3V4YzvRlON/").ConfigureAwait(False)
+        pk.ToString()
+        'Dim res = Await Bitcoin.GetFeeRates().ConfigureAwait(False)
 
         'Dim r1 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(8419).ConfigureAwait(False)
         'Dim r2 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(8421).ConfigureAwait(False)
@@ -180,7 +187,7 @@ Public Class Form1
         ' 0x300A - d7a/J8/RUQdEyKbsewGNuqkQuW6R9IA3PvnjVejf+pgZkfH+ERT+U7StG3DOXamLRh3ru58cR4kGUmyIeMtFt/SNAtgTnqTPfv3GkWhyQbSQW11xufBp77bQj8ZOtFNG3dmXiQK5FvcU0FuLL2yZ6Fuzzts32r1pmfA/Dc5s3hecTLLm++zUIlrY/xCwrwve
         ' -------------------------
 
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
         'GasPriceHandler.GasPriceReady = True
         'GlobalStaffing.WalletPoolMgr.Load()
 
@@ -223,8 +230,8 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 364)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 33)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 200)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 4)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
 
@@ -261,8 +268,98 @@ Public Class Form1
         'Await CheckCoinChange().ConfigureAwait(False)
         'MsgBox("Done")
         'Await CreateWallets().ConfigureAwait(False)
-        Await CloseCustomers().ConfigureAwait(False)
+        'Await CloseCustomers().ConfigureAwait(False)
+        'Await MoveCustomersFromBBToPureBlockchain().ConfigureAwait(False)
     End Sub
+
+    Private Async Function MoveCustomersFromBBToPureBlockchain() As Task
+        Dim customersToMove = {200}.ToList()
+        Dim cs = ServiceFactory.GetCustomerService()
+        For Each id In customersToMove
+
+            Dim C = Await cs.GetById(id).ConfigureAwait(False)
+            For Each A In SessionBasket.Apps(id) _
+                .Select("exchangeID is null and apiKey is null and secretKeyID is not null and bankID is not null and bankName is not null and investTypeID is null and bbWallet is not null and bbSecretKeyID is not null") _
+                .Select(Function(R) New CustomerApp(R, ""))
+
+                Await MoveWalletFromBBToPureBlockchain(A, C).ConfigureAwait(False)
+            Next
+        Next
+
+    End Function
+
+    Private Async Function MoveWalletFromBBToPureBlockchain(A As CustomerApp, C As Customer) As Task
+        Dim coins = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
+        Dim coin = coins.FindCoin(A.bankName, A.Network)
+        If coin Is Nothing Then Return
+        Dim B = New WalletBasket() With {.CreateDate = Now}
+        Dim vault As New VaultClient.DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+        B.Wallet = Await GlobalStaffingCrypto.Crypto.CreateWallet(coin, Nothing, CryptoExtDataHelper.CreateExtData(C)).ConfigureAwait(False)
+        Dim key1 As VaultClient.IStorageKey = vault.AddString(B.Wallet.privateKey)
+        B.EncodedKey = key1.EncodedKey
+        Dim app = A.Clone(B)
+        app.bbWallet = ""
+        app.bbSecretKeyID = ""
+        app.bbCoinCode = ""
+        Await SaveCustomerApp(app).ConfigureAwait(False)
+        A.archiveDate = Now
+        Await SaveCustomerApp(A).ConfigureAwait(False)
+        Dim dstProfile = (Await SessionBasket.ProfilesForCustomerAsync(app.customerID).ConfigureAwait(False)).Tables(0).Select("incomingtransfer=1").Select(Function(x) New DestinationProfile(x)).First()
+        Dim pl1 = ParametersList.Create("id", 0) _
+            .Add("customerID", C.ID) _
+            .Add("type", eTransactionType.Transfer) _
+            .Add("destinationProfileID", dstProfile.ID) _
+            .Add("fromWallet", A.bankID) _
+            .Add("toWallet", app.bankID) _
+            .Add("fromCoinCode", A.bankName) _
+            .Add("toCoinCode", app.bankName) _
+            .Add("fromNetwork", A.Network) _
+            .Add("network", app.Network) _
+            .Add("transactionSpeeed", eTransferSpeed.Immediate) _
+            .Add("fromAmount", -100) _
+            .Add("fromAmountFixed", True) _
+            .Add("createBy", DBNull.Value) _
+            .Add("confirmStatus", eTransactionStatus.Pending) _
+            .Add("notes", "Move to new wallet")
+        If String.IsNullOrEmpty(A.bbWallet) = False Then
+            pl1.Add("fromWalletBB", A.bbWallet)
+        End If
+
+        Await ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pl1.ToArray).ConfigureAwait(False)
+    End Function
+
+    Private Async Function SaveCustomerApp(A As CustomerApp) As Task
+        Dim pl As New List(Of SqlParameter)
+        pl.Add(New SqlParameter("@id", A.ID))
+        pl.Add(New SqlParameter("@customerID", A.customerID))
+        pl.Add(New SqlParameter("@name", A.name))
+        pl.Add(New SqlParameter("@updateBy", DBNull.Value))
+        pl.Add(New SqlParameter("@groupID", A.groupID))
+        pl.Add(New SqlParameter("@recreateInterval", A.recreateInterval))
+        pl.Add(New SqlParameter("@secretKeyID", A.secretKeyID))
+        If Not String.IsNullOrEmpty(A.signerKeyID) Then pl.Add(New SqlParameter("@signerKeyID", A.signerKeyID))
+        pl.Add(New SqlParameter("@bankID", A.bankID))
+        pl.Add(New SqlParameter("@bankName", A.bankName))
+        pl.Add(New SqlParameter("@autoreplenish", A.autoReplinish))
+        pl.Add(New SqlParameter("@locked", A.locked))
+        pl.Add(New SqlParameter("@lockedType", A.lockedType))
+        pl.Add(New SqlParameter("@network", A.Network))
+        pl.Add(New SqlParameter("@useIntermediate", A.useIntermediate))
+        pl.Add(New SqlParameter("@clearGas", A.clearGas))
+        If A.archiveDate > #1/1/2000# Then pl.Add(New SqlParameter("@archiveDate", A.archiveDate))
+        If A.bbWallet <> "" Then pl.Add(New SqlParameter("@BBwallet", A.bbWallet))
+        If A.bbSecretKeyID <> "" Then pl.Add(New SqlParameter("@bbSecretKeyID", A.bbSecretKeyID))
+        If A.forwardToGroupID > 0 Then pl.Add(New SqlParameter("@forwardToGroupID", A.forwardToGroupID))
+        pl.Add(New SqlParameter("@providerId", A.Provider))
+        pl.Add(New SqlParameter("@providerData", A.ProviderData))
+        Dim CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pl.ToArray).ConfigureAwait(False)
+        A.ID = CInt(DT.Rows(0)("ID"))
+
+    End Function
 
     Private Async Function CloseCustomers() As Task
         Dim CustomersToClose = {2, 8, 9, 11, 12, 13, 14, 17, 18, 19, 20, 21, 22, 23, 24, 28, 36, 37, 39, 48,
@@ -337,7 +434,7 @@ Public Class Form1
     Private Async Function CheckTx() As Task
         Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim dtBook = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select * from bbCoinBook  where customerid=33 and address = '0xE0a4C097a3c82baB66e90aad29559245F84FD36E' and opcode=1 and opTxId is not null", Nothing, False).ConfigureAwait(False)
+        Dim dtBook = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select * from bbCoinBook  where customerid=33 And address = '0xE0a4C097a3c82baB66e90aad29559245F84FD36E' and opcode=1 and opTxId is not null", Nothing, False).ConfigureAwait(False)
         Dim dtTx = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select * from transactions where customerID=33 and (fromWallet = '0xE0a4C097a3c82baB66e90aad29559245F84FD36E' or toWallet ='0xE0a4C097a3c82baB66e90aad29559245F84FD36E') and txIDBB is not null", Nothing, False).ConfigureAwait(False)
         Dim teList = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({"0xE0a4C097a3c82baB66e90aad29559245F84FD36E"}, New List(Of CryptoCoin)({bbUsdcCoin}), #1/1/2000#).ConfigureAwait(False)
         Dim txIDs = teList.Select(Function(x) x.TxID).ToList
@@ -451,17 +548,20 @@ Public Class Form1
         Try
 
             Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
-            Dim coin As New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6, .Network = "ETH"}
+            'Dim coin As New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6, .Network = "ETH"}
             'Dim coin As New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6, .Network = "ETH"}
             'Dim coin as New CryptoCoin With {.CoinCode = "BTC", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "BTC"}
-            'Dim coin As New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18, .Network = "ETH"}
+            Dim coin As New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18, .Network = "ETH"}
 
-            Dim keyID = "1xOaFGbcCJJv4WPwGiJsToxuJAW3KNmlRYhbq6hCqwGagnoldPqBerB42yWorXC7Myaox1ke7ud+/pVQGgXCW6sEJok8NCLKU4APPcJ8yiAwctSbHkHsAQzU3zkrU+hG1H38AwX6bePbqZd3FQIKoCGh/ZMcmiOEyJNsNGlM5s33nnth5On9TDmTkP1ADpuy"
+            Dim keyID = "fieOek8W2L24HL4JOoNevFAxoLTsn4RdptmhsJSgAKnNmMfhltudo6dhN+q9tZxwnylF6hPx3tOggvEuSJ6ucBf+BctOVjOs67CdDiT2YWJe8KY8Xl95SLrUQpOTMPKUUTHRMPKvlxjOGwTOCdB3C1LjgDMj4PDS4dKGEwy7YiA="
             ''Dim signerKeyID = "FUl4EuKP1vUu1B5ZSyj1foftSXKaJLIxd2d6H2KdiwGRlvKRWCmxfihfbdcBJ5kIbPqpLrL3qPX3EKtl8OTqCxnzk+rDjeXAJQJhsbE3QfX75RbbqD/mfzDIYsTRZCf4CMEQggO5R8e2q1OrKbSOML9BKbr1M/1hB38ss2IapjxO8gGAuQj8AcZTwwptIFIr"
 
-            Dim toAddress = "0x5ac0eE00B621F4bE42FeB334404f359447f98C38"
-            Dim amount As Decimal = 2400
+            Dim toAddress = "0x2Fd8a0c8AA42A9b3C110AaD1eaeB232b24D36F4D"
+            Dim amount As Decimal = 0.055506852791032769
+            Dim rates = GlobalStaffingCrypto.Crypto.Eth.RecommendedGasPrices
+
             Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, coin.Decimals))
+            coinAmount -= rates("fastest") * 21000
             Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
             ''Dim sK = Await Common.GetVaultStringAsync(signerKeyID).ConfigureAwait(False)
             'Dim pK = ""

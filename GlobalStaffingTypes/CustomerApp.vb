@@ -6,48 +6,52 @@ Public Class CustomerApp
     End Sub
 
     Public Sub New(R As DataRow, Proxy As String)
+        Dim pR As DataRow = R
+        If R.Table.TableName = "Archives" Then
+            pR = R.Table.DataSet.Tables("Profile").Select($"groupID={R("groupID")}").FirstOrDefault()
+        End If
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
-        customerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
+        customerID = GlobalStaffing.Common.ConvertInteger(pR("customerID"))
         name = GlobalStaffing.Common.ConvertString(R("name"))
-        exchangeID = GlobalStaffing.Common.ConvertInteger(R("exchangeID"))
-        apiKey = GlobalStaffing.Common.ConvertString(R("apiKey"))
+        exchangeID = GlobalStaffing.Common.ConvertInteger(pR("exchangeID"))
+        apiKey = GlobalStaffing.Common.ConvertString(pR("apiKey"))
         secretKeyID = GlobalStaffing.Common.ConvertString(R("secretKeyID"))
         signerKeyID = GlobalStaffing.Common.ConvertString(R("signerKeyID"))
         bankID = GlobalStaffing.Common.ConvertString(R("bankID"))
         bankName = GlobalStaffing.Common.ConvertString(R("bankName"))
         Network = Common.ConvertString(R("network"))
-        proxyID = GlobalStaffing.Common.ConvertInteger(R("proxyID"))
+        proxyID = GlobalStaffing.Common.ConvertInteger(pR("proxyID"))
         Me.proxy = Proxy
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
-        deleteDate = GlobalStaffing.Common.ConvertDate(R("deleteDate"))
-        updateDate = GlobalStaffing.Common.ConvertDate(R("updateDate"))
+        deleteDate = GlobalStaffing.Common.ConvertDate(pR("deleteDate"))
+        updateDate = GlobalStaffing.Common.ConvertDate(pR("updateDate"))
         archiveDate = GlobalStaffing.Common.ConvertDate(R("archiveDate"))
-        updateBy = GlobalStaffing.Common.ConvertInteger(R("updateBy"))
-        locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
-        lockedType = Common.ConvertInteger(R("lockedType"))
-        autoReplinish = GlobalStaffing.Common.ConvertBoolean(R("autoReplinish"))
-        autoReplinishMinTrigger = Common.ConvertDecimal(R("autoReplinishMinTrigger"))
-        autoReplinishAmount = Common.ConvertDecimal(R("autoReplinishAmount"))
-        plaidID = GlobalStaffing.Common.ConvertInteger(R("plaidID"))
-        wyreUserID = GlobalStaffing.Common.ConvertString(R("wyreUserID"))
-        cardExternalID = GlobalStaffing.Common.ConvertString(R("cardExternalID"))
-        wyreUserID = Common.ConvertString(R("wyreUserID"))
-        recreateInterval = GlobalStaffing.Common.ConvertInteger(R("recreateInterval"))
-        recreateCheckDate = Common.ConvertDate(R("recreateCheckDate"))
+        updateBy = GlobalStaffing.Common.ConvertInteger(pR("updateBy"))
+        locked = GlobalStaffing.Common.ConvertBoolean(pR("locked"))
+        lockedType = Common.ConvertInteger(pR("lockedType"))
+        autoReplinish = GlobalStaffing.Common.ConvertBoolean(pR("autoReplinish"))
+        autoReplinishMinTrigger = Common.ConvertDecimal(pR("autoReplinishMinTrigger"))
+        autoReplinishAmount = Common.ConvertDecimal(pR("autoReplinishAmount"))
+        plaidID = GlobalStaffing.Common.ConvertInteger(pR("plaidID"))
+        wyreUserID = GlobalStaffing.Common.ConvertString(pR("wyreUserID"))
+        cardExternalID = GlobalStaffing.Common.ConvertString(pR("cardExternalID"))
+        'wyreUserID = Common.ConvertString(pR("wyreUserID"))
+        recreateInterval = GlobalStaffing.Common.ConvertInteger(pR("recreateInterval"))
+        recreateCheckDate = Common.ConvertDate(pR("recreateCheckDate"))
         groupID = GlobalStaffing.Common.ConvertInteger(R("groupID"))
-        clearGas = Common.ConvertInteger(R("clearGas"))
-        Tag = Common.ConvertString(R("tag"))
-        useIntermediate = Common.ConvertInteger(R("useIntermediate"))
-        isMultisig = GlobalStaffing.Common.ConvertBoolean(R("multisig"))
-        forwardToGroupID = Common.ConvertInteger(R("forwardToGroupID"))
-        isCredit = GlobalStaffing.Common.ConvertBoolean(R("isCredit"))
+        clearGas = Common.ConvertInteger(pR("clearGas"))
+        Tag = Common.ConvertString(pR("tag"))
+        useIntermediate = Common.ConvertInteger(pR("useIntermediate"))
+        isMultisig = GlobalStaffing.Common.ConvertBoolean(pR("multisig"))
+        forwardToGroupID = Common.ConvertInteger(pR("forwardToGroupID"))
+        isCredit = GlobalStaffing.Common.ConvertBoolean(pR("isCredit"))
 
-        InvestTypeID = GlobalStaffing.Common.ConvertInteger(R("investTypeID"))
-        InvestAccountID = GlobalStaffing.Common.ConvertString(R("investAccountID"))
-        InvestAccessKey = GlobalStaffing.Common.ConvertString(R("investAccessKey"))
-        InvestSecretKeyID = GlobalStaffing.Common.ConvertString(R("investSecretKeyID"))
-        InvestUsername = GlobalStaffing.Common.ConvertString(R("investUsername"))
-        InvestPassword = GlobalStaffing.Common.ConvertString(R("investPassword"))
+        InvestTypeID = GlobalStaffing.Common.ConvertInteger(pR("investTypeID"))
+        InvestAccountID = GlobalStaffing.Common.ConvertString(pR("investAccountID"))
+        InvestAccessKey = GlobalStaffing.Common.ConvertString(pR("investAccessKey"))
+        InvestSecretKeyID = GlobalStaffing.Common.ConvertString(pR("investSecretKeyID"))
+        InvestUsername = GlobalStaffing.Common.ConvertString(pR("investUsername"))
+        InvestPassword = GlobalStaffing.Common.ConvertString(pR("investPassword"))
 
         bbWallet = GlobalStaffing.Common.ConvertString(R("bbWallet"))
         bbSecretKeyID = GlobalStaffing.Common.ConvertString(R("bbSecretKeyID"))
@@ -55,18 +59,28 @@ Public Class CustomerApp
 
         Provider = Common.ConvertInteger(R("providerId"))
         ProviderData = Common.ConvertString(R("providerData"))
-
-        For Each aR As DataRow In R.Table.DataSet.Tables("Archives").Select("groupID = " & Val(R("groupID").ToString), "archiveDate desc")
-            Archives.Add(New CustomerApp() With {.ID = aR("id"),
-                .groupID = Val(aR("groupID").ToString),
-                .bankID = aR("bankID").ToString,
-                .secretKeyID = aR("secretKeyID").ToString,
-                .createDate = CDate(aR("createDate")),
-                .archiveDate = CDate(aR("archiveDate")),
-                .archiveScanDate = Common.ConvertDate(aR("archiveScanDate")),
-                .archiveLastTransferDate = Common.ConvertDate(aR("archiveLastTransferDate"))
-            })
-        Next
+        If R.Table.TableName <> "Archives" Then
+            For Each aR As DataRow In R.Table.DataSet.Tables("Archives").Select("groupID = " & Val(R("groupID").ToString), "archiveDate desc")
+                Archives.Add(New CustomerApp(aR, Proxy))
+                '    With { .ID = aR("id"),
+                '    .groupID = Val(aR("groupID").ToString),
+                '    .bankID = aR("bankID").ToString,
+                '    .bankName = GlobalStaffing.Common.ConvertString(aR("bankName")),
+                '    .Network = Network,
+                '    .secretKeyID = aR("secretKeyID").ToString,
+                '    .signerKeyID = GlobalStaffing.Common.ConvertString(aR("signerKeyID")),
+                '    .createDate = CDate(aR("createDate")),
+                '    .archiveDate = CDate(aR("archiveDate")),
+                '    .archiveScanDate = Common.ConvertDate(aR("archiveScanDate")),
+                '    .archiveLastTransferDate = Common.ConvertDate(aR("archiveLastTransferDate")),
+                '    .bbWallet = GlobalStaffing.Common.ConvertString(aR("bbWallet")),
+                '    .bbSecretKeyID = GlobalStaffing.Common.ConvertString(aR("bbSecretKeyID")),
+                '    .bbCoinCode = GlobalStaffing.Common.ConvertString(aR("bbCoinCode")),
+                '    .Provider = Common.ConvertInteger(aR("providerId")),
+                '    .ProviderData = Common.ConvertString(aR("providerData"))
+                '}
+            Next
+        End If
     End Sub
 
     Public Property ID As Integer

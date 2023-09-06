@@ -145,4 +145,11 @@ Public Class CustomerAccount
             Return App?.isViewOnly
         End Get
     End Property
+
+    Public Function Clone(A As CustomerApp) As CustomerAccount
+        Dim W As CustomerAccount = MemberwiseClone()
+        W.appID = A.ID
+        W.App = A
+        Return W
+    End Function
 End Class

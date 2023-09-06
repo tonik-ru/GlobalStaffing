@@ -68,7 +68,7 @@ Public Class BBTransactionProcessor
                 gasSpeed = "average"
             Case eTransferSpeed.Fast
                 gasSpeed = "fast"
-            Case eTransferSpeed.Urgent
+            Case eTransferSpeed.Urgent, eTransferSpeed.Immediate
                 gasSpeed = "fastest"
             Case Else
                 gasSpeed = Nothing
@@ -79,6 +79,9 @@ Public Class BBTransactionProcessor
                      Dim coinList = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
 
                      Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''")
+                     If drows.Length = 0 Then
+                         drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).DataSet.Tables("Archives").Select("bankID='" & T.fromAddress & "' and network <> ''")
+                     End If
                      fromCoin = coinList.FindCoin(T.fromCoinCode, T.fromNetwork)
                      Dim tmpCoin = coinList.FindCoin(T.fromCoinCode, drows(0)("network").ToString)
                      If tmpCoin Is Nothing Then tmpCoin = fromCoin
@@ -191,6 +194,9 @@ Public Class BBTransactionProcessor
         If (rtList.Count = 1 OrElse bbCoinTo IsNot Nothing) AndAlso String.IsNullOrEmpty(T.txIDBB) Then
             ' send BB sequеnce step (3)
             Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and bankName='" & T.fromCoinCode & "' and network = '" & T.fromNetwork & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+            If wList.Count = 0 Then
+                wList = SessionBasket.Apps(T.CustomerID).DataSet.Tables("Archives").Select("bankID='" & T.fromAddress & "' and bankName='" & T.fromCoinCode & "' and network = '" & T.fromNetwork & "'").Select(Function(x) New CustomerApp(x, "")).ToList
+            End If
             If wList.Count = 1 Then
                 If bbCoinTo IsNot Nothing AndAlso T.toAmountFixed Then
                     Dim fee = Await SettleReservePoolUsageFee().ConfigureAwait(False)
@@ -1030,6 +1036,9 @@ Public Class BBTransactionProcessor
         If RT IsNot Nothing Then Return RT
         Dim toCoinBalance As Decimal = 0
         Dim drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and network <> ''")
+        If drows.Length = 0 Then
+            drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).DataSet.Tables("Archives").Select("bankID='" & T.fromAddress & "' and network <> ''")
+        End If
         If drows.Any() Then
 
             Dim R = drows.FirstOrDefault(Function(x) rCoin.CoinCode.ToLower() = x("bankName").ToString().ToLower() AndAlso rCoin.Network.ToLower() = x("network").ToString().ToLower())

@@ -4676,7 +4676,11 @@ Public Class PendingTransactionHandler
     Public Async Function GetBalanceAsync(wFrom As CustomerAccount, coin As CryptoCoin) As Task(Of BigInteger)
         Select Case wFrom.App.exchangeID
             Case ExchangeService.Exchange.None
-                Return Await GetBalanceAsync(wFrom.address, coin).ConfigureAwait(False)
+                If coin.isbbEthBlockchain Then
+                    Return Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(wFrom.bbAddress, coin, 0, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                Else
+                    Return Await GetBalanceAsync(wFrom, coin).ConfigureAwait(False)
+                End If
             Case Else
                 Return Await GlobalStaffingCrypto.Crypto.GetBalancesAsync(wFrom.App.exchangeID, wFrom.App.apiKey, wFrom.App.SecretKey, wFrom.App.Tag, wFrom.App.proxy, coin).ConfigureAwait(False) * CDec(Math.Pow(10, coin.Decimals))
         End Select

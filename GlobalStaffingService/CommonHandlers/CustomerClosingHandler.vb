@@ -627,7 +627,7 @@ Public Class CustomerClosingHandler
     End Function
 
     Private Async Function CreateTransferToExternal(app As CustomerApp, det As CustomerClosingDetails, Optional notes As String = "") As Task
-        Dim dstProfile = (Await SessionBasket.ProfilesForCustomerAsync(app.customerID).ConfigureAwait(False)).Tables(0).Select().Select(Function(x) New DestinationProfile(x)).First()
+        Dim dstProfile = (Await SessionBasket.ProfilesForCustomerAsync(app.customerID).ConfigureAwait(False)).Tables(0).Select("incomingtransfer=1").Select(Function(x) New DestinationProfile(x)).First()
 
         'Dim ab = Await GetAppBalance(app)
         'Dim amount = ab.AmountCoin
@@ -646,6 +646,8 @@ Public Class CustomerClosingHandler
             .Add("transactionSpeeed", eTransferSpeed.Immediate) _
             .Add("fromAmount", -100) _
             .Add("fromAmountFixed", True) _
+            .Add("toAmount", det.BalanceAmountCoin) _
+            .Add("toAmountFiat", det.BalanceAmountFiat) _
             .Add("createBy", DBNull.Value) _
             .Add("confirmStatus", eTransactionStatus.Pending) _
             .Add("notes", If(String.IsNullOrEmpty(notes), $"Customer closing", notes))
