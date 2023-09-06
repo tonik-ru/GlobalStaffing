@@ -69,8 +69,7 @@ Public Class Form1
         Dim trxCoin = New CryptoCoin With {.CoinCode = "TRX", .ContractAddress = "", .Decimals = 6, .isBBNetwork = False, .Network = "TRX"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim pk = Await Common.GetVaultStringAsync("D+fuumZ7YLD5AzuFAxfx8wWrZMKlRBnhJd+TtFAbOo88OWjYwnZCUPnI+hmcmkcfWQVe+R7T0aLjZKbWpVFX/m5+QYgtWbvIPrARHCfquL8CnOutH665da/prOyiE35YF/YiPaDEOwlrvv+YDTq8CCTkhmCn80O4jdLd97jmaerk5U3mB+o9j3V4YzvRlON/").ConfigureAwait(False)
-        pk.ToString()
+
         'Dim res = Await Bitcoin.GetFeeRates().ConfigureAwait(False)
 
         'Dim r1 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(8419).ConfigureAwait(False)
@@ -230,7 +229,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 200)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 200)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 4)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
@@ -269,7 +268,7 @@ Public Class Form1
         'MsgBox("Done")
         'Await CreateWallets().ConfigureAwait(False)
         'Await CloseCustomers().ConfigureAwait(False)
-        'Await MoveCustomersFromBBToPureBlockchain().ConfigureAwait(False)
+        Await MoveCustomersFromBBToPureBlockchain().ConfigureAwait(False)
     End Sub
 
     Private Async Function MoveCustomersFromBBToPureBlockchain() As Task
