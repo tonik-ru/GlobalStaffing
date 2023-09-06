@@ -117,7 +117,6 @@
     Public Class AppTransferRule
         Inherits GlobalStaffing.appTransferRule
         Public Property status As eStatus
-        Public ReadOnly Property isAutoForward As Boolean
         Public ReadOnly Property isTranfer As Boolean
 
         Public Sub New()

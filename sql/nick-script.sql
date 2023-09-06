@@ -9423,11 +9423,15 @@ BEGIN
        ,@feeAmountFiat MONEY
 	   ,@tokenId INT
 	   ,@direction SMALLINT
-	   ,@splitAmount INT;
+	   ,@splitAmount INT = -1
+	   ,@toWalletId INT
+	   ,@reserveId INT;
 
     SELECT @confirmStatus = tx.confirmStatus
        ,@transactionID = ct.transactionId
 	   ,@ctConfirmStatus = ct.confirmStatus
+	   ,@toWalletId = ct.toWalletId
+	   ,@reserveId = ct.reserveId
     FROM dbo.consolidationTransaction ct
         INNER JOIN dbo.transactions tx ON tx.id = ct.transactionId
     WHERE ct.id = @id;
@@ -9439,8 +9443,8 @@ BEGIN
 
 
     SELECT @feeAmountFiat = ISNULL(SUM(-amount), 0)
-    FROM dbo.transactionFees
-    WHERE transactionID = @transactionID;
+    FROM dbo.transactionFeeDetails f
+    WHERE f.transactionID = @transactionID AND f.amount < 0;
 
     UPDATE ct
     SET ct.confirmStatus = CASE WHEN tx.confirmStatus = 2 THEN 2 ELSE 3 END
@@ -9454,7 +9458,7 @@ BEGIN
     --INNER JOIN dbo.transactionDetails td ON td.transactionID = ct.transactionId
     WHERE ct.id = @id;
 
-    IF @confirmStatus = 2
+    IF @confirmStatus = 2 AND @toWalletId > 0
     BEGIN
 		DELETE FROM dbo.reservePoolSettlementV2 WHERE documentTypeId = 1 AND documentId = @id
 
@@ -9479,6 +9483,7 @@ BEGIN
 						etTo.id
 					END,
 				--if no conversion, add half of amount to buy and sell
+				--need some other solution for BTC->BTC consolidation
 				@splitAmount = CASE WHEN etTo.id = etFrom.id THEN 2 ELSE 1 END
 		FROM dbo.consolidationTransaction ct
             INNER JOIN dbo.transactions tx ON tx.id = ct.transactionId
@@ -9502,13 +9507,13 @@ BEGIN
 		    direction --buy (USDC->XXX) - 0, sell - 1 (XXX->USDC)
 		)
 		SELECT ct.reserveId
-		    ,1
+		    ,@reserveId
 		    ,GETDATE()
 		    ,1
 		    ,@id
 		    ,@tokenId
-		    ,CASE WHEN @direction = 0 THEN tx.toAmount ELSE tx.fromAmount END
-		    ,tx.toAmountFiat
+		    ,CASE WHEN @splitAmount = 2 THEN 0 ELSE CASE WHEN @direction = 0 THEN tx.toAmount ELSE tx.fromAmount END END
+		    ,CASE WHEN @splitAmount = 2 THEN 0 ELSE tx.toAmountFiat END
 		    ,@feeAmountFiat / CONVERT(FLOAT, @splitAmount)
 		    ,ABS(@direction - r.v)
         FROM dbo.consolidationTransaction ct
@@ -10471,8 +10476,7 @@ as
 			r.fundAppGroupID,
 			r.invoiceLine
 		from customerTransferRule r 
-			inner join customerTransferRuleTarget t on r.id = t.ruleID 
-			inner join customerAppGroup g on g.id = t.appGroupID 
+			inner join customerAppGroup g on g.id = r.appGroupID 
 			inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null
 		where r.customerID = @customerID 
 		and r.deleteDate is null
@@ -10587,18 +10591,28 @@ select 'id' = @id
 GO
 
 create or ALTER proc [dbo].[spGetCustomerTransferRules]
+@customerID int=0
 as
 	declare @ids table (id int, appID int, groupID int)
 
-	insert into @ids 
-	select r.id, a.id, a.groupID  
-	from customerTransferRule r
-			inner join customerAppGroup g on g.id = r.appGroupID 
-			inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null	
-	where r.deleteDate is null
-	and dateadd(hour,6,isnull(r.lastCheckDate,'1/1/2000')) < getdate()
-	and appGroupID not in (select fromGroupID from transactions where confirmStatus in (1,4,5,6,7,8,9))
-	and (isnull(minBalanceFiat,0) = 0 or appGroupID not in (select toGroupID from transactions where confirmStatus in (1,4,5,6,7,8,9)))
+	if @customerID > 0
+		insert into @ids 
+		select r.id, a.id, a.groupID  
+		from customerTransferRule r
+				inner join customerAppGroup g on g.id = r.appGroupID 
+				inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null	
+		where r.deleteDate is null
+		and r.customerID = @customerID 
+	else
+		insert into @ids 
+		select r.id, a.id, a.groupID  
+		from customerTransferRule r
+				inner join customerAppGroup g on g.id = r.appGroupID 
+				inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null	
+		where r.deleteDate is null
+		and dateadd(hour,6,isnull(r.lastCheckDate,'1/1/2000')) < getdate()
+		and appGroupID not in (select fromGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9))
+		and (isnull(minBalanceFiat,0) = 0 or appGroupID not in (select toGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9)))
 
 	select 
 		r.id,
@@ -10662,4 +10676,36 @@ begin
 	select * from controlCommands where id<=@maxID
 	delete from controlCommands where id<=@maxID
 end
+GO
+
+CREATE or alter   proc [dbo].[spGetReportNFTIncomeByCoin]
+	@startDate datetime,
+	@endDate datetime,
+	@nftid int,
+	@clientCustomerID int
+as		
+		select 
+			'dt' = cast(tinc.createDate as date)
+			,'LTC' = isnull(cast(sum(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat else 0 end) as int),0)
+			,'DOGE' = isnull(cast(sum(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat else 0 end) as int),0)
+			,'ETC' = isnull(cast(sum(case when tInc.toCoinCode='ETC' then tInc.toAmountFiat else 0 end) as int),0)
+			,'BTC' = isnull(cast(sum(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat else 0 end) as int),0)
+			,'ETH' = isnull(cast(sum(case when tInc.toCoinCode='ETH' then tInc.toAmountFiat else 0 end) as int),0)
+			,'ZIL' = isnull(cast(sum(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat else 0 end) as int),0)
+			,'income' = isnull(cast(sum(tInc.toAmountFiat) as int),0)
+			,'hostingFee' = isnull(cast(sum(tFee.fromAmountFiat) as int),0)
+			,'net' = isnull(cast(sum(tInc.toAmountFiat) - sum(tFee.fromAmountFiat) as int),0)
+			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
+				inner join customerApp appC on appC.id = appN.appID 
+				inner join nftIncome inc on inc.tokenId = n.id
+				inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
+				inner join transactions tDist on tDist.id = incDist.transactionId 
+				inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
+				left join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
+				left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
+			where tInc.customerID = @clientCustomerID 
+				and (@nftid = 0 or n.id = @nftid)
+				and inc.createDate >=@startDate
+				and inc.createDate < dateadd(day,1,@endDate)
+			group by cast(tinc.createDate as date)
 GO

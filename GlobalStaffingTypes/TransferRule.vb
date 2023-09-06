@@ -33,7 +33,7 @@ Public Class appTransferRule
     Public Property id As Integer
     Public Property typeID As eRuleType
     Public Property appID As Integer
-    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property appGroupID As Integer
+    Public Property appGroupID As Integer
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property customerID As Integer
     Public Property minBalanceFiat As Decimal
     Public Property maxBalanceFiat As Decimal
@@ -43,7 +43,7 @@ Public Class appTransferRule
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property isBillPay As Boolean
     Public Property Distributions As List(Of Distribution)
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property lastCheckDate As DateTime
-    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property versionStamp As Int64
+    Public Property versionStamp As Int64
 
     Public Overrides Function ToString() As String
         Return $"customerID: {customerID} / ruleID: {id} / appID: {appID} / typeID: {typeID}"

@@ -197,6 +197,22 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If nftHolder AndAlso (superUser OrElse P.AllowNftAssets) Then
+            Dim R = New Report With {.id = 11, .name = "Mining Income By Coin"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, Today.Month, 1)})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Package", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
+            Dim creteria = R.creterias.Last
+            Dim ids = Join(SessionBasket.NFTLookup.Tables("holder").Select($"customerCustomerID={ActiveCustomer.ID}").Select(Function(x) x("nftID").ToString).Distinct.ToArray, ",")
+            For Each row As DataRow In SessionBasket.NFTLookup.Tables("nft").Select($"id in ({ids})", "name asc")
+                creteria.dataValues.Add(New LookupItem() With {.ID = row("id"), .Value = row("name")})
+            Next
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -478,6 +494,17 @@ Public Class restReports
                 params.Add(New SqlParameter("@endDate", toDt))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNftPerformance", params.ToArray)
                 breakdownList.Add(dt.Select())
+            Case 11 'Mining Income By Coin
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim nftID = Val(req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value)
+
+                params.Add(New SqlParameter("@nftid", nftID))
+                params.Add(New SqlParameter("@clientCustomerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@startDate", fromDt))
+                params.Add(New SqlParameter("@endDate", toDt))
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncomeByCoin", params.ToArray)
+                breakdownList.Add(dt.Select())
         End Select
 
 
@@ -612,9 +639,9 @@ Public Class restReports
                         For Each C As DataColumn In item.Table.Columns
                             If aggregateColsSum.Contains(C.ColumnName) Then
                                 If aggregateValsSum.ContainsKey(C.ColumnName) Then
-                                    aggregateValsSum(C.ColumnName) += item(C)
+                                    aggregateValsSum(C.ColumnName) += Val(item(C).ToString)
                                 Else
-                                    aggregateValsSum.Add(C.ColumnName, item(C))
+                                    aggregateValsSum.Add(C.ColumnName, Val(item(C).ToString))
                                 End If
                                 If aggregateColsAvg.Contains(C.ColumnName) Then
                                     If aggregateValsAvg.ContainsKey(C.ColumnName) Then
@@ -757,9 +784,9 @@ Public Class restReports
                             For Each C As DataColumn In item.Table.Columns
                                 If aggregateColsSum.Contains(C.ColumnName) Then
                                     If aggregateValsSum.ContainsKey(C.ColumnName) Then
-                                        aggregateValsSum(C.ColumnName) += Val(item(C))
+                                        aggregateValsSum(C.ColumnName) += Val(item(C).ToString)
                                     Else
-                                        aggregateValsSum.Add(C.ColumnName, Val(item(C)))
+                                        aggregateValsSum.Add(C.ColumnName, Val(item(C).ToString))
                                     End If
                                     If aggregateColsAvg.Contains(C.ColumnName) Then
                                         If aggregateValsAvg.ContainsKey(C.ColumnName) Then

@@ -1,8 +1,10 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Ocsp
 Imports PlaidApiClient.Models
 Imports VaultClient
+Imports WebGrease.Css.Ast
 
 Public Class restAccounts
     Inherits RestBase
@@ -277,6 +279,25 @@ Public Class restAccounts
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function getTransferRules(Request As HttpRequestMessage) As HttpResponseMessage
+        Return OK(Request, SessionBasket.TransferRules)
+    End Function
+    Public Shared Function saveTransferRule(Request As HttpRequestMessage, req As SaveTransferRuleInput) As HttpResponseMessage
+        Dim output As New SaveTransferRuleResult With {.errors = New List(Of DataItem)}
+
+        If req.rule.status = eStatus.NewAdded AndAlso req.rule.Distributions.Exists(Function(x) x.ProfileID > 0) Then
+            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "TranfserRule", 0, "Authentication Needed")
+            output.authentication = auth
+        End If
+
+        If output.errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
+            output.rule = SaveTransferRule(req.rule)
+        End If
+
+        Return OK(Request, output)
+    End Function
+
 
     Public Shared Function getApps(Request As HttpRequestMessage) As HttpResponseMessage
         Dim output As List(Of App)
@@ -626,6 +647,42 @@ Public Class restAccounts
         Return res
     End Function
 
+    Private Shared Function SaveTransferRule(Rule As App.AppTransferRule) As App.AppTransferRule
+        Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        Dim DT As DataTable
+
+        Dim formatSettings As New Newtonsoft.Json.JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
+        Dim jsonTargets = Newtonsoft.Json.JsonConvert.SerializeObject(Rule.Distributions, formatSettings)
+        params.Clear()
+        params.Add(New SqlParameter("@id", Rule.id))
+        params.Add(New SqlParameter("@invoiceLine", Rule.invoiceLine))
+        If Rule.status = eStatus.Deleted Then
+            params.Add(New SqlParameter("@appGroupID", 0))
+        ElseIf Rule.status = eStatus.NewAdded Then
+            params.Add(New SqlParameter("@appGroupID", Rule.appGroupID))
+            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+            params.Add(New SqlParameter("@minBalanceFiat", Rule.minBalanceFiat))
+            params.Add(New SqlParameter("@maxBalanceFiat", Rule.maxBalanceFiat))
+            params.Add(New SqlParameter("@transferAmountFiat", Rule.transferAmountFiat))
+            params.Add(New SqlParameter("@fundAppGroupID", Rule.fundAppGroupID))
+            params.Add(New SqlParameter("@targets", jsonTargets))
+            params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+        End If
+
+        DT = DB.ExecuteDT(CN, "spSaveCustomerTransferRule", params.ToArray)
+        If Rule.status = eStatus.NewAdded Then
+            Rule.id = DT.Rows(0).Item("id")
+        End If
+        If Rule.status <> eStatus.Deleted Then
+            Rule.status = eStatus.Existing
+        End If
+        SessionBasket.TransferRules = Nothing
+
+        Return Rule
+    End Function
+
     Private Shared Function SaveApp(app As App, groupID As Integer, balanceAdjustment As Boolean, clearSecretKey As Boolean, createAccountType As eAccountType, newAccountName As String) As App
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -732,24 +789,7 @@ Public Class restAccounts
         End If
 
         If app.transferRule IsNot Nothing AndAlso app.transferRule.status <> eStatus.Existing Then
-            Dim formatSettings As New Newtonsoft.Json.JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
-            Dim jsonTargets = Newtonsoft.Json.JsonConvert.SerializeObject(app.transferRule.Distributions, formatSettings)
-
-            params.Clear()
-            params.Add(New SqlParameter("@id", app.transferRule.id))
-            params.Add(New SqlParameter("@appGroupID", If(app.status = eStatus.Deleted, 0, app.groupID)))
-            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
-            params.Add(New SqlParameter("@minBalanceFiat", app.transferRule.minBalanceFiat))
-            params.Add(New SqlParameter("@maxBalanceFiat", app.transferRule.maxBalanceFiat))
-            params.Add(New SqlParameter("@transferAmountFiat", app.transferRule.transferAmountFiat))
-            params.Add(New SqlParameter("@fundAppGroupID", app.transferRule.fundAppGroupID))
-            params.Add(New SqlParameter("@targets", jsonTargets))
-            params.Add(New SqlParameter("@invoiceLine", app.transferRule.invoiceLine))
-            params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
-
-            DT = DB.ExecuteDT(CN, "spSaveCustomerTransferRule", params.ToArray)
-            app.transferRule.id = DT.Rows(0).Item("id")
-            app.transferRule.status = eStatus.Existing
+            SaveTransferRule(app.transferRule)
         End If
 
         SessionBasket.Apps(ActiveCustomer.ID) = Nothing

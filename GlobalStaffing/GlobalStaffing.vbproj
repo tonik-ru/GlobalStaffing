@@ -531,6 +531,8 @@
     <Compile Include="Controller\Objects\Dto\SaveNFTDocumentInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveRecipientCategoryResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveTransferRuleInput.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveTransferRuleResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveWyreDepositInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveWyreDepositResult.vb" />
     <Compile Include="Controller\Objects\Dto\FindInstitutionsInput.vb" />
@@ -783,7 +785,7 @@
     </Compile>
     <Compile Include="SiteControler\RestBase.vb" />
     <Compile Include="SiteControler\restDeposit.vb" />
-    <Compile Include="SiteControler\TransactionsSaveInvoiceV2Input.vb" />
+    <Compile Include="Controller\Objects\Dto\TransactionsSaveInvoiceV2Input.vb" />
     <Compile Include="Transactions - Copy.aspx.designer.vb">
       <DependentUpon>Transactions.old</DependentUpon>
     </Compile>

@@ -21,8 +21,8 @@ Public Class TranferRuleHandler
 
         For Each rule In rules
             If rule.isBillPay Then
-                If Now.Hour < 1 OrElse (Now.Hour = 1 AndAlso Now.Minute < 20) Then
-                    Continue For 'don't process between 12am and 1:20am.. NftFeeHandler is not processing fees because viaBTC stats might not be ready yet
+                If Now.Hour >= 22 OrElse Now.Hour <=3 Then
+                    Continue For 'don't process between 10pm and 3am.. NftFeeHandler is not processing fees because viaBTC stats might not be ready yet. income may land earlier than expected
                 End If
             End If
 

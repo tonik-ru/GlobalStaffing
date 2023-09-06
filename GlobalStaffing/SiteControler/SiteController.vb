@@ -377,6 +377,17 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getTransferRule() As HttpResponseMessage
+        Return restAccounts.getTransferRules(Request)
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveTransferRule(<FromBody> req As SaveTransferRuleInput) As HttpResponseMessage
+        Return restAccounts.saveTransferRule(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function getPlaids(<FromBody> req As getPlaidsInput) As HttpResponseMessage
         Return restAccounts.getPlaids(Request, req)
     End Function
