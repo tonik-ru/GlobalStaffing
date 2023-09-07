@@ -272,6 +272,7 @@
   <ItemGroup>
     <Content Include="Helpdesk.aspx" />
     <Content Include="reports.aspx" />
+    <Content Include="domains.json" />
     <None Include="Transactions.old" />
     <Content Include="Scripts\v1temp\bba-bundle.css" />
     <Content Include="wattum.aspx" />

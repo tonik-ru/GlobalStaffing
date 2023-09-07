@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "domain": "chimpion.mintingdome.com",
+    "name": "BBA Technology",
+    "api": "api.mintingdome.com",
+    "cf": "mintingdome"
+  },
+  {
+    "id": 2,
+    "domain": "gs.mintingdome.com",
+    "name": "Global Staffing",
+    "api": "api.mintingdome.com",
+    "cf": "mintingdome"
+  },
+  {
+    "id": 6,
+    "domain": "ezb.mintingdome.com",
+    "name": "EZ Blockchain",
+    "api": "api.mintingdome.com",
+    "cf": "mintingdome"
+  },
+  {
+    "id": 7,
+    "domain": "https://www.adblockchainaccount.com",
+    "name": "ADBlockchain Bank",
+    "api": "api.adblockchainaccount.com",
+    "cf": "adbanking"
+  },
+  {
+    "id": 8,
+    "domain": "https://www.hashswaps.com",
+    "name": "Hashswaps",
+    "api": "api.hashswaps.com",
+    "cf": "Cochain"
+  },
+  {
+    "id": 9,
+    "domain": "coretech.mintingdome.com",
+    "name": "Coretech Mining",
+    "api": "api.mintingdome.com",
+    "cf": "mintingdome"
+  },
+  {
+    "id": 10,
+    "domain": "dashboard.mintingdome.com",
+    "name": "Minting Dome",
+    "api": "api.mintingdome.com",
+    "cf": "mintingdome"
+  },
+  {
+    "id": 11,
+    "domain": "https://www.zephyrmining.com",
+    "name": "Zephyr Mining",
+    "api": "api.zephyrmining.com",
+    "cf": "zephyr"
+  }
+]

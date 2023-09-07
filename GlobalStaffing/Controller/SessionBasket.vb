@@ -576,81 +576,18 @@ Public Class SessionBasket
 
     Public Shared Property TransferRules() As List(Of App.AppTransferRule)
         Get
-            'Dim output As List(Of App.AppTransferRule) = Nothing
-            'If Web.HttpContext.Current IsNot Nothing Then
-            '    output = CType(Web.HttpContext.Current.Items("_TransferRules"), List(Of App.AppTransferRule))
-            '    If output IsNot Nothing Then
-            '        Return output
-            '    End If
-            'End If
-
-            'Dim DT = TransferRules(CurrentVisitor.ActiveCustomer.ID)
-            'output = DT.Select.Select(Function(x) New App.AppTransferRule(x)).ToList
-
-            'If Web.HttpContext.Current IsNot Nothing Then
-            '    Web.HttpContext.Current.Items("_TransferRules") = output
-            'End If
-
-            'Return output
             Dim customerId = CurrentVisitor.ActiveCustomer.ID
             Dim key = $"TransferRules{customerId}"
-            Return _cache.GetOrAddUsingDS(Of App.AppTransferRule)(key, Function() GetTransferRulesDSImp(customerId), 5, True)
+            Dim output = _cache.GetOrAddUsingDS(Of App.AppTransferRule)(key, Function() GetTransferRulesDSImp(customerId), 5, True)
+            Return output
         End Get
         Set(value As List(Of App.AppTransferRule))
             If value Is Nothing Then
-                Apps(CurrentVisitor.ActiveCustomer.ID) = Nothing
+                Dim customerId = CurrentVisitor.ActiveCustomer.ID
+                Apps(customerId) = Nothing
                 If Web.HttpContext.Current IsNot Nothing Then
-                    Web.HttpContext.Current.Items("_TransferRules") = Nothing
+                    Web.HttpContext.Current.Items($"TransferRules{customerId}") = Nothing
                 End If
-            End If
-        End Set
-    End Property
-
-    Public Shared Property TransferRules(CustomerID As Integer) As DataTable
-        Get
-            Dim DS As DataSet
-
-            Dim key As String = "TransferRules" & CustomerID
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            DS = CType(cache.Retrieve(key, False), DataSet)
-
-            If DS Is Nothing Then
-                Try
-                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
-
-                    Try
-                        Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@customerID", CustomerID))
-                        Dim CN As SqlConnection = SessionBasket.CN
-                        Using CN
-                            DS = DB.ExecuteDS(CN, "spGetCustomerTransferRules", params.ToArray)
-                            DS.RemotingFormat = SerializationFormat.Binary
-                            DS.Tables(0).TableName = "rule"
-                            DS.Tables(1).TableName = "target"
-                            DS.Relations.Add(New DataRelation("targets", DS.Tables("rule").Columns("id"), DS.Tables("target").Columns("ruleID")))
-                        End Using
-
-                        cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
-
-                    Catch ex As Exception
-                        Throw New Exception("Populate Cache Error", ex)
-                    Finally
-                        cache.Remove("lock-" & key)
-                    End Try
-                Catch ex As Soss.Client.ObjectExistsException
-                    DS = CType(PollForCachedObj(key), DataSet)
-                Catch ex As Exception
-                    Throw New Exception("Error getting Apps cid=" & CustomerID, ex)
-                End Try
-            End If
-
-            Return DS.Tables(0)
-        End Get
-        Set(value As DataTable)
-            Dim key As String = "TransferRules" & CustomerID
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            If value Is Nothing Then
-                cache.Remove(key)
             End If
         End Set
     End Property
