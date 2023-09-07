@@ -8,7 +8,7 @@ Public Class Global_asax
 
     Sub Application_Start(sender As Object, e As EventArgs)
 
-        WebApiConfig.RegisterApiConfig(GlobalConfiguration.Configuration, Server.MapPath("\"))
+        WebApiConfig.RegisterApiConfig(GlobalConfiguration.Configuration, Server.MapPath("~\"))
 
         ' Fires when the application is started
         RouteConfig.RegisterRoutes(RouteTable.Routes)

@@ -1,23 +1,23 @@
 [
   {
     "id": 1,
-    "domain": "chimpion.mintingdome.com",
+    "domain": "https://chimpion.mintingdome.com",
     "name": "BBA Technology",
-    "api": "api.mintingdome.com",
+    "api": "https://api.mintingdome.com",
     "cf": "mintingdome"
   },
   {
     "id": 2,
-    "domain": "gs.mintingdome.com",
+    "domain": "https://gs.mintingdome.com",
     "name": "Global Staffing",
-    "api": "api.mintingdome.com",
+    "api": "https://api.mintingdome.com",
     "cf": "mintingdome"
   },
   {
     "id": 6,
-    "domain": "ezb.mintingdome.com",
+    "domain": "https://ezb.mintingdome.com",
     "name": "EZ Blockchain",
-    "api": "api.mintingdome.com",
+    "api": "https://api.mintingdome.com",
     "cf": "mintingdome"
   },
   {
@@ -36,23 +36,86 @@
   },
   {
     "id": 9,
-    "domain": "coretech.mintingdome.com",
+    "domain": "https://coretech.mintingdome.com",
     "name": "Coretech Mining",
-    "api": "api.mintingdome.com",
+    "api": "https://api.mintingdome.com",
     "cf": "mintingdome"
   },
   {
     "id": 10,
-    "domain": "dashboard.mintingdome.com",
+    "domain": "https://dashboard.mintingdome.com",
     "name": "Minting Dome",
-    "api": "api.mintingdome.com",
+    "api": "https://api.mintingdome.com",
     "cf": "mintingdome"
   },
   {
     "id": 11,
     "domain": "https://www.zephyrmining.com",
     "name": "Zephyr Mining",
-    "api": "api.zephyrmining.com",
+    "api": "https://api.zephyrmining.com",
     "cf": "zephyr"
+  },
+  {
+    "id": 2,
+    "domain": "http://localhost:5555",
+    "name": "DEV Global Staffing",
+    "api": "https://www.globaltest.com",
+    "cf": "local"
+  },
+  {
+    "id": 2,
+    "domain": "https://localhost:5555",
+    "name": "DEV Global Staffing",
+    "api": "https://www.globaltest.com",
+    "cf": "local"
+  },
+  {
+    "id": 2,
+    "domain": "https://www.globaltest.com",
+    "name": "DEV Global Staffing",
+    "api": "https://www.globaltest.com",
+    "cf": "local"
+  },
+  {
+    "id": 2,
+    "domain": "http://www.globaltest.com",
+    "name": "DEV Global Staffing",
+    "api": "https://www.globaltest.com",
+    "cf": "local"
+  },
+  {
+    "id": 2,
+    "domain": "http://localhost:3000",
+    "name": "DEV Global Staffing",
+    "api": "https://www.globaltest.com",
+    "cf": "local"
+  },
+  {
+    "id": 2,
+    "domain": "https://localhost:44339",
+    "name": "DEV Global Staffing",
+    "api": "https://www.globaltest.com",
+    "cf": "local"
+  },
+  {
+    "id": 2,
+    "domain": "http://localhost:44339",
+    "name": "DEV Global Staffing",
+    "api": "https://www.globaltest.com",
+    "cf": "local"
+  },
+  {
+    "id": 2,
+    "domain": "http://10.0.2.2:5001",
+    "name": "DEV Global Staffing",
+    "api": "https://www.globaltest.com",
+    "cf": "local"
+  },
+  {
+    "id": 2,
+    "domain": "http://127.0.0.1:5555",
+    "name": "DEV Global Staffing",
+    "api": "https://www.globaltest.com",
+    "cf": "local"
   }
 ]
