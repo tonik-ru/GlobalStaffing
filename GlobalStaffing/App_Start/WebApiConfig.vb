@@ -27,7 +27,8 @@ Public Module WebApiConfig
             "https://www.adblockchainaccount.com",
             "https://www.hashswaps.com",
             "https://www.coretechminingapp.com",
-            "https://dashboard.mintingdome.com"
+            "https://dashboard.mintingdome.com",
+            "https://api.mintingdome.com"
         }
 
         Dim cors = New EnableCorsAttribute(String.Join(",", allowedDomains.ToArray()), "*", "*")

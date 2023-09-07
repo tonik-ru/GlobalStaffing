@@ -8,12 +8,12 @@ jobs:
     permissions:
       contents: read
       deployments: write
-    name: Build BBA
+    name: Build Dashboard
     steps:
       - name: Checkout
         uses: actions/checkout@v3
 
-      - name: Build BBA
+      - name: Build Dashboard
         run: npm install && npm run build
 
       # Save build output as artifact
@@ -24,7 +24,7 @@ jobs:
           path: .svelte-kit/cloudflare
 
   deploy-1:
-    name: Deploy GS
+    name: Deploy MD
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -37,12 +37,12 @@ jobs:
           name: built-assets
           path: .svelte-kit/cloudflare
 
-      - name: Publish GS
+      - name: Publish MD
         uses: cloudflare/pages-action@1
         with:
-          apiToken: ${{ secrets.GS_CF_API }}
-          accountId: ${{ secrets.GS_CF_ID }}
-          projectName: bba
+          apiToken: ${{ secrets.MD_CF_API }}
+          accountId: ${{ secrets.MD_CF_ID }}
+          projectName: dashboard
           directory: .svelte-kit/cloudflare
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
@@ -65,6 +65,29 @@ jobs:
         with:
           apiToken: ${{ secrets.ZEPHYRMINING_CF_API }}
           accountId: ${{ secrets.ZEPHYRMINING_CF_ID }}
-          projectName: bba
+          projectName: dashboard
           directory: .svelte-kit/cloudflare
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  # deploy-3:
+  #   name: Deploy GS
+  #   needs: build
+  #   runs-on: ubuntu-latest
+  #   permissions:
+  #     contents: read
+  #     deployments: write
+  #   steps:
+  #     - name: Download built assets
+  #       uses: actions/download-artifact@master
+  #       with:
+  #         name: built-assets
+  #         path: .svelte-kit/cloudflare
+
+  #     - name: Publish GS
+  #       uses: cloudflare/pages-action@1
+  #       with:
+  #         apiToken: ${{ secrets.GS_CF_API }}
+  #         accountId: ${{ secrets.GS_CF_ID }}
+  #         projectName: dashboard
+  #         directory: .svelte-kit/cloudflare
+  #         gitHubToken: ${{ secrets.GITHUB_TOKEN }}
