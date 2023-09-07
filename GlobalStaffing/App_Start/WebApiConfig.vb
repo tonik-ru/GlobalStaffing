@@ -12,15 +12,14 @@ Public Module WebApiConfig
         Dim jsonData = IO.File.ReadAllText($"{RootPath}domains.json")
         Dim domains = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of Domain))(jsonData)
 
-        'Dim domains As List(Of String) = New List(Of String) From {
+        'Dim allowedDomains As List(Of String) = New List(Of String) From {
         '    "http://localhost:3000",
         '    "https://localhost:44339",
         '    "http://localhost:44339",
         '    "http://10.0.2.2:5001",
         '    "http://127.0.0.1:5555",
         '    "http://localhost:5555",
-        '    "https://globaltest.com",
-        '    "http://localhost:5001"
+        '    "http://localhost:5001",
         '}
         Dim allowedDomains = domains.Select(Function(x) x.domain).ToArray
         Dim cors = New EnableCorsAttribute(String.Join(",", allowedDomains), "*", "*")

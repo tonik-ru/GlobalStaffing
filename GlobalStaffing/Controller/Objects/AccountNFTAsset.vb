@@ -41,6 +41,7 @@
     Public Property status As eStatus
 
     Public Property coinCode As String
+    Public Property algorithm As String
 
     Public Sub New()
     End Sub
@@ -54,11 +55,14 @@
             .id = R("assetID")
             .nftID = R("id")
             .name = R("name").ToString
-            If .name.ToLower = "l7" Then
-                coinCode = "LTC"
-            Else
-                coinCode = "BTC"
-            End If
+            .algorithm = R("algorithm").ToString
+            Select Case algorithm
+                Case "SHA-256" : coinCode = "BTC"
+                Case "Scrypt" : coinCode = "LTC"
+                Case "Etchash" : coinCode = "ETC"
+                Case Else : Throw New Exception($"Algorithm [{ .algorithm}] is not supported. assetID: { .id.ToString }")
+            End Select
+
             .brand = R("brand").ToString
             .serialNumber = R("serialnumber").ToString
             .minerName = R("minerName").ToString

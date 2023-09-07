@@ -13,6 +13,9 @@ go
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='allowedSlippage')
 	ALTER TABLE transactions ADD allowedSlippage decimal(3,1) null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNFTasset') and name='algorithm')
+	ALTER TABLE customerNFTasset ADD algorithm nvarchar(20) null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('payoutInvoiceItem') and name='startDate')
 	ALTER TABLE payoutInvoiceItem ADD startDate datetime null, endDate datetime null, indexValue int null
 GO
@@ -2044,7 +2047,8 @@ as
 		'locationName' = loc.name,
 		a.hostingType,
 		a.sellerwarrantydate,
-		a.manufwarrantydate 
+		a.manufwarrantydate,
+		a.algorithm 
 	FROM customerNftAsset a
 		inner join @aids as ids on a.id = ids.id
 		inner join customerNft n on n.id = a.nftID 
@@ -3220,6 +3224,7 @@ as
 		  ,[macAddress]
 		  ,[address]
 		  ,[brand]
+		  ,a.algorithm 
 	from customerNftAsset a
 		inner join @nfts as ids on a.nftID = ids.nftID
 	where a.deleteDate is null
@@ -3639,7 +3644,7 @@ begin
 
 		if @details is not null
 		begin
-			insert into customerNftAsset (nftID,createDate,name,serialNumber,internalName,description,power,output,brand,address,ipAddress,macAddress)
+			insert into customerNftAsset (nftID,createDate,name,serialNumber,internalName,description,power,output,brand,address,ipAddress,macAddress,algorithm)
 			SELECT @id,
 				getdate(),
 				assets.value('(Name/text())[1]', 'nvarchar(100)') AS Name,
@@ -3651,7 +3656,12 @@ begin
 				assets.value('(Brand/text())[1]', 'nvarchar(100)') AS Brand,
 				assets.value('(Address/text())[1]', 'nvarchar(50)') AS Address,
 				assets.value('(IP/text())[1]', 'nvarchar(50)') AS IP,
-				assets.value('(Mac/text())[1]', 'nvarchar(50)') AS Mac
+				assets.value('(Mac/text())[1]', 'nvarchar(50)') AS Mac,
+				case 
+					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') like 'v1%' then 'Etchash'
+					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('l7') then 'Scrypt'
+					else 'SHA-256'
+				end
 			FROM  @details.nodes('/ArrayOfNFTAsset/NFTAsset') AS a(assets)
 		end
 	end
@@ -10599,7 +10609,7 @@ select 'id' = @id
 GO
 
 create or ALTER proc [dbo].[spGetCustomerTransferRules]
-@customerID int=0
+@customerID int = 0
 as
 	declare @ids table (id int, appID int, groupID int)
 
@@ -10619,7 +10629,7 @@ as
 				inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null	
 		where r.deleteDate is null
 		and dateadd(hour,6,isnull(r.lastCheckDate,'1/1/2000')) < getdate()
-		and appGroupID not in (select fromGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9))
+		and appGroupID not in (select distinct fromGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9) and fromGroupID is not null)
 		and (isnull(minBalanceFiat,0) = 0 or appGroupID not in (select toGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9)))
 
 	select 
@@ -10686,7 +10696,7 @@ begin
 end
 GO
 
-CREATE or alter   proc [dbo].[spGetReportNFTIncomeByCoin]
+CREATE or ALTER proc [dbo].[spGetReportNFTIncomeByCoin]
 	@startDate datetime,
 	@endDate datetime,
 	@nftid int,
@@ -10703,12 +10713,33 @@ as
 			,'income' = isnull(cast(sum(tInc.toAmountFiat) as int),0)
 			,'hostingFee' = isnull(cast(sum(tFee.fromAmountFiat) as int),0)
 			,'net' = isnull(cast(sum(tInc.toAmountFiat) - sum(tFee.fromAmountFiat) as int),0)
+			,'Scrypt' = cast(sum(case 
+								when algo.algorithm = 'Scrypt' then stat.avg
+								else 0
+							end) as decimal(38,2)) 
+			,'SHA-256' = cast(sum(case 
+								when algo.algorithm = 'SHA-256' then stat.avg
+								else 0
+							end) as decimal(38,2)) 
+			,'Etchash' = cast(sum(case 
+								when algo.algorithm = 'Etchash' then stat.avg
+								else 0
+							end) as decimal(38,2)) 
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 				inner join customerApp appC on appC.id = appN.appID 
 				inner join nftIncome inc on inc.tokenId = n.id
 				inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
 				inner join transactions tDist on tDist.id = incDist.transactionId 
 				inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
+				inner join (select nftID, max(algorithm) 'algorithm' 
+								from customerNftAsset 
+								where deleteDate is null 
+								group by nftID) as algo on n.id = algo.nftID 
+				left join (select nftID, cast(stamp as date) 'dt', avg(hashrate) 'avg' 
+								from nftMiningStats 
+								where stamp>= @startDate and stamp < dateadd(day,1,@endDate) 
+								and hashrate is not null
+								group by nftID, cast(stamp as date) ) as stat on n.id = stat.nftID and stat.dt =  cast(tinc.createDate as date)
 				left join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
 				left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
 			where tInc.customerID = @clientCustomerID 
@@ -10716,4 +10747,302 @@ as
 				and inc.createDate >=@startDate
 				and inc.createDate < dateadd(day,1,@endDate)
 			group by cast(tinc.createDate as date)
+GO
+
+ALTER   proc [dbo].[spSaveCustomerNftAssset]
+@id	int,
+@nftID int = null,
+@name nvarchar(100) = null,
+@serialNumber nvarchar(100) = null,
+@internalName nvarchar(100) = null,
+@description nvarchar(150)= null,
+@power decimal(8, 4) = null,
+@output decimal(8, 4) = null,
+@psuSerialNumber nvarchar(100) = null,
+@ipAddress nvarchar(50) = null,
+@macAddress nvarchar(50) = null,
+@address nvarchar(50) = null,
+@brand nvarchar(50) = null,
+@tagIDs nvarchar(max) = null,
+@hostingType tinyint = null,
+@sellerwarrantydate datetime = null,
+@manufwarrantydate datetime = null,
+@updateBy int = null
+as
+
+declare @refreshTags bit
+
+if @id <= 0
+begin
+	INSERT INTO [dbo].[customerNftAsset]
+           ([nftID]
+           ,[createDate]
+           ,[name]
+           ,[serialNumber]
+           ,[internalName]
+           ,[description]
+           ,[power]
+           ,[output]
+           ,[psuSerialNumber]
+           ,[ipAddress]
+           ,[macAddress]
+           ,[address]
+           ,[brand]
+		   ,hostingType
+		   ,sellerwarrantydate
+		   ,manufwarrantydate
+		   ,algorithm)
+     select
+			@nftID,
+			getdate(),
+			@name,
+			@serialNumber,
+			@internalName,
+			@description,
+			@power,
+			@output,
+			@psuSerialNumber,
+			@ipAddress,
+			@macAddress,
+			@address,
+			@brand,
+			@hostingType,
+			@sellerwarrantydate,
+			@manufwarrantydate,
+			case 
+				when @name like 'v1%' then 'Etchash'
+				when @name in ('l7') then 'Scrypt'
+				else 'SHA-256'
+			end
+
+	select @id = SCOPE_IDENTITY()
+
+	insert into customerNftAssetHistory (assetID, createBy,createDate, changeType,notes)
+	select @id,@updateBy,getdate(), 5,'introduced'
+end
+else
+begin
+	UPDATE [dbo].[customerNftAsset]
+	   SET [name] = isnull(@name,name)
+		  --,[serialNumber] = isnull(@serialNumber,serialNumber )
+		  ,[internalName] = isnull(@internalName,internalName )
+		  ,[description] = isnull(@description,[description])
+		  ,[power] = isnull(@power,[power])
+		  ,[output] = isnull(@output,[power])
+		  ,[psuSerialNumber] = isnull(@psuSerialNumber,psuSerialNumber )
+		  ,[ipAddress] = isnull(@ipAddress,ipAddress )
+		  ,[macAddress] = isnull(@macAddress,macAddress )
+		  ,[address] = isnull(@address,[address])
+		  ,[brand] = isnull(@brand,brand)
+		  ,[hostingType] = isnull(@hostingType,hostingType)
+		  ,sellerwarrantydate = isnull(@sellerwarrantydate,sellerwarrantydate)
+		  ,manufwarrantydate = isnull(@manufwarrantydate,manufwarrantydate)
+		  ,[updateBy] = @updateBy
+		  ,updateDate = getdate()
+	 WHERE id = @id
+
+end
+
+if @tagIDs is not null
+begin
+	exec [spSaveCustomerNftAsssetTag] @id, @tagIDs, @updateBy
+
+	select @refreshTags = 0	
+end
+
+select 'id' = @id, 'refreshTags' = @refreshTags
+GO
+
+ALTER   proc [dbo].[spGetReportNFTIncome2]
+	@startDate datetime,
+	@endDate datetime,
+	@clientCustomerID int,
+	@breakdown bit = null
+as
+
+declare @dt datetime = @startDate
+declare @nftID int, @coinCode nvarchar(10), @unitsBrand nvarchar(50), @algorithm nvarchar(50),@unitsCount int, @outputId int, @nftDate datetime
+
+declare @output table (id int primary key identity(1,1), dt datetime, nftName nvarchar(20), unitType nvarchar(20), onlineUnits int, offlineUnits int, 
+						coins nvarchar(50), poolURL nvarchar(300), fiatValue money, receivedCoin decimal(38,18),
+						dailyProfit money, dailyProfitMeasure char(1), production decimal(38,4), productionMeasure char(1), difficulty decimal(38,4), difficultyMeasure char(1),
+						deposits money, hostingFee money, profit money
+					  )
+
+WHILE @dt <= @endDate 
+BEGIN
+	declare curNFT CURSOR FORWARD_ONLY FOR 
+	select n.id, appD.bankName, max(a.brand), max(a.algorithm) , count(a.id), min(n.startDate)
+	from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
+		inner join customerNftAsset a on n.id = a.nftID and a.deleteDate is null
+		inner join customerNftDepositApps d on n.id = d.nftID 
+		inner join customerApp appD on appD.id = d.depositAppID 
+	where appN.customerID = @clientCustomerID
+	--and n.customerID = @customerID
+	and n.harvestData is not null
+	group by n.id, appD.bankName 
+	
+	
+	open curNFT
+	FETCH NEXT FROM curNFT into @nftID, @coinCode, @unitsBrand, @algorithm, @unitsCount, @nftDate
+	WHILE @@FETCH_STATUS = 0
+	BEGIN
+		if @nftDate > @dt
+		begin
+			FETCH NEXT FROM curNFT into @nftID, @coinCode, @unitsBrand, @algorithm, @unitsCount, @nftDate
+			continue
+		end
+
+		declare @poolID nvarchar(50)--, @coins nvarchar(40), @coin nvarchar(40)
+		declare @dailyProfit numeric(38,4)=null, @difficulty numeric(38,4)=null, @production numeric(38,4)=null, @activeUnits int=null
+		declare @harvestData xml
+
+		select @harvestData = harvestData from customerNft where id = @nftID 
+		
+		SELECT @poolID =n.value('(./accessKey/text())[1]','Varchar(50)')
+		FROM @harvestData.nodes('/ArrayOfNFTHarvestData/NFTHarvestData') as a(n)
+	
+		select @dailyProfit = avg(dailyProfit),
+			@difficulty = avg(difficulty)
+		from blockchainStats
+		where code = @coinCode
+		and createDate >= @dt 
+		and createDate < dateadd(day,1,@dt)
+		group by code
+
+		select @production = avg(hashrate)
+		from nftMiningStats 
+		where nftID = @nftID 
+		and stamp = @dt 
+		and hashrate is not null
+		and ( (@algorithm = 'Scrypt' and @coinCode in ('LTC','DOGE')) or ((@algorithm = 'SHA-256' and @coinCode = 'BTC')) )
+
+		select @activeUnits = avg(activeMiners)
+		from nftMiningStats 
+		where nftID = @nftID 
+		and stamp = @dt 
+		and hashrate is not null
+
+		declare @invoiced numeric(9,2) = null,  @received numeric(9,2)=null, @receivedCoin decimal(38,18)=null
+
+		select 
+			@invoiced = cast(sum(isnull(tFee.fromAmountFiat,0)) as numeric(9,2))
+			,@received = cast(sum(isnull(tInc.toAmountFiat,0)) as numeric(9,2))
+			,@receivedCoin = sum(isnull(tInc.toAmount,0))
+			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
+				inner join nftIncome inc on inc.tokenId = n.id
+				inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
+				inner join transactions tDist on tDist.id = incDist.transactionId and tDist.fromCoinCode = @coinCode 
+				inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
+				left join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
+				left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
+			where n.id = @nftID 
+				and inc.createDate >= @dt
+				and inc.createDate < dateadd(day,1,@dt)
+
+
+		insert into @output (dt, nftName, unitType, coins, onlineUnits, offlineUnits, 
+					fiatValue, receivedCoin, deposits, hostingFee, profit, 
+					production, productionMeasure, dailyProfit, dailyProfitMeasure, difficulty, difficultyMeasure, poolURL)
+		select @dt, @nftID, @unitsBrand, @coinCode, 
+			@activeUnits,
+			@unitsCount - @activeUnits,
+			case when @receivedCoin > 0 then @received / @receivedCoin else null end,
+			@receivedCoin, @received, @invoiced, @received - @invoiced,
+			case when @coinCode in ('LTC','DOGE') then @production --production
+				else @production / 1000
+			end,
+			case when @production is null then null when @coinCode in ('LTC','DOGE') then 'G' --production
+				else 'T'
+			end,
+			case 
+			when @dailyProfit / 1000000000000000 > .01 then @dailyProfit / 1000000000000000 --dailyProfit
+				when @dailyProfit / 1000000000000 > .01 then @dailyProfit / 1000000000000
+				when @dailyProfit / 1000000000 > .01 then @dailyProfit / 1000000000
+				when @dailyProfit / 1000000 > .01 then @dailyProfit / 1000000
+				when @dailyProfit is null then null
+				else @dailyProfit / 1000
+			end,
+			case 
+			when @dailyProfit / 1000000000000000 > .01 then 'P' --dailyProfitMeasure
+				when @dailyProfit / 1000000000000 > .01 then 'T'
+				when @dailyProfit / 1000000000 > .01 then 'G'
+				when @dailyProfit / 1000000 > .01 then 'M'
+				when @dailyProfit is null then null
+				else 'K'
+			end,
+			case 
+			when @difficulty / 1000000000000000 > .1 then @difficulty / 1000000000000000 --@difficulty
+				when @difficulty / 1000000000000 > .1 then @difficulty / 1000000000000
+				when @difficulty / 1000000000 > .1 then @difficulty / 1000000000
+				when @difficulty / 1000000 > .1 then @difficulty / 1000000
+				when @difficulty is null then null
+				else @difficulty / 1000
+			end,
+			case 
+			when @difficulty / 1000000000000000 > .1 then 'P' --difficultyMeasure
+				when @difficulty / 1000000000000 > .1 then 'T'
+				when @difficulty / 1000000000 > .1 then 'G'
+				when @difficulty / 1000000 > .1 then 'M'
+				when @difficulty is null then null
+				else 'K'
+			end,
+			'https://www.viabtc.net/observer/worker?access_key=' + @poolID + '&coin=' + case when @coinCode = 'DOGE' then 'LTC' else @coinCode end
+		
+		select @outputId = SCOPE_IDENTITY()
+
+
+		FETCH NEXT FROM curNFT into @nftID, @coinCode, @unitsBrand, @algorithm, @unitsCount, @nftDate
+	END
+	close curNFT
+	deallocate curNFT
+	
+
+
+	select @dt = DATEADD(day,1,@dt)
+END
+
+if isnull(@breakdown,0) = 1
+	select dt,'package' = nftName
+	,'unitMining' = coins
+	,'deposits USD' = cast(deposits as numeric(9,2))
+	,'hostingFee' = cast(hostingFee as numeric(9,2))
+	,'profit USD' = cast(profit as numeric(9,2))
+	,'grossPerUnit' = case when onlineUnits > 0 then cast(deposits / onlineUnits as numeric(9,2)) else 0 end
+	,'profitPerUnit' = case when onlineUnits > 0 then cast(profit / onlineUnits as numeric(9,2)) else 0 end
+	,unitType
+	,'unitsOnline' = onlineUnits
+	,'unitsOffline' = offlineUnits
+	,'totalHashrate' = production
+	,'totalHashrateMeasure' = productionMeasure
+	,'hashrateInsightUSD' = dailyProfit
+	,'hashrateInsightMeasure' = dailyProfitMeasure
+	,'hashrateDifficulty' = difficulty
+	,'hashrateDifficultyMeasure' = difficultyMeasure
+	,'coin USD Value'=cast(fiatValue as numeric(9,2))
+	,'coin deposit'=receivedCoin
+	,poolURL
+	from @output 
+	where deposits is not null or production is not null
+	order by dt,nftName,coins 
+else
+	select dt
+		,'deposits USD' = cast(sum(deposits) as numeric(9,2))
+		,'hostingFee' = cast(sum(hostingFee) as numeric(9,2))
+		,'net profit' = cast(sum(deposits) - sum(hostingFee) as numeric(9,2))
+	from @output 
+	group by dt
+GO
+
+ALTER   proc [dbo].[spGetNFTHarvestData]
+as
+select n.id,n.harvestData
+from customerNft n 
+where n.harvestData is not null
+
+select a.nftid, 
+	'coin' = case when a.algorithm = 'Scrypt' then 'LTC' else 'BTC' end 
+from customerNft n inner join customerNftAsset a on n.id = a.nftID 
+where n.harvestData is not null
+group by  a.nftid, case when a.algorithm = 'Scrypt' then 'LTC' else 'BTC' end 
 GO
