@@ -590,8 +590,10 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Incoming))
                     pList.Add(New SqlParameter("@id", newID))
                     Dim dsT = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
-                    If Convert.IsDBNull(dsT.Tables(0).Rows(0)("externalPrivateInvoiceID")) Then need1 = True
-                    If Convert.IsDBNull(dsT.Tables(0).Rows(0)("externalPublicInvoiceID")) Then need2 = True
+                    If dsT.Tables(0).Rows.Count > 0 Then
+                        If Convert.IsDBNull(dsT.Tables(0).Rows(0)("externalPrivateInvoiceID")) Then need1 = True
+                        If Convert.IsDBNull(dsT.Tables(0).Rows(0)("externalPublicInvoiceID")) Then need2 = True
+                    End If
                 End If
                 Dim newInvoice As GlobalStaffing.Invoice
                 If oldID = -1 OrElse need1 Then

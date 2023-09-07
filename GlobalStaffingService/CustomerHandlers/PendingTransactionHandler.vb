@@ -4679,7 +4679,7 @@ Public Class PendingTransactionHandler
                 If coin.isbbEthBlockchain Then
                     Return Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(wFrom.bbAddress, coin, 0, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 Else
-                    Return Await GetBalanceAsync(wFrom, coin).ConfigureAwait(False)
+                    Return Await GetBalanceAsync(wFrom.address, coin).ConfigureAwait(False)
                 End If
             Case Else
                 Return Await GlobalStaffingCrypto.Crypto.GetBalancesAsync(wFrom.App.exchangeID, wFrom.App.apiKey, wFrom.App.SecretKey, wFrom.App.Tag, wFrom.App.proxy, coin).ConfigureAwait(False) * CDec(Math.Pow(10, coin.Decimals))

@@ -229,8 +229,8 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 200)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 4)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 60)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 200)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
 
@@ -268,11 +268,11 @@ Public Class Form1
         'MsgBox("Done")
         'Await CreateWallets().ConfigureAwait(False)
         'Await CloseCustomers().ConfigureAwait(False)
-        Await MoveCustomersFromBBToPureBlockchain().ConfigureAwait(False)
+        'wait MoveCustomersFromBBToPureBlockchain().ConfigureAwait(False)
     End Sub
 
     Private Async Function MoveCustomersFromBBToPureBlockchain() As Task
-        Dim customersToMove = {200}.ToList()
+        Dim customersToMove = {160}.ToList()
         Dim cs = ServiceFactory.GetCustomerService()
         For Each id In customersToMove
 
@@ -515,29 +515,29 @@ Public Class Form1
     End Function
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click
-        TransactionProcessor.ExitRequested = False
-        Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
-        'Dim p = System.Diagnostics.Process.GetCurrentProcess()
-        'p.ProcessorAffinity() = (p.ProcessorAffinity().ToInt64() And (-4))
+        'TransactionProcessor.ExitRequested = False
+        'Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
+        Dim p = System.Diagnostics.Process.GetCurrentProcess()
+        p.ProcessorAffinity() = (p.ProcessorAffinity().ToInt64() And (-4))
 
-        'Dim f = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors) As Boolean
-        '            Return True
-        '        End Function
+        Dim f = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors) As Boolean
+                    Return True
+                End Function
 
-        'Net.ServicePointManager.ServerCertificateValidationCallback = f
+        Net.ServicePointManager.ServerCertificateValidationCallback = f
 
-        'If service Is Nothing Then service = New GlobalStaffingService.Service1
-        'service.ExitRequested = False
-        'If mainThread Is Nothing _
-        '        OrElse mainThread.ThreadState = ThreadState.Aborted _
-        '        OrElse mainThread.ThreadState = ThreadState.Stopped _
-        '        OrElse mainThread.ThreadState = ThreadState.Suspended Then
-        '    mainThread = New Thread(AddressOf service.mainLoop)
-        'End If
+        If service Is Nothing Then service = New GlobalStaffingService.Service1
+        service.ExitRequested = False
+        If mainThread Is Nothing _
+                OrElse mainThread.ThreadState = ThreadState.Aborted _
+                OrElse mainThread.ThreadState = ThreadState.Stopped _
+                OrElse mainThread.ThreadState = ThreadState.Suspended Then
+            mainThread = New Thread(AddressOf service.mainLoop)
+        End If
 
-        'If Not mainThread.IsAlive Then
-        '    mainThread.Start()
-        'End If
+        If Not mainThread.IsAlive Then
+            mainThread.Start()
+        End If
 
     End Sub
 
