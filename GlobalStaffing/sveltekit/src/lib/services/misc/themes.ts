@@ -1,9 +1,9 @@
 export const themeIDs = {
 	1: { domain: 'chimpion.mintingdome.com', name: 'BBA Technology', api: 'api.mintingdome.com', cf: 'mintingdome' },
 	2: { domain: 'gs.mintingdome.com', name: 'Global Staffing', api: 'api.mintingdome.com', cf: 'mintingdome' },
-	6: { domain: 'ezblockchain.mintingdome.com', name: 'EZ Blockchain', api: 'api.mintingdome.com', cf: 'EZBlockChain' },
+	6: { domain: 'ezb.mintingdome.com', name: 'EZ Blockchain', api: 'api.mintingdome.com', cf: 'mintingdome' },
 	7: { domain: 'www.adblockchainaccount.com', name: 'ADBlockchain Bank', api: 'api.adblockchainaccount.com', cf: 'adbanking' }, // REMOVE?
-	8: { domain: 'www.hashswaps.com', name: 'Hashswaps', api: 'api.hashswaps.com', cf: 'Cochain' }, // REMOVE?
+	// 8: { domain: 'www.hashswaps.com', name: 'Hashswaps', api: 'api.hashswaps.com', cf: 'Cochain' }, // REMOVE?
 	9: { domain: 'coretech.mintingdome.com', name: 'Coretech Mining', api: 'api.mintingdome.com', cf: 'mintingdome' },
 	10: { domain: 'dashboard.mintingdome.com', name: 'Minting Dome', api: 'api.mintingdome.com', cf: 'mintingdome' },
 	11: { domain: 'www.zephyrmining.com', name: 'Zephyr Mining', api: 'api.zephyrmining.com', cf: 'zephyr' }
