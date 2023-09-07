@@ -175,7 +175,7 @@ Public Class BBTransactionProcessor
                 pList.Add(New SqlParameter("@customerID", T.CustomerID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@lastError", "Processing may take up to 1 hour. Preparing " & rCoin.CoinCode & " reserve."))
-                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(Nothing, pList).ConfigureAwait(False) 'do not update T after save to preserve changes to amounts
                 Return eTransactionStatus.Pending
             End If
 
@@ -187,7 +187,7 @@ Public Class BBTransactionProcessor
             pList.Add(New SqlParameter("@customerID", T.CustomerID))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PrepareReserve))
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(Nothing, pList).ConfigureAwait(False) 'do not update T after save to preserve changes to amounts
 
             'Return eTransactionStatus.Pending
         End If
@@ -251,6 +251,9 @@ Public Class BBTransactionProcessor
                 pList.Add(New SqlParameter("@txIDBB", T.txIDBB))
                 pList.Add(New SqlParameter("@confirmStatusBB", T.confirmStatusBB))
                 pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
 
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                 Return eTransactionStatus.Processing
@@ -269,7 +272,7 @@ Public Class BBTransactionProcessor
                     pList.Add(New SqlParameter("@customerID", T.CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
-                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(nothing, pList).ConfigureAwait(False) 
                 End If
 
                 If bbdetails IsNot Nothing Then bbdetails.Status = True
