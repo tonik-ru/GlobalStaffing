@@ -69,25 +69,25 @@ jobs:
           directory: .svelte-kit/cloudflare
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
-  # deploy-3:
-  #   name: Deploy GS
-  #   needs: build
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #     deployments: write
-  #   steps:
-  #     - name: Download built assets
-  #       uses: actions/download-artifact@master
-  #       with:
-  #         name: built-assets
-  #         path: .svelte-kit/cloudflare
+  deploy-3:
+    name: Deploy GS
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Download built assets
+        uses: actions/download-artifact@master
+        with:
+          name: built-assets
+          path: .svelte-kit/cloudflare
 
-  #     - name: Publish GS
-  #       uses: cloudflare/pages-action@1
-  #       with:
-  #         apiToken: ${{ secrets.GS_CF_API }}
-  #         accountId: ${{ secrets.GS_CF_ID }}
-  #         projectName: dashboard
-  #         directory: .svelte-kit/cloudflare
-  #         gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish GS
+        uses: cloudflare/pages-action@1
+        with:
+          apiToken: ${{ secrets.GS_CF_API }}
+          accountId: ${{ secrets.GS_CF_ID }}
+          projectName: dashboard
+          directory: .svelte-kit/cloudflare
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

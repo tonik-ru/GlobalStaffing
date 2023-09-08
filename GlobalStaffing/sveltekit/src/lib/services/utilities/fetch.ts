@@ -115,7 +115,6 @@ class Fetch extends abortFetch {
 		lin = WINDOW && WINDOW.sessionSettings && WINDOW.sessionSettings.isLoggedIn ? '1' : '0';
 		const headers: HeadersInit = {
 			'Content-Type': 'application/json'
-			// domain: typeof _tID.domain !== 'undefined' ? _tID.domain : ''
 		};
 		if (sid) {
 			headers['sid'] = sid;

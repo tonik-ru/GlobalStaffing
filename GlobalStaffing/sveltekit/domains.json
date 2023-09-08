@@ -8,9 +8,9 @@
 	},
 	{
 		"id": 2,
-		"domain": "https://gs.mintingdome.com",
+		"domain": "https://portal.globalstaffing.io",
 		"name": "Global Staffing",
-		"api": "https://api.mintingdome.com",
+		"api": "https://api.globalstaffing.io",
 		"cf": "mintingdome"
 	},
 	{
