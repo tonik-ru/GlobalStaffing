@@ -7,11 +7,11 @@ Imports GlobalStaffing.Core.CacheManager.CacheExtensions
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.BlockchainAccess
 
-<WorkingPeriod(3600)>
+<WorkingPeriod(600)>
 Public Class LiabilityFundsHandler
     Inherits CommonHandlerBase
 
-    Private Const RUN_INTERVAL_DAYS = 1
+    Private Const RUN_INTERVAL_SECONDS = 60 * 60
     Private _wyreApiKeyService As Services.IWyreApiKeyService
     Private _cache As NamedCache
     Private _customerService As CustomerService
@@ -26,7 +26,7 @@ Public Class LiabilityFundsHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Dim lastCheckDate = GetLatestLiabilityReportDate().Dt
-        If lastCheckDate.AddDays(RUN_INTERVAL_DAYS) > DateTime.Now Then Return
+        If lastCheckDate.AddSeconds(RUN_INTERVAL_SECONDS) > DateTime.Now Then Return
 
         Dim pools = Await ReservePoolMgr.LoadAsync().ConfigureAwait(False)
         For Each p In pools
