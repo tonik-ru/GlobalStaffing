@@ -9,7 +9,7 @@ Public Module WebApiConfig
         config.Services.Add(GetType(IExceptionLogger), New CommonExceptionLogger())
         config.Services.Replace(GetType(IExceptionHandler), New CommonExceptionHandler())
 
-        Dim jsonData = IO.File.ReadAllText($"{RootPath}domains.json")
+        Dim jsonData = IO.File.ReadAllText($"{RootPath}/sveltekit/domains.json")
         Dim domains = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of Domain))(jsonData)
 
         'Dim allowedDomains As List(Of String) = New List(Of String) From {
