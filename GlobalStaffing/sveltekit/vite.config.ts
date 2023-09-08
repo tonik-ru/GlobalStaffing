@@ -12,6 +12,7 @@ import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { compilerIcons } from 'vite-plugin-svg-icons';
 import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
 import { themeBuildProcess } from './src/lib/services/misc/themes';
+import domains from './domains.json';
 
 dns.setDefaultResultOrder('verbatim'); // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
 
@@ -167,7 +168,8 @@ const config: UserConfig = {
 		'process.env.SERVERMODE': serverMode,
 		__AppVersion__: appVersionND, // env.mjs fails if two dots, 2.0.0, so using dotless here as well
 		__AppVersionND__: appVersionND,
-		__ICONSVERSION__: ICONSSPRITESVERSION
+		__ICONSVERSION__: ICONSSPRITESVERSION,
+		'process.env.DOMAINS': JSON.stringify(domains)
 	}
 };
 

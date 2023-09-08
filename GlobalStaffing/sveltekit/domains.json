@@ -1,121 +1,121 @@
 [
-  {
-    "id": 1,
-    "domain": "https://chimpion.mintingdome.com",
-    "name": "BBA Technology",
-    "api": "https://api.mintingdome.com",
-    "cf": "mintingdome"
-  },
-  {
-    "id": 2,
-    "domain": "https://gs.mintingdome.com",
-    "name": "Global Staffing",
-    "api": "https://api.mintingdome.com",
-    "cf": "mintingdome"
-  },
-  {
-    "id": 6,
-    "domain": "https://ezb.mintingdome.com",
-    "name": "EZ Blockchain",
-    "api": "https://api.mintingdome.com",
-    "cf": "mintingdome"
-  },
-  {
-    "id": 7,
-    "domain": "https://www.adblockchainaccount.com",
-    "name": "ADBlockchain Bank",
-    "api": "api.adblockchainaccount.com",
-    "cf": "adbanking"
-  },
-  {
-    "id": 8,
-    "domain": "https://www.hashswaps.com",
-    "name": "Hashswaps",
-    "api": "api.hashswaps.com",
-    "cf": "Cochain"
-  },
-  {
-    "id": 9,
-    "domain": "https://coretech.mintingdome.com",
-    "name": "Coretech Mining",
-    "api": "https://api.mintingdome.com",
-    "cf": "mintingdome"
-  },
-  {
-    "id": 10,
-    "domain": "https://dashboard.mintingdome.com",
-    "name": "Minting Dome",
-    "api": "https://api.mintingdome.com",
-    "cf": "mintingdome"
-  },
-  {
-    "id": 11,
-    "domain": "https://www.zephyrmining.com",
-    "name": "Zephyr Mining",
-    "api": "https://api.zephyrmining.com",
-    "cf": "zephyr"
-  },
-  {
-    "id": 2,
-    "domain": "http://localhost:5555",
-    "name": "DEV Global Staffing",
-    "api": "https://www.globaltest.com",
-    "cf": "local"
-  },
-  {
-    "id": 2,
-    "domain": "https://localhost:5555",
-    "name": "DEV Global Staffing",
-    "api": "https://www.globaltest.com",
-    "cf": "local"
-  },
-  {
-    "id": 2,
-    "domain": "https://www.globaltest.com",
-    "name": "DEV Global Staffing",
-    "api": "https://www.globaltest.com",
-    "cf": "local"
-  },
-  {
-    "id": 2,
-    "domain": "http://www.globaltest.com",
-    "name": "DEV Global Staffing",
-    "api": "https://www.globaltest.com",
-    "cf": "local"
-  },
-  {
-    "id": 2,
-    "domain": "http://localhost:3000",
-    "name": "DEV Global Staffing",
-    "api": "https://www.globaltest.com",
-    "cf": "local"
-  },
-  {
-    "id": 2,
-    "domain": "https://localhost:44339",
-    "name": "DEV Global Staffing",
-    "api": "https://www.globaltest.com",
-    "cf": "local"
-  },
-  {
-    "id": 2,
-    "domain": "http://localhost:44339",
-    "name": "DEV Global Staffing",
-    "api": "https://www.globaltest.com",
-    "cf": "local"
-  },
-  {
-    "id": 2,
-    "domain": "http://10.0.2.2:5001",
-    "name": "DEV Global Staffing",
-    "api": "https://www.globaltest.com",
-    "cf": "local"
-  },
-  {
-    "id": 2,
-    "domain": "http://127.0.0.1:5555",
-    "name": "DEV Global Staffing",
-    "api": "https://www.globaltest.com",
-    "cf": "local"
-  }
+	{
+		"id": 1,
+		"domain": "https://chimpion.mintingdome.com",
+		"name": "BBA Technology",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome"
+	},
+	{
+		"id": 2,
+		"domain": "https://gs.mintingdome.com",
+		"name": "Global Staffing",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome"
+	},
+	{
+		"id": 6,
+		"domain": "https://ezb.mintingdome.com",
+		"name": "EZ Blockchain",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome"
+	},
+	{
+		"id": 7,
+		"domain": "https://www.adblockchainaccount.com",
+		"name": "ADBlockchain Bank",
+		"api": "api.adblockchainaccount.com",
+		"cf": "adbanking"
+	},
+	{
+		"id": 8,
+		"domain": "https://www.hashswaps.com",
+		"name": "Hashswaps",
+		"api": "api.hashswaps.com",
+		"cf": "Cochain"
+	},
+	{
+		"id": 9,
+		"domain": "https://coretech.mintingdome.com",
+		"name": "Coretech Mining",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome"
+	},
+	{
+		"id": 10,
+		"domain": "https://dashboard.mintingdome.com",
+		"name": "Minting Dome",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome"
+	},
+	{
+		"id": 11,
+		"domain": "https://www.zephyrmining.com",
+		"name": "Zephyr Mining",
+		"api": "https://api.zephyrmining.com",
+		"cf": "zephyr"
+	},
+	{
+		"id": 2,
+		"domain": "http://localhost:5555",
+		"name": "DEV Global Staffing",
+		"api": "https://www.globaltest.com",
+		"cf": "local"
+	},
+	{
+		"id": 2,
+		"domain": "https://localhost:5555",
+		"name": "DEV Global Staffing",
+		"api": "https://www.globaltest.com",
+		"cf": "local"
+	},
+	{
+		"id": 2,
+		"domain": "https://www.globaltest.com",
+		"name": "DEV Global Staffing",
+		"api": "https://www.globaltest.com",
+		"cf": "local"
+	},
+	{
+		"id": 2,
+		"domain": "http://www.globaltest.com",
+		"name": "DEV Global Staffing",
+		"api": "https://www.globaltest.com",
+		"cf": "local"
+	},
+	{
+		"id": 2,
+		"domain": "http://localhost:3000",
+		"name": "DEV Global Staffing",
+		"api": "https://www.globaltest.com",
+		"cf": "local"
+	},
+	{
+		"id": 2,
+		"domain": "https://localhost:44339",
+		"name": "DEV Global Staffing",
+		"api": "https://www.globaltest.com",
+		"cf": "local"
+	},
+	{
+		"id": 2,
+		"domain": "http://localhost:44339",
+		"name": "DEV Global Staffing",
+		"api": "https://www.globaltest.com",
+		"cf": "local"
+	},
+	{
+		"id": 2,
+		"domain": "http://10.0.2.2:5001",
+		"name": "DEV Global Staffing",
+		"api": "https://www.globaltest.com",
+		"cf": "local"
+	},
+	{
+		"id": 2,
+		"domain": "http://127.0.0.1:5555",
+		"name": "DEV Global Staffing",
+		"api": "https://www.globaltest.com",
+		"cf": "local"
+	}
 ]

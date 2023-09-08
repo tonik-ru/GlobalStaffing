@@ -1,8 +1,8 @@
 import type { LayoutLoad } from './$types';
 import { handleInit } from '$lib/main-shared';
 // import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme'; // yangqs
-import Theme, { themeIDs } from '$lib/services/misc/themes';
-import { themeID, themeData, accountsIncludingSub, route, storeUpdate, accountInformation } from '$lib/services/utilities/stores';
+import Theme from '$lib/services/misc/themes';
+import { themeID, themeData, accountsIncludingSub, route, storeUpdate, accountInformation, domains } from '$lib/services/utilities/stores';
 import { updateStatusBarColor } from '$lib/services/misc/statusBarColor.js';
 import { browserSupportClasses } from '$lib/services/utilities/browsersupport';
 import { get } from 'svelte/store';
@@ -43,11 +43,13 @@ const redirectToWWW = () => {
 
 const initSentry = () => {
 	const hostname = window.location.hostname;
+	const _domains = get(domains);
 	if (isProduction && hostname != 'localhost' && hostname.indexOf('globaltest') < 0 && Sentry) {
 		const _accountInformation = get(accountInformation);
 		const _themeID = get(themeID);
-		const _themeName = themeIDs[_themeID]?.name ? themeIDs[_themeID].name : '';
-		const _themeDomain = themeIDs[_themeID]?.domain ? themeIDs[_themeID].domain : '';
+		const matchedTheme = _domains.find((i) => i.id === _themeID) ?? { id: 2, name: '', domain: '', api: '' };
+		const _themeName = matchedTheme.name ?? '';
+		const _themeDomain = matchedTheme.domain ?? '';
 
 		Sentry.init({
 			dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
@@ -78,6 +80,9 @@ const initSentry = () => {
 type mobileView = 'page' | 'modal';
 
 export const load = async ({ params }) => {
+	const _domains = typeof process.env.DOMAINS === 'object' ? process.env.DOMAINS : ([] as tDomains);
+	domains.set(_domains);
+
 	storage.setCookie('appV', version);
 	const _route = get(route);
 	_route.isPublic = false;
@@ -105,11 +110,13 @@ export const load = async ({ params }) => {
 	// let webName = 'BBA Technology';
 	const tID = get(themeID);
 	// tID = $themeID;
+	// const domains = JSON.parse(process.env.DOMAINS ?? '') as tDomains;
 	const themeSettings: Theme = new Theme(tID);
 	const _themeID = get(themeID);
-	const _themeName = themeIDs[_themeID]?.name ? themeIDs[_themeID].name : '';
-	const _themeDomain = themeIDs[_themeID]?.domain ? themeIDs[_themeID].domain : '';
-	const _themeAPI = themeIDs[_themeID]?.api ? themeIDs[_themeID].api : '';
+	const matchedTheme = _domains.find((i) => i.id === _themeID) ?? { id: 2, name: '', domain: '', api: '' };
+	const _themeName = matchedTheme.name ?? '';
+	const _themeDomain = matchedTheme.domain ?? '';
+	const _themeAPI = matchedTheme.api ?? '';
 	// webName = themeSettings.themeName;
 	themeData.update((value) => {
 		value.defaults.bgPanelsColor = themeSettings.bgPanelsColor;

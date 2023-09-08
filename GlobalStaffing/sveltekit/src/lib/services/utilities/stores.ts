@@ -81,6 +81,7 @@ export const pendingInvoices = writable(0);
 export const tokenDate = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.tokenDt);
 export const captchaKey = writable('');
 
+export const domains = writable<tDomains>([] as tDomains);
 export const themeID = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.theme);
 // 1 BBA, 2 GS, 4 CHIMPION, 5 WATTUM
 

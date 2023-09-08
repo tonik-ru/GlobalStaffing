@@ -1,14 +1,14 @@
-import { themeIDs } from '$lib/services/misc/themes';
-import { themeID, accountInformation } from '$lib/services/utilities/stores';
+// import { domains } from '$lib/services/misc/themes';
+import { themeID, accountInformation, domains } from '$lib/services/utilities/stores';
 import { get } from 'svelte/store';
 
 const createBiometric = async () => {
 	if (typeof window === 'undefined') return;
-
+	const _domains = get(domains);
 	if (window.PublicKeyCredential) {
 		const _themeID = get(themeID);
 		const _accountInformation = get(accountInformation);
-		const activeTheme = themeIDs[_themeID];
+		const activeTheme = _domains.find((i) => i.id === _themeID) ?? { id: 2, name: '', domain: '' };
 		const uid_buffer = new Int32Array([_accountInformation.uid]).buffer;
 
 		// Get the challenge from your server

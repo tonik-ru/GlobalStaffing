@@ -8,7 +8,6 @@ import { userLogoff } from '$lib/components/Login/services';
 import { isProduction } from './general';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
 import { latestFetchStatus, storeUpdate, route, fetchPendingCount } from './stores';
-// import { themeIDs } from '$lib/services/misc/themes';
 import { gotoAdvanced } from './urls';
 
 const storage = new Storage();
@@ -114,10 +113,6 @@ class Fetch extends abortFetch {
 		}
 
 		lin = WINDOW && WINDOW.sessionSettings && WINDOW.sessionSettings.isLoggedIn ? '1' : '0';
-		// if (!_themeID) {
-		// 	_themeID = get(themeID);
-		// }
-		// const _tID = themeIDs[_themeID];
 		const headers: HeadersInit = {
 			'Content-Type': 'application/json'
 			// domain: typeof _tID.domain !== 'undefined' ? _tID.domain : ''
