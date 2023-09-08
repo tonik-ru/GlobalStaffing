@@ -15,7 +15,7 @@ import { permissions } from '$lib/services/utilities/permissions';
 import { isProduction } from '$lib/services/utilities/general';
 import Storage from '$lib/services/utilities/storage';
 import { version } from '$app/environment';
-import { getAllParams } from '$lib/services/utilities/urls';
+import { getAllParams, gotoAdvanced } from '$lib/services/utilities/urls';
 import { page } from '$app/stores';
 import * as Sentry from '@sentry/svelte';
 
@@ -33,8 +33,15 @@ const storage = new Storage();
 const htmlTag = typeof document !== 'undefined' ? document.documentElement : undefined;
 let _permissions = get(permissions);
 
-const redirectToWWW = () => {
-	const dots = location.host.split('.');
+const redirects = () => {
+	const locationHost = location.host;
+	// PREVENT API. DOMAINS
+	if (locationHost.startsWith('api.')) {
+		gotoAdvanced('/404');
+	}
+
+	// REDIRECT TO WWW. IF NOT ALREADY
+	const dots = locationHost.split('.');
 	if (dots.length < 3 && dots[0] !== 'www') {
 		const newURL = 'https://www.' + location.host + location.pathname;
 		window.location.href = newURL;
@@ -89,7 +96,7 @@ export const load = async ({ params }) => {
 	route.set(_route);
 
 	if (isProduction) {
-		redirectToWWW();
+		redirects();
 	}
 	// await readColorScheme(); // yangqs
 	await handleInit();

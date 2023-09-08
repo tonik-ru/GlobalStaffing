@@ -261,6 +261,7 @@
     <Folder Include="src\routes\%28login%29\login\" />
     <Folder Include="src\routes\%28login%29\register\" />
     <Folder Include="src\routes\%28public%29\" />
+    <Folder Include="src\routes\%28public%29\404\" />
     <Folder Include="src\routes\%28public%29\farewell\" />
     <Folder Include="src\routes\%28public%29\invoice\" />
     <Folder Include="src\routes\%28public%29\clear\" />
@@ -1042,6 +1043,7 @@
     <Content Include="src\routes\%28login%29\register\+layout.svelte" />
     <Content Include="src\routes\%28login%29\register\+page.svelte" />
     <Content Include="src\routes\%28public%29\+layout.svelte" />
+    <Content Include="src\routes\%28public%29\404\+page.svelte" />
     <Content Include="src\routes\%28public%29\clear\+layout.svelte" />
     <Content Include="src\routes\%28public%29\clear\+page.svelte" />
     <Content Include="src\routes\%28public%29\farewell\+page.svelte" />
