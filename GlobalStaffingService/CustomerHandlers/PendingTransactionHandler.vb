@@ -3063,9 +3063,10 @@ Public Class PendingTransactionHandler
 
                             'if we didn't update toAddress, try resolve master address for wyre
                             'for consolidation we already have correct address
-                            If toAddress = T.toAddress AndAlso T.type <> eTransactionType.Consolidation Then
-                                toAddress = Await TryGetToAddressForWyrePool(toAddress, T.toCoinCode, T.Network).ConfigureAwait(False)
-                            End If
+                            'NO MORE WYRE
+                            'If toAddress = T.toAddress AndAlso T.type <> eTransactionType.Consolidation Then
+                            '    toAddress = Await TryGetToAddressForWyrePool(toAddress, T.toCoinCode, T.Network).ConfigureAwait(False)
+                            'End If
                         End If
 
                         Dim fromWallet As WalletAccount
