@@ -207,6 +207,11 @@ Public Class restReports
             For Each row As DataRow In SessionBasket.NFTLookup.Tables("nft").Select($"id in ({ids})", "name asc")
                 creteria.dataValues.Add(New LookupItem() With {.ID = row("id"), .Value = row("name")})
             Next
+            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Algorithm", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = False})
+            creteria = R.creterias.Last
+            creteria.dataValues.Add(New LookupItem() With {.ID = "Scrypt", .Value = "Scrypt"})
+            creteria.dataValues.Add(New LookupItem() With {.ID = "SHA-256", .Value = "SHA-256"})
+            creteria.dataValues.Add(New LookupItem() With {.ID = "Etchash", .Value = "Etchash"})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -498,11 +503,13 @@ Public Class restReports
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim nftID = Val(req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value)
+                Dim algorithm = Common.ConvertString(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
 
                 params.Add(New SqlParameter("@nftid", nftID))
                 params.Add(New SqlParameter("@clientCustomerID", ActiveCustomer.ID))
                 params.Add(New SqlParameter("@startDate", fromDt))
                 params.Add(New SqlParameter("@endDate", toDt))
+                params.Add(New SqlParameter("@algorithm", algorithm))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncomeByCoin", params.ToArray)
                 breakdownList.Add(dt.Select())
         End Select

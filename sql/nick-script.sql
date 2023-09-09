@@ -6572,15 +6572,15 @@ as
 
 	if @total is not null
 	begin
-		if @inactiveWorkers is not null and not exists(
-														select 1
-														from (
-															select *
-															from string_split((select top 1 inactiveWorkers from nftMiningStats where nftID=@nftID order by createDate desc),',')  as rawData
-															) as data
-														where data.value in (select * from string_split(@inactiveWorkers,',')    )
-													  )
-				select @newInactiveWorker=1
+		--if @inactiveWorkers is not null and not exists(
+		--												select 1
+		--												from (
+		--													select *
+		--													from string_split((select top 1 inactiveWorkers from nftMiningStats where nftID=@nftID order by createDate desc),',')  as rawData
+		--													) as data
+		--												where data.value in (select * from string_split(@inactiveWorkers,',')    )
+		--											  )
+		--		select @newInactiveWorker=1
 
 		if @newInactiveWorker = 1 or not exists(select 1 from nftMiningStats where nftID = @nftID and stamp = DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0))
 		begin
@@ -10700,53 +10700,130 @@ CREATE or ALTER proc [dbo].[spGetReportNFTIncomeByCoin]
 	@startDate datetime,
 	@endDate datetime,
 	@nftid int,
+	@algorithm nvarchar(20),
 	@clientCustomerID int
 as		
-		select 
-			'dt' = cast(tinc.createDate as date)
-			,'LTC' = isnull(cast(sum(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat else 0 end) as int),0)
-			,'DOGE' = isnull(cast(sum(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat else 0 end) as int),0)
-			,'ETC' = isnull(cast(sum(case when tInc.toCoinCode='ETC' then tInc.toAmountFiat else 0 end) as int),0)
-			,'BTC' = isnull(cast(sum(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat else 0 end) as int),0)
-			,'ETH' = isnull(cast(sum(case when tInc.toCoinCode='ETH' then tInc.toAmountFiat else 0 end) as int),0)
-			,'ZIL' = isnull(cast(sum(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat else 0 end) as int),0)
-			,'income' = isnull(cast(sum(tInc.toAmountFiat) as int),0)
-			,'hostingFee' = isnull(cast(sum(tFee.fromAmountFiat) as int),0)
-			,'net' = isnull(cast(sum(tInc.toAmountFiat) - sum(tFee.fromAmountFiat) as int),0)
-			,'Scrypt' = cast(sum(case 
+		select --n.id,
+			'dt' = cast(incoming.createDate as date)
+			,'Scrypt Gh' = format(isnull(sum(case 
 								when algo.algorithm = 'Scrypt' then stat.avg
 								else 0
-							end) as decimal(38,2)) 
-			,'SHA-256' = cast(sum(case 
-								when algo.algorithm = 'SHA-256' then stat.avg
+							end),0) , '###,###,###,##0') 
+			,'SHA-256 Th' = format(isnull(sum(case 
+								when algo.algorithm = 'SHA-256' then stat.avg / 1000
 								else 0
-							end) as decimal(38,2)) 
-			,'Etchash' = cast(sum(case 
+							end),0) , '###,###,###,##0') 
+			,'Etchash Gh' = format(isnull(sum(case 
 								when algo.algorithm = 'Etchash' then stat.avg
 								else 0
-							end) as decimal(38,2)) 
+							end),0) , '###,###,###,##0') 
+			,'Scrypt $/Gh' = format(isnull(sum(incoming.LTC + incoming.DOGE)
+									/ sum(case 
+										when algo.algorithm = 'Scrypt' then stat.avg
+										else 1
+									 end),0),'$###,###,##0.00')
+			,'SHA-256 $/Th' = format(isnull(sum(incoming.BTC)
+									/ sum(case 
+										when algo.algorithm = 'SHA-256' then stat.avg  / 1000
+										else 1
+									 end),0),'$###,###,##0.00')
+			,'Etchash $/Gh' = format(isnull(sum(incoming.ETC + incoming.ZIL)
+									/ sum(case 
+										when algo.algorithm = 'Etchash' then stat.avg
+										else 1
+									 end),0),'$###,###,##0.00')
+			,'Scrypt $' = format(isnull(sum(incoming.LTC + incoming.DOGE),0) ,'$###,###,##0')
+			,'SHA-256 $' = format(isnull(sum(incoming.BTC) ,0),'$###,###,##0')
+			,'Etchash $' = format(isnull(sum(incoming.ZIL + incoming.ETC),0) ,'$###,###,##0')
+			,'daily income' = format(isnull(sum(incoming.toAmountFiat),0) ,'$###,###,##0')
+			,'daily hostingFee' = format(isnull(sum(fees.fromAmountFiat),0) ,'$###,###,##0')
+			,'daily net' = format(isnull(sum(incoming.toAmountFiat) - sum(fees.fromAmountFiat),0) ,'$###,###,##0')
+			,'breakdown LTC' = format(isnull(sum(incoming.LTC),0) ,'$###,###,##0')
+			,'breakdown DOGE' = format(isnull(sum(incoming.DOGE),0) ,'$###,###,##0')
+			,'breakdown ETC' = format(isnull(sum(incoming.ETC),0) ,'$###,###,##0')
+			,'breakdown BTC' = format(isnull(sum(incoming.BTC),0) ,'$###,###,##0')
+			,'breakdown ZIL' = format(isnull(sum(incoming.ZIL),0) ,'$###,###,##0')
+		into #temp
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 				inner join customerApp appC on appC.id = appN.appID 
-				inner join nftIncome inc on inc.tokenId = n.id
-				inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
-				inner join transactions tDist on tDist.id = incDist.transactionId 
-				inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
+				inner join (select inc.tokenId, 'createDate' = cast(inc.createDate as date)
+								,'toAmountFiat' = sum(tInc.toAmountFiat)
+								,'LTC' = sum(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat else 0 end) 
+								,'DOGE' = sum(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat else 0 end)
+								,'ETC' = sum(case when tInc.toCoinCode='ETC' then tInc.toAmountFiat else 0 end) 
+								,'BTC' = sum(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat else 0 end)
+								,'ZIL' = sum(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat else 0 end)
+							from nftIncome inc
+								inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
+								inner join transactions tDist on tDist.id = incDist.transactionId 
+								inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
+							where (@nftid = 0 or inc.tokenId = @nftid)
+								and tInc.customerid = @clientCustomerID
+								and tinc.createDate >=@startDate
+								and tinc.createDate < dateadd(day,1,@endDate)
+							group by inc.tokenId, cast(inc.createDate as date)
+							) as incoming on incoming.tokenId = n.id
 				inner join (select nftID, max(algorithm) 'algorithm' 
 								from customerNftAsset 
 								where deleteDate is null 
-								group by nftID) as algo on n.id = algo.nftID 
+								and (@nftid = 0 or nftID = @nftid)
+								group by nftID
+								having isnull(@algorithm,'')='' or @algorithm = max(algorithm) ) as algo on n.id = algo.nftID 
 				left join (select nftID, cast(stamp as date) 'dt', avg(hashrate) 'avg' 
 								from nftMiningStats 
 								where stamp>= @startDate and stamp < dateadd(day,1,@endDate) 
 								and hashrate is not null
-								group by nftID, cast(stamp as date) ) as stat on n.id = stat.nftID and stat.dt =  cast(tinc.createDate as date)
-				left join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
-				left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
-			where tInc.customerID = @clientCustomerID 
-				and (@nftid = 0 or n.id = @nftid)
-				and inc.createDate >=@startDate
-				and inc.createDate < dateadd(day,1,@endDate)
-			group by cast(tinc.createDate as date)
+								group by nftID, cast(stamp as date) ) as stat on n.id = stat.nftID and stat.dt =  incoming.createDate
+				left join (select inc.tokenId, 'createDate' = cast(tFee.createDate as date), sum(tFee.fromAmountFiat) 'fromAmountFiat'
+							from nftIncome inc
+								inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id 
+								inner join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
+								inner join transactions tFee on tFee.id = incDistFee.feeTransactionID 
+							where tFee.customerID = @clientCustomerID 
+								and tFee.createDate >=@startDate
+								and tFee.createDate < dateadd(day,1,@endDate)
+							group by inc.tokenId, cast(tFee.createDate as date)) as fees on n.id = fees.tokenId and fees.createDate = incoming.createDate 
+			group by cast(incoming.createDate as date)
+	
+		declare @sql nvarchar(max)
+		declare @showScrypt bit, @showSHA bit, @showEtchash bit, @showFullBreakdown bit
+
+		if @nftid > 0 or isnull(@algorithm,'') != ''
+			select 
+				@showFullBreakdown = 0,
+				@showScrypt = case when d.algorithm = 'Scrypt' then 1 else 0 end,
+				@showSHA = case when d.algorithm = 'SHA-256' then 1 else 0 end,
+				@showEtchash = case when d.algorithm = 'Etchash' then 1 else 0 end
+			from (
+				select max(algorithm) 'algorithm' 
+				from customerNftAsset 
+				where deleteDate is null 
+				and (@nftid = 0 or nftID = @nftid)
+				group by nftID
+				having isnull(@algorithm,'')='' or @algorithm = max(algorithm) 
+				) as d
+		else
+			select 
+				@showFullBreakdown = case when d.scrypt = 0 and d.sha = 0 and d.etc = 0 then 1 else 0 end,
+				@showScrypt = case when d.scrypt > 0 then 1 else 0 end,
+				@showSHA = case when d.sha > 0 then 1 else 0 end,
+				@showEtchash = case when d.etc > 0 then 1 else 0 end
+			from (select 
+					max(cast(replace([Scrypt Gh],',','') as int)) 'scrypt', 
+					max(cast(replace([SHA-256 Th],',','') as int)) 'sha', 
+					max(cast(replace([Etchash Gh],',','') as int)) 'etc' from #temp) as d
+
+		select @sql = 'select dt ' +
+			case when @showScrypt=1 then ',[Scrypt Gh], [Scrypt $/Gh], [Scrypt $] ' else ' ' end +
+			case when @showSHA = 1 then ',[SHA-256 Th], [SHA-256 $/Th], [SHA-256 $] ' else ' ' end +
+			case when @showEtchash = 1 then ',[Etchash Gh], [Etchash $/Gh], [Etchash $] ' else ' ' end +
+			',[daily income], [daily hostingFee], [daily net] ' +
+			case when @showFullBreakdown = 1 or @showScrypt = 1 then ',[breakdown LTC], [breakdown DOGE] ' else ' ' end +
+			case when @showFullBreakdown = 1 or @showSHA = 1 then ',[breakdown BTC] ' else ' ' end +
+			case when @showFullBreakdown = 1 or @showEtchash = 1 then ',[breakdown ETC], [breakdown ZIL] ' else ' ' end +
+			' from #temp'
+
+		exec(@sql)
 GO
 
 ALTER   proc [dbo].[spSaveCustomerNftAssset]
