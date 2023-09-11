@@ -8,8 +8,8 @@ Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService.Model
-Imports Nethereum.Contracts.Standards.ERC1155.ContractDefinition
 
+<WorkingPeriod(15, 0)>
 Public Class TransactionProcessor
     Public Shared ExitRequested As Boolean = False
     Public Shared LatestTransactionID As Integer
@@ -25,11 +25,12 @@ Public Class TransactionProcessor
     Protected Property Handler As PendingTransactionHandler
 
     Protected Sub New(R As DataRow)
+        Faulted = False
         T = New Transaction(CN, R)
         Task.Run(AddressOf Start)
     End Sub
 
-    Private Async Function Start() As Task
+    Private Async Function Start() As Task(Of Task)
         Dim dsCustomers As DataSet = Await GetCustomersDS().ConfigureAwait(False)
 
         Dim custR As DataRow = dsCustomers.Tables(0).Select($"id={T.CustomerID}").First
@@ -65,9 +66,9 @@ Public Class TransactionProcessor
         While Not ExitRequested
             Try
                 If Not ServicePaused Then
-                    Await CheckNewTransactions().ConfigureAwait(False)
+                    'Await CheckNewTransactions().ConfigureAwait(False)
                 End If
-                Await CheckNewCommands().ConfigureAwait(False)
+                CheckNewCommands()
             Catch ex As Exception
                 Logger.Log("TransactionProcessor.RunAsync", ex)
             End Try
@@ -77,27 +78,33 @@ Public Class TransactionProcessor
 
     Private Shared WaitTask As Task
 
-    Private Shared Async Function CheckNewCommands() As Task
+    Private Shared Sub CheckNewCommands()
         If WaitTask Is Nothing OrElse WaitTask.IsCompleted Then
             WaitTask = Task.Delay(TimeSpan.FromSeconds(30))
-            Dim t = Task.Run(Async Sub()
-                                 Dim DT = Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetCommands", {}).ConfigureAwait(False)
-                                 Dim tasks = DT?.Select.Select(Async Function(x)
-                                                                   Dim cmd = x("command").ToString
-                                                                   Dim parts = Split(cmd)
-                                                                   Await ParseAndExecuteCommand(parts).ConfigureAwait(False)
-                                                               End Function).ToList()
-                                 Await Task.WhenAll(tasks).ConfigureAwait(False)
-                             End Sub
+            Dim t = Task.Run(Async Function()
+                                 Try
+                                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetCommands", {}).ConfigureAwait(False)
+                                     Dim tasks = DT?.Select.Select(Async Function(x)
+                                                                       Dim cmd = x("command").ToString
+                                                                       Dim parts = Split(cmd)
+                                                                       Await ParseAndExecuteCommand(parts).ConfigureAwait(False)
+                                                                   End Function).ToList()
+                                     Await Task.WhenAll(tasks).ConfigureAwait(False)
+                                 Catch
+                                     ' ignore any exception here
+                                 End Try
+                             End Function
                              )
         End If
-    End Function
+    End Sub
 
     Private Shared Async Function ParseAndExecuteCommand(parts As IEnumerable(Of String)) As Task
         Dim ID As Integer
+        If Not parts.Any Then Return
         Select Case parts(0).ToLower
             Case "pause", "p"
-                Select Case parts(1)
+                If Not parts.Count < 2 Then Return
+                Select Case parts(1).ToLower
                     Case "service", "s"
                         ServicePaused = True
                     Case "customer", "c"
@@ -112,8 +119,9 @@ Public Class TransactionProcessor
                             End If
                         End If
                 End Select
-            Case "unpause"
-                Select Case parts(1)
+            Case "unpause", "u"
+                If Not parts.Count < 2 Then Return
+                Select Case parts(1).ToLower
                     Case "service", "s"
                         ServicePaused = False
                     Case "customer", "c"
@@ -125,13 +133,41 @@ Public Class TransactionProcessor
                         If trList.TryGetValue(ID, p) Then
                             p.Paused = False
                         End If
+                    Case "all", "a"
+                        ' unpause transactions
+                        Dim lst = trList.Where(Function(x) x.Value.Paused).ToList()
+                        If lst.Any Then lst.ForEach(Sub(x) x.Value.Paused = False)
+                        ' unpause customers
+                        Dim lst2 = Service1.customerWorkingInfos.Where(Function(x) x.Value.Paused).ToList
+                        If lst2.Any Then lst2.ForEach(Sub(x) Service1.CustomerSetPause(x.Key, False))
+                        ' unpause service
+                        ServicePaused = False
+                End Select
+            Case "clear", "c"
+                If Not parts.Count < 2 Then Return
+                Select Case parts(1).ToLower
+                    Case "cache", "c"
+                        If Not parts.Count < 3 Then Return
+                        Select Case parts(2).ToLower
+                            Case "applications", "apps", "ca"
+                                If Not parts.Count < 4 Then Return
+                                SessionBasket.Apps(CInt(parts(3))) = Nothing
+                        End Select
                 End Select
         End Select
     End Function
 
-    Private Shared Async Function CheckNewTransactions() As Task
+    Private Shared newTransactionsAwaiter As Task = Nothing
+    Private Shared Async Function CheckNewTransactions() As Task(Of Task)
         Dim cachedID = ServiceFactory.GetTransactionsService().LatestTransactionID
-        If cachedID <> LatestTransactionID Then
+        If cachedID <> LatestTransactionID OrElse newTransactionsAwaiter Is Nothing OrElse
+newTransactionsAwaiter.status = TaskStatus.RanToCompletion OrElse
+newTransactionsAwaiter.status = TaskStatus.Canceled OrElse
+            newTransactionsAwaiter.status = TaskStatus.Faulted Then
+            If newTransactionsAwaiter IsNot Nothing Then
+                newTransactionsAwaiter.Dispose()
+            End If
+            newTransactionsAwaiter = Task.Delay(TimeSpan.FromMinutes(1))
             Await LoadNew().ConfigureAwait(False)
             LatestTransactionID = cachedID
         End If
@@ -233,11 +269,7 @@ Public Class TransactionProcessor
         Set(value As Boolean)
             Task.Run(Async Sub()
                          If _Paused AndAlso value = False Then
-                             Dim DS = Await LoadTransaction(T.id).ConfigureAwait(False)
-                             Dim R = DS.Tables(0).Select($"id={T.id}").FirstOrDefault()
-                             If R IsNot Nothing Then
-                                 T = New Transaction(CN, R)
-                             End If
+                             Await Reload().ConfigureAwait(False)
                          End If
                          _Paused = value
                      End Sub
@@ -245,8 +277,19 @@ Public Class TransactionProcessor
         End Set
     End Property
 
+    Public Property Faulted As Boolean
+
+    Private Async Function Reload() As Task
+        Dim DS = Await LoadTransaction(T.id).ConfigureAwait(False)
+        Dim R = DS.Tables(0).Select($"id={T.id}").FirstOrDefault()
+        If R IsNot Nothing Then
+            T = New Transaction(CN, R)
+        End If
+    End Function
+
     Protected Async Function Process() As Task
         Service1.IncrementWorkingThreads(T.CustomerID)
+        Dim lastException As Exception = Nothing
         Try
             Try
                 If Paused OrElse ServicePaused Then
@@ -257,6 +300,8 @@ Public Class TransactionProcessor
                     Defer(TimeSpan.FromMinutes(1))
                     Return
                 End If
+
+                If Faulted Then Await Reload().ConfigureAwait(False)
 
                 If T.confirmStatus = eTransactionStatus.Cancelled OrElse T.confirmStatus = eTransactionStatus.Complete Then
                     RemoveTransaction(T.id)
@@ -298,9 +343,38 @@ Public Class TransactionProcessor
                     HandlerBase.ReleaseTransaction(T.id)
                 End Try
             Catch ex As Exception
+                If ex.Message.Contains("Sending Fees") Then
+                    Defer(TimeSpan.FromSeconds(5))
+                    Return
+                End If
+                lastException = ex
+                Faulted = True
+            End Try
+            If lastException IsNot Nothing Then
+                Dim pList As New List(Of SqlParameter)
+                Logger.Log("TransactionProcessor.Process", lastException)
+
+                If lastException.ToString.Contains("TES: Validation errors") Then 'crypto.exchange can throw validation error
+                    pList.Add(New SqlParameter("@exchangeTicketID", -2)) 'treat as cancel, because Exchange rejected to accept
+                    pList.Add(New SqlParameter("@lastError", lastException.Message))
+                ElseIf lastException.ToString.Contains("UVE:") Then
+                    pList.Add(New SqlParameter("@lastError", lastException.Message))
+                Else
+                    pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
+                End If
+
+                Try
+                    pList.Add(New SqlParameter("@id", T.id))
+                    pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                Catch ex As Exception
+                    Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
+                End Try
                 Defer(TimeSpan.FromMinutes(1))
                 Return
-            End Try
+            End If
+
             If (T.confirmStatus = eTransactionStatus.Pending OrElse T.confirmStatus = eTransactionStatus.Step6) AndAlso T.createDate.AddDays(3) < Now Then
                 Defer(TimeSpan.FromMinutes(30))
                 Return

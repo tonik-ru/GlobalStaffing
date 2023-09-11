@@ -100,13 +100,18 @@ Public Class Service1
 
             handlers.Add(hi)
         Next
+
+        Dim tp = HandlerInfoFactory.CreateHandlerInfo(GetType(TransactionProcessor))
+        tp.InstanceStarter = Function() TransactionProcessor.RunAsync()
+        handlers.Add(tp)
+
         Return handlers
     End Function
 
     Private Sub RemoveExpiredHandlerTasks(ti As HandlerInfo)
         Dim expiredTasks As List(Of HandlerRunInfo)
         Using ti.SyncRoot.UseWait()
-            expiredTasks = ti.Tasks.Where(Function(x) DateTime.Now - x.StartTime > ti.MaxRunTime OrElse x.FinishTime.HasValue).ToList()
+            expiredTasks = ti.Tasks.Where(Function(x) (ti.MaxRunTime > TimeSpan.Zero AndAlso ((DateTime.Now) - x.StartTime > ti.MaxRunTime)) OrElse x.FinishTime.HasValue).ToList()
         End Using
 
         For Each handler In expiredTasks
