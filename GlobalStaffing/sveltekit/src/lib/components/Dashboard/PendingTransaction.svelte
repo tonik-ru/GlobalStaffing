@@ -65,7 +65,7 @@
 						<span class="lh-1 mt-1 fs80 t-4 nowrap">
 							{#if data.outgoing}
 								{#if data.fromAmount === -100}
-									DUST
+									DUST ({data.fromCoinCode})
 								{:else}
 									-{data.fromAmount + ' ' + data.fromCoinCode}
 								{/if}

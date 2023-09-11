@@ -13,12 +13,10 @@
 import { get } from 'svelte/store';
 import { domains } from '../utilities/stores';
 
-export let themeBuildProcess = (appVersionND?) => {
+export let themeBuildProcess = (appVersionND, listDomains) => {
 	let array: any[] = [];
-	const _domains = get(domains);
-	console.log(_domains);
 	const appV = appVersionND ? appVersionND : Math.floor(Math.random() * 10000);
-	for (let domain of _domains) {
+	for (let domain of listDomains) {
 		array.push({ preserveTimestamps: true, src: [`src/assets/ContentTheme/${domain.id}/*/`, `src/assets/ContentTheme/${domain.id}/!(webapp-theme.css)`], dest: `./ContentTheme/${domain.id}` });
 		array.push({ preserveTimestamps: true, src: `src/assets/ContentTheme/${domain.id}/webapp-theme.css`, dest: `./ContentTheme/${domain.id}/`, rename: `webapp-theme-${appV}.css` });
 	}

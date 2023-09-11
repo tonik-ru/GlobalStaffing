@@ -36,16 +36,16 @@ let _permissions = get(permissions);
 const redirects = () => {
 	const locationHost = location.host;
 	// PREVENT API. DOMAINS
-	if (locationHost.startsWith('api.')) {
-		gotoAdvanced('/404');
-	}
+	//if (locationHost.startsWith('api.')) {
+	//	gotoAdvanced('/404');
+	//}
 
 	// REDIRECT TO WWW. IF NOT ALREADY
-	const dots = locationHost.split('.');
-	if (dots.length < 3 && dots[0] !== 'www') {
-		const newURL = 'https://www.' + location.host + location.pathname;
-		window.location.href = newURL;
-	}
+	//const dots = locationHost.split('.');
+	//if (dots.length < 3 && dots[0] !== 'www') {
+	//	const newURL = 'https://www.' + location.host + location.pathname;
+	//	window.location.href = newURL;
+	//}
 };
 
 const initSentry = () => {

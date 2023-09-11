@@ -39,6 +39,7 @@
 				await storeUpdate(bbaLoader, { config });
 			}, 3000);
 		} else {
+			await new Promise((resolve) => setTimeout(resolve, 100));
 			config.open = false;
 		}
 
@@ -89,9 +90,9 @@
 </script>
 
 {#if $bbaLoader.config.open && $fetchPendingCount > 0}
-	<div in:fade={{ delay: 200, duration: 300 }} class="loadingAnimation">
+	<div in:fade|global={{ delay: 200, duration: 1000 }} out:fade|global={{ delay: 100, duration: 300 }} class="loadingAnimation">
 		{#if $bbaLoader.config.showMessage}
-			<span class="message" in:fade={{ delay: 100, duration: 300 }}>
+			<span class="message" in:fade|global={{ delay: 100, duration: 300 }}>
 				{dictHelp.hdontworryminute}
 			</span>
 		{/if}

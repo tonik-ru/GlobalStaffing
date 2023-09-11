@@ -114,7 +114,7 @@ const viteStaticCopyTargets: any[] = [
 	{ preserveTimestamps: true, src: 'src/assets/content', dest: './assets/' },
 	{ preserveTimestamps: true, src: 'src/assets/css', dest: './assets/' }
 ];
-viteStaticCopyTargets.push(...themeBuildProcess(appVersionND));
+viteStaticCopyTargets.push(...themeBuildProcess(appVersionND, domains));
 
 const config: UserConfig = {
 	clearScreen: false,

@@ -82,12 +82,16 @@
 					{#if $TransactionDetailsInterface.transaction.outgoing}
 						<span class="d-flex flex-row ai-c">
 							{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
-								-{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, {
-									currency: $TransactionDetailsInterface.transaction.fromCoinCode,
-									forceCrypto: true,
-									showCurrency: false
-								})}
-								<SvgIcon coinCode={$TransactionDetailsInterface.transaction.fromCoinCode} className="ms-1" />
+								{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
+									-{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
+								{:else}
+									-{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, {
+										currency: $TransactionDetailsInterface.transaction.fromCoinCode,
+										forceCrypto: true,
+										showCurrency: false
+									})}
+									<SvgIcon coinCode={$TransactionDetailsInterface.transaction.fromCoinCode} className="ms-1" />
+								{/if}
 							{:else if $TransactionDetailsInterface.transaction.toAmountFiat && $TransactionDetailsInterface.transaction.fromAmountFiat}
 								-{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
 							{/if}
@@ -100,7 +104,11 @@
 				</span>
 				{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
 					<span class="fs90 mb-2 lh-1">
-						{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
+						{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
+							DUST ({$TransactionDetailsInterface.transaction.fromCoinCode})
+						{:else}
+							{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
+						{/if}
 					</span>
 				{/if}
 				<span class="fs110 t-6 mb-0 mt-2">
@@ -180,11 +188,16 @@
 							</td>
 						</tr>
 					{/if}
+
 					{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
 						<tr>
 							<td class="text-muted">From Amount:</td>
 							<td>
-								{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, { currency: $TransactionDetailsInterface.transaction.fromCoinCode, forceCrypto: true })}
+								{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
+									DUST ({$TransactionDetailsInterface.transaction.fromCoinCode})
+								{:else}
+									{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, { currency: $TransactionDetailsInterface.transaction.fromCoinCode, forceCrypto: true })}
+								{/if}
 							</td>
 						</tr>
 						<tr>

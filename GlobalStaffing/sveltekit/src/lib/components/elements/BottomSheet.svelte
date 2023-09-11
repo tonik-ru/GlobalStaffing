@@ -19,7 +19,7 @@
 	import { modals, bodyScroller } from './Modal.svelte';
 	import { createEventDispatcher, tick } from 'svelte';
 	import { CupertinoPane } from 'cupertino-pane';
-	// import { BackdropModule, FitHeightModule, ZStackModule } from 'cupertino-pane/dist/modules'; // yangqs
+	import { BackdropModule, FitHeightModule } from 'cupertino-pane/dist/modules';
 	import { onMount } from 'svelte';
 	import Portal from 'svelte-portal';
 
@@ -70,10 +70,11 @@
 			parentElement: !isHandler ? parentElement : undefined,
 			backdrop: true,
 			cssClass: `${id}`,
+			ionContentScroll: true,
 			buttonDestroy: true,
 			bottomClose: true,
-			// modules: [BackdropModule, FitHeightModule, ZStackModule], // yangqs
-			fitHeight: true,
+			modules: [BackdropModule, FitHeightModule],
+			fitHeight: false,
 			zStack: {
 				pushElements: ['#bba'],
 				cardYOffset: 0,
@@ -84,8 +85,8 @@
 		});
 		pane.on('onBackdropTap', () => destroyPane());
 		pane.on('onDidDismiss', () => destroyPane());
-		pane.calcFitHeight();
 		pane.updateScreenHeights();
+		await pane.calcFitHeight(true);
 		await pane.present({ animate: true });
 		isInitializing = false;
 		presentedArray.push(presentedPaneID);
@@ -167,26 +168,30 @@
 
 <Portal target={document.body}>
 	<div {id} class="bbBottomSheet {className ? className : ''}">
-		{#if isHandler || (!isHandler && open)}
+		{#if (isHandler && pane) || (!isHandler && open)}
 			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}">
-				{#if title}
-					<h2>{title}</h2>
-				{/if}
-				<div class="content" hide-on-bottom>
-					<slot />
-					<!-- {JSON.stringify(items)} -->
-					{#if items.length}
-						<div class="bbHM_items d-flex flex-column">
-							{#each items as item}
-								{#if item && item[itemTextKey]}
-									<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)} on:keyup={() => handleItemSelect(item)}>
-										{item[itemTextKey]}
-									</span>
-								{/if}
-							{/each}
+				<ion-content scroll-y="true">
+					<ion-drawer style="padding: 0 20px;">
+						{#if title}
+							<h2>{title}</h2>
+						{/if}
+						<div class="content" hide-on-bottom>
+							<slot />
+							<!-- {JSON.stringify(items)} -->
+							{#if items.length}
+								<div class="bbHM_items d-flex flex-column">
+									{#each items as item}
+										{#if item && item[itemTextKey]}
+											<span class="bbHM_item d-flex flex-column ai-s jc-c px-2" on:click={() => handleItemSelect(item)} on:keyup={() => handleItemSelect(item)}>
+												{item[itemTextKey]}
+											</span>
+										{/if}
+									{/each}
+								</div>
+							{/if}
 						</div>
-					{/if}
-				</div>
+					</ion-drawer>
+				</ion-content>
 			</div>
 		{/if}
 	</div>

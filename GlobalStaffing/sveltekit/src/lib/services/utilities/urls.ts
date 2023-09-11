@@ -66,6 +66,13 @@ export const gotoAdvanced = async (
 		const newParamsObject_clean = newParamsObject.filter((item) => item !== undefined);
 		goToPath = makePath + (makePath.indexOf('?') > -1 && !makePath.endsWith('?') ? '&' : '') + newParamsObject.join(newParamsObject_clean && newParamsObject_clean.length > 1 ? '&' : '');
 	}
+
+	// DISABLE AUTO SCROLL BY DEFAULT, UNLESS IT'S SPECIFIED AS TRUE
+	if (opts && !opts?.noScroll) {
+		opts.noScroll = false;
+	} else if (!opts) {
+		opts = { noScroll: false };
+	}
 	goto(goToPath, opts);
 };
 
