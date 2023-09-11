@@ -259,14 +259,16 @@ Public Class Customer
             End If
 
             If coinsRows IsNot Nothing Then
+                Dim allowBB As Boolean = coinsRows.FirstOrDefault(Function(x) x("bbCoinCode").ToString <> "") IsNot Nothing
+
                 For Each rr As DataRow In coinsRows
                     Me.AllCoins.Add(New KeyValuePair(Of String, GlobalStaffingCrypto.CryptoCoin)(rr("coinCode").ToString & "-" & rr("network").ToString,
                     New GlobalStaffingCrypto.CryptoCoin With {
                                 .CoinCode = rr("coinCode").ToString.ToUpper,
                                 .Decimals = Val(rr("decimals").ToString),
                                 .ContractAddress = rr("contractAddress").ToString,
-                                .bbCoinCode = GlobalStaffing.Common.ConvertString(rr("bbCoinCode")),
-                                .bbContractAddress = GlobalStaffing.Common.ConvertString(rr("bbContractAddress")),
+                                .bbCoinCode = If(allowBB, GlobalStaffing.Common.ConvertString(rr("bbCoinCode")), ""),
+                                .bbContractAddress = If(allowBB, GlobalStaffing.Common.ConvertString(rr("bbContractAddress")), ""),
                                 .isBBNetwork = rr("coinCode").ToString().ToLower().StartsWith("bb"),
                                 .Network = rr("network").ToString,
                                 .isCredit = GlobalStaffing.Common.ConvertBoolean(rr("isCredit"))}))

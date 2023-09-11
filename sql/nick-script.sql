@@ -10743,6 +10743,11 @@ as
 			,'breakdown ETC' = format(isnull(sum(incoming.ETC),0) ,'$###,###,##0')
 			,'breakdown BTC' = format(isnull(sum(incoming.BTC),0) ,'$###,###,##0')
 			,'breakdown ZIL' = format(isnull(sum(incoming.ZIL),0) ,'$###,###,##0')
+			,'LTC/usd' = format(isnull(max(incoming.LTCusd),0) ,'$###,###,##0.00')
+			,'DOGE/usd' = format(isnull(max(incoming.DOGEusd),0) ,'$###,###,##0.000')
+			,'ETC/usd' = format(isnull(max(incoming.ETCusd),0) ,'$###,###,##0.00')
+			,'BTC/usd' = format(isnull(max(incoming.BTCusd),0) ,'$###,###,##0.00')
+			,'ZIL/usd' = format(isnull(max(incoming.ZILusd),0) ,'$###,###,##0.000')
 		into #temp
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 				inner join customerApp appC on appC.id = appN.appID 
@@ -10753,6 +10758,11 @@ as
 								,'ETC' = sum(case when tInc.toCoinCode='ETC' then tInc.toAmountFiat else 0 end) 
 								,'BTC' = sum(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat else 0 end)
 								,'ZIL' = sum(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat else 0 end)
+								,'LTCusd' = max(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat / tInc.toAmount else 0 end)
+								,'DOGEusd' = max(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat / tInc.toAmount else 0 end)
+								,'ETCusd' = max(case when tInc.toCoinCode='ETC' then tInc.toAmountFiat / tInc.toAmount else 0 end)
+								,'BTCusd' = max(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat / tInc.toAmount else 0 end)
+								,'ZILusd' = max(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat / tInc.toAmount else 0 end)
 							from nftIncome inc
 								inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
 								inner join transactions tDist on tDist.id = incDist.transactionId 
@@ -10774,15 +10784,15 @@ as
 								where stamp>= @startDate and stamp < dateadd(day,1,@endDate) 
 								and hashrate is not null
 								group by nftID, cast(stamp as date) ) as stat on n.id = stat.nftID and stat.dt =  incoming.createDate
-				left join (select inc.tokenId, 'createDate' = cast(tFee.createDate as date), sum(tFee.fromAmountFiat) 'fromAmountFiat'
+				left join (select inc.tokenId, 'createDate' = cast(inc.createDate as date), sum(tFee.fromAmountFiat) 'fromAmountFiat'
 							from nftIncome inc
 								inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id 
 								inner join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
 								inner join transactions tFee on tFee.id = incDistFee.feeTransactionID 
 							where tFee.customerID = @clientCustomerID 
-								and tFee.createDate >=@startDate
-								and tFee.createDate < dateadd(day,1,@endDate)
-							group by inc.tokenId, cast(tFee.createDate as date)) as fees on n.id = fees.tokenId and fees.createDate = incoming.createDate 
+								and tFee.createDate >=dateadd(day,-2,@startDate)
+								and tFee.createDate < dateadd(day,2,@endDate)
+							group by inc.tokenId, cast(inc.createDate as date)) as fees on n.id = fees.tokenId and fees.createDate = incoming.createDate 
 			group by cast(incoming.createDate as date)
 	
 		declare @sql nvarchar(max)
@@ -10818,10 +10828,10 @@ as
 			case when @showSHA = 1 then ',[SHA-256 Th], [SHA-256 $/Th], [SHA-256 $] ' else ' ' end +
 			case when @showEtchash = 1 then ',[Etchash Gh], [Etchash $/Gh], [Etchash $] ' else ' ' end +
 			',[daily income], [daily hostingFee], [daily net] ' +
-			case when @showFullBreakdown = 1 or @showScrypt = 1 then ',[breakdown LTC], [breakdown DOGE] ' else ' ' end +
-			case when @showFullBreakdown = 1 or @showSHA = 1 then ',[breakdown BTC] ' else ' ' end +
-			case when @showFullBreakdown = 1 or @showEtchash = 1 then ',[breakdown ETC], [breakdown ZIL] ' else ' ' end +
-			' from #temp'
+			case when @showFullBreakdown = 1 or @showScrypt = 1 then ',[breakdown LTC], [breakdown DOGE], [LTC/usd], [DOGE/usd] ' else ' ' end +
+			case when @showFullBreakdown = 1 or @showSHA = 1 then ',[breakdown BTC], [BTC/usd] ' else ' ' end +
+			case when @showFullBreakdown = 1 or @showEtchash = 1 then ',[breakdown ETC], [breakdown ZIL], [ETC/usd], [ZIL/usd] ' else ' ' end +
+			' from #temp order by dt'
 
 		exec(@sql)
 GO
