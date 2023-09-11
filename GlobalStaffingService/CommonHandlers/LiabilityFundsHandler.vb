@@ -133,7 +133,7 @@ Public Class LiabilityFundsHandler
             Dim wallets = p.Wallets.Where(Function(x) x.coinCode = curL.Coin).ToList()
             If Not wallets.Any() Then Continue For
 
-            Dim amountCoin = wallets.Sum(Function(x) x.Balance)
+            Dim amountCoin = wallets.Sum(Function(x) x.Balance + x.PendingIncome)
             Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(curL.Coin, "USD", amountCoin)
 
             curL.AvailableAmountCoin += amountCoin
