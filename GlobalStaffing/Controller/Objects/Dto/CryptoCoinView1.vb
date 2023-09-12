@@ -6,6 +6,7 @@
     Public Property network As String
     Public Property isCredit As Boolean
     Public Property displayName As String
+    Public Property walletSupported As Boolean
 
     Public Sub New()
     End Sub
@@ -17,6 +18,7 @@
         decimals = Math.Max(8, C.Decimals)
         network = C.Network
         isCredit = C.isCredit
+        walletSupported = C.walletSupport
 
         displayName = C.displayName
         coinCodeDisplay = C.coinCodeDisplayName
