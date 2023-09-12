@@ -406,8 +406,9 @@ Public Class restProfiles
     End Function
 
     Public Shared Function FindSpritzInstitutions(request As HttpRequestMessage, req As FindInstitutionsInput) As HttpResponseMessage
-        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(Nothing))
-        Dim r = apiClient.FindBillInstitutions(req.Keyword, DirectCast(req.BillType, Spritz.GraphQL.BillType)).GetAwaiter().GetResult()
+        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""))
+        Dim billType = If(req.BillType < 0, Nothing, DirectCast(req.BillType, Spritz.GraphQL.BillType))
+        Dim r = apiClient.FindBillInstitutions(req.Keyword, billType).GetAwaiter().GetResult()
 
         Dim output = r.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name}).ToList()
         Return OK(request, output)
@@ -421,10 +422,18 @@ Public Class restProfiles
         Return OK(request, res)
     End Function
 
+    Public Shared Function GetSpritzBankAccountSubTypes(request As HttpRequestMessage) As HttpResponseMessage
+        Dim res = [Enum].GetValues(GetType(Spritz.GraphQL.BankAccountSubType)) _
+          .Cast(Of Spritz.GraphQL.BillType) _
+          .Select(Function(x) New DataItem With {.ID = CInt(x), .Value = $"{x}"}) _
+          .ToList()
+        Return OK(request, res)
+    End Function
+
     Public Shared Function CreateSpritzBillAccount(request As HttpRequestMessage, req As CreateSpritzBillAccountInput) As HttpResponseMessage
         Dim app = SessionBasket.GetAppById(req.AppId)
 
-        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(Nothing), app.apiKey)
+        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
         Dim acc = apiClient.CreateBillAccount(req.InstitutionId, req.AccountNumber).GetAwaiter().GetResult()
         'Dim output = New SpritzBillAccountDto With {.Id = acc.Id, .Name = acc.Name, .Institution = acc.Institution.Name}
 
@@ -435,7 +444,8 @@ Public Class restProfiles
             .Add("@description", "") _
             .Add("@AddressID", Nothing) _
             .Add("@PublicAddressID", Nothing) _
-            .Add("@Type", 4) _
+            .Add("@Type", eDestinationProfileType.SpritzBill) _
+            .Add("@exchangeProviderAppId", app.id) _
             .Add("@destinationWallet", $"{acc.Id}") _
             .Add("@toCoinCode", "USDC") _
             .Add("@anonymousType", eAnonymousType.None) _
@@ -455,10 +465,16 @@ Public Class restProfiles
         Return OK(request, output)
     End Function
 
+    Private Shared Function CreateSpritzBankAccount(request As HttpRequestMessage, req As saveProfileInput) As HttpResponseMessage
+        Dim app = SessionBasket.GetAppById(req.data.id)
+
+        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
+    End Function
+
     Public Shared Function ListSpritzBillAccounts(request As HttpRequestMessage, req As ListSpritzBillAccountsInput) As HttpResponseMessage
         Dim app = SessionBasket.GetAppById(req.AppId)
 
-        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(Nothing), app.apiKey)
+        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
         Dim r = apiClient.ListBillAcconts().GetAwaiter().GetResult()
         Dim output = r.Select(Function(x) New SpritzBillAccountDto With {.Id = x.Id, .Name = x.Name, .Institution = x.Institution.Name}).ToList()
         Return OK(request, output)

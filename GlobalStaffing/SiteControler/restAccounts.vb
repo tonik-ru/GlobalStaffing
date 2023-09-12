@@ -1211,7 +1211,7 @@ Public Class restAccounts
     End Function
 
     Public Shared Function CreateSpritzUser(request As HttpRequestMessage, req As CreateSpritzUserInput) As HttpResponseMessage
-        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(Nothing))
+        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""))
         Dim u = apiClient.CreateUser(req.Email).GetAwaiter().GetResult()
         'here we must create CustomerApp and save u.ApiKey
         Dim data = New SpritzAccountData With {.Id = u.UserId, .Email = u.Email}
@@ -1244,7 +1244,7 @@ Public Class restAccounts
     Public Shared Function RefreshSpritzUser(request As HttpRequestMessage, req As RefreshSpritzAccountInput) As HttpResponseMessage
         Dim app = SessionBasket.GetAppById(req.AppId)
 
-        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(Nothing), app.apiKey)
+        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
         Dim u = apiClient.GetCurrentUser().GetAwaiter().GetResult()
 
         Dim data = New SpritzAccountData With {.Id = u.Id, .Email = u.Email, .KycStatus = u.KycStatus.CognitoKycFlow.Status, .KycComplete = u.KycStatus.CognitoKycFlow.Status = "complete", .KycUrl = u.KycStatus.CognitoKycFlow.ShareableUrl}

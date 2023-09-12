@@ -7,4 +7,5 @@
     BitRefill = 6
     SpritzBill = 7
     SpritzBank = 8
+    SpritzCard = 9
 End Enum
