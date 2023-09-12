@@ -3213,11 +3213,11 @@ Public Class PendingTransactionHandler
                                         .ApiKey = P.withdrawApiKey,
                                         .ApiSecret = P.withdrawSecretKey,
                                         .Email = "profile-" & P.ID
-                                        },
+                                    },
                                     .Exchange = withdrawExchangeID,
                                     .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
                                     .Proxy = If(String.IsNullOrEmpty(P.withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = P.withdrawProxy})
-                            }
+                                }
 
                                 If withdrawExchangeID = ExchangeService.Exchange.BinanceJE Then
                                     taskDestination = ExchangeService.TaskDestination.Exchange2
@@ -3226,22 +3226,23 @@ Public Class PendingTransactionHandler
                             End If
 
                             withdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {
-                        .BankAccountId = accountID,
-                        .SendWyreBankPaymentMethod = P.BankSettings,
-                        .Note = T.notes
-                    }
+                                .BankAccountId = accountID,
+                                .SendWyreBankPaymentMethod = P.BankSettings,
+                                .Note = T.notes
+                            }
                         End If
 
                         If Not String.IsNullOrEmpty(ExchangeApiKey) Then
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                        .Credentials = New ExchangeService.ExchangeApi() With {
-                            .ApiKey = ExchangeApiKey,
-                            .ApiSecret = ExchangeSecretKey
-                        },
-                        .Exchange = exchangeID,
-                        .ExchangeAccountToUse = ExchangeAccountToUse,
-                        .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxy), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy}, Nothing)
-                    }
+                                .Credentials = New ExchangeService.ExchangeApi() With {
+                                    .ApiKey = ExchangeApiKey,
+                                    .ApiSecret = ExchangeSecretKey
+                                },
+                                .Exchange = exchangeID,
+                                .ExchangeAccountToUse = ExchangeAccountToUse,
+                                .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxy), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy}, Nothing),
+                                .PoolId = reserveID
+                            }
                         End If
 
                         If forceMasterWyre Then
@@ -3262,12 +3263,14 @@ Public Class PendingTransactionHandler
                                 Case eExchangeProviderType.SystemExchange, eExchangeProviderType.None
                                     ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                         .Exchange = ExchangeService.Exchange.Binance,
-                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel,
+                                        .PoolId = reserveID
                                     }
                                 Case eExchangeProviderType.Defi
                                     ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                         .Exchange = ExchangeService.Exchange.DeFiAuto,
-                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel,
+                                        .PoolId = reserveID
                                     }
                                 Case eExchangeProviderType.UserExchange
                                     Dim exchApp = Apps.FirstOrDefault(Function(x) x.ID = T.exchangeProviderAppID)
