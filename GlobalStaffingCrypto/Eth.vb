@@ -1983,5 +1983,8 @@ Public Class EthBase
         'fees.ToString()
     End Function
 
+    Public Function GetAdjustInterval() As TimeSpan
+        Return TimeSpan.FromMinutes(2)
+    End Function
 End Class
 

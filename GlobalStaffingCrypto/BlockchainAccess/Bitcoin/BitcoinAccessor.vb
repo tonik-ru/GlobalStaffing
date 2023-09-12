@@ -929,5 +929,9 @@ Namespace BlockchainAccess.Bitcoin
         Protected Overridable Function CreateTransactionBuilder() As TransactionBuilder
             Return Network.CreateTransactionBuilder()
         End Function
+
+        Public Function GetAdjustInterval() As TimeSpan Implements IBlockchainAccess.GetAdjustInterval
+            Return TimeSpan.FromMinutes(30)
+        End Function
     End Class
 End Namespace

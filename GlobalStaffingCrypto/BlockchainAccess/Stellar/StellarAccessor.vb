@@ -549,5 +549,9 @@ Namespace BlockchainAccess.Stellar
         Public Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
             Throw New NotImplementedException()
         End Function
+
+        Public Function GetAdjustInterval() As TimeSpan Implements IBlockchainAccess.GetAdjustInterval
+            Return TimeSpan.FromMinutes(2)
+        End Function
     End Class
 End Namespace

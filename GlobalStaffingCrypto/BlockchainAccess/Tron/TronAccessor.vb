@@ -356,5 +356,9 @@ Namespace BlockchainAccess
             Next
             Return res
         End Function
+
+        Public Function GetAdjustInterval() As TimeSpan Implements IBlockchainAccess.GetAdjustInterval
+            Return TimeSpan.FromMinutes(2)
+        End Function
     End Class
 End Namespace

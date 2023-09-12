@@ -519,5 +519,9 @@ Namespace BlockchainAccess.Wyre
             output.Add("fastest", 1)
             _recommendedFeeRate = output
         End Sub
+
+        Public Function GetAdjustInterval() As TimeSpan Implements IBlockchainAccess.GetAdjustInterval
+            Return TimeSpan.FromMinutes(30)
+        End Function
     End Class
 End Namespace

@@ -831,6 +831,19 @@ Public Class Crypto
         End If
     End Function
 
+    Public Shared Function GetAdjustInterval(coin As CryptoCoin, Optional extData As ExtData = Nothing) As TimeSpan
+        Dim accessor = ResolveChainAccessor(coin, extData)
+        If accessor IsNot Nothing Then
+            Return accessor.GetAdjustInterval()
+        ElseIf coin.isBtcBlockchain Then
+            Return Bitcoin.GetAdjustInterval()
+        ElseIf coin.isbbEthBlockchain Then
+            Return bbEth.GetAdjustInterval()
+        Else
+            Return Eth.GetAdjustInterval()
+        End If
+    End Function
+
     Public Shared Async Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
         Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then

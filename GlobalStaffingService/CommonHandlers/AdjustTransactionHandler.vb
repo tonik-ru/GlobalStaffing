@@ -56,14 +56,12 @@ Public Class AdjustTransactionHandler
                     Try
                         Dim usedKey = D.fromWallet.ToLower & "-" & D.nonce.ToString & D.transactionID
                         Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, D.Network)
-                        If fromCoin.isEthBlockchain() OrElse fromCoin.isBtcBlockchain() Then ' only ETH and BTC for now
-                            If used.Contains(usedKey) Then
-                                Continue For
-                            End If
+                        If used.Contains(usedKey) Then
+                            Continue For
+                        End If
 
-                            If Await CheckTx(D, details).ConfigureAwait(False) Then
-                                used.Add(usedKey)
-                            End If
+                        If Await CheckTx(D, details).ConfigureAwait(False) Then
+                            used.Add(usedKey)
                         End If
                     Finally
                         ReleaseTransaction(D.transactionID).GetAwaiter().GetResult()
@@ -79,16 +77,14 @@ Public Class AdjustTransactionHandler
 
     Private Async Function CheckTx(D As TransactionDetail, details As List(Of TransactionDetail)) As Task(Of Boolean)
         Dim nonceToLow As Boolean = False
-        Dim checkAllDetails = (D.fromCoinCode = "BTC")
-
+        If Await FindExecutedTransaction(D, details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce)).ConfigureAwait(False) IsNot Nothing Then Return True
+        'Dim checkAllDetails = (D.fromCoinCode = "BTC")
+        'D = details.Where(Function(x) x.transactionID = D.transactionID).OrderByDescending(Function(x) x.id).First
         Try
             Dim coin = CoinList.FindCoin(D.fromCoinCode, D.Network)
 
-            If coin.CoinCode = "BTC" Then
-                If D.dt.AddMinutes(30) > DateTime.Now Then Return False
-            Else
-                If D.dt.AddMinutes(2) > Now Then Return False
-            End If
+            Dim adjustInterval = GlobalStaffingCrypto.Crypto.GetAdjustInterval(coin)
+            If D.dt + adjustInterval > DateTime.Now Then Return False
 
             'If D.dt.AddMinutes(10) > Now And 
 
@@ -122,7 +118,8 @@ Public Class AdjustTransactionHandler
                     End If
                     Return True
 
-                ElseIf checkAllDetails OrElse D Is details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce).OrderBy(Function(z) z.gasPrice).Last() Then
+                    'ElseIf checkAllDetails OrElse D Is details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce).OrderBy(Function(z) z.gasPrice).Last() Then
+                ElseIf D Is details.Where(Function(x) x.transactionID = D.transactionID).OrderByDescending(Function(x) x.id).First() Then
                     Dim pk As String = Nothing, sk As String = Nothing
                     If Not String.IsNullOrEmpty(D.privateKeyID) Then pk = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
                     If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
@@ -196,8 +193,8 @@ Public Class AdjustTransactionHandler
                     End If
                 End If
             Else
-                'for BTC we should not send once more
-                If D.fromCoinCode = "BTC" Then Return False
+                ''for BTC we should not send once more
+                'If D.fromCoinCode = "BTC" Then Return False
 
 
                 Dim sentTransaction As Boolean = False
@@ -214,7 +211,7 @@ Public Class AdjustTransactionHandler
 
                 If Not String.IsNullOrEmpty(D.privateKeyID) Then pk = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
 
-                If D.dt.AddMinutes(10) > Now AndAlso String.IsNullOrEmpty(D.rawTx) = False Then 'up to 10 min
+                If D.dt.AddMinutes(10) > Now AndAlso String.IsNullOrEmpty(D.rawTx) = False Then 'up to 10 min (we won't get here if adjustInterval is more than 10 min)
                     te.RawTx = D.rawTx
                     Dim lastError As Exception = Nothing
                     Try
@@ -277,7 +274,7 @@ Public Class AdjustTransactionHandler
                 If String.IsNullOrEmpty(D.rawTx) Then
                     'транзакция не найдена на блокчейне
                     If D.dt.AddDays(3) < Now Then
-                        ' Транзакция висит уже неделю - отменяем
+                        ' if the transaction is stuck for 3 days, we cancel it
                         Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Cancelled, D)
                     End If
                 Else
