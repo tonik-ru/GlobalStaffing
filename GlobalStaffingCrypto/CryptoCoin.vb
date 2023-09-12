@@ -29,6 +29,7 @@ Public Class CryptoCoin
     Public Property displayName As String
     Public Property creditCustomerID As Integer
     Public Property preserveWallet As String
+    Public Property walletSupport As Boolean
 
     Public Property CoinCode As String
         Get

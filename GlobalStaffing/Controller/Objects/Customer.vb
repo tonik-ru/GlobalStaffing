@@ -271,7 +271,8 @@ Public Class Customer
                                 .bbContractAddress = If(allowBB, GlobalStaffing.Common.ConvertString(rr("bbContractAddress")), ""),
                                 .isBBNetwork = rr("coinCode").ToString().ToLower().StartsWith("bb"),
                                 .Network = rr("network").ToString,
-                                .isCredit = GlobalStaffing.Common.ConvertBoolean(rr("isCredit"))}))
+                                .isCredit = GlobalStaffing.Common.ConvertBoolean(rr("isCredit")),
+                                .walletSupport = rr("bbContractAddress").ToString <> ""}))
                 Next
             End If
 
