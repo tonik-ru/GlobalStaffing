@@ -1,4 +1,6 @@
-﻿Public Class App
+﻿Imports GlobalStaffingCrypto.Models
+
+Public Class App
     Public Property id As Integer
     Public Property groupID As Integer
     Public Property recreateInterval As Integer
@@ -43,8 +45,9 @@
     Public Property bbSecretKeyID As String 'write only
     Public Property forceOriginalBlockchain As Boolean 'write only
     Public Property reserveWalletNetwork As String
-    Public Property Provider As eNetworkProvider
-    Public Property ProviderData As String
+    Public Property provider As eNetworkProvider
+    Public Property providerSpritzData As SpritzAccountData
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property ProviderData As String
     Public Property coins As List(Of CryptoCoinView1) 'write only
 
     Public Sub New()
@@ -76,6 +79,7 @@
         tag = Common.ConvertString(R("tag"))
         useIntermediate = Common.ConvertInteger(R("useIntermediate"))
         forwardToGroupID = Common.ConvertInteger(R("forwardToGroupID"))
+        Provider = Common.ConvertInteger(R("providerId"))
 
         investTypeID = Common.ConvertInteger(R("investTypeID"))
 
@@ -88,8 +92,10 @@
 
         Dim displayName As String = name
 
-
-        If exchangeID = ExchangeService.Exchange.None AndAlso plaidID <= 0 AndAlso archiveDate = DateTime.MinValue AndAlso cardExternalID = "" Then
+        If Provider = eNetworkProvider.Spritz Then
+            type = eAppType.Spritz
+            ProviderSpritzData = ObjectMapper.RestoreFromString(Of SpritzAccountData)(R("providerData"))
+        ElseIf exchangeID = ExchangeService.Exchange.None AndAlso plaidID <= 0 AndAlso archiveDate = DateTime.MinValue AndAlso cardExternalID = "" Then
             type = eAppType.Wallet
         ElseIf exchangeID > ExchangeService.Exchange.None AndAlso exchangeID <> ExchangeService.Exchange.SendWyreExternal AndAlso locked = False AndAlso archiveDate = DateTime.MinValue Then
             type = eAppType.Exchange

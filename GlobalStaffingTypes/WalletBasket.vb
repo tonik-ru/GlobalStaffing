@@ -18,4 +18,5 @@ End Class
 Public Enum eNetworkProvider
     Blockchain = 0
     Wyre = 1
+    Spritz = 2
 End Enum

@@ -114,6 +114,14 @@ Public Class restProfiles
             If P.withdrawAppID > 0 Then
                 withdrawApp = SessionBasket.Apps.Select("id = " & P.withdrawAppID)(0)
                 exchangeID = withdrawApp("exchangeID")
+
+                If P.type = eDestinationProfileType.SpritzBill Then
+                    If req.spritzInstitutionId <> "" Then
+                        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), withdrawApp("apiKey").ToString)
+                        Dim acc = apiClient.CreateBillAccount(req.spritzInstitutionId, req.spritzAccountNumber).GetAwaiter().GetResult()
+                        P.toAddress = acc.Id
+                    End If
+                End If
             End If
 
             If P.type = eDestinationProfileType.Withdraw Then 'wallet / withdrawal
@@ -430,40 +438,57 @@ Public Class restProfiles
         Return OK(request, res)
     End Function
 
-    Public Shared Function CreateSpritzBillAccount(request As HttpRequestMessage, req As CreateSpritzBillAccountInput) As HttpResponseMessage
-        Dim app = SessionBasket.GetAppById(req.AppId)
+    'Public Shared Function CreateSpritzBillAccount(request As HttpRequestMessage, req As CreateSpritzBillAccountInput) As HttpResponseMessage
+    '    Dim app = SessionBasket.GetAppById(req.AppId)
 
-        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
-        Dim acc = apiClient.CreateBillAccount(req.InstitutionId, req.AccountNumber).GetAwaiter().GetResult()
-        'Dim output = New SpritzBillAccountDto With {.Id = acc.Id, .Name = acc.Name, .Institution = acc.Institution.Name}
+    '    Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
+    '    Dim acc = apiClient.CreateBillAccount(req.InstitutionId, req.AccountNumber).GetAwaiter().GetResult()
+    '    'Dim output = New SpritzBillAccountDto With {.Id = acc.Id, .Name = acc.Name, .Institution = acc.Institution.Name}
 
-        Dim pl = ParametersList.Create("@id", -1) _
-            .Add("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID) _
-            .Add("@createBy", SessionBasket.CurrentVisitor.User.ID) _
-            .Add("@name", $"{acc.Name}. {acc.Institution}") _
-            .Add("@description", "") _
-            .Add("@AddressID", Nothing) _
-            .Add("@PublicAddressID", Nothing) _
-            .Add("@Type", eDestinationProfileType.SpritzBill) _
-            .Add("@exchangeProviderAppId", app.id) _
-            .Add("@destinationWallet", $"{acc.Id}") _
-            .Add("@toCoinCode", "USDC") _
-            .Add("@anonymousType", eAnonymousType.None) _
-            .Add("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore) _
-            .Add("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs)
+    '    Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
+    '    Dim addressChanged As Boolean = False
 
-        Dim dt = DB.ExecuteDTV2(CN, "spSaveProfile", pl)
-        Dim id = CInt(dt.Rows(0).Item("id"))
+    '    If req.addressID = -1 Then '"new"
+    '        Dim params = New List(Of SqlParameter)
+    '        params.Add(New SqlParameter("@id", -1))
+    '        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+    '        params.Add(New SqlParameter("@company", p.name))
+    '        params.Add(New SqlParameter("@name", p.name))
+    '        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+    '        params.Add(New SqlParameter("@type", 1))
+    '        Dim dt = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+    '        req.addressID = dt.Rows(0).Item("id")
+    '        SessionBasket.Addresses = Nothing
+    '        addressChanged = True
+    '    End If
 
-        SessionBasket.Profiles = Nothing
-        Dim rows = SessionBasket.Profiles.Select("id=" & id)
-        Dim p = New ProfileViewFull(rows(0))
+    '    Dim pl = ParametersList.Create("@id", -1) _
+    '        .Add("@customerID", ActiveCustomer.ID) _
+    '        .Add("@createBy", SessionBasket.CurrentVisitor.User.ID) _
+    '        .Add("@name", $"{acc.Name}. {acc.Institution}") _
+    '        .Add("@description", "") _
+    '        .Add("@AddressID", Nothing) _
+    '        .Add("@PublicAddressID", Nothing) _
+    '        .Add("@Type", eDestinationProfileType.SpritzBill) _
+    '        .Add("@exchangeProviderAppId", app.id) _
+    '        .Add("@destinationWallet", $"{acc.Id}") _
+    '        .Add("@toCoinCode", "USDC") _
+    '        .Add("@anonymousType", eAnonymousType.None) _
+    '        .Add("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore) _
+    '        .Add("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs)
 
-        Dim output = New SaveProfileResult()
-        output.profile = p
+    '    Dim dt = DB.ExecuteDTV2(CN, "spSaveProfile", pl)
+    '    Dim id = CInt(dt.Rows(0).Item("id"))
 
-        Return OK(request, output)
-    End Function
+    '    SessionBasket.Profiles = Nothing
+    '    Dim rows = SessionBasket.Profiles.Select("id=" & id)
+    '    Dim p = New ProfileViewFull(rows(0))
+
+    '    Dim output = New SaveProfileResult()
+    '    output.profile = p
+
+    '    Return OK(request, output)
+    'End Function
 
     Private Shared Function CreateSpritzBankAccount(request As HttpRequestMessage, req As saveProfileInput) As HttpResponseMessage
         Dim app = SessionBasket.GetAppById(req.data.id)

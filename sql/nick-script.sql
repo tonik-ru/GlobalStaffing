@@ -11178,3 +11178,153 @@ as
 		and (isnull(c.publicInvoice,0) = 1 or a.type = 1)
 	order by a.name
 GO
+
+ALTER proc [dbo].[spSaveAddress]
+	@id int = null,
+	@customerID int = null,
+    @company nvarchar(50) = null,
+	@address1 nvarchar(50) = null,
+	@address2 nvarchar(50) = null,
+	@city nvarchar(50) = null,
+	@state nvarchar(50) = null,
+	@zip nvarchar(50) = null,
+	@country nvarchar(50) = null,
+	@name nvarchar(50) = null,
+    @phone nvarchar(50) = null,
+	@type int,
+	@accountingVendor nvarchar(50) = null,
+	@accountingCategory nvarchar(50) = null,
+	@categoryID int = null,
+	@emailAddress nvarchar(100) = null,
+	@ein nvarchar(50) = null,
+	@triggerID int = null,
+	@bankCompanyType tinyint = null,
+	@bankAccountType tinyint = null,
+	@bankCurrency nvarchar(10) = null,
+	@bankFirstName nvarchar(50) = null,
+	@bankLastName nvarchar(50) = null,
+	@bankAccountNum nvarchar(50) = null,
+	@bankRoutingNum nvarchar(50) = null,
+	@bankSwiftBic nvarchar(50) = null,
+	@bankCountry nvarchar(10) = null,
+	@createBy int = null,
+	@linkedCustomerID int = null,
+	@tag nvarchar(50) = null
+as
+	if @type <= 0
+	begin
+		if exists(select 1 from destinationProfile where locked = 1 and deleteDate is null and (addressID = @id or publicAddressID = @id))
+			THROW 50000,'UVE:Recipient mapped to locked profile',1
+
+		if exists(select 1 from payoutInvoice where addressID = @id and deleteDate is null and publicInvoiceID is not null)
+			THROW 50000,'UVE:One of the invoices attached to Recipient',1
+
+
+		update [customerAddress] set deleteDate = getdate(), updateby = @createBy, updateDate=getdate()  where id = @id
+	end
+	else if @id <= 0
+	begin
+		INSERT INTO [dbo].[customerAddress]
+           ([customerID]
+           ,[company]
+           ,[address1]
+           ,[address2]
+           ,[city]
+           ,[state]
+           ,[zip]
+           ,[country]
+           ,[name]
+           ,[phone]
+           ,[createDate]
+           ,[createBy]
+           ,[type]
+           ,[accountingVendor]
+           ,[accountingCategory]
+		   ,categoryID 
+		   ,emailAddress 
+		   ,ein
+		   ,triggerID 
+		   ,bankCompanyType
+		   ,bankAccountType
+		   ,bankCurrency
+		   ,bankFirstName
+		   ,bankLastName
+		   ,bankAccountNum
+		   ,bankRoutingNum
+		   ,bankSwiftBic
+		   ,bankCountry 
+		   ,updateBy
+		   ,updateDate 
+		   ,linkedCustomerID
+		   ,tag)
+		select
+			@customerID,
+			@company, 
+			@address1,
+			@address2,
+			@city,
+			@state,
+			@zip,
+			@country,
+			@name,
+			@phone,
+			getdate(),
+			@createBy,
+			@type,
+			@accountingVendor,
+			@accountingCategory,
+			@categoryID,
+			@emailAddress,
+			@ein,
+			@triggerID, 
+		    @bankCompanyType,
+		    @bankAccountType,
+		    @bankCurrency,
+		    @bankFirstName,
+		    @bankLastName,
+		    @bankAccountNum,
+		    @bankRoutingNum,
+		    @bankSwiftBic,
+			@bankCountry, 
+			@createBy,
+			getdate(),
+			@linkedCustomerID,
+			@tag
+
+		select @id = SCOPE_IDENTITY()
+	end
+	else
+		UPDATE [dbo].[customerAddress]
+		   SET [company] = @company 
+			  ,[address1] = @address1 
+			  ,[address2] = @address2 
+			  ,[city] = @city 
+			  ,[state] = @state 
+			  ,[zip] = @zip 
+			  ,[country] = @country 
+			  ,[name] = @name 
+			  ,[phone] = @phone 
+			  ,[updateDate] = GETDATE() 
+			  ,[updateBy] = @createBy 
+			  ,[type] = @type 
+			  ,[accountingVendor] = @accountingVendor 
+			  ,[accountingCategory] = @accountingCategory
+			  ,[categoryID] = @categoryID
+			  ,[emailAddress] = @emailAddress
+			  ,[ein] = @ein
+			  ,[triggerID] = @triggerID 
+   		      ,bankCompanyType = isnull(@bankCompanyType,bankCompanyType)
+			  ,bankAccountType = isnull(@bankAccountType,bankAccountType)
+			  ,bankCurrency = isnull(@bankCurrency,bankCurrency)
+			  ,bankFirstName = isnull(@bankFirstName,bankFirstName)
+			  ,bankLastName = isnull(@bankLastName,bankLastName)
+			  ,bankAccountNum = isnull(@bankAccountNum,bankAccountNum)
+			  ,bankRoutingNum = isnull(@bankRoutingNum,bankRoutingNum)
+			  ,bankSwiftBic = isnull(@bankSwiftBic,bankSwiftBic)
+			  ,bankCountry = isnull(@bankCountry,bankCountry)
+			  ,linkedCustomerID = isnull(@linkedCustomerID,linkedCustomerID)
+			  ,tag = isnull(@tag,tag)
+		WHERE id = @id 
+
+	select 'id' = @id
+GO

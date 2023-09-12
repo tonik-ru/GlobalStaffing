@@ -324,6 +324,7 @@ Public Class restRecipients
             If Recipient.categoryID <> 0 Then params.Add(New SqlParameter("@categoryID", Recipient.categoryID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@linkedCustomerID", Recipient.linkedCustomerID))
+            params.Add(New SqlParameter("@tag", Recipient.tag))
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
             Recipient.id = DT.Rows(0).Item("id") 'refresh if new record

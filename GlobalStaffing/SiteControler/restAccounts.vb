@@ -735,8 +735,6 @@ Public Class restAccounts
                     End If
                 Case eAppType.Exchange
                     params.Add(New SqlParameter("@tag", app.tag))
-                Case eAppType.Spritz
-                    params.Add(New SqlParameter("@providerData", app.ProviderData))
             End Select
 
             If app.proxyID > 0 Then params.Add(New SqlParameter("@ProxyID", app.proxyID))
@@ -1221,6 +1219,7 @@ Public Class restAccounts
             .apiKey = u.ApiKey,
             .bankID = u.UserId,
             .bankName = $"Spritz {u.Email}",
+            .Provider = eNetworkProvider.Spritz,
             .ProviderData = dataStr,
             .status = eStatus.NewAdded,
             .type = eAppType.Spritz
@@ -1232,10 +1231,11 @@ Public Class restAccounts
         data.KycUrl = v.Identity.VerificationUrl
         dataStr = ObjectMapper.Stringify(data)
         app.ProviderData = dataStr
-        app.status = eStatus.Existing
+        app.status = eStatus.Updated
         SaveApp(app, 0, False, False, eAccountType.None, "")
 
         Dim output = New SaveAppResult()
+        app.providerSpritzData = data
         output.app = app
 
         Return OK(request, output)
@@ -1243,17 +1243,22 @@ Public Class restAccounts
 
     Public Shared Function RefreshSpritzUser(request As HttpRequestMessage, req As RefreshSpritzAccountInput) As HttpResponseMessage
         Dim app = SessionBasket.GetAppById(req.AppId)
+        If app.providerSpritzData.kycComplete = True Then
+            Return OK(request, New SaveAppResult With {.app = app})
+        End If
+
 
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
         Dim u = apiClient.GetCurrentUser().GetAwaiter().GetResult()
+        Dim data = New SpritzAccountData With {.id = u.Id, .email = u.Email, .kycStatus = u.KycStatus.CognitoKycFlow.Status, .kycComplete = (u.KycStatus.CognitoKycFlow.Status = "complete"), .kycUrl = u.KycStatus.CognitoKycFlow.ShareableUrl}
 
-        Dim data = New SpritzAccountData With {.Id = u.Id, .Email = u.Email, .KycStatus = u.KycStatus.CognitoKycFlow.Status, .KycComplete = u.KycStatus.CognitoKycFlow.Status = "complete", .KycUrl = u.KycStatus.CognitoKycFlow.ShareableUrl}
-        Dim dataStr = ObjectMapper.Stringify(data)
-        app.ProviderData = dataStr
-        SaveApp(app, 0, False, False, eAccountType.None, "")
+        If data.kycComplete Then
+            Dim dataStr = ObjectMapper.Stringify(data)
+            app.ProviderData = dataStr
+            app.providerSpritzData = data
+            SaveApp(app, 0, False, False, eAccountType.None, "")
+        End If
 
-        Dim output = New SaveAppResult With {.app = app}
-
-        Return OK(request, output)
+        Return OK(request, New SaveAppResult With {.app = app})
     End Function
 End Class
