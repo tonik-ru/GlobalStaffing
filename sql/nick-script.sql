@@ -4,6 +4,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='reason')
 	alter table customerClosing add reason nvarchar(MAX) NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerAddress') and name='tag')
+	alter table customerAddress add tag nvarchar(50) null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='LastError')
 	ALTER TABLE customerClosing ADD LastError nvarchar(128) null
 GO
@@ -11132,4 +11135,46 @@ select a.nftid,
 from customerNft n inner join customerNftAsset a on n.id = a.nftID 
 where n.harvestData is not null
 group by  a.nftid, case when a.algorithm = 'Scrypt' then 'LTC' else 'BTC' end 
+GO
+
+ALTER proc [dbo].[spGetAddresses]
+@customerID int
+as
+	SELECT a.[id]
+		  ,a.[company]
+		  ,a.[address1]
+		  ,a.[address2]
+		  ,a.[city]
+		  ,a.[state]
+		  ,a.[zip]
+		  ,a.[country]
+		  ,a.[name]
+		  ,a.[phone]
+		  ,a.[createDate]
+		  ,[type]
+		  ,[accountingVendor]
+		  ,[accountingCategory]
+		  ,categoryID 
+		  ,a.[emailAddress]
+		  ,a.ein 
+		  ,[triggerID]
+   	      ,bankCompanyType
+		  ,bankAccountType
+		  ,bankCurrency
+		  ,bankFirstName
+		  ,bankLastName
+		  ,bankAccountNum
+		  ,bankRoutingNum
+		  ,bankSwiftBic
+		  ,bankCountry
+		  ,'locked' = p.locked
+		  ,linkedCustomerID 
+		  ,a.tag
+	  FROM [dbo].[customerAddress] a 
+		inner join customer c on c.id = a.customerID 
+		left join destinationProfile p on p.locked = 1 and ( a.id = p.addressID or a.id = p.publicAddressID )
+	where a.deleteDate is null 
+		and c.id = @customerID 
+		and (isnull(c.publicInvoice,0) = 1 or a.type = 1)
+	order by a.name
 GO

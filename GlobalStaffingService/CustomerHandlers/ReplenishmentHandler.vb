@@ -707,7 +707,7 @@ Public Class Replenishment
     Public Property PrivateKeyId As String
     Public Property PrivateKey As String
     Public Property CustomerId As Integer
-    Public Property ProfileId As Integer
+    'Public Property ProfileId As Integer
 
     Public Property Type As eReplenishmentType
     Public Property Network As String
@@ -723,7 +723,7 @@ Public Class Replenishment
         FromAddress = T.FromAddress
         PrivateKeyId = T.PrivateKeyId
         PrivateKey = T.PrivateKey
-        ProfileId = T.ProfileId
+        'ProfileId = T.ProfileId
     End Sub
 
     Public Sub New(Theme As GlobalStaffing.Theme, Network As String, Type As eReplenishmentType)
@@ -741,14 +741,14 @@ Public Class Replenishment
                     Me.PrivateKeyId = Theme.ethReplenishKeyID
                     Me.PrivateKey = Theme.ethReplenishKey
 
-                    Me.ProfileId = Theme.ethReplenishProfileId
+                    'Me.ProfileId = Theme.ethReplenishProfileId
                 Case eReplenishmentType.Intermediate
                     Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("IntermediateReplenishmentAmount"))
                     Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("IntermediateReplenishmentLowLimit"))
                     Me.FromAddress = Theme.ethInterReplenishAddress
                     Me.PrivateKeyId = Theme.ethInterReplenishKeyID
                     Me.PrivateKey = Theme.ethInterReplenishKey
-                    Me.ProfileId = Theme.ethInterReplenishProfileId
+                    'Me.ProfileId = Theme.ethInterReplenishProfileId
                 Case eReplenishmentType.Refund
                     Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("RefundReplenishmentAmount"))
                     Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("RefundReplenishmentLowLimit"))
@@ -762,7 +762,7 @@ Public Class Replenishment
             Me.FromAddress = Theme.trxReplenishAddress
             Me.PrivateKeyId = Theme.trxReplenishKeyID
             Me.PrivateKey = Theme.trxReplenishKey
-            Me.ProfileId = Theme.trxReplenishProfileId
+            'Me.ProfileId = Theme.trxReplenishProfileId
         End If
 
     End Sub

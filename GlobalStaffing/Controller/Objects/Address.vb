@@ -26,6 +26,7 @@
     Public Property typeID As Integer
     Public Property triggerID As Integer
     Public Property linkedCustomerID As Integer
+    Public Property tag As String
     Public Property status As eStatus
 
     Public Property accountingVendorNewName As String
@@ -72,6 +73,7 @@
         typeID = Val(R("type").ToString)
         triggerID = Val(R("TriggerID").ToString)
         linkedCustomerID = Val(R("linkedCustomerID").ToString)
+        tag = R("tag").ToString
 
         status = eStatus.Existing
     End Sub
