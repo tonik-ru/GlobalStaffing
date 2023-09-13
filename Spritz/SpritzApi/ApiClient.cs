@@ -198,5 +198,32 @@ namespace SpritzApiClient
             var r1 = await ExecuteMutation(createMut).ConfigureAwait(false);
             return r1.Data.CreateUsBankAccount;
         }
+
+        public async Task<DirectPayment> CreatePaymentRequest(string accountId, decimal amount, string network)
+        {
+            var createPRMut = new MutationQueryBuilder()
+                .WithCreateDirectPayment(
+                    new DirectPaymentQueryBuilder().WithAllFields(),
+                    new CreateDirectPaymentInput()
+                    {
+                        //Provider = AccountProvider.Checkbook,
+                        AccountId = accountId,
+                        Amount = amount,
+                        Network = network
+                    });
+
+            var r1 = await ExecuteMutation(createPRMut).ConfigureAwait(false);
+            return r1.Data.CreateDirectPayment;
+        }
+
+        public async Task<PaymentParams> GetDirectPaymentParams(string paymentId, decimal amount, string network, string tokenAddress)
+        {
+            var builder = new QueryQueryBuilder()
+               .WithSpritzPayParams(new PaymentParamsQueryBuilder().WithAllScalarFields(),
+                    amount, network, paymentId, tokenAddress);
+
+            var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
+            return r1.Data.SpritzPayParams;
+        }
     }
 }
