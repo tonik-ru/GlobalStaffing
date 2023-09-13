@@ -78,7 +78,7 @@ namespace SpritzApiClient
             return r1.Data.PopularUsBillInstitutions.OfType<BillInstitution>().ToList();
         }
 
-        private async Task<List<BillInstitution>> FindBillInstitutionsImp(string searchTerm, BillType billType)
+        private async Task<List<BillInstitution>> FindBillInstitutionsImp(string searchTerm, BillType? billType)
         {
             var builder = new QueryQueryBuilder()
                     .WithSearchUsBillInstitutions(new BillInstitutionQueryBuilder()
@@ -94,7 +94,7 @@ namespace SpritzApiClient
         }
 
 
-        public Task<List<BillInstitution>> FindBillInstitutions(string searchTerm, BillType billType)
+        public Task<List<BillInstitution>> FindBillInstitutions(string searchTerm, BillType? billType = null)
         {
             if (string.IsNullOrEmpty(searchTerm))
                 return PopularBillInstitutions();
@@ -186,6 +186,17 @@ namespace SpritzApiClient
 
             var r1 = await ExecuteQuery(query).ConfigureAwait(false);
             return r1.Data.GetUsers.ToList();
+        }
+
+        public async Task<BankAccount> CreateUsBankAccount(UsBankAccountInput req)
+        {
+            var createMut = new MutationQueryBuilder()
+                .WithCreateUsBankAccount(
+                    new BankAccountQueryBuilder().WithAllScalarFields(),
+                    req);
+
+            var r1 = await ExecuteMutation(createMut).ConfigureAwait(false);
+            return r1.Data.CreateUsBankAccount;
         }
     }
 }
