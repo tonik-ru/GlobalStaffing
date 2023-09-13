@@ -736,6 +736,7 @@
     <Content Include="src\assets\content\icons\sort-amount-asc.svg" />
     <Content Include="src\assets\content\icons\sort-amount-desc.svg" />
     <Content Include="src\assets\content\icons\sort-down.svg" />
+    <Content Include="src\assets\content\icons\spritz.svg" />
     <Content Include="src\assets\content\icons\table.svg" />
     <Content Include="src\assets\content\icons\tag.svg" />
     <Content Include="src\assets\content\icons\thumbs-o-up.svg" />
