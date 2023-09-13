@@ -86,8 +86,8 @@ Namespace Controller.Auth
                     Case "getaccounts"
                         'accounts new - open permission
                         Return True
-                    Case "getaccounts", "saveaccount", "saveaccountbulk", "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp", "wyrebankpaymentmethod", "walletexport", "saveaccountsortorder",
-                         "savetransferrule", "gettransferrule"
+                    Case "saveaccount", "saveaccountbulk", "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp", "wyrebankpaymentmethod", "walletexport", "saveaccountsortorder",
+                         "savetransferrule", "gettransferrule", "createspritzuser", "refreshspritzuser"
                         'accounts new
                         If p.IsInRole("AllowTransfer") Then
                             Return True
@@ -117,7 +117,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowProfiles") Then
                             Return True
                         End If
-                    Case "getprofiles", "getprofiletypes"
+                    Case "getprofiles", "getprofiletypes", "getspritzbilltypes", "getspritzinstitutions", "getspritzbillaccounts"
                         'profiles new
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") OrElse p.IsInRole("AllowTransfer") Then
                             Return True

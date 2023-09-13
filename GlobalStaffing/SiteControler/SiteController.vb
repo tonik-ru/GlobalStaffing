@@ -443,6 +443,16 @@ Public Class SiteController
         Return restAccounts.dustAccounts(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function createSpritzUser(<FromBody> req As CreateSpritzUserInput) As HttpResponseMessage
+        Return restAccounts.CreateSpritzUser(Request, req)
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function RefreshSpritzUser(<FromBody> req As RefreshSpritzAccountInput) As HttpResponseMessage
+        Return restAccounts.RefreshSpritzUser(Request, req)
+    End Function
 #End Region
 
 #Region "Deposits"
@@ -644,6 +654,24 @@ Public Class SiteController
     Public Function getProfileTypes() As HttpResponseMessage
         Return restProfiles.getProfileTypes(Request)
     End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getSpritzBillTypes() As HttpResponseMessage
+        Return restProfiles.GetSpritzBillTypes(Request)
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getSpritzInstitutions(<FromBody> SearchRequest As FindInstitutionsInput) As HttpResponseMessage
+        Return restProfiles.getSpritzInstitutions(Request, SearchRequest)
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getSpritzBillAccounts(<FromBody> SearchRequest As ListSpritzBillAccountsInput) As HttpResponseMessage
+        Return restProfiles.GetSpritzBillAccounts(Request, SearchRequest)
+    End Function
+
+
 #End Region
 
 
