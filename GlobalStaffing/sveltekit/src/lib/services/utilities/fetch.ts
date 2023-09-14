@@ -269,6 +269,7 @@ export const startSessionExpireCountdown = () => {
 	//19 minutes // 1140000
 };
 
+let fetchCount = 0;
 const runFetch = async (actionName: string, config: any, silent = false, options?: fetchOptions): Promise<any> => {
 	latestFetchStatus.update((n) => -1); // while pending
 	if (
@@ -337,9 +338,10 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	}
 
 	let run;
-	let fetchCount = 0;
+
 	if (!serveCache) {
 		fetchCount += 1;
+
 		fetchPendingCount.update((n) => fetchCount);
 		run = await fetch(actionName, config);
 		console.log(actionName);
@@ -358,7 +360,9 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 					return;
 				}
 
-				const error = await run.clone().json(); // clone response so initial function receives unfulfilled promise
+				const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
+				const resIsJSON = contentType.indexOf('application/json') !== -1;
+				const error = resIsJSON ? await run.clone().json() : await run.clone().text(); // clone response so initial function receives unfulfilled promise
 				console.log('Fetch error', error);
 				if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
 					const rt = await refreshToken();
@@ -384,7 +388,9 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				latestFetchStatus.update((n) => 300);
 			} else {
 				if (options && options.cache) {
-					const resClone = await run.clone().json();
+					const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
+					const resIsJSON = contentType.indexOf('application/json') !== -1;
+					const resClone = resIsJSON ? await run.clone().json() : await run.clone().text();
 					const _fetchCache = get(fetchCache);
 					let timeNow: string | number = new Date().toUTCString();
 					timeNow = new Date(timeNow).getTime();
@@ -403,6 +409,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		}
 		fetchCount -= 1;
 		if (fetchCount < 0) fetchCount = 0;
+		console.log(fetchCount);
 		fetchPendingCount.update((n) => fetchCount);
 	} else {
 		run = {
