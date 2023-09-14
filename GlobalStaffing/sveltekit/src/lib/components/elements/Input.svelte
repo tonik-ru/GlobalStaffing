@@ -80,6 +80,7 @@
 		acTextKey = 'text',
 		acValueKey = 'value',
 		acValue2Key = 'value2',
+		acTagKey = 'tag',
 		processedACArray = [],
 		processedACDict: any = {};
 
@@ -787,6 +788,12 @@
 							acValue2Key = 'value2';
 						}
 						break;
+					case 'tag':
+						acTagKey = cRepl;
+						if (autoComplete.length > 0 && autoComplete[0][acTagKey] == undefined) {
+							acTagKey = 'tag';
+						}
+						break;
 				}
 			}
 		}
@@ -1034,6 +1041,9 @@
 										{acItem[acTextKey]}
 										{#if acItem[acValue2Key]}
 											<span class="dn-i">{acItem[acValue2Key]}</span>
+										{/if}
+										{#if acItem[acTagKey]}
+											<span class="bg-default br-100 t-6 fs75 px-2 py-1 tt-c">{acItem[acTagKey]}</span>
 										{/if}
 									{:else}
 										{acItem}

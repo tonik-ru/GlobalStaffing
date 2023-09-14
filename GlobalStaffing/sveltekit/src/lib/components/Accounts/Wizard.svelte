@@ -20,14 +20,16 @@
 		accounts = new Accounts();
 
 	let revealAdvanced = false,
-		isBBWallet = true,
+		isBBWallet = false,
 		isMounted = false,
+		allowMC = false,
 		walletAddrPattern: tNetworks | string | null | undefined = null;
 
 	$: $AccountsInterface.account.forceOriginalBlockchain = !isBBWallet;
 
 	onMount(async () => {
 		$AccountsInterface.account.type = startingType;
+		await checkBBWalletAllowed();
 		isMounted = true;
 		if (startingType !== 1) {
 			await accounts.handleType(true);
@@ -56,6 +58,17 @@
 	const disableBBWalletAndDeselectCoins = () => {
 		isBBWallet = false;
 		$AccountsInterface.account.coins = [];
+	};
+
+	const checkBBWalletAllowed = async () => {
+		const findBBToken = $publicTokens?.find((i) => i.bbCoinCode !== '') ?? undefined;
+		if (findBBToken !== undefined) {
+			isBBWallet = true;
+			allowMC = true;
+		} else {
+			isBBWallet = false;
+			allowMC = false;
+		}
 	};
 </script>
 
@@ -185,12 +198,12 @@
 					<div class="col-12">
 						<ToggleButton
 							label="Coins *"
-							multiple={isBBWallet}
+							multiple={isBBWallet && allowMC}
 							coins
 							required
 							allowDeselect
 							preselectItem={false}
-							items={$publicTokens?.filter((i) => i.bbCoinCode !== '')}
+							items={$publicTokens?.filter((i) => i.walletSupport)}
 							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
 							bind:selectedValueArray={$AccountsInterface.account.coins}
 							on:select={() => {
@@ -264,9 +277,9 @@
 								</div>
 							{/if}
 
-							{#if $accountInformation?.reserveID != 2 && $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
+							{#if $accountInformation?.reserveID != 2 && $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET && allowMC}
 								<div class="col-12 mt-3">
-									<ToggleSwitch label="Enable BB Wallet" bind:checked={isBBWallet} disabled={$AccountsInterface.account.coins.length > 1} />
+									<ToggleSwitch label="Enable BB Wallet" bind:checked={isBBWallet} on:check={() => checkBBWalletAllowed()} disabled={$AccountsInterface.account.coins.length > 1} />
 									{#if $AccountsInterface.account.coins.length > 1}
 										<span class="t-6"
 											>Multi-coins wallet requires a BB Wallet.
@@ -385,7 +398,7 @@
 			accounts.resetWizard();
 			accounts.init();
 			$AccountsInterface.account.forceOriginalBlockchain = false;
-			isBBWallet = true;
+			isBBWallet = false;
 		}}
 		on:clickclose={() => (open = false)}
 	/>

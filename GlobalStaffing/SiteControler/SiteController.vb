@@ -663,7 +663,7 @@ Public Class SiteController
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function getSpritzInstitutions(<FromBody> SearchRequest As FindInstitutionsInput) As HttpResponseMessage
-        Return restProfiles.getSpritzInstitutions(Request, SearchRequest)
+        Return restProfiles.GetSpritzInstitutions(Request, SearchRequest)
     End Function
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

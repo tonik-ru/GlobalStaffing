@@ -82,7 +82,7 @@
 							acItem1OptionIcon="pencil-square-o"
 							acItem1OptionText="Edit"
 							on:acItem1OptionClick={(i) => payments.recipientEdit(i.detail.id)}
-							acConstructor="text:name,value:id,value2:_addresses"
+							acConstructor="text:name,value:id,value2:_addresses,tag:tag"
 							required="silent"
 							max="1"
 							placeholder="Recipient's name"

@@ -49,6 +49,11 @@ export const clearSession = async (auto: boolean | string = false) => {
 	storage.remove('switchCRecent');
 	storage.deleteCookie('mobileMaint'); // temp remove after mobile is polished
 	await clearPermissions();
+	await clearStores();
+};
+
+const clearStores = async () => {
+	captchaKey.set('');
 };
 
 export const forceuserLogoff = async () => {
@@ -156,10 +161,11 @@ export const handleInvite = async (type: string) => {
 export const runCaptcha = async () => {
 	let _captchaKey = get(captchaKey);
 	if (!_captchaKey) {
-		const response = await fetch.POSTJSON('getCaptchaKey', {});
+		const response = await fetch.POSTJSON('getCaptchaKey', {}, { cache: true, cacheMaxAgeSeconds: 60 });
 		if (response.ok) {
 			let res = await response.text();
 			_captchaKey = res;
+			captchaKey.set(_captchaKey);
 		}
 	}
 	// fullPageLoader(true);

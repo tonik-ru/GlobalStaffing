@@ -123,6 +123,7 @@ declare global {
 		network: string;
 		isCredit: boolean;
 		displayName: string;
+		walletSupport: boolean;
 	}
 
 	interface iLookupItem {
@@ -802,6 +803,7 @@ declare global {
 		triggerID: number;
 		linkedCustomerID: number;
 		status: eStatus;
+		tag: string;
 
 		accountingVendorNewName: string;
 		accountingCategoryNewName: string;

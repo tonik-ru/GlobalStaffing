@@ -207,7 +207,8 @@ const newRecipientMethod = {
 	accountingVendorNewName: '',
 	accountingCategoryNewName: '',
 	profiles: [],
-	receipt: []
+	receipt: [],
+	tag: ''
 } as iAddress;
 
 export const NewRecipient = writable(clone(newRecipientMethod));

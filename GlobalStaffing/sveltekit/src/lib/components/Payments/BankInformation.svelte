@@ -4,11 +4,15 @@
 	import { SvgIcon, Toggle, TextArea, ToggleButton, Input, Dropdown, SectionReveal, Label, Phone, Tip, Button, ModalHandler, Ticket, TicketsGroup, RegexMatch } from '$lib/services/elements';
 	import { isSafe } from '$lib/services/utilities/general';
 	import { PaymentsInterface } from './services';
+	import { createEventDispatcher } from 'svelte';
+
 	export let NewRecipient: any;
 	export let NewProfile: any = undefined;
 	export let payments: any;
 
 	export let profileEditStep = false;
+
+	let dispatch = createEventDispatcher();
 
 	let isMounted = false;
 	onMount(async () => {
@@ -29,7 +33,15 @@
 			<span class="db fs100 t-6">Recipient's Banking Information</span>
 			{#if !profileEditStep}
 				{#if !$PaymentsInterface.ui.editRecipientBank && (!NewProfile || (NewProfile && NewProfile.type != 5 && NewProfile.type != 55))}
-					<Button text="Remove Bank Information" kind="danger round" size="xs" icon="trash-o" onClick={() => ($PaymentsInterface.ui.newRecipientBank = false)} />
+					<Button
+						text="Remove Bank Information"
+						kind="danger round"
+						size="xs"
+						icon="trash-o"
+						onClick={() => {
+							dispatch('remove');
+						}}
+					/>
 				{:else}
 					<Button text="Clear all" kind="default round" size="xs" onClick={() => payments.clearRecipientBankFields()} />
 				{/if}

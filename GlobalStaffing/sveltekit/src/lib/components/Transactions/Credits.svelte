@@ -228,7 +228,7 @@
 									<Progress className="trans_p_prog mb-1" progress={item.processState} confirmStatus={item.confirmStatus} />
 								{/if}
 								{#if item.allowCancel}
-									<Button text={_.GetLabel('Cancel Payment')} kind="default" size="xxs" className="round p-1 as-s btn-w1" icon="close" iconSize={8} onClick={() => core.cancelTransaction(item.ID)} />
+									<Button text="Cancel" kind="default" size="xxs" className="round p-1 as-s btn-w1" icon="close" iconSize={8} onClick={() => core.cancelTransaction(item.ID)} />
 								{/if}
 							</div>
 						</div>

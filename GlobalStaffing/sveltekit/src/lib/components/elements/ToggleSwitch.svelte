@@ -17,6 +17,8 @@
 		disabled: boolean = false,
 		disabledGrayscale: boolean = true,
 		className = '',
+		labelClass = '',
+		labelGap = 2,
 		tip: string | undefined = undefined,
 		size: '' | 'sm' = ''; //sm
 
@@ -49,7 +51,13 @@
 </script>
 
 <div class="bbToggleSwitch checkbox switcher {className} {size}" class:c-p={!disabled} {...$$restProps}>
-	<label for="switch{randomN}" class="d-inline-flex flex-row gap-2 ai-c" class:c-p={!disabled} class:disabled={disabled && disabledGrayscale} class:disabled-alt={disabled && !disabledGrayscale}>
+	<label
+		for="switch{randomN}"
+		class="d-inline-flex flex-row gap-{labelGap} ai-c {labelClass}"
+		class:c-p={!disabled}
+		class:disabled={disabled && disabledGrayscale}
+		class:disabled-alt={disabled && !disabledGrayscale}
+	>
 		<input type="checkbox" bind:this={ref} id="switch{randomN}" bind:checked {disabled} on:change={handleChange} />
 		<span><small /></span>
 		{#if label}
@@ -67,6 +75,7 @@
 				{/if}
 			</span>
 		{/if}
+		<slot />
 	</label>
 </div>
 
