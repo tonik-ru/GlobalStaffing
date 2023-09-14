@@ -9940,7 +9940,7 @@ begin
 		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type in (9) and acc.name is not null then acc.name else isnull(a.name,'uncategorized') end),
 		case when t.fromGroupID = @groupID then 1 else 0 end
 end
-else if @breakdown = 1
+else if @breakdown = 1 --monthly
 begin
 	--income
 	select year(t.createdate) 'y', month(t.createDate) 'm', 
@@ -10007,6 +10007,81 @@ begin
 		and t.createDate < dateadd(day,1,@toDt) 
 
 	group by year(t.createdate), month(t.createDate),
+		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
+		case when cat.name is null then '' when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
+		isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
+		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		isnull(cat.id,case when t.toGroupID = @groupID then -1 else -2 end),
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
+		case when t.fromGroupID = @groupID then 1 else 0 end
+end
+else if @breakdown = 2 --quaterly
+begin
+	--income
+	select year(t.createdate) 'y', datepart(QUARTER,t.createDate) 'm', 
+		'cat' = isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end), 
+		'amount' = sum(t.toAmountFiat) ,
+		'catID' = isnull(cat.id,-1) 
+	from transactions t 
+		left join destinationProfile p on p.id = t.destinationProfileID 
+		left join customerAddress a on a.id = p.addressID 
+		left join customerAddressCategory cat on cat.id = a.categoryID 
+		left join customerAccount acc on acc.appGroupID = t.fromGroupID and acc.deleteDate is null
+	where t.customerID = @customerId
+		and t.type in (1,9) 
+		and confirmStatus = 2
+		and t.toGroupID = @groupID
+		and t.createDate >= @fromDt 
+		and t.createDate < dateadd(day,1,@toDt) 
+	group by isnull(cat.id,-1), year(t.createdate), datepart(QUARTER,t.createDate), isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end)
+	order by 1,2,3
+
+	--expense
+	select year(t.createdate) 'y', datepart(QUARTER,t.createDate) 'm',
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end)  'cat', 
+		sum(t.fromAmountFiat) 'amount',
+		'pid' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,0),
+		'aID' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		'catID' = isnull(cat.id,-2) 
+	from transactions t 
+		left join destinationProfile p on p.id = t.destinationProfileID 
+		left join customerAddress a on a.id = p.addressID 
+		left join customerAddressCategory cat on cat.id = a.categoryID 
+	where t.customerID = @customerId
+		and t.type in (2,3,10,5,6,7,9)
+		and confirmStatus = 2
+		and t.fromGroupID = @groupID
+		and t.createDate >= @fromDt 
+		and t.createDate < dateadd(day,1,@toDt) 
+	group by isnull(cat.id,-2) ,
+		year(t.createdate), datepart(QUARTER,t.createDate), 
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
+		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,
+		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end
+	order by 1,2,3
+
+	--category breakdown
+	select year(t.createdate) 'y', datepart(QUARTER,t.createDate) 'm',
+		'pname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
+		'aname' = case when cat.name is null then '' when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
+		'amount' = sum(case when t.toGroupID = @groupID then t.toAmountFiat else t.fromAmountFiat end) ,
+		'pid' = isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
+		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		'catID' = isnull(cat.id,case when t.toGroupID = @groupID then -1 else -2 end),
+		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),  
+		'expense' = case when t.fromGroupID = @groupID then 1 else 0 end
+	from transactions t 
+		left join destinationProfile p on p.id = t.destinationProfileID 
+		left join customerAddress a on a.id = p.addressID 
+		left join customerAddressCategory cat on cat.id = a.categoryID
+		left join customerAccount acc on acc.appGroupID = t.fromGroupID and acc.deleteDate is null 
+	where t.customerID = @customerId
+		and confirmStatus = 2
+		and t.type in (1,2,3,10,5,6,7,9)
+		and t.createDate >= @fromDt 
+		and t.createDate < dateadd(day,1,@toDt) 
+
+	group by year(t.createdate), datepart(QUARTER,t.createDate),
 		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
 		case when cat.name is null then '' when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
 		isnull(case when t.type in (2,3,10) then 0 else p.id end,0),

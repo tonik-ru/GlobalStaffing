@@ -43,7 +43,7 @@
 	},
 	{
 		"id": 10,
-		"domain": "https://dashboard.mintingdome.com",
+		"domain": "https://bitkern.mintingdome.com",
 		"name": "Minting Dome",
 		"api": "https://api.mintingdome.com",
 		"cf": "mintingdome"

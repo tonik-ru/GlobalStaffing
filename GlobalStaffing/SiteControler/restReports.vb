@@ -65,7 +65,11 @@ Public Class restReports
             Next
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .group = "range", .value = New DateTime(Today.Year, 1, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .group = "range", .value = Today})
-            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Monthly Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 1})
+            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Monthly Breakdown", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
+            Dim creteria = R.creterias.Last
+            creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "No Breakdown"})
+            creteria.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Monthly"})
+            creteria.dataValues.Add(New LookupItem() With {.ID = "2", .Value = "Quartly"})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -277,7 +281,7 @@ Public Class restReports
                 Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
-                Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
+                Dim breakdown = CInt(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
                 If wallet <> "0" Then
                     wallet = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
                 End If
@@ -1009,7 +1013,7 @@ Public Class restReports
         Footer = 2
     End Enum
 
-    Private Shared Function PandLcontentV2(fromDt As String, toDt As String, wallet As String, monthlyBreakdown As Boolean) As String
+    Private Shared Function PandLcontentV2(fromDt As String, toDt As String, wallet As String, breakdown As Integer) As String
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim dtFrom As DateTime
@@ -1038,9 +1042,8 @@ Public Class restReports
         params.Add(New SqlParameter("@walletAddress", targetWalletAddress))
         params.Add(New SqlParameter("@fromDt", dtFrom))
         params.Add(New SqlParameter("@toDt", dtTo))
-        If monthlyBreakdown Then
-            params.Add(New SqlParameter("@breakdown", 1))
-        End If
+        If breakdown > 0 Then params.Add(New SqlParameter("@breakdown", breakdown))
+
 
         Dim DS As DataSet = DB.ExecuteDS(CN, "spGetPandL", params.ToArray)
         DS.Tables(0).TableName = "Income"
@@ -1054,7 +1057,7 @@ Public Class restReports
         '            netRows:=New List(Of ExportRowEx))
         Dim output As New ExportResult
 
-        If monthlyBreakdown Then
+        If breakdown > 0 Then
             Dim totalsI As New Dictionary(Of String, Decimal)
             Dim totalsE As New Dictionary(Of String, Decimal)
             Dim totalCat As Dictionary(Of String, Decimal)
@@ -1064,10 +1067,24 @@ Public Class restReports
 
             output.columns.Add(New ExportColumn With {.Name = "Name", .DataType = GetType(Decimal).ToString})
             Dim dt As DateTime = dtFrom
-            Do While dt < dtTo
-                output.columns.Add(New ExportColumn With {.Name = Year(dt) & "-" & Month(dt), .DataType = GetType(Decimal).ToString})
-                dt = DateAdd(DateInterval.Month, 1, dt)
-            Loop
+            If breakdown = 1 Then 'monthly
+                Do While dt < dtTo
+                    output.columns.Add(New ExportColumn With {.Name = Year(dt) & "-" & Month(dt), .DataType = GetType(Decimal).ToString})
+                    dt = DateAdd(DateInterval.Month, 1, dt)
+                Loop
+            ElseIf breakdown = 2 Then 'quaterly
+                Dim ids As New HashSet(Of Integer)
+                Do While dt < dtTo
+                    Dim q = Convert.ToInt16((dt.Month - 1) / 3) + 1
+                    If ids.Contains(q) = False Then
+                        output.columns.Add(New ExportColumn With {.Name = Year(dt) & "-" & q, .DataType = GetType(Decimal).ToString})
+                        ids.Add(q)
+                    End If
+                    dt = DateAdd(DateInterval.Month, 1, dt)
+                Loop
+
+            End If
+
             output.columns.Add(New ExportColumn With {.Name = "Total", .DataType = GetType(Decimal).ToString})
 
             For Each cat In output.categories
