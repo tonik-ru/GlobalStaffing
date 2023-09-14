@@ -161,7 +161,7 @@ export const handleInvite = async (type: string) => {
 export const runCaptcha = async () => {
 	let _captchaKey = get(captchaKey);
 	if (!_captchaKey) {
-		const response = await fetch.POSTJSON('getCaptchaKey', {}, { cache: true, cacheMaxAgeSeconds: 60 });
+		const response = await fetch.POSTJSON('getCaptchaKey', {});
 		if (response.ok) {
 			let res = await response.text();
 			_captchaKey = res;
