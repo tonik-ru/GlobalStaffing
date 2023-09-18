@@ -170,6 +170,10 @@ Public Class AdjustTransactionHandler
                             If D.intermediateID > 0 Then pList.Add(New SqlParameter("@intermediateID", D.intermediateID))
                             If D.reserveID > 0 Then pList.Add(New SqlParameter("@reserveID", D.reserveID))
                             If D.investID > 0 Then pList.Add(New SqlParameter("@investID", D.investID))
+                            If coin.isEthBlockchain OrElse coin.isbbEthBlockchain Then
+                                teNew.From = teNew.From.EnsureHexPrefix
+                                teNew.To = teNew.To.EnsureHexPrefix
+                            End If
                             pList.Add(New SqlParameter("@txID", teNew.TxID))
                             pList.Add(New SqlParameter("@rawTx", teNew.RawTx))
                             pList.Add(New SqlParameter("@fromWallet", teNew.From))
@@ -250,10 +254,14 @@ Public Class AdjustTransactionHandler
                         If D.intermediateID > 0 Then pList.Add(New SqlParameter("@intermediateID", D.intermediateID))
                         If D.reserveID > 0 Then pList.Add(New SqlParameter("@reserveID", D.reserveID))
                         If D.investID > 0 Then pList.Add(New SqlParameter("@investID", D.investID))
+                        If coin.isEthBlockchain OrElse coin.isbbEthBlockchain Then
+                            teNew.From = teNew.From.EnsureHexPrefix
+                            teNew.To = teNew.To.EnsureHexPrefix
+                        End If
                         pList.Add(New SqlParameter("@txID", teNew.TxID))
                         pList.Add(New SqlParameter("@rawTx", teNew.RawTx))
-                        pList.Add(New SqlParameter("@fromWallet", teNew.From.EnsureHexPrefix))
-                        pList.Add(New SqlParameter("@toWallet", teNew.To.EnsureHexPrefix))
+                        pList.Add(New SqlParameter("@fromWallet", teNew.From))
+                        pList.Add(New SqlParameter("@toWallet", teNew.To))
                         pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
                         pList.Add(New SqlParameter("@fromAmount", teNew.Amount))
                         pList.Add(New SqlParameter("@gasLimit", CDec(teNew.GasLimit)))
