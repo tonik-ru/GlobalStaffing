@@ -70,6 +70,7 @@ Public Class Form1
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
 
+
         'Dim res = Await Bitcoin.GetFeeRates().ConfigureAwait(False)
 
         'Dim r1 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(8419).ConfigureAwait(False)
@@ -226,14 +227,14 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 15)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 2)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 6)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 361)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 60)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 200)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 6)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 200)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
-
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.WalletConsolidationConfirmationHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonBBCoinProcessorHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.SpreadBookHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TranferRuleHandler))
@@ -268,11 +269,12 @@ Public Class Form1
         'MsgBox("Done")
         'Await CreateWallets().ConfigureAwait(False)
         'Await CloseCustomers().ConfigureAwait(False)
-        'wait MoveCustomersFromBBToPureBlockchain().ConfigureAwait(False)
+        'Await MoveCustomersFromBBToPureBlockchain().ConfigureAwait(False)
     End Sub
 
     Private Async Function MoveCustomersFromBBToPureBlockchain() As Task
-        Dim customersToMove = {160}.ToList()
+        'Dim customersToMove = {5, 6, 7, 41, 49, 67, 73, 74, 139, 189, 212, 361}.ToList()
+        Dim customersToMove = {7, 41, 49, 67, 73, 74, 139, 189, 212, 361}.ToList()
         Dim cs = ServiceFactory.GetCustomerService()
         For Each id In customersToMove
 
@@ -289,8 +291,11 @@ Public Class Form1
 
     Private Async Function MoveWalletFromBBToPureBlockchain(A As CustomerApp, C As Customer) As Task
         Dim coins = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
+        Dim Acc = C.Accounts.FirstOrDefault(Function(x) x.GroupID = A.groupID)
+        If Acc Is Nothing Then Return
         Dim coin = coins.FindCoin(A.bankName, A.Network)
-        If coin Is Nothing Then Return
+        Dim bbcoin = coins.FindCoin(A.bbCoinCode, "BB")
+        If coin Is Nothing OrElse bbcoin Is Nothing Then Return
         Dim B = New WalletBasket() With {.CreateDate = Now}
         Dim vault As New VaultClient.DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
@@ -306,6 +311,9 @@ Public Class Form1
         Await SaveCustomerApp(app).ConfigureAwait(False)
         A.archiveDate = Now
         Await SaveCustomerApp(A).ConfigureAwait(False)
+
+        Dim bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(A.bbWallet, bbcoin).ConfigureAwait(False)
+        If bal = 0 Then Return
         Dim dstProfile = (Await SessionBasket.ProfilesForCustomerAsync(app.customerID).ConfigureAwait(False)).Tables(0).Select("incomingtransfer=1").Select(Function(x) New DestinationProfile(x)).First()
         Dim pl1 = ParametersList.Create("id", 0) _
             .Add("customerID", C.ID) _

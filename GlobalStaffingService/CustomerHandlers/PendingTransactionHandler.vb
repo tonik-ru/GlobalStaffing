@@ -40,7 +40,7 @@ Public Class PendingTransactionHandlerDataProviderAttribute
     End Function
 End Class
 
-<Obsolete("CommonPendingTransactionHandler is calling instead")>
+<ObsoleteHandler("CommonPendingTransactionHandler is calling instead")>
 <WorkingPeriod(15.0)>
 <PendingTransactionHandlerDataProviderAttribute>
 Public Class PendingTransactionHandler

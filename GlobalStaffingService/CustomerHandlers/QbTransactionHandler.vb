@@ -1,7 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Security.Cryptography
 
-<Obsolete("CommonQbTransactionHandler is calling instead")>
+<ObsoleteHandler("CommonQbTransactionHandler is calling instead")>
 <WorkingPeriod(60)>
 Public Class QbTransactionHandler
     Inherits HandlerBase

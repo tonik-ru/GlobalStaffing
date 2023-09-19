@@ -8,12 +8,15 @@ Public Class CustomerAppInfo
     Public Property Network As String
     Public Property Provider As eNetworkProvider
 
+    Public Property bbWallet As String
+
     Public Sub New(r As DataRow)
-        BankId = r.Field(Of String)("bankId")
-        BankName = r.Field(Of String)("bankName")
-        CustomerId = r.Field(Of Integer)("customerId")
-        ThemeId = r.Field(Of Integer)("themeId")
-        Network = r.Field(Of String)("network")
-        Provider = DirectCast(r.Field(Of Integer)("providerId"), eNetworkProvider)
+        BankId = GlobalStaffing.Common.ConvertString(r("bankId"))
+        BankName = GlobalStaffing.Common.ConvertString(r("bankName"))
+        CustomerId = GlobalStaffing.Common.ConvertInteger(r("customerId"))
+        ThemeId = GlobalStaffing.Common.ConvertInteger(r("themeId"))
+        Network = GlobalStaffing.Common.ConvertString(r("network"))
+        Provider = DirectCast(GlobalStaffing.Common.ConvertInteger(r("providerId")), eNetworkProvider)
+        bbWallet = GlobalStaffing.Common.ConvertString(r("bbWallet"))
     End Sub
 End Class

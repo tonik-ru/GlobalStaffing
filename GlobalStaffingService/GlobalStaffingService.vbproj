@@ -238,6 +238,7 @@
   <ItemGroup>
     <Compile Include="AccountingService.vb" />
     <Compile Include="Attributes\CustomerHandlerDataProviderAttribute.vb" />
+    <Compile Include="Attributes\ObsoleteHandlerAttribute.vb" />
     <Compile Include="BBCoinProcessor.vb" />
     <Compile Include="BBTransactionProcessor.vb" />
     <Compile Include="CommonHandlers\AdjustTransactionHandler.vb" />

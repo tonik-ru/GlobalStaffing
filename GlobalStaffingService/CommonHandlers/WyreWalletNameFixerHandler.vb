@@ -5,7 +5,7 @@ Imports GlobalStaffingCrypto.BlockchainAccess.Model
 Imports GlobalStaffingCrypto.BlockchainAccess.Wyre.Model
 
 <WorkingPeriod(43200)>
-<Obsolete>
+<ObsoleteHandler>
 Public Class WyreWalletNameFixerHandler
     Inherits CommonHandlerBase
 

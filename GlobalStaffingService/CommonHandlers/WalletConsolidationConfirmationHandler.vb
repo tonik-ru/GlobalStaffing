@@ -1,9 +1,11 @@
 ﻿Option Strict On
+Imports System.Data.SqlClient
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
+Imports NBitcoin
 
 <WorkingPeriod(60)>
 Public Class WalletConsolidationConfirmationHandler
@@ -14,18 +16,19 @@ Public Class WalletConsolidationConfirmationHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Await RunAsyncImp()
+            Await RunAsyncImp().ConfigureAwait(False)
+            Await RunReserveCorrectionAsync().ConfigureAwait(False)
         Catch ex As Exception
             Logger.Log("WalletConsolidationConfirmationHandler.RunAsync", ex)
         End Try
     End Function
 
     Private Async Function RunAsyncImp() As Task
-        Dim txs = Await ServiceFactory.GetConsolidationTransactionService().GetPendingConsolidationTransactions()
+        Dim txs = Await ServiceFactory.GetConsolidationTransactionService().GetPendingConsolidationTransactions().ConfigureAwait(False)
 
         For Each tx In txs
             Try
-                Await ProcessTx(tx)
+                Await ProcessTx(tx).ConfigureAwait(False)
             Catch ex As Exception
                 Logger.Log("WalletConsolidationConfirmationHandler", ex)
             End Try
@@ -34,7 +37,7 @@ Public Class WalletConsolidationConfirmationHandler
 
     Private Async Function ProcessTx(ctx As ConsolidationTransaction) As Task
         Dim DS = Await DB.ExecuteDSAsyncV2(CN, "spGetTransactions", ParametersList.Create("id", ctx.TransactionId).Add("customerID", ctx.CustomerId).Add("type", eTransactionType.Consolidation).ToArray()).ConfigureAwait(False)
-        Dim tx = DS.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).FirstOrDefault()
+        Dim tx = DS.Tables(0).Select().Select(Function(x) New GlobalStaffing.Transaction(CN, x)).FirstOrDefault()
 
         If tx Is Nothing Then Return
         If tx.confirmStatus <> eTransactionStatus.Complete AndAlso tx.confirmStatus <> eTransactionStatus.Cancelled Then
@@ -48,25 +51,25 @@ Public Class WalletConsolidationConfirmationHandler
         Dim wDst As ReserveWallet = Nothing
 
         'load wallet, its ok to load from cache
-        Dim wSrc = Await ReservePoolMgr.GetReserveWalletAsync(ctx.FromWalletId)
+        Dim wSrc = Await ReservePoolMgr.GetReserveWalletAsync(ctx.FromWalletId).ConfigureAwait(False)
         If useDstWallet Then
-            wDst = Await ReservePoolMgr.GetReserveWalletAsync(ctx.ToWalletId.Value)
+            wDst = Await ReservePoolMgr.GetReserveWalletAsync(ctx.ToWalletId.Value).ConfigureAwait(False)
         End If
 
         Dim srcCoin = CoinList.FindCoin(wSrc.coinCode, wSrc.network)
 
         'Dim totalFeeFiat = Await GetTotalFeeFiat(ctx, tx)
         Dim pl = ParametersList.Create("id", ctx.Id)
-        Dim r = Await DB.ExecuteDTAsyncV2(CN, "spConfirmConsolidationTransactionV2", pl.ToArray())
+        Dim r = Await DB.ExecuteDTAsyncV2(CN, "spConfirmConsolidationTransactionV2", pl.ToArray()).ConfigureAwait(False)
 
 
         'refresh balance from blockchain
         'this may fail, so try/catch
         Try
-            Await ReservePoolMgr.RefreshWalletBalance(wSrc, srcCoin)
+            Await ReservePoolMgr.RefreshWalletBalance(wSrc, srcCoin).ConfigureAwait(False)
             If useDstWallet Then
                 Dim dstCoin = CoinList.FindCoin(wDst.coinCode, wDst.network)
-                Await ReservePoolMgr.RefreshWalletBalance(wDst, dstCoin)
+                Await ReservePoolMgr.RefreshWalletBalance(wDst, dstCoin).ConfigureAwait(False)
             End If
         Catch ex As Exception
 
@@ -74,19 +77,19 @@ Public Class WalletConsolidationConfirmationHandler
 
 
         'load once more, because we need updated PendingIncome
-        wSrc = Await ReservePoolMgr.LoadReserveWalletAsync(ctx.FromWalletId)
+        wSrc = Await ReservePoolMgr.LoadReserveWalletAsync(ctx.FromWalletId).ConfigureAwait(False)
         'and cache it
-        Await ReservePoolMgr.SetWalletBalanceV2(wSrc, wSrc.WalletBalance)
+        Await ReservePoolMgr.SetWalletBalanceV2(wSrc, wSrc.WalletBalance).ConfigureAwait(False)
 
         If useDstWallet Then
-            wDst = Await ReservePoolMgr.LoadReserveWalletAsync(ctx.ToWalletId.Value)
-            Await ReservePoolMgr.SetWalletBalanceV2(wDst, wDst.WalletBalance)
+            wDst = Await ReservePoolMgr.LoadReserveWalletAsync(ctx.ToWalletId.Value).ConfigureAwait(False)
+            Await ReservePoolMgr.SetWalletBalanceV2(wDst, wDst.WalletBalance).ConfigureAwait(False)
         End If
 
         Logger.Info($"WalletConsolidationConfirmationHandler", $"Tx confirmed. CTID: {ctx.Id}")
     End Function
 
-    Private Async Function GetTotalFeeFiat(ctx As ConsolidationTransaction, tx As Transaction) As Task(Of Decimal)
+    Private Async Function GetTotalFeeFiat(ctx As ConsolidationTransaction, tx As GlobalStaffing.Transaction) As Task(Of Decimal)
         Dim pl = ParametersList.Create("transactionID", tx.id)
         Dim res = Await DB.ExecuteScalarAsync(Of Decimal)(CN, "spGetTransactionDetails", pl.ToArray()).ConfigureAwait(False)
         Return res
@@ -274,7 +277,118 @@ Public Class WalletConsolidationConfirmationHandler
 
     Private Async Function GetFeeDetails(id As Integer) As Task(Of List(Of ExchangeFeeAmount))
         Dim pl = ParametersList.Create("@transactionID", id)
-        Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetTransactionFeeDetails", pl.ToArray())
+        Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetTransactionFeeDetails", pl.ToArray()).ConfigureAwait(False)
         Return ds.Tables(1).Select().Select(Function(x) New ExchangeFeeAmount(x)).ToList()
     End Function
+
+    Protected Property CorrectionLastRun As Date
+
+    Private Async Function RunReserveCorrectionAsync() As Task
+        If Now.AddHours(-1) > CorrectionLastRun Then
+            CorrectionLastRun = Now
+            Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetConsolidationLosses").ConfigureAwait(False)
+            If dt.Rows.Count = 0 Then Return
+            Dim grp = dt.Select().GroupBy(Function(x) GlobalStaffing.Common.ConvertInteger(x("reserveID")))
+            For Each G In grp
+                'commented out: if we have a group so we have at least on record
+                'If G.Count = 0 Then Continue For
+                Dim reserveID = G.Key
+                If reserveID <= 0 Then Continue For
+                Dim amount = G.Sum(Function(x) GlobalStaffing.Common.ConvertDecimal(x("lossAmount")))
+                ' if loss amount > 100 or last correction was more than 7 days ago then do correction now else check another reserveID
+                If Math.Abs(amount) < 100 AndAlso G.Min(Function(x) GlobalStaffing.Common.ConvertDate(x("dt"))).AddDays(7) > Now Then Continue For
+                ' if amount <0 then burn. but in case we have amount>0 (maybe never possible) then mint
+                Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+                Dim C = Await ServiceFactory.GetCustomerService().GetById(pool.MasterCustomerId).ConfigureAwait(False)
+                Dim app = Await ServiceFactory.GetCustomerAppService().FindByAddress(C.FeeServiceWallet, "USDC", "ETH").ConfigureAwait(False)
+                If app Is Nothing Then Continue For
+                Dim bbID As Integer
+                Dim dtProfiles = Await DB.ExecuteDTAsyncV2(CN, "spGetProfiles", {New SqlParameter("@customerID", C.ID)}).ConfigureAwait(False)
+                Dim profileID = dtProfiles.Select("incomingTransfer=1").Select(Function(x) GlobalStaffing.Common.ConvertInteger(x("id"))).FirstOrDefault()
+                Dim coin = CoinList.FindCoin(app.BankName, app.Network)
+                Dim bbcoin = CoinList.FindCoin(coin.bbCoinCode, "BB")
+                Dim pList As New List(Of SqlParameter)
+                Dim pID As Integer
+                If amount < 0 Then
+                    ' burn branch
+                    Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(app.bbWallet, bbcoin, 0, CryptoExtDataHelper.CreateExtData(app)).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                    If bal < -amount Then
+                        ' not enough coins to burn. post by telegram and wait next hour
+                        'TODO telegram
+                        Continue For
+                    End If
+                    Dim amountFiat = Await CoinRates.ConvertAmountAsync(coin.CoinCode, C.fiatCode, -amount).ConfigureAwait(False)
+
+                    ' relese burn transaction
+
+                    pList.Add(New SqlParameter("@id", -1))
+                    pList.Add(New SqlParameter("@customerID", C.ID))
+                    pList.Add(New SqlParameter("@fromWallet", app.BankId))
+                    pList.Add(New SqlParameter("@toWallet", "Burn"))
+                    pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
+                    pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
+                    pList.Add(New SqlParameter("@fromAmount", -amount))
+                    pList.Add(New SqlParameter("@toAmount", -amount))
+                    pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
+                    pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
+                    pList.Add(New SqlParameter("@network", coin.Network))
+                    pList.Add(New SqlParameter("@fromNetwork", coin.Network))
+                    pList.Add(New SqlParameter("@txID", "n/a"))
+                    pList.Add(New SqlParameter("@type", eTransactionType.VendorAutoPay))
+                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                    pList.Add(New SqlParameter("@confirmDate", Now))
+                    pList.Add(New SqlParameter("@destinationProfileID", profileID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
+                    pList.Add(New SqlParameter("@fromWalletBB", app.bbWallet))
+                    pList.Add(New SqlParameter("@toWalletBB", "0x0000000000000000000000000000000000000000"))
+                    Dim dtT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
+                    pID = GlobalStaffing.Common.ConvertInteger(dtT.Rows(0)("id"))
+                    Dim rID = "ConsolidationLoss_" & pID.ToString
+                    bbID = Await BBCoinProcessor.RequestBurnCoin(rID, C.ID, bbcoin.CoinCode, app.bbWallet, -amount, Nothing, pID).ConfigureAwait(False)
+                ElseIf amount > 0 Then
+                    ' mint branch
+                    Dim amountFiat = Await CoinRates.ConvertAmountAsync(Coin.CoinCode, C.fiatCode, amount).ConfigureAwait(False)
+                    ' release mint transaction
+                    pList.Add(New SqlParameter("@id", -1))
+                    pList.Add(New SqlParameter("@customerID", C.ID))
+                    pList.Add(New SqlParameter("@fromWallet", "Mint"))
+                    pList.Add(New SqlParameter("@toWallet", app.BankId))
+                    pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
+                    pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
+                    pList.Add(New SqlParameter("@fromAmount", amount))
+                    pList.Add(New SqlParameter("@toAmount", amount))
+                    pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
+                    pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
+                    pList.Add(New SqlParameter("@network", coin.Network))
+                    pList.Add(New SqlParameter("@fromNetwork", coin.Network))
+                    pList.Add(New SqlParameter("@txID", "n/a"))
+                    pList.Add(New SqlParameter("@type", eTransactionType.Incoming))
+                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                    pList.Add(New SqlParameter("@confirmDate", Now))
+                    pList.Add(New SqlParameter("@destinationProfileID", profileID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pList.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto))
+                    pList.Add(New SqlParameter("@fromWalletBB", "0x0000000000000000000000000000000000000000"))
+                    pList.Add(New SqlParameter("@toWalletBB", app.bbWallet))
+                    Dim dtT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
+                    pID = GlobalStaffing.Common.ConvertInteger(dtT.Rows(0)("id"))
+                    Dim rID = "ConsolidationLoss_" & pID.ToString
+                    bbID = Await BBCoinProcessor.RequestMintCoin(rID, C.ID, bbcoin.CoinCode, app.bbWallet, amount, Nothing, pID).ConfigureAwait(False)
+                End If
+                If bbID > 0 Then
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@id", -1))
+                    pList.Add(New SqlParameter("@transactionID", pID))
+                    pList.Add(New SqlParameter("@bbBookID", bbID))
+                    pList.Add(New SqlParameter("@considered", 1))
+                    pList.Add(New SqlParameter("@consideredIDs", String.Join(",", G.Select(Function(x) GlobalStaffing.Common.ConvertInteger(x("id"))))))
+                    pList.Add(New SqlParameter("@reserveID", reserveID))
+                    pList.Add(New SqlParameter("@amount", -amount))
+                    Await DB.ExecuteDTAsyncV2(CN, "spSaveConsolidationLosses", pList.ToArray).ConfigureAwait(False)
+                End If
+            Next
+        End If
+    End Function
+
 End Class
