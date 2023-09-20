@@ -4036,7 +4036,7 @@ Public Class PendingTransactionHandler
 
                             If P.Type = eDestinationProfileType.Wallet AndAlso Not String.IsNullOrEmpty(T.toWalletBB) AndAlso ((Wto IsNot Nothing AndAlso Wto.customerID = CustomerID) OrElse reserveDest) Then
                                 Dim bbCoin = Coins.FindCoin(toCoin.bbCoinCode, "BB")
-                                Dim requestID = (result.txID & ":" & T.toAddress).ToLower
+                                Dim requestID = ("T" & T.id.ToString() & ":" & T.toAddress).ToLower
                                 Dim bbRow = Await BBCoinProcessor.RequestMintCoin(requestID, CustomerID, bbCoin.CoinCode, T.toWalletBB, result.ExchangeAmount, result.txID, T.id)
                                 Try
                                     'this is a hack! we need appId here!!! BUT this is app of a different customer
@@ -4142,7 +4142,7 @@ Public Class PendingTransactionHandler
                                 bbAmount = result.ExchangeAmount
                             End If
                             If bbAmount > 0 Then
-                                Dim requestID = (result.txID & ":" & T.toAddress).ToLower
+                                Dim requestID = ("T" & T.id.ToString() & ":" & T.toAddress).ToLower
                                 Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Mint, requestID)
                                 If existingBBCoinBook Is Nothing Then
                                     Await BBCoinProcessor.RequestMintCoin(requestID, CustomerID, bbCoin.CoinCode, T.toWalletBB, bbAmount, result.txID, T.id)
