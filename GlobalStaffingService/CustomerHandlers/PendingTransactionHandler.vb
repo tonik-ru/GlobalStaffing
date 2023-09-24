@@ -2932,6 +2932,14 @@ Public Class PendingTransactionHandler
                                         End If
                                         rcoin = bp.rCoin
                                     Catch ex As ReserveNotReadyException
+                                        pList.Clear()
+                                        pList.Add(New SqlParameter("@id", T.id))
+                                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                        pList.Add(New SqlParameter("@lastError", "Preparing reserves..."))
+
+                                        Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False).GetAwaiter().GetResult()
+
                                         Return False
                                     End Try
                                 End If

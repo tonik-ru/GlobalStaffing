@@ -474,6 +474,7 @@ Namespace BlockchainAccess.Bitcoin
                 .[To] = bD.To,
                 .BlockNumber = bD.blockNum
             }
+            Return te
         End Function
 
         Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
