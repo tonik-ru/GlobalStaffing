@@ -2859,9 +2859,8 @@ Public Class PendingTransactionHandler
             Dim txList = dt.Select.Select(Function(x) New ReserveTransaction(x)).ToList
 
             Dim needReserve = False
-
+            Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
             If txList.Where(Function(x) x.confirmStatus = eTransactionStatus.Processing).Count = 0 Then
-                Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
                 If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
                     If info.it IsNot Nothing AndAlso info.ip IsNot Nothing Then
                         Dim coin = Coins.FindCoin(T.fromCoinCode, Nothing)
@@ -3669,15 +3668,19 @@ Public Class PendingTransactionHandler
                 If Not String.IsNullOrWhiteSpace(cancelingReason) AndAlso Not pList.Any(Function(x) x.ParameterName = "@lastError") Then
                     pList.Add(New SqlParameter("@lastError", cancelingReason))
                 End If
+                If info.it IsNot Nothing Then
+                    'remove the parameters that change fromAmount because there was an intermediate transaction that is already set correctly fromAmount and the new fromAmount belongs to the intermediate wallet
+                    pList.RemoveAll(Function(x) x.ParameterName = "@fromAmount" OrElse x.ParameterName = "@fromAmountFiat")
+                End If
                 pList.Add(New SqlParameter("@id", T.id))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
-                pList.Add(New SqlParameter("@confirmDate", Now))
-                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
-            End If
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
+                    pList.Add(New SqlParameter("@confirmDate", Now))
+                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                End If
 
-            If newConfirmStatus = eTransactionStatus.Cancelled Then
+                If newConfirmStatus = eTransactionStatus.Cancelled Then
                 Try
                     GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, wFrom?.appGroupID, wTo?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                 Catch ex As Exception
