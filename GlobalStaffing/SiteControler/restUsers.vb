@@ -2,6 +2,7 @@
 Imports System.Net.Http
 Imports System.Xml
 Imports System.Xml.Serialization
+Imports GlobalStaffing.Nft
 Imports GlobalStaffing.SessionBasket
 Imports Soss.Client
 Imports VaultClient
@@ -657,8 +658,16 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function CreateNewCustomer(Request As HttpRequestMessage, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal, Tag As String) As HttpResponseMessage
+        Dim customerInfo As siteUsers.NewCustomerInfo = siteUsers.CreateNewCustomer(SessionBasket.CurrentVisitor.User.ID, Name, ServiceFee, TaxFee, ExchangeFee, Tag, "", "")
+
+        Return CreateOKResponse(Request, customerInfo)
+    End Function
+
     Public Shared Function CreateNewCustomer(Username As String, Password As String, FirstName As String, LastName As String, EmailAddress As String, SecretQuestionsID As String, PhoneCountry As String, PhoneNumber As String, PhoneCarrierName As String, VerificationComplete As Boolean, ThemeUrl As String, CustomerPrefix As String) As siteUsers.NewCustomerInfo
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim Theme = SessionBasket.CurrentTheme(ThemeUrl)
 
         If String.IsNullOrWhiteSpace(FirstName) Then Throw New gsException("First Name cannot be blank")
         If String.IsNullOrWhiteSpace(LastName) Then Throw New gsException("Last Name cannot be blank")
@@ -716,9 +725,8 @@ Public Class restUsers
             Throw New gsException("User wasn't saved")
         End If
 
-        Dim customerInfo = siteUsers.CreateNewCustomer("0xDdE504d0d6111c445199aA25e044691cfB6a720e", "", "", ID, CustomerPrefix & (" " & FirstName.Trim & " " & LastName.Trim).Trim, 0, 0, 0, "", ThemeUrl, PhoneCountry)
+        Dim customerInfo = siteUsers.CreateNewCustomer(ID, CustomerPrefix & (" " & FirstName.Trim & " " & LastName.Trim).Trim, 0, 0, 0, "", ThemeUrl, PhoneCountry)
 
-        Dim Theme = SessionBasket.CurrentTheme(ThemeUrl)
         Dim link As String = "https://" & Theme.URL & "/login?temp=" & HttpUtility.UrlEncode(Common.Encrypt(Now.AddDays(5) & "," & ID & "," & Username & "," & Password & "," & EmailAddress.Trim))
         customerInfo.tempLoginUrl = link
 

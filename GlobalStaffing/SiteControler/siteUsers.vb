@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
 Imports System.Web.Script.Serialization
+Imports Microsoft.Ajax.Utilities
 Imports VaultClient
 
 Public Class siteUsers
@@ -1108,14 +1109,14 @@ Public Class siteUsers
 
             Dim u As New Dictionary(Of String, String)
             u.Add("id", R("id"))
-                u.Add("transactionID", R("transactionID"))
-                u.Add("customer", R("name"))
-                u.Add("triggerBy", R("user").ToString)
-                u.Add("amountFiat", R("fromAmountFiat"))
-                u.Add("type", R("type").ToString)
-                u.Add("detail", R("detail").ToString)
+            u.Add("transactionID", R("transactionID"))
+            u.Add("customer", R("name"))
+            u.Add("triggerBy", R("user").ToString)
+            u.Add("amountFiat", R("fromAmountFiat"))
+            u.Add("type", R("type").ToString)
+            u.Add("detail", R("detail").ToString)
 
-                output.Add(u)
+            output.Add(u)
         Next
 
         Return output
@@ -1374,16 +1375,27 @@ Public Class siteUsers
         Return c
     End Function
 
-    Private Shared Function GetReserveId(phone As String) As Integer
+    Private Shared Function GetReserveId(theme As Theme, phone As String) As Integer
         If Not String.IsNullOrEmpty(phone) AndAlso phone.ToLower() = "us" Then
             Return 1 'ReservePoolMgr.GetWyrePoolId()
         Else
-            Return 1
+            Return theme.masterReserveID
         End If
     End Function
 
-    Public Shared Function CreateNewCustomer(ServiceWallet As String, exchangeApiKey As String, exchangeSecretKey As String, UserID As Integer, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal, Tag As String, ThemeUrl As String, phone As String) As NewCustomerInfo
+    Public Shared Function CreateNewCustomer(UserID As Integer, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal, Tag As String, ThemeUrl As String, phone As String) As NewCustomerInfo
         'WASNT MOVED TO REST YET
+
+        Dim Theme = SessionBasket.CurrentTheme(ThemeUrl)
+        Dim ServiceWallet As String = Theme.masterServiceWallet
+        Dim feeServiceWallet As String = Theme.masterFeeServiceWallet
+
+
+        If ThemeUrl = "" Then 'backoffice creation
+            If Theme.masterCustomerID <> SessionBasket.CurrentVisitor.ActiveCustomer.ID Then
+                Throw New gsException("Active Account is not master of the theme")
+            End If
+        End If
 
         Dim vault As New DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
@@ -1395,7 +1407,7 @@ Public Class siteUsers
         Dim privateAddressID As Integer
         Dim publicAddressID As Integer
         Dim appID As Integer
-        Dim reserveId = GetReserveId(phone)
+        Dim reserveId As Integer = GetReserveId(Theme, phone)
         Dim tmpCustomer = GetFakeCustomer(reserveId)
 
         Dim output As New NewCustomerInfo
@@ -1409,13 +1421,13 @@ Public Class siteUsers
             bbWallet = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter().GetResult()
         End If
 
-        Dim feeServiceWallet As String = "0xe0a4c097a3c82bab66e90aad29559245f84fd36e"
+
 
         Dim exchangeSecretKeyID As String = ""
-        If exchangeSecretKey <> "" Then
-            Dim temp As IStorageKey = vault.AddString(exchangeSecretKey)
-            exchangeSecretKeyID = temp.EncodedKey
-        End If
+        'If exchangeSecretKey <> "" Then
+        '    Dim temp As IStorageKey = vault.AddString(exchangeSecretKey)
+        '    exchangeSecretKeyID = temp.EncodedKey
+        'End If
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", -1))
@@ -1423,7 +1435,7 @@ Public Class siteUsers
         params.Add(New SqlParameter("@name", Name))
         params.Add(New SqlParameter("@activeStatus", 1))
         params.Add(New SqlParameter("@tierID", 1))
-        params.Add(New SqlParameter("@themeID", SessionBasket.CurrentTheme(ThemeUrl).ID))
+        params.Add(New SqlParameter("@themeID", Theme.ID))
         params.Add(New SqlParameter("@entryWallet", output.entryWallet.Address))
         params.Add(New SqlParameter("@privateKeyID", output.entryWallet.EncodedKey))
         params.Add(New SqlParameter("@serviceWallet", ServiceWallet))
@@ -1436,9 +1448,9 @@ Public Class siteUsers
         params.Add(New SqlParameter("@startDate", Today))
         params.Add(New SqlParameter("@refundWallet", output.refundWallet.Address))
         params.Add(New SqlParameter("@refundWalletPrivateKeyID", output.refundWallet.EncodedKey))
-        params.Add(New SqlParameter("@exchangeApiKey", exchangeApiKey))
+        'params.Add(New SqlParameter("@exchangeApiKey", exchangeApiKey))
         'params.Add(New SqlParameter("@exchangeProxy", txtExchangeProxy.Text))
-        params.Add(New SqlParameter("@exchangeSecretKeyID", exchangeSecretKeyID))
+        'params.Add(New SqlParameter("@exchangeSecretKeyID", exchangeSecretKeyID))
         params.Add(New SqlParameter("@signinAlertSMS", 0))
         params.Add(New SqlParameter("@updateBy", UserID))
 

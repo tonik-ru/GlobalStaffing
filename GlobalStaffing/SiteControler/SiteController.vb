@@ -1294,6 +1294,11 @@ Public Class SiteController
     Public Function saveUserProfiles(<FromBody> req As SaveUserProfilesInput) As HttpResponseMessage
         Return restUsers.SaveUserProfiles(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function createNewCustomer(<FromBody> req As CreateNewCustomerInput) As HttpResponseMessage
+        Return restUsers.CreateNewCustomer(Request, req.Name, req.ServiceFee, req.TaxFee, req.ExchangeFee, req.Tag)
+    End Function
 
 
     <HttpPost>

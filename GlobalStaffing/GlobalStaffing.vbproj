@@ -19,13 +19,10 @@
     <MyType>Custom</MyType>
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
-    <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressSSLPort>44347</IISExpressSSLPort>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -504,6 +501,7 @@
     <Compile Include="Controller\Objects\Dto\coinBalance.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditInput.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditResult.vb" />
+    <Compile Include="Controller\Objects\Dto\CreateNewCustomerInput.vb" />
     <Compile Include="Controller\Objects\Dto\CreateSpritzUserInput.vb" />
     <Compile Include="Controller\Objects\Dto\CreateSpritzBillAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\dustAccountsInput.vb" />

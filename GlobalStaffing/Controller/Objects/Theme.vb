@@ -43,6 +43,11 @@ Public Class Theme
     Public Property spritzIntegrationKey As String
     Public Property spritzApiKey As String
 
+    Public Property masterReserveID As Integer
+    Public Property masterDefiReserveID As Integer
+    Public Property masterServiceWallet As String
+    Public Property masterFeeServiceWallet As String
+
     Public Property Terms As String
     Public Property Privacy As String
 
@@ -74,6 +79,11 @@ Public Class Theme
         masterWyreApiKey = R("masterWyreApiKey").ToString
         masterWyreApiSecret = R("masterWyreApiSecret").ToString
         masterCustomerID = Val(R("masterCustomerID").ToString)
+
+        masterServiceWallet = R("serviceWallet").ToString
+        masterFeeServiceWallet = R("feeServiceWallet").ToString
+        masterReserveID = Val(R("reserveID").ToString)
+        masterDefiReserveID = Val(R("defiReserveID").ToString)
 
         ethReplenishAddress = R("ethReplenishAddress").ToString
         ethReplenishKeyID = R("ethReplenishKeyId").ToString
