@@ -2986,7 +2986,10 @@ Public Class SessionBasket
             Throw New Exception("custoemr:" & Customer.ID & " / appID:" & FromAccount.AppID, ex)
         End Try
 
-        If CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Auto AndAlso usdAmount >= useIntermediateThreshold OrElse CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Yes Then
+        'If CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Auto AndAlso usdAmount >= useIntermediateThreshold OrElse CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Yes Then
+        '    transfers += 2
+        'End If
+        If CType(Val(fromApp("useIntermediate").ToString), eChoice) = eChoice.Yes Then
             transfers += 2
         End If
         If CType(Val(fromApp("clearGas").ToString), eChoice) = eChoice.Yes Then

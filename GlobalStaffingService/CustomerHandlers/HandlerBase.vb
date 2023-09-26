@@ -820,7 +820,6 @@ Public MustInherit Class HandlerBase
             ElseIf (Wfrom.typeID = eAccountType.Exchange OrElse
                     Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
                     (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
-                    (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None) OrElse
                     T.type = eTransactionType.Transfer) Then
                 If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
                     Anonymous <> eAnonymousType.Monero AndAlso T.exchangeTicketID = 0 Then

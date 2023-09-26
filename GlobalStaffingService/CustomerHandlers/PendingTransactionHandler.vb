@@ -1504,9 +1504,9 @@ Public Class PendingTransactionHandler
                                 (Wfrom.typeID = eAccountType.Exchange OrElse
                                 Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
                                 (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
-                                (Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None) OrElse
                                 T.type = eTransactionType.Transfer OrElse T.type = eTransactionType.Consolidation) Then
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
+                            '(Wfrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso Anonymous = eAnonymousType.None) OrElse
                             Dim sourceCoin = Coins.FindCoin(T.fromCoinCode, T.fromNetwork)
                             Dim rCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                             T.toAmount = If(T.toAmountFixed, T.toAmount, Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, T.toCoinCode, T.fromAmount).ConfigureAwait(False))
@@ -2896,11 +2896,6 @@ Public Class PendingTransactionHandler
                     Else
                         'TODO All is ready to send coins to Anton 
                         Dim rsrvamnt As Decimal = 0
-                        'If (P.Anonymous = eAnonymousType.None AndAlso wFrom.App.useIntermediate = eChoice.No) OrElse (wFrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
-                        '    rsrvamnt = 0
-                        'Else
-                        '    rsrvamnt = txList.Where(Function(x) x.toWallet = If(T.fromCoinCode.ToLower = "btc", info.ip.entryWalletBTC, info.ip.entryWallet) AndAlso x.coinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.confirmStatus = eTransactionStatus.Complete).Sum(Function(x) x.amount)
-                        'End If
                         Dim code = If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), wFrom.bbCoinCode, T.fromCoinCode)
                         Dim fromCoin As CryptoCoin = Coins.FindCoin(code, If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), "BB", wFrom.network))
                         Dim originalFromAmount As Decimal = T.fromAmount
@@ -3080,7 +3075,7 @@ Public Class PendingTransactionHandler
                         If wFrom IsNot Nothing AndAlso wFrom.typeID = eAccountType.Exchange Then
                             fromWallet = Nothing
                             fromAmount = 0
-                        ElseIf (P.Anonymous = eAnonymousType.None AndAlso wFrom.App.useIntermediate = eChoice.No) OrElse (wFrom.App.useIntermediate = eChoice.Auto AndAlso T.fromAmountFiat < SessionBasket.useIntermediateThreshold AndAlso P.Anonymous = eAnonymousType.None) Then
+                        ElseIf P.Anonymous = eAnonymousType.None AndAlso wFrom.App.useIntermediate = eChoice.No Then
                             Dim fromCoinCode As String = fromCoin.CoinCode
                             Dim network As String = fromCoin.Network
                             If fromCoin.isbbEthBlockchain Then
