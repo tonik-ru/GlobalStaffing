@@ -311,6 +311,7 @@ export class Backoffice {
 		let res;
 		if (response.ok) {
 			res = await response.json();
+			await recurringModals.success();
 		}
 		return res;
 	};

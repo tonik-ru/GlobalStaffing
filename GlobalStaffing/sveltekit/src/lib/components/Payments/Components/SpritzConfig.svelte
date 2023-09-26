@@ -9,7 +9,7 @@
 	export let NewRecipient: any;
 </script>
 
-{JSON.stringify(NewRecipient, null, 2)}
+<!-- {JSON.stringify(NewRecipient, null, 2)} -->
 
 <!-- {#if $NewProfile.segment == eProfileSegments.Bank}
 	<div class="col-12">

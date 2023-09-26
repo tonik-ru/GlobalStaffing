@@ -255,7 +255,7 @@
 
 				<div class="hamMenuGrid">
 					{#if $permissions.newCustomer}
-						<Card delay={290} icon="mc-newcustomer" onKeyup={handleKeyUp6('newcustomer')} onClick={() => handleGoTo('/v0/newcustomer')} menuTitle="New Customer" />
+						<Card delay={290} icon="mc-newcustomer" onKeyup={handleKeyUp6('newcustomer')} onClick={() => handleGoTo('/backoffice/newcustomer')} menuTitle="New Customer" />
 					{/if}
 					{#if $permissions.exchanges}
 						<Card delay={300} icon="mc-exchanges" onKeyup={handleKeyUp6('exchanges')} onClick={() => handleGoTo('/v0/exchanges')} menuTitle="Exchanges" />
