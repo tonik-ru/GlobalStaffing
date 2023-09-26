@@ -344,7 +344,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 
 		fetchPendingCount.update((n) => fetchCount);
 		run = await fetch(actionName, config);
-		console.log(actionName);
+		// console.log(actionName);
 		const contentType = run.headers.get('content-type');
 		if (contentType && contentType.indexOf('application/json') !== -1) {
 			if (!run.ok) {
@@ -409,7 +409,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		}
 		fetchCount -= 1;
 		if (fetchCount < 0) fetchCount = 0;
-		console.log(fetchCount);
+		// console.log(fetchCount);
 		fetchPendingCount.update((n) => fetchCount);
 	} else {
 		run = {

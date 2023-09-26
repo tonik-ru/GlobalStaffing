@@ -2,7 +2,7 @@ import { eDestinationTypes, eProfileSegments, eStatus } from '$lib/services/misc
 import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTokens, accountLocale, storeUpdate } from '$lib/services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTokens, accountLocale, storeUpdate, accountInformation } from '$lib/services/utilities/stores';
 import { loadScript, isSafe, removeItemFromArray } from '$lib/services/utilities/general';
 import { FormatString, round } from '$lib/services/utilities/format';
 import { Validate } from '$lib/services/utilities/validate';
@@ -76,9 +76,9 @@ class PaymentMethods extends PaymentMethodsObjects {
 		wizardCloseText: 'Cancel',
 		wizardStepsBar: {
 			initial: [
-				{ text: 'Transfer', value: 0, icon: 'exchange' },
-				{ text: 'Pay', value: 1, icon: 'bolt' },
-				{ text: 'Withdraw', value: 2, icon: 'bank', visibility: this._permissions.bankWithdrawal }
+				{ text: 'Transfer', value: 0, icon: 'exchange', title: 'Transfer' },
+				{ text: 'Pay', value: 1, icon: 'bolt', title: 'Pay Someone' },
+				{ text: 'Withdraw', value: 2, icon: 'bank', title: 'Withdraw', visibility: this._permissions.bankWithdrawal }
 			],
 			// payOptions: [
 			// 	{ text: 'Crypto', value: 1, icon: 'exchange' },
@@ -320,7 +320,7 @@ export class Payments {
 		}
 		const _PaymentsInterface = get(PaymentsInterface);
 		const wizardType = _PaymentsInterface.ui.wizardType;
-		_PaymentsInterface.ui.wizardTitle = _PaymentsInterface.ui.wizardStepsBar.initial[wizardType].text;
+		_PaymentsInterface.ui.wizardTitle = _PaymentsInterface.ui.wizardStepsBar.initial[wizardType].title;
 
 		const paymentMethods = new PaymentMethods();
 
@@ -403,7 +403,7 @@ export class Payments {
 		_PaymentsInterface.ui.doneButtonFunction = undefined;
 		_PaymentsInterface.ui.enterDynamicWalletAddress = false;
 		_PaymentsInterface.ui.enableModifyDirection = true;
-
+		debugger;
 		if (next) {
 			if (_PaymentsInterface.ui.transactionSuccess) {
 				await this.resetWizard(_PaymentsInterface.ui.wizardType);
@@ -818,6 +818,7 @@ export class Payments {
 					_PaymentsInterface.ui.selectDestination = !_PaymentsInterface.ui.newRecipient;
 				}
 			}
+
 			if (_PaymentsInterface.ui.newRecipient) {
 				updateStore.store = NewRecipient;
 				updateStore.object = 'name';
@@ -825,6 +826,10 @@ export class Payments {
 				updateStore.update();
 			} else if (_PaymentsInterface.ui.editRecipient) {
 				await this.gotoStateEditRecipient();
+			} else if (recipient?.recipients.length && recipient.recipients[0].tag === 'spritz') {
+				// IF SPRITZ RECIPIENT
+				await this.createSpritzUser();
+				storeUpdate(NewRecipient, { ...recipient.recipients[0] }, { replace: false });
 			}
 		}
 		return { _PaymentsInterface };
@@ -1287,7 +1292,7 @@ export class Payments {
 		const _PaymentsMethods = new PaymentMethods();
 		if (type != undefined) {
 			_PaymentsMethods.ui.wizardType = type;
-			_PaymentsMethods.ui.wizardTitle = _PaymentsMethods.ui.wizardStepsBar.initial[type].text;
+			_PaymentsMethods.ui.wizardTitle = _PaymentsMethods.ui.wizardStepsBar.initial[type].title;
 		}
 
 		if (keepSources) {
@@ -2444,5 +2449,15 @@ export class Payments {
 		updateStore.store = NewRecipient;
 		updateStore.value = passRecipient;
 		updateStore.update();
+	};
+
+	createSpritzUser = async () => {
+		const _accountInformation = get(accountInformation);
+		const response = await fetch.POSTJSON('createSpritzUser', { Email: _accountInformation.emailAddress }, { cache: true, cacheMaxAgeSeconds: 30 });
+		if (response.ok) {
+			const res = await response.json();
+			debugger;
+			return res;
+		}
 	};
 }

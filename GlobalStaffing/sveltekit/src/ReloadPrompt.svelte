@@ -70,7 +70,7 @@
 	let checkTmr: NodeJS.Timeout;
 	let checkTmr2: NodeJS.Timeout;
 	const check = async () => {
-		console.log('check sw');
+		// console.log('check sw');
 		if ('serviceWorker' in navigator) {
 			const _registration = await getReg();
 			if (_registration) {

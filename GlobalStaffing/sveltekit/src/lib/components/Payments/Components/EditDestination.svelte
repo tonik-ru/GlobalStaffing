@@ -7,6 +7,7 @@
 	import WireConfig from '$lib/components/Payments/Components/WireConfig.svelte';
 	import WithdrawConfig from '$lib/components/Payments/Components/WithdrawConfig.svelte';
 	import ExchangeConfig from '$lib/components/Payments/Components/ExchangeConfig.svelte';
+	import SpritzConfig from '$lib/components/Payments/Components/SpritzConfig.svelte';
 	import { onMount } from 'svelte';
 	import { NewProfile, PaymentsInterface } from '../services';
 	import { recipientsGet } from '$lib/components/Invoices/services';
@@ -24,7 +25,6 @@
 			if (reinitializePaymentsType === 'edit') {
 				$PaymentsInterface.ui.editProfile = true;
 			}
-
 			const recipient = await recipientsGet(NewRecipient.id);
 			$PaymentsInterface.recipient.data = recipient.fullRecipient;
 		}
@@ -32,12 +32,14 @@
 		isMounted = true;
 	});
 
-	$: profileData = profile;
+	$: profileData = profile as iProfileViewFull;
 	$: recipientData = NewRecipient;
 </script>
 
 {#if isMounted}
-	{#if profileData.type === eDestinationTypes.Wallet}
+	{#if recipientData.tag === 'spritz'}
+		<SpritzConfig bind:NewRecipient={recipientData} />
+	{:else if profileData.type === eDestinationTypes.Wallet}
 		<!-- CRYPTO WALLET -->
 		<WalletConfig />
 	{:else if profileData.type == eDestinationTypes.Exchange}

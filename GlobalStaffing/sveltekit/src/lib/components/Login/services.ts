@@ -170,7 +170,8 @@ export const runCaptcha = async () => {
 	}
 	// fullPageLoader(true);
 	await bbaLoaderComponent({ open: true });
-	const recaptcha = await load('6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr');
+	// const recaptcha = await load('6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr');
+	const recaptcha = await load(_captchaKey);
 	const token = await recaptcha.execute('login');
 	// fullPageLoader(false);
 	await bbaLoaderComponent({ open: false });

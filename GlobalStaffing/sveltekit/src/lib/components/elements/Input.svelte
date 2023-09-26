@@ -139,7 +139,6 @@
 	}
 
 	$: if (autoComplete.length && prevAutoComplete.length != autoComplete.length) {
-		console.log('ac$');
 		initAutoComplete();
 		scanAC(everFocused);
 		prevAutoComplete.length = autoComplete.length;

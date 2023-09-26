@@ -466,7 +466,7 @@
 
 	let lastSelectDispactValue: string | number | undefined = undefined;
 	const dispatchSelect = () => {
-		console.log(selectedValue, lastSelectDispactValue);
+		// console.log(selectedValue, lastSelectDispactValue);
 		if (selectedValue === lastSelectDispactValue || (disabled && !forceInitialRunIfDisabled)) return;
 		let sendSelect = true;
 		if (selectedValue && $$props.selectedValue === selectedValue && !forceInitialRun) {

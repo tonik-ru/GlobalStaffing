@@ -955,7 +955,7 @@ export class Transactions {
 			fromDate = new Date(fromDate.setDate(toDate.getDate() - days));
 		}
 		const sendObj: object = walletAddress ? { walletAddress: walletAddress, fromDate: fromDate, toDate: toDate } : { recentOnly: true };
-		const request = await fetch.POSTJSONSILENT('GetTransactions', sendObj, { cache: true, cacheMaxAgeSeconds: 10 });
+		const request = await fetch.POSTJSONSILENT('GetTransactions', sendObj, { cache: true, cacheMaxAgeSeconds: 20 });
 		if (request.ok) {
 			const transactions: iGetTransactionsResult = await request.json();
 			tObject.recent = [];

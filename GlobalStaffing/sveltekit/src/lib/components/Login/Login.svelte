@@ -130,13 +130,14 @@
 </script>
 
 <!-- ##################### -->
+<!-- {JSON.stringify($LoginInterface)} -->
 {#if isMounted}
 	<main
-		class="d-flex jc-c ai-c z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface.screens.register
-			? 'register'
-			: $LoginInterface.screens.kyc
-			? 'kyc'
-			: 'login'}"
+		class="d-flex {$LoginInterface.states.customers && $device.mobile ? 'jc-s' : 'jc-c'} ai-c z2 {$device.desktop
+			? 'p-3'
+			: $LoginInterface.screens.login
+			? 'p-2'
+			: 'p-1'} p-r flex-column {$LoginInterface.screens.register ? 'register' : $LoginInterface.screens.kyc ? 'kyc' : 'login'}"
 	>
 		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'p-3'}">
 			<img class="logo {$device.mobile ? 'my-2' : 'my-4'}" src={$themeData.darkMode ? `${contentTheme}/${$themeID}/logo-white.svg` : `${contentTheme}/${$themeID}/logo.svg`} alt="Logo" />
@@ -351,20 +352,14 @@
 				{/if}
 
 				<!-- SELECT COMPANY -->
-				{#if $LoginInterface.objects.loginObj && $LoginInterface.objects.companyList && $LoginInterface.states.customers}
+				{#if $LoginInterface.objects.loginObj && $LoginInterface.objects.companyList && $LoginInterface.states.customers && $accountInformation.cid === 0}
 					<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company d-flex flex-column ac-c ai-c w100 bg-blur b-r shadow-normal">
 						<div class="c_head w100 p20 bg-blur d-flex flex-column ai-c jc-c b-r ss z10">
 							<h6 class="mb0">Choose a Customer</h6>
 							<div class="d-flex gap-2 mt-3 w100">
-								{#if $LoginInterface.objects.companyList.groups.length > 0}
-									<Dropdown
-										placeholder="Filter by Group"
-										className="flex-1"
-										forceDefault={[{ text: 'All', value: '' }]}
-										items={$LoginInterface.objects.companyList.groups}
-										bind:selectedValue={companyFilter}
-									/>
-								{/if}
+								<!-- {#if $LoginInterface.objects.companyList.groups.length > 0}
+									<Dropdown placeholder="Filter" className="flex-1" forceDefault={[{ text: 'All', value: '' }]} items={$LoginInterface.objects.companyList.groups} bind:selectedValue={companyFilter} />
+								{/if} -->
 								<Search element="companyList" size="lg" className="w100" child="company_btn" />
 							</div>
 						</div>

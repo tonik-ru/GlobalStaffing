@@ -89,7 +89,10 @@
 		}
 
 		walletAddress = data ? data.address : account && account.address ? account.address : '';
-		await activity(walletAddress, activityDays);
+
+		if (open) {
+			await activity(walletAddress, activityDays);
+		}
 
 		// getForwardAccountName();
 

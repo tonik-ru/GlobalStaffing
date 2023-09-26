@@ -91,3 +91,26 @@ jobs:
           projectName: dashboard
           directory: .svelte-kit/cloudflare
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy-4:
+    name: Deploy AD
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Download built assets
+        uses: actions/download-artifact@master
+        with:
+          name: built-assets
+          path: .svelte-kit/cloudflare
+
+      - name: Publish AD
+        uses: cloudflare/pages-action@1
+        with:
+          apiToken: ${{ secrets.AD_CF_API }}
+          accountId: ${{ secrets.AD_CF_ID }}
+          projectName: dashboard
+          directory: .svelte-kit/cloudflare
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
