@@ -250,7 +250,7 @@
 				<Card delay={100} icon="mc-users" onKeyup={handleKeyUp2('/helpdesk')} onClick={() => handleGoTo('/helpdesk')} menuTitle="Help Desk" />
 			</div>
 
-			{#if $permissions.exchanges || $permissions.newCustomer || $permissions.proxies || $permissions.compliance || $permissions.blockedIPs || $permissions.reserves || $permissions.cashflow || $permissions.adhoc}
+			{#if $permissions.backoffice_superuser}
 				<Label text="Superuser" className="w100 mt-4 dti" />
 
 				<div class="hamMenuGrid">

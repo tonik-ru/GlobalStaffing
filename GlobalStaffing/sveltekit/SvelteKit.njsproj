@@ -28,6 +28,7 @@
     <TypeScriptCompile Include="src\lib\components\Accounts\accounts.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Accounts\services.ts" />
     <TypeScriptCompile Include="src\lib\components\AddressBook\services.ts" />
+    <TypeScriptCompile Include="src\lib\components\Backoffice\backoffice.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Backoffice\NFT\MinersDashboard\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Backoffice\NFT\Mint\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Backoffice\services.ts" />
@@ -70,6 +71,7 @@
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\credits\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\newcustomer\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\billing\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\personal\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\quickbooks\+page.ts" />
@@ -220,6 +222,7 @@
     <Folder Include="src\routes\%28backoffice%29\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\" />
+    <Folder Include="src\routes\%28backoffice%29\backoffice\newcustomer\" />
     <Folder Include="src\routes\%28dashboard%29\settings\billing\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\transactions\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\users\" />
@@ -998,6 +1001,7 @@
     <Content Include="src\routes\%28backoffice%29\+layout.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\+page.svelte" />
+    <Content Include="src\routes\%28backoffice%29\backoffice\newcustomer\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\billing\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\transactions\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\users\+page.svelte" />

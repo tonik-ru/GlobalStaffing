@@ -17,6 +17,16 @@ class GetUsers {
 	active = true;
 }
 
+class SuperUser {
+	newCustomer: CreateNewCustomerInput = {
+		Name: '',
+		ServiceFee: 0,
+		TaxFee: 0,
+		ExchangeFee: 0,
+		Tag: ''
+	};
+}
+
 class GetUsersResult {
 	ui_searchTriggered = false; // will show results (not) found if true
 	errors: tDataItems | undefined = undefined;
@@ -83,6 +93,8 @@ export const VerifiedIdentities = writable([]);
 export const ChangePhoneEmail = writable(new VerifyPhoneEmail());
 export const UnblockUserInterface = writable(new UnblockUserClass());
 export const TierChangeInterface = writable(new TierChange());
+
+export const BackofficeSuperUser = writable(new SuperUser());
 
 export class Backoffice {
 	getUsers = async () => {
@@ -290,5 +302,16 @@ export class Backoffice {
 				storeUpdate(SelectedUser, _SelectedUser);
 			}
 		}
+	};
+
+	newCustomerCreate = async () => {
+		const _BackofficeSuperUser = get(BackofficeSuperUser);
+		debugger;
+		const response = await fetch.POSTJSON('createNewCustomer', _BackofficeSuperUser.newCustomer as CreateNewCustomerInput);
+		let res;
+		if (response.ok) {
+			res = await response.json();
+		}
+		return res;
 	};
 }

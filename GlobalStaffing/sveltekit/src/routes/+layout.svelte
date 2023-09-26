@@ -84,7 +84,6 @@
 			location.href = to.url.href;
 		}
 		topPageLoader({ open: true });
-
 		// debugger;
 		// if (delta !== undefined && delta < 0 && type == 'popstate' && $route.modalComponent.modals) {
 		// 	closeModalAllExternal();

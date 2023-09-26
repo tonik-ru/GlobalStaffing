@@ -140,6 +140,8 @@
 			: 'p-1'} p-r flex-column {$LoginInterface.screens.register ? 'register' : $LoginInterface.screens.kyc ? 'kyc' : 'login'}"
 	>
 		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'p-3'}">
+			<!-- {$accountInformation.uid}
+			{$accountInformation.cid} -->
 			<img class="logo {$device.mobile ? 'my-2' : 'my-4'}" src={$themeData.darkMode ? `${contentTheme}/${$themeID}/logo-white.svg` : `${contentTheme}/${$themeID}/logo.svg`} alt="Logo" />
 		</div>
 

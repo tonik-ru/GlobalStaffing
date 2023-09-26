@@ -75,6 +75,16 @@
 									{ title: 'Credits', route: '/backoffice/mining/credits', routeName: 'credits', icon: 'shield', iconSize: 16 }
 								]
 							}
+						},
+						{
+							group: {
+								name: 'Superuser',
+								visibility: $permissions.backoffice_superuser,
+								tabs: [
+									{ title: 'New Customer', route: '/backoffice/newcustomer', routeName: 'newcustomer', icon: 'shield', iconSize: 16 }
+									// { title: 'Flagged Accounts', route: '/backoffice/transactions', routeName: 'transactions', icon: 'shield', iconSize: 16 }
+								]
+							}
 						}
 					]}
 					bind:activePath

@@ -4,7 +4,7 @@ import Storage from '$lib/services/utilities/storage';
 import { UpdateStore, themeID, storeUpdate, userAccounts, captchaKey } from '$lib/services/utilities/stores';
 import { collectFingerprint } from '$lib/services/utilities/fingerprint';
 import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
-// import topPageLoader from '../loaders/topPageLoader';
+import topPageLoader from '../loaders/topPageLoader';
 import clone from 'just-clone';
 import { LOCATION_ORIGIN } from '$lib/services/utilities/urls';
 import { getSessionSettings, handleInit } from '$lib/main-shared';
@@ -580,6 +580,8 @@ export class Login {
 		const _account = get(accountInformation);
 		const params = getAllParams();
 
+		topPageLoader({ open: true, lock: true });
+
 		if (object) {
 			this.passObj = object;
 		}
@@ -638,6 +640,7 @@ export class Login {
 
 		const res = await fetch.POSTJSON('usersLogin', this.passObj);
 		if (res.ok) {
+			topPageLoader({ open: false });
 			_LoginInterface.objects.loginObj = await res.json();
 			LoginInterface.update((value) => (value = _LoginInterface));
 
@@ -742,6 +745,7 @@ export class Login {
 
 			LoginInterface.update((value) => (value = _LoginInterface));
 		} else {
+			topPageLoader({ open: false });
 			const err = (_LoginInterface.objects.error = await res.json());
 			if (err && err.errors && Array.isArray(err.errors) && err.errors[0] && err.errors[0].ID === 'info') {
 				// handle password reset code sent to user // else show error normally

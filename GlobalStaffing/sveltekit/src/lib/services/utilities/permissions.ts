@@ -40,6 +40,8 @@ class GetPermissions {
 	proxies = false;
 	reserves = false;
 
+	backoffice_superuser = false;
+
 	// WATTUM
 	NFTView = false;
 	NFTEdit = false;
@@ -84,6 +86,7 @@ class GetPermissions {
 		this.newCustomer = Boolean(_m['New Customer']);
 		this.proxies = Boolean(_m['Proxies']);
 		this.reserves = Boolean(_m['Reserves']);
+		this.backoffice_superuser = this.clients || this.compliance || this.adhoc || this.blockedIPs || this.cashflow || this.exchanges || this.newCustomer || this.proxies || this.reserves ? true : false;
 
 		// NFTS ADMIN / MINING
 		this.NFTView = Boolean(_m['NFT Assets']);
