@@ -960,6 +960,6 @@ Public Class Bitcoin
     End Function
 
     Public Shared Function GetAdjustInterval() As TimeSpan
-        Return TimeSpan.FromMinutes(2)
+        Return TimeSpan.FromMinutes(30)
     End Function
 End Class
