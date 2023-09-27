@@ -43,7 +43,7 @@ namespace SpritzApiClient
         {
             var graphQLClient = GetGraphQLHttpClient();
             var r = await graphQLClient.SendQueryAsync<Query>(new GraphQLRequest { Query = query }).ConfigureAwait(false);
-            if (r.Errors.Any())
+            if (r.Errors != null && r.Errors.Any())
                 throw new ApplicationException(String.Join(Environment.NewLine, r.Errors.Select(x => x.Message)));
             return r;
         }
