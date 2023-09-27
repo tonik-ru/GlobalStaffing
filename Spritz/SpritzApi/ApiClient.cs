@@ -169,7 +169,9 @@ namespace SpritzApiClient
         public async Task<Verification> GetUserVerification()
         {
             var userVerificationQ = new QueryQueryBuilder()
-                .WithVerification(new VerificationQueryBuilder().WithAllFields())
+                .WithVerification(new VerificationQueryBuilder()
+                    .WithUserId()
+                    .WithIdentity(new IdentityModuleQueryBuilder().WithAllScalarFields()))
                 .Build();
 
             var r1 = await ExecuteQuery(userVerificationQ).ConfigureAwait(false);
