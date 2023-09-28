@@ -2489,3 +2489,12 @@ export class Payments {
 		return spritzApps;
 	};
 }
+
+export const refreshSpritzUser = async (AppId) => {
+	const response = await fetch.POSTJSON('RefreshSpritzUser', { AppId: AppId }, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
+	if (response.ok) {
+		const res = await response.json();
+		debugger;
+		return res;
+	}
+};

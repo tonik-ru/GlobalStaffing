@@ -70,7 +70,7 @@
 						<Label text="Who are you paying?" className="m0 p0" />
 						<Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
 					</span>
-					<span class="db fs80 text-muted lh-1 mb-2">Enter a new recipient's name or select existing from the list</span>
+					<span class="db fs80 text-muted lh-1 mb-2">Type a new recipient's name or select existing from the list</span>
 					<div class="d-flex flex-row gap-1">
 						<Input
 							className="flex-1"
@@ -85,7 +85,7 @@
 							acConstructor="text:name,value:id,value2:_addresses,tag:tag"
 							required="silent"
 							max="1"
-							placeholder="Recipient's name"
+							placeholder="Existing or new recipient's name..."
 							disabled={$PaymentsInterface.ui.ignoreRecipient}
 							bind:value={$PaymentsInterface.recipient.name}
 							bind:acItemNoMatch={$PaymentsInterface.ui.newRecipient}
