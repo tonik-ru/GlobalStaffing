@@ -310,7 +310,8 @@ export enum eAppType {
 
 export enum eNetworkProvider {
 	Blockchain = 0,
-	Wyre = 1
+	Wyre = 1,
+	Spritz = 2
 }
 
 export enum eAnonymousType {

@@ -3,13 +3,19 @@
 	import { eDestinationTypes, eProfileSegments } from '$lib/services/misc/types';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import RecipientInformation from '../RecipientInformation.svelte';
-	import { PaymentsInterface, NewProfile, Payments } from '../services';
+	import { PaymentsInterface, NewProfile, Payments, SpritzApp } from '../services';
+	import SpritzAppDestination from './SpritzAppDestination.svelte';
 
 	let payments = new Payments();
 	export let NewRecipient: any;
 </script>
 
-<!-- {JSON.stringify(NewRecipient, null, 2)} -->
+<!-- 
+<div class="col-12">
+	<Dropdown label="Spritz Application *" items={$PaymentsInterface.objects.spritzApps} itemsConstructor="text:_providerSpritzDataEmail,value:_providerSpritzDataID" />
+</div> -->
+
+<SpritzAppDestination bind:spritzData={$PaymentsInterface.objects.spritzApps} {payments} />
 
 <!-- {#if $NewProfile.segment == eProfileSegments.Bank}
 	<div class="col-12">

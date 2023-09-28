@@ -9,12 +9,12 @@
 
 	export let icon: string = '';
 	export let iconSize: string | number = 'sm';
-	export let iconAlign: string = 'left'; // default is left
+	export let iconAlign: 'left' | 'right' | 'center' | '' = 'left'; // default is left
 	export let iconClass: string = '';
 	export let href: string = 'javascript:void(0)'; // TODO make 'href' required field
 	export let target: string = '';
 	export let text: string = '';
-	export let kind: string = 'primary';
+	export let kind: 'primary' | 'default' | 'white' | 'success' | 'warning' | 'danger' | 'muted' | 'muted-light' = 'primary';
 	export let onClick: any = [];
 	export let modal: boolean = false;
 	export let modalContent: string = '';
@@ -49,7 +49,7 @@
 	{...$$restProps}
 >
 	{#if icon != '' && (iconAlign == 'left' || iconAlign == 'center')}
-		<SvgIcon {icon} className={iconClass || undefined} size={iconSize} {iconAlign} />
+		<SvgIcon {icon} className={iconClass || undefined} size={iconSize} iconAlign={text != '' ? iconAlign : ''} />
 		{#if text || hasSlots}
 			{text}
 			<slot />

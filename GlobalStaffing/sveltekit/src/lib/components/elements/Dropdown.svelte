@@ -93,7 +93,7 @@
 	/* Mobile BS specific */
 
 	/* variables used in items/options loop */
-	let itemTextKey = 'text',
+	let itemTextKey: string = 'text',
 		itemValueKey = 'value',
 		itemValue2Key = 'value2',
 		itemValue3Key = 'value3',
@@ -596,7 +596,8 @@
 		if (itemsConstructor != '') {
 			let icArr = itemsConstructor.split(',');
 			for (let c of icArr) {
-				let cRepl = c.split(':')[1];
+				let cRepl: string | object = c.split(':')[1];
+
 				c = c.split(':')[0];
 				switch (c) {
 					case 'text':

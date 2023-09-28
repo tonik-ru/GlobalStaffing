@@ -597,6 +597,7 @@
     <Content Include="src\assets\content\icons\cube.svg" />
     <Content Include="src\assets\content\icons\dark.svg" />
     <Content Include="src\assets\content\icons\document.svg" />
+    <Content Include="src\assets\content\icons\dot.svg" />
     <Content Include="src\assets\content\icons\edit-full.svg" />
     <Content Include="src\assets\content\icons\envelope-o.svg" />
     <Content Include="src\assets\content\icons\equalizer.svg" />
@@ -676,7 +677,7 @@
     <Content Include="src\assets\content\icons\nopack\unused\email-ver.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\equal.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\exclamation-triangle.svg" />
-    <Content Include="src\assets\content\icons\nopack\unused\external-link.svg" />
+    <Content Include="src\assets\content\icons\external-link.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\file-o.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\files.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\folder-o.svg" />

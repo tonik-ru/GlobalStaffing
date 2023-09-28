@@ -1,3 +1,5 @@
+import type { eNetworkProvider } from '$lib/services/misc/types';
+
 ////////// ENUMS
 enum eExchangeTypes {
 	Binance = 1,
@@ -144,11 +146,6 @@ enum eAppType {
 	Bank = 4,
 	Exchange = 5,
 	DebitCard = 6
-}
-
-enum EENetworkProvider {
-	Blockchain = 0,
-	Wyre = 1
 }
 
 enum EEAppTypes {
@@ -572,8 +569,8 @@ interface iApp {
 	bbSecretKeyID: string;
 	forceOriginalBlockchain: boolean;
 	reserveWalletNetwork: string;
-	Provider: EENetworkProvider;
-	ProviderData: string;
+	provider: eNetworkProvider;
+	providerData: string;
 	coins: Array<iCryptoCoinView1>;
 
 	errors?: iDataItem[];

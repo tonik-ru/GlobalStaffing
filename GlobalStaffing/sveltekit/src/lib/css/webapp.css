@@ -186,6 +186,9 @@ div[role='button']:focus-visible {
 	color: var(--color-warning) !important;
 }
 
+.link-default {
+	color: var(--text-color) !important;
+}
 .link-white {
 	color: white !important;
 }
@@ -206,6 +209,12 @@ div[role='button']:focus-visible {
 }
 .link-danger {
 	color: var(--color-danger) !important;
+}
+.link-muted {
+	color: var(--text-muted) !important;
+}
+.link-muted-light {
+	color: var(--text-muted-light) !important;
 }
 
 :focus {
@@ -2094,6 +2103,17 @@ body .bg-blur-light {
 /* DARK MODE */
 
 /* icons */
+
+.svg-success {
+	fill: var(--color-success);
+}
+.svg-danger {
+	fill: var(--color-danger);
+}
+.svg-warning {
+	fill: var(--color-warning);
+}
+
 .svg-success-circle {
 	position: relative;
 }

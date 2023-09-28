@@ -1,4 +1,3 @@
-import { eAccountType, eInvoiceStatus } from '$lib/services/misc/types';
 // 🔴🔴🔴 IMPORTANT BBA INTERNALIZED FORMATS:
 // Prefixes for types and intefraces names logic:
 // i - for interfaces created and used for front end purposes, example: iAccountNFTAssetTag
@@ -10,6 +9,8 @@ import { eAccountType, eInvoiceStatus } from '$lib/services/misc/types';
 /// <reference types="svelte" />
 
 import {
+	eAccountType,
+	eInvoiceStatus,
 	eExchangeTypes,
 	eTransactionStatuses,
 	cTransactionType,
@@ -672,6 +673,7 @@ declare global {
 	}
 
 	interface iApp {
+		errors: tDataItems;
 		id: number;
 		groupID: number;
 		recreateInterval: number;
@@ -715,10 +717,19 @@ declare global {
 		bbSecretKeyID: string;
 		forceOriginalBlockchain: boolean;
 		reserveWalletNetwork: string;
-		Provider: eNetworkProvider;
-		ProviderData: string;
+		provider: eNetworkProvider;
+		providerData: string;
+		providerSpritzData: tSpritzAccountData;
 		coins: Array<iCryptoCoinView1>;
 	}
+
+	type tSpritzAccountData = {
+		id: string;
+		email: string;
+		kycStatus: string;
+		kycComplete: boolean;
+		kycUrl: string;
+	};
 
 	interface iPlaidAccountView1 {
 		id: number;

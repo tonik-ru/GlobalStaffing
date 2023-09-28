@@ -1,4 +1,4 @@
-import { eDestinationTypes, eProfileSegments, eStatus } from '$lib/services/misc/types';
+import { eDestinationTypes, eProfileSegments, eStatus, eNetworkProvider, eAccountType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
@@ -35,9 +35,9 @@ class PaymentMethodsObjects {
 			includeETA: false,
 			includeNetworks: false
 		},
-		accounts: [] as tAccountsType,
-		fromAccounts: [] as tAccountsType,
-		toAccounts: [] as tAccountsType,
+		accounts: [] as Array<tAccountsType>,
+		fromAccounts: [] as Array<tAccountsType>,
+		toAccounts: [] as Array<tAccountsType>,
 		availableAssets: [] as Array<{ text: string; value: string; value2: string }>,
 		recipients: [] as tAddresses,
 		modal: {
@@ -53,6 +53,7 @@ class PaymentMethodsObjects {
 		withdrawAppID: 0,
 		withdrawalApps: [] as tApps,
 		wireApps: [] as tApps,
+		spritzApps: [] as tApps,
 		exchangeTypes: {
 			exchangeTypes: [] as Array<iLookupItem>,
 			exchangeProviders: [] as Array<iLookupItem>,
@@ -263,6 +264,11 @@ const newProfileMethod = {
 } as iProfileViewFull & { _dynamicWallet: boolean };
 
 export const NewProfile = writable(clone(newProfileMethod));
+
+class SpritzAppObject {
+	id: number = 0;
+}
+export const SpritzApp = writable(new SpritzAppObject());
 
 export class Payments {
 	isInvoice = false;
@@ -828,7 +834,15 @@ export class Payments {
 				await this.gotoStateEditRecipient();
 			} else if (recipient?.recipients.length && recipient.recipients[0].tag === 'spritz') {
 				// IF SPRITZ RECIPIENT
-				await this.createSpritzUser();
+				let apps = await getApps();
+				let spritzApps = await this.getSpritzApps();
+				if (!spritzApps.length) {
+					await this.createSpritzUser();
+					spritzApps = await this.getSpritzApps();
+				}
+
+				_PaymentsInterface.objects.spritzApps = spritzApps;
+
 				storeUpdate(NewRecipient, { ...recipient.recipients[0] }, { replace: false });
 			}
 		}
@@ -1983,7 +1997,8 @@ export class Payments {
 		const _ui = _PaymentsInterface.ui;
 		const _transSettings = _PaymentsInterface.objects.transactionSettings;
 		const walletToWallet =
-			_transSettings.fromAccount.type === eDestinationTypes.Wallet && (_transSettings.toAccount.type === eDestinationTypes.Wallet || _transSettings.toAccount.type === eDestinationTypes.Exchange)
+			(_transSettings.fromAccount.type === eAccountType.IncomeWallet || _transSettings.fromAccount.type === eAccountType.StorageWallet) &&
+			(_transSettings.toAccount.type === eAccountType.IncomeWallet || _transSettings.toAccount.type === eAccountType.StorageWallet || _transSettings.toAccount.type === eAccountType.Exchange)
 				? true
 				: false;
 		console.log(walletToWallet);
@@ -2453,11 +2468,24 @@ export class Payments {
 
 	createSpritzUser = async () => {
 		const _accountInformation = get(accountInformation);
+		_accountInformation.emailAddress = 'xishnik19+3@yahoo.com';
 		const response = await fetch.POSTJSON('createSpritzUser', { Email: _accountInformation.emailAddress }, { cache: true, cacheMaxAgeSeconds: 30 });
 		if (response.ok) {
 			const res = await response.json();
 			debugger;
 			return res;
 		}
+	};
+
+	getSpritzApps = async (apps?: iApp[]) => {
+		const _apps = apps ?? (await getApps());
+		const spritzApps = _apps.filter((i) => i.provider === eNetworkProvider.Spritz);
+		for (let i in spritzApps) {
+			if (spritzApps[i].providerSpritzData?.id) {
+				spritzApps[i]['_providerSpritzDataID'] = spritzApps[i].providerSpritzData.id;
+				spritzApps[i]['_providerSpritzDataEmail'] = spritzApps[i].providerSpritzData.email;
+			}
+		}
+		return spritzApps;
 	};
 }
