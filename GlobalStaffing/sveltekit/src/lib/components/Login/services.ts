@@ -690,8 +690,10 @@ export class Login {
 				if (query && query.indexOf('reset=') > -1) {
 					loginState('recover');
 				} else {
-					loginState('reset');
+					// loginState('reset');
+					loginState('recover');
 				}
+				this.pass = '';
 			}
 
 			// KYC NEEDED
@@ -848,6 +850,8 @@ export class Login {
 			goto('/');
 			return;
 		}
+
+		await userLogoff({ auto: false });
 
 		updateStore.store = LoginInterface;
 		updateStore.object = 'objects';
