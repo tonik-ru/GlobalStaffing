@@ -16,6 +16,7 @@
     Public Property confirmDate As Date
     Public Property type As eTransactionType
     Public Property createDate As Date
+    Public Property createByName As String
     Public Property notes As String
     Public Property externalPrivateInvoiceID As Integer
     Public Property externalPrivateInvoiceDetails As Boolean
@@ -89,6 +90,10 @@
         confirmDate = GlobalStaffing.Common.ConvertDate(R("confirmDate"))
         type = GlobalStaffing.Common.ConvertInteger(R("type"))
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
+        createByName = Common.ConvertString(R("createByName"))
+        If createByName = "" Then
+            createByName = "System"
+        End If
         notes = GlobalStaffing.Common.ConvertString(R("notes"))
         'If confirmStatus = eTransactionStatus.Complete Then
         externalPrivateInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPrivateInvoiceID"))
