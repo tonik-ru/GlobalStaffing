@@ -1119,7 +1119,7 @@ Public Class restNFT
             Dim subjects As New List(Of AccountNFTAsset)
 
             For Each row In req.rows
-                If row(colSerial).Trim = "" Then
+                If row.Count = 1 OrElse row(colSerial).Trim = "" Then
                     Continue For
                 End If
                 subjects.Add(New AccountNFTAsset With {.serialNumber = row(colSerial).Trim})

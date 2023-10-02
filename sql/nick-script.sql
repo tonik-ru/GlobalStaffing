@@ -7232,7 +7232,8 @@ ALTER PROC [dbo].[spSaveCustomerApp]
 @providerId INT = NULL
 as
 
-DECLARE @reseveId INT = 1
+DECLARE @reserveId INT
+
 
 if @customerID <= 0
 begin
@@ -7264,6 +7265,8 @@ begin
 		RAISERROR ('UVE:Account already exists', 16, 1)
 		return -1
 	end		
+
+	select @reserveId = reserveID from customer where id = @customerID 
 
 	if isnull(@groupID,0) = 0
 	begin
@@ -7361,7 +7364,7 @@ begin
 
 	if @adjustedBalanceCoin > 0
 	BEGIN
-		SELECT @reseveId = c.reserveID FROM dbo.customer c
+		--SELECT @reseveId = c.reserveID FROM dbo.customer c
 		insert into transactions (customerID , fromWallet,toWallet,fromCoinCode,toCoinCode,fromAmount,toAmount,fromAmountFiat,toAmountFiat,type,confirmStatus,confirmDate,txID,createDate,notes,destinationProfileID)
 		select  @customerID,'n/a',@bankID,@bankName,@bankName,@adjustedBalanceCoin,@adjustedBalanceCoin,@adjustedBalanceFiat,@adjustedBalanceFiat,1,2,getdate(),'n/a','1/1/2019','auto ledger adjustment',
 				(select top 1 id from destinationProfile where customerID=@customerID and profileType =1 and incomingTransfer =1)   
@@ -7369,7 +7372,7 @@ begin
 
 	if @bankNAme != '' and @bbWallet != '' and ((ISNULL(@bbSecretKeyID,'') != '' and isnull(@secretKeyID,'') != '') ) and isnull(@lockedType,0) in (0,3) --  and not exists(select 1 from customerapp where id != @id and customerID = @customerID and bankID = @bankID and bankName = @bankName and deleteDate is null)
 		insert customerReserveWallet ( reserveID,address,privateKeyID,signerKeyID,coinCode,network,walletData, providerId)
-		select @reseveId, @bankID, @secretKeyID, @signerKeyID, @bankName, @network, @providerData, @providerId
+		select @reserveId, @bankID, @secretKeyID, @signerKeyID, @bankName, @network, @providerData, @providerId
 
 	if @createLinkCustomerID > 0
 	begin
@@ -8330,6 +8333,12 @@ begin
 	insert into customerApp (customerID,name,bankName,  bankID,SecretKeyID, locked, createDate, groupID,useIntermediate,cleargas,network,bbWallet,bbSecretKeyID, providerId, providerData)
 	select @id, 'Primary Wallet ' + right(@entryWallet,5),'USDC', @entryWallet, @privateKeyID, 1, getdate(), @groupID,2,2,'ETH', @bbWallet, @bbSecretKeyID, @entryWalletProviderId, @entryWalletProviderData
 
+	select @appID = SCOPE_IDENTITY()
+
+	if isnull(@bbWallet,'') != ''
+		insert customerReserveWallet ( reserveID,address,privateKeyID,signerKeyID,coinCode,network,walletData, providerId)
+		select @reserveId, @bbWallet, @bbSecretKeyID, null, 'USDC', 'ETH', @entryWalletProviderData, @entryWalletProviderId
+
 	IF @refundWalletProviderId = 1
 		INSERT INTO dbo.customerReserveWallet
 		(
@@ -8358,8 +8367,6 @@ begin
 			@refundWalletProviderData,  -- walletData - nvarchar(512)
 			@refundWalletProviderId
 		)
-
-	select @appID = SCOPE_IDENTITY()
 
 	insert into customerAccount (customerID, typeid, appGroupID, name, updateBy, updateDate)
 	select @id,1, @groupID, 'Primary', @updateBy, getdate()  
@@ -11600,3 +11607,61 @@ as
 	c.reserveID,c.defiReserveID,c.serviceWallet,c.feeServiceWallet 
 	from theme t inner join customer c on c.id = t.masterCustomerID 
 GO
+
+create or ALTER   PROCEDURE [dbo].[spGetBBRestV3]
+    @coinCode AS NVARCHAR(10) = NULL,
+	@poolId AS INTEGER = 0
+AS
+BEGIN
+
+;WITH ct AS
+(
+	SELECT bt.appID, MAX(bt.id) id FROM dbo.customerWalletBalanceTracking bt 
+	GROUP BY bt.appID
+),
+--latest customerWalletBalanceTracking record per customerApp
+wbt AS
+(
+	SELECT t.* FROM dbo.customerWalletBalanceTracking t
+	INNER JOIN ct ON ct.id = t.id
+),
+--find pendingBalance (outgoing BB) amount that is not reflected in blockchainBalance yet
+pb AS
+(
+	SELECT a.id appId, SUM(td.fromAmount / POWER(CAST(10.0 AS DECIMAL(36,18)), et.decimals)) AS amountPending FROM dbo.vCustomerApp a
+	INNER JOIN wbt ON wbt.appID = a.id
+	INNER JOIN dbo.etherToken et ON et.coinCode=a.bankName AND et.network=a.network
+	INNER JOIN dbo.transactionDetails td ON td.fromWallet=a.bbWallet AND td.fromCoinCode=et.bbCoinCode AND td.blockNumber > wbt.lastBlockNumber -- AND td.status = 2 --exclude this filter, because its not updated!
+	INNER JOIN dbo.transactions t ON t.id = td.transactionID
+	WHERE t.customerID = a.customerID
+	GROUP BY a.id
+)
+SELECT bankName AS CoinCode, SUM(blockchainBalance) - SUM(d.AmountPending) AS BalanceRest, SUM(d.AmountPending) AS SumPending, poolId 
+FROM (SELECT a.bankName, wbt.blockchainBalance, ISNULL(pb.amountPending, 0.0) AS AmountPending, CASE WHEN a.providerId = 1 THEN 2 ELSE c.reserveID END AS poolId  FROM dbo.vCustomerApp a 
+INNER JOIN wbt ON wbt.appID = a.id
+INNER JOIN dbo.customer c ON c.id=a.customerID
+LEFT JOIN pb ON pb.appId=a.id
+where a.bbWallet IS NOT NULL) d
+WHERE (bankName = @coinCode OR @coinCode IS NULL)
+	  AND (poolId = @poolId OR @poolId = 0)
+GROUP BY bankName, poolId;
+
+
+/*
+SELECT bankName AS CoinCode, SUM(blockchainBalance) AS BalanceRest, poolId 
+FROM ( SELECT a.id,a.bankID,a.bbWallet, a.bankName,t.blockchainBalance, t. dbBalance, t.dbPending, t.isGood, CASE WHEN a.providerId = 1 THEN 2 ELSE 1 END AS poolId 
+	   FROM vCustomerApp a
+	   INNER JOIN ( SELECT tt.* 
+				    FROM customerWalletBalanceTracking tt 
+					INNER JOIN ( SELECT MAX(id) maxid, appID 
+								 FROM customerWalletBalanceTracking 
+								 GROUP BY appid) m 
+					ON tt.id=m.maxid) t 
+	    ON a.id=t.appID
+WHERE bbWallet IS NOT NULL
+) d
+WHERE (bankName = @coinCode OR @coinCode IS NULL)
+	  AND (poolId = @poolId OR @poolId = 0)
+GROUP BY bankName, poolId
+*/
+END
