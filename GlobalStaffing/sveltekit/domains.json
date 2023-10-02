@@ -57,6 +57,13 @@
 	},
 	{
 		"id": 2,
+		"domain": "https://stage.globalstaffing.io",
+		"name": "Stage BBA",
+		"api": "https://api.globalstaffing.io",
+		"cf": "mintingdome"
+	},
+	{
+		"id": 2,
 		"domain": "http://localhost:5555",
 		"name": "DEV Global Staffing",
 		"api": "https://www.globaltest.com",

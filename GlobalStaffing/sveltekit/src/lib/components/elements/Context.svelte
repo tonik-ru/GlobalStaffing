@@ -42,8 +42,6 @@
 	let body = document.body;
 	let isMounted = false;
 
-	let hasSlots = $$slots.default != undefined ? true : false;
-
 	onMount(async () => {
 		isMounted = true;
 	});
@@ -151,7 +149,7 @@
 
 	let _BSCreate: BSCreate | undefined = undefined;
 	const handleBSOpen = async () => {
-		if (!$device.desktop && !hasSlots) {
+		if (!$device.desktop && !$$slots.default) {
 			_BSCreate = new BSCreate();
 			_BSCreate.open = true;
 			// _BSCreate.title = 'title';
@@ -220,7 +218,8 @@
 			</div>
 		{/if}
 	</div>
-	{#if open && !$device.desktop && hasSlots}
+
+	{#if open && !$device.desktop && $$slots.default}
 		<BottomSheet bind:open parentElement="body">
 			<slot />
 			{#if items.length > 0}

@@ -986,7 +986,11 @@
     <Content Include="src\lib\components\UITester.svelte" />
     <Content Include="src\lib\css\bootstrap.css" />
     <Content Include="src\lib\css\bootstrap_low.css" />
-    <Content Include="src\lib\css\ionic.css" />
+    <Content Include="src\lib\css\webapp-desktop-tablet.css" />
+    <Content Include="src\lib\css\webapp-desktop.css" />
+    <Content Include="src\lib\css\webapp-mobile-tablet.css" />
+    <Content Include="src\lib\css\webapp-mobile.css" />
+    <Content Include="src\lib\css\webapp-tablet.css" />
     <Content Include="src\lib\css\webapp.css" />
     <Content Include="src\lib\css\webapp_low.css" />
     <Content Include="src\lib\services\misc\window-stores\appearance\index.js" />

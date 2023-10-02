@@ -31,7 +31,7 @@ export class ModalInsert extends ModalInterface {
 			modalTitle: this.modalTitle ? this.modalTitle : undefined,
 			modalText: this.modalText ? this.modalText : undefined,
 			modalHTML: this.modalHTML ? this.modalHTML : undefined,
-			modalActionText: this.modalActionText ? this.modalActionText : undefined,
+			modalActionText: this.modalActionText ? this.modalActionText : undefined
 		};
 		return this._modalObj;
 	};
@@ -63,7 +63,7 @@ export class ModalCreate extends ModalInterface {
 			modalOnClose: this.modalOnClose ? this.modalOnClose : undefined,
 			modalOnSubmit: this.modalOnSubmit ? this.modalOnSubmit : undefined,
 			modalCloseOnSubmit: this.modalCloseOnSubmit ? this.modalCloseOnSubmit : false,
-			modalVersion: randomN,
+			modalVersion: randomN
 		};
 		modalHandler.update((value) => (value = this._modalObj));
 
@@ -105,7 +105,6 @@ export class BSCreate extends BSInterface {
 	_modalObj: any;
 	_origianlMI = { ...new BSInterface() };
 	create = async () => {
-		// debugger
 		const randomN = Math.floor(Math.random() * 10000);
 		this._modalObj = {
 			id: Math.floor(Math.random() * 10000),
@@ -117,21 +116,21 @@ export class BSCreate extends BSInterface {
 			selectedValue: this.selectedValue,
 			selectedItem: this.selectedItem,
 			onClose: this.onClose,
-			version: randomN,
+			version: randomN
 		};
 		BSHandler.update((value) => (value = this._modalObj));
 
-		// RESET ModalInterface values
-		const r = this._origianlMI;
-		this.id = r.id;
-		this.open = r.open;
-		this.title = r.title;
-		this.items = r.items;
-		this.itemsConstructor = r.itemsConstructor;
-		this.onSelect = r.onSelect;
-		this.selectedValue = r.selectedValue;
-		this.selectedItem = r.selectedItem;
-		this.onClose = r.onClose;
+		// // RESET ModalInterface values
+		// const r = this._origianlMI;
+		// this.id = r.id;
+		// this.open = r.open;
+		// this.title = r.title;
+		// this.items = r.items;
+		// this.itemsConstructor = r.itemsConstructor;
+		// this.onSelect = r.onSelect;
+		// this.selectedValue = r.selectedValue;
+		// this.selectedItem = r.selectedItem;
+		// this.onClose = r.onClose;
 	};
 
 	destroy = async () => {

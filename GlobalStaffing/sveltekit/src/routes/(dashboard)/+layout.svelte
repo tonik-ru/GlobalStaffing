@@ -12,17 +12,11 @@
 
 {#if $permissions.isLoggedIn}
 	<Header wide={false} />
-	<!-- <ion-content>
-		<ion-refresher slot="fixed" on:ionRefresh={() => console.log('asdsds')}>
-			<ion-refresher-content />
-		</ion-refresher> -->
-
 	<main class="{$page.data.wide ? 'mt-0 mb-0' : 'my-0 my-md-4'} flex-1 d-flex flex-column">
 		<div class="{$page.data.wide ? 'container-fluid p-0' : 'container'} mainContainer d-flex flex-column flex-1">
 			<slot />
 		</div>
 	</main>
-	<!-- </ion-content> -->
 {:else}
 	<div class="d-flex flex-column ai-c jc-c" style="height:100vh">
 		<img class="bbLogo mb-3" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt="logo" height="35" />

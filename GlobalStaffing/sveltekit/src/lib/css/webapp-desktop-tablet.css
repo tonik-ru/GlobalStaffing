@@ -1,0 +1,103 @@
+﻿/* ==========================================================================
+/* ==========================================================================
+/* ==========================================================================
+/* ==========================================================================
+/* ==========================================================================
+/* ==========================================================================
+/* ==========================================================================
+/* ==========================================================================
+/* ==========================================================================
+/* ==========================================================================
+/* ==========================================================================
+/* ==========================================================================
+   DESKTOP AND TABLETS ONLY
+   ==========================================================================
+   ==========================================================================
+   ==========================================================================
+   ==========================================================================
+   ==========================================================================
+   ==========================================================================
+   ==========================================================================
+   ==========================================================================
+   ==========================================================================
+   ==========================================================================
+   ========================================================================== */
+@media (min-width: 768px) {
+	.btn-default:hover {
+		background: var(--bg-default-hover);
+		color: var(--bg-default-hover-text);
+	}
+	/* DATA GRIDS */
+	.grid_regular table.tiny,
+	table.styled.tiny {
+		font-size: 13px;
+	}
+	.grid_regular table.tiny th,
+	table.styled.tiny th {
+		padding: 8px 5px;
+	}
+	.grid_regular table.tiny th:first-of-type,
+	table.styled.tiny th:first-of-type {
+		padding-left: 20px;
+	}
+	.grid_regular table.tiny th:last-of-type,
+	table.styled.tiny th:last-of-type {
+		padding-right: 20px;
+		width: 60px;
+	}
+	.grid_regular table.tiny.noAction th:first-of-type,
+	table.styled.tiny.noAction th:first-of-type {
+		padding-left: 5px;
+		width: auto;
+	}
+	.grid_regular table.tiny.noAction th:last-of-type,
+	table.styled.tiny.noAction th:last-of-type {
+		padding-right: 5px;
+		width: auto;
+	}
+	.grid_regular table.tiny tr td,
+	table.styled.tiny tr td {
+		padding: 8px 8px;
+		font-size: 13px;
+		line-height: 14px;
+	}
+	.grid_regular table.tiny tr td > input.form-control,
+	table.styled.tiny tr td > input.form-control {
+		font-size: 12px;
+		line-height: 12px;
+		padding: 7px;
+		height: 32px;
+	}
+	.grid_regular table.tiny tr td:first-of-type,
+	table.styled.tiny tr td:first-of-type {
+		padding-left: 20px;
+	}
+	.grid_regular table.tiny tr td:last-of-type,
+	table.styled.tiny tr td:last-of-type {
+		padding-right: 20px;
+	}
+	.grid_regular table.tiny.noAction tr td:first-of-type,
+	table.styled.tiny.noAction tr td:first-of-type {
+		padding-left: 5px;
+	}
+	.grid_regular table.tiny.noAction tr td:last-of-type,
+	table.styled.tiny.noAction tr td:last-of-type {
+		padding-right: 5px;
+	}
+
+	.grid_regular table.tiny.pl0 tr td:first-of-type,
+	table.tiny.pl0 tr td:first-of-type,
+	.grid_regular table.tiny.pl0 th:first-of-type,
+	table.tiny.pl0 th:first-of-type {
+		padding-left: 0;
+	}
+	.grid_regular table.tiny.pr0 tr td:last-of-type,
+	table.tiny.pr0 tr td:last-of-type,
+	.grid_regular table.tiny.pr0 th:last-of-type,
+	table.tiny.pr0 th:last-of-type {
+		padding-right: 0;
+	}
+}
+/* ==========================================================================
+   END DESKTOP AND TABLETS ONLY
+   ========================================================================== */

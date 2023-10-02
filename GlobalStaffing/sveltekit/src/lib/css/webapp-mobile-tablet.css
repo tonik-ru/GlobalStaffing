@@ -1,0 +1,63 @@
+﻿/* ==========================================================================
+   MOBILE AND TABLET ONLY
+   ========================================================================== */
+@media (max-width: 991px) {
+	:root {
+		--border-radius: 7px;
+
+		--shadow-ticket: 0 2px 10px -6px rgba(40, 77, 165, 0.3);
+		--shadow-normal: 0 3px 27px -6px rgba(4, 28, 72, 0.05);
+		--shadow-popup: 0 3px 20px -6px rgba(0, 0, 0, 0.1);
+		--shadow-ss: 0 4px 7px -2px -6px rgba(0, 0, 0, 0.09);
+		--shadow-ssl: 0 10px 14px -6px rgb(8 27 70 / 10%);
+		--shadow-s: 0px 2px 8px -5px rgba(7, 22, 64, 0.08);
+		--shadow-m: 0px 2px 19px -4px rgb(10 27 74 / 8%);
+		--shadow-l: 0px 2px 49px -5px rgba(7, 22, 64, 0.12);
+		--shadow-xl: 0px 2px 59px -5px rgb(7 22 64 / 29%);
+		--shadow-fly: 0 2px 6px -6px rgb(16 27 53 / 15%);
+		--shadow-menu: 0 14px 26px -6px rgba(11, 37, 76, 0.07);
+	}
+}
+
+/* ==========================================================================
+   MOBILE AND TABLET ONLY
+   ========================================================================== */
+@media (max-width: 991px) {
+	a,
+	button,
+	input,
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		user-select: none;
+	}
+	body.altStyle footer {
+		color: white;
+		font-weight: 600;
+		margin: 0;
+		padding: 0;
+	}
+	body.altStyle footer > span {
+		display: block;
+		width: 100%;
+		max-width: 400px;
+		text-align: center !important;
+		float: none;
+		clear: both;
+		margin: 5px auto;
+		font-size: 11px;
+	}
+
+	table tr.gridRow {
+		cursor: pointer;
+	}
+	table tr.gridRow.gridRowToggled td {
+		border-bottom: 1px solid transparent;
+	}
+}
+/* ==========================================================================
+   END MOBILE AND TABLET ONLY
+   ========================================================================== */

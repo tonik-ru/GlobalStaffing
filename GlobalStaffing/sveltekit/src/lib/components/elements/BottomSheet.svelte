@@ -66,6 +66,7 @@
 		}
 		await handleItemsConstructor();
 		if (!parentElement) parentElement = `#${id}`;
+		console.log(parentElement);
 		pane = new CupertinoPane(presentedPaneID, {
 			parentElement: !isHandler ? parentElement : undefined,
 			backdrop: true,
@@ -168,7 +169,8 @@
 
 <Portal target={document.body}>
 	<div {id} class="bbBottomSheet {className ? className : ''}">
-		{#if (isHandler && pane) || (!isHandler && open)}
+		{#if isHandler || (!isHandler && open)}
+			<!--isHandler && pane-->
 			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}">
 				<ion-content scroll-y="true">
 					<ion-drawer style="padding: 0 20px;">

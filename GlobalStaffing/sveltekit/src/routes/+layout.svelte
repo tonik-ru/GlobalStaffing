@@ -22,17 +22,6 @@
 	import AuthGlobal from '$lib/components/modals/AuthGlobal.svelte';
 	import BBALoader from '$lib/components/loaders/BBALoader.svelte';
 
-	// import { IonPage, setupIonicBase } from 'ionic-svelte';
-	// import '$lib/css/ionic.css';
-	// /*splitting https://github.com/Tommertom/svelte-ionic-app*/
-	// // import 'ionic-svelte/components/all';
-	// import 'ionic-svelte/components/ion-app';
-	// import 'ionic-svelte/components/ion-content';
-	// import 'ionic-svelte/components/ion-refresher';
-	// import 'ionic-svelte/components/ion-refresher-content';
-
-	// setupIonicBase();
-
 	const storage = new Storage();
 	let modalOpen = false,
 		appStarted = false,
@@ -165,7 +154,7 @@
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
 </svelte:head>
-<!-- <ion-app> -->
+
 {#if appStarted}
 	<HelloBar />
 	<BBALoader />
@@ -183,8 +172,6 @@
 {:else}
 	<LoginLoader />
 {/if}
-
-<!-- </ion-app> -->
 
 <style>
 	#bba {
