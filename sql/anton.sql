@@ -21,10 +21,12 @@ pb AS
 	SELECT a.id appId, SUM(td.fromAmount / POWER(CAST(10.0 AS DECIMAL(36,18)), et.decimals)) AS amountPending FROM dbo.vCustomerApp a
 	INNER JOIN wbt ON wbt.appID = a.id
 	INNER JOIN dbo.etherToken et ON et.coinCode=a.bankName AND et.network=a.network
-	INNER JOIN dbo.transactionDetails td ON td.fromWallet=a.bbWallet AND td.fromCoinCode=et.bbCoinCode AND td.blockNumber > wbt.lastBlockNumber
+	INNER JOIN dbo.transactionDetails td ON td.fromWallet=a.bbWallet AND td.fromCoinCode=et.bbCoinCode AND td.blockNumber > wbt.lastBlockNumber -- AND td.status = 2 --exclude this filter, because its not updated!
+	INNER JOIN dbo.transactions t ON t.id = td.transactionID
+	WHERE t.customerID = a.customerID
 	GROUP BY a.id
 )
-SELECT bankName AS CoinCode, SUM(blockchainBalance) AS BalanceRest, SUM(d.AmountPending) AS SumPending, poolId 
+SELECT bankName AS CoinCode, SUM(blockchainBalance) - SUM(d.AmountPending) AS BalanceRest, SUM(d.AmountPending) AS SumPending, poolId 
 FROM (SELECT a.bankName, wbt.blockchainBalance, ISNULL(pb.amountPending, 0.0) AS AmountPending, CASE WHEN a.providerId = 1 THEN 2 ELSE c.reserveID END AS poolId  FROM dbo.vCustomerApp a 
 INNER JOIN wbt ON wbt.appID = a.id
 INNER JOIN dbo.customer c ON c.id=a.customerID

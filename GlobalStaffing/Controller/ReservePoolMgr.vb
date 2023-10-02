@@ -79,7 +79,7 @@ Public Class ReservePoolMgr
     End Function
 
     Public Shared Async Function LoadBBMintedAmountRests() As Task(Of List(Of BBRest))
-        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetBBRestV2").ConfigureAwait(False)
+        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetBBRestV3").ConfigureAwait(False)
         Dim r = dt.Select().Select(Function(x) New BBRest(x)).ToList()
         Return r
     End Function
@@ -404,12 +404,22 @@ Public Class ReservePoolMgr
     '    End Using
     'End Function
 
+    Private Shared Function SingleTxSpendsAllBalance(coin As CryptoCoin) As Boolean
+        'do not use this feature for now
+        Return False
+
+        Return coin.isBtcBlockchain() OrElse
+            coin.isDogeBlockchain() OrElse
+            coin.isLtcBlockchain()
+    End Function
+
     'TODO: we need some explicit attribute for reserve rules that are exclusions
     'for example, we don't care how much of total USDT we minted for TRX network reserves
     Public Shared Async Function ReserveAvailable(poolId As Integer, coin As CryptoCoin, amountCoin As Decimal, sourceCoin As CryptoCoin, Optional customer As Customer = Nothing) As Task(Of eReserveAvailability)
         If IsWyrePool(poolId) Then Return False
 
         If coin.isEthBlockchain() AndAlso coin.CoinCode = "USDC" AndAlso amountCoin <= 500 Then Return eReserveAvailability.AvailableInSingleWallet
+        Dim coinSpendsAll = SingleTxSpendsAllBalance(coin)
 
         Dim network = GetReserveProviderNetwork(coin, customer)
         Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, network).ConfigureAwait(False)
@@ -422,7 +432,7 @@ Public Class ReservePoolMgr
 
         Dim poolWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower())
         Dim totalAvailableAmount = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum() - mintedAmountCoin
-        Dim maxAvailable = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Max()
+        Dim maxAvailable = poolWallets.Select(Function(x) If(coinSpendsAll AndAlso x.PendingBalance > 0, 0, x.Balance)).DefaultIfEmpty().Max()
         Dim biggestWallet = poolWallets.FirstOrDefault(Function(x) x.Balance = maxAvailable)
         Dim reserveRule = pool.ReserveRules.FirstOrDefault(Function(x) String.Compare(x.CoinCode, coin.CoinCode, True) = 0 AndAlso String.Compare(x.Network, coin.Network, True) = 0)
         Dim replenishmentAmount = If(reserveRule IsNot Nothing, reserveRule.TargetBalanceCoin, 0D)
@@ -461,6 +471,7 @@ Public Class ReservePoolMgr
         Dim collectedAmount As Decimal = 0
         If poolId = 2 Then Return New List(Of ReserveAmount)
         Dim coin = Await CryptoCoinService.Instance.ResolveCoinAsync(coinCode, network).ConfigureAwait(False)
+        Dim coinSpendsAll = SingleTxSpendsAllBalance(coin)
 
         Dim cache = CacheFactory.GetCache(CacheName)
         Using Await cache.UseLockAsync($"lockReserve-{poolId}", 10, 1000).ConfigureAwait(False)
@@ -485,7 +496,7 @@ Public Class ReservePoolMgr
             'this should be consolidation wallet, but lets make this more generic
             Dim w = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()) _
                 .Where(Function(x) walletReserve Is Nothing OrElse x.ID = walletReserve.WalletId) _
-                .Where(Function(x) x.Balance - getReserve(x.ID) >= amount) _
+                .Where(Function(x) If(coinSpendsAll AndAlso x.PendingBalance > 0, 0, x.Balance) - getReserve(x.ID) >= amount) _
                 .OrderByDescending(Function(x) x.ID = consolidationWallet.ID) _
                 .ThenByDescending(Function(x) x.Balance) _
                 .FirstOrDefault()

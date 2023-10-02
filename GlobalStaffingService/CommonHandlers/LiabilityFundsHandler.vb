@@ -15,8 +15,10 @@ Public Class LiabilityFundsHandler
     Private _wyreApiKeyService As Services.IWyreApiKeyService
     Private _cache As NamedCache
     Private _customerService As CustomerService
+    Private _ctService As ConsolidationTransactionService = ServiceFactory.GetConsolidationTransactionService()
 
     Private _binanceBalances As ExchangeService.ListBalancesResult
+    Private _pendingConsolidations As List(Of ConsolidationTransaction)
 
     Public Sub New()
         _wyreApiKeyService = Services.ServiceFactory.GetService(Of Services.IWyreApiKeyService)()
@@ -27,6 +29,8 @@ Public Class LiabilityFundsHandler
     Protected Overrides Async Function RunAsync() As Task
         Dim lastCheckDate = GetLatestLiabilityReportDate().Dt
         If lastCheckDate.AddSeconds(RUN_INTERVAL_SECONDS) > DateTime.Now Then Return
+
+        _pendingConsolidations = Await _ctService.GetPendingConsolidationTransactions()
 
         Dim pools = Await ReservePoolMgr.LoadAsync().ConfigureAwait(False)
         For Each p In pools
@@ -41,6 +45,11 @@ Public Class LiabilityFundsHandler
 
     Private Async Function ProcessPool(p As ReservePool) As Task
         If p.ID = 2 Then Return
+
+        If _pendingConsolidations.Any(Function(x) x.ReserveId = p.ID) Then
+            Logger.Log("LiabilityFundsHandler", $"Pool {p.ID} has pending consolidation transaction. Skipping")
+            Return
+        End If
 
         Dim bbRest = Await ReservePoolMgr.LoadBBMintedAmountRests()
         Dim coinLiabilities = New List(Of CoinLiability)()
