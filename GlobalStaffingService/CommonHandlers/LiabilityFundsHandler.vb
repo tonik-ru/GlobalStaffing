@@ -47,7 +47,7 @@ Public Class LiabilityFundsHandler
         If p.ID = 2 Then Return
 
         If _pendingConsolidations.Any(Function(x) x.ReserveId = p.ID) Then
-            Logger.Log("LiabilityFundsHandler", $"Pool {p.ID} has pending consolidation transaction. Skipping")
+            Logger.Info("LiabilityFundsHandler", $"Pool {p.ID} has pending consolidation transaction. Skipping")
             Return
         End If
 
