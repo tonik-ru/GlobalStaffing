@@ -172,7 +172,7 @@ if exists(select 1 from transactions where id = @id and  (
 begin
 	delete from customerAccountBalance where transactionID = @id
 	delete from reserveTransactions where parentTransactionID = @id
-	delete from cnsolidationTransaction where transactionid = @id
+	delete from consolidationTransaction where transactionid = @id
 	delete from transactions where id = @id
 end
 else
