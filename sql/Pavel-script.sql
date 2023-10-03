@@ -160,3 +160,21 @@ left join transactions t on d.transactionID = t.id
 where d.id = @id
 
 END
+GO
+ALTER proc [dbo].[spDeleteTransaction]
+@id int
+as
+if exists(select 1 from transactions where id = @id and  (
+		(createDate > getdate() and confirmStatus = 1)  --schedule
+		or confirmStatus = -1 --waiting approval
+		or (confirmStatus = 1 and createBy is null and fromAmount = -100) --auto forward transactions
+		))
+begin
+	delete from customerAccountBalance where transactionID = @id
+	delete from reserveTransactions where parentTransactionID = @id
+	delete from cnsolidationTransaction where transactionid = @id
+	delete from transactions where id = @id
+end
+else
+	RAISERROR (N'Transaction cannot be removed', 16, 1)
+GO
