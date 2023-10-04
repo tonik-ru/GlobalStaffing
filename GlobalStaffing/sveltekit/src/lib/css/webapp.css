@@ -19,6 +19,11 @@ body > form {
 	min-height: 100vh;
 }
 
+::selection {
+	background: rgb(87, 96, 197);
+	color: white;
+}
+
 body {
 	background: var(--body-bg);
 	font-size: 14px;

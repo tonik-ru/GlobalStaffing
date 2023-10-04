@@ -32,12 +32,7 @@
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { Button, SvgIcon } from '$lib/services/elements';
 	import { createEventDispatcher } from 'svelte';
-	import {
-		device,
-		scrollTo,
-		removeItemFromArray,
-		runA11yKeyup
-	} from '$lib/services/utilities/general';
+	import { device, scrollTo, removeItemFromArray, runA11yKeyup } from '$lib/services/utilities/general';
 	import { route } from '$lib/services/utilities/stores';
 	import { deleteParams, gotoAdvanced, getAllParams } from '$lib/services/utilities/urls';
 	import { page } from '$app/stores';
@@ -53,17 +48,7 @@
 	export let title: string = '',
 		text: string = '',
 		html: string = '', // BE CAREFUL HOW THIS IS USED, AVOID XSS
-		kind:
-			| 'crystal'
-			| 'full'
-			| 'page'
-			| 'message'
-			| 'warning'
-			| 'form'
-			| 'noaction'
-			| 'success'
-			| 'error'
-			| '' = '',
+		kind: 'crystal' | 'full' | 'page' | 'message' | 'warning' | 'form' | 'noaction' | 'success' | 'error' | '' = '',
 		actionKind: any = 'primary',
 		look: any = 'default',
 		postURL: string = '',
@@ -102,8 +87,7 @@
 		caller: string | undefined = undefined,
 		onMountURLParameter: tObject2 = undefined, // {key:value}
 		onDestroyURLParameter: tObject2 = undefined, // {key:null}
-		mobileNavBar =
-			kind == 'full' || kind == 'page' || (kind == 'crystal' && !$device.desktop) ? true : false,
+		mobileNavBar = kind == 'full' || kind == 'page' || (kind == 'crystal' && !$device.desktop) ? true : false,
 		mobileSubBarTitle = '',
 		mobileNavBarTitleSwap = false,
 		mobileBarTitle = '',
@@ -274,8 +258,7 @@
 		closeTriggered = true;
 		modals -= 1;
 		if (modals < 0) modals = 0;
-		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop))
-			fullscreenModals -= 1;
+		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals -= 1;
 		if (fullscreenModals < 0) fullscreenModals = 0;
 		$route.modalComponent.modals = modals;
 		$route.modalComponent.fullscreenModals = fullscreenModals;
@@ -431,9 +414,7 @@
 		handleBodyScroller();
 		setSize();
 	}
-	$: !fullSize && modalBox
-		? (modalHeight = modalHeight + parseInt(window.getComputedStyle(modalBox).paddingTop) * 2)
-		: undefined;
+	$: !fullSize && modalBox ? (modalHeight = modalHeight + parseInt(window.getComputedStyle(modalBox).paddingTop) * 2) : undefined;
 
 	const setSize = async () => {
 		if (!modalBox) return;
@@ -473,12 +454,7 @@
 	// esc key exit modal
 	const escKeyClose = async (e: any) => {
 		let activeElement: any = document.activeElement;
-		if (
-			e.key === 'Escape' &&
-			activeElement &&
-			activeElement.nodeName != 'INPUT' &&
-			!activeElement.classList.contains('bbContext')
-		) {
+		if (e.key === 'Escape' && activeElement && activeElement.nodeName != 'INPUT' && !activeElement.classList.contains('bbContext')) {
 			if (id === modalsArrayID[modalsArrayID.length - 1]) {
 				await close();
 			}
@@ -556,20 +532,10 @@
 				data-routify-scroll="lock"
 			>
 				{#if $device.desktop || (!$device.desktop && !fullSize)}
-					<div
-						class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}"
-						in:animateBG|global
-					/>
+					<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG|global />
 				{/if}
 				{#if allowTopClose && fullSize && $device.desktop}
-					<div
-						class="OBClose c-p"
-						style:top={topMargin ? topMargin + 'px' : undefined}
-						role="button"
-						tabindex="0"
-						on:keyup={handleKeyUp}
-						on:click={() => close(true)}
-					>
+					<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} role="button" tabindex="0" on:keyup={handleKeyUp} on:click={() => close(true)}>
 						<SvgIcon icon="close.svg" size={21} />
 						<span class="text-center db lh-1 my-2 text-muted t-6">esc</span>
 					</div>
@@ -585,8 +551,7 @@
 					class:full={fullSize}
 					class:mounted
 					class:fixed={!modalH_gt_windowH}
-					class:scrolling={modalHeight > $viewportSize.height ||
-						obContentHeight > $viewportSize.height}
+					class:scrolling={modalHeight > $viewportSize.height || obContentHeight > $viewportSize.height}
 					class:hasMB={mobileNavBar}
 					class:overflow-x-h={!$device.desktop}
 					style="width:100vw; max-width:{width}px;"
@@ -594,33 +559,20 @@
 					<div
 						in:animate|global
 						bind:this={refBox}
-						class="OBox d-flex {$device.desktop
-							? 'flex-row flex-wrap flex-dc'
-							: 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' &&
-						$device.desktop
+						class="OBox d-flex {$device.desktop ? 'flex-row flex-wrap flex-dc' : 'flex-column'} {!fullSize ? 'b-r shadow_l' : ''} {look == 'crystal' && $device.desktop
 							? 'bg-transparent'
 							: ''} w100 {componentClass}"
 						class:ai-c={$device.desktop && fullSize && centerAlign}
 						class:ai-stretch={!$device.desktop && fullSize}
-						style="{fullSize && $device.desktop
-							? !centerAlign
-								? `padding-top:8vh; max-width: ${width}px;`
-								: `max-width:${width}px;`
-							: undefined} {topMargin ? 'margin-top:' + topMargin + 'px' : ''}"
+						style="{fullSize && $device.desktop ? (!centerAlign ? `padding-top:8vh; max-width: ${width}px;` : `max-width:${width}px;`) : undefined} {topMargin ? 'margin-top:' + topMargin + 'px' : ''}"
 						bind:offsetWidth={modalWidth}
 						bind:offsetHeight={modalHeight}
 					>
 						<!-- OB TITLE AND ICON -->
 						{#if mobileNavBar && !$device.desktop}
-							<div
-								class="mobileNavBar bg-blur d-flex flex-row ai-c jc-between gap-1 p-f z10 top-0 w100"
-							>
+							<div class="mobileNavBar bg-blur d-flex flex-row ai-c jc-between gap-1 p-s z10 top-0 w100">
 								{#if mobileBarClose || mobileBarBack}
-									<div
-										class="m_n_b_bb d-flex ai-c jc-c"
-										on:keyup
-										on:click={handleMobileBarBackClose}
-									>
+									<div class="m_n_b_bb d-flex ai-c jc-c" on:keyup on:click={handleMobileBarBackClose}>
 										{#if mobileBarBack}
 											<SvgIcon icon="arrow-full-left" size={16} className="bba-primary" />
 										{:else if mobileBarClose}
@@ -658,13 +610,7 @@
 							</div>
 						{/if}
 						{#if title && !$$slots.subtitle && (($$props.mobileBarTitle !== '' && $device.mobile) || !$device.mobile)}
-							<div
-								class="OBTitle df w100 {titleClass}"
-								class:pt0={icon}
-								class:pb-0={fullSize}
-								class:flex-jc={widget}
-								class:jc-c={fullSize}
-							>
+							<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:pb-0={fullSize} class:flex-jc={widget} class:jc-c={fullSize}>
 								{#if widget}
 									<h4 class="mSleek_title text-center wrap">
 										{title}
@@ -716,11 +662,7 @@
 						<!-- OB FOOT -->
 						<div
 							in:animateContent|global
-							class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize
-								? 'gap-2'
-								: 'gap-1'} {fullSize && !$device.desktop
-								? 'mt-auto px-2 px-md-4 py-2 py-md-3'
-								: ''} {footClass}"
+							class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-md-4 py-2 py-md-3' : ''} {footClass}"
 							class:flex-dc={widget || fullSize}
 							class:mt-3={fullSize && $device.desktop && !hideContent}
 							class:bg-blur={fullSize && !$device.desktop}
@@ -734,32 +676,18 @@
 									text={actionText}
 									size="lg mbtn-xl"
 									disabled={disabledAction}
-									onClick={!postURL
-										? singleAction && message && !validate
-											? () => close(true)
-											: !validate && !postURL
-											? submit
-											: undefined
-										: undefined}
+									onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : !validate && !postURL ? submit : undefined) : undefined}
 									postURL={postURL || undefined}
 									postJSON={postJSON || undefined}
 									postData={postData || undefined}
-									validate={validate && typeof validate == 'boolean'
-										? 'bbModal' + randomN
-										: validate || undefined}
+									validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
 									on:submit={submit}
 								/>
 							{/if}
 
 							<!-- {#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate) && closeButtonText !== actionText)} -->
 							{#if ((closeButtonText !== actionText && !hidePrimaryButton) || hidePrimaryButton) && !hideCloseButton && ((!mobileBarClose && !mobileBarBack && !$device.desktop) || $device.desktop || (!$device.desktop && !fullSize)) && (!singleAction || (singleAction && hidePrimaryButton))}
-								<Button
-									kind="default"
-									className={widget || fullSize ? 'round' : ''}
-									size={widget || fullSize ? 'sm' : 'lg'}
-									text={closeButtonText}
-									onClick={() => close(true)}
-								/>
+								<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
 							{/if}
 						</div>
 					</div>
@@ -904,11 +832,7 @@
 		padding-bottom: 30px;
 	}
 
-	:global(
-			.OBoxWrapper.full .OBFoot button.btn-primary,
-			.OBoxWrapper.full .OBFoot button.btn-danger,
-			.OBoxWrapper.full .OBFoot button.btn-success
-		) {
+	:global(.OBoxWrapper.full .OBFoot button.btn-primary, .OBoxWrapper.full .OBFoot button.btn-danger, .OBoxWrapper.full .OBFoot button.btn-success) {
 		width: 100%;
 	}
 
@@ -975,11 +899,7 @@
 			box-shadow: var(--shadow-l);
 			border-radius: var(--border-radius);
 		}
-		:global(
-				.OBoxWrapper.full .OBFoot button.btn-primary,
-				.OBoxWrapper.full .OBFoot button.btn-danger,
-				.OBoxWrapper.full .OBFoot button.btn-success
-			) {
+		:global(.OBoxWrapper.full .OBFoot button.btn-primary, .OBoxWrapper.full .OBFoot button.btn-danger, .OBoxWrapper.full .OBFoot button.btn-success) {
 			max-width: 250px;
 		}
 		.OBoxWrapper.full {
@@ -993,9 +913,9 @@
 			height: 46px;
 		}
 
-		.hasMB .OBox {
+		/* .hasMB .OBox {
 			padding-top: 3rem !important;
-		}
+		} */
 		.mobileNavBar {
 			height: 3rem;
 			min-height: 3rem;
@@ -1009,10 +929,12 @@
 
 		.OBContent {
 			padding: 10px;
+			position: relative;
 		}
+		.OBoxWrapper.full,
 		.OBoxWrapper.full .OBox {
-			max-height: 100vh !important;
-			height: 100vh !important;
+			max-height: 100dvh !important;
+			height: 100dvh !important;
 		}
 		/* .OBoxWrapper.full .OBox::after { CAUSING ISSUES!
 			content: '';
@@ -1021,13 +943,25 @@
 			height: 50px;
 		} */
 
+		/* .OBoxWrapper.full .OBox > div {
+			flex: 1;
+			flex-shrink: 0;
+		} */
+
 		/* NEED THIS FOR MOBILE FULL SCREEN MODAL, DON'T REMOVE! */
 		.OBoxWrapper.full .OBContent,
 		.OBoxWrapper.hideOBContent {
 			padding-bottom: 100px !important;
 		}
+		/* .OBoxWrapper.full .OBox .OBContent {
+			flex: 100;
+			overflow-y: auto;
+			overflow-x: hidden;
+		} */
+
 		.OBoxWrapper.full .OBFoot {
-			position: fixed;
+			position: sticky;
+			z-index: 1000;
 			bottom: 0;
 		}
 	}

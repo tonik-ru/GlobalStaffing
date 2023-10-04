@@ -13,6 +13,8 @@
 	import Theme from '$lib/services/misc/themes';
 	import Storage from '$lib/services/utilities/storage';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
+	import { BSHandlerStore } from '$lib/components/modals/modalHandler';
+	import { onBSClose, onBSOpen } from '$lib/components/modals/BSHandler.svelte';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import topPageLoader from '$lib/components/loaders/topPageLoader';
 	import { getAllParams, gotoAdvanced } from '$lib/services/utilities/urls';
@@ -21,6 +23,9 @@
 	import ReloadPrompt from '../ReloadPrompt.svelte';
 	import AuthGlobal from '$lib/components/modals/AuthGlobal.svelte';
 	import BBALoader from '$lib/components/loaders/BBALoader.svelte';
+	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
+	// import { setupIonicBase } from 'ionic-svelte';
+	import { pulltorefresh } from '@operato/pull-to-refresh';
 
 	const storage = new Storage();
 	let modalOpen = false,
@@ -104,6 +109,7 @@
 			webName = themeSettings.themeName;
 		}
 		topPageLoader({ open: false });
+		updateStatusBarColor();
 	});
 
 	const updateRouteParams = async (params?) => {
@@ -111,6 +117,37 @@
 		$route.params = p;
 		return p;
 	};
+
+	let pull: any = undefined;
+
+	const pullManage = (node) => {
+		if ($device.desktop) return;
+		let exel = document.querySelector('ox-pulltorefresh-control');
+		if (exel) exel.remove();
+		pull = pulltorefresh({
+			container: document.querySelector('bba-content'),
+			scrollable: document.querySelector('bba-content'),
+			threshold: 200,
+			refresh: () => {
+				window.location.reload();
+			}
+		});
+	};
+
+	onBSClose(() => {
+		pullManage(null);
+	});
+	onBSOpen(() => {
+		pull();
+	});
+
+	// $: if ($BSHandlerStore.open) {
+	// 	if (pull) {
+	// 		pull();
+	// 	}
+	// } else {
+	// 	console.log('closed');
+	// }
 </script>
 
 <svelte:head>
@@ -160,7 +197,10 @@
 	<BBALoader />
 	<div id="bba" class="device_{deviceName} d-flex flex-column opacity-0">
 		<!-- <ReloadPrompt /> -->
-		<slot data-sveltekit-noscroll />
+
+		<bba-content class:d-flex={!$device.desktop} class:flex-column={!$device.desktop} use:pullManage scroll-y>
+			<slot data-sveltekit-noscroll />
+		</bba-content>
 
 		<ModalHandler bind:open={modalOpen} uniqueID={1} />
 		{#if !$device.desktop}

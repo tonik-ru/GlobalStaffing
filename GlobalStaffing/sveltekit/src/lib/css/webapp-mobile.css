@@ -31,9 +31,9 @@
 		touch-action: manipulation;
 	}
 	body {
-		min-height: 100vh;
+		/* min-height: 100vh;
 		overflow-y: scroll;
-		min-height: -webkit-fill-available;
+		min-height: -webkit-fill-available; */
 		font-size: 15px;
 	}
 	html.altStyle,

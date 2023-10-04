@@ -3,11 +3,16 @@ import { goto } from '$app/navigation';
 import { themeData } from './stores';
 import { get } from 'svelte/store';
 
-const locationHostname = typeof window === 'undefined' ? '' : isProduction && !isServerMode ? window.location.hostname : '';
-const locationDomain = locationHostname ? locationHostname.split('.').slice(-2).join('.') : '';
-const locationDomainAPI = 'https://api.' + locationDomain + '/v1';
+const _themeData = get(themeData);
+
+const locationDomain = typeof window === 'undefined' ? '' : isProduction && !isServerMode ? _themeData.domain.domain : '';
+const locationHostname = typeof window === 'undefined' ? '' : window.location.hostname;
+// const isNGROK = locationHostname.indexOf('ngrok') > -1;
+// const locationDomain = locationHostname ? locationHostname.split('.').slice(-2).join('.') : '';
+const locationDomainAPI = _themeData.domain.api + '/v1';
 
 export const LOCATION_API = isProduction && !isServerMode ? `${locationDomainAPI}` : isServerMode ? 'https://localhost:44339' : 'https://www.globaltest.com/v1';
+
 export const LOCALHOST = 'http://localhost:5555';
 export const LOCATION_ORIGIN = typeof location !== 'undefined' ? location.origin : '';
 

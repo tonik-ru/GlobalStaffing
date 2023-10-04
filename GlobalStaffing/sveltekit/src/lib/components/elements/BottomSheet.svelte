@@ -17,7 +17,7 @@
 
 <script lang="ts">
 	import { modals, bodyScroller } from './Modal.svelte';
-	import { createEventDispatcher, tick } from 'svelte';
+	import { createEventDispatcher, onDestroy, tick } from 'svelte';
 	import { CupertinoPane } from 'cupertino-pane';
 	import { BackdropModule, FitHeightModule } from 'cupertino-pane/dist/modules';
 	import { onMount } from 'svelte';
@@ -52,6 +52,10 @@
 
 	onMount(async () => {});
 
+	onDestroy(async () => {
+		dispatch('close');
+	});
+
 	const showPane = async () => {
 		presentedPaneID = `#${idBS}`;
 		destroyed = false;
@@ -59,14 +63,14 @@
 		if (!isHandler) {
 			await tick();
 		}
-		if (bodyScroller) {
-			body.classList.add('noScroll');
-			htmlTag.classList.add('noScroll');
-			document.addEventListener('touchmove', preventScrolling, false);
-		}
+		// if (bodyScroller) {
+		// 	body.classList.add('noScroll');
+		// 	htmlTag.classList.add('noScroll');
+		// 	document.addEventListener('touchmove', preventScrolling, false);
+		// }
 		await handleItemsConstructor();
 		if (!parentElement) parentElement = `#${id}`;
-		console.log(parentElement);
+
 		pane = new CupertinoPane(presentedPaneID, {
 			parentElement: !isHandler ? parentElement : undefined,
 			backdrop: true,
@@ -84,18 +88,26 @@
 				cardBorderRadius: 0
 			}
 		});
-		pane.on('onBackdropTap', () => destroyPane());
-		pane.on('onDidDismiss', () => destroyPane());
+		pane.on('onBackdropTap', () => {
+			destroyPane();
+			dispatch('close');
+		});
+		pane.on('onDidDismiss', () => {
+			destroyPane();
+			dispatch('close');
+		});
 		pane.updateScreenHeights();
 		await pane.calcFitHeight(true);
 		await pane.present({ animate: true });
 		isInitializing = false;
 		presentedArray.push(presentedPaneID);
+		dispatch('open');
 	};
 
 	$: if (open && !presentedArray.includes(presentedPaneID)) {
 		showPane();
 	} else if (!open) {
+		dispatch('close');
 		if (presentedArray.includes(presentedPaneID)) {
 			destroyPane();
 		}
@@ -106,7 +118,7 @@
 		destroyed = true;
 		await tick();
 		if (pane) {
-			await pane.destroy({ animate: true, destroyButton: true });
+			await pane.destroy({ animate: true, destroyButton: true, transition: { duration: 100 } });
 			if (!isHandler) {
 				setTimeout(() => {
 					let paneEl = document.querySelector(presentedPaneID);
@@ -119,12 +131,12 @@
 		presentedArray = presentedArray.filter(function (item) {
 			return item !== presentedPaneID;
 		});
-		dispatch('close');
-		if (!modals || (modals && bodyScroller)) {
-			body.classList.remove('noScroll');
-			htmlTag.classList.remove('noScroll');
-		}
-		document.removeEventListener('touchmove', preventScrolling, false);
+
+		// if (!modals || (modals && bodyScroller)) {
+		// 	body.classList.remove('noScroll');
+		// 	htmlTag.classList.remove('noScroll');
+		// }
+		// document.removeEventListener('touchmove', preventScrolling, false);
 	};
 
 	const handleItemSelect = (item: any) => {

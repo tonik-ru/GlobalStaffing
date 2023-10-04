@@ -594,7 +594,7 @@
 		height: 100%;
 		width: 100%;
 		z-index: 1;
-		position: absolute;
+		position: fixed;
 		overflow: hidden !important;
 	}
 

@@ -119,6 +119,56 @@ export const load = async ({ params }) => {
 		htmlTag.classList.add(...browserSupportClasses());
 	}
 
+	// const contentContainer = document.querySelector('bba-content') as HTMLElement;
+
+	// if (contentContainer) {
+	// 	let startY;
+
+	// 	// Track the starting position when touch starts
+	// 	contentContainer.addEventListener(
+	// 		'touchstart',
+	// 		function (e) {
+	// 			startY = e.touches[0].clientY;
+	// 		},
+	// 		{ passive: true }
+	// 	);
+
+	// 	// Handle touchmove on the content container
+	// 	contentContainer.addEventListener(
+	// 		'touchmove',
+	// 		function (e) {
+	// 			const currentY = e.touches[0].clientY;
+	// 			const deltaY = startY - currentY;
+	// 			const { scrollTop, scrollHeight, offsetHeight } = contentContainer;
+
+	// 			// At the top and trying to scroll up
+	// 			if (scrollTop === 0 && deltaY < 0) {
+	// 				e.preventDefault();
+	// 				return;
+	// 			}
+
+	// 			// At the bottom and trying to scroll down
+	// 			if (Math.round(scrollHeight - scrollTop) <= offsetHeight && deltaY > 0) {
+	// 				e.preventDefault();
+	// 				return;
+	// 			}
+
+	// 			// Otherwise, allow scrolling
+	// 			e.stopPropagation();
+	// 		},
+	// 		{ passive: false }
+	// 	);
+
+	// 	// Add touchmove listener to the body to prevent all scrolls
+	// 	document.body.addEventListener(
+	// 		'touchmove',
+	// 		(e) => {
+	// 			e.preventDefault();
+	// 		},
+	// 		{ passive: false }
+	// 	);
+	// }
+
 	// let webName = 'BBA Technology';
 	const tID = get(themeID);
 	// tID = $themeID;

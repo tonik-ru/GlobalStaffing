@@ -16,6 +16,7 @@
 	import { device } from '$lib/services/utilities/general';
 	import { BSCreate } from '../modals/modalHandler';
 	import { BottomSheet } from '$lib/services/elements';
+	import { onBSClose } from '../modals/BSHandler.svelte';
 
 	/* Element options */
 	export let items: (iContextItem | null)[] = [];
@@ -179,6 +180,10 @@
 	const handleClick = (event: tMouseEventH) => {
 		handleOpen(event.target);
 	};
+
+	onBSClose(() => {
+		handleClose();
+	});
 </script>
 
 <!-- in:fade={{ duration: 300 }} -->

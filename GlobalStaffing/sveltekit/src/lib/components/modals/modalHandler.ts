@@ -100,7 +100,7 @@ class BSInterface {
 	onClose?: any = undefined;
 	version?: any;
 }
-export const BSHandler = writable({ ...new BSInterface() });
+export const BSHandlerStore = writable({ ...new BSInterface() });
 export class BSCreate extends BSInterface {
 	_modalObj: any;
 	_origianlMI = { ...new BSInterface() };
@@ -118,7 +118,7 @@ export class BSCreate extends BSInterface {
 			onClose: this.onClose,
 			version: randomN
 		};
-		BSHandler.update((value) => (value = this._modalObj));
+		BSHandlerStore.update((value) => (value = this._modalObj));
 
 		// // RESET ModalInterface values
 		// const r = this._origianlMI;
@@ -134,11 +134,11 @@ export class BSCreate extends BSInterface {
 	};
 
 	destroy = async () => {
-		const _BSHandler = get(BSHandler);
+		const _BSHandler = get(BSHandlerStore);
 		_BSHandler.open = false;
-		BSHandler.update((value) => (value = _BSHandler));
+		BSHandlerStore.update((value) => (value = _BSHandler));
 	};
 }
 export const BSReset = async () => {
-	BSHandler.update((value) => (value = { ...new BSInterface() }));
+	BSHandlerStore.update((value) => (value = { ...new BSInterface() }));
 };

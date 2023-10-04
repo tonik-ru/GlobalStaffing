@@ -81,7 +81,7 @@
 				}
 
 				// detect Service Worker update available and wait for it to become installed
-				if (typeof _registration.addEventListener !== undefined) {
+				if (_registration && typeof _registration.addEventListener !== 'undefined') {
 					_registration.addEventListener('updatefound', () => {
 						if (_registration.installing) {
 							// wait until the new Service worker is actually installed (ready to take over)

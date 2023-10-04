@@ -31,6 +31,10 @@
 		overflow-y: overlay;
 	}
 
+	bba-content {
+		display: contents;
+	}
+
 	.das-s {
 		align-self: flex-start !important;
 	}
