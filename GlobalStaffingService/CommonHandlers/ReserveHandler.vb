@@ -212,9 +212,8 @@ Public Class ReserveHandler
     End Function
 
     Private Async Function ProcessConsolidationForRule(p As ReservePool, r As ReserveRule) As Task(Of List(Of WalletTransferRequest))
-        If r.Source = eReserveRuleSource.CustomerApp Then Return Await ProcessConsolidationForCustomerAppRule(p, r).ConfigureAwait(False)
-
         Dim transferReq = New List(Of WalletTransferRequest)()
+        If r.Source <> eReserveRuleSource.Blockchain Then Return transferReq
 
         'token may be nothing for CustomerApp source
         'and we can't have immediate tasks for such rules
@@ -278,7 +277,7 @@ Public Class ReserveHandler
                     .PoolId = p.ID,
                     .ReserveRuleId = r.Id,
                     .ConsolidationRuleId = rcr.Id,
-                    .DestinationProfileId = profile.ID,
+                    .DestinationProfileId = Nothing, 'we do not save DestinationProfileId, because actual transfer uses special profile on a different customer
                     .TransferReason = eTransferReason.ReserveTransferFromMaster,
                     .ToWallet = dstWallet
                 })
