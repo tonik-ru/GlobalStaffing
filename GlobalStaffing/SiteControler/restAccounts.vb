@@ -1252,10 +1252,10 @@ Public Class restAccounts
         Dim u = apiClient.GetCurrentUser().GetAwaiter().GetResult()
         Dim data = New SpritzAccountData With {.id = u.Id, .email = u.Email, .kycStatus = u.KycStatus.CognitoKycFlow.Status, .kycComplete = (u.KycStatus.CognitoKycFlow.Status = "complete"), .kycUrl = u.KycStatus.CognitoKycFlow.ShareableUrl}
 
+        app.providerSpritzData = data
         If data.kycComplete Then
             Dim dataStr = ObjectMapper.Stringify(data)
             app.ProviderData = dataStr
-            app.providerSpritzData = data
             SaveApp(app, 0, False, False, eAccountType.None, "")
         End If
 
