@@ -1389,7 +1389,8 @@ Public Class PendingTransactionHandler
                         Anonymous = eAnonymousType.None AndAlso
                         P.exchangeSplit <= 1 AndAlso
                         P.Type = eDestinationProfileType.Wallet AndAlso
-                        Not forceExchange Then
+                        Not forceExchange AndAlso
+                        T.fromNetwork.ToLower = T.Network.ToLower Then
 
                             Dim bal = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                             If bal < amount Then
@@ -1418,12 +1419,12 @@ Public Class PendingTransactionHandler
                             'simple SendAsync
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
                                 (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
-                                ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower AndAlso T.fromNetwork = T.Network)) AndAlso
-                            Anonymous = eAnonymousType.None AndAlso
-                            P.Type = eDestinationProfileType.Wallet AndAlso
-                            P.exchangeSplit <= 1 AndAlso
+                                ((T.fromCoinCode.ToLower = T.toCoinCode.ToLower AndAlso T.fromNetwork.ToLower = T.Network.ToLower) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower AndAlso T.fromNetwork.ToLower = T.Network.ToLower)) AndAlso
+                                Anonymous = eAnonymousType.None AndAlso
+                                P.Type = eDestinationProfileType.Wallet AndAlso
+                                P.exchangeSplit <= 1 AndAlso
                                 (Wto Is Nothing OrElse Wto.IsWalletSource)) AndAlso
-                            Not forceExchange Then
+                                Not forceExchange Then
 
                             If SessionBasket.TransactionCancelPending(T.id) Then
                                 cancelingReason = "cancelled by user"
