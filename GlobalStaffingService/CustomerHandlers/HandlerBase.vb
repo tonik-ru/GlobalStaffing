@@ -788,7 +788,11 @@ Public MustInherit Class HandlerBase
             If Anonymous = eAnonymousType.None Then
                 Anonymous = P.Anonymous
             End If
-            If T.type = eTransactionType.Refund Then
+            If T.type = eTransactionType.VendorAutoPay AndAlso
+            String.Equals(T.txID, "n/a", StringComparison.InvariantCultureIgnoreCase) AndAlso
+            T.toAddress = "Burn" Then
+                ret.Path = eTransactionPath.BBBurn
+            ElseIf T.type = eTransactionType.Refund Then
                 If String.Equals(T.txID, "n/a", StringComparison.InvariantCultureIgnoreCase) Then
                     ret.Path = eTransactionPath.FakeRefund
                 Else
@@ -807,20 +811,21 @@ Public MustInherit Class HandlerBase
                 Anonymous = eAnonymousType.None AndAlso
                 P.exchangeSplit <= 1 AndAlso
                 P.Type = eDestinationProfileType.Wallet AndAlso
-                Not forceExchange Then
+                Not forceExchange AndAlso
+                T.fromNetwork.ToLower = T.Network.ToLower Then
                 ret.Path = eTransactionPath.BBSameBaseCoin
             ElseIf (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
-                                ((T.fromCoinCode = T.toCoinCode AndAlso T.fromNetwork = T.Network) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower AndAlso T.fromNetwork = T.Network)) AndAlso
-                            Anonymous = eAnonymousType.None AndAlso
-                            P.Type = eDestinationProfileType.Wallet AndAlso
-                            P.exchangeSplit <= 1 AndAlso
-                                (Wto Is Nothing OrElse Wto.IsWalletSource)) AndAlso
-                            Not forceExchange Then
+                ((T.fromCoinCode.ToLower = T.toCoinCode.ToLower AndAlso T.fromNetwork.ToLower = T.Network.ToLower) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower AndAlso T.fromNetwork.ToLower = T.Network.ToLower)) AndAlso
+                Anonymous = eAnonymousType.None AndAlso
+                P.Type = eDestinationProfileType.Wallet AndAlso
+                P.exchangeSplit <= 1 AndAlso
+                (Wto Is Nothing OrElse Wto.IsWalletSource)) AndAlso
+                Not forceExchange Then
                 ret.Path = eTransactionPath.SameCoin
             ElseIf (Wfrom.typeID = eAccountType.Exchange OrElse
-                    Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
-                    (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
-                    T.type = eTransactionType.Transfer) Then
+                Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
+                (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
+                T.type = eTransactionType.Transfer) Then
                 If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
                     Anonymous <> eAnonymousType.Monero AndAlso T.exchangeTicketID = 0 Then
                     ret.Path = eTransactionPath.BBExchangedOnReserve

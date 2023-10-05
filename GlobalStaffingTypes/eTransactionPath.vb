@@ -9,4 +9,5 @@
     InvestingWithdrawal           ' from investing wallet to primary
     Refund                        ' refund made on blockchain
     FakeRefund                    ' virtual refund not executed actually on blockchain
+    BBBurn                        ' just burn bb coin
 End Enum

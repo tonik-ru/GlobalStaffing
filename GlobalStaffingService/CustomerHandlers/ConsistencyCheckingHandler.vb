@@ -233,6 +233,8 @@ Public Class ConsistencyCheckingHandler
                     Await CheckInvestingDeposit(T, path, trList, appList, DS).ConfigureAwait(False)
                 Case eTransactionPath.InvestingWithdrawal
                     Await CheckInvestingWithdrawal(T, path, trList, appList, DS).ConfigureAwait(False)
+                Case eTransactionPath.BBBurn
+                    Await CheckBBBurn(T, path, trList, appList, DS).ConfigureAwait(False)
             End Select
 
             'Dim fromCoin As CryptoCoin
@@ -386,6 +388,25 @@ Public Class ConsistencyCheckingHandler
                 Logger.Log("Check transaction id:" & T.id.ToString, ex)
             End If
         End Try
+    End Function
+
+    Private Async Function CheckBBBurn(T As Transaction, path As TransactionPath, trList As List(Of Transaction), appList As List(Of CustomerApp), DS As DataSet) As Task
+        Dim rows = DS.Tables("book").Select("opCode=2")
+        If rows.Length <> 1 Then Throw New Exception("Wrong burn task count: " & rows.Length.ToString)
+        Dim b = rows(0)
+        If b("coinCode").ToString.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong BB coin code in burn coin task: " & b("coinCode").ToString)
+        If b("address").ToString.EnsureHexPrefix.ToLower <> T.fromWalletBB.EnsureHexPrefix.ToLower Then Info(T, "Wrong address in burn coin task: " & b("address").ToString)
+        If b("amount") <> T.toAmount Then Info(T, "Wrong amount in burn coin task: " & b("amount").ToString)
+        If b("confirmStatus") <> 2 Then
+            Info(T, "Wrong status for burn coin task: " & b("confirmStatus").ToString)
+        End If
+        If String.IsNullOrEmpty(b("opTxID").ToString) Then Info(T, "TxID for burn task is empty")
+        Dim burn = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(b("opTxID").ToString, path.fromCoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+        If burn Is Nothing Then Throw New Exception("Burn transaction not found on blockchain: " & b("opTxID").ToString)
+        If burn.coinCode.ToLower <> b("coinCode").ToString.ToLower Then Info(T, "Wrong coin code in burn transaction: " & burn.coinCode)
+        If CDec(burn.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> b("amount") Then Info(T, "Wrong amount in burn transaction: " & (CDec(burn.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+        If burn.To.EnsureHexPrefix.ToLower <> T.fromWalletBB.EnsureHexPrefix.ToLower Then Info(T, "Wrong burning address: " & burn.To)
+
     End Function
 
     Public Shared Function IsSameAddress(source As String, destination_s As String) As Boolean
