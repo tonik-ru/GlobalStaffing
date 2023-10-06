@@ -111,6 +111,8 @@ Public Class restProfiles
             Dim withdrawApp As DataRow = Nothing
             Dim exchangeID As eExchangeType = eExchangeType.None
 
+            withdrawApp = SessionBasket.Apps.Select("id = " & P.withdrawAppID)(0)
+
             If P.withdrawAppID > 0 Then
                 If P.type = eDestinationProfileType.SpritzBill Then
                     If req.spritzInstitutionId <> "" Then
@@ -119,7 +121,6 @@ Public Class restProfiles
                         P.toAddress = acc.Id
                     End If
                 Else
-                    withdrawApp = SessionBasket.Apps.Select("id = " & P.withdrawAppID)(0)
                     exchangeID = withdrawApp("exchangeID")
                 End If
             End If
