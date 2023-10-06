@@ -22,6 +22,7 @@
 	import { BackdropModule, FitHeightModule } from 'cupertino-pane/dist/modules';
 	import { onMount } from 'svelte';
 	import Portal from 'svelte-portal';
+	import { page } from '$app/stores';
 
 	let randomN = Math.floor(Math.random() * 10000);
 
@@ -96,9 +97,10 @@
 			destroyPane();
 			dispatch('close');
 		});
+		pane.getPaneHeight();
 		pane.updateScreenHeights();
-		await pane.calcFitHeight(true);
 		await pane.present({ animate: true });
+		await pane.calcFitHeight(true);
 		isInitializing = false;
 		presentedArray.push(presentedPaneID);
 		dispatch('open');

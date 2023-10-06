@@ -195,15 +195,6 @@ enum eProfileTypes {
 	'5' = 'Wallet / Withdraw'
 }
 
-enum eDestinationProfileType {
-	Wallet = 1,
-	Exchange = 2,
-	BitPay = 4,
-	Wire = 5,
-	Withdraw = 55, // 55 used by UI only, server reads 5, (wire/withdrawal is very
-	BitRefill = 6
-}
-
 enum eSegment {
 	None = 0,
 	Vendor = 1,

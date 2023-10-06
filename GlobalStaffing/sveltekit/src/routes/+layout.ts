@@ -92,9 +92,6 @@ const initSentry = () => {
 type mobileView = 'page' | 'modal';
 
 export const load = async ({ params }) => {
-	const _domains = typeof process.env.DOMAINS === 'object' ? process.env.DOMAINS : ([] as tDomains);
-	domains.set(_domains);
-
 	storage.setCookie('appV', version);
 	const _route = get(route);
 	_route.isPublic = false;
@@ -118,81 +115,6 @@ export const load = async ({ params }) => {
 	if (htmlTag) {
 		htmlTag.classList.add(...browserSupportClasses());
 	}
-
-	// const contentContainer = document.querySelector('bba-content') as HTMLElement;
-
-	// if (contentContainer) {
-	// 	let startY;
-
-	// 	// Track the starting position when touch starts
-	// 	contentContainer.addEventListener(
-	// 		'touchstart',
-	// 		function (e) {
-	// 			startY = e.touches[0].clientY;
-	// 		},
-	// 		{ passive: true }
-	// 	);
-
-	// 	// Handle touchmove on the content container
-	// 	contentContainer.addEventListener(
-	// 		'touchmove',
-	// 		function (e) {
-	// 			const currentY = e.touches[0].clientY;
-	// 			const deltaY = startY - currentY;
-	// 			const { scrollTop, scrollHeight, offsetHeight } = contentContainer;
-
-	// 			// At the top and trying to scroll up
-	// 			if (scrollTop === 0 && deltaY < 0) {
-	// 				e.preventDefault();
-	// 				return;
-	// 			}
-
-	// 			// At the bottom and trying to scroll down
-	// 			if (Math.round(scrollHeight - scrollTop) <= offsetHeight && deltaY > 0) {
-	// 				e.preventDefault();
-	// 				return;
-	// 			}
-
-	// 			// Otherwise, allow scrolling
-	// 			e.stopPropagation();
-	// 		},
-	// 		{ passive: false }
-	// 	);
-
-	// 	// Add touchmove listener to the body to prevent all scrolls
-	// 	document.body.addEventListener(
-	// 		'touchmove',
-	// 		(e) => {
-	// 			e.preventDefault();
-	// 		},
-	// 		{ passive: false }
-	// 	);
-	// }
-
-	// let webName = 'BBA Technology';
-	const tID = get(themeID);
-	// tID = $themeID;
-	// const domains = JSON.parse(process.env.DOMAINS ?? '') as tDomains;
-	const themeSettings: Theme = new Theme(tID);
-	const _themeID = get(themeID);
-	const matchedTheme = _domains.find((i) => i.id === _themeID) ?? { id: 2, name: '', domain: '', api: '' };
-	const _themeName = matchedTheme.name ?? '';
-	const _themeDomain = matchedTheme.domain ?? '';
-	const _themeAPI = matchedTheme.api ?? '';
-	// webName = themeSettings.themeName;
-	themeData.update((value) => {
-		value.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
-		value.defaults.statusBarColor = themeSettings.statusBarColor;
-		value.domain.domain = _themeDomain;
-		value.domain.name = _themeName;
-		value.domain.id = _themeID;
-		value.domain.api = _themeAPI;
-		return value;
-	});
-	// $themeData.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
-	// $themeData.defaults.statusBarColor = themeSettings.statusBarColor;
-	updateStatusBarColor();
-	// await new Promise((resolve) => setTimeout(resolve, 1000));
 
 	await updateRouteParams(location.search);
 

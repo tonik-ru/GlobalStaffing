@@ -14,7 +14,7 @@
 		postJSON: string = '',
 		response: any = undefined,
 		kind: string = 'primary',
-		size: string = '',
+		size: string | number = '',
 		className: string = '',
 		successMessage: string = '',
 		icon: string = '',
@@ -200,12 +200,15 @@
 </script>
 
 <button
-	class="btn btn-{kind}{size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center' ? 'jc-between' : ''}"
+	class="btn btn-{kind}{typeof size === 'string' && size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center'
+		? 'jc-between'
+		: ''}"
 	class:disabled
 	data-tip={tip || undefined}
-	on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
-	on:click|preventDefault={postFunction}
-	on:click|preventDefault={clipboard != '' ? () => handleClipboard() : undefined}
+	on:click|preventDefault|stopPropagation={!validate ? onClick : handleValidateOnClick}
+	on:click|preventDefault|stopPropagation={postFunction}
+	on:click|preventDefault|stopPropagation={clipboard != '' ? () => handleClipboard() : undefined}
+	style={typeof size === 'number' && size ? 'height:' + size + 'px;min-height:' + size + 'px;max-height:' + size + 'px' : ''}
 	{...$$restProps}
 >
 	{#if (icon != '' || coinCode != '') && (iconAlign == 'left' || iconAlign == 'center' || iconOnly != undefined)}

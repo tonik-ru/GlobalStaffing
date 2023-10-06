@@ -1,4 +1,4 @@
-import { eActivityType, eExchangeProviderType } from '$lib/services/misc/types';
+import { eActivityType, eExchangeProviderType, eDestinationTypes } from '$lib/services/misc/types';
 type tAvailableNetworks = {
 	text: string;
 	value: string | number;
@@ -280,7 +280,7 @@ declare global {
 		id: number;
 		name: string;
 		description: string;
-		type: eDestinationProfileType;
+		type: eDestinationTypes;
 		segment: eSegment;
 		toAddress: string;
 		toCoinCode: string;

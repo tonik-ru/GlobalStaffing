@@ -946,7 +946,7 @@
 					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
 				{/if}
 				{#if !minimal}
-					<span style="overflow: hidden;flex: 1;white-space: pre-wrap;line-height: 1;">
+					<span style="overflow: hidden;flex: 1;white-space: pre-wrap;line-height: 1.2;">
 						{selectedItem[itemTextKey]}
 					</span>
 				{/if}

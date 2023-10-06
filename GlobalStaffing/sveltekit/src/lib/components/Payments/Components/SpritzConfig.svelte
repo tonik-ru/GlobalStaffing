@@ -3,19 +3,69 @@
 	import { eDestinationTypes, eProfileSegments } from '$lib/services/misc/types';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import RecipientInformation from '../RecipientInformation.svelte';
-	import { PaymentsInterface, NewProfile, Payments, SpritzApp } from '../services';
+	import { PaymentsInterface, NewProfile, Payments, SpritzApp, eSpritzUI } from '../services';
 	import SpritzAppDestination from './SpritzAppDestination.svelte';
 
 	let payments = new Payments();
-	export let NewRecipient: any;
+	export let NewRecipient: iAddress = {} as iAddress;
 </script>
 
 <!-- 
 <div class="col-12">
 	<Dropdown label="Spritz Application *" items={$PaymentsInterface.objects.spritzApps} itemsConstructor="text:_providerSpritzDataEmail,value:_providerSpritzDataID" />
 </div> -->
+{#if $SpritzApp.ui.step === eSpritzUI.CreateApp}
+	<div class="row g-4">
+		<div class="col-12">
+			<Input required label="Your Email Address *" bind:value={$SpritzApp.spritzConstructor.accountEmail} />
+		</div>
+	</div>
+{:else if $SpritzApp.ui.step === eSpritzUI.SelectApp || $SpritzApp.ui.step === eSpritzUI.SelectProfile}
+	<SpritzAppDestination bind:spritzData={$SpritzApp.spritzApps} {payments} />
+{:else if $SpritzApp.ui.step === eSpritzUI.SelectSpritzPayType}
+	{#if !$SpritzApp.ui.newBillAccount}
+		{#if $SpritzApp.spritzConstructor.billAccounts.length}
+			as
+		{:else}
+			No Existing Bill Accounts Found
+		{/if}
+	{:else}
+		<div class="row g-4">
+			<div class="col-12">
+				<Dropdown
+					label="Bill Type *"
+					placeholder="Select Bill Type"
+					items={$SpritzApp.spritzConstructor.billTypes}
+					bind:selectedValue={$SpritzApp.spritzConstructor.billTypeID}
+					bind:selectedValue2={$SpritzApp.spritzConstructor.billTypeName}
+					itemsConstructor="text:Value,value:ID,value2:Value"
+				/>
+			</div>
+			{#if $SpritzApp.spritzConstructor.billTypeName}
+				<div class="col-12">
+					<Input
+						required
+						label="Search For Your {$SpritzApp.spritzConstructor.billTypeName !== 'Unknown' ? $SpritzApp.spritzConstructor.billTypeName : ''} Provider *"
+						bind:value={$SpritzApp.spritzConstructor.searchPhrase}
+					/>
+				</div>
+			{/if}
 
-<SpritzAppDestination bind:spritzData={$PaymentsInterface.objects.spritzApps} {payments} />
+			{#if $SpritzApp.spritzConstructor.institutions.length}
+				<div class="col-12">
+					<Dropdown
+						required
+						label="Select Provider *"
+						placeholder="Select Provider"
+						items={$SpritzApp.spritzConstructor.institutions}
+						bind:selectedValue={$SpritzApp.spritzConstructor.institutiontID}
+						itemsConstructor="text:Value,value:ID"
+					/>
+				</div>
+			{/if}
+		</div>
+	{/if}
+{/if}
 
 <!-- {#if $NewProfile.segment == eProfileSegments.Bank}
 	<div class="col-12">

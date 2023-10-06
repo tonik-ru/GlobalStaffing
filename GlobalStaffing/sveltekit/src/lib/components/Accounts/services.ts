@@ -912,6 +912,17 @@ const saveApp = async (e: iApp) => {
 	return res;
 };
 
+export const deleteApp = async (e: iApp) => {
+	const _appData = e;
+	_appData.status = eStatus.Deleted;
+	const response = await fetch.POSTJSON('SaveApp', { data: _appData });
+	let res: iApp | undefined = undefined;
+	if (response.ok) {
+		res = (await response.json()) as iApp;
+	}
+	return res;
+};
+
 export const getForwardToAccounts = async (idToExclude?: number) => {
 	const _AccountsInterface = get(AccountsInterface);
 	const _accounts = get(accountsIncludingSub);

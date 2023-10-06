@@ -19,6 +19,14 @@ export class RecurringModals {
 		modal.create();
 	};
 
+	message = async (title: string, message?: string) => {
+		modal.modalType = 'empty';
+		modal.modalOpen = true;
+		modal.modalTitle = title;
+		modal.modalText = message ? message : '';
+		modal.create();
+	};
+
 	noRecipientsPermissions = async () => {
 		modal.modalType = 'error';
 		modal.modalOpen = true;

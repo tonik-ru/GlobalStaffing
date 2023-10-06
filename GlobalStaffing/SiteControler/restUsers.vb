@@ -50,18 +50,19 @@ Public Class restUsers
 
         If blockError Is Nothing AndAlso validationError Is Nothing Then
             Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
-            If attempts.Count > captchaAttempts OrElse req.captcha <> "" Then
-                If req.captcha = "" OrElse ReCaptchaClassGS.ValidateV3(SessionBasket.CurrentTheme("").recaptchaServer, req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
-                    Dim mes = BlockCheck(True, False, False, "", "", "")
-                    If mes = "" Then
-                        softError = New DataItem() With {.ID = 10, .Value = LabelMgr.GetText(LabelMgr.eType.Err, "loginCaptcha"), .Value3 = "badCaptcha"}
-                    Else
-                        blockError = New DataItem() With {.ID = "critical", .Value = mes}
+            If Not IsLocalAccess() Then
+                If attempts.Count > captchaAttempts OrElse req.captcha <> "" Then
+                    If req.captcha = "" OrElse ReCaptchaClassGS.ValidateV3(SessionBasket.CurrentTheme("").recaptchaServer, req.captcha) = False Then 'Request.Form("g-Recaptcha-Response")
+                        Dim mes = BlockCheck(True, False, False, "", "", "")
+                        If mes = "" Then
+                            softError = New DataItem() With {.ID = 10, .Value = LabelMgr.GetText(LabelMgr.eType.Err, "loginCaptcha"), .Value3 = "badCaptcha"}
+                        Else
+                            blockError = New DataItem() With {.ID = "critical", .Value = mes}
+                        End If
                     End If
                 End If
             End If
         End If
-
         If blockError Is Nothing AndAlso softError Is Nothing AndAlso validationError Is Nothing Then
             If String.IsNullOrWhiteSpace(req.passr) = False Then
                 'user resetting forgot password

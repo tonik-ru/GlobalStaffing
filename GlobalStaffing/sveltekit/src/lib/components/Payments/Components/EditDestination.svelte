@@ -37,7 +37,7 @@
 </script>
 
 {#if isMounted}
-	{#if recipientData.tag === 'spritz'}
+	{#if $PaymentsInterface.ui.isSpritz || recipientData.tag === 'spritz'}
 		<SpritzConfig bind:NewRecipient={recipientData} />
 	{:else if profileData.type === eDestinationTypes.Wallet}
 		<!-- CRYPTO WALLET -->

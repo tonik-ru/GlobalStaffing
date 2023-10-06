@@ -597,6 +597,13 @@ declare global {
 		minimalPaymentAmount: string;
 	}
 
+	type tNFTBalance = {
+		coinCode: string;
+		balance: number;
+		balanceFiat: number;
+		updateDate: Date;
+	};
+
 	interface iAccountNFT {
 		assets: Array<iAccountNFTAsset>;
 		name: string;
@@ -613,6 +620,8 @@ declare global {
 		pendingBalanceCheckDate: Date;
 		coinCode: string;
 		harvestList: Array<iNFTHarvestData>;
+
+		pendingBalances: Array<tNFTBalance>;
 
 		expand?: boolean; //ADDED BY SERVICES
 	}
@@ -668,7 +677,10 @@ declare global {
 		isBB: boolean;
 		status: eStatus;
 
+		forwardToGroupID: number;
+
 		subAccounts: Array<iAccountView3>;
+		isRemoveAllowed: boolean;
 		_ui_hidden?: boolean;
 	}
 

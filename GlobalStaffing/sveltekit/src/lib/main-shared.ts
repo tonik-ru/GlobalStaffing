@@ -1,15 +1,10 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import Data from '$lib/services/utilities/data';
 import { get } from 'svelte/store';
+import { resolveDomain } from '$lib/services/utilities/urls';
 import Storage from '$lib/services/utilities/storage';
 import _ from '$lib/services/utilities/languages';
-import {
-	sessionSettings,
-	escrow,
-	storeUpdate,
-	latestLoginStatus,
-	pendingInvoices
-} from '$lib/services/utilities/stores';
+import { sessionSettings, escrow, storeUpdate, latestLoginStatus, pendingInvoices } from '$lib/services/utilities/stores';
 import { refreshToken, startSessionExpireCountdown, getToken } from '$lib/services/utilities/fetch';
 import { clearSession, userLogoff } from '$lib/components/Login/services';
 import { isProduction } from '$lib/services/utilities/general';
@@ -19,17 +14,9 @@ const storage = new Storage();
 const _data = new Data();
 let autoLogoff: boolean | 'expired' = false;
 
-export const getSessionSettings = async (
-	payload?: Partial<iGetSessionSettingsPayload>
-): Promise<iSessionSettingsResult | undefined> => {
-	const requestObj: Partial<iGetSessionSettingsPayload> = payload
-		? payload
-		: { approvals: true, notifications: true };
-	if (
-		requestObj &&
-		Object.keys(requestObj).length === 0 &&
-		Object.getPrototypeOf(requestObj) === Object.prototype
-	) {
+export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPayload>): Promise<iSessionSettingsResult | undefined> => {
+	const requestObj: Partial<iGetSessionSettingsPayload> = payload ? payload : { approvals: true, notifications: true };
+	if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
 		// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT
 		clearInterval(refreshTmr);
 		await userLogoff({ auto: false, refresh: true, force: true });
@@ -60,11 +47,7 @@ export const getSessionSettings = async (
 			let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 			if (resultInMinutes < 3 && resultInMinutes > 0) {
 				await refreshToken();
-			} else if (
-				resultInMinutes < 0 &&
-				!location.pathname.toLowerCase().startsWith('/login') &&
-				!location.pathname.toLowerCase().startsWith('/register')
-			) {
+			} else if (resultInMinutes < 0 && !location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 				tokenDate = new Date(set.tokenDt).getTime();
 				resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 				if (resultInMinutes < 0) {
@@ -76,10 +59,7 @@ export const getSessionSettings = async (
 			}
 		} else {
 			clearInterval(refreshTmr);
-			if (
-				!location.pathname.toLowerCase().startsWith('/login') &&
-				!location.pathname.toLowerCase().startsWith('/register')
-			) {
+			if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 				userLogoff({ auto: autoLogoff });
 			}
 		}
@@ -131,10 +111,7 @@ export const handleInit = async () => {
 	}
 
 	// HANDLE LANGUAGES
-	const storeddictDt =
-		storage.get('dictDt') && storage.get('dictDt') != null && storage.get('dictDt') != 'undefined'
-			? storage.get('dictDt')
-			: undefined;
+	const storeddictDt = storage.get('dictDt') && storage.get('dictDt') != null && storage.get('dictDt') != 'undefined' ? storage.get('dictDt') : undefined;
 	if (settings && settings.dictDt && storeddictDt && settings.dictDt == storeddictDt) {
 		// console.log("dates match")
 		await _.LoadLanguage(false);
@@ -146,20 +123,13 @@ export const handleInit = async () => {
 		await _.LoadLanguage(true);
 	}
 
-	if (
-		settings &&
-		settings.tokenDt &&
-		!settings.tokenDt.startsWith('000') &&
-		!location.pathname.toLowerCase().startsWith('/login') &&
-		!location.pathname.toLowerCase().startsWith('/register')
-	) {
+	if (settings && settings.tokenDt && !settings.tokenDt.startsWith('000') && !location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
 		startSessionExpireCountdown(); //will start a countdown of 20 minutes and expire session if met, any api fetch will reset timer unless it's sessionsettings or refreshtoken
 	}
 	// 30sec REFRESH  AVAILABLE BALANCES // SESSIONSETTINGS AND SID TOKEN REFRESH THAT KEEPS SESSION ALIVE
 
 	const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-	const repeat = (ms: number, func: VoidFunction) =>
-		new Promise((r) => ((refreshTmr = setInterval(func, ms)), wait(ms).then(r)));
+	const repeat = (ms: number, func: VoidFunction) => new Promise((r) => ((refreshTmr = setInterval(func, ms)), wait(ms).then(r)));
 
 	const startSessionUpdate = () => {
 		repeat(30 * 1000, () => {

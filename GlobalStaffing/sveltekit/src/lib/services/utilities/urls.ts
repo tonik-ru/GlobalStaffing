@@ -1,16 +1,48 @@
 import { isProduction, isServerMode } from '$lib/services/utilities/general';
 import { goto } from '$app/navigation';
-import { themeData } from './stores';
+import { themeData, themeID, domains } from './stores';
+import Theme from '../misc/themes';
+import { updateStatusBarColor } from '../misc/statusBarColor';
 import { get } from 'svelte/store';
 
-const _themeData = get(themeData);
+export const resolveDomain = async () => {
+	let _domainsStore = get(domains);
+	let _domains = [] as tDomains;
+	if (!_domainsStore.length) {
+		_domains = typeof process.env.DOMAINS === 'object' ? process.env.DOMAINS : ([] as tDomains);
+		domains.set(_domains);
+	}
 
+	const tID = get(themeID);
+	const themeSettings: Theme = new Theme(tID);
+	const _themeID = get(themeID);
+	const locationOrigin = typeof window === 'undefined' ? '' : window.location.origin;
+	const matchedDomain = _domains.find((i) => i.domain === locationOrigin) ?? { id: 2, name: '', domain: '', api: '' };
+	const _themeName = matchedDomain.name ?? '';
+	const _themeDomain = matchedDomain.domain ?? '';
+	const _themeAPI = matchedDomain.api ?? '';
+	// webName = themeSettings.themeName;
+
+	themeData.update((value) => {
+		value.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
+		value.defaults.statusBarColor = themeSettings.statusBarColor;
+		value.domain.domain = _themeDomain;
+		value.domain.name = _themeName;
+		value.domain.id = _themeID;
+		value.domain.api = _themeAPI;
+		return value;
+	});
+	updateStatusBarColor();
+};
+
+resolveDomain();
+
+const _themeData = get(themeData);
 const locationDomain = typeof window === 'undefined' ? '' : isProduction && !isServerMode ? _themeData.domain.domain : '';
 const locationHostname = typeof window === 'undefined' ? '' : window.location.hostname;
 // const isNGROK = locationHostname.indexOf('ngrok') > -1;
 // const locationDomain = locationHostname ? locationHostname.split('.').slice(-2).join('.') : '';
 const locationDomainAPI = _themeData.domain.api + '/v1';
-
 export const LOCATION_API = isProduction && !isServerMode ? `${locationDomainAPI}` : isServerMode ? 'https://localhost:44339' : 'https://www.globaltest.com/v1';
 
 export const LOCALHOST = 'http://localhost:5555';

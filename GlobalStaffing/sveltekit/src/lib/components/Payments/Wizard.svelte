@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { SvgIcon, Modal, ToggleButton, Button, ModalHandler, AuthCheck, StepsBar } from '$lib/services/elements';
-	import { Payments, PaymentsInterface } from './services';
+	import { Payments, PaymentsInterface, SpritzApp, eSpritzUI } from './services';
 	import { fly, fade } from 'svelte/transition';
 	import Transfer from './Transfer.svelte';
 	import Pay from './Pay.svelte';
@@ -249,6 +249,30 @@
 										Edit Recipient
 									{:else if $PaymentsInterface.ui.enterDynamicWalletAddress}
 										Enter Wallet Address
+									{:else if $PaymentsInterface.ui.isSpritz && $SpritzApp.ui.step === eSpritzUI.SelectSpritzPayType}
+										<ToggleButton
+											nav
+											className="AlignCenter"
+											iconPosition="left"
+											iconSize={18}
+											forceInitialRun
+											items={[
+												{
+													text: 'New Bill',
+													value: true,
+													icon: 'add-plus',
+													title: 'New Bill'
+												},
+												{
+													text: 'Existing Bill',
+													value: false,
+													icon: 'search-find',
+													title: 'Existing Bill'
+												}
+											]}
+											bind:selectedValue={$SpritzApp.ui.newBillAccount}
+											on:select={() => (!$SpritzApp.ui.newBillAccount ? payments.getSpritzBillAccounts($SpritzApp.id) : undefined)}
+										/>
 									{:else}
 										Select Payment Destination
 									{/if}

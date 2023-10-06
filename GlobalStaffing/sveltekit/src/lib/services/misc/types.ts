@@ -86,8 +86,11 @@ export enum eDestinationTypes {
 	Exchange = 2,
 	BitPay = 4,
 	Wire = 5,
-	Withdraw = 55, // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes) - SWITCHED to 5 when sent to server
-	BitRefill = 6
+	Withdraw = 55, // 55 used by UI only, server reads 5, (wire/withdrawal is very
+	BitRefill = 6,
+	SpritzBill = 7,
+	SpritzBank = 8,
+	SpritzCard = 9
 }
 
 export enum eProfileSegments {

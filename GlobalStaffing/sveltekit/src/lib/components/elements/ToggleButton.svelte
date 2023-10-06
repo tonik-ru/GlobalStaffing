@@ -17,8 +17,8 @@
 		items: any = [], // text, value, onClick
 		required = false,
 		disabled = false,
-		selectedValue: string | number | undefined = undefined,
-		selectedValue2: string | number | undefined = undefined,
+		selectedValue: string | number | boolean | undefined = undefined,
+		selectedValue2: string | number | boolean | undefined = undefined,
 		multiple = false,
 		maxSelect = 999,
 		valueToArray = false,
@@ -71,8 +71,8 @@
 		hasValue2 = itemsConstructor && itemsConstructor.indexOf('value2') > -1,
 		showNavSelected = true,
 		userInteraction = false,
-		prevValue: string | number | undefined,
-		prevValue2: string | number | undefined,
+		prevValue: string | number | boolean | undefined,
+		prevValue2: string | number | boolean | undefined,
 		prevMultiple = false,
 		originalDataSelectedValue: string | number | undefined = undefined,
 		preselected: string | number | undefined = undefined,
@@ -172,7 +172,7 @@
 		items = items;
 	};
 
-	const navBGSet = (selValue?: number | string | undefined) => {
+	const navBGSet = (selValue?: number | string | boolean | undefined) => {
 		if (!nav) return;
 
 		if (selValue == undefined || selValue === '' || (selValue as number) < 0) {
@@ -226,7 +226,7 @@
 		return equals;
 	};
 
-	const handleValueArray = (value: number | string | undefined, value2: number | string | undefined = undefined, initial: boolean = false) => {
+	const handleValueArray = (value: number | string | boolean | undefined, value2: number | string | boolean | undefined = undefined, initial: boolean = false) => {
 		let valueExists = false;
 		let value2Exists = false;
 		let index: number = selectedValueArray.indexOf(value);
@@ -464,7 +464,7 @@
 
 	// $: console.log(selectedValue);
 
-	let lastSelectDispactValue: string | number | undefined = undefined;
+	let lastSelectDispactValue: string | number | boolean | undefined = undefined;
 	const dispatchSelect = () => {
 		// console.log(selectedValue, lastSelectDispactValue);
 		if (selectedValue === lastSelectDispactValue || (disabled && !forceInitialRunIfDisabled)) return;

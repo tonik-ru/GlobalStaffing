@@ -5,7 +5,7 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import AmountScreen from './AmountScreen.svelte';
 	import Estimates from './Estimates.svelte';
-	import { NewRecipient, NewProfile } from './services';
+	import { NewRecipient, NewProfile, SpritzApp, eSpritzUI } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import RecipientInformation from './RecipientInformation.svelte';
 	import { runA11yKeyup } from '$lib/services/utilities/general';
@@ -15,6 +15,8 @@
 	import TransactionSuccessMessage from './Components/TransactionSuccessMessage.svelte';
 	import Destination from './Components/Destination.svelte';
 	import EditDestination from './Components/EditDestination.svelte';
+	import SpritzConfig from './Components/SpritzConfig.svelte';
+	import SpritzAppDestination from './Components/SpritzAppDestination.svelte';
 
 	export let payments: any = [];
 	export let startingSourceID: number = 0;
@@ -141,93 +143,107 @@
 					<RecipientInformation bind:NewRecipient={$NewRecipient} bind:payments />
 				{:else if !$PaymentsInterface.ui.wizardSkipSteps.includes(2)}
 					<div class="col-12">
-						{#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination}
-							<!-- NEW PROFILE AND EDIT PROFILE-->
-							<div id="profileEdit" class="row g-3">
-								{#if !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.ignoreRecipient && $PaymentsInterface.recipient?.data?.recipients?.length && $PaymentsInterface.recipient?.data?.recipients[0]?.tag !== 'spritz'}
-									<div class="col-12">
-										<ToggleButton
-											size="lg"
-											required
-											preselectItem={true}
-											className="mb-2"
-											items={[
-												{ text: 'Crypto Wallet', value: eDestinationTypes.Wallet },
-												{ text: 'Wire Transfer', value: eDestinationTypes.Wire }
-												// { text: 'Bank Withdrawal', value: eDestinationTypes.Withdraw }
-												// { text: 'Bitpay', value: eDestinationTypes.BitPay, disabled: true }
-											]}
-											bind:selectedValue={$NewProfile.type}
-											on:select={() => payments.initCreateNewDestination()}
-										/>
-									</div>
-								{/if}
-
+						{#if $PaymentsInterface.ui.isSpritz}
+							{#if $SpritzApp.ui.step === eSpritzUI.SelectApp}
 								<EditDestination bind:profile={$NewProfile} bind:NewRecipient={$NewRecipient} />
+							{:else if $SpritzApp.ui.step === eSpritzUI.SelectProfile}
+								<SpritzAppDestination bind:spritzData={$SpritzApp.spritzApps} {payments} type="profile" />
+							{:else}
+								<SpritzConfig />
+							{/if}
+						{:else}
+							{#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination}
+								<!-- NEW PROFILE AND EDIT PROFILE-->
+								<div id="profileEdit" class="row g-3">
+									{#if !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.ignoreRecipient && $PaymentsInterface.recipient?.data?.recipients?.length && $PaymentsInterface.recipient?.data?.recipients[0]?.tag !== 'spritz'}
+										<div class="col-12">
+											<ToggleButton
+												size="lg"
+												required
+												preselectItem={true}
+												className="mb-2"
+												items={[
+													{ text: 'Crypto Wallet', value: eDestinationTypes.Wallet },
+													{ text: 'Wire Transfer', value: eDestinationTypes.Wire }
+													// { text: 'Bank Withdrawal', value: eDestinationTypes.Withdraw }
+													// { text: 'Bitpay', value: eDestinationTypes.BitPay, disabled: true }
+												]}
+												bind:selectedValue={$NewProfile.type}
+												on:select={() => payments.initCreateNewDestination()}
+											/>
+										</div>
+									{/if}
 
-								{#if !$PaymentsInterface.ui.ignoreRecipient && $NewProfile.type !== eDestinationTypes.Withdraw && $PaymentsInterface.recipient?.data?.recipients?.length && $PaymentsInterface.recipient?.data?.recipients[0]?.tag !== 'spritz'}
-									<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
-										<div class="row g-3">
-											<div class="col-12">
-												<Input label="Description" tip="Optional description information for your own bookkeeping, which will be visible on transaction detail." bind:value={$NewProfile.description} />
-											</div>
-											{#if $NewProfile.type == eDestinationTypes.Wire && $PaymentsInterface.objects.wireApps.length == 1}
+									<EditDestination bind:profile={$NewProfile} bind:NewRecipient={$NewRecipient} />
+
+									{#if !$PaymentsInterface.ui.ignoreRecipient && $NewProfile.type !== eDestinationTypes.Withdraw && $PaymentsInterface.recipient?.data?.recipients?.length && $PaymentsInterface.recipient?.data?.recipients[0]?.tag !== 'spritz'}
+										<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
+											<div class="row g-3">
 												<div class="col-12">
-													<Label text="API Connector" className="m0" />
-													<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>
-													<Dropdown
-														placeholder="Select App"
-														preselectItem
-														items={$PaymentsInterface.objects.wireApps}
-														itemsConstructor="text:name,value:id"
-														bind:selectedValue={$PaymentsInterface.objects.withdrawAppID}
+													<Input
+														label="Description"
+														tip="Optional description information for your own bookkeeping, which will be visible on transaction detail."
+														bind:value={$NewProfile.description}
 													/>
 												</div>
+												{#if $NewProfile.type == eDestinationTypes.Wire && $PaymentsInterface.objects.wireApps.length == 1}
+													<div class="col-12">
+														<Label text="API Connector" className="m0" />
+														<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>
+														<Dropdown
+															placeholder="Select App"
+															preselectItem
+															items={$PaymentsInterface.objects.wireApps}
+															itemsConstructor="text:name,value:id"
+															bind:selectedValue={$PaymentsInterface.objects.withdrawAppID}
+														/>
+													</div>
+												{/if}
+											</div>
+										</SectionReveal>
+									{/if}
+								</div>
+							{:else if $PaymentsInterface.ui.selectDestination}
+								<Label text="Recipient's payment destinations" />
+								{#if $PaymentsInterface.recipient.data && Array.isArray($PaymentsInterface.recipient.data.recipients)}
+									<TicketsGroup
+										required={$PaymentsInterface.recipient.data.recipients[0].profiles?.length > 1}
+										group={String($PaymentsInterface.recipient.id)}
+										bind:value={$PaymentsInterface.profile.id}
+										className="d-flex flex-column gap-2 ns"
+										on:select={() => payments.navigate(true)}
+									>
+										{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
+											{#if profile.type !== eDestinationTypes.Withdraw && profile.segment !== eProfileSegments.Bank}
+												<Destination
+													selectable
+													bind:recipient={$PaymentsInterface.recipient.data.recipients[0]}
+													bind:profile
+													bind:selectedProfileID={$PaymentsInterface.profile.id}
+													editProfileFunction={() => payments.wizardEditProfile(profile.id)}
+													removeProfileFunction={() => payments.wizardRemoveProfile(profile)}
+												/>
 											{/if}
-										</div>
-									</SectionReveal>
+										{/each}
+									</TicketsGroup>
 								{/if}
-							</div>
-						{:else if $PaymentsInterface.ui.selectDestination}
-							<Label text="Recipient's payment destinations" />
-							{#if $PaymentsInterface.recipient.data && Array.isArray($PaymentsInterface.recipient.data.recipients)}
-								<TicketsGroup
-									required={$PaymentsInterface.recipient.data.recipients[0].profiles?.length > 1}
-									group={String($PaymentsInterface.recipient.id)}
-									bind:value={$PaymentsInterface.profile.id}
-									className="d-flex flex-column gap-2 ns"
-									on:select={() => payments.navigate(true)}
-								>
-									{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
-										{#if profile.type !== eDestinationTypes.Withdraw && profile.segment !== eProfileSegments.Bank}
-											<Destination
-												selectable
-												bind:recipient={$PaymentsInterface.recipient.data.recipients[0]}
-												bind:profile
-												bind:selectedProfileID={$PaymentsInterface.profile.id}
-												editProfileFunction={() => payments.wizardEditProfile(profile.id)}
-												removeProfileFunction={() => payments.wizardRemoveProfile(profile)}
-											/>
-										{/if}
-									{/each}
-								</TicketsGroup>
+							{:else if $PaymentsInterface.ui.enterDynamicWalletAddress}
+								<Input label="Wallet Address *" required clearValueOnDisable bind:value={$PaymentsInterface.ui.dynamicWalletAddress} />
 							{/if}
-						{:else if $PaymentsInterface.ui.enterDynamicWalletAddress}
-							<Input label="Wallet Address *" required clearValueOnDisable bind:value={$PaymentsInterface.ui.dynamicWalletAddress} />
-						{/if}
 
-						{#if !$PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.enterDynamicWalletAddress}
-							<Button
-								text={$PaymentsInterface.ui.newProfile ? 'Select Existing Destintation' : 'Add Another Destination'}
-								kind="default"
-								icon={$PaymentsInterface.ui.newProfile ? 'arrow-left' : 'add-plus'}
-								iconSize={20}
-								className="w100 mt-3"
-								size="xl"
-								onClick={() => {
-									payments.addAnotherDestination();
-								}}
-							/>
+							{#if !$PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.enterDynamicWalletAddress}
+								<Button
+									text={$PaymentsInterface.ui.newProfile ? 'Select Existing Destintation' : 'Add Another Destination'}
+									kind="default"
+									icon={$PaymentsInterface.ui.newProfile ? 'arrow-left' : 'add-plus'}
+									iconSize={20}
+									className="w100 mt-3"
+									size="xl"
+									onClick={() => {
+										payments.addAnotherDestination();
+									}}
+								/>
+							{/if}
 						{/if}
 					</div>
 				{/if}

@@ -43,8 +43,8 @@ body.mounted {
 html.noScroll,
 body.noScroll {
 	overflow: hidden !important;
-	touch-action: none;
-	-ms-touch-action: none;
+	/* touch-action: none;
+	-ms-touch-action: none; */
 }
 
 :root {

@@ -477,3 +477,15 @@ export const runA11yKeyup = (e: any, fn: any, funcParam?: any) => {
 		return fn(funcParam || funcParam == 0 ? funcParam : null);
 	}
 };
+
+export const windowOpen = (url: string, target?: '_blank' | '_new', tabName?: string) => {
+	if (!WINDOW) return;
+	const w = WINDOW.open(url, target ?? '_blank');
+	if (typeof w == 'object' && tabName) {
+		setTimeout(function () {
+			if (w && w.document) {
+				w.document.title = tabName;
+			}
+		}, 30);
+	}
+};
