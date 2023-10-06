@@ -344,7 +344,7 @@ Public Class NftFeeHandler
                                 Dim totalFiat As Decimal = fees.Sum(Function(x) x.totalFiat)
                                 Dim toTotalCoin As Decimal = fees.Sum(Function(x) x.totalCoin)
                                 '"Wattum Management Inc.",
-                                Profile = Await GetProfileAsync(customerID, "Hosting Fee", rNFT("vendorCoinCode"), rNFT("vendorNetwork"), rNFT("company").ToString, rNFT("address1").ToString, rNFT("address2").ToString, rNFT("city").ToString, rNFT("state").ToString, rNFT("zip").ToString, rNFT("country").ToString).ConfigureAwait(False)
+                                Profile = Await GetProfileAsync(customerID, $"Hosting Fee - {rNFT("company").ToString}", rNFT("vendorCoinCode"), rNFT("vendorNetwork"), rNFT("company").ToString, rNFT("address1").ToString, rNFT("address2").ToString, rNFT("city").ToString, rNFT("state").ToString, rNFT("zip").ToString, rNFT("country").ToString).ConfigureAwait(False)
 
                                 Dim PrivateInvoice = New GlobalStaffing.Invoice
                                 PrivateInvoice.addressID = Profile.addressID

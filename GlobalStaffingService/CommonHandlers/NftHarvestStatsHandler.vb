@@ -225,7 +225,7 @@ Public Class NftHarvestStatsHandler
                                             Dim balances2 As List(Of Balance) = CType(Newtonsoft.Json.JsonConvert.DeserializeObject(b("Balances").ToString, GetType(Generic.List(Of Balance))), List(Of Balance))
                                             For Each item In balances2.Where(Function(x)
                                                                                  Select Case x.Coin
-                                                                                     Case "BTC", "ETC", "DOGE", "LTC", "ETH"
+                                                                                     Case "BTC", "ETC", "DOGE", "LTC", "ETH", "ZIL", "TRX"
                                                                                          Return True
                                                                                      Case Else
                                                                                          Return False
@@ -255,10 +255,18 @@ Public Class NftHarvestStatsHandler
                                     Continue For
                                 End If
 
-                                For Each B As zilBalance In balances.balances
-                                    If B.amount = 0 Then
-                                        Continue For
-                                    End If
+                                For Each B As zilBalance In balances.balances.Where(Function(x)
+                                                                                        If x.amount = 0 Then
+                                                                                            Return False
+                                                                                        End If
+                                                                                        Select Case x.coin.ToUpper
+                                                                                            Case "BTC", "ETC", "DOGE", "LTC", "ETH", "ZIL", "TRX"
+                                                                                                Return True
+                                                                                            Case Else
+                                                                                                Return False
+                                                                                        End Select
+                                                                                    End Function)
+
 
                                     pList = ParametersList.Create("@nftID", rNFT("id")) _
                                         .Add("@coinCode", B.coin.ToUpper) _

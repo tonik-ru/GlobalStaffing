@@ -1218,8 +1218,9 @@ Public Class restAccounts
         {
             .apiKey = u.ApiKey,
             .bankID = u.UserId,
+            .name = $"Spritz {u.Email}",
             .bankName = $"Spritz {u.Email}",
-            .Provider = eNetworkProvider.Spritz,
+            .provider = eNetworkProvider.Spritz,
             .ProviderData = dataStr,
             .status = eStatus.NewAdded,
             .type = eAppType.Spritz
