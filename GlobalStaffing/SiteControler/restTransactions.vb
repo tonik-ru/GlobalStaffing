@@ -821,7 +821,7 @@ Public Class restTransactions
                     If Profile.withdrawAppID = 0 Then
                         output.errors.Add(New DataItem With {.ID = "txtToAddress", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletRequired2")})
                     End If
-                Else
+                ElseIf Profile.Type <> eDestinationProfileType.SpritzBill Then
                     output.errors.Add(New DataItem With {.ID = "txtToAddress", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletRequired2")})
                 End If
             Else

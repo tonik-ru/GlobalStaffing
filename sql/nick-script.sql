@@ -66,6 +66,10 @@ if not exists(select top 1 1 from sys.columns where object_id=object_id('theme')
 	alter table theme add recaptchaServer nvarchar(50) null, recaptchaClient nvarchar(50) null
 GO
 
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNftAsset') and name='cost')
+	alter table customerNftAsset add unitCost money NULL, purchaseDate datetime null
+GO
+
 if  NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('controlCommands')) 
 	create table controlCommands(
 		id int  IDENTITY(1,1) NOT NULL,

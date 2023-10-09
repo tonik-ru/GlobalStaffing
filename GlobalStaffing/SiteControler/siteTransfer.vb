@@ -573,7 +573,7 @@ Public Class siteTransfer
             If Profile.toAddress.Replace("123", "") = "" AndAlso ReqParams("txtToAddress") = "" Then
                 If Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw Then
                     'wallet not needed
-                Else
+                ElseIf Profile.Type <> eDestinationProfileType.SpritzBill Then
                     errors.Add(New DataItem With {.ID = "txtToAddress", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletRequired2")})
                 End If
             ElseIf Profile.toAddress.Replace("123", "") <> "" Then
