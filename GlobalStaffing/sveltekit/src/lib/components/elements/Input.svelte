@@ -141,8 +141,20 @@
 	$: if (autoComplete.length && prevAutoComplete.length != autoComplete.length) {
 		initAutoComplete();
 		scanAC(everFocused);
+		recoverSelected();
 		prevAutoComplete.length = autoComplete.length;
 	}
+
+	const recoverSelected = () => {
+		if (acSelect !== undefined && value !== undefined && autoComplete.length) {
+			const findItem = autoComplete.find((i) => i.id === acSelect) ?? undefined;
+			if (findItem) {
+				// value = findItem[acValueKey];
+				// value = findItem[acValueKey];
+				handleAutoCompleteSelect(findItem);
+			}
+		}
+	};
 
 	$: if (acOpen) {
 		document.addEventListener('click', documentClick, true);
@@ -671,6 +683,7 @@
 						acItemMatch = false;
 						acItemNoMatch = true;
 						acSelect = undefined;
+						value = undefined;
 					}
 				}
 				if (open && (acResults.length || $$slots.acTop)) {
@@ -747,6 +760,8 @@
 			acSelect = item;
 			// value = item;
 		}
+		console.log(acSelect, value);
+		// value = item[acTextKey];
 		acItemMatch = true;
 		acItemNoMatch = false;
 		acResults = [];

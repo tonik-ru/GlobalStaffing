@@ -73,6 +73,7 @@
 						<Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
 					</span>
 					<span class="db fs80 text-muted lh-1 mb-2">Type a new recipient's name or select existing from the list</span>
+
 					<div class="d-flex flex-row gap-1">
 						<Input
 							className="flex-1"

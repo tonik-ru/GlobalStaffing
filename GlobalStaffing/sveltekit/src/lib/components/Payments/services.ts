@@ -277,7 +277,7 @@ export enum eSpritzUI {
 class SpritzAppObject {
 	ui = {
 		step: 0 as eSpritzUI,
-		newBillAccount: false
+		newBillAccount: true
 	};
 	id: number = 0;
 	userData: tSpritzAccountData = {} as tSpritzAccountData;
@@ -601,6 +601,27 @@ export class Payments {
 						_PaymentsInterface.ui.dynamicWalletAddress = '';
 						_PaymentsInterface.ui.profileSetRecipientUpdate = false;
 
+						if (_PaymentsInterface.ui.isSpritz) {
+							const existingDestinations = _PaymentsInterface.recipient.data.recipients[0].profiles;
+							const _SpritzApp = get(SpritzApp);
+							if (_SpritzApp.ui.step === eSpritzUI.SelectApp && existingDestinations.length) {
+								_SpritzApp.ui.step = eSpritzUI.SelectProfile;
+								storeUpdate(SpritzApp, _SpritzApp, { replace: true });
+								return;
+							} else if (_SpritzApp.ui.step === eSpritzUI.CreateApp) {
+								_SpritzApp.ui.step = eSpritzUI.SelectApp;
+								storeUpdate(SpritzApp, _SpritzApp, { replace: true });
+								return;
+							} else if (_SpritzApp.ui.step === eSpritzUI.SelectSpritzPayType) {
+								_SpritzApp.ui.step = eSpritzUI.SelectApp;
+								storeUpdate(SpritzApp, _SpritzApp, { replace: true });
+								return;
+							} else {
+								storeUpdate(SpritzApp, new SpritzAppObject(), { replace: true });
+								_PaymentsInterface.ui.isSpritz = false;
+							}
+						}
+
 						if (_PaymentsInterface.ui.editFromDestination) {
 							// EDIT FROM SELECT DESTINATION
 							_PaymentsInterface.ui.editFromDestination = false;
@@ -809,6 +830,7 @@ export class Payments {
 		if (_PaymentsInterface.recipient.name) {
 			_PaymentsInterface.ui.wizardSubtitle = _PaymentsInterface.recipient.name;
 		}
+
 		_PaymentsInterface.profile.id = 0;
 		_PaymentsInterface.profile.data = {} as iProfileViewFull;
 		_PaymentsInterface.ui.newProfile = false;
@@ -823,6 +845,7 @@ export class Payments {
 			_PaymentsInterface.ui.newRecipient = false;
 			_PaymentsInterface.ui.wizardTitle = 'Quick Pay';
 		} else {
+			debugger;
 			if (_PaymentsInterface.recipient.id == -1) {
 				_PaymentsInterface.ui.newRecipient = true;
 			}
@@ -1158,7 +1181,21 @@ export class Payments {
 	};
 	PAY_SPRITZ_process_step2 = async (_PaymentsInterface: PaymentMethods, proceed: boolean, keepStep: boolean) => {
 		let _SpritzApp = get(SpritzApp);
+
 		debugger;
+
+		const prepareDestinationForTransaction = async (_PaymentsInterface) => {
+			const matchedProfile = _PaymentsInterface.recipient.data.recipients[0].profiles.find((i) => i.id == _PaymentsInterface.profile.id);
+			if (matchedProfile) {
+				_PaymentsInterface.profile.data = matchedProfile;
+			}
+
+			_PaymentsInterface.ui.enableModifyDirection = false;
+			_PaymentsInterface.transactionInput.direction = 2; // RECEIVING AMOUNT
+
+			await this.wizardPayAccountsSetup();
+		};
+
 		if (_PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient) {
 			// FROM INITIAL STEP 2, NOT FROM DESTINATION LIST->EDIT
 			const saveRecipient = (await this.recipientSave()).res;
@@ -1202,24 +1239,18 @@ export class Payments {
 				_NewProfile.toCoinCode = 'USDC'; // TEMP - TODO: CHECK WHAT WE NEED LATER
 				_NewProfile.preferredNetwork = 'ETH'; // TEMP - TODO: CHECK WHAT WE NEED LATER
 				_NewProfile.status = eStatus.NewAdded;
-				debugger;
+
 				const response: Response = await fetch.POSTJSON('saveProfile', {
 					data: _NewProfile,
 					spritzInstitutionId: _SpritzApp.spritzConstructor.institutiontID,
 					spritzAccountNumber: _SpritzApp.userData.id
 				});
+				await prepareDestinationForTransaction(_PaymentsInterface);
 			}
 			proceed = true;
 			keepStep = true;
 		} else if (_SpritzApp.ui.step === eSpritzUI.SelectProfile) {
-			const matchedProfile = _PaymentsInterface.recipient.data.recipients[0].profiles.find((i) => i.id == _PaymentsInterface.profile.id);
-			if (matchedProfile) {
-				_PaymentsInterface.profile.data = matchedProfile;
-			}
-
-			_PaymentsInterface.transactionInput.direction = 2; // RECEIVING AMOUNT
-
-			await this.wizardPayAccountsSetup();
+			await prepareDestinationForTransaction(_PaymentsInterface);
 
 			proceed = true;
 			keepStep = false;
@@ -2674,6 +2705,9 @@ export class Payments {
 		const _SpritzApp = get(SpritzApp);
 		const _PaymentsInterface = get(PaymentsInterface);
 
+		if (!_PaymentsInterface.objects.apps.length) {
+			_PaymentsInterface.objects.apps = (await this.wizardGetApps())?.apps ?? ([] as iApp[]);
+		}
 		const spritzApps = await this.getSpritzApps(_PaymentsInterface.objects.apps);
 		_SpritzApp.userData = spritzApps.find((i) => i.id === _SpritzApp.id)?.providerSpritzData ?? ({} as tSpritzAccountData);
 
@@ -2724,5 +2758,25 @@ export class Payments {
 		}
 		storeUpdate(SpritzApp, _SpritzApp, { replace: true });
 		return res;
+	};
+
+	spritzUINewApp = async (type) => {
+		const _SpritzApp = get(SpritzApp);
+		const _PaymentsInterface = get(PaymentsInterface);
+		const SpritzDestintations = _PaymentsInterface.recipient.data.recipients[0].profiles.filter(
+			(i) => i.type === eDestinationTypes.SpritzBill || i.type === eDestinationTypes.SpritzBank || i.type === eDestinationTypes.SpritzCard
+		);
+		const spritzApps = await this.getSpritzApps(undefined, true);
+		_SpritzApp.spritzApps = spritzApps;
+
+		if (spritzApps.length && type !== 'app') {
+			_SpritzApp.ui.step = eSpritzUI.SelectApp;
+		} else {
+			_SpritzApp.ui.step = eSpritzUI.CreateApp;
+		}
+
+		storeUpdate(SpritzApp, _SpritzApp, { replace: true });
+
+		// $SpritzApp.ui.step = eSpritzUI.CreateApp;
 	};
 }

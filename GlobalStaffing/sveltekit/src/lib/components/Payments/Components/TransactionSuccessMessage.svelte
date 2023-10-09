@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { SvgIcon, Label, Button } from '$lib/services/elements';
-	import { PaymentsInterface } from '../services';
+	import { PaymentsInterface, SpritzApp } from '../services';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 </script>
@@ -57,6 +57,9 @@
 			<span class="fs110 t-6 db w100 text-center">{$PaymentsInterface.recipient.data.recipients[0].name}</span>
 			{#if $PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}
 				<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}</span>
+			{/if}
+			{#if $PaymentsInterface.ui.isSpritz}
+				<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.profile.data.name}</span>
 			{/if}
 		</div>
 
