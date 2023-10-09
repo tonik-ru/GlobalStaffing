@@ -664,15 +664,31 @@ Public MustInherit Class HandlerBase
             Return acc
         End If
 
-        If w Is Nothing Then Return Nothing
+        Dim wFrom As CustomerAccount = Nothing
 
-        Dim Wfrom = New CustomerAccount With
-        {
-            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = w.network, .useIntermediate = eChoice.No, .ProviderData = w.WalletData},
-            .CoinCode = t.fromCoinCode,
-            .typeID = eAccountType.StorageWallet
-        }
-        Return Wfrom
+        If w IsNot Nothing Then
+            wFrom = New CustomerAccount With
+            {
+                .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = w.network, .useIntermediate = eChoice.No, .ProviderData = w.WalletData},
+                .CoinCode = t.fromCoinCode,
+                .typeID = eAccountType.StorageWallet
+            }
+        End If
+
+        If wFrom Is Nothing Then
+            Dim rwService = Biz.Services.ServiceFactory.GetReserveWalletService()
+            Dim wi = Await rwService.Find(t.fromAddress, t.fromCoinCode, t.fromNetwork)
+            If wi IsNot Nothing Then
+                wFrom = New CustomerAccount With
+                {
+                    .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = wi.PrivateKeyId, .Network = wi.Network, .useIntermediate = eChoice.No},
+                    .CoinCode = t.fromCoinCode,
+                    .typeID = eAccountType.StorageWallet
+                }
+            End If
+        End If
+
+        Return wFrom
     End Function
 
     Protected Async Function FindWalletFromWyre(t As Transaction) As Task(Of CustomerAccount)

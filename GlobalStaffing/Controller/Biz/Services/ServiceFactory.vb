@@ -34,6 +34,7 @@ Namespace Biz.Services
             RegisterSingletonService(Of CustomerAppService)()
             RegisterSingletonService(Of TransactionsService)()
             RegisterSingletonService(Of CustomerClosingService)()
+            RegisterSingletonService(Of ReserveWalletService)()
 
             jsonCache = CacheFactory.GetCache($"{SessionBasket.CacheName}_js")
             jsonCache.SetCustomSerialization(AddressOf JsonCacheSerializer.Serialize, AddressOf JsonCacheSerializer.Deserialize)
@@ -143,6 +144,10 @@ Namespace Biz.Services
 
         Public Shared Function GetCustomerClosingService() As CustomerClosingService
             Return GetService(Of CustomerClosingService)()
+        End Function
+
+        Public Shared Function GetReserveWalletService() As ReserveWalletService
+            Return GetService(Of ReserveWalletService)()
         End Function
     End Class
 End Namespace
