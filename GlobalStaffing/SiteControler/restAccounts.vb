@@ -1251,13 +1251,14 @@ Public Class restAccounts
 
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
         Dim u = apiClient.GetCurrentUser().GetAwaiter().GetResult()
-        Dim kycComple = u.KycStatus.CognitoKycFlow.Status = "complete" OrElse u.KycStatus.CognitoKycFlow.Status = "success"
-        Dim data = New SpritzAccountData With {.id = u.Id, .email = u.Email, .kycStatus = u.KycStatus.CognitoKycFlow.Status, .kycComplete = kycComple, .kycUrl = u.KycStatus.CognitoKycFlow.ShareableUrl}
+        Dim kycComplete = u.KycStatus.CognitoKycFlow.Status = "complete" OrElse u.KycStatus.CognitoKycFlow.Status = "success"
+        Dim data = New SpritzAccountData With {.id = u.Id, .email = u.Email, .kycStatus = u.KycStatus.CognitoKycFlow.Status, .kycComplete = kycComplete, .kycUrl = u.KycStatus.CognitoKycFlow.ShareableUrl}
 
         Dim dataStr = ObjectMapper.Stringify(data)
         app.providerSpritzData = data
         If data.kycComplete Then
             app.ProviderData = dataStr
+            app.status = eStatus.Updated
             SaveApp(app, 0, False, False, eAccountType.None, "")
         End If
 
