@@ -7448,12 +7448,15 @@ begin
 		secretKeyExposedDate = isnull(@secretKeyExposedDate,secretKeyExposedDate), 
 		secretKeyExposedBy = isnull(@secretKeyExposedBy,secretKeyExposedBy),
 		forwardToGroupID = isnull(@forwardToGroupID,forwardToGroupID),
+		providerId = isnull(@providerId,providerId),
+		providerData = isnull(@providerData,providerData),  
 		updateDate = getdate(),
 		updateBy = @updateBy
 	where id = @id
 end
 
 select 'id' = @id, 'groupId' = @groupID
+
 GO
 
 create or alter proc spSaveTransferEvent
