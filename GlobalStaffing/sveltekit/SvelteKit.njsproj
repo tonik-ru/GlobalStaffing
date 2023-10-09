@@ -938,6 +938,7 @@
     <Content Include="src\lib\components\Payments\Components\Destination.svelte" />
     <Content Include="src\lib\components\Payments\Components\EditDestination.svelte" />
     <Content Include="src\lib\components\Payments\Components\ExchangeConfig.svelte" />
+    <Content Include="src\lib\components\Payments\Components\SpritzAppDestination.svelte" />
     <Content Include="src\lib\components\Payments\Components\SpritzConfig.svelte" />
     <Content Include="src\lib\components\Payments\Components\TransactionSuccessMessage.svelte" />
     <Content Include="src\lib\components\Payments\Components\WalletConfig.svelte" />
