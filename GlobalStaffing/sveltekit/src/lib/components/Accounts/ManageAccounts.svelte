@@ -11,7 +11,7 @@
 	import AccountDetails from '../Dashboard/AccountDetails.svelte';
 	import Wizard from './Wizard.svelte';
 	import { URLParams } from '$lib/services/utilities/urls';
-	import { eExchangeTypes } from '$lib/services/misc/types';
+	import { eAccountType, eExchangeTypes } from '$lib/services/misc/types';
 
 	import EditApp from './EditApp.svelte';
 
@@ -20,7 +20,7 @@
 	let ref;
 
 	let coreDashboard = new DashboardAccounts(),
-		filterAccounts = 1,
+		filterAccounts: eAccountType = eAccountType.IncomeWallet,
 		isMounted = false,
 		emptyResults = false,
 		search = '';
@@ -36,11 +36,11 @@
 			emptyResults = true;
 		}
 		let _URLParams = new URLParams();
-		let typeParam = _URLParams.getParam('type');
+		let typeParam: eAccountType = Number(_URLParams.getParam('type')) ?? eAccountType.IncomeWallet;
 		if (typeParam !== undefined) {
 			let categories = getCategories();
 			let index = categories.findIndex((e) => {
-				return String(e.value) == typeParam;
+				return Number(e.value) == typeParam;
 			});
 			if (index > 0) {
 				filterAccounts = Number(typeParam);
@@ -156,7 +156,7 @@
 							</div>
 						</div>
 						<div class="accounts_w">
-							{#if filterAccounts == 1 || filterAccounts == 2}
+							{#if filterAccounts === eAccountType.IncomeWallet || filterAccounts === eAccountType.StorageWallet}
 								{#if $AccountsManagePageInterface.accounts.wallets.length > 0}
 									<div
 										class="mb-1 d-flex jc-between ai-c wallets_title"
@@ -322,7 +322,7 @@
 									</div>
 								{/if}
 							{/if}
-							{#if filterAccounts == 1 || filterAccounts == 3}
+							{#if filterAccounts === eAccountType.IncomeWallet || filterAccounts === eAccountType.InterestWalet}
 								{#if $AccountsManagePageInterface.accounts.apps.length > 0}
 									<div class="mb-1 d-flex jc-between apps_title" class:mb-4={!$AccountsManagePageInterface.states.showApps} class:dn-i={$AccountsManagePageInterface.ui.a_count == 0}>
 										<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'apps')} on:click={() => core.toggleList('apps')}>
@@ -385,7 +385,7 @@
 									</div>
 								{/if}
 							{/if}
-							{#if filterAccounts == 1 || filterAccounts == 4}
+							{#if filterAccounts === eAccountType.IncomeWallet || filterAccounts === eAccountType.Bank}
 								{#if $AccountsManagePageInterface.accounts.banks.length > 0}
 									<div class="mb-1 d-flex jc-between banks_title" class:mb-4={!$AccountsManagePageInterface.states.showBanks} class:dn-i={$AccountsManagePageInterface.ui.b_count == 0}>
 										<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'banks')} on:click={() => core.toggleList('banks')}>
@@ -446,7 +446,7 @@
 									</div>
 								{/if}
 							{/if}
-							{#if filterAccounts == 1 || filterAccounts == 5}
+							{#if filterAccounts === eAccountType.IncomeWallet || filterAccounts === eAccountType.Exchange}
 								{#if $AccountsManagePageInterface.accounts.cards.length > 0}
 									<div class="mb-1 d-flex jc-between cards_title" class:mb-4={!$AccountsManagePageInterface.states.showCards} class:dn-i={$AccountsManagePageInterface.ui.c_count == 0}>
 										<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'cards')} on:click={() => core.toggleList('cards')}>

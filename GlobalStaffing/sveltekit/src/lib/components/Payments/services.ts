@@ -1193,7 +1193,7 @@ export class Payments {
 			_PaymentsInterface.ui.enableModifyDirection = false;
 			_PaymentsInterface.transactionInput.direction = 2; // RECEIVING AMOUNT
 
-			await this.wizardPayAccountsSetup();
+			await this.wizardPayAccountsSetup(_PaymentsInterface);
 		};
 
 		if (_PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient) {
@@ -1230,6 +1230,8 @@ export class Payments {
 			if (!_SpritzApp.spritzConstructor.institutiontID) {
 				// TODO: check "Unknown again and make sure it's handeled properly"
 				await this.getSpritzInstitutions(_SpritzApp.spritzConstructor.searchPhrase, _SpritzApp.spritzConstructor.billTypeName !== 'Unknown' ? _SpritzApp.spritzConstructor.billTypeName : undefined);
+				proceed = true;
+				keepStep = true;
 			} else {
 				const _NewProfile = get(NewProfile);
 				_NewProfile.type = eDestinationTypes.SpritzBill; // BILLS PAY. BANK AND CARD SUPPORT WILL BE ADDED LATER
@@ -1245,10 +1247,15 @@ export class Payments {
 					spritzInstitutionId: _SpritzApp.spritzConstructor.institutiontID,
 					spritzAccountNumber: _SpritzApp.userData.id
 				});
+				if (response.ok) {
+					let res: SaveProfileResult = (await response.json()) ?? ({} as SaveProfileResult);
+					_PaymentsInterface.profile.data = res.profile;
+					_PaymentsInterface.profile.id = res.profile.id;
+				}
 				await prepareDestinationForTransaction(_PaymentsInterface);
+				proceed = true;
+				keepStep = false;
 			}
-			proceed = true;
-			keepStep = true;
 		} else if (_SpritzApp.ui.step === eSpritzUI.SelectProfile) {
 			await prepareDestinationForTransaction(_PaymentsInterface);
 
@@ -1266,6 +1273,7 @@ export class Payments {
 		return { _PaymentsInterface, proceed, keepStep };
 	};
 	PAY_process_step3 = async (_PaymentsInterface: PaymentMethods, estimate: tEstimateTransactionResult, proceed: boolean) => {
+		debugger;
 		const availableExchangeProvidersInput = {
 			fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
 			fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
@@ -1567,6 +1575,7 @@ export class Payments {
 	};
 
 	wizardPayAccountsSetup = async (paymentsInterface?) => {
+		debugger;
 		const _PaymentsInterface = paymentsInterface ? paymentsInterface : get(PaymentsInterface);
 		let _accounts: any = get(accountsIncludingSub);
 
@@ -2676,18 +2685,21 @@ export class Payments {
 		return spritzApps;
 	};
 
-	refreshSpritzUser = async (AppId) => {
-		const response = await fetch.POSTJSON('RefreshSpritzUser', { AppId: AppId }, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
+	refreshSpritzUser = async (AppId, slientRefresh = false, purgeCache = false) => {
+		const response = await fetch.POSTJSON('RefreshSpritzUser', { AppId: AppId }, { cache: true, cacheMaxAgeSeconds: 60 * 10, forceNewCache: purgeCache });
 		if (response.ok) {
 			const res = await response.json();
 			if (res && res.app?.providerSpritzData?.kycComplete) {
 				await getApps(true);
 			} else {
-				recurringModals.message(
-					'Missing KYC',
-					"Let's Get You Verified! Your verification (KYC) is not finished yet. We've opened a special Spritz verification window just for you. Please fill out the required details there and try again."
-				);
-				windowOpen(res.app.providerSpritzData.kycUrl, '_blank');
+				if (!slientRefresh) {
+					recurringModals.message({
+						title: 'Missing KYC',
+						text: "Let's Get You Verified! Your verification (KYC) is not finished yet. We've opened a special Spritz verification window just for you. Please fill out the required details there and try again.",
+						onCloseRun: async () => await this.refreshSpritzUser(AppId, true, true)
+					});
+					windowOpen(res.app.providerSpritzData.kycUrl, '_blank');
+				}
 			}
 			return res;
 		}

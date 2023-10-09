@@ -19,12 +19,18 @@ export class RecurringModals {
 		modal.create();
 	};
 
-	message = async (title: string, message?: string) => {
+	message = async (config: modalConfig = { title: '', text: '', onCloseRun: undefined }) => {
 		modal.modalType = 'empty';
 		modal.modalOpen = true;
-		modal.modalTitle = title;
-		modal.modalText = message ? message : '';
+		modal.modalTitle = config.title;
+		modal.modalText = config.text ?? '';
+		if (config.onCloseRun !== undefined) {
+			modal.modalOnClose = config.onCloseRun;
+		}
 		modal.create();
+		// if (config.onCloseRun !== undefined) {
+		// 	modal.modalOnClose = config.onCloseRun;
+		// }
 	};
 
 	noRecipientsPermissions = async () => {

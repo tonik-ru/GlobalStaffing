@@ -21,6 +21,7 @@
 								Spritz ID: {spritz.providerSpritzData.id}
 							</span>
 							<span class="db fs110 lh-1 text-break">{spritz.providerSpritzData.email}</span>
+							{spritz.providerSpritzData.kycComplete}
 							<div class="d-flex flex-row ai-c mt-1" role="link" tabindex="0" on:click|preventDefault|stopPropagation={() => alert(1)} on:keyup|preventDefault|stopPropagation={() => alert(1)}>
 								<SvgIcon
 									icon={spritz.providerSpritzData.kycStatus && !spritz.providerSpritzData.kycComplete ? 'nopack/animated-fixed-loader' : 'dot'}
@@ -95,12 +96,12 @@
 {:else if $PaymentsInterface.recipient.data?.recipients.length}
 	<TicketsGroup required group="spritzProfile" bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2 ns" on:select={() => payments.navigate(true)}>
 		{#each $PaymentsInterface.recipient.data.recipients[0].profiles as destination}
-			<Ticket value={destination.id} selectable group="spritzApps" bind:groupSelectedValue={$PaymentsInterface.profile.id}>
+			<Ticket value={destination.id} selectable group="spritzProfile" bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 				<div class="d-flex gap-2 ai-c">
 					<div class="overflow-h">
 						<span class="db fs70 lh-1 text-muted mb-1"> Spritz Destination </span>
 						<span class="db fs110 lh-1 text-break">{destination.name}</span>
-						<div class="d-flex flex-row ai-c mt-1" role="link" tabindex="0" on:click|preventDefault|stopPropagation={() => alert(1)} on:keyup|preventDefault|stopPropagation={() => alert(1)} />
+						<!-- <div class="d-flex flex-row ai-c mt-1" role="link" tabindex="0" on:click|preventDefault|stopPropagation={() => alert(1)} on:keyup|preventDefault|stopPropagation={() => alert(1)} /> -->
 					</div>
 
 					<div class="d-flex ms-auto ai-c jc-c gap-1">
@@ -108,7 +109,7 @@
 							<!-- <span data-tip="Edit Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => alert(1)}>
 								<SvgIcon icon="pencil-square-o" size={18} />
 							</span> -->
-							<span data-tip="Remove Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => alert(1)}>
+							<span data-tip="Remove Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(destination)}>
 								<SvgIcon icon="trash-o" size={18} className="text-danger" />
 							</span>
 						{/if}
