@@ -991,6 +991,7 @@ Public Class PendingTransactionHandler
 
             If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
                 fromCoin = Coins.FindCoin(Wfrom.bbCoinCode, "BB")
+                ' let coins to be moved from archive. find coin from full list if customer doesn't have access to the coin now 
                 If fromCoin Is Nothing AndAlso Wfrom.App.archiveDate > #1/1/2000# Then
                     Dim cl = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
                     fromCoin = cl.FindCoin(Wfrom.bbCoinCode, "BB")
