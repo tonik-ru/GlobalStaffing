@@ -240,14 +240,13 @@ Public Class ReserveHandler
         Dim rules = r.ConsolidationRules.Where(Function(x) x.ConditionType = eConsolidationConditionType.Replenishment).ToList()
         If Not rules.Any() Then Return transferReq
 
-        Dim masterCustomerId = ReservePoolMgr.GetConsolidationCustomerId(p.ID)
         Dim dsProfiles = Await SessionBasket.ProfilesForCustomerAsync(p.MasterCustomerId).ConfigureAwait(False)
         Dim profile = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).FirstOrDefault(Function(x) x.ID = r.DestinationProfileId.Value)
         If profile Is Nothing Then Return transferReq
 
         If pendingConsolidations.Any(Function(x) x.DestinationProfileId.HasValue AndAlso x.DestinationProfileId.Value = profile.ID) Then Return transferReq
 
-        Dim allApps = SessionBasket.Apps(masterCustomerId).Select.Select(Function(x) New CustomerApp(x, SessionBasket.GetProxy(CInt(x("customerId")), GlobalStaffing.Common.ConvertInteger(x("proxyID")), False))).ToList()
+        Dim allApps = SessionBasket.Apps(p.MasterCustomerId).Select.Select(Function(x) New CustomerApp(x, SessionBasket.GetProxy(CInt(x("customerId")), GlobalStaffing.Common.ConvertInteger(x("proxyID")), False))).ToList()
         Dim app = allApps.FirstOrDefault(Function(x) x.ID = profile.exchangeProviderAppID)
         If app Is Nothing Then Return transferReq
 
@@ -268,6 +267,12 @@ Public Class ReserveHandler
 
         For Each rcr In rules
             If (balancePercent <= rcr.BalancePercent AndAlso amountToConvert > rcr.MinAmountCoin AndAlso gasFeePercent <= rcr.GasPricePercent) Then
+                If masterWallet.Balance < amountToConvert Then
+                    Logger.Info("ProcessConsolidationForCustomerAppRule", $"Not enough reserves in Main USDC wallet. Pool: {p.ID}, Balance: {masterWallet.Balance}, Required: {amountToConvert}", instanceId)
+                    Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Pool: {p.ID}, Balance: {masterWallet.Balance}, Required: {amountToConvert}").ConfigureAwait(False)
+                    Continue For
+                End If
+
                 Dim dstWallet = New ReserveWallet With {.address = appBalance.DepositAddress, .coinCode = r.CoinCode}
                 transferReq.Add(New WalletTransferRequest With
                 {
@@ -291,7 +296,8 @@ Public Class ReserveHandler
     Private Async Function GetAppBalance(app As CustomerApp, r As ReserveRule) As Task(Of CoinBalanceInfo)
         Dim appBalances As List(Of ExchangeService.BalanceInfo) = Nothing
         If Not allAppBalances.TryGetValue(app.ID, appBalances) Then
-            Dim balancesRes = Await GlobalStaffingCrypto.Crypto.GetAllExchangeBalancesAsync(app.exchangeID, app.apiKey, app.SecretKey, app.Tag, app.proxy).ConfigureAwait(False)
+            Dim proxy = SessionBasket.GetProxy(app.customerID, app.proxyID, False)
+            Dim balancesRes = Await GlobalStaffingCrypto.Crypto.GetAllExchangeBalancesAsync(app.exchangeID, app.apiKey, app.SecretKey, app.Tag, proxy).ConfigureAwait(False)
             allAppBalances(app.ID) = balancesRes.Balances.ToList()
         End If
 
