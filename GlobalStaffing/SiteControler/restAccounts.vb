@@ -1251,7 +1251,8 @@ Public Class restAccounts
 
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
         Dim u = apiClient.GetCurrentUser().GetAwaiter().GetResult()
-        Dim data = New SpritzAccountData With {.id = u.Id, .email = u.Email, .kycStatus = u.KycStatus.CognitoKycFlow.Status, .kycComplete = (u.KycStatus.CognitoKycFlow.Status = "complete"), .kycUrl = u.KycStatus.CognitoKycFlow.ShareableUrl}
+        Dim kycComple = u.KycStatus.CognitoKycFlow.Status = "complete" OrElse u.KycStatus.CognitoKycFlow.Status = "success"
+        Dim data = New SpritzAccountData With {.id = u.Id, .email = u.Email, .kycStatus = u.KycStatus.CognitoKycFlow.Status, .kycComplete = kycComple, .kycUrl = u.KycStatus.CognitoKycFlow.ShareableUrl}
 
         Dim dataStr = ObjectMapper.Stringify(data)
         app.providerSpritzData = data
