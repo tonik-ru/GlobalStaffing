@@ -244,7 +244,7 @@ Public Class ReserveHandler
         Dim profile = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).FirstOrDefault(Function(x) x.ID = r.DestinationProfileId.Value)
         If profile Is Nothing Then Return transferReq
 
-        If pendingConsolidations.Any(Function(x) x.DestinationProfileId.HasValue AndAlso x.DestinationProfileId.Value = profile.ID) Then Return transferReq
+        If pendingConsolidations.Any(Function(x) x.CustomerReserveRuleId.HasValue AndAlso x.CustomerReserveRuleId.Value = r.Id) Then Return transferReq
 
         Dim allApps = SessionBasket.Apps(p.MasterCustomerId).Select.Select(Function(x) New CustomerApp(x, SessionBasket.GetProxy(CInt(x("customerId")), GlobalStaffing.Common.ConvertInteger(x("proxyID")), False))).ToList()
         Dim app = allApps.FirstOrDefault(Function(x) x.ID = profile.exchangeProviderAppID)
@@ -267,11 +267,12 @@ Public Class ReserveHandler
 
         For Each rcr In rules
             If (balancePercent <= rcr.BalancePercent AndAlso amountToConvert > rcr.MinAmountCoin AndAlso gasFeePercent <= rcr.GasPricePercent) Then
-                If masterWallet.Balance < amountToConvert Then
+                If masterWallet.Balance + masterWallet.PendingIncome < amountToConvert Then
                     Logger.Info("ProcessConsolidationForCustomerAppRule", $"Not enough reserves in Main USDC wallet. Pool: {p.ID}, Balance: {masterWallet.Balance}, Required: {amountToConvert}", instanceId)
                     Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Pool: {p.ID}, Balance: {masterWallet.Balance}, Required: {amountToConvert}").ConfigureAwait(False)
                     Continue For
                 End If
+                If masterWallet.Balance < amountToConvert Then Continue For
 
                 Dim dstWallet = New ReserveWallet With {.address = appBalance.DepositAddress, .coinCode = r.CoinCode}
                 transferReq.Add(New WalletTransferRequest With
@@ -903,10 +904,12 @@ Public Class ReserveHandler
     Private Async Function RefreshWalletBalance(w As ReserveWallet, coin As CryptoCoin, unknownIncome As Decimal) As Task
         If coin Is Nothing Then Return
 
-        Logger.Info("RefreshWalletBalance.Start", $"Wallet: {w.address} {w.coinCode}@{w.network}", instanceId)
+        'Logger.Info("RefreshWalletBalance.Start", $"Wallet: {w.address} {w.coinCode}@{w.network}", instanceId)
         Dim blockNumber = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin).ConfigureAwait(False)
         Dim newBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(w.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
         Dim updatedBalance = Math.Max(0, newBalance - unknownIncome)
+        If newBalance = w.Balance Then Return
+
         Logger.Info("RefreshWalletBalance.Done", $"Wallet: {w.address} {w.coinCode}@{w.network}, OldBalance: {w.Balance}, ChainBalance: {newBalance}, UnknownIncome: {unknownIncome}, block: {blockNumber}", instanceId)
 
         'If unkownIncome <> 0 Then
@@ -914,7 +917,7 @@ Public Class ReserveHandler
         'End If
 
         Await ReservePoolMgr.SaveWalletBalance(w, updatedBalance, blockNumber).ConfigureAwait(False)
-        Logger.Info("RefreshWalletBalance.SaveWalletBalance", "Done", instanceId)
+        'Logger.Info("RefreshWalletBalance.SaveWalletBalance", "Done", instanceId)
     End Function
 
     Public ReadOnly Property EthReplenishment As ReplenishmentConfig = New ReplenishmentConfig With {.ReplenishmentType = eReplenishmentType.Regular}
