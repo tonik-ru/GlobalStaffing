@@ -33,12 +33,12 @@ export function Validate(parent: any) {
 							el.classList.add('error');
 							valid = false;
 							continue;
-						} else if (el.getAttribute('pattern')) {
+						} else if (el.getAttribute('data-pattern')) {
 							// el.getAttribute('pattern') is becoming string
 							// making regex string to seperate parts
-							let parts = /\/(.*)\/(.*)/.exec(el.getAttribute('pattern'));
+							let parts = /\/(.*)\/(.*)/.exec(el.getAttribute('data-pattern'));
 							if (parts == null) {
-								parts = /\/(.*)\/(.*)/.exec('/' + el.getAttribute('pattern') + '/g');
+								parts = /\/(.*)\/(.*)/.exec('/' + el.getAttribute('data-pattern') + '/g');
 							}
 							let pattern;
 							if (parts && parts[1] && parts[2]) {

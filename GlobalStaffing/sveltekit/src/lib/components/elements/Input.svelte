@@ -38,9 +38,9 @@
 		onKeyUp: any = undefined,
 		onKeyDown: any = undefined,
 		required: boolean | 'silent' | 'ignorePattern' = false, // checks if exist or "silent", "ignorePattern" // silent example: used in password field where user is entering  existing password and required message shouldn't show them password characters limitation error
+		pattern: any = undefined,
 		rejectPattern: any = undefined,
 		preventPattern: any = undefined,
-		pattern: any = undefined,
 		hideErrorMessage: any = undefined,
 		min: number | string | Date = 0, // will be used for min number, min date (for expiration date fields)
 		max: number | string | Date = 0, // will be used for max number, max date (for expiration date fields)
@@ -192,6 +192,9 @@
 			ref.style.paddingLeft = 15 + iconSize + 'px';
 		}
 		if (ref) {
+			if (acSelect) {
+				scanAC(false, true);
+			}
 			if (autoFocus) {
 				setTimeout(() => {
 					if (ref) {
@@ -456,7 +459,6 @@
 		clearTimeout(fixTmr);
 		fixTmr = setTimeout(() => {
 			errorHandler();
-
 			if (rejectPattern && rejectPatternMatch) {
 				handleRejectPatternError();
 			}
@@ -468,13 +470,13 @@
 	};
 
 	const errorHandler = () => {
-		if (!value && !rejectPattern && required != 'silent' && required != 'ignorePattern') {
+		if (!value && !rejectPattern && required != 'silent' && required !== 'ignorePattern') {
 			error = true;
 			errorMessage = ''; // just resetting error message
 		} else if (typeof value === 'string' && value.includes('  ')) {
 			error = true;
 			errorMessage = 'Multiple spaces are not allowed';
-		} else if (pattern && value && !value.match(pattern)) {
+		} else if (pattern && value && !value.match(pattern) && required !== 'ignorePattern') {
 			error = true;
 			badFormat = true; // setting format error if pattern is not match even its not required field
 		} else if (type == 'email') {
@@ -658,7 +660,7 @@
 		scanAC();
 	};
 
-	const scanAC = async (open = true) => {
+	const scanAC = async (open = true, clearValue = false) => {
 		clearTimeout(acTmr);
 		acTmr = setTimeout(() => {
 			if (autoComplete.length && value != undefined && value !== '') {
@@ -683,7 +685,9 @@
 						acItemMatch = false;
 						acItemNoMatch = true;
 						acSelect = undefined;
-						value = undefined;
+						if (clearValue) {
+							value = undefined;
+						}
 					}
 				}
 				if (open && (acResults.length || $$slots.acTop)) {
@@ -1020,7 +1024,7 @@
 			on:keydown={onKeyDown || undefined}
 			disabled={disabled || undefined}
 			{placeholder}
-			{pattern}
+			data-pattern={pattern}
 			aria-disabled={disabled || undefined}
 			aria-current={isDate ? 'date' : undefined}
 			data-required={required}

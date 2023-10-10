@@ -1,7 +1,8 @@
 export class Regex {
 	static Email(message = false) {
 		let r;
-		r = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/g;
+		// r = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/g;
+		r = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/g;
 		if (message) {
 			r = 'Entered text is not an email.';
 		}
@@ -18,10 +19,10 @@ export class Regex {
 	}
 	static Pin(message = false) {
 		let r;
-		r = /^[0-9]{4,6}$/;
+		r = /[0-9]{4,6}/g;
 		//must contain at least 4 characters and only numbers
 		if (message) {
-			r = 'Must contain at least 4 numbers.';
+			r = 'Must contain 4 or 6 numbers.';
 		}
 		return r;
 	}

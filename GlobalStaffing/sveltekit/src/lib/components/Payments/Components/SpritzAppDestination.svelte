@@ -14,15 +14,14 @@
 	<TicketsGroup required group="spritzApps" bind:value={$SpritzApp.id} className="d-flex flex-column gap-2 ns" on:select={() => payments.navigate(true)}>
 		{#each spritzData as spritz}
 			{#if spritz.providerSpritzData}
-				<Ticket value={spritz.id} selectable group="spritzApps" bind:groupSelectedValue={$SpritzApp.id}>
+				<Ticket value={spritz.id} selectable={spritz.providerSpritzData.kycComplete} group="spritzApps" bind:groupSelectedValue={$SpritzApp.id}>
 					<div class="d-flex gap-2 ai-c">
 						<div class="overflow-h">
 							<span class="db fs70 lh-1 text-muted mb-1">
 								Spritz ID: {spritz.providerSpritzData.id}
 							</span>
-							<span class="db fs110 lh-1 text-break">{spritz.providerSpritzData.email}</span>
-							{spritz.providerSpritzData.kycComplete}
-							<div class="d-flex flex-row ai-c mt-1" role="link" tabindex="0" on:click|preventDefault|stopPropagation={() => alert(1)} on:keyup|preventDefault|stopPropagation={() => alert(1)}>
+							<span class="db fs110 lh-sm text-break">{spritz.providerSpritzData.email}</span>
+							<div class="d-flex flex-row ai-c mt-1">
 								<SvgIcon
 									icon={spritz.providerSpritzData.kycStatus && !spritz.providerSpritzData.kycComplete ? 'nopack/animated-fixed-loader' : 'dot'}
 									size={spritz.providerSpritzData.kycStatus && !spritz.providerSpritzData.kycComplete ? 11 : 9}
@@ -100,7 +99,7 @@
 				<div class="d-flex gap-2 ai-c">
 					<div class="overflow-h">
 						<span class="db fs70 lh-1 text-muted mb-1"> Spritz Destination </span>
-						<span class="db fs110 lh-1 text-break">{destination.name}</span>
+						<span class="db fs110 lh-sm text-break">{destination.name}</span>
 						<!-- <div class="d-flex flex-row ai-c mt-1" role="link" tabindex="0" on:click|preventDefault|stopPropagation={() => alert(1)} on:keyup|preventDefault|stopPropagation={() => alert(1)} /> -->
 					</div>
 

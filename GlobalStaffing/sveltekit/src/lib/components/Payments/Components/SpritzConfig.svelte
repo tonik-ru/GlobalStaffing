@@ -1,13 +1,27 @@
 <script lang="ts">
-	import { Link, Input, Dropdown, Label } from '$lib/services/elements';
+	import { Link, Input, Dropdown, Label, Button } from '$lib/services/elements';
 	import { eDestinationTypes, eProfileSegments } from '$lib/services/misc/types';
 	import { permissions } from '$lib/services/utilities/permissions';
+	import { Regex } from '$lib/services/utilities/regex';
+	import { onMount } from 'svelte';
 	import RecipientInformation from '../RecipientInformation.svelte';
 	import { PaymentsInterface, NewProfile, Payments, SpritzApp, eSpritzUI } from '../services';
 	import SpritzAppDestination from './SpritzAppDestination.svelte';
 
 	let payments = new Payments();
 	export let NewRecipient: iAddress = {} as iAddress;
+
+	// onMount(async () => {
+	// 	handleSprizConstructUI();
+	// });
+
+	// const handleSprizConstructUI = () => {
+	// 	if (!$SpritzApp.spritzConstructor.institutiontID) {
+	// 		$PaymentsInterface.ui.wizardActionText = 'Search';
+	// 	} else {
+	// 		$PaymentsInterface.ui.wizardActionText = 'Continue';
+	// 	}
+	// };
 </script>
 
 <!-- 
@@ -17,7 +31,7 @@
 {#if $SpritzApp.ui.step === eSpritzUI.CreateApp}
 	<div class="row g-4">
 		<div class="col-12">
-			<Input required label="Your Email Address *" bind:value={$SpritzApp.spritzConstructor.accountEmail} />
+			<Input required label="Your Email Address *" pattern={Regex.Email(true)} bind:value={$SpritzApp.spritzConstructor.accountEmail} on:enterKey={() => payments.navigate(true)} />
 		</div>
 	</div>
 {:else if $SpritzApp.ui.step === eSpritzUI.SelectApp || $SpritzApp.ui.step === eSpritzUI.SelectProfile}
@@ -43,11 +57,11 @@
 			</div>
 			{#if $SpritzApp.spritzConstructor.billTypeName}
 				<div class="col-12">
-					<Input
-						required
-						label="Search For Your {$SpritzApp.spritzConstructor.billTypeName !== 'Unknown' ? $SpritzApp.spritzConstructor.billTypeName : ''} Provider *"
-						bind:value={$SpritzApp.spritzConstructor.searchPhrase}
-					/>
+					<Label text="Search For Your {$SpritzApp.spritzConstructor.billTypeName !== 'Unknown' ? $SpritzApp.spritzConstructor.billTypeName : ''} Provider *" />
+					<div class="d-flex gap-2">
+						<Input required bind:value={$SpritzApp.spritzConstructor.searchPhrase} on:enterKey={() => payments.spritzInstitutionsSearch()} placeholder="Search..." />
+						<Button text="Search" className="btn-w2" kind="default" icon="search-find" onClick={() => payments.spritzInstitutionsSearch()} />
+					</div>
 				</div>
 			{/if}
 
@@ -55,8 +69,8 @@
 				<div class="col-12">
 					<Dropdown
 						required
-						label="Select Provider *"
-						placeholder="Select Provider"
+						label="Select a Provider *"
+						placeholder="Select a Provider"
 						items={$SpritzApp.spritzConstructor.institutions}
 						bind:selectedValue={$SpritzApp.spritzConstructor.institutiontID}
 						itemsConstructor="text:Value,value:ID"
