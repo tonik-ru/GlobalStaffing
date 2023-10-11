@@ -275,9 +275,6 @@ Public Class restReports
                 dateColumn = dt.Columns.Item("createDate")
 
             Case 2 'Profit and Loss Finacials
-                If req.responseType <> RunReportInput.eResponseType.RawData Then
-                    Throw New gsException("Download version is not available at this time")
-                End If
                 Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
@@ -285,9 +282,25 @@ Public Class restReports
                 If wallet <> "0" Then
                     wallet = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
                 End If
-                output = PandLcontentV2(fromDt, toDt, wallet, breakdown)
-                mediaType = "application/json" '"text/HTML"
-                req.responseType = RunReportInput.eResponseType.None
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@walletAddress", wallet))
+                params.Add(New SqlParameter("@fromDt", fromDt))
+                params.Add(New SqlParameter("@toDt", toDt))
+                If req.responseType = RunReportInput.eResponseType.RawData Then
+                    If breakdown > 0 Then params.Add(New SqlParameter("@breakdown", breakdown))
+                Else
+                    params.Add(New SqlParameter("@breakdown", 100))
+                End If
+                Dim DS = DB.ExecuteDS(CN, "spGetPandL", params.ToArray)
+
+                If req.responseType = RunReportInput.eResponseType.RawData Then
+                    output = PandLcontentV2(DS, fromDt, toDt, breakdown)
+
+                    mediaType = "application/json" '"text/HTML"
+                    req.responseType = RunReportInput.eResponseType.None
+                Else
+                    breakdownList.Add(DS.Tables(0).Select())
+                End If
             Case 222 'Profit and Loss Finacials  OLD HTML
                 Dim wallet = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
@@ -1013,39 +1026,7 @@ Public Class restReports
         Footer = 2
     End Enum
 
-    Private Shared Function PandLcontentV2(fromDt As String, toDt As String, wallet As String, breakdown As Integer) As String
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-
-        Dim dtFrom As DateTime
-        Dim dtTo As DateTime
-        If fromDt <> "" Then
-            dtFrom = fromDt
-        Else
-            dtFrom = "1/1/" & Year(Now)
-        End If
-        If toDt <> "" Then
-            dtTo = toDt
-        Else
-            dtTo = Today
-        End If
-
-        Dim entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
-        Dim targetWalletAddress As String = ""
-        If wallet <> "" AndAlso wallet <> "0" Then
-            targetWalletAddress = wallet
-        End If
-        'If targetWalletAddress = "" Then targetWalletAddress = entryWallet
-
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        params.Add(New SqlParameter("@walletAddress", targetWalletAddress))
-        params.Add(New SqlParameter("@fromDt", dtFrom))
-        params.Add(New SqlParameter("@toDt", dtTo))
-        If breakdown > 0 Then params.Add(New SqlParameter("@breakdown", breakdown))
-
-
-        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetPandL", params.ToArray)
+    Private Shared Function PandLcontentV2(DS As DataSet, dtFrom As DateTime, dtTo As DateTime, breakdown As Integer) As String
         DS.Tables(0).TableName = "Income"
         DS.Tables(1).TableName = "Expense"
         DS.Tables(2).TableName = "Breakdown"
