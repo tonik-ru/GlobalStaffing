@@ -9,7 +9,6 @@ Public Class ReportCriteria
     Public Property id As Integer
     Public Property name As String
     Public Property value As String
-    Public Property values As List(Of String)
     Public Property group As String
     Public Property dataType As eCriteriaDataType
     Public Property dataValues As List(Of LookupItem)

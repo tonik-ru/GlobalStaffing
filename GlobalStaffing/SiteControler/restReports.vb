@@ -55,7 +55,7 @@ Public Class restReports
 
         If superUser OrElse P.AllowReportPL Then
             Dim R = New Report With {.id = 2, .name = "Profits & Losses"}
-            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = True})
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             'R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
             For Each A In ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
                 R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
@@ -279,8 +279,9 @@ Public Class restReports
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
                 Dim breakdown = CInt(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
-                If wallet <> "0" Then
-                    wallet = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
+                If wallet <> "" Then
+                    Dim list = Split(wallet, ",").Select(Function(x) CInt(x)).ToList
+                    wallet = Join(ActiveCustomer.Accounts.Where(Function(x) list.Contains(x.ID)).Select(Function(x) x.Address).ToArray, ",")
                 End If
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@walletAddress", wallet))
