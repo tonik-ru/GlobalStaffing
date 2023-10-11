@@ -3,11 +3,15 @@
 Namespace Biz
     Public Class ApiClientFactory
         Public Shared Function CreateSpritzApiClient(theme As Theme) As SpritzApiClient.ApiClient
-            Return CreateSpritzApiClient(theme, If(theme.spritzApiKey, "ak_ZWZkZTA3ZGItYjBjOS00YzY1LTlkZDEtMmMxZGNkN2Y5N2Zk"))
+            Return CreateSpritzApiClient(theme, Nothing)
         End Function
 
         Public Shared Function CreateSpritzApiClient(theme As Theme, apiKey As String) As SpritzApiClient.ApiClient
-            Return New SpritzApiClient.ApiClient("https://api-staging.spritz.finance/graphql", If(theme.spritzIntegrationKey, "ik_MDM1NDA4ZDQtOWIwNy00MDViLTg4OGMtY2QxZDkwZjZhYzdk"), apiKey)
+            Dim reader = New AppSettingsReader()
+            Dim endpointUrl = CStr(reader.GetValue("SpritzEndpoint", GetType(String))) ' "https://api-staging.spritz.finance/graphql"
+            Dim integrationKey = CStr(reader.GetValue("SpritzIntegrationKey", GetType(String))) ' "ik_MDM1NDA4ZDQtOWIwNy00MDViLTg4OGMtY2QxZDkwZjZhYzdk"
+
+            Return New SpritzApiClient.ApiClient(endpointUrl, integrationKey, apiKey)
         End Function
     End Class
 End Namespace
