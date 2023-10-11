@@ -608,11 +608,12 @@ export class Payments {
 							_SpritzApp.spritzConstructor.institutiontID = '';
 							_SpritzApp.spritzConstructor.searchPhrase = '';
 							_SpritzApp.spritzConstructor.institutions = [];
+
 							if (_SpritzApp.ui.step === eSpritzUI.SelectApp && existingDestinations.length) {
 								_SpritzApp.ui.step = eSpritzUI.SelectProfile;
 								storeUpdate(SpritzApp, _SpritzApp, { replace: true });
 								return;
-							} else if (_SpritzApp.ui.step === eSpritzUI.CreateApp) {
+							} else if (_SpritzApp.ui.step === eSpritzUI.CreateApp && _SpritzApp.spritzApps.length) {
 								_SpritzApp.ui.step = eSpritzUI.SelectApp;
 								storeUpdate(SpritzApp, _SpritzApp, { replace: true });
 								return;

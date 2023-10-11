@@ -31,7 +31,7 @@
 {#if $SpritzApp.ui.step === eSpritzUI.CreateApp}
 	<div class="row g-4">
 		<div class="col-12">
-			<Input required label="Your Email Address *" pattern={Regex.Email(true)} bind:value={$SpritzApp.spritzConstructor.accountEmail} on:enterKey={() => payments.navigate(true)} />
+			<Input required label="Your Email Address *" pattern={Regex.Email()} bind:value={$SpritzApp.spritzConstructor.accountEmail} on:enterKey={() => payments.navigate(true)} />
 		</div>
 	</div>
 {:else if $SpritzApp.ui.step === eSpritzUI.SelectApp || $SpritzApp.ui.step === eSpritzUI.SelectProfile}
