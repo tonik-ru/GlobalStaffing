@@ -24,14 +24,14 @@
 		"id": 7,
 		"domain": "https://www.adblockchainaccount.com",
 		"name": "ADBlockchain Bank",
-		"api": "api.adblockchainaccount.com",
+		"api": "https://api.adblockchainaccount.com",
 		"cf": "adbanking"
 	},
 	{
 		"id": 8,
 		"domain": "https://www.hashswaps.com",
 		"name": "Hashswaps",
-		"api": "api.hashswaps.com",
+		"api": "https://api.hashswaps.com",
 		"cf": "Cochain"
 	},
 	{

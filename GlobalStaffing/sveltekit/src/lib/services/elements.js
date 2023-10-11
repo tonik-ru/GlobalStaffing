@@ -8,6 +8,7 @@ import Context from '$lib/components/elements/Context.svelte';
 import HoverMenu from '$lib/components/elements/HoverMenu.svelte';
 import Dropdown from '$lib/components/elements/Dropdown.svelte';
 import DropdownGroup from '$lib/components/elements/DropdownGroup.svelte';
+import MutliSelect from '$lib/components/elements/MultiSelect.svelte';
 import TextArea from '$lib/components/elements/TextArea.svelte';
 import Text from '$lib/components/elements/Text.svelte';
 import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
@@ -89,6 +90,7 @@ export {
 	HoverMenu,
 	Dropdown,
 	DropdownGroup,
+	MutliSelect,
 	Modal,
 	TextArea,
 	Text,
