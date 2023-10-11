@@ -1,9 +1,6 @@
-<!-- 
 <script context="module" lang="ts">
-	let sharedItemsGroup: any = undefined;
-	let sharedItemsObj: any = [];
-	let interacted = false;
-</script> -->
+	let trackComponentsByIntID: any[] = [];
+</script>
 
 <script lang="ts">
 	import { fade, fly } from 'svelte/transition';
@@ -23,7 +20,7 @@
 	class DefaultConfig implements Config {
 		itemTextKey: string = 'text';
 		itemValueKey: string = 'value';
-		keepOpen: boolean = false;
+		keepOpen: boolean = true;
 	}
 
 	type Config = {
@@ -53,6 +50,7 @@
 	export let items: item[] = [];
 	export let config: Config = new DefaultConfig();
 
+	let internalID = `bbMS_intID-${randomN}`;
 	let ref;
 	let pass = false;
 	let error = false;
@@ -64,10 +62,14 @@
 	let loading = false;
 	let scrollBar: any = undefined;
 	let isInitializing = false;
+	let isMounted = false;
+	let columns = 1;
 
 	onMount(async () => {
+		console.log('mount 1');
 		selectedItems = items.filter((i) => selectedArray.includes(i[config.itemValueKey]));
-		renderSelectedItems(selectedItems);
+		// renderSelectedItems(selectedItems);
+		isMounted = true;
 	});
 
 	const handleItemClick = (item) => {
@@ -87,14 +89,22 @@
 	function ddClickOpen(target: any) {
 		isMouseClick = false;
 		if (!$device.desktop) {
-			open = ref.contains(target) ? !open : false;
+			if (ref.contains(target)) {
+				onOpen();
+			} else {
+				onClose();
+			}
 		}
 		// if (search) searchString = ''; // resetting search value
 	}
 	function onMouseDown(target: any) {
 		isMouseClick = true;
 		if ($device.desktop) {
-			open = ref.contains(target) ? !open : false;
+			if (ref.contains(target)) {
+				onOpen();
+			} else {
+				onClose();
+			}
 		}
 	}
 	function handleMouseDown(event: any) {
@@ -103,6 +113,23 @@
 	const handleSelect = () => {
 		if (items.length) {
 		}
+	};
+
+	const onOpen = () => {
+		if (!open) {
+			trackComponentsByIntID.push(internalID);
+			document.addEventListener('click', documentClick, true);
+			document.addEventListener('mousedown', clickOutsideComponent, true);
+			open = true;
+		} else {
+			onClose();
+		}
+	};
+	const onClose = () => {
+		removeItemFromArray(trackComponentsByIntID, internalID);
+		document.removeEventListener('click', documentClick, true);
+		document.removeEventListener('mousedown', clickOutsideComponent, true);
+		open = false;
 	};
 
 	const onFocus = () => {};
@@ -144,12 +171,17 @@
 	const documentClick = (event: any) => {
 		if (!event) return;
 		let t = event.target;
+
+		if (trackComponentsByIntID[trackComponentsByIntID.length - 1] !== internalID) {
+			onClose();
+			return;
+		}
 		if (!$device.desktop) {
 			if (t.closest('.cupertino-pane-wrapper') || t.classList.contains('cupertino-pane-wrapper')) {
 				if ((t.classList.contains('gs_cm_item') && !config.keepOpen) || (t.closest('.gs_cm_item') && !config.keepOpen)) {
 					setTimeout(() => {
 						errorHandler();
-						open = false;
+						onClose();
 					}, 1);
 				} else {
 					return;
@@ -159,7 +191,7 @@
 			try {
 				if (ref && ((!scrollBarClicked && ref != t && !t.closest('#' + id)) || (t.classList.contains('gs_cm_item') && !config.keepOpen) || (t.closest('.gs_cm_item') && !config.keepOpen))) {
 					setTimeout(() => {
-						open = false;
+						onClose();
 						destroyScrollBar();
 						errorHandler();
 					}, 1);
@@ -168,6 +200,14 @@
 			} catch (ex) {
 				console.log(ex);
 			}
+		}
+	};
+	const clickOutsideComponent = (event: any) => {
+		if (!event) return;
+		let t = event.target;
+		if (t.closest('.cupertino-pane-wrapper') || t.classList.contains('cupertino-pane-wrapper')) return;
+		if (t && ref && t != ref && t.id != id && !event.target.closest('#' + id)) {
+			onClose();
 		}
 	};
 
@@ -179,121 +219,165 @@
 		}
 	};
 
+	const selectAll = () => {
+		if (selectedArray.length == items.length) {
+			selectedArray = [];
+			selectedItems = [];
+		} else {
+			selectedArray = items.map((i) => i[config.itemValueKey]);
+			selectedItems = items;
+		}
+	};
+
 	$: renderSelectedItems = (selectedItems) => {
 		const mapNames = selectedItems.map((i) => i[config.itemTextKey]);
 		const mapJoined = mapNames.join(', ');
 		const replacement = `${mapNames.length} Items Selected`;
 		const count = ref ? ref.clientWidth / 10 : 30;
-		console.log(mapJoined.length, count);
+
 		return mapJoined.length > count ? replacement : mapJoined;
 	};
+
+	$: if (selectedArray) {
+		if (selectedArray.length !== selectedItems.length) {
+			console.log(internalID);
+			selectedItems = items.filter((i) => selectedArray.includes(i[config.itemValueKey]));
+		}
+	}
+
+	// $: refWidth = ref ? ref.clientWidth : 0;
+	// $: console.log(refWidth);
+	// $: if (refWidth > 600) {
+	// 	columns = 3;
+	// } else if (refWidth > 400) {
+	// 	columns = 2;
+	// } else {
+	// 	columns = 1;
+	// }
 </script>
 
-<div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}">
-	{#if label != ''}
-		<Label text={label} {tip} />
-	{/if}
-	<div
-		{id}
-		data-dropdown
-		tabindex="-1"
-		bind:this={ref}
-		class="bbDropDown d-flex flex-row {componentClass != '' ? ' ' + componentClass : ''} {size}"
-		class:disabled={disabled != undefined && disabled != false}
-		class:active={open}
-		class:error
-		data-required={required}
-		aria-selected={pass ? true : false}
-		data-selected={selectedArray.length}
-		aria-disabled={disabled || undefined}
-		on:click|self={handleClick}
-		on:keyup
-		on:focus={onFocus}
-		on:mousedown|self={handleMouseDown}
-		role="listbox"
-		aria-expanded={open}
-		aria-controls=""
-		{...$$restProps}
-	>
-		{#if selectedArray.length}
-			<span
-				class="d-flex gap-2 flex-row jc-s ai-c ps-3 pe-5 c-p {elementClass}"
-				style={height ? 'height:' + height + 'px' : undefined}
-				on:click={handleClick}
-				on:keyup
-				on:mousedown={handleMouseDown}
-				role="link"
-				tabindex="0"
-			>
-				<span style="overflow: hidden;white-space: pre-wrap;">
-					{renderSelectedItems(selectedItems)}
-					<!-- {selectedArray.join(', ')} -->
-				</span>
-
-				<span class="p-a l-r z10 pe-3 text-default ni">
-					<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
-				</span>
-			</span>
-		{:else}
-			<span
-				class="{elementClass} d-flex flex-row ai-c p-r ps-3 pe-5 c-p"
-				class:t-i={placeholder != ''}
-				class:text-muted={placeholder != ''}
-				style={height ? 'height:' + height + 'px' : undefined}
-				on:click|self={handleClick}
-				on:keyup
-				on:mousedown|self={handleMouseDown}
-				role="link"
-				tabindex="0"
-			>
-				{items && items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''}
-
-				<span class="p-a l-r z10 pe-3 text-default ni">
-					<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
-				</span>
-			</span>
+{#if isMounted}
+	<div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}">
+		{#if label != ''}
+			<Label text={label} {tip} />
 		{/if}
-		{#if open && $device.desktop}
-			<div class="gs_cmw d-flex flex-column wfc" class:search={search && items.length > 10}>
-				{#if loading}
-					<SpinLoader delay={false} className="AlignCenter my-2" />
-				{:else}
-					{#if search && items.length > 5}
-						<div class="p-3">
-							<Search element={id} autoFocus={$device.desktop} size="" child="gs_cm_item" className="" />
-						</div>
-					{/if}
-					<div class="gs_cmw_i w100 h100 c-p py-2" use:createScrollBar>
-						{#each items as item, i}
-							<span
-								class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}"
-								class:active={selectedArray.includes(item[config.itemValueKey])}
-								data-value={item[config.itemValueKey]}
-								on:click={() => handleItemClick(item)}
-								on:keyup
-								role="link"
-								tabindex="0"
-							>
-								<!-- {#if coins}
-									<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
-								{/if} -->
-								<span class="msItemCheckBox b-r d-flex ai-c jc-c" class:checked={selectedArray.includes(item[config.itemValueKey])}>
-									{#if selectedArray.includes(item[config.itemValueKey])}
+		<div
+			{id}
+			data-dropdown
+			tabindex="-1"
+			bind:this={ref}
+			class="bbDropDown d-flex flex-row {componentClass != '' ? ' ' + componentClass : ''} {size}"
+			class:disabled={disabled != undefined && disabled != false}
+			class:active={open}
+			class:error
+			data-required={required}
+			aria-selected={pass ? true : false}
+			data-selected={selectedArray.length}
+			aria-disabled={disabled || undefined}
+			on:click|self={handleClick}
+			on:keyup
+			on:focus={onFocus}
+			on:mousedown|self={handleMouseDown}
+			role="listbox"
+			aria-expanded={open}
+			aria-controls=""
+			{...$$restProps}
+		>
+			{#if selectedArray.length}
+				<span
+					class="d-flex gap-2 flex-row jc-s ai-c ps-3 pe-5 c-p {elementClass}"
+					style={height ? 'height:' + height + 'px' : undefined}
+					on:click={handleClick}
+					on:keyup
+					on:mousedown={handleMouseDown}
+					role="link"
+					tabindex="0"
+				>
+					<span style="overflow: hidden;white-space: pre-wrap;">
+						{#if placeholder && !selectedArray.length}
+							{placeholder}
+						{:else}
+							{renderSelectedItems(selectedItems)}
+						{/if}
+						<!-- {selectedArray.join(', ')} -->
+					</span>
+
+					<span class="p-a l-r z10 pe-3 text-default ni">
+						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
+					</span>
+				</span>
+			{:else}
+				<span
+					class="{elementClass} d-flex flex-row ai-c p-r ps-3 pe-5 c-p"
+					class:t-i={placeholder != ''}
+					class:text-muted={placeholder != ''}
+					style={height ? 'height:' + height + 'px' : undefined}
+					on:click|self={handleClick}
+					on:keyup
+					on:mousedown|self={handleMouseDown}
+					role="link"
+					tabindex="0"
+				>
+					{items && items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''}
+
+					<span class="p-a l-r z10 pe-3 text-default ni">
+						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
+					</span>
+				</span>
+			{/if}
+			{#if open && $device.desktop}
+				<div class="gs_cmw d-flex flex-column wfc" class:search={search && items.length > 10}>
+					{#if loading}
+						<SpinLoader delay={false} className="AlignCenter my-2" />
+					{:else}
+						{#if search && items.length > 5}
+							<div class="p-3">
+								<Search element={id} autoFocus={$device.desktop} size="" child="gs_cm_item" className="" />
+							</div>
+						{/if}
+						<div class="gs_cmw_i w100 h100 c-p py-2 columns-{columns}" use:createScrollBar>
+							<span class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
+								<span class="msItemCheckBox b-r d-flex ai-c jc-c checked">
+									{#if selectedArray.length === items.length}
 										<SvgIcon icon="check-black" className="text-primary" size={12} />
 									{/if}
 								</span>
+								{#if selectedArray.length === items.length}
+									Deselect All
+								{:else}
+									Select All
+								{/if}
+							</span>
+							{#each items as item, i}
+								<span
+									class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}"
+									class:active={selectedArray.includes(item[config.itemValueKey])}
+									data-value={item[config.itemValueKey]}
+									on:click={() => handleItemClick(item)}
+									on:keyup
+									role="link"
+									tabindex="0"
+								>
+									<!-- {#if coins}
+									<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+								{/if} -->
+									<span class="msItemCheckBox b-r d-flex ai-c jc-c" class:checked={selectedArray.includes(item[config.itemValueKey])}>
+										{#if selectedArray.includes(item[config.itemValueKey])}
+											<SvgIcon icon="check-black" className="text-primary" size={12} />
+										{/if}
+									</span>
 
-								<!-- GENERAL ITEM DISPLAY -->
-								<span class="wfc text-break" class:nowrap={!$device.mobile}>
-									{item[config.itemTextKey]}
-								</span>
-								<!-- 
+									<!-- GENERAL ITEM DISPLAY -->
+									<span class="wfc text-break" class:nowrap={!$device.mobile}>
+										{item[config.itemTextKey]}
+									</span>
+									<!-- 
 								{#if flags && codes && item['phoneCode']}
 									<span class="muted-light ms-2">+{item['phoneCode']}</span>
 								{/if} -->
 
-								<!-- ADDON -->
-								<!-- {#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
+									<!-- ADDON -->
+									<!-- {#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
 									<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
 										{#if item[itemAddonText]}
 											<span class="BBdd_addon_title fs90 {item[itemAddonTextClass] || undefined}">
@@ -312,17 +396,17 @@
 										{/if}
 									</div>
 								{/if} -->
-							</span>
-						{/each}
-					</div>
-				{/if}
-			</div>
-		{/if}
-	</div>
+								</span>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			{/if}
+		</div>
 
-	{#if !$device.desktop}
-		<BottomSheet bind:open parentElement="body" bind:isInitializing>
-			<!-- <DropdownContent
+		{#if !$device.desktop}
+			<BottomSheet bind:open parentElement="body" bind:isInitializing>
+				<!-- <DropdownContent
 				{items}
 				{itemAddonText}
 				{itemAddonSubText}
@@ -345,9 +429,10 @@
 				{addonTitleClass}
 				bind:interacted
 			/> -->
-		</BottomSheet>
-	{/if}
-</div>
+			</BottomSheet>
+		{/if}
+	</div>
+{/if}
 
 <style>
 	.msItemCheckBox {
@@ -436,6 +521,22 @@
 		width: 24px;
 		height: 16px;
 		min-width: 24px;
+	}
+
+	/* ==========================================================================
+   DESKTOP ONLY
+   ========================================================================== */
+	@media (min-width: 992px) {
+		.gs_cm_item:hover {
+			color: var(--bba-primary) !important;
+		}
+
+		:global(.columns-2 > .scroll-content) {
+			column-count: 2;
+		}
+		:global(.columns-3 > .scroll-content) {
+			column-count: 3;
+		}
 	}
 
 	/* MOBILE ONLY */

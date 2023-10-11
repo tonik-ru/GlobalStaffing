@@ -916,7 +916,11 @@ export class Payments {
 				_SpritzApp.ui.step = eSpritzUI.CreateApp;
 			} else {
 				_SpritzApp.spritzApps = await this.initSpritzAppSelector();
-				_SpritzApp.ui.step = eSpritzUI.SelectApp;
+				if (_SpritzApp.spritzApps.length) {
+					_SpritzApp.ui.step = eSpritzUI.SelectApp;
+				} else {
+					_SpritzApp.ui.step = eSpritzUI.CreateApp;
+				}
 			}
 		}
 
@@ -1214,7 +1218,11 @@ export class Payments {
 				const spritzApps = await this.initSpritzAppSelector();
 				_SpritzApp.id = 0;
 				_SpritzApp.spritzApps = spritzApps;
-				_SpritzApp.ui.step = eSpritzUI.SelectApp;
+				if (_SpritzApp.spritzApps.length) {
+					_SpritzApp.ui.step = eSpritzUI.SelectApp;
+				} else {
+					_SpritzApp.ui.step = eSpritzUI.CreateApp;
+				}
 			}
 
 			proceed = true;
@@ -2665,8 +2673,8 @@ export class Payments {
 	initSpritzAppSelector = async () => {
 		let spritzApps = await this.getSpritzApps();
 		if (!spritzApps.length) {
-			await this.createSpritzUser();
-			spritzApps = await this.getSpritzApps();
+			// await this.createSpritzUser();
+			// spritzApps = await this.getSpritzApps();
 		}
 		return spritzApps;
 		// if (recipient?.recipients.length && recipient.recipients[0].tag === 'spritz') {

@@ -23,11 +23,13 @@
 	});
 
 	let test = [];
+	let test2 = [];
 </script>
 
 <!-- <MutliSelect
 	label="Multi Item Dropdown"
 	id="cboStatus"
+	placeholder="Select..."
 	search
 	items={[
 		{ text: 'Any', value: '' },
