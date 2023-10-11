@@ -55,7 +55,7 @@ Public Class restReports
 
         If superUser OrElse P.AllowReportPL Then
             Dim R = New Report With {.id = 2, .name = "Profits & Losses"}
-            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = True})
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = True})
             'R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
             For Each A In ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
                 R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
@@ -1330,7 +1330,7 @@ Public Class restReports
 
             For Each R As DataRow In DS.Tables("Income").Rows
                 Dim dataID As String = ""
-                Dim rowsB = DS.Tables("Breakdown").Select("expense=0 and cat = '" & R("cat").ToString.Replace("'", "''") & "'", "cat")
+                Dim rowsB = DS.Tables("Breakdown").Select("expense=0 and catid <>-2 and cat = '" & R("cat").ToString.Replace("'", "''") & "'", "cat")
 
                 Dim row As New ExportRowEx With {.Category = R("cat"), .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
                 output.incomeRows.Add(row)
@@ -1387,14 +1387,14 @@ Public Class restReports
                     'cat = R("cat")
                     'amount = reportCurrencyFormat(R("amount"))
                 End If
-                rowsB = DS.Tables("Breakdown").Select("expense=1 and cat = '" & R("cat").ToString.Replace("'", "''") & "'", "cat")
+                rowsB = DS.Tables("Breakdown").Select("expense=1 and catId<>-1 and pid = " & R("pid") & " and aid = " & R("aid") & " and cat = '" & R("cat").ToString.Replace("'", "''") & "'", "cat")
                 cat = R("cat")
                 amount = reportCurrencyFormat(R("amount"))
 
                 If totalCat.ContainsKey(R("cat")) Then
-                    totalCat(R("cat")) += R("amount")
+                    totalCat(R("cat") & R("pid") & R("aid")) += R("amount")
                 Else
-                    totalCat(R("cat")) = R("amount")
+                    totalCat(R("cat") & R("pid") & R("aid")) = R("amount")
                 End If
 
                 Dim row As New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
@@ -1416,7 +1416,7 @@ Public Class restReports
                     Next
 
                     row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & R("cat")})
-                    row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = (totalCat(R("cat")))})
+                    row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = (totalCat(R("cat") & R("pid") & R("aid")))})
                 Else
                     row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = cat})
                     row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = R("amount")})

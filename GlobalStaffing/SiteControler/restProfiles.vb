@@ -111,9 +111,9 @@ Public Class restProfiles
             Dim withdrawApp As DataRow = Nothing
             Dim exchangeID As eExchangeType = eExchangeType.None
 
-            withdrawApp = SessionBasket.Apps.Select("id = " & P.withdrawAppID)(0)
-
             If P.withdrawAppID > 0 Then
+                withdrawApp = SessionBasket.Apps.Select("id = " & P.withdrawAppID)(0)
+
                 If P.type = eDestinationProfileType.SpritzBill Then
                     If req.spritzInstitutionId <> "" Then
                         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), withdrawApp("apiKey").ToString)
