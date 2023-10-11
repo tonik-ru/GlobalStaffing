@@ -2185,7 +2185,9 @@ Public Class PendingTransactionHandler
                     Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                     If TE.Coin.IsNative Then
                         T.fromAmount = CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals)) + FeeHelper.GetGasAmount(details, TE.Coin)
+                        T.fromAmountFiat = Await CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                        pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                     ElseIf iaDT Is Nothing OrElse iaDT.Rows.Count = 0 OrElse iaDT.Rows(0)("typeID") = eInvestTransactionType.Deposit Then
 
                         Dim gasUsedFiat As Decimal = Await FeeHelper.GetGasFiat(details, TE.Coin, FiatCode).ConfigureAwait(False)
@@ -2199,7 +2201,10 @@ Public Class PendingTransactionHandler
                     End If
                     resetCache = True
                     If pList.FirstOrDefault(Function(x) x.ParameterName = "@toAmount") Is Nothing Then
-                        pList.Add(New SqlParameter("@toAmount", CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals))))
+                        T.toAmount = CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals))
+                        T.toAmountFiat = Await CoinRates.ConvertAmountAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+                        pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                        pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                     End If
 
                 ElseIf T.type = eTransactionType.ServiceFee AndAlso newConfirmStatus = eTransactionStatus.Complete Then
@@ -4323,8 +4328,10 @@ Public Class PendingTransactionHandler
                         Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bb.RT.txID, bb.rCoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                         Dim gasUsed = FeeHelper.GetGasAmount(details, bb.rCoin)
                         Dim gasUsedFiat = 0D
-
-                        pList.Add(New SqlParameter("@toAmount", CDec(details.amount) / CDec(Math.Pow(10, bb.rCoin.Decimals))))
+                        T.toAmount = CDec(details.amount) / CDec(Math.Pow(10, bb.rCoin.Decimals))
+                        T.toAmountFiat = Await CoinRates.ConvertAmountAsync(bb.rCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+                        pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                        pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
 
                         'If bb.rCoin.IsNative AndAlso T.fromCoinCode.ToLower = bb.rCoin.CoinCode.ToLower Then
                         '    T.fromAmount += gasUsed
