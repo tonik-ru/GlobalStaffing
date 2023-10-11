@@ -97,7 +97,7 @@ Namespace BlockchainAccess.Bitcoin
             Dim height = Await GetBlockCount.ConfigureAwait(False)
             Dim res = Await GetAllUtxo(address).ConfigureAwait(False)
             'we don't want current block here? why?
-            Dim list = res.Where(Function(x) x.MintHeight < height AndAlso x.MintHeight > 0).Select(Function(x) New Coin(uint256.Parse(x.MintTxid), CUInt(x.MintIndex), New Money(x.Value), Script.FromHex(x.Script))).ToList()
+            Dim list = res.Where(Function(x) x.MintHeight <= height AndAlso x.MintHeight > 0).Select(Function(x) New Coin(uint256.Parse(x.MintTxid), CUInt(x.MintIndex), New Money(x.Value), Script.FromHex(x.Script))).ToList()
             'If list.Count = 0 OrElse list.Count >= 20 Then Return list
 
             Dim fr As Decimal = GetFeeRateByKey(feeRate)
