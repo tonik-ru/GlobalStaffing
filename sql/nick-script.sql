@@ -9888,12 +9888,9 @@ else
 select 'id' = @id
 GO
 
---NEW
---[spGetPandL] 346,'','3/1/2023','10/31/2023',100
-
 ALTER proc [dbo].[spGetPandL]
 	@customerId int,
-	@walletAddress nvarchar(100),
+	@walletAddress nvarchar(max),
 	@fromDt datetime,
 	@toDt datetime,
 	@breakdown tinyint = null
@@ -9903,34 +9900,36 @@ declare @groupIDs table (id int)
 declare @groupIDsFwd table (id int)
 declare @excPlofiles table (id int)
 
+insert @groupIDsFwd
+select groupID 
+from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID  
+where app.customerid = @customerID and app.network != '' and a.deleteDate is null and a.typeID in (1,2)
+and app.groupID in (
+		select r.appGroupID 
+		from customerTransferRule r 
+			inner join customerTransferRuleTarget t on r.id = t.ruleID
+			inner join customerApp appR on r.appGroupID = appR.groupID 
+			inner join customerApp appD on appR.customerID = appD.customerID and appR.bankID = appD.bankID  
+			inner join (select distinct customerAppID  from nftIncomeDistribution where customerid = @customerId) d on d.customerAppID = appD.id 
+		where t.appGroupID > 0
+)
+
 if @walletAddress = ''
 begin
-	insert @groupIDsFwd
-	select groupID 
-	from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID  
-	where app.customerid = @customerID and app.network != '' and a.deleteDate is null and a.typeID in (1,2)
-	and app.groupID in (
-			select r.appGroupID 
-			from customerTransferRule r 
-				inner join customerTransferRuleTarget t on r.id = t.ruleID
-				inner join customerApp appR on r.appGroupID = appR.groupID 
-				inner join customerApp appD on appR.customerID = appD.customerID and appR.bankID = appD.bankID  
-				inner join (select distinct customerAppID  from nftIncomeDistribution where customerid = @customerId) d on d.customerAppID = appD.id 
-			where t.appGroupID > 0
-	)
-
 	insert into @groupIDs
 	select groupID 
 	from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID  
 	where app.customerid = @customerID and app.network != '' and a.deleteDate is null and a.typeID in (1,2)
 	and app.groupID not in (select id from @groupIDsFwd) 
-	and a.id not in (4032,4136)
+	--and a.id not in (4032,4136)
 end
 else
 	insert into @groupIDs
 	select groupID 
-	from vCustomerApp app inner join (select value from string_split(@walletAddress,',')) as w on app.bankID = @walletAddress 
+	from vCustomerApp app inner join (select value from string_split(@walletAddress,',')) as w on app.bankID = w.value 
 	where app.customerid = @customerID and app.network != ''
+	and app.groupID not in (select id from @groupIDsFwd) 
+
 
 insert into @excPlofiles
 select id
@@ -9990,8 +9989,8 @@ begin
 	select 'pname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
 		'aname' = case when cat.name is null then '' when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
 		'amount' = sum(case when grT.id is not null then t.toAmountFiat else t.fromAmountFiat end) ,
-		'pid' = isnull(case when cat.name is not null then 0 when t.type in (2,3,10) then 0 else p.id end,0),
-		'aID' = isnull(case when cat.name is not null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		'pid' = isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
+		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		'catID' = isnull(cat.id,case when grT.id is not null then -1 else -2 end),
 		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type in (9) and acc.name is not null then acc.name else isnull(a.name,'uncategorized') end),
 		'expense' = case when grF.id is not null then 1 else 0 end
@@ -10015,8 +10014,8 @@ begin
 
 	group by case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
 		case when cat.name is null then '' when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
-		isnull(case when cat.name is not null then 0 when t.type in (2,3,10) then 0 else p.id end,0),
-		isnull(case when cat.name is not null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
+		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		isnull(cat.id,case when grT.id is not null then -1 else -2 end),
 		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type in (9) and acc.name is not null then acc.name else isnull(a.name,'uncategorized') end),
 		case when grF.id is not null then 1 else 0 end
