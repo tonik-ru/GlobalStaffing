@@ -4,6 +4,7 @@ export const Selectors = {
 	bbInput: '.bbInput input',
 	bbTextArea: '.bbTextArea > textarea',
 	bbDD: '.bbDD > .bbDropDown',
+	bbMS: '.bbMS > .bbDropDown',
 	bbToggle: '.bbToggle',
 	bbToggleGroup: '.bbToggleGroup',
 	bbToggleButton: '.bbToggleButton',

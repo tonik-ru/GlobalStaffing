@@ -21,12 +21,14 @@
 		itemTextKey: string = 'text';
 		itemValueKey: string = 'value';
 		keepOpen: boolean = true;
+		joinBy: string = ', ';
 	}
 
 	type Config = {
 		itemTextKey: string;
 		itemValueKey: string;
-		keepOpen: boolean;
+		keepOpen?: boolean;
+		joinBy?: string;
 	};
 
 	type item = {
@@ -44,11 +46,14 @@
 	export let disabled: boolean = false;
 	export let required: boolean = false;
 	export let selectedArray: any[] = [] as string[];
+	export let selectedArrayJoined: string = '';
 	export let height: number = 0;
 	export let placeholder: string = '';
 	export let search: boolean = false;
 	export let items: item[] = [];
 	export let config: Config = new DefaultConfig();
+
+	config = { ...new DefaultConfig(), ...config };
 
 	let internalID = `bbMS_intID-${randomN}`;
 	let ref;
@@ -66,13 +71,20 @@
 	let columns = 1;
 
 	onMount(async () => {
-		console.log('mount 1');
 		selectedItems = items.filter((i) => selectedArray.includes(i[config.itemValueKey]));
 		// renderSelectedItems(selectedItems);
 		isMounted = true;
 	});
 
+	const joinSelectedArray = () => {
+		selectedArrayJoined = selectedArray.join(config.joinBy);
+	};
+
 	const handleItemClick = (item) => {
+		if (typeof selectedArray !== 'object') {
+			// TRY TO FIX IF VALUE WASN'T SENT AS LIST (FROM THE SERVER)
+			selectedArray = [selectedArray];
+		}
 		if (selectedArray.includes(item[config.itemValueKey])) {
 			selectedArray = removeItemFromArray(selectedArray, item[config.itemValueKey]);
 			selectedItems = selectedItems.filter((i) => i[config.itemValueKey] !== item[config.itemValueKey]);
@@ -82,6 +94,7 @@
 		}
 		selectedArray = selectedArray;
 		selectedItems = selectedItems;
+		joinSelectedArray();
 	};
 	function handleClick(event: any) {
 		ddClickOpen(event.target);
@@ -227,6 +240,7 @@
 			selectedArray = items.map((i) => i[config.itemValueKey]);
 			selectedItems = items;
 		}
+		joinSelectedArray();
 	};
 
 	$: renderSelectedItems = (selectedItems) => {
@@ -257,7 +271,7 @@
 </script>
 
 {#if isMounted}
-	<div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}">
+	<div class="bbMS d-flex flex-column {className != '' ? ' ' + className : ''}">
 		{#if label != ''}
 			<Label text={label} {tip} />
 		{/if}
@@ -271,8 +285,8 @@
 			class:active={open}
 			class:error
 			data-required={required}
-			aria-selected={pass ? true : false}
-			data-selected={selectedArray.length}
+			aria-selected={selectedArray.length ? true : false}
+			data-selected={selectedArray.length ? true : false}
 			aria-disabled={disabled || undefined}
 			on:click|self={handleClick}
 			on:keyup
@@ -406,29 +420,68 @@
 
 		{#if !$device.desktop}
 			<BottomSheet bind:open parentElement="body" bind:isInitializing>
-				<!-- <DropdownContent
-				{items}
-				{itemAddonText}
-				{itemAddonSubText}
-				bind:selectedValue
-				bind:selectedItem
-				{itemValueKey}
-				{itemTextKey}
-				{itemValue2Key}
-				{hideSelectedFromList}
-				{sharedItemsObj}
-				{hoverItem}
-				{flags}
-				{coins}
-				{accounts}
-				{codes}
-				{addonParentClass}
-				{itemAddonTextClass}
-				{itemAddonSubTextClass}
-				{addonTitle}
-				{addonTitleClass}
-				bind:interacted
-			/> -->
+				<span class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
+					<span class="msItemCheckBox b-r d-flex ai-c jc-c checked">
+						{#if selectedArray.length === items.length}
+							<SvgIcon icon="check-black" className="text-primary" size={12} />
+						{/if}
+					</span>
+					{#if selectedArray.length === items.length}
+						Deselect All
+					{:else}
+						Select All
+					{/if}
+				</span>
+				{#each items as item, i}
+					<span
+						class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}"
+						class:active={selectedArray.includes(item[config.itemValueKey])}
+						data-value={item[config.itemValueKey]}
+						on:click={() => handleItemClick(item)}
+						on:keyup
+						role="link"
+						tabindex="0"
+					>
+						<!-- {#if coins}
+						<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+					{/if} -->
+						<span class="msItemCheckBox b-r d-flex ai-c jc-c" class:checked={selectedArray.includes(item[config.itemValueKey])}>
+							{#if selectedArray.includes(item[config.itemValueKey])}
+								<SvgIcon icon="check-black" className="text-primary" size={12} />
+							{/if}
+						</span>
+
+						<!-- GENERAL ITEM DISPLAY -->
+						<span class="wfc text-break" class:nowrap={!$device.mobile}>
+							{item[config.itemTextKey]}
+						</span>
+						<!-- 
+					{#if flags && codes && item['phoneCode']}
+						<span class="muted-light ms-2">+{item['phoneCode']}</span>
+					{/if} -->
+
+						<!-- ADDON -->
+						<!-- {#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
+						<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
+							{#if item[itemAddonText]}
+								<span class="BBdd_addon_title fs90 {item[itemAddonTextClass] || undefined}">
+									{item[itemAddonText]}
+								</span>
+							{/if}
+							{#if itemAddonSubText && item[itemAddonSubText]}
+								<span class="BBdd_addon_subtitle fs80 {item[itemAddonSubTextClass] || undefined}">
+									{item[itemAddonSubText]}
+								</span>
+							{/if}
+							{#if addonTitle}
+								<span class="BBdd_addon_title fs70 {addonTitleClass || undefined}">
+									{addonTitle}
+								</span>
+							{/if}
+						</div>
+					{/if} -->
+					</span>
+				{/each}
 			</BottomSheet>
 		{/if}
 	</div>
@@ -440,7 +493,7 @@
 		height: 20px;
 		border: 1px solid var(--border-color);
 	}
-	.bbDD {
+	.bbMS {
 		width: 100%;
 	}
 

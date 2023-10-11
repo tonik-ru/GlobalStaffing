@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, ModalHandler, Context, Grid, Daterange } from '$lib/services/elements';
+	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, ModalHandler, Context, Grid, Daterange, MutliSelect } from '$lib/services/elements';
 	import PageTitle from '../PageTitle.svelte';
 	import { Reports, ReportsInterface } from './services';
 	import { ActivityLoader } from '$lib/services/loaders';
@@ -75,7 +75,19 @@
 								<!-- forceDefault={[{ ID: criteria.dataValues[0].ID, Value: criteria.dataValues[0].Value }]} -->
 							</div>
 						{:else if criteria.dataType == 5}
-							m
+							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
+								<MutliSelect
+									search
+									label={criteria.name}
+									required={criteria.required}
+									items={criteria.dataValues}
+									placeholder="Select {criteria.name}"
+									itemsConstructor="text:Value,value:ID"
+									config={{ itemTextKey: 'Value', itemValueKey: 'ID' }}
+									bind:selectedArrayJoined={criteria.value}
+								/>
+								<!-- forceDefault={[{ ID: criteria.dataValues[0].ID, Value: criteria.dataValues[0].Value }]} -->
+							</div>
 						{:else if criteria.dataType == 6}
 							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
 								<div class="d-flex flex-column">

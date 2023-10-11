@@ -928,13 +928,7 @@
 		{...$$restProps}
 	>
 		{#if selectedItem}
-			<span
-				class="d-flex gap-2 flex-row jc-s ai-c ps-3 pe-5 c-p {elementClass}"
-				style={height ? 'height:' + height + 'px' : undefined}
-				on:click={handleClick}
-				on:keyup
-				on:mousedown|self={handleMouseDown}
-			>
+			<span class="d-flex gap-2 flex-row jc-s ai-c ps-3 pe-5 c-p {elementClass}" style={height ? 'height:' + height + 'px' : undefined} on:click={handleClick} on:keyup on:mousedown={handleMouseDown}>
 				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex]}
 					<SvgIcon coinCode={accounts[selectedIndex].coins[0].coinCode} showCoinCode={false} />
 				{/if}

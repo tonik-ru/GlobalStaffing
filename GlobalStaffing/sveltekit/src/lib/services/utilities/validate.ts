@@ -127,6 +127,13 @@ export function Validate(parent: any) {
 							valid = false;
 							continue;
 						}
+					} else if (elParentClass.contains('bbMS') && !el.getAttribute('aria-disabled')) {
+						// MULTI SELECT
+						if (!el.getAttribute('aria-selected') || el.getAttribute('aria-selected') == 'false' || !el.getAttribute('data-selected')) {
+							el.classList.add('error');
+							valid = false;
+							continue;
+						}
 					} else if (el.classList.contains('bbToggle') && !el.getAttribute('aria-disabled')) {
 						// TOGGLE
 						if (!el.getAttribute('aria-checked') || el.getAttribute('aria-checked') == 'false') {
