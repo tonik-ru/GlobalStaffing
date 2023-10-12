@@ -624,7 +624,7 @@ Public Class NftFeeHandler
         Dim DT As DataTable = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)).Tables(0)
         Dim rows As DataRow() = DT.Select("name = '" & Name & "'")
 
-                                If rows.Count > 0 Then
+        If rows.Count > 0 Then
             Return New DestinationProfile(rows(0))
         Else
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

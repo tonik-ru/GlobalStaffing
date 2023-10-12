@@ -323,6 +323,7 @@ Public Class restProfiles
     End Function
 
     Public Shared Function GetSpritzInstitutions(request As HttpRequestMessage, req As FindInstitutionsInput) As HttpResponseMessage
+        req.BillType = 1
         Dim app = FindAnySpritzApp()
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
         Dim billType = If(req.BillType < 0, Nothing, DirectCast(req.BillType, Spritz.GraphQL.BillType))
@@ -362,7 +363,6 @@ Public Class restProfiles
             rows = SessionBasket.Addresses.Select("type=1 and name = 'BitPay Debit'")
             If rows.Count > 0 Then
                 privateAddressID = rows(0)("id")
-            Else
                 params = New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))

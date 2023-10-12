@@ -1249,7 +1249,7 @@ Public Class restReports
 
                     For Each c In output.columns
                         If c.Name <> "Total" AndAlso c.Name <> "Name" Then
-                            Dim rowsB = catRows(c.Name).Where(Function(x) x("pid") = pID AndAlso x("aid") = aID)
+                            Dim rowsB = catRows(c.Name).Where(Function(x) x("pid") = pID AndAlso x("aid") = aID AndAlso x("pname") = pName)
 
                             If rowsB.Count > 0 Then
                                 row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = rowsB(0)("amount")})
