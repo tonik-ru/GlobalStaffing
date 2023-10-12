@@ -316,7 +316,14 @@ Public Class restProfiles
         Dim output = r.Select(Function(x) New SpritzBillAccountDto With {.Id = x.Id, .Name = x.Name, .Institution = x.Institution.Name}).ToList()
         Return OK(request, output)
     End Function
+
+    Public Shared Function FindAnySpritzApp() As App
+        Dim app = SessionBasket.Apps.Select.Select(Function(x) New App(x)).FirstOrDefault(Function(x) x.type = eAppType.Spritz AndAlso x.providerSpritzData.kycComplete = True)
+        Return app
+    End Function
+
     Public Shared Function GetSpritzInstitutions(request As HttpRequestMessage, req As FindInstitutionsInput) As HttpResponseMessage
+        Dim app = FindAnySpritzApp()
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""))
         Dim billType = If(req.BillType < 0, Nothing, DirectCast(req.BillType, Spritz.GraphQL.BillType))
         Dim r = apiClient.FindBillInstitutions(req.Keyword, billType).GetAwaiter().GetResult()
