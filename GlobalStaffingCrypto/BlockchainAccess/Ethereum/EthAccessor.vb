@@ -156,7 +156,11 @@ Namespace BlockchainAccess.Ethereum
         End Function
 
         Public Function GetAdjustInterval() As TimeSpan Implements IBlockchainAccess.GetAdjustInterval
-            Return TimeSpan.FromMinutes(2)
+            Return _eth.GetAdjustInterval
+        End Function
+
+        Public Async Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String)) Implements IBlockchainAccess.GetActiveWalletsAsync
+            Return Await _eth.GetActiveWalletsAsync(incomingAddresses, startblock, endBlock)
         End Function
     End Class
 End Namespace

@@ -523,5 +523,9 @@ Namespace BlockchainAccess.Wyre
         Public Function GetAdjustInterval() As TimeSpan Implements IBlockchainAccess.GetAdjustInterval
             Return TimeSpan.FromMinutes(30)
         End Function
+
+        Public Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String)) Implements IBlockchainAccess.GetActiveWalletsAsync
+            Throw New NotImplementedException()
+        End Function
     End Class
 End Namespace

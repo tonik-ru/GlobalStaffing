@@ -934,5 +934,33 @@ Namespace BlockchainAccess.Bitcoin
         Public Function GetAdjustInterval() As TimeSpan Implements IBlockchainAccess.GetAdjustInterval
             Return TimeSpan.FromMinutes(30)
         End Function
+
+        Public Async Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String)) Implements IBlockchainAccess.GetActiveWalletsAsync
+            If startblock = 0 Then
+                startblock = endBlock
+            End If
+
+            Dim wc As New WebClient
+            Dim url As String = _insightUrl & "address/transactions?fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString
+
+            Dim json As String = Newtonsoft.Json.JsonConvert.SerializeObject(New With {.addresses = incomingAddresses})
+
+            Dim data As String = Nothing
+            Dim timestamp = Stopwatch.GetTimestamp()
+
+            Await _nodeAccessLimit.WaitAsync().ConfigureAwait(False)
+            Try
+                wc.Headers(HttpRequestHeader.ContentType) = "application/json"
+                data = Await wc.UploadStringTaskAsync(url, "POST", json).ConfigureAwait(False)
+            Catch ex As Exception
+                Throw New Exception("Error in GetActiveWalletsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" / Url: {url}{vbTab}payload: {json}", ex)
+            Finally
+                _nodeAccessLimit.Release(1)
+            End Try
+
+            Dim trList = JArray.Parse(data)
+            Dim output = trList.Select(Function(x) x("coin")?("address")?.ToString)
+            Return output.Distinct.ToList
+        End Function
     End Class
 End Namespace

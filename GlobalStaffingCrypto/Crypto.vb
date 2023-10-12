@@ -305,6 +305,19 @@ Public Class Crypto
         Return Await Eth.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
     End Function
 
+    Public Shared Async Function GetActiveWalletsAsync(coin As CryptoCoin, incomingAddresses As List(Of String), startBlock As ULong, endBlock As ULong) As Task(Of List(Of String))
+        Dim accessor = ResolveChainAccessor(coin)
+        If accessor IsNot Nothing Then
+            Return Await accessor.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
+        ElseIf coin.isEthBlockchain Then
+            Return Await Eth.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
+        ElseIf coin.isBtcBlockchain Then
+            Return Await Bitcoin.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
+        Else
+            Throw New NotImplementedException("Not found accessor")
+        End If
+    End Function
+
     Public Shared Async Function SendTransaction(coin As CryptoCoin, privateKey As String, TE As TransferEvent, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
         Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then

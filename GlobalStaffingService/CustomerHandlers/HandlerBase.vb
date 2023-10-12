@@ -441,7 +441,7 @@ Public MustInherit Class HandlerBase
     Property LastBlockBTC As ULong
     Property apiKey As String
 
-    Property LastWalletBlocks As Dictionary(Of String, WalletFullBlockInfo) = New Dictionary(Of String, WalletFullBlockInfo)()
+    Property LastWalletBlocks As Dictionary(Of String, WalletFullBlockInfo) = New Dictionary(Of String, WalletFullBlockInfo)(StringComparer.OrdinalIgnoreCase)
 
 
     Private secretKeyID As String
