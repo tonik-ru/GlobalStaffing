@@ -82,7 +82,6 @@
 									required={criteria.required}
 									items={criteria.dataValues}
 									placeholder="Select {criteria.name}"
-									itemsConstructor="text:Value,value:ID"
 									config={{ itemTextKey: 'Value', itemValueKey: 'ID' }}
 									bind:selectedArrayJoined={criteria.value}
 								/>

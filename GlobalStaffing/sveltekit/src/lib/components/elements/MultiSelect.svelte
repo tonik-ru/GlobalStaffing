@@ -21,7 +21,7 @@
 		itemTextKey: string = 'text';
 		itemValueKey: string = 'value';
 		keepOpen: boolean = true;
-		joinBy: string = ', ';
+		joinBy: string = ',';
 	}
 
 	type Config = {
@@ -71,6 +71,7 @@
 	let columns = 1;
 
 	onMount(async () => {
+		handleJoinOnMount();
 		selectedItems = items.filter((i) => selectedArray.includes(i[config.itemValueKey]));
 		// renderSelectedItems(selectedItems);
 		isMounted = true;
@@ -78,6 +79,13 @@
 
 	const joinSelectedArray = () => {
 		selectedArrayJoined = selectedArray.join(config.joinBy);
+	};
+
+	const handleJoinOnMount = () => {
+		if (selectedArrayJoined !== '') {
+			const split = selectedArrayJoined.split(config.joinBy as string);
+			selectedArray = [...selectedArray, ...split];
+		}
 	};
 
 	const handleItemClick = (item) => {
