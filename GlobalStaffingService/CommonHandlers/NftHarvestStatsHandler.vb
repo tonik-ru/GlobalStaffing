@@ -31,7 +31,7 @@ Public Class NftHarvestStatsHandler
             DS.Tables(1).TableName = "coin"
             DS.Relations.Add(New DataRelation("coins", DS.Tables("nft").Columns("id"), DS.Tables("coin").Columns("nftid")))
 
-            For Each rNFT As DataRow In DS.Tables("nft").Rows
+            For Each rNFT As DataRow In DS.Tables("nft").Select("")
                 Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
                 Dim harvestList As List(Of NFTHarvestData)
                 Using temp = New IO.StringReader(rNFT("harvestData").ToString)
@@ -133,12 +133,17 @@ Public Class NftHarvestStatsHandler
 
                         Case eNFTHarvestDataType.eZil
                             Dim lines As String()
-                            Using client = New Net.WebClient()
-                                Dim url = $"https://stats.ezil.me/current_stats/{H.accessKey}/workers/csv?name=&coin=etc"
-                                client.CachePolicy = New Cache.RequestCachePolicy(Cache.RequestCacheLevel.BypassCache)
-                                Dim response = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
-                                lines = Split(response, vbLf)
-                            End Using
+                            Try
+                                Using client = New Net.WebClient()
+                                    Dim url = $"https://stats.ezil.me/current_stats/{H.accessKey}/workers/csv?name=&coin=etc&sort_by=worker&direction=desc"
+                                    client.CachePolicy = New Cache.RequestCachePolicy(Cache.RequestCacheLevel.BypassCache)
+                                    Dim response = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                                    lines = Split(response, vbLf)
+                                End Using
+                            Catch ex As Exception
+                                Logger.Info("NftHarvestStatsHandler.RunAsync", "failed to retrieve eZil stat . nftID: " & rNFT("id").ToString & " res: " & ex.Message)
+                                Throw New Exception("failed to retrieve viaBTC stat")
+                            End Try
 
                             For i = 1 To lines.Count - 1
                                 Dim values = Split(lines(i), ",")
@@ -151,19 +156,25 @@ Public Class NftHarvestStatsHandler
                                                                                 .hourHashrate = CLng(values(2)) * 1000000})
 
                                 totalUnits += 1
-                                activeUnits += If(values(6) = "online", 1, 0)
-                                downUnits &= If(values(6) <> "online", If(downUnits <> "", ",", "") & values(0), "")
+                                activeUnits += If(values(7) = "online", 1, 0)
+                                downUnits &= If(values(7) <> "online", If(downUnits <> "", ",", "") & values(0), "")
                             Next
 
                             Await Task.Delay(1000).ConfigureAwait(False)
 
                             'get hashrate stats
                             Dim zilChartRes As List(Of zilChartResponseData)
-                            Using client = New Net.WebClient()
-                                Dim url = $"https://stats.ezil.me/historical_stats/{H.accessKey}?time_from={System.Web.HttpUtility.UrlEncode(Now.AddDays(-2).ToUniversalTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"))}&time_to={System.Web.HttpUtility.UrlEncode(Now.ToUniversalTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"))}&coin=etc"
-                                Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
-                                zilChartRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of zilChartResponseData))(res)
-                            End Using
+                            Try
+                                Using client = New Net.WebClient()
+                                    Dim url = $"https://stats.ezil.me/historical_stats/{H.accessKey}?time_from={System.Web.HttpUtility.UrlEncode(Now.AddDays(-2).ToUniversalTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"))}&time_to={System.Web.HttpUtility.UrlEncode(Now.ToUniversalTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"))}&coin=etc"
+                                    Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                                    zilChartRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of zilChartResponseData))(res)
+                                End Using
+                            Catch ex As Exception
+                                Logger.Info("NftHarvestStatsHandler.RunAsync", "failed to retrieve eZil hashrate stat . nftID: " & rNFT("id").ToString & " res: " & ex.Message)
+                                Throw New Exception("failed to retrieve viaBTC stat")
+                            End Try
+
 
                             For count = 0 To zilChartRes.Count - 1
                                 Dim multiplier As Decimal = 0.000000001D 'hash to gigahash
