@@ -1857,7 +1857,7 @@ Public Class PendingTransactionHandler
             'Dim checkSubjects As New List(Of String)
             For i As Integer = 0 To exchangeSplit - 1
                 Dim ip As IntermediateProfile = Nothing
-                If T.ProfileType = eDestinationProfileType.BitPay OrElse T.ProfileType = eDestinationProfileType.BitRefill Then
+                If T.ProfileType = eDestinationProfileType.BitPay OrElse T.ProfileType = eDestinationProfileType.BitRefill OrElse T.ProfileType = eDestinationProfileType.SpritzBill Then
                     If ConfigurationManager.AppSettings.Item("TempMovementWalletAddress") = "" Then
                         Throw New Exception("TempMovementWalletAddress was not defined")
                     End If
@@ -3107,7 +3107,7 @@ Public Class PendingTransactionHandler
                                         .Tag = "fromWallet"
                                         }
                             Dim reserve As Decimal = If(fromCoinCode.ToLower = "eth", T.fromAmount, 0)
-                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill Then
+                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill Then
                                 reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
                             End If
                             If bbFromCoin Is Nothing Then
@@ -3134,7 +3134,7 @@ Public Class PendingTransactionHandler
                                         .Tag = "fromWallet"
                                         }
                             Dim reserve As Decimal = If(fromCoinCode.ToLower = "eth", T.fromAmount, 0)
-                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill Then
+                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill Then
                                 reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
                             End If
 
@@ -3167,7 +3167,7 @@ Public Class PendingTransactionHandler
                             exchangeID = P.withdrawExchangeID
                             useSecondExchange = False
                         End If
-                        If P.Anonymous = eAnonymousType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso Not forceMasterWyre Then
+                        If P.Anonymous = eAnonymousType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso Not forceMasterWyre Then
                             exchangeID = eExchangeType.None
                         End If
                         Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
@@ -3176,7 +3176,7 @@ Public Class PendingTransactionHandler
                             Await PrepareIntermediateForExchangeAsync(T, interWallets, P.exchangeSplit, toCoin).ConfigureAwait(False)
                         End If
                         'only send intermediate wallets if binance is used
-                        If interWallets Is Nothing AndAlso exchangeID > eExchangeType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill) AndAlso (toCoin.isEthBlockchain) Then
+                        If interWallets Is Nothing AndAlso exchangeID > eExchangeType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso (toCoin.isEthBlockchain) Then
                             interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                             Await PrepareIntermediateForExchangeAsync(T, interWallets, 1, toCoin).ConfigureAwait(False)
                         End If
@@ -3207,6 +3207,8 @@ Public Class PendingTransactionHandler
                             cardProvider = ExchangeService.CardProvider.BitPay
                         ElseIf P.Type = eDestinationProfileType.BitRefill Then
                             cardProvider = ExchangeService.CardProvider.Bitrefill
+                        ElseIf P.Type = eDestinationProfileType.SpritzBill Then
+                            taskDestination = ExchangeService.TaskDestination.Spritz
                         End If
                         Dim withdrawDelay As TimeSpan = P.exchangeDelay
                         Dim accountID As String = If(CType(P.withdrawExchangeID, ExchangeService.Exchange) = ExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, If(Not String.IsNullOrEmpty(P.withdrawBankID), P.withdrawBankID, Nothing))
@@ -3267,7 +3269,7 @@ Public Class PendingTransactionHandler
                         If P.Type = eDestinationProfileType.Withdraw AndAlso withdrawExchangeID <> ExchangeService.Exchange.BinanceJE Then
                             ExchangeInfo1 = ExchangeInfo2
                             ExchangeInfo2 = Nothing
-                        ElseIf (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None AndAlso Not forceMasterWyre Then
+                        ElseIf (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None AndAlso Not forceMasterWyre Then
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                         .Exchange = ExchangeService.Exchange.None
                     }
@@ -3391,7 +3393,7 @@ Public Class PendingTransactionHandler
                             End If
                         Else
                             Dim wa As WalletAccount = Nothing
-                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse forceMasterWyre OrElse (T.fromCoinCode <> T.toCoinCode AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto) OrElse toCoin.CoinCode.ToLower = "xrp" Then
+                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill OrElse forceMasterWyre OrElse (T.fromCoinCode <> T.toCoinCode AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto) OrElse toCoin.CoinCode.ToLower = "xrp" Then
                                 wa = fromWallet
                                 If toCoin.CoinCode.ToLower = "xrp" Then
                                     wa = New WalletAccount With
@@ -3681,14 +3683,14 @@ Public Class PendingTransactionHandler
                     pList.RemoveAll(Function(x) x.ParameterName = "@fromAmount" OrElse x.ParameterName = "@fromAmountFiat")
                 End If
                 pList.Add(New SqlParameter("@id", T.id))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
-                    pList.Add(New SqlParameter("@confirmDate", Now))
-                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
-                End If
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
+                pList.Add(New SqlParameter("@confirmDate", Now))
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+            End If
 
-                If newConfirmStatus = eTransactionStatus.Cancelled Then
+            If newConfirmStatus = eTransactionStatus.Cancelled Then
                 Try
                     GlobalStaffing.Notifications.SendPaymentStatusNotification(Customer.themeURL, CustomerID, T.type, P?.ID, wFrom?.appGroupID, wTo?.appGroupID, T.fromAmountFiat, newConfirmStatus)
                 Catch ex As Exception
@@ -3726,7 +3728,7 @@ Public Class PendingTransactionHandler
             Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Step7
             If Wfrom.typeID <> eAccountType.Exchange AndAlso P.Type <> eDestinationProfileType.BitPay AndAlso
-                P.Type <> eDestinationProfileType.BitRefill AndAlso Not ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) AndAlso
+                P.Type <> eDestinationProfileType.BitRefill AndAlso P.Type <> eDestinationProfileType.SpritzBill AndAlso Not ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) AndAlso
                 (T.fromCoinCode.ToLower = T.toCoinCode.ToLower OrElse T.exchangeProviderType <> eExchangeProviderType.Defi) AndAlso T.toCoinCode.ToLower <> "xrp" Then
                 If Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
                     Dim toAddress = Nothing

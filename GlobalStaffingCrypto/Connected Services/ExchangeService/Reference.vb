@@ -1526,6 +1526,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         GiftCard = 8
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Spritz = 9
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -1705,6 +1708,9 @@ Namespace ExchangeService
         Private AddressesField() As ExchangeService.AddressInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AllowMergeField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private AnonymousExchangeInfoField As ExchangeService.ExchangeAccountAuth
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1801,6 +1807,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.AddressesField, value) <> true) Then
                     Me.AddressesField = value
                     Me.RaisePropertyChanged("Addresses")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property AllowMerge() As Boolean
+            Get
+                Return Me.AllowMergeField
+            End Get
+            Set
+                If (Me.AllowMergeField.Equals(value) <> true) Then
+                    Me.AllowMergeField = value
+                    Me.RaisePropertyChanged("AllowMerge")
                 End If
             End Set
         End Property

@@ -271,6 +271,7 @@
       <xs:enumeration value="SameExchangeOtherAccount" />
       <xs:enumeration value="DebitCard" />
       <xs:enumeration value="GiftCard" />
+      <xs:enumeration value="Spritz" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="TaskDestination" nillable="true" type="tns:TaskDestination" />
@@ -318,6 +319,7 @@
   <xs:complexType name="CreateExchangeTaskRequestV2">
     <xs:sequence>
       <xs:element minOccurs="0" name="Addresses" nillable="true" type="tns:ArrayOfAddressInfo" />
+      <xs:element minOccurs="0" name="AllowMerge" type="xs:boolean" />
       <xs:element minOccurs="0" name="AnonymousExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="CardProvider" type="tns:CardProvider" />
       <xs:element minOccurs="0" name="ClientId" nillable="true" type="xs:int" />
