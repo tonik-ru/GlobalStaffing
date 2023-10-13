@@ -9948,7 +9948,7 @@ and (profileType = 5 --withdraw
 if isnull(@breakdown,0) = 0
 begin
 	--income
-	select isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end)  'cat', 
+	select isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end)  'cat', 
 		sum(t.toAmountFiat) 'amount',
 		isnull(cat.id,-1) 'catID'
 	from transactions t 
@@ -9956,15 +9956,17 @@ begin
 		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID 
 		left join customerAccount acc on acc.appGroupID = t.fromGroupID and acc.deleteDate is null
+		left join @groupIDs grT on t.toGroupID = grT.id
+		left join @groupIDs grF on t.fromGroupID = grF.id
 	where t.customerID = @customerId
 		and (
 				(t.type = 1 and t.toGroupID in (select id from @groupIDs)) 
-				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and t.toGroupID in (select id from @groupIDs))
+				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and grF.id is null and grT.id is not null )
 			)
 		and confirmStatus = 2
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt)
-	group by isnull(cat.id,-1), isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end)
+	group by isnull(cat.id,-1), isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end)
 	order by 1
 
 	--expense
@@ -9977,11 +9979,13 @@ begin
 		left join destinationProfile p on p.id = t.destinationProfileID 
 		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID 
+		left join @groupIDs grT on t.toGroupID = grT.id
+		left join @groupIDs grF on t.fromGroupID = grF.id
 	where t.customerID = @customerId
 		and confirmStatus = 2
 		and (
 				(t.type in (2,3,10,5,6,7) and t.fromGroupID in (select id from @groupIDs) ) 
-				or (t.type = 9 and t.fromGroupID in (select id from @groupIDs) and t.fromGroupID in (select id from @groupIDsFwd))
+				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and grF.id is not null and grT.id is null )
 			)
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
@@ -10012,7 +10016,7 @@ begin
 		and (	
 				(t.type = 1 and t.toGroupID in (select id from @groupIDs)) 
 				or (t.type in (2,3,10,5,6,7) and t.fromGroupID in (select id from @groupIDs) ) 
-				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd))
+				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and ( (grF.id is null and grT.id is not null) or (grF.id is not null and grT.id is null) ))
 			)
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
@@ -10030,7 +10034,7 @@ else if @breakdown = 1 --monthly
 begin
 	--income
 	select year(t.createdate) 'y', month(t.createDate) 'm', 
-		'cat' = isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end), 
+		'cat' = isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end), 
 		'amount' = sum(t.toAmountFiat) ,
 		'catID' = isnull(cat.id,-1) 
 	from transactions t 
@@ -10038,15 +10042,17 @@ begin
 		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID 
 		left join customerAccount acc on acc.appGroupID = t.fromGroupID and acc.deleteDate is null
+		left join @groupIDs grT on t.toGroupID = grT.id
+		left join @groupIDs grF on t.fromGroupID = grF.id
 	where t.customerID = @customerId
 		and (
 				(t.type = 1 and t.toGroupID in (select id from @groupIDs)) 
-				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and t.toGroupID in (select id from @groupIDs))
+				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and grF.id is null and grT.id is not null )
 			)
 		and confirmStatus = 2
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
-	group by isnull(cat.id,-1), year(t.createdate), month(t.createDate), isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end)
+	group by isnull(cat.id,-1), year(t.createdate), month(t.createDate), isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end)
 	order by 1,2,3
 
 	--expense
@@ -10060,10 +10066,12 @@ begin
 		left join destinationProfile p on p.id = t.destinationProfileID 
 		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID 
+		left join @groupIDs grT on t.toGroupID = grT.id
+		left join @groupIDs grF on t.fromGroupID = grF.id
 	where t.customerID = @customerId
 		and (
 				(t.type in (2,3,10,5,6,7) and t.fromGroupID in (select id from @groupIDs) ) 
-				or (t.type = 9 and t.fromGroupID in (select id from @groupIDs) and t.fromGroupID in (select id from @groupIDsFwd))
+				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and grF.id is not null and grT.id is null )
 			)
 		and confirmStatus = 2
 		and t.createDate >= @fromDt 
@@ -10098,7 +10106,7 @@ begin
 		and (	
 				(t.type = 1 and t.toGroupID in (select id from @groupIDs)) 
 				or (t.type in (2,3,10,5,6,7) and t.fromGroupID in (select id from @groupIDs) ) 
-				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd))
+				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and ( (grF.id is null and grT.id is not null) or (grF.id is not null and grT.id is null) ))
 			)
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
@@ -10117,7 +10125,7 @@ else if @breakdown = 2 --quaterly
 begin
 	--income
 	select year(t.createdate) 'y', datepart(QUARTER,t.createDate) 'm', 
-		'cat' = isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end), 
+		'cat' = isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end), 
 		'amount' = sum(t.toAmountFiat) ,
 		'catID' = isnull(cat.id,-1) 
 	from transactions t 
@@ -10125,15 +10133,17 @@ begin
 		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID 
 		left join customerAccount acc on acc.appGroupID = t.fromGroupID and acc.deleteDate is null
+		left join @groupIDs grT on t.toGroupID = grT.id
+		left join @groupIDs grF on t.fromGroupID = grF.id
 	where t.customerID = @customerId
 		and (
 				(t.type = 1 and t.toGroupID in (select id from @groupIDs)) 
-				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and t.toGroupID in (select id from @groupIDs))
+				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and grF.id is null and grT.id is not null )
 			)
 		and confirmStatus = 2
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
-	group by isnull(cat.id,-1), year(t.createdate), datepart(QUARTER,t.createDate), isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else 'uncategorized' end)
+	group by isnull(cat.id,-1), year(t.createdate), datepart(QUARTER,t.createDate), isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end)
 	order by 1,2,3
 
 	--expense
@@ -10147,10 +10157,12 @@ begin
 		left join destinationProfile p on p.id = t.destinationProfileID 
 		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID 
+		left join @groupIDs grT on t.toGroupID = grT.id
+		left join @groupIDs grF on t.fromGroupID = grF.id
 	where t.customerID = @customerId
 		and (
 				(t.type in (2,3,10,5,6,7) and t.fromGroupID in (select id from @groupIDs) ) 
-				or (t.type = 9 and t.fromGroupID in (select id from @groupIDs) and t.fromGroupID in (select id from @groupIDsFwd))
+				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and grF.id is not null and grT.id is null )
 			)
 		and confirmStatus = 2
 		and t.createDate >= @fromDt 
@@ -10185,7 +10197,7 @@ begin
 		and (	
 				(t.type = 1 and t.toGroupID in (select id from @groupIDs)) 
 				or (t.type in (2,3,10,5,6,7) and t.fromGroupID in (select id from @groupIDs) ) 
-				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd))
+				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and ( (grF.id is null and grT.id is not null) or (grF.id is not null and grT.id is null) ))
 			)
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
@@ -10208,7 +10220,7 @@ begin
 		'pname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
 		'aname' = case when cat.name is not null then cat.name when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
 		'amount' = case when grT.id is not null then t.toAmountFiat else t.fromAmountFiat end ,
-		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),  
+		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 and a.name is not null and p.locked != 1 then a.name else 'uncategorized' end),  
 		'type' = case when grF.id is not null then 'expense' else 'income' end,
 		'transactionID' = t.id,
 		'fromWallet' = t.fromWallet,
@@ -10230,7 +10242,7 @@ begin
 		and (	
 				(t.type = 1 and t.toGroupID in (select id from @groupIDs)) 
 				or (t.type in (2,3,10,5,6,7) and t.fromGroupID in (select id from @groupIDs) ) 
-				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd))
+				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and ( (grF.id is null and grT.id is not null) or (grF.id is not null and grT.id is null) ))
 			)
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
