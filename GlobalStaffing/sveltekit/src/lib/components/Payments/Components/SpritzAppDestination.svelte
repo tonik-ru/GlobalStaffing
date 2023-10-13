@@ -103,6 +103,9 @@
 					<div class="overflow-h">
 						<span class="db fs70 lh-1 text-muted mb-1"> Spritz Destination </span>
 						<span class="db fs110 lh-sm text-break">{destination.name}</span>
+						{#if destination.description}
+							<span class="db fs80 lh-md text-break">{destination.description}</span>
+						{/if}
 						<!-- <div class="d-flex flex-row ai-c mt-1" role="link" tabindex="0" on:click|preventDefault|stopPropagation={() => alert(1)} on:keyup|preventDefault|stopPropagation={() => alert(1)} /> -->
 					</div>
 

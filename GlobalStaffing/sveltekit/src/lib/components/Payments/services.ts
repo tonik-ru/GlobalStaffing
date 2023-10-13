@@ -1272,8 +1272,8 @@ export class Payments {
 			_NewProfile.type = eDestinationTypes.SpritzBill; // BILLS PAY. BANK AND CARD SUPPORT WILL BE ADDED LATER
 			_NewProfile.name = `${_SpritzApp.spritzConstructor.billTypeName} ${_SpritzApp.spritzConstructor.institutiontID} ${_SpritzApp.userData.id.substring(_SpritzApp.userData.id.length - 4)}`;
 			_NewProfile.withdrawAppID = _SpritzApp.id;
+			_NewProfile.description = `${_SpritzApp.spritzConstructor.institutionSelected.Value} (${_SpritzApp.spritzConstructor.toAddress})`; // SAVES ACCOUNT NUMBER TO DISPLAY ON SELECT DESTINATIONS
 			_NewProfile.addressID = _PaymentsInterface.recipient.id;
-			_NewProfile.toAddress = _SpritzApp.spritzConstructor.toAddress;
 			_NewProfile.toCoinCode = 'USDC'; // TEMP - TODO: CHECK WHAT WE NEED LATER
 			_NewProfile.preferredNetwork = 'ETH'; // TEMP - TODO: CHECK WHAT WE NEED LATER
 			_NewProfile.status = eStatus.NewAdded;
@@ -1281,7 +1281,7 @@ export class Payments {
 			const response: Response = await fetch.POSTJSON('saveProfile', {
 				data: _NewProfile,
 				spritzInstitutionId: _SpritzApp.spritzConstructor.institutiontID,
-				spritzAccountNumber: _SpritzApp.userData.id
+				spritzAccountNumber: _SpritzApp.spritzConstructor.toAddress
 			});
 			if (response.ok) {
 				let res: SaveProfileResult = (await response.json()) ?? ({} as SaveProfileResult);
@@ -1289,8 +1289,8 @@ export class Payments {
 				_PaymentsInterface.profile.id = res.profile.id;
 			}
 			await prepareDestinationForTransaction(_PaymentsInterface);
-			proceed = false;
-			keepStep = true;
+			proceed = true;
+			keepStep = false;
 		} else if (_SpritzApp.ui.step === eSpritzUI.SelectProfile) {
 			await prepareDestinationForTransaction(_PaymentsInterface);
 
