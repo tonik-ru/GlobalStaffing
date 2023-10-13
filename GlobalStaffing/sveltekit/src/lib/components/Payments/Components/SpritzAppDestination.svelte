@@ -4,6 +4,7 @@
 	import { eDestinationTypes } from '$lib/services/misc/types';
 	import { Payments, SpritzApp, eSpritzUI, PaymentsInterface } from '../services';
 	import { hover } from '$lib/services/utilities/general';
+	import { Dates } from '$lib/services/utilities/dates';
 
 	export let type: 'app' | 'profile' = 'app';
 	export let payments: Payments;
@@ -28,12 +29,14 @@
 									className={spritz.providerSpritzData.kycComplete ? 'svg-success' : 'svg-danger'}
 								/>
 								{#if spritz.providerSpritzData.kycComplete}
-									<span class="fs85 ms-1 text-muted">KYC {spritz.providerSpritzData.kycStatus}</span>
+									<span class="fs85 ms-1 text-muted">KYC Verified</span>
 								{:else}
-									<span class="fs85 ms-1 text-muted">KYC {spritz.providerSpritzData.kycStatus ?? 'Missing'}</span>
+									<span class="fs85 ms-1 text-muted">KYC Verification {spritz.providerSpritzData.kycStatus ?? 'Pending'}</span>
 									<Button text="Update" kind="default" icon="refresh" iconSize={8} size={20} className="p-1 fs80 lh-1 ms-1" onClick={() => payments.refreshSpritzUser(spritz.id)} />
 								{/if}
-
+								{#if payments.lastKYCCheckDate[spritz.id]}
+									<span class="fs70 text-muted t-i lh-1 ms-2">KYC updated {Dates.TimeAgo(payments.lastKYCCheckDate[spritz.id])}</span>
+								{/if}
 								<!-- <span class="lh-1 fs80 ms-1 muted">KYC {spritz.providerSpritzData.kycStatus ?? spritz.providerSpritzData.kycComplete ? 'Approved' : 'Missing'}</span>
 							<SvgIcon icon="external-link" className="text-muted ms-1" size={14} /> -->
 								<!-- <Button kind="white" icon="external-link" iconSize={14} iconSizeH={12} size="xs" className="px-1 py-0 ms-1" /> -->

@@ -5,9 +5,15 @@
         	<Image src="/contentTheme/1/altStyle-1.jpg" height="200px" width="400px" alt="image alt"/>
 
 -->
+<script context="module" lang="ts">
+	let lastSrcLoaded: string[] = [];
+</script>
+
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { SvgIcon } from '$lib/services/elements';
+	import { load } from 'recaptcha-v3';
+	import { fade } from 'svelte/transition';
 
 	export let src: string = '',
 		alt: string = '',
@@ -16,7 +22,7 @@
 		width: string | number = '',
 		height: string | number = '',
 		maxWidth: string | number = '',
-		maxHeight: string = ''; // 100%, 100px, 100vw,..
+		maxHeight: string | number = ''; // 100%, 100px, 100vw,..
 
 	let isLoading = false,
 		loadFailed = false,
@@ -26,42 +32,73 @@
 
 	onMount(async () => {
 		isMounted = true;
+		// loadImage();
+	});
+
+	$: if (src) {
+		loadImage();
+	}
+
+	const loadImage = () => {
 		setTimeout(async () => {
 			const img = new Image();
 			img.src = src;
 			isLoading = true;
 
 			img.onload = async () => {
-				setTimeout(async () => {
-					isLoading = false;
-					loadDone = true;
-					srcSet = src;
-				}, 0);
+				isLoading = false;
+				loadDone = true;
+				srcSet = src;
+				lastSrcLoaded.push(src);
 			};
 			img.onerror = () => {
 				isLoading = false;
 				loadFailed = true;
 			};
 		}, 0);
-	});
+		return '';
+	};
+
+	const _styleHeight = height ? `height:${height}${typeof height === 'number' ? 'px' : ''};` : '';
+	const _styleWidth = width ? `width:${width}${typeof width === 'number' ? 'px' : ''};` : 'width:100%;';
+	const _styleMaxWidth = maxWidth ? `max-width:${maxWidth}${typeof maxWidth === 'number' ? 'px' : ''};` : '';
+	const _styleMaxHeight = maxHeight ? `max-height:${maxHeight}${typeof maxHeight === 'number' ? 'px' : ''};` : '';
 </script>
 
-{#if isMounted}
-	<div
-		class="{!loadDone ? 'bg-lightgrey bg-loading' : ''} p-r d-flex ai-c jc-c {className}"
-		class:disabled={loadFailed}
-		class:ni={loadFailed}
-		style="{maxWidth ? `max-width:${maxWidth};` : ''}{maxHeight ? `max-height:${maxHeight};` : ''}"
-	>
-		{#if loadFailed}
-			<div class="d-flex w-100 jc-c align-self-center p-a">
-				<SvgIcon icon="warning-black" size={18} />
-			</div>
-		{:else}
-			<img src={srcSet} {alt} class={componentClass} class:isLoading width={width ? width : undefined} height={height ? height : undefined} {...$$restProps} />
-		{/if}
-	</div>
-{/if}
+{#key src}
+	{#if isMounted}
+		<div
+			class="{!loadDone && !lastSrcLoaded.includes(src) ? 'bg-loading' : ''} p-r d-flex ai-c jc-c {className}"
+			class:disabled={loadFailed}
+			class:ni={loadFailed}
+			style="{_styleHeight}{_styleWidth}{_styleMaxWidth}{_styleMaxHeight}"
+		>
+			{#if loadFailed}
+				<div class="d-flex w-100 jc-c align-self-center p-a">
+					<SvgIcon icon="warning-black" size={18} />
+				</div>
+			{:else if isLoading && !lastSrcLoaded.includes(src)}
+				<!-- <div
+				class="load_placeholder db"
+				style="{height ? `height:${height}${typeof height === 'number' ? 'px' : ''};` : ''} width:50px; height:50px; {maxWidth
+					? `max-width:${maxWidth}${typeof maxWidth === 'number' ? 'px' : ''};`
+					: ''}{maxHeight ? `max-height:${maxHeight}${typeof maxHeight === 'number' ? 'px' : ''};` : ''}"
+			/> -->
+			{:else}
+				<img
+					in:fade={!lastSrcLoaded.includes(src) ? { delay: 0, duration: 250 } : { duration: 1 }}
+					src={srcSet}
+					{alt}
+					class={componentClass}
+					class:isLoading
+					width={width ? width : undefined}
+					height={height ? height : undefined}
+					{...$$restProps}
+				/>
+			{/if}
+		</div>
+	{/if}
+{/key}
 
 <style>
 	.isLoading {

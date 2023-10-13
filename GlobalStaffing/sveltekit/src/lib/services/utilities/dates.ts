@@ -15,17 +15,33 @@ export class Dates {
 	}
 
 	static TimeAgo(pastDate: string | number | Date) {
-		const now: any = new Date().getTime();
-		const pasTime: any = new Date(pastDate).getTime();
-		const difference: any = now - pasTime;
-		const diffDate = new Date(difference);
-		const [sec, min, hr, day, month] = [diffDate.getSeconds(), diffDate.getMinutes(), diffDate.getHours(), diffDate.getDate() - 1, diffDate.getMonth()];
+		const now = Date.now();
+		const pastTime = new Date(pastDate).getTime();
+		const differenceInSeconds = Math.floor((now - pastTime) / 1000);
+
 		const f = (property: number, end: string) => {
-			// console.log(property,end)
 			return `${property} ${end}${property > 1 ? 's' : ''} ago`;
 		};
-		// console.log(diffDate.toLocaleString());
-		return month >= 1 ? f(month, 'month') : day >= 1 ? f(day, 'day') : hr >= 1 ? f(hr, 'hr') : min >= 1 ? f(min, 'min') : day >= 1 ? f(sec, 'sec') : '';
+
+		const minute = 60;
+		const hour = minute * 60;
+		const day = hour * 24;
+		const month = day * 30; // Approximation
+		const year = day * 365; // Approximation
+
+		if (differenceInSeconds < minute) {
+			return f(differenceInSeconds, 'second');
+		} else if (differenceInSeconds < hour) {
+			return f(Math.floor(differenceInSeconds / minute), 'minute');
+		} else if (differenceInSeconds < day) {
+			return f(Math.floor(differenceInSeconds / hour), 'hour');
+		} else if (differenceInSeconds < month) {
+			return f(Math.floor(differenceInSeconds / day), 'day');
+		} else if (differenceInSeconds < year) {
+			return f(Math.floor(differenceInSeconds / month), 'month');
+		} else {
+			return f(Math.floor(differenceInSeconds / year), 'year');
+		}
 	}
 
 	static DateText(dt: string | number | Date, showTime = 0) {

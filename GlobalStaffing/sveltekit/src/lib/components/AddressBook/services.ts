@@ -80,6 +80,7 @@ export class Customers {
 	};
 
 	saveProfile = async () => {
+		alert(1);
 		const _AddressBookInterface = get(AddressBookInterface);
 		const data = _AddressBookInterface.objects.income;
 		console.log(data);
@@ -178,6 +179,7 @@ export const profileGet = async (id: number | string = -1) => {
 	if (response.ok) {
 		const res = await response.json();
 		profile = res.profiles;
+		debugger;
 	}
 	return profile;
 };
@@ -197,9 +199,27 @@ export const createWyreUser = async () => {
 	return res;
 };
 
-export const profileSave = async (config: { recipient: tPaymentMethodsRecipient; profile: iProfileViewFull & { _dynamicWallet: boolean }; editProfile: boolean; withdrawAppID?: number }) => {
+type tProfileSaveConfig =
+	| {
+			recipient: tPaymentMethodsRecipient;
+			profile: iProfileViewFull & { _dynamicWallet?: boolean };
+			editProfile?: boolean;
+			withdrawAppID?: number;
+	  }
+	| {
+			recipient?: tPaymentMethodsRecipient;
+			profile: iProfileViewFull & { _dynamicWallet?: boolean };
+			editProfile: boolean;
+			withdrawAppID?: number;
+	  };
+
+export const profileSave = async (config: tProfileSaveConfig) => {
+	debugger;
 	let res: (SaveProfileResult & { useExistingAccount: boolean; wireApps?: any[] }) | undefined = undefined;
 	let useExistingAccount = false;
+	if (!config.recipient) {
+		config.recipient = {} as tPaymentMethodsRecipient;
+	}
 	const _NewProfile = config.profile;
 	// const _PaymentsInterface = get(PaymentsInterface);
 	let save = true;
@@ -378,6 +398,9 @@ export class AddressBook {
 
 		storeUpdate(ProfileInterface, _ProfileInterface);
 	};
-	saveProfile = async (profile: iProfileViewFull) => {};
+
+	saveProfile = async (profile: iProfileViewFull) => {
+		profileSave({ profile: profile, editProfile: true });
+	};
 	removeProfile = async (profile: iProfileViewFull) => {};
 }

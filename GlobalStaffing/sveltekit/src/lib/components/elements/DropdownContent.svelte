@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Search, SvgIcon, Label } from '$lib/services/elements';
+	import { Search, SvgIcon, Label, Image } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import { createEventDispatcher } from 'svelte';
@@ -12,11 +12,13 @@
 		itemValueKey: string,
 		itemTextKey: string,
 		itemValue2Key: string,
+		itemIconKey: string,
 		hideSelectedFromList: boolean,
 		sharedItemsObj: Array<any>,
 		hoverItem: object,
 		flags: boolean,
 		coins: boolean,
+		icon: boolean,
 		accounts: Array<any>,
 		codes: boolean,
 		addonParentClass: string,
@@ -54,6 +56,9 @@
 			{/if}
 			{#if coins}
 				<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+			{/if}
+			{#if icon && item[itemIconKey]}
+				<span class="wfc nowrap d-flex ai-c"><Image src={item[itemIconKey]} height={25} width={25} /></span>
 			{/if}
 
 			{#if accounts.length > 0 && accounts[i]}
@@ -128,6 +133,9 @@
 			{/if}
 			{#if coins}
 				<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+			{/if}
+			{#if icon && item[itemIconKey]}
+				<span class="wfc nowrap d-flex ai-c"><Image src={item[itemIconKey]} height={25} width={25} /></span>
 			{/if}
 
 			<!-- GENERAL ITEM DISPLAY -->

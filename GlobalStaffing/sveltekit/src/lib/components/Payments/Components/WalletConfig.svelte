@@ -5,6 +5,7 @@
 
 	let payments = new Payments();
 	let walletAddrPattern: any;
+	let nameInputUserTyped = false;
 
 	const getNetworksPattern = async (getNetworks = true) => {
 		walletAddrPattern = null;
@@ -27,6 +28,9 @@
 				toCoinCode: $NewProfile.toCoinCode,
 				toNetwork: $NewProfile.preferredNetwork
 			});
+			if (!nameInputUserTyped) {
+				$NewProfile.name = await payments.defaultDestinationName($NewProfile);
+			}
 		}
 	};
 </script>
@@ -114,7 +118,7 @@
 
 {#if !$PaymentsInterface.ui.ignoreRecipient}
 	<div class="col-12">
-		<Input label="Name" bind:value={$NewProfile.name} />
+		<Input label="Destination Name *" required bind:value={$NewProfile.name} onKeyUp={!nameInputUserTyped ? () => (nameInputUserTyped = true) : null} />
 	</div>
 {/if}
 

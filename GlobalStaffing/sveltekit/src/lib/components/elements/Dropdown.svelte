@@ -26,7 +26,7 @@
 	import { expoOut } from 'svelte/easing';
 	import { getContext, onMount, onDestroy, beforeUpdate, afterUpdate, createEventDispatcher } from 'svelte';
 	import { device, arraysEqual, assets } from '$lib/services/utilities/general';
-	import { Search, SvgIcon, Label } from '$lib/services/elements';
+	import { Search, SvgIcon, Label, Image } from '$lib/services/elements';
 	import { FormatString, capitalize } from '$lib/services/utilities/format';
 	import clone from 'just-clone';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
@@ -70,6 +70,7 @@
 		codes: any = undefined, // must pass code object with array of items
 		minimal: boolean = false,
 		coins: any = undefined, // will render asset type (coins) icon
+		icon: boolean = false, // will render icon from object, use constructor "itemIconKey" to assign the key
 		accounts: any = [],
 		ref: any = null /** Obtain a reference to the button HTML element */,
 		open = false,
@@ -98,6 +99,7 @@
 		itemValue2Key = 'value2',
 		itemValue3Key = 'value3',
 		itemValue4Key = 'value4',
+		itemIconKey = 'icon',
 		prevItems: Array<[]> = [],
 		prevSelectedValue: number | string | null | undefined = undefined,
 		sharedItems: Array<[]> | undefined = undefined,
@@ -630,6 +632,12 @@
 							itemValue4Key = 'value4';
 						}
 						break;
+					case 'icon':
+						itemIconKey = cRepl;
+						if (items.length > 0 && items[items.length - 1][itemIconKey] == undefined) {
+							itemIconKey = 'icon';
+						}
+						break;
 				}
 			}
 		}
@@ -936,6 +944,9 @@
 				{#if coins}
 					<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={selectedItem[itemValueKey]} /></span>
 				{/if}
+				{#if icon && selectedItem[itemIconKey]}
+					<span class="wfc nowrap d-flex ai-c"><Image src={selectedItem[itemIconKey]} height={20} width={20} /></span>
+				{/if}
 				{#if flags}
 					<div class="fflag fflag-{selectedItem[itemValueKey].toUpperCase()} db" />
 				{/if}
@@ -1003,11 +1014,13 @@
 							{itemValueKey}
 							{itemTextKey}
 							{itemValue2Key}
+							{itemIconKey}
 							{hideSelectedFromList}
 							{sharedItemsObj}
 							{hoverItem}
 							{flags}
 							{coins}
+							{icon}
 							{accounts}
 							{codes}
 							{addonParentClass}
@@ -1037,11 +1050,13 @@
 				{itemValueKey}
 				{itemTextKey}
 				{itemValue2Key}
+				{itemIconKey}
 				{hideSelectedFromList}
 				{sharedItemsObj}
 				{hoverItem}
 				{flags}
 				{coins}
+				{icon}
 				{accounts}
 				{codes}
 				{addonParentClass}
