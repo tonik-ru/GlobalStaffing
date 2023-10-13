@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Note } from '$lib/services/elements';
+	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Note, Image } from '$lib/services/elements';
 	import { eDestinationTypes, eProfileSegments, eExchangeProviderType } from '$lib/services/misc/types';
 	import { FormatString } from '$lib/services/utilities/format';
-	import { PaymentsInterface, type Payments } from './services';
+	import { PaymentsInterface, type Payments, SpritzApp } from './services';
 
 	export let payments: Payments;
 
@@ -79,6 +79,11 @@
 						<div class="acc_i_c br-100 d-flex ai-c jc-c flex-shrink-0 text-white" style="width:35px; height:35px;">
 							<SvgIcon icon="bank" size={16} />
 						</div>
+					{:else if $PaymentsInterface.ui.isSpritz}
+						<!-- <Image src={$SpritzApp.spritzConstructor.institutionSelected.Value2} width={28} height={28} /> -->
+						<span class="d-flex ai-c jc-c bg-primary p-2 br-100">
+							<SvgIcon size={14} className="bg-primary-text" icon="bank" />
+						</span>
 					{:else}
 						<SvgIcon size={28} showCoinCode={false} coinCode={$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode} />
 					{/if}
@@ -96,7 +101,9 @@
 							</span>
 						{:else}
 							<span class="fs80 lh-1 wb-all overflow-y-h" style="max-height:24px;">
-								{#if $PaymentsInterface.profile.data.toAddress}
+								{#if $PaymentsInterface.ui.isSpritz}
+									{$PaymentsInterface.profile.data.description}
+								{:else if $PaymentsInterface.profile.data.toAddress}
 									{$PaymentsInterface.profile.data.toAddress}
 								{:else if !$PaymentsInterface.profile.data.toAddress && $PaymentsInterface.ui.dynamicWalletAddress}
 									{$PaymentsInterface.ui.dynamicWalletAddress} (DYNAMIC)

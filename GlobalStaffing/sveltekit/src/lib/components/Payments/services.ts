@@ -612,7 +612,9 @@ export class Payments {
 								_SpritzApp.spritzConstructor.billTypeID = -1;
 								_SpritzApp.spritzConstructor.institutiontID = '';
 								_SpritzApp.spritzConstructor.searchPhrase = '';
+								_SpritzApp.spritzConstructor.searchedPhrase = '';
 								_SpritzApp.spritzConstructor.institutions = [];
+								_SpritzApp.spritzConstructor.institutionSelected = {} as iDataItem;
 							}
 							_SpritzApp.spritzConstructor.toAddress = '';
 
@@ -1270,9 +1272,9 @@ export class Payments {
 		} else if (_SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount) {
 			const _NewProfile = get(NewProfile);
 			_NewProfile.type = eDestinationTypes.SpritzBill; // BILLS PAY. BANK AND CARD SUPPORT WILL BE ADDED LATER
-			_NewProfile.name = `${_SpritzApp.spritzConstructor.billTypeName} ${_SpritzApp.spritzConstructor.institutiontID} ${_SpritzApp.userData.id.substring(_SpritzApp.userData.id.length - 4)}`;
+			_NewProfile.name = `${_SpritzApp.spritzConstructor.institutionSelected.Value} (${_SpritzApp.spritzConstructor.toAddress})`; // SAVES ACCOUNT NUMBER TO DISPLAY ON SELECT
+			_NewProfile.description = `${_SpritzApp.spritzConstructor.billTypeName} ${_SpritzApp.spritzConstructor.institutiontID}`;
 			_NewProfile.withdrawAppID = _SpritzApp.id;
-			_NewProfile.description = `${_SpritzApp.spritzConstructor.institutionSelected.Value} (${_SpritzApp.spritzConstructor.toAddress})`; // SAVES ACCOUNT NUMBER TO DISPLAY ON SELECT DESTINATIONS
 			_NewProfile.addressID = _PaymentsInterface.recipient.id;
 			_NewProfile.toCoinCode = 'USDC'; // TEMP - TODO: CHECK WHAT WE NEED LATER
 			_NewProfile.preferredNetwork = 'ETH'; // TEMP - TODO: CHECK WHAT WE NEED LATER

@@ -55,11 +55,11 @@
 		<div class="AlignCenter mb-4">
 			<Label text="Recipient Information" className="AlignCenter mb-0" />
 			<span class="fs110 t-6 db w100 text-center">{$PaymentsInterface.recipient.data.recipients[0].name}</span>
-			{#if $PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}
-				<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}</span>
-			{/if}
 			{#if $PaymentsInterface.ui.isSpritz}
 				<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.profile.data.name}</span>
+				<span class="fs70 t-4 db w100 text-center">{$PaymentsInterface.profile.data.description}</span>
+			{:else if $PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}
+				<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}</span>
 			{/if}
 		</div>
 
