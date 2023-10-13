@@ -1858,7 +1858,7 @@ from
 	left join (select nftid, 'avg' = avg(activeMiners), 'avgHashrate' = cast(avg(hashrate / 1000) as decimal(10,2)) from nftMiningStats where stamp >= @fromDt and stamp <= @toDt group by nftID) stat on combined.id = stat.nftID 
 	left join (select nftid, 'hrs' = count(*) 
 				from (select nftid, stamp, assetID, 'ct' = count(*) 
-				from nftMininStatsWorkers 
+				from nftMininStatsWorkers with (NOLOCK)
 				where createDate > @fromDt and createDate <  dateadd(day,1,@toDt)  and activestatus in(0,1,2) group by nftid, stamp, assetID ) as prep 
 				group by nftid
 			  ) as uptime on uptime.nftID = combined.id 
@@ -1972,7 +1972,8 @@ as
 
 	select nftID, max(createDate) 'dt' 
 	into #workerstats
-	from nftMininStatsWorkers group by nftID
+	from nftMininStatsWorkers with (NOLOCK)
+	group by nftID
 
 	insert into @aids (id,nftID,activeStatus,currentHashrate,avgHashrate,upTimeMinutes) 
 	SELECT distinct a.id, n.id,isnull(w.activeStatus,0), w.hourHashrate, w.hour3Hashrate,w.upTimeMinutes 
@@ -1980,7 +1981,7 @@ as
 		inner join customerAppNft app on n.id = app.nftID 
 		left join @aIDtags2 as tags on a.id = tags.id 
 		left join #workerstats as dts on n.id = dts.nftID 
-		left join nftMininStatsWorkers w on w.assetID = a.id and w.createDate = dts.dt 
+		left join nftMininStatsWorkers w with (NOLOCK) on w.assetID = a.id and w.createDate = dts.dt 
 		left join customerNftAssetLock l on a.id = l.assetID 
 		left join helpDeskTasks task on a.id = task.assetID and task.createDate > dateadd(month,-2,getdate()) and task.platformID = 1
 		left join helpDeskTasks ticket on a.id = ticket.assetID and ticket.createDate > dateadd(month,-2,getdate()) and ticket.platformID != 1
@@ -2145,7 +2146,7 @@ as
 
 	if @includeHashrate=1
 		select a.id, stamp, 'workerName' = a.internalName,  'hashrate' = avg(isnull(hourHashrate,0) / 10000000) * 10000000, 'minHashrate' = min(hourHashrate)
-		from nftMininStatsWorkers w inner join customerNftAsset a on a.id = w.assetID 
+		from nftMininStatsWorkers w with (NOLOCK) inner join customerNftAsset a on a.id = w.assetID 
 			inner join @aids as ids on a.id = ids.id
 		where stamp >= dateadd(HOUR,-72,getdate())
 		group by  a.id, a.internalName, stamp
@@ -2267,139 +2268,6 @@ as
 	end
 
 	drop table #workerstats 
-GO
-
-ALTER proc [dbo].[spGetReportNFTIncome]
-@customerID int,
-@userID int = null,
-@fromDt datetime = null,
-@toDt datetime = null,
-@clientName nvarchar(300) = null
-as
-
-select Client,NFT,Location
-	,'units' = max(units.units)
-	,'Hosting' = cast(sum(data.Hosting) as numeric(9,2) )
-	,'Management' = cast(sum(data.Management) as numeric(9,2))
-	,'Invoiced' = cast(sum(data.Hosting) + sum(data.Management) as numeric(9,2))
-	,'Balance' = cast(sum(isnull(Balance,0)) as numeric(9,2))
-	,'Credits' = cast(sum(isnull(Credits,0)) as numeric(9,2))
-	,'Coupons' = cast(sum(isnull(Coupons,0)) as numeric(9,2))
-	,'Paid' = cast(sum(isnull(Paid,0)) as numeric(9,2))
-	,'Past Due' = cast(sum(isnull([Past Due],0)) as numeric(9,2))
-	,'Received' = cast(sum(isnull(Received,0)) as numeric(9,2))
-	,'Profile' = combined.Profile 
-	,'Pending' = cast(cast(round(max(Pending),5) as decimal(10,5)) as varchar(50))
-from
-(
-	select n.id, u.fname + ' ' + u.lname 'Client', n.name 'NFT', loc.name 'Location', i.id 'invoiceID'
-		,'Credits' = 0
-		,'Coupons' = 0
-		,'Balance' = cast(sum(isnull(tCoin.toAmountFiat,0) ) as numeric(9,2)) --+ isnull(tCR.toAmountFiat,0) + isnull(tCP.toAmountFiat,0)
-		,'Paid' = cast(sum(
-					isnull(case when tCoin.confirmstatus=2 then tCoin.toAmountFiat end,0)
-					--+ isnull(case when tCR.confirmstatus=2 then tCR.toAmountFiat end,0)
-					--+ isnull(case when tCP.confirmstatus=2 then tCP.toAmountFiat end,0)
-					) as numeric(9,2))
-		,'Past Due' = cast(sum(isnull(tCoin.toAmountFiat,0))
-					-
-				  sum(
-					isnull(case when tCoin.confirmstatus=2 then tCoin.toAmountFiat end,0)
-					) as numeric(9,2))
-		,'Received' = cast(sum(isnull(tIncomeCoin.toAmountFiat,0)) as numeric(9,2)) 
-		,'Profile' = pCoin.name
-		,'Pending' = cast(cast(round(max(n.pendingBalance),5) as decimal(10,5)) as varchar(50))
-	from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
-		inner join customer c on c.id = appn.customerID 
-		inner join users u on u.id = c.masterUserID
-		left join customerAccount a on a.id = appN.preferredFeeAccountID
-		inner join customerNftLocation loc on loc.id = n.locationID 
-		left join nftIncomeDistributionFees dist on n.id = dist.nftID and dist.feeTypeID = 2
-		left join (select min(id) 'id', externalPrivateInvoiceID from transactions group by externalPrivateInvoiceID) tPrep on tPrep.id = dist.feeTransactionID  
-		left join payoutInvoice i on i.id = tPrep.externalPrivateInvoiceID 
-		inner join customerApp appC1prep on appC1prep.id = appN.appID
-		left join customerApp appC1 on appC1.customerid = c.id and appC1.bankID = appC1prep.bankID and appC1.deleteDate is null and appC1.archiveDate is null and appC1.bankName != ''
-		left join customerApp appC2 on appC2.groupID = a.appGroupID and appC2.deleteDate is null and appC2.archiveDate is null and appC2.bankName != ''
-		left join transactions tCoin on tCoin.externalPrivateInvoiceID = i.id and tCoin.customerID = c.id and tCoin.confirmStatus not in (3,8) and tCoin.type = 6 and (tCoin.fromGroupID = appC1.groupID or tCoin.fromGroupID = appC2.groupID) and tCoin.notes ='hosting'
-		left join transactions tIncomeCoin on tIncomeCoin.externalPrivateInvoiceID = i.id and tIncomeCoin.customerID = @customerID and tIncomeCoin.type = 1 and tIncomeCoin.fromCoinCode = tCoin.fromCoinCode
-		left join destinationProfile pCoin on tIncomeCoin.destinationProfileID = pCoin.id 
-	where n.customerID = @customerID
-		and (@fromDt is null or tIncomeCoin.createDate >= @fromDt)
-		and (@toDt is null or tIncomeCoin.createDate < dateadd(day,1,@toDt))
-		and (@userID is null or u.id = @userID)
-		and (@clientName is null or u.fname like @clientName + '%' or u.lname like @clientName + '%')
-	group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,pCoin.name,tIncomeCoin.fromCoinCode, i.id
-
-	union	
-
-	select n.id, u.fname + ' ' + u.lname 'Client', n.name 'NFT', loc.name 'Location', i.id 'invoiceID'
-		,'Credits' = cast(sum(isnull(tCR.toAmountFiat,0)) as numeric(9,2))
-		,'Coupons' = 0
-		,'Balance' = cast(sum(isnull(tCR.toAmountFiat,0)) as numeric(9,2))
-		,'Paid' = cast(sum(isnull(tCR.toAmountFiat,0)) as numeric(9,2))
-		,'Past Due' = 0
-		,'Received' = cast(sum(isnull(tIncomeCR.toAmountFiat,0)) as numeric(9,2)) 
-		,'Profile' = pCR.name
-		,'Pending' = cast(cast(round(max(n.pendingBalance),5) as decimal(10,5)) as varchar(50))
-	from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
-		inner join customer c on c.id = appn.customerID 
-		inner join users u on u.id = c.masterUserID
-		inner join customerNftLocation loc on loc.id = n.locationID 
-		left join nftIncomeDistributionFees dist on n.id = dist.nftID and dist.feeTypeID = 2
-		left join (select min(id) 'id', externalPrivateInvoiceID from transactions group by externalPrivateInvoiceID) tPrep on tPrep.id = dist.feeTransactionID  
-		left join payoutInvoice i on i.id = tPrep.externalPrivateInvoiceID 
-		left join customerApp appCCR on appCCR.customerID = appN.customerID and appCCR.deleteDate is null and appCCR.archiveDate is null and appCCR.bankName = 'BBWCR'
-		left join customerApp appVCR on appVCR.customerID = @customerID and appVCR.deleteDate is null and appVCR.archiveDate is null and appVCR.bankName = 'BBWCR'
-		left join transactions tCR on tCR.externalPrivateInvoiceID = i.id and tCR.customerID = c.id and tCR.confirmStatus not in (3,8) and tCR.type = 6 and tCR.fromGroupID = appCCR.groupID and tCR.notes ='hosting'
-		left join transactions tIncomeCR on tIncomeCR.externalPrivateInvoiceID = i.id and tIncomeCR.customerID = @customerID and tIncomeCR.type = 1 and tIncomeCR.fromCoinCode = appCCR.bankName
-		left join destinationProfile pCR on tIncomeCR.destinationProfileID = pCR.id 
-	where n.customerID = @customerID
-		and (@fromDt is null or tIncomeCR.createDate >= @fromDt)
-		and (@toDt is null or tIncomeCR.createDate < dateadd(day,1,@toDt))
-		and (@userID is null or u.id = @userID)
-		and (@clientName is null or u.fname like @clientName + '%' or u.lname like @clientName + '%')
-	group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,pCR.name,tIncomeCR.fromCoinCode, i.id
-
-	union	
-
-	select n.id, u.fname + ' ' + u.lname 'Client', n.name 'NFT', loc.name 'Location', i.id 'invoiceID'
-		,'Credits' = 0
-		,'Coupons' = cast(sum(isnull(tCP.toAmountFiat,0)) as numeric(9,2))
-		,'Balance' = cast(sum(isnull(tCP.toAmountFiat,0)) as numeric(9,2))
-		,'Paid' = cast(sum(isnull(tCP.toAmountFiat,0)) as numeric(9,2))
-		,'Past Due' = 0
-		,'Received' = cast(sum(isnull(tIncomeCP.toAmountFiat,0)) as numeric(9,2)) 
-		,'Profile' = pCP.name
-		,'Pending' = cast(cast(round(max(n.pendingBalance),5) as decimal(10,5)) as varchar(50))
-	from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
-		inner join customer c on c.id = appn.customerID 
-		inner join users u on u.id = c.masterUserID
-		inner join customerNftLocation loc on loc.id = n.locationID 
-		left join nftIncomeDistributionFees dist on n.id = dist.nftID and dist.feeTypeID = 2
-		left join (select min(id) 'id', externalPrivateInvoiceID from transactions group by externalPrivateInvoiceID) tPrep on tPrep.id = dist.feeTransactionID  
-		left join payoutInvoice i on i.id = tPrep.externalPrivateInvoiceID 
-		left join customerApp appCCP on appCCP.customerID = appN.customerID and appCCP.deleteDate is null and appCCP.archiveDate is null and appCCP.bankName = 'BBWCP'
-		left join customerApp appVCP on appVCP.customerID = @customerID and appVCP.deleteDate is null and appVCP.archiveDate is null and appVCP.bankName = 'BBWCP'
-		left join transactions tCP on tCP.externalPrivateInvoiceID = i.id and tCP.customerID = c.id and tCP.confirmStatus not in (3,8) and tCP.type = 6 and tCP.fromGroupID = appCCP.groupID and tCP.notes ='hosting'
-		left join transactions tIncomeCP on tIncomeCP.externalPrivateInvoiceID = i.id and tIncomeCP.customerID = @customerID and tIncomeCP.type = 1 and tIncomeCP.fromCoinCode = appCCP.bankName
-		left join destinationProfile pCP on tIncomeCP.destinationProfileID = pCP.id 
-	where n.customerID = @customerID
-		and (@fromDt is null or tIncomeCP.createDate >= @fromDt)
-		and (@toDt is null or tIncomeCP.createDate < dateadd(day,1,@toDt))
-		and (@userID is null or u.id = @userID)
-		and (@clientName is null or u.fname like @clientName + '%' or u.lname like @clientName + '%')
-	group by u.fname + ' ' + u.lname, n.id, n.name, loc.name,pCP.name,tIncomeCP.fromCoinCode, i.id   
-) as combined
-	inner join (select nftID, 'units' = count(*) from customerNftAsset where deleteDate is null group by nftID) as units on combined.id = units.nftID 
-	left join (select i2.id,'Hosting' = sum(case when items2.groupName like 'Management%' then 0 else qty * amountFiat  end)
-						,'Management' = sum(case when items2.groupName like 'Management%' then qty * amountFiat else 0 end)
-				from payoutInvoice i2 inner join payoutInvoiceitem items2 on items2.invoiceID = i2.id
-				where 
-						(@fromDt is null or (createDate >= @fromDt))
-					and (@toDt is null or (createDate < dateadd(day,1,@toDt) ))
-				group by i2.id 
-				) as data on data.id = combined.invoiceID 
-group by Client,NFT,Location,Profile
 GO
 
 ALTER proc [dbo].[spLoginUser]
@@ -9970,11 +9838,12 @@ begin
 	order by 1
 
 	--expense
-	select isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end)  'cat', 
+	select 
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end)  'cat', 
 		sum(t.fromAmountFiat) 'amount',
 		'pid' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,0),
 		'aID' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
-		'catID' = isnull(cat.id,-2)
+		'catID' = isnull(cat.id,-2) 
 	from transactions t
 		left join destinationProfile p on p.id = t.destinationProfileID 
 		left join customerAddress a on a.id = p.addressID 
@@ -9996,13 +9865,14 @@ begin
 	order by 1
 
 	--category breakdown
-	select 'pname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
+	select 
+		'pname' = case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
 		'aname' = case when cat.name is null then '' when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
 		'amount' = sum(case when grT.id is not null then t.toAmountFiat else t.fromAmountFiat end) ,
 		'pid' = isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
 		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		'catID' = isnull(cat.id,case when grT.id is not null then -1 else -2 end),
-		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type in (9) and acc.name is not null then acc.name else isnull(a.name,'uncategorized') end),
+		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),  
 		'expense' = case when grF.id is not null then 1 else 0 end
 	from transactions t 
 		inner join destinationProfile p on p.id = t.destinationProfileID 
@@ -10022,12 +9892,13 @@ begin
 		and t.createDate < dateadd(day,1,@toDt) 
 		and p.id not in (select id from @excPlofiles)
 
-	group by case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
+	group by 
+		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
 		case when cat.name is null then '' when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
 		isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
 		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		isnull(cat.id,case when grT.id is not null then -1 else -2 end),
-		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type in (9) and acc.name is not null then acc.name else isnull(a.name,'uncategorized') end),
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
 		case when grF.id is not null then 1 else 0 end
 end
 else if @breakdown = 1 --monthly
@@ -10294,7 +10165,7 @@ end
 select 'id'=@id
 GO
 
-create or alter proc spGetReportNftPerformance
+create or ALTER proc [dbo].[spGetReportNftPerformance]
 	@customerID int,
 	@nftID int,
 	@startDate datetime ,
@@ -10317,7 +10188,7 @@ select a.id
 from customerNft n 
 	inner join customerNftLocation l on l.id = n.locationID 
 	inner join customerNftAsset a on n.id = a.nftID 
-	inner join nftMininStatsWorkers w on a.id = w.assetID 
+	inner join nftMininStatsWorkers w with (NOLOCK) on a.id = w.assetID 
 where n.id = @nftID 
 and n.customerID = @customerID 
 and w.stamp >= @startDate 
@@ -10933,7 +10804,7 @@ begin
 end
 GO
 
-CREATE or ALTER proc [dbo].[spGetReportNFTIncomeByCoin]
+create or ALTER proc [dbo].[spGetReportNFTIncomeByCoin]
 	@startDate datetime,
 	@endDate datetime,
 	@nftid int,
@@ -12067,4 +11938,229 @@ begin catch
 	rollback;
 	throw
 end catch
+GO
+
+ALTER   proc [dbo].[spGetNFTMiningStatsByGroup]
+@type int,
+@assetIDs nvarchar(max)
+as
+
+declare @aids table (id int)
+insert into @aids select value from string_split(@assetIDs,',')
+
+if @type=1 --hourly
+	select dt, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(active) 'active'
+	from (
+		select a.id,
+			'dt' = stamp, 
+			'hashrate' = avg(cast(isnull(hourHashrate,0) as decimal(38,4)) / 1000000000000), 
+			'minHashrate' = min(hourHashrate / 1000000000000),
+			'active' =  min(case when activestatus in (1,2) then 1 else 0 end)
+		from nftMininStatsWorkers w with (NOLOCK) inner join customerNftAsset a on a.id = w.assetID 
+			inner join @aids as ids on a.id = ids.id
+		where stamp >= dateadd(HOUR,-72,getdate())
+		group by a.id,stamp
+		) as data
+	group by dt
+	order by dt
+else if @type=2 --daily
+	select dt, avg(hashrate) 'hashrate', min(minHashrate) 'minHashrate', sum(active) 'active'
+	from (
+		select a.id,
+			'dt' = convert(datetime,convert(date,stamp)), 
+			'hashrate' = avg(cast(isnull(hourHashrate,0) as decimal(38,4)) / 1000000000000), 
+			'minHashrate' = min(hourHashrate / 1000000000000),
+			'active' =  min(case when activestatus in (1,2) then 1 else 0 end)
+		from nftMininStatsWorkers w with (NOLOCK) inner join customerNftAsset a on a.id = w.assetID 
+			inner join @aids as ids on a.id = ids.id
+		where stamp >= dateadd(DAY,-72,getdate())
+		group by a.id, convert(datetime,convert(date,stamp))
+		) as data
+	group by dt
+	order by dt
+GO
+
+ALTER   proc [dbo].[spGetNFTMiningStats]
+@nftID int = null,
+@appID int = null,
+@customerID int = null,
+@type int
+as
+
+if @nftID is null
+	select @nftID = nftID
+	from customerAppNft 
+	where customerID = @customerID and appID = @appID 
+
+select top 1 @nftID 'nftID', stamp, hashrate,activeMiners,inactiveWorkers 
+	from nftMiningStats with (NOLOCK)
+	where nftID = @nftID
+	and hashrate is not null
+	order by id desc
+
+if @type=1 --hourly
+begin
+	select stamp, 'hashrate' = avg(hashrate),'activeMiners' = round(avg(convert(decimal(6,1),activeMiners)),1)
+	from nftMiningStats with (NOLOCK)
+	where nftID = @nftID 
+	and stamp >= dateadd(HOUR,-72,getdate())
+	and hashrate is not null
+	group by stamp
+	order by stamp
+end
+else if @type=2 --daily
+begin
+	select 'stamp' = convert(datetime,convert(date,stamp)), 'hashrate' = avg(hashrate),'activeMiners' = round(avg(convert(decimal(6,1),activeMiners)),1)
+	from nftMiningStats with (NOLOCK)
+	where nftID = @nftID 
+	and stamp >= dateadd(DAY,-72,getdate())
+	and hashrate is not null
+	group by convert(datetime,convert(date,stamp))
+	order by convert(datetime,convert(date,stamp))
+end
+
+--latest hashrates by worker
+select w.createDate,a.id,'workerName' = a.internalName,w.minHashrate, w.hourHashrate 
+from nftMininStatsWorkers w with (NOLOCK)
+	inner join (select assetID, max(id) 'id' 
+				from nftMininStatsWorkers with (NOLOCK)
+				where nftID = @nftID 
+				group by assetID) as wData on w.id = wData.id
+	inner join customerNftAsset a on a.id = w.assetID
+where a.deleteDate is null
+
+--hashrate by worker
+select stamp, a.id, 'workerName' = a.internalName,  'hashrate' = avg(hourHashrate)
+from nftMininStatsWorkers w with (NOLOCK) inner join customerNftAsset a on a.id = w.assetID 
+where w.nftID = @nftID 
+and stamp >= dateadd(HOUR,-72,getdate())
+group by  a.id,a.internalName, stamp
+order by  a.internalName, stamp
+GO
+
+ALTER proc [dbo].[spGetNFTLocationHeatmap]
+@reportType int,
+@locationID int,
+@fromDt datetime = null,
+@toDt datetime = null
+as
+
+select @fromDt = isnull(@fromDt, DATEADD(month,-1,getdate())), @toDt = isnull(@toDt, getdate())
+if @toDt > getdate()
+	select @toDt = getdate()
+
+if @reportType = 1 --hashrate
+	select a.address, 'value' = round(avg(isnull(hourHashrate / 1000000000000,0)),3),
+		'level' = case 
+					when round(avg(isnull(hourHashrate / 1000000000000,0)),3) /a.output >= .9 then 10
+					when round(avg(isnull(hourHashrate / 1000000000000,0)),3) /a.output >= .8 then 9
+					when round(avg(isnull(hourHashrate / 1000000000000,0)),3) /a.output >= .7 then 7
+					when round(avg(isnull(hourHashrate / 1000000000000,0)),3) /a.output >= .5 then 5
+					when round(avg(isnull(hourHashrate / 1000000000000,0)),3) /a.output >= .2 then 3
+					when round(avg(isnull(hourHashrate / 1000000000000,0)),3) /a.output > 0 then 2
+					else 1
+				end
+	From customerNft n inner join customerNftLocation l on l.id = n.locationID 
+		inner join customerNftAsset a on n.id = a.nftID 
+		inner join nftMininStatsWorkers w with (NOLOCK) on a.id = w.assetID
+	where a.deleteDate is null
+	and locationID = @locationID 
+	and stamp >= @fromDt and stamp < @toDt 
+	and a.address is not null
+	group by a.address,a.output 
+else if @reportType = 2 --uptime
+begin
+	;with cte as
+	(
+		select assetID,'down'= max(uptimeMinutes),'up'=0,stamp
+			from nftMininStatsWorkers with (NOLOCK) 
+			where stamp >= @fromDt and stamp < @toDt
+			and upTimeMinutes <= 0
+			group by assetID, stamp
+		union
+		select assetID,'down'= 0,'up'=max(uptimeMinutes),stamp
+			from nftMininStatsWorkers with (NOLOCK) 
+			where stamp >= @fromDt and stamp < @toDt
+			and upTimeMinutes > 0
+			group by assetID, stamp
+	)
+	select a.address, 'value' = sum(w.uptime),
+		'level' = case 
+					when cast(sum(w.uptime) as decimal(10,3)) / DATEDIFF(minute,@fromDt,@toDt) >= .9 then 10
+					when cast(sum(w.uptime) as decimal(10,3)) / DATEDIFF(minute,@fromDt,@toDt) >= .8 then 9
+					when cast(sum(w.uptime) as decimal(10,3)) / DATEDIFF(minute,@fromDt,@toDt) >= .7 then 7
+					when cast(sum(w.uptime) as decimal(10,3)) / DATEDIFF(minute,@fromDt,@toDt) >= .5 then 6
+					when cast(sum(w.uptime) as decimal(10,3)) / DATEDIFF(minute,@fromDt,@toDt) >= .4 then 5
+					when cast(sum(w.uptime) as decimal(10,3)) / DATEDIFF(minute,@fromDt,@toDt) >= .3 then 4
+					when cast(sum(w.uptime) as decimal(10,3)) / DATEDIFF(minute,@fromDt,@toDt) >= .15 then 3
+					when cast(sum(w.uptime) as decimal(10,3)) / DATEDIFF(minute,@fromDt,@toDt) > 0 then 2
+					else 1
+				end
+	From customerNft n inner join customerNftLocation l on l.id = n.locationID 
+		inner join customerNftAsset a on n.id = a.nftID 
+		inner join (select assetID, 'uptime' =
+					case 
+						when min(down) <= -60 then -60 
+						when max(up) >= 60 then 60
+						when max(up) - min(down) < -60 then -60
+						when max(up) - min(down) > 60 then 60
+						else max(up) - min(down)
+					end , stamp
+					from cte  
+					group by assetID, stamp) w on a.id = w.assetID
+	where a.deleteDate is null
+	and locationID = @locationID 
+	and a.address is not null
+	group by a.address 
+end
+else if @reportType = 3 --interruptions
+	select a.address, 'value' = sum(case when w.activeStatus in(3,4) then 1 else 0 end),
+		'level' = case 
+					when sum(case when w.activeStatus in(3,4) then 1 else 0 end) = 0 then 10
+					when sum(case when w.activeStatus in(3,4) then 1 else 0 end) < 2 then 9
+					when sum(case when w.activeStatus in(3,4) then 1 else 0 end) < 5 then 5
+					when sum(case when w.activeStatus in(3,4) then 1 else 0 end) < 10 then 3
+					else 1
+				end
+	From customerNft n inner join customerNftLocation l on l.id = n.locationID 
+		inner join customerNftAsset a on n.id = a.nftID 
+		inner join (select assetID, activeStatus  
+					from nftMininStatsWorkers  with (NOLOCK)
+					where stamp >= @fromDt and stamp < @toDt 
+					group by assetID, stamp,activeStatus ) w on a.id = w.assetID
+	where a.deleteDate is null
+	and locationID = @locationID 
+	and a.address is not null
+	group by a.address 
+else if @reportType = 4 --tasks
+	select a.address, 'value' = count(t.id),
+		'level' = case 
+					when count(t.id) = 0 then 10
+					when count(t.id) < 2 then 9
+					when count(t.id) < 5 then 5
+					when count(t.id) < 10 then 3
+					else 1
+				end
+	From customerNft n inner join customerNftLocation l on l.id = n.locationID 
+		inner join customerNftAsset a on n.id = a.nftID 
+		left join helpDeskTasks t on a.id = t.assetID 
+	where a.deleteDate is null
+	and locationID = @locationID 
+	and t.createDate >= @fromDt and t.createDate < @toDt 
+	and a.address is not null
+	group by a.address 
+else if @reportType = 5 --online
+	select a.address, 'value' = sum(case when wShort.upTimeMinutes > 0 then 1 else 0 end),
+		'level' = case 
+					when sum(case when wShort.upTimeMinutes > 0 then 1 else 0 end) = 1 then 10
+					else 1
+				end
+	From customerNft n inner join customerNftLocation l on l.id = n.locationID 
+		inner join customerNftAsset a on n.id = a.nftID 
+		left join (select assetID, max(createDate) dt from nftMininStatsWorkers with (NOLOCK) where stamp >= @fromDt and stamp < @toDt group by assetID) as wShortPrep on a.id = wShortPrep.assetID
+		left join nftMininStatsWorkers wShort with (NOLOCK) on wShort.createDate = wShortPrep.dt and wShort.assetID = wShortPrep.assetID and a.id = wShort.assetID  
+	where a.deleteDate is null
+	and locationID = @locationID 
+	and a.address is not null
+	group by a.address 
 GO

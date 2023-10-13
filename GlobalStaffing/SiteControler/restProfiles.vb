@@ -323,7 +323,6 @@ Public Class restProfiles
     End Function
 
     Public Shared Function GetSpritzInstitutions(request As HttpRequestMessage, req As FindInstitutionsInput) As HttpResponseMessage
-        req.BillType = 1
         Dim app = FindAnySpritzApp()
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
         Dim billType = If(req.BillType < 0, Nothing, DirectCast(req.BillType, Spritz.GraphQL.BillType))

@@ -90,7 +90,7 @@ Public Class DB
         Return r
     End Function
 
-    Public Shared Async Function ExecuteDTAsync(CNTemplate As SqlConnection, text As String, params As SqlParameter()) As Task(Of DataTable)
+    Public Shared Async Function ExecuteDTAsync(CNTemplate As SqlConnection, text As String, params As SqlParameter(), Optional CommandTimeout As Integer = 30) As Task(Of DataTable)
         Dim err As Exception = Nothing
 
 
@@ -98,6 +98,7 @@ Public Class DB
             Using CN = New SqlConnection(CNTemplate.ConnectionString)
                 Dim CM As New SqlCommand(text, CN)
                 CM.CommandType = CommandType.StoredProcedure
+                CM.CommandTimeout = CommandTimeout
                 If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
                 Dim DA As New SqlDataAdapter(CM)
