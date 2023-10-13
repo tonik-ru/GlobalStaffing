@@ -329,7 +329,7 @@ Public Class restProfiles
         Dim billType = If(req.BillType < 0, Nothing, DirectCast(req.BillType, Spritz.GraphQL.BillType))
         Dim r = apiClient.FindBillInstitutions(req.Keyword, billType).GetAwaiter().GetResult()
 
-        Dim output = r.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name}).ToList()
+        Dim output = r.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name, .Value2 = x.Logo}).ToList()
         Return OK(request, output)
     End Function
 
