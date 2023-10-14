@@ -3209,6 +3209,7 @@ Public Class PendingTransactionHandler
                             cardProvider = ExchangeService.CardProvider.Bitrefill
                         ElseIf P.Type = eDestinationProfileType.SpritzBill Then
                             taskDestination = ExchangeService.TaskDestination.Spritz
+                            useSecondExchange = False
                         End If
                         Dim withdrawDelay As TimeSpan = P.exchangeDelay
                         Dim accountID As String = If(CType(P.withdrawExchangeID, ExchangeService.Exchange) = ExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, If(Not String.IsNullOrEmpty(P.withdrawBankID), P.withdrawBankID, Nothing))
@@ -3454,7 +3455,7 @@ Public Class PendingTransactionHandler
                                         Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, rCfg, GlobalStaffingCrypto.Crypto.GetWalletAddress(wa.privateKey, wa.coin, CryptoExtDataHelper.CreateExtData(T)), FiatCode, 0, wa.coin, toAddress, True).ConfigureAwait(False)
                                     End If
                                 End If
-                                If P.Type = eDestinationProfileType.BitRefill Then
+                                If P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill Then
                                     fromAmount = 0
                                     outputAmount = wa.amount
                                 End If
