@@ -202,17 +202,18 @@ namespace SpritzApiClient
             return r1.Data.CreateUsBankAccount;
         }
 
-        public async Task<DirectPayment> CreatePaymentRequest(string accountId, decimal amount, string network)
+        public async Task<DirectPayment> CreatePaymentRequest(string accountId, decimal amount, string network, bool isTest)
         {
             var createPRMut = new MutationQueryBuilder()
                 .WithCreateDirectPayment(
-                    new DirectPaymentQueryBuilder().WithAllFields(),
+                    new DirectPaymentQueryBuilder().WithAllScalarFields(),
                     new CreateDirectPaymentInput()
                     {
                         //Provider = AccountProvider.Checkbook,
                         AccountId = accountId,
                         Amount = amount,
-                        Network = network
+                        Network = network,
+                        TestPayment = isTest
                     });
 
             var r1 = await ExecuteMutation(createPRMut).ConfigureAwait(false);
@@ -227,6 +228,25 @@ namespace SpritzApiClient
 
             var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
             return r1.Data.SpritzPayParams;
+        }
+
+        public async Task<Payment> GetPaymentRequest(string paymentId)
+        {
+            var builder = new QueryQueryBuilder()
+                .WithPaymentForPaymentRequest(new PaymentQueryBuilder().WithAllScalarFields(),
+                paymentId);
+
+            var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
+            return r1.Data.PaymentForPaymentRequest;
+        }
+
+        public async Task<ICollection<DirectPayment>> ListPaymentRequests()
+        {
+            var builder = new QueryQueryBuilder()
+                .WithDirectPayments(new DirectPaymentQueryBuilder().WithAllScalarFields());
+
+            var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
+            return r1.Data.DirectPayments;
         }
     }
 }
