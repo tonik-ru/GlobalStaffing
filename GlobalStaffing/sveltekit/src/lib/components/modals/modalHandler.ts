@@ -3,7 +3,7 @@ import { writable, get } from 'svelte/store';
 class ModalInterface {
 	// IF ADD, DON'T FORGET TO ALSO ADD ON RESET BELOW
 	modalID = 1;
-	modalType = ''; // "" or "Empty", "Error", "Success", "PageEmpty"
+	modalType: 'empty' | 'error' | 'warning' | 'success' | 'pageempty' | 'iframe' | '' = ''; // "" or "Empty", "Error", "Success", "PageEmpty"
 	modalComponent = undefined;
 	modalOpen = false;
 	modalData?: any = undefined;
@@ -16,6 +16,9 @@ class ModalInterface {
 	modalOnSubmit?: any = undefined;
 	modalCloseOnSubmit?: boolean = false;
 	modalVersion?: string;
+	modalIframeConfig? = {
+		url: ''
+	};
 }
 
 export class ModalInsert extends ModalInterface {
@@ -63,7 +66,8 @@ export class ModalCreate extends ModalInterface {
 			modalOnClose: this.modalOnClose ? this.modalOnClose : undefined,
 			modalOnSubmit: this.modalOnSubmit ? this.modalOnSubmit : undefined,
 			modalCloseOnSubmit: this.modalCloseOnSubmit ? this.modalCloseOnSubmit : false,
-			modalVersion: randomN
+			modalVersion: randomN,
+			modalIframeConfig: this.modalIframeConfig
 		};
 		modalHandler.update((value) => (value = this._modalObj));
 
@@ -82,6 +86,7 @@ export class ModalCreate extends ModalInterface {
 		this.modalOnClose = r.modalOnClose;
 		this.modalOnSubmit = r.modalOnSubmit;
 		this.modalCloseOnSubmit = r.modalCloseOnSubmit;
+		this.modalIframeConfig = r.modalIframeConfig;
 	};
 }
 export const modalReset = async () => {

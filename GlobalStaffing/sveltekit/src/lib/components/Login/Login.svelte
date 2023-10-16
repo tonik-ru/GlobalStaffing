@@ -42,7 +42,7 @@
 				if (state && state.params && state.params.permission === 0) {
 					core.waitingUI();
 					userLogoff({ auto: false, refresh: false });
-					modalCreate.modalType = 'Error';
+					modalCreate.modalType = 'error';
 					modalCreate.modalTitle = 'No Permissions To Access Account';
 					modalCreate.modalOpen = true;
 					modalCreate.create();

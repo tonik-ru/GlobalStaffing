@@ -749,7 +749,7 @@ export class Accounts {
 			} else {
 				await this.initManagePage(true);
 			}
-			modal.modalType = 'Success';
+			modal.modalType = 'success';
 			modal.modalOpen = true;
 			modal.modalTitle = 'Account Updated Successfully';
 			modal.modalOnClose = async () => {

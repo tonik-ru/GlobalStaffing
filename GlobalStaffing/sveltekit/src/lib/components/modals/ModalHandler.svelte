@@ -15,6 +15,7 @@
 	import Modal from '../elements/Modal.svelte';
 	import PageEmpty from './PageEmpty.svelte';
 	import Success from './Success.svelte';
+	import Iframe from './Iframe.svelte';
 
 	export let type: string = '';
 	export let kind: string = '';
@@ -68,6 +69,9 @@
 				break;
 			case 'helpdesk':
 				component = HelpdeskModal;
+				break;
+			case 'iframe':
+				component = Iframe;
 				break;
 			default:
 				// send kind to modal component in case of no specific component case is called
@@ -152,6 +156,7 @@
 			keepOpen={!$modalHandler.modalCloseOnSubmit}
 			kind={propKind || undefined}
 			{uniqueID}
+			iframeConfig={$modalHandler.modalIframeConfig ?? undefined}
 			{...$modalHandler.modalProps}
 			on:close={$modalHandler.modalOnClose ? $modalHandler.modalOnClose : undefined}
 			on:close={() => handleClose('close')}

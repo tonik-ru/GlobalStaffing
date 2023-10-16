@@ -278,7 +278,12 @@ export enum eSpritzUI {
 class SpritzAppObject {
 	ui = {
 		step: 0 as eSpritzUI,
-		newBillAccount: true
+		newBillAccount: true,
+		kyc: {
+			showNotification: false,
+			kycURL: '',
+			appID: 0
+		}
 	};
 	id: number = 0;
 	userData: tSpritzAccountData = {} as tSpritzAccountData;
@@ -486,7 +491,7 @@ export class Payments {
 
 						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
 							proceed = false;
-							modal.modalType = 'Error';
+							modal.modalType = 'error';
 							modal.modalOpen = true;
 							modal.modalTitle = estimate.feeConfirmations.message;
 							modal.create();
@@ -499,7 +504,7 @@ export class Payments {
 						}
 						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'confirm' && !_PaymentsInterface.objects.transactionSettings.feesConfirmed) {
 							proceed = false;
-							modal.modalType = 'Warning';
+							modal.modalType = 'warning';
 							modal.modalOpen = true;
 							modal.modalTitle = 'Fee Charge Confirmation';
 							modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`;
@@ -1271,9 +1276,11 @@ export class Payments {
 			}
 		} else if (_SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount) {
 			const _NewProfile = get(NewProfile);
+			const toAddress = _SpritzApp.spritzConstructor.toAddress;
+			const toAddressProcess = toAddress ? toAddress.substring(toAddress.length - 4) : 'Spritz Bill';
 			_NewProfile.type = eDestinationTypes.SpritzBill; // BILLS PAY. BANK AND CARD SUPPORT WILL BE ADDED LATER
 			_NewProfile.name = `${_SpritzApp.spritzConstructor.institutionSelected.Value} (${_SpritzApp.spritzConstructor.toAddress})`; // SAVES ACCOUNT NUMBER TO DISPLAY ON SELECT
-			_NewProfile.description = `${_SpritzApp.spritzConstructor.billTypeName} ${_SpritzApp.spritzConstructor.institutiontID}`;
+			_NewProfile.description = `${_SpritzApp.spritzConstructor.institutiontID}`;
 			_NewProfile.withdrawAppID = _SpritzApp.id;
 			_NewProfile.addressID = _PaymentsInterface.recipient.id;
 			_NewProfile.toCoinCode = 'USDC'; // TEMP - TODO: CHECK WHAT WE NEED LATER
@@ -1330,7 +1337,7 @@ export class Payments {
 		_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
 		_PaymentsInterface.transactionInput.fees = estimate.fromFees;
 		if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
-			modal.modalType = 'Error';
+			modal.modalType = 'error';
 			modal.modalOpen = true;
 			modal.modalTitle = estimate.feeConfirmations.message;
 			modal.create();
@@ -1347,7 +1354,7 @@ export class Payments {
 		if (proceed) {
 			if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'confirm' && !_PaymentsInterface.objects.transactionSettings.feesConfirmed) {
 				proceed = false;
-				modal.modalType = 'Warning';
+				modal.modalType = 'warning';
 				modal.modalOpen = true;
 				modal.modalTitle = 'Fee Charge Confirmation';
 				modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`;
@@ -1481,7 +1488,7 @@ export class Payments {
 			multiUpdateStore.update();
 
 			if (!success && res.authentication && _PaymentsInterface.transactionInput.authentication_atempt >= 2) {
-				modal.modalType = 'Error';
+				modal.modalType = 'error';
 				modal.modalOpen = true;
 				modal.modalTitle = 'Authentication Failed';
 				modal.modalText = 'Please try again. Tip: code can only be used one time. In this case, please wait for a new one to be generated before trying again.';
@@ -2744,12 +2751,17 @@ export class Payments {
 				// await getApps(true);
 			} else {
 				if (!slientRefresh) {
-					recurringModals.message({
-						title: 'Missing KYC',
-						text: "Let's Get You Verified! Your verification (KYC) is not finished yet. We've opened a special Spritz verification window just for you. Please fill out the required details there and try again.",
-						onCloseRun: async () => await this.refreshSpritzUser(AppId, true, true)
-					});
+					const _SpritzApp = get(SpritzApp);
+					_SpritzApp.ui.kyc.showNotification = true;
+					_SpritzApp.ui.kyc.kycURL = res.app.providerSpritzData.kycUrl;
+					_SpritzApp.ui.kyc.appID = AppId;
+					// recurringModals.message({
+					// 	title: 'Pending KYC',
+					// 	text: "You haven't finished your KYC process yet. Please go to the Spritz KYC link to get verified. Once complete, return here to proceed.",
+					// 	onCloseRun: async () => await this.refreshSpritzUser(AppId, true, true)
+					// });
 					windowOpen(res.app.providerSpritzData.kycUrl, '_blank');
+					storeUpdate(SpritzApp, _SpritzApp, { replace: true });
 				}
 			}
 			return res;

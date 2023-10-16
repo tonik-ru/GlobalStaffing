@@ -513,8 +513,9 @@ export class Miners {
 					asset.lock.LockBy = null;
 					asset.lock['status'] = 4;
 				} else {
-					asset.lock['LockBy'] = {};
-					asset.lock['LockBy']['ID'] = _accountInformation.uid?.toString();
+					asset.lock = {} as iAccountNFTAssetLock;
+					asset.lock.LockBy = {} as iLookupItem;
+					asset.lock.LockBy.ID = _accountInformation.uid ? _accountInformation.uid.toString() : '';
 					asset.lock['status'] = 3;
 				}
 				if (systemLock) {
@@ -938,7 +939,7 @@ export class Miners {
 				modal.create();
 			}
 		} else {
-			modal.modalType = 'Warning';
+			modal.modalType = 'warning';
 			modal.modalOpen = true;
 			modal.modalTitle = 'Locations Warning';
 			modal.modalText = `Miners locations mismatch was detected while trying to move ownership. Please confirm to proceed with the moving process.`;
@@ -1059,7 +1060,7 @@ export class Credits {
 					customerName = customer.length ? customer[0].tag : `ID: ${_CreditsInterface.credit.toCustomerID}`;
 				}
 
-				modal.modalType = 'Success';
+				modal.modalType = 'success';
 				modal.modalOpen = true;
 				modal.modalTitle = 'Credit Issued';
 				modal.modalHTML = `Credit of <b>${_CreditsInterface.credit.amount} ${_CreditsInterface.credit.coinCodeDisplay}</b> was issued to <b>${customerName}</b>.`;

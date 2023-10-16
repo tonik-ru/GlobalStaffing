@@ -274,7 +274,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 					(i: any) => i.toAddress === _NewProfile.toAddress && i.toCoinCode === _NewProfile.toCoinCode && i.preferredNetwork === _NewProfile.preferredNetwork
 				);
 				if (matchExistingProfile.length && !useExistingAccount) {
-					modal.modalType = 'Warning';
+					modal.modalType = 'warning';
 					modal.modalOpen = true;
 					modal.modalTitle = 'Existing destination found';
 					modal.modalText = 'We detected a destination with identical wallet address, coin, and network. Proceed with the existing destination or add a new one.';

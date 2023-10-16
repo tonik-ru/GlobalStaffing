@@ -471,7 +471,7 @@ const sessionErrorsHandler = (error: any) => {
 			modal.modalTitle = 'Error Occurred';
 			modal.modalText = JSON.stringify(error);
 		}
-		modal.modalType = 'Error';
+		modal.modalType = 'error';
 		modal.modalOpen = true;
 		modal.create();
 	}

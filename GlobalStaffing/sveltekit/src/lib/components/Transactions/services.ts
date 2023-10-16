@@ -509,7 +509,7 @@ export class Transactions {
 			ChangeNote: true
 		});
 		if (response.ok) {
-			modal.modalType = 'Success';
+			modal.modalType = 'success';
 			modal.modalTitle = 'Successfully saved!';
 			_TransactionsInterface.debitTransactions.forEach((item: any) => {
 				if (item.ID === transactionID) {
@@ -520,7 +520,7 @@ export class Transactions {
 			updateStore.value = _TransactionsInterface;
 			updateStore.update();
 		} else {
-			modal.modalType = 'Error';
+			modal.modalType = 'error';
 			modal.modalTitle = 'Error occurred';
 		}
 		modal.modalOpen = true;
@@ -557,10 +557,10 @@ export class Transactions {
 			updateStore.store = TransactionsInterface;
 			updateStore.value = _TransactionsInterface;
 			updateStore.update();
-			modal.modalType = 'Success';
+			modal.modalType = 'success';
 			modal.modalTitle = 'Successfully approved!';
 		} else {
-			modal.modalType = 'Error';
+			modal.modalType = 'error';
 			modal.modalTitle = 'Error occurred';
 		}
 		modal.modalOpen = true;
@@ -584,7 +584,7 @@ export class Transactions {
 			Cancel: true
 		});
 		if (response.ok) {
-			modal.modalType = 'Success';
+			modal.modalType = 'success';
 			modal.modalTitle = 'Successfully cancelled!';
 			const _TransactionsInterface = get(TransactionsInterface);
 			_TransactionsInterface.scheduledTransactions.forEach((item: any) => {
@@ -600,7 +600,7 @@ export class Transactions {
 
 			this.search(2);
 		} else {
-			modal.modalType = 'Error';
+			modal.modalType = 'error';
 			modal.modalTitle = 'Error occurred';
 		}
 		modal.modalOpen = true;

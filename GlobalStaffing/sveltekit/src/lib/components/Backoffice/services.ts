@@ -215,7 +215,7 @@ export class Backoffice {
 			if (response.ok) {
 				const res = await response.json();
 				const _UserDetails: cUserDetails = get(UserDetails);
-				modal.modalType = 'Success';
+				modal.modalType = 'success';
 				modal.modalOpen = true;
 				if (pass.type === 1) {
 					modal.modalTitle = 'Email Change Successful';

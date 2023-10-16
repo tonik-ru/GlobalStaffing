@@ -14,7 +14,7 @@
 
 	const tempShowMobileMaintaince = async () => {
 		const modal = new ModalCreate();
-		modal.modalType = 'Warning';
+		modal.modalType = 'warning';
 		modal.modalOpen = true;
 		modal.modalTitle = 'Mobile Maintenance';
 		modal.modalHTML = `App might be unstable during maintenance.<br/><b>It is recommended that you use desktop version instead.</b>`;

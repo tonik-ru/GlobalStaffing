@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { TicketsGroup, Ticket, SvgIcon, Button, Link } from '$lib/services/elements';
+	import { TicketsGroup, Ticket, SvgIcon, Button, Modal, Input } from '$lib/services/elements';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { eDestinationTypes } from '$lib/services/misc/types';
 	import { Payments, SpritzApp, eSpritzUI, PaymentsInterface } from '../services';
@@ -137,6 +137,25 @@
 		payments.spritzUINewApp(type);
 	}}
 />
+
+{#if $SpritzApp.ui.kyc.showNotification}
+	<Modal
+		bind:open={$SpritzApp.ui.kyc.showNotification}
+		title="Pending KYC"
+		icon="nopack/animated-fixed-loader"
+		text="You haven't finished your KYC process yet. Please go to the Spritz KYC link to get verified. Once complete, return here to proceed."
+		kind="message"
+		on:close={() => payments.refreshSpritzUser($SpritzApp.ui.kyc.appID, true, true)}
+	>
+		<div class="d-flex ai-c jc-c flex-column pt-2">
+			<div class="d-flex gap-1">
+				<Input size="sm" value={$SpritzApp.ui.kyc.kycURL} disabled />
+				<Button icon="clipboard" size="sm" iconSize="s" clipboard={$SpritzApp.ui.kyc.kycURL} kind="default" />
+			</div>
+			<span class="fs80 text-muted mt-2"> Use the link above in case you were not automatically redirected. </span>
+		</div>
+	</Modal>
+{/if}
 
 <style>
 	.acc_i_c {

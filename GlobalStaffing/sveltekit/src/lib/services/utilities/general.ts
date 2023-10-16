@@ -1,4 +1,5 @@
 import { get } from 'svelte/store';
+import { ModalCreate } from '$lib/components/modals/modalHandler';
 
 export const Selectors = {
 	bbInput: '.bbInput input',
@@ -479,14 +480,27 @@ export const runA11yKeyup = (e: any, fn: any, funcParam?: any) => {
 	}
 };
 
-export const windowOpen = (url: string, target?: '_blank' | '_new', tabName?: string) => {
-	if (!WINDOW) return;
-	const w = WINDOW.open(url, target ?? '_blank');
-	if (typeof w == 'object' && tabName) {
-		setTimeout(function () {
-			if (w && w.document) {
-				w.document.title = tabName;
-			}
-		}, 30);
+export const windowOpen = (url: string, target?: '_blank' | '_new' | 'iframe', tabName?: string) => {
+	if (target === 'iframe') {
+		const modal = new ModalCreate();
+		modal.modalType = 'iframe';
+		modal.modalIframeConfig = {
+			url: url
+		};
+		modal.modalOpen = true;
+		modal.modalOnClose = async () => {
+			alert(1);
+		};
+		modal.create();
+	} else {
+		if (!WINDOW) return;
+		const w = WINDOW.open(url, target ?? '_blank');
+		if (typeof w == 'object' && tabName) {
+			setTimeout(function () {
+				if (w && w.document) {
+					w.document.title = tabName;
+				}
+			}, 30);
+		}
 	}
 };

@@ -99,7 +99,7 @@ export class Invoices {
 		const response = await fetch.SAVEJSON('transactionsSaveInvoiceV2', passObjWorking, passObjInitial);
 		if (response.ok) {
 			//`Invoice ${$InvoicesInterface.states.invoiceID > -1 ? 'Updated' : 'Created'} Successfully.`
-			modal.modalType = 'Success';
+			modal.modalType = 'success';
 			modal.modalOpen = true;
 			modal.modalTitle = `Invoice ${_InvoicesInterface.states.invoiceID > -1 ? 'Updated' : 'Created'} Successfully.`;
 			modal.modalOnClose = async () => {

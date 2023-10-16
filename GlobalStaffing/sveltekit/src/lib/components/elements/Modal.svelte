@@ -48,7 +48,7 @@
 	export let title: string = '',
 		text: string = '',
 		html: string = '', // BE CAREFUL HOW THIS IS USED, AVOID XSS
-		kind: 'crystal' | 'full' | 'page' | 'message' | 'warning' | 'form' | 'noaction' | 'success' | 'error' | '' = '',
+		kind: 'crystal' | 'full' | 'page' | 'message' | 'warning' | 'form' | 'noaction' | 'success' | 'error' | 'iframe' | '' = '',
 		actionKind: any = 'primary',
 		look: any = 'default',
 		postURL: string = '',
@@ -92,7 +92,12 @@
 		mobileNavBarTitleSwap = false,
 		mobileBarTitle = '',
 		mobileBarClose = true,
-		mobileBarBack = false;
+		mobileBarBack = false,
+		iframeConfig: ModalIframe = {} as ModalIframe;
+
+	type ModalIframe = {
+		url: string;
+	};
 
 	const dispatch = createEventDispatcher();
 
@@ -321,7 +326,7 @@
 				actionKind = 'primary round';
 			}
 		}
-	} else if (kind == 'success' || kind == 'message') {
+	} else if (kind === 'success' || kind === 'message') {
 		if (singleAction == undefined) {
 			singleAction = true;
 			//actionText = "Close";
@@ -331,7 +336,7 @@
 			actionKind = 'primary round'; // resets kind into primary so action button is primary color
 		}
 		widget = true;
-		icon = icon != undefined ? icon : '/nopack/animated-success';
+		icon = icon != undefined ? icon : kind == 'success' ? '/nopack/animated-success' : '';
 	} else if (kind == 'error') {
 		widget = true;
 		message = true;
@@ -381,6 +386,16 @@
 		actionKind = 'default round';
 		hidePrimaryButton = true;
 	} else if (kind == 'crystal') {
+		fullSize = true;
+		look = 'crystal';
+		if (message) {
+			hidePrimaryButton = true;
+		} else {
+			if (actionKind == 'primary') {
+				actionKind = 'primary round';
+			}
+		}
+	} else if (kind == 'iframe') {
 		fullSize = true;
 		look = 'crystal';
 		if (message) {
@@ -634,7 +649,7 @@
 						{/if}
 
 						<!-- OB CONTENT -->
-						{#if text || html || (hasSlots && !hideContent)}
+						{#if text || html || (hasSlots && !hideContent) || kind === 'iframe'}
 							<div
 								class="OBContent df w100 {contentClass}"
 								class:flex-jc={widget}
@@ -652,6 +667,8 @@
 												{@html html}
 											{/if}
 										</div>
+									{:else if kind === 'iframe'}
+										<iframe src={iframeConfig.url} />
 									{/if}
 									<slot />
 								</div>

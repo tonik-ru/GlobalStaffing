@@ -41,9 +41,9 @@
 				</div>
 				<span class="fs90 t-4 lh-1">
 					{data.name}
-					{#if data.description}
+					<!-- {#if data.description}
 						{data.description}
-					{/if}
+					{/if} -->
 				</span>
 			</div>
 			<span

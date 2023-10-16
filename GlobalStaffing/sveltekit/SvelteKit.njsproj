@@ -929,6 +929,7 @@
     <Content Include="src\lib\components\modals\Error.svelte" />
     <Content Include="src\lib\components\modals\HelpdeskModal.svelte" />
     <Content Include="src\lib\components\modals\HelpDeskViewTicket.svelte" />
+    <Content Include="src\lib\components\modals\Iframe.svelte" />
     <Content Include="src\lib\components\modals\InvoicePay.svelte" />
     <Content Include="src\lib\components\modals\ModalHandler.svelte" />
     <Content Include="src\lib\components\modals\PageEmpty.svelte" />

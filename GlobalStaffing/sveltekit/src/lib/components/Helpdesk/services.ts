@@ -359,7 +359,7 @@ export class Helpdesk {
 	successPopup = async (type = 'default', text: string) => {
 		const _HelpdeskInterface = get(HelpdeskInterface);
 
-		modal.modalType = 'Success';
+		modal.modalType = 'success';
 		modal.modalOpen = true;
 		modal.modalTitle = text;
 		modal.modalOnClose = async () => {
@@ -473,13 +473,13 @@ export class Helpdesk {
 			HelpdeskInterface.update((value) => (value = _HelpdeskInterface));
 
 			if (rejectedFiles.length > 0) {
-				modal.modalType = 'Error';
+				modal.modalType = 'error';
 				modal.modalOpen = true;
 				modal.modalTitle = rejectBySize ? 'File was not uploaded.\n Allowed Max File Size ' + maxFileSize + 'MB' : 'File was not uploaded. \n' + rejectReason;
 				modal.create();
 			}
 		} else {
-			modal.modalType = 'Error';
+			modal.modalType = 'error';
 			modal.modalOpen = true;
 			modal.modalTitle = rejectBySize ? 'File was not uploaded.\n Allowed Max File Size ' + maxFileSize + 'MB' : 'File was not uploaded. \n' + rejectReason;
 			modal.create();

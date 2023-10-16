@@ -434,7 +434,7 @@ export class Accounts {
 
 	deleteApp = async (account: iAccountView3, settings = false, confirmed = false) => {
 		if (account && account.balanceFiat > 0 && (account.isTransferAllowed || account.isCreditAccount || account.isPaymentAllowed)) {
-			modal.modalType = 'Error';
+			modal.modalType = 'error';
 			modal.modalOpen = true;
 			modal.modalProps = {
 				width: 420
@@ -468,7 +468,7 @@ export class Accounts {
 				}
 			}
 		} else {
-			modal.modalType = 'Warning';
+			modal.modalType = 'warning';
 			modal.modalOpen = true;
 			if (!account.multiCoin) {
 				modal.modalTitle = 'Wallet Deletion';
@@ -737,7 +737,7 @@ export class Accounts {
 		const request = await fetch.POSTJSON('saveNFTWithdrawAmount', { nftID, amount });
 		if (request.ok) {
 			this.currentMinWithdraw = amount;
-			modal.modalType = 'Success';
+			modal.modalType = 'success';
 			modal.modalOpen = true;
 			modal.modalTitle = 'Payment Modified';
 			modal.modalText = `Auto withdrawal amount set to ${amount} ${coinCode}`;
@@ -1176,7 +1176,7 @@ export class Transactions {
 			ChangeNote: true
 		});
 		if (response.ok) {
-			modal.modalType = 'Success';
+			modal.modalType = 'success';
 			modal.modalTitle = 'Successfully saved!';
 			modal.modalOnClose = () => {
 				this.helpClickExit('notes');
@@ -1191,7 +1191,7 @@ export class Transactions {
 			updateStore.update();
 			await this.dashboardRecentTransactions();
 		} else {
-			modal.modalType = 'Error';
+			modal.modalType = 'error';
 			modal.modalTitle = 'Error occurred';
 		}
 		modal.modalOpen = true;
