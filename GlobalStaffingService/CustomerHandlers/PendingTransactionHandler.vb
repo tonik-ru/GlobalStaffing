@@ -1507,6 +1507,7 @@ Public Class PendingTransactionHandler
 
                             'Send coins to destination wallet
                         ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso T.exchangeProviderType <> eExchangeProviderType.Defi AndAlso
+                                P.Type <> eDestinationProfileType.SpritzBill AndAlso P.Type <> eDestinationProfileType.SpritzBank AndAlso P.Type <> eDestinationProfileType.SpritzCard AndAlso
                                 (Wfrom.typeID = eAccountType.Exchange OrElse
                                 Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
                                 (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
@@ -1639,7 +1640,8 @@ Public Class PendingTransactionHandler
                             End If
                             'Prepare intermediate wallet
                             Dim info As IntermediateInfo
-                            If T.exchangeProviderType = eExchangeProviderType.Defi Then
+                            If T.exchangeProviderType = eExchangeProviderType.Defi OrElse
+                                P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard Then
                                 info = Await PrepareDeFi(T, iCoin).ConfigureAwait(False)
                                 If info Is Nothing Then
                                     Return True
@@ -3074,7 +3076,9 @@ Public Class PendingTransactionHandler
                                     End If
                                 End If
                             End If
-
+                            If P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard Then
+                                toAddress = "{IntegrationKey:'" + ConfigurationManager.AppSettings("SpritzIntegrationKey").ToString + "',ApiKey:'" + P.withdrawApiKey + "',AccountId:'" + T.toAddress + "'}"
+                            End If
                             'if we didn't update toAddress, try resolve master address for wyre
                             'for consolidation we already have correct address
                             'NO MORE WYRE
@@ -3729,7 +3733,9 @@ Public Class PendingTransactionHandler
             Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Step7
             If Wfrom.typeID <> eAccountType.Exchange AndAlso P.Type <> eDestinationProfileType.BitPay AndAlso
-                P.Type <> eDestinationProfileType.BitRefill AndAlso P.Type <> eDestinationProfileType.SpritzBill AndAlso Not ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) AndAlso
+                P.Type <> eDestinationProfileType.BitRefill AndAlso P.Type <> eDestinationProfileType.SpritzBill AndAlso
+                P.Type <> eDestinationProfileType.SpritzBank AndAlso P.Type <> eDestinationProfileType.SpritzCard AndAlso
+                Not ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) AndAlso
                 (T.fromCoinCode.ToLower = T.toCoinCode.ToLower OrElse T.exchangeProviderType <> eExchangeProviderType.Defi) AndAlso T.toCoinCode.ToLower <> "xrp" Then
                 If Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
                     Dim toAddress = Nothing
