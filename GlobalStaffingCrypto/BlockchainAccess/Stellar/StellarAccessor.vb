@@ -411,7 +411,8 @@ Namespace BlockchainAccess.Stellar
             Return result
         End Function
 
-        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
+        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
+            If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
             Dim result = TransactionStatus.Unknown
             Try
                 Await semaphore.WaitAsync()
@@ -556,6 +557,10 @@ Namespace BlockchainAccess.Stellar
 
         Public Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String)) Implements IBlockchainAccess.GetActiveWalletsAsync
             Throw New NotImplementedException()
+        End Function
+
+        Public Function GetReliableConfirmationCount() As Integer Implements IBlockchainAccess.GetReliableConfirmationCount
+            Return 7
         End Function
     End Class
 End Namespace

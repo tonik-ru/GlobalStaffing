@@ -114,7 +114,7 @@ Namespace BlockchainAccess.Wyre
             Return New BigInteger(balance * CDec(Math.Pow(10, coin.Decimals)))
         End Function
 
-        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
+        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
             Dim tx As WyreApi.Model.TransferResponse
             If TE.TxID.StartsWith("TF_") Then
                 tx = Await apiClient.GetTransfer(TE.TxID).ConfigureAwait(False)
@@ -525,6 +525,10 @@ Namespace BlockchainAccess.Wyre
         End Function
 
         Public Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String)) Implements IBlockchainAccess.GetActiveWalletsAsync
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function GetReliableConfirmationCount() As Integer Implements IBlockchainAccess.GetReliableConfirmationCount
             Throw New NotImplementedException()
         End Function
     End Class

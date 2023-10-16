@@ -79,7 +79,7 @@ Namespace BlockchainAccess.Ethereum
             Return _eth.GetBalanceAsync(incomingAddress, coin)
         End Function
 
-        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
+        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
             Dim r = Await _eth.GetTransactionStatusAsync(TE, pk, coin, ConfirmationsNeeded).ConfigureAwait(False)
             Return DirectCast(r, TransactionStatus)
         End Function
@@ -161,6 +161,10 @@ Namespace BlockchainAccess.Ethereum
 
         Public Async Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String)) Implements IBlockchainAccess.GetActiveWalletsAsync
             Return Await _eth.GetActiveWalletsAsync(incomingAddresses, startblock, endBlock)
+        End Function
+
+        Public Function GetReliableConfirmationCount() As Integer Implements IBlockchainAccess.GetReliableConfirmationCount
+            Return _eth.GetReliableConfirmationCount
         End Function
     End Class
 End Namespace

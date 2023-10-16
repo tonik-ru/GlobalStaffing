@@ -31,7 +31,6 @@ Namespace BlockchainAccess.Zil
 
         Protected Shared ReadOnly _nativeCoin As New CryptoCoin() With {.CoinCode = "ZIL", .Decimals = 12, .Network = "ZIL"}
         Private Const _evmDecimals As Integer = 18
-        Private Const _safeConfirmations As Integer = 6
 
         Public Shared ReadOnly Property NativeCoin As CryptoCoin
             Get
@@ -207,9 +206,9 @@ Namespace BlockchainAccess.Zil
             End Using
         End Function
 
-        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional confirmationsNeeded As Integer = 7) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
+        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional confirmationsNeeded As Integer = -1) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
             If String.IsNullOrEmpty(TE.TxID) Then Return TransactionStatus.Unknown
-
+            If confirmationsNeeded < 0 Then confirmationsNeeded = GetReliableConfirmationCount()
             'Dim t As TransactionReceipt
 
             Using Await _nodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
@@ -269,7 +268,7 @@ Namespace BlockchainAccess.Zil
             If res.blockNum > 0 AndAlso curBlock >= res.blockNum Then
                 res.Confirmations = CULng(curBlock) - res.blockNum
             End If
-            If res.Confirmations > _safeConfirmations Then
+            If res.Confirmations > GetReliableConfirmationCount() Then
                 res.ConfirmStatus = ConfirmationStatus.Confirmed
             ElseIf res.Confirmations > 0 Then
                 res.ConfirmStatus = ConfirmationStatus.AwaitingMoreConfirmations
@@ -410,6 +409,10 @@ Namespace BlockchainAccess.Zil
 
         Public Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String)) Implements IBlockchainAccess.GetActiveWalletsAsync
             Throw New NotImplementedException()
+        End Function
+
+        Public Function GetReliableConfirmationCount() As Integer Implements IBlockchainAccess.GetReliableConfirmationCount
+            Return 6
         End Function
     End Class
 End Namespace

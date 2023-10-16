@@ -129,7 +129,8 @@ Namespace BlockchainAccess
             End If
         End Function
 
-        Public Async Function GetTransactionStatusAsync(te As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
+        Public Async Function GetTransactionStatusAsync(te As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
+            If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
             If Not IsValidCoin(coin) Then Return TransactionStatus.Unknown
 
             Dim tx = Await _wallet.GetTransactionById(RemoveHexPrefix(te.TxID)).ConfigureAwait(False)
@@ -185,7 +186,7 @@ Namespace BlockchainAccess
             If res.blockNum > 0 AndAlso curBlock >= tx.BlockNum Then
                 res.Confirmations = CULng(curBlock) - tx.BlockNum
             End If
-            If res.Confirmations > 20 Then
+            If res.Confirmations > GetReliableConfirmationCount() Then
                 res.ConfirmStatus = ConfirmationStatus.Confirmed
             ElseIf res.Confirmations > 0 Then
                 res.ConfirmStatus = ConfirmationStatus.AwaitingMoreConfirmations
@@ -363,6 +364,10 @@ Namespace BlockchainAccess
 
         Public Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String)) Implements IBlockchainAccess.GetActiveWalletsAsync
             Throw New NotImplementedException()
+        End Function
+
+        Public Function GetReliableConfirmationCount() As Integer Implements IBlockchainAccess.GetReliableConfirmationCount
+            Return 20
         End Function
     End Class
 End Namespace

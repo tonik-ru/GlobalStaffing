@@ -245,9 +245,10 @@ Public Class Bitcoin
         Return TE
     End Function
 
-    Friend Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
+    Friend Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Integer)
         If coin.CoinCode.ToLower <> "btc" Then Return 0
         If String.IsNullOrEmpty(TE.TxID) Then Return 0
+        If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
         Try
             Dim tx As RawTransactionInfo
@@ -601,7 +602,7 @@ Public Class Bitcoin
             ret.Confirmations = tx.Confirmations
             If ret.Confirmations = 0 Then
                 ret.ConfirmStatus = -1
-            ElseIf ret.Confirmations < 6 Then
+            ElseIf ret.Confirmations < GetReliableConfirmationCount() Then
                 ret.ConfirmStatus = 4
             Else
                 ret.ConfirmStatus = 2
@@ -989,5 +990,9 @@ Public Class Bitcoin
         Dim trList = JArray.Parse(data)
         Dim output = trList.Select(Function(x) x("coin")?("address")?.ToString)
         Return output.Distinct.ToList
+    End Function
+
+    Public Shared Function GetReliableConfirmationCount() As Integer
+        Return 6
     End Function
 End Class

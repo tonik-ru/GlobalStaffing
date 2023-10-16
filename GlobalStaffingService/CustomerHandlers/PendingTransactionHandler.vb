@@ -2141,7 +2141,7 @@ Public Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(detail?.privateKeyID) Then
                     pk = Await GlobalStaffing.Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
                 End If
-                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, TE.Coin, 7, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, TE.Coin, -1, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
             End If
 
             If newConfirmStatus = eTransactionStatus.Unknown OrElse newConfirmStatus = eTransactionStatus.Processing Then

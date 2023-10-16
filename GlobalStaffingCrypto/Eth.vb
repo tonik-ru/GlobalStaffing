@@ -172,9 +172,10 @@ Public Class EthBase
         Return ret
     End Function
 
-    Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
+    Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Integer)
         If coin.CoinCode.ToLower = "btc" Then Return 0
         If String.IsNullOrEmpty(TE.TxID) Then Return 0
+        If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
         'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Dim T As TransactionReceipt
 
@@ -1587,7 +1588,7 @@ Public Class EthBase
             End If
             If ret.Confirmations < 0 Then
                 ret.ConfirmStatus = 1
-            ElseIf ret.Confirmations < 6 Then
+            ElseIf ret.Confirmations < GetReliableConfirmationCount Then
                 ret.ConfirmStatus = 4
             Else
                 ret.ConfirmStatus = 2
@@ -1985,6 +1986,10 @@ Public Class EthBase
 
     Public Function GetAdjustInterval() As TimeSpan
         Return TimeSpan.FromMinutes(2)
+    End Function
+
+    Public Function GetReliableConfirmationCount() As Integer
+        Return 6
     End Function
 End Class
 

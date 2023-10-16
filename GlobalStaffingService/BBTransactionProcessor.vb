@@ -445,7 +445,7 @@ Public Class BBTransactionProcessor
                                 pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
                             End If
                             ' wait reserve sequеnce step (6)
-                            Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin, 7, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                            Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin, -1, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                             If Status = eTransactionStatus.Unknown OrElse Status = eTransactionStatus.Cancelled Then
                                 Dim adjuster = New AdjustTransactionHandler
                                 adjuster.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
@@ -454,7 +454,7 @@ Public Class BBTransactionProcessor
                                     RT.txID = details.txID
                                     Await RT.SaveAsync(CN).ConfigureAwait(False)
                                     TE.TxID = details.txID
-                                    Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin, 7, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                                    Status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin, -1, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                                 End If
                             End If
                         ElseIf RT.confirmStatus = eTransactionStatus.Processing AndAlso String.IsNullOrEmpty(RT.txID) = False Then

@@ -463,7 +463,7 @@ Public Class Crypto
         Return Nothing
     End Function
 
-    Public Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7, Optional extData As ExtData = Nothing) As Task(Of Integer)
+    Public Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1, Optional extData As ExtData = Nothing) As Task(Of Integer)
         Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.GetTransactionStatusAsync(TE, pk, coin, ConfirmationsNeeded).ConfigureAwait(False)

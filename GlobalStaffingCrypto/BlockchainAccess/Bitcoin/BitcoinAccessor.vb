@@ -238,9 +238,10 @@ Namespace BlockchainAccess.Bitcoin
             Return TE
         End Function
 
-        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional confirmationsNeeded As Integer = 7) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
+        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional confirmationsNeeded As Integer = -1) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
             If Not IsValidCoin(coin) Then Return 0
             If String.IsNullOrEmpty(TE.TxID) Then Return 0
+            If confirmationsNeeded < 0 Then confirmationsNeeded = GetReliableConfirmationCount()
             Dim client = GetRpcClient()
             Try
                 Dim tx As RawTransactionInfo
@@ -506,7 +507,7 @@ Namespace BlockchainAccess.Bitcoin
                 ret.Confirmations = tx.Confirmations
                 If ret.Confirmations = 0 Then
                     ret.ConfirmStatus = -1
-                ElseIf ret.Confirmations < 6 Then
+                ElseIf ret.Confirmations < GetReliableConfirmationCount Then
                     ret.ConfirmStatus = 4
                 Else
                     ret.ConfirmStatus = 2
@@ -961,6 +962,10 @@ Namespace BlockchainAccess.Bitcoin
             Dim trList = JArray.Parse(data)
             Dim output = trList.Select(Function(x) x("coin")?("address")?.ToString)
             Return output.Distinct.ToList
+        End Function
+
+        Public Function GetReliableConfirmationCount() As Integer Implements IBlockchainAccess.GetReliableConfirmationCount
+            Return 7
         End Function
     End Class
 End Namespace
