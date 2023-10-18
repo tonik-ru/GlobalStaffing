@@ -205,9 +205,9 @@
 		: ''}"
 	class:disabled
 	data-tip={tip || undefined}
-	on:click|preventDefault|stopPropagation={!validate ? onClick : handleValidateOnClick}
-	on:click|preventDefault|stopPropagation={postFunction}
-	on:click|preventDefault|stopPropagation={clipboard != '' ? () => handleClipboard() : undefined}
+	on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
+	on:click|preventDefault={postFunction}
+	on:click|preventDefault={clipboard != '' ? () => handleClipboard() : undefined}
 	style={typeof size === 'number' && size ? 'height:' + size + 'px;min-height:' + size + 'px;max-height:' + size + 'px' : ''}
 	{...$$restProps}
 >

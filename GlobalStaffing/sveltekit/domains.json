@@ -8,10 +8,10 @@
 	},
 	{
 		"id": 2,
-		"domain": "https://portal.globalstaffing.io",
-		"name": "Global Staffing",
-		"api": "https://api.globalstaffing.io",
-		"cf": "mintingdome"
+		"domain": "https://ezblockchainapp.com",
+		"name": "EZ Blockchain",
+		"api": "https://api.ezblockchainapp.com",
+		"cf": "ezblockchainapp"
 	},
 	{
 		"id": 6,

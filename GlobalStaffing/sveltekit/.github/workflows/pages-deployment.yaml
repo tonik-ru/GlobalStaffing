@@ -70,7 +70,7 @@ jobs:
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
   deploy-3:
-    name: Deploy GS
+    name: Deploy EZB
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -86,8 +86,8 @@ jobs:
       - name: Publish GS
         uses: cloudflare/pages-action@1
         with:
-          apiToken: ${{ secrets.GS_CF_API }}
-          accountId: ${{ secrets.GS_CF_ID }}
+          apiToken: ${{ secrets.EZB_CF_API }}
+          accountId: ${{ secrets.EZB_CF_ID }}
           projectName: dashboard
           directory: .svelte-kit/cloudflare
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
