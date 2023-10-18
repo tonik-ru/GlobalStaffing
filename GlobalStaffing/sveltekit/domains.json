@@ -8,7 +8,7 @@
 	},
 	{
 		"id": 2,
-		"domain": "https://ezblockchainapp.com",
+		"domain": "https://www.ezblockchainapp.com",
 		"name": "EZ Blockchain",
 		"api": "https://api.ezblockchainapp.com",
 		"cf": "ezblockchainapp"
@@ -57,10 +57,10 @@
 	},
 	{
 		"id": 2,
-		"domain": "https://stage.globalstaffing.io",
+		"domain": "https://stage.ezblockchainapp.com",
 		"name": "Stage BBA",
-		"api": "https://api.globalstaffing.io",
-		"cf": "mintingdome"
+		"api": "https://api.ezblockchainapp.com",
+		"cf": "ezblockchainapp"
 	},
 	{
 		"id": 2,
