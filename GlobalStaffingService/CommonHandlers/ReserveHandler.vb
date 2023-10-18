@@ -810,7 +810,7 @@ Public Class ReserveHandler
         Dim amountToConvert = totalAmountRequired - poolBalanceCoin
         If amountToConvert <= 0 Then Return 0D
 
-        Dim balancePercent = freeAmount / reserveRule.TargetBalanceCoin * 100
+        Dim balancePercent = If(reserveRule.TargetBalanceCoin = 0, -1000, freeAmount / reserveRule.TargetBalanceCoin * 100)
 
         If (balancePercent <= rcr.BalancePercent AndAlso amountToConvert > rcr.MinAmountCoin AndAlso
             gasFeePercent < rcr.GasPricePercent) OrElse immediateAmountCoin > 0 Then
