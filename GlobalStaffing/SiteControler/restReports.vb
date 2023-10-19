@@ -222,6 +222,21 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If nftHolder AndAlso (superUser OrElse P.AllowNftAssets) Then
+            Dim R = New Report With {.id = 12, .name = "Mining Income By PO"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Purchased From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "Purchased To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Algorithm", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = "", .dataValues = New List(Of LookupItem), .required = False})
+            Dim creteria = R.creterias.Last
+            creteria.dataValues.Add(New LookupItem() With {.ID = "Scrypt", .Value = "Scrypt"})
+            creteria.dataValues.Add(New LookupItem() With {.ID = "SHA-256", .Value = "SHA-256"})
+            creteria.dataValues.Add(New LookupItem() With {.ID = "Etchash", .Value = "Etchash"})
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -529,6 +544,17 @@ Public Class restReports
                 params.Add(New SqlParameter("@endDate", toDt))
                 params.Add(New SqlParameter("@algorithm", algorithm))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncomeByCoin", params.ToArray)
+                breakdownList.Add(dt.Select())
+            Case 12 'Mining Income By PO
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim algorithm = Common.ConvertString(req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value)
+
+                params.Add(New SqlParameter("@clientCustomerID", ActiveCustomer.ID))
+                params.Add(New SqlParameter("@startDate", fromDt))
+                params.Add(New SqlParameter("@endDate", toDt))
+                params.Add(New SqlParameter("@algorithm", algorithm))
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncomeByPO", params.ToArray)
                 breakdownList.Add(dt.Select())
         End Select
 

@@ -69,6 +69,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNftAsset') and name='cost')
 	alter table customerNftAsset add unitCost money NULL, purchaseDate datetime null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNftAsset') and name='purchasePO')
+	ALTER TABLE customerNftAsset ADD purchasePO nvarchar(50) NULL
+GO
 
 if  NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('controlCommands')) 
 	create table controlCommands(
@@ -9806,12 +9809,12 @@ else
 	where app.customerid = @customerID and app.network != ''
 	and app.groupID not in (select id from @groupIDsFwd) 
 
-insert into @excPlofiles
-select id
-from destinationProfile 
-where customerID = @customerID 
-and (profileType = 5 --withdraw
-	or name like '%Circle%' or name like '%Coinbase%')
+--insert into @excPlofiles
+--select id
+--from destinationProfile 
+--where customerID = @customerID 
+--and (profileType = 5 --withdraw
+--	or name like '%Circle%' or name like '%Coinbase%')
 
 if isnull(@breakdown,0) = 0
 begin
@@ -12163,4 +12166,124 @@ else if @reportType = 5 --online
 	and locationID = @locationID 
 	and a.address is not null
 	group by a.address 
+GO
+
+CREATE or alter proc [dbo].[spGetReportNFTIncomeByPO] 
+	@startDate datetime,
+	@endDate datetime,
+	@algorithm nvarchar(20),
+	@clientCustomerID int
+as	
+
+
+declare @algo table (type nvarchar(20))
+insert into @algo select value from string_split(@algorithm,',')
+
+
+--nft data
+declare @nftApps table (id int, coinCode nvarchar(10), algo nvarchar(20))
+declare @nftIds table (id int)
+insert into @nftApps 
+select n.id, appD.bankName, max(a.algorithm) 
+from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
+	inner join customerNftAsset a on n.id = a.nftID
+	inner join customerNftDepositApps d on n.id = d.nftID 
+	inner join customerApp appD on appD.id = d.depositAppID 
+	inner join @algo as al on al.type = a.algorithm
+where appN.customerID = @clientCustomerID
+and n.harvestData is not null
+group by n.id, appD.bankName 
+
+
+insert into @nftIds select distinct id from @nftApps 
+
+
+--worker start data
+select assetID, min(stamp) 'stamp'
+into #workers
+from nftMininStatsWorkers w inner join @nftIds n on w.nftID = n.id 
+where hourHashrate > 0
+group by assetID 
+
+
+
+declare @prep table (id int identity(1,1), purchaseDate datetime, purchasePO nvarchar(50), outputMax decimal(20,4), outputUsed  decimal(20,4))
+insert into @prep (purchaseDate,purchasePO,outputMax,outputUsed) 
+select cast( cast(month(a.purchaseDate) as varchar(20)) + '/1/' + cast(year(a.purchaseDate) as varchar(20)) as date)
+	,isnull(a.purchasePO,'n/a')  
+	,sum(case when a.deleteDate is not null then 0 else a.output end)
+	,sum(
+		case 
+			when a.deleteDate is not null then 0
+			when YEAR(w.stamp) > year(a.purchaseDate) then output
+			when YEAR(w.stamp) = year(a.purchaseDate) and MONTH(w.stamp) > MONTH(a.purchaseDate) then output
+			when YEAR(w.stamp) = year(a.purchaseDate) and MONTH(w.stamp) = MONTH(a.purchaseDate) and day(w.stamp) > day(a.purchaseDate) then output * (1- day(w.stamp) / DAY(EOMONTH(a.purchaseDate)))
+			else 0
+		end)
+from customerNftAsset as a inner join @nftIds n on n.id = a.nftID 
+	inner join @algo l on l.type = a.algorithm 
+	left join #workers as w on a.id = w.assetID 
+group by cast( cast(month(a.purchaseDate) as varchar(20)) + '/1/' + cast(year(a.purchaseDate) as varchar(20)) as date),isnull(a.purchasePO,'n/a') 
+
+declare @output table (
+	dt datetime, 
+	purchasePO nvarchar(50),
+	income money,
+	profit money,
+	hosting money,
+	maxOutputTH decimal (20,4),
+	usedOutputTH decimal(20,4),
+	kWUsed decimal(20,2))
+
+declare @dt datetime = cast( cast(month(@startDate) as varchar(20)) + '/1/' + cast(year(@startDate) as varchar(20)) as date)
+declare @spread decimal(5,3)
+
+select @spread = isnull(feeExchangeSpread,0) from customer where id = @clientCustomerID 
+
+while @dt <= @endDate 
+begin
+
+	declare @invoiced numeric(9,2) = null, @received numeric(9,2) = null, @maxOutput decimal(20,4), @maxOutputUsed decimal(20,4), @kwUsed decimal(20,2)
+	
+	select @maxOutput = sum(outputMax), @maxOutputUsed = sum(outputUsed) from @prep where purchaseDate <= dateadd(MONTH,1,@dt)
+
+	select 
+		@invoiced = cast(sum(isnull(tFee.fromAmountFiat,0)) as numeric(9,2))
+		,@received = cast(sum(isnull(tInc.toAmountFiat,0))  * ((100-@spread) / 100) as numeric(9,2))
+		,@kwUsed = cast(sum(isnull(iItems.kwUsed,0)) as numeric(20,2))
+		from customerNFT n inner join @nftApps nn on n.id = nn.id 
+			inner join customerAppNft appN on n.id = appN.nftID 
+			inner join nftIncome inc on inc.tokenId = n.id
+			inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
+			inner join transactions tDist on tDist.id = incDist.transactionId and tDist.fromCoinCode = nn.coinCode 
+			inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
+			left join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
+			left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
+			left join (select invoiceID, sum(indexValue) 'kwUsed'  
+						from payoutInvoiceItem 
+						where startDate >= @dt and startDate < dateadd(MONTH,1,@dt) and indexValue > 0
+						group by invoiceID) as iItems on iItems.invoiceID = tFee.externalPrivateInvoiceID 
+		where tInc.createDate >= @dt
+			and tInc.createDate < dateadd(MONTH,1,@dt)
+			and tInc.confirmStatus = 2
+			and (tFee.confirmstatus is null or tFee.confirmStatus = 2)
+			--and nn.algo in (select distinct algo from @prep) 
+
+	insert into @output select
+		@dt,
+		purchasePO,
+		@received * (outputUsed / @maxOutputUsed) ,
+		@invoiced * (outputUsed / @maxOutputUsed) ,
+		(@received * (outputUsed / @maxOutputUsed)) - (@invoiced * (outputUsed / @maxOutputUsed)),
+		outputMax,
+		outputUsed,
+		@kwUsed * (outputUsed / @maxOutputUsed)
+	from @prep 
+	where outputUsed > 0
+
+	select @dt = DATEADD(MONTH,1,@dt)  
+end
+
+select * from @output order by dt, purchasePO 
+drop table #workers 
 GO
