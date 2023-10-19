@@ -279,20 +279,21 @@ Public Class ReplenishmentHandler
         Dim sourceLowBalance As Boolean = False
 
         If lowLimit <= 0 OrElse fiatBalance < lowLimit Then
-            Dim intRepl = GetReplenishmentForNetwork(ThemeURL, coin.Network, eReplenishmentType.Intermediate)
             Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(replCoin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
-            If intRepl IsNot Nothing AndAlso Not String.IsNullOrEmpty(replenishment.FromAddress) AndAlso originalToAddress.ToLower <> replenishment.FromAddress.ToLower AndAlso Not String.IsNullOrEmpty(intRepl.FromAddress) AndAlso originalToAddress.ToLower <> intRepl.FromAddress.ToLower Then
-                Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, replCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, replCoin.Decimals))
+            'Dim intRepl = GetReplenishmentForNetwork(ThemeURL, coin.Network, eReplenishmentType.Intermediate)
+            'If intRepl IsNot Nothing AndAlso Not String.IsNullOrEmpty(replenishment.FromAddress) AndAlso originalToAddress.ToLower <> replenishment.FromAddress.ToLower AndAlso Not String.IsNullOrEmpty(intRepl.FromAddress) AndAlso originalToAddress.ToLower <> intRepl.FromAddress.ToLower Then
+            Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, replCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, replCoin.Decimals))
                 fiatBalance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(replCoin.CoinCode, FiatCode, replBalance).ConfigureAwait(False)
                 Dim baseFiatAmount = If(replCoin.isTronBlockchain(), 20, 200)
-                If fiatBalance < If(replenishment.FromAddress.ToLower = intRepl.FromAddress.ToLower() AndAlso replCoin.isEthBlockchain(), baseFiatAmount * 2, baseFiatAmount) Then
-                    sourceLowBalance = True
-                    'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
-                    If replBalance < amount Then
-                        Throw New Exception($"Insufficient balance for replenishment source {replenishment.FromAddress}")
-                    End If
+            'If fiatBalance < If(replenishment.FromAddress.ToLower = intRepl.FromAddress.ToLower() AndAlso replCoin.isEthBlockchain(), baseFiatAmount * 2, baseFiatAmount) Then
+            If fiatBalance < baseFiatAmount Then
+                sourceLowBalance = True
+                'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
+                If replBalance < amount Then
+                    Throw New Exception($"Insufficient balance for replenishment source {replenishment.FromAddress}")
                 End If
             End If
+            'End If
             If String.IsNullOrEmpty(replenishment?.FromAddress) OrElse String.IsNullOrEmpty(replenishment?.PrivateKey) Then Return Nothing
             Dim result As TransferEvent = Nothing
             Using Await sendLock.UseWaitAsync().ConfigureAwait(False)
