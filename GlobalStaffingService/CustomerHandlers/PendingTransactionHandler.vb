@@ -3076,15 +3076,15 @@ Public Class PendingTransactionHandler
                                     End If
                                 End If
                             End If
-                            If P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard Then
-                                toAddress = "{IntegrationKey:'" + ConfigurationManager.AppSettings("SpritzIntegrationKey").ToString + "',ApiKey:'" + P.withdrawApiKey + "',AccountId:'" + T.toAddress + "'}"
-                            End If
                             'if we didn't update toAddress, try resolve master address for wyre
                             'for consolidation we already have correct address
                             'NO MORE WYRE
                             'If toAddress = T.toAddress AndAlso T.type <> eTransactionType.Consolidation Then
                             '    toAddress = Await TryGetToAddressForWyrePool(toAddress, T.toCoinCode, T.Network).ConfigureAwait(False)
                             'End If
+                        End If
+                        If P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard Then
+                            toAddress = "{IntegrationKey:'" + ConfigurationManager.AppSettings("SpritzIntegrationKey").ToString + "',ApiKey:'" + P.withdrawApiKey + "',AccountId:'" + T.toAddress + "'}"
                         End If
 
                         Dim fromWallet As WalletAccount
