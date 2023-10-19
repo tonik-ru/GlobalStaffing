@@ -276,6 +276,7 @@ Public Class ReplenishmentHandler
             lowLimit *= 2
             amountFiat *= 2
         End If
+        Dim sourceLowBalance As Boolean = False
 
         If lowLimit <= 0 OrElse fiatBalance < lowLimit Then
             Dim intRepl = GetReplenishmentForNetwork(ThemeURL, coin.Network, eReplenishmentType.Intermediate)
@@ -285,8 +286,11 @@ Public Class ReplenishmentHandler
                 fiatBalance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(replCoin.CoinCode, FiatCode, replBalance).ConfigureAwait(False)
                 Dim baseFiatAmount = If(replCoin.isTronBlockchain(), 20, 200)
                 If fiatBalance < If(replenishment.FromAddress.ToLower = intRepl.FromAddress.ToLower() AndAlso replCoin.isEthBlockchain(), baseFiatAmount * 2, baseFiatAmount) Then
+                    sourceLowBalance = True
                     'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
-                    Throw New Exception($"Need to replenish gas for replenishment source {replenishment.FromAddress}")
+                    If replBalance < amount Then
+                        Throw New Exception($"Insufficient balance for replenishment source {replenishment.FromAddress}")
+                    End If
                 End If
             End If
             If String.IsNullOrEmpty(replenishment?.FromAddress) OrElse String.IsNullOrEmpty(replenishment?.PrivateKey) Then Return Nothing
@@ -297,7 +301,9 @@ Public Class ReplenishmentHandler
                     Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
                 End If
             End Using
-
+            If sourceLowBalance Then
+                Throw New Exception($"Need to replenish gas for replenishment source {replenishment.FromAddress}")
+            End If
             Dim start = Now
             Do
                 Dim receipt = Await PendingTransactionHandler.WaitReceipt(CN, result.TxID, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, toAddress, replCoin, amount * CDec(Math.Pow(10, replCoin.Decimals)), True, "").ConfigureAwait(False)
