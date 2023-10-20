@@ -111,9 +111,9 @@
 
 					<div class="d-flex ms-auto ai-c jc-c gap-1">
 						{#if $permissions.pay}
-							<!-- <span data-tip="Edit Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => alert(1)}>
+							<span data-tip="Edit Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(destination.id)}>
 								<SvgIcon icon="pencil-square-o" size={18} />
-							</span> -->
+							</span>
 							<span data-tip="Remove Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => payments.wizardRemoveProfile(destination)}>
 								<SvgIcon icon="trash-o" size={18} className="text-danger" />
 							</span>
@@ -131,7 +131,6 @@
 	icon="add-plus"
 	iconSize={20}
 	className="w100 mt-3"
-	data-tip="Temporarily Disabled"
 	size="xl"
 	onClick={() => {
 		payments.spritzUINewApp(type);

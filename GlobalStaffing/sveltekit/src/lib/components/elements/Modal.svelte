@@ -140,13 +140,15 @@
 			}
 			$route.modalComponent.modals = modals;
 			$route.modalComponent.fullscreenModals = fullscreenModals;
-			if (!$route.modalComponent.fullscreenModals) body.classList.remove('modal_fs');
+			if (!$route.modalComponent.fullscreenModals) {
+				body.classList.remove('modal_fs');
 
-			bodyScroller = true;
-			body.classList.remove('noScroll');
-			htmlTag.classList.remove('noScroll');
-			if (rememberPositionTop != undefined) {
-				scrollTo(rememberPositionTop, false);
+				bodyScroller = true;
+				body.classList.remove('noScroll');
+				htmlTag.classList.remove('noScroll');
+				if (rememberPositionTop != undefined) {
+					scrollTo(rememberPositionTop, false);
+				}
 			}
 		}
 	});
@@ -244,10 +246,12 @@
 	let hbsTmr;
 	const handleBodyScroller = async (close = false) => {
 		if (open && !close) {
-			if ($route.modalComponent.fullscreenModals) body.classList.add('modal_fs');
-			body.classList.add('noScroll');
-			htmlTag.classList.add('noScroll');
-			bodyScroller = false;
+			if ($route.modalComponent.fullscreenModals) {
+				body.classList.add('modal_fs');
+				body.classList.add('noScroll');
+				htmlTag.classList.add('noScroll');
+				bodyScroller = false;
+			}
 		} else {
 			if (!modals) {
 				bodyScroller = true;

@@ -268,6 +268,8 @@
 											/>
 										{:else if $SpritzApp.ui.step === eSpritzUI.SelectProfile}
 											Select Spritz Destination
+										{:else if $SpritzApp.ui.step === eSpritzUI.EditProfile}
+											Edit Spritz Destination
 										{:else if $SpritzApp.ui.step === eSpritzUI.SelectApp}
 											Select Spritz Account
 										{:else if $SpritzApp.ui.step === eSpritzUI.CreateApp}

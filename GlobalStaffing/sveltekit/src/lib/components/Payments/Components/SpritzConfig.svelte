@@ -36,22 +36,30 @@
 	</div>
 {:else if $SpritzApp.ui.step === eSpritzUI.SelectApp || $SpritzApp.ui.step === eSpritzUI.SelectProfile}
 	<SpritzAppDestination bind:spritzData={$SpritzApp.spritzApps} {payments} />
-{:else if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount}
-	<div class="d-flex ai-c jc-c mb-4">
-		<div class="d-flex flex-column gap-2 ai-c jc-c">
-			<Image maxWidth={30} maxHeight={30} src={$SpritzApp.spritzConstructor.institutionSelected.Value2} />
-			<span class="t-6 fs90 lh-1">{$SpritzApp.spritzConstructor.institutionSelected.Value}</span>
+{:else if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount || $SpritzApp.ui.step === eSpritzUI.EditProfile}
+	{#if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount}
+		<div class="d-flex ai-c jc-c mb-4">
+			<div class="d-flex flex-column gap-2 ai-c jc-c">
+				<Image maxWidth={30} maxHeight={30} src={$SpritzApp.spritzConstructor.institutionSelected.Value2} />
+				<span class="t-6 fs90 lh-1">{$SpritzApp.spritzConstructor.institutionSelected.Value}</span>
+			</div>
 		</div>
-	</div>
+	{/if}
 	<div class="row g-4">
+		{#if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount}
+			<div class="col-12">
+				<Input
+					label="Add your {$SpritzApp.spritzConstructor.institutionSelected.Value} account *"
+					required
+					bind:value={$SpritzApp.spritzConstructor.toAddress}
+					onInput={() => payments.spritzDestinationName()}
+					on:enterKey={() => payments.navigate(true)}
+					placeholder="Enter account number"
+				/>
+			</div>
+		{/if}
 		<div class="col-12">
-			<Input
-				label="Add your {$SpritzApp.spritzConstructor.institutionSelected.Value} account"
-				required
-				bind:value={$SpritzApp.spritzConstructor.toAddress}
-				on:enterKey={() => payments.navigate(true)}
-				placeholder="Enter account number"
-			/>
+			<Input required label="Destination name" bind:value={$SpritzApp.spritzConstructor.destinationName} on:enterKey={() => payments.navigate(true)} placeholder="Recipient's destination name..." />
 		</div>
 	</div>
 {:else if $SpritzApp.ui.step === eSpritzUI.SelectSpritzPayType}

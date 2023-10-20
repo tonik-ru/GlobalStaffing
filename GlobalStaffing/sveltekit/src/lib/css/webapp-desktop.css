@@ -31,6 +31,10 @@
 		overflow-y: overlay;
 	}
 
+	body.noScroll {
+		overflow: hidden !important;
+	}
+
 	bba-content {
 		display: contents;
 	}
