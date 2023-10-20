@@ -587,8 +587,13 @@ Public Class Bitcoin
                 Dim cTasks = tx.Transaction.Inputs.Select(Function(x) FindCoin(client, x.PrevOut)).ToArray()
                 coins = Await Task.WhenAll(cTasks).ConfigureAwait(False)
                 If tx.BlockHash IsNot Nothing Then
-                    Dim blk = Await client.GetBlockStatsAsync(tx.BlockHash).ConfigureAwait(False)
-                    ret.blockNum = blk.Height
+                    'Dim blk = Await client.GetBlockStatsAsync(tx.BlockHash).ConfigureAwait(False)
+                    'ret.blockNum = blk.Height
+
+                    Dim r1 = Await client.SendCommandAsync("getblockheader", tx.BlockHash, True).ConfigureAwait(False)
+                    Dim json = DirectCast(r1.Result, JObject)
+                    ret.blockNum = json.Value(Of Integer)("height")
+
                 End If
             Finally
                 NodeAccessLimit.Release(1)
