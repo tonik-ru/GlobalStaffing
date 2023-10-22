@@ -908,7 +908,6 @@ Public Class ReserveHandler
         Dim blockNumber = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin).ConfigureAwait(False)
         Dim newBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(w.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
         Dim updatedBalance = Math.Max(0, newBalance - unknownIncome)
-        If newBalance = w.Balance Then Return
 
         Logger.Info("RefreshWalletBalance.Done", $"Wallet: {w.address} {w.coinCode}@{w.network}, OldBalance: {w.Balance}, ChainBalance: {newBalance}, UnknownIncome: {unknownIncome}, block: {blockNumber}", instanceId)
 
