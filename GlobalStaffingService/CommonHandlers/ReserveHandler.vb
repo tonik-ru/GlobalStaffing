@@ -640,12 +640,13 @@ Public Class ReserveHandler
         End If
 
         'here we check if consolidationWallet is low compared to TARGET amount
-        If rcr.ConditionType = eConsolidationConditionType.CheckConsolidationWallet AndAlso reserveRule.TargetBalanceCoin > 0 Then
-            Dim balancePercentOfTarget = (cWallet.Balance + collectedAmount) / reserveRule.TargetBalanceCoin * 100
-            If balancePercentOfTarget < rcr.BalancePercent AndAlso w.Balance > rcr.MinAmountCoin AndAlso gasFeePercent < rcr.GasPricePercent Then
-                Return True
-            End If
-        End If
+        'NEED TO REVIEW THIS, AS WE ARE USING MULTIPLE PREFERRED WALLETS NOW
+        'If rcr.ConditionType = eConsolidationConditionType.CheckConsolidationWallet AndAlso reserveRule.TargetBalanceCoin > 0 Then
+        '    Dim balancePercentOfTarget = (cWallet.Balance + collectedAmount) / reserveRule.TargetBalanceCoin * 100
+        '    If balancePercentOfTarget < rcr.BalancePercent AndAlso w.Balance > rcr.MinAmountCoin AndAlso gasFeePercent < rcr.GasPricePercent Then
+        '        Return True
+        '    End If
+        'End If
 
         Return False
     End Function
