@@ -19,6 +19,7 @@ Public Class ReserveHandler
 
     Private Const consolidationIntervalSeconds = 120
     Private Shared ReadOnly requestMaturitySeconds As Dictionary(Of String, Integer) = New Dictionary(Of String, Integer) From {{"TRX", 3 * 60}, {"ALL", 15 * 60}}
+    Private Shared ReadOnly maxExchangeTxSizeUsd As Decimal = 10000
 
 
     Private Shared lastRunDate As DateTime
@@ -86,7 +87,7 @@ Public Class ReserveHandler
         Dim poolBalanceCoin = poolWallets.Sum(Function(x) x.Balance) '- bbMintedAmountRest
 
         Dim ruleWallets = poolWallets _
-            .Where(Function(x) x.ID <> consolidationWallet.ID) _
+            .Where(Function(x) x.Preferred = 0) _
             .OrderByDescending(Function(x) x.Balance) _
             .ToList()
 
@@ -313,6 +314,10 @@ Public Class ReserveHandler
 
     Private Async Function GetTransferRequestsFromMasterWallet(p As ReservePool, r As ReserveRule, immediateTasks As List(Of ReserveConversionAmount)) As Task(Of List(Of WalletTransferRequest))
         Dim transferReq = New List(Of WalletTransferRequest)()
+
+        'if we have some consolidations with conversion (using Binance) do not consolidate
+        If pendingConsolidations.Any(Function(x) x.ReserveId = p.ID AndAlso x.FromCoinCode <> x.ToCoinCode) Then Return transferReq
+
         Dim consolidationWallet = ReservePoolMgr.GetPoolConsolidationWallet(p, r.CoinCode, r.Network)
         If consolidationWallet Is Nothing OrElse
             pendingToWallets.Contains(consolidationWallet.ID) Then Return transferReq
@@ -372,6 +377,10 @@ Public Class ReserveHandler
 
     Private Async Function GetTransferRequestsToMasterWallet(p As ReservePool, r As ReserveRule, immediateTasks As List(Of ReserveConversionAmount)) As Task(Of List(Of WalletTransferRequest))
         Dim transferReq = New List(Of WalletTransferRequest)()
+
+        'if we have some consolidations with conversion (using Binance) do not consolidate
+        If pendingConsolidations.Any(Function(x) x.ReserveId = p.ID AndAlso x.FromCoinCode <> x.ToCoinCode) Then Return transferReq
+
         Dim consolidationWallet = ReservePoolMgr.GetPoolConsolidationWallet(p, r.CoinCode, r.Network)
         If consolidationWallet Is Nothing Then Return transferReq
 
@@ -397,7 +406,7 @@ Public Class ReserveHandler
             For Each rcr In rules
                 If pendingFromWallets.Contains(w.address) Then Continue For
 
-                Dim amountCoin = GetAmountToConvertToMasterWallet(p, r, w, rcr, gasFeePercent, collectedAmount, bbRest, realPoolBalance, immediateTasks, poolWallets)
+                Dim amountCoin = Await GetAmountToConvertToMasterWallet(p, r, w, rcr, gasFeePercent, collectedAmount, bbRest, realPoolBalance, immediateTasks, poolWallets)
                 If amountCoin <= 0 Then Continue For
 
                 collectedAmount += amountCoin
@@ -610,7 +619,6 @@ Public Class ReserveHandler
         If Not (rcr.ConditionType = eConsolidationConditionType.ConsolidationCheckWallet OrElse rcr.ConditionType = eConsolidationConditionType.ConsolidationCheckPool OrElse rcr.ConditionType = eConsolidationConditionType.CheckConsolidationWallet) Then
             Return False
         End If
-        'Dim poolWallets = GetPoolWallets(p, reserveRule)
 
         Dim consolidationWalletBalanceCoin = cWallet.Balance + collectedAmount
         'Dim poolBalanceCoin = poolWallets.Sum(Function(x) x.Balance) '- bbMintedAmountRest
@@ -764,7 +772,7 @@ Public Class ReserveHandler
         Return amountCoin
     End Function
 
-    Private Function GetAmountToConvertToMasterWallet(p As ReservePool, reserveRule As ReserveRule, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal, realPoolBalance As Decimal, immediateTasks As List(Of ReserveConversionAmount), poolWallets As List(Of ReserveWallet)) As Decimal
+    Private Async Function GetAmountToConvertToMasterWallet(p As ReservePool, reserveRule As ReserveRule, w As ReserveWallet, rcr As ReserveConsolidationRule, gasFeePercent As Double, collectedAmount As Decimal, bbMintedAmountRest As Decimal, realPoolBalance As Decimal, immediateTasks As List(Of ReserveConversionAmount), poolWallets As List(Of ReserveWallet)) As Task(Of Decimal)
         'Dim walletBalanceUsd = Await CoinRates.GetAmountFromCoinAsync(w.coinCode, "USD", w.Balance)
         'Dim poolWallets = GetPoolWallets(p, reserveRule)
 
@@ -778,7 +786,9 @@ Public Class ReserveHandler
         'so exclude it from ammount we have
         Dim immediateAmountCoin = immediateTasks.Select(Function(x) x.AmountCoin).DefaultIfEmpty().Sum()
 
-        Dim amountToUse = Math.Min(w.Balance, freePoolBalance - reserveRule.TargetBalanceCoin - immediateAmountCoin)
+        Dim maxTxSizeCoin = Await CoinRates.GetAmountFromFiatAsync(w.coinCode, "USDT", maxExchangeTxSizeUsd)
+        Dim amountToUse = Math.Min(maxTxSizeCoin, Math.Min(w.Balance, freePoolBalance - reserveRule.TargetBalanceCoin - immediateAmountCoin))
+
         'we do not want to leave small amounts
         If w.Balance - amountToUse < rcr.MinAmountCoin Then amountToUse = w.Balance
 
@@ -828,7 +838,8 @@ Public Class ReserveHandler
                 Return 0
             End If
 
-            Return amountRequiredSrcCoin
+            Dim maxTxSizeCoin = Await CoinRates.GetAmountFromFiatAsync(masterWallet.coinCode, "USDT", maxExchangeTxSizeUsd)
+            Return Math.Min(maxTxSizeCoin, amountRequiredSrcCoin)
         End If
         Return 0D
 

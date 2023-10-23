@@ -499,7 +499,7 @@ Public Class ReservePoolMgr
             Dim w = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()) _
                 .Where(Function(x) walletReserve Is Nothing OrElse x.ID = walletReserve.WalletId) _
                 .Where(Function(x) If(coinSpendsAll AndAlso x.PendingBalance > 0, 0, x.Balance) - getReserve(x.ID) >= amount) _
-                .OrderByDescending(Function(x) x.ID = consolidationWallet.ID) _
+                .OrderByDescending(Function(x) x.Preferred) _
                 .ThenByDescending(Function(x) x.Balance) _
                 .FirstOrDefault()
 
