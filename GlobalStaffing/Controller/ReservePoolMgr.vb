@@ -16,6 +16,7 @@ Public Class ReservePoolMgr
     Private Shared cache As NamedCache = CacheFactory.GetCache(CacheName)
     Private Shared _jsCache As NamedCache = ServiceFactory.GetJsonCache()
     Private Shared preferredWallets As List(Of ReserveWallet)
+    Private Shared preferredWalletsLoadDate As DateTime
 
     Const AnonymousReserve As Decimal = 0.005D
     Const OutputReserve As Decimal = 0.04D
@@ -27,6 +28,7 @@ Public Class ReservePoolMgr
 
     Private Shared tokenService As EtherTokenService = ServiceFactory.GetEtherTokenService()
     Private Shared _log As ILogger
+    Private Shared rnd As Random = New Random()
 
     Shared Sub New()
         _log = ServiceFactory.TryGetService(Of ILogger)()
@@ -550,15 +552,21 @@ Public Class ReservePoolMgr
     End Function
 
     Public Shared Function GetDefaultReserveWallet(pool As ReservePool) As ReserveWallet
-        Dim mainUsdcWallet = pool.Wallets.Where(Function(x) x.Preferred > 0 AndAlso x.coinCode.ToLower() = "usdc" AndAlso x.network.ToLower() = "eth") _
-           .OrderBy(Function(x) x.ID) _
-           .FirstOrDefault()
+        Dim preferredWallets = pool.Wallets.Where(Function(x) x.Preferred > 0 AndAlso x.coinCode.ToLower() = "usdc" AndAlso x.network.ToLower() = "eth").ToList()
+        Dim idx = rnd.Next(preferredWallets.Count)
+        Dim mainUsdcWallet = preferredWallets _
+            .OrderBy(Function(x) x.ID) _
+            .Skip(idx) _
+            .FirstOrDefault()
         Return mainUsdcWallet
     End Function
 
     Public Shared Function GetPoolConsolidationWallet(pool As ReservePool, coinCode As String, network As String) As ReserveWallet
-        Dim consolidationWallet = pool.Wallets.Where(Function(x) x.Preferred > 0 AndAlso x.coinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()) _
+        Dim preferredWallets = pool.Wallets.Where(Function(x) x.Preferred > 0 AndAlso x.coinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()).ToList()
+        Dim idx = rnd.Next(preferredWallets.Count)
+        Dim consolidationWallet = preferredWallets _
             .OrderBy(Function(x) x.ID) _
+            .Skip(idx) _
             .FirstOrDefault()
         Return consolidationWallet
     End Function
@@ -934,8 +942,8 @@ Public Class ReservePoolMgr
         Dim acc = New ExchangeService.ExchangeAccountAuth With
         {
             .Credentials = New ExchangeService.ExchangeApi() With
-{
-.ApiKey = apiKey,
+            {
+                .ApiKey = apiKey,
                 .ApiSecret = apiSecret
             },
             .Exchange = ExchangeService.Exchange.SendWyre,
@@ -966,12 +974,13 @@ Public Class ReservePoolMgr
 
     Private Shared Async Function GetPreferredWallets() As Task(Of List(Of ReserveWallet))
         Dim key = "PreferredReserveWallets-lock"
-        If preferredWallets IsNot Nothing Then Return preferredWallets
+        If preferredWallets IsNot Nothing AndAlso preferredWalletsLoadDate.AddHours(1) > DateTime.Now Then Return preferredWallets
 
         Using Await cache.UseLockAsync(key, 10).ConfigureAwait(False)
-            If preferredWallets IsNot Nothing Then Return preferredWallets
+            If preferredWallets IsNot Nothing AndAlso preferredWalletsLoadDate.AddHours(1) > DateTime.Now Then Return preferredWallets
 
             preferredWallets = Await GetPreferredWalletsImp().ConfigureAwait(False)
+            preferredWalletsLoadDate = DateTime.Now
         End Using
         Return preferredWallets
     End Function
