@@ -13,6 +13,7 @@ Public Class MigratePoolMasterWallets
     Private logMessage As String = ""
     Private rnd As Random = New Random()
     Private minWalletBalanceUsd As Double = 20000
+    Private lastTxDt As DateTime
 
     Class BalanceInfo
         Public Property CoinCode As String
@@ -39,6 +40,8 @@ Public Class MigratePoolMasterWallets
         Dim fromPoolId = Integer.Parse(txtFromPoolId.Text)
         Dim txSize = Integer.Parse(txtMinTxSize.Text)
         Dim targetWalletsCount = Integer.Parse(txtTargetWalletsCount.Text)
+        Dim delayMin = Integer.Parse(txtDelayMin.Text)
+        Dim delayMax = Integer.Parse(txtDelayMax.Text)
 
         Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync("BTC", "USDC", 1)
 
@@ -54,7 +57,7 @@ Public Class MigratePoolMasterWallets
         AppendLog($"Distributions created for {fromNetwork}")
 
         For Each d In distributions
-            Await CreateTx(d.FromWallet, d.ToWallet, d.Amount, dstProfileId, consolidationCustomerId)
+            Await CreateTx(d.FromWallet, d.ToWallet, d.Amount, dstProfileId, consolidationCustomerId, delayMin, delayMax)
         Next
 
         Dim srcWallets = distributions.Select(Function(x) x.FromWallet).Distinct().ToList()
@@ -75,10 +78,13 @@ Public Class MigratePoolMasterWallets
         Dim dt = Await DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pl)
     End Function
 
-    Private Async Function CreateTx(wFrom As ReserveWallet, wTo As ReserveWallet, amount As Decimal, dstProfileId As Integer, customerId As Integer) As Task
+    Private Async Function CreateTx(wFrom As ReserveWallet, wTo As ReserveWallet, amount As Decimal, dstProfileId As Integer, customerId As Integer, delayMin As Integer, delayMax As Integer) As Task
         Dim fromAmount = amount
         Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(wFrom.coinCode, "USDC", amount)
         amountFiat = Math.Max(0, amountFiat)
+
+        Dim txDt = If(lastTxDt > DateTime.MinValue, lastTxDt.AddMinutes(rnd.Next(delayMin, delayMax)), DateTime.Now)
+        lastTxDt = txDt
 
         Dim pl1 = ParametersList.Create("id", 0) _
             .Add("customerID", customerId) _
@@ -95,6 +101,7 @@ Public Class MigratePoolMasterWallets
             .Add("fromAmountFiat", amountFiat) _
             .Add("fromAmountFixed", True) _ 'now we always use fromAmountFixed=true, even for -100
             .Add("createBy", DBNull.Value) _
+            .Add("createDate", txDt) _
             .Add("confirmStatus", eTransactionStatus.Pending) _
             .Add("notes", $"Reserve migration")
 
@@ -145,8 +152,8 @@ Public Class MigratePoolMasterWallets
 
         For i = 1 To walletsRequired
             Dim wInfo = Await GlobalStaffingCrypto.Crypto.CreateWallet(nativeCoin)
-            'Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(wInfo.privateKey)
-            Dim key = New With {.EncodedKey = wInfo.privateKey}
+            Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(wInfo.privateKey)
+            'Dim key = New With {.EncodedKey = wInfo.privateKey}
 
             Dim netCoins = allCoins.Where(Function(x) x.Network = network).ToList()
             For Each c In netCoins

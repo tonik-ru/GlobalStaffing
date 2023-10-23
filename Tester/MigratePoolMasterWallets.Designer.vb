@@ -33,12 +33,18 @@ Partial Class MigratePoolMasterWallets
         Me.Label2 = New System.Windows.Forms.Label()
         Me.txtFromPoolId = New System.Windows.Forms.TextBox()
         Me.Label1 = New System.Windows.Forms.Label()
+        Me.txtMaxTxSize = New System.Windows.Forms.TextBox()
+        Me.Label4 = New System.Windows.Forms.Label()
+        Me.txtDelayMin = New System.Windows.Forms.TextBox()
+        Me.Label5 = New System.Windows.Forms.Label()
+        Me.txtDelayMax = New System.Windows.Forms.TextBox()
+        Me.Label7 = New System.Windows.Forms.Label()
         Me.SuspendLayout()
         '
         'Label8
         '
         Me.Label8.AutoSize = True
-        Me.Label8.Location = New System.Drawing.Point(8, 129)
+        Me.Label8.Location = New System.Drawing.Point(12, 272)
         Me.Label8.Name = "Label8"
         Me.Label8.Size = New System.Drawing.Size(40, 20)
         Me.Label8.TabIndex = 35
@@ -49,11 +55,11 @@ Partial Class MigratePoolMasterWallets
         Me.txtLog.Anchor = CType((((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom) _
             Or System.Windows.Forms.AnchorStyles.Left) _
             Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-        Me.txtLog.Location = New System.Drawing.Point(12, 152)
+        Me.txtLog.Location = New System.Drawing.Point(12, 295)
         Me.txtLog.Multiline = True
         Me.txtLog.Name = "txtLog"
         Me.txtLog.ReadOnly = True
-        Me.txtLog.Size = New System.Drawing.Size(787, 314)
+        Me.txtLog.Size = New System.Drawing.Size(787, 297)
         Me.txtLog.TabIndex = 34
         '
         'cbNetwork
@@ -69,7 +75,7 @@ Partial Class MigratePoolMasterWallets
         'Label6
         '
         Me.Label6.AutoSize = True
-        Me.Label6.Location = New System.Drawing.Point(12, 70)
+        Me.Label6.Location = New System.Drawing.Point(12, 73)
         Me.Label6.Name = "Label6"
         Me.Label6.Size = New System.Drawing.Size(71, 20)
         Me.Label6.TabIndex = 32
@@ -78,7 +84,7 @@ Partial Class MigratePoolMasterWallets
         'btnRun
         '
         Me.btnRun.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-        Me.btnRun.Location = New System.Drawing.Point(686, 479)
+        Me.btnRun.Location = New System.Drawing.Point(686, 605)
         Me.btnRun.Name = "btnRun"
         Me.btnRun.Size = New System.Drawing.Size(113, 37)
         Me.btnRun.TabIndex = 31
@@ -138,11 +144,73 @@ Partial Class MigratePoolMasterWallets
         Me.Label1.TabIndex = 19
         Me.Label1.Text = "Pool Id:"
         '
+        'txtMaxTxSize
+        '
+        Me.txtMaxTxSize.Enabled = False
+        Me.txtMaxTxSize.Location = New System.Drawing.Point(176, 136)
+        Me.txtMaxTxSize.Name = "txtMaxTxSize"
+        Me.txtMaxTxSize.Size = New System.Drawing.Size(161, 26)
+        Me.txtMaxTxSize.TabIndex = 37
+        Me.txtMaxTxSize.Text = "50000"
+        Me.txtMaxTxSize.TextAlign = System.Windows.Forms.HorizontalAlignment.Right
+        '
+        'Label4
+        '
+        Me.Label4.AutoSize = True
+        Me.Label4.Enabled = False
+        Me.Label4.Location = New System.Drawing.Point(12, 139)
+        Me.Label4.Name = "Label4"
+        Me.Label4.Size = New System.Drawing.Size(133, 20)
+        Me.Label4.TabIndex = 36
+        Me.Label4.Text = "Max Tx size USD:"
+        '
+        'txtDelayMin
+        '
+        Me.txtDelayMin.Location = New System.Drawing.Point(176, 168)
+        Me.txtDelayMin.Name = "txtDelayMin"
+        Me.txtDelayMin.Size = New System.Drawing.Size(161, 26)
+        Me.txtDelayMin.TabIndex = 39
+        Me.txtDelayMin.Text = "25"
+        Me.txtDelayMin.TextAlign = System.Windows.Forms.HorizontalAlignment.Right
+        '
+        'Label5
+        '
+        Me.Label5.AutoSize = True
+        Me.Label5.Location = New System.Drawing.Point(12, 171)
+        Me.Label5.Name = "Label5"
+        Me.Label5.Size = New System.Drawing.Size(82, 20)
+        Me.Label5.TabIndex = 38
+        Me.Label5.Text = "Delay min:"
+        '
+        'txtDelayMax
+        '
+        Me.txtDelayMax.Location = New System.Drawing.Point(176, 200)
+        Me.txtDelayMax.Name = "txtDelayMax"
+        Me.txtDelayMax.Size = New System.Drawing.Size(161, 26)
+        Me.txtDelayMax.TabIndex = 41
+        Me.txtDelayMax.Text = "40"
+        Me.txtDelayMax.TextAlign = System.Windows.Forms.HorizontalAlignment.Right
+        '
+        'Label7
+        '
+        Me.Label7.AutoSize = True
+        Me.Label7.Location = New System.Drawing.Point(12, 203)
+        Me.Label7.Name = "Label7"
+        Me.Label7.Size = New System.Drawing.Size(86, 20)
+        Me.Label7.TabIndex = 40
+        Me.Label7.Text = "Delay max:"
+        '
         'MigratePoolMasterWallets
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(9.0!, 20.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(808, 528)
+        Me.ClientSize = New System.Drawing.Size(808, 654)
+        Me.Controls.Add(Me.txtDelayMax)
+        Me.Controls.Add(Me.Label7)
+        Me.Controls.Add(Me.txtDelayMin)
+        Me.Controls.Add(Me.Label5)
+        Me.Controls.Add(Me.txtMaxTxSize)
+        Me.Controls.Add(Me.Label4)
         Me.Controls.Add(Me.Label8)
         Me.Controls.Add(Me.txtLog)
         Me.Controls.Add(Me.cbNetwork)
@@ -172,4 +240,10 @@ Partial Class MigratePoolMasterWallets
     Friend WithEvents Label2 As Label
     Friend WithEvents txtFromPoolId As TextBox
     Friend WithEvents Label1 As Label
+    Friend WithEvents txtMaxTxSize As TextBox
+    Friend WithEvents Label4 As Label
+    Friend WithEvents txtDelayMin As TextBox
+    Friend WithEvents Label5 As Label
+    Friend WithEvents txtDelayMax As TextBox
+    Friend WithEvents Label7 As Label
 End Class
