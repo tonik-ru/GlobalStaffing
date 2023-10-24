@@ -881,10 +881,26 @@ Public Class Bitcoin
 
         Dim bitcoinPrivateKey = New BitcoinSecret(privateKey, Network)
         Dim utxos = Await GetAllUtxo(bitcoinPrivateKey.GetAddress(ScriptPubKeyType.Legacy).ToString()).ConfigureAwait(False)
-        utxos = utxos.Where(Function(x) x.MintHeight > 0).ToList()
+        'utxos = utxos.Where(Function(x) x.MintHeight > 0).ToList()
 
+        'take all outputs except change
+        Dim outputs = tx.Outputs.Where(Function(x) x.ScriptPubKey <> bitcoinPrivateKey.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).ToList()
         'take inputs from original transaction
         Dim prevUsedUtxos = utxos.Where(Function(x) tx.Inputs.Any(Function(y) String.Compare(y.PrevOut.Hash.ToString(), x.MintTxid, True) = 0 AndAlso y.PrevOut.N = x.MintIndex)).ToList()
+        'here we take minted utxos, that we didn't use in original transaction yet
+        Dim unusedInputs = utxos.Except(prevUsedUtxos).ToList()
+        'if we have mempool utxos then try to remove them and change by minted already to make new transaction minted faster
+        If prevUsedUtxos.Exists(Function(x) x.MintHeight < 0) AndAlso prevUsedUtxos.Exists(Function(x) x.MintHeight > 0) Then
+            Dim available = utxos.Where(Function(x) x.MintHeight > 0).Sum(Function(x) x.Value)
+            'if we have available non mempool utxos and enough amount for the transaction
+            If available >= outputs.Sum(Function(x) x.Value.ToUnit(MoneyUnit.Satoshi)) Then
+                'remove mempool previously used utxos (we have non mempool remaining there so at least one utxo will be spend from previuos version of the transaction)
+                prevUsedUtxos.RemoveAll(Function(x) x.MintHeight < 0)
+                'add all new non mempool utxos
+                prevUsedUtxos.AddRange(unusedInputs.Where(Function(x) x.MintHeight > 0))
+            End If
+
+        End If
         Dim prevUsedInputs = prevUsedUtxos.Select(Function(x) CreateCoinFromBitcoreUtxo(x)).ToList()
 
         Dim builder = Network.CreateTransactionBuilder()
@@ -893,12 +909,8 @@ Public Class Bitcoin
             .AddKeys(bitcoinPrivateKey) _
             .SetChange(bitcoinPrivateKey.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey)
 
-        'take all outputs except change
-        Dim outputs = tx.Outputs.Where(Function(x) x.ScriptPubKey <> bitcoinPrivateKey.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).ToList()
         outputs.ForEach(Sub(txOut) builder.Send(txOut.ScriptPubKey, txOut.Value))
 
-        'here we take minted utxos, that we didn't use in original transaction yet
-        Dim unusedInputs = utxos.Except(prevUsedUtxos).ToList()
         Dim curIdx As Integer = 0
 
         While True
