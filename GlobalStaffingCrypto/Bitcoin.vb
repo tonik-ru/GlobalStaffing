@@ -97,7 +97,7 @@ Public Class Bitcoin
             End Try
         End Using
         Dim o = Newtonsoft.Json.JsonConvert.DeserializeObject(jsonUtxo)
-        Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("mintHeight")) <= height).Select(Function(x) New Coin(uint256.Parse(x("mintTxid")), CUInt(x("mintIndex")), New Money(CLng(x("value"))), Script.FromHex(x("script".ToString())))).ToList
+        Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("mintHeight")) <= height).Select(Function(x) New With {.isMempool = If(CInt(x("mintHeight")) > 0, 1, 0), .coin = New Coin(uint256.Parse(x("mintTxid")), CUInt(x("mintIndex")), New Money(CLng(x("value"))), Script.FromHex(x("script".ToString())))}).ToList
         'Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("mintHeight")) <= height AndAlso CInt(x("mintHeight")) > 0).Select(Function(x) New Coin(uint256.Parse(x("mintTxid")), CUInt(x("mintIndex")), New Money(CLng(x("value"))), Script.FromHex(x("script".ToString())))).ToList
         'Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("confirmations")) > 1).Select(Function(x) New Coin(uint256.Parse(x("txid")), CUInt(x("vout")), New Money(CLng(x("satoshis"))), Script.FromHex(x("scriptPubKey".ToString())))).ToList
         'If list.Count = 0 OrElse list.Count >= 20 Then Return list
@@ -109,10 +109,10 @@ Public Class Bitcoin
             fr = _RecommendedFeeRate("averageBTC")
         End If
         Dim fee = fr * 226D
-        Dim sortedList = list.OrderByDescending(Function(x) x.Amount)
+        Dim sortedList = list.OrderByDescending(Function(x) x.isMempool).ThenByDescending(Function(x) x.coin.Amount)
         Dim coinList As New List(Of Coin)
         For Each item In sortedList
-            coinList.Add(item)
+            coinList.Add(item.coin)
 
             Dim targetAmount = amount + fr * (100 * (coinList.Count) + 226D)
 
