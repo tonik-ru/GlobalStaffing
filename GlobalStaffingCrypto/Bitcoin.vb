@@ -97,7 +97,8 @@ Public Class Bitcoin
             End Try
         End Using
         Dim o = Newtonsoft.Json.JsonConvert.DeserializeObject(jsonUtxo)
-        Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("mintHeight")) <= height AndAlso CInt(x("mintHeight")) > 0).Select(Function(x) New Coin(uint256.Parse(x("mintTxid")), CUInt(x("mintIndex")), New Money(CLng(x("value"))), Script.FromHex(x("script".ToString())))).ToList
+        Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("mintHeight")) <= height).Select(Function(x) New Coin(uint256.Parse(x("mintTxid")), CUInt(x("mintIndex")), New Money(CLng(x("value"))), Script.FromHex(x("script".ToString())))).ToList
+        'Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("mintHeight")) <= height AndAlso CInt(x("mintHeight")) > 0).Select(Function(x) New Coin(uint256.Parse(x("mintTxid")), CUInt(x("mintIndex")), New Money(CLng(x("value"))), Script.FromHex(x("script".ToString())))).ToList
         'Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("confirmations")) > 1).Select(Function(x) New Coin(uint256.Parse(x("txid")), CUInt(x("vout")), New Money(CLng(x("satoshis"))), Script.FromHex(x("scriptPubKey".ToString())))).ToList
         'If list.Count = 0 OrElse list.Count >= 20 Then Return list
 
@@ -999,5 +1000,66 @@ Public Class Bitcoin
 
     Public Shared Function GetReliableConfirmationCount() As Integer
         Return 6
+    End Function
+
+    Public Shared Async Function Test(pk As String, toWallet1 As String, amount1 As Decimal, toWallet2 As String, amount2 As Decimal) As Task(Of TransferEvent)
+        Dim key As New BitcoinSecret(pk, Network.Main)
+        Dim fromAddress As String = key.GetAddress(ScriptPubKeyType.Legacy).ToString
+        Dim fromScript As Script = key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey
+        Dim feeRate As String = "fastBTC"
+        Dim fr As New FeeRate(_RecommendedFeeRate(feeRate))
+        Dim tempAmount As Decimal = amount1
+        Dim Coins = (Await GetUtxoList(fromAddress, tempAmount, feeRate).ConfigureAwait(False)).ToList
+        Dim AvailableAmount = Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.Satoshi))
+        If AvailableAmount < amount1 Then
+            Dim neededAmount = (amount1 + _RecommendedFeeRate(feeRate) * 226) / CDec(Math.Pow(10, btccoin.Decimals))
+            Dim btcAmount = amount1 / CDec(Math.Pow(10, btccoin.Decimals))
+            Throw New Exception("Not enough funds to send transaction + fee. Available amount: " & Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString() & " Needed: " & neededAmount.ToString() & " (amount: " & btcAmount.ToString() & " + fee: " & (neededAmount - btcAmount).ToString() & ")")
+        End If
+        Dim builder = Network.CreateTransactionBuilder()
+        builder.OptInRBF = True
+        Dim t1 As NBitcoin.Transaction = Nothing
+        Try
+            t1 = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toWallet1, Network.Main), New Money(amount1, MoneyUnit.Satoshi)) _
+                    .SetChange(fromScript).SendEstimatedFees(fr) _
+                    .BuildTransaction(True)
+        Catch ex As NBitcoin.NotEnoughFundsException
+            Throw New Exception("Not enough funds (" & ex.Missing.ToString & ") to send full transaction + fee. Available amount: " & Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString())
+        Catch ex As Exception
+            Throw New Exception("Error while building transaction", ex)
+        End Try
+        builder.SignTransactionInPlace(t1)
+        Dim te = New TransferEvent(btccoin, t1.GetHash.ToString()) With {.RawBtcTx = t1, .Amount = amount1, .From = fromAddress, .[To] = toWallet1, .RawTx = t1.ToHex()}
+        te = Await SendTransaction(te).ConfigureAwait(False)
+        Dim client As New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
+        t1 = Await client.GetRawTransactionAsync(uint256.Parse("2dd09a7c8347a3bf6a78cdb099c695930754c5e27b8533e11c0c3b3922ff6354
+")).ConfigureAwait(False)
+        Coins = t1.Outputs.Where(Function(x) x.IsTo(key.GetAddress(ScriptPubKeyType.Legacy))).
+            Select(Function(x)
+                       Return New Coin(t1, x)
+                   End Function).ToList
+        tempAmount = amount2
+        AvailableAmount = Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.Satoshi))
+        If AvailableAmount < amount2 Then
+            Dim neededAmount = (amount2 + _RecommendedFeeRate(feeRate) * 226) / CDec(Math.Pow(10, btccoin.Decimals))
+            Dim btcAmount = amount2 / CDec(Math.Pow(10, btccoin.Decimals))
+            Throw New Exception("Not enough funds to send transaction + fee. Available amount: " & Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString() & " Needed: " & neededAmount.ToString() & " (amount: " & btcAmount.ToString() & " + fee: " & (neededAmount - btcAmount).ToString() & ")")
+        End If
+        builder = Network.CreateTransactionBuilder()
+        builder.OptInRBF = True
+        Dim t2 As NBitcoin.Transaction = Nothing
+        Try
+            t2 = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toWallet2, Network.Main), New Money(amount2, MoneyUnit.Satoshi)) _
+                    .SetChange(fromScript).SendEstimatedFees(fr) _
+                    .BuildTransaction(True)
+        Catch ex As NBitcoin.NotEnoughFundsException
+            Throw New Exception("Not enough funds (" & ex.Missing.ToString & ") to send full transaction + fee. Available amount: " & Coins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString())
+        Catch ex As Exception
+            Throw New Exception("Error while building transaction", ex)
+        End Try
+        builder.SignTransactionInPlace(t2)
+        Dim te2 = New TransferEvent(btccoin, t2.GetHash.ToString()) With {.RawBtcTx = t2, .Amount = amount2, .From = fromAddress, .[To] = toWallet2, .RawTx = t2.ToHex()}
+        te2 = Await SendTransaction(te2).ConfigureAwait(False)
+        Return te2
     End Function
 End Class

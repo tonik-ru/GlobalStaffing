@@ -693,53 +693,137 @@ Public Class PendingTransactionHandler
             Return New TransferEvent(New Exception("Zero amount transaction"))
         End If
 
-        Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
-                                                                       Return String.Compare(x.fromWallet, fromAddress, True) = 0 AndAlso
-                                                                          String.Compare(x.toWallet, toAddress, True) = 0 AndAlso
-                                                                          x.intermediateID = tiID AndAlso
-                                                                          x.reserveID = trID AndAlso
-                                                                          x.investID = iID AndAlso
-                                                                          (x.Status Is Nothing OrElse x.Status) AndAlso
-                                                                          (x.isGas = isGas OrElse x.fromAmount = amount) AndAlso
-                                                                          x.fromCoinCode.ToLower = coin.CoinCode.ToLower AndAlso
-                                                                          x.Network.ToLower = coin.Network.ToLower AndAlso
-                                                                          (String.IsNullOrEmpty(x.groupID) AndAlso String.IsNullOrEmpty(groupID) OrElse x.groupID = groupID)
-                                                                   End Function)
-
         Dim te As TransferEvent = Nothing
-        Dim nonceToLow As Boolean = False
 
-        If detail IsNot Nothing Then
-            If detail.txID <> "" Then
-                te = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, detail.txID, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
-                If te Is Nothing AndAlso coin.isTronBlockchain Then
-                    If detail.dt.AddMinutes(2) > Now Then
-                        Throw New Exception("Tron blockchain is not ready")
-                    Else
-                        Return New TransferEvent(New Exception("Tron blockchain is not ready"))
+        Dim lockKey = "lockWallet:" & fromAddress.ToLower
+        Dim Cache = CacheFactory.GetCache(SessionBasket.CacheName)
+        Dim Inserted As Boolean = False
+        Dim tryCount As Integer = 30
+        While Not Inserted
+            Try
+                Cache.Insert(lockKey, "lock", New CreatePolicy(2), False, False)
+                Inserted = True
+            Catch ex As Exception
+                Inserted = False
+            End Try
+            If Not Inserted Then
+                If tryCount > 0 Then
+                    Await Task.Delay(2000).ConfigureAwait(False)
+                    tryCount -= 1
+                Else
+                    Throw New Exception("Timeout when lock wallet: " & fromAddress)
+                End If
+            End If
+        End While
+        Try
+
+            Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
+                                                                           Return String.Compare(x.fromWallet, fromAddress, True) = 0 AndAlso
+                                                                              String.Compare(x.toWallet, toAddress, True) = 0 AndAlso
+                                                                              x.intermediateID = tiID AndAlso
+                                                                              x.reserveID = trID AndAlso
+                                                                              x.investID = iID AndAlso
+                                                                              (x.Status Is Nothing OrElse x.Status) AndAlso
+                                                                              (x.isGas = isGas OrElse x.fromAmount = amount) AndAlso
+                                                                              x.fromCoinCode.ToLower = coin.CoinCode.ToLower AndAlso
+                                                                              x.Network.ToLower = coin.Network.ToLower AndAlso
+                                                                              (String.IsNullOrEmpty(x.groupID) AndAlso String.IsNullOrEmpty(groupID) OrElse x.groupID = groupID)
+                                                                       End Function)
+
+            Dim nonceToLow As Boolean = False
+
+            If detail IsNot Nothing Then
+                If detail.txID <> "" Then
+                    te = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, detail.txID, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                    If te Is Nothing AndAlso coin.isTronBlockchain Then
+                        If detail.dt.AddMinutes(2) > Now Then
+                            Throw New Exception("Tron blockchain is not ready")
+                        Else
+                            Return New TransferEvent(New Exception("Tron blockchain is not ready"))
+                        End If
                     End If
+                End If
+
+                If te Is Nothing Then
+                    te = New TransferEvent(coin, detail.txID) With {
+                            .Amount = detail.fromAmount,
+                            .From = detail.fromWallet,
+                            .GasLimit = detail.gasLimit,
+                            .GasPrice = detail.gasPrice,
+                            .Nonce = If(detail.nonce > 0, detail.nonce, Nothing),
+                            .RawTx = detail.rawTx,
+                            .[To] = detail.toWallet
+                        }
+
+                    If (coin.isBtcBlockchain = False AndAlso String.IsNullOrEmpty(te.RawTx)) OrElse (coin.isBtcBlockchain AndAlso (te.RawBtcTx Is Nothing)) OrElse te.GasPrice > If(coin.isBtcBlockchain, GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed), GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed)) Then
+                        te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                        If te.LastError IsNot Nothing Then
+                            Return te
+                        End If
+                        If amount <> te.Amount Then
+                            Throw New Exception("SendAsync - Amount: " & amount & " is not equal " & te.Amount)
+                        End If
+                        Dim pDetail As New List(Of SqlParameter)
+                        pDetail.Add(New SqlParameter("@transactionID", T.id))
+                        If tiID > 0 Then pDetail.Add(New SqlParameter("@intermediateID", tiID))
+                        If trID > 0 Then pDetail.Add(New SqlParameter("@reserveID", trID))
+                        If iID > 0 Then pDetail.Add(New SqlParameter("@investID", iID))
+                        pDetail.Add(New SqlParameter("@txID", te.TxID))
+                        If String.IsNullOrEmpty(te.RawTx) = False Then
+                            pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
+                        ElseIf te.RawBtcTx IsNot Nothing Then
+                            pDetail.Add(New SqlParameter("@rawTx", ""))
+                        End If
+                        pDetail.Add(New SqlParameter("@fromWallet", te.From))
+                        pDetail.Add(New SqlParameter("@toWallet", te.To))
+                        pDetail.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
+                        pDetail.Add(New SqlParameter("@fromAmount", te.Amount))
+                        pDetail.Add(New SqlParameter("@gasLimit", CDec(te.GasLimit)))
+                        pDetail.Add(New SqlParameter("@gasPrice", CDec(te.GasPrice)))
+                        pDetail.Add(New SqlParameter("@nonce", CDec(te.Nonce)))
+                        pDetail.Add(New SqlParameter("@isGas", If(isGas, 1, 0)))
+                        pDetail.Add(New SqlParameter("@pkID", privateKeyID))
+                        pDetail.Add(New SqlParameter("@skID", signerKeyID))
+                        pDetail.Add(New SqlParameter("@network", coin.Network))
+                        If String.IsNullOrEmpty(groupID) = False Then pDetail.Add(New SqlParameter("@groupID", groupID))
+                        Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
+
+                        If T.Details Is Nothing Then T.Details = New List(Of TransactionDetail)
+                        T.Details.Add(New TransactionDetail(dtDetails.Rows(0)))
+                    End If
+
+                    Try
+                        te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                    Catch ex As Exception
+                        If ex.ToString.IndexOf("nonce too low") > -1 Then
+                            nonceToLow = True
+                        Else
+                            Throw
+                        End If
+                    End Try
                 End If
             End If
 
-            If te Is Nothing Then
-                te = New TransferEvent(coin, detail.txID) With {
-                        .Amount = detail.fromAmount,
-                        .From = detail.fromWallet,
-                        .GasLimit = detail.gasLimit,
-                        .GasPrice = detail.gasPrice,
-                        .Nonce = If(detail.nonce > 0, detail.nonce, Nothing),
-                        .RawTx = detail.rawTx,
-                        .[To] = detail.toWallet
-                    }
+            If detail Is Nothing OrElse nonceToLow Then
+                If groupID = "fundbinance" AndAlso (T Is Nothing OrElse T.id <= 0) Then
+                    Throw New Exception("Transaction ID missing")
+                End If
+                Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, coin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False))
+                If bal < amount Then
+                    Return New TransferEvent(New Exception("Insufficient balance"))
+                End If
+                te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nothing, If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                If te.LastError IsNot Nothing Then
+                    Return te
+                End If
+                If coin.isEthBlockchain Then
+                    bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, ethcoin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False))
+                    If bal < CDec(te.GasLimit * te.GasPrice) Then
+                        Return New TransferEvent(New Exception("Insufficient gas balance"))
+                    End If
+                End If
 
-                If (coin.isBtcBlockchain = False AndAlso String.IsNullOrEmpty(te.RawTx)) OrElse (coin.isBtcBlockchain AndAlso (te.RawBtcTx Is Nothing)) OrElse te.GasPrice > If(coin.isBtcBlockchain, GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed), GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed)) Then
-                    te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
-                    If te.LastError IsNot Nothing Then
-                        Return te
-                    End If
-                    If amount <> te.Amount Then
-                        Throw New Exception("SendAsync - Amount: " & amount & " is not equal " & te.Amount)
-                    End If
+                If T IsNot Nothing AndAlso T.id > 0 Then
                     Dim pDetail As New List(Of SqlParameter)
                     pDetail.Add(New SqlParameter("@transactionID", T.id))
                     If tiID > 0 Then pDetail.Add(New SqlParameter("@intermediateID", tiID))
@@ -749,12 +833,12 @@ Public Class PendingTransactionHandler
                     If String.IsNullOrEmpty(te.RawTx) = False Then
                         pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
                     ElseIf te.RawBtcTx IsNot Nothing Then
-                        pDetail.Add(New SqlParameter("@rawTx", ""))
+                        pDetail.Add(New SqlParameter("@rawTx", "n/a"))
                     End If
-                    pDetail.Add(New SqlParameter("@fromWallet", te.From))
-                    pDetail.Add(New SqlParameter("@toWallet", te.To))
+                    pDetail.Add(New SqlParameter("@fromWallet", fromAddress))
+                    pDetail.Add(New SqlParameter("@toWallet", toAddress))
                     pDetail.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
-                    pDetail.Add(New SqlParameter("@fromAmount", te.Amount))
+                    pDetail.Add(New SqlParameter("@fromAmount", If(te.Amount > 0, te.Amount, amount)))
                     pDetail.Add(New SqlParameter("@gasLimit", CDec(te.GasLimit)))
                     pDetail.Add(New SqlParameter("@gasPrice", CDec(te.GasPrice)))
                     pDetail.Add(New SqlParameter("@nonce", CDec(te.Nonce)))
@@ -767,121 +851,63 @@ Public Class PendingTransactionHandler
 
                     If T.Details Is Nothing Then T.Details = New List(Of TransactionDetail)
                     T.Details.Add(New TransactionDetail(dtDetails.Rows(0)))
-                End If
-
-                Try
-                    te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
-                Catch ex As Exception
-                    If ex.ToString.IndexOf("nonce too low") > -1 Then
-                        nonceToLow = True
-                    Else
-                        Throw
-                    End If
-                End Try
-            End If
-        End If
-
-        If detail Is Nothing OrElse nonceToLow Then
-            If groupID = "fundbinance" AndAlso (T Is Nothing OrElse T.id <= 0) Then
-                Throw New Exception("Transaction ID missing")
-            End If
-            Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, coin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False))
-            If bal < amount Then
-                Return New TransferEvent(New Exception("Insufficient balance"))
-            End If
-            te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nothing, If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
-            If te.LastError IsNot Nothing Then
-                Return te
-            End If
-            If coin.isEthBlockchain Then
-                bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, ethcoin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False))
-                If bal < CDec(te.GasLimit * te.GasPrice) Then
-                    Return New TransferEvent(New Exception("Insufficient gas balance"))
-                End If
-            End If
-
-            If T IsNot Nothing AndAlso T.id > 0 Then
-                Dim pDetail As New List(Of SqlParameter)
-                pDetail.Add(New SqlParameter("@transactionID", T.id))
-                If tiID > 0 Then pDetail.Add(New SqlParameter("@intermediateID", tiID))
-                If trID > 0 Then pDetail.Add(New SqlParameter("@reserveID", trID))
-                If iID > 0 Then pDetail.Add(New SqlParameter("@investID", iID))
-                pDetail.Add(New SqlParameter("@txID", te.TxID))
-                If String.IsNullOrEmpty(te.RawTx) = False Then
-                    pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
-                ElseIf te.RawBtcTx IsNot Nothing Then
-                    pDetail.Add(New SqlParameter("@rawTx", "n/a"))
-                End If
-                pDetail.Add(New SqlParameter("@fromWallet", fromAddress))
-                pDetail.Add(New SqlParameter("@toWallet", toAddress))
-                pDetail.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
-                pDetail.Add(New SqlParameter("@fromAmount", If(te.Amount > 0, te.Amount, amount)))
-                pDetail.Add(New SqlParameter("@gasLimit", CDec(te.GasLimit)))
-                pDetail.Add(New SqlParameter("@gasPrice", CDec(te.GasPrice)))
-                pDetail.Add(New SqlParameter("@nonce", CDec(te.Nonce)))
-                pDetail.Add(New SqlParameter("@isGas", If(isGas, 1, 0)))
-                pDetail.Add(New SqlParameter("@pkID", privateKeyID))
-                pDetail.Add(New SqlParameter("@skID", signerKeyID))
-                pDetail.Add(New SqlParameter("@network", coin.Network))
-                If String.IsNullOrEmpty(groupID) = False Then pDetail.Add(New SqlParameter("@groupID", groupID))
-                Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
-
-                If T.Details Is Nothing Then T.Details = New List(Of TransactionDetail)
-                T.Details.Add(New TransactionDetail(dtDetails.Rows(0)))
-            Else
-                If T Is Nothing Then
-                    T = New Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail)}
-                End If
-                If T.Details Is Nothing Then T.Details = New List(Of TransactionDetail)
-
-
-                If String.IsNullOrEmpty(groupID) = False Then
-                    Dim pDetail As New List(Of SqlParameter)
-                    If T?.id > 0 Then
-                        pDetail.Add(New SqlParameter("@transactionID", T.id))
-                    Else
-                        pDetail.Add(New SqlParameter("@transactionID", DBNull.Value))
-                    End If
-                    If tiID > 0 Then pDetail.Add(New SqlParameter("@intermediateID", tiID))
-                    If trID > 0 Then pDetail.Add(New SqlParameter("@reserveID", trID))
-                    If iID > 0 Then pDetail.Add(New SqlParameter("@investID", iID))
-                    pDetail.Add(New SqlParameter("@txID", te.TxID))
-                    If String.IsNullOrEmpty(te.RawTx) = False Then
-                        pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
-                    ElseIf te.RawBtcTx IsNot Nothing Then
-                        pDetail.Add(New SqlParameter("@rawTx", ""))
-                    End If
-                    pDetail.Add(New SqlParameter("@fromWallet", fromAddress))
-                    pDetail.Add(New SqlParameter("@toWallet", toAddress))
-                    pDetail.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
-                    pDetail.Add(New SqlParameter("@fromAmount", If(te.Amount > 0, te.Amount, amount)))
-                    pDetail.Add(New SqlParameter("@gasLimit", CDec(te.GasLimit)))
-                    pDetail.Add(New SqlParameter("@gasPrice", CDec(te.GasPrice)))
-                    pDetail.Add(New SqlParameter("@nonce", CDec(te.Nonce)))
-                    pDetail.Add(New SqlParameter("@isGas", If(isGas, 1, 0)))
-                    pDetail.Add(New SqlParameter("@groupID", groupID))
-                    pDetail.Add(New SqlParameter("@pkID", privateKeyID))
-                    pDetail.Add(New SqlParameter("@skID", signerKeyID))
-                    pDetail.Add(New SqlParameter("@network", coin.Network))
-                    Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
-                    T.Details.Add(New TransactionDetail(dtDetails.Rows(0)))
                 Else
-                    T.Details.Add(New TransactionDetail With {.fromWallet = te.From,
-                                                      .toWallet = te.To,
-                                                      .fromAmount = If(te.Amount > 0, te.Amount, amount),
-                                                      .gasLimit = te.GasLimit,
-                                                      .gasPrice = te.GasPrice,
-                                                      .nonce = te.Nonce,
-                                                      .rawTx = te.RawTx,
-                                                      .txID = te.TxID,
-                                                      .Network = coin.Network,
-                                                      .ThemeId = T.ThemeId})
+                    If T Is Nothing Then
+                        T = New Transaction With {.id = 0, .Details = New List(Of GlobalStaffing.TransactionDetail)}
+                    End If
+                    If T.Details Is Nothing Then T.Details = New List(Of TransactionDetail)
+
+
+                    If String.IsNullOrEmpty(groupID) = False Then
+                        Dim pDetail As New List(Of SqlParameter)
+                        If T?.id > 0 Then
+                            pDetail.Add(New SqlParameter("@transactionID", T.id))
+                        Else
+                            pDetail.Add(New SqlParameter("@transactionID", DBNull.Value))
+                        End If
+                        If tiID > 0 Then pDetail.Add(New SqlParameter("@intermediateID", tiID))
+                        If trID > 0 Then pDetail.Add(New SqlParameter("@reserveID", trID))
+                        If iID > 0 Then pDetail.Add(New SqlParameter("@investID", iID))
+                        pDetail.Add(New SqlParameter("@txID", te.TxID))
+                        If String.IsNullOrEmpty(te.RawTx) = False Then
+                            pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
+                        ElseIf te.RawBtcTx IsNot Nothing Then
+                            pDetail.Add(New SqlParameter("@rawTx", ""))
+                        End If
+                        pDetail.Add(New SqlParameter("@fromWallet", fromAddress))
+                        pDetail.Add(New SqlParameter("@toWallet", toAddress))
+                        pDetail.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
+                        pDetail.Add(New SqlParameter("@fromAmount", If(te.Amount > 0, te.Amount, amount)))
+                        pDetail.Add(New SqlParameter("@gasLimit", CDec(te.GasLimit)))
+                        pDetail.Add(New SqlParameter("@gasPrice", CDec(te.GasPrice)))
+                        pDetail.Add(New SqlParameter("@nonce", CDec(te.Nonce)))
+                        pDetail.Add(New SqlParameter("@isGas", If(isGas, 1, 0)))
+                        pDetail.Add(New SqlParameter("@groupID", groupID))
+                        pDetail.Add(New SqlParameter("@pkID", privateKeyID))
+                        pDetail.Add(New SqlParameter("@skID", signerKeyID))
+                        pDetail.Add(New SqlParameter("@network", coin.Network))
+                        Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
+                        T.Details.Add(New TransactionDetail(dtDetails.Rows(0)))
+                    Else
+                        T.Details.Add(New TransactionDetail With {.fromWallet = te.From,
+                                                          .toWallet = te.To,
+                                                          .fromAmount = If(te.Amount > 0, te.Amount, amount),
+                                                          .gasLimit = te.GasLimit,
+                                                          .gasPrice = te.GasPrice,
+                                                          .nonce = te.Nonce,
+                                                          .rawTx = te.RawTx,
+                                                          .txID = te.TxID,
+                                                          .Network = coin.Network,
+                                                          .ThemeId = T.ThemeId})
+                    End If
                 End If
+
+                te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+
             End If
-
-            te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
-
-        End If
+        Finally
+            Cache.Remove(lockKey)
+        End Try
 
         If WaitComplete Then
             Dim res As GlobalStaffing.eTransactionStatus
