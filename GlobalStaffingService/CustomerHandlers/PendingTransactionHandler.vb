@@ -3280,7 +3280,7 @@ Public Class PendingTransactionHandler
                             }
                         End If
 
-                        If Not String.IsNullOrEmpty(ExchangeApiKey) Then
+                        If Not String.IsNullOrEmpty(ExchangeApiKey) AndAlso T.exchangeProviderType <> eExchangeProviderType.Defi Then
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                 .Credentials = New ExchangeService.ExchangeApi() With {
                                     .ApiKey = ExchangeApiKey,
