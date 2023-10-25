@@ -79,6 +79,8 @@ Public Class ConsistencyCheckingHandler
                 'Next
                 Await Task.WhenAll(tsk).ConfigureAwait(False)
 
+                Dim checkedTr = New HashSet(Of Integer)
+
                 For Each App In appList
                     Dim lst = trList.Where(Function(x) x.confirmDate >= fromDt AndAlso (x.fromAddress.ToLower = App.bankID.ToLower OrElse x.toAddress.ToLower = App.bankID.ToLower)).OrderByDescending(Function(x) x.id).ToList
                     For Each T In lst
@@ -86,7 +88,9 @@ Public Class ConsistencyCheckingHandler
                             Exit For
                         End If
                         If dicDS.ContainsKey(T.id) Then
-                            Await CheckTransaction(App, T, trList, appList, dicDS(T.id)).ConfigureAwait(False)
+                            If checkedTr.Contains(T.id) Then Continue For
+                            Await CheckTransaction(T, trList, appList, dicDS(T.id)).ConfigureAwait(False)
+                            checkedTr.Add(T.id)
                         Else
                             T.id.ToString()
                         End If
@@ -171,7 +175,7 @@ Public Class ConsistencyCheckingHandler
         Dim App = appList.FirstOrDefault(Function(x) x.bankID.EnsureHexPrefix.ToLower = T.fromAddress.EnsureHexPrefix.ToLower)
         Dim trList = New List(Of Transaction)
         trList.Add(T)
-        Await CheckTransaction(App, T, trList, appList, D).ConfigureAwait(False)
+        Await CheckTransaction(T, trList, appList, D).ConfigureAwait(False)
     End Function
 
     Private Shared _CoinList As List(Of CryptoCoin) = Nothing
@@ -194,10 +198,10 @@ Public Class ConsistencyCheckingHandler
         Return Nothing
     End Function
 
-    Public Async Function CheckTransaction(App As CustomerApp, T As Transaction, trList As List(Of Transaction), appList As List(Of CustomerApp), Optional DS As DataSet = Nothing) As Task
+    Public Async Function CheckTransaction(T As Transaction, trList As List(Of Transaction), appList As List(Of CustomerApp), Optional DS As DataSet = Nothing) As Task
         Try
             If T.type = eTransactionType.Incoming Then
-                App = appList.FirstOrDefault(Function(x) x.bankID.EnsureHexPrefix.ToLower = T.toAddress.EnsureHexPrefix.ToLower)
+                Dim App = appList.FirstOrDefault(Function(x) x.bankID.EnsureHexPrefix.ToLower = T.toAddress.EnsureHexPrefix.ToLower AndAlso x.bankName = T.toCoinCode)
                 Await CheckIncoming(T, App, DS).ConfigureAwait(False)
                 Return
             End If
@@ -216,7 +220,14 @@ Public Class ConsistencyCheckingHandler
             If T.Details.Count = 0 Then
                 T.Details = DS.Tables("details").Select.Select(Function(x) New TransactionDetail(T.CustomerID, T.transactionSpeed, x)).OrderBy(Function(x) x.id).ToList
             End If
-            If Not T.txID.Equals("n/a", StringComparison.InvariantCultureIgnoreCase) AndAlso Not String.IsNullOrEmpty(T.txID) AndAlso trList.LongCount(Function(x) x.CustomerID = T.CustomerID AndAlso x.txID.EnsureHexPrefix.ToLower = T.txID.EnsureHexPrefix.ToLower) > 1 Then Info(T, $"Transactions duplicated: customerID={T.CustomerID}, txID={T.txID}")
+            If Not T.txID.Equals("n/a", StringComparison.InvariantCultureIgnoreCase) _
+                    AndAlso Not String.IsNullOrEmpty(T.txID) _
+                    AndAlso trList.LongCount(Function(x) x.CustomerID = T.CustomerID _
+                    AndAlso x.txID.EnsureHexPrefix.ToLower = T.txID.EnsureHexPrefix.ToLower _
+                    AndAlso x.fromCoinCode = T.fromCoinCode _
+                    AndAlso x.toCoinCode = T.toCoinCode) > 1 Then
+                Info(T, $"Transactions duplicated: customerID={T.CustomerID}, txID={T.txID}")
+            End If
             Dim path = Await GetTransactionPath(Me, T).ConfigureAwait(False)
             Select Case path.Path
                 Case eTransactionPath.BBSameBaseCoin
