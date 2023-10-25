@@ -3424,7 +3424,7 @@ Public Class PendingTransactionHandler
                             End If
                         Else
                             Dim wa As WalletAccount = Nothing
-                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill OrElse forceMasterWyre OrElse (T.fromCoinCode <> T.toCoinCode AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto) OrElse toCoin.CoinCode.ToLower = "xrp" Then
+                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill OrElse forceMasterWyre OrElse (T.fromCoinCode <> T.toCoinCode AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto) OrElse toCoin.CoinCode.ToLower = "xrp" OrElse info?.wallet IsNot Nothing Then
                                 wa = fromWallet
                                 If toCoin.CoinCode.ToLower = "xrp" Then
                                     wa = New WalletAccount With
