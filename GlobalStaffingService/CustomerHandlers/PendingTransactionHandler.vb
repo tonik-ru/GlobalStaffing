@@ -3329,7 +3329,7 @@ Public Class PendingTransactionHandler
                                             .Exchange = exchApp.exchangeID,
                                             .Credentials = New ExchangeService.ExchangeApi() With {
                                                 .ApiKey = exchApp.apiKey,
-                                                .ApiSecret = exchApp.SignerKey
+                                                .ApiSecret = exchApp.SecretKey
                                             },
                                             .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
                                             .Proxy = If(Not String.IsNullOrEmpty(exchApp.proxy), New ExchangeService.ProxyAccount With {.RawData = exchApp.proxy}, Nothing)
