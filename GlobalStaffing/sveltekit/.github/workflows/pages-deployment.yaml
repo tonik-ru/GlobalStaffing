@@ -18,7 +18,7 @@ jobs:
 
       # Save build output as artifact
       - name: Archive production artifacts
-        uses: actions/upload-artifact@master
+        uses: actions/upload-artifact@v3
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
@@ -32,7 +32,7 @@ jobs:
       deployments: write
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@master
+        uses: actions/download-artifact@v3
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
@@ -55,7 +55,7 @@ jobs:
       deployments: write
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@master
+        uses: actions/download-artifact@v3
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
@@ -78,7 +78,7 @@ jobs:
       deployments: write
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@master
+        uses: actions/download-artifact@v3
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
@@ -101,7 +101,7 @@ jobs:
       deployments: write
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@master
+        uses: actions/download-artifact@v3
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
