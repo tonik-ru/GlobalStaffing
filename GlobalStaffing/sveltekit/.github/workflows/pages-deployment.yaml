@@ -11,7 +11,7 @@ jobs:
     name: Build Dashboard
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Build Dashboard
         run: npm install && npm run build
@@ -83,7 +83,7 @@ jobs:
           name: built-assets
           path: .svelte-kit/cloudflare
 
-      - name: Publish GS
+      - name: Publish EZB
         uses: cloudflare/pages-action@1
         with:
           apiToken: ${{ secrets.EZB_CF_API }}
