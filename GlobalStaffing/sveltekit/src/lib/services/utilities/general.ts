@@ -24,7 +24,8 @@ const DeviceMethods = {
 	mobile: false,
 	tablet: false,
 	desktop: false,
-	change: false
+	change: false,
+	pwa_standalone: false
 };
 
 export const device = writable(DeviceMethods);
@@ -73,6 +74,11 @@ const checkDevice = () => {
 			_DeviceMethods.mobile = false;
 			_DeviceMethods.tablet = false;
 		}
+
+		if (window.matchMedia('(display-mode: standalone)').matches) {
+			_DeviceMethods.pwa_standalone = true;
+		}
+
 		device.update((value) => (value = _DeviceMethods));
 	}
 };

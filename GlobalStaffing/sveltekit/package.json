@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "3.33",
+	"version": "3.37",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -61,10 +61,12 @@
 		"file-saver": "^2.0.5",
 		"image-resize-compress": "^1.0.8",
 		"imask": "^6.4.3",
+		"inobounce": "^0.2.1",
 		"intro.js": "^6.0.0",
 		"ionic-svelte": "^0.5.82",
 		"just-clone": "^6.0.1",
 		"litepicker": "^2.0.12",
+		"mobile-pull-to-refresh": "^0.2.2",
 		"papaparse": "^5.3.2",
 		"phone": "^3.1.37",
 		"recaptcha-v3": "^1.10.0",

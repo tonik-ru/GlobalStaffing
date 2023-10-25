@@ -185,6 +185,7 @@ class routeObject {
 	isDashboard = false;
 	params: Record<string, number | string> = {};
 	isPublic = false;
+	page: null | undefined | string = '';
 	modalComponent: routeObjectModalComponent = {
 		modals: 0,
 		fullscreenModals: 0

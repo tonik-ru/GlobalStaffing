@@ -250,8 +250,9 @@ export const loadState = async (state: any) => {
 		}
 	} else {
 		if (typeof state == 'string') {
+			const currentState = state as tLoginStates;
 			loginScreen('login');
-			loginState(state);
+			loginState(currentState);
 		} else {
 			// REGULAR LOGIN STATE
 			loginScreen('login');
@@ -500,7 +501,7 @@ export class Register {
 
 /* /////// LOGIN SERVICES /////// */
 
-const LoginMethods: any = {
+const LoginMethods = {
 	ui: {
 		pause2FACountDown: false
 	},
@@ -525,8 +526,8 @@ const LoginMethods: any = {
 		passResetCode: ''
 	},
 	objects: {
-		loginObj: undefined,
-		companyList: undefined,
+		loginObj: undefined as any,
+		companyList: undefined as any,
 		error: undefined,
 		modal: undefined
 	}
@@ -539,8 +540,10 @@ export const loginScreen = async (screen: string) => {
 		return value;
 	});
 };
-export const loginState = (state: string) => {
-	LoginInterface.update((value) => {
+
+type tLoginStates = 'waiting' | 'login' | 'reset' | 'recover' | 'tempPassLink' | 'tempPassConfirm' | 'enter2fa' | 'create2fa' | 'customers' | 'questions' | 'kyc_complete' | 'passResetCode';
+export const loginState = (state: tLoginStates) => {
+	LoginInterface.update((value: any) => {
 		value.states = { ...LoginMethods.states };
 		value.states[state] = true;
 		return value;
@@ -863,6 +866,7 @@ export class Login {
 	};
 
 	selectCustomer = async (id: string) => {
+		loginState('waiting');
 		this.passObj['customerID'] = id;
 		this.userLogin(this.passObj);
 	};

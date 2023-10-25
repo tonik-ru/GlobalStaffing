@@ -477,6 +477,19 @@
 	html.no-touch table.styled:not(.no-h) tbody tr:hover {
 		box-shadow: 0px 0px 26px -8px rgb(16 61 138 / 13%);
 	}
+
+	/* global from login.svelte */
+	.c_pin {
+		margin-left: 15px;
+		opacity: 0;
+	}
+	.companyList ul li > div:hover .c_pin,
+	.c_pin.active {
+		opacity: 0.3;
+	}
+	.c_pin:hover {
+		opacity: 1 !important;
+	}
 }
 
 /* ==========================================================================

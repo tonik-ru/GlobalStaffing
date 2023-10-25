@@ -166,14 +166,14 @@ input.form-control.match_context_dd {
 	background: #191727;
 }
 
-.featureBG:before,
+/* .featureBG:before,
 main.kyc .altStyle_bg:before,
 main.register .altStyle_bg:before {
 	background: rgb(0 0 0);
 	background: -moz-linear-gradient(41deg, rgba(3, 22, 88, 1) 0%, rgba(33, 78, 226, 1) 100%);
 	background: -webkit-linear-gradient(41deg, rgba(3, 22, 88, 1) 0%, #5a4200 100%);
 	background: linear-gradient(41deg, rgb(0 0 0) 0%, #5a4200 100%);
-}
+} */
 
 /* data styles */
 /*grid*/

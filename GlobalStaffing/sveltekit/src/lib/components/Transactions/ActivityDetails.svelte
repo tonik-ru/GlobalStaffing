@@ -4,13 +4,14 @@
 	import { SvgIcon, Button, Context, Table, Note, Grid, Link, Label, Progress, Modal, WalletAddress } from '$lib/services/elements';
 	import { FormatString, ticksToTime } from '$lib/services/utilities/format';
 	import { TransactionDetailsInterface, Transactions } from './services';
-	import { Transactions as DashboardTransactions } from '$lib/components/Dashboard/services';
+	import { Transactions as DashboardTransactions, Accounts } from '$lib/components/Dashboard/services';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { accountsIncludingSub } from '$lib/services/utilities/stores';
 	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
 
+	const _Transactions = new Transactions();
 	onMount(async () => {});
 
 	let showAccountDetails = false;
@@ -25,17 +26,17 @@
 		showAccountDetails = true;
 	};
 
-	let core;
+	let dashboardTransactions: DashboardTransactions;
 
 	const processReceipt = async (id: number, groupItems: boolean) => {
-		core = core ? core : new DashboardTransactions();
-		await core.getReceipt(id, groupItems);
+		dashboardTransactions = dashboardTransactions ? dashboardTransactions : new DashboardTransactions();
+		await dashboardTransactions.getReceipt(id, groupItems);
 	};
 
 	let expedited = false;
 	const expedite = async (id: number, groupItems: boolean) => {
-		core = core ? core : new DashboardTransactions();
-		await core.expediteTransaction($TransactionDetailsInterface.transaction.ID);
+		dashboardTransactions = dashboardTransactions ? dashboardTransactions : new DashboardTransactions();
+		await dashboardTransactions.expediteTransaction($TransactionDetailsInterface.transaction.ID);
 		expedited = true;
 	};
 
@@ -49,6 +50,12 @@
 	};
 
 	type TransactionProgressKeys = keyof typeof transaction_progress;
+
+	const cancelTransaction = async () => {
+		_Transactions.cancelTransaction($TransactionDetailsInterface.transaction.ID);
+		dashboardTransactions = dashboardTransactions ? dashboardTransactions : new DashboardTransactions();
+		await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
+	};
 </script>
 
 {#if $TransactionDetailsInterface.open}
@@ -63,6 +70,8 @@
 		onMountURLParameter={{ td: String($TransactionDetailsInterface.transaction.ID) }}
 		onDestroyURLParameter={{ td: String($TransactionDetailsInterface.transaction.ID) }}
 		contentClass="mt-0 dmt-0 mmt-0 tmt-0"
+		keepOpen={false}
+		on:submit={() => cancelTransaction()}
 	>
 		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100 mt-3 mt-md-0 pb-2 pb-md-0" style="margin-bottom:2px">
 			{#if !$device.mobile}

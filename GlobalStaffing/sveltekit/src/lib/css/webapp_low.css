@@ -772,10 +772,14 @@ html.no_flexgap .gap-y-5 > * + * {
 	}
 }
 
-/* BAD ANIMATION BROWSERS OPTIMIZATIONS */
-html.ff body.altStyle .altStyle_bg {
-	animation: none !important;
-	-webkit-animation: none !important;
+/* ==========================================================================
+   MOBILE AND TABLET ONLY
+   ========================================================================== */
+@media (max-width: 991px) {
+	body .altStyle_bg {
+		animation: none !important;
+		-webkit-animation: none !important;
+	}
 }
 
 .ht75 {

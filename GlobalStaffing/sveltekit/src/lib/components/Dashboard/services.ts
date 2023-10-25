@@ -944,18 +944,24 @@ export class Accounts {
 /* TRANSACTIONS SERVICES */
 /* TRANSACTIONS SERVICES */
 /* TRANSACTIONS SERVICES */
-
+type tTransactionsPayload = {
+	walletAddress?: string;
+	days?: number;
+	clearCache?: boolean;
+};
 export class Transactions {
-	getTransactions = async (walletAddress?: string, days = 30) => {
+	getTransactions = async (config?: tTransactionsPayload) => {
 		let toDate, fromDate;
+		if (!config) config = { walletAddress: '', days: 30, clearCache: false };
+		if (!config.days) config.days = 30;
 		const tObject: iDashboardTransactions = { recent: [], pending: [], transactionsExist: false, processed: false, timestamp: new Date().valueOf() };
-		if (walletAddress) {
+		if (config.walletAddress) {
 			toDate = new Date();
 			fromDate = new Date();
-			fromDate = new Date(fromDate.setDate(toDate.getDate() - days));
+			fromDate = new Date(fromDate.setDate(toDate.getDate() - config.days));
 		}
-		const sendObj: object = walletAddress ? { walletAddress: walletAddress, fromDate: fromDate, toDate: toDate } : { recentOnly: true };
-		const request = await fetch.POSTJSONSILENT('GetTransactions', sendObj, { cache: true, cacheMaxAgeSeconds: 20 });
+		const sendObj: object = config.walletAddress ? { walletAddress: config.walletAddress, fromDate: fromDate, toDate: toDate } : { recentOnly: true };
+		const request = await fetch.POSTJSONSILENT('GetTransactions', sendObj, { cache: true, cacheMaxAgeSeconds: 20, forceNewCache: config.clearCache });
 		if (request.ok) {
 			const transactions: iGetTransactionsResult = await request.json();
 			tObject.recent = [];
@@ -978,8 +984,8 @@ export class Transactions {
 		}
 	};
 
-	dashboardRecentTransactions = async () => {
-		const transactions = await this.getTransactions();
+	dashboardRecentTransactions = async (config?: tTransactionsPayload) => {
+		const transactions = await this.getTransactions(config);
 		// updateAccounts.objects('transactions', transactions);
 		storeUpdate(AccountsInterface, { 'objects.transactions': transactions }, { replace: false });
 		return transactions;
@@ -988,7 +994,7 @@ export class Transactions {
 	cancelTransaction = async (id: string | number) => {
 		const request = await fetch.POSTJSONSILENT('SaveTransaction', { ID: id, Cancel: true });
 		if (request.ok) {
-			await this.dashboardRecentTransactions();
+			await this.dashboardRecentTransactions({ clearCache: true });
 			await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 		}
 	};
@@ -996,12 +1002,12 @@ export class Transactions {
 	expediteTransaction = async (id: string | number) => {
 		const request = await fetch.POSTJSONSILENT('SaveTransaction', { ID: id, Speed: 10 });
 		if (request.ok) {
-			this.dashboardRecentTransactions();
+			this.dashboardRecentTransactions({ clearCache: true });
 		}
 	};
 
 	accountDetailsGetTransactions = async (wallet: string, days: number) => {
-		const transactions = await this.getTransactions(wallet, days);
+		const transactions = await this.getTransactions({ walletAddress: wallet, days: days });
 		// updateAccounts.objects('detailsTransactions', { ...transactions });
 		storeUpdate(AccountsInterface, { 'objects.detailsTransactions': { ...transactions } }, { replace: false });
 		return transactions;

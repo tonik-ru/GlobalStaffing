@@ -8,7 +8,7 @@
 	import topPageLoader from '../loaders/topPageLoader';
 	import Register from './Register.svelte';
 	import KYC from './KYC.svelte';
-	import { userLogoff, forceuserLogoff, Login, LoginInterface, loginState, loadState, handleInvite } from './services';
+	import { userLogoff, forceuserLogoff, Login, LoginInterface, loginState, loadState, handleInvite, RegisterInterface } from './services';
 	import { onMount } from 'svelte';
 	import { scale } from 'svelte/transition';
 	import { circOut } from 'svelte/easing';
@@ -127,17 +127,38 @@
 			}
 		}
 	};
+
+	$: pageAlignment = 'jc-c';
+	$: if ($device.desktop) {
+		pageAlignment = 'jc-c';
+	} else {
+		if ($LoginInterface.screens.login) {
+			if ($LoginInterface.states.customers || $LoginInterface.states.create2fa || $LoginInterface.states.questions) {
+				pageAlignment = 'jc-s';
+			}
+		} else if ($LoginInterface.screens.register) {
+			if ($RegisterInterface.states.terms) {
+				pageAlignment = 'jc-c';
+			} else {
+				pageAlignment = 'jc-s';
+			}
+		} else if ($LoginInterface.screens.kyc) {
+			pageAlignment = 'jc-s';
+		} else {
+			pageAlignment = 'jc-c';
+		}
+	}
 </script>
 
 <!-- ##################### -->
 <!-- {JSON.stringify($LoginInterface)} -->
 {#if isMounted}
 	<main
-		class="d-flex {$LoginInterface.states.customers && $device.mobile ? 'jc-s' : 'jc-c'} ai-c z2 {$device.desktop
-			? 'p-3'
-			: $LoginInterface.screens.login
-			? 'p-2'
-			: 'p-1'} p-r flex-column {$LoginInterface.screens.register ? 'register' : $LoginInterface.screens.kyc ? 'kyc' : 'login'}"
+		class="d-flex ns {pageAlignment} ai-c z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface.screens.register
+			? 'register'
+			: $LoginInterface.screens.kyc
+			? 'kyc'
+			: 'login'}"
 	>
 		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'p-3'}">
 			<!-- {$accountInformation.uid}
@@ -569,6 +590,7 @@
 				</div>
 			</div>
 		{/if}
+
 		<div class="altBg_w">
 			<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{isProduction ? `${contentTheme}/${$themeID}/altStyle-1.jpg` : `${contentTheme}/${$themeID}/altStyle-1.jpg`}');" />
 		</div>
@@ -681,9 +703,12 @@
 		max-width: 500px;
 	}
 	.companyList {
-		max-height: 400px;
+		max-height: 50vh;
 		overflow-x: hidden;
 		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
+		overscroll-behavior: contain !important;
+		overscroll-behavior-block: contain !important;
 	}
 	.companyList ul {
 		list-style: none;
@@ -736,7 +761,7 @@
 	}
 
 	._fullpage {
-		width: 800px;
+		width: 650px;
 	}
 
 	/* desktop only */
@@ -749,9 +774,9 @@
 
 	/* mobile only and tablet */
 	@media only screen and (max-width: 991px) {
-		main {
+		/* main {
 			overflow: hidden;
-		}
+		} */
 		.logo {
 			max-width: 140px;
 			max-height: 35px;

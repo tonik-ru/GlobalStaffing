@@ -20,12 +20,16 @@
 	import { getAllParams, gotoAdvanced } from '$lib/services/utilities/urls';
 	import { page, updated } from '$app/stores';
 	import { LoginLoader } from '$lib/services/loaders';
-	import ReloadPrompt from '../ReloadPrompt.svelte';
+	import ReloadPrompt, { externalUpdatePWA } from '../ReloadPrompt.svelte';
 	import AuthGlobal from '$lib/components/modals/AuthGlobal.svelte';
 	import BBALoader from '$lib/components/loaders/BBALoader.svelte';
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 	// import { setupIonicBase } from 'ionic-svelte';
-	import { pulltorefresh } from '@operato/pull-to-refresh';
+	// import { pulltorefresh } from '@operato/pull-to-refresh';
+	import pullToRefresh from 'mobile-pull-to-refresh';
+	import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
+	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
+	import type { AfterNavigate, BeforeNavigate } from '@sveltejs/kit';
 
 	const storage = new Storage();
 	let modalOpen = false,
@@ -83,7 +87,7 @@
 	beforeNavigate(async ({ willUnload, to, type, delta, cancel }) => {
 		if (location?.search) {
 			// SVELTE BUG! to.url.search decodes .search!!!! report to svelte
-			await updateRouteParams(location.search);
+			await updateRouteParams({ params: location.search, navigation: { to: to, type: type, delta: delta, cancel: cancel } as BeforeNavigate });
 		}
 		if (isProduction && $updated && !willUnload && to?.url) {
 			location.href = to.url.href;
@@ -100,7 +104,7 @@
 	});
 
 	afterNavigate(async ({ to, type }) => {
-		await updateRouteParams();
+		await updateRouteParams({ params: '', navigation: { to: to, type: type } as AfterNavigate });
 		themeSettings = themeSettings ? themeSettings : new Theme($themeID);
 		webName = themeSettings.themeName;
 		if ($page.data.title) {
@@ -112,9 +116,10 @@
 		updateStatusBarColor();
 	});
 
-	const updateRouteParams = async (params?) => {
-		let p = getAllParams(true, params ? params : undefined);
+	const updateRouteParams = async (config = { params: 'string', navigation: {} as AfterNavigate | BeforeNavigate }) => {
+		let p = getAllParams(true, config.params ? config.params : undefined);
 		$route.params = p;
+		$route.page = config.navigation.to?.route?.id;
 		return p;
 	};
 
@@ -122,16 +127,30 @@
 
 	const pullManage = (node) => {
 		if ($device.desktop) return;
-		let exel = document.querySelector('ox-pulltorefresh-control');
-		if (exel) exel.remove();
-		pull = pulltorefresh({
-			container: document.querySelector('bba-content'),
+
+		pull = pullToRefresh({
+			container: document.querySelector('#bba'),
+			animates: ptrAnimatesIos,
 			scrollable: document.querySelector('bba-content'),
-			threshold: 200,
-			refresh: () => {
-				window.location.reload();
+			threshold: 300,
+			refresh() {
+				return new Promise(async (resolve) => {
+					await externalUpdatePWA();
+					window.location.reload();
+				});
 			}
 		});
+
+		// let exel = document.querySelector('ox-pulltorefresh-control');
+		// if (exel) exel.remove();
+		// pull = pulltorefresh({
+		// 	container: document.querySelector('bba-content'),
+		// 	scrollable: document.querySelector('bba-content'),
+		// 	threshold: 200,
+		// 	refresh: () => {
+		// 		window.location.reload();
+		// 	}
+		// });
 	};
 
 	onBSClose(() => {
@@ -197,10 +216,24 @@
 {#if appStarted}
 	<HelloBar />
 	<BBALoader />
-	<div id="bba" class="device_{deviceName} d-flex flex-column opacity-0">
+	<div id="bba" class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios" class:pwa_sa={$device.pwa_standalone}>
 		<!-- <ReloadPrompt /> -->
 
-		<bba-content class:d-flex={!$device.desktop} class:flex-column={!$device.desktop} use:pullManage scroll-y>
+		<div class="pull-to-refresh-ios__spinner">
+			<div class="pull-to-refresh-ios__blade" />
+			<div class="pull-to-refresh-ios__blade" />
+			<div class="pull-to-refresh-ios__blade" />
+			<div class="pull-to-refresh-ios__blade" />
+			<div class="pull-to-refresh-ios__blade" />
+			<div class="pull-to-refresh-ios__blade" />
+			<div class="pull-to-refresh-ios__blade" />
+			<div class="pull-to-refresh-ios__blade" />
+			<div class="pull-to-refresh-ios__blade" />
+			<div class="pull-to-refresh-ios__blade" />
+			<div class="pull-to-refresh-ios__blade" />
+			<div class="pull-to-refresh-ios__blade" />
+		</div>
+		<bba-content class:d-flex={!$device.desktop} class:flex-column={!$device.desktop} use:pullManage scroll-y class="pull-to-refresh-ios__main">
 			<slot data-sveltekit-noscroll />
 		</bba-content>
 
@@ -217,7 +250,7 @@
 
 <style>
 	#bba {
-		min-height: 100vh;
+		height: 100%;
 	}
 	.device_m {
 		width: 100%;

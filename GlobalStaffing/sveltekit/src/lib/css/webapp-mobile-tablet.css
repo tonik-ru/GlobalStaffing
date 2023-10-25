@@ -37,22 +37,25 @@
 		text-size-adjust: 100%;
 	}
 
+	/* body {
+		-webkit-overflow-scrolling: touch;
+		overscroll-behavior: contain !important;
+		overscroll-behavior-block: contain !important;
+	} */
+	html {
+		height: 100dvh;
+		max-height: 100dvh;
+	}
 	body {
 		-moz-osx-font-smoothing: grayscale;
 		-webkit-font-smoothing: antialiased;
-		margin-left: 0;
-		margin-right: 0;
-		margin-top: 0;
-		margin-bottom: 0;
-		padding-left: 0;
-		padding-right: 0;
-		padding-top: 0;
-		padding-bottom: 0;
+		padding: 0 !important;
+		margin: 0 !important;
 		position: fixed;
 		width: 100%;
 		max-width: 100%;
-		height: 100%;
-		max-height: 100%;
+		height: 100dvh;
+		max-height: 100dvh;
 		/**
 		 * Because body has position: fixed,
 		 * it should be promoted to its own
@@ -83,17 +86,19 @@
 		overscroll-behavior-y: none;
 		-webkit-text-size-adjust: none;
 		text-size-adjust: none;
+		-webkit-overflow-scrolling: auto !important;
 	}
 
 	/* FRAMING */
-	bba-content {
+	body bba-content {
 		overflow: hidden;
 		overflow-y: scroll;
-		height: 100vh;
-		min-height: 100vh;
-		max-height: 100vh;
+		height: 100%;
+		min-height: 100%;
+		max-height: 100%;
 		-webkit-overflow-scrolling: touch;
-		overscroll-behavior-y: auto !important;
+		overscroll-behavior: contain !important;
+		overscroll-behavior-block: contain !important;
 	}
 	bba-content > div {
 		flex-shrink: 0;
@@ -132,6 +137,15 @@
 	}
 	table tr.gridRow.gridRowToggled td {
 		border-bottom: 1px solid transparent;
+	}
+
+	/* global from login.svelte */
+	.c_pin {
+		margin-left: 15px;
+		opacity: 0.3;
+	}
+	.c_pin.active {
+		opacity: 0.3;
 	}
 }
 /* ==========================================================================
