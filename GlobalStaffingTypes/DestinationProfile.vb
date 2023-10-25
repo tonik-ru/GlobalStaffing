@@ -38,6 +38,7 @@ Public Class DestinationProfile
         PublicAddressName = R("publicAddressName").ToString
         exchangeProviderType = Common.ConvertInteger(R("exchangeProviderType"))
         exchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
+        DestinationWalletOriginID = Common.ConvertInteger(R("DestinationWalletOriginID"))
 
         Dim rows = R.GetChildRows("bankSettings")
         If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso withdrawBankID = "" Then
@@ -52,6 +53,7 @@ Public Class DestinationProfile
     Public Property addressID As Integer
     Public Property publicAddressID As Integer
     Public Property Type As eDestinationProfileType
+    Public Property DestinationWalletOriginID As eDestinationWalletOrigin
     Public Property withdrawApiKey As String
     Public Property withdrawBankName As String
     Public Property withdrawAppID As Integer

@@ -21,7 +21,7 @@ Public Class TranferRuleHandler
 
         For Each rule In rules
             If rule.isBillPay Then
-                If Now.Hour >= 22 OrElse Now.Hour <=3 Then
+                If Now.Hour >= 22 OrElse Now.Hour <= 3 Then
                     Continue For 'don't process between 10pm and 3am.. NftFeeHandler is not processing fees because viaBTC stats might not be ready yet. income may land earlier than expected
                 End If
             End If
@@ -97,6 +97,16 @@ Public Class TranferRuleHandler
                     End If
 
                     If amountUSD > 0 Then
+                        'convert maximum 10k USD value at a time
+                        If amountUSD > 10000 _
+                            AndAlso fundApp IsNot Nothing _
+                            AndAlso (String.IsNullOrEmpty(monitoredApp.bbWallet) = False OrElse String.IsNullOrEmpty(fundApp.bbWallet) = False) _
+                            AndAlso (fundApp.bankName.ToUpper & fundApp.Network.ToUpper <> monitoredApp.bankName.ToUpper & monitoredApp.Network.ToUpper) Then
+
+                            amountUSD = 10000
+                            amountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, amountUSD)
+                        End If
+
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@id", -1))
                         params.Add(New SqlParameter("@customerID", rule.customerID))
@@ -154,8 +164,8 @@ Public Class TranferRuleHandler
                 End If
                 Dim avail As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(coin.isBBNetwork, fundApp.bbWallet, fundApp.bankID), coin)) / CDec(Math.Pow(10, coin.Decimals))
                 Dim availUSD As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, "USD", avail)
-                If availUSD < inAmountUSD Then
-                    inAmountUSD = 0
+                If availUSD <inAmountUSD Then
+                    inAmountUSD= 0
                 End If
             End If
 

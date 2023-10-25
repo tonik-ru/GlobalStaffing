@@ -3,6 +3,7 @@
     Public Property name As String
     Public Property description As String
     Public Property type As eDestinationProfileType
+    Public Property destinationWalletOriginID As eDestinationWalletOrigin
     Public Property segment As eSegment
     Public Property toAddress As String
     Public Property toCoinCode As String
@@ -29,6 +30,8 @@
         addressID = GlobalStaffing.Common.ConvertInteger(R("addressID"))
         type = GlobalStaffing.Common.ConvertInteger(R("type"))
         withdrawAppID = GlobalStaffing.Common.ConvertInteger(R("withdrawAppID"))
+        destinationWalletOriginID = Common.ConvertInteger(R("destinationWalletOriginID"))
+
 
         preferredExchangeProviderType = Common.ConvertInteger(R("exchangeProviderType"))
         preferredExchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))

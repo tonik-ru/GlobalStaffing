@@ -14,6 +14,13 @@ Public Class restProfiles
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+    Public Shared Function getDestinationWalletOrigins(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim res = [Enum].GetValues(GetType(eDestinationWalletOrigin)) _
+            .Cast(Of eDestinationWalletOrigin) _
+            .Select(Function(x) New LookupItem With {.ID = CInt(x), .Value = $"{x.ToString}"}) _
+            .ToList()
+        Return OK(Request, res)
+    End Function
 
     Public Shared Function getProfiles(Request As HttpRequestMessage, req As GetProfilesInput) As HttpResponseMessage
         Dim output As New GetProfilesResult With {.profiles = New List(Of ProfileViewFull)}
@@ -243,6 +250,7 @@ Public Class restProfiles
             params.Add(New SqlParameter("@AnonymousType", P.Anonymous))
             params.Add(New SqlParameter("@accountingCompanySale", P.accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxyID", P.accountingCompanySaleProxyID))
+            params.Add(New SqlParameter("@destinationWalletOriginID", P.destinationWalletOriginID))
             params.Add(New SqlParameter("@active", If(P.active, 1, 0)))
             'params.Add(New SqlParameter("@incomingCategoryID", incomingCategoryID))
             If String.IsNullOrEmpty(P.preferredNetwork) = False Then params.Add(New SqlParameter("@preferredNetwork", P.preferredNetwork))

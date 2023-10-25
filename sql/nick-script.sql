@@ -19,6 +19,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNFTasset') and name='algorithm')
 	ALTER TABLE customerNFTasset ADD algorithm nvarchar(20) null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('destinationProfile') and name='destinationWalletOriginID')
+	alter table destinationProfile add destinationWalletOriginID int NULL
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('payoutInvoiceItem') and name='startDate')
 	ALTER TABLE payoutInvoiceItem ADD startDate datetime null, endDate datetime null, indexValue int null
 GO
@@ -9780,7 +9783,7 @@ as
 
 declare @groupIDs table (id int)
 declare @groupIDsFwd table (id int)
-declare @excPlofiles table (id int)
+declare @withdrawPlofiles table (id int)
 
 insert @groupIDsFwd
 select groupID 
@@ -9809,12 +9812,12 @@ else
 	where app.customerid = @customerID and app.network != ''
 	and app.groupID not in (select id from @groupIDsFwd) 
 
---insert into @excPlofiles
---select id
---from destinationProfile 
---where customerID = @customerID 
---and (profileType = 5 --withdraw
---	or name like '%Circle%' or name like '%Coinbase%')
+insert into @withdrawPlofiles
+select id
+from destinationProfile 
+where customerID = @customerID 
+and (profileType = 5 --withdraw
+	or destinationWalletOriginID > 2)--other exchanges count as withdraw transfer
 
 if isnull(@breakdown,0) = 0
 begin
@@ -9848,6 +9851,7 @@ begin
 		'aID' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		'catID' = isnull(cat.id,-2) 
 	from transactions t
+		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
 		left join destinationProfile p on p.id = t.destinationProfileID 
 		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID 
@@ -9856,12 +9860,38 @@ begin
 	where t.customerID = @customerId
 		and confirmStatus = 2
 		and (
-				(t.type in (2,3,10,5,6,7) and t.fromGroupID in (select id from @groupIDs) ) 
+				(t.type in (10) and t.fromGroupID in (select id from @groupIDs) ) 
+				or (t.type in (2,3,5,6,7) and wp.id is null and t.fromGroupID in (select id from @groupIDs)) 
 				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and grF.id is not null and grT.id is null )
 			)
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
-		and p.id not in (select id from @excPlofiles)
+	group by  isnull(cat.id,-2), isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
+		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,
+		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end
+	order by 1
+
+	--bank withdraw
+	select 
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end)  'cat', 
+		sum(t.fromAmountFiat) 'amount',
+		'pid' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,0),
+		'aID' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		'catID' = isnull(cat.id,-2) 
+	from transactions t
+		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
+		left join destinationProfile p on p.id = t.destinationProfileID 
+		left join customerAddress a on a.id = p.addressID 
+		left join customerAddressCategory cat on cat.id = a.categoryID 
+		left join @groupIDs grT on t.toGroupID = grT.id
+		left join @groupIDs grF on t.fromGroupID = grF.id
+	where t.customerID = @customerId
+		and confirmStatus = 2
+		and (
+				(t.type in (5,6,7) and wp.id is not null and t.fromGroupID in (select id from @groupIDs))
+			)
+		and t.createDate >= @fromDt 
+		and t.createDate < dateadd(day,1,@toDt) 
 	group by  isnull(cat.id,-2), isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
 		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,
 		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end
@@ -9876,8 +9906,9 @@ begin
 		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		'catID' = isnull(cat.id,case when grT.id is not null then -1 else -2 end),
 		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),  
-		'expense' = case when grF.id is not null then 1 else 0 end
+		'expense' = case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
 	from transactions t 
+		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
 		inner join destinationProfile p on p.id = t.destinationProfileID 
 		inner join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID
@@ -9893,7 +9924,6 @@ begin
 			)
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
-		and p.id not in (select id from @excPlofiles)
 
 	group by 
 		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
@@ -9902,7 +9932,7 @@ begin
 		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		isnull(cat.id,case when grT.id is not null then -1 else -2 end),
 		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
-		case when grF.id is not null then 1 else 0 end
+		case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
 end
 else if @breakdown = 1 --monthly
 begin
@@ -9937,6 +9967,7 @@ begin
 		'aID' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		'catID' = isnull(cat.id,-2) 
 	from transactions t 
+		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
 		left join destinationProfile p on p.id = t.destinationProfileID 
 		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID 
@@ -9944,13 +9975,41 @@ begin
 		left join @groupIDs grF on t.fromGroupID = grF.id
 	where t.customerID = @customerId
 		and (
-				(t.type in (2,3,10,5,6,7) and t.fromGroupID in (select id from @groupIDs) ) 
+				(t.type in (10) and t.fromGroupID in (select id from @groupIDs) ) 
+				or (t.type in (2,3,5,6,7) and wp.id is null and t.fromGroupID in (select id from @groupIDs) ) 
 				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and grF.id is not null and grT.id is null )
 			)
 		and confirmStatus = 2
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
-		and p.id not in (select id from @excPlofiles)
+	group by isnull(cat.id,-2) ,
+		year(t.createdate), month(t.createDate), 
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
+		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,
+		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end
+	order by 1,2,3
+
+	--bank withdraw
+	select year(t.createdate) 'y', month(t.createDate) 'm',
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end)  'cat', 
+		sum(t.fromAmountFiat) 'amount',
+		'pid' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,0),
+		'aID' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		'catID' = isnull(cat.id,-2) 
+	from transactions t 
+		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
+		left join destinationProfile p on p.id = t.destinationProfileID 
+		left join customerAddress a on a.id = p.addressID 
+		left join customerAddressCategory cat on cat.id = a.categoryID 
+		left join @groupIDs grT on t.toGroupID = grT.id
+		left join @groupIDs grF on t.fromGroupID = grF.id
+	where t.customerID = @customerId
+		and (
+				(t.type in (5,6,7) and wp.id is not null and t.fromGroupID in (select id from @groupIDs))
+			)
+		and confirmStatus = 2
+		and t.createDate >= @fromDt 
+		and t.createDate < dateadd(day,1,@toDt) 
 	group by isnull(cat.id,-2) ,
 		year(t.createdate), month(t.createDate), 
 		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
@@ -9967,8 +10026,9 @@ begin
 		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		'catID' = isnull(cat.id,case when grT.id is not null then -1 else -2 end),
 		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),  
-		'expense' = case when grF.id is not null then 1 else 0 end
+		'expense' = case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
 	from transactions t 
+		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
 		left join destinationProfile p on p.id = t.destinationProfileID 
 		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID
@@ -9984,7 +10044,6 @@ begin
 			)
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
-		and p.id not in (select id from @excPlofiles)
 
 	group by year(t.createdate), month(t.createDate),
 		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
@@ -9993,7 +10052,7 @@ begin
 		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		isnull(cat.id,case when grT.id is not null then -1 else -2 end),
 		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
-		case when grF.id is not null then 1 else 0 end
+		case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
 end
 else if @breakdown = 2 --quaterly
 begin
@@ -10028,6 +10087,7 @@ begin
 		'aID' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		'catID' = isnull(cat.id,-2) 
 	from transactions t 
+		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
 		left join destinationProfile p on p.id = t.destinationProfileID 
 		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID 
@@ -10035,13 +10095,41 @@ begin
 		left join @groupIDs grF on t.fromGroupID = grF.id
 	where t.customerID = @customerId
 		and (
-				(t.type in (2,3,10,5,6,7) and t.fromGroupID in (select id from @groupIDs) ) 
+				(t.type in (10) and t.fromGroupID in (select id from @groupIDs) ) 
+				or (t.type in (2,3,5,6,7) and wp.id is null and t.fromGroupID in (select id from @groupIDs)) 
 				or (t.type = 9 and t.toGroupID not in (select id from @groupIDsFwd) and grF.id is not null and grT.id is null )
 			)
 		and confirmStatus = 2
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
-		and p.id not in (select id from @excPlofiles)
+	group by isnull(cat.id,-2) ,
+		year(t.createdate), datepart(QUARTER,t.createDate), 
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
+		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,
+		case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end
+	order by 1,2,3
+
+	--bank withdraw
+	select year(t.createdate) 'y', datepart(QUARTER,t.createDate) 'm',
+		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end)  'cat', 
+		sum(t.fromAmountFiat) 'amount',
+		'pid' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else p.id end,0),
+		'aID' = isnull(case when cat.id is not null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
+		'catID' = isnull(cat.id,-2) 
+	from transactions t 
+		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
+		left join destinationProfile p on p.id = t.destinationProfileID 
+		left join customerAddress a on a.id = p.addressID 
+		left join customerAddressCategory cat on cat.id = a.categoryID 
+		left join @groupIDs grT on t.toGroupID = grT.id
+		left join @groupIDs grF on t.fromGroupID = grF.id
+	where t.customerID = @customerId
+		and (
+				(t.type in (5,6,7) and wp.id is not null and t.fromGroupID in (select id from @groupIDs))
+			)
+		and confirmStatus = 2
+		and t.createDate >= @fromDt 
+		and t.createDate < dateadd(day,1,@toDt) 
 	group by isnull(cat.id,-2) ,
 		year(t.createdate), datepart(QUARTER,t.createDate), 
 		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
@@ -10058,8 +10146,9 @@ begin
 		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		'catID' = isnull(cat.id,case when grT.id is not null then -1 else -2 end),
 		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),  
-		'expense' = case when grF.id is not null then 1 else 0 end
+		'expense' = case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
 	from transactions t 
+		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
 		left join destinationProfile p on p.id = t.destinationProfileID 
 		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID
@@ -10075,7 +10164,6 @@ begin
 			)
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
-		and p.id not in (select id from @excPlofiles)
 
 	group by year(t.createdate), datepart(QUARTER,t.createDate),
 		case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 then 'Transfer ' + acc.name else p.name end,
@@ -10084,7 +10172,7 @@ begin
 		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		isnull(cat.id,case when grT.id is not null then -1 else -2 end),
 		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
-		case when grF.id is not null then 1 else 0 end
+		case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
 end
 else if @breakdown = 100 -- no breakdown output flat data
 begin
@@ -10095,7 +10183,7 @@ begin
 		'aname' = case when cat.name is not null then cat.name when t.type in (2,3,10) then '' when t.type = 9 then 'Transfer ' + acc.name else a.name end,
 		'amount' = case when grT.id is not null then t.toAmountFiat else t.fromAmountFiat end ,
 		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' when t.type = 9 and a.name is not null and p.locked != 1 then a.name else 'uncategorized' end),  
-		'type' = case when grF.id is not null then 'expense' else 'income' end,
+		'type' = case when wp.id is not null and t.type != 10 then 'withdraw' when grF.id is not null then 'expense' else 'income' end,
 		'transactionID' = t.id,
 		'fromWallet' = t.fromWallet,
 		'toWallet' = t.toWallet, 
@@ -10105,6 +10193,7 @@ begin
 		'toCoinAmount' = t.toAmount
 
 	from transactions t 
+		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
 		left join destinationProfile p on p.id = t.destinationProfileID 
 		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID
@@ -10120,7 +10209,6 @@ begin
 			)
 		and t.createDate >= @fromDt 
 		and t.createDate < dateadd(day,1,@toDt) 
-		and p.id not in (select id from @excPlofiles)
 end
 GO
 
@@ -12173,8 +12261,7 @@ CREATE or alter proc [dbo].[spGetReportNFTIncomeByPO]
 	@endDate datetime,
 	@algorithm nvarchar(20),
 	@clientCustomerID int
-as	
-
+as
 
 declare @algo table (type nvarchar(20))
 insert into @algo select value from string_split(@algorithm,',')
@@ -12236,9 +12323,7 @@ declare @output table (
 	kWUsed decimal(20,2))
 
 declare @dt datetime = cast( cast(month(@startDate) as varchar(20)) + '/1/' + cast(year(@startDate) as varchar(20)) as date)
-declare @spread decimal(5,3)
 
-select @spread = isnull(feeExchangeSpread,0) from customer where id = @clientCustomerID 
 
 while @dt <= @endDate 
 begin
@@ -12249,25 +12334,66 @@ begin
 
 	select 
 		@invoiced = cast(sum(isnull(tFee.fromAmountFiat,0)) as numeric(9,2))
-		,@received = cast(sum(isnull(tInc.toAmountFiat,0))  * ((100-@spread) / 100) as numeric(9,2))
 		,@kwUsed = cast(sum(isnull(iItems.kwUsed,0)) as numeric(20,2))
 		from customerNFT n inner join @nftApps nn on n.id = nn.id 
 			inner join customerAppNft appN on n.id = appN.nftID 
 			inner join nftIncome inc on inc.tokenId = n.id
 			inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
 			inner join transactions tDist on tDist.id = incDist.transactionId and tDist.fromCoinCode = nn.coinCode 
-			inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
 			left join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
 			left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
 			left join (select invoiceID, sum(indexValue) 'kwUsed'  
 						from payoutInvoiceItem 
 						where startDate >= @dt and startDate < dateadd(MONTH,1,@dt) and indexValue > 0
 						group by invoiceID) as iItems on iItems.invoiceID = tFee.externalPrivateInvoiceID 
-		where tInc.createDate >= @dt
-			and tInc.createDate < dateadd(MONTH,1,@dt)
-			and tInc.confirmStatus = 2
-			and (tFee.confirmstatus is null or tFee.confirmStatus = 2)
-			--and nn.algo in (select distinct algo from @prep) 
+		where tFee.createDate >= @dt
+			and tFee.createDate < dateadd(MONTH,1,@dt)
+			and tFee.confirmStatus = 2
+			
+
+	select @received =
+		(
+		select distinct sum(isnull(toAmountFiat,0))  --forwarded
+		from 
+			(
+				select distinct tFwd.*
+				from customerNFT n inner join @nftApps nn on n.id = nn.id 
+					inner join customerAppNft appN on n.id = appN.nftID 
+					inner join nftIncome inc on inc.tokenId = n.id
+					inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
+					inner join transactions tDist on tDist.id = incDist.transactionId and tDist.fromCoinCode = nn.coinCode 
+					inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1 --and tInc.fromCoinCode = nn.coinCode 
+					left join transactions tFwd on tFwd.customerID = tInc.customerID and tFwd.confirmstatus=2 and tFwd.type=9 and tFwd.fromGroupID = tInc.toGroupID and tFwd.fromCoinCode = tInc.fromCoinCode and tFwd.toCoinCode = 'USDC' and tFwd.createDate > tInc.createDate and  dateadd(day,1,tInc.createDate) > tFwd.createDate        
+				where tInc.createDate >= @dt
+					and tInc.createDate < dateadd(MONTH,1,@dt)
+					and tInc.confirmStatus = 2
+					and tFwd.id is not null
+			
+			) as trans
+		)
+
+	if isnull(@received,0) = 0
+		select @received =
+		(
+		select distinct sum(isnull(toAmountFiat,0))  --not forwarded
+		from 
+			(
+				select distinct tInc.*
+				from customerNFT n inner join @nftApps nn on n.id = nn.id 
+					inner join customerAppNft appN on n.id = appN.nftID 
+					inner join nftIncome inc on inc.tokenId = n.id
+					inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
+					inner join transactions tDist on tDist.id = incDist.transactionId and tDist.fromCoinCode = nn.coinCode 
+					inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1 --and tInc.fromCoinCode = nn.coinCode 
+					left join transactions tFwd on tFwd.customerID = tInc.customerID and tFwd.confirmstatus=2 and tFwd.type=9 and tFwd.fromGroupID = tInc.toGroupID and tFwd.fromCoinCode = tInc.fromCoinCode and tFwd.toCoinCode = 'USDC' and tFwd.createDate > tInc.createDate and  dateadd(day,1,tInc.createDate) > tFwd.createDate        
+				where tInc.createDate >= @dt
+					and tInc.createDate < dateadd(MONTH,1,@dt)
+					and tInc.confirmStatus = 2
+					and tFwd.id is null
+			
+			) as trans
+		)
+
 
 	insert into @output select
 		@dt,

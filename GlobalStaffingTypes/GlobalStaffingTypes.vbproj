@@ -134,6 +134,7 @@
     <Compile Include="eBBOpCode.vb" />
     <Compile Include="eChoice.vb" />
     <Compile Include="eDestinationProfileType.vb" />
+    <Compile Include="eDestinationWalletOrigin.vb" />
     <Compile Include="eDocumentType.vb" />
     <Compile Include="eExchangeProviderType.vb" />
     <Compile Include="eExchangeType.vb" />

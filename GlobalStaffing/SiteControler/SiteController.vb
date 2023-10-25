@@ -654,6 +654,12 @@ Public Class SiteController
     Public Function getProfileTypes() As HttpResponseMessage
         Return restProfiles.getProfileTypes(Request)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getDestinationWalletOrigins() As HttpResponseMessage
+        Return restProfiles.getDestinationWalletOrigins(Request)
+    End Function
+
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
