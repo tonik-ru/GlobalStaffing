@@ -1026,17 +1026,19 @@ namespace Spritz.GraphQL
     public static class GraphQlTypes
     {
         public const string Boolean = "Boolean";
-        public const string DateTime = "DateTime";
+        public const string DateTimeIso = "DateTimeISO";
         public const string Float = "Float";
         public const string Id = "ID";
         public const string Int = "Int";
-        public const string ObjectId = "ObjectId";
+        public const string Json = "JSON";
+        public const string JsonObject = "JSONObject";
+        public const string ObjectId = "ObjectID";
         public const string String = "String";
 
-        public const string AccountPaymentType = "AccountPaymentType";
         public const string AccountProvider = "AccountProvider";
         public const string AccountSyncStatus = "AccountSyncStatus";
         public const string AppDomain = "AppDomain";
+        public const string BankAccountPaymentType = "BankAccountPaymentType";
         public const string BankAccountSubType = "BankAccountSubType";
         public const string BankAccountType = "BankAccountType";
         public const string BasicPayableAccountType = "BasicPayableAccountType";
@@ -1048,7 +1050,9 @@ namespace Spritz.GraphQL
         public const string Network = "Network";
         public const string PayableAccountOriginator = "PayableAccountOriginator";
         public const string PayableAccountType = "PayableAccountType";
+        public const string PaymentDeliveryMethod = "PaymentDeliveryMethod";
         public const string PaymentProvider = "PaymentProvider";
+        public const string PaymentSource = "PaymentSource";
         public const string PaymentStatus = "PaymentStatus";
         public const string PaymentType = "PaymentType";
         public const string RewardCreditSource = "RewardCreditSource";
@@ -1061,34 +1065,36 @@ namespace Spritz.GraphQL
         public const string VirtualCardType = "VirtualCardType";
 
         public const string AccountDataSync = "AccountDataSync";
-        public const string AccountTypePayable = "AccountTypePayable";
         public const string Address = "Address";
         public const string ApiToken = "ApiToken";
+        public const string AttributionSurvey = "AttributionSurvey";
         public const string AvailableVirtualCardType = "AvailableVirtualCardType";
         public const string BankAccount = "BankAccount";
         public const string BankAccountInstitution = "BankAccountInstitution";
         public const string BankAccountModule = "BankAccountModule";
+        public const string BankAccountPayable = "BankAccountPayable";
         public const string BasicPayableAccount = "BasicPayableAccount";
         public const string Bill = "Bill";
         public const string BillAccountDetails = "BillAccountDetails";
         public const string BillingInfo = "BillingInfo";
         public const string BillInstitution = "BillInstitution";
         public const string BillModule = "BillModule";
+        public const string BillPayable = "BillPayable";
         public const string BrexBalance = "BrexBalance";
+        public const string BridgeUser = "BridgeUser";
         public const string BusinessIdentity = "BusinessIdentity";
         public const string CanadianBankAccountDetails = "CanadianBankAccountDetails";
         public const string CardHolderAddress = "CardHolderAddress";
-        public const string CardTransaction = "CardTransaction";
         public const string CheckbookAddress = "CheckbookAddress";
         public const string CheckbookPayment = "CheckbookPayment";
         public const string CheckbookUser = "CheckbookUser";
-        public const string CheckbookVirtualCard = "CheckbookVirtualCard";
         public const string CircleBalances = "CircleBalances";
         public const string CognitoKycFlow = "CognitoKycFlow";
         public const string CognitoKycFlowTemplate = "CognitoKycFlowTemplate";
         public const string CryptoExchangeRate = "CryptoExchangeRate";
         public const string DirectPayment = "DirectPayment";
         public const string DirectPaymentTransactionReference = "DirectPaymentTransactionReference";
+        public const string ExchangeRate = "ExchangeRate";
         public const string ExternalPayment = "ExternalPayment";
         public const string GasPrice = "GasPrice";
         public const string GasSpeed = "GasSpeed";
@@ -1115,8 +1121,11 @@ namespace Spritz.GraphQL
         public const string MethodFiReversal = "MethodFiReversal";
         public const string MethodFiWebhook = "MethodFiWebhook";
         public const string Mutation = "Mutation";
+        public const string OnRampPayment = "OnRampPayment";
         public const string PaginatedRewardTransaction = "PaginatedRewardTransaction";
+        public const string PaginatedSimpleTransaction = "PaginatedSimpleTransaction";
         public const string Payment = "Payment";
+        public const string PaymentAddress = "PaymentAddress";
         public const string PaymentEventToken = "PaymentEventToken";
         public const string PaymentLimits = "PaymentLimits";
         public const string PaymentParams = "PaymentParams";
@@ -1127,6 +1136,7 @@ namespace Spritz.GraphQL
         public const string RawContract = "RawContract";
         public const string RelatedCredit = "RelatedCredit";
         public const string RewardTransaction = "RewardTransaction";
+        public const string SimpleCardTransaction = "SimpleCardTransaction";
         public const string StatusLogEntry = "StatusLogEntry";
         public const string SubscriptionError = "SubscriptionError";
         public const string SubscriptionSignatureParams = "SubscriptionSignatureParams";
@@ -1139,6 +1149,7 @@ namespace Spritz.GraphQL
         public const string User = "User";
         public const string UserIdentity = "UserIdentity";
         public const string UserNotification = "UserNotification";
+        public const string UserNotificationToken = "UserNotificationToken";
         public const string UtxoBalance = "UtxoBalance";
         public const string UtxoInvoice = "UtxoInvoice";
         public const string UtxoTransaction = "UtxoTransaction";
@@ -1148,9 +1159,12 @@ namespace Spritz.GraphQL
 
         public const string AddTransactionToPaymentInput = "AddTransactionToPaymentInput";
         public const string AdminIssuePaymentInput = "AdminIssuePaymentInput";
+        public const string AttributionSurveyInput = "AttributionSurveyInput";
+        public const string BankAccountInput = "BankAccountInput";
         public const string CheckbookNotifyFundingInput = "CheckbookNotifyFundingInput";
         public const string CheckbookSendQueuedPaymentsInput = "CheckbookSendQueuedPaymentsInput";
         public const string CreateDirectPaymentInput = "CreateDirectPaymentInput";
+        public const string CreateOnrampPaymentInput = "CreateOnrampPaymentInput";
         public const string CreateSubscriptionInput = "CreateSubscriptionInput";
         public const string CreateUserInput = "CreateUserInput";
         public const string LiquidityLimitsInput = "LiquidityLimitsInput";
@@ -1175,16 +1189,19 @@ namespace Spritz.GraphQL
             new Dictionary<Type, string>
             {
                 { typeof(string), "String" },
-                { typeof(DateTimeOffset), "DateTime" },
-                { typeof(string), "ID" },
+                { typeof(DateTimeOffset), "DateTimeISO" },
+                { typeof(Guid), "ID" },
                 { typeof(bool), "Boolean" },
                 { typeof(int), "Int" },
                 { typeof(decimal), "Float" },
                 { typeof(AddTransactionToPaymentInput), "AddTransactionToPaymentInput" },
                 { typeof(AdminIssuePaymentInput), "AdminIssuePaymentInput" },
+                { typeof(AttributionSurveyInput), "AttributionSurveyInput" },
+                { typeof(BankAccountInput), "BankAccountInput" },
                 { typeof(CheckbookNotifyFundingInput), "CheckbookNotifyFundingInput" },
                 { typeof(CheckbookSendQueuedPaymentsInput), "CheckbookSendQueuedPaymentsInput" },
                 { typeof(CreateDirectPaymentInput), "CreateDirectPaymentInput" },
+                { typeof(CreateOnrampPaymentInput), "CreateOnrampPaymentInput" },
                 { typeof(CreateSubscriptionInput), "CreateSubscriptionInput" },
                 { typeof(CreateUserInput), "CreateUserInput" },
                 { typeof(LiquidityLimitsInput), "LiquidityLimitsInput" },
@@ -1203,12 +1220,6 @@ namespace Spritz.GraphQL
     #endregion
 
     #region enums
-    public enum AccountPaymentType
-    {
-        [EnumMember(Value = "US_BILL")] UsBill,
-        [EnumMember(Value = "US_LOCAL_ACH")] UsLocalAch
-    }
-
     public enum AccountProvider
     {
         [EnumMember(Value = "CHECKBOOK")] Checkbook,
@@ -1229,6 +1240,12 @@ namespace Spritz.GraphQL
         [EnumMember(Value = "SPRITZ")] Spritz
     }
 
+    public enum BankAccountPaymentType
+    {
+        CABankAccount,
+        USBankAccount
+    }
+
     public enum BankAccountSubType
     {
         Business,
@@ -1238,6 +1255,7 @@ namespace Spritz.GraphQL
 
     public enum BankAccountType
     {
+        CABankAccount,
         USBankAccount
     }
 
@@ -1309,15 +1327,14 @@ namespace Spritz.GraphQL
     {
         Arbitrum,
         Avalanche,
+        Base,
         Binance,
-        Celo,
+        Bitcoin,
+        Dash,
         Ethereum,
-        Fantom,
-        Gnosis,
-        Harmony,
-        Moonriver,
         Optimism,
-        Polygon
+        Polygon,
+        Tron
     }
 
     public enum PayableAccountOriginator
@@ -1333,10 +1350,27 @@ namespace Spritz.GraphQL
         VirtualCard
     }
 
+    public enum PaymentDeliveryMethod
+    {
+        [EnumMember(Value = "INSTANT")] Instant,
+        [EnumMember(Value = "STANDARD")] Standard
+    }
+
     public enum PaymentProvider
     {
         [EnumMember(Value = "CHECKBOOK")] Checkbook,
         [EnumMember(Value = "METHOD_FI")] MethodFi
+    }
+
+    public enum PaymentSource
+    {
+        Integrator,
+        Mobile,
+        MobileAndroid,
+        MobileIOS,
+        PaymentAddress,
+        Subscription,
+        Web
     }
 
     public enum PaymentStatus
@@ -1408,6 +1442,7 @@ namespace Spritz.GraphQL
     {
         [EnumMember(Value = "CONFIRMED")] Confirmed,
         [EnumMember(Value = "CREATED")] Created,
+        [EnumMember(Value = "INSUFFICCIENT")] Insufficcient,
         [EnumMember(Value = "PENDING")] Pending,
         [EnumMember(Value = "TRANSFERRED")] Transferred
     }
@@ -1468,51 +1503,6 @@ namespace Spritz.GraphQL
         public AccountDataSyncQueryBuilder ExceptSyncStatus()
         {
             return ExceptField("syncStatus");
-        }
-    }
-
-    public class AccountTypePayableQueryBuilder : GraphQlQueryBuilder<AccountTypePayableQueryBuilder>
-    {
-        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
-            new[]
-            {
-                new GraphQlFieldMetadata { Name = "country" },
-                new GraphQlFieldMetadata { Name = "provider" },
-                new GraphQlFieldMetadata { Name = "type" }
-            };
-
-        protected override string TypeName { get { return "AccountTypePayable"; } }
-
-        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
-
-        public AccountTypePayableQueryBuilder WithCountry(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("country", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public AccountTypePayableQueryBuilder ExceptCountry()
-        {
-            return ExceptField("country");
-        }
-
-        public AccountTypePayableQueryBuilder WithProvider(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("provider", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public AccountTypePayableQueryBuilder ExceptProvider()
-        {
-            return ExceptField("provider");
-        }
-
-        public AccountTypePayableQueryBuilder WithType(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("type", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public AccountTypePayableQueryBuilder ExceptType()
-        {
-            return ExceptField("type");
         }
     }
 
@@ -1683,39 +1673,73 @@ namespace Spritz.GraphQL
         }
     }
 
+    public class AttributionSurveyQueryBuilder : GraphQlQueryBuilder<AttributionSurveyQueryBuilder>
+    {
+        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+            new[]
+            {
+                new GraphQlFieldMetadata { Name = "attributionSource" },
+                new GraphQlFieldMetadata { Name = "skipped" },
+                new GraphQlFieldMetadata { Name = "sourceDetail" },
+                new GraphQlFieldMetadata { Name = "useCase" }
+            };
+
+        protected override string TypeName { get { return "AttributionSurvey"; } }
+
+        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
+
+        public AttributionSurveyQueryBuilder WithAttributionSource(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("attributionSource", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public AttributionSurveyQueryBuilder ExceptAttributionSource()
+        {
+            return ExceptField("attributionSource");
+        }
+
+        public AttributionSurveyQueryBuilder WithSkipped(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("skipped", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public AttributionSurveyQueryBuilder ExceptSkipped()
+        {
+            return ExceptField("skipped");
+        }
+
+        public AttributionSurveyQueryBuilder WithSourceDetail(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("sourceDetail", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public AttributionSurveyQueryBuilder ExceptSourceDetail()
+        {
+            return ExceptField("sourceDetail");
+        }
+
+        public AttributionSurveyQueryBuilder WithUseCase(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("useCase", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public AttributionSurveyQueryBuilder ExceptUseCase()
+        {
+            return ExceptField("useCase");
+        }
+    }
+
     public class AvailableVirtualCardTypeQueryBuilder : GraphQlQueryBuilder<AvailableVirtualCardTypeQueryBuilder>
     {
         private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
             new[]
             {
-                new GraphQlFieldMetadata { Name = "country" },
-                new GraphQlFieldMetadata { Name = "provider" },
                 new GraphQlFieldMetadata { Name = "type" }
             };
 
         protected override string TypeName { get { return "AvailableVirtualCardType"; } }
 
         public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
-
-        public AvailableVirtualCardTypeQueryBuilder WithCountry(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("country", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public AvailableVirtualCardTypeQueryBuilder ExceptCountry()
-        {
-            return ExceptField("country");
-        }
-
-        public AvailableVirtualCardTypeQueryBuilder WithProvider(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("provider", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public AvailableVirtualCardTypeQueryBuilder ExceptProvider()
-        {
-            return ExceptField("provider");
-        }
 
         public AvailableVirtualCardTypeQueryBuilder WithType(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
@@ -1742,6 +1766,7 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "createdAt" },
                 new GraphQlFieldMetadata { Name = "currency" },
                 new GraphQlFieldMetadata { Name = "dataSync", IsComplex = true, QueryBuilderType = typeof(AccountDataSyncQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "deliveryMethods", IsComplex = true },
                 new GraphQlFieldMetadata { Name = "email" },
                 new GraphQlFieldMetadata { Name = "externalId" },
                 new GraphQlFieldMetadata { Name = "holder" },
@@ -1753,7 +1778,10 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "originator" },
                 new GraphQlFieldMetadata { Name = "ownedByUser" },
                 new GraphQlFieldMetadata { Name = "payable" },
+                new GraphQlFieldMetadata { Name = "paymentAddresses", IsComplex = true, QueryBuilderType = typeof(PaymentAddressQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "paymentCount" },
+                new GraphQlFieldMetadata { Name = "paymentVolume" },
+                new GraphQlFieldMetadata { Name = "provider" },
                 new GraphQlFieldMetadata { Name = "testPaymentAvailable" },
                 new GraphQlFieldMetadata { Name = "type" },
                 new GraphQlFieldMetadata { Name = "user", IsComplex = true, QueryBuilderType = typeof(UserQueryBuilder) },
@@ -1853,6 +1881,16 @@ namespace Spritz.GraphQL
         public BankAccountQueryBuilder ExceptDataSync()
         {
             return ExceptField("dataSync");
+        }
+
+        public BankAccountQueryBuilder WithDeliveryMethods(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("deliveryMethods", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BankAccountQueryBuilder ExceptDeliveryMethods()
+        {
+            return ExceptField("deliveryMethods");
         }
 
         public BankAccountQueryBuilder WithEmail(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -1965,6 +2003,16 @@ namespace Spritz.GraphQL
             return ExceptField("payable");
         }
 
+        public BankAccountQueryBuilder WithPaymentAddresses(PaymentAddressQueryBuilder paymentAddressQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("paymentAddresses", alias, paymentAddressQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public BankAccountQueryBuilder ExceptPaymentAddresses()
+        {
+            return ExceptField("paymentAddresses");
+        }
+
         public BankAccountQueryBuilder WithPaymentCount(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             return WithScalarField("paymentCount", alias, new GraphQlDirective[] { skip, include });
@@ -1973,6 +2021,26 @@ namespace Spritz.GraphQL
         public BankAccountQueryBuilder ExceptPaymentCount()
         {
             return ExceptField("paymentCount");
+        }
+
+        public BankAccountQueryBuilder WithPaymentVolume(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("paymentVolume", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BankAccountQueryBuilder ExceptPaymentVolume()
+        {
+            return ExceptField("paymentVolume");
+        }
+
+        public BankAccountQueryBuilder WithProvider(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("provider", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BankAccountQueryBuilder ExceptProvider()
+        {
+            return ExceptField("provider");
         }
 
         public BankAccountQueryBuilder WithTestPaymentAvailable(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -2163,7 +2231,7 @@ namespace Spritz.GraphQL
         private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
             new[]
             {
-                new GraphQlFieldMetadata { Name = "payableTypes", IsComplex = true, QueryBuilderType = typeof(AccountTypePayableQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "payableTypes", IsComplex = true, QueryBuilderType = typeof(BankAccountPayableQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "status" }
             };
 
@@ -2171,9 +2239,9 @@ namespace Spritz.GraphQL
 
         public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
 
-        public BankAccountModuleQueryBuilder WithPayableTypes(AccountTypePayableQueryBuilder accountTypePayableQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        public BankAccountModuleQueryBuilder WithPayableTypes(BankAccountPayableQueryBuilder bankAccountPayableQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
-            return WithObjectField("payableTypes", alias, accountTypePayableQueryBuilder, new GraphQlDirective[] { skip, include });
+            return WithObjectField("payableTypes", alias, bankAccountPayableQueryBuilder, new GraphQlDirective[] { skip, include });
         }
 
         public BankAccountModuleQueryBuilder ExceptPayableTypes()
@@ -2189,6 +2257,29 @@ namespace Spritz.GraphQL
         public BankAccountModuleQueryBuilder ExceptStatus()
         {
             return ExceptField("status");
+        }
+    }
+
+    public class BankAccountPayableQueryBuilder : GraphQlQueryBuilder<BankAccountPayableQueryBuilder>
+    {
+        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+            new[]
+            {
+                new GraphQlFieldMetadata { Name = "type" }
+            };
+
+        protected override string TypeName { get { return "BankAccountPayable"; } }
+
+        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
+
+        public BankAccountPayableQueryBuilder WithType(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("type", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BankAccountPayableQueryBuilder ExceptType()
+        {
+            return ExceptField("type");
         }
     }
 
@@ -2292,6 +2383,7 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "createdAt" },
                 new GraphQlFieldMetadata { Name = "currency" },
                 new GraphQlFieldMetadata { Name = "dataSync", IsComplex = true, QueryBuilderType = typeof(AccountDataSyncQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "deliveryMethods", IsComplex = true },
                 new GraphQlFieldMetadata { Name = "externalId" },
                 new GraphQlFieldMetadata { Name = "id" },
                 new GraphQlFieldMetadata { Name = "institution", IsComplex = true, QueryBuilderType = typeof(PayableAccountInstitutionQueryBuilder) },
@@ -2300,7 +2392,10 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "originalName" },
                 new GraphQlFieldMetadata { Name = "originator" },
                 new GraphQlFieldMetadata { Name = "payable" },
+                new GraphQlFieldMetadata { Name = "paymentAddresses", IsComplex = true, QueryBuilderType = typeof(PaymentAddressQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "paymentCount" },
+                new GraphQlFieldMetadata { Name = "paymentVolume" },
+                new GraphQlFieldMetadata { Name = "provider" },
                 new GraphQlFieldMetadata { Name = "testPaymentAvailable" },
                 new GraphQlFieldMetadata { Name = "type" },
                 new GraphQlFieldMetadata { Name = "user", IsComplex = true, QueryBuilderType = typeof(UserQueryBuilder) },
@@ -2370,6 +2465,16 @@ namespace Spritz.GraphQL
         public BillQueryBuilder ExceptDataSync()
         {
             return ExceptField("dataSync");
+        }
+
+        public BillQueryBuilder WithDeliveryMethods(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("deliveryMethods", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BillQueryBuilder ExceptDeliveryMethods()
+        {
+            return ExceptField("deliveryMethods");
         }
 
         public BillQueryBuilder WithExternalId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -2452,6 +2557,16 @@ namespace Spritz.GraphQL
             return ExceptField("payable");
         }
 
+        public BillQueryBuilder WithPaymentAddresses(PaymentAddressQueryBuilder paymentAddressQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("paymentAddresses", alias, paymentAddressQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public BillQueryBuilder ExceptPaymentAddresses()
+        {
+            return ExceptField("paymentAddresses");
+        }
+
         public BillQueryBuilder WithPaymentCount(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             return WithScalarField("paymentCount", alias, new GraphQlDirective[] { skip, include });
@@ -2460,6 +2575,26 @@ namespace Spritz.GraphQL
         public BillQueryBuilder ExceptPaymentCount()
         {
             return ExceptField("paymentCount");
+        }
+
+        public BillQueryBuilder WithPaymentVolume(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("paymentVolume", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BillQueryBuilder ExceptPaymentVolume()
+        {
+            return ExceptField("paymentVolume");
+        }
+
+        public BillQueryBuilder WithProvider(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("provider", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BillQueryBuilder ExceptProvider()
+        {
+            return ExceptField("provider");
         }
 
         public BillQueryBuilder WithTestPaymentAvailable(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -2785,7 +2920,7 @@ namespace Spritz.GraphQL
         private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
             new[]
             {
-                new GraphQlFieldMetadata { Name = "payableTypes", IsComplex = true, QueryBuilderType = typeof(AccountTypePayableQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "payableTypes", IsComplex = true, QueryBuilderType = typeof(BillPayableQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "status" }
             };
 
@@ -2793,9 +2928,9 @@ namespace Spritz.GraphQL
 
         public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
 
-        public BillModuleQueryBuilder WithPayableTypes(AccountTypePayableQueryBuilder accountTypePayableQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        public BillModuleQueryBuilder WithPayableTypes(BillPayableQueryBuilder billPayableQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
-            return WithObjectField("payableTypes", alias, accountTypePayableQueryBuilder, new GraphQlDirective[] { skip, include });
+            return WithObjectField("payableTypes", alias, billPayableQueryBuilder, new GraphQlDirective[] { skip, include });
         }
 
         public BillModuleQueryBuilder ExceptPayableTypes()
@@ -2811,6 +2946,29 @@ namespace Spritz.GraphQL
         public BillModuleQueryBuilder ExceptStatus()
         {
             return ExceptField("status");
+        }
+    }
+
+    public class BillPayableQueryBuilder : GraphQlQueryBuilder<BillPayableQueryBuilder>
+    {
+        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+            new[]
+            {
+                new GraphQlFieldMetadata { Name = "country" }
+            };
+
+        protected override string TypeName { get { return "BillPayable"; } }
+
+        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
+
+        public BillPayableQueryBuilder WithCountry(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("country", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BillPayableQueryBuilder ExceptCountry()
+        {
+            return ExceptField("country");
         }
     }
 
@@ -2834,6 +2992,84 @@ namespace Spritz.GraphQL
         public BrexBalanceQueryBuilder ExceptAvailable()
         {
             return ExceptField("available");
+        }
+    }
+
+    public class BridgeUserQueryBuilder : GraphQlQueryBuilder<BridgeUserQueryBuilder>
+    {
+        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+            new[]
+            {
+                new GraphQlFieldMetadata { Name = "error" },
+                new GraphQlFieldMetadata { Name = "id" },
+                new GraphQlFieldMetadata { Name = "signedAgreementId" },
+                new GraphQlFieldMetadata { Name = "status" },
+                new GraphQlFieldMetadata { Name = "tosLink" },
+                new GraphQlFieldMetadata { Name = "userId", IsComplex = true }
+            };
+
+        protected override string TypeName { get { return "BridgeUser"; } }
+
+        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
+
+        public BridgeUserQueryBuilder WithError(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("error", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BridgeUserQueryBuilder ExceptError()
+        {
+            return ExceptField("error");
+        }
+
+        public BridgeUserQueryBuilder WithId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("id", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BridgeUserQueryBuilder ExceptId()
+        {
+            return ExceptField("id");
+        }
+
+        public BridgeUserQueryBuilder WithSignedAgreementId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("signedAgreementId", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BridgeUserQueryBuilder ExceptSignedAgreementId()
+        {
+            return ExceptField("signedAgreementId");
+        }
+
+        public BridgeUserQueryBuilder WithStatus(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("status", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BridgeUserQueryBuilder ExceptStatus()
+        {
+            return ExceptField("status");
+        }
+
+        public BridgeUserQueryBuilder WithTosLink(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("tosLink", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BridgeUserQueryBuilder ExceptTosLink()
+        {
+            return ExceptField("tosLink");
+        }
+
+        public BridgeUserQueryBuilder WithUserId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("userId", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public BridgeUserQueryBuilder ExceptUserId()
+        {
+            return ExceptField("userId");
         }
     }
 
@@ -2910,6 +3146,7 @@ namespace Spritz.GraphQL
             new[]
             {
                 new GraphQlFieldMetadata { Name = "institutionNumber" },
+                new GraphQlFieldMetadata { Name = "routingNumber" },
                 new GraphQlFieldMetadata { Name = "transitNumber" }
             };
 
@@ -2925,6 +3162,16 @@ namespace Spritz.GraphQL
         public CanadianBankAccountDetailsQueryBuilder ExceptInstitutionNumber()
         {
             return ExceptField("institutionNumber");
+        }
+
+        public CanadianBankAccountDetailsQueryBuilder WithRoutingNumber(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("routingNumber", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public CanadianBankAccountDetailsQueryBuilder ExceptRoutingNumber()
+        {
+            return ExceptField("routingNumber");
         }
 
         public CanadianBankAccountDetailsQueryBuilder WithTransitNumber(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -3016,51 +3263,6 @@ namespace Spritz.GraphQL
         }
     }
 
-    public class CardTransactionQueryBuilder : GraphQlQueryBuilder<CardTransactionQueryBuilder>
-    {
-        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
-            new[]
-            {
-                new GraphQlFieldMetadata { Name = "amount" },
-                new GraphQlFieldMetadata { Name = "description" },
-                new GraphQlFieldMetadata { Name = "timestamp" }
-            };
-
-        protected override string TypeName { get { return "CardTransaction"; } }
-
-        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
-
-        public CardTransactionQueryBuilder WithAmount(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("amount", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public CardTransactionQueryBuilder ExceptAmount()
-        {
-            return ExceptField("amount");
-        }
-
-        public CardTransactionQueryBuilder WithDescription(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("description", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public CardTransactionQueryBuilder ExceptDescription()
-        {
-            return ExceptField("description");
-        }
-
-        public CardTransactionQueryBuilder WithTimestamp(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("timestamp", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public CardTransactionQueryBuilder ExceptTimestamp()
-        {
-            return ExceptField("timestamp");
-        }
-    }
-
     public class CheckbookAddressQueryBuilder : GraphQlQueryBuilder<CheckbookAddressQueryBuilder>
     {
         private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
@@ -3125,6 +3327,7 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "accountId", IsComplex = true },
                 new GraphQlFieldMetadata { Name = "amount" },
                 new GraphQlFieldMetadata { Name = "completionDate", IsComplex = true },
+                new GraphQlFieldMetadata { Name = "currency" },
                 new GraphQlFieldMetadata { Name = "date", IsComplex = true },
                 new GraphQlFieldMetadata { Name = "description" },
                 new GraphQlFieldMetadata { Name = "error" },
@@ -3171,6 +3374,16 @@ namespace Spritz.GraphQL
         public CheckbookPaymentQueryBuilder ExceptCompletionDate()
         {
             return ExceptField("completionDate");
+        }
+
+        public CheckbookPaymentQueryBuilder WithCurrency(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("currency", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public CheckbookPaymentQueryBuilder ExceptCurrency()
+        {
+            return ExceptField("currency");
         }
 
         public CheckbookPaymentQueryBuilder WithDate(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -3378,132 +3591,6 @@ namespace Spritz.GraphQL
         }
 
         public CheckbookUserQueryBuilder ExceptUserId()
-        {
-            return ExceptField("userId");
-        }
-    }
-
-    public class CheckbookVirtualCardQueryBuilder : GraphQlQueryBuilder<CheckbookVirtualCardQueryBuilder>
-    {
-        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
-            new[]
-            {
-                new GraphQlFieldMetadata { Name = "balance" },
-                new GraphQlFieldMetadata { Name = "createdAt" },
-                new GraphQlFieldMetadata { Name = "details" },
-                new GraphQlFieldMetadata { Name = "externalId" },
-                new GraphQlFieldMetadata { Name = "holderDetails", IsComplex = true, QueryBuilderType = typeof(CheckbookUserQueryBuilder) },
-                new GraphQlFieldMetadata { Name = "id" },
-                new GraphQlFieldMetadata { Name = "mask" },
-                new GraphQlFieldMetadata { Name = "renderSecret" },
-                new GraphQlFieldMetadata { Name = "transactions", IsComplex = true, QueryBuilderType = typeof(CardTransactionQueryBuilder) },
-                new GraphQlFieldMetadata { Name = "userId", IsComplex = true }
-            };
-
-        protected override string TypeName { get { return "CheckbookVirtualCard"; } }
-
-        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
-
-        public CheckbookVirtualCardQueryBuilder WithBalance(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("balance", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public CheckbookVirtualCardQueryBuilder ExceptBalance()
-        {
-            return ExceptField("balance");
-        }
-
-        public CheckbookVirtualCardQueryBuilder WithCreatedAt(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("createdAt", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public CheckbookVirtualCardQueryBuilder ExceptCreatedAt()
-        {
-            return ExceptField("createdAt");
-        }
-
-        public CheckbookVirtualCardQueryBuilder WithDetails(QueryBuilderParameter<string> key = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            var args = new List<QueryBuilderArgumentInfo>();
-            if (key != null)
-                args.Add(new QueryBuilderArgumentInfo { ArgumentName = "key", ArgumentValue = key });
-
-            return WithScalarField("details", alias, new GraphQlDirective[] { skip, include }, args);
-        }
-
-        public CheckbookVirtualCardQueryBuilder ExceptDetails()
-        {
-            return ExceptField("details");
-        }
-
-        public CheckbookVirtualCardQueryBuilder WithExternalId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("externalId", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public CheckbookVirtualCardQueryBuilder ExceptExternalId()
-        {
-            return ExceptField("externalId");
-        }
-
-        public CheckbookVirtualCardQueryBuilder WithHolderDetails(CheckbookUserQueryBuilder checkbookUserQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithObjectField("holderDetails", alias, checkbookUserQueryBuilder, new GraphQlDirective[] { skip, include });
-        }
-
-        public CheckbookVirtualCardQueryBuilder ExceptHolderDetails()
-        {
-            return ExceptField("holderDetails");
-        }
-
-        public CheckbookVirtualCardQueryBuilder WithId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("id", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public CheckbookVirtualCardQueryBuilder ExceptId()
-        {
-            return ExceptField("id");
-        }
-
-        public CheckbookVirtualCardQueryBuilder WithMask(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("mask", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public CheckbookVirtualCardQueryBuilder ExceptMask()
-        {
-            return ExceptField("mask");
-        }
-
-        public CheckbookVirtualCardQueryBuilder WithRenderSecret(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("renderSecret", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public CheckbookVirtualCardQueryBuilder ExceptRenderSecret()
-        {
-            return ExceptField("renderSecret");
-        }
-
-        public CheckbookVirtualCardQueryBuilder WithTransactions(CardTransactionQueryBuilder cardTransactionQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithObjectField("transactions", alias, cardTransactionQueryBuilder, new GraphQlDirective[] { skip, include });
-        }
-
-        public CheckbookVirtualCardQueryBuilder ExceptTransactions()
-        {
-            return ExceptField("transactions");
-        }
-
-        public CheckbookVirtualCardQueryBuilder WithUserId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithScalarField("userId", alias, new GraphQlDirective[] { skip, include });
-        }
-
-        public CheckbookVirtualCardQueryBuilder ExceptUserId()
         {
             return ExceptField("userId");
         }
@@ -3744,19 +3831,27 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "amountDue" },
                 new GraphQlFieldMetadata { Name = "createdAt" },
                 new GraphQlFieldMetadata { Name = "currentTime", IsComplex = true },
+                new GraphQlFieldMetadata { Name = "deliveryMethod" },
                 new GraphQlFieldMetadata { Name = "feeAmount" },
                 new GraphQlFieldMetadata { Name = "id" },
                 new GraphQlFieldMetadata { Name = "invoice", IsComplex = true, QueryBuilderType = typeof(UtxoInvoiceQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "isToPaymentAddress" },
                 new GraphQlFieldMetadata { Name = "network" },
+                new GraphQlFieldMetadata { Name = "payableAccount", IsComplex = true, QueryBuilderType = typeof(PayableAccountQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "paymentId", IsComplex = true },
                 new GraphQlFieldMetadata { Name = "provider" },
                 new GraphQlFieldMetadata { Name = "rewardsAmount" },
+                new GraphQlFieldMetadata { Name = "source" },
                 new GraphQlFieldMetadata { Name = "status" },
                 new GraphQlFieldMetadata { Name = "subscriptionId", IsComplex = true },
+                new GraphQlFieldMetadata { Name = "targetCurrency" },
+                new GraphQlFieldMetadata { Name = "targetCurrencyAmount" },
+                new GraphQlFieldMetadata { Name = "targetCurrencyRate" },
                 new GraphQlFieldMetadata { Name = "testPayment" },
                 new GraphQlFieldMetadata { Name = "toAddress" },
                 new GraphQlFieldMetadata { Name = "tokenAddress" },
                 new GraphQlFieldMetadata { Name = "totalAmount" },
+                new GraphQlFieldMetadata { Name = "transaction", IsComplex = true, QueryBuilderType = typeof(DirectPaymentTransactionReferenceQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "transactionReferences", IsComplex = true, QueryBuilderType = typeof(DirectPaymentTransactionReferenceQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "user", IsComplex = true, QueryBuilderType = typeof(UserQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "userId", IsComplex = true }
@@ -3826,6 +3921,16 @@ namespace Spritz.GraphQL
             return ExceptField("currentTime");
         }
 
+        public DirectPaymentQueryBuilder WithDeliveryMethod(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("deliveryMethod", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public DirectPaymentQueryBuilder ExceptDeliveryMethod()
+        {
+            return ExceptField("deliveryMethod");
+        }
+
         public DirectPaymentQueryBuilder WithFeeAmount(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             return WithScalarField("feeAmount", alias, new GraphQlDirective[] { skip, include });
@@ -3856,6 +3961,16 @@ namespace Spritz.GraphQL
             return ExceptField("invoice");
         }
 
+        public DirectPaymentQueryBuilder WithIsToPaymentAddress(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("isToPaymentAddress", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public DirectPaymentQueryBuilder ExceptIsToPaymentAddress()
+        {
+            return ExceptField("isToPaymentAddress");
+        }
+
         public DirectPaymentQueryBuilder WithNetwork(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             return WithScalarField("network", alias, new GraphQlDirective[] { skip, include });
@@ -3864,6 +3979,16 @@ namespace Spritz.GraphQL
         public DirectPaymentQueryBuilder ExceptNetwork()
         {
             return ExceptField("network");
+        }
+
+        public DirectPaymentQueryBuilder WithPayableAccount(PayableAccountQueryBuilder payableAccountQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("payableAccount", alias, payableAccountQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public DirectPaymentQueryBuilder ExceptPayableAccount()
+        {
+            return ExceptField("payableAccount");
         }
 
         public DirectPaymentQueryBuilder WithPaymentId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -3896,6 +4021,16 @@ namespace Spritz.GraphQL
             return ExceptField("rewardsAmount");
         }
 
+        public DirectPaymentQueryBuilder WithSource(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("source", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public DirectPaymentQueryBuilder ExceptSource()
+        {
+            return ExceptField("source");
+        }
+
         public DirectPaymentQueryBuilder WithStatus(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             return WithScalarField("status", alias, new GraphQlDirective[] { skip, include });
@@ -3914,6 +4049,36 @@ namespace Spritz.GraphQL
         public DirectPaymentQueryBuilder ExceptSubscriptionId()
         {
             return ExceptField("subscriptionId");
+        }
+
+        public DirectPaymentQueryBuilder WithTargetCurrency(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("targetCurrency", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public DirectPaymentQueryBuilder ExceptTargetCurrency()
+        {
+            return ExceptField("targetCurrency");
+        }
+
+        public DirectPaymentQueryBuilder WithTargetCurrencyAmount(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("targetCurrencyAmount", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public DirectPaymentQueryBuilder ExceptTargetCurrencyAmount()
+        {
+            return ExceptField("targetCurrencyAmount");
+        }
+
+        public DirectPaymentQueryBuilder WithTargetCurrencyRate(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("targetCurrencyRate", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public DirectPaymentQueryBuilder ExceptTargetCurrencyRate()
+        {
+            return ExceptField("targetCurrencyRate");
         }
 
         public DirectPaymentQueryBuilder WithTestPayment(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -3956,6 +4121,16 @@ namespace Spritz.GraphQL
             return ExceptField("totalAmount");
         }
 
+        public DirectPaymentQueryBuilder WithTransaction(DirectPaymentTransactionReferenceQueryBuilder directPaymentTransactionReferenceQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("transaction", alias, directPaymentTransactionReferenceQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public DirectPaymentQueryBuilder ExceptTransaction()
+        {
+            return ExceptField("transaction");
+        }
+
         public DirectPaymentQueryBuilder WithTransactionReferences(DirectPaymentTransactionReferenceQueryBuilder directPaymentTransactionReferenceQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             return WithObjectField("transactionReferences", alias, directPaymentTransactionReferenceQueryBuilder, new GraphQlDirective[] { skip, include });
@@ -3995,6 +4170,7 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "asset" },
                 new GraphQlFieldMetadata { Name = "from" },
                 new GraphQlFieldMetadata { Name = "hash" },
+                new GraphQlFieldMetadata { Name = "link" },
                 new GraphQlFieldMetadata { Name = "network" },
                 new GraphQlFieldMetadata { Name = "paymentToken", IsComplex = true, QueryBuilderType = typeof(PaymentEventTokenQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "sourceToken", IsComplex = true, QueryBuilderType = typeof(PaymentEventTokenQueryBuilder) },
@@ -4035,6 +4211,16 @@ namespace Spritz.GraphQL
         public DirectPaymentTransactionReferenceQueryBuilder ExceptHash()
         {
             return ExceptField("hash");
+        }
+
+        public DirectPaymentTransactionReferenceQueryBuilder WithLink(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("link", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public DirectPaymentTransactionReferenceQueryBuilder ExceptLink()
+        {
+            return ExceptField("link");
         }
 
         public DirectPaymentTransactionReferenceQueryBuilder WithNetwork(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -4095,6 +4281,62 @@ namespace Spritz.GraphQL
         public DirectPaymentTransactionReferenceQueryBuilder ExceptValue()
         {
             return ExceptField("value");
+        }
+    }
+
+    public class ExchangeRateQueryBuilder : GraphQlQueryBuilder<ExchangeRateQueryBuilder>
+    {
+        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+            new[]
+            {
+                new GraphQlFieldMetadata { Name = "base" },
+                new GraphQlFieldMetadata { Name = "rate" },
+                new GraphQlFieldMetadata { Name = "target" },
+                new GraphQlFieldMetadata { Name = "timestamp" }
+            };
+
+        protected override string TypeName { get { return "ExchangeRate"; } }
+
+        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
+
+        public ExchangeRateQueryBuilder WithBase(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("base", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public ExchangeRateQueryBuilder ExceptBase()
+        {
+            return ExceptField("base");
+        }
+
+        public ExchangeRateQueryBuilder WithRate(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("rate", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public ExchangeRateQueryBuilder ExceptRate()
+        {
+            return ExceptField("rate");
+        }
+
+        public ExchangeRateQueryBuilder WithTarget(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("target", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public ExchangeRateQueryBuilder ExceptTarget()
+        {
+            return ExceptField("target");
+        }
+
+        public ExchangeRateQueryBuilder WithTimestamp(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("timestamp", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public ExchangeRateQueryBuilder ExceptTimestamp()
+        {
+            return ExceptField("timestamp");
         }
     }
 
@@ -6519,19 +6761,22 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "addAssociatedWallet" },
                 new GraphQlFieldMetadata { Name = "addSignupCode" },
                 new GraphQlFieldMetadata { Name = "addUSBill", IsComplex = true, QueryBuilderType = typeof(BillQueryBuilder) },
-                new GraphQlFieldMetadata { Name = "adminCreateDirectPayment", IsComplex = true, QueryBuilderType = typeof(DirectPaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "adminIssuePayment", IsComplex = true, QueryBuilderType = typeof(PaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "adminResyncUserProviders", IsComplex = true, QueryBuilderType = typeof(VerificationQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "approvePaymentReversal" },
+                new GraphQlFieldMetadata { Name = "associateNotificationToken", IsComplex = true, QueryBuilderType = typeof(UserNotificationTokenQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "cancelOnrampPayment" },
                 new GraphQlFieldMetadata { Name = "changeBillType", IsComplex = true, QueryBuilderType = typeof(BillQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "checkbookNotifyFunding" },
                 new GraphQlFieldMetadata { Name = "checkbookSendQueuedPayments", IsComplex = true, QueryBuilderType = typeof(CheckbookPaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "createApiToken", IsComplex = true, QueryBuilderType = typeof(ApiTokenQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "createApiTokenFor", IsComplex = true, QueryBuilderType = typeof(ApiTokenQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "createBankAccount", IsComplex = true, QueryBuilderType = typeof(BankAccountQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "createDirectPayment", IsComplex = true, QueryBuilderType = typeof(DirectPaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "createGrowsurfParticipant", IsComplex = true, QueryBuilderType = typeof(GrowsurfParticipantQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "createIntegrationToken", IsComplex = true, QueryBuilderType = typeof(IntegrationTokenQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "createIntegrator", IsComplex = true, QueryBuilderType = typeof(IntegratorQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "createOnrampPayment", IsComplex = true, QueryBuilderType = typeof(OnRampPaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "createSpritzSourceAccount", IsComplex = true, QueryBuilderType = typeof(MethodFiAccountQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "createSubscription", IsComplex = true, QueryBuilderType = typeof(PaymentSubscriptionQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "createUSBankAccount", IsComplex = true, QueryBuilderType = typeof(BankAccountQueryBuilder) },
@@ -6541,6 +6786,7 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "deletePayableAccount", IsComplex = true, QueryBuilderType = typeof(PayableAccountQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "deleteSubscription" },
                 new GraphQlFieldMetadata { Name = "disableUser", IsComplex = true, QueryBuilderType = typeof(VerificationQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "finishBridgeUserSetup", IsComplex = true, QueryBuilderType = typeof(BridgeUserQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "flushBalances", IsComplex = true, QueryBuilderType = typeof(TokenBalanceQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "forcePayment", IsComplex = true, QueryBuilderType = typeof(PaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "forceStrictVerification", IsComplex = true, QueryBuilderType = typeof(VerificationQueryBuilder) },
@@ -6555,18 +6801,24 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "refundPayment", IsComplex = true, QueryBuilderType = typeof(PaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "refundPaymentWithCredits", IsComplex = true, QueryBuilderType = typeof(PaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "renamePayableAccount", IsComplex = true, QueryBuilderType = typeof(PayableAccountQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "requestAccountDeletion" },
                 new GraphQlFieldMetadata { Name = "resetEntity" },
                 new GraphQlFieldMetadata { Name = "restartFlow", IsComplex = true, QueryBuilderType = typeof(VerificationQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "resubmitEntityVerification" },
                 new GraphQlFieldMetadata { Name = "retrySubscriptionCharge" },
                 new GraphQlFieldMetadata { Name = "revokeApiToken" },
+                new GraphQlFieldMetadata { Name = "scheduleSendSetupReminder" },
+                new GraphQlFieldMetadata { Name = "setBridgeUserAgreementId", IsComplex = true, QueryBuilderType = typeof(BridgeUserQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "setLiquidityLimits", IsComplex = true, QueryBuilderType = typeof(LiquidityLimitsQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "setupWallet" },
                 new GraphQlFieldMetadata { Name = "setUserAccountType", IsComplex = true, QueryBuilderType = typeof(UserQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "setUserLimits", IsComplex = true, QueryBuilderType = typeof(PricingUserQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "setUserPricing", IsComplex = true, QueryBuilderType = typeof(PricingUserQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "setUserTwitterVerified", IsComplex = true, QueryBuilderType = typeof(UserQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "setVerificationStatus", IsComplex = true, QueryBuilderType = typeof(VerificationQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "simulatePaymentUpdate" },
+                new GraphQlFieldMetadata { Name = "skipAttributionSurvey" },
+                new GraphQlFieldMetadata { Name = "submitAttributionSurvey" },
                 new GraphQlFieldMetadata { Name = "updateAnalyticsSession", IsComplex = true, QueryBuilderType = typeof(UserQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "updateAppDomain" },
                 new GraphQlFieldMetadata { Name = "updateAttributionSource", IsComplex = true, QueryBuilderType = typeof(UserQueryBuilder) },
@@ -6640,19 +6892,6 @@ namespace Spritz.GraphQL
             return ExceptField("addUSBill");
         }
 
-        public MutationQueryBuilder WithAdminCreateDirectPayment(DirectPaymentQueryBuilder directPaymentQueryBuilder, QueryBuilderParameter<CreateDirectPaymentInput> createDirectPaymentInput, QueryBuilderParameter<string> userId, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            var args = new List<QueryBuilderArgumentInfo>();
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "createDirectPaymentInput", ArgumentValue = createDirectPaymentInput });
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "userId", ArgumentValue = userId });
-            return WithObjectField("adminCreateDirectPayment", alias, directPaymentQueryBuilder, new GraphQlDirective[] { skip, include }, args);
-        }
-
-        public MutationQueryBuilder ExceptAdminCreateDirectPayment()
-        {
-            return ExceptField("adminCreateDirectPayment");
-        }
-
         public MutationQueryBuilder WithAdminIssuePayment(PaymentQueryBuilder paymentQueryBuilder, QueryBuilderParameter<AdminIssuePaymentInput> issuePaymentInput, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             var args = new List<QueryBuilderArgumentInfo>();
@@ -6687,6 +6926,30 @@ namespace Spritz.GraphQL
         public MutationQueryBuilder ExceptApprovePaymentReversal()
         {
             return ExceptField("approvePaymentReversal");
+        }
+
+        public MutationQueryBuilder WithAssociateNotificationToken(UserNotificationTokenQueryBuilder userNotificationTokenQueryBuilder, QueryBuilderParameter<string> notificationToken, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "notificationToken", ArgumentValue = notificationToken });
+            return WithObjectField("associateNotificationToken", alias, userNotificationTokenQueryBuilder, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public MutationQueryBuilder ExceptAssociateNotificationToken()
+        {
+            return ExceptField("associateNotificationToken");
+        }
+
+        public MutationQueryBuilder WithCancelOnrampPayment(QueryBuilderParameter<string> paymentId, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "paymentId", ArgumentValue = paymentId });
+            return WithScalarField("cancelOnrampPayment", alias, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public MutationQueryBuilder ExceptCancelOnrampPayment()
+        {
+            return ExceptField("cancelOnrampPayment");
         }
 
         public MutationQueryBuilder WithChangeBillType(BillQueryBuilder billQueryBuilder, QueryBuilderParameter<string> accountId, QueryBuilderParameter<BillType> billType, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -6738,9 +7001,12 @@ namespace Spritz.GraphQL
             return ExceptField("createApiToken");
         }
 
-        public MutationQueryBuilder WithCreateApiTokenFor(ApiTokenQueryBuilder apiTokenQueryBuilder, QueryBuilderParameter<string> userId, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        public MutationQueryBuilder WithCreateApiTokenFor(ApiTokenQueryBuilder apiTokenQueryBuilder, QueryBuilderParameter<string> userId, QueryBuilderParameter<string> integratorId = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             var args = new List<QueryBuilderArgumentInfo>();
+            if (integratorId != null)
+                args.Add(new QueryBuilderArgumentInfo { ArgumentName = "integratorId", ArgumentValue = integratorId });
+
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "userId", ArgumentValue = userId });
             return WithObjectField("createApiTokenFor", alias, apiTokenQueryBuilder, new GraphQlDirective[] { skip, include }, args);
         }
@@ -6748,6 +7014,18 @@ namespace Spritz.GraphQL
         public MutationQueryBuilder ExceptCreateApiTokenFor()
         {
             return ExceptField("createApiTokenFor");
+        }
+
+        public MutationQueryBuilder WithCreateBankAccount(BankAccountQueryBuilder bankAccountQueryBuilder, QueryBuilderParameter<BankAccountInput> createAccountInput, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "createAccountInput", ArgumentValue = createAccountInput });
+            return WithObjectField("createBankAccount", alias, bankAccountQueryBuilder, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public MutationQueryBuilder ExceptCreateBankAccount()
+        {
+            return ExceptField("createBankAccount");
         }
 
         public MutationQueryBuilder WithCreateDirectPayment(DirectPaymentQueryBuilder directPaymentQueryBuilder, QueryBuilderParameter<CreateDirectPaymentInput> createDirectPaymentInput, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -6801,6 +7079,18 @@ namespace Spritz.GraphQL
             return ExceptField("createIntegrator");
         }
 
+        public MutationQueryBuilder WithCreateOnrampPayment(OnRampPaymentQueryBuilder onRampPaymentQueryBuilder, QueryBuilderParameter<CreateOnrampPaymentInput> createOnrampPaymentInput, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "createOnrampPaymentInput", ArgumentValue = createOnrampPaymentInput });
+            return WithObjectField("createOnrampPayment", alias, onRampPaymentQueryBuilder, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public MutationQueryBuilder ExceptCreateOnrampPayment()
+        {
+            return ExceptField("createOnrampPayment");
+        }
+
         public MutationQueryBuilder WithCreateSpritzSourceAccount(MethodFiAccountQueryBuilder methodFiAccountQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             return WithObjectField("createSpritzSourceAccount", alias, methodFiAccountQueryBuilder, new GraphQlDirective[] { skip, include });
@@ -6850,9 +7140,13 @@ namespace Spritz.GraphQL
             return ExceptField("createUser");
         }
 
-        public MutationQueryBuilder WithCreateUsVirtualDebitCard(VirtualCardQueryBuilder virtualCardQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        public MutationQueryBuilder WithCreateUsVirtualDebitCard(VirtualCardQueryBuilder virtualCardQueryBuilder, QueryBuilderParameter<string> nickname = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
-            return WithObjectField("createUSVirtualDebitCard", alias, virtualCardQueryBuilder, new GraphQlDirective[] { skip, include });
+            var args = new List<QueryBuilderArgumentInfo>();
+            if (nickname != null)
+                args.Add(new QueryBuilderArgumentInfo { ArgumentName = "nickname", ArgumentValue = nickname });
+
+            return WithObjectField("createUSVirtualDebitCard", alias, virtualCardQueryBuilder, new GraphQlDirective[] { skip, include }, args);
         }
 
         public MutationQueryBuilder ExceptCreateUsVirtualDebitCard()
@@ -6906,6 +7200,18 @@ namespace Spritz.GraphQL
         public MutationQueryBuilder ExceptDisableUser()
         {
             return ExceptField("disableUser");
+        }
+
+        public MutationQueryBuilder WithFinishBridgeUserSetup(BridgeUserQueryBuilder bridgeUserQueryBuilder, QueryBuilderParameter<string> ssn, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "ssn", ArgumentValue = ssn });
+            return WithObjectField("finishBridgeUserSetup", alias, bridgeUserQueryBuilder, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public MutationQueryBuilder ExceptFinishBridgeUserSetup()
+        {
+            return ExceptField("finishBridgeUserSetup");
         }
 
         public MutationQueryBuilder WithFlushBalances(TokenBalanceQueryBuilder tokenBalanceQueryBuilder, QueryBuilderParameter<IEnumerable<string>> addresses, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -7085,6 +7391,18 @@ namespace Spritz.GraphQL
             return ExceptField("renamePayableAccount");
         }
 
+        public MutationQueryBuilder WithRequestAccountDeletion(QueryBuilderParameter<string> reason, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "reason", ArgumentValue = reason });
+            return WithScalarField("requestAccountDeletion", alias, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public MutationQueryBuilder ExceptRequestAccountDeletion()
+        {
+            return ExceptField("requestAccountDeletion");
+        }
+
         public MutationQueryBuilder WithResetEntity(QueryBuilderParameter<string> userId, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             var args = new List<QueryBuilderArgumentInfo>();
@@ -7144,6 +7462,28 @@ namespace Spritz.GraphQL
         public MutationQueryBuilder ExceptRevokeApiToken()
         {
             return ExceptField("revokeApiToken");
+        }
+
+        public MutationQueryBuilder WithScheduleSendSetupReminder(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("scheduleSendSetupReminder", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public MutationQueryBuilder ExceptScheduleSendSetupReminder()
+        {
+            return ExceptField("scheduleSendSetupReminder");
+        }
+
+        public MutationQueryBuilder WithSetBridgeUserAgreementId(BridgeUserQueryBuilder bridgeUserQueryBuilder, QueryBuilderParameter<string> agreementId, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "agreementId", ArgumentValue = agreementId });
+            return WithObjectField("setBridgeUserAgreementId", alias, bridgeUserQueryBuilder, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public MutationQueryBuilder ExceptSetBridgeUserAgreementId()
+        {
+            return ExceptField("setBridgeUserAgreementId");
         }
 
         public MutationQueryBuilder WithSetLiquidityLimits(LiquidityLimitsQueryBuilder liquidityLimitsQueryBuilder, QueryBuilderParameter<LiquidityLimitsInput> limits, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -7210,6 +7550,19 @@ namespace Spritz.GraphQL
             return ExceptField("setUserPricing");
         }
 
+        public MutationQueryBuilder WithSetUserTwitterVerified(UserQueryBuilder userQueryBuilder, QueryBuilderParameter<bool> twitterVerified, QueryBuilderParameter<string> userId, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "twitterVerified", ArgumentValue = twitterVerified });
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "userId", ArgumentValue = userId });
+            return WithObjectField("setUserTwitterVerified", alias, userQueryBuilder, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public MutationQueryBuilder ExceptSetUserTwitterVerified()
+        {
+            return ExceptField("setUserTwitterVerified");
+        }
+
         public MutationQueryBuilder WithSetVerificationStatus(VerificationQueryBuilder verificationQueryBuilder, QueryBuilderParameter<ModuleStatus> status, QueryBuilderParameter<string> userId, QueryBuilderParameter<string> note = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             var args = new List<QueryBuilderArgumentInfo>();
@@ -7237,6 +7590,28 @@ namespace Spritz.GraphQL
         public MutationQueryBuilder ExceptSimulatePaymentUpdate()
         {
             return ExceptField("simulatePaymentUpdate");
+        }
+
+        public MutationQueryBuilder WithSkipAttributionSurvey(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("skipAttributionSurvey", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public MutationQueryBuilder ExceptSkipAttributionSurvey()
+        {
+            return ExceptField("skipAttributionSurvey");
+        }
+
+        public MutationQueryBuilder WithSubmitAttributionSurvey(QueryBuilderParameter<AttributionSurveyInput> attributionSurveyInput, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "attributionSurveyInput", ArgumentValue = attributionSurveyInput });
+            return WithScalarField("submitAttributionSurvey", alias, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public MutationQueryBuilder ExceptSubmitAttributionSurvey()
+        {
+            return ExceptField("submitAttributionSurvey");
         }
 
         public MutationQueryBuilder WithUpdateAnalyticsSession(UserQueryBuilder userQueryBuilder, QueryBuilderParameter<string> sessionId, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -7314,6 +7689,161 @@ namespace Spritz.GraphQL
         }
     }
 
+    public class OnRampPaymentQueryBuilder : GraphQlQueryBuilder<OnRampPaymentQueryBuilder>
+    {
+        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+            new[]
+            {
+                new GraphQlFieldMetadata { Name = "address" },
+                new GraphQlFieldMetadata { Name = "amount" },
+                new GraphQlFieldMetadata { Name = "createdAt" },
+                new GraphQlFieldMetadata { Name = "currency" },
+                new GraphQlFieldMetadata { Name = "depositInstructions", IsComplex = true },
+                new GraphQlFieldMetadata { Name = "externalId" },
+                new GraphQlFieldMetadata { Name = "feeAmount" },
+                new GraphQlFieldMetadata { Name = "id" },
+                new GraphQlFieldMetadata { Name = "network" },
+                new GraphQlFieldMetadata { Name = "status" },
+                new GraphQlFieldMetadata { Name = "token" },
+                new GraphQlFieldMetadata { Name = "totalAmount" },
+                new GraphQlFieldMetadata { Name = "userId", IsComplex = true }
+            };
+
+        protected override string TypeName { get { return "OnRampPayment"; } }
+
+        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
+
+        public OnRampPaymentQueryBuilder WithAddress(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("address", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptAddress()
+        {
+            return ExceptField("address");
+        }
+
+        public OnRampPaymentQueryBuilder WithAmount(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("amount", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptAmount()
+        {
+            return ExceptField("amount");
+        }
+
+        public OnRampPaymentQueryBuilder WithCreatedAt(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("createdAt", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptCreatedAt()
+        {
+            return ExceptField("createdAt");
+        }
+
+        public OnRampPaymentQueryBuilder WithCurrency(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("currency", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptCurrency()
+        {
+            return ExceptField("currency");
+        }
+
+        public OnRampPaymentQueryBuilder WithDepositInstructions(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("depositInstructions", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptDepositInstructions()
+        {
+            return ExceptField("depositInstructions");
+        }
+
+        public OnRampPaymentQueryBuilder WithExternalId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("externalId", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptExternalId()
+        {
+            return ExceptField("externalId");
+        }
+
+        public OnRampPaymentQueryBuilder WithFeeAmount(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("feeAmount", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptFeeAmount()
+        {
+            return ExceptField("feeAmount");
+        }
+
+        public OnRampPaymentQueryBuilder WithId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("id", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptId()
+        {
+            return ExceptField("id");
+        }
+
+        public OnRampPaymentQueryBuilder WithNetwork(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("network", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptNetwork()
+        {
+            return ExceptField("network");
+        }
+
+        public OnRampPaymentQueryBuilder WithStatus(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("status", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptStatus()
+        {
+            return ExceptField("status");
+        }
+
+        public OnRampPaymentQueryBuilder WithToken(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("token", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptToken()
+        {
+            return ExceptField("token");
+        }
+
+        public OnRampPaymentQueryBuilder WithTotalAmount(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("totalAmount", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptTotalAmount()
+        {
+            return ExceptField("totalAmount");
+        }
+
+        public OnRampPaymentQueryBuilder WithUserId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("userId", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public OnRampPaymentQueryBuilder ExceptUserId()
+        {
+            return ExceptField("userId");
+        }
+    }
+
     public class PaginatedRewardTransactionQueryBuilder : GraphQlQueryBuilder<PaginatedRewardTransactionQueryBuilder>
     {
         private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
@@ -7370,6 +7900,62 @@ namespace Spritz.GraphQL
         }
     }
 
+    public class PaginatedSimpleTransactionQueryBuilder : GraphQlQueryBuilder<PaginatedSimpleTransactionQueryBuilder>
+    {
+        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+            new[]
+            {
+                new GraphQlFieldMetadata { Name = "currentPage" },
+                new GraphQlFieldMetadata { Name = "items", IsComplex = true, QueryBuilderType = typeof(SimpleCardTransactionQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "pages" },
+                new GraphQlFieldMetadata { Name = "totalCount" }
+            };
+
+        protected override string TypeName { get { return "PaginatedSimpleTransaction"; } }
+
+        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
+
+        public PaginatedSimpleTransactionQueryBuilder WithCurrentPage(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("currentPage", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaginatedSimpleTransactionQueryBuilder ExceptCurrentPage()
+        {
+            return ExceptField("currentPage");
+        }
+
+        public PaginatedSimpleTransactionQueryBuilder WithItems(SimpleCardTransactionQueryBuilder simpleCardTransactionQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("items", alias, simpleCardTransactionQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaginatedSimpleTransactionQueryBuilder ExceptItems()
+        {
+            return ExceptField("items");
+        }
+
+        public PaginatedSimpleTransactionQueryBuilder WithPages(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("pages", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaginatedSimpleTransactionQueryBuilder ExceptPages()
+        {
+            return ExceptField("pages");
+        }
+
+        public PaginatedSimpleTransactionQueryBuilder WithTotalCount(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("totalCount", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaginatedSimpleTransactionQueryBuilder ExceptTotalCount()
+        {
+            return ExceptField("totalCount");
+        }
+    }
+
     public class PayableAccountQueryBuilder : GraphQlQueryBuilder<PayableAccountQueryBuilder>
     {
         private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
@@ -7379,6 +7965,7 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "createdAt" },
                 new GraphQlFieldMetadata { Name = "currency" },
                 new GraphQlFieldMetadata { Name = "dataSync", IsComplex = true, QueryBuilderType = typeof(AccountDataSyncQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "deliveryMethods", IsComplex = true },
                 new GraphQlFieldMetadata { Name = "externalId" },
                 new GraphQlFieldMetadata { Name = "id" },
                 new GraphQlFieldMetadata { Name = "institution", IsComplex = true, QueryBuilderType = typeof(PayableAccountInstitutionQueryBuilder) },
@@ -7388,6 +7975,8 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "originator" },
                 new GraphQlFieldMetadata { Name = "payable" },
                 new GraphQlFieldMetadata { Name = "paymentCount" },
+                new GraphQlFieldMetadata { Name = "paymentVolume" },
+                new GraphQlFieldMetadata { Name = "provider" },
                 new GraphQlFieldMetadata { Name = "testPaymentAvailable" },
                 new GraphQlFieldMetadata { Name = "type" },
                 new GraphQlFieldMetadata { Name = "user", IsComplex = true, QueryBuilderType = typeof(UserQueryBuilder) },
@@ -7442,6 +8031,16 @@ namespace Spritz.GraphQL
         public PayableAccountQueryBuilder ExceptDataSync()
         {
             return ExceptField("dataSync");
+        }
+
+        public PayableAccountQueryBuilder WithDeliveryMethods(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("deliveryMethods", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PayableAccountQueryBuilder ExceptDeliveryMethods()
+        {
+            return ExceptField("deliveryMethods");
         }
 
         public PayableAccountQueryBuilder WithExternalId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -7532,6 +8131,26 @@ namespace Spritz.GraphQL
         public PayableAccountQueryBuilder ExceptPaymentCount()
         {
             return ExceptField("paymentCount");
+        }
+
+        public PayableAccountQueryBuilder WithPaymentVolume(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("paymentVolume", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PayableAccountQueryBuilder ExceptPaymentVolume()
+        {
+            return ExceptField("paymentVolume");
+        }
+
+        public PayableAccountQueryBuilder WithProvider(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("provider", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PayableAccountQueryBuilder ExceptProvider()
+        {
+            return ExceptField("provider");
         }
 
         public PayableAccountQueryBuilder WithTestPaymentAvailable(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -7703,18 +8322,26 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "amount" },
                 new GraphQlFieldMetadata { Name = "createdAt" },
                 new GraphQlFieldMetadata { Name = "deliveryDate", IsComplex = true },
+                new GraphQlFieldMetadata { Name = "deliveryMethod" },
                 new GraphQlFieldMetadata { Name = "directPayment", IsComplex = true, QueryBuilderType = typeof(DirectPaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "directPaymentId", IsComplex = true },
+                new GraphQlFieldMetadata { Name = "error" },
                 new GraphQlFieldMetadata { Name = "externalPayment", IsComplex = true, QueryBuilderType = typeof(ExternalPaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "externalPaymentId", IsComplex = true },
                 new GraphQlFieldMetadata { Name = "feeAmount" },
                 new GraphQlFieldMetadata { Name = "id" },
+                new GraphQlFieldMetadata { Name = "payableAccount", IsComplex = true, QueryBuilderType = typeof(PayableAccountQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "paymentProvider" },
+                new GraphQlFieldMetadata { Name = "paymentRequestId" },
                 new GraphQlFieldMetadata { Name = "refund", IsComplex = true, QueryBuilderType = typeof(PaymentRefundQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "rewardsAmount" },
                 new GraphQlFieldMetadata { Name = "rewardsTransaction", IsComplex = true },
+                new GraphQlFieldMetadata { Name = "source" },
                 new GraphQlFieldMetadata { Name = "status" },
                 new GraphQlFieldMetadata { Name = "subscriptionId", IsComplex = true },
+                new GraphQlFieldMetadata { Name = "targetCurrency" },
+                new GraphQlFieldMetadata { Name = "targetCurrencyAmount" },
+                new GraphQlFieldMetadata { Name = "targetCurrencyRate" },
                 new GraphQlFieldMetadata { Name = "type" },
                 new GraphQlFieldMetadata { Name = "user", IsComplex = true, QueryBuilderType = typeof(UserQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "userId", IsComplex = true }
@@ -7774,6 +8401,16 @@ namespace Spritz.GraphQL
             return ExceptField("deliveryDate");
         }
 
+        public PaymentQueryBuilder WithDeliveryMethod(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("deliveryMethod", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentQueryBuilder ExceptDeliveryMethod()
+        {
+            return ExceptField("deliveryMethod");
+        }
+
         public PaymentQueryBuilder WithDirectPayment(DirectPaymentQueryBuilder directPaymentQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             return WithObjectField("directPayment", alias, directPaymentQueryBuilder, new GraphQlDirective[] { skip, include });
@@ -7792,6 +8429,16 @@ namespace Spritz.GraphQL
         public PaymentQueryBuilder ExceptDirectPaymentId()
         {
             return ExceptField("directPaymentId");
+        }
+
+        public PaymentQueryBuilder WithError(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("error", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentQueryBuilder ExceptError()
+        {
+            return ExceptField("error");
         }
 
         public PaymentQueryBuilder WithExternalPayment(ExternalPaymentQueryBuilder externalPaymentQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -7834,6 +8481,16 @@ namespace Spritz.GraphQL
             return ExceptField("id");
         }
 
+        public PaymentQueryBuilder WithPayableAccount(PayableAccountQueryBuilder payableAccountQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("payableAccount", alias, payableAccountQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentQueryBuilder ExceptPayableAccount()
+        {
+            return ExceptField("payableAccount");
+        }
+
         public PaymentQueryBuilder WithPaymentProvider(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             return WithScalarField("paymentProvider", alias, new GraphQlDirective[] { skip, include });
@@ -7842,6 +8499,16 @@ namespace Spritz.GraphQL
         public PaymentQueryBuilder ExceptPaymentProvider()
         {
             return ExceptField("paymentProvider");
+        }
+
+        public PaymentQueryBuilder WithPaymentRequestId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("paymentRequestId", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentQueryBuilder ExceptPaymentRequestId()
+        {
+            return ExceptField("paymentRequestId");
         }
 
         public PaymentQueryBuilder WithRefund(PaymentRefundQueryBuilder paymentRefundQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -7874,6 +8541,16 @@ namespace Spritz.GraphQL
             return ExceptField("rewardsTransaction");
         }
 
+        public PaymentQueryBuilder WithSource(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("source", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentQueryBuilder ExceptSource()
+        {
+            return ExceptField("source");
+        }
+
         public PaymentQueryBuilder WithStatus(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             return WithScalarField("status", alias, new GraphQlDirective[] { skip, include });
@@ -7892,6 +8569,36 @@ namespace Spritz.GraphQL
         public PaymentQueryBuilder ExceptSubscriptionId()
         {
             return ExceptField("subscriptionId");
+        }
+
+        public PaymentQueryBuilder WithTargetCurrency(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("targetCurrency", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentQueryBuilder ExceptTargetCurrency()
+        {
+            return ExceptField("targetCurrency");
+        }
+
+        public PaymentQueryBuilder WithTargetCurrencyAmount(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("targetCurrencyAmount", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentQueryBuilder ExceptTargetCurrencyAmount()
+        {
+            return ExceptField("targetCurrencyAmount");
+        }
+
+        public PaymentQueryBuilder WithTargetCurrencyRate(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("targetCurrencyRate", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentQueryBuilder ExceptTargetCurrencyRate()
+        {
+            return ExceptField("targetCurrencyRate");
         }
 
         public PaymentQueryBuilder WithType(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -7920,6 +8627,73 @@ namespace Spritz.GraphQL
         }
 
         public PaymentQueryBuilder ExceptUserId()
+        {
+            return ExceptField("userId");
+        }
+    }
+
+    public class PaymentAddressQueryBuilder : GraphQlQueryBuilder<PaymentAddressQueryBuilder>
+    {
+        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+            new[]
+            {
+                new GraphQlFieldMetadata { Name = "accountId", IsComplex = true },
+                new GraphQlFieldMetadata { Name = "address" },
+                new GraphQlFieldMetadata { Name = "id" },
+                new GraphQlFieldMetadata { Name = "network" },
+                new GraphQlFieldMetadata { Name = "userId", IsComplex = true }
+            };
+
+        protected override string TypeName { get { return "PaymentAddress"; } }
+
+        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
+
+        public PaymentAddressQueryBuilder WithAccountId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("accountId", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentAddressQueryBuilder ExceptAccountId()
+        {
+            return ExceptField("accountId");
+        }
+
+        public PaymentAddressQueryBuilder WithAddress(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("address", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentAddressQueryBuilder ExceptAddress()
+        {
+            return ExceptField("address");
+        }
+
+        public PaymentAddressQueryBuilder WithId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("id", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentAddressQueryBuilder ExceptId()
+        {
+            return ExceptField("id");
+        }
+
+        public PaymentAddressQueryBuilder WithNetwork(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("network", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentAddressQueryBuilder ExceptNetwork()
+        {
+            return ExceptField("network");
+        }
+
+        public PaymentAddressQueryBuilder WithUserId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("userId", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public PaymentAddressQueryBuilder ExceptUserId()
         {
             return ExceptField("userId");
         }
@@ -8475,7 +9249,6 @@ namespace Spritz.GraphQL
         private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
             new[]
             {
-                new GraphQlFieldMetadata { Name = "adminCheckbookVirtualCard", IsComplex = true, QueryBuilderType = typeof(CheckbookVirtualCardQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "adminDirectPayment", IsComplex = true, QueryBuilderType = typeof(DirectPaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "adminDirectPayments", IsComplex = true, QueryBuilderType = typeof(DirectPaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "adminPayments", IsComplex = true, QueryBuilderType = typeof(PaymentQueryBuilder) },
@@ -8487,13 +9260,16 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "bankAccounts", IsComplex = true, QueryBuilderType = typeof(BankAccountQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "bills", IsComplex = true, QueryBuilderType = typeof(BillQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "brexBalance", IsComplex = true, QueryBuilderType = typeof(BrexBalanceQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "bridgeUser", IsComplex = true, QueryBuilderType = typeof(BridgeUserQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "checkbookBatchSize" },
                 new GraphQlFieldMetadata { Name = "checkbookPrefundedAccountBalance" },
-                new GraphQlFieldMetadata { Name = "checkbookVirtualCard", IsComplex = true, QueryBuilderType = typeof(CheckbookVirtualCardQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "checkPayment", IsComplex = true, QueryBuilderType = typeof(UtxoInvoiceQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "circleBalances", IsComplex = true, QueryBuilderType = typeof(CircleBalancesQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "coinbaseBalance" },
                 new GraphQlFieldMetadata { Name = "cryptoExchangeRate", IsComplex = true, QueryBuilderType = typeof(CryptoExchangeRateQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "directPayments", IsComplex = true, QueryBuilderType = typeof(DirectPaymentQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "estimateTransactionInput" },
+                new GraphQlFieldMetadata { Name = "exchangeRate", IsComplex = true, QueryBuilderType = typeof(ExchangeRateQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "findByWalletAddress", IsComplex = true, QueryBuilderType = typeof(UserQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "gasPrice", IsComplex = true, QueryBuilderType = typeof(GasPriceQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "getMethodFiAuthToken" },
@@ -8516,8 +9292,13 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "methodFiEntity", IsComplex = true, QueryBuilderType = typeof(MethodFiEntityQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "methodFiWebhooks", IsComplex = true, QueryBuilderType = typeof(MethodFiWebhookQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "notifications", IsComplex = true, QueryBuilderType = typeof(UserNotificationQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "notificationTokens", IsComplex = true, QueryBuilderType = typeof(UserNotificationTokenQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "onrampPayments", IsComplex = true, QueryBuilderType = typeof(OnRampPaymentQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "paginatedCardTransactions", IsComplex = true, QueryBuilderType = typeof(PaginatedSimpleTransactionQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "paginatedRewardTransactions", IsComplex = true, QueryBuilderType = typeof(PaginatedRewardTransactionQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "payableAccounts", IsComplex = true, QueryBuilderType = typeof(PayableAccountQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "payment", IsComplex = true, QueryBuilderType = typeof(PaymentQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "paymentAddresses", IsComplex = true, QueryBuilderType = typeof(PaymentAddressQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "paymentByExternalId", IsComplex = true, QueryBuilderType = typeof(PaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "paymentForPaymentRequest", IsComplex = true, QueryBuilderType = typeof(PaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "paymentHistory", IsComplex = true, QueryBuilderType = typeof(PaymentQueryBuilder) },
@@ -8542,6 +9323,7 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "transactions", IsComplex = true, QueryBuilderType = typeof(TransactionQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "transactionVolume" },
                 new GraphQlFieldMetadata { Name = "tronBalance", IsComplex = true, QueryBuilderType = typeof(TronBalanceQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "unblock" },
                 new GraphQlFieldMetadata { Name = "usBankAccountInstitution", IsComplex = true, QueryBuilderType = typeof(BankAccountInstitutionQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "userPayableAccounts", IsComplex = true, QueryBuilderType = typeof(PayableAccountQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "userPayment", IsComplex = true, QueryBuilderType = typeof(PaymentQueryBuilder) },
@@ -8554,7 +9336,8 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "verification", IsComplex = true, QueryBuilderType = typeof(VerificationQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "verificationFlow", IsComplex = true, QueryBuilderType = typeof(CognitoKycFlowQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "virtualCardDetails" },
-                new GraphQlFieldMetadata { Name = "virtualDebitCard", IsComplex = true, QueryBuilderType = typeof(VirtualCardQueryBuilder) }
+                new GraphQlFieldMetadata { Name = "virtualDebitCard", IsComplex = true, QueryBuilderType = typeof(VirtualCardQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "virtualDebitCards", IsComplex = true, QueryBuilderType = typeof(VirtualCardQueryBuilder) }
             };
 
         protected override string TypeName { get { return "Query"; } }
@@ -8568,18 +9351,6 @@ namespace Spritz.GraphQL
         public QueryQueryBuilder WithParameter<T>(GraphQlQueryParameter<T> parameter)
         {
             return WithParameterInternal(parameter);
-        }
-
-        public QueryQueryBuilder WithAdminCheckbookVirtualCard(CheckbookVirtualCardQueryBuilder checkbookVirtualCardQueryBuilder, QueryBuilderParameter<string> userId, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            var args = new List<QueryBuilderArgumentInfo>();
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "userId", ArgumentValue = userId });
-            return WithObjectField("adminCheckbookVirtualCard", alias, checkbookVirtualCardQueryBuilder, new GraphQlDirective[] { skip, include }, args);
-        }
-
-        public QueryQueryBuilder ExceptAdminCheckbookVirtualCard()
-        {
-            return ExceptField("adminCheckbookVirtualCard");
         }
 
         public QueryQueryBuilder WithAdminDirectPayment(DirectPaymentQueryBuilder directPaymentQueryBuilder, QueryBuilderParameter<string> directPaymentId, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -8720,24 +9491,42 @@ namespace Spritz.GraphQL
             return ExceptField("brexBalance");
         }
 
-        public QueryQueryBuilder WithCheckbookPrefundedAccountBalance(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        public QueryQueryBuilder WithBridgeUser(BridgeUserQueryBuilder bridgeUserQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
-            return WithScalarField("checkbookPrefundedAccountBalance", alias, new GraphQlDirective[] { skip, include });
+            return WithObjectField("bridgeUser", alias, bridgeUserQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public QueryQueryBuilder ExceptBridgeUser()
+        {
+            return ExceptField("bridgeUser");
+        }
+
+        public QueryQueryBuilder WithCheckbookBatchSize(QueryBuilderParameter<string> currency = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            if (currency != null)
+                args.Add(new QueryBuilderArgumentInfo { ArgumentName = "currency", ArgumentValue = currency });
+
+            return WithScalarField("checkbookBatchSize", alias, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public QueryQueryBuilder ExceptCheckbookBatchSize()
+        {
+            return ExceptField("checkbookBatchSize");
+        }
+
+        public QueryQueryBuilder WithCheckbookPrefundedAccountBalance(QueryBuilderParameter<string> currency = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            if (currency != null)
+                args.Add(new QueryBuilderArgumentInfo { ArgumentName = "currency", ArgumentValue = currency });
+
+            return WithScalarField("checkbookPrefundedAccountBalance", alias, new GraphQlDirective[] { skip, include }, args);
         }
 
         public QueryQueryBuilder ExceptCheckbookPrefundedAccountBalance()
         {
             return ExceptField("checkbookPrefundedAccountBalance");
-        }
-
-        public QueryQueryBuilder WithCheckbookVirtualCard(CheckbookVirtualCardQueryBuilder checkbookVirtualCardQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
-        {
-            return WithObjectField("checkbookVirtualCard", alias, checkbookVirtualCardQueryBuilder, new GraphQlDirective[] { skip, include });
-        }
-
-        public QueryQueryBuilder ExceptCheckbookVirtualCard()
-        {
-            return ExceptField("checkbookVirtualCard");
         }
 
         public QueryQueryBuilder WithCheckPayment(UtxoInvoiceQueryBuilder utxoInvoiceQueryBuilder, QueryBuilderParameter<string> address, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -8772,12 +9561,10 @@ namespace Spritz.GraphQL
             return ExceptField("coinbaseBalance");
         }
 
-        public QueryQueryBuilder WithCryptoExchangeRate(CryptoExchangeRateQueryBuilder cryptoExchangeRateQueryBuilder, QueryBuilderParameter<string> symbol, QueryBuilderParameter<decimal?> amount = null, QueryBuilderParameter<string> @base = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        public QueryQueryBuilder WithCryptoExchangeRate(CryptoExchangeRateQueryBuilder cryptoExchangeRateQueryBuilder, QueryBuilderParameter<decimal> amount, QueryBuilderParameter<string> symbol, QueryBuilderParameter<string> @base = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             var args = new List<QueryBuilderArgumentInfo>();
-            if (amount != null)
-                args.Add(new QueryBuilderArgumentInfo { ArgumentName = "amount", ArgumentValue = amount });
-
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "amount", ArgumentValue = amount });
             if (@base != null)
                 args.Add(new QueryBuilderArgumentInfo { ArgumentName = "base", ArgumentValue = @base });
 
@@ -8798,6 +9585,36 @@ namespace Spritz.GraphQL
         public QueryQueryBuilder ExceptDirectPayments()
         {
             return ExceptField("directPayments");
+        }
+
+        public QueryQueryBuilder WithEstimateTransactionInput(QueryBuilderParameter<decimal> outputAmount, QueryBuilderParameter<PaymentDeliveryMethod?> deliveryMethod = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            if (deliveryMethod != null)
+                args.Add(new QueryBuilderArgumentInfo { ArgumentName = "deliveryMethod", ArgumentValue = deliveryMethod });
+
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "outputAmount", ArgumentValue = outputAmount });
+            return WithScalarField("estimateTransactionInput", alias, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public QueryQueryBuilder ExceptEstimateTransactionInput()
+        {
+            return ExceptField("estimateTransactionInput");
+        }
+
+        public QueryQueryBuilder WithExchangeRate(ExchangeRateQueryBuilder exchangeRateQueryBuilder, QueryBuilderParameter<string> target, QueryBuilderParameter<string> @base = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            if (@base != null)
+                args.Add(new QueryBuilderArgumentInfo { ArgumentName = "base", ArgumentValue = @base });
+
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "target", ArgumentValue = target });
+            return WithObjectField("exchangeRate", alias, exchangeRateQueryBuilder, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public QueryQueryBuilder ExceptExchangeRate()
+        {
+            return ExceptField("exchangeRate");
         }
 
         public QueryQueryBuilder WithFindByWalletAddress(UserQueryBuilder userQueryBuilder, QueryBuilderParameter<string> address, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -9047,15 +9864,45 @@ namespace Spritz.GraphQL
             return ExceptField("notifications");
         }
 
-        public QueryQueryBuilder WithPaginatedRewardTransactions(PaginatedRewardTransactionQueryBuilder paginatedRewardTransactionQueryBuilder, QueryBuilderParameter<int?> page = null, QueryBuilderParameter<int?> perPage = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        public QueryQueryBuilder WithNotificationTokens(UserNotificationTokenQueryBuilder userNotificationTokenQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("notificationTokens", alias, userNotificationTokenQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public QueryQueryBuilder ExceptNotificationTokens()
+        {
+            return ExceptField("notificationTokens");
+        }
+
+        public QueryQueryBuilder WithOnrampPayments(OnRampPaymentQueryBuilder onRampPaymentQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("onrampPayments", alias, onRampPaymentQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public QueryQueryBuilder ExceptOnrampPayments()
+        {
+            return ExceptField("onrampPayments");
+        }
+
+        public QueryQueryBuilder WithPaginatedCardTransactions(PaginatedSimpleTransactionQueryBuilder paginatedSimpleTransactionQueryBuilder, QueryBuilderParameter<string> accountId, QueryBuilderParameter<int> page, QueryBuilderParameter<int> perPage, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             var args = new List<QueryBuilderArgumentInfo>();
-            if (page != null)
-                args.Add(new QueryBuilderArgumentInfo { ArgumentName = "page", ArgumentValue = page });
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "accountId", ArgumentValue = accountId });
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "page", ArgumentValue = page });
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "perPage", ArgumentValue = perPage });
+            return WithObjectField("paginatedCardTransactions", alias, paginatedSimpleTransactionQueryBuilder, new GraphQlDirective[] { skip, include }, args);
+        }
 
-            if (perPage != null)
-                args.Add(new QueryBuilderArgumentInfo { ArgumentName = "perPage", ArgumentValue = perPage });
+        public QueryQueryBuilder ExceptPaginatedCardTransactions()
+        {
+            return ExceptField("paginatedCardTransactions");
+        }
 
+        public QueryQueryBuilder WithPaginatedRewardTransactions(PaginatedRewardTransactionQueryBuilder paginatedRewardTransactionQueryBuilder, QueryBuilderParameter<int> page, QueryBuilderParameter<int> perPage, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "page", ArgumentValue = page });
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "perPage", ArgumentValue = perPage });
             return WithObjectField("paginatedRewardTransactions", alias, paginatedRewardTransactionQueryBuilder, new GraphQlDirective[] { skip, include }, args);
         }
 
@@ -9072,6 +9919,28 @@ namespace Spritz.GraphQL
         public QueryQueryBuilder ExceptPayableAccounts()
         {
             return ExceptField("payableAccounts");
+        }
+
+        public QueryQueryBuilder WithPayment(PaymentQueryBuilder paymentQueryBuilder, QueryBuilderParameter<string> paymentId, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            var args = new List<QueryBuilderArgumentInfo>();
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "paymentId", ArgumentValue = paymentId });
+            return WithObjectField("payment", alias, paymentQueryBuilder, new GraphQlDirective[] { skip, include }, args);
+        }
+
+        public QueryQueryBuilder ExceptPayment()
+        {
+            return ExceptField("payment");
+        }
+
+        public QueryQueryBuilder WithPaymentAddresses(PaymentAddressQueryBuilder paymentAddressQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("paymentAddresses", alias, paymentAddressQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public QueryQueryBuilder ExceptPaymentAddresses()
+        {
+            return ExceptField("paymentAddresses");
         }
 
         public QueryQueryBuilder WithPaymentByExternalId(PaymentQueryBuilder paymentQueryBuilder, QueryBuilderParameter<string> externalId, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -9310,10 +10179,13 @@ namespace Spritz.GraphQL
             return ExceptField("totalTokenBalance");
         }
 
-        public QueryQueryBuilder WithTransactionPrice(QueryBuilderParameter<decimal> amount, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        public QueryQueryBuilder WithTransactionPrice(QueryBuilderParameter<decimal> amount, QueryBuilderParameter<PaymentDeliveryMethod?> deliveryMethod = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             var args = new List<QueryBuilderArgumentInfo>();
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "amount", ArgumentValue = amount });
+            if (deliveryMethod != null)
+                args.Add(new QueryBuilderArgumentInfo { ArgumentName = "deliveryMethod", ArgumentValue = deliveryMethod });
+
             return WithScalarField("transactionPrice", alias, new GraphQlDirective[] { skip, include }, args);
         }
 
@@ -9354,6 +10226,16 @@ namespace Spritz.GraphQL
         public QueryQueryBuilder ExceptTronBalance()
         {
             return ExceptField("tronBalance");
+        }
+
+        public QueryQueryBuilder WithUnblock(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("unblock", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public QueryQueryBuilder ExceptUnblock()
+        {
+            return ExceptField("unblock");
         }
 
         public QueryQueryBuilder WithUsBankAccountInstitution(BankAccountInstitutionQueryBuilder bankAccountInstitutionQueryBuilder, QueryBuilderParameter<string> routingNumber, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -9506,6 +10388,16 @@ namespace Spritz.GraphQL
         public QueryQueryBuilder ExceptVirtualDebitCard()
         {
             return ExceptField("virtualDebitCard");
+        }
+
+        public QueryQueryBuilder WithVirtualDebitCards(VirtualCardQueryBuilder virtualCardQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("virtualDebitCards", alias, virtualCardQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public QueryQueryBuilder ExceptVirtualDebitCards()
+        {
+            return ExceptField("virtualDebitCards");
         }
     }
 
@@ -9729,6 +10621,73 @@ namespace Spritz.GraphQL
         public RewardTransactionQueryBuilder ExceptUserId()
         {
             return ExceptField("userId");
+        }
+    }
+
+    public class SimpleCardTransactionQueryBuilder : GraphQlQueryBuilder<SimpleCardTransactionQueryBuilder>
+    {
+        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+            new[]
+            {
+                new GraphQlFieldMetadata { Name = "amount" },
+                new GraphQlFieldMetadata { Name = "currency" },
+                new GraphQlFieldMetadata { Name = "description" },
+                new GraphQlFieldMetadata { Name = "id" },
+                new GraphQlFieldMetadata { Name = "timestamp" }
+            };
+
+        protected override string TypeName { get { return "SimpleCardTransaction"; } }
+
+        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
+
+        public SimpleCardTransactionQueryBuilder WithAmount(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("amount", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public SimpleCardTransactionQueryBuilder ExceptAmount()
+        {
+            return ExceptField("amount");
+        }
+
+        public SimpleCardTransactionQueryBuilder WithCurrency(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("currency", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public SimpleCardTransactionQueryBuilder ExceptCurrency()
+        {
+            return ExceptField("currency");
+        }
+
+        public SimpleCardTransactionQueryBuilder WithDescription(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("description", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public SimpleCardTransactionQueryBuilder ExceptDescription()
+        {
+            return ExceptField("description");
+        }
+
+        public SimpleCardTransactionQueryBuilder WithId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("id", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public SimpleCardTransactionQueryBuilder ExceptId()
+        {
+            return ExceptField("id");
+        }
+
+        public SimpleCardTransactionQueryBuilder WithTimestamp(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("timestamp", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public SimpleCardTransactionQueryBuilder ExceptTimestamp()
+        {
+            return ExceptField("timestamp");
         }
     }
 
@@ -10399,6 +11358,7 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "appDomain" },
                 new GraphQlFieldMetadata { Name = "associatedWallets", IsComplex = true },
                 new GraphQlFieldMetadata { Name = "attributionSource" },
+                new GraphQlFieldMetadata { Name = "attributionSurvey", IsComplex = true, QueryBuilderType = typeof(AttributionSurveyQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "createdAt" },
                 new GraphQlFieldMetadata { Name = "dob" },
                 new GraphQlFieldMetadata { Name = "email" },
@@ -10418,6 +11378,7 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "rewardsTransactions", IsComplex = true, QueryBuilderType = typeof(RewardTransactionQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "sub" },
                 new GraphQlFieldMetadata { Name = "timezone" },
+                new GraphQlFieldMetadata { Name = "twitterVerified" },
                 new GraphQlFieldMetadata { Name = "updatedAt" }
             };
 
@@ -10463,6 +11424,16 @@ namespace Spritz.GraphQL
         public UserQueryBuilder ExceptAttributionSource()
         {
             return ExceptField("attributionSource");
+        }
+
+        public UserQueryBuilder WithAttributionSurvey(AttributionSurveyQueryBuilder attributionSurveyQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("attributionSurvey", alias, attributionSurveyQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public UserQueryBuilder ExceptAttributionSurvey()
+        {
+            return ExceptField("attributionSurvey");
         }
 
         public UserQueryBuilder WithCreatedAt(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -10655,6 +11626,16 @@ namespace Spritz.GraphQL
             return ExceptField("timezone");
         }
 
+        public UserQueryBuilder WithTwitterVerified(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("twitterVerified", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public UserQueryBuilder ExceptTwitterVerified()
+        {
+            return ExceptField("twitterVerified");
+        }
+
         public UserQueryBuilder WithUpdatedAt(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             return WithScalarField("updatedAt", alias, new GraphQlDirective[] { skip, include });
@@ -10800,6 +11781,51 @@ namespace Spritz.GraphQL
         }
     }
 
+    public class UserNotificationTokenQueryBuilder : GraphQlQueryBuilder<UserNotificationTokenQueryBuilder>
+    {
+        private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+            new[]
+            {
+                new GraphQlFieldMetadata { Name = "id" },
+                new GraphQlFieldMetadata { Name = "token" },
+                new GraphQlFieldMetadata { Name = "userId", IsComplex = true }
+            };
+
+        protected override string TypeName { get { return "UserNotificationToken"; } }
+
+        public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } }
+
+        public UserNotificationTokenQueryBuilder WithId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("id", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public UserNotificationTokenQueryBuilder ExceptId()
+        {
+            return ExceptField("id");
+        }
+
+        public UserNotificationTokenQueryBuilder WithToken(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("token", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public UserNotificationTokenQueryBuilder ExceptToken()
+        {
+            return ExceptField("token");
+        }
+
+        public UserNotificationTokenQueryBuilder WithUserId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("userId", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public UserNotificationTokenQueryBuilder ExceptUserId()
+        {
+            return ExceptField("userId");
+        }
+    }
+
     public class UtxoBalanceQueryBuilder : GraphQlQueryBuilder<UtxoBalanceQueryBuilder>
     {
         private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
@@ -10853,6 +11879,7 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "address" },
                 new GraphQlFieldMetadata { Name = "amount" },
                 new GraphQlFieldMetadata { Name = "amountFiat" },
+                new GraphQlFieldMetadata { Name = "amountFiatAdjusted" },
                 new GraphQlFieldMetadata { Name = "directPayment", IsComplex = true, QueryBuilderType = typeof(DirectPaymentQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "expiry", IsComplex = true },
                 new GraphQlFieldMetadata { Name = "network" },
@@ -10895,6 +11922,16 @@ namespace Spritz.GraphQL
         public UtxoInvoiceQueryBuilder ExceptAmountFiat()
         {
             return ExceptField("amountFiat");
+        }
+
+        public UtxoInvoiceQueryBuilder WithAmountFiatAdjusted(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("amountFiatAdjusted", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public UtxoInvoiceQueryBuilder ExceptAmountFiatAdjusted()
+        {
+            return ExceptField("amountFiatAdjusted");
         }
 
         public UtxoInvoiceQueryBuilder WithDirectPayment(DirectPaymentQueryBuilder directPaymentQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -11178,6 +12215,7 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "createdAt" },
                 new GraphQlFieldMetadata { Name = "currency" },
                 new GraphQlFieldMetadata { Name = "dataSync", IsComplex = true, QueryBuilderType = typeof(AccountDataSyncQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "deliveryMethods", IsComplex = true },
                 new GraphQlFieldMetadata { Name = "externalId" },
                 new GraphQlFieldMetadata { Name = "id" },
                 new GraphQlFieldMetadata { Name = "institution", IsComplex = true, QueryBuilderType = typeof(PayableAccountInstitutionQueryBuilder) },
@@ -11186,9 +12224,13 @@ namespace Spritz.GraphQL
                 new GraphQlFieldMetadata { Name = "originalName" },
                 new GraphQlFieldMetadata { Name = "originator" },
                 new GraphQlFieldMetadata { Name = "payable" },
+                new GraphQlFieldMetadata { Name = "paymentAddresses", IsComplex = true, QueryBuilderType = typeof(PaymentAddressQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "paymentCount" },
+                new GraphQlFieldMetadata { Name = "paymentVolume" },
+                new GraphQlFieldMetadata { Name = "provider" },
                 new GraphQlFieldMetadata { Name = "renderSecret" },
                 new GraphQlFieldMetadata { Name = "testPaymentAvailable" },
+                new GraphQlFieldMetadata { Name = "transactions", IsComplex = true, QueryBuilderType = typeof(SimpleCardTransactionQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "type" },
                 new GraphQlFieldMetadata { Name = "user", IsComplex = true, QueryBuilderType = typeof(UserQueryBuilder) },
                 new GraphQlFieldMetadata { Name = "userId" },
@@ -11258,6 +12300,16 @@ namespace Spritz.GraphQL
         public VirtualCardQueryBuilder ExceptDataSync()
         {
             return ExceptField("dataSync");
+        }
+
+        public VirtualCardQueryBuilder WithDeliveryMethods(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("deliveryMethods", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public VirtualCardQueryBuilder ExceptDeliveryMethods()
+        {
+            return ExceptField("deliveryMethods");
         }
 
         public VirtualCardQueryBuilder WithExternalId(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -11340,6 +12392,16 @@ namespace Spritz.GraphQL
             return ExceptField("payable");
         }
 
+        public VirtualCardQueryBuilder WithPaymentAddresses(PaymentAddressQueryBuilder paymentAddressQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("paymentAddresses", alias, paymentAddressQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public VirtualCardQueryBuilder ExceptPaymentAddresses()
+        {
+            return ExceptField("paymentAddresses");
+        }
+
         public VirtualCardQueryBuilder WithPaymentCount(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
         {
             return WithScalarField("paymentCount", alias, new GraphQlDirective[] { skip, include });
@@ -11348,6 +12410,26 @@ namespace Spritz.GraphQL
         public VirtualCardQueryBuilder ExceptPaymentCount()
         {
             return ExceptField("paymentCount");
+        }
+
+        public VirtualCardQueryBuilder WithPaymentVolume(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("paymentVolume", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public VirtualCardQueryBuilder ExceptPaymentVolume()
+        {
+            return ExceptField("paymentVolume");
+        }
+
+        public VirtualCardQueryBuilder WithProvider(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("provider", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public VirtualCardQueryBuilder ExceptProvider()
+        {
+            return ExceptField("provider");
         }
 
         public VirtualCardQueryBuilder WithRenderSecret(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -11368,6 +12450,16 @@ namespace Spritz.GraphQL
         public VirtualCardQueryBuilder ExceptTestPaymentAvailable()
         {
             return ExceptField("testPaymentAvailable");
+        }
+
+        public VirtualCardQueryBuilder WithTransactions(SimpleCardTransactionQueryBuilder simpleCardTransactionQueryBuilder, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithObjectField("transactions", alias, simpleCardTransactionQueryBuilder, new GraphQlDirective[] { skip, include });
+        }
+
+        public VirtualCardQueryBuilder ExceptTransactions()
+        {
+            return ExceptField("transactions");
         }
 
         public VirtualCardQueryBuilder WithType(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -11427,6 +12519,7 @@ namespace Spritz.GraphQL
             new[]
             {
                 new GraphQlFieldMetadata { Name = "availableCardTypes", IsComplex = true, QueryBuilderType = typeof(AvailableVirtualCardTypeQueryBuilder) },
+                new GraphQlFieldMetadata { Name = "cardLimit" },
                 new GraphQlFieldMetadata { Name = "status" }
             };
 
@@ -11442,6 +12535,16 @@ namespace Spritz.GraphQL
         public VirtualCardModuleQueryBuilder ExceptAvailableCardTypes()
         {
             return ExceptField("availableCardTypes");
+        }
+
+        public VirtualCardModuleQueryBuilder WithCardLimit(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
+        {
+            return WithScalarField("cardLimit", alias, new GraphQlDirective[] { skip, include });
+        }
+
+        public VirtualCardModuleQueryBuilder ExceptCardLimit()
+        {
+            return ExceptField("cardLimit");
         }
 
         public VirtualCardModuleQueryBuilder WithStatus(string alias = null, SkipDirective skip = null, IncludeDirective include = null)
@@ -11539,6 +12642,143 @@ namespace Spritz.GraphQL
         }
     }
 
+    public class AttributionSurveyInput : IGraphQlInputObject
+    {
+        private InputPropertyInfo _attributionSource;
+        private InputPropertyInfo _sourceDetail;
+        private InputPropertyInfo _useCase;
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+#endif
+        public QueryBuilderParameter<string> AttributionSource
+        {
+            get { return (QueryBuilderParameter<string>)_attributionSource.Value; }
+            set { _attributionSource = new InputPropertyInfo { Name = "attributionSource", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+#endif
+        public QueryBuilderParameter<string> SourceDetail
+        {
+            get { return (QueryBuilderParameter<string>)_sourceDetail.Value; }
+            set { _sourceDetail = new InputPropertyInfo { Name = "sourceDetail", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+#endif
+        public QueryBuilderParameter<string> UseCase
+        {
+            get { return (QueryBuilderParameter<string>)_useCase.Value; }
+            set { _useCase = new InputPropertyInfo { Name = "useCase", Value = value }; }
+        }
+
+        IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()
+        {
+            if (_attributionSource.Name != null) yield return _attributionSource;
+            if (_sourceDetail.Name != null) yield return _sourceDetail;
+            if (_useCase.Name != null) yield return _useCase;
+        }
+    }
+
+    public class BankAccountInput : IGraphQlInputObject
+    {
+        private InputPropertyInfo _accountNumber;
+        private InputPropertyInfo _details;
+        private InputPropertyInfo _email;
+        private InputPropertyInfo _holder;
+        private InputPropertyInfo _name;
+        private InputPropertyInfo _ownedByUser;
+        private InputPropertyInfo _subType;
+        private InputPropertyInfo _type;
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+#endif
+        public QueryBuilderParameter<string> AccountNumber
+        {
+            get { return (QueryBuilderParameter<string>)_accountNumber.Value; }
+            set { _accountNumber = new InputPropertyInfo { Name = "accountNumber", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<object>))]
+#endif
+        public QueryBuilderParameter<object> Details
+        {
+            get { return (QueryBuilderParameter<object>)_details.Value; }
+            set { _details = new InputPropertyInfo { Name = "details", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+#endif
+        public QueryBuilderParameter<string> Email
+        {
+            get { return (QueryBuilderParameter<string>)_email.Value; }
+            set { _email = new InputPropertyInfo { Name = "email", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+#endif
+        public QueryBuilderParameter<string> Holder
+        {
+            get { return (QueryBuilderParameter<string>)_holder.Value; }
+            set { _holder = new InputPropertyInfo { Name = "holder", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+#endif
+        public QueryBuilderParameter<string> Name
+        {
+            get { return (QueryBuilderParameter<string>)_name.Value; }
+            set { _name = new InputPropertyInfo { Name = "name", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<bool?>))]
+#endif
+        public QueryBuilderParameter<bool?> OwnedByUser
+        {
+            get { return (QueryBuilderParameter<bool?>)_ownedByUser.Value; }
+            set { _ownedByUser = new InputPropertyInfo { Name = "ownedByUser", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<BankAccountSubType?>))]
+#endif
+        public QueryBuilderParameter<BankAccountSubType?> SubType
+        {
+            get { return (QueryBuilderParameter<BankAccountSubType?>)_subType.Value; }
+            set { _subType = new InputPropertyInfo { Name = "subType", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<BankAccountType?>))]
+#endif
+        public QueryBuilderParameter<BankAccountType?> Type
+        {
+            get { return (QueryBuilderParameter<BankAccountType?>)_type.Value; }
+            set { _type = new InputPropertyInfo { Name = "type", Value = value }; }
+        }
+
+        IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()
+        {
+            if (_accountNumber.Name != null) yield return _accountNumber;
+            if (_details.Name != null) yield return _details;
+            if (_email.Name != null) yield return _email;
+            if (_holder.Name != null) yield return _holder;
+            if (_name.Name != null) yield return _name;
+            if (_ownedByUser.Name != null) yield return _ownedByUser;
+            if (_subType.Name != null) yield return _subType;
+            if (_type.Name != null) yield return _type;
+        }
+    }
+
     public class CheckbookNotifyFundingInput : IGraphQlInputObject
     {
         private InputPropertyInfo _amount;
@@ -11603,6 +12843,7 @@ namespace Spritz.GraphQL
     {
         private InputPropertyInfo _accountId;
         private InputPropertyInfo _amount;
+        private InputPropertyInfo _deliveryMethod;
         private InputPropertyInfo _network;
         private InputPropertyInfo _provider;
         private InputPropertyInfo _rewardsAmount;
@@ -11626,6 +12867,15 @@ namespace Spritz.GraphQL
         {
             get { return (QueryBuilderParameter<decimal?>)_amount.Value; }
             set { _amount = new InputPropertyInfo { Name = "amount", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<PaymentDeliveryMethod?>))]
+#endif
+        public QueryBuilderParameter<PaymentDeliveryMethod?> DeliveryMethod
+        {
+            get { return (QueryBuilderParameter<PaymentDeliveryMethod?>)_deliveryMethod.Value; }
+            set { _deliveryMethod = new InputPropertyInfo { Name = "deliveryMethod", Value = value }; }
         }
 
 #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -11686,12 +12936,76 @@ namespace Spritz.GraphQL
         {
             if (_accountId.Name != null) yield return _accountId;
             if (_amount.Name != null) yield return _amount;
+            if (_deliveryMethod.Name != null) yield return _deliveryMethod;
             if (_network.Name != null) yield return _network;
             if (_provider.Name != null) yield return _provider;
             if (_rewardsAmount.Name != null) yield return _rewardsAmount;
             if (_subscriptionId.Name != null) yield return _subscriptionId;
             if (_testPayment.Name != null) yield return _testPayment;
             if (_tokenAddress.Name != null) yield return _tokenAddress;
+        }
+    }
+
+    public class CreateOnrampPaymentInput : IGraphQlInputObject
+    {
+        private InputPropertyInfo _address;
+        private InputPropertyInfo _amount;
+        private InputPropertyInfo _network;
+        private InputPropertyInfo _paymentMethod;
+        private InputPropertyInfo _token;
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+#endif
+        public QueryBuilderParameter<string> Address
+        {
+            get { return (QueryBuilderParameter<string>)_address.Value; }
+            set { _address = new InputPropertyInfo { Name = "address", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<decimal?>))]
+#endif
+        public QueryBuilderParameter<decimal?> Amount
+        {
+            get { return (QueryBuilderParameter<decimal?>)_amount.Value; }
+            set { _amount = new InputPropertyInfo { Name = "amount", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+#endif
+        public QueryBuilderParameter<string> Network
+        {
+            get { return (QueryBuilderParameter<string>)_network.Value; }
+            set { _network = new InputPropertyInfo { Name = "network", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+#endif
+        public QueryBuilderParameter<string> PaymentMethod
+        {
+            get { return (QueryBuilderParameter<string>)_paymentMethod.Value; }
+            set { _paymentMethod = new InputPropertyInfo { Name = "paymentMethod", Value = value }; }
+        }
+
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+#endif
+        public QueryBuilderParameter<string> Token
+        {
+            get { return (QueryBuilderParameter<string>)_token.Value; }
+            set { _token = new InputPropertyInfo { Name = "token", Value = value }; }
+        }
+
+        IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()
+        {
+            if (_address.Name != null) yield return _address;
+            if (_amount.Name != null) yield return _amount;
+            if (_network.Name != null) yield return _network;
+            if (_paymentMethod.Name != null) yield return _paymentMethod;
+            if (_token.Name != null) yield return _token;
         }
     }
 
@@ -12434,13 +13748,6 @@ namespace Spritz.GraphQL
         public AccountSyncStatus? SyncStatus { get; set; }
     }
 
-    public class AccountTypePayable
-    {
-        public string Country { get; set; }
-        public AccountProvider? Provider { get; set; }
-        public AccountPaymentType? Type { get; set; }
-    }
-
     public class Address
     {
         public string City { get; set; }
@@ -12462,10 +13769,16 @@ namespace Spritz.GraphQL
         public string UserId { get; set; }
     }
 
+    public class AttributionSurvey
+    {
+        public string AttributionSource { get; set; }
+        public bool? Skipped { get; set; }
+        public string SourceDetail { get; set; }
+        public string UseCase { get; set; }
+    }
+
     public class AvailableVirtualCardType
     {
-        public string Country { get; set; }
-        public AccountProvider? Provider { get; set; }
         public string Type { get; set; }
     }
 
@@ -12481,6 +13794,7 @@ namespace Spritz.GraphQL
         public DateTimeOffset? CreatedAt { get; set; }
         public string Currency { get; set; }
         public AccountDataSync DataSync { get; set; }
+        public ICollection<PaymentDeliveryMethod> DeliveryMethods { get; set; }
         public string Email { get; set; }
         public string ExternalId { get; set; }
         public string Holder { get; set; }
@@ -12495,7 +13809,10 @@ namespace Spritz.GraphQL
         public PayableAccountOriginator? Originator { get; set; }
         public bool? OwnedByUser { get; set; }
         public bool? Payable { get; set; }
+        public ICollection<PaymentAddress> PaymentAddresses { get; set; }
         public int? PaymentCount { get; set; }
+        public decimal? PaymentVolume { get; set; }
+        public string Provider { get; set; }
         public bool? TestPaymentAvailable { get; set; }
         public PayableAccountType? Type { get; set; }
         public User User { get; set; }
@@ -12506,8 +13823,8 @@ namespace Spritz.GraphQL
     public class BankAccountDetails
     {
         public decimal? InstitutionNumber { get; set; }
-        public decimal? TransitNumber { get; set; }
         public string RoutingNumber { get; set; }
+        public decimal? TransitNumber { get; set; }
         public string SwiftCode { get; set; }
     }
 
@@ -12530,8 +13847,13 @@ namespace Spritz.GraphQL
 
     public class BankAccountModule
     {
-        public ICollection<AccountTypePayable> PayableTypes { get; set; }
+        public ICollection<BankAccountPayable> PayableTypes { get; set; }
         public ModuleStatus? Status { get; set; }
+    }
+
+    public class BankAccountPayable
+    {
+        public BankAccountPaymentType? Type { get; set; }
     }
 
     public class BasicPayableAccount
@@ -12554,6 +13876,7 @@ namespace Spritz.GraphQL
         public DateTimeOffset? CreatedAt { get; set; }
         public string Currency { get; set; }
         public AccountDataSync DataSync { get; set; }
+        public ICollection<PaymentDeliveryMethod> DeliveryMethods { get; set; }
         public string ExternalId { get; set; }
         public string Id { get; set; }
 #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -12565,7 +13888,10 @@ namespace Spritz.GraphQL
         public string OriginalName { get; set; }
         public PayableAccountOriginator? Originator { get; set; }
         public bool? Payable { get; set; }
+        public ICollection<PaymentAddress> PaymentAddresses { get; set; }
         public int? PaymentCount { get; set; }
+        public decimal? PaymentVolume { get; set; }
+        public string Provider { get; set; }
         public bool? TestPaymentAvailable { get; set; }
         public PayableAccountType? Type { get; set; }
         public User User { get; set; }
@@ -12609,13 +13935,28 @@ namespace Spritz.GraphQL
 
     public class BillModule
     {
-        public ICollection<AccountTypePayable> PayableTypes { get; set; }
+        public ICollection<BillPayable> PayableTypes { get; set; }
         public ModuleStatus? Status { get; set; }
+    }
+
+    public class BillPayable
+    {
+        public string Country { get; set; }
     }
 
     public class BrexBalance
     {
         public decimal? Available { get; set; }
+    }
+
+    public class BridgeUser
+    {
+        public string Error { get; set; }
+        public string Id { get; set; }
+        public string SignedAgreementId { get; set; }
+        public string Status { get; set; }
+        public string TosLink { get; set; }
+        public object UserId { get; set; }
     }
 
     public class BusinessIdentity
@@ -12630,6 +13971,7 @@ namespace Spritz.GraphQL
     public class CanadianBankAccountDetails
     {
         public decimal? InstitutionNumber { get; set; }
+        public string RoutingNumber { get; set; }
         public decimal? TransitNumber { get; set; }
     }
 
@@ -12641,13 +13983,6 @@ namespace Spritz.GraphQL
         public string Street { get; set; }
         public string Street2 { get; set; }
         public string Subdivision { get; set; }
-    }
-
-    public class CardTransaction
-    {
-        public decimal? Amount { get; set; }
-        public string Description { get; set; }
-        public DateTimeOffset? Timestamp { get; set; }
     }
 
     public class CheckbookAddress
@@ -12666,6 +14001,7 @@ namespace Spritz.GraphQL
         public object AccountId { get; set; }
         public decimal? Amount { get; set; }
         public object CompletionDate { get; set; }
+        public string Currency { get; set; }
         public object Date { get; set; }
         public string Description { get; set; }
         public string Error { get; set; }
@@ -12691,20 +14027,6 @@ namespace Spritz.GraphQL
         public string Id { get; set; }
         public string LastName { get; set; }
         public string Phone { get; set; }
-        public object UserId { get; set; }
-    }
-
-    public class CheckbookVirtualCard
-    {
-        public decimal? Balance { get; set; }
-        public DateTimeOffset? CreatedAt { get; set; }
-        public string Details { get; set; }
-        public string ExternalId { get; set; }
-        public CheckbookUser HolderDetails { get; set; }
-        public string Id { get; set; }
-        public string Mask { get; set; }
-        public string RenderSecret { get; set; }
-        public ICollection<CardTransaction> Transactions { get; set; }
         public object UserId { get; set; }
     }
 
@@ -12757,19 +14079,30 @@ namespace Spritz.GraphQL
         public decimal? AmountDue { get; set; }
         public DateTimeOffset? CreatedAt { get; set; }
         public object CurrentTime { get; set; }
+        public string DeliveryMethod { get; set; }
         public decimal? FeeAmount { get; set; }
         public string Id { get; set; }
         public UtxoInvoice Invoice { get; set; }
+        public bool? IsToPaymentAddress { get; set; }
         public string Network { get; set; }
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
+#endif
+        public IPayableAccount PayableAccount { get; set; }
         public object PaymentId { get; set; }
         public AccountProvider? Provider { get; set; }
         public decimal? RewardsAmount { get; set; }
+        public PaymentSource? Source { get; set; }
         public DirectPaymentStatus? Status { get; set; }
         public object SubscriptionId { get; set; }
+        public string TargetCurrency { get; set; }
+        public decimal? TargetCurrencyAmount { get; set; }
+        public decimal? TargetCurrencyRate { get; set; }
         public bool? TestPayment { get; set; }
         public string ToAddress { get; set; }
         public string TokenAddress { get; set; }
         public decimal? TotalAmount { get; set; }
+        public DirectPaymentTransactionReference Transaction { get; set; }
         public ICollection<DirectPaymentTransactionReference> TransactionReferences { get; set; }
         public User User { get; set; }
         public object UserId { get; set; }
@@ -12780,12 +14113,21 @@ namespace Spritz.GraphQL
         public string Asset { get; set; }
         public DateTimeOffset? From { get; set; }
         public string Hash { get; set; }
+        public string Link { get; set; }
         public string Network { get; set; }
         public PaymentEventToken PaymentToken { get; set; }
         public PaymentEventToken SourceToken { get; set; }
         public DirectPaymentTransactionReferenceStatus? Status { get; set; }
         public DateTimeOffset? To { get; set; }
         public decimal? Value { get; set; }
+    }
+
+    public class ExchangeRate
+    {
+        public string Base { get; set; }
+        public decimal? Rate { get; set; }
+        public string Target { get; set; }
+        public DateTimeOffset? Timestamp { get; set; }
     }
 
     public class ExternalPayment
@@ -13134,19 +14476,22 @@ namespace Spritz.GraphQL
         public bool? AddAssociatedWallet { get; set; }
         public bool? AddSignupCode { get; set; }
         public Bill AddUsBill { get; set; }
-        public DirectPayment AdminCreateDirectPayment { get; set; }
         public Payment AdminIssuePayment { get; set; }
         public Verification AdminResyncUserProviders { get; set; }
         public bool? ApprovePaymentReversal { get; set; }
+        public UserNotificationToken AssociateNotificationToken { get; set; }
+        public bool? CancelOnrampPayment { get; set; }
         public Bill ChangeBillType { get; set; }
         public bool? CheckbookNotifyFunding { get; set; }
         public ICollection<CheckbookPayment> CheckbookSendQueuedPayments { get; set; }
         public ApiToken CreateApiToken { get; set; }
         public ApiToken CreateApiTokenFor { get; set; }
+        public BankAccount CreateBankAccount { get; set; }
         public DirectPayment CreateDirectPayment { get; set; }
         public GrowsurfParticipant CreateGrowsurfParticipant { get; set; }
         public IntegrationToken CreateIntegrationToken { get; set; }
         public Integrator CreateIntegrator { get; set; }
+        public OnRampPayment CreateOnrampPayment { get; set; }
         public MethodFiAccount CreateSpritzSourceAccount { get; set; }
         public PaymentSubscription CreateSubscription { get; set; }
         public BankAccount CreateUsBankAccount { get; set; }
@@ -13159,6 +14504,7 @@ namespace Spritz.GraphQL
         public IPayableAccount DeletePayableAccount { get; set; }
         public bool? DeleteSubscription { get; set; }
         public Verification DisableUser { get; set; }
+        public BridgeUser FinishBridgeUserSetup { get; set; }
         public ICollection<TokenBalance> FlushBalances { get; set; }
         public Payment ForcePayment { get; set; }
         public Verification ForceStrictVerification { get; set; }
@@ -13176,24 +14522,47 @@ namespace Spritz.GraphQL
         [JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
 #endif
         public IPayableAccount RenamePayableAccount { get; set; }
+        public bool? RequestAccountDeletion { get; set; }
         public bool? ResetEntity { get; set; }
         public Verification RestartFlow { get; set; }
         public bool? ResubmitEntityVerification { get; set; }
         public bool? RetrySubscriptionCharge { get; set; }
         public bool? RevokeApiToken { get; set; }
+        public bool? ScheduleSendSetupReminder { get; set; }
+        public BridgeUser SetBridgeUserAgreementId { get; set; }
         public LiquidityLimits SetLiquidityLimits { get; set; }
         public bool? SetupWallet { get; set; }
         public User SetUserAccountType { get; set; }
         public PricingUser SetUserLimits { get; set; }
         public PricingUser SetUserPricing { get; set; }
+        public User SetUserTwitterVerified { get; set; }
         public Verification SetVerificationStatus { get; set; }
         public bool? SimulatePaymentUpdate { get; set; }
+        public bool? SkipAttributionSurvey { get; set; }
+        public bool? SubmitAttributionSurvey { get; set; }
         public User UpdateAnalyticsSession { get; set; }
         public bool? UpdateAppDomain { get; set; }
         public User UpdateAttributionSource { get; set; }
         public User UpdateCurrentUser { get; set; }
         public MethodFiEntity UpdateEntityAuthentication { get; set; }
         public User UpdateUserTimezone { get; set; }
+    }
+
+    public class OnRampPayment
+    {
+        public string Address { get; set; }
+        public decimal? Amount { get; set; }
+        public DateTimeOffset? CreatedAt { get; set; }
+        public string Currency { get; set; }
+        public object DepositInstructions { get; set; }
+        public string ExternalId { get; set; }
+        public decimal? FeeAmount { get; set; }
+        public string Id { get; set; }
+        public string Network { get; set; }
+        public string Status { get; set; }
+        public string Token { get; set; }
+        public decimal? TotalAmount { get; set; }
+        public object UserId { get; set; }
     }
 
     public class PaginatedRewardTransaction
@@ -13204,12 +14573,21 @@ namespace Spritz.GraphQL
         public decimal? TotalCount { get; set; }
     }
 
+    public class PaginatedSimpleTransaction
+    {
+        public decimal? CurrentPage { get; set; }
+        public ICollection<SimpleCardTransaction> Items { get; set; }
+        public decimal? Pages { get; set; }
+        public decimal? TotalCount { get; set; }
+    }
+
     public interface IPayableAccount
     {
         string Country { get; set; }
         DateTimeOffset? CreatedAt { get; set; }
         string Currency { get; set; }
         AccountDataSync DataSync { get; set; }
+        ICollection<PaymentDeliveryMethod> DeliveryMethods { get; set; }
         string ExternalId { get; set; }
         string Id { get; set; }
 #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -13222,6 +14600,8 @@ namespace Spritz.GraphQL
         PayableAccountOriginator? Originator { get; set; }
         bool? Payable { get; set; }
         int? PaymentCount { get; set; }
+        decimal? PaymentVolume { get; set; }
+        string Provider { get; set; }
         bool? TestPaymentAvailable { get; set; }
         PayableAccountType? Type { get; set; }
         User User { get; set; }
@@ -13246,20 +14626,40 @@ namespace Spritz.GraphQL
         public decimal? Amount { get; set; }
         public DateTimeOffset? CreatedAt { get; set; }
         public object DeliveryDate { get; set; }
+        public PaymentDeliveryMethod? DeliveryMethod { get; set; }
         public DirectPayment DirectPayment { get; set; }
         public object DirectPaymentId { get; set; }
+        public string Error { get; set; }
         public ExternalPayment ExternalPayment { get; set; }
         public object ExternalPaymentId { get; set; }
         public decimal? FeeAmount { get; set; }
         public string Id { get; set; }
+#if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+        [JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
+#endif
+        public IPayableAccount PayableAccount { get; set; }
         public PaymentProvider? PaymentProvider { get; set; }
+        public string PaymentRequestId { get; set; }
         public PaymentRefund Refund { get; set; }
         public decimal? RewardsAmount { get; set; }
         public object RewardsTransaction { get; set; }
+        public PaymentSource? Source { get; set; }
         public PaymentStatus? Status { get; set; }
         public object SubscriptionId { get; set; }
+        public string TargetCurrency { get; set; }
+        public decimal? TargetCurrencyAmount { get; set; }
+        public decimal? TargetCurrencyRate { get; set; }
         public string Type { get; set; }
         public User User { get; set; }
+        public object UserId { get; set; }
+    }
+
+    public class PaymentAddress
+    {
+        public object AccountId { get; set; }
+        public string Address { get; set; }
+        public string Id { get; set; }
+        public string Network { get; set; }
         public object UserId { get; set; }
     }
 
@@ -13332,7 +14732,6 @@ namespace Spritz.GraphQL
 
     public class Query
     {
-        public CheckbookVirtualCard AdminCheckbookVirtualCard { get; set; }
         public DirectPayment AdminDirectPayment { get; set; }
         public ICollection<DirectPayment> AdminDirectPayments { get; set; }
         public ICollection<Payment> AdminPayments { get; set; }
@@ -13344,13 +14743,16 @@ namespace Spritz.GraphQL
         public ICollection<BankAccount> BankAccounts { get; set; }
         public ICollection<Bill> Bills { get; set; }
         public BrexBalance BrexBalance { get; set; }
+        public BridgeUser BridgeUser { get; set; }
+        public decimal? CheckbookBatchSize { get; set; }
         public decimal? CheckbookPrefundedAccountBalance { get; set; }
-        public CheckbookVirtualCard CheckbookVirtualCard { get; set; }
         public UtxoInvoice CheckPayment { get; set; }
         public CircleBalances CircleBalances { get; set; }
         public decimal? CoinbaseBalance { get; set; }
         public CryptoExchangeRate CryptoExchangeRate { get; set; }
         public ICollection<DirectPayment> DirectPayments { get; set; }
+        public decimal? EstimateTransactionInput { get; set; }
+        public ExchangeRate ExchangeRate { get; set; }
         public ICollection<User> FindByWalletAddress { get; set; }
         public GasPrice GasPrice { get; set; }
         public string GetMethodFiAuthToken { get; set; }
@@ -13373,11 +14775,16 @@ namespace Spritz.GraphQL
         public MethodFiEntity MethodFiEntity { get; set; }
         public ICollection<MethodFiWebhook> MethodFiWebhooks { get; set; }
         public ICollection<UserNotification> Notifications { get; set; }
+        public ICollection<UserNotificationToken> NotificationTokens { get; set; }
+        public ICollection<OnRampPayment> OnrampPayments { get; set; }
+        public PaginatedSimpleTransaction PaginatedCardTransactions { get; set; }
         public PaginatedRewardTransaction PaginatedRewardTransactions { get; set; }
 #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
 #endif
         public ICollection<IPayableAccount> PayableAccounts { get; set; }
+        public Payment Payment { get; set; }
+        public ICollection<PaymentAddress> PaymentAddresses { get; set; }
         public Payment PaymentByExternalId { get; set; }
         public Payment PaymentForPaymentRequest { get; set; }
         public ICollection<Payment> PaymentHistory { get; set; }
@@ -13405,6 +14812,7 @@ namespace Spritz.GraphQL
         public ICollection<Transaction> Transactions { get; set; }
         public decimal? TransactionVolume { get; set; }
         public ICollection<TronBalance> TronBalance { get; set; }
+        public bool? Unblock { get; set; }
         public BankAccountInstitution UsBankAccountInstitution { get; set; }
 #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
@@ -13421,6 +14829,7 @@ namespace Spritz.GraphQL
         public CognitoKycFlow VerificationFlow { get; set; }
         public string VirtualCardDetails { get; set; }
         public VirtualCard VirtualDebitCard { get; set; }
+        public ICollection<VirtualCard> VirtualDebitCards { get; set; }
     }
 
     public class RawContract
@@ -13450,6 +14859,15 @@ namespace Spritz.GraphQL
         public RewardCreditSource? Source { get; set; }
         public RewardTransactionType? Type { get; set; }
         public object UserId { get; set; }
+    }
+
+    public class SimpleCardTransaction
+    {
+        public decimal? Amount { get; set; }
+        public string Currency { get; set; }
+        public string Description { get; set; }
+        public string Id { get; set; }
+        public DateTimeOffset? Timestamp { get; set; }
     }
 
     public class StatusLogEntry
@@ -13544,6 +14962,7 @@ namespace Spritz.GraphQL
         public AppDomain? AppDomain { get; set; }
         public ICollection<string> AssociatedWallets { get; set; }
         public string AttributionSource { get; set; }
+        public AttributionSurvey AttributionSurvey { get; set; }
         public DateTimeOffset? CreatedAt { get; set; }
         public string Dob { get; set; }
         public string Email { get; set; }
@@ -13563,6 +14982,7 @@ namespace Spritz.GraphQL
         public ICollection<RewardTransaction> RewardsTransactions { get; set; }
         public string Sub { get; set; }
         public string Timezone { get; set; }
+        public bool? TwitterVerified { get; set; }
         public DateTimeOffset? UpdatedAt { get; set; }
     }
 
@@ -13584,6 +15004,13 @@ namespace Spritz.GraphQL
         public object UserId { get; set; }
     }
 
+    public class UserNotificationToken
+    {
+        public string Id { get; set; }
+        public string Token { get; set; }
+        public object UserId { get; set; }
+    }
+
     public class UtxoBalance
     {
         public string Address { get; set; }
@@ -13596,6 +15023,7 @@ namespace Spritz.GraphQL
         public string Address { get; set; }
         public decimal? Amount { get; set; }
         public decimal? AmountFiat { get; set; }
+        public decimal? AmountFiatAdjusted { get; set; }
         public DirectPayment DirectPayment { get; set; }
         public object Expiry { get; set; }
         public string Network { get; set; }
@@ -13638,6 +15066,7 @@ namespace Spritz.GraphQL
         public DateTimeOffset? CreatedAt { get; set; }
         public string Currency { get; set; }
         public AccountDataSync DataSync { get; set; }
+        public ICollection<PaymentDeliveryMethod> DeliveryMethods { get; set; }
         public string ExternalId { get; set; }
         public string Id { get; set; }
 #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -13649,9 +15078,13 @@ namespace Spritz.GraphQL
         public string OriginalName { get; set; }
         public PayableAccountOriginator? Originator { get; set; }
         public bool? Payable { get; set; }
+        public ICollection<PaymentAddress> PaymentAddresses { get; set; }
         public int? PaymentCount { get; set; }
+        public decimal? PaymentVolume { get; set; }
+        public string Provider { get; set; }
         public string RenderSecret { get; set; }
         public bool? TestPaymentAvailable { get; set; }
+        public ICollection<SimpleCardTransaction> Transactions { get; set; }
         public PayableAccountType? Type { get; set; }
         public User User { get; set; }
         public string UserId { get; set; }
@@ -13662,6 +15095,7 @@ namespace Spritz.GraphQL
     public class VirtualCardModule
     {
         public ICollection<AvailableVirtualCardType> AvailableCardTypes { get; set; }
+        public decimal? CardLimit { get; set; }
         public ModuleStatus? Status { get; set; }
     }
     #endregion

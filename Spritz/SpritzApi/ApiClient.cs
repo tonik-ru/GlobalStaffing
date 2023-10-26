@@ -107,6 +107,7 @@ namespace SpritzApiClient
             var builder = new QueryQueryBuilder()
                  .WithBankAccounts(new BankAccountQueryBuilder()
                      .WithAllScalarFields()
+                     .ExceptProvider()
                      .WithBankAccountDetails(new BankAccountDetailsQueryBuilder()
                          .WithUsBankAccountDetailsFragment(new UsBankAccountDetailsQueryBuilder()
                              .WithRoutingNumber()))
@@ -135,6 +136,7 @@ namespace SpritzApiClient
             var builder = new QueryQueryBuilder()
                  .WithBills(new BillQueryBuilder()
                      .WithAllScalarFields()
+                     .ExceptProvider()
                      .WithInstitution(new PayableAccountInstitutionQueryBuilder().WithAllScalarFields()));
 
             var query = builder.Build(Formatting.Indented);
@@ -195,7 +197,7 @@ namespace SpritzApiClient
         {
             var createMut = new MutationQueryBuilder()
                 .WithCreateUsBankAccount(
-                    new BankAccountQueryBuilder().WithAllScalarFields(),
+                    new BankAccountQueryBuilder().WithAllScalarFields().ExceptProvider(),
                     req);
 
             var r1 = await ExecuteMutation(createMut).ConfigureAwait(false);
@@ -206,7 +208,7 @@ namespace SpritzApiClient
         {
             var createPRMut = new MutationQueryBuilder()
                 .WithCreateDirectPayment(
-                    new DirectPaymentQueryBuilder().WithAllScalarFields(),
+                    new DirectPaymentQueryBuilder().WithAllScalarFields().ExceptProvider(),
                     new CreateDirectPaymentInput()
                     {
                         //Provider = AccountProvider.Checkbook,
@@ -243,10 +245,28 @@ namespace SpritzApiClient
         public async Task<ICollection<DirectPayment>> ListPaymentRequests()
         {
             var builder = new QueryQueryBuilder()
-                .WithDirectPayments(new DirectPaymentQueryBuilder().WithAllScalarFields());
+                .WithDirectPayments(new DirectPaymentQueryBuilder().WithAllScalarFields().ExceptProvider());
 
             var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
             return r1.Data.DirectPayments;
+        }
+
+        public async Task<decimal> EstimateTransaction(decimal amount)
+        {
+            var builder = new QueryQueryBuilder()
+                .WithTransactionPrice(amount);
+
+            var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
+            return r1.Data.TransactionPrice ?? 0;
+        }
+
+        public async Task<decimal> EstimateTransactionInput(decimal amount)
+        {
+            var builder = new QueryQueryBuilder()
+                .WithEstimateTransactionInput(amount);
+
+            var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
+            return r1.Data.EstimateTransactionInput ?? 0;
         }
     }
 }
