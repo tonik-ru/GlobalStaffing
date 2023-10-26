@@ -789,6 +789,7 @@ declare global {
 		addressID: number;
 		withdrawAppID: number;
 		destinationTransactionNote: String;
+		destinationWalletOriginID: number;
 	}
 
 	interface SaveProfileResult {

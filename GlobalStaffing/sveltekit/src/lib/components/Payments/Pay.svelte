@@ -200,6 +200,19 @@
 														/>
 													</div>
 												{/if}
+												{#if $NewProfile.type === eDestinationTypes.Wallet}
+													<div class="col-12">
+														<Label text="Destination Address Origin (optional)" className="m0" />
+														<!-- <span class="db lh-1 fs80 text-muted mb-2"></span> -->
+														<Dropdown
+															placeholder="Address Origin"
+															preselectItem
+															items={$PaymentsInterface.objects.destinationWalletOrigins}
+															itemsConstructor="text:Value,value:ID"
+															bind:selectedValue={$NewProfile.destinationWalletOriginID}
+														/>
+													</div>
+												{/if}
 											</div>
 										</SectionReveal>
 									{/if}

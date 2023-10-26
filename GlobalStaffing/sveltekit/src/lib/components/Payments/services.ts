@@ -58,7 +58,8 @@ class PaymentMethodsObjects {
 			exchangeTypes: [] as Array<iLookupItem>,
 			exchangeProviders: [] as Array<iLookupItem>,
 			directRoute: false
-		} satisfies tAvailableExchangeProvidersResult
+		} satisfies tAvailableExchangeProvidersResult,
+		destinationWalletOrigins: [] as iDataItem[]
 	};
 }
 
@@ -258,6 +259,7 @@ const newProfileMethod = {
 	accountingCompanySaleProxyID: 0,
 	preferredExchangeProviderAppID: 0,
 	preferredExchangeProviderType: 0,
+	destinationWalletOriginID: 0,
 	incomingWallet: '', // customer mapping (manual mapping from transactions, not used in wizard)
 	status: eStatus.NewAdded,
 	active: true, // will make profile active // 0 is deactivated
@@ -902,6 +904,8 @@ export class Payments {
 		_PaymentsInterface.ui.selectDestination = false;
 
 		_PaymentsInterface.ui.isSpritz = false;
+
+		await this.getDestinationWalletOrigins();
 
 		if (_PaymentsInterface.ui.ignoreRecipient) {
 			_PaymentsInterface.ui.newProfile = true;
@@ -2573,9 +2577,27 @@ export class Payments {
 		return success;
 	};
 
+	getDestinationWalletOrigins = async () => {
+		const _PaymentsInterface = get(PaymentsInterface);
+		if (_PaymentsInterface.objects.destinationWalletOrigins.length) return _PaymentsInterface.objects.destinationWalletOrigins;
+		const response = await fetch.POSTJSON('getDestinationWalletOrigins', {}, { cache: true, cacheMaxAgeSeconds: 60 * 30 });
+		let r = [];
+		if (response.ok) {
+			const res = await response.json();
+			r = res;
+		}
+
+		storeUpdate(PaymentsInterface, { 'objects.destinationWalletOrigins': r }, { replace: false });
+
+		return r;
+	};
+
 	addAnotherDestination = async () => {
 		const _PaymentsInterface = get(PaymentsInterface);
 		const _permissions = get(permissions);
+
+		await this.getDestinationWalletOrigins();
+
 		multiUpdateStore.store = PaymentsInterface;
 		multiUpdateStore.set = [
 			{ object: 'profile.data', value: undefined },

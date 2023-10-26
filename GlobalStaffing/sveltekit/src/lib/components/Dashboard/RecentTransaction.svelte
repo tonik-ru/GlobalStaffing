@@ -50,7 +50,7 @@
 					{/if}
 				</div>
 				<span class="fs90 t-4 lh-1">
-					{data.type == 9 ? data.name + ':' : data.name}
+					{data.type == 9 ? data.name + ':' + data.description : data.name}
 					<!-- {#if data.description}
 						{data.description}
 					{/if} -->
