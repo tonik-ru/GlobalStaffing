@@ -8409,6 +8409,7 @@ as
 	  ,'withdrawUserID' = a.wyreUserID 
 	  ,withdrawAppID
       ,[destinationWallet]
+	  ,destinationWalletOriginID
       ,p.[toCoinCode]
 	  ,p.destinationTransactionNote
       ,p.[createDate]
