@@ -2,10 +2,11 @@
     None = 0
     Other = 1
     Private_Wallet = 2
-    Coinbase = 3
-    Circle = 4
-    Kraken = 5
-    Binance = 6
-    OKEx = 7
-    Gemini = 8
+    Fiat_Bank = 3
+    Coinbase = 4
+    Circle = 5
+    Kraken = 6
+    Binance = 7
+    OKEx = 8
+    Gemini = 9
 End Enum

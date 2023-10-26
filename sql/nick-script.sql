@@ -8491,6 +8491,7 @@ ALTER proc [dbo].[spSaveProfile]
 @description nvarchar(255) = null,
 @withdrawAppID int = null,
 @destinationWallet nvarchar(600) = null,
+@destinationWalletOriginID int = null,
 @toCoinCode nvarchar(20) = null,
 @destinationTransactionNote nvarchar(200) = null,
 @createBy int = null,
@@ -8530,6 +8531,7 @@ as
 		   ,[description]
 		   ,[withdrawAppID]
            ,[destinationWallet]
+		   ,[destinationWalletOriginID]
            ,[toCoinCode]
 		   ,[destinationTransactionNote]
            ,[createDate]
@@ -8560,6 +8562,7 @@ as
 			@description,
 			@withdrawAppID,
 			@destinationWallet,
+			@destinationWalletOriginID,
 			@toCoinCode,
 			@destinationTransactionNote,
 			getdate(),
@@ -8604,6 +8607,7 @@ as
 			,[description] = isnull(@description,description)
 			,withdrawAppID = isnull(@withdrawAppID,withdrawAppID)
 	        ,[destinationWallet] = isnull(@destinationWallet,destinationWallet)
+			,[destinationWalletOriginID] = isnull(@destinationWalletOriginID,destinationWalletOriginID)
 			,[toCoinCode] = isnull(@toCoinCode,toCoinCode)
 			,[destinationTransactionNote] = isnull(@destinationTransactionNote,destinationTransactionNote)
 			,[updateDate] = getdate()
@@ -8635,6 +8639,7 @@ as
 
 select 'id' = id, convert(bigint,versionStamp) 'timeStamp'
 from [destinationProfile] where id = @id
+
 GO
 
 create or alter proc spSaveUserCustomerVisit

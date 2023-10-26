@@ -17,7 +17,7 @@ Public Class restProfiles
     Public Shared Function getDestinationWalletOrigins(Request As HttpRequestMessage) As HttpResponseMessage
         Dim res = [Enum].GetValues(GetType(eDestinationWalletOrigin)) _
             .Cast(Of eDestinationWalletOrigin) _
-            .Select(Function(x) New LookupItem With {.ID = CInt(x), .Value = $"{x.ToString}"}) _
+            .Select(Function(x) New LookupItem With {.ID = CInt(x), .Value = $"{x.ToString.Replace("_", " ")}"}) _
             .ToList()
         Return OK(Request, res)
     End Function
