@@ -512,10 +512,23 @@ Public Class restProfiles
     '    Return OK(request, output)
     'End Function
 
-    Private Shared Function CreateSpritzBankAccount(request As HttpRequestMessage, req As saveProfileInput) As HttpResponseMessage
-        Dim app = SessionBasket.GetAppById(req.data.id)
+    Private Shared Function CreateSpritzBankAccount(request As HttpRequestMessage, req As CreateBankAccountInput) As HttpResponseMessage
+        Dim app = SessionBasket.GetAppById(req.AppId)
 
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
+        Dim acc = apiClient.CreateUsBankAccount(New Spritz.GraphQL.UsBankAccountInput With
+        {
+            .AccountNumber = req.AccountNumber,
+            .Email = req.Email,
+            .Holder = req.Holder,
+            .Name = req.Name,
+            .SubType = req.SubType,
+            .RoutingNumber = req.RoutingNumber,
+            .OwnedByUser = req.OwnedByUser
+        }).GetAwaiter().GetResult()
+
+        'save acc.Id to p.toAddress
+        Return OK(request, {})
     End Function
 
 End Class
