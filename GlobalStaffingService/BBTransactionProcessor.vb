@@ -573,7 +573,13 @@ Public Class BBTransactionProcessor
         If Not String.IsNullOrEmpty(T.txIDBB) Then
             Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txIDBB), Nothing, bbCoin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
             If Status = eTransactionStatus.Complete Then
-                Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
+                Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Burn, GetRequestID(T))
+                If existingBBCoinBook.ConfirmStatus <> eTransactionStatus.Complete Then
+                    Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
+                Else
+                    ' let balance error will indicate we need to control refund manually
+                    Await PendingTransactionHandler.FakeRefund(T.id).ConfigureAwait(False)
+                End If
             ElseIf Status = eTransactionStatus.Processing Then
                 'TODO wait completion and then refund
             Else

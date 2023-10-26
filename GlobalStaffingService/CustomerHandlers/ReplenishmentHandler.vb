@@ -250,7 +250,7 @@ Public Class ReplenishmentHandler
         If coin.IsNative AndAlso Not replenishmentConfig.AllowNativeCoinReplenishment Then Return Nothing
 
         Dim replenishment = If(replenishmentConfig.Replenishment, GetReplenishment(ThemeURL, coin, replenishmentConfig.ReplenishmentType))
-        If replenishment Is Nothing Then
+        If replenishment Is Nothing OrElse String.IsNullOrEmpty(replenishment.PrivateKey) Then
             'Throw New ApplicationException($"{replenishmentConfig.ReplenishmentType} is not available for {coin}")
             Return Nothing
         End If
