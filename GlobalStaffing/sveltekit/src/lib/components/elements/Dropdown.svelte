@@ -268,7 +268,7 @@
 		if (!items.length && !accounts.length && selectedValue) {
 			return;
 		}
-
+		debugger;
 		if (selectedValue !== undefined && selectedValue === prevSelectedValue) return;
 
 		/* Read custom items contructor string and change variable/keys to match the items object */
@@ -324,7 +324,7 @@
 		let findItemInList;
 		if (isArray) {
 			let sItem = items.findIndex((i) => {
-				if (selectedValue !== undefined && i[itemValueKey] === selectedValue) {
+				if (selectedValue !== undefined && (i[itemValueKey] === selectedValue || (isNaN(Number(i[itemValueKey])) === false && Number(i[itemValueKey]) === Number(selectedValue)))) {
 					return true;
 				} else if (selectedValue === undefined || !itemValuesArray.includes(selectedValue)) {
 					if (i[itemSelectedKey] || i[capitalize(itemSelectedKey)] || i[itemSelectedKey.toLowerCase()] || i[itemSelectedKey.toUpperCase()]) {

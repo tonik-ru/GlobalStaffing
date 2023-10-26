@@ -1328,9 +1328,12 @@ export class Payments {
 
 			const response: Response = await fetch.POSTJSON('saveProfile', {
 				data: _NewProfile,
-				spritzInstitutionId: _SpritzApp.spritzConstructor.institutiontID,
-				spritzAccountNumber: _SpritzApp.spritzConstructor.toAddress
+				spritz: {
+					spritzInstitutionId: _SpritzApp.spritzConstructor.institutiontID,
+					spritzAccountNumber: _SpritzApp.spritzConstructor.toAddress
+				}
 			});
+
 			if (response.ok) {
 				let res: SaveProfileResult = (await response.json()) ?? ({} as SaveProfileResult);
 				_PaymentsInterface.profile.data = res.profile;
