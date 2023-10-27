@@ -846,6 +846,18 @@ Public Class restTransactions
         Dim fromAmount As Decimal
         Dim fiatAmount As Decimal
 
+        If Profile IsNot Nothing _
+            AndAlso (Profile.Type = eDestinationProfileType.SpritzBill OrElse Profile.Type = eDestinationProfileType.SpritzBank) _
+            AndAlso req.newFromAmount > 0 Then
+
+            If req.newFromAmount > req.amount Then
+                req.fees -= req.newFromAmount - req.amount
+            End If
+
+            req.amount = req.newFromAmount
+
+        End If
+
         If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
             fromAmount = req.amount
         Else
