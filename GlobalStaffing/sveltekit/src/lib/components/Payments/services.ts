@@ -589,6 +589,7 @@ export class Payments {
 						estimate = await this.estimateAmount();
 						if (!estimate) return;
 						if (!estimate.toAmount) return;
+						_PaymentsInterface.transactionInput.newFromAmount = estimate.newFromAmount;
 
 						const step3 = await this.PAY_process_step3(_PaymentsInterface, estimate, proceed);
 						_PaymentsInterface = step3._PaymentsInterface;
@@ -618,6 +619,8 @@ export class Payments {
 						await this.availableExchangeProviders(availableExchangeProvidersInput);
 						_PaymentsInterface = (await this.WITHDRAW_prepare_step3(_PaymentsInterface))._PaymentsInterface;
 						estimate = await this.estimateAmount(true);
+						_PaymentsInterface.transactionInput.newFromAmount = estimate.newFromAmount;
+
 						if (!estimate) return;
 						if (!estimate.toAmount) return;
 					} else if (activeStep == 4) {
