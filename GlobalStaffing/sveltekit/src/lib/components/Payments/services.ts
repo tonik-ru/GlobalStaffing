@@ -1465,7 +1465,8 @@ export class Payments {
 				multiUpdateStore.store = PaymentsInterface;
 				multiUpdateStore.set = [
 					{ object: 'objects.transactionSettings.transferEstimate', value: res },
-					{ object: 'transactionInput.fees', value: res.fromFees }
+					{ object: 'transactionInput.fees', value: res.fromFees },
+					{ object: 'transactionInput.newFromAmount', value: res.newFromAmount }
 				];
 				multiUpdateStore.update();
 			}
