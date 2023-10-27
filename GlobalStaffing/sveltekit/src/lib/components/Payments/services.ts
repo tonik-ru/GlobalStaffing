@@ -538,6 +538,7 @@ export class Payments {
 
 						_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
 						_PaymentsInterface.transactionInput.fees = estimate.fromFees;
+						_PaymentsInterface.transactionInput.newFromAmount = estimate.newFromAmount;
 
 						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
 							proceed = false;
