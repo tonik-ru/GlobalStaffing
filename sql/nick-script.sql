@@ -12262,7 +12262,7 @@ else if @reportType = 5 --online
 	group by a.address 
 GO
 
-CREATE or alter proc [dbo].[spGetReportNFTIncomeByPO] 
+CREATE or ALTER   proc [dbo].[spGetReportNFTIncomeByPO] 
 	@startDate datetime,
 	@endDate datetime,
 	@algorithm nvarchar(20),
@@ -12369,10 +12369,10 @@ begin
 					inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
 					inner join transactions tDist on tDist.id = incDist.transactionId and tDist.fromCoinCode = nn.coinCode 
 					inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1 --and tInc.fromCoinCode = nn.coinCode 
-					left join transactions tFwd on tFwd.customerID = tInc.customerID and tFwd.confirmstatus=2 and tFwd.type=9 and tFwd.fromGroupID = tInc.toGroupID and tFwd.fromCoinCode = tInc.fromCoinCode and tFwd.toCoinCode = 'USDC' and tFwd.createDate > tInc.createDate and  dateadd(day,1,tInc.createDate) > tFwd.createDate        
-				where tInc.createDate >= @dt
-					and tInc.createDate < dateadd(MONTH,1,@dt)
-					and tInc.confirmStatus = 2
+					inner join transactions tFwd on tFwd.customerID = tInc.customerID and tFwd.confirmstatus=2 and tFwd.type=9 and tFwd.fromGroupID = tInc.toGroupID and tFwd.fromCoinCode = tInc.fromCoinCode and tFwd.toCoinCode = 'USDC' and tFwd.createDate > tInc.createDate and  dateadd(day,1,tInc.createDate) > tFwd.createDate        
+				where tFwd.createDate >= @dt
+					and tFwd.createDate < dateadd(MONTH,1,@dt)
+					and tFwd.confirmStatus = 2
 					and tFwd.id is not null
 			
 			) as trans

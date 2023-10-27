@@ -122,11 +122,25 @@ Public Class restProfiles
                 withdrawApp = SessionBasket.Apps.Select("id = " & P.withdrawAppID)(0)
 
                 If P.type = eDestinationProfileType.SpritzBill Then
-                    If req.spritzInstitutionId <> "" Then
+                    If req.spritz.institutionId <> "" Then
                         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), withdrawApp("apiKey").ToString)
-                        Dim acc = apiClient.CreateBillAccount(req.spritzInstitutionId, req.spritzAccountNumber).GetAwaiter().GetResult()
+                        Dim acc = apiClient.CreateBillAccount(req.spritz.institutionId, req.spritz.accountNumber).GetAwaiter().GetResult()
                         P.toAddress = acc.Id
                     End If
+                ElseIf P.type = eDestinationProfileType.SpritzBank Then
+                    Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), withdrawApp("apiKey").ToString)
+                    Dim acc = apiClient.CreateUsBankAccount(New Spritz.GraphQL.UsBankAccountInput With
+                    {
+                        .AccountNumber = req.spritz.accountNumber,
+                        .Email = If(req.spritz.ownedByUser = False, SessionBasket.CurrentVisitor.User.Email, ""),
+                        .Holder = If(req.spritz.ownedByUser = False, req.spritz.holder, ""),
+                        .Name = If(req.spritz.ownedByUser = False, "ACH - ", "WITHDRAW - ") & Right(req.spritz.accountNumber, 4),
+                        .SubType = req.spritz.subType,
+                        .RoutingNumber = req.spritz.routingNumber,
+                        .OwnedByUser = req.spritz.ownedByUser
+                    }).GetAwaiter().GetResult()
+
+                    P.toAddress = acc.Id
                 Else
                     exchangeID = withdrawApp("exchangeID")
                 End If

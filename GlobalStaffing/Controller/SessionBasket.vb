@@ -3047,6 +3047,10 @@ Public Class SessionBasket
                         cardProvider = ExchangeService.CardProvider.BitPay
                     End If
                 End If
+            ElseIf Profile.Type = eDestinationProfileType.SpritzBill OrElse Profile.Type = eDestinationProfileType.SpritzBank Then
+                RequestRequired = True
+                taskDestination = ExchangeService.TaskDestination.Spritz
+                toAddress = "{IntegrationKey:'" + ConfigurationManager.AppSettings("SpritzIntegrationKey").ToString + "',ApiKey:'" + Profile.withdrawApiKey + "',AccountId:'" + Profile.toAddress + "'}"
             End If
             If Profile.toAddress.StartsWith("DebitCard:") Then
                 RequestRequired = True
