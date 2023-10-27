@@ -1660,6 +1660,10 @@ Public Class restTransactions
 
             output.exchangeProviderType = req.transaction.exchangeProviderType
             output.exchangeProviderAppID = req.transaction.exchangeProviderAppID
+            If Profile.Type = eDestinationProfileType.SpritzBill OrElse Profile.Type = eDestinationProfileType.SpritzBank Then
+                output.newFromAmount = fees.NewInputAmount
+            End If
+
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))

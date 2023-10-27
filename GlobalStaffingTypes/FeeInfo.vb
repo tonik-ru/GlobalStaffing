@@ -15,6 +15,8 @@ Public Class FeeInfo
     Public Property Choosen As Boolean
     Public Property FeeDetails As SortedDictionary(Of String, Decimal)
 
+    Public Property NewInputAmount As Decimal
+
     Public Function CompareTo(obj As Object) As Integer Implements IComparable.CompareTo
         Return CompareTo(DirectCast(obj, FeeInfo))
     End Function

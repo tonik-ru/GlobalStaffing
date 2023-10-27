@@ -3380,6 +3380,7 @@ Public Class SessionBasket
                         out.ReceivingFee = 0
                     End If
                 End If
+                out.NewInputAmount = res.InputAmount
                 out.Network = res.Network
                 out.Type = feetype
 

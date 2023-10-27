@@ -12285,6 +12285,11 @@ from customerNFT n inner join customerAppNft appN on n.id = appN.nftID
 	inner join @algo as al on al.type = a.algorithm
 where appN.customerID = @clientCustomerID
 and n.harvestData is not null
+and (
+		(al.type = 'Scrypt' and appD.bankName in ('LTC','DOGE'))
+		or (al.type = 'SHA-256' and appD.bankName in ('BTC'))
+		or (al.type = 'Etchash' and appD.bankName in ('ETC','ZIL'))
+	)
 group by n.id, appD.bankName 
 
 
@@ -12412,10 +12417,12 @@ begin
 		@kwUsed * (outputUsed / @maxOutputUsed)
 	from @prep 
 	where outputUsed > 0
+	and purchaseDate <= dateadd(MONTH,1,@dt)
+
 
 	select @dt = DATEADD(MONTH,1,@dt)  
 end
 
 select * from @output order by dt, purchasePO 
-drop table #workers 
+drop table #workers
 GO
