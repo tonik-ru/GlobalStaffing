@@ -20,7 +20,7 @@
     Public Property allowedSlippage As Decimal
     Public Property fees As Decimal
     Public Property feeType As eFeeType
-    Public Property newInputAmount As Decimal
+    Public Property newFromAmount As Decimal
 
     Public Property receipt As List(Of InvoiceV2Item)
     Public Property wireNote As String
