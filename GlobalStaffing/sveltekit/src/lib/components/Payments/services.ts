@@ -157,7 +157,8 @@ class PaymentMethods extends PaymentMethodsObjects {
 		frequency: undefined,
 		executeDate: undefined,
 		exchangeProviderType: 0,
-		exchangeProviderAppID: 0
+		exchangeProviderAppID: 0,
+		newFromAmount: 0
 	};
 
 	recipient = {
@@ -339,12 +340,13 @@ export class Payments {
 		// _PaymentsInterface.transactionInput.amount = "";
 		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: _PaymentsInterface.transactionInput });
 		if (response.ok) {
-			const res = await response.json();
+			const res: tEstimateTransactionResult = await response.json();
 			const decimals = res && res['CoinCurrency'] && res['CoinCurrency']['decimals'] ? res['CoinCurrency']['decimals'] : 2;
 			const maxInWallet = res['maxCoinCurrency'];
 			const prefilled = Number((maxInWallet * prefill) / 100);
 
 			_PaymentsInterface.transactionInput.amount = round(prefilled, decimals);
+			_PaymentsInterface.transactionInput.newFromAmount = res.newFromAmount;
 
 			updateStore.store = PaymentsInterface;
 			updateStore.object = 'transactionInput';
@@ -1259,7 +1261,7 @@ export class Payments {
 				_PaymentsInterface.profile.data = matchedProfile;
 			}
 
-			_PaymentsInterface.ui.enableModifyDirection = false;
+			_PaymentsInterface.ui.enableModifyDirection = true;
 			_PaymentsInterface.transactionInput.direction = 2; // RECEIVING AMOUNT
 
 			await this.wizardPayAccountsSetup(_PaymentsInterface);
@@ -1329,8 +1331,8 @@ export class Payments {
 			const response: Response = await fetch.POSTJSON('saveProfile', {
 				data: _NewProfile,
 				spritz: {
-					spritzInstitutionId: _SpritzApp.spritzConstructor.institutiontID,
-					spritzAccountNumber: _SpritzApp.spritzConstructor.toAddress
+					institutionId: _SpritzApp.spritzConstructor.institutiontID,
+					accountNumber: _SpritzApp.spritzConstructor.toAddress
 				}
 			});
 

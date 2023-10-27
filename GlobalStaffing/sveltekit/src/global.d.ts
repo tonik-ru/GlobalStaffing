@@ -1620,6 +1620,15 @@ declare global {
 		percentOfTotal?: number;
 	}
 
+	interface iCreateTransactionResult {
+		auth: iUserAuthenticationResult;
+		errors: iDataItem[];
+		transactionID: number;
+		profile: iProfileViewFull;
+		sourcewallet: string;
+		blockchain: string;
+	}
+
 	interface iCreateTransactionPayload {
 		allowedSlippage: number | undefined;
 		authentication_atempt: number;
@@ -1654,6 +1663,7 @@ declare global {
 		executeDate: Date | undefined;
 		exchangeProviderType: number;
 		exchangeProviderAppID: number;
+		newFromAmount: number;
 	}
 
 	interface iSaveAppResult {

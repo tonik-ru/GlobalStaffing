@@ -121,6 +121,7 @@ declare global {
 		gasThreshold: number;
 		exchangeProviderType: eExchangeProviderType;
 		exchangeProviderAppID: number;
+		newFromAmount: number;
 	};
 
 	type tCreateTransactionPayload = {
