@@ -118,6 +118,9 @@ Public Class InvoiceBase
             If item.startDate > DateTime.MinValue Then params.Add(New SqlParameter("@startDate", item.startDate))
             If item.endDate > DateTime.MinValue Then params.Add(New SqlParameter("@endDate", item.endDate))
             If item.indexValue <> 0 Then params.Add(New SqlParameter("@indexValue", item.indexValue))
+            If item.indexValue2 <> 0 Then params.Add(New SqlParameter("@indexValue2", item.indexValue2))
+            If item.indexValue3 <> 0 Then params.Add(New SqlParameter("@indexValue3", item.indexValue3))
+            If item.indexValue4 <> 0 Then params.Add(New SqlParameter("@indexValue4", item.indexValue4))
 
             DT = Await DB.ExecuteDTAsync(CN, "spSaveInvoiceLine", params.ToArray).ConfigureAwait(False)
             item.ID = DT.Rows(0).Item("id")

@@ -25,6 +25,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('payoutInvoiceItem') and name='startDate')
 	ALTER TABLE payoutInvoiceItem ADD startDate datetime null, endDate datetime null, indexValue int null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('payoutInvoiceItem') and name='indexValue2')
+	ALTER TABLE payoutInvoiceItem ADD indexValue2 decimal(20,4) null,indexValue3 decimal(20,4) null,indexValue4 decimal(20,4) null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='inactiveDate')
 	alter table customer add inactiveDate datetime null
 GO
@@ -9739,7 +9742,10 @@ ALTER proc [dbo].[spSaveInvoiceLine]
 @groupName nvarchar(100) = null,
 @startDate datetime = null, 
 @endDate datetime = null, 
-@indexValue decimal(9,2) = null
+@indexValue decimal(9,2) = null,
+@indexValue2 decimal(20,4) = null,
+@indexValue3 decimal(20,4) = null,
+@indexValue4 decimal(20,4) = null
 as
 
 if @invoiceID < 0
@@ -9755,7 +9761,10 @@ begin
 		groupName,
 		startDate,
 		endDate,
-		indexValue)
+		indexValue,
+		indexValue2,
+		indexValue3,
+		indexValue4)
 	select @invoiceID,
 		@description,
 		@qty,
@@ -9764,7 +9773,10 @@ begin
 		@groupName,
 		@startDate,
 		@endDate,
-		@indexValue
+		@indexValue,
+		@indexValue2,
+		@indexValue3,
+		@indexValue4
 		
 	select id = SCOPE_IDENTITY() 
 end
@@ -12331,7 +12343,8 @@ declare @output table (
 	hosting money,
 	maxOutputTH decimal (20,4),
 	usedOutputTH decimal(20,4),
-	kWUsed decimal(20,2))
+	kWUsed decimal(20,2),
+	incomeNotMapped money)
 
 declare @dt datetime = cast( cast(month(@startDate) as varchar(20)) + '/1/' + cast(year(@startDate) as varchar(20)) as date)
 
@@ -12339,7 +12352,7 @@ declare @dt datetime = cast( cast(month(@startDate) as varchar(20)) + '/1/' + ca
 while @dt <= @endDate 
 begin
 
-	declare @invoiced numeric(9,2) = null, @received numeric(9,2) = null, @maxOutput decimal(20,4), @maxOutputUsed decimal(20,4), @kwUsed decimal(20,2)
+	declare @invoiced numeric(9,2) = null, @received numeric(9,2) = null, @maxOutput decimal(20,4), @maxOutputUsed decimal(20,4), @kwUsed decimal(20,2), @receivedNotMapped numeric(9,2) = null
 	
 	select @maxOutput = sum(outputMax), @maxOutputUsed = sum(outputUsed) from @prep where purchaseDate <= dateadd(MONTH,1,@dt)
 
@@ -12383,8 +12396,7 @@ begin
 			) as trans
 		)
 
-	if isnull(@received,0) = 0
-		select @received =
+	select @receivedNotMapped =
 		(
 		select distinct sum(isnull(toAmountFiat,0))  --not forwarded
 		from 
@@ -12414,10 +12426,18 @@ begin
 		(@received * (outputUsed / @maxOutputUsed)) - (@invoiced * (outputUsed / @maxOutputUsed)),
 		outputMax,
 		outputUsed,
-		@kwUsed * (outputUsed / @maxOutputUsed)
+		@kwUsed * (outputUsed / @maxOutputUsed),
+		null
 	from @prep 
 	where outputUsed > 0
 	and purchaseDate <= dateadd(MONTH,1,@dt)
+
+	declare @po nvarchar(100) 
+	select top 1 @po = purchasePO from @output where dt = @dt 
+	update @output set
+		incomeNotMapped = @receivedNotMapped
+	where dt = @dt and purchasePO = @po 
+	
 
 
 	select @dt = DATEADD(MONTH,1,@dt)  

@@ -279,7 +279,10 @@ Public Class NftFeeHandler
                                                        .flatHarvestDriven = X.flatHarvestDriven,
                                                        .units = 1,
                                                        .valueF = Math.Ceiling(cost * kwUsed * 10000D) / 10000D,
-                                                       .indexValue = kwUsed}
+                                                       .indexValue = kwUsed,
+                                                       .indexValue2 = hashrateTH,
+                                                       .indexValue3 = allWatts,
+                                                       .indexValue4 = allTH}
                                                     output.Add(D)
 
                                                     If cooling > 0 Then
@@ -364,7 +367,10 @@ Public Class NftFeeHandler
                                                                         .GroupName = x.groupName,
                                                                         .startDate = CDate(x.dt.ToShortDateString).AddHours(x.hr),
                                                                         .endDate = CDate(x.dt.ToShortDateString).AddHours(x.hr + 1).AddSeconds(-1),
-                                                                        .indexValue = x.indexValue
+                                                                        .indexValue = x.indexValue,
+                                                                        .indexValue2 = x.indexValue2,
+                                                                        .indexValue3 = x.indexValue3,
+                                                                        .indexValue4 = x.indexValue4
                                                                     }
                                                                    End Function).ToList
                                 Await PrivateInvoice.SaveAsync(CN, customerID, 1, 0).ConfigureAwait(False)
