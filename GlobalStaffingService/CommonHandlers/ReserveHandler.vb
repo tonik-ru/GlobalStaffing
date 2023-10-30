@@ -202,7 +202,7 @@ Public Class ReserveHandler
             Logger.Info("ReserveHandler.ProcessConsolidationImpV2", "All consolidation rules processed", instanceId)
         Next
 
-        transferReq = FilterNotMaturedTransferRequests(transferReq)
+        transferReq = Await FilterNotMaturedTransferRequests(transferReq)
         For Each tr In transferReq
             Await ProcessTransferRequest(tr).ConfigureAwait(False)
         Next
@@ -477,12 +477,15 @@ Public Class ReserveHandler
 
     'we take only transfers that survived for requestMaturitySeconds seconds
     'if currently we do not need to transfer anything, remove from previousTransferRequests
-    Private Function FilterNotMaturedTransferRequests(trs As List(Of WalletTransferRequest)) As List(Of WalletTransferRequest)
+    Private Async Function FilterNotMaturedTransferRequests(trs As List(Of WalletTransferRequest)) As Task(Of List(Of WalletTransferRequest))
         Dim res = New List(Of WalletTransferRequest)()
         Dim bad = New List(Of WalletTransferRequest)()
 
         For Each tr In previousTransferRequests
-            If Not trs.Any(Function(x) x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID) Then
+            If Not trs.Any(Function(x) ((x.FromWallet.ID = tr.FromWallet.ID) OrElse
+                    (tr.FromWallet.Preferred > 0 AndAlso x.FromWallet.Preferred > 0)) AndAlso
+                    (x.ToWallet.ID = tr.ToWallet.ID OrElse
+                    (tr.ToWallet.Preferred > 0 AndAlso x.ToWallet.Preferred > 0))) Then
                 bad.Add(tr)
                 Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer not needed any more {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}", instanceId)
             End If
@@ -497,14 +500,20 @@ Public Class ReserveHandler
             End If
 
             Dim maturitySeconds = GetRequestMaturitySeconds(tr.Network)
+            Dim isTr1ToMaster = Await ReservePoolMgr.IsPreferredReserveWalletAddress(tr.ToWallet.address)
+            Dim isTr1FromMaster = Await ReservePoolMgr.IsPreferredReserveWalletAddress(tr.FromWallet.address)
 
-            Dim isReady = previousTransferRequests.Any(Function(x) (x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID AndAlso x.AmountCoin >= tr.AmountCoin AndAlso x.Dt.AddSeconds(maturitySeconds) < DateTime.Now) _
+            Dim isReady = previousTransferRequests.Any(Function(x) ((x.FromWallet.ID = tr.FromWallet.ID OrElse (x.FromWallet.Preferred > 0 AndAlso tr.FromWallet.Preferred > 0)) AndAlso
+                                                           (x.ToWallet.ID = tr.ToWallet.ID OrElse (x.ToWallet.Preferred > 0 AndAlso tr.ToWallet.Preferred > 0)) AndAlso
+                                                           x.AmountCoin >= tr.AmountCoin AndAlso x.Dt.AddSeconds(maturitySeconds) < DateTime.Now) _
                                                            OrElse finishedReserveConversionTasks.Any(Function(y) y.WalletId = tr.FromWallet.ID))
             If isReady Then
                 res.Add(tr)
             Else
                 'find biggest transfer request
-                Dim bestTR = previousTransferRequests.Where(Function(x) x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID AndAlso x.Dt.AddSeconds(maturitySeconds) < DateTime.Now) _
+                Dim bestTR = previousTransferRequests.Where(Function(x) (x.FromWallet.ID = tr.FromWallet.ID OrElse (x.FromWallet.Preferred > 0 AndAlso tr.FromWallet.Preferred > 0)) AndAlso
+                                                                (x.ToWallet.ID = tr.ToWallet.ID OrElse (x.ToWallet.Preferred > 0 AndAlso tr.ToWallet.Preferred > 0)) AndAlso
+                                                                x.Dt.AddSeconds(maturitySeconds) < DateTime.Now) _
                     .OrderByDescending(Function(x) x.AmountCoin) _
                     .FirstOrDefault()
                 If bestTR IsNot Nothing AndAlso tr.SendFullAmount = False Then
