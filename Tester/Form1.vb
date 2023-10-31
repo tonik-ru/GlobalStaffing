@@ -1442,13 +1442,24 @@ END CATCH
     End Sub
 
     Private Sub btnSetExchangeTaskState_Click(sender As Object, e As EventArgs) Handles btnSetExchangeTaskState.Click
+        Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
+        System.Net.ServicePointManager.ServerCertificateValidationCallback = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors)
+                                                                                 If certificate.Issuer = "CN=TokensExchange.Service" Then Return True
+                                                                                 If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
+                                                                                 Return False
+
+                                                                             End Function
         Dim frm = New frmSetExchangeTaskState()
         If frm.ShowDialog() = DialogResult.OK Then
             Dim client As New ExchangeService.TokensExchangeServiceClient()
             Dim req As New ExchangeService.SetExchangeTaskStatusRequest
             req.ExchangeTaskId = frm.TaskID
             req.Status = frm.NewState
-            client.SetExchangeTaskStatus(req)
+            Try
+                client.SetExchangeTaskStatus(req)
+            Catch ex As Exception
+                ex.ToString()
+            End Try
         End If
 
     End Sub
