@@ -2674,6 +2674,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Bitrefill = 2
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Spritz = 3
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -9606,6 +9609,69 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="SetExchangeTaskStatusRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class SetExchangeTaskStatusRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeTaskIdField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private StatusField As ExchangeService.ExchangeTaskState
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeTaskId() As Integer
+            Get
+                Return Me.ExchangeTaskIdField
+            End Get
+            Set
+                If (Me.ExchangeTaskIdField.Equals(value) <> true) Then
+                    Me.ExchangeTaskIdField = value
+                    Me.RaisePropertyChanged("ExchangeTaskId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Status() As ExchangeService.ExchangeTaskState
+            Get
+                Return Me.StatusField
+            End Get
+            Set
+                If (Me.StatusField.Equals(value) <> true) Then
+                    Me.StatusField = value
+                    Me.RaisePropertyChanged("Status")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -9857,6 +9923,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/WithdrawFundsV2", ReplyAction:="http://tempuri.org/ITokensExchangeService/WithdrawFundsV2Response")>  _
         Function WithdrawFundsV2Async(ByVal req As ExchangeService.WithdrawFundsV2Request) As System.Threading.Tasks.Task(Of ExchangeService.WithdrawFundsV2Result)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskStatus", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskStatusResponse")>  _
+        Sub SetExchangeTaskStatus(ByVal req As ExchangeService.SetExchangeTaskStatusRequest)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskStatus", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskStatusResponse")>  _
+        Function SetExchangeTaskStatusAsync(ByVal req As ExchangeService.SetExchangeTaskStatusRequest) As System.Threading.Tasks.Task
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -10216,6 +10288,14 @@ Namespace ExchangeService
         
         Public Function WithdrawFundsV2Async(ByVal req As ExchangeService.WithdrawFundsV2Request) As System.Threading.Tasks.Task(Of ExchangeService.WithdrawFundsV2Result) Implements ExchangeService.ITokensExchangeService.WithdrawFundsV2Async
             Return MyBase.Channel.WithdrawFundsV2Async(req)
+        End Function
+        
+        Public Sub SetExchangeTaskStatus(ByVal req As ExchangeService.SetExchangeTaskStatusRequest) Implements ExchangeService.ITokensExchangeService.SetExchangeTaskStatus
+            MyBase.Channel.SetExchangeTaskStatus(req)
+        End Sub
+        
+        Public Function SetExchangeTaskStatusAsync(ByVal req As ExchangeService.SetExchangeTaskStatusRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetExchangeTaskStatusAsync
+            Return MyBase.Channel.SetExchangeTaskStatusAsync(req)
         End Function
     End Class
 End Namespace

@@ -280,6 +280,12 @@
   <wsdl:message name="ITokensExchangeService_WithdrawFundsV2_OutputMessage">
     <wsdl:part name="parameters" element="tns:WithdrawFundsV2Response" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_SetExchangeTaskStatus_InputMessage">
+    <wsdl:part name="parameters" element="tns:SetExchangeTaskStatus" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_SetExchangeTaskStatus_OutputMessage">
+    <wsdl:part name="parameters" element="tns:SetExchangeTaskStatusResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -444,6 +450,10 @@
     <wsdl:operation name="WithdrawFundsV2">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/WithdrawFundsV2" message="tns:ITokensExchangeService_WithdrawFundsV2_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/WithdrawFundsV2Response" message="tns:ITokensExchangeService_WithdrawFundsV2_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="SetExchangeTaskStatus">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskStatus" message="tns:ITokensExchangeService_SetExchangeTaskStatus_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskStatusResponse" message="tns:ITokensExchangeService_SetExchangeTaskStatus_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -811,6 +821,15 @@
     </wsdl:operation>
     <wsdl:operation name="WithdrawFundsV2">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/WithdrawFundsV2" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SetExchangeTaskStatus">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/SetExchangeTaskStatus" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

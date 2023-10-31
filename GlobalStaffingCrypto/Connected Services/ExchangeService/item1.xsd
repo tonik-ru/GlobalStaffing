@@ -364,6 +364,7 @@
       <xs:enumeration value="None" />
       <xs:enumeration value="BitPay" />
       <xs:enumeration value="Bitrefill" />
+      <xs:enumeration value="Spritz" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="CardProvider" nillable="true" type="tns:CardProvider" />
@@ -1396,4 +1397,11 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="WithdrawFundsV2Result" nillable="true" type="tns:WithdrawFundsV2Result" />
+  <xs:complexType name="SetExchangeTaskStatusRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+      <xs:element minOccurs="0" name="Status" type="tns:ExchangeTaskState" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="SetExchangeTaskStatusRequest" nillable="true" type="tns:SetExchangeTaskStatusRequest" />
 </xs:schema>
