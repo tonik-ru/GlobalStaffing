@@ -9923,7 +9923,10 @@ begin
 		'pid' = isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
 		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		'catID' = isnull(cat.id,case when grT.id is not null then -1 else -2 end),
-		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),  
+		'cat' = case when wp.id is not null and t.type != 10 then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
+					when grF.id is not null then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
+					else isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end) 
+				end,  
 		'expense' = case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
 	from transactions t 
 		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
@@ -9949,8 +9952,11 @@ begin
 		isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
 		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		isnull(cat.id,case when grT.id is not null then -1 else -2 end),
-		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
-		case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
+		case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end,
+		case when wp.id is not null and t.type != 10 then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
+					when grF.id is not null then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
+					else isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end) 
+				end
 end
 else if @breakdown = 1 --monthly
 begin
@@ -10043,7 +10049,10 @@ begin
 		'pid' = isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
 		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		'catID' = isnull(cat.id,case when grT.id is not null then -1 else -2 end),
-		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),  
+		'cat' = case when wp.id is not null and t.type != 10 then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
+					when grF.id is not null then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
+					else isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end) 
+				end,  
 		'expense' = case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
 	from transactions t 
 		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
@@ -10069,8 +10078,11 @@ begin
 		isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
 		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		isnull(cat.id,case when grT.id is not null then -1 else -2 end),
-		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
-		case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
+		case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end,
+		case when wp.id is not null and t.type != 10 then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
+					when grF.id is not null then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
+					else isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end) 
+				end
 end
 else if @breakdown = 2 --quaterly
 begin
@@ -10163,7 +10175,10 @@ begin
 		'pid' = isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
 		'aID' = isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		'catID' = isnull(cat.id,case when grT.id is not null then -1 else -2 end),
-		'cat' = isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),  
+		'cat' = case when wp.id is not null and t.type != 10 then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
+					when grF.id is not null then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
+					else isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end) 
+				end,  
 		'expense' = case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
 	from transactions t 
 		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
@@ -10189,8 +10204,11 @@ begin
 		isnull(case when t.type in (2,3,10) then 0 else p.id end,0),
 		isnull(case when cat.name is null then 0 when t.type in (2,3,10) then 0 else a.id end,0),
 		isnull(cat.id,case when grT.id is not null then -1 else -2 end),
-		isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end),
-		case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
+		case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end,
+		case when wp.id is not null and t.type != 10 then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
+					when grF.id is not null then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
+					else isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end) 
+				end
 end
 else if @breakdown = 100 -- no breakdown output flat data
 begin
@@ -12422,8 +12440,8 @@ begin
 		@dt,
 		purchasePO,
 		@received * (outputUsed / @maxOutputUsed) ,
-		@invoiced * (outputUsed / @maxOutputUsed) ,
 		(@received * (outputUsed / @maxOutputUsed)) - (@invoiced * (outputUsed / @maxOutputUsed)),
+		@invoiced * (outputUsed / @maxOutputUsed) ,
 		outputMax,
 		outputUsed,
 		@kwUsed * (outputUsed / @maxOutputUsed),
