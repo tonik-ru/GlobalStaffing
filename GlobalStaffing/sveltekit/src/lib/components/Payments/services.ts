@@ -2,8 +2,8 @@ import { eDestinationTypes, eProfileSegments, eStatus, eNetworkProvider, eAccoun
 import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accounts, accountsIncludingSub, publicTokens, accountLocale, storeUpdate, accountInformation } from '$lib/services/utilities/stores';
-import { loadScript, isSafe, removeItemFromArray, windowOpen } from '$lib/services/utilities/general';
+import { MultiUpdateStore, UpdateStore, accountsIncludingSub, publicTokens, accountLocale, storeUpdate } from '$lib/services/utilities/stores';
+import { isSafe, removeItemFromArray, windowOpen } from '$lib/services/utilities/general';
 import { FormatString, round } from '$lib/services/utilities/format';
 import { Validate } from '$lib/services/utilities/validate';
 import { Accounts, getApps } from '../Accounts/services';
@@ -444,7 +444,7 @@ export class Payments {
 			_PaymentsInterface = get(PaymentsInterface);
 			savePaymentsInterfaceStore = true;
 		}
-
+		debugger;
 		if (
 			!_PaymentsInterface.ui.ignoreRecipient &&
 			(_PaymentsInterface.ui.editProfile || _PaymentsInterface.ui.newProfile || _PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient || _PaymentsInterface.ui.editRecipientBank)
@@ -456,9 +456,9 @@ export class Payments {
 			}
 		} else if (_PaymentsInterface.ui.wizardType == 0 && _PaymentsInterface.ui.wizardStep == 3) {
 			_PaymentsInterface.ui.wizardActionText = 'Transfer Now';
-		} else if (_PaymentsInterface.ui.wizardType == 1 && _PaymentsInterface.ui.wizardStep == 4) {
+		} else if (_PaymentsInterface.ui.wizardType == 1 && _PaymentsInterface.ui.wizardStep == 4 && !_PaymentsInterface.ui.transactionSuccess) {
 			_PaymentsInterface.ui.wizardActionText = 'Pay Now';
-		} else if (_PaymentsInterface.ui.wizardStep == 4) {
+		} else if (_PaymentsInterface.ui.wizardStep == 4 && !_PaymentsInterface.ui.transactionSuccess) {
 			_PaymentsInterface.ui.wizardActionText = 'Continue';
 		} else if (_PaymentsInterface.ui.transactionSuccess) {
 			_PaymentsInterface.ui.wizardActionText = 'New Transaction';
@@ -619,10 +619,9 @@ export class Payments {
 						await this.availableExchangeProviders(availableExchangeProvidersInput);
 						_PaymentsInterface = (await this.WITHDRAW_prepare_step3(_PaymentsInterface))._PaymentsInterface;
 						estimate = await this.estimateAmount(true);
-						_PaymentsInterface.transactionInput.newFromAmount = estimate.newFromAmount;
-
 						if (!estimate) return;
 						if (!estimate.toAmount) return;
+						_PaymentsInterface.transactionInput.newFromAmount = estimate.newFromAmount;
 					} else if (activeStep == 4) {
 						const step4 = await this.PAY_process_step4(_PaymentsInterface, estimate, proceed);
 						_PaymentsInterface = step4._PaymentsInterface;
@@ -1466,11 +1465,13 @@ export class Payments {
 		if (response.ok) {
 			res = await response.json();
 			if (updateStore) {
+				_PaymentsInterface.transactionInput.fees = res.fromFees;
+				_PaymentsInterface.transactionInput.newFromAmount = res.newFromAmount;
+
 				multiUpdateStore.store = PaymentsInterface;
 				multiUpdateStore.set = [
 					{ object: 'objects.transactionSettings.transferEstimate', value: res },
-					{ object: 'transactionInput.fees', value: res.fromFees },
-					{ object: 'transactionInput.newFromAmount', value: res.newFromAmount }
+					{ object: 'transactionInput', value: _PaymentsInterface.transactionInput }
 				];
 				multiUpdateStore.update();
 			}
@@ -1517,7 +1518,6 @@ export class Payments {
 				success = true;
 				_ui.transactionSuccess = true;
 				_ui.wizardCloseText = 'Close';
-
 				_ui.accountsNeedsReloading = true;
 
 				if (this.isInvoice) {
@@ -1582,6 +1582,10 @@ export class Payments {
 				multiUpdateStore.update();
 			}
 		}
+
+		const _PaymentsInterface_afterUpdate = get(PaymentsInterface);
+		this.wizardHandleWording(_PaymentsInterface_afterUpdate);
+
 		return success;
 	};
 

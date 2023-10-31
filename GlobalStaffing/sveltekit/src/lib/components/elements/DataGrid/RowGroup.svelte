@@ -11,6 +11,7 @@
 	export let indentLevel: number = 0;
 	export let toggle: boolean = false;
 	export let hideCellsOnToggle: boolean = false;
+	export let borderless: boolean = false;
 
 	let ref;
 	let toggled = false;
@@ -31,27 +32,28 @@
 	on:click={toggle ? handleToggle : undefined}
 	style={`height:${height}px;`}
 	class:active={toggled}
+	class:borderless
 	class:c-p={toggle}
 	class:hideCellsOnToggle
 >
 	{#if cellCount <= 1 && !$$slots.cells}
-		<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c p-a g-c ns" class:p-s={pin} class:l-l={pin} style={height !== false && height ? `height:${height}px;` : ''}>
-			<div class="d-flex gap-1 ai-c">
+		<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c p-a g-c ns flex-1 jc-between" class:p-s={pin} class:l-l={pin} style={height !== false && height ? `height:${height}px;` : ''}>
+			<div class="d-flex gap-1 ai-c flex-1 jc-between">
+				{name}
 				{#if toggle}
 					<SvgIcon icon="arrow-down" className="transform-animate {toggled ? 'r180' : ''}" size={12} />
 				{/if}
-				{name}
 			</div>
 		</div>
 	{:else if $$slots.cells}
 		{#if toggle}
 			<div class="g-c bg-white" class:p-s={pin} class:l-l={pin}>
-				<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c ns">
-					<div class="d-flex gap-1 ai-s">
+				<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c ns flex-1 jc-between">
+					<div class="d-flex gap-1 ai-s flex-1 jc-between">
+						{name}
 						{#if toggle}
 							<SvgIcon icon="arrow-down" className="mt-1 transform-animate {toggled ? 'r180' : ''}" size={12} />
 						{/if}
-						{name}
 					</div>
 				</div>
 			</div>
@@ -62,12 +64,12 @@
 		{#each Array.from(Array(cellCount).keys()) as e, i}
 			{#if i === 0}
 				<div class="g-c" class:p-s={pin} class:l-l={pin}>
-					<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c ns">
-						<div class="d-flex gap-1 ai-c">
+					<div class="bb_rowGroup_preinner align-vm ai-c flex-1 jc-between d-flex ns">
+						<div class="d-flex gap-1 ai-c flex-1 jc-between">
+							{name}
 							{#if toggle}
 								<SvgIcon icon="arrow-down" className="transform-animate {toggled ? 'r180' : ''}" size={12} />
 							{/if}
-							{name}
 						</div>
 					</div>
 				</div>
