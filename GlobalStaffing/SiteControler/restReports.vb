@@ -4,6 +4,7 @@ Imports System.Linq.Expressions
 Imports System.Net.Http
 Imports System.ServiceModel.Configuration
 Imports System.Windows.Controls
+Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml
 Imports OfficeOpenXml.Table.PivotTable
 Imports Twilio.Rest
@@ -1204,17 +1205,13 @@ Public Class restReports
                 Dim R = DS.Tables("Expense").Select("cat = '" & cat.Replace("'", "''") & "'")(0)
 
                 Dim catText As String
-                If R("pid") > 0 AndAlso R("aid") > 0 Then
-                    catText = R("cat") '"<a data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & cat & "</a>"
-                ElseIf R("aid") > 0 Then
-                    catText = R("cat") '"<a data-aid='" & R("aid") & "'>" & cat & "</a>"
-                ElseIf R("pid") > 0 Then
-                    catText = R("cat") '"<a data-pid='" & R("pid") & "'>" & cat & "</a>"
-                Else
+                If R("catID") > 0 OrElse R("cat").ToString.StartsWith("_") Then
                     catText = R("cat")
+                Else
+                    catText = ""
                 End If
 
-                Dim row As New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                Dim row As New ExportRowEx With {.Category = catText, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
                 output.expenseRows.Add(row)
                 row.dataID1 = R("pid")
                 row.dataID2 = R("aid")
@@ -1262,7 +1259,7 @@ Public Class restReports
                 'vendorList.Sort()
                 Dim row2 As ExportRowEx
                 For Each vRaw In vendorList
-                    row2 = New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue)}
+                    row2 = New ExportRowEx With {.Category = catText, .Values = New List(Of ExportValue)}
                     Dim parts = Split(vRaw, "||")
                     Dim pID = parts(0)
                     Dim pName = parts(1)
@@ -1292,17 +1289,19 @@ Public Class restReports
                     Next
                 Next
 
-                row2 = New ExportRowEx With {.Category = cat, .Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
-                row.Rows.Add(row2)
-                'output.expenseRows.Add(row2)
-                row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat})
-                For Each c In output.columns
-                    If c.Name <> "Total" AndAlso c.Name <> "Name" Then
-                        row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & cat)})
-                    ElseIf c.Name = "Total" Then
-                        row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
-                    End If
-                Next
+                If catText <> "" Then
+                    row2 = New ExportRowEx With {.Category = catText, .Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                    row.Rows.Add(row2)
+                    'output.expenseRows.Add(row2)
+                    row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & catText})
+                    For Each c In output.columns
+                        If c.Name <> "Total" AndAlso c.Name <> "Name" Then
+                            row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & catText)})
+                        ElseIf c.Name = "Total" Then
+                            row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
+                        End If
+                    Next
+                End If
             Next
 
             iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue)}
@@ -1340,17 +1339,13 @@ Public Class restReports
                 Dim R = DS.Tables("Withdraw").Select("cat = '" & cat.Replace("'", "''") & "'")(0)
 
                 Dim catText As String
-                If R("pid") > 0 AndAlso R("aid") > 0 Then
-                    catText = R("cat") '"<a data-aid='" & R("aid") & "' data-pid='" & R("pid") & "'>" & cat & "</a>"
-                ElseIf R("aid") > 0 Then
-                    catText = R("cat") '"<a data-aid='" & R("aid") & "'>" & cat & "</a>"
-                ElseIf R("pid") > 0 Then
-                    catText = R("cat") '"<a data-pid='" & R("pid") & "'>" & cat & "</a>"
-                Else
+                If R("catID") > 0 OrElse R("cat").ToString.StartsWith("_") Then
                     catText = R("cat")
+                Else
+                    catText = ""
                 End If
 
-                Dim row As New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                Dim row As New ExportRowEx With {.Category = catText, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
                 output.netRows.Add(row)
                 row.dataID1 = R("pid")
                 row.dataID2 = R("aid")
@@ -1398,7 +1393,7 @@ Public Class restReports
                 'vendorList.Sort()
                 Dim row2 As ExportRowEx
                 For Each vRaw In vendorList
-                    row2 = New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue)}
+                    row2 = New ExportRowEx With {.Category = catText, .Values = New List(Of ExportValue)}
                     Dim parts = Split(vRaw, "||")
                     Dim pID = parts(0)
                     Dim pName = parts(1)
@@ -1428,17 +1423,19 @@ Public Class restReports
                     Next
                 Next
 
-                row2 = New ExportRowEx With {.Category = cat, .Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
-                row.Rows.Add(row2)
-                'output.expenseRows.Add(row2)
-                row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat})
-                For Each c In output.columns
-                    If c.Name <> "Total" AndAlso c.Name <> "Name" Then
-                        row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & cat)})
-                    ElseIf c.Name = "Total" Then
-                        row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
-                    End If
-                Next
+                If catText <> "" Then
+                    row2 = New ExportRowEx With {.Category = catText, .Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                    row.Rows.Add(row2)
+                    'output.expenseRows.Add(row2)
+                    row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total") & " " & cat})
+                    For Each c In output.columns
+                        If c.Name <> "Total" AndAlso c.Name <> "Name" Then
+                            row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat(c.Name & cat)})
+                        ElseIf c.Name = "Total" Then
+                            row2.Values.Add(New ExportValue With {.ColumnName = c.Name, .DataType = GetType(Decimal).ToString, .Value = totalCat.Values.ToList.Sum})
+                        End If
+                    Next
+                End If
             Next
 
             iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue)}

@@ -9323,7 +9323,7 @@ as
 				left join transactions incomeTran on incomeTran.customerID = @customerID and incomeTran.type = 1 and incomeTran.confirmStatus = 2 and incomeTran.externalPrivateInvoiceID = feeTran.externalPrivateInvoiceID 
 			where n.customerid = @customerid
 			and f.feeTypeID = 2
-			and feeTran.createDate >= @startDate and feeTran.createDate < @endDate 
+			and feeTran.createDate >= @startDate and feeTran.createDate < dateadd(day,1,@endDate) 
 			and (@nftName is null or n.name like @nftName + '%')
 			) as info inner join payoutInvoiceItem i on info.id = i.invoiceID 
 		group by info.id,createDate,customer,package,coinAmount,fiatAmount,coinCode,i.description,transactionId,i.startDate  
@@ -9342,7 +9342,7 @@ as
 				left join transactions incomeTran on incomeTran.customerID = @customerID and incomeTran.type = 1 and incomeTran.confirmStatus = 2 and incomeTran.externalPrivateInvoiceID = feeTran.externalPrivateInvoiceID 
 			where n.customerid = @customerid
 			and f.feeTypeID = 2
-			and feeTran.createDate >= @startDate and feeTran.createDate < @endDate 
+			and feeTran.createDate >= @startDate and feeTran.createDate < dateadd(day,1,@endDate)
 			and (@nftName is null or n.name like @nftName + '%')
 			) as info inner join payoutInvoiceItem i on info.id = i.invoiceID 
 		group by info.id,info.createDate,customer,package,coinAmount,fiatAmount,coinCode,transactionId
