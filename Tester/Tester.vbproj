@@ -199,6 +199,12 @@
     <Compile Include="frmRefund.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="frmSetExchangeTaskState.Designer.vb">
+      <DependentUpon>frmSetExchangeTaskState.vb</DependentUpon>
+    </Compile>
+    <Compile Include="frmSetExchangeTaskState.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="JsonConverter.Designer.vb">
       <DependentUpon>JsonConverter.vb</DependentUpon>
     </Compile>
@@ -268,6 +274,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="frmRefund.resx">
       <DependentUpon>frmRefund.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmSetExchangeTaskState.resx">
+      <DependentUpon>frmSetExchangeTaskState.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="JsonConverter.resx">
       <DependentUpon>JsonConverter.vb</DependentUpon>

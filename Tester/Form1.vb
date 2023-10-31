@@ -69,8 +69,6 @@ Public Class Form1
         Dim trxCoin = New CryptoCoin With {.CoinCode = "TRX", .ContractAddress = "", .Decimals = 6, .isBBNetwork = False, .Network = "TRX"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-
-
         'Dim res = Await Bitcoin.GetFeeRates().ConfigureAwait(False)
 
         'Dim r1 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(8419).ConfigureAwait(False)
@@ -187,7 +185,7 @@ Public Class Form1
         ' 0x300A - d7a/J8/RUQdEyKbsewGNuqkQuW6R9IA3PvnjVejf+pgZkfH+ERT+U7StG3DOXamLRh3ru58cR4kGUmyIeMtFt/SNAtgTnqTPfv3GkWhyQbSQW11xufBp77bQj8ZOtFNG3dmXiQK5FvcU0FuLL2yZ6Fuzzts32r1pmfA/Dc5s3hecTLLm++zUIlrY/xCwrwve
         ' -------------------------
 
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler)).ConfigureAwait(False)
         'GasPriceHandler.GasPriceReady = True
         'GlobalStaffing.WalletPoolMgr.Load()
 
@@ -224,17 +222,17 @@ Public Class Form1
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 60)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 6)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 374)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 15)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 2)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 361)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 6)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 189)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 200)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.WalletConsolidationConfirmationHandler))
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.WalletConsolidationConfirmationHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonBBCoinProcessorHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.SpreadBookHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.TranferRuleHandler))
@@ -258,7 +256,7 @@ Public Class Form1
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 322).ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler)).ConfigureAwait(False)
-        'Await ConsistencyCheckingHandler.CheckTransaction(152, 88737).ConfigureAwait(False)
+        'Await ConsistencyCheckingHandler.CheckTransaction(33, 133199).ConfigureAwait(False)
         'Await ConsistencyCheckingHandler.CheckCustomer(27).ConfigureAwait(False)
         'Await DebugConsistency().ConfigureAwait(False)
         'Await CheckFees().ConfigureAwait(False)
@@ -1441,5 +1439,17 @@ END CATCH
 
     Private Sub Form1_Closing(sender As Object, e As CancelEventArgs) Handles Me.Closing
         TransactionProcessor.ExitRequested = True
+    End Sub
+
+    Private Sub btnSetExchangeTaskState_Click(sender As Object, e As EventArgs) Handles btnSetExchangeTaskState.Click
+        Dim frm = New frmSetExchangeTaskState()
+        If frm.ShowDialog() = DialogResult.OK Then
+            Dim client As New ExchangeService.TokensExchangeServiceClient()
+            Dim req As New ExchangeService.SetExchangeTaskStatusRequest
+            req.ExchangeTaskId = frm.TaskID
+            req.Status = frm.NewState
+            client.SetExchangeTaskStatus(req)
+        End If
+
     End Sub
 End Class

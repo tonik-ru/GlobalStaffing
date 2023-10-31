@@ -53,6 +53,7 @@ Partial Class Form1
         Me.btnRefundBB = New System.Windows.Forms.Button()
         Me.btnReplenishGas = New System.Windows.Forms.Button()
         Me.btnMassiveMove = New System.Windows.Forms.Button()
+        Me.btnSetExchangeTaskState = New System.Windows.Forms.Button()
         Me.SuspendLayout()
         '
         'btnTest
@@ -319,7 +320,7 @@ Partial Class Form1
         'btnMoveReserves
         '
         Me.btnMoveReserves.Location = New System.Drawing.Point(24, 509)
-        Me.btnMoveReserves.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
+        Me.btnMoveReserves.Margin = New System.Windows.Forms.Padding(4)
         Me.btnMoveReserves.Name = "btnMoveReserves"
         Me.btnMoveReserves.Size = New System.Drawing.Size(220, 44)
         Me.btnMoveReserves.TabIndex = 19
@@ -356,11 +357,22 @@ Partial Class Form1
         Me.btnMassiveMove.Text = "Massive Move"
         Me.btnMassiveMove.UseVisualStyleBackColor = True
         '
+        'btnSetExchangeTaskState
+        '
+        Me.btnSetExchangeTaskState.Location = New System.Drawing.Point(276, 566)
+        Me.btnSetExchangeTaskState.Margin = New System.Windows.Forms.Padding(4, 6, 4, 6)
+        Me.btnSetExchangeTaskState.Name = "btnSetExchangeTaskState"
+        Me.btnSetExchangeTaskState.Size = New System.Drawing.Size(220, 44)
+        Me.btnSetExchangeTaskState.TabIndex = 20
+        Me.btnSetExchangeTaskState.Text = "SetExchageTaskState"
+        Me.btnSetExchangeTaskState.UseVisualStyleBackColor = True
+        '
         'Form1
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(12.0!, 25.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(1156, 636)
+        Me.Controls.Add(Me.btnSetExchangeTaskState)
         Me.Controls.Add(Me.btnMassiveMove)
         Me.Controls.Add(Me.btnMoveReserves)
         Me.Controls.Add(Me.Button9)
@@ -431,4 +443,5 @@ End Sub
     Friend WithEvents btnRefundBB As Button
     Friend WithEvents btnReplenishGas As Button
     Friend WithEvents btnMassiveMove As Button
+    Friend WithEvents btnSetExchangeTaskState As Button
 End Class
