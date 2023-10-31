@@ -1052,6 +1052,7 @@ Public Class restReports
         Data = 0
         Header = 1
         Footer = 2
+        Category = 3
     End Enum
 
     Private Shared Function PandLcontentV2(DS As DataSet, dtFrom As DateTime, dtTo As DateTime, breakdown As Integer) As String
@@ -1100,7 +1101,7 @@ Public Class restReports
             output.columns.Add(New ExportColumn With {.Name = "Total", .DataType = GetType(Decimal).ToString})
 
             For Each cat In output.categories
-                Dim row As New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                Dim row As New ExportRowEx With {.Type = eExportRowType.Category, .Category = cat, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
                 output.incomeRows.Add(row)
                 row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = cat})
 
@@ -1142,7 +1143,7 @@ Public Class restReports
 
                 Dim row2 As ExportRowEx
                 For Each vRaw In vendorList
-                    row2 = New ExportRowEx With {.Category = cat, .Values = New List(Of ExportValue)}
+                    row2 = New ExportRowEx With {.Type = eExportRowType.Category, .Category = cat, .Values = New List(Of ExportValue)}
                     Dim parts = Split(vRaw, "||")
                     Dim pID = parts(0)
                     Dim pName = parts(1)
@@ -1211,7 +1212,7 @@ Public Class restReports
                     catText = ""
                 End If
 
-                Dim row As New ExportRowEx With {.Category = catText, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                Dim row As New ExportRowEx With {.Type = eExportRowType.Category, .Category = catText, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
                 output.expenseRows.Add(row)
                 row.dataID1 = R("pid")
                 row.dataID2 = R("aid")
@@ -1345,7 +1346,7 @@ Public Class restReports
                     catText = ""
                 End If
 
-                Dim row As New ExportRowEx With {.Category = catText, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
+                Dim row As New ExportRowEx With {.Type = eExportRowType.Category, .Category = catText, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
                 output.netRows.Add(row)
                 row.dataID1 = R("pid")
                 row.dataID2 = R("aid")
