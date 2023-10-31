@@ -132,7 +132,7 @@ Public Class AdjustTransactionHandler
                                 maxGasSpeed = "average"
                             Case eTransferSpeed.Fast
                                 maxGasSpeed = "fast"
-                            Case eTransferSpeed.Urgent
+                            Case eTransferSpeed.Urgent, eTransferSpeed.Immediate
                                 maxGasSpeed = "fastest"
                             Case Else
                                 maxGasSpeed = Nothing

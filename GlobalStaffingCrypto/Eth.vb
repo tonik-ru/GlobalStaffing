@@ -1675,7 +1675,7 @@ Public Class EthBase
                 newGasPrice = maxGasPrice
             End If
             If newGasPrice > TE.GasPrice Then
-                _RecommendedGasPrice(newGasSpeed) = newGasPrice
+                RecommendedGasPrice(newGasSpeed) = newGasPrice
             Else
                 Return New TransferEvent(coin, TE.TxID)
             End If
