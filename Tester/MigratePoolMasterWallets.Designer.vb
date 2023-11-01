@@ -39,6 +39,7 @@ Partial Class MigratePoolMasterWallets
         Me.Label5 = New System.Windows.Forms.Label()
         Me.txtDelayMax = New System.Windows.Forms.TextBox()
         Me.Label7 = New System.Windows.Forms.Label()
+        Me.cbTryNotToOverlap = New System.Windows.Forms.CheckBox()
         Me.SuspendLayout()
         '
         'Label8
@@ -97,7 +98,7 @@ Partial Class MigratePoolMasterWallets
         Me.txtMinTxSize.Name = "txtMinTxSize"
         Me.txtMinTxSize.Size = New System.Drawing.Size(161, 26)
         Me.txtMinTxSize.TabIndex = 24
-        Me.txtMinTxSize.Text = "50000"
+        Me.txtMinTxSize.Text = "15000"
         Me.txtMinTxSize.TextAlign = System.Windows.Forms.HorizontalAlignment.Right
         '
         'Label3
@@ -200,11 +201,22 @@ Partial Class MigratePoolMasterWallets
         Me.Label7.TabIndex = 40
         Me.Label7.Text = "Delay max:"
         '
+        'cbTryNotToOverlap
+        '
+        Me.cbTryNotToOverlap.CheckAlign = System.Drawing.ContentAlignment.MiddleRight
+        Me.cbTryNotToOverlap.Location = New System.Drawing.Point(12, 240)
+        Me.cbTryNotToOverlap.Name = "cbTryNotToOverlap"
+        Me.cbTryNotToOverlap.Size = New System.Drawing.Size(182, 29)
+        Me.cbTryNotToOverlap.TabIndex = 42
+        Me.cbTryNotToOverlap.Text = "Try not to overlap"
+        Me.cbTryNotToOverlap.UseVisualStyleBackColor = True
+        '
         'MigratePoolMasterWallets
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(9.0!, 20.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(808, 654)
+        Me.Controls.Add(Me.cbTryNotToOverlap)
         Me.Controls.Add(Me.txtDelayMax)
         Me.Controls.Add(Me.Label7)
         Me.Controls.Add(Me.txtDelayMin)
@@ -246,4 +258,5 @@ Partial Class MigratePoolMasterWallets
     Friend WithEvents Label5 As Label
     Friend WithEvents txtDelayMax As TextBox
     Friend WithEvents Label7 As Label
+    Friend WithEvents cbTryNotToOverlap As CheckBox
 End Class

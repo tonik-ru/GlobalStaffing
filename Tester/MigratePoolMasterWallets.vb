@@ -6,6 +6,7 @@ Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.EthDTO
 Imports NBitcoin
+Imports Org.BouncyCastle.Crypto
 Imports System.Data.SqlClient
 
 Public Class MigratePoolMasterWallets
@@ -42,6 +43,7 @@ Public Class MigratePoolMasterWallets
         Dim targetWalletsCount = Integer.Parse(txtTargetWalletsCount.Text)
         Dim delayMin = Integer.Parse(txtDelayMin.Text)
         Dim delayMax = Integer.Parse(txtDelayMax.Text)
+        Dim tryNotToOverlap = cbTryNotToOverlap.Checked
 
         Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync("BTC", "USDC", 1)
 
@@ -53,7 +55,7 @@ Public Class MigratePoolMasterWallets
         Dim fromNetwork = cbNetwork.SelectedValue.ToString()
 
         Dim createdWallets = Await CreatePoolWallets(pool, fromNetwork, targetWalletsCount)
-        Dim distributions = Await CreateRandomDistributions(pool, fromNetwork, createdWallets, txSize)
+        Dim distributions = Await CreateRandomDistributions(pool, fromNetwork, createdWallets, txSize, tryNotToOverlap)
         AppendLog($"Distributions created for {fromNetwork}")
 
         For Each d In distributions
@@ -152,18 +154,23 @@ Public Class MigratePoolMasterWallets
 
         For i = 1 To walletsRequired
             Dim wInfo = Await GlobalStaffingCrypto.Crypto.CreateWallet(nativeCoin)
-            Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(wInfo.privateKey)
-            'Dim key = New With {.EncodedKey = wInfo.privateKey}
+            'Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(wInfo.privateKey)
+            Dim key = New With {.EncodedKey = wInfo.privateKey}
 
             Dim netCoins = allCoins.Where(Function(x) x.Network = network).ToList()
             For Each c In netCoins
+                'we want walletsRequired only for USDC, for ETH lets create only 2 wallets
+                If c.Network = "ETH" AndAlso c.CoinCode <> "USDC" AndAlso i > 2 Then
+                    Continue For
+                End If
+
                 Dim pl = ParametersList.Create("id", -1) _
-                .Add("reserveID", pool.ID) _
-                .Add("address", wInfo.address) _
-                .Add("privateKeyID", key.EncodedKey) _
-                .Add("coinCode", c.CoinCode) _
-                .Add("network", c.Network) _
-                .Add("preferred", 2)
+                    .Add("reserveID", pool.ID) _
+                    .Add("address", wInfo.address) _
+                    .Add("privateKeyID", key.EncodedKey) _
+                    .Add("coinCode", c.CoinCode) _
+                    .Add("network", c.Network) _
+                    .Add("preferred", 2)
 
                 Dim dt = Await DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pl)
                 Dim w2 = dt.Select().Select(Function(x) New ReserveWallet(x)).FirstOrDefault()
@@ -175,7 +182,7 @@ Public Class MigratePoolMasterWallets
         Return res
     End Function
 
-    Private Async Function CreateRandomDistributions(pool As ReservePool, network As String, targetWallets As List(Of ReserveWallet), minTxSize As Decimal) As Task(Of List(Of WalletDistribution))
+    Private Async Function CreateRandomDistributions_Old(pool As ReservePool, network As String, targetWallets As List(Of ReserveWallet), minTxSize As Decimal, allowOverlap As Boolean) As Task(Of List(Of WalletDistribution))
         Dim res = New List(Of WalletDistribution)()
         Dim poolPrefWallets = pool.Wallets.Where(Function(x) x.Preferred = 1 AndAlso x.network = network).ToList()
         Dim allCoins = Await SessionBasket.AllCoins()
@@ -189,11 +196,12 @@ Public Class MigratePoolMasterWallets
             Dim balance = w.Balance
             Dim amountLeft = balance
             Dim coinTargetWallets = targetWallets.Where(Function(x) x.coinCode = w.coinCode).ToList()
+            Shuffle(coinTargetWallets)
 
             For Each dstW In coinTargetWallets
                 If amountLeft <= 0 Then Exit For
 
-                Dim bp = CDec(rnd.Next(CInt(100 / coinTargetWallets.Count / 2), CInt(100 / coinTargetWallets.Count * 1.5)))
+                Dim bp = CDec(rnd.Next(CInt(100.0 / coinTargetWallets.Count / 2.0 * 100), CInt(100.0 / coinTargetWallets.Count * 1.5 * 100.0)) / 100.0)
                 Dim amountToUse = Math.Max(balance * bp / 100D, minTxSizeCoin)
                 amountToUse = NormalizeAmount(Math.Min(amountToUse, amountLeft), coin.Decimals)
 
@@ -218,8 +226,98 @@ Public Class MigratePoolMasterWallets
         Return res
     End Function
 
+    Private Async Function CreateRandomDistributions(pool As ReservePool, network As String, targetWallets As List(Of ReserveWallet), minTxSize As Decimal, tryNotToOverlap As Boolean) As Task(Of List(Of WalletDistribution))
+        Dim res = New List(Of WalletDistribution)()
+        Dim allCoins = Await SessionBasket.AllCoins()
+        Dim netCoins = allCoins.Where(Function(x) x.Network = network).ToList()
+
+        For Each coin In netCoins
+            Dim r1 = Await CreateRandomDistributionsForCoin(pool, network, coin.CoinCode, targetWallets, minTxSize, tryNotToOverlap)
+            res.AddRange(r1)
+        Next
+        Return res
+    End Function
+
+    Private Async Function CreateRandomDistributionsForCoin(pool As ReservePool, network As String, coinCode As String, targetWallets As List(Of ReserveWallet), minTxSize As Decimal, tryNotToOverlap As Boolean) As Task(Of List(Of WalletDistribution))
+        Dim res = New List(Of WalletDistribution)()
+        Dim poolPrefWallets = pool.Wallets.Where(Function(x) x.Preferred = 1 AndAlso x.network = network AndAlso x.coinCode = coinCode).ToList()
+
+        If Not poolPrefWallets.Any() Then
+            Return res
+        End If
+
+        Dim allCoins = Await SessionBasket.AllCoins()
+        Dim coin = allCoins.FindCoin(coinCode, network)
+        Dim coinTargetWallets = targetWallets.Where(Function(x) x.coinCode = coinCode).ToList()
+        Dim origCoinTargetWallets = coinTargetWallets.ToList()
+        Dim totalBalance = poolPrefWallets.Sum(Function(x) x.Balance)
+        Dim avgAmountPerWallet = totalBalance / targetWallets.Count
+        Dim minTxSizeCoin = Await CoinRates.GetAmountFromFiatAsync(coinCode, "USDC", minTxSize)
+
+        If coinTargetWallets.Count <= 2 Then
+            tryNotToOverlap = False
+        End If
+
+        AppendLog($"Creating distribution for {coinCode}@{network}, Balance: {totalBalance}")
+
+        For Each w In poolPrefWallets
+
+            'Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(w.address, coin)) / CDec(Math.Pow(10, coin.Decimals))
+            Dim balance = w.Balance
+            Dim amountLeft = balance
+            'Dim coinTargetWallets = targetWallets.Where(Function(x) x.coinCode = w.coinCode).ToList()
+            Dim unusedTargetWallets = coinTargetWallets.ToList()
+            If unusedTargetWallets.Count = 0 Then
+                'Throw New ApplicationException($"No more free wallets")
+                unusedTargetWallets = origCoinTargetWallets
+            End If
+            Shuffle(unusedTargetWallets)
+
+            For Each dstW In unusedTargetWallets
+                If amountLeft <= 0 Then Exit For
+
+                Dim amountToUse = Math.Max((CDec(rnd.NextDouble()) + 0.5D) * avgAmountPerWallet, minTxSizeCoin)
+                amountToUse = NormalizeAmount(Math.Min(amountToUse, amountLeft), coin.Decimals)
+
+                If dstW Is unusedTargetWallets.Last() OrElse coin.IsNative OrElse (amountLeft - amountToUse) < minTxSizeCoin Then
+                    amountToUse = amountLeft
+                End If
+
+                amountLeft -= amountToUse
+                If coin.IsNative AndAlso amountLeft = 0 Then
+                    amountToUse = -100
+                End If
+                res.Add(New WalletDistribution With
+                {
+                    .FromWallet = w,
+                    .ToWallet = dstW,
+                    .CoinCode = coin.CoinCode,
+                    .Network = coin.Network,
+                    .Amount = amountToUse
+                })
+
+                If tryNotToOverlap Then
+                    coinTargetWallets.Remove(dstW)
+                End If
+            Next
+        Next
+        Return res
+    End Function
+
     Private Function NormalizeAmount(amount As Decimal, decimals As Integer) As Decimal
         Dim normAmount = Math.Truncate(amount * CDec(Math.Pow(10, decimals))) / CDec(Math.Pow(10, decimals))
         Return normAmount
     End Function
+
+    Public Sub Shuffle(Of T)(list As IList(Of T))
+        Dim n As Integer = list.Count
+
+        While n > 1
+            n -= 1
+            Dim k As Integer = rnd.Next(n + 1)
+            Dim value As T = list(k)
+            list(k) = list(n)
+            list(n) = value
+        End While
+    End Sub
 End Class
