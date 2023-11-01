@@ -1374,8 +1374,9 @@ export class Payments {
 				_PaymentsInterface.profile.id = res.profile.id;
 			}
 			await prepareDestinationForTransaction(_PaymentsInterface);
-			proceed = true;
-			keepStep = false;
+
+			proceed = response.ok;
+			keepStep = !response.ok;
 		} else if (_SpritzApp.ui.step === eSpritzUI.EditProfile) {
 			// const _NewProfile = get(NewProfile);
 
