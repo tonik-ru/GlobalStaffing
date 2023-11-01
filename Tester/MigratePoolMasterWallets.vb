@@ -154,8 +154,8 @@ Public Class MigratePoolMasterWallets
 
         For i = 1 To walletsRequired
             Dim wInfo = Await GlobalStaffingCrypto.Crypto.CreateWallet(nativeCoin)
-            'Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(wInfo.privateKey)
-            Dim key = New With {.EncodedKey = wInfo.privateKey}
+            Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(wInfo.privateKey)
+            'Dim key = New With {.EncodedKey = wInfo.privateKey}
 
             Dim netCoins = allCoins.Where(Function(x) x.Network = network).ToList()
             For Each c In netCoins
