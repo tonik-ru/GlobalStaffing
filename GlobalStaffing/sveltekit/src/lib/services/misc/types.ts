@@ -7,6 +7,11 @@ export class cUserDetails {
 	verified = false;
 }
 
+export enum eBankAccountType {
+	Checking = 0,
+	Saving = 1
+}
+
 export const cTransactionType = {
 	'0': 'Unknown',
 	'1': 'Incoming',

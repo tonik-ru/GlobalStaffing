@@ -103,6 +103,7 @@
 				headerConfiguration={{ cellIndex: { 0: { width: 250, unit: 'px' } } }}
 				pinColumnIndex={[0]}
 				pinnedLeftValues={[0]}
+				minTHWidth={100}
 				pinLast
 				semiCompact
 				headerConstructor="text:Name,type:DataType"

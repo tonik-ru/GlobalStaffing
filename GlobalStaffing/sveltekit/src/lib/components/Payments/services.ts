@@ -1,4 +1,4 @@
-import { eDestinationTypes, eProfileSegments, eStatus, eNetworkProvider, eAccountType } from '$lib/services/misc/types';
+import { eDestinationTypes, eProfileSegments, eStatus, eNetworkProvider, eAccountType, eBankAccountType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
@@ -276,7 +276,8 @@ export enum eSpritzUI {
 	SelectProfile = 3,
 	SelectSpritzPayType = 4,
 	SpritzEnterAccount = 5,
-	EditProfile = 6
+	EditProfile = 6,
+	EnterBankingInformation = 7
 }
 
 class SpritzAppObject {
@@ -305,7 +306,14 @@ class SpritzAppObject {
 		institutiontID: '',
 		institutionSelected: {} as iDataItem,
 		toAddress: '',
-		destinationName: ''
+		destinationName: '',
+		bankInformation: {
+			accountNumber: '',
+			routingNumber: '',
+			subType: eBankAccountType.Checking as eBankAccountType,
+			holder: '',
+			ownedByUser: false
+		}
 	};
 }
 export const SpritzApp = writable(new SpritzAppObject());
@@ -693,6 +701,10 @@ export class Payments {
 								storeUpdate(SpritzApp, _SpritzApp, { replace: true });
 								return;
 							} else if (_SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount) {
+								_SpritzApp.ui.step = eSpritzUI.SelectSpritzPayType;
+								storeUpdate(SpritzApp, _SpritzApp, { replace: true });
+								return;
+							} else if (_SpritzApp.ui.step === eSpritzUI.EnterBankingInformation) {
 								_SpritzApp.ui.step = eSpritzUI.SelectSpritzPayType;
 								storeUpdate(SpritzApp, _SpritzApp, { replace: true });
 								return;
@@ -1318,13 +1330,33 @@ export class Payments {
 				proceed = true;
 				keepStep = true;
 			}
-		} else if (_SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount) {
+		} else if (_SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount || _SpritzApp.ui.step === eSpritzUI.EnterBankingInformation) {
 			const _NewProfile = get(NewProfile);
-			// const toAddress = _SpritzApp.spritzConstructor.toAddress;
-			// const toAddressProcess = toAddress ? toAddress.substring(toAddress.length - 4) : 'Spritz Bill';
-			_NewProfile.type = eDestinationTypes.SpritzBill; // BILLS PAY. BANK AND CARD SUPPORT WILL BE ADDED LATER
-			_NewProfile.name = _SpritzApp.spritzConstructor.destinationName; // SAVES ACCOUNT NUMBER TO DISPLAY ON SELECT
-			_NewProfile.description = `${_SpritzApp.spritzConstructor.institutiontID}`;
+
+			let spritzPayload = {};
+			if (_SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount) {
+				spritzPayload = {
+					institutionId: _SpritzApp.spritzConstructor.institutiontID,
+					accountNumber: _SpritzApp.spritzConstructor.toAddress
+				};
+				_NewProfile.type = eDestinationTypes.SpritzBill; // BILLS PAY. BANK AND CARD SUPPORT WILL BE ADDED LATER
+				_NewProfile.name = _SpritzApp.spritzConstructor.destinationName; // SAVES ACCOUNT NUMBER TO DISPLAY ON SELECT
+				_NewProfile.description = `${_SpritzApp.spritzConstructor.institutiontID}`;
+			} else {
+				spritzPayload = {
+					accountNumber: _SpritzApp.spritzConstructor.bankInformation.accountNumber,
+					holder: _SpritzApp.spritzConstructor.bankInformation.holder,
+					subType: _SpritzApp.spritzConstructor.bankInformation.subType,
+					routingNumber: _SpritzApp.spritzConstructor.bankInformation.routingNumber,
+					ownedByUser: _SpritzApp.spritzConstructor.bankInformation.ownedByUser
+				};
+				_NewProfile.type = eDestinationTypes.SpritzBank;
+				_NewProfile.name =
+					_SpritzApp.spritzConstructor.bankInformation.holder +
+					`(${_SpritzApp.spritzConstructor.bankInformation.accountNumber.substring(_SpritzApp.spritzConstructor.bankInformation.accountNumber.length - 4)})`;
+				_NewProfile.description = 'Bank Transaction';
+			}
+
 			_NewProfile.withdrawAppID = _SpritzApp.id;
 			_NewProfile.addressID = _PaymentsInterface.recipient.id;
 			_NewProfile.toCoinCode = 'USDC'; // TEMP - TODO: CHECK WHAT WE NEED LATER
@@ -1333,10 +1365,7 @@ export class Payments {
 
 			const response: Response = await fetch.POSTJSON('saveProfile', {
 				data: _NewProfile,
-				spritz: {
-					institutionId: _SpritzApp.spritzConstructor.institutiontID,
-					accountNumber: _SpritzApp.spritzConstructor.toAddress
-				}
+				spritz: spritzPayload
 			});
 
 			if (response.ok) {
@@ -3009,5 +3038,12 @@ export class Payments {
 		storeUpdate(SpritzApp, _SpritzApp, { replace: true });
 
 		// $SpritzApp.ui.step = eSpritzUI.CreateApp;
+	};
+
+	spritzBankMode = async () => {
+		const _SpritzApp = get(SpritzApp);
+		const _PaymentsInterface = get(PaymentsInterface);
+		_SpritzApp.ui.step = eSpritzUI.EnterBankingInformation;
+		storeUpdate(SpritzApp, _SpritzApp, { replace: true });
 	};
 }

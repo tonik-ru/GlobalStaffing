@@ -298,10 +298,12 @@
 			let el_Head = ref.querySelector('.g-h');
 			if (!el_Head) return;
 			let el_THs = el_Head.querySelectorAll('.g-c') as NodeListOf<HTMLElement>;
+
 			el_THs.forEach((t: HTMLElement, index) => {
+				t.style.minWidth = `${minTHWidth}px`;
 				const unit = 'px';
 				const w = headerConfiguration.cellIndex && headerConfiguration.cellIndex[index] && headerConfiguration.cellIndex[index].width ? headerConfiguration.cellIndex[index].width : t.offsetWidth;
-				const width = w + unit;
+				const width = w && w < minTHWidth ? minTHWidth + unit : w + unit;
 				t.style.width = width;
 				t.style.minWidth = width;
 				t.style.maxWidth = width;

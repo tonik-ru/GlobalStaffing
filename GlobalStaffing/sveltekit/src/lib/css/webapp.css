@@ -2777,7 +2777,7 @@ html.no-touch .link-icon.animate:hover svg {
 .grid_regular {
 	background: var(--bg-white);
 	margin-bottom: 40px;
-	display: table;
+	display: block;
 	width: 100%;
 }
 .grid_regular h2 {

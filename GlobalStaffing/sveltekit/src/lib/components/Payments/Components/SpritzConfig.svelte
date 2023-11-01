@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Link, Input, Dropdown, Label, Button, Image } from '$lib/services/elements';
-	import { eDestinationTypes, eProfileSegments } from '$lib/services/misc/types';
+	import { eDestinationTypes, eProfileSegments, eBankAccountType } from '$lib/services/misc/types';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { Regex } from '$lib/services/utilities/regex';
 	import { onMount } from 'svelte';
@@ -73,13 +73,17 @@
 		<div class="row g-4">
 			<div class="col-12">
 				<Dropdown
-					label="Bill type *"
-					placeholder="Select bill type"
+					label="Select bill type *"
+					placeholder="Bill type"
 					items={$SpritzApp.spritzConstructor.billTypes}
 					bind:selectedValue={$SpritzApp.spritzConstructor.billTypeID}
 					bind:selectedValue2={$SpritzApp.spritzConstructor.billTypeName}
 					itemsConstructor="text:Value,value:ID,value2:Value"
 				/>
+			</div>
+			<div class="col-12">
+				<Label text="Or enter banking information manually" />
+				<Button text="Enter Banking Information" kind="default round" size="md" className="btn-w1" icon="bank" onClick={() => payments.spritzBankMode()} />
 			</div>
 			{#if $SpritzApp.spritzConstructor.billTypeName}
 				<div class="col-12">
@@ -109,6 +113,33 @@
 			{/if}
 		</div>
 	{/if}
+{:else if $SpritzApp.ui.step === eSpritzUI.EnterBankingInformation}
+	<div class="row g-4">
+		<div class="col-12">
+			<Input label="Account number" bind:value={$SpritzApp.spritzConstructor.bankInformation.accountNumber} />
+		</div>
+
+		<div class="col-12">
+			<Input label="ACH routing number" bind:value={$SpritzApp.spritzConstructor.bankInformation.routingNumber} />
+		</div>
+
+		<div class="col-12">
+			<Dropdown
+				required
+				label="Account type *"
+				placeholder="Select a type"
+				items={[
+					{ text: 'Checking', value: eBankAccountType.Checking },
+					{ text: 'Saving', value: eBankAccountType.Saving }
+				]}
+				bind:selectedValue={$SpritzApp.spritzConstructor.bankInformation.subType}
+				itemsConstructor="text:Value,value:ID,icon:Value2"
+			/>
+		</div>
+		<div class="col-12">
+			<Input label="Account holder name" bind:value={$SpritzApp.spritzConstructor.bankInformation.holder} />
+		</div>
+	</div>
 {/if}
 
 <!-- {#if $NewProfile.segment == eProfileSegments.Bank}

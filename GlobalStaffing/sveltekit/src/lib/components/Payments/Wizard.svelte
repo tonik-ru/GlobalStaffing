@@ -276,6 +276,8 @@
 											Create a New Spritz Account
 										{:else if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount}
 											Enter Account Number
+										{:else if $SpritzApp.ui.step === eSpritzUI.EnterBankingInformation}
+											Enter Banking Information
 										{/if}
 									{:else if $PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
 										New Destination
