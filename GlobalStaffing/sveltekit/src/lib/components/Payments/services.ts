@@ -955,7 +955,9 @@ export class Payments {
 			}
 
 			if (!_PaymentsInterface.ui.newRecipient && (!recipient || !recipient.recipients.length || (recipient && recipient.recipients[0] && !recipient.recipients[0].profiles.length))) {
-				_PaymentsInterface.ui.newProfile = true;
+				if (!_PaymentsInterface.ui.isSpritz) {
+					_PaymentsInterface.ui.newProfile = true;
+				}
 				if (isSafe(() => recipient.recipients[0].bankAccountNum) && recipient.recipients[0].bankAccountNum) {
 					// DEFAULT TO NEW WIRE TRANSFER SCREEN INSTEAD OF NEW WALLET
 					updateStore.store = NewProfile;
