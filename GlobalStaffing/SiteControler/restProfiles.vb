@@ -177,7 +177,7 @@ Public Class restProfiles
             ElseIf withdrawApp IsNot Nothing AndAlso exchangeID = ExchangeService.Exchange.SendWyre Then
                 P.preferredNetwork = ""
                 P.toAddress = ""
-            ElseIf String.IsNullOrEmpty(P.toAddress) = False AndAlso P.toAddress.Contains("...") = False AndAlso P.type <> eDestinationProfileType.Withdraw AndAlso P.type <> eDestinationProfileType.SpritzBill Then
+            ElseIf String.IsNullOrEmpty(P.toAddress) = False AndAlso P.toAddress.Contains("...") = False AndAlso P.type <> eDestinationProfileType.Withdraw AndAlso P.type <> eDestinationProfileType.SpritzBill AndAlso P.type <> eDestinationProfileType.SpritzBank Then
                 If P.preferredNetwork <> "" Then
                     Dim n = SessionBasket.AvailableNetworks(P.toCoinCode).FirstOrDefault(Function(x) x.ID = P.preferredNetwork)
                     If Regex.IsMatch(P.toAddress, n.Value2) = False Then
@@ -186,7 +186,7 @@ Public Class restProfiles
                 ElseIf Common.isValidCoinAddress(P.toCoinCode, P.toAddress) = False Then
                     errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is not valid"})
                 End If
-            ElseIf P.type <> eDestinationProfileType.SpritzBill Then
+            ElseIf P.type <> eDestinationProfileType.SpritzBill AndAlso P.type <> eDestinationProfileType.SpritzBank Then
                 'network = ""
                 P.toAddress = ""
             End If

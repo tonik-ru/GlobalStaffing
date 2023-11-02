@@ -9930,8 +9930,8 @@ begin
 		'expense' = case when wp.id is not null and t.type != 10 then 2 when grF.id is not null then 1 else 0 end
 	from transactions t 
 		left join @withdrawPlofiles as wp on wp.id = t.destinationProfileID 
-		inner join destinationProfile p on p.id = t.destinationProfileID 
-		inner join customerAddress a on a.id = p.addressID 
+		left join destinationProfile p on p.id = t.destinationProfileID 
+		left join customerAddress a on a.id = p.addressID 
 		left join customerAddressCategory cat on cat.id = a.categoryID
 		left join customerAccount acc on acc.appGroupID = t.fromGroupID and acc.deleteDate is null 
 		left join @groupIDs grT on t.toGroupID = grT.id
