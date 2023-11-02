@@ -7,6 +7,7 @@
 	import RecipientInformation from '../RecipientInformation.svelte';
 	import { PaymentsInterface, NewProfile, Payments, SpritzApp, eSpritzUI } from '../services';
 	import SpritzAppDestination from './SpritzAppDestination.svelte';
+	import { device } from '$lib/services/utilities/general';
 
 	let payments = new Payments();
 	export let NewRecipient: iAddress = {} as iAddress;
@@ -72,19 +73,26 @@
 	{:else}
 		<div class="row g-4">
 			<div class="col-12">
+				<div class="d-flex ai-c jc-between">
+					<Label text="Select bill type *" />
+					{#if $device.desktop}
+						<Link text="Enter Banking Information" icon="bank" className="fs85 t-6" iconSize={14} onClick={() => payments.spritzBankMode()} />
+					{/if}
+				</div>
 				<Dropdown
-					label="Select bill type *"
 					placeholder="Bill type"
 					items={$SpritzApp.spritzConstructor.billTypes}
 					bind:selectedValue={$SpritzApp.spritzConstructor.billTypeID}
 					bind:selectedValue2={$SpritzApp.spritzConstructor.billTypeName}
 					itemsConstructor="text:Value,value:ID,value2:Value"
 				/>
+				{#if !$device.desktop}
+					<Link text="Enter Banking Information" icon="bank" className="fs85 t-6 mt-3 mb-2" iconSize={14} onClick={() => payments.spritzBankMode()} />
+				{/if}
 			</div>
-			<div class="col-12">
+			<!-- <div class="col-12">
 				<Label text="Or enter banking information manually" />
-				<Button text="Enter Banking Information" kind="default round" size="md" className="btn-w1" icon="bank" onClick={() => payments.spritzBankMode()} />
-			</div>
+			</div> -->
 			{#if $SpritzApp.spritzConstructor.billTypeName}
 				<div class="col-12">
 					<Label text="Search for your bill provider *" />
@@ -109,7 +117,9 @@
 					/>
 				</div>
 			{:else if !$SpritzApp.spritzConstructor.institutions.length && $SpritzApp.spritzConstructor.searchedPhrase}
-				<span class="t-6 fs110">We couldn’t find a bill provider matching your search <span class="t-i">"{$SpritzApp.spritzConstructor.searchedPhrase}"</span></span>
+				<span class="t-6 fs110 mfs90 {!$device.desktop ? 'bg-lightgrey px-3 py-2 br-100' : ''}"
+					>We couldn’t find a bill provider matching your search <span class="t-i">"{$SpritzApp.spritzConstructor.searchedPhrase}"</span></span
+				>
 			{/if}
 		</div>
 	{/if}

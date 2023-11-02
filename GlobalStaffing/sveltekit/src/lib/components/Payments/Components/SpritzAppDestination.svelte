@@ -144,6 +144,7 @@
 		icon="nopack/animated-fixed-loader"
 		text="You haven't finished your KYC process yet. Please go to the Spritz KYC link to get verified. Once complete, return here to proceed."
 		kind="message"
+		actionText="Proceed"
 		on:close={() => payments.refreshSpritzUser($SpritzApp.ui.kyc.appID, true, true)}
 	>
 		<div class="d-flex ai-c jc-c flex-column pt-2">

@@ -1355,7 +1355,7 @@ export class Payments {
 				_NewProfile.type = eDestinationTypes.SpritzBank;
 				_NewProfile.name =
 					_SpritzApp.spritzConstructor.bankInformation.holder +
-					`(${_SpritzApp.spritzConstructor.bankInformation.accountNumber.substring(_SpritzApp.spritzConstructor.bankInformation.accountNumber.length - 4)})`;
+					` (${_SpritzApp.spritzConstructor.bankInformation.accountNumber.substring(_SpritzApp.spritzConstructor.bankInformation.accountNumber.length - 4)})`;
 				_NewProfile.description = 'Bank Transaction';
 			}
 
