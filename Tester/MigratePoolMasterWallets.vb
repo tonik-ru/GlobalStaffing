@@ -235,6 +235,7 @@ Public Class MigratePoolMasterWallets
             Dim r1 = Await CreateRandomDistributionsForCoin(pool, network, coin.CoinCode, targetWallets, minTxSize, tryNotToOverlap)
             res.AddRange(r1)
         Next
+        res = res.OrderBy(Function(x) x.CoinCode = network).ToList()
         Return res
     End Function
 
