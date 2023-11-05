@@ -241,7 +241,7 @@ Public Class MigratePoolMasterWallets
 
     Private Async Function CreateRandomDistributionsForCoin(pool As ReservePool, network As String, coinCode As String, targetWallets As List(Of ReserveWallet), minTxSize As Decimal, tryNotToOverlap As Boolean) As Task(Of List(Of WalletDistribution))
         Dim res = New List(Of WalletDistribution)()
-        Dim poolPrefWallets = pool.Wallets.Where(Function(x) x.Preferred = 1 AndAlso x.network = network AndAlso x.coinCode = coinCode).ToList()
+        Dim poolPrefWallets = pool.Wallets.Where(Function(x) (x.Preferred = 1 OrElse x.ID = 2591) AndAlso x.network = network AndAlso x.coinCode = coinCode).ToList()
 
         If Not poolPrefWallets.Any() Then
             Return res
