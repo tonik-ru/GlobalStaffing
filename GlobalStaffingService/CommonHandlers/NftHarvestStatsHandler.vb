@@ -409,7 +409,7 @@ Public Class NftHarvestStatsHandler
 
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@code", "DOGE"))
-        params.Add(New SqlParameter("@difficulty", viaBTCdata("DOGE")("difficulty")))
+        If viaBTCdata("DOGE")("difficulty") <> "null" Then params.Add(New SqlParameter("@difficulty", viaBTCdata("DOGE")("difficulty")))
         params.Add(New SqlParameter("@dailyProfit", viaBTCdata("DOGE")("dailyProfit")))
         Await DB.ExecuteNonQueryAsync(CN, "spSaveBlockchainStats", params.ToArray, True).ConfigureAwait(False)
 
@@ -501,10 +501,14 @@ Public Class NftHarvestStatsHandler
         Dim diffData As HtmlNode
         Dim diffText As String
         If coinCode = "DOGE" Then
-            Dim Web = New HtmlWeb
-            Dim htmlDoc = Await Web.LoadFromWebAsync("https://www.coinwarz.com/mining/dogecoin/difficulty-chart").ConfigureAwait(False)
-            diffData = htmlDoc.DocumentNode.SelectSingleNode("//*[contains(text(), ' Difficulty:')]").ChildNodes(0)
-            diffText = diffData.InnerText.Replace("DOGE Difficulty:", "")
+            Try
+                Dim Web = New HtmlWeb
+                Dim htmlDoc = Await Web.LoadFromWebAsync("https://www.coinwarz.com/mining/dogecoin/difficulty-chart").ConfigureAwait(False)
+                diffData = htmlDoc.DocumentNode.SelectSingleNode("//*[contains(text(), ' Difficulty:')]").ChildNodes(0)
+                diffText = diffData.InnerText.Replace("DOGE Difficulty:", "")
+            Catch ex As Exception
+                diffText = ""
+            End Try
         Else
             diffData = columns.Last.SelectSingleNode(".//div[contains(@class, 'p-r')]").ChildNodes(0).ChildNodes(0)
             diffText = diffData.InnerText
@@ -521,8 +525,8 @@ Public Class NftHarvestStatsHandler
             Case "P"
                 output.Add("difficulty", (CDec(Val(diffText)) * 1000000000000000).ToString)
             Case Else
-                Throw New Exception("daily profit was not retrieved")
-                'output.Add("difficulty", "0")
+                'Throw New Exception("daily profit was not retrieved")
+                output.Add("difficulty", "null")
         End Select
 
 

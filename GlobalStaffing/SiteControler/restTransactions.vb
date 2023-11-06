@@ -2090,7 +2090,12 @@ Public Class restTransactions
         End If
 
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
-        DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+        Try
+            DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+        Catch ex As Exception
+            Throw New Exception("error executing " & DB.ConvertToString("spGetTransactions", params.ToArray), ex)
+        End Try
+
 
         output.transactions = DS.Tables(0).Select("", "sortOrder desc").Where(Function(r)
                                                                                   If r("Type") = 9 AndAlso Val(r("fromAmountFiat").ToString) = 0 Then
