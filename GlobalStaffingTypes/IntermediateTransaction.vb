@@ -16,6 +16,7 @@
         accountingError = GlobalStaffing.Common.ConvertString(R("accountingError"))
         accountingID = GlobalStaffing.Common.ConvertInteger(R("accountingID"))
         TransactionType = GlobalStaffing.Common.ConvertByte(R("transactionType"))
+        intermediateWallet = GlobalStaffing.Common.ConvertString(R("intermediateWallet"))
     End Sub
 
     Enum eIntermediateTransactionType As Byte
@@ -38,4 +39,5 @@
     Public Property accountingError As String
     Public Property accountingID As Integer
     Public Property TransactionType As eIntermediateTransactionType
+    Public Property intermediateWallet As String
 End Class

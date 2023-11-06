@@ -24,6 +24,7 @@ Public Class ReserveWallet
             WalletData = Common.ConvertString(R("WalletData"))
         End If
         BalanceBlock = Common.ConvertULong(R("balanceBlock"))
+        DeFi = Common.ConvertBoolean(R("defi"))
     End Sub
 
     Public Property ID As Integer
@@ -42,6 +43,8 @@ Public Class ReserveWallet
     Public Property PendingIncome As Decimal
     Public Property WalletData As String
     Public Property BalanceBlock As ULong
+    Public Property DeFi As Boolean
+
 
     Public ReadOnly Property Balance As Decimal
         Get
