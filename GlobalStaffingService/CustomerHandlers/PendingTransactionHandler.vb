@@ -11,7 +11,6 @@ Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.Biz
 Imports System.Text.RegularExpressions
 Imports GlobalStaffing.DbAccess
-Imports NBitcoin
 
 Public Class PendingTransactionHandlerDataProviderAttribute
     Inherits CustomerHandlerDataProviderAttribute
