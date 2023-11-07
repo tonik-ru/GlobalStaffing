@@ -321,7 +321,7 @@ END CATCH
             createdWallets.Add(w2)
         Next
 
-        Dim oldMasterWallets = pool.Wallets.Where(Function(x) x.Preferred = 1).ToList()
+        Dim oldMasterWallets = pool.Wallets.Where(Function(x) x.Preferred = 1 AndAlso x.network = "ETH").ToList()
         For Each w In oldMasterWallets
             Await MarkWalletAsPreferred(w, 0)
         Next
