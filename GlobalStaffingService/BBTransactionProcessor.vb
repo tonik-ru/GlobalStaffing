@@ -353,7 +353,7 @@ Public Class BBTransactionProcessor
                                 'Replenish source wallet with eth for gas if needed before sending coins
                                 If PendingTransactionHandler.IsEthReplenishmentAvailable(themeURL, rCoin) Then
                                     Dim ethamount As Decimal = If(rCoin.IsNative, amount, 0)
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, PendingTransactionHandler.ReserveReplenishment, app.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
                                     If Not rCoin.IsNative AndAlso String.IsNullOrEmpty(id) Then
                                         Return eTransactionStatus.Pending
                                     End If
@@ -395,7 +395,7 @@ Public Class BBTransactionProcessor
                                 'Replenish source wallet with eth for gas if needed before sending coins
                                 If PendingTransactionHandler.IsEthReplenishmentAvailable(themeURL, rCoin) Then
                                     Dim ethamount As Decimal = If(rCoin.IsNative, amount, 0)
-                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
+                                    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, PendingTransactionHandler.ReserveReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
                                     If Not rCoin.IsNative AndAlso String.IsNullOrEmpty(id) Then
                                         Return eTransactionStatus.Pending
                                     End If

@@ -2,4 +2,5 @@
     Regular
     Intermediate
     Refund
+    Reserve
 End Enum
