@@ -242,7 +242,9 @@ Public Class ArchiveAppHandler
         If Not String.IsNullOrEmpty(toApp.bbWallet) Then
             pl.Add("toWalletBB", toApp.bbWallet)
         End If
-        Await DB.ExecuteDTAsync(CN, "spCreateArchiveTransaction", pl.ToArray).ConfigureAwait(False)
+        Logger.Log("ArchiveAppHandler.WriteTransactionToDB", New Exception($"Archived app needs transfer: cID:{CustomerID}, archAppID:{archApp.ID}, fromWallet:{archApp.bankID}"))
+
+        'Await DB.ExecuteDTAsync(CN, "spCreateArchiveTransaction", pl.ToArray).ConfigureAwait(False)
     End Function
 
     Private Async Function TryReturnReplenishChange(archApp As CustomerApp, intermediaryDto As IntermediaryBlockchainDTO) As Task
