@@ -24,6 +24,9 @@ Public Class Theme
     Public Property ethReplenishKeyID As String
     Public Property ethReplenishKey As String
     Public Property ethReplenishProfileId As Integer
+    Public Property ethReplenishAddressReserve As String
+    Public Property ethReplenishKeyIDReserve As String
+    Public Property ethReplenishKeyReserve As String
     Public Property ethInterReplenishAddress As String
     Public Property ethInterReplenishKeyID As String
     Public Property ethInterReplenishKey As String
@@ -88,7 +91,11 @@ Public Class Theme
         ethReplenishAddress = R("ethReplenishAddress").ToString
         ethReplenishKeyID = R("ethReplenishKeyId").ToString
         If ethReplenishKeyID <> "" Then ethReplenishKey = Common.GetVaultStringAsync(ethReplenishKeyID).GetAwaiter().GetResult()
+        ethReplenishAddressReserve = R("ethReplenishAddressReserve").ToString
+        ethReplenishKeyIDReserve = R("ethReplenishKeyIDReserve").ToString
+        If ethReplenishKeyIDReserve <> "" Then ethReplenishKeyReserve = Common.GetVaultStringAsync(ethReplenishKeyIDReserve).GetAwaiter().GetResult()
         ethReplenishProfileId = Val(R("ethReplenishProfileId").ToString)
+
         ethInterReplenishAddress = R("ethInterReplenishAddress").ToString
         ethInterReplenishKeyID = R("ethInterReplenishKeyId").ToString
         If ethInterReplenishKeyID <> "" Then ethInterReplenishKey = Common.GetVaultStringAsync(ethInterReplenishKeyID).GetAwaiter().GetResult()
