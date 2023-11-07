@@ -215,6 +215,7 @@ Public Class IncomingTransactionHandler
         DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & " Address list count: " & AddressList.Count.ToString())
         Dim ReplAddr As String = Nothing
         Dim ReplAddr2 As String = Nothing
+        Dim ReplAddr3 As String = Nothing
         Dim refAddr As String = Nothing
         'If startBlock < 2 Then
         '    Dim startDt = StartDate
@@ -298,6 +299,10 @@ Public Class IncomingTransactionHandler
             If ReplAddr2 Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
                 ReplAddr2 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
             End If
+            repl = ReplenishmentHandler.GetReplenishmentForNetwork(Me.Customer.themeURL, ntwrk, eReplenishmentType.Reserve)
+            If ReplAddr3 Is Nothing AndAlso (Not String.IsNullOrEmpty(repl?.PrivateKey)) Then
+                ReplAddr3 = GlobalStaffingCrypto.Crypto.GetWalletAddress(repl.PrivateKey, ReplenishmentHandler.ethcoin).ToLower
+            End If
             If bbCoin IsNot Nothing AndAlso refAddr Is Nothing Then
                 refAddr = bbWalletAddress.ToLower
             End If
@@ -315,7 +320,17 @@ Public Class IncomingTransactionHandler
                 Continue For
             End If
 
-            If ((Not String.IsNullOrEmpty(ReplAddr) AndAlso T.From.ToLower = ReplAddr) OrElse (Not String.IsNullOrEmpty(ReplAddr2) AndAlso T.From.ToLower = ReplAddr2)) AndAlso T.Coin.IsNative Then Continue For
+            If ((Not String.IsNullOrEmpty(ReplAddr) AndAlso T.From.ToLower = ReplAddr) _
+                    OrElse (Not String.IsNullOrEmpty(ReplAddr2) AndAlso T.From.ToLower = ReplAddr2) _
+                    OrElse (Not String.IsNullOrEmpty(ReplAddr3) AndAlso T.From.ToLower = ReplAddr3)) _
+                 AndAlso T.Coin.IsNative Then
+                Continue For
+            Else
+                Select Case T.From.ToLower
+                    Case "0xc4b43133d0c8c2d068e0002c16affba0bf4cc301", "0xd62897abcbc39d0d90c8cd400396365d67166004"  'old gas wallets
+                        Continue For
+                End Select
+            End If
 
             'Dim taskID As Integer = 0
             Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
