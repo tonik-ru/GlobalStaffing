@@ -208,7 +208,7 @@ SELECT @newId = SCOPE_IDENTITY();
 --redirect Nft to a new app
 --UPDATE dbo.customerNftDepositApps SET depositAppID=@newId WHERE depositAppID=@appId;
 
---if @balance <> 0
+if @fromAmount <> 0
 BEGIN
     --select @fromAmount = @balance, @toAmount = @balance
     EXEC dbo.spSaveTransaction @id=@id, @customerID=@customerID, @createBy=@createBy, @confirmStatus=@confirmStatus, @confirmDate=@confirmDate, @fromWallet=@fromWallet, @toWallet=@toWallet, @fromCoinCode=@fromCoinCode, @toCoinCode=@toCoinCode, @fromAmount=@fromAmount, @toAmount=@toAmount, @txID=@txID, @type=@type, @destinationProfileID=@destinationProfileID, @fromAmountFiat=@fromAmountFiat, @toAmountFiat=@toAmountFiat, @transactionSpeeed=@transactionSpeeed, @fromWalletBB=@fromWalletBB, @toWalletBB=@toWalletBB
