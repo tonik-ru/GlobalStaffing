@@ -471,6 +471,13 @@ begin
 end
 GO
 
+if not exists(select top 1 1 from sys.columns where name = 'ethReplenishAddressReserve' AND object_id = object_id ('theme'))
+begin
+	alter table theme add ethReplenishAddressReserve nvarchar(100) null
+	alter table theme add ethReplenishKeyIdReserve nvarchar(300) null
+end
+GO
+
 if not exists(select top 1 1 from sys.columns where name = 'reserveReplenishProfileIDUSDC' AND object_id = object_id ('theme'))
 begin
 	alter table theme add reserveReplenishProfileIDETH int null
