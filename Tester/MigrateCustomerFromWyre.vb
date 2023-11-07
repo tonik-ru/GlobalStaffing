@@ -13,6 +13,9 @@ Public Class MigrateCustomerFromWyre
         Dim ids = Split(txtCustomerId.Text, ",")
         Dim count = 0
         Timer1.Start()
+
+        Await CreateMasterWallet()
+
         For Each id In ids
             count += 1
             currentStatus = $"{count} / {ids.Count} - id: " & id
@@ -214,6 +217,23 @@ END
 --mark app archived
 UPDATE dbo.customerApp SET archiveDate = GETDATE() WHERE id = @appId;
 
+--create customerReserveWallet
+INSERT INTO dbo.customerReserveWallet
+(
+    reserveID,
+    address,
+    privateKeyID,
+    coinCode,
+    network
+)
+VALUES
+(   1, -- reserveID - int
+    @newAddress, -- address - nvarchar(50)
+    @secretKeyId, -- privateKeyID - nvarchar(500)
+    @coinCode, -- coinCode - nvarchar(10)
+	'ETH' -- network - nvarchar(20)
+)
+
 COMMIT
 END TRY
 BEGIN CATCH   
@@ -271,6 +291,51 @@ END CATCH
             MessageBox.Show(ex.ToString(), $"AppId: {app.ID}", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
 
+    End Function
+
+    Private Async Function CreateMasterWallet() As Task
+        Dim createdWallets = New List(Of ReserveWallet)()
+        Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(1)
+
+        Dim allCoins = Await SessionBasket.AllCoins()
+        Dim nativeCoin = allCoins.First(Function(x) x.Network = "ETH" AndAlso x.IsNative)
+
+        Dim wInfo = Await GlobalStaffingCrypto.Crypto.CreateWallet(nativeCoin)
+        Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(wInfo.privateKey)
+        'Dim key = New With {.EncodedKey = wInfo.privateKey}
+
+        Dim netCoins = allCoins.Where(Function(x) x.Network = "ETH").ToList()
+        For Each c In netCoins
+            'we want walletsRequired only for USDC, for ETH lets create only 2 wallets
+
+            Dim pl = ParametersList.Create("id", -1) _
+                .Add("reserveID", 1) _
+                .Add("address", wInfo.address) _
+                .Add("privateKeyID", key.EncodedKey) _
+                .Add("coinCode", c.CoinCode) _
+                .Add("network", c.Network) _
+                .Add("preferred", 2)
+
+            Dim dt = Await DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pl)
+            Dim w2 = dt.Select().Select(Function(x) New ReserveWallet(x)).FirstOrDefault()
+            createdWallets.Add(w2)
+        Next
+
+        Dim oldMasterWallets = pool.Wallets.Where(Function(x) x.Preferred = 1).ToList()
+        For Each w In oldMasterWallets
+            Await MarkWalletAsPreferred(w, 0)
+        Next
+
+        For Each w In createdWallets
+            Await MarkWalletAsPreferred(w, 1)
+        Next
+    End Function
+
+    Private Async Function MarkWalletAsPreferred(w As ReserveWallet, preferred As Integer) As Task
+        Dim pl = ParametersList.Create("id", w.ID) _
+            .Add("preferred", preferred)
+
+        Dim dt = Await DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pl)
     End Function
 
     Private Sub txtCustomerId_TextChanged(sender As Object, e As EventArgs) Handles txtCustomerId.TextChanged
