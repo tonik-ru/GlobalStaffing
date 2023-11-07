@@ -102,6 +102,11 @@ Public Class ReplenishmentHandler
                 If Theme.ethInterReplenishKey <> "" Then
                     repl = New Replenishment(Theme, network, replType)
                 End If
+            Case eReplenishmentType.Reserve
+                If Theme.ethReplenishKeyReserve <> "" Then
+                    repl = New Replenishment(Theme, network, replType)
+                End If
+
         End Select
 
         Return repl
@@ -762,6 +767,12 @@ Public Class Replenishment
                     Me.FromAddress = Theme.ethRefundReplenishAddress
                     Me.PrivateKeyId = Theme.ethRefundReplenishKeyID
                     Me.PrivateKey = Theme.ethRefundReplenishKey
+                Case eReplenishmentType.Reserve
+                    Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentAmount"))
+                    Me.LowLimit = CDec(ConfigurationManager.AppSettings.Item("EthReplenishmentLowLimit"))
+                    Me.FromAddress = Theme.ethReplenishAddressReserve
+                    Me.PrivateKeyId = Theme.ethReplenishKeyIDReserve
+                    Me.PrivateKey = Theme.ethReplenishKeyReserve
             End Select
         ElseIf Network = CryptoCoin.NetworkTron Then
             Me.AmountFiat = CDec(ConfigurationManager.AppSettings.Item("TrxReplenishmentAmount"))
