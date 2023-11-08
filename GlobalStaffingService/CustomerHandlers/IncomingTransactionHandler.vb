@@ -478,6 +478,7 @@ Public Class IncomingTransactionHandler
                         Dim requestID = (T.TxID & ":" & T.To & "[" & T.LogIndex.ToString & "]").ToLower
                         bbRow = Await BBCoinProcessor.RequestMintCoin(requestID, CustomerID, bbC.CoinCode, toWallet.bbAddress, CoinAmount, T.TxID, newID)
                     Catch ex As Exception
+                        Logger.Log("IncomingTransactionHandler.RequestMintCoin", ex)
                         Continue For
                     End Try
                 End If
