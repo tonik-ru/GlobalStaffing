@@ -1692,6 +1692,12 @@ Public Class PendingTransactionHandler
                                     If T.confirmStatus = eTransactionStatus.Cancelled Then
                                         Await bp.CancelRefund().ConfigureAwait(False)
                                     End If
+                                    Dim params As New List(Of SqlParameter) From {
+                                            New SqlParameter("@customerID", CustomerID),
+                                            New SqlParameter("@id", info.it.ID),
+                                            New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled)
+                                        }
+                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", params.ToArray).ConfigureAwait(False)
                                     Return False
                                 ElseIf status = eTransactionStatus.Complete Then
                                     newConfirmStatus = eTransactionStatus.ProcessingInt
@@ -1710,6 +1716,15 @@ Public Class PendingTransactionHandler
                                     Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                                     Return True
                                 Else
+                                    If info.it.confirmStatus <> eTransactionStatus.Processing AndAlso bp.RT?.confirmStatus = eTransactionStatus.Processing Then
+                                        Dim params As New List(Of SqlParameter) From {
+                                            New SqlParameter("@customerID", CustomerID),
+                                            New SqlParameter("@txID", bp.RT?.txID),
+                                            New SqlParameter("@id", info.it.ID),
+                                            New SqlParameter("@confirmStatus", eTransactionStatus.Processing)
+                                        }
+                                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", params.ToArray).ConfigureAwait(False)
+                                    End If
                                     Return True
                                 End If
                             End If
@@ -2485,7 +2500,7 @@ Public Class PendingTransactionHandler
                     newConfirmStatus = eTransactionStatus.Cancelled
                     skipFakeRefund = True
                 Else
-                    If info?.it IsNot Nothing AndAlso info?.ip IsNot Nothing Then
+                    If info?.it IsNot Nothing AndAlso (info?.ip IsNot Nothing OrElse info.it.TransactionType = IntermediateTransaction.eIntermediateTransactionType.DeFi) Then
 
                         Dim pLst As New List(Of SqlParameter)
                         pLst.Add(New SqlParameter("@customerID", CustomerID))
@@ -2835,7 +2850,7 @@ Public Class PendingTransactionHandler
             ret.ip = Nothing
             ret.wallet = Nothing
             If dtit.Rows.Count > 0 Then
-                ret.it = New IntermediateTransaction(dtit.Select("txID is not null").Last)
+                ret.it = New IntermediateTransaction(dtit.Select().Last)
                 If ret.it.TransactionType <> IntermediateTransaction.eIntermediateTransactionType.DeFi Then
                     dtip = Await GetIntermediateProfile(ret.it.intermediateProfileID).ConfigureAwait(False)
                     If dtip.Rows.Count > 0 Then
