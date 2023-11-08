@@ -85,6 +85,9 @@ go
 if not exists(select top 1 1 from sys.columns where object_id=object_id('intermediateTransaction') and name='intermediateWallet')
 	ALTER TABLE intermediateTransaction ADD intermediateWallet nvarchar(50) null
 go
+if not exists(select top 1 1 from sys.columns where object_id=object_id('theme') and name='serviceAppGroupID')
+	alter table theme add serviceAppGroupID int null, feeServiceAppGroupID int null
+GO
 
 if  NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('controlCommands')) 
 	create table controlCommands(
@@ -2975,7 +2978,7 @@ select info.customerID,
 	'walletAddress' = app.bankID,
 	'coinCode' = isnull(app.bankName,'USDC'),
 	'network' = isnull(app.network,'ETH'),
-	c.feeServiceWallet,
+	'feeServiceWallet' = appFee.bankID,
 	ab.amountCoin ,
 	'flag' = case 
 				when daysWait = 0 then 0
@@ -2998,8 +3001,10 @@ from (
 		having sum(amount) < 0
 	) as info
 	inner join customer c on c.id = info.customerID 
+	inner join theme th on th.id = c.themeID 
 	inner join customerAccount w on c.id = w.customerID and w.typeID = 1
 	inner join vCustomerApp app on w.appGroupID = app.groupID 
+	inner join vCustomerApp appFee on appFee.groupID = th.feeServiceAppGroupID 
 	cross apply gasStationSetting
 	cross apply dbo.ftAvailableBalanaceV2(c.id,app.bankID,app.bankName,0) as ab
 where 
@@ -3311,7 +3316,7 @@ SET NOCOUNT ON;
 	from customer c inner join customerAccount w on c.id = w.customerID and w.typeID = 1
 		inner join vCustomerApp app on w.appGroupID = app.groupID 
 		left join (select distinct masterCustomerID from theme) th on c.id = th.masterCustomerID 
-	where (@getAll>0 or (((DATALENGTH (app.bankID)>0 and DATALENGTH (app.secretKeyID)>0) or app.providerId = 1) and DATALENGTH (serviceWallet)>0))
+	where (@getAll>0 or (((DATALENGTH (app.bankID)>0 and DATALENGTH (app.secretKeyID)>0) or app.providerId = 1) ))
 	and (@masterOnly is null or th.masterCustomerID is not null)
 	and ((@id is null and c.id > 1) or c.id = @id)
 	and (@masterOnly is not null or @ids is null or c.id in (select id from @idTable))
@@ -3339,7 +3344,9 @@ SET NOCOUNT ON;
 
 	select c.*,
 	'timeStamp' = isnull(convert(bigInt,c.versionStamp),-1),
-	'serviceKeyID' = (select secretKeyID from customerApp where bankID = c.serviceWallet),
+	'serviceWallet' = appService.bankID,
+	'serviceKeyID' = appService.secretKeyID,
+	'feeServiceWallet' = appFee.bankID, 
 	'entryWallet' = app.bankID, 
 	'privateKeyID' = app.secretKeyID,
 	'signerKeyID' = app.signerKeyID,
@@ -3366,6 +3373,8 @@ SET NOCOUNT ON;
 	inner join @customerSubject s on c.id = s.customerID 
 	inner join customerApp app on s.checkingAppID = app.id   
 	inner join theme th on th.id = c.themeID 
+	inner join vCustomerApp appService on appService.groupID = th.serviceAppGroupID 
+	inner join vCustomerApp appFee on appFee.groupID = th.feeServiceAppGroupID 
 	left join (select customerID,apiKey,secretKeyID,zi.proxy
 					from customerApp 
 						left join proxyZoneItem zi on customerApp.proxyID = zi.id 
@@ -11756,9 +11765,15 @@ GO
 
 ALTER proc [dbo].[spGetThemes]
 as
-	select t.*, 
-	c.reserveID,c.defiReserveID,c.serviceWallet,c.feeServiceWallet 
-	from theme t inner join customer c on c.id = t.masterCustomerID 
+select t.*, 
+	'serviceWallet' = appService.bankID,
+	'feeServiceWallet' = appFee.bankID, 
+	c.reserveID,
+	c.defiReserveID
+from theme t 
+	inner join customer c on c.id = t.masterCustomerID 
+	inner join vCustomerApp appService on appService.groupID = t.serviceAppGroupID 
+	inner join vCustomerApp appFee on appFee.groupID = t.feeServiceAppGroupID 
 GO
 
 create or ALTER   PROCEDURE [dbo].[spGetBBRestV3]

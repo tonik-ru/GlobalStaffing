@@ -825,7 +825,7 @@ Public Class restTransactions
                     output.errors.Add(New DataItem With {.ID = "txtToAddress", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "walletRequired2")})
                 End If
             Else
-                If Profile.Type <> eDestinationProfileType.BitPay AndAlso Profile.Type <> eDestinationProfileType.BitRefill AndAlso Profile.Type <> eDestinationProfileType.SpritzBill Then
+                If Profile.Type <> eDestinationProfileType.BitPay AndAlso Profile.Type <> eDestinationProfileType.BitRefill AndAlso Profile.Type <> eDestinationProfileType.SpritzBill AndAlso Profile.Type <> eDestinationProfileType.SpritzBank Then
                     If req.toNetwork <> "" Then
                         Dim n = SessionBasket.AvailableNetworks(CoinTo.CoinCode).FirstOrDefault(Function(x) x.ID = req.toNetwork)
                         If Regex.IsMatch(req.toAddress, n.Value2) = False Then
