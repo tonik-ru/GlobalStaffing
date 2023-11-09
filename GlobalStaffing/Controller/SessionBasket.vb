@@ -5068,7 +5068,11 @@ Public Class SessionBasket
             'Next
             'IO.File.AppendAllText("c:\log\badTheme.txt", $"{Now} - requestURL:{RequestURL.ToString} / host:{URL} / referrer:{Web.HttpContext.Current.Request.UrlReferrer} / origin:{Web.HttpContext.Current.Request.ServerVariables("HTTP_ORIGIN")}{vbCrLf}{  (New System.Diagnostics.StackTrace).ToString()}{vbCrLf}{vbCrLf}")
 
-            theme = List(1)
+            Try
+                theme = List(1)
+            Catch ex As Exception
+                Throw New Exception("Theme cannot be resolved")
+            End Try
             '0 = Blockchain
             '1 = GS
             '2 = Waave

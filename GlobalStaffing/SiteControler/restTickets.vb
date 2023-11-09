@@ -414,7 +414,7 @@ Public Class restTickets
             Dim DT = DB.ExecuteDT(CN, "spSaveHelpDeskTasks", params.ToArray)
 
             If id < 0 Then
-                SessionBasket.NFTs = Nothing
+                SessionBasket.NFTs(False) = Nothing
             End If
         End If
 
