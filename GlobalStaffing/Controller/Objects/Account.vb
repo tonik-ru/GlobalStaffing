@@ -405,7 +405,7 @@ Public Class Account
                 balanceFiat = coins.Sum(Function(x) x.balanceFiat)
 
                 If nftStore Then
-                    nfts = SessionBasket.NFTs
+                    nfts = SessionBasket.NFTs(False)
                 End If
             End If
         End Sub

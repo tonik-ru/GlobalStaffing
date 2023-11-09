@@ -45,7 +45,7 @@ Public Class restNFT
         Dim activeCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DS = SessionBasket.LoadNFTs(0, activeCustomer.ID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, req.nftID)
-        NFT = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList.FirstOrDefault
+        NFT = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList, False)).ToList.FirstOrDefault
 
         If req.attachment.status = eStatus.NewAdded Then
             Dim attachmentPath As String = ConfigurationManager.AppSettings.Item("nftContractPath")
@@ -70,12 +70,12 @@ Public Class restNFT
     Public Shared Function GetNFTDocument(Request As HttpRequestMessage, req As GetNFTDocumentInput) As HttpResponseMessage
         Dim NFT As AccountNFT
         If req.anotherOwner = False Then
-            NFT = SessionBasket.NFTs().FirstOrDefault(Function(X) X.id = req.id)
+            NFT = SessionBasket.NFTs(False).FirstOrDefault(Function(X) X.id = req.id)
         Else
             Dim activeCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim DS = SessionBasket.LoadNFTs(0, activeCustomer.ID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, req.id)
-            NFT = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList.FirstOrDefault
+            NFT = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList, False)).ToList.FirstOrDefault
         End If
 
         If req.type = AccountNFTAttachment.eType.NftAgreement OrElse req.type = AccountNFTAttachment.eType.NFtAgreementAmendment Then
@@ -272,7 +272,7 @@ Public Class restNFT
         params.Add(New SqlParameter("@preferredFeeAccountID", req.paymentAccountID))
         DB.ExecuteDT(CN, "spSaveNFTmapping", params.ToArray)
 
-        SessionBasket.NFTs = Nothing
+        SessionBasket.NFTs(False) = Nothing
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
@@ -546,7 +546,7 @@ Public Class restNFT
                     att.Save(0, R("assetID"))
                 Next
             Else
-                Dim nft = New AccountNFT(dsNFT.Tables("nft")(0), "USD")
+                Dim nft = New AccountNFT(dsNFT.Tables("nft")(0), "USD", True)
                 output.depositAddresses = dsNFT.Tables("nft")(0).GetChildRows("deposits").Select(Function(x) New DataItem() With {.ID = x("bankName").ToString, .Value = x("bankID").ToString}).ToList
                 output.nftID = dsNFT.Tables("nft")(0)("id")
                 output.watcherLink = nft.poolURL
@@ -733,7 +733,7 @@ Public Class restNFT
         Dim output As New GetNFTsResult
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DS = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, (New Integer() {req.customerID}).ToList, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
-        output.nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
+        output.nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList, req.includeAssset)).ToList
         Return output
     End Function
     Public Shared Function AddNFTAssets(Request As HttpRequestMessage, req As AddNFTAssetsInput) As HttpResponseMessage
@@ -784,7 +784,7 @@ Public Class restNFT
     End Function
 
     Public Shared Function SaveNFTWithdrawAmount(Request As HttpRequestMessage, req As SaveNFTWithdrawAmountInput) As HttpResponseMessage
-        Dim NFT = SessionBasket.NFTs().FirstOrDefault(Function(x) x.id = req.nftID)
+        Dim NFT = SessionBasket.NFTs(False).FirstOrDefault(Function(x) x.id = req.nftID)
         NFT.harvestList(0).minimalPaymentAmount = req.amount
         Using client = New HttpClient
             Dim url = "http://10.50.100.81:8002/ViaBtcService/rest/UpdateMinimalPayment"
@@ -823,7 +823,7 @@ Public Class restNFT
         Dim DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
         output.id = DT.Rows(0).Item("id")
 
-        SessionBasket.NFTs = Nothing
+        SessionBasket.NFTs(False) = Nothing
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
@@ -874,7 +874,7 @@ Public Class restNFT
         If DS.Tables("Stats").Rows.Count > 0 Then
             DS.Tables("Hashrate").PrimaryKey = New DataColumn() {DS.Tables("Hashrate").Columns("id")}
 
-            NFT = SessionBasket.NFTs.First(Function(x) x.id = DS.Tables("Stats").Rows(0)("nftID"))
+            NFT = SessionBasket.NFTs(True).First(Function(x) x.id = DS.Tables("Stats").Rows(0)("nftID"))
             'Dim inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
 
             output.poolURL = NFT.poolURL
@@ -905,7 +905,7 @@ Public Class restNFT
                                                    Return out
                                                End Function).ToList
         ElseIf req.nftID > 0 Then
-            NFT = SessionBasket.NFTs.First(Function(x) x.id = req.nftID)
+            NFT = SessionBasket.NFTs(True).First(Function(x) x.id = req.nftID)
             output.poolURL = NFT.poolURL
         End If
 
@@ -1178,7 +1178,7 @@ Public Class restNFT
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, True, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, (New Integer() {req.assetID}).ToList, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
 
-        Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
+        Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList, True)).ToList
         Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -1225,7 +1225,7 @@ Public Class restNFT
             End If
         End If
 
-        Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList)).ToList
+        Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList, True)).ToList
         Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
         Dim owners = nfts.SelectMany(Function(x) x.owners).Distinct(New NFTOwner.compareByName).ToList
 

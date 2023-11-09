@@ -797,7 +797,7 @@ Public Class SessionBasket
         End Using
     End Function
 
-    Public Shared Property NFTs() As List(Of AccountNFT)
+    Public Shared Property NFTs(includeAssset As Boolean) As List(Of AccountNFT)
         Get
             Dim ActiveCustomer = CurrentVisitor.ActiveCustomer
             Dim key As String = "nft" & ActiveCustomer.ID
@@ -830,7 +830,7 @@ Public Class SessionBasket
 
             If DS.Tables("customer").Rows.Count > 0 Then
                 Dim rowC = DS.Tables("customer").Rows(0)
-                Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, rowC("ownership"), ActiveCustomer.fiatCode, "", rowC("id"), Common.ConvertInteger(rowC("preferredFeeAccountID")))).ToList
+                Return DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, rowC("ownership"), ActiveCustomer.fiatCode, "", rowC("id"), Common.ConvertInteger(rowC("preferredFeeAccountID")), includeAssset)).ToList
             Else
                 Return New List(Of AccountNFT)
             End If

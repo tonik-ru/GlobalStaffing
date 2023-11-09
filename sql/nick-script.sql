@@ -2707,6 +2707,8 @@ select @status 'status', @blockLevel 'blockLevel', @newBlockLevel 'newBlockLevel
 
 select c.*,
 	th.url 'themeURL',
+	'serviceWallet' = appService.bankID,
+	'feeServiceWallet' = appFee.bankID, 
 	--b.tempWalletLastBlock,
 	--b.refundWalletLastBlock,
 	preferedCustomer,
@@ -2744,6 +2746,8 @@ select c.*,
 	'giftCards' = giftCards.ct 
 from customer c 
 	inner join theme th on th.id = c.themeID 
+	inner join vCustomerApp appService on appService.groupID = th.serviceAppGroupID 
+	inner join vCustomerApp appFee on appFee.groupID = th.feeServiceAppGroupID 
 	inner join userCustomer uc on c.id = uc.customerID 
 	--inner join walletBlocks b on c.id = b.customerID and blockchain ='ETH'
 	inner join users masterU on masterU.id =  c.masterUserID 

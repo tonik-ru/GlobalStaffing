@@ -18,28 +18,32 @@ Public Class AccountNFT
     Public Property HashratePresentation As String
     Public Property HashrateDividePower As Integer
 
-    Public Sub New(R As DataRow, FiatCode As String)
+    Public Sub New(R As DataRow, FiatCode As String, includeAssets As Boolean)
         id = R("id")
         name = R("name").ToString
         location = New AccountNFTLocation.AccountNFTLocationView1 With {.id = R("locationID"), .name = R("locationName").ToString}
         coinCode = "BTC"
 
-        assets = R.GetChildRows("details").Select(Function(x)
-                                                      Dim a = New AccountNFTAsset(x)
+        If includeAssets Then
+            assets = R.GetChildRows("details").Select(Function(x)
+                                                          Dim a = New AccountNFTAsset(x)
 
-                                                      If x("lockBy").ToString <> "" Then
-                                                          a.lock.LockBy = New LookupItem() With {.ID = x("lockBy").ToString, .Value = x("lockByName").ToString}
-                                                          a.lock.LockDate = Common.ConvertDate(x("lockByDate"))
-                                                      End If
+                                                          If x("lockBy").ToString <> "" Then
+                                                              a.lock.LockBy = New LookupItem() With {.ID = x("lockBy").ToString, .Value = x("lockByName").ToString}
+                                                              a.lock.LockDate = Common.ConvertDate(x("lockByDate"))
+                                                          End If
 
-                                                      Dim rows = x.GetChildRows("charts")
-                                                      If rows.Count > 0 Then
-                                                          a.hashrateLabels = rows.Select(Function(z) CDate(z("stamp")).ToString("ddd Htt")).ToList
-                                                          a.hashrateValues = rows.Select(Function(z) Math.Round(CLng(z("hashrate")) / CDec(Math.Pow(10, 12)), 3)).ToList
-                                                      End If
+                                                          Dim rows = x.GetChildRows("charts")
+                                                          If rows.Count > 0 Then
+                                                              a.hashrateLabels = rows.Select(Function(z) CDate(z("stamp")).ToString("ddd Htt")).ToList
+                                                              a.hashrateValues = rows.Select(Function(z) Math.Round(CLng(z("hashrate")) / CDec(Math.Pow(10, 12)), 3)).ToList
+                                                          End If
 
-                                                      Return a
-                                                  End Function).ToList
+                                                          Return a
+                                                      End Function).ToList
+        Else
+            assets = New List(Of AccountNFTAsset)
+        End If
 
         attachments = R.GetChildRows("attachmentN").Select(Function(x) New AccountNFTAttachment(x)).ToList
 
@@ -96,12 +100,12 @@ Public Class AccountNFT
                                                             End Function).ToList
 
     End Sub
-    Public Sub New(R As DataRow, Owners As List(Of DataRow))
-        Me.New(R, Owners(0)("fiatCode").ToString)
+    Public Sub New(R As DataRow, Owners As List(Of DataRow), includeAssets As Boolean)
+        Me.New(R, Owners(0)("fiatCode").ToString, includeAssets)
         Me.owners = Owners.Select(Function(x) New NFTOwner With {.customerID = x("customerID"), .ownershipPercent = x("ownership"), .customerName = x("Name"), .userName = x("user").ToString, .nftName = R("Name").ToString, .nftDate = Common.ConvertDate(x("createDate"))}).ToList
     End Sub
-    Public Sub New(R As DataRow, Ownership As Integer, FiatCode As String, CustomerName As String, MappingID As Integer, paymentAccountID As Integer)
-        Me.New(R, FiatCode)
+    Public Sub New(R As DataRow, Ownership As Integer, FiatCode As String, CustomerName As String, MappingID As Integer, paymentAccountID As Integer, includeAssets As Boolean)
+        Me.New(R, FiatCode, includeAssets)
         owners = New List(Of NFTOwner)
         owners.Add(New NFTOwner With {.mappingID = MappingID, .ownershipPercent = Ownership, .customerName = CustomerName, .paymentAccountID = paymentAccountID, .nftName = R("Name").ToString, .nftDate = Common.ConvertDate(R("createDate"))})
     End Sub
