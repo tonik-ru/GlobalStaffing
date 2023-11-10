@@ -16,6 +16,7 @@
 		ModalHandler,
 		ImageGallery,
 		HoverMenu,
+		InView,
 		Context
 	} from '$lib/services/elements';
 	import { device, src, assets } from '$lib/services/utilities/general';
@@ -445,104 +446,110 @@
 									{#if $NFTs && $NFTs[i] && $NFTs[i].expand}
 										<div in:fly={{ y: -50, duration: 200 }} class="d-flex flex-column w100 gap-2">
 											{#each nft.assets as asset, assetIndex}
-												<div class="nft_asset bg-white ss b-r p-3">
-													<div class="row g-2">
-														<div class="col-12 col-md-7">
-															<div class="d-flex flex-row gap-2 ai-c">
-																<div class="p-r">
-																	{#if asset.images && asset.images.length > 0}
-																		<ImageGallery
-																			images={asset.images}
-																			pathPrefix="/asset/"
-																			itemsConstructor="image:filename"
-																			dynamicGallery={true}
-																			className=""
-																			buttonText=""
-																			buttonIcon="image-full"
-																			buttonIconSize={24}
-																			buttonClass="btn-circle"
-																		/>
-																	{:else}
-																		<Image src="{assets}/content/icons/app/miner.png" />
-																	{/if}
-																</div>
-																<div class="d-flex flex-column gap-1">
-																	<span class="t-6 fs100 lh-1">{asset.name}</span>
-																	<span class="fs90 lh-1 db w100 nowrap">
-																		<span class="text-muted-light ns t-6">S/N:</span>
-																		{asset.serialNumber}
-																	</span>
+												<InView let:isInView>
+													<div class="nft_asset bg-white ss b-r p-3">
+														<div class="row g-2">
+															<div class="col-12 col-md-7">
+																<div class="d-flex flex-row gap-2 ai-c">
+																	<div class="p-r">
+																		{#if asset.images && asset.images.length > 0 && isInView}
+																			<ImageGallery
+																				images={asset.images}
+																				pathPrefix="/asset/"
+																				itemsConstructor="image:filename"
+																				dynamicGallery={true}
+																				className=""
+																				buttonText=""
+																				buttonIcon="image-full"
+																				buttonIconSize={24}
+																				buttonClass="btn-circle"
+																			/>
+																		{:else if isInView}
+																			<Image src="{assets}/content/icons/app/miner.png" />
+																		{/if}
+																	</div>
+																	<div class="d-flex flex-column gap-1">
+																		<span class="t-6 fs100 lh-1">{asset.name}</span>
+																		<span class="fs90 lh-1 db w100 nowrap">
+																			<span class="text-muted-light ns t-6">S/N:</span>
+																			{asset.serialNumber}
+																		</span>
+																	</div>
 																</div>
 															</div>
-														</div>
 
-														{#if $MachinesData[i] && $MachinesData[i].workers && $MachinesData[i].workers.length > 0}
-															<div class="col-12 col-md-5 d-flex ai-c">
-																<div class="d-flex flex-row gap-2 ai-c jc-between justify-content-md-end ms-auto">
-																	<div class="d-flex flex-row gap-4">
-																		<div class="d-flex flex-column">
-																			<Label text="Current Hash Rate" className="mb-0 nowrap" />
-																			<span class="fs90 lh-1 nowrap">
-																				<span class="fs120 lh-1">~</span>
-																				{round($MachinesData[i].workers[assetIndex].hourHashrate, 3)}
-																				{$MachinesData[i].hashratePresentation}H
-																			</span>
+															{#if $MachinesData[i] && $MachinesData[i].workers && $MachinesData[i].workers.length > 0}
+																<div class="col-12 col-md-5 d-flex ai-c">
+																	<div class="d-flex flex-row gap-2 ai-c jc-between justify-content-md-end ms-auto">
+																		<div class="d-flex flex-row gap-4">
+																			<div class="d-flex flex-column">
+																				<Label text="Current Hash Rate" className="mb-0 nowrap" />
+																				<span class="fs90 lh-1 nowrap">
+																					<span class="fs120 lh-1">~</span>
+																					{round($MachinesData[i].workers[assetIndex].hourHashrate, 3)}
+																					{$MachinesData[i].hashratePresentation}H
+																				</span>
+																			</div>
+																			<div class="d-flex flex-column">
+																				<Label text="Power&nbsp;&nbsp;&nbsp;&nbsp;" className="mb-0 nowrap" />
+																				<span class="fs90 lh-1 nowrap">{asset.power} kW</span>
+																			</div>
+																			<div class="d-flex flex-column">
+																				{#if isInView}
+																					<ChartsMinimal
+																						chartPadding={0}
+																						height={40}
+																						width={60}
+																						lineSmooth={0}
+																						categories={$MachinesData[i].workers[assetIndex].hashrateLabels}
+																						series={$MachinesData[i].workers[assetIndex].hashrateValues}
+																					/>
+																				{/if}
+																			</div>
 																		</div>
-																		<div class="d-flex flex-column">
-																			<Label text="Power&nbsp;&nbsp;&nbsp;&nbsp;" className="mb-0 nowrap" />
-																			<span class="fs90 lh-1 nowrap">{asset.power} kW</span>
-																		</div>
-																		<div class="d-flex flex-column">
-																			<ChartsMinimal
-																				chartPadding={0}
-																				height={40}
-																				width={60}
-																				lineSmooth={0}
-																				categories={$MachinesData[i].workers[assetIndex].hashrateLabels}
-																				series={$MachinesData[i].workers[assetIndex].hashrateValues}
-																			/>
-																		</div>
-																	</div>
 
-																	<div class="d-flex flex-column jc-c ai-c" style="min-width:42px">
-																		{#if !$MachinesData[i].workers[assetIndex].active}
-																			--
-																		{:else if $MachinesData[i].workers[assetIndex].active == 1}
-																			<SvgIcon size={24} icon="check-circle-green" data-tip="Machine is running" />
-																		{:else if $MachinesData[i].workers[assetIndex].active == 2}
-																			{#if asset.tasksCount > 0}
-																				<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
-																				<Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} />
-																			{:else}
-																				<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
-																				<Link text="Support" className="fs70" onClick={() => core.helpClick(asset, 'Machine is running partially', 'Repairs')} />
-																			{/if}
-																		{:else if $MachinesData[i].workers[assetIndex].active == 3}
-																			{#if asset.tasksCount > 0}
-																				<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
-																				<Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} />
-																			{:else}
-																				<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
-																				<Link text="Support" className="fs70" onClick={() => core.helpClick(asset, 'Machine is running - interruption detected', 'Repairs')} />
-																			{/if}
-																		{:else if asset.tasksCount > 0}
-																			<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
-																			<Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} />
-																		{:else}
-																			<SvgIcon size={24} icon="warning-red" data-tip="Machine is down" />
-																			<Link text="Help" kind="default" className="fs90" onClick={() => core.helpClick(asset, 'Machine is down', 'Repairs')} />
+																		{#if isInView}
+																			<div class="d-flex flex-column jc-c ai-c" style="min-width:42px">
+																				{#if !$MachinesData[i].workers[assetIndex].active}
+																					--
+																				{:else if $MachinesData[i].workers[assetIndex].active == 1}
+																					<SvgIcon size={24} icon="check-circle-green" data-tip="Machine is running" />
+																				{:else if $MachinesData[i].workers[assetIndex].active == 2}
+																					{#if asset.tasksCount > 0}
+																						<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
+																						<Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} />
+																					{:else}
+																						<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
+																						<Link text="Support" className="fs70" onClick={() => core.helpClick(asset, 'Machine is running partially', 'Repairs')} />
+																					{/if}
+																				{:else if $MachinesData[i].workers[assetIndex].active == 3}
+																					{#if asset.tasksCount > 0}
+																						<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
+																						<Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} />
+																					{:else}
+																						<SvgIcon size={24} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
+																						<Link text="Support" className="fs70" onClick={() => core.helpClick(asset, 'Machine is running - interruption detected', 'Repairs')} />
+																					{/if}
+																				{:else if asset.tasksCount > 0}
+																					<SvgIcon size={18} icon="screwdriver" className="text-warning" data-tip="Solving problem" />
+																					<Link text="Status" className="fs70" onClick={() => core.helpClick(asset, '', 'view')} />
+																				{:else}
+																					<SvgIcon size={24} icon="warning-red" data-tip="Machine is down" />
+																					<Link text="Help" kind="default" className="fs90" onClick={() => core.helpClick(asset, 'Machine is down', 'Repairs')} />
+																				{/if}
+																				<!-- <Link text="Help" kind="default" className="fs90" onClick={() => core.helpClick(asset, 'Machine is down', 'Repairs')} /> -->
+																			</div>
 																		{/if}
-																		<!-- <Link text="Help" kind="default" className="fs90" onClick={() => core.helpClick(asset, 'Machine is down', 'Repairs')} /> -->
-																	</div>
-																	<!-- <div class="d-flex flex-column jc-c ai-c" style="min-width:42px">
+																		<!-- <div class="d-flex flex-column jc-c ai-c" style="min-width:42px">
 																			<SvgIcon icon="warning-red" data-tip="Machine is down" />
 																			<Link text="Support" className="fs70" />
 																		</div> -->
+																	</div>
 																</div>
-															</div>
-														{/if}
+															{/if}
+														</div>
 													</div>
-												</div>
+												</InView>
 											{/each}
 										</div>
 									{/if}

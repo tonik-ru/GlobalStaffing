@@ -661,9 +661,10 @@ export class Accounts {
 		let nftIncludingAssets: iAccountNFT[] = [];
 
 		if (this.tempAssetsFetchedFlag === false) {
-			const request = await fetch.POSTJSON('GetNFTs', { customerID: this.accInfo.cid, includeAssset: true }, { cache: true, cacheMaxAgeSeconds: 60 * 5 });
+			const request = await fetch.POSTJSON('GetNFTs', { includeAssset: true }, { cache: true, cacheMaxAgeSeconds: 60 * 5 });
 			if (request.ok) {
-				nftIncludingAssets = await request.json();
+				let res = await request.json();
+				nftIncludingAssets = res?.nfts;
 				this.tempAssetsFetchedFlag = true;
 			}
 		}
