@@ -358,6 +358,11 @@ Public Class ReplenishmentHandler
             If gasCoin Is Nothing Then Return
 
             Await CheckGasWallet(repl.FromAddress, sourceProfileId, gasCoin).ConfigureAwait(False)
+
+            Dim replReserve = GetReplenishmentForNetwork(themeURL, network, eReplenishmentType.Reserve)
+            If replReserve Is Nothing Then Return
+            Await CheckGasWallet(replReserve.FromAddress, sourceProfileId, gasCoin).ConfigureAwait(False)
+
         Catch ex As Exception
             If Not isDisposed Then
                 Logger.Log($"ReplenishmentHandler.TryCheckGasWallet Network: {network}", ex)
