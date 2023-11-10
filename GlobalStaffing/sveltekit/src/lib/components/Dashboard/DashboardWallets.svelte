@@ -18,6 +18,7 @@
 	import DashboardToolBar from '$lib/components/Dashboard/components/DashboardToolBar.svelte';
 	import BalanceViewer from '$lib/components/Dashboard/components/BalanceViewer.svelte';
 	import type Sortable from 'sortablejs';
+	import { createBiometric } from '$lib/services/misc/biometrics';
 
 	let core = new Accounts(),
 		_sortable: Sortable,
@@ -208,6 +209,8 @@
 {#if openWizard}
 	<Wizard bind:open={openWizard} />
 {/if}
+
+<!-- <Button text="Create Biometric" onClick={() => createBiometric()} /> -->
 
 {#if isMounted}
 	<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->

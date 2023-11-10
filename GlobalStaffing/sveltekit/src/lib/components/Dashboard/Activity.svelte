@@ -30,7 +30,7 @@
 			}
 		}
 
-		await core.dashboardRecentTransactions();
+		await core.dashboardRecentTransactions({ clearCache: true });
 		startTransactionsCheckInterval();
 
 		isMounted = true;
@@ -118,7 +118,7 @@
 								<RecentTransaction className={i > 4 && !showMoreTransactions ? 'd-none' : 'd-flex'} data={p} {core} />
 							{/each}
 							{#if $AccountsInterface.objects.transactions.recent.length}
-								{#if !showMoreTransactions}
+								{#if !showMoreTransactions && $AccountsInterface.objects.transactions.recent.length > 4}
 									<Button text="Show More" size="md" kind="default round" onClick={() => (showMoreTransactions = true)} />
 								{:else}
 									<Button text="See All Transactions" size="md" kind="default round" onClick={openTransactions} />

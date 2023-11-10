@@ -75,9 +75,9 @@
 			<div class="col-12">
 				<div class="d-flex ai-c jc-between">
 					<Label text="Select bill type *" />
-					{#if $device.desktop}
+					<!-- {#if $device.desktop}
 						<Link text="Enter Banking Information" icon="bank" className="fs85 t-6" iconSize={14} onClick={() => payments.spritzBankMode()} />
-					{/if}
+					{/if} -->
 				</div>
 				<Dropdown
 					placeholder="Bill type"
@@ -86,9 +86,6 @@
 					bind:selectedValue2={$SpritzApp.spritzConstructor.billTypeName}
 					itemsConstructor="text:Value,value:ID,value2:Value"
 				/>
-				{#if !$device.desktop}
-					<Link text="Enter Banking Information" icon="bank" className="fs85 t-6 mt-3 mb-2" iconSize={14} onClick={() => payments.spritzBankMode()} />
-				{/if}
 			</div>
 			<!-- <div class="col-12">
 				<Label text="Or enter banking information manually" />
@@ -121,6 +118,13 @@
 					>We couldn’t find a bill provider matching your search <span class="t-i">"{$SpritzApp.spritzConstructor.searchedPhrase}"</span></span
 				>
 			{/if}
+
+			<div class="col-12">
+				<div class="d-flex bt-1 flex-column mt-2">
+					<Label text="Or enter a custom banking information" className="mt-3" />
+					<Link text="Enter Banking Information" icon="bank" className="fs90 t-6" iconSize={16} onClick={() => payments.spritzBankMode()} />
+				</div>
+			</div>
 		</div>
 	{/if}
 {:else if $SpritzApp.ui.step === eSpritzUI.EnterBankingInformation}

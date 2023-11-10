@@ -14,18 +14,12 @@ import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '$lib/services/utilities/format';
 import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInterface, appSettingsGetApp } from '../Accounts/services';
+
 const data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
-
-let accInfo = get(accountInformation);
-if (accInfo == undefined) {
-	getSessionSettings();
-	accInfo = get(accountInformation);
-}
-const filterKey = (accInfo && accInfo['firstName'] ? accInfo['firstName'] : '') + (accInfo && accInfo['customerName'] ? accInfo['customerName'] : '_filters');
 
 let accountsLength = 0;
 
@@ -221,19 +215,6 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 						}
 					}
 					_AccountsInterface.objects.machinesPendingBalances = listOfCoinsInSubAccounts;
-					console.log(listOfCoinsInSubAccounts);
-					// for (const nft of nfts) {
-					// 	const matchAsset = _AccountsInterface.objects.machinesPendingBalance[nft.coinCode];
-					// 	if (matchAsset) {
-					// 		matchAsset['pendingCoin'] += nft.pendingBalance;
-					// 		matchAsset['pendingFiat'] += nft.pendingBalanceFiat;
-					// 	} else {
-					// 		_AccountsInterface.objects.machinesPendingBalance[nft.coinCode] = {
-					// 			pendingCoin: nft.pendingBalance,
-					// 			pendingFiat: nft.pendingBalanceFiat
-					// 		};
-					// 	}
-					// }
 				}
 			}
 			if (a.multiCoin) {
@@ -284,6 +265,9 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 /* ACCOUNTS SERVICES */
 
 export class Accounts {
+	accInfo = get(accountInformation);
+	filterKey = (this.accInfo && this.accInfo['firstName'] ? this.accInfo['firstName'] : '') + (this.accInfo && this.accInfo['customerName'] ? this.accInfo['customerName'] : '_filters');
+
 	favoriteAccount = async (account: iAccountView3) => {
 		if (!account.id) return;
 		const _accounts: iAccountView3[] = get(accounts);
@@ -536,7 +520,7 @@ export class Accounts {
 	};
 
 	getFilters = () => {
-		const hasFilter = storage.get(filterKey);
+		const hasFilter = storage.get(this.filterKey);
 		if (hasFilter) {
 			return JSON.parse(hasFilter);
 		}
@@ -553,7 +537,7 @@ export class Accounts {
 			balanceFilterAmount: _AccountsInterface.ui.balanceFilter.filterAmount
 		};
 
-		storage.set(filterKey, JSON.stringify(_filters));
+		storage.set(this.filterKey, JSON.stringify(_filters));
 	};
 
 	handleFilters = () => {
@@ -610,7 +594,7 @@ export class Accounts {
 	};
 
 	removeFilters = () => {
-		storage.remove(filterKey);
+		storage.remove(this.filterKey);
 	};
 
 	filteredAccountsMessage = async () => {
@@ -670,9 +654,25 @@ export class Accounts {
 		}
 	};
 
+	tempAssetsFetchedFlag = false;
 	expandMachines = async (nftIndex: number) => {
 		const _NFTs: iAccountNFT[] = get(NFTs);
-		const nft = _NFTs[nftIndex];
+
+		let nftIncludingAssets: iAccountNFT[] = [];
+
+		if (this.tempAssetsFetchedFlag === false) {
+			const request = await fetch.POSTJSON('GetNFTs', { customerID: this.accInfo.cid, includeAssset: true }, { cache: true, cacheMaxAgeSeconds: 60 * 5 });
+			if (request.ok) {
+				nftIncludingAssets = await request.json();
+				this.tempAssetsFetchedFlag = true;
+			}
+		}
+
+		if (!nftIncludingAssets.length) {
+			nftIncludingAssets = _NFTs;
+		}
+
+		const nft = nftIncludingAssets[nftIndex];
 
 		if (nft.expand) {
 			nft.expand = false;
@@ -681,7 +681,7 @@ export class Accounts {
 		}
 
 		updateStore.store = NFTs;
-		updateStore.value = _NFTs;
+		updateStore.value = nftIncludingAssets;
 		await updateStore.update();
 	};
 

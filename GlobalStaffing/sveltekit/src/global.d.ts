@@ -624,6 +624,7 @@ declare global {
 		pendingBalances: Array<tNFTBalance>;
 
 		expand?: boolean; //ADDED BY SERVICES
+		assetsFetched?: boolean;
 	}
 
 	interface iAccountView1 {

@@ -34,8 +34,8 @@ class SessionSettingsInitial implements iSessionSettingsResult {
 	accountingToken = false;
 	kycLevel = 0;
 	uKycId = 3;
-	uid = 1;
-	cid = 1;
+	uid = 0;
+	cid = 0;
 	kycApproved = true;
 	kycSubmitted = false;
 	kycRejectReasons = null;

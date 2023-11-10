@@ -1,8 +1,9 @@
 // import { domains } from '$lib/services/misc/themes';
 import { themeID, accountInformation, domains } from '$lib/services/utilities/stores';
+import fetch from '../utilities/fetch';
 import { get } from 'svelte/store';
 
-const createBiometric = async () => {
+export const createBiometric = async () => {
 	if (typeof window === 'undefined') return;
 	const _domains = get(domains);
 	if (window.PublicKeyCredential) {
@@ -13,6 +14,7 @@ const createBiometric = async () => {
 
 		// Get the challenge from your server
 		const challengeString = await fetchChallengeFromServer();
+		if (challengeString === '') return;
 
 		const options: CredentialCreationOptions = {
 			publicKey: {
@@ -34,6 +36,7 @@ const createBiometric = async () => {
 			}
 		} catch (err) {
 			// Handle errors such as cancellation by the user
+			alert(err);
 			console.error(err);
 		}
 	} else {
@@ -43,7 +46,12 @@ const createBiometric = async () => {
 
 // Replace these functions with actual implementations to interact with your server
 async function fetchChallengeFromServer() {
-	return '3232121321321321321';
+	let challenge = '';
+	const response = await fetch.GET('getUniqueID');
+	if (response.ok) {
+		challenge = await response.text();
+	}
+	return challenge;
 	// Fetch a challenge from your server
 }
 
