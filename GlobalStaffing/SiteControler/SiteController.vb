@@ -1027,9 +1027,19 @@ Public Class SiteController
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function GetNFTs(<FromBody> req As GetNFTsInput) As HttpResponseMessage
-        Throw New Exception("not available through json")
-        restNFT.GetNFTs(req)
-        Return Nothing
+        If req.customerID = 0 Then
+            Dim output = New GetNFTsResult
+            output.nfts = SessionBasket.NFTs(req.includeAssset)
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+            Return res
+        Else
+
+            Throw New Exception("not available through json")
+            restNFT.GetNFTs(req)
+            Return Nothing
+        End If
     End Function
 
     <HttpPost>

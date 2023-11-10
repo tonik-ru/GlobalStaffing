@@ -1816,7 +1816,7 @@ Public Class restTransactions
                 .Add("externalPrivateInvoiceID", req.invoiceId) _
                 .Add("customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID) _
                 .Add("createBy", DBNull.Value)
-            Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(pl, False)
+            Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(pl.ToArray, False)
 
             pl = ParametersList.Create("id", req.invoiceId) _
                 .Add("customerID", 0) _
