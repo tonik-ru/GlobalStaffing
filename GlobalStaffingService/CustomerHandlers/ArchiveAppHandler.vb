@@ -202,7 +202,9 @@ Public Class ArchiveAppHandler
 
     Private Async Function ProcessBBNetwork(archApp As CustomerApp, toApp As CustomerApp, coin As CryptoCoin, fiatBalance As Decimal, intermediaryDto As IntermediaryBlockchainDTO) As Task(Of Boolean)
         If IsBBApp(toApp) Then ' there always the same coin here
-            Await WriteTransactionToDB(archApp, toApp, coin, fiatBalance, intermediaryDto)
+            If archApp.bbWallet.ToLower <> toApp.bbWallet.ToLower Then
+                Await WriteTransactionToDB(archApp, toApp, coin, fiatBalance, intermediaryDto)
+            End If
             Return True
         End If
 

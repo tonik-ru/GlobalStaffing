@@ -3226,6 +3226,10 @@ Public Class PendingTransactionHandler
                             exchangeID = P.withdrawExchangeID
                             useSecondExchange = False
                         End If
+                        If P.Type = eDestinationProfileType.SpritzBank Then
+                            useSecondExchange = False
+                            exchangeID = eExchangeType.None
+                        End If
                         If P.Anonymous = eAnonymousType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso Not forceMasterWyre Then
                             exchangeID = eExchangeType.None
                         End If
@@ -3266,7 +3270,9 @@ Public Class PendingTransactionHandler
                             cardProvider = ExchangeService.CardProvider.BitPay
                         ElseIf P.Type = eDestinationProfileType.BitRefill Then
                             cardProvider = ExchangeService.CardProvider.Bitrefill
-                        ElseIf P.Type = eDestinationProfileType.SpritzBill Then
+                        ElseIf P.Type = eDestinationProfileType.SpritzBill OrElse
+                            P.Type = eDestinationProfileType.SpritzBank OrElse
+                            P.Type = eDestinationProfileType.SpritzCard Then
                             taskDestination = ExchangeService.TaskDestination.Spritz
                             useSecondExchange = False
                         End If
@@ -3309,7 +3315,7 @@ Public Class PendingTransactionHandler
                             }
                         End If
 
-                        If Not String.IsNullOrEmpty(ExchangeApiKey) AndAlso T.exchangeProviderType <> eExchangeProviderType.Defi Then
+                        If Not String.IsNullOrEmpty(ExchangeApiKey) AndAlso T.exchangeProviderType <> eExchangeProviderType.Defi AndAlso exchangeID <> eExchangeType.None Then
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                 .Credentials = New ExchangeService.ExchangeApi() With {
                                     .ApiKey = ExchangeApiKey,
@@ -3329,7 +3335,11 @@ Public Class PendingTransactionHandler
                         If P.Type = eDestinationProfileType.Withdraw AndAlso withdrawExchangeID <> ExchangeService.Exchange.BinanceJE Then
                             ExchangeInfo1 = ExchangeInfo2
                             ExchangeInfo2 = Nothing
-                        ElseIf (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None AndAlso Not forceMasterWyre Then
+                        ElseIf (P.Type = eDestinationProfileType.BitPay OrElse
+                            P.Type = eDestinationProfileType.BitRefill OrElse
+                            P.Type = eDestinationProfileType.SpritzBill OrElse
+                            P.Type = eDestinationProfileType.SpritzBank OrElse
+                            P.Type = eDestinationProfileType.SpritzCard) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None AndAlso Not forceMasterWyre Then
                             ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                         .Exchange = ExchangeService.Exchange.None
                     }
@@ -3453,7 +3463,15 @@ Public Class PendingTransactionHandler
                             End If
                         Else
                             Dim wa As WalletAccount = Nothing
-                            If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill OrElse forceMasterWyre OrElse (T.fromCoinCode <> T.toCoinCode AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto) OrElse toCoin.CoinCode.ToLower = "xrp" OrElse info?.wallet IsNot Nothing Then
+                            If P.Type = eDestinationProfileType.BitPay OrElse
+                                P.Type = eDestinationProfileType.BitRefill OrElse
+                                P.Type = eDestinationProfileType.SpritzBill OrElse
+                                P.Type = eDestinationProfileType.SpritzBank OrElse
+                                P.Type = eDestinationProfileType.SpritzCard OrElse
+                                forceMasterWyre OrElse
+                                (T.fromCoinCode <> T.toCoinCode AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto) OrElse
+                                toCoin.CoinCode.ToLower = "xrp" OrElse
+                                info?.wallet IsNot Nothing Then
                                 wa = fromWallet
                                 If toCoin.CoinCode.ToLower = "xrp" Then
                                     wa = New WalletAccount With
@@ -3514,7 +3532,10 @@ Public Class PendingTransactionHandler
                                         Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, rCfg, GlobalStaffingCrypto.Crypto.GetWalletAddress(wa.privateKey, wa.coin, CryptoExtDataHelper.CreateExtData(T)), FiatCode, 0, wa.coin, toAddress, True).ConfigureAwait(False)
                                     End If
                                 End If
-                                If P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill Then
+                                If P.Type = eDestinationProfileType.BitRefill OrElse
+                                    P.Type = eDestinationProfileType.SpritzBill OrElse
+                                    P.Type = eDestinationProfileType.SpritzBank OrElse
+                                    P.Type = eDestinationProfileType.SpritzCard Then
                                     fromAmount = 0
                                     outputAmount = wa.amount
                                 End If
