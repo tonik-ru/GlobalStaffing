@@ -3520,7 +3520,7 @@ Public Class PendingTransactionHandler
                                     wa.signerKeyID = If(bp.RT.reserveWalletID = 0, wa.signerKeyID, bp.ReserveSignerKeyID)
                                     wa.signerKey = If(bp.RT.reserveWalletID = 0, wa.privateKey, Await GlobalStaffing.Common.GetVaultStringAsync(bp.ReserveSignerKeyID).ConfigureAwait(False))
 
-                                    If wa.coin.Network = "ETH" OrElse wa.coin.Network = "TRX" Then
+                                    If wa.Tag <> "exchange" AndAlso (wa.coin.Network = "ETH" OrElse wa.coin.Network = "TRX") Then
                                         Dim rCfg As New ReplenishmentConfig With {
                                         .AllowNativeCoinReplenishment = False,
                                         .ReplenishmentType = eReplenishmentType.Reserve,
