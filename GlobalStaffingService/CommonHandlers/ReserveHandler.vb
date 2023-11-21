@@ -219,15 +219,16 @@ Public Class ReserveHandler
         'token may be nothing for CustomerApp source
         'and we can't have immediate tasks for such rules
         Dim token = Await etherTokenService.ResolveEtherTokenAsync(r.CoinCode, r.Network).ConfigureAwait(False)
-        Dim immediateTasks = allImmediateTasks.Where(Function(x) token IsNot Nothing AndAlso x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
+        Dim finishedImmediateTasks = allImmediateTasks.Where(Function(x) token IsNot Nothing AndAlso x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
+        Dim notFinishedImmediateTasks = allImmediateTasks.Where(Function(x) token IsNot Nothing AndAlso x.TokenId = token.Id AndAlso Not x.IsFinished).ToList()
 
-        Dim convReq = Await GetTransferRequestsToMasterWallet(p, r, immediateTasks).ConfigureAwait(False)
+        Dim convReq = Await GetTransferRequestsToMasterWallet(p, r, finishedImmediateTasks).ConfigureAwait(False)
         transferReq.AddRange(convReq)
 
         convReq = Await GetConsolidationsTransferRequests(p, r).ConfigureAwait(False)
         transferReq.AddRange(convReq)
 
-        convReq = Await GetTransferRequestsFromMasterWallet(p, r, immediateTasks).ConfigureAwait(False)
+        convReq = Await GetTransferRequestsFromMasterWallet(p, r, notFinishedImmediateTasks).ConfigureAwait(False)
         transferReq.AddRange(convReq)
 
         Return transferReq
@@ -754,7 +755,6 @@ Public Class ReserveHandler
 
             amountToSpread -= amountToUse
             ric.WalletId = cWallet.ID
-            ric.IsFinished = True
         Next
 
 
