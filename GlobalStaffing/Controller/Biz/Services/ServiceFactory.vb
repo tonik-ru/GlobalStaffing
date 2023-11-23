@@ -1,5 +1,6 @@
 ﻿Option Strict On
 Imports GlobalStaffing.Biz.Services.Accounting
+Imports GlobalStaffing.Biz.Services.Auth
 Imports GlobalStaffing.Biz.Services.Rates
 Imports GlobalStaffing.Core.CacheManager
 Imports Soss.Client
@@ -35,6 +36,8 @@ Namespace Biz.Services
             RegisterSingletonService(Of TransactionsService)()
             RegisterSingletonService(Of CustomerClosingService)()
             RegisterSingletonService(Of ReserveWalletService)()
+
+            RegisterSingletonService(Of AuthnService)()
 
             jsonCache = CacheFactory.GetCache($"{SessionBasket.CacheName}_js")
             jsonCache.SetCustomSerialization(AddressOf JsonCacheSerializer.Serialize, AddressOf JsonCacheSerializer.Deserialize)
@@ -148,6 +151,10 @@ Namespace Biz.Services
 
         Public Shared Function GetReserveWalletService() As ReserveWalletService
             Return GetService(Of ReserveWalletService)()
+        End Function
+
+        Public Shared Function GetAuthnService() As AuthnService
+            Return GetService(Of AuthnService)()
         End Function
     End Class
 End Namespace

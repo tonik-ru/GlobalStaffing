@@ -109,6 +109,7 @@
   <ItemGroup>
     <Compile Include="Accounting\AccountingPlan.vb" />
     <Compile Include="Accounting\AccountingRegisterItem.vb" />
+    <Compile Include="Auth\StoredCredentials.vb" />
     <Compile Include="BalanceTracker.vb" />
     <Compile Include="BalanceTrackerEntry.vb" />
     <Compile Include="BBCoinBook.vb" />
