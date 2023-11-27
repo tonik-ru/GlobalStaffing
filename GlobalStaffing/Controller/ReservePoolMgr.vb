@@ -541,6 +541,79 @@ Public Class ReservePoolMgr
         Throw New ReserveNotReadyException()
 
     End Function
+    Public Shared Async Function GetReserveV3(T As Transaction, poolId As Integer, coin As CryptoCoin, amount As Decimal, lockAmount As Boolean, Optional forceConsolidation As Boolean = False) As Task(Of List(Of ReserveAmount))
+        Dim collectedAmount As Decimal = 0
+        If poolId = 2 Then Return New List(Of ReserveAmount)
+        'Dim coin = Await CryptoCoinService.Instance.ResolveCoinAsync(coinCode, Network).ConfigureAwait(False)
+        Dim coinSpendsAll = SingleTxSpendsAllBalance(coin)
+
+        Dim cache = CacheFactory.GetCache(CacheName)
+        Using Await cache.UseLockAsync($"lockReserve-{poolId}", 10, 1000).ConfigureAwait(False)
+            'we dont want second lock here
+            Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, coin.Network).ConfigureAwait(False)
+            Dim consolidationWallet = GetPoolConsolidationWallet(pool, coin.CoinCode, coin.Network)
+            If consolidationWallet Is Nothing Then
+                If Not lockAmount Then Return New List(Of ReserveAmount)()
+                Throw New Exception("Reserve is not available")
+            End If
+            'get wallet reserve
+            Dim walletReserve = GetWalletReserveForTransaction(T.id)
+            Dim otherReserves = GetReserveConversionTasks().Where(Function(x) x.RequestTransactionId <> T.id) _
+                .GroupBy(Function(x) x.WalletId, Function(y) y, Function(a, b) New With {.WalletId = a, .SumReserve = b.Sum(Function(y) y.AmountCoin)}) _
+                .ToDictionary(Function(x) x.WalletId)
+            Dim getReserve = Function(x As Integer)
+                                 If Not otherReserves.ContainsKey(x) Then Return 0
+                                 Return otherReserves(x).SumReserve
+                             End Function
+
+            'if we have some reserve for this tx, check only this wallet
+            'this should be consolidation wallet, but lets make this more generic
+            Dim w = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = coin.Network.ToLower()) _
+                .Where(Function(x) walletReserve Is Nothing OrElse x.ID = walletReserve.WalletId) _
+                .Where(Function(x) If(coinSpendsAll AndAlso x.PendingBalance > 0, 0, x.Balance) - getReserve(x.ID) >= amount) _
+                .OrderBy(Function(x) If(x.address.ToLower = T.fromAddress, 0, 1)) _
+                .ThenByDescending(Function(x) x.Preferred) _
+                .ThenByDescending(Function(x) x.Balance) _
+                .FirstOrDefault()
+
+            'this is for estimation
+            If Not lockAmount AndAlso (Not forceConsolidation OrElse w IsNot Nothing) Then
+                If w Is Nothing Then Return New List(Of ReserveAmount)()
+                Return New List(Of ReserveAmount) From {New ReserveAmount With {.Amount = amount, .Wallet = w}}
+            End If
+
+            If lockAmount AndAlso w IsNot Nothing Then
+                Dim a = New ReserveAmount With
+{
+                    .Amount = amount,
+                    .Wallet = w
+                }
+
+                w.PendingBalance += amount
+                CacheWallet(w)
+                Dim res = Await SaveReserveLock(T.CustomerID, T.id, New List(Of ReserveAmount) From {a})
+
+                'Dim token = Await tokenService.ResolveEtherTokenAsync(coinCode, network)
+                RemoveReserveConversionTask(T.id)
+
+                If coin.isTronBlockchain() Then
+                    Dim idsStr = String.Join(",", res.Select(Function(x) x.Transaction.id))
+                    _log?.Info("ReservePoolMgr.GetReserveV2", $"Reserve issued. Wallet: {w}, Amount: {amount}, RTIds: {idsStr}")
+                End If
+                Return res
+            End If
+        End Using
+
+        'we dont have enough reserves. let's check default wallet (USDC@ETH)
+        'Await CreateReserveConversionTask(pool, coinCode, network, amount, minAmount, parentTransactionID, destinationProfileID)
+
+
+        If forceConsolidation Then
+            Await ForceRunReserveHandler(poolId, coin.CoinCode, coin.Network, amount, T.id)
+        End If
+        Throw New ReserveNotReadyException()
+
+    End Function
 
     Public Shared Async Function GetDefaultReserveWallet(poolId As Integer) As Task(Of ReserveWallet)
         'do not pass pool here. it may contain incomplete wallets data

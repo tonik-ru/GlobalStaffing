@@ -337,7 +337,7 @@ Public Class Crypto
             Return Await accessor.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nonce?.Value, gasLimit?.Value).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
             Try
-                Dim te = Await Bitcoin.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, fee:=gasLimit).ConfigureAwait(False)
+                Dim te = Await Bitcoin.PrepareSend2Async(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, fee:=gasLimit).ConfigureAwait(False)
                 Return te
             Catch ex As Exception
                 Return New TransferEvent(ex)
