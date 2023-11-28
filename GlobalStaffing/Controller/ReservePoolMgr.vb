@@ -443,6 +443,8 @@ Public Class ReservePoolMgr
         'if we dont have consolidation rule, this means we can't use reserve
         Dim sourceCoinReserveRule = pool.ReserveRules.FirstOrDefault(Function(x) String.Compare(x.CoinCode, sourceCoin.CoinCode, True) = 0 AndAlso String.Compare(x.Network, sourceCoin.Network, True) = 0)
         Dim sourceReplenishmentAmount = If(sourceCoinReserveRule IsNot Nothing, sourceCoinReserveRule.TargetBalanceCoin, 0D)
+        Dim ignoreSourceRule = coin.isStableCoin() AndAlso sourceCoin.isStableCoin()
+
         Dim sourceAmount = Await CoinRates.ConvertAmountAsync(coin.CoinCode, sourceCoin.CoinCode, amountCoin).ConfigureAwait(False)
 
         Dim availableInSingleWallet = maxAvailable >= amountCoin
@@ -451,7 +453,7 @@ Public Class ReservePoolMgr
             _log?.Info($"ReservePoolMgr.ReserveAvailable", $"Reserve not available in single wallet. Requested: {amountCoin}, BestWallet: {biggestWallet}")
         End If
 
-        If (totalAvailableAmount < amountCoin AndAlso replenishmentAmount < amountCoin) OrElse (sourceReplenishmentAmount < sourceAmount) Then
+        If (totalAvailableAmount < amountCoin AndAlso replenishmentAmount < amountCoin) OrElse (sourceReplenishmentAmount < sourceAmount AndAlso Not ignoreSourceRule) Then
             Return eReserveAvailability.NotAvailable
         ElseIf availableInSingleWallet Then
             Return eReserveAvailability.AvailableInSingleWallet
