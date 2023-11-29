@@ -685,6 +685,9 @@ Public MustInherit Class HandlerBase
                     .CoinCode = t.fromCoinCode,
                     .typeID = eAccountType.StorageWallet
                 }
+                If wi.ReserveId <> Customer.ReserveID Then
+                    wFrom.customerID = (Await ReservePoolMgr.LoadReservePoolByIdAsync(wi.ReserveId).ConfigureAwait(False)).MasterCustomerId
+                End If
             End If
         End If
 
