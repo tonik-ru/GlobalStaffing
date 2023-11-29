@@ -1,5 +1,6 @@
 ﻿Imports System.Net.Http
 Imports System.Web.Http
+Imports Fido2NetLib
 
 Public Class SiteController
     Inherits ApiController
@@ -60,7 +61,7 @@ Public Class SiteController
             params.Add(New SqlClient.SqlParameter("@url", SessionBasket.RequestURL.ToString))
             params.Add(New SqlClient.SqlParameter("@txt", Text))
             Dim DT = DB.ExecuteDT(CN, "spSaveErrorLog", params.ToArray)
-            errID = DT.rows(0)("id")
+            errID = DT.Rows(0)("id")
         Catch ex As Exception
             IO.File.AppendAllText("c:\log\controllerError.txt", Now & " user: " & User & " customer: " & Customer & " url: " & SessionBasket.RequestURL.ToString & vbCrLf & ex.ToString & vbCrLf & "============" & vbCrLf)
             errID = 0
@@ -1170,6 +1171,28 @@ Public Class SiteController
     Public Function usersLogin(<FromBody> req As LoginInput) As HttpResponseMessage
         Return restUsers.Login(Request, req)
     End Function
+
+    <HttpPost>
+    Public Function makeCredentialOptions(request As HttpRequestMessage, input As MakeCredentialOptionsInput) As HttpResponseMessage
+        Return restUsers.MakeCredentialOptions(request, input)
+    End Function
+
+    <HttpPost>
+    Public Function makeCredential(request As HttpRequestMessage, input As AuthenticatorAttestationRawResponse) As HttpResponseMessage
+        Return restUsers.MakeCredential(request, input)
+    End Function
+
+    <HttpPost>
+    Public Function assertionOptions(request As HttpRequestMessage) As HttpResponseMessage
+        Return restUsers.AssertionOptions(request)
+    End Function
+
+    <HttpPost>
+    Public Function makeAssertion(request As HttpRequestMessage, input As AuthenticatorAssertionRawResponse) As HttpResponseMessage
+        Return restUsers.MakeAssertion(request, input)
+    End Function
+
+
 
     <HttpPost>
     <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
