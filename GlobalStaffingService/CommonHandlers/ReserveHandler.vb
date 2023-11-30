@@ -219,8 +219,8 @@ Public Class ReserveHandler
         'token may be nothing for CustomerApp source
         'and we can't have immediate tasks for such rules
         Dim token = Await etherTokenService.ResolveEtherTokenAsync(r.CoinCode, r.Network).ConfigureAwait(False)
-        Dim finishedImmediateTasks = allImmediateTasks.Where(Function(x) token IsNot Nothing AndAlso x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
-        Dim notFinishedImmediateTasks = allImmediateTasks.Where(Function(x) token IsNot Nothing AndAlso x.TokenId = token.Id AndAlso Not x.IsFinished).ToList()
+        Dim finishedImmediateTasks = allImmediateTasks.Where(Function(x) x.PoolId = p.ID AndAlso token IsNot Nothing AndAlso x.TokenId = token.Id AndAlso x.IsFinished AndAlso x.UsedMasterWallet).ToList()
+        Dim notFinishedImmediateTasks = allImmediateTasks.Where(Function(x) x.PoolId = p.ID AndAlso token IsNot Nothing AndAlso x.TokenId = token.Id AndAlso Not x.IsFinished).ToList()
 
         Dim convReq = Await GetTransferRequestsToMasterWallet(p, r, finishedImmediateTasks).ConfigureAwait(False)
         transferReq.AddRange(convReq)
