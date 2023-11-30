@@ -671,7 +671,8 @@ Public MustInherit Class HandlerBase
             {
                 .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = w.network, .useIntermediate = eChoice.No, .ProviderData = w.WalletData},
                 .CoinCode = t.fromCoinCode,
-                .typeID = eAccountType.StorageWallet
+                .typeID = eAccountType.StorageWallet,
+                .customerID = t.CustomerID
             }
         End If
 
@@ -683,7 +684,8 @@ Public MustInherit Class HandlerBase
                 {
                     .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = wi.PrivateKeyId, .Network = wi.Network, .useIntermediate = eChoice.No},
                     .CoinCode = t.fromCoinCode,
-                    .typeID = eAccountType.StorageWallet
+                    .typeID = eAccountType.StorageWallet,
+                    .customerID = t.CustomerID
                 }
                 If wi.ReserveId <> Customer.ReserveID Then
                     wFrom.customerID = (Await ReservePoolMgr.LoadReservePoolByIdAsync(wi.ReserveId).ConfigureAwait(False)).MasterCustomerId
@@ -705,7 +707,8 @@ Public MustInherit Class HandlerBase
             .App = New CustomerApp() With {.bankID = t.fromAddress, .Network = CryptoCoin.NetworkWyre, .useIntermediate = eChoice.No, .Provider = eNetworkProvider.Wyre},
             .CoinCode = t.fromCoinCode,
             .typeID = eAccountType.StorageWallet,
-            .Provider = eNetworkProvider.Wyre
+            .Provider = eNetworkProvider.Wyre,
+            .customerID = t.CustomerID
         }
         Return wFrom
     End Function
