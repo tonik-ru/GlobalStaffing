@@ -674,7 +674,7 @@ Public Class Bitcoin
             End Try
             Dim inputs = tx.Transaction.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
             Dim outputs = tx.Transaction.Outputs.Where(Function(x) Not inputs.Contains(x.ScriptPubKey.GetDestinationAddress(Network)))
-            Dim ou = outputs.Select(Function(x) New BlockchainDetail.BtcOutput With {.Address = x.ScriptPubKey.GetDestinationAddress(Network).ToString, .Amount = x.Value.ToDecimal(MoneyUnit.Satoshi)})
+            Dim ou = outputs.Select(Function(x) New BlockchainDetail.BtcOutput With {.Address = x.ScriptPubKey.GetDestinationAddress(Network)?.ToString, .Amount = x.Value.ToDecimal(MoneyUnit.Satoshi)})
             ret.btcOutputs = ou.ToArray
             ret.amount = outputs.Sum(Function(x) x.Value.ToDecimal(MoneyUnit.Satoshi))
             ret.coinCode = coin.CoinCode

@@ -820,7 +820,7 @@ Public MustInherit Class HandlerBase
                 Else
                     ret.Path = eTransactionPath.Refund
                 End If
-            ElseIf T.type = eTransactionType.ServiceReplenish Then
+            ElseIf T.type = eTransactionType.ServiceReplenish AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso T.Network.ToLower = T.fromNetwork.ToLower Then
                 ret.Path = eTransactionPath.SameCoin
                 Anonymous = eAnonymousType.None
             ElseIf Wfrom?.typeID = eAccountType.InterestWalet Then

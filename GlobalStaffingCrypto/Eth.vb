@@ -29,7 +29,7 @@ Public Class EthBase
             Return _NodeURL
         End Get
     End Property
-    'Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH", .isCredit = False}
+    'Public Shared ReadOnly ethcoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH", .isCredit = False, .ContractAddress = ""}
 
     Protected _nativeCoin As New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH"}
     Protected _supportsEIP1559 As Boolean = True
@@ -1499,6 +1499,22 @@ Public Class EthBase
         Return wallet
     End Function
 
+    Class RecieptLog
+        Public Property Data As Byte() = New Byte() {}
+        Public Property Topics As List(Of Byte()) = New List(Of Byte())
+    End Class
+    Private Function GetDataFromLogs(tr As TransactionReceipt, address As String, funcAsTopic As String) As RecieptLog
+        Dim res = New RecieptLog()
+        If tr.Logs Is Nothing OrElse Not tr.Logs.Any Then Return res
+        Dim jToken = tr.Logs.FirstOrDefault(Function(x) x("address")?.ToString.ToLower = address.ToLower AndAlso DirectCast(x("topics"), Newtonsoft.Json.Linq.JArray).FirstOrDefault?.ToString.ToLower = funcAsTopic.ToLower)
+        If jToken Is Nothing Then Return res
+        Dim jsObj = jToken.Children.FirstOrDefault(Function(y) DirectCast(y, Newtonsoft.Json.Linq.JProperty).Name = "data")
+        If jsObj Is Nothing Then Return res
+        res.Data = DirectCast(jsObj, Newtonsoft.Json.Linq.JProperty).Value.ToString.HexToByteArray
+        res.Topics = jToken("topics").Select(Function(x) x.ToString.HexToByteArray).ToList
+        Return res
+    End Function
+
     Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail)
         If coin.CoinCode.ToLower = "btc" Then Return Nothing
         If String.IsNullOrEmpty(txID) Then Throw New ArgumentException("Empty txID", "txID")
@@ -1529,32 +1545,76 @@ Public Class EthBase
             End Try
             ret.To = T.To
             If T.Input.Length > 4 Then
+                Dim inputHexByteArray = T.Input.HexToByteArray()
                 If T.To.ToLower = coin.ContractAddress.ToLower Then ' ERC20 token transfer
-                    ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(True)
-                    Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
+                    ret.To = inputHexByteArray.Skip(16).Take(20).ToArray.ToHex(True)
+                    Dim valBytes = inputHexByteArray.Skip(36).Take(32).Reverse.ToArray
                     T.Value = New HexBigInteger(New BigInteger(valBytes))
                     ret.ContractAddress = coin.ContractAddress
-                ElseIf BitConverter.ToInt32(T.Input.HexToByteArray(), 0) = &H6C7ACD0D AndAlso T.Input.Length > 100 Then 'multisig token transfer
-                    ret.ContractAddress = T.Input.HexToByteArray().Skip(80).Take(20).ToArray.ToHex(True).ToLower
+                ElseIf BitConverter.ToInt32(inputHexByteArray, 0) = &H6C7ACD0D AndAlso T.Input.Length > 100 Then 'multisig token transfer
+                    ret.ContractAddress = inputHexByteArray.Skip(80).Take(20).ToArray.ToHex(True).ToLower
                     T.From = T.To
-                    ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(True)
-                    Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
+                    ret.To = inputHexByteArray.Skip(16).Take(20).ToArray.ToHex(True)
+                    Dim valBytes = inputHexByteArray.Skip(36).Take(32).Reverse.ToArray
                     T.Value = New HexBigInteger(New BigInteger(valBytes))
-                ElseIf BitConverter.ToInt32(T.Input.HexToByteArray(), 0) = &H15521239 AndAlso T.Input.Length > 100 Then 'multisig eth transfer
+                ElseIf BitConverter.ToInt32(inputHexByteArray, 0) = &H15521239 AndAlso T.Input.Length > 100 Then 'multisig eth transfer
                     ret.ContractAddress = ""
                     T.From = T.To
-                    ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(True)
-                    Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
+                    ret.To = inputHexByteArray.Skip(16).Take(20).ToArray.ToHex(True)
+                    Dim valBytes = inputHexByteArray.Skip(36).Take(32).Reverse.ToArray
                     T.Value = New HexBigInteger(New BigInteger(valBytes))
-                ElseIf BitConverter.ToInt32(T.Input.HexToByteArray(), 0) = &H190FC140 AndAlso T.Input.Length = 138 Then 'BB mint token
+                ElseIf BitConverter.ToInt32(inputHexByteArray, 0) = &H190FC140 AndAlso T.Input.Length = 138 Then 'BB mint token
                     ret.ContractAddress = T.To
-                    T.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(True)
-                    Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
+                    T.To = inputHexByteArray.Skip(16).Take(20).ToArray.ToHex(True)
+                    Dim valBytes = inputHexByteArray.Skip(36).Take(32).Reverse.ToArray
                     T.Value = New HexBigInteger(New BigInteger(valBytes))
-                ElseIf BitConverter.ToInt32(T.Input.HexToByteArray(), 0) = &H9067CC79 AndAlso T.Input.Length = 138 Then 'BB burn coin
+                ElseIf BitConverter.ToInt32(inputHexByteArray, 0) = &H9067CC79 AndAlso T.Input.Length = 138 Then 'BB burn coin
                     ret.ContractAddress = T.To
-                    T.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(True)
-                    Dim valBytes = T.Input.HexToByteArray().Skip(36).Take(32).Reverse.ToArray
+                    T.To = inputHexByteArray.Skip(16).Take(20).ToArray.ToHex(True)
+                    Dim valBytes = inputHexByteArray.Skip(36).Take(32).Reverse.ToArray
+                    T.Value = New HexBigInteger(New BigInteger(valBytes))
+                ElseIf BitConverter.ToInt32(inputHexByteArray, 0) = &HD85096AC AndAlso T.Input.Length >= 138 Then ' uniswap v3 DeFi data, function: multicall. Big-endian hex: AC9650D8
+                    ret.ContractAddress = T.To
+                    For i As Integer = 4 To inputHexByteArray.Length - 5
+                        If BitConverter.ToInt32(inputHexByteArray, i) = &H89F34B41 Then ' exactInputSingle. Big-endian hex: 414BF389
+                            Dim recipient = inputHexByteArray.Skip(i + 112).Take(20).ToArray.ToHex(True)
+                            If ret.To = T.To AndAlso recipient.ToArray.Any(Function(x) x <> "x"c AndAlso x <> "0"c) Then ' check for empty address
+                                ret.To = recipient
+                            End If
+                            i += 260
+                        ElseIf BitConverter.ToInt32(inputHexByteArray, i) = &H7C4B4049 Then ' unwrapWETH9. Big-endian hex: 49404b7c
+                            Dim recipient = inputHexByteArray.Skip(i + 48).Take(20).ToArray.ToHex(True)
+                            If ret.To = T.To AndAlso recipient.ToArray.Any(Function(x) x <> "x"c AndAlso x <> "0"c) Then ' check for empty address
+                                ret.To = recipient
+                            End If
+                            i += 64
+                        End If
+                    Next i
+                    If tr?.Logs IsNot Nothing Then
+                        Try
+                            Dim recLog = GetDataFromLogs(tr, "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65") ' withdrawal function
+                            If recLog.Data.Length = 0 Then
+                                recLog = GetDataFromLogs(tr, "0x7858e59e0c01ea06df3af3d20ac7b0003275d4bf", "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67") ' swap function
+                                If New BigInteger(recLog.Data.Reverse.ToArray) < 0 Then 'recLog.Data.Length >= 32 Then
+                                    recLog.Data = recLog.Data.Take(32).ToArray
+                                Else
+                                    recLog.Data = recLog.Data.Skip(32).Take(32).ToArray
+                                End If
+                            End If
+                            T.Value = New HexBigInteger(BigInteger.Abs(New BigInteger(recLog.Data.Reverse.ToArray)))
+                        Catch ex As Exception
+
+                        End Try
+                    End If
+                ElseIf BitConverter.ToInt32(inputHexByteArray, 0) = &H32961DD7 AndAlso T.Input.Length >= 138 Then ' TransparentUpgradeableProxy contract, function: payWithToken. Big-endian hex: d71d9632
+                    ret.ContractAddress = T.To
+                    ret.To = inputHexByteArray.Skip(80).Take(20).ToArray.ToHex(False).TrimStart("0"c)
+                    Dim valBytes = inputHexByteArray.Skip(36).Take(32).Reverse.ToArray
+                    T.Value = New HexBigInteger(New BigInteger(valBytes))
+                ElseIf BitConverter.ToInt32(inputHexByteArray, 0) = &H17A74D57 AndAlso T.Input.Length >= 138 Then ' THORChain_Router contract, function: transferOut. Big-endian hex: 574da717
+                    ret.ContractAddress = T.To
+                    ret.To = inputHexByteArray.Skip(16).Take(20).ToArray.ToHex(True)
+                    Dim valBytes = inputHexByteArray.Skip(68).Take(32).Reverse.ToArray
                     T.Value = New HexBigInteger(New BigInteger(valBytes))
                 End If
             End If
