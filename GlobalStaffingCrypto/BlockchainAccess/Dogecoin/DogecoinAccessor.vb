@@ -23,17 +23,17 @@ Namespace BlockchainAccess.Dogecoin
 
         Protected Overrides Function GetDefaultFeeRates() As Dictionary(Of String, Decimal)
             Dim tmpFeeRate = New Dictionary(Of String, Decimal)()
-            tmpFeeRate("safeLow") = 1000
-            tmpFeeRate("average") = 1200
-            tmpFeeRate("fast") = 1500
-            tmpFeeRate("fastest") = 2000
+            tmpFeeRate("safeLow") = 3500
+            tmpFeeRate("average") = 5000
+            tmpFeeRate("fast") = 6000
+            tmpFeeRate("fastest") = 7000
             Return tmpFeeRate
         End Function
 
         Public Overrides Async Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
-            Dim dfr = GetDefaultFeeRates()
-            Dim res = dfr.ToDictionary(Function(x) x.Key, Function(x) New BigInteger(x.Value))
-            Return res
+            'Dim dfr = GetDefaultFeeRates()
+            'Dim res = dfr.ToDictionary(Function(x) x.Key, Function(x) New BigInteger(x.Value))
+            'Return res
 
 
             'THIS CODE DOESN'T WORK ANY MORE
@@ -41,18 +41,18 @@ Namespace BlockchainAccess.Dogecoin
             'for now we use fixed rates (as per docs)
             'and MinFee is 0.005 DOGE per tx
 
-            'Dim client = GetRpcClient()
+            Dim client = GetRpcClient()
 
-            'Dim feePerKb = Await client.EstimateSmartFeeAsync(10, NBitcoin.RPC.EstimateSmartFeeMode.Conservative)
-            'Dim p0 = feePerKb.FeeRate.SatoshiPerByte
+            Dim feePerKb = Await client.EstimateSmartFeeAsync(10, NBitcoin.RPC.EstimateSmartFeeMode.Conservative)
+            Dim p0 = feePerKb.FeeRate.SatoshiPerByte
 
-            'Dim output As New Dictionary(Of String, BigInteger)
-            'output.Add($"safeLow", New BigInteger(CULng(Math.Floor(p0 * 0.8))))
-            'output.Add($"average", New BigInteger(CULng(Math.Floor(p0))))
-            'output.Add($"fast", New BigInteger(CULng(p0 * 1.2)))
-            'output.Add($"fastest", New BigInteger(CULng(p0 * 1.5)))
+            Dim output As New Dictionary(Of String, BigInteger)
+            output.Add($"safeLow", New BigInteger(CULng(Math.Floor(p0 * 0.8))))
+            output.Add($"average", New BigInteger(CULng(Math.Floor(p0))))
+            output.Add($"fast", New BigInteger(CULng(p0 * 1.2)))
+            output.Add($"fastest", New BigInteger(CULng(p0 * 1.5)))
 
-            'Return output
+            Return output
         End Function
 
         'this is a workaround for old NBitcoin.Altcoins lib
