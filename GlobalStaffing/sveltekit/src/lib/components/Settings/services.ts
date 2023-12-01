@@ -8,6 +8,7 @@ import { RecurringModals } from '../modals/recurringModals';
 import { getSessionSettings } from '$lib/main-shared';
 import { Validate } from '$lib/services/utilities/validate';
 import { number } from '$lib/services/utilities/format';
+import { createBiometric } from '$lib/services/misc/biometrics';
 import { goto } from '$app/navigation';
 
 const updateStore = new UpdateStore();
@@ -637,6 +638,10 @@ export class UserSettings {
 			}
 			_updateStore(_SettingsInterface);
 		}
+	};
+
+	biometrics = async () => {
+		const initBiometric = await createBiometric();
 	};
 
 	changePassword = async (openModal = false) => {

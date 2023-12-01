@@ -1173,6 +1173,7 @@ export class Payments {
 				if (_NewProfile.type == eDestinationTypes.Wallet && _NewProfile.toAddress == '') {
 					_NewProfile._dynamicWallet = true;
 				}
+				debugger;
 
 				if (_PaymentsInterface.ui.profileSetRecipientUpdate) {
 					saveRecipient = true;
@@ -2379,7 +2380,6 @@ export class Payments {
 		let showRecipientsDetails = false;
 
 		if (profile.type === eDestinationTypes.SpritzBill) {
-			debugger;
 			const _SpritzApp = get(SpritzApp);
 			const _PaymentsInterface = get(PaymentsInterface);
 
@@ -2451,6 +2451,7 @@ export class Payments {
 			}
 
 			const _PaymentsInterface = get(PaymentsInterface);
+			debugger;
 			await this.availableExchangeProviders({
 				fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
 				fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,

@@ -16,9 +16,12 @@ export const createBiometric = async () => {
 		const challengeString = await fetchChallengeFromServer();
 		if (challengeString === '') return;
 
+		// const domainSubset = activeTheme.domain.split('.').slice(-2).join('.');
+		const domainSubset = 'localhost';
+		debugger;
 		const options: CredentialCreationOptions = {
 			publicKey: {
-				rp: { id: activeTheme.domain, name: activeTheme.name },
+				rp: { id: domainSubset, name: activeTheme.name },
 				user: { id: uid_buffer, name: _accountInformation.emailAddress, displayName: _accountInformation.firstName },
 				challenge: Uint8Array.from(challengeString, (c) => c.charCodeAt(0)),
 				pubKeyCredParams: [{ type: 'public-key', alg: -7 }]
@@ -27,6 +30,7 @@ export const createBiometric = async () => {
 
 		try {
 			const credential = await navigator.credentials.create(options);
+			debugger;
 			// Send this credential object back to your server for verification
 			const response = await sendCredentialToServer(credential);
 			if (response.ok) {

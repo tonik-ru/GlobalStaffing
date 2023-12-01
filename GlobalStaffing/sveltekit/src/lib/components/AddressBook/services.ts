@@ -9,6 +9,16 @@ import { NewRecipient } from '$lib/components/Payments/services';
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
 
+export const profilesGet = async () => {
+	let profile = [] as Array<iProfileViewFull>;
+	const response: Response = await fetch.POSTJSON('getProfiles', {});
+	if (response.ok) {
+		const res = await response.json();
+		profile = res.profiles;
+	}
+	return profile;
+};
+
 const AddressBookMethods: iAddressBookMethods = {
 	states: {
 		editRecipeint: false,
@@ -179,7 +189,6 @@ export const profileGet = async (id: number | string = -1) => {
 	if (response.ok) {
 		const res = await response.json();
 		profile = res.profiles;
-		debugger;
 	}
 	return profile;
 };

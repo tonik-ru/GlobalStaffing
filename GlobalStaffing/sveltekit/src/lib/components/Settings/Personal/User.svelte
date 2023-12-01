@@ -157,7 +157,7 @@
 									Biometrics Login
 									<span class="t-4 fs85 lh-sm"> Biometrics </span>
 								</span>
-								<ToggleSwitch className="ms-auto" disabledGrayscale={false} bind:checked={ui_twoFAExists} on:check={() => coreSettings.reset2FA()} />
+								<ToggleSwitch className="ms-auto" disabledGrayscale={false} on:check={() => coreSettings.biometrics()} />
 							</div>
 						</div>
 					{/if}

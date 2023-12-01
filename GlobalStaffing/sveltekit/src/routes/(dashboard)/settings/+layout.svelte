@@ -147,6 +147,15 @@
 										iconSize: 16
 									},
 									{
+										name: 'Auto Transfer Rules',
+										title: 'Auto Transfer Rules',
+										route: '/settings/transferrules',
+										routeName: 'transferrules',
+										icon: 'split',
+										visibility: Boolean($permissions.accounts),
+										iconSize: 16
+									},
+									{
 										title: 'Processing Gateway',
 										name: 'Gateway',
 										route: '/settings/gateway',

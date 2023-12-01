@@ -22,7 +22,7 @@ import Storage from '$lib/services/utilities/storage';
 import { version } from '$app/environment';
 import { getAllParams, gotoAdvanced } from '$lib/services/utilities/urls';
 import { page } from '$app/stores';
-import * as Sentry from '@sentry/svelte';
+// import * as Sentry from '@sentry/svelte';
 
 export const ssr = false;
 export const prerender = false;
@@ -53,41 +53,41 @@ const redirects = () => {
 	//}
 };
 
-const initSentry = () => {
-	const hostname = window.location.hostname;
-	const _domains = get(domains);
-	if (isProduction && hostname != 'localhost' && hostname.indexOf('globaltest') < 0 && Sentry) {
-		const _accountInformation = get(accountInformation);
-		const _themeID = get(themeID);
-		const matchedTheme = _domains.find((i) => i.id === _themeID) ?? { id: 2, name: '', domain: '', api: '' };
-		const _themeName = matchedTheme.name ?? '';
-		const _themeDomain = matchedTheme.domain ?? '';
+// const initSentry = () => {
+// 	const hostname = window.location.hostname;
+// 	const _domains = get(domains);
+// 	if (isProduction && hostname != 'localhost' && hostname.indexOf('globaltest') < 0 && Sentry) {
+// 		const _accountInformation = get(accountInformation);
+// 		const _themeID = get(themeID);
+// 		const matchedTheme = _domains.find((i) => i.id === _themeID) ?? { id: 2, name: '', domain: '', api: '' };
+// 		const _themeName = matchedTheme.name ?? '';
+// 		const _themeDomain = matchedTheme.domain ?? '';
 
-		Sentry.init({
-			dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
-			release: process.env.npm_package_version,
-			integrations: [
-				new Sentry.BrowserTracing({
-					// Set `tracePropagationTargets` to control for which URLs distributed tracing should be enabled
-					tracePropagationTargets: [/^https:\/\/api\/Site/]
-				}),
-				new Sentry.Replay()
-			],
-			tracesSampleRate: 1.0,
-			replaysSessionSampleRate: 0.1,
-			replaysOnErrorSampleRate: 1.0
-		});
+// 		Sentry.init({
+// 			dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
+// 			release: process.env.npm_package_version,
+// 			integrations: [
+// 				new Sentry.BrowserTracing({
+// 					// Set `tracePropagationTargets` to control for which URLs distributed tracing should be enabled
+// 					tracePropagationTargets: [/^https:\/\/api\/Site/]
+// 				}),
+// 				new Sentry.Replay()
+// 			],
+// 			tracesSampleRate: 1.0,
+// 			replaysSessionSampleRate: 0.1,
+// 			replaysOnErrorSampleRate: 1.0
+// 		});
 
-		if (_accountInformation && _accountInformation.uid) {
-			Sentry.setTag('theme', _themeName);
-			Sentry.setTag('domain', _themeDomain);
-			Sentry.setTag('uid', _accountInformation.uid);
-			Sentry.setTag('uname', _accountInformation.firstName);
-			Sentry.setTag('cid', _accountInformation.cid);
-			Sentry.setTag('cname', _accountInformation.customerName);
-		}
-	}
-};
+// 		if (_accountInformation && _accountInformation.uid) {
+// 			Sentry.setTag('theme', _themeName);
+// 			Sentry.setTag('domain', _themeDomain);
+// 			Sentry.setTag('uid', _accountInformation.uid);
+// 			Sentry.setTag('uname', _accountInformation.firstName);
+// 			Sentry.setTag('cid', _accountInformation.cid);
+// 			Sentry.setTag('cname', _accountInformation.customerName);
+// 		}
+// 	}
+// };
 
 type mobileView = 'page' | 'modal';
 
@@ -118,7 +118,7 @@ export const load = async ({ params }) => {
 
 	await updateRouteParams(location.search);
 
-	initSentry();
+	// initSentry();
 	return {
 		wide: false,
 		title: '',

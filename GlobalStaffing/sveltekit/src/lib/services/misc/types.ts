@@ -390,3 +390,11 @@ export enum eInvoiceStatus { // GlobalStaffing/Controller/Objects/InvoiceV2.vb
 	WaitingPayment = 6,
 	PaidWithLoss = 7
 }
+
+export enum eTransferRuleType {
+	None = 0,
+	AutoForwardDust = 1,
+	AutoForwardPartial = 2,
+	AutoForwardSplit = 3,
+	MaintainBalance = 4
+}

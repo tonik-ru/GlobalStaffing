@@ -50,6 +50,7 @@
     <TypeScriptCompile Include="src\lib\components\Settings\Personal\readColorScheme.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\settings.d.ts" />
+    <TypeScriptCompile Include="src\lib\components\Settings\TransferRules\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Transactions\index.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Transactions\services.ts" />
     <TypeScriptCompile Include="src\global.d.ts" />
@@ -88,6 +89,7 @@
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\reports\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\request\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\security\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\transferrules\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\uitest\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\farewell\+page.ts" />
@@ -207,6 +209,7 @@
     <Folder Include="src\lib\components\Settings\Personal\" />
     <Folder Include="src\lib\components\Settings\QuickBooks\" />
     <Folder Include="src\lib\components\Settings\Security\" />
+    <Folder Include="src\lib\components\Settings\TransferRules\" />
     <Folder Include="src\lib\components\Settings\UserModals\" />
     <Folder Include="src\lib\components\Transactions\" />
     <Folder Include="src\lib\components\Transactions\elements\" />
@@ -256,6 +259,7 @@
     <Folder Include="src\routes\%28dashboard%29\settings\security\activity\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\approval\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\devices\" />
+    <Folder Include="src\routes\%28dashboard%29\settings\transferrules\" />
     <Folder Include="src\routes\%28dashboard%29\settings\users\" />
     <Folder Include="src\routes\%28dashboard%29\transfer\" />
     <Folder Include="src\routes\%28dashboard%29\uitest\" />
@@ -739,6 +743,7 @@
     <Content Include="src\assets\content\icons\sort-amount-asc.svg" />
     <Content Include="src\assets\content\icons\sort-amount-desc.svg" />
     <Content Include="src\assets\content\icons\sort-down.svg" />
+    <Content Include="src\assets\content\icons\split.svg" />
     <Content Include="src\assets\content\icons\spritz.svg" />
     <Content Include="src\assets\content\icons\table.svg" />
     <Content Include="src\assets\content\icons\tag.svg" />
@@ -975,6 +980,7 @@
     <Content Include="src\lib\components\Settings\Security\Devices.svelte" />
     <Content Include="src\lib\components\Settings\Security\History.svelte" />
     <Content Include="src\lib\components\Settings\Security\Verification.svelte" />
+    <Content Include="src\lib\components\Settings\TransferRules\TransferRules.svelte" />
     <Content Include="src\lib\components\Settings\UserModals\EditUserModal.svelte" />
     <Content Include="src\lib\components\Settings\UserModals\PasswordChangeModal.svelte" />
     <Content Include="src\lib\components\Settings\UserModals\RestrictPayeesModal.svelte" />
@@ -1048,6 +1054,7 @@
     <Content Include="src\routes\%28dashboard%29\settings\security\activity\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\approval\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\devices\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\settings\transferrules\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\users\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\transfer\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\uitest\+page.svelte" />

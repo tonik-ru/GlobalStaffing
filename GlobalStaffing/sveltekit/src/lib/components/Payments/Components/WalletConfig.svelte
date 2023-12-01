@@ -20,7 +20,6 @@
 	};
 
 	const getAvailableExchangeProviders = async () => {
-		$NewProfile.preferredExchangeProviderType = 0;
 		if ($NewProfile.toCoinCode && $NewProfile.preferredNetwork) {
 			await payments.availableExchangeProviders({
 				fromCoinCode: '',

@@ -257,7 +257,7 @@
 							{/if}
 						</div>
 						<!-- <div class="g-c trans_toCoinCode nowrap fs90" /> -->
-						<!-- <div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div> -->
+						<div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div>
 						{#if $TransactionsInterface.debit.headerRules.showNote}
 							<div class="g-c text-break trans_note fs90"><Text text={item.notes} cutAt={100} /></div>
 						{/if}
