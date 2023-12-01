@@ -812,11 +812,11 @@ BEGIN
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0)),
 				@amountCoinPending = sum(isnull(fromAmount,0))	
-			from transactions where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (-1,2,3,8) and (confirmStatusBB is null or confirmStatusBB <>2) and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode  
+			from transactions where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8) and (confirmStatusBB is null or confirmStatusBB <>2) and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode  
 
 			select
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (-1,2,3)  and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode 
+			from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3)  and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode 
 		end
 	end
 	else if @typeID = 3 --saving interest
@@ -859,7 +859,7 @@ BEGIN
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0) + isnull(estimateFee,0)) ,
 				@amountCoinPending=sum(isnull(fromAmount,0)) 
-			from transactions where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (-1,2,3)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
+			from transactions where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (2,3)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
 	end
 	else
 	begin
@@ -948,11 +948,11 @@ BEGIN
 				@amountFiatPending = sum(isnull(fromAmountFiat,0)),
 				@amountCoinPending = sum(isnull(fromAmount,0)),
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (-1,2,3,8) and (confirmStatusBB is null or confirmStatusBB <>2) and fromCoinCode = @coinCode 
+			from transactions where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8) and (confirmStatusBB is null or confirmStatusBB <>2) and fromCoinCode = @coinCode 
 
 			select
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (-1,2,3) and toCoinCode = @coinCode
+			from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3) and toCoinCode = @coinCode
 		end
 	end
 	else if @typeID = 3 --saving interest
@@ -995,7 +995,7 @@ BEGIN
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0) + isnull(estimateFee,0)) ,
 				@amountCoinPending=sum(isnull(fromAmount,0)) 
-			from transactions where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (-1,2,3)  and fromCoinCode = @coinCode 
+			from transactions where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (2,3)  and fromCoinCode = @coinCode 
 	end
 	else
 	begin
