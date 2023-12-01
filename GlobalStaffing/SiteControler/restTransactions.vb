@@ -4,6 +4,7 @@ Imports System.Threading.Tasks
 Imports System.Web.Script.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
+Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Ocsp
 Imports PlaidApiClient.Models
@@ -778,6 +779,10 @@ Public Class restTransactions
             Throw New gsException("Destination not defined")
         End If
 
+        If req.direction = eTransferDirection.Receiving AndAlso req.exchangeProviderType = eExchangeProviderType.Defi Then
+            Throw New gsException("DiFi does not support 'Receiving' route")
+        End If
+
         Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange)).Value 'wyre account (Exchange) need to extract USDC
         Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
         Dim CoinCurrency As GlobalStaffingCrypto.CryptoCoin
@@ -1334,6 +1339,13 @@ Public Class restTransactions
                 defiAvailable = False
             ElseIf fromNetwork.ToUpper = "TRX" OrElse toNetwork.ToUpper = "TRX" Then
                 defiAvailable = False
+            End If
+
+            If userSelected Then
+                defiSelected = False
+                systemSelected = False
+            ElseIf defiSelected Then
+                systemSelected = False
             End If
 
             If preferredExchangeProviderAppID > 0 OrElse output.exchangeProviders.Count > 0 Then
