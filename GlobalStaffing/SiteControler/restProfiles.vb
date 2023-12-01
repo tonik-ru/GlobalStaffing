@@ -266,8 +266,12 @@ Public Class restProfiles
             params.Add(New SqlParameter("@accountingCompanySaleProxyID", P.accountingCompanySaleProxyID))
             params.Add(New SqlParameter("@destinationWalletOriginID", P.destinationWalletOriginID))
             params.Add(New SqlParameter("@active", If(P.active, 1, 0)))
+            params.Add(New SqlParameter("@exchangeProviderType", P.preferredExchangeProviderType))
+            If P.preferredExchangeProviderAppID > 0 Then params.Add(New SqlParameter("@exchangeProviderAppID", P.preferredExchangeProviderAppID))
+
             'params.Add(New SqlParameter("@incomingCategoryID", incomingCategoryID))
             If String.IsNullOrEmpty(P.preferredNetwork) = False Then params.Add(New SqlParameter("@preferredNetwork", P.preferredNetwork))
+
 
             DT = SessionBasket.Profiles
             Dim rows As DataRow() = DT.Select("id=" & P.id)

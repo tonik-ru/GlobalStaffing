@@ -10766,7 +10766,7 @@ as
 	end
 GO
 
-create or ALTER proc [dbo].[spSaveCustomerTransferRule]
+create or ALTER   proc [dbo].[spSaveCustomerTransferRule]
 @id int,
 @appGroupID int = NULL,
 @customerID int = NULL,
@@ -10811,7 +10811,9 @@ else if @id <= 0
 
 if @minBalanceFiat > 0 and @fundAppGroupID = 0
 	THROW 50000,'UVE:App is needed to fund the account',1
-if @transferAmountFiat < @minBalanceFiat or @transferAmountFiat > @maxBalanceFiat
+if @fundAppGroupID > 0 and @transferAmountFiat > 0 and @transferAmountFiat < @minBalanceFiat 
+	THROW 50000,'UVE:Transfer amount must be greater than MIN balance ',1
+if @fundAppGroupID = 0 and (@transferAmountFiat < @minBalanceFiat or @transferAmountFiat > @maxBalanceFiat)
 	THROW 50000,'UVE:Transfer amount must be greater than MIN balance and less than MAX balance',1
 
 if @appGroupID = 0
@@ -10824,14 +10826,16 @@ begin
 
 	if @fundAppGroupID = 0 set @fundAppGroupID = null
 
-	if (select count(*) from @t) > 1
-		set @typeID = 3 --autoForward split
-	else if @transferAmountFiat > 0
-		set @typeID = 2 --autoForward partial
-	else if isnull(@minBalanceFiat,0) = 0
-		set @typeID = 1 --autoForward dust
-	else if isnull(@minBalanceFiat,0) > 0
+	if @fundAppGroupID > 0 and isnull(@minBalanceFiat,0) > 0
 		set @typeID = 4 --maintain balance
+	else if (select count(*) from @t) > 1
+		set @typeID = 3 --autoForward split
+	else if @transferAmountFiat > 0 
+		set @typeID = 2 --autoForward partial
+	else if isnull(@transferAmountFiat,0) = 0
+		set @typeID = 1 --autoForward dust
+	else
+		THROW 50000,'UVE:Rule Type cannot be identified',1
 
 	insert into customerTransferRule (typeid,appGroupID,customerID,minBalanceFiat,maxBalanceFiat,transferAmountFiat,fundAppGroupID,invoiceLine,createDate,createBy)
 	select @typeid,@appGroupID,@customerID,@minBalanceFiat,@maxBalanceFiat,@transferAmountFiat,@fundAppGroupID,@invoiceLine,getdate(),@updateBy 

@@ -654,7 +654,8 @@ Public Class restAccounts
         Dim DT As DataTable
 
         Dim formatSettings As New Newtonsoft.Json.JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
-        Dim jsonTargets = Newtonsoft.Json.JsonConvert.SerializeObject(Rule.Distributions, formatSettings)
+        Dim jsonTargets As String = Nothing
+        If Rule.Distributions IsNot Nothing Then jsontargets= Newtonsoft.Json.JsonConvert.SerializeObject(Rule.Distributions, formatSettings)
         params.Clear()
         params.Add(New SqlParameter("@id", Rule.id))
         params.Add(New SqlParameter("@invoiceLine", Rule.invoiceLine))
