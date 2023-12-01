@@ -286,7 +286,7 @@ Public Class restAccounts
     Public Shared Function saveTransferRule(Request As HttpRequestMessage, req As SaveTransferRuleInput) As HttpResponseMessage
         Dim output As New SaveTransferRuleResult With {.errors = New List(Of DataItem)}
 
-        If req.rule.status = eStatus.NewAdded AndAlso req.rule.Distributions.Exists(Function(x) x.ProfileID > 0) Then
+        If req.rule.status = eStatus.NewAdded AndAlso req.rule.Distributions IsNot Nothing AndAlso req.rule.Distributions.Exists(Function(x) x.ProfileID > 0) Then
             Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "TranfserRule", 0, "Authentication Needed")
             output.authentication = auth
         End If
