@@ -67,7 +67,7 @@
 										{:else}
 											<SvgIcon icon="warning-red" size={14} /> Missing Account
 										{/if}
-									{:else if rule.typeID === eTransferRuleType.AutoForwardDust}
+									{:else if rule.typeID === eTransferRuleType.AutoForwardDust || rule.typeID === eTransferRuleType.AutoForwardPartial || rule.typeID === eTransferRuleType.AutoForwardSplit}
 										{#if $TransferRulesInterface.dictionary.accountsByGroupIDDict[rule.appGroupID]}
 											{$TransferRulesInterface.dictionary.accountsByGroupIDDict[rule.appGroupID]?.displayNameShort}
 										{:else}
@@ -206,9 +206,8 @@
 											placeholder="Select Destination Wallet"
 											accounts={$accountsIncludingSub}
 											className="flex-1"
-											itemsConstructor="text:displayNameShort,value:id,value2:GroupID"
+											itemsConstructor="text:displayNameShort,value:GroupID"
 											bind:selectedValue={distribution.appGroupID}
-											bind:selectedValue2={$TransferRulesInterface.ui.destinationGroupID}
 										/>
 									{:else}
 										<Dropdown
@@ -220,7 +219,6 @@
 											itemsConstructor="text:name,value:id"
 											itemAddonSubText="toAddress"
 											bind:selectedValue={distribution.profileID}
-											bind:selectedValue2={$TransferRulesInterface.ui.destinationGroupID}
 										/>
 									{/if}
 
@@ -326,7 +324,7 @@
 	</Modal>
 {/if}
 
-<svg class="WorkflowConnectors" data-targets="action-graph.connectorLines" width="664" height="605" aria-hidden="true" fill="none">
+<!-- <svg class="WorkflowConnectors" data-targets="action-graph.connectorLines" width="664" height="605" aria-hidden="true" fill="none">
 	<path class="WorkflowConnector" data-from="group-_deploy-1_deploy-2_deploy-3_deploy-4" data-to="group-build_-deploy-1-_" fill="none" d="M 260 63 H 316" data-targets="action-graph.paths" />
 	<path class="WorkflowConnector" data-from="group-_deploy-1_deploy-2_deploy-3_deploy-4" data-to="group-build_-deploy-1-_" fill="none" d="M 260 63 H 316" data-targets="action-graph.paths" />
 	<path
@@ -357,7 +355,7 @@ C 288 330 300 342 312 342
 H 316"
 		data-targets="action-graph.paths"
 	/>
-</svg>
+</svg> -->
 
 <style>
 	.WorkflowConnector {
