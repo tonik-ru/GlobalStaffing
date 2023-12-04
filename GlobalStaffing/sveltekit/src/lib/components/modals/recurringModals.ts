@@ -86,7 +86,7 @@ export class RecurringModals {
 	};
 
 	// HELLO BAR CASES
-	hellobar_success = async (config: tHBConfig = { open: true, type: 'success', title: 'Success', message: '' }) => {
-		await _HelloBar.open({ open: true, title: config.title, message: config.message, type: config.type });
+	hellobar_success = async (config: tHBConfig = { open: true, type: 'success', title: 'Success', message: '', timeout: 6000 }) => {
+		await _HelloBar.open({ open: true, title: config.title, message: config.message, type: config.type, timeout: config.timeout });
 	};
 }

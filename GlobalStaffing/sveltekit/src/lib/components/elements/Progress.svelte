@@ -7,7 +7,7 @@
 <script lang="ts">
 	import { eTransactionStatus } from '$lib/services/misc/types';
 
-	export const height = 3,
+	export let height: number = 3,
 		min = 0,
 		max = 100;
 

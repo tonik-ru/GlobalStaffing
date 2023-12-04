@@ -785,6 +785,9 @@ body .AlignCenter,
 .minW30 {
 	min-width: 30% !important;
 }
+.minW25 {
+	min-width: 25% !important;
+}
 .minW20 {
 	min-width: 20% !important;
 }

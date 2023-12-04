@@ -23,9 +23,9 @@ declare global {
 		fundAppGroupID: number;
 		invoiceLine: string;
 		Distributions: {
-			AppGroupID: number;
-			ProfileID: number;
-			Percentage: number;
+			appGroupID: number;
+			profileID: number;
+			percentage: number;
 		}[];
 		versionStamp: number;
 	};
