@@ -202,7 +202,7 @@ export class Transactions {
 		const sendObj: any = {};
 		let source: any = undefined;
 		sendObj['qboSyncStatus'] = -1; // always null unless type 3
-		sendObj['accountID'] = _TransactionsInterface.ui.accountID ?? '';
+		sendObj['accountID'] = _TransactionsInterface.ui.accountID && _TransactionsInterface.ui.accountID !== 'all' ? _TransactionsInterface.ui.accountID : '';
 		if (type === 1) {
 			_TransactionsInterface.scheduled.searched = false;
 			_TransactionsInterface.scheduledTransactions = [];
