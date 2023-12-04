@@ -25,9 +25,8 @@
 		class:bg-success={$helloBar.config.type === 'success'}
 		class:bg-danger={$helloBar.config.type === 'error'}
 	>
-		{#key $helloBar.config.timeout}
-			<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout }} />
-		{/key}
+		<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout }} />
+		<!-- {#key $helloBar.config.timeout}{/key} -->
 		{#key $helloBar.config.title}
 			<div class="d-flex w100 ai-c jc-c p-2 {$device.mobile ? 'gap-1 flex-column' : 'gap-2 '}" in:fly={{ y: -50, duration: 300 }}>
 				{#if $helloBar.config.title}

@@ -26,7 +26,7 @@
 	});
 </script>
 
-{#if isMounted}
+{#if isMounted || $TransferRulesInterface.ui.loading}
 	<span class="text-danger t-6">BETA DON'T USE THIS YET!</span>
 	<div class="d-flex gap-2 flex-column">
 		{#if !$TransferRulesInterface.rules.length}
@@ -108,6 +108,7 @@
 		actionText="Create"
 		validate="newAutoRules"
 		on:submit={() => core.saveTransferRule()}
+		keepOpen={false}
 	>
 		<div class="row" id="newAutoRules">
 			<div class="col-12">

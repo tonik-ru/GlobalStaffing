@@ -19,6 +19,7 @@ export enum eTransferRulesMode {
 
 class UI {
 	addRule = false;
+	loading: boolean = false;
 	mode = eTransferRulesMode.None as eTransferRulesMode;
 	modes = [
 		{ text: 'Maintain a Minimum Balance', value: eTransferRulesMode.MaintainBalance, description: 'Maintain a target balance for a designated account by moving money to and from another account.' },
@@ -85,9 +86,11 @@ export class TransferRules {
 		const response = await fetch.POSTJSON('getTransferRule', {}, { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: purgeCache });
 		let res = [] as tGetTransferRulesResponse[];
 
+		await storeUpdate(TransferRulesInterface, { 'ui.loading': true }, { replace: false });
+
 		if (response.ok) {
 			res = await response.json();
-			await storeUpdate(TransferRulesInterface, { rules: res }, { replace: false });
+			await storeUpdate(TransferRulesInterface, { rules: res, 'ui.loading': false }, { replace: false });
 		}
 		return res;
 	};
@@ -100,7 +103,8 @@ export class TransferRules {
 		let rule: Partial<{}> = {
 			id: -1,
 			typeID: _ui.mode,
-			status: eStatus.NewAdded
+			status: eStatus.NewAdded,
+			Distributions: distributions
 		};
 
 		if (_ui.mode === eTransferRulesMode.MaintainBalance) {
@@ -112,11 +116,12 @@ export class TransferRules {
 		const response = await fetch.POSTJSON('saveTransferRule', { rule });
 		if (response.ok) {
 			let res = await response.json();
+			recurringModals.hellobar_success({ title: 'Transfer Rule Created', open: true, type: 'success' });
+			await this.getTransferRules(true);
 		}
 	};
 
 	clearAddRuleScreen = async () => {
 		await storeUpdate(TransferRulesInterface, { ui: new UI() }, { replace: false });
-		recurringModals.hellobar_success();
 	};
 }
