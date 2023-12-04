@@ -266,21 +266,32 @@ Public Class ReserveHandler
 
         Dim balancePercent = freeAmount / r.TargetBalanceCoin * 100
         Dim gasFeePercent = Await GetGasFeePercent(r.Network).ConfigureAwait(False)
+        Dim usdcWallet = GetPoolWallets(p, masterWallet.coinCode, masterWallet.network) _
+            .Where(Function(x) x.Balance >= amountToConvert) _
+            .OrderByDescending(Function(x) x.Preferred > 0) _
+            .ThenBy(Function(x) x.Balance) _
+            .FirstOrDefault()
+        If usdcWallet Is Nothing Then
+            Logger.Info("ProcessConsolidationForCustomerAppRule", $"Not enough reserves in a single USDC wallet. Pool: {p.ID}, Required: {amountToConvert}", instanceId)
+            Return transferReq
+        End If
 
         For Each rcr In rules
-            If (balancePercent <= rcr.BalancePercent AndAlso amountToConvert > rcr.MinAmountCoin AndAlso gasFeePercent <= rcr.GasPricePercent) Then
-                If masterWallet.Balance + masterWallet.PendingIncome < amountToConvert Then
-                    Logger.Info("ProcessConsolidationForCustomerAppRule", $"Not enough reserves in Main USDC wallet. Pool: {p.ID}, Balance: {masterWallet.Balance}, Required: {amountToConvert}", instanceId)
-                    Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Pool: {p.ID}, Balance: {masterWallet.Balance}, Required: {amountToConvert}").ConfigureAwait(False)
-                    Continue For
-                End If
-                If masterWallet.Balance < amountToConvert Then Continue For
+            If Not (balancePercent <= rcr.BalancePercent AndAlso amountToConvert > rcr.MinAmountCoin AndAlso gasFeePercent <= rcr.GasPricePercent) Then
+                Continue For
+            End If
+            'If masterWallet.Balance + masterWallet.PendingIncome < amountToConvert Then
+            '    Logger.Info("ProcessConsolidationForCustomerAppRule", $"Not enough reserves in Main USDC wallet. Pool: {p.ID}, Balance: {masterWallet.Balance}, Required: {amountToConvert}", instanceId)
+            '    Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Pool: {p.ID}, Balance: {masterWallet.Balance}, Required: {amountToConvert}").ConfigureAwait(False)
+            '    Continue For
+            'End If
+            'If masterWallet.Balance < amountToConvert Then Continue For
 
-                Dim dstWallet = New ReserveWallet With {.address = appBalance.DepositAddress, .coinCode = r.CoinCode}
-                transferReq.Add(New WalletTransferRequest With
+            Dim dstWallet = New ReserveWallet With {.address = appBalance.DepositAddress, .coinCode = r.CoinCode}
+            transferReq.Add(New WalletTransferRequest With
                 {
                     .AmountCoin = amountToConvert,
-                    .FromWallet = masterWallet,
+                    .FromWallet = usdcWallet,
                     .Network = r.Network,
                     .PoolId = p.ID,
                     .ReserveRuleId = r.Id,
@@ -290,9 +301,9 @@ Public Class ReserveHandler
                     .ToWallet = dstWallet
                 })
 
-                Exit For
-            End If
+            Exit For
         Next
+
         Return transferReq
     End Function
 
