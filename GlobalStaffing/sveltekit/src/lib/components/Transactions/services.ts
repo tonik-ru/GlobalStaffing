@@ -202,6 +202,7 @@ export class Transactions {
 		const sendObj: any = {};
 		let source: any = undefined;
 		sendObj['qboSyncStatus'] = -1; // always null unless type 3
+		sendObj['accountID'] = _TransactionsInterface.ui.accountID ?? '';
 		if (type === 1) {
 			_TransactionsInterface.scheduled.searched = false;
 			_TransactionsInterface.scheduledTransactions = [];
@@ -256,7 +257,7 @@ export class Transactions {
 		updateStore.store = TransactionsInterface;
 		updateStore.value = _TransactionsInterface;
 		updateStore.update();
-
+		debugger;
 		const response = await fetch.POSTJSONSILENT('GetTransactions', sendObj);
 		if (response.ok) {
 			const data = await response.json();
@@ -310,11 +311,13 @@ export class Transactions {
 						} else {
 							if (item.confirmStatus === 2) {
 								totalTransactions++;
-								if (!item.debit) {
-									totalCredits += item.toAmountFiat;
-								} else {
+								if (item.debit || (item.fromWalletBB && item.fromWalletBB === item.toWalletBB)) {
 									totalDebits += item.fromAmountFiat;
 								}
+								if (!item.debit || (item.fromWalletBB && item.fromWalletBB === item.toWalletBB)) {
+									totalCredits += item.toAmountFiat;
+								}
+								// NOTE: item.fromWalletBB && item.fromWalletBB === item.toWalletBB IS A SPECIAL CASE WHEN FUNDS ARE TRANSFERRED WITHIN A MULTIWALLET AND IT SHOULD COUNT AS IN AND OUT
 							}
 						}
 					});

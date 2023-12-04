@@ -7,7 +7,7 @@ import { writable, get } from 'svelte/store';
 import clone from 'just-clone';
 import { Transactions } from '../Dashboard/services';
 import { getSessionSettings } from '$lib/main-shared';
-import { HelloBar } from '$lib/components/elements/HelloBar.svelte';
+import { HelloBar } from '$lib/components/elements/services';
 
 const updateStore = new UpdateStore();
 const storage = new Storage();

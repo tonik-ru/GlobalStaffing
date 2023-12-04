@@ -1,63 +1,10 @@
-<script context="module" lang="ts">
-	import { writable } from 'svelte/store';
-	import { fly } from 'svelte/transition';
-	import { storeUpdate } from '$lib/services/utilities/stores';
-	import { hover, device } from '$lib/services/utilities/general';
-	import { SvgIcon } from '$lib/services/elements';
-
-	type tHBConfig = {
-		open: boolean;
-		title?: string;
-		message?: string;
-		sub?: string;
-		type: 'info' | 'warning' | 'error' | 'success';
-		timeout?: number;
-	};
-
-	let hbTimer: NodeJS.Timeout;
-
-	export class HelloBar {
-		config: tHBConfig = {
-			open: false,
-			title: '',
-			message: '',
-			sub: '',
-			type: 'success',
-			timeout: 6000
-		};
-
-		tmr: NodeJS.Timeout | undefined;
-		preventResetRequested = false;
-
-		open = async (config: tHBConfig) => {
-			config.open = true;
-			if (!config.timeout) config.timeout = 6000;
-			storeUpdate(helloBar, { config });
-			if (!this.preventResetRequested) {
-				await this.reset(config.timeout);
-			}
-		};
-
-		preventReset = async () => {
-			clearTimeout(hbTimer);
-			this.preventResetRequested = true;
-		};
-
-		reset = async (timeout: number) => {
-			clearTimeout(hbTimer);
-			hbTimer = setTimeout(async () => {
-				console.log(timeout);
-				storeUpdate(helloBar, new HelloBar());
-				this.preventResetRequested = false;
-			}, timeout);
-		};
-	}
-	export const helloBar = writable(new HelloBar());
-</script>
-
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
+	import { fly } from 'svelte/transition';
+	import { device } from '$lib/services/utilities/general';
+	import { SvgIcon } from '$lib/services/elements';
+	import { helloBar } from './services';
 
 	let ref;
 
@@ -79,7 +26,7 @@
 		class:bg-danger={$helloBar.config.type === 'error'}
 	>
 		{#key $helloBar.config.timeout}
-			<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout, easing: undefined }} />
+			<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout }} />
 		{/key}
 		{#key $helloBar.config.title}
 			<div class="d-flex w100 ai-c jc-c p-2 {$device.mobile ? 'gap-1 flex-column' : 'gap-2 '}" in:fly={{ y: -50, duration: 300 }}>

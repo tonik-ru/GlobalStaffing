@@ -1,7 +1,9 @@
 import { ModalCreate } from './modalHandler';
 import type { Writable } from 'svelte/store';
+import { HelloBar, type tHBConfig } from '../elements/services';
 
 const modal = new ModalCreate();
+const _HelloBar = new HelloBar();
 
 interface modalConfig {
 	title: string;
@@ -81,5 +83,10 @@ export class RecurringModals {
 			modal.modalOnSubmit = config.OnSubmitRun;
 		}
 		modal.create();
+	};
+
+	// HELLO BAR CASES
+	hellobar_success = async (config: tHBConfig = { open: true, type: 'success', title: 'Success', message: '' }) => {
+		await _HelloBar.open({ open: true, title: config.title, message: config.message, type: config.type });
 	};
 }

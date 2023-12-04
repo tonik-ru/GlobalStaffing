@@ -5,6 +5,9 @@ import { accountsIncludingSub } from '$lib/services/utilities/stores';
 import { recipientsGet } from '$lib/components/Invoices/services';
 import { profilesGet } from '$lib/components/AddressBook/services';
 import { eStatus } from '$lib/services/misc/types';
+import { RecurringModals } from '$lib/components/modals/recurringModals';
+
+const recurringModals = new RecurringModals();
 
 export enum eTransferRulesMode {
 	None = 0,
@@ -92,19 +95,28 @@ export class TransferRules {
 	saveTransferRule = async () => {
 		const _ui = get(TransferRulesInterface).ui;
 
-		const rule = {
-			id: 0,
+		let distributions: { AppGroupID?: number; ProfileID?: number; Percentage: number }[] = [];
+
+		let rule: Partial<{}> = {
+			id: -1,
 			typeID: _ui.mode,
-			minBalanceFiat: _ui.targetBalance,
-			transferAmountFiat: _ui.targetBalance,
-			appGroupID: _ui.sourceGroupID,
-			fundAppGroupID: _ui.destinationGroupID,
 			status: eStatus.NewAdded
 		};
+
+		if (_ui.mode === eTransferRulesMode.MaintainBalance) {
+			rule = { ...rule, minBalanceFiat: _ui.targetBalance, transferAmountFiat: _ui.targetBalance, fundAppGroupID: _ui.sourceGroupID, appGroupID: _ui.destinationGroupID };
+		} else if (_ui.mode === eTransferRulesMode.KeepBalance) {
+			rule = { ...rule, appGroupID: _ui.sourceGroupID, Distributions: distributions }; // becomes the source and add distributes object
+		}
+
 		const response = await fetch.POSTJSON('saveTransferRule', { rule });
+		if (response.ok) {
+			let res = await response.json();
+		}
 	};
 
 	clearAddRuleScreen = async () => {
 		await storeUpdate(TransferRulesInterface, { ui: new UI() }, { replace: false });
+		recurringModals.hellobar_success();
 	};
 }

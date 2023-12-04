@@ -35,6 +35,7 @@
     <TypeScriptCompile Include="src\lib\components\Dashboard\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Desposit\services.ts" />
     <TypeScriptCompile Include="src\lib\components\elements\configs.d.ts" />
+    <TypeScriptCompile Include="src\lib\components\elements\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Header\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Helpdesk\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Invoices\invoices.d.ts" />

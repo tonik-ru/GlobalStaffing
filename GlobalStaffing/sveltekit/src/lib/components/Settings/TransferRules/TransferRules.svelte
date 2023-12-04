@@ -179,3 +179,44 @@
 		</div>
 	</Modal>
 {/if}
+
+<svg class="WorkflowConnectors" data-targets="action-graph.connectorLines" width="664" height="605" aria-hidden="true" fill="none">
+	<path class="WorkflowConnector" data-from="group-_deploy-1_deploy-2_deploy-3_deploy-4" data-to="group-build_-deploy-1-_" fill="none" d="M 260 63 H 316" data-targets="action-graph.paths" />
+	<path class="WorkflowConnector" data-from="group-_deploy-1_deploy-2_deploy-3_deploy-4" data-to="group-build_-deploy-1-_" fill="none" d="M 260 63 H 316" data-targets="action-graph.paths" />
+	<path
+		class="WorkflowConnector"
+		data-from="group-_deploy-1_deploy-2_deploy-3_deploy-4"
+		data-to="group-build_-deploy-2-_"
+		fill="none"
+		d="
+M 260 63
+H 264
+C 276 63 288 75 288 87
+V 178
+C 288 190 300 202 312 202
+H 316"
+		data-targets="action-graph.paths"
+	/>
+	<path
+		class="WorkflowConnector"
+		data-from="group-_deploy-1_deploy-2_deploy-3_deploy-4"
+		data-to="group-build_-deploy-3-_"
+		fill="none"
+		d="
+M 260 63
+H 264
+C 276 63 288 75 288 87
+V 318
+C 288 330 300 342 312 342
+H 316"
+		data-targets="action-graph.paths"
+	/>
+</svg>
+
+<style>
+	.WorkflowConnector {
+		stroke: #afb8c1;
+		stroke-width: 2px;
+		transition: stroke ease-out 0.12s, stroke-width ease-out 0.12s, opacity ease-out 0.12s;
+	}
+</style>

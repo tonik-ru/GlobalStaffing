@@ -947,6 +947,7 @@ export class Accounts {
 /* TRANSACTIONS SERVICES */
 type tTransactionsPayload = {
 	walletAddress?: string;
+	accountID?: number;
 	days?: number;
 	clearCache?: boolean;
 };
@@ -961,6 +962,7 @@ export class Transactions {
 			fromDate = new Date();
 			fromDate = new Date(fromDate.setDate(toDate.getDate() - config.days));
 		}
+
 		const sendObj: object = config.walletAddress ? { walletAddress: config.walletAddress, fromDate: fromDate, toDate: toDate } : { recentOnly: true };
 		const request = await fetch.POSTJSONSILENT('GetTransactions', sendObj, { cache: true, cacheMaxAgeSeconds: 20, forceNewCache: config.clearCache });
 		if (request.ok) {

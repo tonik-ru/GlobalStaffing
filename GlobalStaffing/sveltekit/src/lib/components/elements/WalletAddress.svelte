@@ -8,7 +8,7 @@
 	import { SvgIcon } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 	import { truncate } from '$lib/services/utilities/format';
-	import { helloBar } from './HelloBar.svelte';
+	import { helloBar } from '$lib/components/elements/services';
 
 	export let address = '',
 		className = '',
