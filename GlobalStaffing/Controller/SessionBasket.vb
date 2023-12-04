@@ -584,7 +584,9 @@ Public Class SessionBasket
         Set(value As List(Of App.AppTransferRule))
             If value Is Nothing Then
                 Dim customerId = CurrentVisitor.ActiveCustomer.ID
-                Apps(customerId) = Nothing
+                Dim key As String = $"TransferRules{customerId}"
+                Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+                cache.Remove(key)
                 If Web.HttpContext.Current IsNot Nothing Then
                     Web.HttpContext.Current.Items($"TransferRules{customerId}") = Nothing
                 End If

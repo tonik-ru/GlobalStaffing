@@ -2109,6 +2109,13 @@ Public Class restTransactions
         End Try
 
 
+        Dim reqAcc As Account = Nothing
+        If req.accountID > 0 Then
+            reqAcc = ActiveCustomer.Accounts.FindAccount(req.accountID)
+        Else
+            reqAcc = ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Equals(x.Address, req.walletAddress, StringComparison.CurrentCultureIgnoreCase) AndAlso x.multiCoin = False)
+        End If
+
         output.transactions = DS.Tables(0).Select("", "sortOrder desc").Where(Function(r)
                                                                                   If r("Type") = 9 AndAlso Val(r("fromAmountFiat").ToString) = 0 Then
                                                                                       'floating wallet archive transaction
@@ -2122,13 +2129,13 @@ Public Class restTransactions
                                                                                   Else
                                                                                       Return True
                                                                                   End If
-                                                                              End Function).Select(Function(r) New TransactionView1(ActiveCustomer, r, req)).Where(Function(x)
-                                                                                                                                                                       If req.recentOnly AndAlso x.Account Is Nothing Then
-                                                                                                                                                                           Return False
-                                                                                                                                                                       Else
-                                                                                                                                                                           Return True
-                                                                                                                                                                       End If
-                                                                                                                                                                   End Function).ToList
+                                                                              End Function).Select(Function(r) New TransactionView1(ActiveCustomer, r, reqAcc)).Where(Function(x)
+                                                                                                                                                                          If req.recentOnly AndAlso x.Account Is Nothing Then
+                                                                                                                                                                              Return False
+                                                                                                                                                                          Else
+                                                                                                                                                                              Return True
+                                                                                                                                                                          End If
+                                                                                                                                                                      End Function).ToList
         Try
             output.pendingRefund = SessionBasket.PendingRefunds.FirstOrDefault(Function(x) x.Key = ActiveCustomer.RefundWallet).Value
         Catch

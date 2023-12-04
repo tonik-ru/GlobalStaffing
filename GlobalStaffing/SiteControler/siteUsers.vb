@@ -1387,8 +1387,8 @@ Public Class siteUsers
         'WASNT MOVED TO REST YET
 
         Dim Theme = SessionBasket.CurrentTheme(ThemeUrl)
-        Dim ServiceWallet As String = Theme.masterServiceWallet
-        Dim feeServiceWallet As String = Theme.masterFeeServiceWallet
+        'Dim ServiceWallet As String = Theme.masterServiceWallet
+        'Dim feeServiceWallet As String = Theme.masterFeeServiceWallet
 
 
         If ThemeUrl = "" Then 'backoffice creation
@@ -1438,8 +1438,8 @@ Public Class siteUsers
         params.Add(New SqlParameter("@themeID", Theme.ID))
         params.Add(New SqlParameter("@entryWallet", output.entryWallet.Address))
         params.Add(New SqlParameter("@privateKeyID", output.entryWallet.EncodedKey))
-        params.Add(New SqlParameter("@serviceWallet", ServiceWallet))
-        params.Add(New SqlParameter("@feeserviceWallet", feeServiceWallet))
+        'params.Add(New SqlParameter("@serviceWallet", ServiceWallet))
+        'params.Add(New SqlParameter("@feeserviceWallet", feeServiceWallet))
         params.Add(New SqlParameter("@serviceFee", ServiceFee))
         params.Add(New SqlParameter("@taxFee", TaxFee))
         params.Add(New SqlParameter("@exchangeFee", ExchangeFee))

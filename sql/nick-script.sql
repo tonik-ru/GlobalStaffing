@@ -8132,7 +8132,7 @@ begin
 end
 else if @id < 0
 begin
-	insert into [dbo].[customer] ([name],[serviceWallet],[feeServiceWallet],[serviceFee],[taxFee],[exchangeFee]
+	insert into [dbo].[customer] ([name],[serviceFee],[taxFee],[exchangeFee]
 				,[fiatCode],[coinCode],[startDate],[refundWallet],[refundWalletPrivateKeyID],masterUserID,reserveID,activeStatus,tag,tierID,confirmPaymentSMS,signinAlertSMS,themeID
 				,feeReplenishMin,feeReplenishAmount,feeExchange,feeExchangeMin,feeExchangeMax,feeExchangeType,feeWallet,feeWalletMax,feeWalletMin,feeWalletType
 				,feeAnonymous,feeAnonymousMin,feeAnonymousMax,feeAnonymousType,feeCard,feeCardType
@@ -8140,8 +8140,6 @@ begin
 				,feeWithdrawSWoth,feeWithdrawSWothType,feeWithdrawSWothMin,feeWithdrawSWothMax,feeExchangeSpread
 				,maxEthGasPrice,[language],allowSystemExchange)
 	select @name,
-		@serviceWallet,
-		@feeServiceWallet, 
 		@serviceFee,
 		@taxFee,
 		@exchangeFee,
@@ -8319,8 +8317,6 @@ begin
 		  ,[tierID] = isnull(@tierID,tierID)
 		  ,[confirmPaymentSMS] = isnull(@confirmPaymentSMS,confirmPaymentSMS)
 		  ,[signinAlertSMS] = isnull(@signinAlertSMS,signinAlertSMS)
-	 	  ,[serviceWallet] = isnull(@serviceWallet,[serviceWallet])
-		  ,[feeServiceWallet] = isnull(@feeServiceWallet,feeServiceWallet)
 		  ,[serviceFee] = isnull(@serviceFee,[serviceFee])
 		  ,[taxFee] = isnull(@taxFee,[taxFee])
 		  ,[exchangeFee] = isnull(@exchangeFee,[exchangeFee])

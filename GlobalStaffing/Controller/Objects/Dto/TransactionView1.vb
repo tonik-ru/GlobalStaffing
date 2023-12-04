@@ -73,7 +73,7 @@
     Public Sub New()
     End Sub
 
-    Public Sub New(ActiveCustomer As Customer, R As DataRow, req As GetTransactionsInput)
+    Public Sub New(ActiveCustomer As Customer, R As DataRow, reqAcc As Account)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         scheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
         profileID = GlobalStaffing.Common.ConvertInteger(R("destinationProfileID"))
@@ -170,10 +170,8 @@
             Account = New Account.AccountView1(W)
         End If
 
-        If req IsNot Nothing AndAlso req.walletAddress <> "" Then
-            If req.walletAddress.ToLower = R("fromWallet").ToString.ToLower OrElse req.walletAddress.ToLower = R("fromWalletBB").ToString.ToLower Then
-                debit = True
-            ElseIf req.walletAddress.ToLower <> R("toWallet").ToString.ToLower AndAlso req.walletAddress.ToLower <> R("toWalletBB").ToString.ToLower Then
+        If reqAcc IsNot Nothing Then
+            If fromGroupID = reqAcc.GroupID Then
                 debit = True
             Else
                 debit = False
