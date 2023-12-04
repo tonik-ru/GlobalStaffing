@@ -1332,7 +1332,7 @@ Public Class restTransactions
 
             Dim systemSelected As Boolean = preferredExchangeProviderType = eExchangeProviderType.SystemExchange OrElse ActiveCustomer.allowSystemExchange
             Dim userSelected As Boolean = output.exchangeProviders.Count > 0 AndAlso (preferredExchangeProviderType = eExchangeProviderType.UserExchange OrElse systemSelected = False)
-            Dim defiSelected As Boolean = preferredExchangeProviderType = eExchangeProviderType.Defi OrElse (systemSelected = False AndAlso userSelected = False)
+            Dim defiSelected As Boolean = preferredExchangeProviderType = eExchangeProviderType.None OrElse preferredExchangeProviderType = eExchangeProviderType.Defi  'OrElse (systemSelected = False AndAlso userSelected = False)
             Dim defiAvailable As Boolean = True
 
             If fromType <> eAppType.Wallet OrElse toType <> eAppType.Wallet Then

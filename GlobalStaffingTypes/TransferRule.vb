@@ -57,9 +57,9 @@ Public Class appTransferRule
             ProfileID = GlobalStaffing.Common.ConvertInteger(R("ProfileID"))
             Percentage = GlobalStaffing.Common.ConvertInteger(R("Percentage"))
         End Sub
-        Public Property AppGroupID As Integer
-        Public Property ProfileID As Integer
-        Public Property Percentage As Integer
+        Public Property appGroupID As Integer
+        Public Property profileID As Integer
+        Public Property percentage As Integer
 
         Public Overrides Function ToString() As String
             Return $"app: {AppGroupID} / profile: {ProfileID } / percent: {Percentage }"
