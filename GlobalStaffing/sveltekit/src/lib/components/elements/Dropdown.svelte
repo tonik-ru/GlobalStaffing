@@ -383,12 +383,10 @@
 		if (isArray) {
 			let sItem = items.findIndex((i) => {
 				if (selectedValue !== undefined && (i[itemValueKey] === selectedValue || (isNaN(Number(i[itemValueKey])) === false && Number(i[itemValueKey]) === Number(selectedValue)))) {
-					debugger;
 					return true;
 				} else if (selectedValue === undefined || !itemValuesArray.includes(selectedValue)) {
 					if (i[itemSelectedKey] || i[capitalize(itemSelectedKey)] || i[itemSelectedKey.toLowerCase()] || i[itemSelectedKey.toUpperCase()]) {
 						if (interacted || (!interacted && i[itemValueKey] === selectedValue)) {
-							debugger;
 							return true;
 						}
 					}

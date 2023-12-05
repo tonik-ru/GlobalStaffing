@@ -13,7 +13,8 @@ export const Selectors = {
 	bbCB: '.bbCB',
 	bbCustomValidator: '.bbCustomValidator',
 	bbTicket: '.bbTicket',
-	bbTG: '.bbTG'
+	bbTG: '.bbTG',
+	bbProgress: '.bbProgress'
 };
 
 const WINDOW: Window = globalThis.window;

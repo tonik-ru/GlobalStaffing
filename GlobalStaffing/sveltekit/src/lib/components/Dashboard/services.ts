@@ -269,7 +269,6 @@ export class Accounts {
 	filterKey = (this.accInfo && this.accInfo['firstName'] ? this.accInfo['firstName'] : '') + (this.accInfo && this.accInfo['customerName'] ? this.accInfo['customerName'] : '_filters');
 
 	favoriteAccount = async (account: iAccountView3) => {
-		if (!account.id) return;
 		const _accounts: iAccountView3[] = get(accounts);
 		const currentObject = _accounts;
 		const currentState = account.favorite;

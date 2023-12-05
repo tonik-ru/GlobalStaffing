@@ -181,9 +181,11 @@ export function Validate(parent: any) {
 							el.classList.add('error');
 							valid = false;
 							continue;
-						} else {
-							el.classList.remove('error');
-							valid = true;
+						}
+					} else if (el.classList.contains('bbProgress')) {
+						if (Number(el.getAttribute('data-reached')) !== Number(el.getAttribute('data-minrequired'))) {
+							el.classList.add('error');
+							valid = false;
 							continue;
 						}
 					} else if (el.classList.contains('bbCustomValidator') && (!el.getAttribute('aria-disabled') || el.getAttribute('aria-disabled') == 'false')) {

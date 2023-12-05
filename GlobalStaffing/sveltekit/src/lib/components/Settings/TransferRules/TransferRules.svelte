@@ -131,7 +131,7 @@
 		actionText="Create"
 		validate="newAutoRules"
 		on:submit={() => core.saveTransferRule()}
-		keepOpen={false}
+		keepOpen={true}
 	>
 		<div class="row" id="newAutoRules">
 			<div class="col-12">
@@ -224,7 +224,7 @@
 
 									<Input
 										placeholder="Amount"
-										className="w15"
+										className="w14"
 										componentClass="t-6"
 										format="%"
 										disabled={$TransferRulesInterface.ui.distributions.length === 1}
@@ -248,6 +248,8 @@
 									<Progress
 										animated={false}
 										height={5}
+										required
+										minRequiredAmount={100}
 										progress={$TransferRulesInterface.ui._totalPercentage}
 										kind={$TransferRulesInterface.ui._totalPercentage < 100 || $TransferRulesInterface.ui._totalPercentage > 100 ? 'danger' : 'success'}
 									/>
@@ -288,31 +290,17 @@
 					{#key $TransferRulesInterface.ui._distributionsCount}
 						<div class="col-12">
 							<Label
-								text="Target Balance {$TransferRulesInterface.ui._distributionsCount === 1 ? '*' : ''}"
+								text="Minimum Balance {$TransferRulesInterface.ui._distributionsCount === 1 ? '' : ''}"
 								subText={$TransferRulesInterface.ui._distributionsCount > 1 ? 'The target balance can be set only when there is a single distribution.' : ''}
 							/>
-							<Input
-								disabled={$TransferRulesInterface.ui._distributionsCount > 1}
-								className="mb-4"
-								required
-								format="currency"
-								bind:valueUnmasked={$TransferRulesInterface.ui.targetBalance}
-								selectAll
-							/>
+							<Input disabled={$TransferRulesInterface.ui._distributionsCount > 1} className="mb-4" format="currency" bind:valueUnmasked={$TransferRulesInterface.ui.targetBalance} selectAll />
 						</div>
 						<div class="col-12">
 							<Label
-								text="Transfer Amount {$TransferRulesInterface.ui._distributionsCount === 1 ? '*' : ''}"
+								text="Transfer Amount {$TransferRulesInterface.ui._distributionsCount === 1 ? '' : ''}"
 								subText={$TransferRulesInterface.ui._distributionsCount > 1 ? 'The transfer amount can be set only when there is a single distribution.' : ''}
 							/>
-							<Input
-								disabled={$TransferRulesInterface.ui._distributionsCount > 1}
-								className="mb-4"
-								required
-								format="currency"
-								bind:valueUnmasked={$TransferRulesInterface.ui.transferAmountFiat}
-								selectAll
-							/>
+							<Input disabled={$TransferRulesInterface.ui._distributionsCount > 1} className="mb-4" format="currency" bind:valueUnmasked={$TransferRulesInterface.ui.transferAmountFiat} selectAll />
 						</div>
 					{/key}
 				{/if}

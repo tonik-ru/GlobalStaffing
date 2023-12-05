@@ -44,7 +44,7 @@
 	{#each accounts as item, i}
 		{#if !item.hidden && !item._group_hidden}
 			<span
-				class="gs_cm_item minW100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3'}"
+				class="gs_cm_item minW100 maxW100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3'}"
 				class:active={selectedValue == item[itemValueKey]}
 				class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || item._group_hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
 				class:hover={hoverItem == item}
@@ -98,19 +98,19 @@
 
 				<!-- ADDON -->
 				{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
-					<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
+					<div class="BBdd_addon text-break {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
 						{#if item[itemAddonText]}
-							<span class="BBdd_addon_title fs90 {item[itemAddonTextClass] || undefined}">
+							<span class="BBdd_addon_title text-break fs90 {item[itemAddonTextClass] || undefined}">
 								{item[itemAddonText]}
 							</span>
 						{/if}
 						{#if itemAddonSubText && item[itemAddonSubText]}
-							<span class="BBdd_addon_subtitle fs80 {item[itemAddonSubTextClass] || undefined}">
+							<span class="BBdd_addon_subtitle fs80 text-break {item[itemAddonSubTextClass] || undefined}">
 								{item[itemAddonSubText]}
 							</span>
 						{/if}
 						{#if addonTitle}
-							<span class="BBdd_addon_title fs70 {addonTitleClass || undefined}">
+							<span class="BBdd_addon_title fs70 text-break {addonTitleClass || undefined}">
 								{addonTitle}
 							</span>
 						{/if}
@@ -123,7 +123,7 @@
 	{#each items as item, i}
 		{#if !item.hidden && !item._group_hidden}
 			<span
-				class="gs_cm_item minW100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3'}"
+				class="gs_cm_item minW100 maxW100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3'}"
 				class:active={selectedValue == item[itemValueKey]}
 				class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || item._group_hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
 				class:hover={hoverItem == item}
@@ -153,19 +153,19 @@
 
 				<!-- ADDON -->
 				{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
-					<div class="BBdd_addon {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
+					<div class="BBdd_addon text-break {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
 						{#if item[itemAddonText]}
-							<span class="BBdd_addon_title fs90 {item[itemAddonTextClass] || undefined}">
+							<span class="BBdd_addon_title fs90 text-break {item[itemAddonTextClass] || undefined}">
 								{item[itemAddonText]}
 							</span>
 						{/if}
 						{#if itemAddonSubText && item[itemAddonSubText]}
-							<span class="BBdd_addon_subtitle fs80 {item[itemAddonSubTextClass] || undefined}">
+							<span class="BBdd_addon_subtitle fs80 text-break overflow-x-hidden {item[itemAddonSubTextClass] || undefined}">
 								{item[itemAddonSubText]}
 							</span>
 						{/if}
 						{#if addonTitle}
-							<span class="BBdd_addon_title fs70 {addonTitleClass || undefined}">
+							<span class="BBdd_addon_title fs70 text-break {addonTitleClass || undefined}">
 								{addonTitle}
 							</span>
 						{/if}
@@ -189,6 +189,11 @@
 	}
 	:global(.bbDropDown.bordered .gs_cm_item:last-of-type) {
 		border-bottom: none;
+	}
+
+	.BBdd_addon span {
+		max-height: 30px;
+		overflow: hidden;
 	}
 
 	/* DESKTOP ONLY */

@@ -114,6 +114,10 @@ export class TransferRules {
 	saveTransferRule = async () => {
 		const _ui = get(TransferRulesInterface).ui;
 
+		if (_ui.sourceGroupID < 1) return;
+
+		let authentication = {};
+
 		let distributions: { appGroupID?: number; profileID?: number; percentage: number }[] = [];
 
 		let rule: Partial<{}> = {
@@ -137,11 +141,16 @@ export class TransferRules {
 			rule = { ...rule, appGroupID: _ui.sourceGroupID, Distributions: _ui.distributions }; // becomes the source and add distributes object
 		}
 
-		const response = await fetch.POSTJSON('saveTransferRule', { rule });
+		const response = await fetch.POSTJSON('saveTransferRule', { rule, authentication });
 		if (response.ok) {
 			let res = await response.json();
-			recurringModals.hellobar_success({ title: 'Transfer Rule Created', open: true, type: 'success', timeout: 2000 });
-			await this.getTransferRules(true);
+			if (res.authentication.success) {
+				recurringModals.hellobar_success({ title: 'Transfer Rule Created', open: true, type: 'success', timeout: 2000 });
+				await storeUpdate(TransferRulesInterface, { ui: new UI() }, { replace: false });
+				await this.getTransferRules(true);
+			} else {
+				// display the 2FA POPUP
+			}
 		}
 	};
 
@@ -215,7 +224,7 @@ export class TransferRules {
 					totalPercentage += Number(_ui.distributions[i].percentage);
 				}
 
-				if (totalPercentage > 99.9) {
+				if (totalPercentage > 99.9 && totalPercentage < 100) {
 					totalPercentage = 100;
 				}
 				_ui._totalPercentage = round(totalPercentage, 2);
