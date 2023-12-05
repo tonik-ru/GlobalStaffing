@@ -289,9 +289,11 @@ Public Class restAccounts
         If req.rule.status = eStatus.NewAdded AndAlso req.rule.Distributions IsNot Nothing AndAlso req.rule.Distributions.Exists(Function(x) x.ProfileID > 0) Then
             Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "TranfserRule", 0, "Authentication Needed")
             output.authentication = auth
+        Else
+            output.authentication = New UserAuthenticationResult With {.success = True, .errors = New List(Of DataItem)}
         End If
 
-        If output.errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
+        If output.errors.Count = 0 AndAlso output.authentication.success Then
             output.rule = SaveTransferRule(req.rule)
         End If
 
