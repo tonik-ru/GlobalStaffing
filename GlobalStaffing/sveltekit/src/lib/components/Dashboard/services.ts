@@ -869,7 +869,7 @@ export class Accounts {
 				: null,
 			{},
 			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
-			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount
+			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length
 				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => _TransferRules.newTransferRule(a) }
 				: null,
 			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null
