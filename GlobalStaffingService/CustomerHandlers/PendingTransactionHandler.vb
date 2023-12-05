@@ -2951,6 +2951,7 @@ Public Class PendingTransactionHandler
             Dim pList As New List(Of SqlParameter)
             Dim cancelingReason As String = Nothing
             Dim themeURL As String = Customer.themeURL
+            Dim reservePoolID = reserveID
             pList.Add(New SqlParameter("@customerID", CustomerID))
             pList.Add(New SqlParameter("@parentTransactionID", T.id))
             Dim dt = Await DB.ExecuteDTAsync(CN, "spGetReserveTransaction", pList.ToArray).ConfigureAwait(False)
@@ -2960,7 +2961,9 @@ Public Class PendingTransactionHandler
             If T.type = eTransactionType.Consolidation Then
                 wFrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
                 If wFrom.customerID <> CustomerID Then
-                    themeURL = (Await ServiceFactory.GetCustomerService().GetById(wFrom.customerID).ConfigureAwait(False)).themeURL
+                    Dim C = Await ServiceFactory.GetCustomerService().GetById(wFrom.customerID).ConfigureAwait(False)
+                    themeURL = C.themeURL
+                    reservePoolID = C.ReserveID
                 End If
             End If
             Dim wTo = FindWallet(T.toAddress, T.toCoinCode, T.Network)
@@ -3152,7 +3155,7 @@ Public Class PendingTransactionHandler
                         If bbToCoin IsNot Nothing Then
                             'find reserve for destination address and switch toAddress to that reserve
                             If wTo IsNot Nothing AndAlso wTo.IsWalletSource Then
-                                Dim pool = Await ReservePoolMgr.ReservePoolAsync(reserveID, toCoin.CoinCode, toCoin.Network).ConfigureAwait(False)
+                                Dim pool = Await ReservePoolMgr.ReservePoolAsync(reservePoolID, toCoin.CoinCode, toCoin.Network).ConfigureAwait(False)
                                 If pool IsNot Nothing Then
                                     Dim wp = pool.Wallets.Where(Function(w) w.Preferred > 0 AndAlso w.coinCode.ToLower = toCoin.CoinCode.ToLower AndAlso w.network.ToLower() = toCoin.Network.ToLower()).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault()
                                     If wp IsNot Nothing Then
@@ -3369,7 +3372,7 @@ Public Class PendingTransactionHandler
                                 .Exchange = exchangeID,
                                 .ExchangeAccountToUse = ExchangeAccountToUse,
                                 .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxy), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy}, Nothing),
-                                .PoolId = reserveID
+                                .PoolId = reservePoolID
                             }
                         End If
 
@@ -3396,13 +3399,13 @@ Public Class PendingTransactionHandler
                                     ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                         .Exchange = ExchangeService.Exchange.Binance,
                                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel,
-                                        .PoolId = reserveID
+                                        .PoolId = reservePoolID
                                     }
                                 Case eExchangeProviderType.Defi
                                     ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                         .Exchange = ExchangeService.Exchange.DeFiAuto,
                                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel,
-                                        .PoolId = reserveID
+                                        .PoolId = reservePoolID
                                     }
                                 Case eExchangeProviderType.UserExchange
                                     Dim exchApp = Apps.FirstOrDefault(Function(x) x.ID = T.exchangeProviderAppID)
