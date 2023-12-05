@@ -329,7 +329,7 @@
 			// console.log('dd-accountsparse');
 		}
 
-		if (!items.length && !accounts.length && selectedValue) {
+		if (!items?.length && !accounts?.length && selectedValue) {
 			return;
 		}
 

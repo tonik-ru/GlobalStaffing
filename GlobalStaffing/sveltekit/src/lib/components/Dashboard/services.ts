@@ -14,12 +14,14 @@ import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '$lib/services/utilities/format';
 import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInterface, appSettingsGetApp } from '../Accounts/services';
+import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 
 const data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
+const _TransferRules = new TransferRules();
 
 let accountsLength = 0;
 
@@ -867,7 +869,9 @@ export class Accounts {
 				: null,
 			{},
 			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
-			// (a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount ? { text: 'Set Auto-Forward', value: a.id, onClick: () => appSettings(a.appID) } : null,
+			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount
+				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => _TransferRules.newTransferRule(a) }
+				: null,
 			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null
 		];
 
@@ -897,9 +901,9 @@ export class Accounts {
 				  }
 				: null,
 			{},
-			// (sub.type == eAccountType.IncomeWallet || sub.type == eAccountType.StorageWallet) && !sub.isCreditAccount
-			// 	? { text: 'Set Auto-Forward', value: sub.id, onClick: () => appSettings(sub.appID) }
-			// 	: null,
+			(sub.type == eAccountType.IncomeWallet || sub.type == eAccountType.StorageWallet) && !sub.isCreditAccount
+				? { text: 'Set Auto-Transfer', value: sub.id, onClick: () => _TransferRules.newTransferRule(sub) }
+				: null,
 
 			// { text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) }, // disabling for subaccounts
 			sub.isRemoveAllowed ? { text: 'Delete Account', value: sub.id, onClick: () => this.deleteApp(sub, advancedMode), class: 'text-danger' } : null

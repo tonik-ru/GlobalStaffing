@@ -14,7 +14,6 @@ export enum eTransferRulesMode {
 	None = 0,
 	MaintainBalance = 1,
 	KeepZeroBalance = 2,
-	KeepBalance = 3,
 	DistributeByPercentage = 4
 }
 
@@ -56,8 +55,11 @@ class TransferRulesMethods {
 export const TransferRulesInterface = writable(new TransferRulesMethods());
 
 export class TransferRules {
-	newTransferRule = async () => {
-		storeUpdate(TransferRulesInterface, { 'ui.addRule': true }, { replace: false });
+	newTransferRule = async (account?: iAccountView3) => {
+		let _TransferRulesInterface = get(TransferRulesInterface);
+		let _ui = _TransferRulesInterface.ui;
+		_TransferRulesInterface.ui.addRule = true;
+		storeUpdate(TransferRulesInterface, _TransferRulesInterface, { replace: false });
 	};
 
 	createAppsDictionary = async () => {
@@ -103,7 +105,7 @@ export class TransferRules {
 
 	handleMode = async () => {
 		const _ui = get(TransferRulesInterface).ui;
-		if (_ui.mode === eTransferRulesMode.DistributeByPercentage) {
+		if (_ui.mode === eTransferRulesMode.DistributeByPercentage || _ui.mode === eTransferRulesMode.KeepZeroBalance) {
 			_ui.Distributions = [{ appGroupID: -1, profileID: -1, percentage: 100 }];
 			_ui._distributionsCount = 1;
 			await storeUpdate(TransferRulesInterface, { ui: _ui }, { replace: false });
@@ -148,6 +150,11 @@ export class TransferRules {
 			rule = { ...rule, minBalanceFiat: _ui.minBalanceFiat, transferAmountFiat: _ui.minBalanceFiat, fundAppGroupID: _ui.sourceGroupID, appGroupID: _ui.destinationGroupID };
 		} else {
 			rule.appGroupID = _ui.sourceGroupID;
+
+			if (_ui.mode === eTransferRulesMode.KeepZeroBalance) {
+				_ui.Distributions[0].appGroupID = _ui.destinationGroupID;
+				_ui.Distributions[0].percentage = 100;
+			}
 			rule = { ...rule, ..._ui };
 		}
 

@@ -7,6 +7,7 @@
 	import { ActivityAndGasLoader, WalletGroupLoader, WalletMenuLoader } from '$lib/services/loaders';
 	import DashboardLoader from '$lib/components/loaders/layouts/DashboardLoader.svelte';
 	import { goto } from '$app/navigation';
+	import AddTransferRule from '$lib/components/Settings/TransferRules/AddTransferRule.svelte';
 
 	if (!$permissions.isLoggedIn) {
 		goto('/login');
@@ -40,6 +41,8 @@
 {:else}
 	<DashboardLoader />
 {/if}
+
+<AddTransferRule />
 
 <style>
 	/* MOBILE ONLY */
