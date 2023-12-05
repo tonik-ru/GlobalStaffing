@@ -29,7 +29,6 @@
 </script>
 
 {#if isMounted || $TransferRulesInterface.ui.loading}
-	<span class="text-danger t-6">BETA DON'T USE THIS YET!</span>
 	<div class="d-flex gap-2 flex-column">
 		{#if !$TransferRulesInterface.rules.length}
 			<span>No active auto transfer rules.</span>
@@ -47,7 +46,7 @@
 								{:else if rule.typeID === eTransferRuleType.AutoForwardDust}
 									<span class="t-6 mb-1">Keep a Zero Balance</span>
 								{:else if rule.typeID === eTransferRuleType.AutoForwardPartial}
-									Keep a Balance
+									<span class="t-6 mb-1">Distribute by Amount</span>
 								{:else if rule.typeID === eTransferRuleType.AutoForwardSplit}
 									<span class="t-6 mb-1">Distribute by Percentage</span>
 								{/if}
@@ -185,7 +184,7 @@
 					<Label text={$TransferRulesInterface.ui.mode === eTransferRulesMode.DistributeByPercentage ? 'Destinations Distribution *' : 'Destination *'} />
 					{#if $TransferRulesInterface.ui.mode === eTransferRulesMode.DistributeByPercentage}
 						{#key $TransferRulesInterface.ui._distributionsCount}
-							{#each $TransferRulesInterface.ui.distributions as distribution, i}
+							{#each $TransferRulesInterface.ui.Distributions as distribution, i}
 								<div class="d-flex mb-1 gap-1">
 									<Dropdown
 										className="wfc w20"
@@ -222,17 +221,19 @@
 										/>
 									{/if}
 
-									<Input
-										placeholder="Amount"
-										className="w14"
-										componentClass="t-6"
-										format="%"
-										disabled={$TransferRulesInterface.ui.distributions.length === 1}
-										max={100}
-										min={0}
-										bind:valueUnmasked={distribution.percentage}
-										onInput={() => core.checkDistributionPercentages(true)}
-									/>
+									{#if $TransferRulesInterface.ui._distributionsCount > 1}
+										<Input
+											placeholder="Amount"
+											className="w14"
+											componentClass="t-6"
+											format="%"
+											disabled={$TransferRulesInterface.ui.Distributions.length === 1}
+											max={100}
+											min={0}
+											bind:valueUnmasked={distribution.percentage}
+											onInput={() => core.checkDistributionPercentages(true)}
+										/>
+									{/if}
 									{#if i > 0}
 										<Button kind="default" className="text-danger" icon="trash-o" onClick={() => core.removeDistribution(i)} style="width:45px" />
 									{/if}
@@ -281,7 +282,7 @@
 
 				{#if $TransferRulesInterface.ui.mode === eTransferRulesMode.MaintainBalance}
 					<div class="col-12">
-						<Input label="Target Balance *" className="mb-4" required format="currency" bind:valueUnmasked={$TransferRulesInterface.ui.targetBalance} selectAll />
+						<Input label="Target Balance *" className="mb-4" required format="currency" bind:valueUnmasked={$TransferRulesInterface.ui.minBalanceFiat} selectAll />
 					</div>
 					<div class="col-12">
 						<Input label="Transfer Amount" className="mb-4" required format="currency" bind:valueUnmasked={$TransferRulesInterface.ui.transferAmountFiat} selectAll />
@@ -290,23 +291,29 @@
 					{#key $TransferRulesInterface.ui._distributionsCount}
 						<div class="col-12">
 							<Label
-								text="Minimum Balance {$TransferRulesInterface.ui._distributionsCount === 1 ? '' : ''}"
-								subText={$TransferRulesInterface.ui._distributionsCount > 1 ? 'The target balance can be set only when there is a single distribution.' : ''}
+								text="Trigger Balance {$TransferRulesInterface.ui._distributionsCount === 1 ? '' : ''}"
+								subText={$TransferRulesInterface.ui._distributionsCount > 1
+									? 'The trigger balance can be set only when there is a single distribution.'
+									: 'The trigger balance is a minumum balance reached to trigger the transfer.'}
 							/>
-							<Input disabled={$TransferRulesInterface.ui._distributionsCount > 1} className="mb-4" format="currency" bind:valueUnmasked={$TransferRulesInterface.ui.targetBalance} selectAll />
+							<Input disabled={$TransferRulesInterface.ui._distributionsCount > 1} className="mb-4" format="currency" bind:valueUnmasked={$TransferRulesInterface.ui.maxBalanceFiat} selectAll />
 						</div>
 						<div class="col-12">
 							<Label
 								text="Transfer Amount {$TransferRulesInterface.ui._distributionsCount === 1 ? '' : ''}"
-								subText={$TransferRulesInterface.ui._distributionsCount > 1 ? 'The transfer amount can be set only when there is a single distribution.' : ''}
+								subText={$TransferRulesInterface.ui._distributionsCount > 1
+									? 'The transfer amount can be set only when there is a single distribution.'
+									: 'A specified amount to be transferred, likely leaving some balance in the source account.'}
 							/>
 							<Input disabled={$TransferRulesInterface.ui._distributionsCount > 1} className="mb-4" format="currency" bind:valueUnmasked={$TransferRulesInterface.ui.transferAmountFiat} selectAll />
 						</div>
 					{/key}
 				{/if}
-				<div class="col-12">
-					<Input label="Invoice Note" bind:value={$TransferRulesInterface.ui.invoiceNote} />
-				</div>
+				{#if $TransferRulesInterface.ui.mode !== eTransferRulesMode.MaintainBalance}
+					<div class="col-12">
+						<Input label="Invoice Description. Leave blank if invoice is not required." bind:value={$TransferRulesInterface.ui.invoiceLine} />
+					</div>
+				{/if}
 			{/if}
 		</div>
 	</Modal>
