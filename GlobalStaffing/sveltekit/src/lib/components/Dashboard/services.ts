@@ -269,19 +269,42 @@ export class Accounts {
 	filterKey = (this.accInfo && this.accInfo['firstName'] ? this.accInfo['firstName'] : '') + (this.accInfo && this.accInfo['customerName'] ? this.accInfo['customerName'] : '_filters');
 
 	favoriteAccount = async (account: iAccountView3) => {
-		const _accounts: iAccountView3[] = get(accounts);
-		const currentObject = _accounts;
-		const currentState = account.favorite;
-		const accound_id = account.id;
-		account.favorite = !currentState;
-		account.status = 3; // update date Enum eStatus;
-		const findIndex = currentObject.findIndex((a: iAccountView3) => a.id == accound_id);
-		currentObject[findIndex] = { ...account };
-		await fetch.POSTJSONSILENT('saveAccount', { data: account });
-		updateStore.store = accounts;
-		updateStore.value = currentObject;
-		updateStore.update();
-		// data.remove('getAccounts');
+		if (account.subAccounts.length) {
+			let subAccounts: iAccountView3[] = [];
+			account.favorite = !account.favorite;
+			for (const sub of account.subAccounts) {
+				sub.favorite = !sub.favorite;
+				sub.status = 3; // update date Enum eStatus;
+				subAccounts.push(sub);
+			}
+			await fetch.POSTJSONSILENT('saveAccountBulk', { data: subAccounts });
+			// Retrieve the main accounts array and update it
+			const _accounts = get(accounts);
+			const accountIndex = _accounts.findIndex((i) => i.id === account.id);
+
+			if (accountIndex !== -1) {
+				_accounts[accountIndex] = account; // Replace the old account with the updated one
+			}
+
+			// Update the store with the modified accounts array
+			updateStore.store = accounts;
+			updateStore.value = _accounts;
+			updateStore.update();
+		} else {
+			if (!account.id) return;
+			const _accounts: iAccountView3[] = get(accounts);
+			const currentObject = _accounts;
+			const currentState = account.favorite;
+			const accound_id = account.id;
+			account.favorite = !currentState;
+			account.status = 3; // update date Enum eStatus;
+			const findIndex = currentObject.findIndex((a: iAccountView3) => a.id == accound_id);
+			currentObject[findIndex] = { ...account };
+			await fetch.POSTJSONSILENT('saveAccount', { data: account });
+			updateStore.store = accounts;
+			updateStore.value = currentObject;
+			updateStore.update();
+		}
 	};
 
 	sortAccounts = async (AccountsInterfaceAccounts: string[]) => {
