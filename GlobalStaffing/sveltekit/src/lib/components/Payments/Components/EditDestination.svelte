@@ -10,7 +10,7 @@
 	import SpritzConfig from '$lib/components/Payments/Components/SpritzConfig.svelte';
 	import { onMount } from 'svelte';
 	import { NewProfile, PaymentsInterface } from '../services';
-	import { recipientsGet } from '$lib/components/Invoices/services';
+	import { recipientGet } from '$lib/components/Invoices/services';
 
 	export let profile: iProfileViewFull;
 	export let NewRecipient: iAddress;
@@ -25,7 +25,7 @@
 			if (reinitializePaymentsType === 'edit') {
 				$PaymentsInterface.ui.editProfile = true;
 			}
-			const recipient = await recipientsGet(NewRecipient.id);
+			const recipient = await recipientGet(NewRecipient.id);
 			$PaymentsInterface.recipient.data = recipient.fullRecipient;
 		}
 

@@ -416,10 +416,10 @@
 		}
 
 		:global(.bbContext.xs) {
-			height: 24px !important;
+			height: 28px !important;
 			border-radius: var(--border-radius);
-			width: 32px !important;
-			min-width: 32px !important;
+			width: 28px !important;
+			min-width: 28px !important;
 		}
 		.bbContext:hover {
 			background-color: var(--menu-button-bg-hover);

@@ -19,6 +19,16 @@ export const profilesGet = async () => {
 	return profile;
 };
 
+export const recipientsGet = async () => {
+	const response = await fetch.POSTJSONSILENT('recipientsGet', {});
+	let r;
+	if (response.ok) {
+		const res = await response.json();
+		r = res;
+	}
+	return r;
+};
+
 const AddressBookMethods: iAddressBookMethods = {
 	states: {
 		editRecipeint: false,

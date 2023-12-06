@@ -2,7 +2,7 @@ import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import { storeUpdate } from '$lib/services/utilities/stores';
 import { accountsIncludingSub } from '$lib/services/utilities/stores';
-import { recipientsGet } from '$lib/components/Invoices/services';
+import { recipientsGet } from '$lib/components/AddressBook/services';
 import { profilesGet } from '$lib/components/AddressBook/services';
 import { eStatus } from '$lib/services/misc/types';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
@@ -18,7 +18,10 @@ export enum eTransferRulesMode {
 }
 
 class UI {
+	authentication = {} as iUserAuthenticationResult;
 	addRule = false;
+	viewRule = false;
+	openAuth = false;
 	loading: boolean = false;
 	mode = eTransferRulesMode.None as eTransferRulesMode;
 	modes = [
@@ -47,9 +50,12 @@ class TransferRulesMethods {
 		accountsByGroupIDDict: any;
 		profilesDict: any;
 		profiles: iAddress[];
+		recipients: tAddresses;
 	};
 
 	rules = [] as tGetTransferRulesResponse[];
+
+	viewRule = {} as tGetTransferRulesResponse;
 }
 
 export const TransferRulesInterface = writable(new TransferRulesMethods());
@@ -77,6 +83,8 @@ export class TransferRules {
 			})
 		);
 
+		const _recipients = await recipientsGet();
+
 		const _profiles = await profilesGet();
 		const profilesDict = Object.assign(
 			{},
@@ -84,7 +92,7 @@ export class TransferRules {
 				return { [a.id]: a };
 			})
 		);
-		const dictionary = { accountsDict, accountsByGroupIDDict, profilesDict, profiles: _profiles };
+		const dictionary = { accountsDict, accountsByGroupIDDict, profilesDict, profiles: _profiles, recipients: _recipients };
 		console.log(dictionary);
 		storeUpdate(TransferRulesInterface, { dictionary: dictionary }, { replace: false });
 		return dictionary;
@@ -114,12 +122,14 @@ export class TransferRules {
 		}
 	};
 
-	saveTransferRule = async () => {
-		const _ui = get(TransferRulesInterface).ui;
+	saveTransferRule = async (authenticated = false) => {
+		const _TransferRulesInterface = get(TransferRulesInterface);
+		const _ui = _TransferRulesInterface.ui;
 
+		if (_ui.openAuth && !authenticated) return;
 		if (_ui.sourceGroupID < 1) return;
 
-		let authentication = {};
+		let authentication = _TransferRulesInterface.ui.authentication;
 
 		let distributions: { appGroupID?: number; profileID?: number; percentage: number }[] = [];
 
@@ -166,7 +176,9 @@ export class TransferRules {
 				await storeUpdate(TransferRulesInterface, { ui: new UI() }, { replace: false });
 				await this.getTransferRules(true);
 			} else {
-				// display the 2FA POPUP
+				_ui.authentication = res.authentication;
+				_ui.openAuth = true;
+				await storeUpdate(TransferRulesInterface, { ui: _ui }, { replace: false });
 			}
 		}
 	};
@@ -255,6 +267,18 @@ export class TransferRules {
 		);
 
 		return totalPercentage;
+	};
+
+	viewRule = async (id) => {
+		const _rules = get(TransferRulesInterface).rules;
+		const rule = _rules.find((r) => r.id === id);
+		if (rule) {
+			const _TransferRulesInterface = get(TransferRulesInterface);
+			_TransferRulesInterface.ui.viewRule = true;
+			_TransferRulesInterface.viewRule = rule;
+			await storeUpdate(TransferRulesInterface, { _TransferRulesInterface }, { replace: false });
+		}
+		return rule;
 	};
 
 	clearAddRuleScreen = async () => {

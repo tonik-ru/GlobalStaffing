@@ -16,6 +16,7 @@
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import AddTransferRule from './AddTransferRule.svelte';
+	import ViewTransferRule from './ViewTransferRule.svelte';
 
 	let isMounted = false;
 	onMount(async () => {
@@ -32,7 +33,7 @@
 			<span>No active auto transfer rules.</span>
 		{:else}
 			{#each $TransferRulesInterface.rules as rule}
-				<Ticket>
+				<Ticket onClick={() => TransferRulesClass.viewRule(rule.id)} selectable>
 					<div class="row ai-s p-r">
 						<div class="col-12 col-xl-4 d-flex flex-column">
 							<span class="fs80 text-muted lh-1 mb-1">Rule</span>
@@ -131,6 +132,7 @@
 {/if}
 
 <AddTransferRule />
+<ViewTransferRule />
 
 <!-- <svg class="WorkflowConnectors" data-targets="action-graph.connectorLines" width="664" height="605" aria-hidden="true" fill="none">
 	<path class="WorkflowConnector" data-from="group-_deploy-1_deploy-2_deploy-3_deploy-4" data-to="group-build_-deploy-1-_" fill="none" d="M 260 63 H 316" data-targets="action-graph.paths" />

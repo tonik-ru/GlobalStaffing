@@ -983,6 +983,7 @@
     <Content Include="src\lib\components\Settings\Security\Verification.svelte" />
     <Content Include="src\lib\components\Settings\TransferRules\AddTransferRule.svelte" />
     <Content Include="src\lib\components\Settings\TransferRules\TransferRules.svelte" />
+    <Content Include="src\lib\components\Settings\TransferRules\ViewTransferRule.svelte" />
     <Content Include="src\lib\components\Settings\UserModals\EditUserModal.svelte" />
     <Content Include="src\lib\components\Settings\UserModals\PasswordChangeModal.svelte" />
     <Content Include="src\lib\components\Settings\UserModals\RestrictPayeesModal.svelte" />

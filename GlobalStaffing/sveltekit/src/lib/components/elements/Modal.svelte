@@ -395,9 +395,9 @@
 		if (message) {
 			hidePrimaryButton = true;
 		} else {
-			if (actionKind == 'primary') {
-				actionKind = 'primary round';
-			}
+			actionKind = actionKind + ' round';
+			// if (actionKind == 'primary') {
+			// }
 		}
 	} else if (kind == 'iframe') {
 		fullSize = true;

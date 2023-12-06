@@ -5,7 +5,7 @@
 	import { Validate } from '$lib/services/utilities/validate';
 	import { getCountries, getStates } from '$lib/services/misc/getCountriesStates';
 	import { Recipient } from './services';
-	import { recipientsGet } from '$lib/components/Invoices/services';
+	import { recipientGet } from '$lib/components/Invoices/services';
 
 	export let open = false;
 	export let title = 'New Customer';
@@ -25,7 +25,7 @@
 	let coreRecipient = new Recipient();
 
 	onMount(async () => {
-		const res: any = await recipientsGet(id, isClone);
+		const res: any = await recipientGet(id, isClone);
 		fullRecipient = res.fullRecipient;
 		recipient = res.recipient;
 		countries = await getCountries();

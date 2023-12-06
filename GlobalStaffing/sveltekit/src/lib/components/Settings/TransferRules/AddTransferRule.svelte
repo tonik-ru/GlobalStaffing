@@ -4,6 +4,7 @@
 	import { TransferRulesClass } from './TransferRules.svelte';
 	import { accountsIncludingSub } from '$lib/services/utilities/stores';
 	import { eTransferRulesMode } from './services';
+	import { AuthCheck } from '$lib/services/elements';
 </script>
 
 {#if $TransferRulesInterface.ui.addRule}
@@ -171,7 +172,7 @@
 						<Input label="Target Balance *" className="mb-4" required format="currency" bind:valueUnmasked={$TransferRulesInterface.ui.minBalanceFiat} selectAll />
 					</div>
 					<div class="col-12">
-						<Input label="Transfer Amount" className="mb-4" required format="currency" bind:valueUnmasked={$TransferRulesInterface.ui.transferAmountFiat} selectAll />
+						<Input label="Transfer Amount" className="mb-4" format="currency" bind:valueUnmasked={$TransferRulesInterface.ui.transferAmountFiat} selectAll />
 					</div>
 				{:else if $TransferRulesInterface.ui.mode === eTransferRulesMode.DistributeByPercentage}
 					{#key $TransferRulesInterface.ui._distributionsCount}
@@ -203,4 +204,8 @@
 			{/if}
 		</div>
 	</Modal>
+{/if}
+
+{#if $TransferRulesInterface.ui.openAuth}
+	<AuthCheck bind:open={$TransferRulesInterface.ui.openAuth} bind:data={$TransferRulesInterface.ui.authentication} on:submit={() => TransferRulesClass.saveTransferRule(true)} />
 {/if}
