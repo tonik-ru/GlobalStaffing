@@ -242,7 +242,9 @@ insert into customerTransferRuleTarget (ruleID,profileID,appGroupID,percentage )
 select id,fundProfileID,fundAppGroupID,100  from customerTransferRule
 END
 GO
-
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerTransferRuleTarget') and name='deleteDate')
+	ALTER TABLE customerTransferRuleTarget ADD deleteDate datetime null
+GO
 
 if not exists (select top 1 1 from sys.tables where name='announcement')
 begin
@@ -10762,7 +10764,7 @@ as
 	end
 GO
 
-create or ALTER   proc [dbo].[spSaveCustomerTransferRule]
+create or ALTER proc [dbo].[spSaveCustomerTransferRule]
 @id int,
 @appGroupID int = NULL,
 @customerID int = NULL,
@@ -10859,7 +10861,7 @@ end
 
 if isnull(@targets,'') != ''
 begin
-	delete from customerTransferRuleTarget 
+	update customerTransferRuleTarget set deletedate = getdate() where ruleID = @id
 
 	insert into customerTransferRuleTarget (ruleID, appGroupID,profileID,percentage)
 	select @id, 
@@ -10913,10 +10915,12 @@ as
 	from customerTransferRule r 
 			inner join @ids as ids on r.id = ids.id 
 			left join (select distinct fromgroupId from transactions where createDate > DATEADD(day,-3,getdate()) and type = 6) as bills on bills.fromGroupID = ids.groupID 
+	where deleteDate is null
 
 	select t.*
 	from customerTransferRuleTarget t 
 		inner join @ids as ids on t.ruleID = ids.id 
+	where deleteDate is null
 GO
 
 ALTER PROCEDURE [dbo].[spGetBBCoinBook]

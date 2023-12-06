@@ -62,11 +62,16 @@ Public Class TranferRuleHandler
                 End If
             End If
             If rule.fundAppGroupID > 0 AndAlso rule.minBalanceFiat > availableBalanceFiat Then
-                inAmountUSD = Math.Ceiling(rule.minBalanceFiat - availableBalanceFiat)
-                inAmountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, inAmountUSD)
+                If rule.transferAmountFiat > 0 Then
+                    inAmountUSD = rule.transferAmountFiat
+                    inAmountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, inAmountUSD)
+                Else
+                    inAmountUSD = Math.Ceiling(rule.minBalanceFiat - availableBalanceFiat)
+                    inAmountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, inAmountUSD)
+                End If
             End If
 
-            If inAmountUSD <= 0 AndAlso outAmountUSD <= 2 Then
+            If inAmountUSD <= 0 AndAlso outAmountUSD <= 5 Then
                 Await MarkRuleChecked(rule)
                 Continue For
             End If
