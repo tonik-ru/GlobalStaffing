@@ -156,6 +156,13 @@ const SettingsMethods: any = {
 		onSubmit: null,
 		changeMaster: false,
 		removePin: false
+	},
+
+	gateway: {
+		authenticate: false,
+		authentication: {} as iUserAuthenticationInput,
+		key: 'xxxx',
+		secret: 'xxxx'
 	}
 };
 
@@ -1038,13 +1045,24 @@ export class Billing {
 		}
 	};
 
-	generateMerchantAPI = async () => {
+	generateMerchantAPI = async (authenticated = false) => {
 		const _SettingsInterface = get(SettingsInterface);
-		const response = await fetch.POSTJSON('generateMerchantAPI', { Authentication: {} });
+		const response = await fetch.POSTJSON('generateMerchantAPI', { authentication: _SettingsInterface.gateway.authentication });
 
 		if (response.ok) {
 			const res = await response.json();
+			if (res.authentication?.success) {
+				_SettingsInterface.gateway.authenticate = false;
+				_SettingsInterface.gateway.authentication = {};
+				_SettingsInterface.gateway.key = res.apikey;
+				_SettingsInterface.gateway.secret = res.secretKey;
+			} else {
+				_SettingsInterface.gateway.authenticate = true;
+				_SettingsInterface.gateway.authentication = res.authentication;
+			}
 
+			storeUpdate(SettingsInterface, _SettingsInterface);
+			console.log(res);
 			//   _updateStore(_SettingsInterface);
 		}
 	};

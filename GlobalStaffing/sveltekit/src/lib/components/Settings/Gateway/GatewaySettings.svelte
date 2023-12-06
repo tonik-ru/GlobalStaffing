@@ -4,6 +4,7 @@
 	import { Button, Input, Dropdown, Label, ModalHandler } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 	import { Billing, SettingsInterface } from '../services';
+	import AuthCheck from '$lib/components/modals/AuthCheck.svelte';
 
 	const coreSettings = new Billing();
 
@@ -61,19 +62,21 @@
 <div class="bg-white">
 	<h5 class="my-4">API Information</h5>
 
-	<div class="col-6" class:col-12={$device.mobile}>
-		<div class="mb-3 d-flex">
-			<Input type="text" label="API Key:" disabled value="xxxxxxxxxxxxxxx" className="col-10" />
-			<div class="mt-4 px-1">
-				<Button icon="clipboard" size="lg" iconSize="s" clipboard="xxxxxxxxxxxxxxx" kind="default" className={clipboard ? 'opacity-1' : 'opacity-0'} />
+	<div class="col-8" class:col-12={$device.mobile}>
+		{#key $SettingsInterface.gateway.key}
+			<div class="mb-3 d-flex">
+				<Input type="text" label="API Key:" disabled value={$SettingsInterface.gateway.key} className="col-10" />
+				<div class="mt-4 px-1">
+					<Button icon="clipboard" size="lg" iconSize="s" clipboard={$SettingsInterface.gateway.key} kind="default" className={clipboard ? 'opacity-1' : 'opacity-0'} />
+				</div>
 			</div>
-		</div>
-		<div class="mb-3 d-flex">
-			<Input type="text" label="Secret Key:" disabled value="xxxxxxxxxxxxxxxx" className="col-10" />
-			<div class="mt-4 px-1">
-				<Button icon="clipboard" size="lg" iconSize="s" clipboard="xxxxxxxxxxxxxxx" kind="default" className={clipboard ? 'opacity-1' : 'opacity-0'} />
+			<div class="mb-3 d-flex">
+				<Input type="text" label="Secret Key:" disabled value={$SettingsInterface.gateway.secret} className="col-10" />
+				<div class="mt-4 px-1">
+					<Button icon="clipboard" size="lg" iconSize="s" clipboard={$SettingsInterface.gateway.secret} kind="default" className={clipboard ? 'opacity-1' : 'opacity-0'} />
+				</div>
 			</div>
-		</div>
+		{/key}
 		<Button onClick={() => coreSettings.generateMerchantAPI()}>Generate New</Button>
 	</div>
 
@@ -205,4 +208,8 @@
 			</div>
 		</div>
 	</ModalHandler>
+{/if}
+
+{#if $SettingsInterface.gateway.authenticate}
+	<AuthCheck bind:open={$SettingsInterface.gateway.authenticate} bind:data={$SettingsInterface.gateway.authentication} on:submit={() => coreSettings.generateMerchantAPI(true)} />
 {/if}
