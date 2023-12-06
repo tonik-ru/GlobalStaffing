@@ -47,10 +47,9 @@ class TransferRulesMethods {
 
 	dictionary = {} as {
 		accountsDict: any;
-		accountsByGroupIDDict: any;
-		profilesDict: any;
+		accountsByGroupIDDict: Record<number, iAccountView3>;
+		profilesDict: Record<number, iAddress & { mergedName: string }>;
 		profiles: iAddress[];
-		recipients: tAddresses;
 	};
 
 	rules = [] as tGetTransferRulesResponse[];
@@ -83,16 +82,18 @@ export class TransferRules {
 			})
 		);
 
-		const _recipients = await recipientsGet();
-
-		const _profiles = await profilesGet();
+		const _recipients = await recipientsGet({ cache: true, cacheMaxAgeSeconds: 120 });
+		const _recipientsProfiles = _recipients?.recipients?.flatMap((r) => {
+			return r.profiles.map((profile) => ({ ...profile, recipientName: r.name, mergedName: r.name !== profile.name ? ` ${r.name} - ${profile.name}` : r.name }));
+		}) as iAddress[] & Partial<tAddresses>;
+		console.log(_recipientsProfiles);
 		const profilesDict = Object.assign(
 			{},
-			..._profiles.map((a) => {
+			..._recipientsProfiles.map((a) => {
 				return { [a.id]: a };
 			})
 		);
-		const dictionary = { accountsDict, accountsByGroupIDDict, profilesDict, profiles: _profiles, recipients: _recipients };
+		const dictionary = { accountsDict, accountsByGroupIDDict, profilesDict, profiles: _recipientsProfiles };
 		console.log(dictionary);
 		storeUpdate(TransferRulesInterface, { dictionary: dictionary }, { replace: false });
 		return dictionary;
@@ -206,11 +207,17 @@ export class TransferRules {
 		// Redistribute the percentages evenly across all distributions
 		let evenPercentage = 100 / numberOfDistributions;
 		for (let i = 0; i < numberOfDistributions; i++) {
-			_ui.Distributions[i].percentage = round(evenPercentage, 2);
+			_ui.Distributions[i].percentage = Math.round(evenPercentage);
+		}
+
+		// Check and adjust the total percentage to 100%
+		let totalPercentage = _ui.Distributions.reduce((acc, dist) => acc + dist.percentage, 0);
+		if (totalPercentage !== 100) {
+			let adjustment = 100 - totalPercentage;
+			_ui.Distributions[0].percentage += adjustment;
 		}
 
 		_ui._distributionsCount += 1;
-
 		_ui.minBalanceFiat = 0;
 		_ui.transferAmountFiat = 0;
 		_ui._totalPercentage = await this.checkDistributionPercentages();
@@ -232,7 +239,14 @@ export class TransferRules {
 		if (numberOfDistributions > 0) {
 			let evenPercentage = 100 / numberOfDistributions;
 			for (let i = 0; i < numberOfDistributions; i++) {
-				_ui.Distributions[i].percentage = round(evenPercentage, 2);
+				_ui.Distributions[i].percentage = Math.round(evenPercentage);
+			}
+
+			// Check and adjust the total percentage to 100%
+			let totalPercentage = _ui.Distributions.reduce((acc, dist) => acc + dist.percentage, 0);
+			if (totalPercentage !== 100) {
+				let adjustment = 100 - totalPercentage;
+				_ui.Distributions[0].percentage += adjustment;
 			}
 		}
 		_ui._distributionsCount -= 1;
@@ -256,7 +270,7 @@ export class TransferRules {
 				if (totalPercentage > 99.9 && totalPercentage < 100) {
 					totalPercentage = 100;
 				}
-				_ui._totalPercentage = round(totalPercentage, 2);
+				_ui._totalPercentage = Math.round(totalPercentage);
 
 				if (saveStore) {
 					await storeUpdate(TransferRulesInterface, { ui: _ui }, { replace: false });

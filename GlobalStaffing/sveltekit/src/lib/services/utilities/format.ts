@@ -139,6 +139,10 @@ export default class Format {
 	}
 }
 
+const handleSpecialCases = (ref: any, format?: string | number) => {
+	return { ref, format };
+};
+
 const imaskCurrencyFormat = (ref: any, format?: string | number, input = false) => {
 	const minDecimal = input ? 8 : 2;
 	const accLocale = get(accountLocale);
@@ -147,6 +151,12 @@ const imaskCurrencyFormat = (ref: any, format?: string | number, input = false) 
 	if (format && typeof format == 'string') {
 		forcedCurrency = handleForceCurrency(format, false) || '';
 		isStable = isStableCoin(format);
+	}
+
+	const sc = handleSpecialCases(ref, format);
+	ref = sc.ref;
+	if (format) {
+		format = sc.format;
 	}
 
 	const formatSet = forcedCurrency ? forcedCurrency : accLocale?.currencyFormat ? accLocale.currencyFormat : '$x';

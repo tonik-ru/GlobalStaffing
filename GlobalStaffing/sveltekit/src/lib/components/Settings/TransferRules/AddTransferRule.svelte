@@ -102,7 +102,7 @@
 											placeholder="Select Destination Profile"
 											items={$TransferRulesInterface.dictionary.profiles}
 											className="flex-1"
-											itemsConstructor="text:name,value:id"
+											itemsConstructor="text:mergedName,value:id"
 											itemAddonSubText="toAddress"
 											bind:selectedValue={distribution.profileID}
 										/>
@@ -113,10 +113,8 @@
 											placeholder="Amount"
 											className="w14"
 											componentClass="t-6"
-											format="%"
+											format="int%"
 											disabled={$TransferRulesInterface.ui.Distributions.length === 1}
-											max={100}
-											min={0}
 											bind:valueUnmasked={distribution.percentage}
 											onInput={() => TransferRulesClass.checkDistributionPercentages(true)}
 										/>

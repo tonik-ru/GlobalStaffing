@@ -19,8 +19,8 @@ export const profilesGet = async () => {
 	return profile;
 };
 
-export const recipientsGet = async () => {
-	const response = await fetch.POSTJSONSILENT('recipientsGet', {});
+export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: false } as fetchOptions) => {
+	const response = await fetch.POSTJSON('recipientsGet', {}, configCache);
 	let r;
 	if (response.ok) {
 		const res = await response.json();

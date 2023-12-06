@@ -36,8 +36,8 @@
 				<Ticket onClick={() => TransferRulesClass.viewRule(rule.id)} selectable>
 					<div class="row ai-s p-r">
 						<div class="col-12 col-xl-4 d-flex flex-column">
-							<span class="fs80 text-muted lh-1 mb-1">Rule</span>
-							<span class="fs90 lh-1 d-flex flex-column gap-1">
+							<!-- <span class="fs80 text-muted lh-1 mb-1">Rule</span> -->
+							<span class="fs85 lh-1 d-flex flex-column gap-1">
 								{#if rule.typeID === eTransferRuleType.MaintainBalance}
 									<span class="t-6 mb-1">Maintain a Minimum Balance</span>
 									<span class="fs90">Target Balance: {FormatString.Currency(rule.minBalanceFiat)}</span>
@@ -68,7 +68,7 @@
 						<div class="col-12 col-xl-7 d-flex flex-row as-stretch">
 							<div class="d-flex flex-column flex-1">
 								<span class="fs80 text-muted lh-1 mb-1">Source</span>
-								<span class="t-6 fs90 lh-sm">
+								<span class="t-6 fs80 lh-sm">
 									{#if rule.typeID === eTransferRuleType.MaintainBalance}
 										{#if $TransferRulesInterface.dictionary.accountsByGroupIDDict[rule.fundAppGroupID]}
 											{$TransferRulesInterface.dictionary.accountsByGroupIDDict[rule.fundAppGroupID]?.displayNameShort}
@@ -88,19 +88,21 @@
 									{/if}
 								</span>
 							</div>
-							<div class="d-flex ac-c ai-c jc-c bg-default br-100 p-1 mx-3 as-c" style="width:35px; height:35px;">
+							<div class="d-flex ac-c ai-c jc-c br-100 p-1 mx-3 as-c" style="width:35px; height:35px; margin-top:-5px">
 								<SvgIcon icon="arrow-point-right" size={12} />
 							</div>
 
 							<div class="d-flex flex-column flex-1">
 								<span class="fs80 text-muted lh-1 mb-1">Destination</span>
-								<span class="t-6 fs90 lh-sm">
+								<span class="t-6 fs80 lh-sm">
 									{#if rule.typeID === eTransferRuleType.MaintainBalance}
 										{#if $TransferRulesInterface.dictionary.accountsByGroupIDDict[rule.appGroupID]}
 											{$TransferRulesInterface.dictionary.accountsByGroupIDDict[rule.appGroupID]?.displayNameShort}
 										{:else}
 											<SvgIcon icon="warning-red" size={14} /> Missing Account
 										{/if}
+									{:else if rule.Distributions.length > 1}
+										Multiple Destinations
 									{:else}
 										{#each rule.Distributions as distribution}
 											{#if distribution.appGroupID}
@@ -110,7 +112,7 @@
 													<SvgIcon icon="warning-red" size={14} /> Missing Account
 												{/if}
 											{:else if $TransferRulesInterface.dictionary.profilesDict[distribution.profileID]}
-												{$TransferRulesInterface.dictionary.profilesDict[distribution.profileID]?.name}
+												{$TransferRulesInterface.dictionary.profilesDict[distribution.profileID]?.mergedName}
 											{:else}
 												<SvgIcon icon="warning-red" size={14} /> Missing Destination
 											{/if}
@@ -133,44 +135,3 @@
 
 <AddTransferRule />
 <ViewTransferRule />
-
-<!-- <svg class="WorkflowConnectors" data-targets="action-graph.connectorLines" width="664" height="605" aria-hidden="true" fill="none">
-	<path class="WorkflowConnector" data-from="group-_deploy-1_deploy-2_deploy-3_deploy-4" data-to="group-build_-deploy-1-_" fill="none" d="M 260 63 H 316" data-targets="action-graph.paths" />
-	<path class="WorkflowConnector" data-from="group-_deploy-1_deploy-2_deploy-3_deploy-4" data-to="group-build_-deploy-1-_" fill="none" d="M 260 63 H 316" data-targets="action-graph.paths" />
-	<path
-		class="WorkflowConnector"
-		data-from="group-_deploy-1_deploy-2_deploy-3_deploy-4"
-		data-to="group-build_-deploy-2-_"
-		fill="none"
-		d="
-M 260 63
-H 264
-C 276 63 288 75 288 87
-V 178
-C 288 190 300 202 312 202
-H 316"
-		data-targets="action-graph.paths"
-	/>
-	<path
-		class="WorkflowConnector"
-		data-from="group-_deploy-1_deploy-2_deploy-3_deploy-4"
-		data-to="group-build_-deploy-3-_"
-		fill="none"
-		d="
-M 260 63
-H 264
-C 276 63 288 75 288 87
-V 318
-C 288 330 300 342 312 342
-H 316"
-		data-targets="action-graph.paths"
-	/>
-</svg> -->
-
-<style>
-	.WorkflowConnector {
-		stroke: #afb8c1;
-		stroke-width: 2px;
-		transition: stroke ease-out 0.12s, stroke-width ease-out 0.12s, opacity ease-out 0.12s;
-	}
-</style>

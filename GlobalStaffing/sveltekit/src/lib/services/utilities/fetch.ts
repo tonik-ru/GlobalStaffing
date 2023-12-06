@@ -67,13 +67,12 @@ export class abortFetch {
 	}
 }
 
-interface fetchOptions {
-	cache?: boolean;
-	cacheMaxAgeSeconds?: number;
-	forceNewCache?: boolean;
-}
-
 declare global {
+	interface fetchOptions {
+		cache?: boolean;
+		cacheMaxAgeSeconds?: number;
+		forceNewCache?: boolean;
+	}
 	interface Window {
 		sid: string | null;
 		sessionSettings: {

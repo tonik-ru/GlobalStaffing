@@ -21,7 +21,6 @@ const storage = new Storage();
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
-const _TransferRules = new TransferRules();
 
 let accountsLength = 0;
 
@@ -267,6 +266,7 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 /* ACCOUNTS SERVICES */
 
 export class Accounts {
+	TransferRules = new TransferRules();
 	accInfo = get(accountInformation);
 	filterKey = (this.accInfo && this.accInfo['firstName'] ? this.accInfo['firstName'] : '') + (this.accInfo && this.accInfo['customerName'] ? this.accInfo['customerName'] : '_filters');
 
@@ -870,7 +870,7 @@ export class Accounts {
 			{},
 			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
 			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length
-				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => _TransferRules.newTransferRule(a) }
+				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
 				: null,
 			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null
 		];
@@ -902,7 +902,7 @@ export class Accounts {
 				: null,
 			{},
 			(sub.type == eAccountType.IncomeWallet || sub.type == eAccountType.StorageWallet) && !sub.isCreditAccount
-				? { text: 'Set Auto-Transfer', value: sub.id, onClick: () => _TransferRules.newTransferRule(sub) }
+				? { text: 'Set Auto-Transfer', value: sub.id, onClick: () => this.TransferRules.newTransferRule(sub) }
 				: null,
 
 			// { text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) }, // disabling for subaccounts

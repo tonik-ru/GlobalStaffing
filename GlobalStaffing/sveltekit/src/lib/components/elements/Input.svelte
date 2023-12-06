@@ -31,7 +31,7 @@
 		className: string = '',
 		componentClass: string = '',
 		placeholder: string = '',
-		format: string = '', // supported: "currency", "%"
+		format: '' | 'currency' | '%' | 'int%' = '', // supported: "currency", "%"
 		selectAll: any = undefined,
 		onInput: any = undefined,
 		onKeyPress: any = undefined,
@@ -44,6 +44,7 @@
 		hideErrorMessage: any = undefined,
 		min: number | string | Date = 0, // will be used for min number, min date (for expiration date fields)
 		max: number | string | Date = 0, // will be used for max number, max date (for expiration date fields)
+		step: number | undefined = undefined,
 		min18Years = false,
 		autoFocus = false,
 		disabled = false,

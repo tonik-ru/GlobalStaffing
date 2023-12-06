@@ -4,6 +4,24 @@
 	import { TransferRulesClass } from './TransferRules.svelte';
 	import { accountsIncludingSub } from '$lib/services/utilities/stores';
 	import { eTransferRulesMode } from './services';
+	import { eTransferRuleType } from '$lib/services/misc/types';
+	import { FormatString } from '$lib/services/utilities/format';
+
+	$: rule = $TransferRulesInterface.viewRule;
+
+	function updateLineHeight(node, height) {
+		// Action logic here
+		// Use 'height' as the argument and 'node' as the element the action is applied to
+		const path = node.querySelector('svg')?.querySelector('.cls-1');
+		// Update the `d` attribute of the path
+		// This example assumes a vertical line that curves out to the right
+		path?.setAttribute('d', `m1,0v${height}.73c0,19.44,15.9,35.34,35.34,35.34h2.46`);
+		return {
+			destroy() {
+				// Cleanup logic here
+			}
+		};
+	}
 </script>
 
 {#if $TransferRulesInterface.ui.viewRule}
@@ -13,11 +31,105 @@
 		width={650}
 		title="Auto Transfer Rule"
 		on:close={() => ($TransferRulesInterface.ui.viewRule = false)}
-		actionText="Delete Rule"
+		actionText="Delete"
 		actionKind="danger"
 		on:submit={() => TransferRulesClass.saveTransferRule()}
 	>
-		{$TransferRulesInterface.ui.mode}
-		asdasdasdas
+		<div class="row ns">
+			<div class="col-12 col-xl-4 d-flex flex-column">
+				<!-- <span class="fs80 text-muted lh-1 mb-1">Rule</span> -->
+				<span class="lh-sm d-flex flex-column gap-1">
+					{#if rule.typeID === eTransferRuleType.MaintainBalance}
+						<span class="fs110 t-6 mb-1">Maintain a Minimum Balance</span>
+						<span class="">Target Balance: {FormatString.Currency(rule.minBalanceFiat)}</span>
+						<span class="">Transfer Amount: {FormatString.Currency(rule.transferAmountFiat)}</span>
+					{:else if rule.typeID === eTransferRuleType.AutoForwardDust}
+						<span class="fs110 t-6 mb-1">Keep a Zero Balance</span>
+					{:else if rule.typeID === eTransferRuleType.AutoForwardPartial}
+						<span class="fs110 t-6 mb-1">Distribute by Amount</span>
+						<span class="">
+							Trigger Balance:
+							{#if rule.minBalanceFiat > 0}
+								{FormatString.Currency(rule.minBalanceFiat)}
+							{:else}
+								100% (Dust)
+							{/if}
+						</span>
+						<span class="">Transfer Amount: {FormatString.Currency(rule.transferAmountFiat)}</span>
+					{:else if rule.typeID === eTransferRuleType.AutoForwardSplit}
+						<span class="fs110 t-6 mb-1">Distribute by Percentage</span>
+						<span class="">Transfer Amount: 100% (Dust)</span>
+					{/if}
+					{#if rule.invoiceLine}
+						<span class="">Invoice Note: {rule.invoiceLine}</span>
+					{/if}
+				</span>
+			</div>
+
+			<div class="col-12 d-flex mt-4 bg-default-dotted p-3 b-r flex-column ai-s">
+				<div class="bg-white b-1 p-3 b-r ss d-flex flex-column">
+					<span class="fs70 text-muted">Source Account</span>
+					<span>{$TransferRulesInterface.dictionary.accountsByGroupIDDict[rule.appGroupID]?.displayNameShort}</span>
+				</div>
+
+				{#each rule.Distributions as distribution, i}
+					{#if i === 0}
+						<div class="d-flex ai-e jc-e">
+							<div use:updateLineHeight={25} class="ms-3">
+								<svg width="30" height="80" xmlns="http://www.w3.org/2000/svg"
+									><defs
+										><style>
+											.cls-1 {
+												fill: none;
+												stroke: #00000025;
+												stroke-width: 2px;
+											}
+										</style></defs
+									><path class="cls-1" /></svg
+								>
+							</div>
+							<div class="d-flex flex-row ai-c jc-c">
+								<div class="bg-white b-1 p-3 b-r ss d-flex flex-column">
+									<span class="fs70 text-muted">Destination</span>
+									<span>{$TransferRulesInterface.dictionary.accountsByGroupIDDict[distribution.appGroupID]?.displayNameShort}</span>
+								</div>
+								<div class="bg-white b-1 p-3 b-r ss d-flex flex-column">{distribution.percentage} %</div>
+							</div>
+						</div>
+					{:else}
+						<div class="d-flex ai-s jc-s">
+							<div use:updateLineHeight={70} class="ms-3">
+								<svg width="30" height="120" xmlns="http://www.w3.org/2000/svg" style="position:relative; margin-top:-60px"
+									><defs
+										><style>
+											.cls-1 {
+												fill: none;
+												stroke: #00000025;
+												stroke-width: 2px;
+											}
+										</style></defs
+									><path class="cls-1" /></svg
+								>
+							</div>
+							<div class="d-flex flex-row ai-c jc-c">
+								<div class="bg-white b-1 p-3 b-r ss d-flex flex-column">
+									<span class="fs70 text-muted">Destination</span>
+									<span>{$TransferRulesInterface.dictionary.accountsByGroupIDDict[distribution.appGroupID]?.displayNameShort}</span>
+								</div>
+								<span>{distribution.percentage} %</span>
+							</div>
+						</div>
+					{/if}
+				{/each}
+			</div>
+		</div>
 	</Modal>
 {/if}
+
+<style>
+	/* .WorkflowConnector {
+		stroke: #afb8c1;
+		stroke-width: 2px;
+		transition: stroke ease-out 0.12s, stroke-width ease-out 0.12s, opacity ease-out 0.12s;
+	} */
+</style>
