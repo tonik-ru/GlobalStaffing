@@ -473,7 +473,7 @@ Public Class ReplenishmentHandler
                 params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor)) 'vendor
                 params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
                 params.Add(New SqlParameter("@fromWallet", CheckingWallet.address))
-                params.Add(New SqlParameter("@toWallet", Profile.toAddress))
+                params.Add(New SqlParameter("@toWallet", TargetAddress))
                 params.Add(New SqlParameter("@fromCoinCode", CheckingWallet.CoinCode))
                 params.Add(New SqlParameter("@toCoinCode", gasCoin.CoinCode))
 
