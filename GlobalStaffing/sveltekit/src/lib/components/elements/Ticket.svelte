@@ -15,10 +15,11 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { createEventDispatcher } from 'svelte';
 	import { updateGroupValues } from './TicketsGroup.svelte';
+	import { validateClickableTargets } from '$lib/services/utilities/validate';
 
 	export let title = '';
 	export let className = '';
-	export let onClick: any = [];
+	export let onClick: any = undefined;
 	export let selectable: boolean | undefined = undefined; // will allow select by click / adds active class
 	export let group: string = ''; // will allow only one selected item // removes active class from instances with same group attribute
 	export let groupSelectedValue: string | number = '';
@@ -102,6 +103,12 @@
 			}
 		}
 	};
+
+	const handleClick = (node) => {
+		if (onClick && validateClickableTargets(node)) {
+			onClick();
+		}
+	};
 </script>
 
 <div
@@ -111,7 +118,7 @@
 	class:selectable
 	{...$$restProps}
 	on:click={selectable != undefined ? () => handleSelect() : undefined}
-	on:click|preventDefault={onClick}
+	on:click|preventDefault={handleClick}
 	aria-valuetext={value}
 	aria-label={group}
 	data-required={required}

@@ -36,7 +36,7 @@
 		on:submit={() => TransferRulesClass.saveTransferRule()}
 	>
 		<div class="row ns">
-			<div class="col-12 col-xl-4 d-flex flex-column">
+			<div class="col-12 d-flex flex-column">
 				<!-- <span class="fs80 text-muted lh-1 mb-1">Rule</span> -->
 				<span class="lh-sm d-flex flex-column gap-1">
 					{#if rule.typeID === eTransferRuleType.MaintainBalance}
@@ -75,7 +75,7 @@
 				{#each rule.Distributions as distribution, i}
 					{#if i === 0}
 						<div class="d-flex ai-e jc-e">
-							<div use:updateLineHeight={25} class="ms-3">
+							<div use:updateLineHeight={11} class="ms-3">
 								<svg width="30" height="80" xmlns="http://www.w3.org/2000/svg"
 									><defs
 										><style>
@@ -89,17 +89,30 @@
 								>
 							</div>
 							<div class="d-flex flex-row ai-c jc-c">
+								<div class="bg-white b-1 p-3 b-r ss d-flex flex-column">{distribution.percentage} %</div>
+
+								<svg id="straightLine" xmlns="http://www.w3.org/2000/svg" width="25" height="2"
+									><defs
+										><style>
+											.cls-1 {
+												fill: none;
+												stroke: #00000025;
+												stroke-width: 2px;
+											}
+										</style></defs
+									><line class="cls-1" y1=".5" x2="28.92" y2=".5" /></svg
+								>
+
 								<div class="bg-white b-1 p-3 b-r ss d-flex flex-column">
 									<span class="fs70 text-muted">Destination</span>
 									<span>{$TransferRulesInterface.dictionary.accountsByGroupIDDict[distribution.appGroupID]?.displayNameShort}</span>
 								</div>
-								<div class="bg-white b-1 p-3 b-r ss d-flex flex-column">{distribution.percentage} %</div>
 							</div>
 						</div>
 					{:else}
-						<div class="d-flex ai-s jc-s">
+						<div class="d-flex ai-s jc-s mt-2">
 							<div use:updateLineHeight={70} class="ms-3">
-								<svg width="30" height="120" xmlns="http://www.w3.org/2000/svg" style="position:relative; margin-top:-60px"
+								<svg width="30" height="120" xmlns="http://www.w3.org/2000/svg" style="position:relative; margin-top:-72px"
 									><defs
 										><style>
 											.cls-1 {
@@ -112,11 +125,24 @@
 								>
 							</div>
 							<div class="d-flex flex-row ai-c jc-c">
+								<div class="bg-white b-1 p-3 b-r ss d-flex flex-column">{distribution.percentage} %</div>
+
+								<svg id="straightLine" xmlns="http://www.w3.org/2000/svg" width="25" height="2"
+									><defs
+										><style>
+											.cls-1 {
+												fill: none;
+												stroke: #00000025;
+												stroke-width: 2px;
+											}
+										</style></defs
+									><line class="cls-1" y1=".5" x2="28.92" y2=".5" /></svg
+								>
+
 								<div class="bg-white b-1 p-3 b-r ss d-flex flex-column">
 									<span class="fs70 text-muted">Destination</span>
 									<span>{$TransferRulesInterface.dictionary.accountsByGroupIDDict[distribution.appGroupID]?.displayNameShort}</span>
 								</div>
-								<span>{distribution.percentage} %</span>
 							</div>
 						</div>
 					{/if}

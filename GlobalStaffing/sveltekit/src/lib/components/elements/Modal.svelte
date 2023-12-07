@@ -628,7 +628,8 @@
 								<SvgIcon {icon} className="AlignCenter {iconClass}" size={iconSize} />
 							</div>
 						{/if}
-						{#if title && !$$slots.subtitle && (($$props.mobileBarTitle !== '' && $device.mobile) || !$device.mobile)}
+
+						{#if title && !$$slots.subtitle && (($$props.mobileBarTitle !== '' && !mobileNavBar && $device.mobile) || !$device.mobile)}
 							<div class="OBTitle df w100 {titleClass}" class:pt0={icon} class:pb-0={fullSize} class:flex-jc={widget} class:jc-c={fullSize}>
 								{#if widget}
 									<h4 class="mSleek_title text-center wrap">
@@ -949,7 +950,7 @@
 		}
 
 		.OBContent {
-			padding: 10px;
+			padding: 0;
 			position: relative;
 		}
 		.OBoxWrapper.full,

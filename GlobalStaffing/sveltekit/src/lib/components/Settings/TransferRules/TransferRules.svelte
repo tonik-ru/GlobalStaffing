@@ -35,7 +35,7 @@
 			{#each $TransferRulesInterface.rules as rule}
 				<Ticket onClick={() => TransferRulesClass.viewRule(rule.id)} selectable>
 					<div class="row ai-s p-r">
-						<div class="col-12 col-xl-4 d-flex flex-column">
+						<div class="col-12 col-xl-4 d-flex flex-column mb-3 mb-xl-0">
 							<!-- <span class="fs80 text-muted lh-1 mb-1">Rule</span> -->
 							<span class="fs85 lh-1 d-flex flex-column gap-1">
 								{#if rule.typeID === eTransferRuleType.MaintainBalance}
@@ -122,7 +122,14 @@
 							</div>
 						</div>
 						<div class="p-a d-flex flex-column t-0 actions ai-e">
-							<Context items={[{ text: 'Delete', value: 1, onClick: () => TransferRulesClass.deleteTransferRule(rule.id) }]} size="xs" kind="white" />
+							<Context
+								items={[
+									{ text: 'View', value: 0, onClick: () => TransferRulesClass.viewRule(rule.id) },
+									{ text: 'Delete', value: 1, onClick: () => TransferRulesClass.deleteTransferRule(rule.id) }
+								]}
+								size="xs"
+								kind="white"
+							/>
 						</div>
 					</div>
 				</Ticket>

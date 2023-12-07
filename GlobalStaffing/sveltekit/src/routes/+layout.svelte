@@ -157,7 +157,9 @@
 		pullManage(null);
 	});
 	onBSOpen(() => {
-		pull();
+		if (pull) {
+			pull();
+		}
 	});
 
 	// $: if ($BSHandlerStore.open) {
