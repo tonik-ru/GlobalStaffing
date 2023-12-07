@@ -324,10 +324,12 @@ Public Class IncomingTransactionHandler
                     OrElse (Not String.IsNullOrEmpty(ReplAddr2) AndAlso T.From.ToLower = ReplAddr2) _
                     OrElse (Not String.IsNullOrEmpty(ReplAddr3) AndAlso T.From.ToLower = ReplAddr3)) _
                  AndAlso T.Coin.IsNative Then
+                Await RemoveEvent(CN, T).ConfigureAwait(False)
                 Continue For
             Else
                 Select Case T.From.ToLower
                     Case "0xc4b43133d0c8c2d068e0002c16affba0bf4cc301", "0xd62897abcbc39d0d90c8cd400396365d67166004"  'old gas wallets
+                        Await RemoveEvent(CN, T).ConfigureAwait(False)
                         Continue For
                 End Select
             End If
@@ -458,6 +460,9 @@ Public Class IncomingTransactionHandler
 
             'bb mint
             Dim toWallet = Wallets.FirstOrDefault(Function(x) If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.bbAddress), x.bbAddress.ToLower, x.address.ToLower) = T.To.ToLower AndAlso If(bbCoin IsNot Nothing AndAlso Not String.IsNullOrEmpty(x.bbCoinCode), x.bbCoinCode, x.CoinCode).ToLower = T.Coin.CoinCode.ToLower)
+            If toWallet Is Nothing Then
+                toWallet = Wallets.FirstOrDefault(Function(x) x.App.Archives.Exists(Function(y) y.bankID.ToLower = T.To.ToLower AndAlso y.bankName.ToLower = T.Coin.CoinCode.ToLower AndAlso y.Network.ToLower = T.Coin.Network.ToLower))
+            End If
             If Not String.IsNullOrEmpty(toWallet?.bbAddress) AndAlso bbCoin Is Nothing Then
                 'If oldID > 0 Then
                 pList.Clear()
