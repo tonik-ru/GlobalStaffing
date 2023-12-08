@@ -1616,6 +1616,17 @@ Public Class EthBase
                     ret.To = inputHexByteArray.Skip(16).Take(20).ToArray.ToHex(True)
                     Dim valBytes = inputHexByteArray.Skip(68).Take(32).Reverse.ToArray
                     T.Value = New HexBigInteger(New BigInteger(valBytes))
+                ElseIf BitConverter.ToInt32(inputHexByteArray, 0) = &HFF554253 AndAlso T.Input.Length >= 138 Then ' QuickAccManager contract, function: send. Big-endian hex: 534255ff
+                    ret.ContractAddress = T.To
+                    If tr?.Logs IsNot Nothing Then
+                        Dim recLog = GetDataFromLogs(tr, "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef") ' transfer function
+                        If recLog.Topics.Count = 3 Then
+                            ret.To = "0x" & recLog.Topics(2).ToArray.ToHex(False).Substring(24)
+                            If recLog.Data IsNot Nothing Then
+                                T.Value = New HexBigInteger(New BigInteger(recLog.Data.Reverse.ToArray))
+                            End If
+                        End If
+                    End If
                 End If
             End If
             ret.coinCode = coin.CoinCode
@@ -1648,7 +1659,7 @@ Public Class EthBase
             End If
             If ret.Confirmations < 0 Then
                 ret.ConfirmStatus = 1
-            ElseIf ret.Confirmations < GetReliableConfirmationCount Then
+            ElseIf ret.Confirmations < GetReliableConfirmationCount() Then
                 ret.ConfirmStatus = 4
             Else
                 ret.ConfirmStatus = 2
