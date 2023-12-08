@@ -10802,7 +10802,7 @@ begin
 	declare @sum int
 	select @sum = sum(percentage) from @t
 	if @sum != 100
-		THROW 50000,'UVE:Distribution must be equal to 100%',1
+		THROW 50000,'UVE:Distribution must be equal to 100 percent',1
 end
 else if @id <= 0
 	THROW 50000,'UVE:Distribution missing',1

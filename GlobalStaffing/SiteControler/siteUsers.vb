@@ -1483,7 +1483,7 @@ Public Class siteUsers
         params.Add(New SqlParameter("@feeWithdrawSWothType", 3))
         params.Add(New SqlParameter("@feeWithdrawSWothMax", 0))
         params.Add(New SqlParameter("@feeWithdrawSWothMin", 2))
-        params.Add(New SqlParameter("@feeExchangeSpread", 0.4))
+        params.Add(New SqlParameter("@feeExchangeSpread", 1.4))
         If Tag.Trim <> "" Then params.Add(New SqlParameter("@tag", Tag))
 
         params.Add(New SqlParameter("@entryWalletProviderData", output.entryWallet.Wallet.walletData))

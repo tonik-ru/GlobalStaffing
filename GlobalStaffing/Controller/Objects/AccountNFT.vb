@@ -2,6 +2,7 @@
 
 Public Class AccountNFT
     Public Property assets As List(Of AccountNFTAsset)
+    Public Property assetsCount As Integer
     Public Property name As String
     Public Property nftType As Models.eNftContractType
     Public Property owners As List(Of NFTOwner)
@@ -41,8 +42,10 @@ Public Class AccountNFT
 
                                                           Return a
                                                       End Function).ToList
+            assetsCount = assets.Count
         Else
             assets = New List(Of AccountNFTAsset)
+            assetsCount = R.GetChildRows("details").Count
         End If
 
         attachments = R.GetChildRows("attachmentN").Select(Function(x) New AccountNFTAttachment(x)).ToList
