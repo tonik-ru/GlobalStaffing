@@ -644,7 +644,7 @@ Public Class restAccounts
         Return res
     End Function
 
-    Private Shared Function SaveTransferRule(Rule As App.AppTransferRule) As App.AppTransferRule
+    Private Shared Function SaveTransferRule(Rule As appTransferRule) As appTransferRule
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
@@ -652,7 +652,7 @@ Public Class restAccounts
 
         Dim formatSettings As New Newtonsoft.Json.JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
         Dim jsonTargets As String = Nothing
-        If Rule.Distributions IsNot Nothing Then jsontargets= Newtonsoft.Json.JsonConvert.SerializeObject(Rule.Distributions, formatSettings)
+        If Rule.Distributions IsNot Nothing Then jsonTargets = Newtonsoft.Json.JsonConvert.SerializeObject(Rule.Distributions, formatSettings)
         params.Clear()
         params.Add(New SqlParameter("@id", Rule.id))
         params.Add(New SqlParameter("@invoiceLine", Rule.invoiceLine))

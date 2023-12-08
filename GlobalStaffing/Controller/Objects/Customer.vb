@@ -340,7 +340,7 @@ Public Class Customer
                 Me.Accounts.Sort()
 
                 For Each A In Accounts.Where(Function(x) x.subAccount)
-                    A.parentAccountID = Val(Accounts.FirstOrDefault(Function(x) x.bbWallet.ToLower = A.bbWallet.ToLower AndAlso x.ID <> A.ID)?.ID)
+                    A.parentAccountID = Val(Accounts.FirstOrDefault(Function(x) x.bbWallet.ToLower = A.bbWallet.ToLower AndAlso x.ID <> A.ID AndAlso x.CoinCode = "")?.ID)
                 Next
             End If
 
@@ -372,6 +372,7 @@ Public Class Customer
 
     Public Sub GroupAccounts()
         Dim nft = Accounts.FirstOrDefault(Function(x) x.Type = eAccountType.StorageWallet AndAlso x.nftStorage AndAlso (x.subAccounts Is Nothing OrElse x.subAccounts.Count = 0))
+
         If nft IsNot Nothing Then
             Dim list = Accounts.Where(Function(x) x.subAccount AndAlso x.parentAccountID = nft.ID).ToList
             nft.subAccounts = list

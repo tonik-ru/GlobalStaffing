@@ -484,7 +484,7 @@ Public Class Account
                 Dim App = SessionBasket.Apps.Select("id = " & appID)(0)
                 Dim rows = App.GetChildRows("TransferRule")
                 If rows IsNot Nothing Then
-                    transferRules = SessionBasket.TransferRules.Where(Function(x) x.appID = appID)
+                    transferRules = SessionBasket.TransferRules.Where(Function(x) x.appID = appID).ToList
                 End If
                 'forwardToGroupID = Common.ConvertInteger(App("forwardToGroupID"))
             End If

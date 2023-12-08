@@ -114,25 +114,4 @@ Public Class App
         End If
     End Sub
 
-    Public Class AppTransferRule
-        Inherits GlobalStaffing.appTransferRule
-        Public Property status As eStatus
-        Public ReadOnly Property isTranfer As Boolean
-
-        Public Sub New()
-        End Sub
-        Public Sub New(R As DataRow)
-            MyBase.New(R)
-
-            If Distributions Is Nothing Then
-                Distributions = New List(Of Distribution)
-                Distributions.Add(New Distribution With {.AppGroupID = GlobalStaffing.Common.ConvertInteger(R("fundAppGroupID")), .Percentage = 100})
-            End If
-
-            isTranfer = Not Distributions.Exists(Function(x) x.ProfileID > 0)
-            status = eStatus.Existing
-        End Sub
-
-    End Class
-
 End Class
