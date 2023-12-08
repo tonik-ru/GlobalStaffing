@@ -33,8 +33,7 @@ Public Class App
     Public Property tag As String
     Public Property bbWallet As String
     Public Property secretKeyExposedDate As DateTime
-    Public Property forwardToGroupID As Integer
-    Public Property transferRule As AppTransferRule
+    'Public Property forwardToGroupID As Integer
 
     Public Property type As eAppType
     Public Property withdrawAvailable As Boolean
@@ -78,17 +77,12 @@ Public Class App
         clearGas = Common.ConvertInteger(R("clearGas"))
         tag = Common.ConvertString(R("tag"))
         useIntermediate = Common.ConvertInteger(R("useIntermediate"))
-        forwardToGroupID = Common.ConvertInteger(R("forwardToGroupID"))
-        Provider = Common.ConvertInteger(R("providerId"))
+        'forwardToGroupID = Common.ConvertInteger(R("forwardToGroupID"))
+        provider = Common.ConvertInteger(R("providerId"))
 
         investTypeID = Common.ConvertInteger(R("investTypeID"))
 
         bbWallet = Common.ConvertString(R("bbWallet"))
-
-        Dim row = R.GetChildRows("TransferRule").FirstOrDefault
-        If row IsNot Nothing Then
-            transferRule = New AppTransferRule(row)
-        End If
 
         Dim displayName As String = name
 

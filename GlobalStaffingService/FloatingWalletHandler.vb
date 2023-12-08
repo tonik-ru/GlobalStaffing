@@ -146,7 +146,7 @@ Public Class FloatingWalletHandler
                                 pList.Add(New SqlParameter("@clearGas", newApp.clearGas))
                                 If newApp.bbWallet <> "" Then pList.Add(New SqlParameter("@BBwallet", newApp.bbWallet))
                                 If newApp.bbSecretKeyID <> "" Then pList.Add(New SqlParameter("@bbSecretKeyID", newApp.bbSecretKeyID))
-                                If newApp.forwardToGroupID > 0 Then pList.Add(New SqlParameter("@forwardToGroupID", newApp.forwardToGroupID))
+                                'If newApp.forwardToGroupID > 0 Then pList.Add(New SqlParameter("@forwardToGroupID", newApp.forwardToGroupID))
 
 
                                 'If newApp.InvestTypeID > 0 Then

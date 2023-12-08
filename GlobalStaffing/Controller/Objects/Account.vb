@@ -441,8 +441,8 @@ Public Class Account
         Public Property isCreditAccount As Boolean
         Public Property isBB As Boolean
         Public Property isRemoveAllowed As Boolean
-        Public Property forwardToGroupID As Integer
-        Public Property transferRule As appTransferRule
+        'Public Property forwardToGroupID As Integer
+        Public Property transferRules As List(Of appTransferRule)
         Public Property status As eStatus
 
         Public Property subAccounts As List(Of AccountView3)
@@ -482,11 +482,11 @@ Public Class Account
 
             If type = eAccountType.IncomeWallet OrElse type = eAccountType.StorageWallet Then
                 Dim App = SessionBasket.Apps.Select("id = " & appID)(0)
-                Dim row = App.GetChildRows("TransferRule").FirstOrDefault
-                If row IsNot Nothing Then
-                    transferRule = SessionBasket.TransferRules.Find(Function(x) x.appID = appID)
+                Dim rows = App.GetChildRows("TransferRule")
+                If rows IsNot Nothing Then
+                    transferRules = SessionBasket.TransferRules.Where(Function(x) x.appID = appID)
                 End If
-                forwardToGroupID = Common.ConvertInteger(App("forwardToGroupID"))
+                'forwardToGroupID = Common.ConvertInteger(App("forwardToGroupID"))
             End If
 
             If type = eAccountType.IncomeWallet OrElse isCreditAccount OrElse nftStore OrElse type = eAccountType.InterestWalet Then

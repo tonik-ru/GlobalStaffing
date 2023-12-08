@@ -355,7 +355,7 @@ Public Class restAccounts
         Dim output As New SaveAppResult With {.errors = New List(Of DataItem)}
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
 
-        If req.data.status = eStatus.Invalid OrElse (req.data.status = eStatus.Existing AndAlso (req.data.transferRule Is Nothing OrElse req.data.transferRule.status = eStatus.Existing)) Then
+        If req.data.status = eStatus.Invalid OrElse (req.data.status = eStatus.Existing) Then
             output.errors.Add(New DataItem With {.ID = "critical", .Value = "Status is not supported"})
         End If
         If req.data.type = eAppType.None Then
@@ -515,11 +515,6 @@ Public Class restAccounts
             End If
         End If
 
-        If output.errors.Count = 0 AndAlso req.data.transferRule IsNot Nothing AndAlso req.data.transferRule.Distributions.Exists(Function(x) x.ProfileID > 0) Then
-            Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "TranfserRule", 0, "Authentication Needed")
-            output.authentication = auth
-        End If
-
         If output.errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
             Dim extKey As String = ""
             Dim groupID As Integer = 0
@@ -663,7 +658,7 @@ Public Class restAccounts
         params.Add(New SqlParameter("@invoiceLine", Rule.invoiceLine))
         If Rule.status = eStatus.Deleted Then
             params.Add(New SqlParameter("@appGroupID", 0))
-        ElseIf Rule.status = eStatus.NewAdded Then
+        ElseIf Rule.status <> eStatus.Existing Then
             params.Add(New SqlParameter("@appGroupID", Rule.appGroupID))
             params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
             params.Add(New SqlParameter("@minBalanceFiat", Rule.minBalanceFiat))
@@ -727,7 +722,7 @@ Public Class restAccounts
 
                     params.Add(New SqlParameter("@ClearGas", app.clearGas))
                     params.Add(New SqlParameter("@UseIntermediate", app.useIntermediate))
-                    params.Add(New SqlParameter("@forwardToGroupID", app.forwardToGroupID))
+                    'params.Add(New SqlParameter("@forwardToGroupID", app.forwardToGroupID))
 
                     If app.bbWalletAddress <> "" Then params.Add(New SqlParameter("@bbwallet", app.bbWalletAddress))
                     If app.bbWalletSecretKey <> "" Then params.Add(New SqlParameter("@bbSecretKeyID", app.bbWalletSecretKey))
@@ -787,10 +782,6 @@ Public Class restAccounts
                     Throw
                 End If
             End Try
-        End If
-
-        If app.transferRule IsNot Nothing AndAlso app.transferRule.status <> eStatus.Existing Then
-            SaveTransferRule(app.transferRule)
         End If
 
         SessionBasket.Apps(ActiveCustomer.ID) = Nothing

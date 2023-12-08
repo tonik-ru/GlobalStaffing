@@ -76,6 +76,8 @@ Public Class TranferRuleHandler
                 Continue For
             End If
 
+            Dim amountOverride As Boolean = False
+
             If outAmountUSD > 0 Then
                 For Each D In rule.Distributions
                     fundApp = Nothing
@@ -110,6 +112,7 @@ Public Class TranferRuleHandler
 
                             amountUSD = 10000
                             amountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, amountUSD)
+                            amountOverride = True
                         End If
 
                         Dim params As New List(Of SqlParameter)
@@ -212,7 +215,9 @@ Public Class TranferRuleHandler
                 End If
             End If
 
-            Await MarkRuleChecked(rule)
+            If Not amountOverride Then
+                Await MarkRuleChecked(rule)
+            End If
         Next
 
     End Function

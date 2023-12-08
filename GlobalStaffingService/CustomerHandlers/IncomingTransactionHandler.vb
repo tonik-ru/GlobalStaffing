@@ -202,7 +202,7 @@ Public Class IncomingTransactionHandler
             AddressList.AddRange(selectedApps.SelectMany(Function(z) z.Archives.Select(Function(y) y.bankID)).ToList())
         End If
 
-        Dim ForwardWalletApps = Apps.Where(Function(x) x.forwardToGroupID > 0 AndAlso groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False)
+        'Dim ForwardWalletApps = Apps.Where(Function(x) x.forwardToGroupID > 0 AndAlso groupIDs.Contains(x.groupID) AndAlso skipWallets.Contains(x.bankID.ToLower) = False)
 
         If Customer.InvoiceForwardWallets IsNot Nothing Then
             AddressList.AddRange(Customer.InvoiceForwardWallets.Select(Function(x) x.walletAddress).ToList)
@@ -494,7 +494,7 @@ Public Class IncomingTransactionHandler
             Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
             Dim IncomingProfile = New DestinationProfile(rows(0))
 
-            Dim forwardWalletApp = ForwardWalletApps.FirstOrDefault(Function(x) x.bankID.ToLower = T.To.ToLower AndAlso x.bankName.ToLower = eCoin.CoinCode.ToLower)
+            'Dim forwardWalletApp = ForwardWalletApps.FirstOrDefault(Function(x) x.bankID.ToLower = T.To.ToLower AndAlso x.bankName.ToLower = eCoin.CoinCode.ToLower)
 
             If T.Coin.isCredit AndAlso T.Coin.creditCustomerID = CustomerID AndAlso T.From <> "0x0000000000000000000000000000000000000000" Then
                 Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Burn, GetRequestID(T))
@@ -543,53 +543,54 @@ Public Class IncomingTransactionHandler
                         Continue For
                     End Try
                 End If
-            ElseIf forwardWalletApp IsNot Nothing AndAlso 1 = 0 Then 'moved to transferRuleHandler
-                Dim toWalletApp = Apps.FirstOrDefault(Function(x) x.groupID = forwardWalletApp.forwardToGroupID)
-                pList.Clear()
-                pList.Add(New SqlParameter("@customerID", Customer.ID))
-                pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
-                pList.Add(New SqlParameter("@parentTransactionID", newID))
-                pList.Add(New SqlParameter("@toWallet", toWalletApp.bankID))
-                Dim dsT = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
-                If dsT.Tables(0).Rows.Count = 0 Then
-                    Dim params As New List(Of SqlParameter)
-                    params.Add(New SqlParameter("@id", -1))
-                    params.Add(New SqlParameter("@customerID", Customer.ID))
-                    params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
-                    params.Add(New SqlParameter("@destinationProfileID", IncomingProfile.ID))
-                    params.Add(New SqlParameter("@parentTransactionID", newID))
-                    params.Add(New SqlParameter("@fromWallet", T.To.ToLower))
-                    If String.IsNullOrEmpty(forwardWalletApp.bbWallet) = False Then
-                        params.Add(New SqlParameter("@fromWalletBB", forwardWalletApp.bbWallet))
-                    End If
-                    params.Add(New SqlParameter("@toWallet", toWalletApp.bankID))
-                    If String.IsNullOrEmpty(toWalletApp.bbWallet) = False Then
-                        params.Add(New SqlParameter("@toWalletBB", toWalletApp.bbWallet))
-                    End If
-                    params.Add(New SqlParameter("@fromCoinCode", eCoin.CoinCode))
-                    params.Add(New SqlParameter("@toCoinCode", toWalletApp.bankName))
-                    params.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
-                    params.Add(New SqlParameter("@fromAmount", -100))
-                    'params.Add(New SqlParameter("@fromAmount", CoinAmount))
-                    params.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
-                    'params.Add(New SqlParameter("@toAmount", CoinAmount))
-                    params.Add(New SqlParameter("@fromAmountFixed", 1))
-                    params.Add(New SqlParameter("@fromNetwork", eCoin.Network))
-                    params.Add(New SqlParameter("@network", toWalletApp.Network))
 
-                    params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
-                    params.Add(New SqlParameter("@confirmDate", Now))
-                    params.Add(New SqlParameter("@createBy", DBNull.Value))
-                    params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
+                'moved to transferRuleHandler
+                'ElseIf forwardWalletApp IsNot Nothing AndAlso 1 = 0 Then
+                '    Dim toWalletApp = Apps.FirstOrDefault(Function(x) x.groupID = forwardWalletApp.forwardToGroupID)
+                '    pList.Clear()
+                '    pList.Add(New SqlParameter("@customerID", Customer.ID))
+                '    pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
+                '    pList.Add(New SqlParameter("@parentTransactionID", newID))
+                '    pList.Add(New SqlParameter("@toWallet", toWalletApp.bankID))
+                '    Dim dsT = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
+                '    If dsT.Tables(0).Rows.Count = 0 Then
+                '        Dim params As New List(Of SqlParameter)
+                '        params.Add(New SqlParameter("@id", -1))
+                '        params.Add(New SqlParameter("@customerID", Customer.ID))
+                '        params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
+                '        params.Add(New SqlParameter("@destinationProfileID", IncomingProfile.ID))
+                '        params.Add(New SqlParameter("@parentTransactionID", newID))
+                '        params.Add(New SqlParameter("@fromWallet", T.To.ToLower))
+                '        If String.IsNullOrEmpty(forwardWalletApp.bbWallet) = False Then
+                '            params.Add(New SqlParameter("@fromWalletBB", forwardWalletApp.bbWallet))
+                '        End If
+                '        params.Add(New SqlParameter("@toWallet", toWalletApp.bankID))
+                '        If String.IsNullOrEmpty(toWalletApp.bbWallet) = False Then
+                '            params.Add(New SqlParameter("@toWalletBB", toWalletApp.bbWallet))
+                '        End If
+                '        params.Add(New SqlParameter("@fromCoinCode", eCoin.CoinCode))
+                '        params.Add(New SqlParameter("@toCoinCode", toWalletApp.bankName))
+                '        params.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
+                '        params.Add(New SqlParameter("@fromAmount", -100))
+                '        'params.Add(New SqlParameter("@fromAmount", CoinAmount))
+                '        params.Add(New SqlParameter("@toAmountFiat", fromAmountFiat))
+                '        'params.Add(New SqlParameter("@toAmount", CoinAmount))
+                '        params.Add(New SqlParameter("@fromAmountFixed", 1))
+                '        params.Add(New SqlParameter("@fromNetwork", eCoin.Network))
+                '        params.Add(New SqlParameter("@network", toWalletApp.Network))
 
-                    Try
-                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(params).ConfigureAwait(False)
-                        Dim transactionID As Integer = dt.Rows(0).Item("id")
-                    Catch ex As Exception
-                        Continue For
-                    End Try
+                '        params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                '        params.Add(New SqlParameter("@confirmDate", Now))
+                '        params.Add(New SqlParameter("@createBy", DBNull.Value))
+                '        params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
 
-                End If
+                '        Try
+                '            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(params).ConfigureAwait(False)
+                '            Dim transactionID As Integer = dt.Rows(0).Item("id")
+                '        Catch ex As Exception
+                '            Continue For
+                '        End Try
+                'End If
 
             End If
             Await SaveTransactionDetails(T, newID).ConfigureAwait(False)
@@ -1292,7 +1293,7 @@ Public Class IncomingTransactionHandler
         pl.Add(New SqlParameter("@clearGas", A.clearGas))
         If A.bbWallet <> "" Then pl.Add(New SqlParameter("@BBwallet", A.bbWallet))
         If A.bbSecretKeyID <> "" Then pl.Add(New SqlParameter("@bbSecretKeyID", A.bbSecretKeyID))
-        If A.forwardToGroupID > 0 Then pl.Add(New SqlParameter("@forwardToGroupID", A.forwardToGroupID))
+        'If A.forwardToGroupID > 0 Then pl.Add(New SqlParameter("@forwardToGroupID", A.forwardToGroupID))
         pl.Add(New SqlParameter("@providerId", A.Provider))
         pl.Add(New SqlParameter("@providerData", A.ProviderData))
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pl.ToArray).ConfigureAwait(False)

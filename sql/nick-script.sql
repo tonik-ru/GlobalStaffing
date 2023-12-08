@@ -3067,7 +3067,9 @@ as
 		left join customerAccount acc on acc.id = app.preferredFeeAccountID 
 		left join vCustomerApp payApp on payApp.customerID = acc.customerID and payApp.groupID = acc.appGroupID 
 		left join vCustomerApp nftApp on nftApp.id = app.appID 
-		left join vCustomerApp fwdApp on nftApp.forwardToGroupID = fwdApp.groupID and fwdApp.exchangeID is null and fwdApp.apiKey is null and fwdApp.bankID is not null and fwdApp.bankName is not null and (fwdApp.secretKeyID is not null or fwdApp.providerData is not null)
+		left join customerTransferRule tr on tr.appGroupID = nftApp.groupID and tr.deleteDate is null and tr.typeID = 1
+		left join customerTransferRuleTarget trt on tr.id  = trt.ruleID and trt.deleteDate is null and trt.percentage = 100
+		left join vCustomerApp fwdApp on trt.appGroupID  = fwdApp.groupID and fwdApp.exchangeID is null and fwdApp.apiKey is null and fwdApp.bankID is not null and fwdApp.bankName is not null and (fwdApp.secretKeyID is not null or fwdApp.providerData is not null)
 		left join customerAccount fwdAcc on fwdApp.groupID = fwdAcc.appGroupID and fwdAcc.deleteDate is null
 
 	update @nfts set
@@ -7147,7 +7149,7 @@ ALTER PROC [dbo].[spSaveCustomerApp]
 @bbSecretKeyID nvarchar(500) = null,
 @secretKeyExposedDate datetime = null,
 @secretKeyExposedBy int = null,
-@forwardToGroupID int = null,
+--@forwardToGroupID int = null,
 
 @createLinkCustomerID int = NULL,
 @createLinkNftID int = null,
@@ -7237,7 +7239,7 @@ begin
 		bbSecretKeyID,
 		secretKeyExposedDate,
 		secretKeyExposedBy,
-		forwardToGroupID,
+		--forwardToGroupID,
 		providerId,
 		providerData
 )
@@ -7279,7 +7281,7 @@ begin
 		@bbSecretKeyID,
 		@secretKeyExposedDate, 
 		@secretKeyExposedBy,
-		@forwardToGroupID,
+		--@forwardToGroupID,
 		@providerId,
 		@providerData
 
@@ -7366,7 +7368,7 @@ begin
 		bbSecretKeyID = isnull(@bbsecretkeyid,bbSecretKeyID),
 		secretKeyExposedDate = isnull(@secretKeyExposedDate,secretKeyExposedDate), 
 		secretKeyExposedBy = isnull(@secretKeyExposedBy,secretKeyExposedBy),
-		forwardToGroupID = isnull(@forwardToGroupID,forwardToGroupID),
+		--forwardToGroupID = isnull(@forwardToGroupID,forwardToGroupID),
 		providerId = isnull(@providerId,providerId),
 		providerData = isnull(@providerData,providerData),  
 		updateDate = getdate(),
@@ -7375,7 +7377,6 @@ begin
 end
 
 select 'id' = @id, 'groupId' = @groupID
-
 GO
 
 create or alter proc spSaveTransferEvent
@@ -10689,7 +10690,7 @@ as
 			,a.secretKeyExposedDate
 			,a.secretKeyExposedBy
 			,t.bbCoinCode
-			,a.forwardToGroupID
+			--,a.forwardToGroupID
 			,isnull(t2.isCredit,0) isCredit
 			,a.providerId
 			,a.providerData
@@ -10745,22 +10746,6 @@ as
 		where a.deleteDate is null
 		and a.customerID = @customerID
 		and a.archiveDate is not null
-
-		--transfer rules
-		select r.id,
-			r.typeID, 
-			'appID' = a.id,
-			r.minBalanceFiat,
-			r.maxBalanceFiat,
-			r.transferAmountFiat,
-			r.fundAppGroupID,
-			r.invoiceLine
-		from customerTransferRule r 
-			inner join customerAppGroup g on g.id = r.appGroupID 
-			inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null
-		where r.customerID = @customerID 
-		and r.deleteDate is null
-		and r.typeID = 1 --auto forward
 	end
 GO
 
@@ -10828,7 +10813,7 @@ begin
 		set @typeID = 4 --maintain balance
 	else if (select count(*) from @t) > 1
 		set @typeID = 3 --autoForward split
-	else if @transferAmountFiat > 0 
+	else if @transferAmountFiat > 0 or @maxBalanceFiat > 0
 		set @typeID = 2 --autoForward partial
 	else if isnull(@transferAmountFiat,0) = 0
 		set @typeID = 1 --autoForward dust
