@@ -35,23 +35,28 @@ Namespace BlockchainAccess.Dogecoin
             'Dim res = dfr.ToDictionary(Function(x) x.Key, Function(x) New BigInteger(x.Value))
             'Return res
 
+            Dim output As New Dictionary(Of String, BigInteger)
 
             'THIS CODE DOESN'T WORK ANY MORE
             'there is an issue on github about this.
             'for now we use fixed rates (as per docs)
             'and MinFee is 0.005 DOGE per tx
+            Try
+                Dim client = GetRpcClient()
 
-            Dim client = GetRpcClient()
+                Dim feePerKb = Await client.EstimateSmartFeeAsync(10, NBitcoin.RPC.EstimateSmartFeeMode.Conservative)
+                Dim p0 = feePerKb.FeeRate.SatoshiPerByte
 
-            Dim feePerKb = Await client.EstimateSmartFeeAsync(10, NBitcoin.RPC.EstimateSmartFeeMode.Conservative)
-            Dim p0 = feePerKb.FeeRate.SatoshiPerByte
-
-            Dim output As New Dictionary(Of String, BigInteger)
-            output.Add($"safeLow", New BigInteger(CULng(Math.Floor(p0 * 0.8))))
-            output.Add($"average", New BigInteger(CULng(Math.Floor(p0))))
-            output.Add($"fast", New BigInteger(CULng(p0 * 1.2)))
-            output.Add($"fastest", New BigInteger(CULng(p0 * 1.5)))
-
+                output = New Dictionary(Of String, BigInteger)
+                output.Add($"safeLow", New BigInteger(CULng(Math.Floor(p0 * 0.8))))
+                output.Add($"average", New BigInteger(CULng(Math.Floor(p0))))
+                output.Add($"fast", New BigInteger(CULng(p0 * 1.2)))
+                output.Add($"fastest", New BigInteger(CULng(p0 * 1.5)))
+                Return output
+            Catch ex As Exception
+                Dim dfr = GetDefaultFeeRates()
+                output = dfr.ToDictionary(Function(x) x.Key, Function(x) New BigInteger(x.Value))
+            End Try
             Return output
         End Function
 
