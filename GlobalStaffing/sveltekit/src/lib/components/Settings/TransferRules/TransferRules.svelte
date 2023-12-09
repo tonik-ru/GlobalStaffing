@@ -27,7 +27,8 @@
 	});
 </script>
 
-{#if isMounted || $TransferRulesInterface.ui.loading}
+{$TransferRulesInterface.ui.loading}
+{#if isMounted && !$TransferRulesInterface.ui.loading}
 	<div class="d-flex gap-2 flex-column">
 		{#if !$TransferRulesInterface.rules.length}
 			<span>No active auto transfer rules.</span>
@@ -44,12 +45,17 @@
 									<span class="fs90">Transfer Amount: {FormatString.Currency(rule.transferAmountFiat)}</span>
 								{:else if rule.typeID === eTransferRuleType.AutoForwardDust}
 									<span class="t-6 mb-1">Keep a Zero Balance</span>
+									{#if rule.maxBalanceFiat > 0}
+										<span class="fs90">
+											Trigger Balance: {FormatString.Currency(rule.maxBalanceFiat)}
+										</span>
+									{/if}
 								{:else if rule.typeID === eTransferRuleType.AutoForwardPartial}
 									<span class="t-6 mb-1">Distribute by Amount</span>
 									<span class="fs90">
 										Trigger Balance:
-										{#if rule.minBalanceFiat > 0}
-											{FormatString.Currency(rule.minBalanceFiat)}
+										{#if rule.maxBalanceFiat > 0}
+											{FormatString.Currency(rule.maxBalanceFiat)}
 										{:else}
 											100% (Dust)
 										{/if}
@@ -61,7 +67,7 @@
 								{/if}
 							</span>
 							{#if rule.invoiceLine}
-								<span class="fs80 lh-1">Invoice Note: {rule.invoiceLine}</span>
+								<span class="fs80 lh-sm">Invoice Note: {rule.invoiceLine}</span>
 							{/if}
 						</div>
 

@@ -79,7 +79,7 @@
 		topMargin = 0,
 		uniqueID = 0,
 		ref: any = null /** Obtain a reference to the button HTML element */,
-		open = false,
+		open: boolean | number = false,
 		forceCloseOtherModals = false,
 		hideContent = false,
 		hideSubTitle = false,
@@ -280,7 +280,7 @@
 				scrollTo(rememberPositionTop, false);
 			}
 		}
-		open = false;
+		open = typeof $$props.open === 'number' ? 0 : false;
 		prevShowState = false;
 		if (click && differentiateCloseClick) {
 			dispatch('clickclose');
@@ -477,11 +477,6 @@
 			if (id === modalsArrayID[modalsArrayID.length - 1]) {
 				await close();
 			}
-
-			// if (modals === 1) {
-			// 	// temp for preventing accidental stacked modals close, TODO: add logic to make sure esc key closes active modal
-			// 	open = false;
-			// }
 		} else if (e.key === 'Escape' && activeElement) {
 			setTimeout(() => {
 				activeElement.blur();

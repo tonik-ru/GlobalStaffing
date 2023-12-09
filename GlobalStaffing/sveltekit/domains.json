@@ -56,6 +56,13 @@
 		"cf": "zephyr"
 	},
 	{
+		"id": 12,
+		"domain": "https://fcnc.mintingdome.com",
+		"name": "Coretech Mining",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome"
+	},
+	{
 		"id": 2,
 		"domain": "https://stage.ezblockchainapp.com",
 		"name": "Stage BBA",

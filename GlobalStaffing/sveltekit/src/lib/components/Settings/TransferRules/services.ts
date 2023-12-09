@@ -4,7 +4,7 @@ import { storeUpdate } from '$lib/services/utilities/stores';
 import { accountsIncludingSub } from '$lib/services/utilities/stores';
 import { recipientsGet } from '$lib/components/AddressBook/services';
 import { profilesGet } from '$lib/components/AddressBook/services';
-import { eStatus } from '$lib/services/misc/types';
+import { eStatus, eTransferRuleType } from '$lib/services/misc/types';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { round } from '$lib/services/utilities/format';
 
@@ -18,8 +18,10 @@ export enum eTransferRulesMode {
 }
 
 class UI {
+	id = -1;
 	authentication = {} as iUserAuthenticationResult;
 	addRule = false;
+	editRule = false;
 	viewRule = false;
 	openAuth = false;
 	loading: boolean = false;
@@ -33,9 +35,9 @@ class UI {
 	sourceGroupID = -1;
 	destinationID = -1;
 	destinationGroupID = -1;
-	minBalanceFiat = 0;
-	maxBalanceFiat = 0;
-	transferAmountFiat = 0;
+	minBalanceFiat: number | '' = '';
+	maxBalanceFiat: number | '' = '';
+	transferAmountFiat: number | '' = '';
 	invoiceLine = '';
 	Distributions = [] as { appGroupID?: number; profileID?: number; percentage: number; _destinationType?: number }[];
 	_distributionsCount = 0;
@@ -108,6 +110,8 @@ export class TransferRules {
 		if (response.ok) {
 			res = await response.json();
 			await storeUpdate(TransferRulesInterface, { rules: res, 'ui.loading': false }, { replace: false });
+			const _TransferRulesInterface = get(TransferRulesInterface);
+			console.log(_TransferRulesInterface);
 		}
 		return res;
 	};
@@ -123,7 +127,7 @@ export class TransferRules {
 		}
 	};
 
-	saveTransferRule = async (authenticated = false) => {
+	saveTransferRule = async (authenticated = false, edit = false) => {
 		const _TransferRulesInterface = get(TransferRulesInterface);
 		const _ui = _TransferRulesInterface.ui;
 
@@ -134,28 +138,24 @@ export class TransferRules {
 
 		let distributions: { appGroupID?: number; profileID?: number; percentage: number }[] = [];
 
-		let rule = {
-			id: -1,
-			typeID: _ui.mode,
-			status: eStatus.NewAdded,
-			Distributions: distributions,
-			fundAppGroupID: undefined as number | undefined,
-			appGroupID: undefined as number | undefined,
-			minBalanceFiat: 0,
-			transferAmountFiat: 0
-		};
+		// let rule = {
+		// 	id: -1,
+		// 	typeID: _ui.mode,
+		// 	status: eStatus.NewAdded,
+		// 	Distributions: distributions,
+		// 	fundAppGroupID: undefined as number | undefined,
+		// 	appGroupID: undefined as number | undefined,
+		// 	minBalanceFiat: 0,
+		// 	maxBalanceFiat: 0,
+		// 	transferAmountFiat: 0
+		// };
 
-		// if (_ui.mode === eTransferRulesMode.MaintainBalance) {
-		// 	rule = { ...rule, minBalanceFiat: _ui.targetBalance, transferAmountFiat: _ui.targetBalance, fundAppGroupID: _ui.sourceGroupID, appGroupID: _ui.destinationGroupID };
-		// } else if (_ui.mode === eTransferRulesMode.KeepBalance || _ui.mode === eTransferRulesMode.KeepZeroBalance) {
-		// 	distributions.push({ appGroupID: _ui.destinationGroupID, percentage: 100 });
-		// 	rule = { ...rule, appGroupID: _ui.sourceGroupID, Distributions: distributions }; // becomes the source and add distributes object
-		// } else if (_ui.mode === eTransferRulesMode.DistributeByPercentage) {
-		// 	if (_ui.distributions.length > 1) {
+		let rule: UI & { status?: eStatus; appGroupID?: number; fundAppGroupID?: number } = _ui;
 
-		// 	}
-		// 	rule = { ...rule, appGroupID: _ui.sourceGroupID, Distributions: _ui.distributions }; // becomes the source and add distributes object
-		// }
+		if (edit) {
+			_ui.id = _TransferRulesInterface.viewRule.id;
+			rule.status = eStatus.Updated;
+		}
 
 		if (_ui.mode === eTransferRulesMode.MaintainBalance) {
 			rule = { ...rule, minBalanceFiat: _ui.minBalanceFiat, transferAmountFiat: _ui.minBalanceFiat, fundAppGroupID: _ui.sourceGroupID, appGroupID: _ui.destinationGroupID };
@@ -166,9 +166,9 @@ export class TransferRules {
 				_ui.Distributions[0].appGroupID = _ui.destinationGroupID;
 				_ui.Distributions[0].percentage = 100;
 			}
-			rule = { ...rule, ..._ui };
+			rule = _ui;
 		}
-
+		debugger;
 		const response = await fetch.POSTJSON('saveTransferRule', { rule, authentication });
 		if (response.ok) {
 			let res = await response.json();
@@ -182,6 +182,60 @@ export class TransferRules {
 				await storeUpdate(TransferRulesInterface, { ui: _ui }, { replace: false });
 			}
 		}
+	};
+
+	editTransferRule = async (id: number) => {
+		const _TransferRulesInterface = get(TransferRulesInterface);
+		_TransferRulesInterface.ui.viewRule = false;
+		_TransferRulesInterface.ui.addRule = false;
+		_TransferRulesInterface.ui.editRule = true;
+
+		// get rule
+		const rules = _TransferRulesInterface.rules.length ? _TransferRulesInterface.rules : await this.getTransferRules();
+		const rule = rules.find((r) => r.id === id);
+		_TransferRulesInterface.viewRule = rule ?? ({} as tGetTransferRulesResponse);
+
+		// define mode
+		if (rule?.typeID === eTransferRuleType.MaintainBalance) {
+			_TransferRulesInterface.ui.mode = eTransferRulesMode.MaintainBalance;
+		} else if (rule?.typeID === eTransferRuleType.AutoForwardDust) {
+			_TransferRulesInterface.ui.mode = eTransferRulesMode.KeepZeroBalance;
+		} else {
+			_TransferRulesInterface.ui.mode = eTransferRulesMode.DistributeByPercentage;
+		}
+
+		// define rule properties
+		if (rule?.typeID === eTransferRuleType.MaintainBalance) {
+			_TransferRulesInterface.ui.destinationGroupID = rule.appGroupID;
+			_TransferRulesInterface.ui.sourceGroupID = rule.fundAppGroupID;
+			_TransferRulesInterface.ui.transferAmountFiat = rule.transferAmountFiat || '';
+			_TransferRulesInterface.ui.minBalanceFiat = rule.minBalanceFiat || '';
+			_TransferRulesInterface.ui.maxBalanceFiat = rule.maxBalanceFiat || '';
+		} else if (rule?.typeID === eTransferRuleType.AutoForwardDust) {
+			_TransferRulesInterface.ui.sourceGroupID = rule.appGroupID;
+			_TransferRulesInterface.ui.destinationGroupID = rule?.Distributions[0]?.appGroupID;
+			_TransferRulesInterface.ui.transferAmountFiat = rule.transferAmountFiat || '';
+			_TransferRulesInterface.ui.minBalanceFiat = rule.minBalanceFiat || '';
+			_TransferRulesInterface.ui.maxBalanceFiat = rule.maxBalanceFiat || '';
+			_TransferRulesInterface.ui.Distributions = rule.Distributions;
+		} else if (rule) {
+			for (let distribution of rule.Distributions as { appGroupID?: number; profileID?: number; percentage: number; _destinationType?: number }[]) {
+				if (distribution.appGroupID && distribution.appGroupID > 0) {
+					distribution._destinationType = 1;
+				} else {
+					distribution._destinationType = 2;
+				}
+			}
+			_TransferRulesInterface.ui.id = rule.id;
+			_TransferRulesInterface.ui.sourceGroupID = rule.appGroupID;
+			_TransferRulesInterface.ui.Distributions = rule.Distributions;
+			_TransferRulesInterface.ui._distributionsCount = rule.Distributions.length;
+			_TransferRulesInterface.ui._totalPercentage = await this.checkDistributionPercentages();
+			_TransferRulesInterface.ui.transferAmountFiat = rule.transferAmountFiat || '';
+			_TransferRulesInterface.ui.minBalanceFiat = rule.minBalanceFiat || '';
+			_TransferRulesInterface.ui.maxBalanceFiat = rule.maxBalanceFiat || '';
+		}
+		await storeUpdate(TransferRulesInterface, _TransferRulesInterface, { replace: false });
 	};
 
 	deleteTransferRule = async (id: number) => {
@@ -218,8 +272,9 @@ export class TransferRules {
 		}
 
 		_ui._distributionsCount += 1;
-		_ui.minBalanceFiat = 0;
-		_ui.transferAmountFiat = 0;
+		_ui.minBalanceFiat = '';
+		_ui.maxBalanceFiat = '';
+		_ui.transferAmountFiat = '';
 		_ui._totalPercentage = await this.checkDistributionPercentages();
 
 		await storeUpdate(TransferRulesInterface, { ui: _ui }, { replace: false });

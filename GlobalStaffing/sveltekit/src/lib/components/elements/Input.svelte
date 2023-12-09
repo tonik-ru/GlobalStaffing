@@ -109,6 +109,10 @@
 		inputType = 'text'; //password input before/next to password confirm input, used to compare the value if matches
 	const dispatch = createEventDispatcher();
 
+	$: if (!isMounted && valueUnmasked !== undefined && (value === undefined || value === null)) {
+		value = valueUnmasked;
+	}
+
 	$: if (!required && error && !badFormat) {
 		error = false;
 	}
@@ -188,7 +192,13 @@
 
 	/* LIFECYLE METHODS */
 	onMount(async () => {
-		if (!value && valueUnmasked) value = valueUnmasked;
+		if (typeof value === 'object') {
+			if (ref && !ref.value && valueUnmasked !== undefined) {
+				ref.value = valueUnmasked;
+			}
+		} else {
+			if (!value && valueUnmasked !== undefined) value = valueUnmasked;
+		}
 		if (icon) {
 			ref.style.paddingLeft = 15 + iconSize + 'px';
 		}
@@ -237,6 +247,7 @@
 	afterUpdate(async () => {
 		// console.log('updated input');
 		handleMultiSpace();
+
 		prevValue = value;
 		prevValueUnmasked = valueUnmasked;
 
@@ -441,7 +452,7 @@
 	};
 
 	const updateByValue = (value: any) => {
-		if (ref) {
+		if (ref && value !== undefined) {
 			ref.value = value;
 		}
 	};
