@@ -46,6 +46,7 @@ Public Class CommonPendingTransactionHandler
             Try
                 Dim oldInstance = HandlerBase.TaskList.FirstOrDefault(Function(x) TypeOf (x) Is PendingTransactionHandler AndAlso CType(x, PendingTransactionHandler).CustomerID = id)
                 If oldInstance IsNot Nothing AndAlso oldInstance.EndTime = DateTime.MinValue AndAlso (Now - oldInstance.StartTime).TotalMinutes > 3 Then
+                    HandlerBase.TaskList.Remove(oldInstance)
                     oldInstance.Dispose()
                 End If
                 isStarted = oldInstance IsNot Nothing
