@@ -6,11 +6,13 @@ Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports Microsoft.Win32.SafeHandles
 
-<WorkingPeriod(60)>
+<WorkingPeriod(300)>
 Public Class TranferRuleHandler
     Inherits CommonHandlerBase
     Protected Overrides Async Function RunAsync() As Task
-        'Return
+        If Now.Hour < 1 OrElse (Now.Hour = 1 AndAlso Now.Minute < 30) Then
+            Return 'don't process between 12am and 1:30am.. viaBTC stats might not be ready yet and nftFeeHandler is not running until 1:20am
+        End If
 
         Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomerTransferRules", Nothing)
         DS.Tables(0).TableName = "rule"
@@ -21,7 +23,7 @@ Public Class TranferRuleHandler
 
         For Each rule In rules
             If rule.isBillPay Then
-                If Now.Hour >= 22 OrElse Now.Hour <= 3 Then
+                If Now.Hour >= 21 OrElse Now.Hour <= 3 Then
                     Continue For 'don't process between 10pm and 3am.. NftFeeHandler is not processing fees because viaBTC stats might not be ready yet. income may land earlier than expected
                 End If
             End If

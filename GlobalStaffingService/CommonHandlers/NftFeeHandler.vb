@@ -97,7 +97,7 @@ Public Class NftFeeHandler
                             Else
                                 C = Coins.FindCoin(coinCode, network)
                             End If
-                            Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False))
+                            Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False)) / CDec(Math.Pow(10, C.Decimals))
                             If avail < fromFeeAmount Then
                                 'not enough funds in the preferred wallet.  take funds from original source
                                 coinCode = tranR("toCoinCode").ToString
@@ -479,7 +479,7 @@ Public Class NftFeeHandler
                                         Else
                                             C = Coins.FindCoin(coinCode, network)
                                         End If
-                                        Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False))
+                                        Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False)) / CDec(Math.Pow(10, C.Decimals))
                                         If avail < fromTotalCoin Then
                                             'not enough funds in the preferred wallet.  take funds from original source
                                             coinCode = tranR("toCoinCode").ToString
@@ -508,9 +508,9 @@ Public Class NftFeeHandler
                                         Else
                                             C = Coins.FindCoin(coinCode, network)
                                         End If
-                                        Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False))
+                                        Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False)) / CDec(Math.Pow(10, C.Decimals))
                                         Dim availFiat = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coinCode, fiatCode, avail).ConfigureAwait(False)
-                                        If Math.Floor(availFiat) < Math.Floor(totalFiat) Then
+                                        If availFiat > 0 AndAlso Math.Floor(availFiat) < Math.Floor(totalFiat) Then
                                             availVendor = Await GlobalStaffing.CoinRates.ConvertAmountAsync(fiatCode, rNFT("vendorCoinCode"), availFiat).ConfigureAwait(False)
                                             'take full balance
                                             pList.Clear()

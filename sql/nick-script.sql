@@ -10862,11 +10862,11 @@ GO
 create or ALTER proc [dbo].[spGetCustomerTransferRules]
 @customerID int = 0
 as
-	declare @ids table (id int, appID int, groupID int)
+	declare @ids table (id int, appID int, groupID int, lastNftIncome datetime)
 
 	if @customerID > 0
 		insert into @ids 
-		select r.id, a.id, a.groupID  
+		select r.id, a.id, a.groupID, null  
 		from customerTransferRule r
 				inner join customerAppGroup g on g.id = r.appGroupID 
 				inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null	
@@ -10874,14 +10874,16 @@ as
 		and r.customerID = @customerID 
 	else
 		insert into @ids 
-		select r.id, a.id, a.groupID  
+		select r.id, a.id, a.groupID, 'lastNftIncome' = max(tnft.createDate)   
 		from customerTransferRule r
 				inner join customerAppGroup g on g.id = r.appGroupID 
 				inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null	
+				left join transactions tNft on tNft.customerID = a.customerID and tNft.type = 1 and tNft.confirmStatus = 2 and tNft.toGroupID = a.groupID and a.lockedType = 5
 		where r.deleteDate is null
-		and dateadd(hour,6,isnull(r.lastCheckDate,'1/1/2000')) < getdate()
-		and appGroupID not in (select distinct fromGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9) and fromGroupID is not null)
-		and (isnull(minBalanceFiat,0) = 0 or appGroupID not in (select toGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9)))
+			and dateadd(hour,6,isnull(r.lastCheckDate,'1/1/2000')) < getdate()
+			and appGroupID not in (select distinct fromGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9) and fromGroupID is not null)
+			and (isnull(minBalanceFiat,0) = 0 or appGroupID not in (select toGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9)))
+		group by r.id, a.id, a.groupID
 
 	select 
 		r.id,
@@ -10895,7 +10897,7 @@ as
 		r.fundAppGroupID,
 		r.invoiceLine,
 		r.lastCheckDate,
-		'billPay' = case when bills.fromGroupID > 0 then 1 else 0 end,
+		'billPay' = case when bills.fromGroupID > 0 or dateadd(day,2,ids.lastNftIncome) > getdate()  then 1 else 0 end,
 		'versionStamp' = convert(bigint,r.versionStamp)
 	from customerTransferRule r 
 			inner join @ids as ids on r.id = ids.id 
