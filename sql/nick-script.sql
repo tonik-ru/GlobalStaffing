@@ -11904,7 +11904,12 @@ begin
 		,lastError = null
 		,gasPrice = case when gasPrice >= @gasPrice then @gasPrice-1 else gasPrice end
 	from transactionDetails
-	where fromWallet = @fromWallet and nonce = @nonce and status is null and id < @id
+	where fromWallet = @fromWallet 
+		and ((nonce = @nonce and nonce>0) or 
+			(nonce=0 and transactionID=@transactionID and fromAmount = @fromAmount and fromCoinCode = @fromCoinCode and network = @network)
+			) 
+		and status is null 
+		and id < @id
 
 	if isnull(@isGas,0) = 0
 	begin
