@@ -554,4 +554,26 @@ Public Module extListOfAccount
         Dim A = L.FirstOrDefault(Function(x) x.ID = ID OrElse (x.subAccounts IsNot Nothing AndAlso x.subAccounts.Any(Function(z) z.ID = ID)))
         Return A
     End Function
+
+    <Extension()>
+    Public Function FindtAccountByApppGroupID(L As List(Of Account), ID As Integer) As Account
+        Dim appID As Integer = SessionBasket.Apps.Select($"groupID{ID.ToString }", "")(0).Item("id")
+
+        Dim A = L.FirstOrDefault(Function(x) (x.AppID = appID) OrElse (x.subAccounts IsNot Nothing AndAlso x.subAccounts.Any(Function(z) z.AppID = appID)))
+        If A IsNot Nothing AndAlso A.AppID <> appID AndAlso A.subAccounts?.Count > 0 Then
+            Return A.subAccounts.FirstOrDefault(Function(x) x.AppID = appID)
+        Else
+            Return A
+        End If
+    End Function
+
+    <Extension()>
+    Public Function FindtAccountByAppID(L As List(Of Account), appID As Integer) As Account
+        Dim A = L.FirstOrDefault(Function(x) (x.AppID = appID) OrElse (x.subAccounts IsNot Nothing AndAlso x.subAccounts.Any(Function(z) z.AppID = appID)))
+        If A IsNot Nothing AndAlso A.AppID <> appID AndAlso A.subAccounts?.Count > 0 Then
+            Return A.subAccounts.FirstOrDefault(Function(x) x.AppID = appID)
+        Else
+            Return A
+        End If
+    End Function
 End Module

@@ -677,6 +677,7 @@ Public Class restAccounts
             Rule.status = eStatus.Existing
         End If
         SessionBasket.TransferRules = Nothing
+        SessionBasket.Apps = Nothing
 
         Return Rule
     End Function

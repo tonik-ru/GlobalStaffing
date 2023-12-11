@@ -14,7 +14,10 @@ Public Class TranferRuleHandler
             Return 'don't process between 12am and 1:30am.. viaBTC stats might not be ready yet and nftFeeHandler is not running until 1:20am
         End If
 
-        Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomerTransferRules", Nothing)
+        Dim params As New List(Of SqlParameter)
+        'params.Add(New SqlParameter("@ruleid", 54))
+
+        Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomerTransferRules", params.ToArray)
         DS.Tables(0).TableName = "rule"
         DS.Tables(1).TableName = "target"
         DS.Relations.Add(New DataRelation("targets", DS.Tables("rule").Columns("id"), DS.Tables("target").Columns("ruleID")))
@@ -85,14 +88,14 @@ Public Class TranferRuleHandler
                     fundApp = Nothing
                     fundProfile = Nothing
                     Dim destinationWallet As String = ""
-                    Dim amountUSD As Decimal
-                    Dim amountCoin As Decimal
+                    Dim amountUSD As Decimal = 0
+                    Dim amountCoin As Decimal = 0
                     If D.Percentage = 100 Then
                         amountUSD = outAmountUSD
                         amountCoin = outAmountCoin
                     Else
                         amountUSD = outAmountUSD * D.Percentage / 100
-                        amountCoin = outAmountCoin * D.Percentage / 100
+                        amountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, Math.Floor(amountUSD * 10000) / 10000)
                     End If
 
                     If D.AppGroupID > 0 Then
@@ -117,7 +120,7 @@ Public Class TranferRuleHandler
                             amountOverride = True
                         End If
 
-                        Dim params As New List(Of SqlParameter)
+                        params = New List(Of SqlParameter)
                         params.Add(New SqlParameter("@id", -1))
                         params.Add(New SqlParameter("@customerID", rule.customerID))
                         If fundApp IsNot Nothing Then
@@ -182,7 +185,7 @@ Public Class TranferRuleHandler
             If inAmountUSD > 0 Then
                 fundApp = SessionBasket.Apps(rule.customerID).Select($"groupID={rule.appGroupID}").Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
 
-                Dim params As New List(Of SqlParameter)
+                params = New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", rule.customerID))
                 params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))

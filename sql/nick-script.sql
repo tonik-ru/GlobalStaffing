@@ -10860,7 +10860,8 @@ select 'id' = @id
 GO
 
 create or ALTER proc [dbo].[spGetCustomerTransferRules]
-@customerID int = 0
+@customerID int = 0,
+@ruleID int = 0 --to force rule in
 as
 	declare @ids table (id int, appID int, groupID int, lastNftIncome datetime)
 
@@ -10872,6 +10873,14 @@ as
 				inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null	
 		where r.deleteDate is null
 		and r.customerID = @customerID 
+	else if @ruleID > 0
+		insert into @ids 
+		select r.id, a.id, a.groupID, null  
+		from customerTransferRule r
+				inner join customerAppGroup g on g.id = r.appGroupID 
+				inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null	
+		where r.deleteDate is null
+		and r.id = @ruleID
 	else
 		insert into @ids 
 		select r.id, a.id, a.groupID, 'lastNftIncome' = max(tnft.createDate)   
