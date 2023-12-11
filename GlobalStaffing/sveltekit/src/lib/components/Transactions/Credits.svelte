@@ -180,7 +180,7 @@
 				<div class="g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
 						<div class="g-c trans_date">
-							{FormatString.Date(item.createDate)}
+							{FormatString.DateWithTime(item.createDate)}
 						</div>
 
 						<div class="g-c trans_name">

@@ -4,8 +4,14 @@
 	import { Button } from '$lib/services/elements';
 
 	import { page } from '$app/stores';
+	import { onDestroy } from 'svelte';
+	import { getAccounts } from '$lib/components/Dashboard/services';
 
 	export let data: PageData;
+
+	onDestroy(async () => {
+		await getAccounts({ forceNewCache: true, cache: true, cacheMaxAgeSeconds: 60 });
+	});
 </script>
 
 <div class="bg-white shadow-ticket msn">

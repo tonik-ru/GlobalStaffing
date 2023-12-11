@@ -122,13 +122,21 @@ interface getAccountsOptions {
 	returnIncludingSubAccounts: boolean;
 	cache: boolean;
 	forceNewCache: boolean;
+	cacheMaxAgeSeconds?: number;
 }
-export const getAccounts = async (options: Partial<getAccountsOptions> = { forceRerender: false, loader: false, returnIncludingSubAccounts: false, cache: false, forceNewCache: false }) => {
-	const request: iAccountView3[] = await data.download(
-		'getAccounts',
-		{ dashboard: true },
-		{ loader: options.loader, cache: options.cache ? true : false, cacheMaxAgeSeconds: 3600, forceNewCache: options.forceNewCache ? true : false }
-	);
+export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => {
+	// Define default values
+	const defaultOptions = {
+		forceRerender: false,
+		loader: false,
+		returnIncludingSubAccounts: false,
+		cache: false,
+		forceNewCache: false,
+		cacheMaxAgeSeconds: 3600
+	};
+	// Combine provided options with defaults. Provided options will override defaults if present
+	const combinedOptions = { ...defaultOptions, ...options };
+	const request: iAccountView3[] = await data.download('getAccounts', { dashboard: true }, { ...combinedOptions });
 	if (!request) return [];
 	const d = await processAccounts(request);
 	if (!d) return [];
@@ -365,8 +373,8 @@ export class Accounts {
 				// updateAccounts.objects('', _AccountsInterface.objects);
 			}
 
-			const forwardedToAccount = _accounts.find((i) => i.GroupID === account.forwardToGroupID);
-			storeUpdate(ForwardToGroupName, forwardedToAccount ? forwardedToAccount.displayNameShort : '');
+			// const forwardedToAccount = _accounts.find((i) => i.GroupID === account.forwardToGroupID);
+			// storeUpdate(ForwardToGroupName, forwardedToAccount ? forwardedToAccount.displayNameShort : '');
 		}
 	};
 

@@ -19,21 +19,32 @@
 	import ViewTransferRule from './ViewTransferRule.svelte';
 
 	let isMounted = false;
+
+	$: rules = $TransferRulesInterface.rules as tGetTransferRulesResponse[];
+
+	$: if ($TransferRulesInterface.rules && $TransferRulesInterface.ui.viewRules) {
+		rules = $TransferRulesInterface.viewRules;
+	}
+
 	onMount(async () => {
 		await TransferRulesClass.createAppsDictionary();
-		await TransferRulesClass.getTransferRules();
+		rules = await TransferRulesClass.getTransferRules();
+
+		if ($TransferRulesInterface.ui.viewRules) {
+			rules = $TransferRulesInterface.viewRules;
+		}
+
 		isMounted = true;
 		console.log($TransferRulesInterface);
 	});
 </script>
 
-{$TransferRulesInterface.ui.loading}
 {#if isMounted && !$TransferRulesInterface.ui.loading}
 	<div class="d-flex gap-2 flex-column">
-		{#if !$TransferRulesInterface.rules.length}
+		{#if !rules.length}
 			<span>No active auto transfer rules.</span>
 		{:else}
-			{#each $TransferRulesInterface.rules as rule}
+			{#each rules as rule}
 				<Ticket onClick={() => TransferRulesClass.viewRule(rule.id)} selectable>
 					<div class="row ai-s p-r">
 						<div class="col-12 col-xl-4 d-flex flex-column mb-3 mb-xl-0">
@@ -107,9 +118,9 @@
 										{:else}
 											<SvgIcon icon="warning-red" size={14} /> Missing Account
 										{/if}
-									{:else if rule.Distributions.length > 1}
+									{:else if rule.Distributions?.length > 1}
 										Multiple Destinations
-									{:else}
+									{:else if Array.isArray(rule.Distributions)}
 										{#each rule.Distributions as distribution}
 											{#if distribution.appGroupID}
 												{#if $TransferRulesInterface.dictionary.accountsByGroupIDDict[distribution.appGroupID]}

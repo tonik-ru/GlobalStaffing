@@ -7,6 +7,7 @@ import { profilesGet } from '$lib/components/AddressBook/services';
 import { eStatus, eTransferRuleType } from '$lib/services/misc/types';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { round } from '$lib/services/utilities/format';
+import { getAccounts } from '$lib/components/Dashboard/services';
 
 const recurringModals = new RecurringModals();
 
@@ -23,7 +24,9 @@ class UI {
 	addRule = false;
 	editRule = false;
 	viewRule = false;
+	viewRules = false;
 	openAuth = false;
+	shortcutAccount: iAccountView3 | undefined = undefined;
 	loading: boolean = false;
 	mode = eTransferRulesMode.None as eTransferRulesMode;
 	modes = [
@@ -57,6 +60,7 @@ class TransferRulesMethods {
 	rules = [] as tGetTransferRulesResponse[];
 
 	viewRule = {} as tGetTransferRulesResponse;
+	viewRules = [] as tGetTransferRulesResponse[];
 }
 
 export const TransferRulesInterface = writable(new TransferRulesMethods());
@@ -66,6 +70,7 @@ export class TransferRules {
 		let _TransferRulesInterface = get(TransferRulesInterface);
 		let _ui = _TransferRulesInterface.ui;
 		_TransferRulesInterface.ui.addRule = true;
+		_TransferRulesInterface.ui.shortcutAccount = account ?? undefined;
 		storeUpdate(TransferRulesInterface, _TransferRulesInterface, { replace: false });
 	};
 
@@ -104,7 +109,6 @@ export class TransferRules {
 	getTransferRules = async (purgeCache = false) => {
 		const response = await fetch.POSTJSON('getTransferRule', {}, { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: purgeCache });
 		let res = [] as tGetTransferRulesResponse[];
-
 		await storeUpdate(TransferRulesInterface, { 'ui.loading': true }, { replace: false });
 
 		if (response.ok) {
@@ -133,7 +137,7 @@ export class TransferRules {
 
 		if (_ui.openAuth && !authenticated) return;
 		if (_ui.sourceGroupID < 1) return;
-
+		debugger;
 		let authentication = _TransferRulesInterface.ui.authentication;
 
 		let distributions: { appGroupID?: number; profileID?: number; percentage: number }[] = [];
@@ -158,7 +162,7 @@ export class TransferRules {
 		}
 
 		if (_ui.mode === eTransferRulesMode.MaintainBalance) {
-			rule = { ...rule, minBalanceFiat: _ui.minBalanceFiat, transferAmountFiat: _ui.minBalanceFiat, fundAppGroupID: _ui.sourceGroupID, appGroupID: _ui.destinationGroupID };
+			rule = { ...rule, minBalanceFiat: _ui.minBalanceFiat, transferAmountFiat: _ui.transferAmountFiat, fundAppGroupID: _ui.sourceGroupID, appGroupID: _ui.destinationGroupID };
 		} else {
 			rule.appGroupID = _ui.sourceGroupID;
 
@@ -168,14 +172,16 @@ export class TransferRules {
 			}
 			rule = _ui;
 		}
-		debugger;
 		const response = await fetch.POSTJSON('saveTransferRule', { rule, authentication });
 		if (response.ok) {
 			let res = await response.json();
 			if (res.authentication.success) {
 				recurringModals.hellobar_success({ title: 'Transfer Rule Created', open: true, type: 'success', timeout: 2000 });
-				await storeUpdate(TransferRulesInterface, { ui: new UI() }, { replace: false });
+				// await storeUpdate(TransferRulesInterface, { ui: new UI() }, { replace: false });
+				await this.clearAddRuleScreen(true);
 				await this.getTransferRules(true);
+				// if (_ui.shortcutAccount === undefined) {
+				// }
 			} else {
 				_ui.authentication = res.authentication;
 				_ui.openAuth = true;
@@ -186,14 +192,14 @@ export class TransferRules {
 
 	editTransferRule = async (id: number) => {
 		const _TransferRulesInterface = get(TransferRulesInterface);
-		_TransferRulesInterface.ui.viewRule = false;
+		// _TransferRulesInterface.ui.viewRule = false;
 		_TransferRulesInterface.ui.addRule = false;
 		_TransferRulesInterface.ui.editRule = true;
 
 		// get rule
 		const rules = _TransferRulesInterface.rules.length ? _TransferRulesInterface.rules : await this.getTransferRules();
 		const rule = rules.find((r) => r.id === id);
-		_TransferRulesInterface.viewRule = rule ?? ({} as tGetTransferRulesResponse);
+		// _TransferRulesInterface.viewRule = rule ?? ({} as tGetTransferRulesResponse);
 
 		// define mode
 		if (rule?.typeID === eTransferRuleType.MaintainBalance) {
@@ -248,6 +254,7 @@ export class TransferRules {
 			let res = await response.json();
 			recurringModals.hellobar_success({ title: 'Transfer Rule Deleted', open: true, type: 'success', timeout: 2000 });
 			await this.getTransferRules(true);
+			await this.clearAddRuleScreen(true);
 		}
 	};
 
@@ -350,7 +357,58 @@ export class TransferRules {
 		return rule;
 	};
 
-	clearAddRuleScreen = async () => {
-		await storeUpdate(TransferRulesInterface, { ui: new UI() }, { replace: false });
+	viewRules = async (account: iAccountView3) => {
+		let _rules = await this.getTransferRules();
+		// if (!_rules.length) {
+		// 	_rules = await this.getTransferRules();
+		// }
+		debugger;
+		const accountTransferRules = account.transferRules;
+		let rules = [] as tGetTransferRulesResponse[];
+		if (accountTransferRules?.length) {
+			for (let rule of accountTransferRules) {
+				const ruleDetails = _rules.find((r) => r.id === rule.id);
+				if (ruleDetails) {
+					rules.push(ruleDetails);
+				}
+			}
+			const _TransferRulesInterface = get(TransferRulesInterface);
+			_TransferRulesInterface.ui.viewRules = true;
+			_TransferRulesInterface.viewRules = rules;
+			_TransferRulesInterface.ui.shortcutAccount = account;
+			console.log(rules);
+			await storeUpdate(TransferRulesInterface, { _TransferRulesInterface }, { replace: false });
+		}
+		// const rule = _rules.find((r) => r.id === id);
+		// if (rule) {
+		// 	const _TransferRulesInterface = get(TransferRulesInterface);
+		// 	_TransferRulesInterface.ui.viewRule = true;
+		// 	_TransferRulesInterface.viewRule = rule;
+		// 	await storeUpdate(TransferRulesInterface, { _TransferRulesInterface }, { replace: false });
+		// }
+		return rules;
+	};
+
+	clearAddRuleScreen = async (saved = false) => {
+		const _TransferRulesInterface = get(TransferRulesInterface);
+		if (saved) {
+			debugger;
+			if (_TransferRulesInterface.ui.shortcutAccount !== undefined) {
+				await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
+			}
+		}
+		let newInterface = { ..._TransferRulesInterface };
+
+		if (!saved) {
+			newInterface.ui = new UI();
+			newInterface.viewRules = [];
+			newInterface.ui.editRule = _TransferRulesInterface.ui.editRule;
+			newInterface.ui.viewRule = _TransferRulesInterface.ui.viewRule;
+			newInterface.ui.viewRules = _TransferRulesInterface.ui.viewRules;
+		} else {
+			newInterface.ui = new UI();
+			newInterface.viewRules = [];
+		}
+		await storeUpdate(TransferRulesInterface, newInterface, { replace: false });
 	};
 }

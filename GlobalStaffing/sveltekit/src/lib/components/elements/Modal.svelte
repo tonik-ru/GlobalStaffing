@@ -737,20 +737,26 @@
 	.bbModal[data-count='3'] {
 		z-index: 8;
 	}
+	.bbModal[data-count='4'] {
+		z-index: 9;
+	}
 
 	.bbModal.full + .bbModal[data-count='2'] .OBBG,
-	.bbModal.full + .bbModal[data-count='3'] + .bbModal[data-count='3'] .OBBG {
+	.bbModal.full + .bbModal[data-count='3'] + .bbModal[data-count='3'] .OBBG,
+	.bbModal.full + .bbModal[data-count='4'] + .bbModal[data-count='4'] .OBBG {
 		-webkit-backdrop-filter: blur(3px);
 		backdrop-filter: blur(3px);
 		background: hsl(0deg 0% 96% / 83%);
 	}
 	[data-theme='dark'] .bbModal.full + .bbModal[data-count='2'] .OBBG,
-	[data-theme='dark'] .bbModal.full + .bbModal[data-count='3'] + .bbModal[data-count='3'] .OBBG {
+	[data-theme='dark'] .bbModal.full + .bbModal[data-count='3'] + .bbModal[data-count='3'] .OBBG,
+	[data-theme='dark'] .bbModal.full + .bbModal[data-count='4'] + .bbModal[data-count='4'] .OBBG {
 		background: #050a1396;
 	}
 
 	.bbModal.full + .bbModal[data-count='2'] .OBox,
-	.bbModal.full + .bbModal[data-count='2'] + .bbModal[data-count='3'] .OBox {
+	.bbModal.full + .bbModal[data-count='2'] + .bbModal[data-count='3'] .OBox,
+	.bbModal.full + .bbModal[data-count='3'] + .bbModal[data-count='4'] .OBox {
 		box-shadow: var(--shadow-xl);
 	}
 

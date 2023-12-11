@@ -263,6 +263,19 @@ export class FormatString {
 		}
 		return string;
 	}
+
+	static DateWithTime(string: Date | string | undefined, withTime = false) {
+		const accLocale = get(accountLocale);
+		const locale = accLocale?.locale;
+		// string = new Date(string).toLocaleDateString(locale);
+		if (string) {
+			string = new Date(string).toLocaleDateString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true });
+			if (withTime) {
+				string = new Date(string).toLocaleString('en-US');
+			}
+		}
+		return string;
+	}
 }
 
 export class Unformat {

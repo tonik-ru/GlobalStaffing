@@ -77,7 +77,7 @@
 			{#if !$device.mobile}
 				<h4>Transaction Details</h4>
 			{/if}
-			<TransactionStatus transaction={$TransactionDetailsInterface.transaction} bind:returnStatusType />
+			<TransactionStatus transaction={$TransactionDetailsInterface.transaction} bind:returnStatusType className="mt-2 mb-3" />
 			<Progress
 				className="trans_p_prog mt-4 mt-md-3"
 				animated
@@ -180,7 +180,9 @@
 					<tr>
 						<td class="text-muted">Transaction Date:</td>
 						<td>
-							{FormatString.Date($TransactionDetailsInterface.transaction.confirmDate ? $TransactionDetailsInterface.transaction.confirmDate : $TransactionDetailsInterface.transaction.createDate)}
+							{FormatString.DateWithTime(
+								$TransactionDetailsInterface.transaction.confirmDate ? $TransactionDetailsInterface.transaction.confirmDate : $TransactionDetailsInterface.transaction.createDate
+							)}
 						</td>
 					</tr>
 					<tr>

@@ -5,6 +5,7 @@
 
 	export let transaction: iTransactionView1 = {} as iTransactionView1;
 	export let returnStatusType: returnStatusType = 'pending';
+	export let className = '';
 
 	if (!transaction.lastError) {
 		if (transaction.confirmStatus === eTransactionStatus.Cancelled) {
@@ -19,7 +20,7 @@
 	}
 </script>
 
-<div class="d-flex flex-row gap-2 ns">
+<div class="d-flex flex-row gap-2 ns {className}">
 	{#if returnStatusType !== 'error'}
 		{#if returnStatusType === 'cancelled'}
 			<SvgIcon icon="warning-black" className="text-warning" />

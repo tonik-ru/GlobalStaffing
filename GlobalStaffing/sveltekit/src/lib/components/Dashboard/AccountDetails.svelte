@@ -34,33 +34,26 @@
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { eAccountType, eAppLockType } from '$lib/services/misc/types';
+	import LineLoader from '../loaders/LineLoader.svelte';
+	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
+	import { newTransferRule } from '../Settings/TransferRules/TransferRules.svelte';
 
 	export let open = false;
 	export let data: iAccountView3;
 	const coreAccounts = new Accounts();
 	const core = new Transactions();
 	const dispatch = createEventDispatcher();
+	const _TransferRules = new TransferRules();
 
 	let coins: string[] = [];
 	let networks: string[] = [];
 
 	$: account = $accountsIncludingSub.find((a: iAccountView3) => a.id === data.id) as iAccountView3;
 
-	$: if (account && account.forwardToGroupID && isMounted) {
-		// getForwardAccountName();
-	} else if (!account && data) {
+	$: if (!account && data) {
 		// NFT ACCOUNT STORAGE ASSETS
 		account = data;
 	}
-
-	// const getForwardAccountName = () => {
-	// 	if (account && account.forwardToGroupID) {
-	// 		let acc = $accounts.find((a: iAccountView3) => a.GroupID == account.forwardToGroupID);
-	// 		if (acc) {
-	// 			$ForwardToGroupName = acc.displayName;
-	// 		}
-	// 	}
-	// };
 
 	let walletAddress = account != undefined ? account.address : '';
 	let activityDays = 3;
@@ -124,14 +117,14 @@
 		return $accountsIncludingSub.filter((a: iAccountView3) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount && a.type !== eAccountType.InterestWalet);
 	};
 
-	const nftAppForwardToPopup = async () => {
-		const apps = await getApps();
-		const _accountID = account.appID;
-		const NFTapp = apps.find((a: iApp) => a.id === _accountID && a.lockedType === eAppLockType.NftStorage);
-		if (!NFTapp) return;
-		$DashboardAccountsInterface.objects.forwardToWallets = await getForwardToAccounts();
-		await appSettings(NFTapp.id, NFTapp.lockedType);
-	};
+	// const nftAppForwardToPopup = async () => {
+	// 	const apps = await getApps();
+	// 	const _accountID = account.appID;
+	// 	const NFTapp = apps.find((a: iApp) => a.id === _accountID && a.lockedType === eAppLockType.NftStorage);
+	// 	if (!NFTapp) return;
+	// 	$DashboardAccountsInterface.objects.forwardToWallets = await getForwardToAccounts();
+	// 	await appSettings(NFTapp.id, NFTapp.lockedType);
+	// };
 </script>
 
 {#if isMounted && open && account}
@@ -146,6 +139,7 @@
 		onMountURLParameter={{ aid: account.id }}
 		onDestroyURLParameter={{ aid: account.id }}
 		{...$$restProps}
+		mobileBarTitle={account.nftStore ? account.displayName : undefined}
 		on:close={() => {
 			dispatch('close');
 			open = false;
@@ -169,7 +163,9 @@
 							{/if}
 						{/if}
 						<div class="mw100 {$device.mobile ? 'd-flex flex-column ai-c gap-1' : 'gap-1 jc-s'}">
-							<h5 class="mb-1">{account.displayName}</h5>
+							{#if !account.nftStore || $device.desktop}
+								<h5 class="mb-1">{account.displayName}</h5>
+							{/if}
 
 							<div class="d-flex flex-column gap-1 mai-c">
 								{#if !account.nftStore && !account.multiCoin}
@@ -222,13 +218,22 @@
 										</span>
 									{/if}
 
-									{#if account.forwardToGroupID}
+									{#if account.transferRules?.length}
+										<span class="d-flex gap-2 ai-c c-p">
+											<span class="fs90 text-muted jc-c">Auto Transfer:</span>
+											<span class="t-6 lh-1 bbLink" on:click={() => _TransferRules.viewRules(account)}>
+												<SvgIcon icon="forward" className="text-success me-1" size={18} />{account.transferRules.length} Active Rule{account.transferRules.length > 1 ? 's' : ''}</span
+											>
+										</span>
+									{/if}
+
+									<!-- {#if account.forwardToGroupID}
 										<span class="d-flex gap-2 ai-c c-p" on:click={() => appSettings(account.appID)} on:keyup={() => appSettings(account.appID)}>
 											<span class="fs90 text-muted jc-c">Forwarded To:</span>
 											<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{$ForwardToGroupName}</span>
 										</span>
 									{:else if !account.forwardToGroupID && (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet)}
-										<!-- <Button
+										<Button
 											text="Set Auto-Forward"
 											disabled
 											tip="Temporarily Disabled"
@@ -238,8 +243,8 @@
 											className="round mt-2 das-s"
 											iconClass="text-success"
 											onClick={() => appSettings(account.appID)}
-										/> -->
-									{/if}
+										/> 
+									 {/if} -->
 								{/if}
 							</div>
 						</div>
@@ -268,6 +273,7 @@
 						{#if account.typeAccount == 'debitcard'}
 							<Button text="Fund Card" size="sm" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => gotoAdvanced('/transfer')} />
 						{/if}
+						<Button text="Set Auto Transfer" icon="forward" size="sm" kind="default" className="round btn-w1" iconClass="text-success" onClick={() => _TransferRules.newTransferRule(account)} />
 					{/if}
 				</div>
 			</div>
@@ -288,26 +294,22 @@
 
 			{#if $NFTs.length > 0}
 				<div class="nftCollection mt-4 {$device.mobile ? '' : 'p-4'} p-md-0 mb-4">
-					<div class="d-flex flex-row jc-between">
-						<h6 class="mb-3 mpx-3">Mining Machines</h6>
-						{#if $ForwardToGroupName}
-							<span class="d-flex gap-2 ai-c c-p" on:click={() => appSettings(account.appID)} on:keyup={() => appSettings(account.appID)}>
-								<span class="fs90 text-muted jc-c">Forwarded To:</span>
-								<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{$ForwardToGroupName}</span>
-							</span>
-						{:else if !$ForwardToGroupName && (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet)}
-							<!-- <Button
-								text="Set Auto-Forward"
-								disabled
-								tip="Temporarily Disabled"
-								icon="forward"
-								iconClass="text-success"
-								kind="default"
-								size="xs"
-								className="round"
-								onClick={() => nftAppForwardToPopup()}
-							/> -->
-						{/if}
+					<div class="d-flex flex-row justify-content-center justify-content-md-between">
+						<h6 class="m0 p0">Mining Machines</h6>
+					</div>
+
+					<div class="d-flex flex-column flex-md-row jc-between mb-4">
+						<div class="d-flex justify-content-center justify-content-md-start">
+							{#if account.transferRules?.length}
+								<span class="d-flex gap-2 ai-c c-p">
+									<span class="fs90 text-muted jc-c">Auto Transfer:</span>
+									<span class="t-6 lh-1 bbLink" on:click={() => _TransferRules.viewRules(account)}>
+										<SvgIcon icon="forward" className="text-success me-1" size={18} />{account.transferRules.length} Active Rule{account.transferRules.length > 1 ? 's' : ''}</span
+									>
+								</span>
+							{/if}
+						</div>
+						<Button text="Set Auto Transfer" icon="forward" size="sm" kind="default" className="round btn-w1" iconClass="text-success" onClick={() => _TransferRules.newTransferRule(account)} />
 					</div>
 
 					<Grid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
@@ -341,7 +343,11 @@
 									{#if $device.mobile}
 										<span class="text-muted">QTY:</span>
 									{/if}
-									{nft.assets.length}
+									{#if $MachinesData[i]?.workers}
+										{$MachinesData[i]?.workers?.length}
+									{:else}
+										<LineLoader width="25px" height="20px" />
+									{/if}
 								</div>
 								<div class="g-c ai-c jc-c mfs80">
 									{#if $device.mobile}

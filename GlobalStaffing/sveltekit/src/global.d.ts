@@ -678,7 +678,7 @@ declare global {
 		isBB: boolean;
 		status: eStatus;
 
-		forwardToGroupID: number;
+		transferRules: iAppTransferRule[];
 
 		subAccounts: Array<iAccountView3>;
 		isRemoveAllowed: boolean;

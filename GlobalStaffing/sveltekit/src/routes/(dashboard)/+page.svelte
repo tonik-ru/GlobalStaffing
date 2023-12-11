@@ -8,6 +8,8 @@
 	import DashboardLoader from '$lib/components/loaders/layouts/DashboardLoader.svelte';
 	import { goto } from '$app/navigation';
 	import AddTransferRule from '$lib/components/Settings/TransferRules/AddTransferRule.svelte';
+	import ViewTransferRules from '$lib/components/Settings/TransferRules/ViewTransferRules.svelte';
+	import { TransferRulesInterface } from '$lib/components/Settings/TransferRules/services';
 
 	if (!$permissions.isLoggedIn) {
 		goto('/login');
@@ -42,7 +44,11 @@
 	<DashboardLoader />
 {/if}
 
-<AddTransferRule />
+{#if !$TransferRulesInterface.ui.viewRules}
+	<AddTransferRule />
+{/if}
+
+<ViewTransferRules />
 
 <style>
 	/* MOBILE ONLY */
