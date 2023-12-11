@@ -98,7 +98,7 @@ Public Class PendingTransactionHandler
     Protected custAppService As CustomerAppService
     'Private Shared intermediateProfileIdForWyre As Integer
     Property accountingService As AccountingService
-
+    Private walletsInProgress As New Dictionary(Of String, Integer)
     Shared Property Rnd As Random
 
     Shared Property ethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = "", .Network = "ETH"}
@@ -134,7 +134,7 @@ Public Class PendingTransactionHandler
             If Not GasPriceHandler.GasPriceReady Then Return
 
             Try
-                Dim walletsInProgress As New HashSet(Of String)
+                walletsInProgress.Clear()
 
                 Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
                 Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
@@ -206,7 +206,8 @@ Public Class PendingTransactionHandler
                 If Rows.Length > 0 Then
                     For Each R As DataRow In Rows
                         If Service1.isPaused(CustomerID) Then Return
-                        If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
+                        If Not Await CheckTransactionQueue(R).ConfigureAwait(False) Then Continue For
+                        'If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
                         currentTransaction = New Transaction(CN, R)
                         If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
@@ -214,7 +215,8 @@ Public Class PendingTransactionHandler
                                     If currentTransaction.type <> eTransactionType.Refund Then
                                         Dim result = Await ProcessStep6(currentTransaction).ConfigureAwait(False)
                                         If result = False Then
-                                            walletsInProgress.Add(R("fromWallet").ToString.ToLower)
+                                            MarkTransactionForQueue(currentTransaction)
+                                            'walletsInProgress.Add(R("fromWallet").ToString.ToLower)
                                         End If
                                     End If
                                 Finally
@@ -230,7 +232,8 @@ Public Class PendingTransactionHandler
                 If Rows.Length > 0 Then
                     For Each R As DataRow In Rows
                         If Service1.isPaused(CustomerID) Then Return
-                        If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
+                        If Not Await CheckTransactionQueue(R).ConfigureAwait(False) Then Continue For
+                        'If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
                         currentTransaction = New Transaction(CN, R)
                         If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
@@ -238,7 +241,8 @@ Public Class PendingTransactionHandler
                                     If currentTransaction.type <> eTransactionType.Refund Then
                                         Dim result = Await ProcessStep5(currentTransaction).ConfigureAwait(False)
                                         If result = False Then
-                                            walletsInProgress.Add(R("fromWallet").ToString.ToLower)
+                                            MarkTransactionForQueue(currentTransaction)
+                                            'walletsInProgress.Add(R("fromWallet").ToString.ToLower)
                                         End If
                                     End If
                                 Finally
@@ -254,7 +258,8 @@ Public Class PendingTransactionHandler
                 If Rows.Length > 0 Then
                     For Each R As DataRow In Rows
                         If Service1.isPaused(CustomerID) Then Return
-                        If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
+                        If Not Await CheckTransactionQueue(R).ConfigureAwait(False) Then Continue For
+                        'If walletsInProgress.Contains(R("fromWallet").ToString.ToLower) Then Continue For
                         currentTransaction = New Transaction(CN, R)
                         If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
@@ -262,7 +267,8 @@ Public Class PendingTransactionHandler
                                     If currentTransaction.type <> eTransactionType.Refund Then
                                         Dim result = Await ProcessStep4(currentTransaction).ConfigureAwait(False)
                                         If result = False Then
-                                            walletsInProgress.Add(R("fromWallet").ToString.ToLower)
+                                            MarkTransactionForQueue(currentTransaction)
+                                            'walletsInProgress.Add(R("fromWallet").ToString.ToLower)
                                         End If
                                     End If
                                 Finally
@@ -284,7 +290,8 @@ Public Class PendingTransactionHandler
 
                     For Each T As Transaction In transactions
                         If Service1.isPaused(CustomerID) Then Return
-                        If walletsInProgress.Contains(T.fromAddress.ToLower) Then Continue For
+                        If Not Await CheckTransactionQueue(T).ConfigureAwait(False) Then Continue For
+                        'If walletsInProgress.Contains(T.fromAddress.ToLower) Then Continue For
                         currentTransaction = T
                         If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
@@ -295,7 +302,8 @@ Public Class PendingTransactionHandler
                                     End If
                                     Dim result = Await ProcessStep1(T).ConfigureAwait(False)
                                     If T.confirmStatus = eTransactionStatus.Pending Then
-                                        walletsInProgress.Add(T.fromAddress.ToString.ToLower) 'one transaction per wallet in single iteration to make sure there are enough gas and fee available
+                                        MarkTransactionForQueue(currentTransaction)
+                                        'walletsInProgress.Add(T.fromAddress.ToString.ToLower) 'one transaction per wallet in single iteration to make sure there are enough gas and fee available
                                     End If
                                 Finally
                                     ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
@@ -347,6 +355,30 @@ Public Class PendingTransactionHandler
             SubTask.Exit()
         End Try
     End Function
+
+    Private Async Function CheckTransactionQueue(R As DataRow) As Task(Of Boolean)
+        Dim key As String = (R("fromWallet").ToString & "-" & R("fromNetwork").ToString).ToLower
+        If walletsInProgress.ContainsKey(key) Then
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(CustomerID, CInt(R("id")), 0, $"Waiting in queue for transaction {walletsInProgress(key)}").ConfigureAwait(False)
+            Return False
+        Else
+            Return True
+        End If
+    End Function
+    Private Async Function CheckTransactionQueue(T As Transaction) As Task(Of Boolean)
+        Dim key As String = (T.fromAddress & "-" & T.fromNetwork).ToLower
+        If walletsInProgress.ContainsKey(key) Then
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(CustomerID, T.id, 0, $"Waiting in queue for transaction {walletsInProgress(key)}").ConfigureAwait(False)
+            Return False
+        Else
+            Return True
+        End If
+    End Function
+
+    Private Sub MarkTransactionForQueue(T As Transaction)
+        Dim key = (T.fromAddress & "-" & T.fromNetwork).ToLower
+        walletsInProgress(key) = T.id
+    End Sub
 
     Protected Overrides Function RunAsync() As Task
         'Return Task.Delay(300000)
@@ -1641,6 +1673,11 @@ Public Class PendingTransactionHandler
                                 Catch ex As Exception
                                     If ex.Message.IndexOf("Not enough available funds") >= 0 OrElse ex.Message.IndexOf("Insufficient balance") Then
                                         DebugTrace(T)
+                                        pList.Add(New SqlParameter("@id", T.id))
+                                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                        pList.Add(New SqlParameter("@lastError", ex.Message))
+                                        Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False).GetAwaiter().GetResult()
                                         Return False
                                     Else
                                         Throw New Exception("BBProcessor error", ex)

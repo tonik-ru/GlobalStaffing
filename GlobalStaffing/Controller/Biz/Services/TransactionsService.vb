@@ -103,6 +103,17 @@ Namespace Biz.Services
             Return dt
         End Function
 
+        Public Async Function SaveTransactionLastErrorAsync(customerID As Integer, tID As Integer, createBy As Integer, errText As String) As Task(Of DataTable)
+            Dim pList As New List(Of SqlParameter) From {
+                New SqlParameter("@id", tID),
+                New SqlParameter("@customerID", customerID),
+                If(createBy > 0, New SqlParameter("@createBy", createBy), New SqlParameter("@createBy", DBNull.Value)),
+                New SqlParameter("@lastError", errText)
+                }
+
+            Return Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+        End Function
+
         Public ReadOnly Property LatestTransactionID As Integer
             Get
                 Dim lID = If(cache.Retrieve(latestTransactionIDKey, False), 0)

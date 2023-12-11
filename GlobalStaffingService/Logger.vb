@@ -40,7 +40,8 @@ Public Class Logger
            e.Message.IndexOf("There was no endpoint listening at https:", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
            e.Message.IndexOf("HTTP request to https://www.scevault.com/VaultWCF.svc", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
            e.Message.IndexOf("ServerTooBusyException: Server 'https://www.scevault.com/VaultWCF.svc", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
-           e.Message.IndexOf("An unsecured or incorrectly secured fault", StringComparison.InvariantCultureIgnoreCase) < 0 Then
+           e.Message.IndexOf("An unsecured or incorrectly secured fault", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
+           e.Message.IndexOf("Account already has pending tasks", StringComparison.InvariantCultureIgnoreCase) < 0 Then
 
             Dim msg As String = e.Message 'e.ToString()
             Dim ex = e

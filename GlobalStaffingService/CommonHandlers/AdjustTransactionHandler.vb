@@ -46,29 +46,32 @@ Public Class AdjustTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactionDetails", New SqlParameter() {}).ConfigureAwait(False)
-            Dim details = DT.Select().Select(Function(x) New TransactionDetail(x)).ToList
+            Dim details = DT.Select("network<>'BB'").Select(Function(x) New TransactionDetail(x)).ToList
             Dim used As New HashSet(Of String)
             Dim list = details.Where(Function(x) x.dt.AddMinutes(2) < Now AndAlso x.customerID > 0 AndAlso Not x.Status.HasValue AndAlso String.IsNullOrEmpty(x.privateKeyID) = False).OrderBy(Function(x) x.dt).ToList
-            For Each D In list
-                'TODO add network column to details table to search proper coin
-                'Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, Nothing)
-                If D.Network <> "BB" AndAlso Await LockTransaction(D.transactionID).ConfigureAwait(False) Then
-                    Try
-                        Dim usedKey = D.fromWallet.ToLower & "-" & D.nonce.ToString & D.transactionID
-                        Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, D.Network)
-                        If used.Contains(usedKey) Then
-                            Continue For
-                        End If
+            If list.Count > 0 Then
+                For Each D In list
+                    'TODO add network column to details table to search proper coin
+                    'Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, Nothing)
+                    If D.Network <> "BB" AndAlso Await LockTransaction(D.transactionID).ConfigureAwait(False) Then
+                        Try
+                            Dim usedKey = D.fromWallet.ToLower & "-" & D.nonce.ToString & D.transactionID
+                            Dim fromCoin = CoinList.FindCoin(D.fromCoinCode, D.Network)
+                            If used.Contains(usedKey) Then
+                                Continue For
+                            End If
 
-                        If Await CheckTx(D, details).ConfigureAwait(False) Then
-                            used.Add(usedKey)
-                        End If
-                    Finally
-                        ReleaseTransaction(D.transactionID).GetAwaiter().GetResult()
-                    End Try
-                End If
-            Next
-
+                            If Await CheckTx(D, details).ConfigureAwait(False) Then
+                                used.Add(usedKey)
+                            End If
+                        Finally
+                            ReleaseTransaction(D.transactionID).GetAwaiter().GetResult()
+                        End Try
+                    End If
+                Next
+            ElseIf details.Count > 0 Then
+                list = details.Where(Function(x) x.dt.AddMinutes(2) < Now AndAlso x.customerID > 0 AndAlso x.Status.HasValue AndAlso x.Status = False AndAlso String.IsNullOrEmpty(x.privateKeyID) = False).OrderBy(Function(x) x.dt).ToList
+            End If
 
         Catch ex As Exception
             Logger.Log("AdjustTransactionHandler.RunAsync", ex)
@@ -77,7 +80,7 @@ Public Class AdjustTransactionHandler
 
     Private Async Function CheckTx(D As TransactionDetail, details As List(Of TransactionDetail)) As Task(Of Boolean)
         Dim nonceToLow As Boolean = False
-        If Await FindExecutedTransaction(D, details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce)).ConfigureAwait(False) IsNot Nothing Then Return True
+        If Await FindExecutedTransaction(D, details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce AndAlso x.transactionID = D.transactionID AndAlso x.fromAmount = D.fromAmount)).ConfigureAwait(False) IsNot Nothing Then Return True
         'Dim checkAllDetails = (D.fromCoinCode = "BTC")
         'D = details.Where(Function(x) x.transactionID = D.transactionID).OrderByDescending(Function(x) x.id).First
         Try
