@@ -63,6 +63,20 @@
 		"cf": "mintingdome"
 	},
 	{
+		"id": 13,
+		"domain": "https://bitkernny.mintingdome.com",
+		"name": "Minting Dome",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome"
+	},
+	{
+		"id": 14,
+		"domain": "https://bitrenoh.mintingdome.com",
+		"name": "Minting Dome",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome"
+	},
+	{
 		"id": 2,
 		"domain": "https://stage.ezblockchainapp.com",
 		"name": "Stage BBA",
