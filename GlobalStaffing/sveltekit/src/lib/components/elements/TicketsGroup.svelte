@@ -62,22 +62,25 @@
 			}
 		}
 	}
-
+	let tmr;
 	const checkForValue = async () => {
-		if (prevValue !== 'unloaded' && value && value !== prevValue) {
-			const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
-			document.dispatchEvent(event);
-			dispatch('select');
-			if (ref) ref.classList.remove('error');
-		}
-		/* unselect */
-		if (prevValue !== 'unloaded' && prevValue && !value) {
-			const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
-			document.dispatchEvent(event);
-			// dispatch('select');?????
-			dispatch('unselect');
-		}
-		prevValue = value;
+		clearInterval(tmr);
+		tmr = setTimeout(() => {
+			if (prevValue !== 'unloaded' && value && value !== prevValue) {
+				const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
+				document.dispatchEvent(event);
+				dispatch('select');
+				if (ref) ref.classList.remove('error');
+			}
+			/* unselect */
+			if (prevValue !== 'unloaded' && prevValue && !value) {
+				const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
+				document.dispatchEvent(event);
+				// dispatch('select');?????
+				dispatch('unselect');
+			}
+			prevValue = value;
+		}, 30);
 	};
 </script>
 

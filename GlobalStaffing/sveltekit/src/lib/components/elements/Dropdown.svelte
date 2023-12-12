@@ -317,7 +317,6 @@
 
 	const handleSelection = async () => {
 		// console.log(selectedValueArray);
-
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
 			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
@@ -562,10 +561,7 @@
 		// console.log('run selectedValue update');
 		handleSelection();
 	}
-	// $: if (selectedValueArray !== undefined && Array.isArray(selectedValueArray)) {
-	// 	console.log('run selectedValue update');
-	// 	handleSelection();
-	// }
+
 	$: if (!interacted && accounts && accounts.length && !items.length) {
 		// console.log('run account to items');
 		handleSelection();
@@ -908,6 +904,7 @@
 	});
 	afterUpdate(async () => {
 		if (mountRun) mountRun = false;
+
 		if (hadErrorState) {
 			errorHandler();
 			hadErrorState = false;

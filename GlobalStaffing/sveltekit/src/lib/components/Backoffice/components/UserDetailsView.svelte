@@ -16,6 +16,7 @@
 	let verified = false;
 	onMount(async () => {
 		kyc = UserDetailsStore.data?.kyc;
+		console.log(UserDetailsStore);
 		if (UserDetailsStore.verified) {
 			verified = true;
 		}
@@ -29,11 +30,11 @@
 			{#if kyc}
 				<div class="w100 mb-4">
 					<h6>Actions Panel</h6>
-					<Button text="Change Email" disabled={!verified} icon="envelope-o" size="sm" iconSize={20} kind="default" onClick={() => core.changePhoneEmail({ type: 1, user: user })} />
-					<Button text="Change Phone" disabled={!verified} icon="phone" size="sm" iconSize={20} kind="default" onClick={() => core.changePhoneEmail({ type: 2, user: user })} />
-					<Button text="Reset 2FA" disabled={!verified} icon="refresh" size="sm" iconSize={20} kind="default" onClick={() => core.reset2FA(user)} />
-					<Button text="Reset Questions" disabled={!verified} icon="refresh" size="sm" iconSize={20} kind="default" onClick={() => core.resetQuestions(user)} />
-					<Button text="Unblock User" icon="thumbs-o-up" size="sm" iconSize={20} kind="default" onClick={() => core.unblockUser(user)} />
+					<Button text="Change Email" disabled={!verified} icon="envelope-o" size="sm" iconSize={16} kind="default" onClick={() => core.changePhoneEmail({ type: 1, user: user })} />
+					<Button text="Change Phone" disabled={!verified} icon="phone" size="sm" iconSize={16} kind="default" onClick={() => core.changePhoneEmail({ type: 2, user: user })} />
+					<Button text="Reset 2FA" disabled={!verified} icon="refresh" size="sm" iconSize={14} kind="default" onClick={() => core.reset2FA(user)} />
+					<Button text="Reset Questions" disabled={!verified} icon="refresh" size="sm" iconSize={14} kind="default" onClick={() => core.resetQuestions(user)} />
+					<Button text="Unblock User" icon="thumbs-o-up" size="sm" iconSize={14} kind="default" onClick={() => core.unblockUser(user)} />
 				</div>
 				<div class="d-flex flex-column flex-md-row ai-s gap-5">
 					<div>

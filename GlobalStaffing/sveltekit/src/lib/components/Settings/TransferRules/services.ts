@@ -68,9 +68,17 @@ export const TransferRulesInterface = writable(new TransferRulesMethods());
 export class TransferRules {
 	newTransferRule = async (account?: iAccountView3) => {
 		let _TransferRulesInterface = get(TransferRulesInterface);
-		let _ui = _TransferRulesInterface.ui;
 		_TransferRulesInterface.ui.addRule = true;
 		_TransferRulesInterface.ui.shortcutAccount = account ?? undefined;
+
+		if (account) {
+			if (_TransferRulesInterface.ui.mode === eTransferRulesMode.MaintainBalance) {
+				_TransferRulesInterface.ui.destinationGroupID = account.GroupID;
+			} else {
+				_TransferRulesInterface.ui.sourceGroupID = account.GroupID;
+			}
+		}
+
 		storeUpdate(TransferRulesInterface, _TransferRulesInterface, { replace: false });
 	};
 
@@ -122,13 +130,24 @@ export class TransferRules {
 
 	handleMode = async () => {
 		const _ui = get(TransferRulesInterface).ui;
+
+		if (_ui.shortcutAccount) {
+			if (_ui.mode === eTransferRulesMode.MaintainBalance) {
+				_ui.destinationGroupID = _ui.shortcutAccount.GroupID;
+				_ui.sourceGroupID = -1;
+			} else {
+				_ui.sourceGroupID = _ui.shortcutAccount.GroupID;
+				_ui.destinationGroupID = -1;
+			}
+		}
+
 		if (_ui.mode === eTransferRulesMode.DistributeByPercentage || _ui.mode === eTransferRulesMode.KeepZeroBalance) {
 			_ui.Distributions = [{ appGroupID: -1, profileID: -1, percentage: 100 }];
 			_ui._distributionsCount = 1;
-			await storeUpdate(TransferRulesInterface, { ui: _ui }, { replace: false });
-		} else {
-			return true;
 		}
+
+		await storeUpdate(TransferRulesInterface, { ui: _ui }, { replace: false });
+		return _ui;
 	};
 
 	saveTransferRule = async (authenticated = false, edit = false) => {
