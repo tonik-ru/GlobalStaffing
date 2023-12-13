@@ -16,7 +16,7 @@ Namespace Biz.Services.Rates
         Private _client As Http.HttpClient
         Private _cs As CoinService
         Private _ratesMaxAge As TimeSpan = TimeSpan.FromMinutes(5)
-        Private _intermediateAssets As String() = {"ETH", "BTC"}
+        Private _intermediateAssets As String() = {"USDT", "ETH", "BTC"}
         Private _enUsCulture As Globalization.CultureInfo = Globalization.CultureInfo.GetCultureInfo("en-US")
         Private _syncObj As SemaphoreSlim = New SemaphoreSlim(1, 1)
 
@@ -272,7 +272,7 @@ Namespace Biz.Services.Rates
                 End If
                 rate = rate * curRate
             Next
-            If rate <= 0 Then Throw New Exception("Conversion rate is not available. Will retry shortly")
+            If rate <= 0 Then Throw New Exception($"Conversion rate {fromCoinCode}->{toCoinCode} is not available. Will retry shortly")
             Dim decimals = Await GetCoinRoundingDecimals(toCoinCode).ConfigureAwait(False)
             Return Math.Floor(rate * amount * CDec(Math.Pow(10, decimals))) / CDec(Math.Pow(10, decimals))
         End Function
