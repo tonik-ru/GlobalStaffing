@@ -10765,7 +10765,7 @@ create or ALTER proc [dbo].[spSaveCustomerTransferRule]
 as
 
 declare @t table (appGroupID int, profileID int, percentage int)
-declare @typeID int 
+declare @typeID int = null
 
 if isnull(@targets,'') != ''
 begin
@@ -10827,8 +10827,27 @@ begin
 end
 else
 begin
+	if @maxBalanceFiat is not null and @minBalanceFiat is not null and @transferAmountFiat is not null
+	begin
+		if @fundAppGroupID > 0 and isnull(@minBalanceFiat,0) > 0
+			set @typeID = 4 --maintain balance
+		else if (select count(*) from @t) > 1
+			set @typeID = 3 --autoForward split
+		else if @transferAmountFiat > 0 or @maxBalanceFiat > 0
+			set @typeID = 2 --autoForward partial
+		else if isnull(@transferAmountFiat,0) = 0
+			set @typeID = 1 --autoForward dust
+		else
+			THROW 50000,'UVE:Rule Type cannot be identified',1
+	end
+
 	update customerTransferRule set
+		typeID = isnull(@typeID,typeID), 
+		fundAppGroupID = isnull(@fundAppGroupID,fundAppGroupID),
 		invoiceLine = isnull(@invoiceLine,invoiceLine),
+		maxBalanceFiat = isnull(@maxBalanceFiat,maxBalanceFiat),
+		minBalanceFiat = isnull(@minBalanceFiat,minBalanceFiat),
+		transferAmountFiat = isnull(@transferAmountFiat,transferAmountFiat),
 		lastCheckDate = isnull(@lastCheckDate,lastCheckDate),
 		updateBy = isnull(@updateBy,updateBy),
 		updateDate = case when @updateBy is not null then getdate() else updateDate end
