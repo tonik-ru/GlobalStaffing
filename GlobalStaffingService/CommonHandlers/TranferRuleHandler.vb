@@ -156,6 +156,7 @@ Public Class TranferRuleHandler
                         params.Add(New SqlParameter("@confirmDate", Now))
                         params.Add(New SqlParameter("@createBy", DBNull.Value))
                         params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
+                        params.Add(New SqlParameter("@notes", "auto transfer rule: " & rule.id))
 
                         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray)
                         transactionID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0).Item("id"))
@@ -211,6 +212,7 @@ Public Class TranferRuleHandler
                 params.Add(New SqlParameter("@confirmDate", Now))
                 params.Add(New SqlParameter("@createBy", DBNull.Value))
                 params.Add(New SqlParameter("@transactionSpeeed", eTransferSpeed.Immediate))
+                params.Add(New SqlParameter("@notes", "auto transfer rule: " & rule.id))
 
                 Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", params.ToArray)
                 transactionID = GlobalStaffing.Common.ConvertInteger(DT.Rows(0).Item("id"))

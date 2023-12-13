@@ -22,6 +22,10 @@
     MoneyArrivedToBankWithdrawalExchange = 60
     ExchangeDoneOnBankWithdrawalExchange = 65
     WithdrawalToBankCreated = 70
+    Refunding = 72
+    AwaitingBankConfirmation = 75
+    AwaitingDefiConfirmation = 76
+    AwaitingFees = 76
     Complete = 90
     FinalSendingFromImmediate = 95
     Cancelled = 100

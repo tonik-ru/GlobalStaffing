@@ -40,6 +40,7 @@
     Public Property txIDBB As String
     Public Property confirmStatusBB As eTransactionStatus
     Public Property lastError As String
+    Public Property lastErrorSeverity As Integer
     Public Property detailError As String
     Public Property withdrawBankName As String
     Public Property exchangeData As String
@@ -72,6 +73,10 @@
 
     Public Sub New()
     End Sub
+
+    Public Shared InfoErrors As String() = {"waiting", "in-progress", "cancelled by"}
+    Public Shared WarnErrors As String() = {"not enough", "Preparing reserves", "Gas Price is", "Transfer amount exceeds"}
+
 
     Public Sub New(ActiveCustomer As Customer, R As DataRow, reqAcc As Account)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
@@ -121,6 +126,14 @@
         cancelBy = Common.ConvertInteger(R("cancelBy"))
         If Common.ConvertDate(R("lastErrorDate")) > Common.ConvertDate(R("confirmDate")) Then
             lastError = Left(R("lastError").ToString, 200)
+
+            If InfoErrors.FirstOrDefault(Function(x) InStr(lastError, x, CompareMethod.Text) > 0) IsNot Nothing Then
+                lastErrorSeverity = 1
+            ElseIf warnErrors.FirstOrDefault(Function(x) InStr(lastError, x, CompareMethod.Text) > 0) IsNot Nothing Then
+                lastErrorSeverity = 2
+            Else
+                lastErrorSeverity = 3
+            End If
         End If
         detailError = Left(R("detailError").ToString, 200)
         withdrawBankName = R("withdrawBankName").ToString
@@ -288,6 +301,9 @@
                 Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange, GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
                     processState = 90
                     processStateText = "Withdrawing to Bank"
+                Case ExchangeTaskState.AwaitingBankConfirmation, ExchangeTaskState.AwaitingDefiConfirmation, ExchangeTaskState.AwaitingFees
+                    processState = 92
+                    processStateText = "Confirming Transfer"
                 Case GlobalStaffingCrypto.ExchangeTaskState.Complete
                     processState = 95
                     processStateText = "Completing Transfer"

@@ -3915,6 +3915,8 @@ Public Class SessionBasket
                     output = New DataItem With {.ID = ID, .Value = "80", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Waiting to Withdraw to Bank")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange, GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
                     output = New DataItem With {.ID = ID, .Value = "90", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Withdrawing to Bank")}
+                Case ExchangeTaskState.AwaitingBankConfirmation, ExchangeTaskState.AwaitingDefiConfirmation, ExchangeTaskState.AwaitingFees
+                    output = New DataItem With {.ID = ID, .Value = "90", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Confirming Transfer")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.Complete
                     output = New DataItem With {.ID = ID, .Value = "95", .Value2 = LabelMgr.GetText(LabelMgr.eType.Label, "Completing Transfer")}
                 Case GlobalStaffingCrypto.ExchangeTaskState.FinalSendingFromImmediate

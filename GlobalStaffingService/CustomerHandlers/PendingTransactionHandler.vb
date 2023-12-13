@@ -310,7 +310,7 @@ Public Class PendingTransactionHandler
                                 End Try
                             End If
                         Else
-                            lastException = New Exception("UVE: Current Account Status is restricting transaction to complete")
+                            Await SaveErrorInTransaction(currentTransaction, "UVE: Current Account Status or other in-progress transactions is restricting transaction to complete")
                         End If
                     Next
                     currentTransaction = Nothing
@@ -329,27 +329,7 @@ Public Class PendingTransactionHandler
                 lastException = ex
             End Try
             If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
-                Dim pList As New List(Of SqlParameter)
-
-                If lastException.ToString.Contains("TES: Validation errors") Then 'crypto.exchange can throw validation error
-                    pList.Add(New SqlParameter("@exchangeTicketID", -2)) 'treat as cancel, because Exchange rejected to accept
-                    pList.Add(New SqlParameter("@lastError", lastException.Message))
-                ElseIf lastException.ToString.Contains("UVE:") Then
-                    pList.Add(New SqlParameter("@lastError", lastException.Message))
-                Else
-                    pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
-                End If
-
-                Try
-                    pList.Add(New SqlParameter("@id", currentTransaction.id))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(currentTransaction, pList).ConfigureAwait(False)
-                Catch ex As Exception
-                    If Not isDisposed Then
-                        Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
-                    End If
-                End Try
+                Await SaveLastError(currentTransaction, lastException)
             End If
         Finally
             SubTask.Exit()
@@ -577,7 +557,7 @@ Public Class PendingTransactionHandler
                                     End Try
                                 End If
                             Else
-                                lastException = New Exception("UVE: Current Account Status is restricting transaction to complete")
+                                Await SaveErrorInTransaction(currentTransaction, "UVE: Current Account Status or other in-progress transactions is restricting transaction to complete")
                             End If
                         Next
                         currentTransaction = Nothing
@@ -596,32 +576,38 @@ Public Class PendingTransactionHandler
                 lastException = ex
             End Try
             If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
-                Dim pList As New List(Of SqlParameter)
-
-                If lastException.ToString.Contains("TES: Validation errors") Then 'crypto.exchange can throw validation error
-                    pList.Add(New SqlParameter("@exchangeTicketID", -2)) 'treat as cancel, because Exchange rejected to accept
-                    pList.Add(New SqlParameter("@lastError", lastException.Message))
-                ElseIf lastException.ToString.Contains("UVE:") Then
-                    pList.Add(New SqlParameter("@lastError", lastException.Message))
-                Else
-                    pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
-                End If
-
-                Try
-                    pList.Add(New SqlParameter("@id", currentTransaction.id))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(currentTransaction, pList).ConfigureAwait(False)
-                Catch ex As Exception
-                    If Not isDisposed Then
-                        Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
-                    End If
-                End Try
+                Await SaveLastError(currentTransaction, lastException)
             End If
         Finally
             SubTask.Exit()
         End Try
 
+    End Function
+
+    Friend Async Function SaveLastError(currentTransaction As Transaction, lastException As Exception) As Task(Of Boolean)
+        Dim pList As New List(Of SqlParameter)
+
+        If lastException.ToString.Contains("TES: Validation errors") Then 'crypto.exchange can throw validation error
+            pList.Add(New SqlParameter("@exchangeTicketID", -2)) 'treat as cancel, because Exchange rejected to accept
+            pList.Add(New SqlParameter("@lastError", lastException.Message))
+        ElseIf lastException.ToString.Contains("UVE:") Then
+            pList.Add(New SqlParameter("@lastError", lastException.Message))
+        Else
+            pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
+        End If
+
+        Try
+            pList.Add(New SqlParameter("@id", currentTransaction.id))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(currentTransaction, pList).ConfigureAwait(False)
+        Catch ex As Exception
+            If Not isDisposed Then
+                Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
+            End If
+        End Try
+
+        Return True
     End Function
 
     Friend Async Function AllowProceed(T As Transaction, Optional DS As DataSet = Nothing, Optional CheckAutoPay As Boolean = True) As Task(Of Boolean)
@@ -4042,6 +4028,7 @@ Public Class PendingTransactionHandler
                             End If
                         End If
                         Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(String.IsNullOrEmpty(T.fromWalletBB) AndAlso T.type <> eTransactionType.Consolidation, EthReplenishment, ReserveReplenishment), fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), fromCoin, T.toAddress).ConfigureAwait(False)
+
                     End If
                 End If
                 If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
