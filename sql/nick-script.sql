@@ -199,7 +199,6 @@ begin
 		maxBalanceFiat money NULL,
 		transferAmountFiat money NULL,
 		fundAppGroupID int NULL,
-		fundProfileID int NULL,
 		invoiceLine nvarchar(200) NULL,
 		createDate datetime NULL,
 		createBy int NULL,
@@ -213,7 +212,6 @@ begin
 	CREATE NONCLUSTERED INDEX IX_customerTransferRuleGroupID ON dbo.customerTransferRule (appGroupID) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 	CREATE NONCLUSTERED INDEX IX_customerTransferRuleCustomerID ON dbo.customerTransferRule (customerID, deleteDate) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 	ALTER TABLE dbo.customerTransferRule ADD CONSTRAINT FK_customerTransferRule_customerAppGroup FOREIGN KEY (fundAppGroupID) REFERENCES dbo.customerAppGroup (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
-	ALTER TABLE dbo.customerTransferRule ADD CONSTRAINT FK_customerTransferRule_destinationProfile FOREIGN KEY (fundProfileID) REFERENCES dbo.destinationProfile (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 	ALTER TABLE dbo.customerTransferRule ADD CONSTRAINT FK_customerTransferRule_customer FOREIGN KEY (customerID) REFERENCES dbo.customer (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 	ALTER TABLE dbo.customerTransferRule ADD CONSTRAINT FK_customerTransferRule_customerAppGroup1 FOREIGN KEY (appGroupID) REFERENCES dbo.customerAppGroup (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 end
@@ -238,8 +236,6 @@ ALTER TABLE dbo.customerTransferRuleTarget ADD CONSTRAINT FK_customerTransferRul
 ALTER TABLE dbo.customerTransferRuleTarget ADD CONSTRAINT FK_customerTransferRuleTarget_destinationProfile FOREIGN KEY (profileID) REFERENCES dbo.destinationProfile (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 ALTER TABLE dbo.customerTransferRuleTarget ADD CONSTRAINT FK_customerTransferRuleTarget_customerAppGroup FOREIGN KEY (appGroupID ) REFERENCES dbo.customerAppGroup (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 
-insert into customerTransferRuleTarget (ruleID,profileID,appGroupID,percentage )
-select id,fundProfileID,fundAppGroupID,100  from customerTransferRule
 END
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerTransferRuleTarget') and name='deleteDate')
@@ -10829,7 +10825,7 @@ else
 begin
 	if @maxBalanceFiat is not null and @minBalanceFiat is not null and @transferAmountFiat is not null
 	begin
-		if @fundAppGroupID > 0 and isnull(@minBalanceFiat,0) > 0
+		if isnull(@fundAppGroupID,0) > 0 and isnull(@minBalanceFiat,0) > 0
 			set @typeID = 4 --maintain balance
 		else if (select count(*) from @t) > 1
 			set @typeID = 3 --autoForward split
@@ -10839,20 +10835,29 @@ begin
 			set @typeID = 1 --autoForward dust
 		else
 			THROW 50000,'UVE:Rule Type cannot be identified',1
-	end
 
-	update customerTransferRule set
-		typeID = isnull(@typeID,typeID), 
-		fundAppGroupID = isnull(@fundAppGroupID,fundAppGroupID),
-		invoiceLine = isnull(@invoiceLine,invoiceLine),
-		maxBalanceFiat = isnull(@maxBalanceFiat,maxBalanceFiat),
-		minBalanceFiat = isnull(@minBalanceFiat,minBalanceFiat),
-		transferAmountFiat = isnull(@transferAmountFiat,transferAmountFiat),
-		lastCheckDate = isnull(@lastCheckDate,lastCheckDate),
-		updateBy = isnull(@updateBy,updateBy),
-		updateDate = case when @updateBy is not null then getdate() else updateDate end
-	where id = @id
-	and (@versionStamp is null or @versionStamp = versionStamp)
+		update customerTransferRule set
+			typeID = isnull(@typeID,typeID), 
+			fundAppGroupID = isnull(@fundAppGroupID,fundAppGroupID),
+			invoiceLine = isnull(@invoiceLine,invoiceLine),
+			maxBalanceFiat = isnull(@maxBalanceFiat,maxBalanceFiat),
+			minBalanceFiat = isnull(@minBalanceFiat,minBalanceFiat),
+			transferAmountFiat = isnull(@transferAmountFiat,transferAmountFiat),
+			lastCheckDate = isnull(@lastCheckDate,lastCheckDate),
+			updateBy = isnull(@updateBy,updateBy),
+			updateDate = case when @updateBy is not null then getdate() else updateDate end
+		where id = @id
+		and (@versionStamp is null or @versionStamp = versionStamp)
+	end
+	else
+	begin
+		update customerTransferRule set
+			lastCheckDate = isnull(@lastCheckDate,lastCheckDate),
+			updateBy = isnull(@updateBy,updateBy),
+			updateDate = case when @updateBy is not null then getdate() else updateDate end
+		where id = @id
+		and (@versionStamp is null or @versionStamp = versionStamp)
+	end
 		
 	if @@ROWCOUNT = 0
 	begin

@@ -664,7 +664,7 @@ Public Class restAccounts
             params.Add(New SqlParameter("@minBalanceFiat", Rule.minBalanceFiat))
             params.Add(New SqlParameter("@maxBalanceFiat", Rule.maxBalanceFiat))
             params.Add(New SqlParameter("@transferAmountFiat", Rule.transferAmountFiat))
-            params.Add(New SqlParameter("@fundAppGroupID", Rule.fundAppGroupID))
+            If Rule.fundAppGroupID > 0 Then params.Add(New SqlParameter("@fundAppGroupID", Rule.fundAppGroupID))
             params.Add(New SqlParameter("@targets", jsonTargets))
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
         End If
