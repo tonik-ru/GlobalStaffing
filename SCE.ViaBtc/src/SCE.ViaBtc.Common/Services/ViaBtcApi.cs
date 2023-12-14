@@ -116,7 +116,7 @@ namespace SCE.ViaBtc.Common.Services
                 }
 
                 var viaBtc = new ViaBtcClient(user.ViaBtcTokenInfo.ViaBtcToken);
-                var emailService = new EmailService(_logger);
+                //var emailService = new EmailService(_logger);
                 var bbaClient = new BBAClient(setting.BBAGatewayUrl, user.BBASettings.BBAGatewayApiKey, user.BBASettings.BBAGatewaySecret);
 
                 _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] ViaBtc CreateSubAccount");
@@ -162,39 +162,39 @@ namespace SCE.ViaBtc.Common.Services
                     if (getUserInfo.Data.id != newAcc.Data.Id) throw new ServiceException($"Can't change userID on website! Please repeat [CreateSubAccount] later with userId: [{newAcc.Data.Id}]");
                 }
 
-                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] RequestEmailCode");
-                var requestCode = viaBtc.RequestEmailCode().GetAwaiter().GetResult();
-                CheckResponseError("RequestEmailCode", requestCode, user);
+                //_logger?.LogTrace($"[ViaBtcService][CreateSubAccount] RequestEmailCode");
+                //var requestCode = viaBtc.RequestEmailCode().GetAwaiter().GetResult();
+                //CheckResponseError("RequestEmailCode", requestCode, user);
 
-                // waiting for email
-                Thread.Sleep(30 * 1000);
-                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] GetEmailCode");
-                var emailCode = emailService.GetEmailCode(user.EmailConfig, DateTime.Today, DateTime.Now, user.CheckEmailsFrom);
-                if (!string.IsNullOrEmpty(emailCode))
-                {
-                    SetAllWithdrawAddresses(user, request);
+                //// waiting for email
+                //Thread.Sleep(30 * 1000);
+                //_logger?.LogTrace($"[ViaBtcService][CreateSubAccount] GetEmailCode");
+                //var emailCode = emailService.GetEmailCode(user.EmailConfig, DateTime.Today, DateTime.Now, user.CheckEmailsFrom);
+                //if (!string.IsNullOrEmpty(emailCode))
+                //{
+                SetAllWithdrawAddresses(user, request);
 
-                    try
-                    {
-                        var bbaResp = bbaClient.SaveNFT(request.NftId,
-                            user.BBASettings.HarvestDataAccessKey,
-                            user.BBASettings.HarvestDataType,
-                            newAcc.Data.Id.ToString(),
-                            request.MinimalPaymentAmount,
-                            request.SubAccountName,
-                            user.ApiKey)
-                            .GetAwaiter().GetResult();
-                    }
-                    catch (Exception e)
-                    {
-                        throw new ServiceException($"BBA Error! JSON:{e.Message}");
-                    }
-                }
-                else
+                try
                 {
-                    _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] email code not found");
-                    throw new ServiceException("Email Code not found!");
+                    var bbaResp = bbaClient.SaveNFT(request.NftId,
+                        user.BBASettings.HarvestDataAccessKey,
+                        user.BBASettings.HarvestDataType,
+                        newAcc.Data.Id.ToString(),
+                        request.MinimalPaymentAmount,
+                        request.SubAccountName,
+                        user.ApiKey)
+                        .GetAwaiter().GetResult();
                 }
+                catch (Exception e)
+                {
+                    throw new ServiceException($"BBA Error! JSON:{e.Message}");
+                }
+                //}
+                //else
+                //{
+                //    _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] email code not found");
+                //    throw new ServiceException("Email Code not found!");
+                //}
 
                 Thread.Sleep(30 * 1000);
                 _logger?.LogTrace($"[ViaBtcService][CreateSubAccount][CreateWatcher] UserId: {newAcc.Data.Id}");
@@ -268,7 +268,8 @@ namespace SCE.ViaBtc.Common.Services
                 _logger?.LogTrace($"[ViaBtcService][SetWithdrawAddress] {a.Coin} => {a.Address}");
                 var withdrawAddress = viaBtc.WithdrawAddress(new WithdrawAddressRequest
                 {
-                    withdraw_address = request.Wallet,
+                    coin = a.Coin,
+                    withdraw_address = a.Address,
                     email_captcha = emailCode,
                     verify_code = GuardService.ComputeCode(user.GuardSecretKey)
                 }).GetAwaiter().GetResult();
@@ -283,7 +284,7 @@ namespace SCE.ViaBtc.Common.Services
                     Thread.Sleep(45 * 1000);
             }
         }
-        
+
         public string UpdateToken(UpdateTokenRequest request)
         {
             ViaBtcUser user = null;
