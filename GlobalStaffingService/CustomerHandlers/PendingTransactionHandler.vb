@@ -629,7 +629,7 @@ Public Class PendingTransactionHandler
                 If DS Is Nothing Then
                     DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 6), New SqlParameter("@status", -1)}).ConfigureAwait(False)
                 End If
-                If DS.Tables(0).Select($"customerID={CustomerID} and type=6").Length > 0 Then
+                If DS.Tables(0).Select($"customerID={CustomerID} and type=6 and fromCoinCode='{T.fromCoinCode}' and fromNetwork='{T.fromNetwork}' and fromWallet='{T.fromAddress}'").Length > 0 Then
                     If Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso String.IsNullOrEmpty(x.bbAddress) = False) Is Nothing Then
                         output = False
                     End If
