@@ -434,6 +434,7 @@ export async function arrayBufferToBase64(buffer) {
 }
 
 export async function base64StringToArrayBuffer(base64) {
+	base64 = base64.replace(/-/g, '+').replace(/_/g, '/');
 	const binaryString = window.atob(base64);
 	const len = binaryString.length;
 	const bytes = new Uint8Array(len);
