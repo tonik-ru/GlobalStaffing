@@ -154,10 +154,11 @@
 						<div class="mb-4 ns">
 							<div class="d-flex flex-row gap-2 ai-c">
 								<span class="lh-1 t-6 d-flex flex-column">
-									Biometrics Login
-									<span class="t-4 fs85 lh-sm"> Biometrics </span>
+									Biometrics
+									<span class="t-4 fs85 lh-sm">Switch from two-factor authentication to biometric verification</span>
 								</span>
-								<ToggleSwitch className="ms-auto" disabledGrayscale={false} on:check={() => coreSettings.biometrics()} />
+								<ToggleSwitch className="ms-auto" disabledGrayscale={false} on:check={() => coreSettings.toggleBiometrics()} />
+								<Button text="Get Biometric" size="xs" onClick={() => coreSettings.checkBiometrics()} />
 							</div>
 						</div>
 					{/if}

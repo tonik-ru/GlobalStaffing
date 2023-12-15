@@ -34,25 +34,26 @@
 			<div></div>
 			<div></div>
 			<div></div>
+			<span>LOADING APPLICATION</span>
 		</div>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 
 	<style>
 		:root {
-			--loader-color: rgba(0, 0, 0, 0.2);
+			--loader-color: rgb(150, 150, 150);
 			--loader-bg: rgba(255, 255, 255, 0.7);
 			--loaderSpinnerC1: #000;
-			--loaderSpinnerC2: rgba(0, 0, 0, 0.2);
+			--loaderSpinnerC2: rgb(163, 163, 163);
 			--loader-primary: #e6e7e9;
 			--loader-secondary: #f5f6f7;
 		}
 
 		[data-theme='dark'] {
-			--loader-color: rgba(255, 255, 255, 0.3);
+			--loader-color: rgb(138, 138, 138);
 			--loader-bg: rgba(0, 0, 0, 0.692);
 			--loaderSpinnerC1: #fff;
-			--loaderSpinnerC2: rgba(255, 255, 255, 0.2);
+			--loaderSpinnerC2: rgb(138, 138, 138);
 			--loader-primary: #272633;
 			--loader-secondary: #373647;
 		}
@@ -84,6 +85,17 @@
 			border-radius: 50%;
 			background: var(--loader-color);
 			animation-timing-function: cubic-bezier(0, 1, 1, 0);
+		}
+		.lds-ellipsis > span {
+			font-size: 9px;
+			font-weight: 600;
+			white-space: nowrap;
+			font-family: 'Helvetica', sans-serif;
+			color: #787878;
+			letter-spacing: 0.4px;
+			position: absolute;
+			bottom: 0px;
+			left: calc(-50% + 23px);
 		}
 		.lds-ellipsis div:nth-child(1) {
 			left: 8px;

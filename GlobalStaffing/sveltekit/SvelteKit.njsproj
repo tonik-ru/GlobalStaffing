@@ -227,6 +227,7 @@
     <Folder Include="src\content\giftcards\" />
     <Folder Include="src\lib\css\" />
     <Folder Include="src\lib\" />
+    <Folder Include="src\lib\layouts\" />
     <Folder Include="src\lib\services\misc\window-stores\" />
     <Folder Include="src\lib\services\misc\window-stores\appearance\" />
     <Folder Include="src\lib\services\misc\window-stores\document\" />
@@ -1080,6 +1081,8 @@
     <Content Include="src\lib\css\webapp-tablet.css" />
     <Content Include="src\lib\css\webapp.css" />
     <Content Include="src\lib\css\webapp_low.css" />
+    <Content Include="src\lib\layouts\ContentFrame.svelte" />
+    <Content Include="src\lib\layouts\ContentFrameBorderless.svelte" />
     <Content Include="src\lib\services\misc\window-stores\appearance\index.js" />
     <Content Include="src\lib\services\misc\window-stores\appearance\_prefers-color-scheme.js" />
     <Content Include="src\lib\services\misc\window-stores\document\index.js" />

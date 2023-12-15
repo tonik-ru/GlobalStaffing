@@ -118,7 +118,7 @@ export class Transactions {
 			}
 		}
 
-		_ui.txtID = _ui.txtID !== '' ? _ui.txtID.replace(/\D/g, '') : '';
+		_ui.txtID = _ui.txtID !== '' ? _ui.txtID?.replace(/\D/g, '') : '';
 		multiUpdateStore.store = TransactionsInterface;
 		multiUpdateStore.set = [{ object: 'ui', value: _ui }];
 		multiUpdateStore.update();

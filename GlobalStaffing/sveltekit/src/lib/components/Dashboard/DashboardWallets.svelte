@@ -320,7 +320,7 @@
 														<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
 													</span>
 												{/if}
-												{#if a.transferRules?.length}
+												{#if a.transferRules?.length && !a.subAccounts?.length}
 													<span class="br-100 fs80 text-default t-6 lh-1 p-r" style="top:-2px">
 														<SvgIcon icon="forward" className="text-success me-1" size={12} />{$device.mobile ? '' : 'Auto Transfer'}
 													</span>
@@ -433,33 +433,17 @@
 																	<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 																</span>
 																<div class="d-flex flex-row ai-c gap-1">
-																	<span class="fs110 lh-1 t-6">{sub.displayNameDashboard}</span>
+																	<span class="fs110 lh-1 t-6">
+																		{sub.displayNameDashboard}
+																	</span>
 																	{#if $device.desktop}
 																		<SvgIcon icon="arrow-right" className="accNameArrow" size={11} />
 																	{/if}
 																</div>
 															</div>
 														</div>
-														<!-- {#if !sub.multiCoin}
-															<div class="col-4 mfs70">
-																{#if $AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode]}
-																	<div class="d-flex flex-row ai-c jc-s gap-1" data-tip="Pending Balance (Auto Withdrawal)">
-																		<SvgIcon icon="time-left" className="me-1" size={18} />
-																		<div class="d-flex flex-column">
-																			<span class="fs70 text-muted">Pending Balance</span>
-																			<span class="fs90 t-6 lh-1" style="margin-bottom: 1px;">
-																				{FormatString.Currency($AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode].pendingBalanceFiat)}
-																			</span>
-																			<span class="fs80 lh-1">
-																				{$AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode].pendingBalance}
-																				{sub.coins[0].coinCodeDisplay}
-																			</span>
-																		</div>
-																	</div>
-																{/if}
-															</div>
-														{/if} -->
-														<div class="col-{sub.multiCoin ? 7 : 7}">
+
+														<div class="col-{sub.multiCoin ? 7 : 7} ">
 															<div class="d-flex flex-row ai-stretch jc-e gap-2 gap-md-2">
 																<div class="d-flex flex-column ai-e jc-c">
 																	<span class="fs100 mfs80 t-6 lh-1" style="margin-bottom: 2px;">
@@ -472,10 +456,17 @@
 																					iconSize={11}
 																					size="sm"
 																				/> -->
+																				{#if sub.transferRules?.length}
+																					<span class="fs70 t-6" data-tip="Auto Transfer Enabled">
+																						<SvgIcon icon="forward" className="text-success" size={13} />
+																					</span>
+																				{/if}
 																				<span
 																					class="bg-default p-1 bg-default-text br-100 lh-1 fs70 px-2"
-																					data-tip="Pending Balance {FormatString.Currency($AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode].pendingBalanceFiat)}">Pending</span
+																					data-tip="Pending Balance {FormatString.Currency($AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode].pendingBalanceFiat)}"
 																				>
+																					Pending
+																				</span>
 																				<!-- <SvgIcon
 																					icon="time-left"
 																					className="text-success"

@@ -28,7 +28,7 @@
 @media (min-width: 992px) {
 	body {
 		overflow-y: scroll;
-		overflow-y: overlay;
+		/* overflow-y: overlay; */
 	}
 
 	body.noScroll {

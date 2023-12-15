@@ -421,6 +421,30 @@ function base64toBlob(base64Data: string, contentType: string) {
 	return blobi;
 }
 
+export async function arrayBufferToBase64(buffer) {
+	let binary = '';
+	let bytes = new Uint8Array(buffer);
+	let len = bytes.byteLength;
+
+	for (let i = 0; i < len; i++) {
+		binary += String.fromCharCode(bytes[i]);
+	}
+
+	return window.btoa(binary);
+}
+
+export async function base64StringToArrayBuffer(base64) {
+	const binaryString = window.atob(base64);
+	const len = binaryString.length;
+	const bytes = new Uint8Array(len);
+
+	for (let i = 0; i < len; i++) {
+		bytes[i] = binaryString.charCodeAt(i);
+	}
+
+	return bytes.buffer;
+}
+
 // $$ method checks if syntax is safe (not undefined and undefined of xx)
 // with this you can skip optional parameters checks in if statements, example:
 // instead of "if (obj && obj.data && obj.data.array)" you call "if ($$(()=>obj.data.array))"

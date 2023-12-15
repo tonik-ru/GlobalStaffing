@@ -2,64 +2,170 @@
 import { themeID, accountInformation, domains } from '$lib/services/utilities/stores';
 import fetch from '../utilities/fetch';
 import { get } from 'svelte/store';
+import { arrayBufferToBase64, base64StringToArrayBuffer } from '../utilities/general';
 
-export const createBiometric = async () => {
+type MakeCredentialOptionsInput = {
+	attType: 'none' | 'direct' | 'indirect';
+	authType: 'platform' | 'cross-platform';
+	userVerification: 'required' | 'preferred' | 'discouraged';
+};
+
+type CredentialOptions = {
+	rp: {
+		id: string;
+		name: string | null;
+	};
+	user: {
+		name: string;
+		id: string;
+		displayName: string;
+	};
+	challenge: string;
+	pubKeyCredParams: {
+		type: 'public-key';
+		alg: number;
+	}[];
+	timeout: number;
+	attestation: string;
+	authenticatorSelection: {
+		authenticatorAttachment: string;
+		requireResidentKey: boolean;
+		userVerification: string;
+	};
+	excludeCredentials: Array<any>; // Specify the type if known
+	extensions: AuthenticationExtensionsClientOutputs;
+	status: string;
+	errorMessage: string;
+};
+
+type PublicKeyCredentialResponse = {
+	id: string;
+	rawId: ArrayBuffer | string;
+	type: 'public-key';
+	authenticatorAttachment: 'platform' | 'cross-platform' | 'internal';
+	response: {
+		attestationObject: ArrayBuffer | string;
+		clientDataJSON: ArrayBuffer | string;
+		authenticatorData: ArrayBuffer | string;
+		signature: ArrayBuffer | string;
+		userHandle: ArrayBuffer | string;
+	};
+};
+
+type AuthenticationOptions = {
+	challenge: string;
+	timeout: number;
+	rpId: string;
+	allowCredentials: any[]; // Specify a more detailed type if you know the structure of credentials
+	userVerification: 'discouraged';
+	extensions: AuthenticationExtensionsClientOutputs;
+	status: 'ok';
+	errorMessage: string;
+};
+
+type MakeAssertionPayload = {
+	id: string; // byte[] in C# is base64 string in TypeScript
+	rawId: string; // byte[] in C# is base64 string in TypeScript
+	response: AssertionResponse;
+	type: PublicKeyCredentialType | null; // Assuming PublicKeyCredentialType is an enum or string type
+	extensions: AuthenticationExtensionsClientOutputs; // Define this type based on its structure
+};
+
+type AssertionResponse = {
+	authenticatorData: string; // byte[] in C# is base64 string in TypeScript
+	signature: string; // byte[] in C# is base64 string in TypeScript
+	clientDataJson: string; // byte[] in C# is base64 string in TypeScript
+	userHandle: string | null; // byte[] in C# is base64 string in TypeScript, can be null
+};
+
+export const makeCredentialOptions = async (MakeCredentialOptionsInput: MakeCredentialOptionsInput) => {
+	const response = await fetch.POSTJSON('makeCredentialOptions', MakeCredentialOptionsInput);
+	let mcoReturn = {} as CredentialOptions;
+	if (response.ok) {
+		const res = await response.json();
+		mcoReturn = res;
+	}
+	return mcoReturn;
+};
+
+export const makeCredential = async (mcOptions: PublicKeyCredentialResponse) => {
+	const deviceBiometricResponse = mcOptions as PublicKeyCredentialResponse;
+	deviceBiometricResponse.rawId = await arrayBufferToBase64(deviceBiometricResponse.rawId);
+	deviceBiometricResponse.response.attestationObject = await arrayBufferToBase64(mcOptions.response.attestationObject);
+	deviceBiometricResponse.response.clientDataJSON = await arrayBufferToBase64(mcOptions.response.clientDataJSON);
+
+	const response = await fetch.POSTJSON('makeCredential', deviceBiometricResponse);
+	let mcCredentials = {};
+	if (response.ok) {
+		const res = await response.json();
+		mcCredentials = res;
+	}
+	return mcCredentials;
+};
+
+export const makeAssertion = async (assertOptions: AuthenticationOptions, getBiometric: PublicKeyCredentialResponse) => {
+	const assertOptionsPayload = {} as MakeAssertionPayload;
+	assertOptionsPayload.id = getBiometric.id;
+	assertOptionsPayload.type = getBiometric.type;
+	assertOptionsPayload.rawId = await arrayBufferToBase64(getBiometric.rawId);
+	assertOptionsPayload.response = {} as AssertionResponse;
+	assertOptionsPayload.response.clientDataJson = await arrayBufferToBase64(getBiometric.response.clientDataJSON);
+	assertOptionsPayload.response.authenticatorData = await arrayBufferToBase64(getBiometric.response.authenticatorData);
+	assertOptionsPayload.response.signature = await arrayBufferToBase64(getBiometric.response.signature);
+	assertOptionsPayload.response.userHandle = await arrayBufferToBase64(getBiometric.response.userHandle);
+	// assertOptionsPayload.extensions = assertOptions.extensions;
+
+	const response = await fetch.POSTJSON('makeAssertion', assertOptionsPayload);
+	if (response.ok) {
+		const res = await response.json();
+	}
+};
+
+export const assertionOptions = async () => {
+	const response = await fetch.POSTJSON('assertionOptions');
+	let assertOptions = {} as AuthenticationOptions;
+	if (response.ok) {
+		const res = await response.json();
+		assertOptions = res;
+	}
+	return assertOptions;
+};
+
+export const createBiometric = async (mcCredentials: CredentialOptions) => {
 	if (typeof window === 'undefined') return;
-	const _domains = get(domains);
 	if (window.PublicKeyCredential) {
-		const _themeID = get(themeID);
-		const _accountInformation = get(accountInformation);
-		const activeTheme = _domains.find((i) => i.id === _themeID) ?? { id: 2, name: '', domain: '' };
-		const uid_buffer = new Int32Array([_accountInformation.uid]).buffer;
+		const uid_buffer = new Int32Array([mcCredentials.user.id as any]).buffer;
 
-		// Get the challenge from your server
-		const challengeString = await fetchChallengeFromServer();
-		if (challengeString === '') return;
-
-		// const domainSubset = activeTheme.domain.split('.').slice(-2).join('.');
-		const domainSubset = 'localhost';
-		debugger;
 		const options: CredentialCreationOptions = {
 			publicKey: {
-				rp: { id: domainSubset, name: activeTheme.name },
-				user: { id: uid_buffer, name: _accountInformation.emailAddress, displayName: _accountInformation.firstName },
-				challenge: Uint8Array.from(challengeString, (c) => c.charCodeAt(0)),
-				pubKeyCredParams: [{ type: 'public-key', alg: -7 }]
+				rp: { id: mcCredentials.rp.id, name: mcCredentials.user.name },
+				user: { id: uid_buffer, name: mcCredentials.user.name, displayName: mcCredentials.user.displayName },
+				challenge: await base64StringToArrayBuffer(mcCredentials.challenge),
+				pubKeyCredParams: mcCredentials.pubKeyCredParams
 			}
 		};
-
-		try {
-			const credential = await navigator.credentials.create(options);
-			debugger;
-			// Send this credential object back to your server for verification
-			const response = await sendCredentialToServer(credential);
-			if (response.ok) {
-				// Successfully authenticated with biometrics
-			} else {
-				// Handle failure
-			}
-		} catch (err) {
-			// Handle errors such as cancellation by the user
-			alert(err);
-			console.error(err);
-		}
+		const credential = (await navigator.credentials.create(options)) as PublicKeyCredentialResponse;
+		return credential;
 	} else {
+		return undefined;
 		// wah-wah, back to passwords for you
 	}
 };
 
-// Replace these functions with actual implementations to interact with your server
-async function fetchChallengeFromServer() {
-	let challenge = '';
-	const response = await fetch.GET('getUniqueID');
-	if (response.ok) {
-		challenge = await response.text();
+export const getBiometric = async (assertionOptions: AuthenticationOptions) => {
+	if (typeof window === 'undefined') return {} as PublicKeyCredentialResponse;
+	if (window.PublicKeyCredential) {
+		const options: CredentialRequestOptions = {
+			publicKey: {
+				challenge: await base64StringToArrayBuffer(assertionOptions.challenge),
+				allowCredentials: assertionOptions.allowCredentials,
+				userVerification: 'required'
+			}
+		};
+		const credential = (await navigator.credentials.get(options)) as PublicKeyCredentialResponse;
+		return credential;
+	} else {
+		return {} as PublicKeyCredentialResponse;
+		// wah-wah, back to passwords for you
 	}
-	return challenge;
-	// Fetch a challenge from your server
-}
-
-async function sendCredentialToServer(credential) {
-	return { ok: true };
-	// Send the credential to your server for verification
-}
+};

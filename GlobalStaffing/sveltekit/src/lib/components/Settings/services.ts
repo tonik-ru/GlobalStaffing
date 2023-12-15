@@ -8,7 +8,7 @@ import { RecurringModals } from '../modals/recurringModals';
 import { getSessionSettings } from '$lib/main-shared';
 import { Validate } from '$lib/services/utilities/validate';
 import { number } from '$lib/services/utilities/format';
-import { createBiometric } from '$lib/services/misc/biometrics';
+import { makeCredential, makeCredentialOptions, createBiometric, assertionOptions, makeAssertion, getBiometric } from '$lib/services/misc/biometrics';
 import { goto } from '$app/navigation';
 
 const updateStore = new UpdateStore();
@@ -647,8 +647,26 @@ export class UserSettings {
 		}
 	};
 
-	biometrics = async () => {
-		const initBiometric = await createBiometric();
+	toggleBiometrics = async () => {
+		if (typeof window === 'undefined') return;
+		if (window.PublicKeyCredential) {
+			const mcOptions = await makeCredentialOptions({ attType: 'direct', authType: 'platform', userVerification: 'required' });
+			const biometric = await createBiometric(mcOptions);
+			if (biometric && biometric.id) {
+				console.log(biometric);
+				const mcCredential = await makeCredential(biometric);
+				const assertOptions = await assertionOptions();
+			}
+		} else {
+			return undefined;
+		}
+	};
+
+	checkBiometrics = async () => {
+		const assertOptions = await assertionOptions();
+		const getBiometrics = await getBiometric(assertOptions);
+		console.log(getBiometrics);
+		await makeAssertion(assertOptions, getBiometrics);
 	};
 
 	changePassword = async (openModal = false) => {

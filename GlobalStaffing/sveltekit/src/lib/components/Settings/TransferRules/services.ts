@@ -161,18 +161,6 @@ export class TransferRules {
 
 		let distributions: { appGroupID?: number; profileID?: number; percentage: number }[] = [];
 
-		// let rule = {
-		// 	id: -1,
-		// 	typeID: _ui.mode,
-		// 	status: eStatus.NewAdded,
-		// 	Distributions: distributions,
-		// 	fundAppGroupID: undefined as number | undefined,
-		// 	appGroupID: undefined as number | undefined,
-		// 	minBalanceFiat: 0,
-		// 	maxBalanceFiat: 0,
-		// 	transferAmountFiat: 0
-		// };
-
 		let rule: UI & { status?: eStatus; appGroupID?: number; fundAppGroupID?: number } = _ui;
 
 		if (edit) {
@@ -420,13 +408,13 @@ export class TransferRules {
 
 		if (!saved) {
 			newInterface.ui = new UI();
-			newInterface.viewRules = [];
+			// newInterface.viewRules = [];
 			newInterface.ui.editRule = _TransferRulesInterface.ui.editRule;
 			newInterface.ui.viewRule = _TransferRulesInterface.ui.viewRule;
 			newInterface.ui.viewRules = _TransferRulesInterface.ui.viewRules;
 		} else {
 			newInterface.ui = new UI();
-			newInterface.viewRules = [];
+			// newInterface.viewRules = [];
 		}
 		await storeUpdate(TransferRulesInterface, newInterface, { replace: false });
 	};

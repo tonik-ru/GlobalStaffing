@@ -273,7 +273,9 @@
 						{#if account.typeAccount == 'debitcard'}
 							<Button text="Fund Card" size="sm" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => gotoAdvanced('/transfer')} />
 						{/if}
-						<Button text="Set Auto Transfer" icon="forward" size="sm" kind="default" className="round btn-w1" iconClass="text-success" onClick={() => _TransferRules.newTransferRule(account)} />
+						{#if !account.transferRules || !account.transferRules?.length}
+							<Button text="Set Auto Transfer" icon="forward" size="sm" kind="default" className="round btn-w1" iconClass="text-success" onClick={() => _TransferRules.newTransferRule(account)} />
+						{/if}
 					{/if}
 				</div>
 			</div>
@@ -309,7 +311,7 @@
 								</span>
 							{/if}
 						</div>
-						<Button text="Set Auto Transfer" icon="forward" size="sm" kind="default" className="round btn-w1" iconClass="text-success" onClick={() => _TransferRules.newTransferRule(account)} />
+						<!-- <Button text="Set Auto Transfer" icon="forward" size="sm" kind="default" className="round btn-w1" iconClass="text-success" onClick={() => _TransferRules.newTransferRule(account)} /> -->
 					</div>
 
 					<Grid kind="minimal" flex={true} className="mb-0" componentClass="tlf">

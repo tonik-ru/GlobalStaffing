@@ -659,7 +659,7 @@
 								in:animateContent|global
 								bind:offsetHeight={obContentHeight}
 							>
-								<div class="w100" data-routify-scroll="lock">
+								<div class="w100">
 									{#if text || html}
 										<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
 											{text}
@@ -672,8 +672,6 @@
 									{/if}
 									<slot />
 								</div>
-								<!-- <form class="w100" autocomplete="off" data-routify-scroll="lock"> -->
-								<!-- </form> -->
 							</div>
 						{/if}
 						<!-- OB FOOT -->
@@ -951,7 +949,7 @@
 		}
 
 		.OBContent {
-			padding: 0;
+			padding: 20px;
 			position: relative;
 		}
 		.OBoxWrapper.full,
