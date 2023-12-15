@@ -421,29 +421,70 @@ function base64toBlob(base64Data: string, contentType: string) {
 	return blobi;
 }
 
-export async function arrayBufferToBase64(buffer) {
-	let binary = '';
-	let bytes = new Uint8Array(buffer);
-	let len = bytes.byteLength;
-
-	for (let i = 0; i < len; i++) {
-		binary += String.fromCharCode(bytes[i]);
+export function arrayBufferToBase64(buffer) {
+	if (!buffer) return '';
+	// Array or ArrayBuffer to Uint8Array
+	if (Array.isArray(buffer)) {
+		buffer = Uint8Array.from(buffer);
 	}
 
-	return window.btoa(binary);
+	if (buffer instanceof ArrayBuffer) {
+		buffer = new Uint8Array(buffer);
+	}
+
+	// Uint8Array to base64
+	if (buffer instanceof Uint8Array) {
+		var str = '';
+		var len = buffer.byteLength;
+
+		for (var i = 0; i < len; i++) {
+			str += String.fromCharCode(buffer[i]);
+		}
+		buffer = window.btoa(str);
+	}
+
+	if (typeof buffer !== 'string') {
+		throw new Error('could not coerce to string');
+	}
+
+	// base64 to base64url
+	// NOTE: "=" at the end of challenge is optional, strip it off here
+	buffer = buffer.replace(/\+/g, '-').replace(/\//g, '_').replace(/=*$/g, '');
+
+	return buffer;
 }
 
-export async function base64StringToArrayBuffer(base64) {
-	base64 = base64.replace(/-/g, '+').replace(/_/g, '/');
-	const binaryString = window.atob(base64);
-	const len = binaryString.length;
-	const bytes = new Uint8Array(len);
+export function base64StringToArrayBuffer(base64) {
+	if (!base64) return new ArrayBuffer(0);
+	if (typeof base64 === 'string') {
+		// base64url to base64
+		base64 = base64.replace(/-/g, '+').replace(/_/g, '/');
 
-	for (let i = 0; i < len; i++) {
-		bytes[i] = binaryString.charCodeAt(i);
+		// base64 to Uint8Array
+		var str = window.atob(base64);
+		var bytes = new Uint8Array(str.length);
+		for (var i = 0; i < str.length; i++) {
+			bytes[i] = str.charCodeAt(i);
+		}
+		base64 = bytes;
 	}
 
-	return bytes.buffer;
+	// Array to Uint8Array
+	if (Array.isArray(base64)) {
+		base64 = new Uint8Array(base64);
+	}
+
+	// Uint8Array to ArrayBuffer
+	if (base64 instanceof Uint8Array) {
+		base64 = base64.buffer;
+	}
+
+	// error if none of the above worked
+	if (!(base64 instanceof ArrayBuffer)) {
+		throw new TypeError("could not coerce '" + name + "' to ArrayBuffer");
+	}
+
+	return base64;
 }
 
 // $$ method checks if syntax is safe (not undefined and undefined of xx)
