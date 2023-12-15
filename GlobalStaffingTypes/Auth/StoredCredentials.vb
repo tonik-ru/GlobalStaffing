@@ -4,7 +4,7 @@
         Public Property UserId As Integer
         Public Property PublicKey As String
         Public Property UserHandle As String
-        Public Property SignatureCounter As UInteger
+        Public Property SignatureCounter As Integer
         Public Property CredType As String
         Public Property RegDate As DateTime
         Public Property AaGuid As Guid
