@@ -4018,17 +4018,24 @@ Public Class PendingTransactionHandler
                     ElseIf result.ResumeWaitFor = 0 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
                         pList.Add(New SqlParameter("@exchangePauseReason", 0))
                     End If
-                    If T.toAddress.StartsWith("DebitCard:") AndAlso result.LastError = "Not enough gas" Then
+                    'If T.toAddress.StartsWith("DebitCard:") AndAlso result.LastError = "Not enough gas" Then
+                    If result.LastError = "Not enough gas" AndAlso fromCoin.Network.ToLower = "eth" Then
                         Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", T.fromAmount, 0)
                         Dim fromAddress As String = T.fromAddress
-                        If Not String.IsNullOrEmpty(T.fromWalletBB) Then
+                        Dim replCfg = EthReplenishment
+                        If T.exchangeProviderType = eExchangeProviderType.Defi OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzCard Then
+                            fromAddress = info.wallet.address
+                            replCfg = IntermediateReplenishment
+                        ElseIf Not String.IsNullOrEmpty(T.fromWalletBB) Then
                             Dim list = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
                             If list.Count = 1 Then
                                 fromAddress = list.First.fromWallet
+                                replCfg = ReserveReplenishment
                             End If
                         End If
-                        Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(String.IsNullOrEmpty(T.fromWalletBB) AndAlso T.type <> eTransactionType.Consolidation, EthReplenishment, ReserveReplenishment), fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), fromCoin, T.toAddress).ConfigureAwait(False)
-
+                        If T.Details.FirstOrDefault(Function(x) x.toWallet.ToLower = fromAddress.ToLower AndAlso x.isGas = 1 AndAlso x.Status.HasValue = False) Is Nothing Then
+                            Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(T.type <> eTransactionType.Consolidation, replCfg, ReserveReplenishment), fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), fromCoin, T.toAddress).ConfigureAwait(False)
+                        End If
                     End If
                 End If
                 If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
