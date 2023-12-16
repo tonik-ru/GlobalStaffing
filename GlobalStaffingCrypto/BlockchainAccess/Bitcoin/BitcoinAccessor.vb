@@ -222,7 +222,6 @@ Namespace BlockchainAccess.Bitcoin
         End Function
 
         Public Async Function PrepareSend2Async(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, feeRate As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing, Optional fee As HexBigInteger = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent)
-            If coin.CoinCode.ToLower <> "btc" Then Return Nothing
             Dim key As New BitcoinSecret(privateKey, Network)
             Dim listCoins = (Await GetUtxoList(key.GetAddress(ScriptPubKeyType.Legacy).ToString, 0, feeRate, True).ConfigureAwait(False)).ToList
             'Dim tempAmount As Decimal = amount
