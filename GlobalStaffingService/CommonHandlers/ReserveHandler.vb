@@ -443,6 +443,7 @@ Public Class ReserveHandler
     Private Function GetPoolWallets(pool As ReservePool, coinCode As String, network As String) As List(Of ReserveWallet)
         Dim ruleWallets = pool.Wallets.Where(Function(x) Not String.IsNullOrEmpty(x.coinCode)) _
             .Where(Function(x) x.coinCode.Trim().ToLower() = coinCode.Trim().ToLower() AndAlso x.network.Trim().ToLower() = network.Trim().ToLower()) _
+            .Where(Function(x) x.DeFi = False) _
             .ToList()
         Return ruleWallets
     End Function
