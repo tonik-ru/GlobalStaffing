@@ -432,7 +432,7 @@ Public Class ReservePoolMgr
             mintedAmountCoin = Math.Max(0D, mintedAmount.BalanceRest)
         End If
 
-        Dim poolWallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower())
+        Dim poolWallets = pool.Wallets.Where(Function(x) x.DeFi = False AndAlso x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower())
         Dim totalAvailableAmount = poolWallets.Select(Function(x) x.Balance).DefaultIfEmpty().Sum() - mintedAmountCoin
         Dim maxAvailable = poolWallets.Select(Function(x) If(coinSpendsAll AndAlso x.PendingBalance > 0, 0, x.Balance)).DefaultIfEmpty().Max()
         Dim biggestWallet = poolWallets.FirstOrDefault(Function(x) x.Balance = maxAvailable)
@@ -499,6 +499,7 @@ Public Class ReservePoolMgr
             'if we have some reserve for this tx, check only this wallet
             'this should be consolidation wallet, but lets make this more generic
             Dim w = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()) _
+                .Where(Function(x) x.DeFi = False) _
                 .Where(Function(x) walletReserve Is Nothing OrElse x.ID = walletReserve.WalletId) _
                 .Where(Function(x) If(coinSpendsAll AndAlso x.PendingBalance > 0, 0, x.Balance) - getReserve(x.ID) >= amount) _
                 .OrderByDescending(Function(x) x.Preferred) _
@@ -571,6 +572,7 @@ Public Class ReservePoolMgr
             'if we have some reserve for this tx, check only this wallet
             'this should be consolidation wallet, but lets make this more generic
             Dim w = pool.Wallets.Where(Function(x) x.coinCode.ToLower() = coin.CoinCode.ToLower() AndAlso x.network.ToLower() = coin.Network.ToLower()) _
+                .Where(Function(x) x.DeFi = False) _
                 .Where(Function(x) walletReserve Is Nothing OrElse x.ID = walletReserve.WalletId) _
                 .Where(Function(x) If(coinSpendsAll AndAlso x.PendingBalance > 0, 0, x.Balance) - getReserve(x.ID) >= amount) _
                 .OrderBy(Function(x) If(x.address.ToLower = T.fromAddress, 0, 1)) _
@@ -1045,6 +1047,16 @@ Public Class ReservePoolMgr
     Public Shared Async Function IsPreferredReserveWalletAddress(address As String) As Task(Of Boolean)
         Dim wallets = Await GetPreferredWallets().ConfigureAwait(False)
         Return wallets.Any(Function(x) String.Compare(x.address, address, True) = 0)
+    End Function
+
+    Public Shared Async Function GetPreferredPoolWallet(poolId As Integer, coinCode As String, network As String) As Task(Of ReserveWallet)
+        Dim allWallets = Await GetPreferredWallets().ConfigureAwait(False)
+        Dim poolWallets = allWallets.Where(Function(x) x.reserveID = poolId AndAlso x.coinCode = coinCode AndAlso x.network = network).ToList()
+        Dim idx = rnd.Next(poolWallets.Count)
+        Dim consolidationWallet = poolWallets _
+            .Skip(idx) _
+            .FirstOrDefault()
+        Return consolidationWallet
     End Function
 
     Private Shared Async Function GetPreferredWallets() As Task(Of List(Of ReserveWallet))
