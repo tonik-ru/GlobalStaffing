@@ -2091,6 +2091,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@type", If(req.type > 0, req.type, -1)))
             If req.walletAddress.ToLower <> "all" Then
                 params.Add(New SqlParameter("@walletAddress", req.walletAddress))
+                If req.coinCode <> "" Then params.Add(New SqlParameter("@coinCode", req.coinCode))
             End If
             If req.multiCoin Then params.Add(New SqlParameter("@multiCoin", 1))
             If req.fromDate > DateTime.MinValue Then params.Add(New SqlParameter("@fromDt", req.fromDate))
@@ -2113,7 +2114,10 @@ Public Class restTransactions
         If req.accountID > 0 Then
             reqAcc = ActiveCustomer.Accounts.FindAccount(req.accountID)
         Else
-            reqAcc = ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Equals(x.Address, req.walletAddress, StringComparison.CurrentCultureIgnoreCase) AndAlso x.multiCoin = False)
+            If String.IsNullOrEmpty(req.walletAddress) Then req.walletAddress = ""
+            If String.IsNullOrEmpty(req.coinCode) Then req.coinCode = ""
+
+            reqAcc = ActiveCustomer.Accounts.FindAccount(req.walletAddress, req.coinCode) ' .FirstOrDefault(Function(x) String.Equals(x.Address, req.walletAddress, StringComparison.CurrentCultureIgnoreCase) AndAlso x.multiCoin = False)
         End If
 
         output.transactions = DS.Tables(0).Select("", "sortOrder desc").Where(Function(r)

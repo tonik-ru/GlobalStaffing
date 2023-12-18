@@ -537,16 +537,27 @@ Public Module extListOfAccount
 
     <Extension()>
     Public Function FindAccount(L As List(Of Account), address As String, coinCode As String) As Account
-        Dim A = L.FirstOrDefault(Function(x) (x.Address.ToLower = address.ToLower AndAlso x.CoinCode.ToLower = coinCode.ToLower) OrElse (x.subAccounts IsNot Nothing AndAlso x.subAccounts.Any(Function(z) z.Address.ToLower = address.ToLower AndAlso z.CoinCode.ToLower = coinCode.ToLower)))
-        If A IsNot Nothing AndAlso A.Address.ToLower <> address.ToLower AndAlso A.CoinCode.ToLower <> coinCode.ToLower AndAlso A.subAccounts?.Count > 0 Then
-            Return A.subAccounts.FirstOrDefault(Function(x) x.Address.ToLower = address.ToLower)
-        Else
-            If A Is Nothing Then
-                Return L.FirstOrDefault(Function(x) x.Address.ToLower = address.ToLower) 'try without coincode
+        If String.IsNullOrEmpty(coinCode) Then
+            Dim A = L.FirstOrDefault(Function(x) x.Address.ToLower = address.ToLower OrElse (x.subAccounts IsNot Nothing AndAlso x.subAccounts.Any(Function(z) z.Address.ToLower = address.ToLower)))
+            If A IsNot Nothing AndAlso A.Address.ToLower <> address.ToLower AndAlso A.subAccounts?.Count > 0 Then
+                Return A.subAccounts.FirstOrDefault(Function(x) x.Address.ToLower = address.ToLower)
             Else
                 Return A
             End If
+
+        Else
+            Dim A = L.FirstOrDefault(Function(x) (x.Address.ToLower = address.ToLower AndAlso x.CoinCode.ToLower = coinCode.ToLower) OrElse (x.subAccounts IsNot Nothing AndAlso x.subAccounts.Any(Function(z) z.Address.ToLower = address.ToLower AndAlso z.CoinCode.ToLower = coinCode.ToLower)))
+            If A IsNot Nothing AndAlso A.Address.ToLower <> address.ToLower AndAlso A.CoinCode.ToLower <> coinCode.ToLower AndAlso A.subAccounts?.Count > 0 Then
+                Return A.subAccounts.FirstOrDefault(Function(x) x.Address.ToLower = address.ToLower)
+            Else
+                If A Is Nothing Then
+                    Return L.FirstOrDefault(Function(x) x.Address.ToLower = address.ToLower) 'try without coincode
+                Else
+                    Return A
+                End If
+            End If
         End If
+
     End Function
 
     <Extension()>

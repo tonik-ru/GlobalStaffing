@@ -541,7 +541,9 @@ Public Class PendingTransactionHandler
                             currentTransaction = T
                             If T.fromAmount = -100 Then
                                 Dim existTheSameFromWalletT As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", -1), New SqlParameter("@walletAddress", T.fromAddress)}).ConfigureAwait(False)
-                                If existTheSameFromWalletT.Tables(0).Select($"id < {T.id} and fromCoinCode='{T.fromCoinCode}' and fromNetwork = '{T.fromNetwork}'").Length > 0 Then
+                                Dim rows = existTheSameFromWalletT.Tables(0).Select($"id < {T.id} And fromCoinCode='{T.fromCoinCode}' and fromNetwork = '{T.fromNetwork}' and confirmStatus <> 8")
+                                If rows.Length > 0 Then
+                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(CustomerID, T.id, 0, $"Waiting in queue for transaction {rows(0)("id")}").ConfigureAwait(False)
                                     Continue For
                                 End If
                             End If
