@@ -21,13 +21,17 @@ ALTER TABLE [dbo].[userCredential] ADD  CONSTRAINT [DF_userCredential_signatureC
 END 
 
 GO
+
+ALTER TABLE dbo.userCredential ALTER COLUMN publicKey NVARCHAR(512) NULL
+GO
+
 CREATE OR ALTER PROCEDURE [dbo].[spAddUserCredentials]
 	@id  NVARCHAR(128),
 	@userId INT,
 	@userHandle NVARCHAR(128),
 	@rawDescriptor NVARCHAR(512),
 	@signatureCounter INT,
-	@publicKey NVARCHAR(64),
+	@publicKey NVARCHAR(512),
 	@credType NVARCHAR(64),
 	@aaGuid NVARCHAR(64)
 AS

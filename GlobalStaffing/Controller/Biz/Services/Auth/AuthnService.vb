@@ -21,7 +21,7 @@ Namespace Biz.Services.Auth
             DB.ExecuteNonQuery(CN, "spAddUserCredentials", pl)
         End Sub
 
-        Friend Sub UpdateCounter(credentialId() As Byte, counter As UInteger)
+        Friend Sub UpdateCounter(credentialId() As Byte, counter As Integer)
             Dim pl = ParametersList.Create("id", credentialId) _
                 .Add("signatureCounter", counter)
             DB.ExecuteNonQuery(CN, "spUpdateUserCredentialsCounter", pl)

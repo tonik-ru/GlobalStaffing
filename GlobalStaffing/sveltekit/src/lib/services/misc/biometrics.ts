@@ -7,7 +7,7 @@ import type { as } from '../../../../build/_app/immutable/chunks/scheduler.451fa
 
 type MakeCredentialOptionsInput = {
 	attType: 'none' | 'direct' | 'indirect';
-	authType: 'platform' | 'cross-platform';
+	authType: '' | 'platform' | 'cross-platform';
 	userVerification: 'required' | 'preferred' | 'discouraged';
 };
 
@@ -112,7 +112,7 @@ export const makeAssertion = async (assertOptions: AuthenticationOptions, getBio
 	assertOptionsPayload.id = getBiometric.id;
 	assertOptionsPayload.rawId = arrayBufferToBase64(new Uint8Array(getBiometric.rawId as ArrayBuffer));
 	assertOptionsPayload.type = getBiometric.type;
-	assertOptionsPayload.extensions = assertOptions.extensions;
+	assertOptionsPayload.extensions = getBiometric.getClientExtensionResults();
 	assertOptionsPayload.response = {} as AssertionResponse;
 	assertOptionsPayload.response.clientDataJson = arrayBufferToBase64(new Uint8Array(getBiometric.response.clientDataJSON as ArrayBuffer));
 	assertOptionsPayload.response.authenticatorData = arrayBufferToBase64(new Uint8Array(getBiometric.response.authenticatorData as ArrayBuffer));
@@ -138,17 +138,28 @@ export const assertionOptions = async () => {
 export const createBiometric = async (mcCredentials: CredentialOptions) => {
 	if (typeof window === 'undefined') return;
 	if (window.PublicKeyCredential) {
-		const uid_buffer = new Int32Array([mcCredentials.user.id as any]).buffer;
+		//const uid_buffer = new Int32Array([mcCredentials.user.id as any]).buffer;
 
-		const options: CredentialCreationOptions = {
-			publicKey: {
-				rp: { id: mcCredentials.rp.id, name: mcCredentials.user.name },
-				user: { id: uid_buffer, name: mcCredentials.user.name, displayName: mcCredentials.user.displayName },
-				challenge: base64StringToArrayBuffer(mcCredentials.challenge),
-				pubKeyCredParams: mcCredentials.pubKeyCredParams
-			}
-		};
-		const credential = (await navigator.credentials.create(options)) as PublicKeyCredentialResponse;
+		// const options: CredentialCreationOptions = {
+		// 	publicKey: {
+		// 		rp: { id: mcCredentials.rp.id, name: mcCredentials.user.name },
+		// 		user: { id: base64StringToArrayBuffer(mcCredentials.user.id), name: mcCredentials.user.name, displayName: mcCredentials.user.displayName },
+		// 		challenge: base64StringToArrayBuffer(mcCredentials.challenge),
+		// 		pubKeyCredParams: mcCredentials.pubKeyCredParams
+		// 	}
+		// };
+		let creds = mcCredentials as any;
+		creds.authenticatorSelection.authenticatorAttachment = undefined;
+		creds.challenge = base64StringToArrayBuffer(mcCredentials.challenge);
+		creds.user.id = base64StringToArrayBuffer(mcCredentials.user.id);
+		creds.excludeCredentials = mcCredentials.excludeCredentials.map((c) => {
+			c.id = base64StringToArrayBuffer(c.id);
+			return c;
+		});
+
+		const credential = (await navigator.credentials.create({
+            publicKey: creds
+        })) as PublicKeyCredentialResponse;
 		return credential;
 	} else {
 		return undefined;

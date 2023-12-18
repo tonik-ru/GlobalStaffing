@@ -481,7 +481,7 @@ export function base64StringToArrayBuffer(base64) {
 
 	// error if none of the above worked
 	if (!(base64 instanceof ArrayBuffer)) {
-		throw new TypeError("could not coerce '" + name + "' to ArrayBuffer");
+		throw new TypeError("could not coerce to ArrayBuffer");
 	}
 
 	return base64;
