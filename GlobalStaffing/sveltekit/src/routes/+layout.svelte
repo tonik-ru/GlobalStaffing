@@ -38,7 +38,7 @@
 		bodyTag = document.body,
 		themeSettings: Theme,
 		deviceName = 'd',
-		webName = 'BBA Technology';
+		webName = '';
 
 	const appHTMLLoader = document.getElementById('lds-ellipsis');
 	appHTMLLoader?.remove();
