@@ -18,10 +18,10 @@ type CredentialOptions = {
 	};
 	user: {
 		name: string;
-		id: string;
+		id: string | ArrayBuffer;
 		displayName: string;
 	};
-	challenge: string;
+	challenge: string | ArrayBuffer;
 	pubKeyCredParams: {
 		type: 'public-key';
 		alg: number;
@@ -29,7 +29,7 @@ type CredentialOptions = {
 	timeout: number;
 	attestation: string;
 	authenticatorSelection: {
-		authenticatorAttachment: string;
+		authenticatorAttachment: string | undefined;
 		requireResidentKey: boolean;
 		userVerification: string;
 	};
@@ -51,6 +51,7 @@ type PublicKeyCredentialResponse = {
 		signature: ArrayBuffer | string;
 		userHandle: ArrayBuffer | string;
 	};
+	getClientExtensionResults(): AuthenticationExtensionsClientOutputs;
 };
 
 type AuthenticationOptions = {
@@ -118,7 +119,6 @@ export const makeAssertion = async (assertOptions: AuthenticationOptions, getBio
 	assertOptionsPayload.response.authenticatorData = arrayBufferToBase64(new Uint8Array(getBiometric.response.authenticatorData as ArrayBuffer));
 	assertOptionsPayload.response.signature = arrayBufferToBase64(new Uint8Array(getBiometric.response.signature as ArrayBuffer));
 	assertOptionsPayload.response.userHandle = arrayBufferToBase64(new Uint8Array(getBiometric.response.userHandle as ArrayBuffer));
-	debugger;
 	const response = await fetch.POSTJSON('makeAssertion', assertOptionsPayload);
 	if (response.ok) {
 		const res = await response.json();
@@ -138,17 +138,8 @@ export const assertionOptions = async () => {
 export const createBiometric = async (mcCredentials: CredentialOptions) => {
 	if (typeof window === 'undefined') return;
 	if (window.PublicKeyCredential) {
-		//const uid_buffer = new Int32Array([mcCredentials.user.id as any]).buffer;
-
-		// const options: CredentialCreationOptions = {
-		// 	publicKey: {
-		// 		rp: { id: mcCredentials.rp.id, name: mcCredentials.user.name },
-		// 		user: { id: base64StringToArrayBuffer(mcCredentials.user.id), name: mcCredentials.user.name, displayName: mcCredentials.user.displayName },
-		// 		challenge: base64StringToArrayBuffer(mcCredentials.challenge),
-		// 		pubKeyCredParams: mcCredentials.pubKeyCredParams
-		// 	}
-		// };
-		let creds = mcCredentials as any;
+		let creds: PublicKeyCredentialCreationOptions = mcCredentials as PublicKeyCredentialCreationOptions;
+		if (!creds.authenticatorSelection) creds.authenticatorSelection = {} as AuthenticatorSelectionCriteria;
 		creds.authenticatorSelection.authenticatorAttachment = undefined;
 		creds.challenge = base64StringToArrayBuffer(mcCredentials.challenge);
 		creds.user.id = base64StringToArrayBuffer(mcCredentials.user.id);
@@ -156,14 +147,12 @@ export const createBiometric = async (mcCredentials: CredentialOptions) => {
 			c.id = base64StringToArrayBuffer(c.id);
 			return c;
 		});
-
 		const credential = (await navigator.credentials.create({
-            publicKey: creds
-        })) as PublicKeyCredentialResponse;
+			publicKey: creds
+		})) as PublicKeyCredentialResponse;
 		return credential;
 	} else {
-		return undefined;
-		// wah-wah, back to passwords for you
+		return undefined; // no password possible
 	}
 };
 

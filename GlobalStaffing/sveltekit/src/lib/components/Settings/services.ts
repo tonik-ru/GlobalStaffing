@@ -655,7 +655,6 @@ export class UserSettings {
 			if (biometric && biometric.id) {
 				console.log(biometric);
 				const mcCredential = await makeCredential(biometric);
-				// const assertOptions = await assertionOptions();
 			}
 		} else {
 			return undefined;
