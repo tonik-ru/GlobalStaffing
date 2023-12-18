@@ -297,9 +297,15 @@ Public Class PendingTransactionHandler
                             If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
                                 Try
                                     ' check if we have any other transactions besides dust on this wallet
-                                    If T.fromAmount = -100 AndAlso DS.Tables(0).Select($"fromWallet='{T.fromAddress}' and id < {T.id} and fromCoinCode='{T.fromCoinCode}' and fromNetwork = '{T.fromNetwork}'").Length > 0 Then
-                                        Continue For
+                                    If T.fromAmount = -100 Then
+                                        Dim existTheSameFromWalletT As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", -1), New SqlParameter("@walletAddress", T.fromAddress)}).ConfigureAwait(False)
+                                        Dim rows2 = existTheSameFromWalletT.Tables(0).Select($"fromWallet='{T.fromAddress}' and id < {T.id} and fromCoinCode='{T.fromCoinCode}' and fromNetwork = '{T.fromNetwork}' and confirmStatus <> 8")
+                                        If rows2.Length > 0 Then
+                                            Await SaveErrorInTransaction(currentTransaction, $"Waiting in queue for transaction {Rows(0)("id")}")
+                                            Continue For
+                                        End If
                                     End If
+
                                     Dim result = Await ProcessStep1(T).ConfigureAwait(False)
                                     If T.confirmStatus = eTransactionStatus.Pending Then
                                         MarkTransactionForQueue(currentTransaction)
@@ -541,9 +547,9 @@ Public Class PendingTransactionHandler
                             currentTransaction = T
                             If T.fromAmount = -100 Then
                                 Dim existTheSameFromWalletT As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", -1), New SqlParameter("@walletAddress", T.fromAddress)}).ConfigureAwait(False)
-                                Dim rows = existTheSameFromWalletT.Tables(0).Select($"id < {T.id} And fromCoinCode='{T.fromCoinCode}' and fromNetwork = '{T.fromNetwork}' and confirmStatus <> 8")
-                                If rows.Length > 0 Then
-                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(CustomerID, T.id, 0, $"Waiting in queue for transaction {rows(0)("id")}").ConfigureAwait(False)
+                                Dim rows2 = existTheSameFromWalletT.Tables(0).Select($"id < {T.id} And fromCoinCode='{T.fromCoinCode}' and fromNetwork = '{T.fromNetwork}' and confirmStatus <> 8")
+                                If rows2.Length > 0 Then
+                                    Await SaveErrorInTransaction(currentTransaction, $"Waiting in queue for transaction {rows2(0)("id")}")
                                     Continue For
                                 End If
                             End If
