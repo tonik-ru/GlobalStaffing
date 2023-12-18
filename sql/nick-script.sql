@@ -107,6 +107,56 @@ if NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('archiveT
 	)
 GO
 
+IF NOT EXISTS (SELECT * FROM sys.tables t WHERE t.name='finalizationTransactions')
+BEGIN
+	ALTER TABLE dbo.customerReserveWallet ALTER COLUMN address NVARCHAR(100) NULL
+	ALTER TABLE dbo.transactions ALTER COLUMN fromWallet NVARCHAR(100) NULL
+	ALTER TABLE dbo.transferEvents ALTER COLUMN fromAddress NVARCHAR(100) NULL
+
+CREATE TABLE [dbo].[finalizationTransactions](
+	[id] [INT] IDENTITY(1,1) NOT NULL,
+	[parentTransactionId] [INT] NOT NULL,
+	[status] [TINYINT] NOT NULL,
+	[txId] [NVARCHAR](128) NOT NULL,
+	[coinCode] [NVARCHAR](10) NOT NULL,
+	[network] [NVARCHAR](20) NOT NULL,
+	[finalizationTxId] [NVARCHAR](128) NULL,
+	[finalizationRawTx] [NVARCHAR](1024) NULL,
+	[createDate] [DATETIME] NOT NULL,
+	[updateDate] [DATETIME] NULL,
+ CONSTRAINT [PK_finalizationTransactions] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[finalizationTransactions] ADD  CONSTRAINT [DF_finalizationTransactions_status]  DEFAULT ((0)) FOR [status]
+
+END
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.tables t WHERE t.name='userCredential')
+begin
+CREATE TABLE [dbo].[userCredential](
+	[id] [NVARCHAR](128) NOT NULL,
+	[userId] [INT] NOT NULL,
+	[userHandle] [NVARCHAR](128) NOT NULL,
+	[rawDescriptor] [NVARCHAR](512) NOT NULL,
+	[signatureCounter] [INT] NOT NULL,
+	[publicKey] [NVARCHAR](512) NULL,
+	[credType] [NVARCHAR](64) NULL,
+	[regDate] [DATETIME] NOT NULL,
+	[aaGuid] [NVARCHAR](64) NULL,
+ CONSTRAINT [PK_userCredentials] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+
+ALTER TABLE [dbo].[userCredential] ADD  CONSTRAINT [DF_userCredential_signatureCounter]  DEFAULT ((0)) FOR [signatureCounter]
+END 
+GO
+
 IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftPendingBalance'))
 begin
 	CREATE TABLE dbo.customerNftPendingBalance
@@ -3721,7 +3771,7 @@ ALTER proc [dbo].[spSaveTransaction]
 @scheduleID int = null,
 @parentTransactionID int = null,
 @destinationProfileID int = null,
-@fromWallet nvarchar(50) = null,
+@fromWallet nvarchar(100) = null,
 @toWallet nvarchar(600) = null,
 @fromCoinCode nvarchar(20) = null,
 @toCoinCode nvarchar(20) = null,
@@ -5996,8 +6046,8 @@ GO
 ALTER proc [dbo].[spInsertIncomingTransaction]
 	@id int,
 	@customerID int,
-	@fromWallet nvarchar(50)=null,
-	@toWallet nvarchar(50)=null,
+	@fromWallet nvarchar(100)=null,
+	@toWallet nvarchar(100)=null,
 	@coinCode nvarchar(20),
 	@network nvarchar(10),
 	@amount decimal(38,18),
@@ -11872,8 +11922,8 @@ ALTER proc [dbo].[spSaveTransactionDetail]
 @investID int = NULL,
 @txID nvarchar(300) = NULL,
 @rawTx nvarchar(max) = NULL,
-@fromWallet nvarchar(50) = NULL,
-@toWallet nvarchar(50) = NULL,
+@fromWallet nvarchar(100) = NULL,
+@toWallet nvarchar(100) = NULL,
 @fromCoinCode nvarchar(20) = NULL,
 @fromAmount decimal(38,0) = NULL,
 @gasLimit decimal(38, 0) = NULL,
@@ -12664,4 +12714,175 @@ group by a.id
 	,tr.rightSignatureAPI 
 	,tr.url 
 	,tr.signerName
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[spFindFinalizationTransactions]
+	@pendingOnly BIT = NULL,
+	@parentTransactionId INT = NULL
+AS
+BEGIN
+	SELECT ft.*, t.confirmStatus AS transactionConfirmStatus FROM dbo.finalizationTransactions ft
+	INNER JOIN dbo.transactions t ON t.id = ft.parentTransactionId
+	WHERE (@pendingOnly IS NULL OR (@pendingOnly = 1 AND ft.status IN (1, 3))) AND
+		(@parentTransactionId IS NULL OR (@parentTransactionId IS NOT NULL AND ft.parentTransactionId = @parentTransactionId))
+END
+GO
+CREATE OR ALTER PROCEDURE spSaveFinalizationTransaction
+	@id INT,
+	@parentTransactionId INT = NULL,
+	@status TINYINT = NULL,
+	@txId NVARCHAR(128) = NULL,
+	@coinCode NVARCHAR(10) = NULL,
+	@network NVARCHAR(20) = NULL,
+	@finalizationTxId NVARCHAR(128) = NULL,
+	@finalizationRawTx NVARCHAR(1024) = NULL
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	IF @id <=0
+    BEGIN
+		INSERT INTO dbo.finalizationTransactions
+		(
+			parentTransactionId,
+			status,
+			txId,
+			coinCode,
+			network,
+			finalizationTxId,
+			finalizationRawTx,
+			createDate
+		)
+		VALUES
+		(   @parentTransactionId,
+			@status,
+			@txId,
+			@coinCode,
+			@network,
+			@finalizationTxId,
+			@finalizationRawTx,
+			GETDATE()
+		)
+
+		SELECT @id = SCOPE_IDENTITY();
+	END
+	ELSE
+	BEGIN
+        UPDATE dbo.finalizationTransactions SET
+			status = ISNULL(@status, status),
+			txId = ISNULL(@txid, txid),
+			finalizationTxId = ISNULL(@finalizationTxId, finalizationTxId),
+			finalizationRawTx = ISNULL(@finalizationRawTx, finalizationRawTx),
+			updateDate = GETDATE()
+		WHERE id = @id
+    END
+
+	SELECT @id AS id
+END
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[spAddUserCredentials]
+	@id  NVARCHAR(128),
+	@userId INT,
+	@userHandle NVARCHAR(128),
+	@rawDescriptor NVARCHAR(512),
+	@signatureCounter INT,
+	@publicKey NVARCHAR(512),
+	@credType NVARCHAR(64),
+	@aaGuid NVARCHAR(64)
+AS
+BEGIN
+	INSERT INTO dbo.userCredential
+	(
+	    id,
+	    userId,
+	    userHandle,
+	    rawDescriptor,
+	    signatureCounter,
+	    publicKey,
+	    credType,
+	    regDate,
+	    aaGuid
+	)
+	VALUES
+	(   @id,
+	    @userId,
+	    @userHandle,
+	    @rawDescriptor,
+	    @signatureCounter,
+	    @publicKey,
+	    @credType,
+	    GETDATE(),
+	    @aaGuid
+	    )
+END
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[spGetUserCredentials]
+    @id NVARCHAR(128) = NULL,
+	@userId INT = NULL
+AS
+BEGIN
+	SELECT * FROM dbo.userCredential uc
+	WHERE (@id IS NOT NULL AND uc.id = @id) OR
+		(@userId IS NOT NULL AND uc.userId = @userId)
+END
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[spUpdateUserCredentialsCounter]
+	@id AS NVARCHAR(128),
+	@signatureCounter INT
+AS
+BEGIN
+	UPDATE dbo.userCredential SET signatureCounter = @signatureCounter WHERE id = @id
+END
+GO
+
+ALTER   proc [dbo].[spSaveTransferEvent]
+	@id bigint=-1,
+	@amount decimal(38,0)=null,
+    @blockDate datetime=null,
+    @blockNum bigint=null,
+    @coinCode nvarchar(20)=null,
+    @network nvarchar(10)=null,
+    @fromAddress nvarchar(100)=null,
+    @gasLimit bigint=null,
+    @gasPrice bigint=null,
+    @nonce bigint=null,
+    @rawTx nvarchar(max)=null,
+    @toAddress nvarchar(max)=null,
+	@logIndex int=0,
+    @txID nvarchar(300)
+as
+	if @id<=0
+	begin
+		if not exists(select * from transferEvents where txID=@txID and toAddress=@toAddress)
+		begin
+			insert transferEvents(amount,blockDate,blockNum,coinCode,network,fromAddress,gasLimit,gasPrice,nonce,rawTx,toAddress,txID,logIndex)
+			select 	@amount,@blockDate,@blockNum,@coinCode,@network,@fromAddress,@gasLimit,@gasPrice,@nonce,@rawTx,@toAddress,@txID,@logIndex
+
+			select SCOPE_IDENTITY() id 
+		end
+		else select id from transferEvents where txID=@txID
+	end
+	else
+	begin
+		if @txID is null
+		begin
+			delete from transferEvents where id=@id
+			select @id id
+		end
+	end
+GO
+
+ALTER   proc [dbo].[spSaveBlockchainInfo]
+	@blockchain nvarchar(10),
+	@variant int=null,
+	@lastblock bigint
+as
+	if exists(select * from blockchainInfo where blockchain=@blockchain AND ((variant is null and @variant is null) or (@variant is not null and variant=@variant)))
+		update blockchainInfo set lastblock=isnull(@lastblock,lastblock) where blockchain=@blockchain and ((variant is null and @variant is null) or (@variant is not null and variant=@variant))
+	else
+		insert blockchainInfo(blockchain,variant,lastBlock) select @blockchain,@variant,isnull(@lastblock,0)
+	select * from blockchainInfo where blockchain=@blockchain
 GO
