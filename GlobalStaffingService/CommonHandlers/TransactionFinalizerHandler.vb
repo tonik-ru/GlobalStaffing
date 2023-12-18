@@ -67,7 +67,7 @@ Public Class TransactionFinalizerHandler
 
         If String.IsNullOrEmpty(ftx.FinalizationTxId) Then
             Dim parentTx = Await _txService.GetTransactionById(ftx.ParentTransactionId, -1)
-            Dim det = parentTx.Details.FirstOrDefault(Function(x) x.Status.HasValue AndAlso x.Status.Value = True)
+            Dim det = parentTx.Details.FirstOrDefault(Function(x) x.fromCoinCode = ftx.CoinCode AndAlso x.Network = ftx.Network AndAlso x.Status.HasValue AndAlso x.Status.Value = True)
             If det Is Nothing Then
                 Logger.Log($"TransactionFinalizerHandler. Id: {ftx.Id}", "TransactionDetails not found")
                 Return
