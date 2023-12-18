@@ -295,7 +295,7 @@ Public Class IncomingHandler
         For Each wai In walletAppInfos
             Dim coin = allCoins.FindCoin(wai.coinCode, wai.network)
             Dim addressVariants = GlobalStaffingCrypto.Crypto.GetAddressVariants(coin, wai.address)
-            tmpAllAddresses.UnionWith(addressVariants.Where(Function(x) Not String.IsNullOrEmpty(x)))
+            tmpAllAddresses.UnionWith(addressVariants.Where(Function(x) Not String.IsNullOrEmpty(x)).Select(Function(x) x.ToLower()))
         Next
 
         'tmpAllAddresses.UnionWith(walletAppInfos.Where(Function(w) Not String.IsNullOrEmpty(w.address)).Select(Function(x) x.address.ToLower()))
