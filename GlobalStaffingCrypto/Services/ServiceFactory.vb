@@ -1,4 +1,5 @@
 ﻿Option Strict On
+Imports GlobalStaffingCrypto.Core.Cache
 
 Namespace Services
     Public Class ServiceFactory
@@ -6,6 +7,8 @@ Namespace Services
 
         Shared Sub New()
             services = New Dictionary(Of Type, Object)()
+
+            RegisterSingletonService(Of MemoryCacheLocked)()
         End Sub
 
         Public Shared Sub RegisterSingletonService(Of T)()
@@ -21,5 +24,8 @@ Namespace Services
             Return l.Value
         End Function
 
+        Public Shared Function GetMemoryCache() As ICache
+            Return GetService(Of MemoryCacheLocked)()
+        End Function
     End Class
 End Namespace

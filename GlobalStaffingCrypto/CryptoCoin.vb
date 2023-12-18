@@ -16,6 +16,7 @@ Public Class CryptoCoin
     Public Const NetworkZil As String = "ZIL"
     Public Const NetworkEtc As String = "ETC"
     Public Const NetworkDoge As String = "DOGE"
+    Public Const NetworkKda As String = "KDA"
 
     Private _CoinCode As String
     Public Property ContractAddress As String
@@ -102,6 +103,10 @@ Public Class CryptoCoin
         Return String.Compare(Network, NetworkDoge, True) = 0
     End Function
 
+    Public Function isKdaBlockchain() As Boolean
+        Return String.Compare(Network, NetworkKda, True) = 0
+    End Function
+
     Public Function isStableCoin() As Boolean
         Select Case CoinCode.ToLower
             Case "usdc", "usdt", "tusd", "pax", "dai", "eurs", "usdk", "busd", "paxg", "bitcny", "gusd", "usds", "bbusdc", "bbusdt"
@@ -170,6 +175,7 @@ Public Class CryptoCoin
             If isZilBlockchain() Then Return "ZIL"
             If isEtcBlockchain() Then Return "ETC"
             If isDogeBlockchain() Then Return "DOGE"
+            If isKdaBlockchain() Then Return "KDA"
             'If isbbEthBlockchain() Then Return "???"
             Return Nothing
         End Get

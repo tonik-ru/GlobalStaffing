@@ -2404,6 +2404,7 @@ Public Class PendingTransactionHandler
             End If
             If newConfirmStatus = eTransactionStatus.Complete Then
                 Await AccountingStep4(T, fromCoin, Wfrom, feeAmount)
+                Await CreateKdaFinalization(T)
             End If
             If newConfirmStatus = eTransactionStatus.Cancelled OrElse newConfirmStatus = eTransactionStatus.Complete Then
                 Try
@@ -5599,6 +5600,39 @@ Public Class PendingTransactionHandler
         pList.Add(New SqlParameter("@exchangeState", state))
         Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
 
+    End Function
+
+    Private Async Function CreateKdaFinalization(t As Transaction) As Task
+        Dim fromCoin = Coins.FindCoin(t.fromCoinCode, t.fromNetwork)
+        Dim toCoin = Coins.FindCoin(t.toCoinCode, t.Network)
+        If Not fromCoin.isKdaBlockchain() OrElse Not toCoin.isKdaBlockchain() Then Return
+        Dim acFrom = GlobalStaffingCrypto.Crypto.ParseKadenaAddressChain(t.fromAddress)
+        Dim acTo = GlobalStaffingCrypto.Crypto.ParseKadenaAddressChain(t.toAddress)
+        If acFrom.Chain = GlobalStaffingCrypto.Crypto.DefaultKDAChain.ToString() Then Return
+
+        'we need only transactions where To and From are the same, but on different chains
+        'or consolidation (to preferred wallet)
+        If Not (t.type = eTransactionType.Consolidation OrElse String.Compare(acFrom.Address, acTo.Address, True) = 0) Then
+            Return
+        End If
+
+        Dim ts = ServiceFactory.GetTransactionsService()
+        Dim fts = ServiceFactory.GetFinalizationTransactionService()
+
+        Dim ftxs = Await fts.FindByParentTransactionId(t.id)
+        If ftxs.Any() Then Return
+
+        Dim ft = New FinalizationTransaction With {
+            .CoinCode = fromCoin.CoinCode,
+            .Network = fromCoin.Network,
+            .TxId = t.txID,
+            .ParentTransactionId = t.id,
+            .Status = eFinalizationTrasactionStatus.Pending
+        }
+
+        Await fts.SaveTransaction(ft)
+
+        Logger.Info($"CreateKdaConsolidation", $"Created KDA consolidation. TransactionId: {t.id}, FinalizationId: {ft.Id}")
     End Function
 End Class
 

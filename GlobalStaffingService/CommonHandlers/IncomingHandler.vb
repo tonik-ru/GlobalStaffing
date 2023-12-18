@@ -48,20 +48,29 @@ Public Class IncomingHandler
         Blockchains = dt.Select.Select(Function(x) New BlockchainInfo(x)).ToList()
         Dim networks = GetCoinList().GetAwaiter().GetResult().Select(Function(x) x.Network).Distinct.ToList
         For Each nw In networks
-            If nw <> "WYRE" Then
-                If Blockchains.FirstOrDefault(Function(x) x.Network.ToLower = nw.ToLower) Is Nothing Then
-                    Blockchains.Add(New BlockchainInfo() With {.Network = nw, .VariantID = 0, .LastBlock = 0})
-                End If
-            Else
-                ' get all themes existing in customers as available variants for wyre blockchain
-                dt = GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select distinct themeID from customer", {}).GetAwaiter().GetResult()
-                Dim vars = dt.Select().Select(Function(x) New BlockchainInfo() With {.Network = nw, .VariantID = GlobalStaffing.Common.ConvertInteger(x("themeID")), .LastBlock = 0})
-                For Each v In vars
+            If nw = CryptoCoin.NetworkKda Then
+                For i = 0 To 19
+                    Dim v = New BlockchainInfo() With {.Network = nw, .VariantID = i}
                     If Blockchains.FirstOrDefault(Function(x) x.Network.ToLower = v.Network.ToLower AndAlso x.VariantID = v.VariantID) Is Nothing Then
                         Blockchains.Add(v)
                     End If
                 Next
+            Else
+                If Blockchains.FirstOrDefault(Function(x) x.Network.ToLower = nw.ToLower) Is Nothing Then
+                    Blockchains.Add(New BlockchainInfo() With {.Network = nw, .VariantID = 0, .LastBlock = 0})
+                End If
             End If
+            'If nw <> "WYRE" Then
+            'Else
+            '    ' get all themes existing in customers as available variants for wyre blockchain
+            '    dt = GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select distinct themeID from customer", {}).GetAwaiter().GetResult()
+            '    Dim vars = dt.Select().Select(Function(x) New BlockchainInfo() With {.Network = nw, .VariantID = GlobalStaffing.Common.ConvertInteger(x("themeID")), .LastBlock = 0})
+            '    For Each v In vars
+            '        If Blockchains.FirstOrDefault(Function(x) x.Network.ToLower = v.Network.ToLower AndAlso x.VariantID = v.VariantID) Is Nothing Then
+            '            Blockchains.Add(v)
+            '        End If
+            '    Next
+            'End If
         Next
     End Sub
 
@@ -137,7 +146,7 @@ Public Class IncomingHandler
         End If
 
         If startBlock < 1 Then startBlock = 1
-        Dim pageSize = If(blockchain.Network = CryptoCoin.NetworkWyre, 0, 20)
+        Dim pageSize = If(blockchain.Network = CryptoCoin.NetworkWyre, 0, 2000)
 
         Logger.Info($"IncomingHandler.ProcessBlockchain", $"Blockchain: {blockchain.Network}, Height: {blockchain.Height}")
         For b = startBlock To Math.Min(startBlock + pageSize, lastBlockRead)
@@ -153,8 +162,6 @@ Public Class IncomingHandler
         Select Case blockchain.Network
             Case "BTC"
                 Return 1
-            Case "ETH"
-                Return 7 'WHY? i dont think we need this. DelayedDepth is enough
             Case "BB"
                 Return 10
             Case Else
@@ -181,6 +188,8 @@ Public Class IncomingHandler
             Case CryptoCoin.NetworkLtc
                 Return 2
             Case CryptoCoin.NetworkDoge
+                Return 6
+            Case CryptoCoin.NetworkKda
                 Return 6
             Case Else
                 Return 0
@@ -277,8 +286,19 @@ Public Class IncomingHandler
         'If AllAddresses.Count = 0 Then 'Clear hashset to reload addresses
         Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAllWallets", {}).ConfigureAwait(False)
         Dim tmpAllAddresses = New HashSet(Of String)()
-        Dim walletAppInfos = dt.Select().Select(Function(x) New WalletAppInfo(x)).ToList
-        tmpAllAddresses.UnionWith(walletAppInfos.Where(Function(w) Not String.IsNullOrEmpty(w.address)).Select(Function(x) x.address.ToLower()))
+        Dim walletAppInfos = dt.Select().Select(Function(x) New WalletAppInfo(x)).ToList()
+        Dim allCoins = Await GetCoinList()
+
+        'we need address variants for KDA because we store chainId directly in address like k:address:2
+        'but we dont want to store all addresses in database in advance
+        'its should be better to iterate over each chain variant here, but this is too much for KDA only, so use default KDA accessor to get all variants
+        For Each wai In walletAppInfos
+            Dim coin = allCoins.FindCoin(wai.coinCode, wai.network)
+            Dim addressVariants = GlobalStaffingCrypto.Crypto.GetAddressVariants(coin, wai.address)
+            tmpAllAddresses.UnionWith(addressVariants.Where(Function(x) Not String.IsNullOrEmpty(x)))
+        Next
+
+        'tmpAllAddresses.UnionWith(walletAppInfos.Where(Function(w) Not String.IsNullOrEmpty(w.address)).Select(Function(x) x.address.ToLower()))
         tmpAllAddresses.UnionWith(walletAppInfos.Where(Function(w) Not String.IsNullOrEmpty(w.bbAddress)).Select(Function(x) x.bbAddress.ToLower()))
         AllAddresses = tmpAllAddresses
     End Function

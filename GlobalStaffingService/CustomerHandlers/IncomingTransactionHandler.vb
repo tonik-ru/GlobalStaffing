@@ -8,6 +8,7 @@ Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.Core
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
+Imports GlobalStaffingCrypto.BlockchainAccess.Kadena
 Imports GlobalStaffingService.Dto
 
 <WorkingPeriod(60, 180)>
@@ -207,6 +208,8 @@ Public Class IncomingTransactionHandler
         If Customer.InvoiceForwardWallets IsNot Nothing Then
             AddressList.AddRange(Customer.InvoiceForwardWallets.Select(Function(x) x.walletAddress).ToList)
         End If
+
+        AddressList = AddressList.SelectMany(Function(x) GlobalStaffingCrypto.Crypto.GetAddressVariants(coin, x, CryptoExtDataHelper.CreateExtData(Customer))).Distinct().ToList()
 
         If AddressList.Count = 0 Then
             DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & ": no wallets to check. Safe exit")
@@ -409,6 +412,9 @@ Public Class IncomingTransactionHandler
                 End If
                 pList.Add(New SqlParameter("@txID", T.TxID))
                 Dim w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.CoinCode.ToLower = T.Coin.CoinCode.ToLower AndAlso (x.network.ToLower = T.Coin.Network.ToLower OrElse (x.Provider = eNetworkProvider.Wyre AndAlso coin.isWyreBlockchain())))
+                If w Is Nothing AndAlso coin.isKdaBlockchain() Then
+                    w = Await GetOrCreateKdaWallet(T)
+                End If
                 If w IsNot Nothing Then
                     pList.Add(New SqlParameter("@toWallet", T.To))
                 Else
@@ -686,6 +692,9 @@ Public Class IncomingTransactionHandler
             End If
 
             If coin.isWyreBlockchain() Then Await CreateWyreConsolidation(T, newID)
+            Dim isTransferToBBWallet = Not String.IsNullOrEmpty(toWallet?.bbAddress) AndAlso bbCoin Is Nothing
+
+            If coin.isKdaBlockchain() Then Await CreateKdaConsolidation(T, newID, isTransferToBBWallet)
             If newID > 0 Then
                 Await RemoveEvent(CN, T).ConfigureAwait(False)
             End If
@@ -699,6 +708,23 @@ Public Class IncomingTransactionHandler
 
         DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Lookup " & ntwrk & " safe exit")
         Return endblock
+    End Function
+
+    Private Async Function GetOrCreateKdaWallet(t As TransferEvent) As Task(Of CustomerAccount)
+        Dim w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = t.To.ToLower AndAlso x.CoinCode.ToLower = t.Coin.CoinCode.ToLower AndAlso x.network.ToLower = t.Coin.Network.ToLower)
+        If w IsNot Nothing Then Return w
+
+        Dim ac = GlobalStaffingCrypto.Crypto.ParseKadenaAddressChain(t.To)
+        w = Wallets.FirstOrDefault(Function(x) String.Compare(x.network, t.Coin.Network, True) = 0 AndAlso x.address.StartsWith(ac.Address, StringComparison.CurrentCultureIgnoreCase))
+        If w Is Nothing Then Return Nothing
+
+        If Not String.IsNullOrEmpty(w.bbAddress) Then
+            Dim newWallet = Await CreateWalletForCoin(t.Coin, w.bbAddress, t.To).ConfigureAwait(False)
+            Return New CustomerAccount With {.App = New CustomerApp With {.bankID = newWallet}}
+        End If
+
+        Dim createdW = Await CreateWalletForCoin(t.Coin, w.bbAddress, w.address, t.To)
+        Return New CustomerAccount With {.App = New CustomerApp With {.bankID = createdW}}
     End Function
 
     Private Async Function ConvertGas(T As TransferEvent) As Task
@@ -808,6 +834,60 @@ Public Class IncomingTransactionHandler
 
         wyreMasterAcc = Await GlobalStaffingCrypto.Crypto.GetWyreMasterAccConsolidationAddress(CryptoExtDataHelper.CreateExtData(Customer))
         Return wyreMasterAcc
+    End Function
+
+    Private Async Function CreateKdaConsolidation(t As TransferEvent, transactionId As Integer, isTransferToBBWallet As Boolean) As Task
+        Dim ts = ServiceFactory.GetTransactionsService()
+        Dim fts = ServiceFactory.GetFinalizationTransactionService()
+        Dim ac = GlobalStaffingCrypto.Crypto.ParseKadenaAddressChain(t.To)
+        If ac.Chain = GlobalStaffingCrypto.Crypto.DefaultKDAChain.ToString() Then Return
+
+        Dim dstAddress = $"{ac.Address}:{GlobalStaffingCrypto.Crypto.DefaultKDAChain}"
+        'if this is a transfer to bbWallet, consolidate to preferred wallet
+        If isTransferToBBWallet Then
+            Dim prefWallet = Await ReservePoolMgr.GetPreferredPoolWallet(reserveID, t.Coin.CoinCode, t.Coin.Network)
+            dstAddress = prefWallet.address
+        End If
+
+        Dim childTxs = Await ts.FindTransactionsByParentId(transactionId)
+        Dim ctxs = childTxs.Where(Function(x) x.type = eTransactionType.Consolidation)
+
+        If ctxs.Any() Then
+            Return
+        End If
+
+        Dim dt = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID)).Tables(0)
+        Dim rows As DataRow() = dt.Select("incomingTransfer = 1 and locked = 1")
+        Dim profileId = GlobalStaffing.Common.ConvertInteger(rows(0)("id"))
+        Dim consCustomerId = Customer.ID
+
+        If isTransferToBBWallet Then
+            profileId = ReservePoolMgr.GetConsolidationDestinationProfileID(reserveID)
+            consCustomerId = ReservePoolMgr.GetConsolidationCustomerId(reserveID)
+        End If
+
+        Dim pl1 = ParametersList.Create("id", 0) _
+            .Add("customerID", consCustomerId) _
+            .Add("type", eTransactionType.Consolidation) _
+            .Add("destinationProfileID", profileId) _
+            .Add("fromWallet", t.To) _
+            .Add("toWallet", dstAddress) _
+            .Add("fromCoinCode", t.Coin.CoinCode) _
+            .Add("toCoinCode", t.Coin.CoinCode) _
+            .Add("fromNetwork", t.Coin.Network) _
+            .Add("network", t.Coin.Network) _
+            .Add("transactionSpeeed", eTransferSpeed.Immediate) _
+            .Add("fromAmount", -100) _
+            .Add("fromAmountFixed", True) _
+            .Add("createBy", DBNull.Value) _
+            .Add("confirmStatus", eTransactionStatus.Pending) _
+            .Add("parentTransactionId", transactionId) _
+            .Add("notes", $"wallet consolidation for KDA")
+
+        Dim dtTx = Await ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pl1.ToArray())
+        Dim ctId = dtTx.Rows(0).Field(Of Integer)("id")
+
+        Logger.Info($"CreateKdaConsolidation", $"Created KDA consolidation. Incoming Id: {transactionId}, CtId: {ctId}")
     End Function
 
     Private Async Function CreateWyreConsolidation(t As TransferEvent, transactionId As Integer) As Task
@@ -1201,15 +1281,23 @@ Public Class IncomingTransactionHandler
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
     End Function
 
-    Private Async Function CreateWalletForCoin(coin As CryptoCoin, toWalletBB As String, toWallet As String) As Task(Of String)
+    Private Async Function CreateWalletForCoin(coin As CryptoCoin, toWalletBB As String, toWallet As String, Optional realToWallet As String = Nothing) As Task(Of String)
+        realToWallet = If(realToWallet, toWallet)
         If Not String.IsNullOrEmpty(toWalletBB) Then
-            Dim W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower AndAlso x.network.ToLower = coin.Network.ToLower AndAlso x.CoinCode.ToLower = coin.CoinCode.ToLower)
+            Dim W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower AndAlso x.network.ToLower = coin.Network.ToLower AndAlso x.CoinCode.ToLower = coin.CoinCode.ToLower AndAlso Not coin.isKdaBlockchain())
             If W IsNot Nothing Then Return W.address
             W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower AndAlso x.network.ToLower = coin.Network.ToLower AndAlso (String.IsNullOrEmpty(toWallet) OrElse x.address.ToLower = toWallet.ToLower))
             If W IsNot Nothing Then
                 ' Wallet exists but different coin on the same network -> Create same data but new coin
                 Dim A = W.App.Clone()
-                A.name = "Storage Wallet " & coin.CoinCode & " (auto)"
+                A.bankID = realToWallet
+                If coin.isKdaBlockchain() Then
+                    Dim ac = GlobalStaffingCrypto.Crypto.ParseKadenaAddressChain(realToWallet)
+                    A.name = $"{A.name} Chain: {ac.Chain}"
+                Else
+                    A.name = "Storage Wallet " & coin.CoinCode & " (auto)"
+                End If
+
                 A.bankName = coin.CoinCode
 
                 Await SaveWallet(A, W).ConfigureAwait(False)
@@ -1331,5 +1419,4 @@ Public Class IncomingTransactionHandler
         SessionBasket.Apps(CustomerID) = Nothing
 
     End Function
-
 End Class

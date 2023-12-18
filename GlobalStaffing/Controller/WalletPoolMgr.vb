@@ -13,7 +13,7 @@ Public Class WalletPoolMgr
     Shared Async Function Load() As Threading.Tasks.Task
         Dim allCoins = Await SessionBasket.AllCoins().ConfigureAwait(False)
         Dim networks = allCoins.Select(Function(x) x.Network).Distinct() _
-                                                .Where(Function(x) IsSupportedNetwork(x)) _
+        .Where(Function(x) IsSupportedNetwork(x)) _
                                                 .ToList()
 
         Dim t = Threading.Tasks.Task.Run(Async Function()
@@ -36,7 +36,8 @@ Public Class WalletPoolMgr
                 String.Compare(network, CryptoCoin.NetworkTron, True) = 0 OrElse
                 String.Compare(network, CryptoCoin.NetworkZil, True) = 0 OrElse
                 String.Compare(network, CryptoCoin.NetworkEtc, True) = 0 OrElse
-                String.Compare(network, CryptoCoin.NetworkDoge, True) = 0
+                String.Compare(network, CryptoCoin.NetworkDoge, True) = 0 OrElse
+                String.Compare(network, CryptoCoin.NetworkKda, True) = 0
     End Function
 
     Public Shared Function IsWyreSupportedNetwok(network As String)

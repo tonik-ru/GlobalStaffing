@@ -95,5 +95,9 @@ Namespace BlockchainAccess
             Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
             Return New Dogecoin.DogecoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
         End Function
+
+        Public Shared Function GetKadenaAccessor(chain As String) As Kadena.KadenaAccessor
+            Return New Kadena.KadenaAccessor(chain)
+        End Function
     End Class
 End Namespace

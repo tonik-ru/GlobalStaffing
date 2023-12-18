@@ -275,6 +275,7 @@
     <Compile Include="CommonHandlers\ReserveHandler.vb" />
     <Compile Include="CommonHandlers\TranferRuleHandler.vb" />
     <Compile Include="CommonHandlers\TransactionDurationCheckHandler.vb" />
+    <Compile Include="CommonHandlers\TransactionFinalizerHandler.vb" />
     <Compile Include="CommonHandlers\UnloggedTransactionHandler.vb" />
     <Compile Include="CommonHandlers\WalletConsolidationConfirmationHandler.vb" />
     <Compile Include="CommonHandlers\WyreWalletNameFixerHandler.vb" />

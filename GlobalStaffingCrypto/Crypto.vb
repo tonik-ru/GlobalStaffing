@@ -1,12 +1,15 @@
 ﻿Imports System.Numerics
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.BlockchainAccess
+Imports GlobalStaffingCrypto.BlockchainAccess.Kadena
 Imports GlobalStaffingCrypto.ExchangeService
 Imports GlobalStaffingCrypto.Models
 Imports GlobalStaffingCrypto.Services
 Imports Nethereum.Hex.HexTypes
 
 Public Class Crypto
+    Public Const DefaultKDAChain = 2
+
     Protected Shared _Eth As New EthBase
     Protected Shared _bbEth As New bbEth
     Protected Shared EthMultiSig As New EthMultiSig
@@ -39,29 +42,48 @@ Public Class Crypto
         SafeRegisterAccessor(CryptoCoin.NetworkEtc, Function() BlockchainAccessorFactory.GetEtcAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkDoge, Function() BlockchainAccessorFactory.GetDogeAccessor())
 
-        wyreApiKeyService = ServiceFactory.GetService(Of IWyreApiKeyService)()
-        RegisterWyreAccessors()
+        RegisterKadenaAccessors()
+
+        'wyreApiKeyService = ServiceFactory.GetService(Of IWyreApiKeyService)()
+        'RegisterWyreAccessors()
     End Sub
 
-    Private Shared Sub RegisterWyreAccessors()
-        Dim wyreVariants = wyreApiKeyService.GetAllChainVariants() _
-            .GroupBy(Function(x) $"{x.ApiKey}_{x.ApiSecret}")
+    'Private Shared Sub RegisterWyreAccessors()
+    '    Dim wyreVariants = wyreApiKeyService.GetAllChainVariants() _
+    '        .GroupBy(Function(x) $"{x.ApiKey}_{x.ApiSecret}")
 
-        'if multiple themes have the same wyreApiKey, we create a single accessor
-        'and use it for all others with the same key
-        'we want to reuse accessor because it contains txLoader that caches all transactions
-        For Each wvG In wyreVariants
-            Dim apiKey = wvG.First()
-            If String.IsNullOrEmpty(apiKey.ApiKey) Then Continue For
+    '    'if multiple themes have the same wyreApiKey, we create a single accessor
+    '    'and use it for all others with the same key
+    '    'we want to reuse accessor because it contains txLoader that caches all transactions
+    '    For Each wvG In wyreVariants
+    '        Dim apiKey = wvG.First()
+    '        If String.IsNullOrEmpty(apiKey.ApiKey) Then Continue For
 
-            Dim accessor = BlockchainAccessorFactory.GetWyreAccessor(apiKey)
-            If accessor Is Nothing Then Continue For
-            For Each wv In wvG
-                Dim chainKey = GetChainVariantKey(CryptoCoin.NetworkWyre, wv.ChainVariant)
-                SafeRegisterAccessor(chainKey, Function() accessor)
+    '        Dim accessor = BlockchainAccessorFactory.GetWyreAccessor(apiKey)
+    '        If accessor Is Nothing Then Continue For
+    '        For Each wv In wvG
+    '            Dim chainKey = GetChainVariantKey(CryptoCoin.NetworkWyre, wv.ChainVariant)
+    '            SafeRegisterAccessor(chainKey, Function() accessor)
+    '        Next
+    '    Next
+    'End Sub
+
+    Private Shared Function RegisterKadenaAccessors() As Task
+        Try
+            Dim accessor = BlockchainAccessorFactory.GetKadenaAccessor(Nothing)
+            Task.Run(Function() accessor.InitClient(True)).GetAwaiter().GetResult()
+            'SafeRegisterAccessor(CryptoCoin.NetworkKda, Function() accessor)
+
+            Dim variants = accessor.GetChainVariants()
+            For Each c In variants
+                Dim chainKey = GetChainVariantKey(CryptoCoin.NetworkKda, New ExtData() With {.VariantId = Integer.Parse(c)})
+                Dim variantAccessor = BlockchainAccessorFactory.GetKadenaAccessor(c)
+                SafeRegisterAccessor(chainKey, Function() variantAccessor)
             Next
-        Next
-    End Sub
+        Catch ex As Exception
+            Console.WriteLine(ex.ToString())
+        End Try
+    End Function
 
     Private Shared Sub SafeRegisterAccessor(network As String, accessorFactory As Func(Of IBlockchainAccess))
         Try
@@ -74,9 +96,10 @@ Public Class Crypto
         End Try
     End Sub
 
-    Private Shared Function GetChainVariantKey(network As String, chainVariant As Integer) As String
-        If network = CryptoCoin.NetworkWyre AndAlso chainVariant > 0 Then
-            Return $"{network}_{chainVariant}".ToUpper()
+    Private Shared Function GetChainVariantKey(network As String, extData As ExtData) As String
+        If String.Compare(network, CryptoCoin.NetworkKda, True) = 0 Then
+            Dim variantId = If(extData?.VariantId, DefaultKDAChain)
+            Return $"{network}_{variantId}".ToUpper()
         Else
             Return $"{network}".ToUpper()
         End If
@@ -98,7 +121,7 @@ Public Class Crypto
         Dim accessor As IBlockchainAccess = Nothing
         If String.IsNullOrEmpty(network) Then Return Nothing
 
-        Dim chainKey = GetChainVariantKey(network, If(extData IsNot Nothing, extData.ThemeId, 0))
+        Dim chainKey = GetChainVariantKey(network, extData)
 
         blockchainAccessors.TryGetValue(chainKey, accessor)
         Return accessor
@@ -1218,6 +1241,12 @@ Public Class Crypto
         Return accessor.NormalizeToAddress(toAddress, toCoin)
     End Function
 
+    Public Shared Function GetAddressVariants(coin As CryptoCoin, address As String, Optional extData As ExtData = Nothing) As List(Of String)
+        Dim avp = TryCast(ResolveChainAccessor(coin, extData), IAddressVariants)
+        If avp Is Nothing Then Return New List(Of String) From {address}
+        Return avp.GetAddressVariants(address)
+    End Function
+
     Public Shared Function GetWyreMasterAcc(extData As ExtData) As Task(Of WyreApi.Model.AccountInfo)
         Dim accessor = DirectCast(ResolveChainAccessor(CryptoCoin.NetworkWyre, extData), Wyre.WyreAccessor)
         If accessor Is Nothing Then
@@ -1252,6 +1281,10 @@ Public Class Crypto
         Return ec
     End Function
 
+    Public Shared Function ParseKadenaAddressChain(address As String) As AddressChain
+        Dim accessor = DirectCast(ResolveChainAccessor(CryptoCoin.NetworkKda), KadenaAccessor)
+        Return accessor.ParseAddressChain(address)
+    End Function
 End Class
 
 <Serializable>

@@ -18,9 +18,24 @@ Namespace Biz.Services
 
         Public Async Function GetTransactionById(id As Integer, customerId As Integer) As Task(Of Transaction)
             Dim pl = ParametersList.Create("id", id).Add("customerID", customerId).Add("type", -1)
+            Dim txs = Await FindTransactionsImp(pl).ConfigureAwait(False)
+            Return txs.FirstOrDefault()
+        End Function
+
+        Public Async Function FindTransactionsByParentId(parentId As Integer) As Task(Of List(Of Transaction))
+            Dim pl = ParametersList.Create("parentTransactionID", parentId) _
+                .Add("customerID", -1) _
+                .Add("type", -1)
+
+            Dim txs = Await FindTransactionsImp(pl).ConfigureAwait(False)
+            Return txs
+        End Function
+
+        Private Async Function FindTransactionsImp(pl As SqlParameter()) As Task(Of List(Of Transaction))
             Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetTransactions", pl).ConfigureAwait(False)
-            Dim tx = ds.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).FirstOrDefault()
-            Return tx
+            ds.Relations.Add(New DataRelation("Details", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("transactionID")))
+            Dim txs = ds.Tables(0).Select().Select(Function(x) New Transaction(CN, x)).ToList()
+            Return txs
         End Function
 
         Private Shared cacheLock As New SemaphoreSlim(1, 1)
