@@ -518,10 +518,10 @@ Public Class ReserveHandler
             Dim isTr1FromMaster = Await ReservePoolMgr.IsPreferredReserveWalletAddress(tr.FromWallet.address)
 
             Dim isReady = previousTransferRequests.Any(Function(x) x.ReserveRuleId = tr.ReserveRuleId AndAlso
-                                                           ((x.FromWallet.ID = tr.FromWallet.ID OrElse (x.FromWallet.Preferred > 0 AndAlso tr.FromWallet.Preferred > 0)) AndAlso
-                                                            (x.ToWallet.ID = tr.ToWallet.ID OrElse (x.ToWallet.Preferred > 0 AndAlso tr.ToWallet.Preferred > 0)) AndAlso
+                                                           (x.FromWallet.ID = tr.FromWallet.ID OrElse (x.FromWallet.Preferred > 0 AndAlso tr.FromWallet.Preferred > 0)) AndAlso
+                                                           (x.ToWallet.ID = tr.ToWallet.ID OrElse (x.ToWallet.Preferred > 0 AndAlso tr.ToWallet.Preferred > 0)) AndAlso
                                                            x.AmountCoin >= tr.AmountCoin AndAlso x.Dt.AddSeconds(maturitySeconds) < DateTime.Now) _
-                                                            OrElse finishedReserveConversionTasks.Any(Function(y) y.WalletId = tr.FromWallet.ID))
+                                                            OrElse finishedReserveConversionTasks.Any(Function(y) y.WalletId = tr.FromWallet.ID)
             If isReady Then
                 res.Add(tr)
             Else
