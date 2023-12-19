@@ -32,6 +32,7 @@ Public Class Logger
         Log(where, New Exception(text))
     End Sub
     Public Sub Log(where As String, e As Exception)
+        If TypeOf e Is WalletLockedException Then Return
         Dim id As String = newID()
         Log(where, e.ToString(), id, True)
         If e.Message.IndexOf("timeout", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso

@@ -241,7 +241,8 @@ Public Class BBTransactionProcessor
                 If fromAmountOrig <> T.fromAmount Then
                     T.fromAmountFiat = Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                 End If
-                T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(rCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+                Dim finalDestination = T.toCoinCode.ToLower = rCoin.CoinCode.ToLower AndAlso T.Network.ToLower = rCoin.Network.ToLower
+                If finalDestination Then T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(rCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                 pList.Clear()
                 pList.Add(New SqlParameter("@sendTxDate", Now))
                 pList.Add(New SqlParameter("@id", T.id))
@@ -251,9 +252,9 @@ Public Class BBTransactionProcessor
                 pList.Add(New SqlParameter("@txIDBB", T.txIDBB))
                 pList.Add(New SqlParameter("@confirmStatusBB", T.confirmStatusBB))
                 pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                If finalDestination Then pList.Add(New SqlParameter("@toAmount", T.toAmount))
                 pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
-                pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+                If finalDestination Then pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
 
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                 Return eTransactionStatus.Processing
@@ -519,7 +520,7 @@ Public Class BBTransactionProcessor
         Return fee
     End Function
 
-    Public Async Function CancelRefund() As Task
+    Public Async Function CancelRefund(Optional forceCancel As Boolean = False) As Task
         If RT IsNot Nothing Then
             If Not String.IsNullOrEmpty(RT.txID) OrElse RT.confirmStatus = eTransactionStatus.Processing OrElse RT.confirmStatus = eTransactionStatus.Complete Then
                 'TODO check what to do with completed/incompleted/pending reserve transaction
@@ -528,6 +529,7 @@ Public Class BBTransactionProcessor
             End If
             Await RT.SaveAsync(CN).ConfigureAwait(False)
         End If
+        If Not forceCancel AndAlso RT IsNot Nothing AndAlso RT.confirmStatus <> 3 Then Throw New Exception("Cancel transaction not possible")
         If Not String.IsNullOrEmpty(T.txIDBB) Then
             Dim Status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(bbCoin, T.txIDBB), Nothing, bbCoin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
             If Status = eTransactionStatus.Complete Then
@@ -537,6 +539,7 @@ Public Class BBTransactionProcessor
                 Else
                     ' let balance error will indicate we need to control refund manually
                     Await PendingTransactionHandler.FakeRefund(T.id).ConfigureAwait(False)
+                    HandlerBase.Logger.Log("BBTransactionProcessor.CancelRefund", New Exception($"Transaction {T.id} needs manual control of refunding process"))
                 End If
             ElseIf Status = eTransactionStatus.Processing Then
                 'TODO wait completion and then refund

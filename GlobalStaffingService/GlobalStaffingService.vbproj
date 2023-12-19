@@ -298,6 +298,7 @@
     <Compile Include="CommonHandlers\GasPriceHandler.vb" />
     <Compile Include="CustomerHandlers\HandlerBase.vb" />
     <Compile Include="CustomerHandlers\IncomingTransactionHandler.vb" />
+    <Compile Include="CustomerHandlers\WalletLockedException.vb" />
     <Compile Include="DTO\CoinBalanceInfo.vb" />
     <Compile Include="DTO\CoinLiability.vb" />
     <Compile Include="DTO\DurationNotification.vb" />

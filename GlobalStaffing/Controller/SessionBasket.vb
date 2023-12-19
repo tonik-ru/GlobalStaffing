@@ -2312,7 +2312,7 @@ Public Class SessionBasket
             Catch ex As Soss.Client.ObjectExistsException
                 doPoll = True
             Catch ex As Exception
-                Throw New Exception("Error getting ProfileTypes", ex)
+                Throw New Exception("Error getting AllCoins", ex)
             End Try
             If doPoll Then output = TryCast(Await PollForCachedObjAsync(key), List(Of GlobalStaffingCrypto.CryptoCoin))
         End If

@@ -363,6 +363,9 @@ Public Class Crypto
                 Dim te = Await Bitcoin.PrepareSend2Async(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, fee:=gasLimit).ConfigureAwait(False)
                 Return te
             Catch ex As Exception
+                If ex.Message = "Error while building transaction" Then
+                    Return New TransferEvent(ex.InnerException)
+                End If
                 Return New TransferEvent(ex)
             End Try
         End If
