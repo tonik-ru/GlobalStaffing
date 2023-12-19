@@ -1,23 +1,18 @@
 ﻿<!--
     BBA Link
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc 
     Example of use:
         
 -->
 
 <script lang="ts">
-
-	export let activeStep:number;
-	export let className = "";
-
+	export let activeStep: number;
+	export let className = '';
 </script>
 
 <div class="bbSteps w100 {className}">
-  
-	<slot/>
-	
+	<slot />
 </div>
 
 <style>
-
 </style>

@@ -1,6 +1,6 @@
 ﻿<!--
     BBA SvgIcon
-    Developers: Kawsar Ahmed, Nejc Fleimisch Bezlaj
+    Developers: , Nejc 
     Example of use:
         <SvgIcon icon="close-white" size="md" fill="blue" />
 -->

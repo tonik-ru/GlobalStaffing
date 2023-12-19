@@ -1,6 +1,6 @@
 <!--
     BBA InView
-    Developer: Kawsar Ahmed
+    Developer: 
     Example of use:
 
     <InView let:isInView>

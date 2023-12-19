@@ -1,6 +1,6 @@
 <!--
     BBA Search
-    Developer: Kawsar Ahmed
+    Developer: 
     Example of use:
         <Search element="element id or class" child="child class name inside the parent" />
 

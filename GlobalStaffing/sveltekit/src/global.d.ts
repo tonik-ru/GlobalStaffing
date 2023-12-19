@@ -1353,6 +1353,7 @@ declare global {
 		txIDBB: string;
 		confirmStatusBB: eTransactionStatus;
 		lastError: string;
+		lastErrorSeverity: 0 | 1 | 2 | 3; // 0 - none, 1 - info, 2 - warning, 3 - error
 		detailError: string;
 		withdrawBankName: string;
 		exchangeData: string;

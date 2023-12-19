@@ -1,6 +1,6 @@
 <!--
     BBA Bottom Sheet
-    Developer: Kawsar Ahmed, Nate
+    Developer: , 
     Example of use:
 		{#if open}
         <BottomSheet bind:open title="here title">

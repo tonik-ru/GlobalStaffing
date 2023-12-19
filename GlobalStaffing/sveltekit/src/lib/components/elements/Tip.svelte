@@ -1,6 +1,6 @@
 <!--
     BBA Tip
-    Developer: Nate
+    Developer: 
     Example of use:
         	
 

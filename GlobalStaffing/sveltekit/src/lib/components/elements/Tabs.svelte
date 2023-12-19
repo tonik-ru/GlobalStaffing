@@ -331,7 +331,7 @@
 
 <!--
     BBA Tabs
-    Developer: Kawsar Ahmed and Nejc Fleimisch Bezlaj
+    Developer:  and Nejc 
     **> 'title' and 'name' key is MANDATORY for tabs objects
     **> for ACCORDION style, component must be place inside tabs component slot
 

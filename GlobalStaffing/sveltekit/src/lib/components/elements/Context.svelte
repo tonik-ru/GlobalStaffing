@@ -1,6 +1,6 @@
 <!--
     BBA Context Menu (left mouse click and tap)
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc 
     Example of use:
         <Context items={[
             {text: "Edit", value: "1", onClick: () => functionName(optionalArg) },

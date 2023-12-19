@@ -1,6 +1,6 @@
 <!--
     BBA TextArea
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc 
     Example of use:
         <TextArea placeholder="" className="" componentClass="" bind:value={propName} />
 

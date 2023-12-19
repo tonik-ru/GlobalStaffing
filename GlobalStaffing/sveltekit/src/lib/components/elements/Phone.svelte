@@ -1,6 +1,6 @@
 <!--
     BBA Phone
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc 
     Example of use:
     <Phone className="w100 mb-3" label={_.GetLabel("Mobile Phone")} required bind:phoneNumber={phoneN} bind:phoneCode={phoneC} bind:selectedValue={countryCode} />
         

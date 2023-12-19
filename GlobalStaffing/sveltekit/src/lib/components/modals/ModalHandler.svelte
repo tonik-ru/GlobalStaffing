@@ -1,6 +1,6 @@
 <!--
     BBA Modal Handler
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc 
     *This component has two different approaches to usage. It can be used to easily trigger a modal box from services/js/ts files.
     ** One instance is added on App.svelte which serves as a universal modal box component, it is accessed using stores, class to use it is ModalCreate
         -> This method supports all features, except dispatching into parent component. If you need dispatch, use second approach

@@ -1,6 +1,6 @@
 ﻿<!--
     BBA Table
-    Developer: Kawsar Ahmed
+    Developer: 
     Example of use:
 
       <Table search id="accountsTable" search mobileColumnsIndex="0,1">

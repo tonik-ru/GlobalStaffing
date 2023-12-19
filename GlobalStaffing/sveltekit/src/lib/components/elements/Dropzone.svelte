@@ -1,6 +1,6 @@
 <!--
     BBA Tabs
-    Developer: Nate Fleimisch Bezlaj
+    Developer:  
     Example of use:
 		<Dropzone maxSize="6000000" />
        

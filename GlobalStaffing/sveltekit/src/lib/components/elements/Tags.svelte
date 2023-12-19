@@ -1,6 +1,6 @@
 <!--
     BBA Tabs
-    Developer: Kawsar Ahmed, Nate Fleimisch Bezlaj
+    Developer: ,  
     Example of use:
 		<Tabs bind:tags on:select={(x)=>x.detail.selectedValue} />
        

@@ -2,7 +2,7 @@
 
 <!--
     BBA Input
-    Developer: Nejc Fleimisch Bezlaj, Kawsar Ahmed
+    Developer: Nejc , 
     Example of use:
         <Input bind:value={propName} label="Phone" />
         <Input bind:value={propName} type="email" required label="Email Address" />

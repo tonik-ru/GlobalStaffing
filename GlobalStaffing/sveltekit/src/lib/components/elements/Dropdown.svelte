@@ -1,6 +1,6 @@
 <!--
   BBA Dropdown
-  Developer: Nejc Fleimisch Bezlaj, Kawsar Ahmed
+  Developer: Nejc , 
   Example of use:
   Case 1:
   <Dropdown id="appType" name="toType" label="To Account Type" bind:selectedValue={toType} items={[

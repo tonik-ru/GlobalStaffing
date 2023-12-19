@@ -1,6 +1,6 @@
 ﻿<!--
     BBA Label
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc 
     Example of use:
         <Label text="Label Text" LabelFor="" />
 -->

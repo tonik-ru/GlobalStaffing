@@ -1,6 +1,6 @@
 <!--
     BBA Missing Data
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc 
     Example of use:
         <Link url="https://google.com" icon="close-white" iconAlign="right" text="Click here to visit" />
 -->

@@ -1,6 +1,6 @@
 ﻿<!--
     BBA Section Reveal
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc 
     Example of use:
         
 -->

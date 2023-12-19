@@ -1,6 +1,6 @@
 <!--
     BBA Ticket
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc 
     Example of use:
          <Ticket title={company["company"]} className="mb-3" value={company["id"]} selectable group="a1" on:select={handleTicket} onClick=...>
             <slot/>...

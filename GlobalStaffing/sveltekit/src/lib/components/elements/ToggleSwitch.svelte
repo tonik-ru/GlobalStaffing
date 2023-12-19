@@ -1,6 +1,6 @@
 <!--
     BBA ToggleSwitch
-    Developer: Kawsar Ahmed
+    Developer: 
     Example of use:
 		<ToggleSwitch bind:checked />
        

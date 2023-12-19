@@ -1,6 +1,6 @@
 <!--
     BBA ImageZoom
-    Developer: Nate, Kawsar
+    Developer: , Kawsar
     Example of use:
         	<ImageZoom src="/assets/contentTheme/1/altStyle-1.jpg" height="200px" width="400px" alt="image alt"/>
 

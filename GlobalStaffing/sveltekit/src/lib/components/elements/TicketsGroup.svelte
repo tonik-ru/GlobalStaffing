@@ -1,6 +1,6 @@
 <!--
     BBA Ticket
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc 
     Example of use:
          
 -->

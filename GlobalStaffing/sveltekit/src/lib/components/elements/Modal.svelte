@@ -2,7 +2,7 @@
 
 <!--
     BBA Modal
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc 
     Example of use:
         <Modal
             bind:open={openProp}

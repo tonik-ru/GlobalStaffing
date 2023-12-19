@@ -1,6 +1,6 @@
 <!--
     BBA Color Selector | Predefined Colors
-    Developer: Kawsar Ahmed, Nejc Fleimisch Bezlaj
+    Developer: , Nejc 
     Example of use:
     <ColorSelector bind:selectedColor  />
 

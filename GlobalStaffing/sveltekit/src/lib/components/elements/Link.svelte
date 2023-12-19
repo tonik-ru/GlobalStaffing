@@ -1,6 +1,6 @@
 ﻿<!--
     BBA Link
-    Developer: Kawsar Ahmed and Nejc Fleimisch Bezlaj
+    Developer:  and Nejc 
     Example of use:
         <Link href="https://google.com" icon="close-white" iconAlign="right" text="Click here to visit" />
 -->

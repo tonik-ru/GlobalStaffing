@@ -1,6 +1,6 @@
 ﻿<!--
     BBA Link
-    Developer: Nejc Fleimisch Bezlaj
+    Developer: Nejc 
     Always place this component right before the element/component you need validated (will select nextSibling for error class)
     Example of use: 
         
