@@ -405,7 +405,7 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@toWallet", newWallet))
                 End If
             Else
-                If eCoin.isBtcBlockchain AndAlso T.From.Contains(","c) Then
+                If T.From.Contains(","c) Then
                     pList.Add(New SqlParameter("@fromWallet", "Multiple addresses"))
                 Else
                     pList.Add(New SqlParameter("@fromWallet", T.From))
@@ -818,7 +818,7 @@ Public Class IncomingTransactionHandler
             .Add("nonce", 0)
 
 
-        If coin.isBtcBlockchain AndAlso t.From.Contains(","c) Then
+        If t.From.Contains(","c) Then
             pl.Add("fromWallet", "Multiple addresses")
         Else
             pl.Add("fromWallet", t.From)
