@@ -495,10 +495,11 @@ Public Class ReserveHandler
         Dim bad = New List(Of WalletTransferRequest)()
 
         For Each tr In previousTransferRequests
-            If Not trs.Any(Function(x) ((x.FromWallet.ID = tr.FromWallet.ID) OrElse
-                    (tr.FromWallet.Preferred > 0 AndAlso x.FromWallet.Preferred > 0)) AndAlso
+            If Not trs.Any(Function(x) x.ReserveRuleId = tr.ReserveRuleId AndAlso
+                    ((x.FromWallet.ID = tr.FromWallet.ID) OrElse
+                        (tr.FromWallet.Preferred > 0 AndAlso x.FromWallet.Preferred > 0)) AndAlso
                     (x.ToWallet.ID = tr.ToWallet.ID OrElse
-                    (tr.ToWallet.Preferred > 0 AndAlso x.ToWallet.Preferred > 0))) Then
+                        (tr.ToWallet.Preferred > 0 AndAlso x.ToWallet.Preferred > 0))) Then
                 bad.Add(tr)
                 Logger.Info($"ReserveHandler.ProcessTransferRequest", $"Transfer not needed any more {tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}", instanceId)
             End If
@@ -516,15 +517,17 @@ Public Class ReserveHandler
             Dim isTr1ToMaster = Await ReservePoolMgr.IsPreferredReserveWalletAddress(tr.ToWallet.address)
             Dim isTr1FromMaster = Await ReservePoolMgr.IsPreferredReserveWalletAddress(tr.FromWallet.address)
 
-            Dim isReady = previousTransferRequests.Any(Function(x) ((x.FromWallet.ID = tr.FromWallet.ID OrElse (x.FromWallet.Preferred > 0 AndAlso tr.FromWallet.Preferred > 0)) AndAlso
-                                                           (x.ToWallet.ID = tr.ToWallet.ID OrElse (x.ToWallet.Preferred > 0 AndAlso tr.ToWallet.Preferred > 0)) AndAlso
+            Dim isReady = previousTransferRequests.Any(Function(x) x.ReserveRuleId = tr.ReserveRuleId AndAlso
+                                                           ((x.FromWallet.ID = tr.FromWallet.ID OrElse (x.FromWallet.Preferred > 0 AndAlso tr.FromWallet.Preferred > 0)) AndAlso
+                                                            (x.ToWallet.ID = tr.ToWallet.ID OrElse (x.ToWallet.Preferred > 0 AndAlso tr.ToWallet.Preferred > 0)) AndAlso
                                                            x.AmountCoin >= tr.AmountCoin AndAlso x.Dt.AddSeconds(maturitySeconds) < DateTime.Now) _
-                                                           OrElse finishedReserveConversionTasks.Any(Function(y) y.WalletId = tr.FromWallet.ID))
+                                                            OrElse finishedReserveConversionTasks.Any(Function(y) y.WalletId = tr.FromWallet.ID))
             If isReady Then
                 res.Add(tr)
             Else
-                'find biggest transfer request
-                Dim bestTR = previousTransferRequests.Where(Function(x) (x.FromWallet.ID = tr.FromWallet.ID OrElse (x.FromWallet.Preferred > 0 AndAlso tr.FromWallet.Preferred > 0)) AndAlso
+                'find biggest transfer request for same RuleId only
+                Dim bestTR = previousTransferRequests.Where(Function(x) x.ReserveRuleId = tr.ReserveRuleId AndAlso
+                                                                (x.FromWallet.ID = tr.FromWallet.ID OrElse (x.FromWallet.Preferred > 0 AndAlso tr.FromWallet.Preferred > 0)) AndAlso
                                                                 (x.ToWallet.ID = tr.ToWallet.ID OrElse (x.ToWallet.Preferred > 0 AndAlso tr.ToWallet.Preferred > 0)) AndAlso
                                                                 x.Dt.AddSeconds(maturitySeconds) < DateTime.Now) _
                     .OrderByDescending(Function(x) x.AmountCoin) _
@@ -845,7 +848,7 @@ Public Class ReserveHandler
         Dim balancePercent = If(reserveRule.TargetBalanceCoin = 0, -1000, freeAmount / reserveRule.TargetBalanceCoin * 100)
 
         If (balancePercent <= rcr.BalancePercent AndAlso amountToConvert > rcr.MinAmountCoin AndAlso
-            gasFeePercent < rcr.GasPricePercent) OrElse immediateAmountCoin > 0 Then
+            gasFeePercent < rcr.GasPricePercent) OrElse (amountToConvert > rcr.MinAmountCoin AndAlso immediateAmountCoin > 0) Then
 
             Dim amountRequiredSrcCoin = Await CoinRates.ConvertAmountAsync(reserveRule.CoinCode, masterWallet.coinCode, amountToConvert).ConfigureAwait(False)
 
