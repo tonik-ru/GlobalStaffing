@@ -44,6 +44,10 @@ Public Class TranferRuleHandler
             Dim monitoredCoin As CryptoCoin
             Try
                 monitoredCoin = (Await GetCoinList()).FindCoin(monitoredApp.bankName, monitoredApp.Network)
+                If monitoredCoin Is Nothing Then
+                    Continue For
+                End If
+
                 If String.IsNullOrEmpty(monitoredApp.bbWallet) = False Then
                     monitoredCoin = (Await GetCoinList()).FindCoin(monitoredCoin.bbCoinCode, "BB")
                 End If

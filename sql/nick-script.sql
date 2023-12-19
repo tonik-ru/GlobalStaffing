@@ -88,6 +88,9 @@ go
 if not exists(select top 1 1 from sys.columns where object_id=object_id('theme') and name='serviceAppGroupID')
 	alter table theme add serviceAppGroupID int null, feeServiceAppGroupID int null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('etherToken') and name='exclude')
+	alter table etherToken add exclude bit null
+GO
 
 if  NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('controlCommands')) 
 	create table controlCommands(
@@ -9264,6 +9267,7 @@ as
 	select cc.coinCode, cc.network , et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.preserveWallet
 	from dbo.customerCoinCode cc
 	left outer join etherToken et on cc.coinCode = et.coinCode and cc.network = et.network 
+	where isnull(exclude,0)=0
 	group by cc.coinCode, cc.network, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.preserveWallet
 GO
 

@@ -223,7 +223,7 @@ Public Class SiteMaster
             End If
 
             If SessionBasket.CurrentVisitor?.User?.Fname = "" AndAlso Page.Title = "Home Page" Then
-                hpLogin.Visible = True
+                'hpLogin.Visible = True
             End If
 
             'Dim headerHTML As New StringBuilder

@@ -1,6 +1,9 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Windows
+Imports System.Windows.Documents
+Imports Fido2NetLib
 Imports Org.BouncyCastle.Crypto.Engines
+Imports Org.BouncyCastle.Ocsp
 Imports VaultClient
 
 <Serializable()>
@@ -841,6 +844,25 @@ Public Class Visitor
         Return ""
     End Function
 
+    Public Function AuthonticateBiometric(biometric As AuthenticatorAssertionRawResponse) As String
+        Try
+            Dim result = Biometrics.MakeAssertion(biometric)
+
+            SessionBasket.IpAddressLoginAttempts(Me.IPAddress) = Nothing
+
+            Me.authorizedDevice = True
+            Me.authorizedDeviceDate = Now
+            Me.User.DeviceStatus = 2
+
+            Return ""
+        Catch ex As Exception
+
+            Dim list = SessionBasket.IpAddressLoginAttempts(Me.IPAddress)
+            list.Add(Now)
+            SessionBasket.IpAddressLoginAttempts(Me.IPAddress) = list
+            Return "Biometric Failed"
+        End Try
+    End Function
     Public Function Authonticate2FA(CN As SqlConnection, Token As String, Reset As Boolean) As String
         Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
 

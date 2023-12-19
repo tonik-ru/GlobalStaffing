@@ -548,6 +548,7 @@
     </Compile>
     <Compile Include="Controller\Auth\AuthAttributeBase.vb" />
     <Compile Include="Controller\Auth\bbaAuthorizeAttrubute.vb" />
+    <Compile Include="Controller\Biometrics.vb" />
     <Compile Include="Controller\Biz\ApiClientFactory.vb" />
     <Compile Include="Controller\Biz\Model\BinanceExchangeInfoDto.vb" />
     <Compile Include="Controller\Biz\Model\BinanceRateDto.vb" />

@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta id="viewport" name="viewport"content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no"/>
 
-    <title><%: Page.Title %> - Global Staffing</title>
+    <title> </title>
     
     <link href="favicon.ico" rel="shortcut icon" type="image/x-icon"  id="lnkFavIcon" runat="server"/>
 
@@ -379,17 +379,6 @@
         <%--<asp:placeholder ID="desktopHeader" runat="server"></asp:placeholder>--%>
 
         <div class="pageWrap">
-            <% If Page.Title = "Home Page" Then%>
-            <div class="row homepageBanner">
-                <div class="container-fluid">
-                    <div class="jumbotron homeBnr">
-                        <h1>Global Staffing</h1>
-                        <p class="lead">Management made easy.</p>
-                        <p id="hpLogin" runat="server" visible="false"><a href="/Login" class="btn btn-primary btn-lg">Login &raquo;</a></p>
-                    </div>
-                </div>
-            </div>
-            <%End If %>
             <%If isMobile AndAlso Page.Title IsNot "Login" Then %>
             <div id="mBar" class="mBar">
                 <div class="mBar_i">
@@ -467,16 +456,16 @@
                     <asp:ContentPlaceHolder ID="MainContent" runat="server">
                     </asp:ContentPlaceHolder>
 
+                    <!--
                     <div class="container cont_footer">
                         <footer class="w100">
-                            <span class="AlignLeft mAlignCenter mfn text-left fl cl">&copy; <%: DateTime.Now.Year %> - Global Staffing</span>
                             <span class="AlignRight mAlignCenter text-right mfn fr cr foot-termLinks">
                                 <a href="/terms" class="text-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Terms Of Use") %></a> 
                                 <a href="/privacy" class="text-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Privacy Policy") %></a> 
                                 <a href="/contact" class="text-default"><%=GlobalStaffing.LabelMgr.GetText(GlobalStaffing.LabelMgr.eType.Label, "Contact Us") %></a>
                             </span>
                         </footer>
-                    </div>
+                    </div>-->
                 </div>
                 <%--<div id="pnlExtra" runat="server"></div>--%>
             </div>

@@ -1,4 +1,6 @@
-﻿Public Class LoginInput
+﻿Imports Fido2NetLib
+
+Public Class LoginInput
     Public Property userid As String
     Public Property pass As String
     Public Property captcha As String
@@ -16,6 +18,7 @@
     Public Property twoFArr As String '2fa reset code
     Public Property twoFA As String
     Public Property twoFAr As Boolean  'remember 2fa
+    Public Property biometric As AuthenticatorAssertionRawResponse
     Public Property emailAddress As String
     Public Property qr As String 'questions reset code
     Public Property q1 As Integer
