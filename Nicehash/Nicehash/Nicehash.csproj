@@ -1,0 +1,134 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+Main API
+
+Main API application description
+
+OpenAPI spec version: v2
+
+-->
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{CA8BD4B9-88C6-4825-9A39-C7728B2359D1}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Nicehash</RootNamespace>
+    <AssemblyName>Nicehash</AssemblyName>
+    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Newtonsoft.Json">
+      <HintPath Condition="Exists('$(SolutionDir)\packages')">$(SolutionDir)\packages\Newtonsoft.Json.10.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <HintPath Condition="Exists('..\packages')">..\packages\Newtonsoft.Json.10.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <HintPath Condition="Exists('..\..\packages')">..\..\packages\Newtonsoft.Json.10.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <HintPath Condition="Exists('..\..\vendor')">..\..\vendor\Newtonsoft.Json.10.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="JsonSubTypes">
+      <HintPath Condition="Exists('$(SolutionDir)\packages')">$(SolutionDir)\packages\JsonSubTypes.1.2.0\lib\net45\JsonSubTypes.dll</HintPath>
+      <HintPath Condition="Exists('..\packages')">..\packages\JsonSubTypes.1.2.0\lib\net45\JsonSubTypes.dll</HintPath>
+      <HintPath Condition="Exists('..\..\packages')">..\..\packages\JsonSubTypes.1.2.0\lib\net45\JsonSubTypes.dll</HintPath>
+      <HintPath Condition="Exists('..\..\vendor')">..\..\vendor\JsonSubTypes.1.2.0\lib\net45\JsonSubTypes.dll</HintPath>
+    </Reference>
+    <Reference Include="RestSharp">
+      <HintPath Condition="Exists('$(SolutionDir)\packages')">$(SolutionDir)\packages\RestSharp.105.1.0\lib\net45\RestSharp.dll</HintPath>
+      <HintPath Condition="Exists('..\packages')">..\packages\RestSharp.105.1.0\lib\net45\RestSharp.dll</HintPath>
+      <HintPath Condition="Exists('..\..\packages')">..\..\packages\RestSharp.105.1.0\lib\net45\RestSharp.dll</HintPath>
+      <HintPath Condition="Exists('..\..\vendor')">..\..\vendor\RestSharp.105.1.0\lib\net45\RestSharp.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="**\*.cs" Exclude="obj\**" />
+    <Compile Include="Api\ExternalMinerApi.cs" />
+    <Compile Include="Api\MinerPrivateApi.cs" />
+    <Compile Include="Api\MiningEndpointApi.cs" />
+    <Compile Include="Api\OcProfileEndpointApi.cs" />
+    <Compile Include="Client\ApiClientExt.cs" />
+    <Compile Include="Model\Action.cs" />
+    <Compile Include="Model\ActiveWorker.cs" />
+    <Compile Include="Model\ActiveWorkers.cs" />
+    <Compile Include="Model\AlgorithmBasicStats.cs" />
+    <Compile Include="Model\AlgorithmsBasicStats.cs" />
+    <Compile Include="Model\AlgorithmsSpeed.cs" />
+    <Compile Include="Model\BasicGroupInfo.cs" />
+    <Compile Include="Model\BasicRigInfo.cs" />
+    <Compile Include="Model\CopyBundle.cs" />
+    <Compile Include="Model\DeviceMandatoryDynamicValue.cs" />
+    <Compile Include="Model\DeviceMandatoryMutableValue.cs" />
+    <Compile Include="Model\DeviceStaticValue.cs" />
+    <Compile Include="Model\DeviceStatusV4.cs" />
+    <Compile Include="Model\FanProfile.cs" />
+    <Compile Include="Model\GroupList.cs" />
+    <Compile Include="Model\HashpowerEarningJSON.cs" />
+    <Compile Include="Model\MinerEvent.cs" />
+    <Compile Include="Model\MinerEventList.cs" />
+    <Compile Include="Model\MinerMandatoryDynamicValue.cs" />
+    <Compile Include="Model\MinerMandatoryMutableValue.cs" />
+    <Compile Include="Model\MiningAlgorithmSpeed.cs" />
+    <Compile Include="Model\MiningDevice.cs" />
+    <Compile Include="Model\MiningRig2.cs" />
+    <Compile Include="Model\MiningRigGroup.cs" />
+    <Compile Include="Model\MiningRigGroup2.cs" />
+    <Compile Include="Model\MiningRigStats.cs" />
+    <Compile Include="Model\MiningRigStatsTimeline.cs" />
+    <Compile Include="Model\MutableValue.cs" />
+    <Compile Include="Model\OcDevice.cs" />
+    <Compile Include="Model\OcElp.cs" />
+    <Compile Include="Model\OcProfile.cs" />
+    <Compile Include="Model\OcProfileBundle.cs" />
+    <Compile Include="Model\OcProfileRating.cs" />
+    <Compile Include="Model\OcProfileRatingResponseJSON.cs" />
+    <Compile Include="Model\OcProfileView.cs" />
+    <Compile Include="Model\OptionalDynamicValue.cs" />
+    <Compile Include="Model\OptionalStaticValue.cs" />
+    <Compile Include="Model\PageableObject.cs" />
+    <Compile Include="Model\PageOcProfileView.cs" />
+    <Compile Include="Model\PaginationInfoHashpowerEarningJSON.cs" />
+    <Compile Include="Model\PublicAddress.cs" />
+    <Compile Include="Model\PublicBundlesResponseJSON.cs" />
+    <Compile Include="Model\RigAlgoAmountStats.cs" />
+    <Compile Include="Model\RigAlgoAmountStatsList.cs" />
+    <Compile Include="Model\SharedBundle.cs" />
+    <Compile Include="Model\Sort.cs" />
+    <Compile Include="Model\StatusUpdateData.cs" />
+    <Compile Include="Model\TranslatedEnumDeviceType.cs" />
+    <Compile Include="Model\TranslatedEnumMiningAlgorithm.cs" />
+    <Compile Include="Model\TranslatedEnumMiningDeviceIntensity.cs" />
+    <Compile Include="Model\TranslatedEnumMiningDevicePowerMode.cs" />
+    <Compile Include="Model\TranslatedEnumMiningDeviceWorkingStatus.cs" />
+    <Compile Include="Model\V4.cs" />
+    <Compile Include="Model\VariantValue.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(MsBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
