@@ -154,7 +154,7 @@ Public Class BBTransactionProcessor
         Return "BB" & t.id.ToString
     End Function
 
-    Public Async Function Process() As Task(Of eTransactionStatus)
+    Public Async Function Process(Optional allowDecreaseAmount As Boolean = False) As Task(Of eTransactionStatus)
 
         Dim pList As New List(Of SqlParameter)
 
@@ -220,7 +220,7 @@ Public Class BBTransactionProcessor
                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, PendingTransactionHandler.EthReplenishment, app.bbWallet, FiatCode, 0, bbCoin, T.toAddress).ConfigureAwait(False)
                 End If
 
-                Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, app.bbWallet, app.bbSecretKey, Nothing, app.bbSecretKeyID, Nothing, HandlerBase.bbWalletAddress, bbCoin, amountBB * CDec(Math.Pow(10, bbCoin.Decimals)), "fastest", Nothing, False).ConfigureAwait(False)
+                Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, 0, 0, app.bbWallet, app.bbSecretKey, Nothing, app.bbSecretKeyID, Nothing, HandlerBase.bbWalletAddress, bbCoin, amountBB * CDec(Math.Pow(10, bbCoin.Decimals)), "fastest", Nothing, False, False).ConfigureAwait(False)
                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                     innerLastError = If(te?.LastError?.Message, "Unexpected error")
                     Return eTransactionStatus.Cancelled
@@ -361,7 +361,7 @@ Public Class BBTransactionProcessor
                                 End If
                             End If
 
-                            Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, amount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False, False, "reserveWithdrawal" & T.id.ToString).ConfigureAwait(False)
+                            Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, amount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False, False, "reserveWithdrawal" & T.id.ToString, Nothing, allowDecreaseAmount AndAlso T.fromAddress.ToLower = rw.address.ToLower).ConfigureAwait(False)
                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                 Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
                                 innerLastError = If(te?.LastError?.Message, "Unexpected error")

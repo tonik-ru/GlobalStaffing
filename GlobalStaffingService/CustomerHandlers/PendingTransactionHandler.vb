@@ -482,7 +482,7 @@ Public Class PendingTransactionHandler
         Return receipt
     End Function
 
-    Public Shared Async Function SendAsync(CN As SqlConnection, T As Transaction, tiID As Integer, trID As Integer, iID As Integer, fromAddress As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, isGas As Boolean, Optional WaitComplete As Boolean = False, Optional groupID As String = Nothing, Optional gasAmount As BigInteger = Nothing) As Task(Of TransferEvent)
+    Public Shared Async Function SendAsync(CN As SqlConnection, T As Transaction, tiID As Integer, trID As Integer, iID As Integer, fromAddress As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, isGas As Boolean, Optional WaitComplete As Boolean = False, Optional groupID As String = Nothing, Optional gasAmount As BigInteger = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent)
         If String.IsNullOrEmpty(toAddress) Then
             Return New TransferEvent(New Exception("Error in SendAsync: toAddress is empty"))
         End If
@@ -541,7 +541,7 @@ Public Class PendingTransactionHandler
                         }
 
                     If (coin.isBtcBlockchain = False AndAlso String.IsNullOrEmpty(te.RawTx)) OrElse (coin.isBtcBlockchain AndAlso (te.RawBtcTx Is Nothing)) OrElse te.GasPrice > If(coin.isBtcBlockchain, GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed), GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed)) Then
-                        te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                        te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T), allowDecreaseAmount).ConfigureAwait(False)
                         If te.LastError IsNot Nothing Then
                             Return te
                         End If
@@ -597,7 +597,7 @@ Public Class PendingTransactionHandler
                 If bal < amount Then
                     Return New TransferEvent(New Exception("Insufficient balance"))
                 End If
-                te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nothing, If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nothing, If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T), allowDecreaseAmount).ConfigureAwait(False)
                 If te.LastError IsNot Nothing Then
                     Return te
                 End If
@@ -1241,7 +1241,7 @@ Public Class PendingTransactionHandler
                                 Return False
                             End If
                             Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode, amount)
-                            Dim status = Await bp.Process().ConfigureAwait(False)
+                            Dim status = Await bp.Process(originalFromAmount = -100).ConfigureAwait(False)
                             If originalFromAmount < 0 OrElse T.toAmount <> amount OrElse T.fromAmount <> amount Then
                                 If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", amount))
                                 If pList.FirstOrDefault(Function(x) x.ParameterName = "@toAmount") Is Nothing Then pList.Add(New SqlParameter("@toAmount", amount)) ' same coin. set toAmount to be sure it's equal to transaction amount
@@ -1282,14 +1282,14 @@ Public Class PendingTransactionHandler
                                 Dim te As TransferEvent
                                 If fromCoin.isbbEthBlockchain AndAlso fromCoin.isCredit = False Then
                                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, EthReplenishment, T.fromWalletBB, FiatCode, 0, fromCoin, T.toAddress, True).ConfigureAwait(False)
-                                    te = Await SendAsync(CN, T, 0, 0, 0, T.fromWalletBB, Wfrom.PrivateKeyBB, Nothing, Wfrom.bbPrivateKeyID, Nothing, T.toWalletBB, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount).ConfigureAwait(False)
+                                    te = Await SendAsync(CN, T, 0, 0, 0, T.fromWalletBB, Wfrom.PrivateKeyBB, Nothing, Wfrom.bbPrivateKeyID, Nothing, T.toWalletBB, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount, originalFromAmount = -100).ConfigureAwait(False)
                                 Else
                                     Dim reserve As Decimal = 0
                                     If fromCoin.isEthBlockchain AndAlso fromCoin.CoinCode.ToLower = "eth" Then
                                         reserve = amount
                                     End If
                                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(String.IsNullOrEmpty(Wfrom.PrivateKeyBB) AndAlso T.type <> eTransactionType.Consolidation, EthReplenishment, ReserveReplenishment), T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True).ConfigureAwait(False)
-                                    te = Await SendAsync(CN, T, 0, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, T.toAddress, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount).ConfigureAwait(False)
+                                    te = Await SendAsync(CN, T, 0, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, T.toAddress, fromCoin, amount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount, originalFromAmount = -100).ConfigureAwait(False)
                                 End If
 
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
@@ -1392,7 +1392,7 @@ Public Class PendingTransactionHandler
                                         T.toAmountFiat = Await CoinRates.ConvertAmountAsync(toCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                                     End If
                                     Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode)
-                                    Dim status = Await bp.Process().ConfigureAwait(False)
+                                    Dim status = Await bp.Process(originalFromAmount = -100).ConfigureAwait(False)
                                     pList.RemoveAll(Function(x) x.ParameterName = "@fromAmount")
                                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                                     pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
@@ -1511,7 +1511,7 @@ Public Class PendingTransactionHandler
                             End If
                             If fromCoin.isbbEthBlockchain Then
                                 Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, info.wallet.address, FiatCode, amount, False)
-                                Dim status = Await bp.Process().ConfigureAwait(False)
+                                Dim status = Await bp.Process(originalFromAmount = -100).ConfigureAwait(False)
                                 If status = eTransactionStatus.Cancelled Then
                                     cancelingReason = If(String.IsNullOrWhiteSpace(bp.LastError), "Unexpected error", bp.LastError)
                                     'cancelingReason = "Process returned cancel status" ' the same logic as above and call bb.cancelrefund
@@ -3469,7 +3469,7 @@ Public Class PendingTransactionHandler
                                         If bbFromCoin IsNot Nothing Then
                                             Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, fromAmount, False)
                                             bp.rtList.Clear()
-                                            Dim status = Await bp.Process().ConfigureAwait(False)
+                                            Dim status = Await bp.Process(originalFromAmount = -100).ConfigureAwait(False)
                                             If status = eTransactionStatus.Cancelled Then
                                                 Await FakeRefund(T).ConfigureAwait(False)
                                                 newConfirmStatus = eTransactionStatus.Cancelled

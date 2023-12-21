@@ -108,7 +108,7 @@ Namespace BlockchainAccess.Kadena
             Return TE
         End Function
 
-        Public Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger? = Nothing, Optional gasLimit As BigInteger? = Nothing) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
+        Public Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger? = Nothing, Optional gasLimit As BigInteger? = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
             'if we send 1 KDA, in strCmd we need 1 (not 1*10^12)
             Dim normAmount = amount / CDec(Math.Pow(10, _nativeCoin.Decimals))
             Dim acFrom = ParseAddressChain(fromAddress)

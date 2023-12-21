@@ -51,7 +51,7 @@ Namespace BlockchainAccess.Ethereum
             Return _eth.SendTransaction(privateKey, TE)
         End Function
 
-        Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger? = Nothing, Optional gasLimit As BigInteger? = Nothing) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
+        Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger? = Nothing, Optional gasLimit As BigInteger? = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
             Try
                 If Not String.IsNullOrEmpty(possibleTxID) Then
                     Dim details = Await _eth.GetTransactionDetailsAsync(possibleTxID, coin).ConfigureAwait(False)

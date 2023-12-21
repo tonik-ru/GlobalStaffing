@@ -354,13 +354,21 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
+    Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing, Optional extData As ExtData = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent)
         Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
-            Return Await accessor.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nonce?.Value, gasLimit?.Value).ConfigureAwait(False)
+            Try
+                Dim te = Await accessor.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nonce?.Value, gasLimit?.Value, allowDecreaseAmount).ConfigureAwait(False)
+                Return te
+            Catch ex As Exception
+                If ex.Message = "Error while building transaction" Then
+                    Return New TransferEvent(ex.InnerException)
+                End If
+                Return New TransferEvent(ex)
+            End Try
         ElseIf coin.isBtcBlockchain Then
             Try
-                Dim te = Await Bitcoin.PrepareSend2Async(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, fee:=gasLimit).ConfigureAwait(False)
+                Dim te = Await Bitcoin.PrepareSend2Async(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, fee:=gasLimit, allowDecreaseAmount:=allowDecreaseAmount).ConfigureAwait(False)
                 Return te
             Catch ex As Exception
                 If ex.Message = "Error while building transaction" Then
@@ -389,6 +397,9 @@ Public Class Crypto
                 End If
                 Return te
             Catch ex As Exception
+                If ex.Message = "Error while building transaction" Then
+                    Return New TransferEvent(ex.InnerException)
+                End If
                 Return New TransferEvent(ex)
             End Try
         End If
@@ -410,6 +421,9 @@ Public Class Crypto
                 End If
                 Return Await bbEth.PrepareSendAsync(fromAddress, privateKey, toAddress, bbcoin, amount, gasSpeed, Nonce:=Nonce, gasLimit:=gasLimit).ConfigureAwait(False)
             Catch ex As Exception
+                If ex.Message = "Error while building transaction" Then
+                    Return New TransferEvent(ex.InnerException)
+                End If
                 Return New TransferEvent(ex)
             End Try
         End If
