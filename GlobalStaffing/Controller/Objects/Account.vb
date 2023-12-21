@@ -38,7 +38,7 @@ Public Class Account
     Public Property subAccount As Boolean
     Public Property parentAccountID As Integer
     Public Property multiCoin As Boolean
-    Public Property subAccounts As List(Of Account)
+    Public Property subAccounts As New List(Of Account)
     Public Property isCreditAccount As Boolean
     Public Property Provider As eNetworkProvider
 
