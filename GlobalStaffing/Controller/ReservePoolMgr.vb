@@ -492,6 +492,7 @@ Public Class ReservePoolMgr
                 .GroupBy(Function(x) x.WalletId, Function(y) y, Function(a, b) New With {.WalletId = a, .SumReserve = b.Sum(Function(y) y.AmountCoin)}) _
                 .ToDictionary(Function(x) x.WalletId)
             Dim getReserve = Function(x As Integer)
+                                 If walletReserve IsNot Nothing AndAlso walletReserve.IsFinished = True Then Return 0
                                  If Not otherReserves.ContainsKey(x) Then Return 0
                                  Return otherReserves(x).SumReserve
                              End Function
@@ -565,6 +566,7 @@ Public Class ReservePoolMgr
                 .GroupBy(Function(x) x.WalletId, Function(y) y, Function(a, b) New With {.WalletId = a, .SumReserve = b.Sum(Function(y) y.AmountCoin)}) _
                 .ToDictionary(Function(x) x.WalletId)
             Dim getReserve = Function(x As Integer)
+                                 If walletReserve IsNot Nothing AndAlso walletReserve.IsFinished = True Then Return 0
                                  If Not otherReserves.ContainsKey(x) Then Return 0
                                  Return otherReserves(x).SumReserve
                              End Function
