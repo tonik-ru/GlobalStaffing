@@ -12,6 +12,7 @@ Namespace Biz.Services.Auth
         Friend Sub AddCredentialToUser(storedCredentials As StoredCredentials)
             Dim pl = ParametersList.Create("id", storedCredentials.Id) _
                 .Add("userId", storedCredentials.UserId) _
+                .Add("name", storedCredentials.Name) _
                 .Add("userHandle", storedCredentials.UserHandle) _
                 .Add("rawDescriptor", storedCredentials.RawDescriptor) _
                 .Add("signatureCounter", storedCredentials.SignatureCounter) _
@@ -19,6 +20,12 @@ Namespace Biz.Services.Auth
                 .Add("credType", storedCredentials.CredType) _
                 .Add("aaGuid", storedCredentials.AaGuid.ToString())
             DB.ExecuteNonQuery(CN, "spAddUserCredentials", pl)
+        End Sub
+
+        Friend Sub UpdateCredintial(storedCredentials As StoredCredentials)
+            Dim pl = ParametersList.Create("id", storedCredentials.Id) _
+                .Add("name", storedCredentials.Name)
+            DB.ExecuteNonQuery(CN, "spUpdateUserCredentials", pl)
         End Sub
 
         Friend Sub UpdateCounter(credentialId() As Byte, counter As Integer)

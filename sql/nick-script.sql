@@ -140,24 +140,31 @@ GO
 
 IF NOT EXISTS (SELECT * FROM sys.tables t WHERE t.name='userCredential')
 begin
-CREATE TABLE [dbo].[userCredential](
-	[id] [NVARCHAR](128) NOT NULL,
-	[userId] [INT] NOT NULL,
-	[userHandle] [NVARCHAR](128) NOT NULL,
-	[rawDescriptor] [NVARCHAR](512) NOT NULL,
-	[signatureCounter] [INT] NOT NULL,
-	[publicKey] [NVARCHAR](512) NULL,
-	[credType] [NVARCHAR](64) NULL,
-	[regDate] [DATETIME] NOT NULL,
-	[aaGuid] [NVARCHAR](64) NULL,
- CONSTRAINT [PK_userCredentials] PRIMARY KEY CLUSTERED 
-(
-	[id] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
-) ON [PRIMARY]
+	CREATE TABLE [dbo].[userCredential](
+		[id] [NVARCHAR](128) NOT NULL,
+		[userId] [INT] NOT NULL,
+		[name] [NVARCHAR](50) NOT NULL, 
+		[userHandle] [NVARCHAR](128) NOT NULL,
+		[rawDescriptor] [NVARCHAR](512) NOT NULL,
+		[signatureCounter] [INT] NOT NULL,
+		[publicKey] [NVARCHAR](512) NULL,
+		[credType] [NVARCHAR](64) NULL,
+		[regDate] [DATETIME] NOT NULL,
+		[aaGuid] [NVARCHAR](64) NULL,
+	 CONSTRAINT [PK_userCredentials] PRIMARY KEY CLUSTERED 
+	(
+		[id] ASC
+	)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+	) ON [PRIMARY]
 
-ALTER TABLE [dbo].[userCredential] ADD  CONSTRAINT [DF_userCredential_signatureCounter]  DEFAULT ((0)) FOR [signatureCounter]
+	ALTER TABLE [dbo].[userCredential] ADD  CONSTRAINT [DF_userCredential_signatureCounter]  DEFAULT ((0)) FOR [signatureCounter]
 END 
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('userCredential') and name='name')
+Begin
+	alter table userCredential add name nvarchar(50) null
+	ALTER TABLE dbo.userCredential ADD CONSTRAINT FK_userCredential_users FOREIGN KEY (userId) REFERENCES dbo.users (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+end
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftPendingBalance'))
@@ -2894,7 +2901,9 @@ select u.*
 						where createdBy = @id
 						and typeID = 9
 						order by dt desc)
+	,biometric.ct 			
 from users u left join kycField kyc on u.id = kyc.userID and kyc.customerID is null
+left join (select userID, count(*) 'ct' from userCredential group by userID) as biometric on u.id = biometric.userId 
 where @status=0 and u.id = @id
 
 select n.*
@@ -12788,6 +12797,7 @@ GO
 CREATE OR ALTER PROCEDURE [dbo].[spAddUserCredentials]
 	@id  NVARCHAR(128),
 	@userId INT,
+	@name nvarchar(50),
 	@userHandle NVARCHAR(128),
 	@rawDescriptor NVARCHAR(512),
 	@signatureCounter INT,
@@ -12800,6 +12810,7 @@ BEGIN
 	(
 	    id,
 	    userId,
+		name,
 	    userHandle,
 	    rawDescriptor,
 	    signatureCounter,
@@ -12811,6 +12822,7 @@ BEGIN
 	VALUES
 	(   @id,
 	    @userId,
+		@name, 
 	    @userHandle,
 	    @rawDescriptor,
 	    @signatureCounter,
@@ -12890,3 +12902,16 @@ as
 		insert blockchainInfo(blockchain,variant,lastBlock) select @blockchain,@variant,isnull(@lastblock,0)
 	select * from blockchainInfo where blockchain=@blockchain
 GO
+
+CREATE or alter PROCEDURE [dbo].[spUpdateUserCredentials]
+	@id AS NVARCHAR(128),
+	@name nvarchar(100)
+AS
+BEGIN
+	if @name = ''
+		delete from dbo.userCredential WHERE id = @id
+	else
+		update userCredential set name = @name WHERE id = @id
+END
+GO
+

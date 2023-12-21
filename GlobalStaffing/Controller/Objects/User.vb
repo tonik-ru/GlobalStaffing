@@ -37,6 +37,7 @@ Public Class User
     Public Property VerificationAttempts As Integer
     Public Property SecurityChanges As Integer
     Public Property NotificationsChanges As Integer
+    Public Property biometricCount As Integer
 
     Public Property SuperUser As Boolean
     Public Property UniqueID As String
@@ -76,6 +77,7 @@ Public Class User
             .KYCApproved = If(Common.ConvertDate(uR("kycApprove")) > DateTime.MinValue, True, False)
             .KYCid = Common.ConvertInteger(uR("kycID"))
             .emailSecurityCode = uR.Item("emailSecurityCode").ToString
+            .biometricCount = uR.Item("ct")
 
             If uR.Table.Columns.Contains("Password") Then
                 .Password = uR.Item("Password").ToString

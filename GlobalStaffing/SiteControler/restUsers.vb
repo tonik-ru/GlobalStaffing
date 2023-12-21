@@ -1923,8 +1923,13 @@ Public Class restUsers
         Return CreateOKResponse(request, options)
     End Function
 
-    Public Shared Function MakeCredential(request As HttpRequestMessage, attestationResponse As AuthenticatorAttestationRawResponse) As HttpResponseMessage
-        Dim success = Biometrics.MakeCredential(attestationResponse)
+    Public Shared Function MakeCredential(request As HttpRequestMessage, input As MakeCredentialInput) As HttpResponseMessage
+        Dim success = Biometrics.MakeCredential(input)
+
+        CurrentVisitor.User.biometricCount += 1
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
         Return CreateOKResponse(request, success)
     End Function
 
@@ -1936,6 +1941,13 @@ Public Class restUsers
         Dim res = Biometrics.MakeAssertion(input)
         Return CreateOKResponse(request, res)
     End Function
+
+    Public Shared Function UpdateCredentials(request As HttpRequestMessage, input As UpdateCredentialsInput) As HttpResponseMessage
+        Dim res = Biometrics.UpdateCredentials(input)
+        Return CreateOKResponse(request, res)
+    End Function
+
+
 #End Region
 
     '---------------------------------------

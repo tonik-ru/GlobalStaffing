@@ -66,9 +66,10 @@ Public Class Biometrics
         Return options
     End Function
 
-    Public Shared Function MakeCredential(attestationResponse As AuthenticatorAttestationRawResponse) As CredentialMakeResult
+    Public Shared Function MakeCredential(input As MakeCredentialInput) As CredentialMakeResult
         Dim authnSvc = Biz.Services.ServiceFactory.GetAuthnService()
         Dim fido2 = GetFido2()
+        Dim attestationResponse As AuthenticatorAttestationRawResponse = input.attestationResponse
 
         ' 1. get the options we sent the client
         Dim jsonOptions As String = _jsCache.Get(Of String)($"MCO_{SessionBasket.CurrentSessionID}")
@@ -93,6 +94,7 @@ Public Class Biometrics
             .RegDate = DateTime.Now,
             .AaGuid = success.Result.Aaguid,
             .UserId = userId,
+            .Name = input.name,
             .Id = Convert.ToBase64String(success.Result.CredentialId),
             .RawDescriptor = Newtonsoft.Json.JsonConvert.SerializeObject(descriptor)
         })
@@ -149,4 +151,14 @@ Public Class Biometrics
         Return res
     End Function
 
+    Public Shared Function UpdateCredentials(input As UpdateCredentialsInput) As Boolean
+        Dim authnSvc = Biz.Services.ServiceFactory.GetAuthnService()
+
+        authnSvc.UpdateCredintial(New StoredCredentials With {
+         .Name = input.name,
+         .Id = Convert.ToBase64String(input.credentialId)
+         })
+
+        Return True
+    End Function
 End Class

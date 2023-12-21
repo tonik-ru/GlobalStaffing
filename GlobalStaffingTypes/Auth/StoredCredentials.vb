@@ -2,6 +2,7 @@
     Public Class StoredCredentials
         Public Property Id As String
         Public Property UserId As Integer
+        Public Property Name As String
         Public Property PublicKey As String
         Public Property UserHandle As String
         Public Property SignatureCounter As Integer
@@ -17,6 +18,7 @@
         Public Sub New(r As DataRow)
             Id = r.Field(Of String)("id")
             UserId = r.Field(Of Integer)("UserId")
+            Name = r.Field(Of String)("name")
             PublicKey = r.Field(Of String)("PublicKey")
             UserHandle = r.Field(Of String)("UserHandle")
             CredType = r.Field(Of String)("CredType")

@@ -247,8 +247,10 @@
         ElseIf confirmStatus = eTransactionStatus.Pending AndAlso R("feeStatus") <> eTransactionStatus.Complete AndAlso R("feeStatus") <> eTransactionStatus.Unknown Then
             processState = 0
             processStateText = "Refilling Escrow Account"
+        ElseIf confirmStatus = eTransactionStatus.Processing Then
+            processState = 50
+            processStateText = "Transferring"
         Else 'processing
-
             Select Case State
                 Case GlobalStaffingCrypto.ExchangeTaskState.New
                     processState = 1
