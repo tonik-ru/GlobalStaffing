@@ -42,8 +42,8 @@
 
     Public Property coinCode As String
     Public Property algorithm As String
-    Public Property errorID As Integer
-    Public Property stageID As Integer
+    Public Property errorID As eError
+    Public Property stageID As eStage
     Public Property managementID As String
 
     Public Sub New()
@@ -155,6 +155,50 @@
         NoTask = 1
         OpenTask = 2
         ClosedTask = 3
+    End Enum
+
+    Public Enum eError
+        None = 0
+        Miner_Is_now_healthy = 1
+        Zero_hashrate = 2
+        Miner_Not_updating = 3
+        Missing_hash_board = 4
+        Missing_fan = 5
+        Temp_too_high = 6
+        Hashrate_too_low = 7
+        Bad_PSU = 8
+        Bad_control_board = 9
+        Bad_temp_sensor = 10
+        Bad_bridge = 11
+        Chip_reading_error = 12
+        Uncategorized = 13
+        DOA = 14
+    End Enum
+
+    Public Enum eStage
+        None = 0
+        Miner_In_manual_control = 1
+        Miner_working_good = 2
+        Miner_working_in_LPM = 3
+        Miner_checked = 4
+        Troubleshooting_process_started = 5
+        Restoring_factory_settings = 6
+        Upgrading_firmware = 7
+        Performing_a_long_reboot = 8
+        Checking_connections_cables = 9
+        Flashing_SD_card = 10
+        Request_for_miner_manipulations = 11
+        Basic_troubleshooting_steps_completed = 12
+        Miner_Log_Review_with_Manufacturer = 13
+        Miner_working_good_under_supervision = 14
+        Repair_ticket_created = 15
+        Miner_disconnected = 16
+        Miner_taken_out_of_shell = 17
+        Miner_sent_for_repair = 18
+        Miner_came_from_repair = 19
+        Miner_in_process_of_reconnection = 20
+        Process_of_reconnection_failed = 21
+        Miner_disabled = 22
     End Enum
 
     Public Class compareByBrand
