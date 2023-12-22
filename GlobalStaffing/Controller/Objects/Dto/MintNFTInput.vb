@@ -49,6 +49,8 @@ Public Class NFTAsset
     Public Property Address As String
     Public Property IP As String
     Public Property Mac As String
+    Public Property ErrorID As Integer
+    Public Property StageID As Integer
     Public Property Images As List(Of Byte())
 
     Public Overrides Function ToString() As String

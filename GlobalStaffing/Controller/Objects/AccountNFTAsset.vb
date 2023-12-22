@@ -42,6 +42,9 @@
 
     Public Property coinCode As String
     Public Property algorithm As String
+    Public Property errorID As Integer
+    Public Property stageID As Integer
+    Public Property managementID As String
 
     Public Sub New()
     End Sub
@@ -78,6 +81,9 @@
             .hostingType = Common.ConvertInteger(R("hostingType"))
             .sellerWarrantyDate = Common.ConvertDate(R("sellerWarrantyDate"))
             .manufWarrantyDate = Common.ConvertDate(R("manufWarrantyDate"))
+            .errorID = Common.ConvertInteger(R("errorID"))
+            .stageID = Common.ConvertInteger(R("stageID"))
+            .managementID = R("managementID").ToString
             .tags = R.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString, .color = z("color").ToString, .icon = z("icon").ToString, .dueDate = Common.ConvertDate(z("dueDate")), .status = eStatus.Existing}).ToList
             .images = R.GetChildRows("attachmentA").Select(Function(x) New AccountNFTAttachment(x)).ToList
 

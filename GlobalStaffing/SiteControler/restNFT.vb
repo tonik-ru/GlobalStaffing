@@ -758,6 +758,8 @@ Public Class restNFT
             If A.IP <> "" Then params.Add(New SqlParameter("@ipAddress", A.IP))
             If A.Mac <> "" Then params.Add(New SqlParameter("@macAddress", A.Mac))
             If A.Address <> "" Then params.Add(New SqlParameter("@address", A.Address))
+            If A.ErrorID > 0 Then params.Add(New SqlParameter("@errorID", A.ErrorID))
+            If A.StageID > 0 Then params.Add(New SqlParameter("@stageID", A.StageID))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
             Dim id As Integer = DT.Rows(0).Item("id")
@@ -975,6 +977,9 @@ Public Class restNFT
             If A.hostingType > 0 Then params.Add(New SqlParameter("@hostingType", A.hostingType))
             If A.sellerWarrantyDate > #1/1/2000# Then params.Add(New SqlParameter("@sellerWarrantyDate", A.sellerWarrantyDate))
             If A.manufWarrantyDate > #1/1/2000# Then params.Add(New SqlParameter("@manufWarrantyDate", A.manufWarrantyDate))
+            If A.errorID > 0 Then params.Add(New SqlParameter("@errorID", A.errorID))
+            If A.stageID > 0 Then params.Add(New SqlParameter("@stageID", A.stageID))
+            If A.managementID <> "" Then params.Add(New SqlParameter("@managementID", A.managementID))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
 
@@ -1081,6 +1086,8 @@ Public Class restNFT
         Dim colHostingType As Integer = -1
         Dim colSellerWarrantyDate As Integer = -1
         Dim colManufWarrantyDate As Integer = -1
+        Dim colErrorID As Integer = -1
+        Dim colStageID As Integer = -1
 
         For i = 0 To req.columns.Count - 1
             Select Case req.columns(i).ToLower.Replace(" ", "")
@@ -1104,6 +1111,10 @@ Public Class restNFT
                     colSellerWarrantyDate = i
                 Case "manufwarrantywate", "manufaturerwarrantydate"
                     colManufWarrantyDate = i
+                Case "errorid"
+                    colErrorID = i
+                Case "stageid"
+                    colStageID = i
                 Case "id"
                     Continue For
                 Case Else
@@ -1153,6 +1164,8 @@ Public Class restNFT
                     If colHostingType >= 0 Then asset.hostingType = CInt(data(colHostingType))
                     If colSellerWarrantyDate > 0 Then asset.sellerWarrantyDate = CDate(data(colSellerWarrantyDate))
                     If colManufWarrantyDate > 0 Then asset.manufWarrantyDate = CDate(data(colManufWarrantyDate))
+                    If colErrorID > 0 Then asset.errorID = data(colErrorID)
+                    If colStageID > 0 Then asset.stageID = data(colStageID)
 
                     asset.id = row("assetID")
                     asset.status = eStatus.Updated
@@ -1350,6 +1363,8 @@ Public Class restNFT
         DT.Columns.Add(New DataColumn("Hosting Type", GetType(Integer)))
         DT.Columns.Add(New DataColumn("Seller Warranty Date", GetType(DateTime)))
         DT.Columns.Add(New DataColumn("Manufaturer Warranty Date", GetType(DateTime)))
+        DT.Columns.Add(New DataColumn("Error ID", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("Stage ID", GetType(Integer)))
 
         For Each sourceR In DS.Tables("details").Rows
             Dim R = DT.NewRow
@@ -1363,6 +1378,8 @@ Public Class restNFT
             If Common.ConvertInteger(sourceR("hostingType")) > 0 Then R("Hosting Type") = Common.ConvertInteger(sourceR("hostingType"))
             If Common.ConvertDate(sourceR("sellerWarrantyDate")) > #1/1/2000# Then R("Seller Warranty Date") = Common.ConvertDate(sourceR("sellerWarrantyDate"))
             If Common.ConvertDate(sourceR("manufWarrantyDate")) > #1/1/2000# Then R("Manufaturer Warranty Date") = Common.ConvertDate(sourceR("manufWarrantyDate"))
+            R("Error ID") = sourceR("errorID").ToString
+            R("Stage ID") = sourceR("stageID").ToString
 
             DT.Rows.Add(R)
         Next

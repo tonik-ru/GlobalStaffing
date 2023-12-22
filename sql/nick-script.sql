@@ -78,6 +78,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNftAsset') and name='purchasePO')
 	ALTER TABLE customerNftAsset ADD purchasePO nvarchar(50) NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNftAsset') and name='errorID')
+	alter table customernftasset add errorID int null, stageID int null, managementID nvarchar(50) null
+GO
 
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerReserveWallet') and name='defi')
 	ALTER TABLE customerReserveWallet ADD defi tinyint null
@@ -2167,7 +2170,10 @@ as
 		a.hostingType,
 		a.sellerwarrantydate,
 		a.manufwarrantydate,
-		a.algorithm 
+		a.algorithm,
+		a.errorID,
+		a.stageID,
+		a.managementID 
 	FROM customerNftAsset a
 		inner join @aids as ids on a.id = ids.id
 		inner join customerNft n on n.id = a.nftID 
@@ -11191,7 +11197,7 @@ as
 		exec(@sql)
 GO
 
-ALTER   proc [dbo].[spSaveCustomerNftAssset]
+ALTER proc [dbo].[spSaveCustomerNftAssset]
 @id	int,
 @nftID int = null,
 @name nvarchar(100) = null,
@@ -11209,7 +11215,10 @@ ALTER   proc [dbo].[spSaveCustomerNftAssset]
 @hostingType tinyint = null,
 @sellerwarrantydate datetime = null,
 @manufwarrantydate datetime = null,
-@updateBy int = null
+@updateBy int = null,
+@errorID int null, 
+@stageID int null, 
+@managementID nvarchar(50) null
 as
 
 declare @refreshTags bit
@@ -11233,7 +11242,10 @@ begin
 		   ,hostingType
 		   ,sellerwarrantydate
 		   ,manufwarrantydate
-		   ,algorithm)
+		   ,algorithm
+		   ,errorID
+		   ,stageID
+		   ,managementID)
      select
 			@nftID,
 			getdate(),
@@ -11255,7 +11267,10 @@ begin
 				when @name like 'v1%' then 'Etchash'
 				when @name in ('l7') then 'Scrypt'
 				else 'SHA-256'
-			end
+			end,
+			@errorID,
+			@stageID,
+			@managementID 
 
 	select @id = SCOPE_IDENTITY()
 
@@ -11279,6 +11294,9 @@ begin
 		  ,[hostingType] = isnull(@hostingType,hostingType)
 		  ,sellerwarrantydate = isnull(@sellerwarrantydate,sellerwarrantydate)
 		  ,manufwarrantydate = isnull(@manufwarrantydate,manufwarrantydate)
+		  ,errorID = isnull(@errorID,errorID)
+		  ,stageID = isnull(@stageID,stageID)
+		  ,managementID = isnull(@managementID,managementID)
 		  ,[updateBy] = @updateBy
 		  ,updateDate = getdate()
 	 WHERE id = @id
