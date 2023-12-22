@@ -262,6 +262,17 @@ export const loadState = async (state: any) => {
 	return proceed;
 };
 
+export const getCredentials = async () => {
+	const response = await fetch.POSTJSON('getCredentials', {});
+	let r;
+	if (response.ok) {
+		const res = await response.json();
+		r = res;
+	}
+
+	return r;
+};
+
 /* /////// REGISTRATION SERVICES /////// */
 
 const RegisterMethods: any = {
