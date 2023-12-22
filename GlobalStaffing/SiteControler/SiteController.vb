@@ -1178,7 +1178,7 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    Public Function makeCredential(request As HttpRequestMessage, input As AuthenticatorAttestationRawResponse) As HttpResponseMessage
+    Public Function makeCredential(request As HttpRequestMessage, input As MakeCredentialInput) As HttpResponseMessage
         Return restUsers.MakeCredential(request, input)
     End Function
 
