@@ -19,7 +19,7 @@
         Public Sub New(r As DataRow)
             Id = r.Field(Of String)("id").ToString
             UserId = r.Field(Of Integer)("UserId")
-            Name = r.Field(Of String)("name").ToString
+            Name = r("name").ToString
             PublicKey = r.Field(Of String)("PublicKey").ToString
             UserHandle = r.Field(Of String)("UserHandle").ToString
             CredType = r.Field(Of String)("CredType").ToString
