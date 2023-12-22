@@ -1174,7 +1174,7 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function GetCredentials() As HttpResponseMessage
+    Public Function getCredentials() As HttpResponseMessage
         Return restUsers.GetCredentials(Request)
     End Function
 

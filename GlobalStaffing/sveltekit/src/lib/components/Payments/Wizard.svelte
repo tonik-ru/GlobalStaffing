@@ -280,7 +280,11 @@
 											Enter Banking Information
 										{/if}
 									{:else if $PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
-										New Destination
+										{#if $PaymentsInterface.ui.ignoreRecipient}
+											Select Destination
+										{:else}
+											New Destination
+										{/if}
 									{:else if $PaymentsInterface.ui.editProfile}
 										Edit Destination
 									{:else if $PaymentsInterface.ui.editRecipient}
@@ -325,10 +329,10 @@
 			on:submit={() => {
 				payments.resetWizard();
 				payments.init();
-				dashboardUrl ? transactions.dashboardRecentTransactions() : '';
+				dashboardUrl ? transactions.dashboardRecentTransactions({ clearCache: true }) : '';
 			}}
 			on:clickclose={() => {
-				(open = false), dashboardUrl ? transactions.dashboardRecentTransactions() : '';
+				(open = false), dashboardUrl ? transactions.dashboardRecentTransactions({ clearCache: true }) : '';
 			}}
 		/>
 	{/if}

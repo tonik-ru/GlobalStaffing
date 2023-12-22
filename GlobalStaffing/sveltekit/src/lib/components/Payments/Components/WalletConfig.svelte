@@ -125,8 +125,12 @@
 	<Dropdown
 		required
 		label="Preferred Exchange Provider"
+		tip="Choose your preferred exchange to use with this destination. Note, if sending and receiving coins are the same, your preferred exchange will be ignored and no exchange will be used."
 		placeholder={$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ? 'Select Exchange Provider' : 'No Exchange Providers Available'}
-		disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
+		placeholderRemoveIfSingleItem
+		disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ||
+			($PaymentsInterface.transactionInput.fromCoin.coinCode === $PaymentsInterface.transactionInput.toCoin.coinCode &&
+				$PaymentsInterface.transactionInput.fromCoin.network === $PaymentsInterface.transactionInput.toCoin.network)}
 		items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
 		itemsConstructor="text:Value,value:ID"
 		bind:selectedValue={$NewProfile.preferredExchangeProviderType}

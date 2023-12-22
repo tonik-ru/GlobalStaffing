@@ -261,7 +261,7 @@
 	const setType = (node: any) => {
 		node.type = type;
 		if (type == 'pin') {
-			node.type = 'password';
+			node.type = 'number';
 			inputType = 'number';
 		}
 

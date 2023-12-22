@@ -647,10 +647,11 @@ export class UserSettings {
 		}
 	};
 
-	toggleBiometrics = async () => {
+	newBiometrics = async () => {
 		if (typeof window === 'undefined') return;
 		if (window.PublicKeyCredential) {
 			const mcOptions = await makeCredentialOptions({ attType: 'none', authType: '', userVerification: 'preferred' });
+			// const mcOptions = await makeCredentialOptions({ attType: 'direct', authType: 'platform', userVerification: 'required' });
 			const biometric = await createBiometric(mcOptions);
 			if (biometric && biometric.id) {
 				console.log(biometric);

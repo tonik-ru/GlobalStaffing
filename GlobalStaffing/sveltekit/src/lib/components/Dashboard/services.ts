@@ -279,7 +279,7 @@ export class Accounts {
 	filterKey = (this.accInfo && this.accInfo['firstName'] ? this.accInfo['firstName'] : '') + (this.accInfo && this.accInfo['customerName'] ? this.accInfo['customerName'] : '_filters');
 
 	favoriteAccount = async (account: iAccountView3) => {
-		if (account.subAccounts.length) {
+		if (account.subAccounts?.length) {
 			let subAccounts: iAccountView3[] = [];
 			account.favorite = !account.favorite;
 			for (const sub of account.subAccounts) {

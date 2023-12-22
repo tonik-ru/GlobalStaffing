@@ -39,7 +39,7 @@
 	const startTransactionsCheckInterval = () => {
 		clearInterval(refreshInterval);
 		refreshInterval = window.setInterval(async function () {
-			let transactions = await core.dashboardRecentTransactions();
+			let transactions = await core.dashboardRecentTransactions({ clearCache: true });
 			if (previousTransactions != undefined && transactions) {
 				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
 				if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.ID !== previousTransactions.recent[0]?.ID) {

@@ -67,6 +67,7 @@
 		selectedValueArray: Array<string | number> | undefined = undefined,
 		prevValueArray: Array<string | number> | undefined = undefined,
 		placeholder: string = '',
+		placeholderRemoveIfSingleItem = false,
 		preselectItem: boolean | number = !placeholder ? 0 : false;
 
 	export let flags: any = undefined, // will render flag icons in dropdown
@@ -229,6 +230,10 @@
 	};
 
 	$: group && $groupSelectedItems, groupSelectChanged();
+
+	$: if (placeholder && placeholderRemoveIfSingleItem && items.length === 1) {
+		placeholder = '';
+	}
 
 	const setSelectedItem = (item) => {
 		selectedItem = item;
