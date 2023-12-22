@@ -27,7 +27,7 @@ Public Class ConsistencyCheckingHandler
             Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
             Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
 
-            Await CheckCustomer(CustomerID, Today.AddDays(-1)).ConfigureAwait(False)
+            Await CheckCustomer(CustomerID, Today.AddDays(-10)).ConfigureAwait(False)
         Catch ex As Exception
             If Not isDisposed Then
                 Logger.Log("ConsistencyCheckingHandler.RunAsync - customer ID:" & CustomerID, ex)
@@ -659,14 +659,24 @@ Public Class ConsistencyCheckingHandler
             Else
                 es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, True).ConfigureAwait(False)
             End If
+
+            'intermediate transaction
+            Dim it As DataRow = Nothing
+            Dim ip As DataRow = Nothing
+            Dim iAddress As String
+
+            If DS.Tables("inter").Rows.Count <> 1 Then
+                Info(T, "Wrong intermediate transaction count: " & DS.Tables("book").Rows.Count.ToString)
+            Else
+                it = DS.Tables("inter").Rows(0)
+            End If
             'intermediate address
-            Dim iAddress As String = Nothing
             Dim interT = DS.Tables("inter").Select("", "id desc").Select(Function(x) New IntermediateTransaction(x)).FirstOrDefault
             If interT IsNot Nothing AndAlso interT.TransactionType = IntermediateTransaction.eIntermediateTransactionType.DeFi Then
                 iAddress = interT.intermediateWallet
             Else
                 If DS.Tables("interProfile").Rows.Count <> 1 Then Throw New Exception("Wrong intermediate profile count: " & DS.Tables("interProfile").Rows.Count.ToString)
-                Dim ip = DS.Tables("interProfile").Rows(0)
+                ip = DS.Tables("interProfile").Rows(0)
                 iAddress = If(path.Wfrom.network.ToLower = "btc", ip("entryWalletBTC"), ip("entryWallet")).ToString
             End If
             If Not String.IsNullOrEmpty(path.Wfrom.bbAddress) AndAlso (Not String.IsNullOrEmpty(T.fromWalletBB) OrElse Not String.IsNullOrEmpty(T.toWalletBB)) Then
@@ -753,7 +763,7 @@ Public Class ConsistencyCheckingHandler
             If DS.Tables("inter").Rows.Count <> 1 Then
                 Info(T, "Wrong intermediate transaction count: " & DS.Tables("inter").Rows.Count.ToString)
             Else
-                Dim it = DS.Tables("inter").Rows(0)
+                it = DS.Tables("inter").Rows(0)
                 If it("confirmStatus").ToString <> "2" Then Info(T, "Wrong status of intermediate transaction: " & it("confirmStatus").ToString)
                 Dim det = T.Details.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = it("txID").ToString.EnsureHexPrefix.ToLower)
                 If det Is Nothing Then

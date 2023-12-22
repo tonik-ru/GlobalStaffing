@@ -188,6 +188,17 @@ Public Class PendingTransactionHandler
                                         End If
                                     Catch ex As WalletLockedException
                                         lastException = ex
+                                    Catch ex As Exception
+                                        If ex.Message.Contains("Sending Fees") Then
+                                            Return
+                                        ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
+                                            Logger.Log("PendingTransactionHandler.RunAsync", ex)
+                                        Else
+                                            If Not isDisposed Then
+                                                Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
+                                            End If
+                                        End If
+                                        lastException = ex
                                     Finally
                                         ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
                                     End Try
@@ -205,14 +216,8 @@ Public Class PendingTransactionHandler
                     End If
                 Next Stp
             Catch ex As Exception
-                If ex.Message.Contains("Sending Fees") Then
-                    Return
-                ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
-                    Logger.Log("PendingTransactionHandler.RunAsync", ex)
-                Else
-                    If Not isDisposed Then
-                        Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
-                    End If
+                If Not isDisposed Then
+                    Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
                 End If
                 lastException = ex
             End Try
@@ -324,6 +329,17 @@ Public Class PendingTransactionHandler
                                         End If
                                     Catch ex As WalletLockedException
                                         lastException = ex
+                                    Catch ex As Exception
+                                        If ex.Message.Contains("Sending Fees") Then
+                                            Return
+                                        ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
+                                            Logger.Log("PendingTransactionHandler.RunAsync", ex)
+                                        Else
+                                            If Not isDisposed Then
+                                                Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
+                                            End If
+                                        End If
+                                        lastException = ex
                                     Finally
                                         ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
                                     End Try
@@ -343,14 +359,8 @@ Public Class PendingTransactionHandler
                 Next Stp
 
             Catch ex As Exception
-                If ex.Message.Contains("Sending Fees") Then
-                    Return
-                ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
-                    Logger.Log("PendingTransactionHandler.RunAsync", ex)
-                Else
-                    If Not isDisposed Then
-                        Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
-                    End If
+                If Not isDisposed Then
+                    Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
                 End If
                 lastException = ex
             End Try
@@ -543,9 +553,13 @@ Public Class PendingTransactionHandler
                     If (coin.isBtcBlockchain = False AndAlso String.IsNullOrEmpty(te.RawTx)) OrElse (coin.isBtcBlockchain AndAlso (te.RawBtcTx Is Nothing)) OrElse te.GasPrice > If(coin.isBtcBlockchain, GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed), GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed)) Then
                         te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T), allowDecreaseAmount).ConfigureAwait(False)
                         If te.LastError IsNot Nothing Then
+                            If te.LastError.Message.IndexOf("Not enough funds") > -1 Then
+                                Throw te.LastError
+                            End If
                             Return te
                         End If
-                        If amount <> te.Amount Then
+                        'TODO ask Nick about acceptable window when alowed to decrease amount for fee
+                        If (Not allowDecreaseAmount AndAlso amount <> te.Amount) OrElse (allowDecreaseAmount AndAlso (amount < te.Amount OrElse amount * 0.95D > te.Amount)) Then
                             Throw New Exception("SendAsync - Amount: " & amount & " is not equal " & te.Amount)
                         End If
                         Dim pDetail As New List(Of SqlParameter)
@@ -599,8 +613,16 @@ Public Class PendingTransactionHandler
                 End If
                 te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nothing, If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T), allowDecreaseAmount).ConfigureAwait(False)
                 If te.LastError IsNot Nothing Then
+                    If te.LastError.Message.IndexOf("Not enough funds") > -1 Then
+                        Throw te.LastError
+                    End If
                     Return te
                 End If
+                'TODO ask Nick about acceptable window when alowed to decrease amount for fee
+                If (Not allowDecreaseAmount AndAlso amount <> te.Amount) OrElse (allowDecreaseAmount AndAlso (amount < te.Amount OrElse amount * 0.95D > te.Amount)) Then
+                    Throw New Exception("SendAsync - Amount: " & amount & " is not equal " & te.Amount)
+                End If
+
                 If coin.isEthBlockchain Then
                     bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(fromAddress, ethcoin, 0, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False))
                     If bal < CDec(te.GasLimit * te.GasPrice) Then

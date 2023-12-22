@@ -97,7 +97,7 @@ Public Class Bitcoin
             End Try
         End Using
         Dim o = Newtonsoft.Json.JsonConvert.DeserializeObject(jsonUtxo)
-        Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("mintHeight")) <= height).Select(Function(x) New With {.isMempool = If(CInt(x("mintHeight")) > 0, 1, 0), .coin = New Coin(uint256.Parse(x("mintTxid")), CUInt(x("mintIndex")), New Money(CLng(x("value"))), Script.FromHex(x("script".ToString())))}).ToList
+        Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("mintHeight")) <= height AndAlso CInt(x("mintHeight")) > 0 AndAlso CInt(x("spentHeight")) = -2).Select(Function(x) New With {.isMempool = If(CInt(x("mintHeight")) > 0, 1, 0), .coin = New Coin(uint256.Parse(x("mintTxid")), CUInt(x("mintIndex")), New Money(CLng(x("value"))), Script.FromHex(x("script".ToString())))}).ToList
         'Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("mintHeight")) <= height AndAlso CInt(x("mintHeight")) > 0).Select(Function(x) New Coin(uint256.Parse(x("mintTxid")), CUInt(x("mintIndex")), New Money(CLng(x("value"))), Script.FromHex(x("script".ToString())))).ToList
         'Dim list = DirectCast(o, Newtonsoft.Json.Linq.JArray).Where(Function(x) CInt(x("confirmations")) > 1).Select(Function(x) New Coin(uint256.Parse(x("txid")), CUInt(x("vout")), New Money(CLng(x("satoshis"))), Script.FromHex(x("scriptPubKey".ToString())))).ToList
         'If list.Count = 0 OrElse list.Count >= 20 Then Return list
@@ -258,6 +258,7 @@ Public Class Bitcoin
         builder.OptInRBF = True
         Dim Coins = New Queue(Of Coin)(listCoins)
         Dim t As NBitcoin.Transaction = Nothing
+        Dim sentAmount As Decimal = 0
         Try
             If fee Is Nothing Then
                 builder.AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network), New Money(amount, MoneyUnit.Satoshi)) _
@@ -266,7 +267,6 @@ Public Class Bitcoin
                 builder.AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network), New Money(amount, MoneyUnit.Satoshi)) _
                     .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendFees(New Money(fee.ToUlong))
             End If
-            Dim sentAmount As Decimal = 0
             While (Coins.Count > 0)
                 Dim C = Coins.Dequeue()
                 builder.AddCoin(C)
@@ -278,7 +278,10 @@ Public Class Bitcoin
 
                     End Try
                 End If
-                If t IsNot Nothing Then Exit While
+                If t IsNot Nothing Then
+                    sentAmount = t.Outputs(0).Value.Satoshi
+                    Exit While
+                End If
             End While
             If t Is Nothing AndAlso allowDecreaseAmount Then
                 builder = Network.CreateTransactionBuilder()
@@ -293,6 +296,7 @@ Public Class Bitcoin
                         .SendFees(New Money(fee.ToUlong)) _
                         .BuildTransaction(True)
                 End If
+                sentAmount = t.Outputs(0).Value.Satoshi
             End If
             If t Is Nothing Then Throw New Exception("Not enough funds to send full transaction + fee. Amount decrease disabled. Available amount: " & listCoins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString())
         Catch ex As NBitcoin.NotEnoughFundsException
@@ -301,7 +305,7 @@ Public Class Bitcoin
             Throw New Exception("Error while building transaction", ex)
         End Try
         builder.SignTransactionInPlace(t)
-        Return New TransferEvent(btccoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = amount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex()}
+        Return New TransferEvent(btccoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = sentAmount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex()}
     End Function
 
     Public Shared Async Function SendTransaction(TE As TransferEvent) As Task(Of TransferEvent)

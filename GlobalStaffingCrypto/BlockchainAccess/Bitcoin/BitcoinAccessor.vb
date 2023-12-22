@@ -173,6 +173,7 @@ Namespace BlockchainAccess.Bitcoin
             builder.OptInRBF = True
             Dim Coins = New Queue(Of Coin)(listCoins)
             Dim t As NBitcoin.Transaction = Nothing
+            Dim sentAmount As Decimal = 0
             Try
                 If fee Is Nothing Then
                     builder.AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network), New Money(amount, MoneyUnit.Satoshi)) _
@@ -181,7 +182,7 @@ Namespace BlockchainAccess.Bitcoin
                     builder.AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network), New Money(amount, MoneyUnit.Satoshi)) _
                     .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendFees(New Money(fee.ToUlong))
                 End If
-                Dim sentAmount As Decimal = 0
+
                 While (Coins.Count > 0)
                     Dim C = Coins.Dequeue()
                     builder.AddCoin(C)
@@ -193,7 +194,10 @@ Namespace BlockchainAccess.Bitcoin
 
                         End Try
                     End If
-                    If t IsNot Nothing Then Exit While
+                    If t IsNot Nothing Then
+                        sentAmount = t.Outputs(0).Value.Satoshi
+                        Exit While
+                    End If
                 End While
                 If t Is Nothing AndAlso allowDecreaseAmount Then
                     builder = Network.CreateTransactionBuilder()
@@ -208,6 +212,7 @@ Namespace BlockchainAccess.Bitcoin
                         .SendFees(New Money(fee.ToUlong)) _
                         .BuildTransaction(True)
                     End If
+                    sentAmount = t.Outputs(0).Value.Satoshi
                 End If
                 If t Is Nothing Then Throw New Exception("Not enough funds to send full transaction + fee. Amount decrease disabled. Available amount: " & listCoins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString())
             Catch ex As NBitcoin.NotEnoughFundsException
@@ -216,7 +221,7 @@ Namespace BlockchainAccess.Bitcoin
                 Throw New Exception("Error while building transaction", ex)
             End Try
             builder.SignTransactionInPlace(t)
-            Return New TransferEvent(_nativeCoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = amount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex()}
+            Return New TransferEvent(_nativeCoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = sentAmount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex()}
         End Function
         Public Function SendTransaction(TE As TransferEvent) As Task(Of TransferEvent)
             Return SendTransaction(Nothing, TE)

@@ -12,4 +12,5 @@
     ReservePoolUsageFee = 10
     CustomerFee = 11
     PreChargedFee = 12
+    SwitchCustomerReserve = 13
 End Enum
