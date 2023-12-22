@@ -10,6 +10,7 @@
         Public Property RegDate As DateTime
         Public Property AaGuid As Guid
         Public Property RawDescriptor As String
+        Public Property LastUsed As DateTime
 
         Public Sub New()
 
@@ -25,6 +26,7 @@
             RegDate = r.Field(Of DateTime)("RegDate")
             AaGuid = Guid.Parse(r.Field(Of String)("AaGuid"))
             RawDescriptor = r.Field(Of String)("RawDescriptor")
+            LastUsed = r.Field(Of DateTime)("LastUsed")
         End Sub
     End Class
 End Namespace

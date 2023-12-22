@@ -1947,6 +1947,16 @@ Public Class restUsers
         Return CreateOKResponse(request, res)
     End Function
 
+    Public Shared Function GetCredentials(request As HttpRequestMessage) As HttpResponseMessage
+        Dim activeUser = SessionBasket.CurrentVisitor.User
+        Dim existingKeys = (Biz.Services.ServiceFactory.GetAuthnService()).
+                                GetCredentialsByUser(activeUser.ID).
+                                Select(Function(x) New BiometricCredential With {.name = x.Name,
+                                                                                .lastUsed = x.LastUsed,
+                                                                                .usedCount = x.SignatureCounter}).ToList
+
+        Return CreateOKResponse(request, existingKeys)
+    End Function
 
 #End Region
 

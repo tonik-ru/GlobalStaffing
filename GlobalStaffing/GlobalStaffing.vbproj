@@ -571,6 +571,7 @@
     <Compile Include="Controller\Biz\Services\WyreCustomerWalletService.vb" />
     <Compile Include="Controller\Objects\CustomerBalance.vb" />
     <Compile Include="Controller\Objects\Dto\Announcement.vb" />
+    <Compile Include="Controller\Objects\Dto\Authn\BiometricCredential.vb" />
     <Compile Include="Controller\Objects\Dto\Authn\MakeCredentialInput.vb" />
     <Compile Include="Controller\Objects\Dto\Authn\MakeOptionsDto.vb" />
     <Compile Include="Controller\Objects\Dto\Authn\UpdateCredentialsInput.vb" />

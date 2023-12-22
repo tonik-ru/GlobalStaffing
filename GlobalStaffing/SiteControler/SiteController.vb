@@ -1173,6 +1173,20 @@ Public Class SiteController
     End Function
 
     <HttpPost>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetCredentials() As HttpResponseMessage
+        Return restUsers.GetCredentials(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function UpdateCredentials(<FromBody> req As UpdateCredentialsInput) As HttpResponseMessage
+        Return restUsers.UpdateCredentials(Request, req)
+    End Function
+
+
+
+    <HttpPost>
     Public Function makeCredentialOptions(request As HttpRequestMessage, input As MakeCredentialOptionsInput) As HttpResponseMessage
         Return restUsers.MakeCredentialOptions(request, input)
     End Function

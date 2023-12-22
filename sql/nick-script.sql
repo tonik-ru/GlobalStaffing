@@ -166,6 +166,9 @@ Begin
 	ALTER TABLE dbo.userCredential ADD CONSTRAINT FK_userCredential_users FOREIGN KEY (userId) REFERENCES dbo.users (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 end
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('userCredential') and name='lastUsed')
+	alter table usercredential add lastUsed datetime null
+
 
 IF NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerNftPendingBalance'))
 begin
@@ -12850,7 +12853,7 @@ CREATE OR ALTER PROCEDURE [dbo].[spUpdateUserCredentialsCounter]
 	@signatureCounter INT
 AS
 BEGIN
-	UPDATE dbo.userCredential SET signatureCounter = @signatureCounter WHERE id = @id
+	UPDATE dbo.userCredential SET signatureCounter = @signatureCounter,lastused=getdate() WHERE id = @id
 END
 GO
 
