@@ -22,6 +22,7 @@
 		sub
 		full={false}
 		tabs={[
+			{ route: '/settings/security/access', routeName: 'access', title: 'Access' },
 			{
 				route: '/settings/security/approval',
 				routeName: 'approval',

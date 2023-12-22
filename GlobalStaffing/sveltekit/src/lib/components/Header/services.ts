@@ -127,7 +127,7 @@ export class Approvals {
 				clearTimeout(this.approveTmr);
 				this.approveTmr = setTimeout(async () => {
 					await getSessionSettings({ notifications: true });
-					await tx.dashboardRecentTransactions();
+					await tx.dashboardRecentTransactions({ clearCache: true });
 					await storeUpdate(ApprovalsInterface, { states: { modalOpen: false }, data: [] }, { replace: false });
 				}, 100);
 			} else {
@@ -150,7 +150,7 @@ export class Approvals {
 					modal.modalText = `Transaction ID: ${id}`;
 					modal.modalOnClose = async () => {
 						await getSessionSettings({ notifications: true });
-						await tx.dashboardRecentTransactions();
+						await tx.dashboardRecentTransactions({ clearCache: true });
 						updateStore.store = ApprovalsInterface;
 						updateStore.object = 'data';
 						updateStore.value = [];

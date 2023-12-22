@@ -267,6 +267,7 @@
     <Folder Include="src\routes\%28dashboard%29\settings\quickbooks\" />
     <Folder Include="src\routes\%28dashboard%29\settings\recipients\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\" />
+    <Folder Include="src\routes\%28dashboard%29\settings\security\access\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\activity\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\approval\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\devices\" />
@@ -1050,6 +1051,7 @@
     <Content Include="src\lib\components\Settings\QuickBooks\Billing.svelte" />
     <Content Include="src\lib\components\Settings\QuickBooks\QuickBook.svelte" />
     <Content Include="src\lib\components\Settings\Security.svelte" />
+    <Content Include="src\lib\components\Settings\Security\Access.old" />
     <Content Include="src\lib\components\Settings\Security\Access.svelte" />
     <Content Include="src\lib\components\Settings\Security\Activity.svelte" />
     <Content Include="src\lib\components\Settings\Security\Approvals.svelte" />
@@ -1133,6 +1135,7 @@
     <Content Include="src\routes\%28dashboard%29\settings\recipients\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\settings\security\access\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\activity\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\approval\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\devices\+page.svelte" />

@@ -2800,7 +2800,7 @@ export class Payments {
 
 		if (_PaymentsInterface.ui.accountsNeedsReloading) {
 			const _Transactions = new Transactions();
-			await _Transactions.dashboardRecentTransactions();
+			await _Transactions.dashboardRecentTransactions({ clearCache: true });
 			const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 			await getSessionSettings({ notifications: true });
 		}
