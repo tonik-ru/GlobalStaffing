@@ -26,7 +26,7 @@
             RegDate = Common.ConvertDate(r.Field(Of DateTime)("RegDate"))
             AaGuid = Guid.Parse(r.Field(Of String)("AaGuid").ToString)
             RawDescriptor = r.Field(Of String)("RawDescriptor").ToString
-            LastUsed = Common.ConvertDate(r.Field(Of DateTime)("LastUsed"))
+            LastUsed = Common.ConvertDate(r("LastUsed"))
         End Sub
     End Class
 End Namespace
