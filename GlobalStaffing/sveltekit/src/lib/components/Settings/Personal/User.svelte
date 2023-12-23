@@ -79,20 +79,6 @@
 					<Link text="Reset Phone Number" icon="refresh" iconSize="xxxs" onClick={() => _RecurringModals.featureNotAvailable()} />
 				</div>
 
-				<div class="mb-3">
-					<Input type="text" label="Secret Question 1:" disabled={true} placeholder="hidden" />
-				</div>
-
-				<div class="mb-3">
-					<Input type="text" label="Secret Question 2:" disabled={true} placeholder="hidden" />
-				</div>
-				<div class="mb-2">
-					<Input type="text" label="Secret Question 3:" disabled={true} placeholder="hidden" />
-				</div>
-				<div class="mb-3">
-					<Link text={_.GetLabel('Reset Secret Questions')} icon="refresh" iconSize="xxxs" onClick={() => coreSettings.resetQuestions()} />
-				</div>
-
 				{#if $permissions.isSuperUser || $permissions.isMasterUser}
 					<h5 class="mt-5 mb-4">Account Control</h5>
 					<Link text="Delete Account" className="link-danger" onClick={() => prepareAccountDelete()} />

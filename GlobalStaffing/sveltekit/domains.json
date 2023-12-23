@@ -77,6 +77,13 @@
 		"cf": "mintingdome"
 	},
 	{
+		"id": 15,
+		"domain": "https://dashboard.mintingdome.com",
+		"name": "Minting Dome",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome"
+	},
+	{
 		"id": 2,
 		"domain": "https://stage.ezblockchainapp.com",
 		"name": "Stage BBA",

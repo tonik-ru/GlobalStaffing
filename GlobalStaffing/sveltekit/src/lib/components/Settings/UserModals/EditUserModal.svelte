@@ -3,7 +3,7 @@
 	import { Regex } from '$lib/services/utilities/regex';
 	import { SettingsInterface } from '../services';
 
-	$: disabled = $SettingsInterface.data.userData.id && $SettingsInterface.data.userData.id != -1;
+	$: disabled = $SettingsInterface.data.userData.id && $SettingsInterface.data.userData.id !== -1 ? true : false;
 </script>
 
 {#if $SettingsInterface && $SettingsInterface.data.userData}

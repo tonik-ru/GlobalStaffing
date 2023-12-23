@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { Button, Input, ModalHandler, ToggleSwitch } from '$lib/services/elements';
+	import { Button, Input, ModalHandler, ToggleSwitch, Link } from '$lib/services/elements';
 	import _ from '$lib/services/utilities/languages';
 	import { UserSettings, SettingsInterface } from '../services';
 	import AuthCheckModal from '../../modals/AuthCheck.svelte';
 	import { runA11yKeyup, device } from '$lib/services/utilities/general';
 	import { onMount } from 'svelte';
-	import { getCredentials } from '$lib/components/Login/services';
+
 	import { ContentLoader } from '$lib/services/loaders';
 
 	let coreSettings = new UserSettings();
@@ -18,7 +18,7 @@
 	let isMounted = false;
 
 	onMount(async () => {
-		const credentials = await getCredentials();
+		// const credentials = await getCredentials();
 		isMounted = true;
 	});
 
@@ -160,6 +160,26 @@
 				</span>
 			</div>
 		</div>
+
+		<hr />
+
+		<h5 class="mt-4 mb-4">Security Questions</h5>
+
+		<div class="mb-4 ns w60 mW100">
+			<div class="mb-3">
+				<Input type="text" label="Secret Question 1:" disabled={true} placeholder="hidden" />
+			</div>
+
+			<div class="mb-3">
+				<Input type="text" label="Secret Question 2:" disabled={true} placeholder="hidden" />
+			</div>
+			<div class="mb-2">
+				<Input type="text" label="Secret Question 3:" disabled={true} placeholder="hidden" />
+			</div>
+			<div class="mb-3">
+				<Link text={_.GetLabel('Reset Secret Questions')} icon="refresh" iconSize="xxxs" onClick={() => coreSettings.resetQuestions()} />
+			</div>
+		</div>
 	{/if}
 
 	<!-- this is auth check modal, which will handle all types of required auth check -->
@@ -177,7 +197,7 @@
 				}
 				if ($SettingsInterface.modal.name == 'saveEmailSecret') {
 					ui_emailCodeExists = $SettingsInterface.data?.loggedUser?.emailSecretCodeExists;
-					$SettingsInterface.data.loggedUser.emailCode = null;
+					$SettingsInterface.data.loggedUser.emailCode = '';
 				}
 			}}
 		/>
@@ -192,8 +212,16 @@
 			bind:open={$SettingsInterface.modal.open}
 			on:submit={() => coreSettings.changePin()}
 			differentiateCloseClick
-			on:close={() => (ui_pinExists = $SettingsInterface.data.loggedUser.pinExists)}
-			on:clickclose={() => ((ui_pinExists = $SettingsInterface.data.loggedUser.pinExists ? true : false), ($SettingsInterface.modal.removePin = false))}
+			keepOpen
+			on:close={() => {
+				coreSettings.closeChangePin();
+				ui_pinExists = $SettingsInterface.data.loggedUser.pinExists;
+			}}
+			on:clickclose={() => {
+				coreSettings.closeChangePin();
+				ui_pinExists = $SettingsInterface.data.loggedUser.pinExists ? true : false;
+				$SettingsInterface.modal.removePin = false;
+			}}
 		>
 			{#if $SettingsInterface.data.loggedUser && $SettingsInterface.data.loggedUser.pinExists}
 				<div class="mb-3">

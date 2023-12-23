@@ -308,7 +308,7 @@
 			kind="success"
 			message
 			bind:open={$SettingsInterface.states.saveReplenish}
-			text={$SettingsInterface.data.customer.feeReplenishAmount == '0' && !amount ? 'Account will not be funded shortly.' : 'Account will be funded shortly.'}
+			text={$SettingsInterface.data.customer.feeReplenishAmount === 0 && !amount ? 'Account will not be funded shortly.' : 'Account will be funded shortly.'}
 			on:close={() => ($SettingsInterface.modal.open = false)}
 		/>
 	{/if}

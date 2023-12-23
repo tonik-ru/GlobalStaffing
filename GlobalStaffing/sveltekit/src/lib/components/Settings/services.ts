@@ -10,85 +10,15 @@ import { Validate } from '$lib/services/utilities/validate';
 import { number } from '$lib/services/utilities/format';
 import { makeCredential, makeCredentialOptions, createBiometric, assertionOptions, makeAssertion, getBiometric } from '$lib/services/misc/biometrics';
 import { goto } from '$app/navigation';
+import { getCredentials } from '$lib/components/Login/services';
+import { eStatus } from '$lib/services/misc/types';
 
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
 
-interface SettingsMethodsInterface {
-	states: {
-		authenticate: boolean;
-		deviceInvalidated: boolean;
-		inlineEditUser: any;
-		userRemoved: boolean;
-		emailInvite: boolean;
-		userInvite: boolean;
-		saveReplenish: boolean;
-		resetQbCache: boolean;
-		saveSuccess: boolean;
-		payeesRestrict: boolean;
-		approvalSaved: boolean;
-		approvalForm: boolean;
-		approvalEdit: boolean;
-		saveMerchantSettings: boolean;
-		removeQB: boolean;
-	};
-	objects: {
-		qburl: any;
-		approval: any;
-	};
-	data: {
-		devices: any[];
-		users: {
-			users: any[];
-			invites: any[];
-		};
-		userData: any;
-		loggedUser: any;
-		authentication: any;
-		customer: any;
-		initialCustomerData: any;
-		activities: any[];
-		transactionFees: any[];
-		transactions: any[];
-		profiles: any[];
-		notifications: any;
-		lookup: any;
-		passwordObj: {
-			passwordOld: string;
-			passwordNew: string;
-			confirmPassword: string;
-			forceReset: boolean;
-			authentication: any;
-		};
-		pinObj: {
-			pinOld: any;
-			pinNew: any;
-			pinConfirm: any;
-			authentication: any;
-		};
-		approvalRules: Record<string, string>;
-		gateway: any;
-		singleTransaction: any;
-		transactionID: any;
-		changeMasterUserID: any;
-	};
-	modal: {
-		open: boolean;
-		error: boolean;
-		name: string;
-		title: string;
-		text: string;
-		type: string;
-		ask: boolean;
-		onSubmit: any;
-		changeMaster: boolean;
-		removePin: boolean;
-	};
-}
-
-const SettingsMethods: any = {
-	states: {
+class SettingsMethods {
+	states = {
 		authenticate: false,
 		deviceInvalidated: false,
 		inlineEditUser: null,
@@ -104,28 +34,30 @@ const SettingsMethods: any = {
 		approvalEdit: false,
 		saveMerchantSettings: false,
 		removeQB: false
-	},
-	objects: {
-		qburl: null,
-		approval: null
-	},
-	data: {
-		devices: [],
+	};
+
+	objects = {
+		qburl: {} as tGetQBUrlResult,
+		approval: {} as tApprovalInterface
+	};
+
+	data = {
+		devices: [] as any[],
 		users: {
 			users: [],
 			invites: []
 		},
-		userData: undefined,
-		loggedUser: undefined,
+		userData: {} as UserViewPermissions,
+		loggedUser: {} as UserViewPermissions,
 		authentication: {},
-		customer: undefined,
-		initialCustomerData: undefined,
-		activities: [],
-		transactionFees: [],
-		transactions: [],
-		profiles: [],
-		notifications: undefined,
-		lookup: undefined,
+		customer: {} as iCustomerView3,
+		initialCustomerData: {} as iCustomerView3,
+		activities: [] as any[],
+		transactionFees: [] as any[],
+		transactions: [] as any[],
+		profiles: [] as any[],
+		notifications: {} as any,
+		lookup: undefined as any,
 		passwordObj: {
 			passwordOld: '',
 			passwordNew: '',
@@ -140,12 +72,13 @@ const SettingsMethods: any = {
 			authentication: {}
 		},
 		approvalRules: {},
-		gateway: undefined,
-		singleTransaction: undefined,
-		transactionID: undefined,
+		gateway: undefined as any,
+		singleTransaction: null as any,
+		transactionID: null,
 		changeMasterUserID: undefined
-	},
-	modal: {
+	};
+
+	modal = {
 		open: false,
 		error: false,
 		name: '',
@@ -153,20 +86,20 @@ const SettingsMethods: any = {
 		text: '',
 		type: '',
 		ask: false,
-		onSubmit: null,
+		onSubmit: undefined as unknown,
 		changeMaster: false,
 		removePin: false
-	},
+	};
 
-	gateway: {
+	gateway = {
 		authenticate: false,
 		authentication: {} as iUserAuthenticationInput,
 		key: 'xxxx',
 		secret: 'xxxx'
-	}
-};
+	};
+}
 
-export const SettingsInterface = writable(clone(SettingsMethods));
+export const SettingsInterface = writable(new SettingsMethods());
 
 const _updateStore = (value: any) => {
 	updateStore.store = SettingsInterface; // as our store same for this service
@@ -183,7 +116,7 @@ export class Settings {
 			const res = await response.json();
 			_SettingsInterface.data.customer = res.customer;
 			_SettingsInterface.data.loggedUser = res.user;
-			_SettingsInterface.data.initialCustomerData = clone(_SettingsInterface.data.customer);
+			_SettingsInterface.data.initialCustomerData = new SettingsMethods().data.customer;
 			_updateStore(_SettingsInterface);
 		}
 	};
@@ -254,7 +187,7 @@ export class Settings {
 				_SettingsInterface.states.authenticate = true;
 			} else {
 				// success here
-				_SettingsInterface.data.authentication = undefined;
+				_SettingsInterface.data.authentication = {};
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal.open = true;
 				_SettingsInterface.modal.text = 'Notification settings saved successfully';
@@ -311,7 +244,7 @@ export class Settings {
 		await this.saveCustomerSilent();
 		await this.getLookupData();
 		const _SettingsInterface = get(SettingsInterface);
-		window.open(_SettingsInterface.objects.qburl.qbPrivateURL, '_blank');
+		window.open(_SettingsInterface.objects.qburl.qbPrivateURL as string, '_blank');
 	};
 
 	getLookupData = async () => {
@@ -382,9 +315,9 @@ export class Settings {
 	};
 	modalClose = () => {
 		const _SettingsInterface = get(SettingsInterface);
-		_SettingsInterface.modal = clone(SettingsMethods.modal);
+		_SettingsInterface.modal = new SettingsMethods().modal;
 		_SettingsInterface.states.authenticate = false;
-		_SettingsInterface.data.authentication = clone(SettingsMethods.data.authentication);
+		_SettingsInterface.data.authentication = new SettingsMethods().data.authentication;
 
 		_updateStore(_SettingsInterface);
 	};
@@ -406,7 +339,7 @@ export class UserSettings {
 		const _SettingsInterface = get(SettingsInterface);
 		_SettingsInterface.modal.open = true;
 		if (type == 1) {
-			_SettingsInterface.data.userData = {};
+			_SettingsInterface.data.userData = {} as UserViewPermissions;
 			_SettingsInterface.modal.name = 'inviteUserModal';
 			_SettingsInterface.modal.title = 'Invite User';
 		} else {
@@ -443,10 +376,10 @@ export class UserSettings {
 					_SettingsInterface.data.authentication = res.authentication;
 					_SettingsInterface.states.authenticate = true;
 				} else {
-					_SettingsInterface.data.authentication = undefined;
+					_SettingsInterface.data.authentication = {};
 					_SettingsInterface.states.authenticate = false;
 					_SettingsInterface.states.inlineEditUser = null;
-					_SettingsInterface.modal = clone(SettingsMethods.modal);
+					_SettingsInterface.modal = new SettingsMethods().modal;
 					_SettingsInterface.states.saveSuccess = true;
 					this.getUsers();
 				}
@@ -489,9 +422,9 @@ export class UserSettings {
 				_SettingsInterface.states.authenticate = true;
 				_SettingsInterface.modal.name = 'saveEmailSecret';
 			} else {
-				_SettingsInterface.data.authentication = undefined;
+				_SettingsInterface.data.authentication = {};
 				_SettingsInterface.states.authenticate = false;
-				_SettingsInterface.modal = clone(SettingsMethods.modal);
+				_SettingsInterface.modal = new SettingsMethods().modal;
 				_SettingsInterface.states.saveSuccess = true;
 			}
 			_updateStore(_SettingsInterface);
@@ -532,9 +465,9 @@ export class UserSettings {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
 			} else {
-				_SettingsInterface.data.authentication = undefined;
+				_SettingsInterface.data.authentication = {};
 				_SettingsInterface.states.authenticate = false;
-				_SettingsInterface.modal = clone(SettingsMethods.modal);
+				_SettingsInterface.modal = new SettingsMethods().modal;
 				this.getUsers();
 			}
 			_updateStore(_SettingsInterface);
@@ -545,10 +478,10 @@ export class UserSettings {
 		const _SettingsInterface = get(SettingsInterface);
 		if (auth) {
 			_SettingsInterface.states.authenticate = false;
-			_SettingsInterface.data.authentication = clone(SettingsMethods.data.authentication);
+			_SettingsInterface.data.authentication = new SettingsMethods().data.authentication;
 		} else {
-			_SettingsInterface.modal = clone(SettingsMethods.modal);
-			_SettingsInterface.data.passwordObj = clone(SettingsMethods.data.passwordObj);
+			_SettingsInterface.modal = new SettingsMethods().modal;
+			_SettingsInterface.data.passwordObj = new SettingsMethods().data.passwordObj;
 		}
 		_updateStore(_SettingsInterface);
 	};
@@ -599,9 +532,9 @@ export class UserSettings {
 				_SettingsInterface.states.authenticate = true;
 				_SettingsInterface.modal.name = 'RemoveInvite';
 			} else {
-				_SettingsInterface.data.authentication = undefined;
+				_SettingsInterface.data.authentication = {};
 				_SettingsInterface.states.authenticate = false;
-				_SettingsInterface.modal = clone(SettingsMethods.modal);
+				_SettingsInterface.modal = new SettingsMethods().modal;
 				_SettingsInterface.states.userRemoved = true;
 				_SettingsInterface.states.saveSuccess = true;
 				this.getUsers();
@@ -629,7 +562,7 @@ export class UserSettings {
 				_SettingsInterface.modal.open = true;
 				_SettingsInterface.modal.name = 'Reset2FA';
 			} else {
-				_SettingsInterface.data.authentication = undefined;
+				_SettingsInterface.data.authentication = {};
 				_SettingsInterface.states.authenticate = false;
 				const userInfo = user ?? get(accountInformation);
 				modal.modalOpen = true;
@@ -645,6 +578,10 @@ export class UserSettings {
 			}
 			_updateStore(_SettingsInterface);
 		}
+	};
+
+	getCredentials = async () => {
+		const credentials = await getCredentials();
 	};
 
 	newBiometrics = async () => {
@@ -674,9 +611,9 @@ export class UserSettings {
 		if (openModal) {
 			_SettingsInterface.modal.name = 'changePassword';
 			_SettingsInterface.modal.title = 'Change Password';
-			_SettingsInterface.data.passwordObj = clone(SettingsMethods.data.passwordObj);
+			_SettingsInterface.data.passwordObj = new SettingsMethods().data.passwordObj;
 			_SettingsInterface.modal.open = true;
-			_SettingsInterface.data.pinObj = clone(SettingsMethods.data.pinObj);
+			_SettingsInterface.data.pinObj = new SettingsMethods().data.pinObj;
 
 			_updateStore(_SettingsInterface);
 			return;
@@ -692,10 +629,10 @@ export class UserSettings {
 				_SettingsInterface.data.authentication = res.authentication;
 				_SettingsInterface.states.authenticate = true;
 			} else {
-				_SettingsInterface.data.authentication = undefined;
+				_SettingsInterface.data.authentication = {};
 				_SettingsInterface.states.authenticate = false;
-				_SettingsInterface.modal = clone(SettingsMethods.modal);
-				_SettingsInterface.data.passwordObj = clone(SettingsMethods.data.passwordObj);
+				_SettingsInterface.modal = new SettingsMethods().modal;
+				_SettingsInterface.data.passwordObj = new SettingsMethods().data.passwordObj;
 
 				modal.modalOpen = true;
 				modal.modalType = 'success';
@@ -756,10 +693,10 @@ export class UserSettings {
 					_SettingsInterface.data.loggedUser.pinExists = false;
 				}
 
-				_SettingsInterface.data.authentication = undefined;
+				_SettingsInterface.data.authentication = {};
 				_SettingsInterface.states.authenticate = false;
-				_SettingsInterface.modal = clone(SettingsMethods.modal);
-				_SettingsInterface.data.pinObj = clone(SettingsMethods.data.pinObj);
+				_SettingsInterface.modal = new SettingsMethods().modal;
+				_SettingsInterface.data.pinObj = new SettingsMethods().data.pinObj;
 				modal.modalOpen = true;
 				modal.modalType = 'success';
 				modal.modalTitle = 'PIN Changed Successful';
@@ -768,6 +705,13 @@ export class UserSettings {
 			_updateStore(_SettingsInterface);
 			// return res;
 		}
+	};
+
+	closeChangePin = async () => {
+		const _SettingsInterface = get(SettingsInterface);
+		_SettingsInterface.modal = new SettingsMethods().modal;
+		_SettingsInterface.data.pinObj = new SettingsMethods().data.pinObj;
+		_updateStore(_SettingsInterface);
 	};
 
 	resetQuestions = async (user?: any) => {
@@ -784,7 +728,7 @@ export class UserSettings {
 				_SettingsInterface.modal.open = true;
 				_SettingsInterface.modal.name = 'resetQuestions';
 			} else {
-				_SettingsInterface.data.authentication = undefined;
+				_SettingsInterface.data.authentication = {};
 				_SettingsInterface.states.authenticate = false;
 				const userInfo = user ?? get(accountInformation);
 				modal.modalOpen = true;
@@ -819,7 +763,7 @@ export class UserSettings {
 
 		const response = await fetch.POSTJSON('saveUserProfiles', { userID, ids });
 		if (response.ok) {
-			_SettingsInterface.modal = clone(SettingsMethods.modal);
+			_SettingsInterface.modal = new SettingsMethods().modal;
 			_SettingsInterface.states.saveSuccess = true;
 			_updateStore(_SettingsInterface);
 		}
@@ -864,7 +808,7 @@ export class Approvals {
 		}
 	};
 
-	editApproval = (approval = {}) => {
+	editApproval = (approval = {} as tApprovalInterface) => {
 		const _SettingsInterface = get(SettingsInterface);
 		if (Object.keys(approval).length !== 0) {
 			_SettingsInterface.states.approvalEdit = true;
@@ -873,7 +817,11 @@ export class Approvals {
 			_SettingsInterface.objects.approval = {
 				ToType: 0,
 				DayInterval: 1,
-				AmountFiat: 0
+				AmountFiat: 0,
+				ID: 0,
+				status: eStatus.Existing,
+				FromAccountID: 0,
+				ToID: 0
 			};
 		}
 
@@ -951,35 +899,7 @@ export class Billing {
 
 		if (transactionID) {
 			const response = await fetch.POSTJSON('getTransactionFeeDetails', transactionID);
-			// let res = { "fromAmount": 7551.2000, "toAmount": 7772.3142, "fee": 0.4900, "withdrawLoss": -221.1142,
-			// 	"fees": [
-			// 		{
-			// 			"Type": "Service Fee",
-			// 			"Cost": 0.4900,
-			// 			"From": null,
-			// 			"To": null
-			// 		},
-			// 		{
-			// 			"Type": "Network Transfer",
-			// 			"Cost": 3.66,
-			// 			"From": "1HGg...NH2U",
-			// 			"To": "1DsD...ZHr4"
-			// 		},
-			// 		{
-			// 			"Type": "Transaction Cost",
-			// 			"Cost": 3.671,
-			// 			"From": null,
-			// 			"To": null
-			// 		},
-			// 		{
-			// 			"Type": "Exchange",
-			// 			"Cost": 5.8605,
-			// 			"From": null,
-			// 			"To": null
-			// 		}
-			// 	],
-			// 	"transactions": null
-			// };
+
 			if (response.ok) {
 				const res = await response.json();
 				_SettingsInterface.data.transactionID = transactionID;
@@ -1071,7 +991,7 @@ export class Billing {
 			const res = await response.json();
 			if (res.authentication?.success) {
 				_SettingsInterface.gateway.authenticate = false;
-				_SettingsInterface.gateway.authentication = {};
+				_SettingsInterface.gateway.authentication = {} as iUserAuthenticationInput;
 				_SettingsInterface.gateway.key = res.apikey;
 				_SettingsInterface.gateway.secret = res.secretKey;
 			} else {
