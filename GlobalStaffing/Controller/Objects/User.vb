@@ -77,7 +77,7 @@ Public Class User
             .KYCApproved = If(Common.ConvertDate(uR("kycApprove")) > DateTime.MinValue, True, False)
             .KYCid = Common.ConvertInteger(uR("kycID"))
             .emailSecurityCode = uR.Item("emailSecurityCode").ToString
-            .biometricCount = uR.Item("ct")
+            .biometricCount = Common.ConvertInteger(uR.Item("ct"))
 
             If uR.Table.Columns.Contains("Password") Then
                 .Password = uR.Item("Password").ToString
