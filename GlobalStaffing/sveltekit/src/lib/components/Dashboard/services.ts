@@ -15,12 +15,14 @@ import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '$lib/services/utilities/format';
 import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInterface, appSettingsGetApp } from '../Accounts/services';
 import { TransferRules } from '$lib/components/Settings/TransferRules/services';
+import { RecurringModals } from '../modals/recurringModals';
 
 const data = new Data();
 const storage = new Storage();
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
+const recurringModals = new RecurringModals();
 
 let accountsLength = 0;
 
@@ -785,9 +787,10 @@ export class Accounts {
 		const refreshedAccount: iAccountView3[] = _accounts.filter((i: iAccountView3) => i.id === accountID);
 		if (!refreshedAccount.length) return;
 		const refreshedAccountFirstItem = refreshedAccount[0];
-		const accountNFT: iAccountNFT[] = refreshedAccountFirstItem.nfts.filter((i) => i.id === nft.id);
+		const accountNFT: iAccountNFT = refreshedAccountFirstItem.nfts.find((i) => i.id === nft.id) as iAccountNFT;
 		// let first_accountNFT = accountNFT[0];
-		if (accountNFT && accountNFT['owners'] && accountNFT['owners'].length && accountNFT['owners'][0].paymentAccountID) {
+
+		if (accountNFT && accountNFT['owners'] && accountNFT['owners'][0] !== undefined && accountNFT['owners'][0].paymentAccountID) {
 			selectedID = accountNFT['owners'][0].paymentAccountID;
 		}
 
@@ -819,19 +822,30 @@ export class Accounts {
 		});
 		if (request.ok) {
 			await getAccounts({ cache: true, forceNewCache: true });
-			modal.modalType = 'success';
-			modal.modalTitle = 'Payment Destination Changed';
-			modal.modalOpen = true;
-			modal.modalOnClose = async () => {
-				multiUpdateStore.store = AccountsInterface;
-				multiUpdateStore.set = [
-					{ object: 'modals.modifyNFTPayments.open', value: false },
-					{ object: 'modals.modifyNFTPayments.selectedID', value: _AccountsInterface.modals.modifyNFTPayments.selectedID }
-				];
-				multiUpdateStore.update();
-				await this.details(account);
-			};
-			modal.create();
+
+			recurringModals.hellobar_success({ open: true, title: 'Payment destination has been changed successfully', type: 'success' });
+
+			multiUpdateStore.store = AccountsInterface;
+			multiUpdateStore.set = [
+				{ object: 'modals.modifyNFTPayments.open', value: false },
+				{ object: 'modals.modifyNFTPayments.selectedID', value: _AccountsInterface.modals.modifyNFTPayments.selectedID }
+			];
+			multiUpdateStore.update();
+			await this.details(account);
+
+			// modal.modalType = 'success';
+			// modal.modalTitle = 'Payment Destination Changed';
+			// modal.modalOpen = true;
+			// modal.modalOnClose = async () => {
+			// 	multiUpdateStore.store = AccountsInterface;
+			// 	multiUpdateStore.set = [
+			// 		{ object: 'modals.modifyNFTPayments.open', value: false },
+			// 		{ object: 'modals.modifyNFTPayments.selectedID', value: _AccountsInterface.modals.modifyNFTPayments.selectedID }
+			// 	];
+			// 	multiUpdateStore.update();
+			// 	await this.details(account);
+			// };
+			// modal.create();
 		}
 	};
 
