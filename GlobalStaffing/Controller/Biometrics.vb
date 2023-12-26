@@ -156,7 +156,7 @@ Public Class Biometrics
 
         authnSvc.UpdateCredintial(New StoredCredentials With {
          .Name = input.name,
-         .Id = Convert.ToBase64String(input.credentialId)
+         .Id = input.id
          })
 
         Return True

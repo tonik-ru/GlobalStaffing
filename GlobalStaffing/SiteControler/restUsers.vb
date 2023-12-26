@@ -1951,7 +1951,8 @@ Public Class restUsers
         Dim activeUser = SessionBasket.CurrentVisitor.User
         Dim existingKeys = (Biz.Services.ServiceFactory.GetAuthnService()).
                                 GetCredentialsByUser(activeUser.ID).
-                                Select(Function(x) New BiometricCredential With {.name = x.Name,
+                                Select(Function(x) New BiometricCredential With {.id = x.Id,
+                                                                                .name = x.Name,
                                                                                 .lastUsed = x.LastUsed,
                                                                                 .usedCount = x.SignatureCounter}).ToList
 

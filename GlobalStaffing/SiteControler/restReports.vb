@@ -1214,7 +1214,7 @@ Public Class restReports
                 If R("catID") > 0 OrElse R("cat").ToString.StartsWith("_") Then
                     catText = R("cat")
                 Else
-                    catText = ""
+                    catText = cat
                 End If
 
                 Dim row As New ExportRowEx With {.Type = eExportRowType.Category, .Category = catText, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
@@ -1348,7 +1348,7 @@ Public Class restReports
                 If R("catID") > 0 OrElse R("cat").ToString.StartsWith("_") Then
                     catText = R("cat")
                 Else
-                    catText = ""
+                    catText = cat
                 End If
 
                 Dim row As New ExportRowEx With {.Type = eExportRowType.Category, .Category = catText, .Values = New List(Of ExportValue), .Rows = New List(Of ExportRowEx)}
@@ -1485,7 +1485,7 @@ Public Class restReports
                         row2.dataID2 = r2("aid")
                         row2.dataName2 = r2("aname").ToString
                         row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = r2("cat")}) 'If(r2("catID") > 0, r2("cat"), r2("pname").ToString & " " & r2("aname").ToString)})
-                        row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = r2("amount")})
+                        row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = r2("amount")})
 
                         row.Rows.Add(row2)
                     Next
@@ -1533,7 +1533,7 @@ Public Class restReports
                         row2.dataID2 = R("aid")
                         row2.dataName2 = r2("aname").ToString
                         row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = r2("pname").ToString & " " & r2("aname").ToString})
-                        row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = r2("amount")})
+                        row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = r2("amount")})
 
                         row.Rows.Add(row2)
                     Next
@@ -1542,7 +1542,7 @@ Public Class restReports
                     row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = (totalCat(R("cat") & R("pid") & R("aid")))})
                 Else
                     row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = cat})
-                    row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = R("amount")})
+                    row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = R("amount")})
                 End If
 
             Next
@@ -1589,7 +1589,7 @@ Public Class restReports
                         row2.dataID2 = R("aid")
                         row2.dataName2 = r2("aname").ToString
                         row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = r2("pname").ToString & " " & r2("aname").ToString})
-                        row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = r2("amount")})
+                        row2.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = r2("amount")})
 
                         row.Rows.Add(row2)
                     Next
@@ -1598,7 +1598,7 @@ Public Class restReports
                     row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = (totalCat(R("cat") & R("pid") & R("aid")))})
                 Else
                     row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = cat})
-                    row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = R("amount")})
+                    row.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(Decimal).ToString, .Value = R("amount")})
                 End If
 
             Next

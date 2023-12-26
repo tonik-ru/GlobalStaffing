@@ -9925,7 +9925,7 @@ else
 	select groupID 
 	from vCustomerApp app inner join (select value from string_split(@walletAddress,',')) as w on app.bankID = w.value 
 	where app.customerid = @customerID and app.network != ''
-	and app.groupID not in (select id from @groupIDsFwd) 
+	--and app.groupID not in (select id from @groupIDsFwd) 
 
 insert into @withdrawPlofiles
 select id
@@ -10960,7 +10960,7 @@ create or ALTER proc [dbo].[spGetCustomerTransferRules]
 @customerID int = 0,
 @ruleID int = 0 --to force rule in
 as
-	declare @ids table (id int, appID int, groupID int, lastNftIncome datetime)
+	declare @ids table (id int, appID int, groupID int, billAccID int)
 
 	if @customerID > 0
 		insert into @ids 
@@ -10980,16 +10980,18 @@ as
 		and r.id = @ruleID
 	else
 		insert into @ids 
-		select r.id, a.id, a.groupID, 'lastNftIncome' = max(tnft.createDate)   
+		select r.id, a.id, a.groupID, bills.accID
 		from customerTransferRule r
 				inner join customerAppGroup g on g.id = r.appGroupID 
 				inner join customerApp a on a.groupID = g.id and a.archiveDate is null and a.deleteDate is null	
-				left join transactions tNft on tNft.customerID = a.customerID and tNft.type = 1 and tNft.confirmStatus = 2 and tNft.toGroupID = a.groupID and a.lockedType = 5
+				left join (select distinct aNft.customerID, 'accID' = accNft.id, accNft.appGroupID
+							from customerAppNft aNft inner join customerAccount accNft on accNft.id = aNft.preferredFeeAccountID
+							where aNft.preferredFeeAccountID is not null) as bills on r.appGroupID = bills.appGroupID  
 		where r.deleteDate is null
-			and dateadd(hour,6,isnull(r.lastCheckDate,'1/1/2000')) < getdate()
-			and appGroupID not in (select distinct fromGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,9) and fromGroupID is not null)
-			and (isnull(minBalanceFiat,0) = 0 or appGroupID not in (select toGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9)))
-		group by r.id, a.id, a.groupID
+			and dateadd(hour,1,isnull(r.lastCheckDate,'1/1/2000')) < getdate()
+			and r.appGroupID not in (select distinct fromGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,9) and fromGroupID is not null)
+			and (isnull(minBalanceFiat,0) = 0 or r.appGroupID not in (select toGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9)))
+
 
 	select 
 		r.id,
@@ -11003,11 +11005,10 @@ as
 		r.fundAppGroupID,
 		r.invoiceLine,
 		r.lastCheckDate,
-		'billPay' = case when bills.fromGroupID > 0 or dateadd(day,2,ids.lastNftIncome) > getdate()  then 1 else 0 end,
+		'billPay' = case when ids.billAccID > 0 then 1 else 0 end,
 		'versionStamp' = convert(bigint,r.versionStamp)
 	from customerTransferRule r 
 			inner join @ids as ids on r.id = ids.id 
-			left join (select distinct fromgroupId from transactions where createDate > DATEADD(day,-3,getdate()) and type = 6) as bills on bills.fromGroupID = ids.groupID 
 	where deleteDate is null
 
 	select t.*

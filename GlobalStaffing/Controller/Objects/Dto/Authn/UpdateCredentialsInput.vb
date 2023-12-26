@@ -1,4 +1,4 @@
 ﻿Public Class UpdateCredentialsInput
-    Public Property credentialId As Byte()
+    Public Property id As String
     Public Property name As String
 End Class
