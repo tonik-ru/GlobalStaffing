@@ -3528,6 +3528,8 @@ Public Class SessionBasket
                                     asset = ExchangeService.Asset.ETC
                                 Case "xrp"
                                     asset = ExchangeService.Asset.XRP
+                                Case "kda"
+                                    asset = ExchangeService.Asset.KDA
                                 Case Else
                                     asset = ExchangeService.Asset.ERC20Token
                             End Select
