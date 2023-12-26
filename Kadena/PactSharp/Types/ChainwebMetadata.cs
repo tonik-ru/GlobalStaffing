@@ -12,10 +12,10 @@ namespace PactSharp.Types
         public int GasLimit { get; set; }
         public decimal GasPrice { get; set; }
         public double Ttl { get; set; }
-        public long CreationTime { get; set; }
+        public double CreationTime { get; set; }
 
         [JsonConstructor]
-        public ChainwebMetadata(string chainId, string sender, int gasLimit, decimal gasPrice, double ttl, long creationTime)
+        public ChainwebMetadata(string chainId, string sender, int gasLimit, decimal gasPrice, double ttl, double creationTime)
         {
             ChainId = chainId;
             Sender = sender;
