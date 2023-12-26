@@ -178,6 +178,9 @@
     <Reference Include="QBitNinja.Client, Version=1.0.3.47, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\QBitNinja.Client.1.0.3.47\lib\net461\QBitNinja.Client.dll</HintPath>
     </Reference>
+    <Reference Include="RateLimiter, Version=1.1.1.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\RateLimiter.1.1.1\lib\net45\RateLimiter.dll</HintPath>
+    </Reference>
     <Reference Include="stellar-dotnet-sdk, Version=7.1.4.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\stellar-dotnet-sdk.7.1.4\lib\netstandard2.0\stellar-dotnet-sdk.dll</HintPath>
     </Reference>
