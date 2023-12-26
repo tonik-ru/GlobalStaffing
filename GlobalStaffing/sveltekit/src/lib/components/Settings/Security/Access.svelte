@@ -91,7 +91,7 @@
 		<div class="col-12">
 			<Button text="Add New Authenticator" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="" onClick={() => newBiometrics()} />
 		</div>
-		<Button text="get test" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="" onClick={() => checkBiometrics()} />
+		<!-- <Button text="get test" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="" onClick={() => checkBiometrics()} /> -->
 	</div>
 
 	<hr class="mt-4" />
