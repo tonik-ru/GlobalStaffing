@@ -201,7 +201,7 @@ Public Class IncomingHandler
         If trans Is Nothing Then Return 0
 
         'trList = trans.Where(Function(x) CurrentAddressList.Overlaps(x.From.ToLower.Split(","c)) OrElse CurrentAddressList.Contains(x.To.ToLower)).ToList
-        Dim trList = trans.Where(Function(x) _currentAddressList.Contains(x.To.ToLower)).ToList
+        Dim trList = trans.Where(Function(x) x.To IsNot Nothing AndAlso _currentAddressList.Contains(x.To.ToLower)).ToList
         For Each TE In trList
             If IncomingTransactionHandler.SavedEvents.Contains(TE.TxID.ToLower & "-" & TE.To.ToLower & "-" & TE.LogIndex.ToString()) Then Continue For
 
