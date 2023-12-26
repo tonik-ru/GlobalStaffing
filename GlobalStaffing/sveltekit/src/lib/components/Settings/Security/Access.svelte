@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { Button, Input, ModalHandler, ToggleSwitch, Link } from '$lib/services/elements';
+	import { Button, Input, ModalHandler, ToggleSwitch, Link, Ticket, SvgIcon, Context } from '$lib/services/elements';
 	import _ from '$lib/services/utilities/languages';
-	import { UserSettings, SettingsInterface } from '../services';
+	import { UserSettings, SettingsInterface, AccessInterface } from '../services';
 	import AuthCheckModal from '../../modals/AuthCheck.svelte';
 	import { runA11yKeyup, device } from '$lib/services/utilities/general';
 	import { onMount } from 'svelte';
-
 	import { ContentLoader } from '$lib/services/loaders';
+	import { FormatString } from '$lib/services/utilities/format';
+	import { checkBiometrics, newBiometrics } from '../services';
 
 	let coreSettings = new UserSettings();
 
@@ -18,7 +19,7 @@
 	let isMounted = false;
 
 	onMount(async () => {
-		// const credentials = await getCredentials();
+		await coreSettings.getCredentials();
 		isMounted = true;
 	});
 
@@ -47,15 +48,50 @@
 </script>
 
 {#if isMounted}
-	<h5 class="mt-4 mb-4">Passkeys</h5>
+	<h5 class="mt-4 mb-0">Passkeys</h5>
+	<span class="mb-4 db">When available, a passkey can be utilized instead of your two-factor authentication.</span>
 
 	<div class="row">
 		<div class="col-12">
-			<span class="mb-3 db">No existing passkeys.</span>
+			{#if !$AccessInterface.passkey.length}
+				<span class="mb-3 db">No existing passkeys.</span>
+			{:else}
+				<div class="mb-3 d-flex flex-column gap-1 w50 mW100">
+					{#each $AccessInterface.passkey as key}
+						<Ticket>
+							<div class="d-flex flex-row gap-2">
+								<span class="bg-default br-100 d-flex ai-c jc-c" style="width:32px; height:32px;">
+									<SvgIcon icon="lock" size={12} className="bba-primary" />
+								</span>
+								<div class="d-flex flex-column gap-1">
+									<span class="t-6 fs110 lh-1">
+										{#if key.name}
+											{key.name}
+										{:else}
+											Unknown Device
+										{/if}
+									</span>
+									<span class="text-muted fs75 lh-1">
+										{#if key.lastUsed.toString().startsWith('000')}
+											Never used
+										{:else}
+											Last used on {FormatString.DateWithTime(key.lastUsed)}
+										{/if}
+									</span>
+								</div>
+								<span class="ms-auto">
+									<Context size="xs" kind="white" items={[{ text: 'Remove', value: 1, onClick: () => coreSettings.removeCredential() }]} />
+								</span>
+							</div>
+						</Ticket>
+					{/each}
+				</div>
+			{/if}
 		</div>
 		<div class="col-12">
-			<Button text="Add New Authenticator" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="btn-w1" onClick={() => coreSettings.newBiometrics()} />
+			<Button text="Add New Authenticator" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="" onClick={() => newBiometrics()} />
 		</div>
+		<Button text="get test" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="" onClick={() => checkBiometrics()} />
 	</div>
 
 	<hr class="mt-4" />

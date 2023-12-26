@@ -201,4 +201,10 @@ declare global {
 		ToID: number;
 		FromAccountID: number;
 	};
+
+	type tGetCredentials = {
+		lastUsed: Date;
+		name: string;
+		usedCount: number;
+	};
 }

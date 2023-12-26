@@ -2,8 +2,7 @@
 import { themeID, accountInformation, domains } from '$lib/services/utilities/stores';
 import fetch from '../utilities/fetch';
 import { get } from 'svelte/store';
-import { arrayBufferToBase64, base64StringToArrayBuffer } from '../utilities/general';
-import type { as } from '../../../../build/_app/immutable/chunks/scheduler.451fab0e';
+import { arrayBufferToBase64, base64StringToArrayBuffer, device } from '../utilities/general';
 
 type MakeCredentialOptionsInput = {
 	attType: 'none' | 'direct' | 'indirect';
@@ -91,6 +90,7 @@ export const makeCredentialOptions = async (MakeCredentialOptionsInput: MakeCred
 };
 
 export const makeCredential = async (mcOptions: PublicKeyCredentialResponse) => {
+	const _device = get(device);
 	const deviceBiometricResponse = {} as PublicKeyCredentialResponse;
 	deviceBiometricResponse.id = mcOptions.id;
 	deviceBiometricResponse.rawId = arrayBufferToBase64(new Uint8Array(mcOptions.rawId as ArrayBuffer));
@@ -99,7 +99,9 @@ export const makeCredential = async (mcOptions: PublicKeyCredentialResponse) => 
 	deviceBiometricResponse.response.attestationObject = arrayBufferToBase64(new Uint8Array(mcOptions.response.attestationObject as ArrayBuffer));
 	deviceBiometricResponse.response.clientDataJSON = arrayBufferToBase64(new Uint8Array(mcOptions.response.clientDataJSON as ArrayBuffer));
 
-	const response = await fetch.POSTJSON('makeCredential', deviceBiometricResponse);
+	let name = _device.UAParse.browser.name + ' on ' + _device.UAParse.os.name;
+
+	const response = await fetch.POSTJSON('makeCredential', { name: name, attestationResponse: deviceBiometricResponse });
 	let mcCredentials = {};
 	if (response.ok) {
 		const res = await response.json();
@@ -108,7 +110,7 @@ export const makeCredential = async (mcOptions: PublicKeyCredentialResponse) => 
 	return mcCredentials;
 };
 
-export const makeAssertion = async (assertOptions: AuthenticationOptions, getBiometric: PublicKeyCredentialResponse) => {
+export const makeAssertionPayload = async (assertOptions: AuthenticationOptions, getBiometric: PublicKeyCredentialResponse) => {
 	const assertOptionsPayload = {} as MakeAssertionPayload;
 	assertOptionsPayload.id = getBiometric.id;
 	assertOptionsPayload.rawId = arrayBufferToBase64(new Uint8Array(getBiometric.rawId as ArrayBuffer));
@@ -119,10 +121,18 @@ export const makeAssertion = async (assertOptions: AuthenticationOptions, getBio
 	assertOptionsPayload.response.authenticatorData = arrayBufferToBase64(new Uint8Array(getBiometric.response.authenticatorData as ArrayBuffer));
 	assertOptionsPayload.response.signature = arrayBufferToBase64(new Uint8Array(getBiometric.response.signature as ArrayBuffer));
 	assertOptionsPayload.response.userHandle = arrayBufferToBase64(new Uint8Array(getBiometric.response.userHandle as ArrayBuffer));
+	return assertOptionsPayload;
+};
+
+export const makeAssertion = async (assertOptions: AuthenticationOptions, getBiometric: PublicKeyCredentialResponse) => {
+	const assertOptionsPayload = await makeAssertionPayload(assertOptions, getBiometric);
 	const response = await fetch.POSTJSON('makeAssertion', assertOptionsPayload);
+	let r;
 	if (response.ok) {
 		const res = await response.json();
+		r = res;
 	}
+	return r;
 };
 
 export const assertionOptions = async () => {

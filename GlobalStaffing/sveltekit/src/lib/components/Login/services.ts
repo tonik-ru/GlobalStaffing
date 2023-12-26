@@ -16,6 +16,8 @@ import { getParam, getAllParams, removeURLQuery } from '$lib/services/utilities/
 import { clearPermissions } from '$lib/services/utilities/permissions';
 import { goto } from '$app/navigation';
 import { page } from '$app/stores';
+import { eLoginStates } from '$lib/services/misc/types';
+import { checkBiometrics } from '../Settings/services';
 
 // let invitationKey = '';
 // let reset2faKey = '';
@@ -31,6 +33,11 @@ interface PassObj {
 }
 
 /* /////// GENERAL SESSION/USER SERVICES /////// */
+
+export const loginStateSwitch = (state: eLoginStates) => {
+	console.log('state', state);
+	storeUpdate(LoginInterface, { state: state } as LoginMethods, { replace: false });
+};
 
 export const clearSession = async (auto: boolean | string = false) => {
 	if (auto == false) {
@@ -151,7 +158,8 @@ export const handleInvite = async (type: string) => {
 
 	if (type == 'login') {
 		loginScreen('login');
-		loginState('login');
+
+		loginStateSwitch(eLoginStates.Login);
 	} else {
 		// goto(`/register?invite=${encodeURIComponent(state[0])}`);
 		goto(`/register?invite=${state}`);
@@ -178,87 +186,102 @@ export const runCaptcha = async () => {
 	return token;
 };
 
-export const loadState = async (state: any) => {
+type StateParams = {
+	params: Record<string, string>;
+	url: any;
+	invite?: any;
+};
+
+export const loadState = async (state: StateParams | eLoginStates) => {
 	let proceed = true;
-	const account: any = get(accountInformation);
-	if (state && state.params && state.params.invite && state.url.indexOf('register') <= -1) {
-		await userLogoff({ auto: false, refresh: false, force: true });
-		loginScreen('invite');
-	} else if (state && state.url && state.url.indexOf('register') > -1) {
-		// REGISTER
-		await userLogoff({ auto: false, refresh: false });
-		loginScreen('register');
-	} else if (state && state.params && state.params.reset) {
-		// PASSWORD RESET
-		loginScreen('login');
-		let resetCode = state.params.reset;
-		// resetCode = encodeURIComponent(resetCode);
-		resetCode = resetCode;
-		await loginState('recover');
-		const _LoginInterface = get(LoginInterface);
-		_LoginInterface.states.passResetCode = resetCode;
-		updateStore.store = LoginInterface;
-		updateStore.value = _LoginInterface;
-		updateStore.update();
-	} else if (state && state.params && state.params.temp) {
-		// LOGIN WITH TEMPORARY CREDENTIALS (BY LINK)
-		let tempData = state.params.temp;
-		// tempData = encodeURIComponent(tempData);
-		tempData = tempData;
-		const response = await fetch.POSTJSON('usersTempInfo', tempData);
-		if (response && response.ok) {
+	const account = get(accountInformation);
+	debugger;
+	if ((state as StateParams).params !== undefined) {
+		let _state = state as StateParams;
+		if (_state.invite && _state.url.indexOf('register') <= -1) {
+			await userLogoff({ auto: false, refresh: false, force: true });
+			loginScreen('invite');
+		} else if (_state.url && _state.url.indexOf('register') > -1) {
+			// REGISTER
+			await userLogoff({ auto: false, refresh: false });
+			loginScreen('register');
+		} else if (_state.params.reset) {
+			// PASSWORD RESET
 			loginScreen('login');
-			if (tempData) {
-				loginState('tempPassLink');
-			} else {
-				loginState('login');
-			}
-		} else {
-			loginScreen('login');
-			loginState('login');
-			removeURLQuery('temp');
-		}
-	} else if (state && state.params && (state.params.reset2fa !== undefined || state.params.resetq !== undefined)) {
-		// RESET 2FA BY LINK
-		if (account.isLoggedIn) {
-			const _Login = new Login();
-			await _Login.userLogin();
-			if (state.params.reset2fa) {
-				removeURLQuery('reset2fa');
-			} else {
-				removeURLQuery('resetq');
-			}
-		} else {
-			loginScreen('login');
-			loginState('login');
-		}
-		proceed = false;
-	} else if (state && state.params && state.params.getKYC !== undefined) {
-		// KYC BY GETKYC PARAM
-		if (account.isLoggedIn) {
-			const kyc = new KYC();
-			const get = await kyc.getKYC();
-			if (get) {
-				await loginScreen('kyc'); // load KYC page (user forced kyc not a part of login)
+			let resetCode = _state.params.reset;
+			resetCode = resetCode;
+			loginStateSwitch(eLoginStates.Recover);
+			const _LoginInterface = get(LoginInterface);
+			_LoginInterface.objects.passResetCode = resetCode;
+			updateStore.store = LoginInterface;
+			updateStore.value = _LoginInterface;
+			updateStore.update();
+		} else if (_state.params.temp) {
+			// LOGIN WITH TEMPORARY CREDENTIALS (BY LINK)
+			let tempData = _state.params.temp;
+			// tempData = encodeURIComponent(tempData);
+			tempData = tempData;
+			const response = await fetch.POSTJSON('usersTempInfo', tempData);
+			if (response && response.ok) {
+				loginScreen('login');
+				if (tempData) {
+					loginStateSwitch(eLoginStates.TempPassLink);
+				} else {
+					loginStateSwitch(eLoginStates.Login);
+				}
 			} else {
 				loginScreen('login');
-				loginState('login');
+				loginStateSwitch(eLoginStates.Login);
+				removeURLQuery('temp');
+			}
+		} else if (_state.params.reset2fa !== undefined || _state.params.resetq !== undefined) {
+			// RESET 2FA BY LINK
+			if (account.isLoggedIn) {
+				const _Login = new Login();
+				await _Login.userLogin();
+				if (_state.params.reset2fa) {
+					removeURLQuery('reset2fa');
+				} else {
+					removeURLQuery('resetq');
+				}
+			} else {
+				loginScreen('login');
+				loginStateSwitch(eLoginStates.Login);
+			}
+			proceed = false;
+		} else if (_state.params.getKYC !== undefined) {
+			//TODO: TEST!
+			// KYC BY GETKYC PARAM
+			if (account.isLoggedIn) {
+				const kyc = new KYC();
+				const get = await kyc.getKYC();
+				if (get) {
+					await loginScreen('kyc'); // load KYC page (user forced kyc not a part of login)
+				} else {
+					loginScreen('login');
+					loginStateSwitch(eLoginStates.Login);
+				}
+			} else {
+				loginScreen('login');
+				loginStateSwitch(eLoginStates.Login);
 			}
 		} else {
 			loginScreen('login');
-			loginState('login');
+			loginStateSwitch(eLoginStates.Login);
 		}
 	} else {
-		if (typeof state == 'string') {
-			const currentState = state as tLoginStates;
+		let _stateLoginState: eLoginStates = state as eLoginStates;
+		if (typeof _stateLoginState === 'number') {
+			const currentState = state as eLoginStates;
 			loginScreen('login');
-			loginState(currentState);
+			loginStateSwitch(_stateLoginState);
 		} else {
 			// REGULAR LOGIN STATE
 			loginScreen('login');
-			loginState('login');
+			loginStateSwitch(eLoginStates.Login);
 		}
 	}
+
 	return proceed;
 };
 
@@ -512,54 +535,57 @@ export class Register {
 
 /* /////// LOGIN SERVICES /////// */
 
-const LoginMethods = {
-	ui: {
+class LoginMethods {
+	ui = {
 		pause2FACountDown: false
-	},
-	screens: {
+	};
+	screens = {
 		login: false,
 		register: false,
 		kyc: false,
 		invite: false
-	},
-	states: {
-		waiting: false,
-		login: false,
-		reset: false,
-		recover: false,
-		tempPassLink: false,
-		tempPassConfirm: false,
-		enter2fa: false,
-		create2fa: false,
-		customers: false,
-		questions: false,
-		kyc_complete: false,
-		passResetCode: ''
-	},
-	objects: {
+	};
+	// states: {
+	// 	waiting: false,
+	// 	login: false,
+	// 	reset: false,
+	// 	recover: false,
+	// 	tempPassLink: false,
+	// 	tempPassConfirm: false,
+	// 	enter2fa: false,
+	// 	create2fa: false,
+	// 	customers: false,
+	// 	questions: false,
+	// 	kyc_complete: false,
+	// 	passResetCode: ''
+	// },
+	state = eLoginStates.None;
+	objects = {
 		loginObj: undefined as any,
+		passResetCode: '' as string,
 		companyList: undefined as any,
 		error: undefined,
 		modal: undefined
-	}
-};
-export const LoginInterface = writable(clone(LoginMethods));
+	};
+}
+
+export const LoginInterface = writable(new LoginMethods());
 export const loginScreen = async (screen: string) => {
 	await LoginInterface.update((value) => {
-		value.screens = { ...LoginMethods.screens };
+		value.screens = { ...new LoginMethods().screens };
 		value.screens[screen] = true;
 		return value;
 	});
 };
 
-type tLoginStates = 'waiting' | 'login' | 'reset' | 'recover' | 'tempPassLink' | 'tempPassConfirm' | 'enter2fa' | 'create2fa' | 'customers' | 'questions' | 'kyc_complete' | 'passResetCode';
-export const loginState = (state: tLoginStates) => {
-	LoginInterface.update((value: any) => {
-		value.states = { ...LoginMethods.states };
-		value.states[state] = true;
-		return value;
-	});
-};
+// type tLoginStates = 'waiting' | 'login' | 'reset' | 'recover' | 'tempPassLink' | 'tempPassConfirm' | 'enter2fa' | 'create2fa' | 'customers' | 'questions' | 'kyc_complete' | 'passResetCode';
+// export const loginState = (state: tLoginStates) => {
+// 	LoginInterface.update((value: any) => {
+// 		value.states = { ...LoginMethods.states };
+// 		value.states[state] = true;
+// 		return value;
+// 	});
+// };
 
 interface authentication {
 	sms?: string;
@@ -593,7 +619,7 @@ export class Login {
 		let _LoginInterface = get(LoginInterface);
 		const _account = get(accountInformation);
 		const params = getAllParams();
-
+		debugger;
 		topPageLoader({ open: true, lock: true });
 
 		if (object) {
@@ -651,7 +677,7 @@ export class Login {
 		// }
 
 		_LoginInterface.ui.pause2FACountDown = false;
-
+		console.log(this.passObj['biometric']);
 		const res = await fetch.POSTJSON('usersLogin', this.passObj);
 		if (res.ok) {
 			topPageLoader({ open: false });
@@ -659,6 +685,7 @@ export class Login {
 			LoginInterface.update((value) => (value = _LoginInterface));
 
 			this.passObj['captcha'] = undefined;
+			this.passObj['biometric'] = undefined;
 
 			// pass lad if received from server response, if no lad, remove it from cookies
 			if (_LoginInterface.objects.loginObj['lad']) {
@@ -675,7 +702,7 @@ export class Login {
 
 			// COMPANY LIST
 			if (_LoginInterface.objects.loginObj.status == 38) {
-				loginState('customers');
+				loginStateSwitch(eLoginStates.Customers);
 				_LoginInterface.objects.companyList = _LoginInterface.objects.loginObj.data;
 			}
 
@@ -684,9 +711,14 @@ export class Login {
 				loginScreen('login');
 				if (_LoginInterface.objects.loginObj.data && _LoginInterface.objects.loginObj.data.entryKey) {
 					// add this when done testin:  && !loginObj.data.exists
-					loginState('create2fa');
+					loginStateSwitch(eLoginStates.Create2fa);
 				} else {
-					loginState('enter2fa');
+					const credentials = await getCredentials();
+					if (!credentials.length) {
+						loginStateSwitch(eLoginStates.Enter2fa);
+					} else {
+						loginStateSwitch(eLoginStates.Enter2fa); // TODO ADD PASSKEY screen
+					}
 				}
 			} else {
 				this.new2FArr = '';
@@ -695,17 +727,14 @@ export class Login {
 			// SECURITY QUESTIONS
 			if (_LoginInterface.objects.loginObj.status == 35) {
 				loginScreen('login');
-				loginState('questions');
+				loginStateSwitch(eLoginStates.Questions);
 			}
 
 			// RESET PASSWORD
 			if (_LoginInterface.objects.loginObj.status == 30) {
 				const query = window ? window.location.search : undefined;
 				if (query && query.indexOf('reset=') > -1) {
-					loginState('recover');
-				} else {
-					// loginState('reset');
-					loginState('recover');
+					loginStateSwitch(eLoginStates.Recover);
 				}
 				this.pass = '';
 			}
@@ -719,7 +748,7 @@ export class Login {
 			// TEMP PASS PASSWORD PASSED, NEEDS AUTHENTICATION
 			if (this.tempPass && _LoginInterface.objects.loginObj.authentication && !_LoginInterface.objects.loginObj.authentication.success) {
 				if (_LoginInterface.objects.loginObj.authentication.sms) {
-					loginState('tempPassConfirm');
+					loginStateSwitch(eLoginStates.TempPassConfirm);
 					return;
 				}
 			}
@@ -729,7 +758,8 @@ export class Login {
 				if (window.location.search.indexOf('getKYC') > -1) {
 					LoginInterface.update((value) => (value = _LoginInterface));
 					await getSessionSettings(); // loadState will check for user logged in so session needs to be checked before
-					loadState(window.location.search);
+					// loadState(window.location.search); // TODO WHAT IS IT?
+					loadState({ params: getAllParams(true), url: window.location.href });
 					return;
 				}
 
@@ -744,7 +774,7 @@ export class Login {
 				}
 				if (window.location.pathname.toLowerCase().startsWith('/login')) {
 					await handleInit();
-					_LoginInterface = clone(LoginMethods);
+					_LoginInterface = new LoginMethods();
 					LoginInterface.update((value) => (value = _LoginInterface));
 
 					/* try recover previous session location or requested path location */
@@ -765,7 +795,7 @@ export class Login {
 			const err = (_LoginInterface.objects.error = await res.json());
 			if (err && err.errors && Array.isArray(err.errors) && err.errors[0] && err.errors[0].ID === 'info') {
 				// handle password reset code sent to user // else show error normally
-				if (_LoginInterface.states.reset) {
+				if (_LoginInterface.state === eLoginStates.Reset) {
 					modal.modalProps = { message: true };
 					modal.modalOpen = true;
 					modal.modalTitle = 'Password Reset Code Sent';
@@ -780,17 +810,17 @@ export class Login {
 				this.passObj['inviteData'] = undefined;
 				goto(`/login`);
 			} else if (err?.errors && err.errors[0]?.Value3 == 'enter2fa') {
-				if (!_LoginInterface.states.create2fa) {
+				if (_LoginInterface.state !== eLoginStates.Create2fa) {
 					loginScreen('login');
-					loadState('enter2fa');
+					loginStateSwitch(eLoginStates.Enter2fa);
 				}
 			} else if (Array.isArray(err) && err[0]?.ID == 'abort') {
 				userLogoff({ auto: false, refresh: false, force: false });
 				loginScreen('login');
-				loadState('login');
+				loginStateSwitch(eLoginStates.Login);
 			} else {
 				loginScreen('login');
-				loadState('login');
+				loginStateSwitch(eLoginStates.Login);
 			}
 
 			this.passObj['emailAddress'] = undefined;
@@ -800,14 +830,14 @@ export class Login {
 	};
 
 	resetLoginScreen = async () => {
-		const _LoginInterface = clone(LoginMethods);
+		const _LoginInterface = new LoginMethods();
 		LoginInterface.update((value) => (value = _LoginInterface));
 		return _LoginInterface;
 	};
 
 	waitingUI = () => {
 		const _LoginInterface = get(LoginInterface);
-		loginState('waiting');
+		loginStateSwitch(eLoginStates.Waiting);
 	};
 
 	submit2FA = async () => {
@@ -873,11 +903,11 @@ export class Login {
 		updateStore.value = undefined;
 		updateStore.update();
 		loginScreen('login');
-		loginState('login');
+		loginStateSwitch(eLoginStates.Login);
 	};
 
 	selectCustomer = async (id: string) => {
-		loginState('waiting');
+		loginStateSwitch(eLoginStates.Waiting);
 		this.passObj['customerID'] = id;
 		this.userLogin(this.passObj);
 	};
@@ -890,15 +920,6 @@ export class Login {
 		if (pin) {
 			cList['pinned'].push(cList['notpinned'][item]);
 			cList['notpinned'].splice(item, 1);
-			// cList['pinned'].sort(function (a, b) {
-			// 	if (a.name < b.name) {
-			// 		return -1;
-			// 	}
-			// 	if (a.name > b.name) {
-			// 		return 1;
-			// 	}
-			// 	return 0;
-			// });
 		} else {
 			cList['notpinned'].push(cList['pinned'][item]);
 			cList['pinned'].splice(item, 1);
@@ -939,7 +960,7 @@ export class Login {
 
 	submitNewPassword = () => {
 		const _LoginInterface = get(LoginInterface);
-		this.passObj['passr'] = _LoginInterface.states.passResetCode;
+		this.passObj['passr'] = _LoginInterface.objects.passResetCode;
 		this.passObj['passn'] = this.pass;
 
 		this.userLogin(this.passObj);
@@ -950,6 +971,12 @@ export class Login {
 		modal.modalOpen = true;
 		modal.modalTitle = 'Username cannot be email address';
 		modal.create();
+	};
+
+	sendPasskey = async () => {
+		const _checkBiometrics = await checkBiometrics(false);
+		this.passObj['biometric'] = _checkBiometrics;
+		this.userLogin(this.passObj);
 	};
 }
 

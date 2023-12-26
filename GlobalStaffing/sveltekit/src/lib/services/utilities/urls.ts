@@ -164,12 +164,20 @@ export const getParam = (key: string) => {
 	const entries = getEntries(params, true);
 	return entries[key];
 };
+
+export const returnURLSearchParams = (urlSearch?) => {
+	const url = urlSearch ? urlSearch : location.href;
+	const rawQueryString = getRawQueryString(url);
+	const params = new URLSearchParams(rawQueryString);
+
+	return params;
+};
+
 export const getAllParams = (spread = true, urlSearch?) => {
 	const url = urlSearch ? urlSearch : location.href;
 	const rawQueryString = getRawQueryString(url);
 	const params = new URLSearchParams(rawQueryString);
 
-	// const params = urlSearch ? new URLSearchParams(urlSearch) : new URLSearchParams(url.search);
 	return getEntries(params, spread);
 };
 

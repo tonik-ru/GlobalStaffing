@@ -8,7 +8,7 @@ import { RecurringModals } from '../modals/recurringModals';
 import { getSessionSettings } from '$lib/main-shared';
 import { Validate } from '$lib/services/utilities/validate';
 import { number } from '$lib/services/utilities/format';
-import { makeCredential, makeCredentialOptions, createBiometric, assertionOptions, makeAssertion, getBiometric } from '$lib/services/misc/biometrics';
+import { makeCredential, makeCredentialOptions, createBiometric, assertionOptions, makeAssertion, getBiometric, makeAssertionPayload } from '$lib/services/misc/biometrics';
 import { goto } from '$app/navigation';
 import { getCredentials } from '$lib/components/Login/services';
 import { eStatus } from '$lib/services/misc/types';
@@ -101,11 +101,38 @@ class SettingsMethods {
 
 export const SettingsInterface = writable(new SettingsMethods());
 
-const _updateStore = (value: any) => {
-	updateStore.store = SettingsInterface; // as our store same for this service
-	updateStore.value = value;
-	updateStore.update();
+export const newBiometrics = async () => {
+	if (typeof window === 'undefined') return;
+	if (window.PublicKeyCredential) {
+		const mcOptions = await makeCredentialOptions({ attType: 'none', authType: '', userVerification: 'preferred' });
+		// const mcOptions = await makeCredentialOptions({ attType: 'direct', authType: 'platform', userVerification: 'required' });
+		const biometric = await createBiometric(mcOptions);
+		if (biometric && biometric.id) {
+			console.log(biometric);
+			const mcCredential = await makeCredential(biometric);
+		}
+	} else {
+		return undefined;
+	}
 };
+
+export const checkBiometrics = async (triggerMakeAssertion = true) => {
+	const assertOptions = await assertionOptions();
+	const getBiometrics = await getBiometric(assertOptions);
+	let r;
+	if (triggerMakeAssertion) {
+		r = await makeAssertion(assertOptions, getBiometrics);
+	} else {
+		r = await makeAssertionPayload(assertOptions, getBiometrics);
+	}
+	return r;
+};
+
+class AccessMethods {
+	passkey = [] as tGetCredentials[];
+}
+
+export const AccessInterface = writable(new AccessMethods());
 
 export class Settings {
 	getSettingsData = async (newCache?) => {
@@ -117,7 +144,7 @@ export class Settings {
 			_SettingsInterface.data.customer = res.customer;
 			_SettingsInterface.data.loggedUser = res.user;
 			_SettingsInterface.data.initialCustomerData = new SettingsMethods().data.customer;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -128,7 +155,7 @@ export class Settings {
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.activities = res;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 			return res;
 		}
 	};
@@ -140,7 +167,7 @@ export class Settings {
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.devices = res.reverse(); // reverse for newest first
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -158,7 +185,7 @@ export class Settings {
 		if (response.ok) {
 			//   let res =  await response;
 			_SettingsInterface.states.deviceInvalidated = true;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -168,7 +195,7 @@ export class Settings {
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.notifications = res;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -200,7 +227,7 @@ export class Settings {
 			// _SettingsInterface.modal.type = 'error';
 			// _SettingsInterface.modal.open = true;
 		}
-		_updateStore(_SettingsInterface);
+		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	/*
@@ -236,7 +263,7 @@ export class Settings {
 		const response = await fetch.POST('resetQbCache');
 		if (response.ok) {
 			_SettingsInterface.states.resetQbCache = true;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -263,7 +290,7 @@ export class Settings {
 			_SettingsInterface.objects.qburl = res;
 		}
 
-		_updateStore(_SettingsInterface);
+		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	addQBCategory = async (category: string) => {
@@ -293,7 +320,7 @@ export class Settings {
 		if (response.ok) {
 			// let res =  await response.json();
 			_SettingsInterface.states.removeQB = true;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 			window.location.reload();
 		}
 	};
@@ -319,7 +346,7 @@ export class Settings {
 		_SettingsInterface.states.authenticate = false;
 		_SettingsInterface.data.authentication = new SettingsMethods().data.authentication;
 
-		_updateStore(_SettingsInterface);
+		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 }
 
@@ -331,7 +358,7 @@ export class UserSettings {
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.users = res;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -347,7 +374,7 @@ export class UserSettings {
 			_SettingsInterface.modal.name = 'EditUserModal';
 			_SettingsInterface.modal.title = 'Edit User';
 		}
-		_updateStore(_SettingsInterface);
+		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	saveUser = async (modalName: string, userData?: any) => {
@@ -383,7 +410,7 @@ export class UserSettings {
 					_SettingsInterface.states.saveSuccess = true;
 					this.getUsers();
 				}
-				_updateStore(_SettingsInterface);
+				storeUpdate(SettingsInterface, _SettingsInterface);
 			}
 		}
 		// handling other modals api calls those are coming from Users
@@ -427,7 +454,7 @@ export class UserSettings {
 				_SettingsInterface.modal = new SettingsMethods().modal;
 				_SettingsInterface.states.saveSuccess = true;
 			}
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -451,7 +478,7 @@ export class UserSettings {
 			_SettingsInterface.modal.name = 'RemoveUser';
 			_SettingsInterface.modal.text = 'Are you sure you want to remove your account?';
 			_SettingsInterface.modal.onSubmit = () => this.removeUser(user, removeAll);
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 			return;
 		} else {
 			_SettingsInterface.modal.ask = false;
@@ -470,7 +497,7 @@ export class UserSettings {
 				_SettingsInterface.modal = new SettingsMethods().modal;
 				this.getUsers();
 			}
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -483,7 +510,7 @@ export class UserSettings {
 			_SettingsInterface.modal = new SettingsMethods().modal;
 			_SettingsInterface.data.passwordObj = new SettingsMethods().data.passwordObj;
 		}
-		_updateStore(_SettingsInterface);
+		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	emailInvite = async (userID: string | number) => {
@@ -492,7 +519,7 @@ export class UserSettings {
 		const response = await fetch.POSTJSON('sendInvite', userID);
 		if (response.ok) {
 			_SettingsInterface.states.emailInvite = true;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 
 			// no need to return anything, just update the store and show a modal
 		}
@@ -517,7 +544,7 @@ export class UserSettings {
 			_SettingsInterface.modal.title = 'Remove User';
 			_SettingsInterface.modal.text = 'Are you sure you want to remove this user?';
 			_SettingsInterface.modal.onSubmit = () => this.removeInvite();
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 			return;
 		} else {
 			_SettingsInterface.modal.ask = false;
@@ -539,7 +566,7 @@ export class UserSettings {
 				_SettingsInterface.states.saveSuccess = true;
 				this.getUsers();
 			}
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -576,35 +603,16 @@ export class UserSettings {
 				// 	switchUser(); // method from login services
 				// }
 			}
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
 	getCredentials = async () => {
-		const credentials = await getCredentials();
+		const credentials = (await getCredentials()) as tGetCredentials[];
+		storeUpdate(AccessInterface, { passkey: credentials } as AccessMethods);
 	};
 
-	newBiometrics = async () => {
-		if (typeof window === 'undefined') return;
-		if (window.PublicKeyCredential) {
-			const mcOptions = await makeCredentialOptions({ attType: 'none', authType: '', userVerification: 'preferred' });
-			// const mcOptions = await makeCredentialOptions({ attType: 'direct', authType: 'platform', userVerification: 'required' });
-			const biometric = await createBiometric(mcOptions);
-			if (biometric && biometric.id) {
-				console.log(biometric);
-				const mcCredential = await makeCredential(biometric);
-			}
-		} else {
-			return undefined;
-		}
-	};
-
-	checkBiometrics = async () => {
-		const assertOptions = await assertionOptions();
-		const getBiometrics = await getBiometric(assertOptions);
-		console.log(getBiometrics);
-		await makeAssertion(assertOptions, getBiometrics);
-	};
+	removeCredential = async () => {};
 
 	changePassword = async (openModal = false) => {
 		const _SettingsInterface = get(SettingsInterface);
@@ -615,7 +623,7 @@ export class UserSettings {
 			_SettingsInterface.modal.open = true;
 			_SettingsInterface.data.pinObj = new SettingsMethods().data.pinObj;
 
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 			return;
 		}
 		const userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
@@ -641,7 +649,7 @@ export class UserSettings {
 				modal.create();
 			}
 		}
-		_updateStore(_SettingsInterface);
+		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	adminChangePassword = async (user: any) => {
@@ -671,7 +679,7 @@ export class UserSettings {
 				_SettingsInterface.modal.removePin = true;
 			}
 
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 			return;
 		}
 
@@ -702,7 +710,7 @@ export class UserSettings {
 				modal.modalTitle = 'PIN Changed Successful';
 				modal.create();
 			}
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 			// return res;
 		}
 	};
@@ -711,7 +719,7 @@ export class UserSettings {
 		const _SettingsInterface = get(SettingsInterface);
 		_SettingsInterface.modal = new SettingsMethods().modal;
 		_SettingsInterface.data.pinObj = new SettingsMethods().data.pinObj;
-		_updateStore(_SettingsInterface);
+		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	resetQuestions = async (user?: any) => {
@@ -737,7 +745,7 @@ export class UserSettings {
 				modal.modalText = `Link to reset your secret questions was sent to ${userInfo.emailAddress || 'your inbox'}. `;
 				modal.create();
 			}
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -753,7 +761,7 @@ export class UserSettings {
 			_SettingsInterface.modal.title = `Restrict Payees for ${user.username}`;
 			_SettingsInterface.data.profiles = res;
 
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -765,7 +773,7 @@ export class UserSettings {
 		if (response.ok) {
 			_SettingsInterface.modal = new SettingsMethods().modal;
 			_SettingsInterface.states.saveSuccess = true;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -773,7 +781,7 @@ export class UserSettings {
 		const _SettingsInterface = get(SettingsInterface);
 		if (askModal) {
 			_SettingsInterface.modal.changeMaster = true;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 			return;
 		} else {
 			_SettingsInterface.modal.changeMaster = false;
@@ -790,7 +798,7 @@ export class UserSettings {
 				// _SettingsInterface.states.masterUser = true;
 			}
 		}
-		_updateStore(_SettingsInterface);
+		storeUpdate(SettingsInterface, _SettingsInterface);
 		await getSessionSettings();
 	};
 }
@@ -804,7 +812,7 @@ export class Approvals {
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.approvalRules = res;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -827,7 +835,7 @@ export class Approvals {
 
 		_SettingsInterface.states.approvalForm = true;
 
-		_updateStore(_SettingsInterface);
+		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	resetUsers = () => {
@@ -849,7 +857,7 @@ export class Approvals {
 				_SettingsInterface.objects.approval.ApproveBy5 = 0;
 			}
 		}
-		_updateStore(_SettingsInterface);
+		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	saveRulesData = async () => {
@@ -871,7 +879,7 @@ export class Approvals {
 			const res = await response.json();
 			_SettingsInterface.states.approvalSaved = true;
 			//   _SettingsInterface.data.approvalRules = res;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 			this.getRulesData();
 		}
 	};
@@ -886,7 +894,7 @@ export class Billing {
 			const res = await response.json();
 			_SettingsInterface.data.transactionFees = res.terms;
 			_SettingsInterface.data.transactions = res.transactions;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -904,7 +912,7 @@ export class Billing {
 				const res = await response.json();
 				_SettingsInterface.data.transactionID = transactionID;
 				_SettingsInterface.data.singleTransaction = res;
-				_updateStore(_SettingsInterface);
+				storeUpdate(SettingsInterface, _SettingsInterface);
 			}
 		}
 	};
@@ -913,7 +921,7 @@ export class Billing {
 		const _SettingsInterface = get(SettingsInterface);
 		_SettingsInterface.data.transactionID = null;
 		_SettingsInterface.data.singleTransaction = null;
-		_updateStore(_SettingsInterface);
+		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	openModal = (modalName: string) => {
@@ -921,7 +929,7 @@ export class Billing {
 		if (modalName) {
 			_SettingsInterface.modal.open = true;
 			_SettingsInterface.modal.name = modalName;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 	saveReplenishAmount = async () => {
@@ -932,7 +940,7 @@ export class Billing {
 		if (response.ok) {
 			const res = await response;
 			_SettingsInterface.states.saveReplenish = true;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -959,7 +967,7 @@ export class Billing {
 			_SettingsInterface.modal.error = true;
 		}
 
-		_updateStore(_SettingsInterface);
+		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	getMerchantSettings = async () => {
@@ -969,7 +977,7 @@ export class Billing {
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.gateway = res.Settings;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -979,7 +987,7 @@ export class Billing {
 
 		if (response.ok) {
 			_SettingsInterface.states.saveMerchantSettings = true;
-			_updateStore(_SettingsInterface);
+			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -1001,7 +1009,7 @@ export class Billing {
 
 			storeUpdate(SettingsInterface, _SettingsInterface);
 			console.log(res);
-			//   _updateStore(_SettingsInterface);
+			//   storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 }

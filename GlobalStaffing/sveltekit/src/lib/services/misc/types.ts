@@ -240,6 +240,21 @@ export enum eLoginStatus {
 	needKYC = 42
 }
 
+export enum eLoginStates {
+	None = 0,
+	Waiting = 1,
+	Login = 2,
+	Reset = 3,
+	Recover = 4,
+	TempPassLink = 5,
+	TempPassConfirm = 6,
+	Enter2fa = 7,
+	Create2fa = 8,
+	Customers = 9,
+	Questions = 10,
+	KycComplete = 11
+}
+
 export enum eNftContractType {
 	WattumMiningMachine = 1
 }

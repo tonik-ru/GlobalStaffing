@@ -1,6 +1,7 @@
 import { get } from 'svelte/store';
 import { writable } from 'svelte/store';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
+import UAParser, { type IResult } from 'ua-parser-js';
 
 export const Selectors = {
 	bbInput: '.bbInput input',
@@ -25,7 +26,8 @@ const DeviceMethods = {
 	tablet: false,
 	desktop: false,
 	change: false,
-	pwa_standalone: false
+	pwa_standalone: false,
+	UAParse: {} as IResult
 };
 
 export const device = writable(DeviceMethods);
@@ -43,7 +45,7 @@ export const debounce = (func: any, time = 100) => {
 	};
 };
 
-const checkDevice = () => {
+const checkDevice = (resize = false) => {
 	if (typeof WINDOW !== 'undefined') {
 		const _DeviceMethods = get(device);
 		if (WINDOW.matchMedia('only screen and (max-width: 767px)').matches) {
@@ -79,6 +81,11 @@ const checkDevice = () => {
 			_DeviceMethods.pwa_standalone = true;
 		}
 
+		if (!resize) {
+			const uaParser = new UAParser();
+			_DeviceMethods.UAParse = uaParser.getResult();
+		}
+
 		device.update((value) => (value = _DeviceMethods));
 	}
 };
@@ -87,7 +94,7 @@ if (typeof WINDOW !== 'undefined') {
 	WINDOW.addEventListener(
 		'resize',
 		debounce(() => {
-			checkDevice();
+			checkDevice(true);
 		}, 1)
 	);
 }
@@ -481,7 +488,7 @@ export function base64StringToArrayBuffer(base64) {
 
 	// error if none of the above worked
 	if (!(base64 instanceof ArrayBuffer)) {
-		throw new TypeError("could not coerce to ArrayBuffer");
+		throw new TypeError('could not coerce to ArrayBuffer');
 	}
 
 	return base64;
@@ -576,3 +583,29 @@ export const windowOpen = (url: string, target?: '_blank' | '_new' | 'iframe', t
 		}
 	}
 };
+
+// function getBrowserType() {
+// 	const test = (regexp) => {
+// 		return regexp.test(navigator.userAgent);
+// 	};
+
+// 	if (test(/opr\//i) || !!window.opr) {
+// 		return 'Opera';
+// 	} else if (test(/edg/i)) {
+// 		return 'Microsoft Edge';
+// 	} else if (test(/chrome|chromium|crios/i)) {
+// 		return 'Google Chrome';
+// 	} else if (test(/firefox|fxios/i)) {
+// 		return 'Mozilla Firefox';
+// 	} else if (test(/safari/i)) {
+// 		return 'Apple Safari';
+// 	} else if (test(/trident/i)) {
+// 		return 'Microsoft Internet Explorer';
+// 	} else if (test(/ucbrowser/i)) {
+// 		return 'UC Browser';
+// 	} else if (test(/samsungbrowser/i)) {
+// 		return 'Samsung Browser';
+// 	} else {
+// 		return 'Unknown browser';
+// 	}
+// }

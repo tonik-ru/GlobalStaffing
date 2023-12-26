@@ -27,8 +27,8 @@
 	export let contextClass: string = '';
 	export let icon = 'menu-dots';
 	export let iconSize = 'xxs';
-	export let kind = ''; // white
-	export let size = ''; //sm
+	export let kind: '' | 'white' = ''; // white
+	export let size: '' | 'sm' | 'xs' = ''; //sm
 	export let title = '';
 	/* End element options */
 

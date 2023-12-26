@@ -8,16 +8,20 @@
 	import topPageLoader from '../loaders/topPageLoader';
 	import Register from './Register.svelte';
 	import KYC from './KYC.svelte';
-	import { userLogoff, forceuserLogoff, Login, LoginInterface, loginState, loadState, handleInvite, RegisterInterface } from './services';
+	import { userLogoff, forceuserLogoff, Login, LoginInterface, loadState, handleInvite, RegisterInterface, loginStateSwitch } from './services';
 	import { onMount } from 'svelte';
 	import { scale } from 'svelte/transition';
 	import { circOut } from 'svelte/easing';
 	import { ModalCreate } from '../modals/modalHandler';
 	import { goto } from '$app/navigation';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
+	import { eLoginStates } from '$lib/services/misc/types';
 	// import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 
-	export let state: any = {};
+	export let URL = {} as {
+		url: string;
+		params: Record<string, string>;
+	};
 
 	// bbaLoaderComponent({ open: true });
 
@@ -33,20 +37,21 @@
 	let isMounted = false;
 	onMount(async () => {
 		topPageLoader({ open: true, lock: true });
-		let proceed = await loadState(state);
+		let proceed = await loadState({ params: URL.params, url: URL.url });
 
 		if (proceed) {
 			if (!$accountInformation) return;
 			/* LOAD STATES */
 			if ($accountInformation.loginStatus === 200) {
-				if (state && state.params && state.params.permission === 0) {
+				const permission = URL?.params['permission'];
+				if (permission === '0') {
 					core.waitingUI();
 					userLogoff({ auto: false, refresh: false });
 					modalCreate.modalType = 'error';
 					modalCreate.modalTitle = 'No Permissions To Access Account';
 					modalCreate.modalOpen = true;
 					modalCreate.create();
-					loadState(state);
+					loadState({ params: URL.params, url: URL.url });
 					return;
 				}
 			}
@@ -82,7 +87,8 @@
 		}
 
 		/* HANDLE SESSION EXPIRED */
-		if (state && state.params && state.params.sessionexpired == 1) {
+		const sessionexpired = URL?.params['sessionexpired'];
+		if (sessionexpired === '1') {
 			sessionExpired = true;
 			removeURLQuery('sessionexpired');
 		}
@@ -120,7 +126,7 @@
 
 	const browserClipboardReadSupport = navigator && navigator.clipboard && navigator.clipboard.read !== undefined ? true : false;
 	const autoClipboardFAGrab = async () => {
-		if ($LoginInterface.states.enter2fa) {
+		if ($LoginInterface.state === eLoginStates.Enter2fa) {
 			const clipboardContents = await navigator.clipboard.readText();
 			if (clipboardContents && clipboardContents.length === 6) {
 				core.user2FACode = clipboardContents;
@@ -133,7 +139,7 @@
 		pageAlignment = 'jc-c';
 	} else {
 		if ($LoginInterface.screens.login) {
-			if ($LoginInterface.states.customers || $LoginInterface.states.create2fa || $LoginInterface.states.questions) {
+			if ($LoginInterface.state === eLoginStates.Customers || $LoginInterface.state === eLoginStates.Create2fa || $LoginInterface.state === eLoginStates.Questions) {
 				pageAlignment = 'jc-s';
 			}
 		} else if ($LoginInterface.screens.register) {
@@ -153,6 +159,8 @@
 <!-- ##################### -->
 <!-- {JSON.stringify($LoginInterface)} -->
 {#if isMounted}
+	FFFFFFFFFFFFFF
+	{$LoginInterface.state}
 	<main
 		class="d-flex ns {pageAlignment} ai-c z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface.screens.register
 			? 'register'
@@ -196,7 +204,7 @@
 				{/if}
 
 				<!-- LOGIN FORM -->
-				{#if $LoginInterface.states.login && !$LoginInterface.objects.loginObj && !$LoginInterface.states.reset}
+				{#if $LoginInterface.state === eLoginStates.Login && !$LoginInterface.objects.loginObj}
 					<div class="_login d-flex flex-column ac-c ai-c w100">
 						<!-- SESSION EXPIRED MESSAGE -->
 						{#if sessionExpired}
@@ -250,7 +258,7 @@
 									className="loginNote"
 									kind="white"
 									onClick={() => {
-										loginState('reset');
+										loginStateSwitch(eLoginStates.Reset);
 									}}
 								/>
 							{:else}
@@ -262,7 +270,7 @@
 				{/if}
 
 				<!-- 2FA -->
-				{#if $LoginInterface.objects.loginObj && $LoginInterface.states.enter2fa}
+				{#if $LoginInterface.objects.loginObj && $LoginInterface.state === eLoginStates.Enter2fa}
 					<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
 						<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
 						<hr class="w100 m0 p0" />
@@ -313,11 +321,12 @@
 								</div>
 								<Button text="Confirm" size="xl" className="w100 mt-3" onClick={() => core.submit2FA()} />
 							</div>
+							<span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Login Using Passkey</span>
 						</div>
 					</div>
 					<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => forceuserLogoff()} />
 				{/if}
-				{#if $LoginInterface.objects.loginObj && $LoginInterface.states.create2fa}
+				{#if $LoginInterface.objects.loginObj && $LoginInterface.state === eLoginStates.Create2fa}
 					<div class="_2faCreate d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
 						<div class="w100 p30 text-center">
 							<h5 class="db text-center mb-3">Two-Factor Authentication</h5>
@@ -375,7 +384,7 @@
 				{/if}
 
 				<!-- SELECT COMPANY -->
-				{#if $LoginInterface.objects.loginObj && $LoginInterface.objects.companyList && $LoginInterface.states.customers && $accountInformation.cid === 0}
+				{#if $LoginInterface.objects.loginObj && $LoginInterface.objects.companyList && $LoginInterface.state === eLoginStates.Customers && $accountInformation.cid === 0}
 					<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company d-flex flex-column ac-c ai-c w100 bg-blur b-r shadow-normal">
 						<div class="c_head w100 p20 bg-blur d-flex flex-column ai-c jc-c b-r ss z10">
 							<h6 class="mb0">Choose a Customer</h6>
@@ -445,7 +454,7 @@
 				{/if}
 
 				<!-- SECURITY QUESTIONS -->
-				{#if $LoginInterface.objects.loginObj && $LoginInterface.states.questions}
+				{#if $LoginInterface.objects.loginObj && $LoginInterface.state === eLoginStates.Questions}
 					<div class="_secQ d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
 						<div class="w100 p30 text-center">
 							<h5 class="db text-center mb-2">Set Security Questions</h5>
@@ -497,7 +506,7 @@
 				{/if}
 
 				<!-- RESET PASSWORD -->
-				{#if $LoginInterface.states.reset}
+				{#if $LoginInterface.state === eLoginStates.Reset}
 					<div class="_resetPass d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
 						<div class="w100 p30 text-center">
 							<h5 class="db text-center mb-2">{_.GetLabel('Recover Your Password')}</h5>
@@ -520,7 +529,7 @@
 					</div>
 					<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
 				{/if}
-				{#if $LoginInterface.states.recover}
+				{#if $LoginInterface.state === eLoginStates.Recover}
 					<div class="_resetPass d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
 						<div class="w100 p30 text-center">
 							<h5 class="db text-center mb-0">Set a New Password</h5>
@@ -536,9 +545,9 @@
 				{/if}
 
 				<!-- TEMP PASSWORD -->
-				{#if $LoginInterface.states.tempPassLink || $LoginInterface.states.tempPassConfirm}
+				{#if $LoginInterface.state === eLoginStates.TempPassLink || $LoginInterface.state === eLoginStates.TempPassConfirm}
 					<div in:scale={{ duration: 400, start: 0.8, opacity: 1, easing: circOut }} class="_resetPass d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
-						{#if !$LoginInterface.states.tempPassConfirm}
+						{#if $LoginInterface.state !== eLoginStates.TempPassConfirm}
 							<div class="w100">
 								<div class="w100 p30 text-center">
 									<h5 class="db text-center mb-0">Set a New Password</h5>
@@ -582,8 +591,8 @@
 						<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} kind="default round btn-w1" className="mt-2" onClick={() => handleCancel('register')} />
 					{/if}
 					{#if $LoginInterface.screens.kyc}
-						<KYC data={$LoginInterface.objects.loginObj} on:logout={() => forceuserLogoff()} on:complete={() => loginState('kyc_complete')} />
-						{#if !$LoginInterface.states.kyc_complete}
+						<KYC data={$LoginInterface.objects.loginObj} on:logout={() => forceuserLogoff()} on:complete={() => loginStateSwitch(eLoginStates.KycComplete)} />
+						{#if $LoginInterface.state !== eLoginStates.KycComplete}
 							<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} kind="default round btn-w1" className="mt-2" onClick={() => handleCancel('kyc')} />
 						{/if}
 					{/if}
