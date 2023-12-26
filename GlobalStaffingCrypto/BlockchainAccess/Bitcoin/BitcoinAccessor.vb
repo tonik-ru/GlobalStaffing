@@ -173,13 +173,14 @@ Namespace BlockchainAccess.Bitcoin
             builder.OptInRBF = True
             Dim Coins = New Queue(Of Coin)(listCoins)
             Dim t As NBitcoin.Transaction = Nothing
+            Dim toA = BitcoinAddress.Create(toAddress, Network)
             Dim sentAmount As Decimal = 0
             Try
                 If fee Is Nothing Then
-                    builder.AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network), New Money(amount, MoneyUnit.Satoshi)) _
+                    builder.AddKeys(key).Send(toA, New Money(amount, MoneyUnit.Satoshi)) _
                     .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendEstimatedFees(New FeeRate(GetFeeRateByKey(feeRate)))
                 Else
-                    builder.AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network), New Money(amount, MoneyUnit.Satoshi)) _
+                    builder.AddKeys(key).Send(toA, New Money(amount, MoneyUnit.Satoshi)) _
                     .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendFees(New Money(fee.ToUlong))
                 End If
 
@@ -195,7 +196,8 @@ Namespace BlockchainAccess.Bitcoin
                         End Try
                     End If
                     If t IsNot Nothing Then
-                        sentAmount = t.Outputs(0).Value.Satoshi
+                        Dim out = t.Outputs.FirstOrDefault(Function(x) x.ScriptPubKey = toA.ScriptPubKey)
+                        sentAmount = CDec(out?.Value.Satoshi)
                         Exit While
                     End If
                 End While
@@ -212,7 +214,8 @@ Namespace BlockchainAccess.Bitcoin
                         .SendFees(New Money(fee.ToUlong)) _
                         .BuildTransaction(True)
                     End If
-                    sentAmount = t.Outputs(0).Value.Satoshi
+                    Dim out = t.Outputs.FirstOrDefault(Function(x) x.ScriptPubKey = toA.ScriptPubKey)
+                    sentAmount = CDec(out?.Value.Satoshi)
                 End If
                 If t Is Nothing Then Throw New Exception("Not enough funds to send full transaction + fee. Amount decrease disabled. Available amount: " & listCoins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString())
             Catch ex As NBitcoin.NotEnoughFundsException
