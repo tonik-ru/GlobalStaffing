@@ -300,6 +300,17 @@ Public Class restCommon
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
                 Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
             End If
+        ElseIf Network = "KDA" Then
+            If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
+                If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
+                    Return ""
+                Else
+                    Return $"https://explorer.chainweb.com/mainnet/account/{address}?token=coin"
+                End If
+            ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
+                Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+            End If
+
         Else
             If Type = Account.eBlockChain.External OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
                 If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve

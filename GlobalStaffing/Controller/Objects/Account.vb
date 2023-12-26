@@ -356,6 +356,7 @@ Public Class Account
                                                                     .network = x.network,
                                                                     .displayName = x.displayName,
                                                                     .coinCodeDisplay = x.coinCodeDisplayName}).ToList
+
             type = Source.Type
             nftStore = Source.nftStorage
             subAccount = Source.subAccount

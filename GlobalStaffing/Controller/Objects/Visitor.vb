@@ -2,6 +2,7 @@
 Imports System.Windows
 Imports System.Windows.Documents
 Imports Fido2NetLib
+Imports Microsoft.Ajax.Utilities
 Imports Org.BouncyCastle.Crypto.Engines
 Imports Org.BouncyCastle.Ocsp
 Imports VaultClient
@@ -533,6 +534,21 @@ Public Class Visitor
                     Dim C = New Customer(Row, DS.Tables("Coin").Select("customerID=" & Row("ID")), DS.Tables("Wallet").Select("customerID=" & Row("ID"), "id"))
                     C.GroupAccounts()
                     Customers.Add(C)
+
+                    'remove blockchain number from KDA address
+                    Customers.ForEach(Sub(cust)
+                                          cust.Accounts.Where(Function(acc)
+                                                                  If acc.Coins.Exists(Function(coin) coin.coinCode.ToUpper = "KDA") Then
+                                                                      Return True
+                                                                  Else
+                                                                      Return False
+                                                                  End If
+                                                              End Function).ForEach(Sub(x)
+                                                                                        If InStr(10, x.Address, ":") > 0 Then
+                                                                                            x.Address = Left(x.Address, InStr(10, x.Address, ":") - 1)
+                                                                                        End If
+                                                                                    End Sub)
+                                      End Sub)
                 Next
 
                 Dim uR As DataRow = DS.Tables("User").Rows(0)

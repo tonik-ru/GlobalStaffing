@@ -353,6 +353,13 @@
                         blockchainURL = $"https://etherscan.io/tx/{txID}"
                     Case "TRX"
                         blockchainURL = $"https://tronscan.org/#/transaction/{txID}"
+                    Case "KDA"
+                        If InStr(10, txID, ":") > 0 Then
+                            blockchainURL = $"https://explorer.chainweb.com/mainnet/txdetail/{Left(txID, InStr(10, txID, ":") - 1)}"
+                        Else
+                            blockchainURL = ""
+                        End If
+
                 End Select
             Else
                 blockchainURL = $"https://dash.sendwyre.com/track/{txID}"

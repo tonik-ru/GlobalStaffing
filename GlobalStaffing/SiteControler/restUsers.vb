@@ -2499,6 +2499,12 @@ Public Class restUsers
             output.question = (Questions = eAuthenticateRequest.Force)
             output.pass = (Password = eAuthenticateRequest.Force)
 
+            If output.twoFA AndAlso req.biometric IsNot Nothing Then
+                output.pin = False
+                output.sms = False
+                output.email = False
+            End If
+
             If (twoFA = eAuthenticateRequest.Force AndAlso req.twoFA = "") OrElse
                 (Pin = eAuthenticateRequest.Force AndAlso req.pin = "") OrElse
                 (SMS = eAuthenticateRequest.Force AndAlso req.sms = "") OrElse
@@ -2532,7 +2538,16 @@ Public Class restUsers
                 End If
 
                 If output.pinResult AndAlso twoFA = eAuthenticateRequest.Force Then '"2fa-pin"
-                    Dim errors = SessionBasket.TwoFA(req.twoFA)
+                    Dim errors As New List(Of DataItem)
+
+                    If req.biometric IsNot Nothing Then
+                        Dim mes = SessionBasket.CurrentVisitor.AuthonticateBiometric(req.biometric)
+                        If mes <> "" Then
+                            errors.Add(New DataItem With {.ID = "critical", .Value = "Biometric failed"})
+                        End If
+                    Else
+                        errors = SessionBasket.TwoFA(req.twoFA)
+                    End If
                     If errors.Count = 0 Then
                         output.twoFAResult = True
                     End If
