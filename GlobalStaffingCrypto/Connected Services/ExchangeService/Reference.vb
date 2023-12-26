@@ -1494,6 +1494,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         DOGE = 19
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        KDA = 20
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
