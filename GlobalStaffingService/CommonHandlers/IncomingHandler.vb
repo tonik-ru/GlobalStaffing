@@ -76,7 +76,7 @@ Public Class IncomingHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            'Await RefreshBlockchainInfo().ConfigureAwait(False)
+            Await RefreshBlockchainInfo().ConfigureAwait(False)
             Await GetAddressList().ConfigureAwait(False)
             If _currentAddressList.Count = 0 Then Return
 
