@@ -40,7 +40,7 @@ namespace PactSharp.Types
                     return decimal.Parse(elemObj["decimal"]?.GetValue<string>() ?? "0");
 
                 if (elemObj.ContainsKey("int"))
-                    return BigInteger.Parse(elemObj["int"]?.GetValue<string>() ?? "0");
+                    return BigInteger.Parse(elemObj["int"]?.ToString() ?? "0");
 
                 return elemObj;
             }
