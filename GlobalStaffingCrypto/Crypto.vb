@@ -71,7 +71,7 @@ Public Class Crypto
     Private Shared Function RegisterKadenaAccessors() As Task
         Try
             Dim accessor = BlockchainAccessorFactory.GetKadenaAccessor(Nothing)
-            Task.Run(Function() accessor.InitClient(True)).GetAwaiter().GetResult()
+            Task.Run(Function() accessor.InitClient(False)).GetAwaiter().GetResult()
             'SafeRegisterAccessor(CryptoCoin.NetworkKda, Function() accessor)
 
             Dim variants = accessor.GetChainVariants()
