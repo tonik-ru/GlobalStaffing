@@ -212,6 +212,7 @@
     <Folder Include="src\lib\components\loaders\components\" />
     <Folder Include="src\lib\components\loaders\layouts\" />
     <Folder Include="src\lib\components\Login\" />
+    <Folder Include="src\lib\components\Login\components\" />
     <Folder Include="src\lib\components\modals\" />
     <Folder Include="src\lib\components\Payments\" />
     <Folder Include="src\lib\components\Payments\Components\" />
@@ -660,6 +661,7 @@
     <Content Include="src\assets\content\icons\bank.svg" />
     <Content Include="src\assets\content\icons\bars.svg" />
     <Content Include="src\assets\content\icons\bell-o.svg" />
+    <Content Include="src\assets\content\icons\biometric.svg" />
     <Content Include="src\assets\content\icons\bolt.svg" />
     <Content Include="src\assets\content\icons\braille.svg" />
     <Content Include="src\assets\content\icons\card.svg" />
@@ -1493,6 +1495,15 @@
     <Content Include="src\lib\components\loaders\layouts\DashboardLoader.svelte" />
     <Content Include="src\lib\components\loaders\LineLoader.svelte" />
     <Content Include="src\lib\components\loaders\SpinLoader.svelte" />
+    <Content Include="src\lib\components\Login\components\Company.svelte" />
+    <Content Include="src\lib\components\Login\components\Create2FA.svelte" />
+    <Content Include="src\lib\components\Login\components\Enter2FA.svelte" />
+    <Content Include="src\lib\components\Login\components\LoginForm.svelte" />
+    <Content Include="src\lib\components\Login\components\LoginInvite.svelte" />
+    <Content Include="src\lib\components\Login\components\Questions.svelte" />
+    <Content Include="src\lib\components\Login\components\RecoverPassword.svelte" />
+    <Content Include="src\lib\components\Login\components\ResetPassword.svelte" />
+    <Content Include="src\lib\components\Login\components\TempPassword.svelte" />
     <Content Include="src\lib\components\Login\KYC.svelte" />
     <Content Include="src\lib\components\Login\Login.svelte" />
     <Content Include="src\lib\components\Login\Register.svelte" />

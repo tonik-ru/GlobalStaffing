@@ -1,0 +1,53 @@
+<script lang="ts">
+	import _ from '$lib/services/utilities/languages';
+	import { eLoginStates } from '$lib/services/misc/types';
+	import { Button, Link, Input } from '$lib/services/elements';
+	import { LoginInterface } from '../services';
+	import { scale } from 'svelte/transition';
+	import { circOut } from 'svelte/easing';
+	import { onMount } from 'svelte';
+
+	export let core: any;
+
+	let isMounted = false;
+
+	onMount(async () => {
+		isMounted = true;
+	});
+</script>
+
+{#if isMounted}
+	<div in:scale={{ duration: 400, start: 0.8, opacity: 1, easing: circOut }} class="_resetPass d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
+		{#if $LoginInterface.state !== eLoginStates.TempPassConfirm}
+			<div class="w100">
+				<div class="w100 p30 text-center">
+					<h5 class="db text-center mb-0">Set a New Password</h5>
+				</div>
+				<hr class="w100 m0 p0" />
+				<div class="w100 p30">
+					<Input required label="New Password" type="password" size="xl" className="mb-4" bind:value={core.tempPass} />
+					<Input required label="Confirm Password" type="password-confirm" size="xl" className="mb-4" on:enterKey={() => core.submitNewPassword()} />
+					<Button text="Set New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.tempPassSubmitNew(false)} />
+				</div>
+			</div>
+		{:else}
+			<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="w100 text-center">
+				<div class="w100 p30">
+					<h5 class="db text-center mb-0">Confirm SMS Code</h5>
+				</div>
+				<hr class="w100 m0 p0" />
+				<div class="w100 p30">
+					<Input required placeholder="SMS Code" type="number" size="xl" className="mb-4" bind:value={core.authentication.sms} />
+					<Button text="Confirm New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.tempPassSubmitNew(true)} />
+				</div>
+			</div>
+		{/if}
+	</div>
+	<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
+{/if}
+
+<style>
+	._resetPass {
+		max-width: 500px;
+	}
+</style>

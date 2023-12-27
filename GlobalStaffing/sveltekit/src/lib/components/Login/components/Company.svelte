@@ -1,0 +1,138 @@
+<script lang="ts">
+	import _ from '$lib/services/utilities/languages';
+	import { Button, Link, Search } from '$lib/services/elements';
+	import { forceuserLogoff, type Login, LoginInterface } from '../services';
+	import { onMount } from 'svelte';
+	import { scale } from 'svelte/transition';
+	import { circOut } from 'svelte/easing';
+	import SpinLoader from '$lib/components/loaders/SpinLoader.svelte';
+
+	export let core: Login;
+
+	let isMounted = false;
+	let companyFilter: any = undefined;
+	let pinprocess = false;
+
+	onMount(async () => {
+		isMounted = true;
+	});
+
+	const customerPin = async (a: any, b: any, c: any) => {
+		pinprocess = true;
+		await core.customerPin(a, b, c);
+		setTimeout(() => {
+			pinprocess = false;
+		}, 500);
+	};
+</script>
+
+{#if isMounted}
+	<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company d-flex flex-column ac-c ai-c w100 bg-blur b-r shadow-normal">
+		<div class="c_head w100 p20 bg-blur d-flex flex-column ai-c jc-c b-r ss z10">
+			<h6 class="mb0">Choose a Customer</h6>
+			<div class="d-flex gap-2 mt-3 w100">
+				<!-- {#if $LoginInterface.objects.companyList.groups.length > 0}
+				<Dropdown placeholder="Filter" className="flex-1" forceDefault={[{ text: 'All', value: '' }]} items={$LoginInterface.objects.companyList.groups} bind:selectedValue={companyFilter} />
+			{/if} -->
+				<Search element="companyList" size="lg" className="w100" child="company_btn" />
+			</div>
+		</div>
+		<div id="companyList" class="companyList w100 p20 shadow-normal">
+			{#if $LoginInterface.objects.companyList['pinned'].length > 0}
+				<ul>
+					{#each $LoginInterface.objects.companyList['pinned'] as company, i}
+						{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
+							<li>
+								<div class="br mb-2 p-r company_btn" on:click|preventDefault={() => core.selectCustomer(company['id'])} on:keyup>
+									<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
+										<Link
+											icon="pin-unset"
+											className="text-muted p-a l0 l-l c_pin pin-unset active d-flex jc-c ai-c"
+											iconSize="xs"
+											onClick={() => (!pinprocess ? customerPin(false, i, company['id']) : void 0)}
+										/>
+										{#if !pinprocess}
+											<span class="tag db t-6 fs80 text-muted w100">{company['tag'] ? company['tag'] : ''}</span>
+											<span class="name db t-6 w100 text-muted">{company['name']}</span>
+										{:else}
+											<SpinLoader delay={false} className="AlignCenter my-2" />
+										{/if}
+									</div>
+								</div>
+							</li>
+						{/if}
+					{/each}
+				</ul>
+			{/if}
+			{#if $LoginInterface.objects.companyList['pinned'].length > 0 && $LoginInterface.objects.companyList['notpinned'].length > 0}
+				<br />
+			{/if}
+			{#if $LoginInterface.objects.companyList['notpinned'].length > 0}
+				<ul>
+					{#each $LoginInterface.objects.companyList['notpinned'] as company, i}
+						{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
+							<li>
+								<div class="br mb-2 p-r company_btn" on:click|preventDefault={() => core.selectCustomer(company['id'])} on:keyup>
+									<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
+										<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={() => (!pinprocess ? customerPin(true, i, company['id']) : void 0)} />
+										{#if !pinprocess}
+											<span class="tag db t-6 fs80 text-muted w100">{company['tag']}</span>
+											<span class="name db t-6 w100 text-muted">{company['name']}</span>
+										{:else}
+											<SpinLoader delay={false} className="AlignCenter my-2" />
+										{/if}
+									</div>
+								</div>
+							</li>
+						{/if}
+					{/each}
+				</ul>
+			{/if}
+		</div>
+		<div class="w100 p20">
+			<Button text="Logoff" kind="default" className="btn-w1 AlignCenter" onClick={() => forceuserLogoff()} />
+		</div>
+	</div>
+{/if}
+
+<style>
+	._company {
+		max-width: 500px;
+	}
+	.companyList {
+		max-height: 50vh;
+		overflow-x: hidden;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
+		overscroll-behavior: contain !important;
+		overscroll-behavior-block: contain !important;
+	}
+	.companyList ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.companyList ul li > div {
+		background: var(--bg-white);
+		border-radius: 5px;
+		box-shadow: 0 5px 13px -10px rgb(23 50 109 / 19%);
+		cursor: pointer;
+		display: block;
+		margin: 0;
+		padding: 6px 12px;
+		text-align: center;
+		width: 100%;
+		opacity: 0.8;
+	}
+	.companyList ul li > div:hover {
+		background: var(--bg-white);
+	}
+	.company_btn_i {
+		height: 34px;
+	}
+	:global(.c_pin.pin-unset) {
+		width: 32px;
+		height: 32px;
+		margin-left: 18px;
+	}
+</style>

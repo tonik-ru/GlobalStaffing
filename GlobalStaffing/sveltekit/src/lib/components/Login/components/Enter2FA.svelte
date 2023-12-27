@@ -1,0 +1,100 @@
+<script lang="ts">
+	import _ from '$lib/services/utilities/languages';
+	import { eLoginStates } from '$lib/services/misc/types';
+	import { Button, Link, Checkbox, Input, Countdown } from '$lib/services/elements';
+	import { forceuserLogoff, type Login, LoginInterface } from '../services';
+	import { Regex } from '$lib/services/utilities/regex';
+	import { onMount } from 'svelte';
+
+	export let core: Login;
+
+	let isMounted = false;
+
+	onMount(async () => {
+		isMounted = true;
+	});
+
+	const browserClipboardReadSupport = navigator && navigator.clipboard && navigator.clipboard.read !== undefined ? true : false;
+
+	const autoClipboardFAGrab = async () => {
+		if ($LoginInterface.state === eLoginStates.Enter2fa) {
+			const clipboardContents = await navigator.clipboard.readText();
+			if (clipboardContents && clipboardContents.length === 6) {
+				core.user2FACode = clipboardContents;
+			}
+		}
+	};
+</script>
+
+{#if isMounted}
+	<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
+		<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
+		<hr class="w100 m0 p0" />
+		<div class="w100 p30">
+			<h6 class="AlignCenter">Enter Your Token</h6>
+			<p class="db fs90 text-center">Enter the six-digit token that the app generated for you.</p>
+			<div class="_2faTokenB AlignCenter dt">
+				<div class="d-flex jc-c mb-3 ai-stretch">
+					<div class="p-r d-flex w60 flex-1">
+						<Input
+							type="search"
+							inputmode="numeric"
+							selectAll
+							autocomplete="off"
+							placeholder="Your Token"
+							size="xl"
+							bind:value={core.user2FACode}
+							autoFocus
+							className="flex-1"
+							componentClass="{browserClipboardReadSupport ? 'btr0 bbr0' : ''} text-center fs130"
+							required="silent"
+							minLength="6"
+							maxLength="6"
+							preventPattern={Regex.twoFa()}
+							rejectPattern={Regex.twoFa()}
+							on:enterKey={() => core.submit2FA()}
+						/>
+						<Countdown
+							isClock
+							restartOnReachEnd
+							devideFactor={2}
+							pulse={4}
+							pause={$LoginInterface.ui.pause2FACountDown}
+							timeBasedClass={{ timeleft: 3, class: 'danger' }}
+							tiny
+							reverse
+							style="width:25px;"
+							className="p-a l-r p-2 m-0 text-muted-light ctd"
+							on:done={() => (core.user2FACode = '')}
+						/>
+					</div>
+					{#if browserClipboardReadSupport}
+						<Button size="xl" className="btl0 bbl0" icon="clipboard" kind="default" onClick={autoClipboardFAGrab} data-tip="Paste from clipboard" />
+					{/if}
+				</div>
+				<div class="d-flex ai-c jc-c">
+					<Checkbox text="Remember this device" bind:checked={core.rememberDevice} />
+				</div>
+				<Button text="Confirm" size="xl" className="w100 mt-3" onClick={() => core.submit2FA()} />
+			</div>
+			<span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Login Using Passkey</span>
+		</div>
+	</div>
+	<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => forceuserLogoff()} />
+{/if}
+
+<style>
+	._2fa {
+		max-width: 500px;
+	}
+	._2faCreate {
+		max-width: 860px;
+	}
+	._2faTokenB {
+		max-width: 310px;
+		width: 310px;
+	}
+	:global(._2faTokenB button) {
+		min-width: 100px;
+	}
+</style>
