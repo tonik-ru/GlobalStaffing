@@ -1500,6 +1500,7 @@
     <Content Include="src\lib\components\Login\components\Enter2FA.svelte" />
     <Content Include="src\lib\components\Login\components\LoginForm.svelte" />
     <Content Include="src\lib\components\Login\components\LoginInvite.svelte" />
+    <Content Include="src\lib\components\Login\components\Modular-Passkey.svelte" />
     <Content Include="src\lib\components\Login\components\PasskeyCreateSuccessful.svelte" />
     <Content Include="src\lib\components\Login\components\PasskeyGet.svelte" />
     <Content Include="src\lib\components\Login\components\PasskeyOffer.svelte" />

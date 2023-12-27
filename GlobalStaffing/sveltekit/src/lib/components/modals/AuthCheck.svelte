@@ -1,9 +1,14 @@
 <script lang="ts">
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
-	import { Input, ModalHandler, Button, Countdown } from '$lib/services/elements';
+	import { Input, ModalHandler, Button, Countdown, Link, Modal } from '$lib/services/elements';
 	import Storage from '$lib/services/utilities/storage';
 	import { Regex } from '$lib/services/utilities/regex';
 	const dispatch = createEventDispatcher();
+	import { device } from '$lib/services/utilities/general';
+	import { getCredentials } from '../Login/services';
+	import { newBiometrics, checkBiometrics } from '../Settings/services';
+
+	import ModularPasskey from '../Login/components/Modular-Passkey.svelte';
 
 	// Only used with AuthGloba.svelte component
 	export let isGlobalAuth = false;
@@ -26,40 +31,10 @@
 	let userAgreement = false;
 	let pauseCountDowns = false;
 
-	const handleAuthReturn = () => {
-		pauseCountDowns = true;
+	let passkeyAvailable = false;
+	let isMounted = false;
 
-		authentication = { ...authentication, ...answers };
-		if (isGlobalAuth) {
-			globalAuthPayload = authentication;
-		} else {
-			data = authentication;
-		}
-		dispatch('submit');
-	};
-
-	const handleAgreement = () => {
-		userAgreement = true;
-		storage.setCookie('fiatBankAgreement', '1', 1);
-		authentication.agreement = true;
-		handleAuthReturn();
-	};
-
-	const rejectAgreement = () => {
-		userAgreement = true;
-		storage.deleteCookie('fiatBankAgreement');
-	};
-
-	const browserClipboardReadSupport =
-		navigator && navigator.clipboard && navigator.clipboard.read !== undefined ? true : false;
-	const autoClipboardFAGrab = async () => {
-		const clipboardContents = await navigator.clipboard.readText();
-		if (clipboardContents && clipboardContents.length === 6) {
-			authentication.twoFA = clipboardContents;
-		}
-	};
-
-	onMount(() => {
+	onMount(async () => {
 		if (isGlobalAuth) {
 			data = globalAuthResponse;
 		}
@@ -91,14 +66,87 @@
 			}
 			message = message.slice(0, -2);
 		}
+
+		if ($device.browserSupport.biometrics && storage.getCookie('pk_used')) {
+			const credentials = await getCredentials();
+			passkeyAvailable = credentials.length ? true : false;
+			if (passkeyAvailable) {
+				await sendPasskey();
+			}
+		}
+
+		isMounted = true;
 	});
 
 	onDestroy(() => {
 		userAgreement = false;
 	});
+
+	const handleAuthReturn = () => {
+		pauseCountDowns = true;
+
+		authentication = { ...authentication, ...answers };
+		if (isGlobalAuth) {
+			globalAuthPayload = authentication;
+		} else {
+			data = authentication;
+		}
+		dispatch('submit');
+	};
+
+	const handleAgreement = () => {
+		userAgreement = true;
+		storage.setCookie('fiatBankAgreement', '1', 1);
+		authentication.agreement = true;
+		handleAuthReturn();
+	};
+
+	const rejectAgreement = () => {
+		userAgreement = true;
+		storage.deleteCookie('fiatBankAgreement');
+	};
+
+	const browserClipboardReadSupport = navigator && navigator.clipboard && navigator.clipboard.read !== undefined ? true : false;
+	const autoClipboardFAGrab = async () => {
+		const clipboardContents = await navigator.clipboard.readText();
+		if (clipboardContents && clipboardContents.length === 6) {
+			authentication.twoFA = clipboardContents;
+		}
+	};
+
+	let createPasskeyModal = false;
+	let sendPasskeyModal = false;
+
+	const createPasskey = async () => {
+		createPasskeyModal = true;
+		const passkey = await newBiometrics();
+		if (passkey && passkey.status === 'ok') {
+			storage.setCookie('pk_used', '1', 365);
+			createPasskeyModal = false;
+			await sendPasskey();
+		}
+	};
+
+	const sendPasskey = async () => {
+		sendPasskeyModal = true;
+		const passkey = await checkBiometrics(false);
+		if (passkey) {
+			answers.biometric = passkey;
+
+			authentication = { ...authentication, ...answers };
+			if (isGlobalAuth) {
+				globalAuthPayload = authentication;
+			} else {
+				data = authentication;
+			}
+			dispatch('submit');
+		}
+
+		sendPasskeyModal = false;
+	};
 </script>
 
-{#if data && open}
+{#if data && open && isMounted}
 	{#if data.agreementContent && !data.agreement}
 		<ModalHandler
 			bind:open
@@ -143,6 +191,17 @@
 		>
 			{#if message}
 				<p>{message}</p>
+			{/if}
+
+			{#if data.pass}
+				<Input
+					type="password"
+					required="silent"
+					placeholder="Password"
+					bind:value={authentication.pass}
+					className="w100 maxW70 mx-auto"
+					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
+				/>
 			{/if}
 
 			{#if data.question}
@@ -202,20 +261,10 @@
 					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
 				/>
 			{/if}
-			{#if data.pass}
-				<Input
-					type="password"
-					required="silent"
-					placeholder="Password"
-					bind:value={authentication.pass}
-					className="w100 maxW70 mx-auto"
-					componentClass=" s__2 w100 mx-auto text-center border-round mb-2"
-				/>
-			{/if}
 
 			{#if data.twoFA}
 				<div class="mx-auto mb-2 w100 maxW70 d-flex ai-c">
-					<div class="p-r">
+					<div class="p-r w100">
 						<Input
 							minLength="6"
 							maxLength="6"
@@ -228,6 +277,7 @@
 							placeholder="2FA Code"
 							name="2fa"
 							bind:value={authentication.twoFA}
+							className="w100 mx-auto"
 							componentClass=" s__2 mx-auto w100 text-center border-round"
 						/>
 						<div class="p-a l-r" style="top:5px;">
@@ -245,23 +295,40 @@
 								on:done={() => (authentication.twoFA = '')}
 							/>
 						</div>
+						{#if browserClipboardReadSupport}
+							<div class="p-a l-r" style="top:10px; right:-40px;">
+								<Button size="sm" className="" icon="clipboard" kind="white" onClick={autoClipboardFAGrab} data-tip="Paste from clipboard" />
+							</div>
+						{/if}
 					</div>
-					{#if browserClipboardReadSupport}
-						<Button
-							size="xl"
-							className=""
-							icon="clipboard"
-							kind="white"
-							onClick={autoClipboardFAGrab}
-							data-tip="Paste from clipboard"
-						/>
-					{/if}
 				</div>
 			{/if}
 
 			{#if note}
 				<p class="m-3 t-6 text-center">{note}</p>
 			{/if}
+
+			{#if $device.browserSupport.biometrics && !passkeyAvailable}
+				<div class="d-flex ai-c jc-c mt-4 flex-column">
+					<div class="d-flex ai-c jc-c gap-1 mb-1">
+						<span class="badge badge-bba-primary fs60">NEW</span>
+						<span class="fs90 t-6"> Use Passkeys to complete verification</span>
+					</div>
+					<Link text="Add Passkey Authenticator" icon="arrow-right" iconAlign="right" iconSize={10} className="fs90 t-6" onClick={() => createPasskey()} />
+				</div>
+			{/if}
 		</ModalHandler>
 	{/if}
+{/if}
+
+{#if createPasskeyModal}
+	<Modal bind:open={createPasskeyModal} message singleAction actionKind="default round" {width} kind="full">
+		<ModularPasskey type="create" />
+	</Modal>
+{/if}
+
+{#if sendPasskeyModal}
+	<Modal bind:open={sendPasskeyModal} message singleAction actionKind="default round" {width} kind="full">
+		<ModularPasskey type="get" />
+	</Modal>
 {/if}
