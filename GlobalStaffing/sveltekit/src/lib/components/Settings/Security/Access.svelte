@@ -46,7 +46,7 @@
 </script>
 
 {#if isMounted}
-	<h5 class="mt-4 mb-1 lh-1 d-flex ai-c gap-1"><SvgIcon icon="biometric" size={20} /> Passkeys</h5>
+	<h5 class="mt-5 mb-2 lh-1 d-flex ai-c gap-1"><SvgIcon icon="biometric" size={20} /> Passkeys</h5>
 	<span class="mb-4 db">When available, a passkey can be utilized instead of your two-factor authentication.</span>
 
 	<div class="row">
@@ -54,7 +54,7 @@
 			{#if !$AccessInterface.passkey.length}
 				<span class="mb-3 db">No existing passkeys.</span>
 			{:else}
-				<div class="mb-3 d-flex flex-column gap-2 w50 mw100">
+				<div class="mb-4 d-flex flex-column gap-2 w50 mw100">
 					{#each $AccessInterface.passkey as key}
 						<Ticket>
 							<div class="d-flex flex-row gap-2">
@@ -92,9 +92,9 @@
 		<!-- <Button text="get test" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="" onClick={() => checkBiometrics()} /> -->
 	</div>
 
-	<hr class="mt-4" />
+	<hr class="mt-5" />
 
-	<h5 class="mt-4 mb-4">Extra Security</h5>
+	<h5 class="mt-5 mb-4">Extra Security</h5>
 
 	{#if $SettingsInterface.data.loggedUser}
 		<div class="mb-4 ns">
@@ -195,9 +195,9 @@
 			</div>
 		</div>
 
-		<hr />
+		<hr class="mt-5 mb-5" />
 
-		<h5 class="mt-4 mb-4">Security Questions</h5>
+		<h5 class="mt-0 mb-4">Security Questions</h5>
 
 		<div class="mb-4 ns w60 mW100">
 			<div class="mb-3">

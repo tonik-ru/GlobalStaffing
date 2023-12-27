@@ -35,7 +35,7 @@
 {#if isMounted}
 	<div class="bg-white">
 		<div class="col-12 col-md-8">
-			<h5 class="my-4">Theme Settings</h5>
+			<h5 class="mt-5 mb-4">Theme Settings</h5>
 
 			<ToggleButton
 				label="Dark Mode"

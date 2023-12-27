@@ -13,8 +13,8 @@
 </script>
 
 <div class="bg-white">
-	<h5 class="my-4">{_.GetLabel('Recent Activity')}</h5>
-	<Table tiny id="activityTable" mobileColumnsIndex="0,1,2">
+	<h5 class="mt-5 mb-4">{_.GetLabel('Recent Activity')}</h5>
+	<Table tiny id="activityTable" className="fs80" mobileColumnsIndex="0,1,2">
 		<thead>
 			<tr>
 				<th>Date</th>
@@ -29,12 +29,12 @@
 			<tbody>
 				{#each $SettingsInterface.data.activities as item}
 					<tr class="gridRow">
-						<td>{FormatString.Date(item.dt, true)}</td>
-						<td>{item.name}</td>
-						<td>{item.createBy}</td>
-						<td>{item.type}</td>
-						<td>{item.detail}</td>
-						<td
+						<td class="fs100">{FormatString.Date(item.dt, true)}</td>
+						<td class="fs100">{item.name}</td>
+						<td class="fs100">{item.createBy}</td>
+						<td class="fs100">{item.type}</td>
+						<td class="fs100">{item.detail}</td>
+						<td class="fs100"
 							>{item.score}
 							{#if item.reasons}
 								<SvgIcon data-tip={item.reasons.join('\n\r')} icon="help-circled" className="text-muted-light" size={16} />

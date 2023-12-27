@@ -38,7 +38,7 @@
 {#if isMounted}
 	<div class="bg-white">
 		<div class="col-12 col-md-8">
-			<h5 class="mt-4 mb-2">KYC Status</h5>
+			<h5 class="mt-5 mb-2">KYC Status</h5>
 			{#if $accountInformation.kycApproved}
 				<span class="d-flex flex-row gap-2"><SvgIcon icon="check-circle-green" /> Your KYC is approved.</span>
 			{:else if ($accountInformation.kycSubmitted && !$accountInformation.kycApproved) || (storage.getCookie('kycSubmitted') && !$accountInformation.kycApproved)}

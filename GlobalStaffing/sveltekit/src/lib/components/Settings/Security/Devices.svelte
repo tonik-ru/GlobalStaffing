@@ -38,19 +38,21 @@
 </script>
 
 <div class="bg-white">
-	<h5 class="my-4">{_.GetLabel('Devices')}</h5>
+	<h5 class="mt-5 mb-2">{_.GetLabel('Devices')}</h5>
 	<p>Review devices where you have signed in.</p>
 
-	<div class="row">
+	<div class="row g-4">
 		{#if $SettingsInterface.data.devices}
 			{#each $SettingsInterface.data.devices.sort(compare).reverse() as deviceInfo}
-				<div class="bg-white shadow-ticket msn m-2 {$device.desktop ? 'col-5-5' : ''} col-11">
+				<div class="bg-white shadow-ticket msn col-12 col-md-6">
 					<div class="d-flex jc-between p-4 pb-2">
 						<div>
 							<SvgIcon className="md" icon="app/devices/{deviceInfo.deviceIcon}" />
 							<span class="ms-2">{deviceInfo.deviceName}</span>
 						</div>
 						<Context
+							size="xs"
+							kind="white"
 							items={[
 								{ text: 'Rename', onClick: () => handleRename(deviceInfo) },
 								{ text: 'Invalidate', onClick: () => coerSettings.invalidateDevice(deviceInfo) }
@@ -102,9 +104,5 @@
 <style>
 	.fs11 {
 		font-size: 11px;
-	}
-
-	.col-5-5 {
-		width: 48%;
 	}
 </style>

@@ -54,21 +54,21 @@
 	<ApprovalsLoader width="900" height="120" />
 {:else if isMounted}
 	{#if $accountInformation.isMasterUser}
-		<h5 class="mt-4">Admin SMS Verifications</h5>
+		<h5 class="mt-5">Admin SMS Verifications</h5>
 		<p>All outgoing payments will require selected admins to confirm via SMS</p>
 		{#if $SettingsInterface.data.notifications}
 			<span class="fl me-2 fw-bold">SMS Verifications:</span>
 			<ToggleSwitch on:change={() => setTimeout(() => coreSettings.saveNotifications(), 50)} bind:checked={$SettingsInterface.data.notifications.ConfirmOutgoing} />
 		{/if}
-		<hr />
+		<hr class="mt-5 mb-5" />
 
 		<h5>Custom Outgoing Rules</h5>
 		<p>All outgoing payments will require Admin to confirm via SMS</p>
-		<Button kind="primary" size="lg" icon="add-plus" text="Add New Rule" onClick={() => coreApprovals.editApproval()} />
+		<Button kind="primary" size="sm" icon="add-plus" text="Add New Rule" onClick={() => coreApprovals.editApproval()} />
 	{/if}
 
 	{#if $SettingsInterface.objects.approval && $SettingsInterface.states.approvalForm}
-		<div class="appRuleCont bg-lightgrey p15 b-r mt-3">
+		<div class="appRuleCont bg-lightgrey p15 b-r mt-4">
 			<div class="appRuleCont_i d-flex flex-column w100 mb-3 gap-2">
 				<input hidden id="ID" name="id" value={ID} />
 				<span class="mb-2 ha t-6 mb-0">Rule Settings</span>
@@ -187,7 +187,7 @@
 
 	<!-- Check for exisint approvals rules and show them on screen -->
 	{#if rules.length > 0 && !$SettingsInterface.states.approvalForm}
-		<h6 class="t-6 mt-4" class:dn-i={cVisRules == 0}>Approval Rules</h6>
+		<h6 class="t-6 mt-5 mb-3" class:dn-i={cVisRules == 0}>Approval Rules</h6>
 		{#each rules as rule, index}
 			<div
 				in:scale={{
