@@ -86,7 +86,7 @@ Namespace BlockchainAccess.Kadena
                 .BlockNumber = tx.Metadata.BlockHeight,
                 .From = "",
                 .[To] = "",
-                .BlockDate = Utils.TimeHelper.ConvertFromUnixTime(tx.Metadata.BlockTime).ToLocalTime()
+                .BlockDate = Utils.TimeHelper.ConvertFromMicroseconds(tx.Metadata.BlockTime).ToLocalTime()
             }
         End Function
 
