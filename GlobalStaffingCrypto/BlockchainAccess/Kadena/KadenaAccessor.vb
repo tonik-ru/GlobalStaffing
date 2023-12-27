@@ -77,17 +77,21 @@ Namespace BlockchainAccess.Kadena
 
         'this method is used to get BlockNumber only and validate that transaction is in blockchain
         Public Async Function GetTransactionByHash(coin As CryptoCoin, txID As String) As Task(Of TransferEvent) Implements IBlockchainAccess.GetTransactionByHash
-            Dim ac = ParseAddressChain(txID)
-            Dim tx = Await _client.PollRequestAsync(ac.Chain, ac.Address).ConfigureAwait(False)
-            If tx Is Nothing Then Return Nothing
-            Return New TransferEvent(coin, txID) With
-            {
-                .Amount = 0D,
-                .BlockNumber = tx.Metadata.BlockHeight,
-                .From = "",
-                .[To] = "",
-                .BlockDate = Utils.TimeHelper.ConvertFromMicroseconds(tx.Metadata.BlockTime).ToLocalTime()
-            }
+            Try
+                Dim ac = ParseAddressChain(txID)
+                Dim tx = Await _client.PollRequestAsync(ac.Chain, ac.Address).ConfigureAwait(False)
+                If tx Is Nothing Then Return Nothing
+                Return New TransferEvent(coin, txID) With
+                {
+                    .Amount = 0D,
+                    .BlockNumber = tx.Metadata.BlockHeight,
+                    .From = "",
+                    .[To] = "",
+                    .BlockDate = Utils.TimeHelper.ConvertFromMicroseconds(tx.Metadata.BlockTime).ToLocalTime()
+                }
+            Catch ex As Exception
+                Return Nothing
+            End Try
         End Function
 
         Public Function GetBlockTimestamp(blockNumber As BigInteger) As Task(Of Date) Implements IBlockchainAccess.GetBlockTimestamp
