@@ -1,0 +1,67 @@
+<script lang="ts">
+	import _ from '$lib/services/utilities/languages';
+	import { eLoginStates } from '$lib/services/misc/types';
+	import { Button, Link, Checkbox, Input, SvgIcon } from '$lib/services/elements';
+	import type { Login } from '../services';
+	import { Regex } from '$lib/services/utilities/regex';
+	import { onMount } from 'svelte';
+
+	export let core: Login;
+
+	let isMounted = false;
+
+	onMount(async () => {
+		isMounted = true;
+	});
+</script>
+
+{#if isMounted}
+	<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
+		<div class="d-flex ai-c jc-c gap-2 p30">
+			<h5 class="db p0 text-center mb-0">Passkey Created</h5>
+		</div>
+
+		<hr class="w100 m0 p0" />
+		<div class="w100 p30 d-flex ai-c jc-c flex-column">
+			<div class="p-r">
+				<span class="biometricIcon p-a z2">
+					<SvgIcon icon="biometric" size={40} className="text-white" />
+				</span>
+				<span class="passkeyCircle" />
+			</div>
+
+			<span class="fs100 t-6 w80 mw100 text-center mt-4 mb-3">Biometric authentication successfully set up. You can now proceed to log into your account.</span>
+
+			<!-- <span class="fs80 text-muted mb-2">You can modify your passkey authenticators in settings.</span> -->
+
+			<Button text="Continue" size="xl" className="w100 mt-3" onClick={() => core.gotoDashboard()} />
+
+			<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Login Using Passkey</span> -->
+		</div>
+	</div>
+	<!-- <Link text="Skip & Keep Using 2FA" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.gotoDashboard()} /> -->
+{/if}
+
+<style>
+	._2fa {
+		max-width: 500px;
+	}
+
+	.biometricIcon {
+		top: 20px;
+		left: 20px;
+	}
+
+	.passkeyCircle {
+		display: block;
+		position: relative;
+		width: 80px;
+		height: 80px;
+		background: linear-gradient(10deg, #077322, #6fba82, #6fba82, #6fba82, #19db49, #0cbfda, #04f6d5, #6fba82);
+		border-radius: 50%;
+		z-index: 1;
+		animation: animatedgradient 3.5s ease alternate infinite;
+		-webkit-animation: animatedgradient 3.5s ease alternate infinite;
+		background-size: 300% 300%;
+	}
+</style>

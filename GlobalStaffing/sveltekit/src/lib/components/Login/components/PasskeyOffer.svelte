@@ -34,9 +34,9 @@
 			<span class="fs100 t-6 w70 mw100 text-center mt-4 mb-3">Biometric security enables you to access your account without using 2FA, ensuring that only you can access your account.</span>
 
 			<div class="w70 mt-2 mb-1">
-				<ul class="d-flex flex-column gap-1">
+				<ul class="d-flex flex-column gap-1 jc-s">
 					<li class="d-flex flex-row gap-2">
-						<div style="width:25px;">
+						<div style="width:25px; min-width:25px;">
 							<SvgIcon icon="biometric" size={20} />
 						</div>
 						<div class="d-flex flex-column">
@@ -45,7 +45,7 @@
 						</div>
 					</li>
 					<li class="d-flex flex-row gap-2">
-						<div style="width:25px;">
+						<div style="width:25px; min-width:25px;">
 							<SvgIcon icon="phone" size={16} />
 						</div>
 						<div class="d-flex flex-column">
@@ -54,7 +54,7 @@
 						</div>
 					</li>
 					<li class="d-flex flex-row gap-2">
-						<div style="width:25px;">
+						<div style="width:25px; min-width:25px;">
 							<SvgIcon icon="shield" size={16} />
 						</div>
 						<div class="d-flex flex-column">

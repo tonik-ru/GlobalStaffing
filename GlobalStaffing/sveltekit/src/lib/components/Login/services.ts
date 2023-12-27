@@ -721,11 +721,16 @@ export class Login {
 					// add this when done testin:  && !loginObj.data.exists
 					loginStateSwitch(eLoginStates.Create2fa);
 				} else {
-					const credentials = await getCredentials();
-					if (!credentials.length) {
-						loginStateSwitch(eLoginStates.Enter2fa);
+					if (storage.getCookie('pk_used')) {
+						const credentials = await getCredentials();
+						if (credentials.length) {
+							loginStateSwitch(eLoginStates.PasskeyGet);
+							await this.sendPasskey();
+						} else {
+							loginStateSwitch(eLoginStates.Enter2fa);
+						}
 					} else {
-						loginStateSwitch(eLoginStates.Enter2fa); // TODO ADD PASSKEY screen
+						loginStateSwitch(eLoginStates.Enter2fa);
 					}
 				}
 			} else {
@@ -787,13 +792,13 @@ export class Login {
 					await handleInit();
 					_LoginInterface = new LoginMethods();
 
-					// // CHECK PASSKEY OFFER
-					// if (this.device.browserSupport.biometrics && !storage.getCookie('pk_used')) {
-					// 	// loginStateSwitch(eLoginStates.PasskeyOffer);
-					// 	_LoginInterface.screens.login = true;
-					// 	_LoginInterface.state = eLoginStates.PasskeyOffer;
-					// 	gotoDashboard = false;
-					// }
+					// CHECK PASSKEY OFFER
+					if (this.device.browserSupport.biometrics && !storage.getCookie('pk_used')) {
+						// loginStateSwitch(eLoginStates.PasskeyOffer);
+						_LoginInterface.screens.login = true;
+						_LoginInterface.state = eLoginStates.PasskeyOffer;
+						gotoDashboard = false;
+					}
 
 					LoginInterface.update((value) => (value = _LoginInterface));
 
@@ -856,6 +861,11 @@ export class Login {
 
 	createPasskey = async () => {
 		const passkey = await newBiometrics();
+
+		if (passkey && passkey.status === 'ok') {
+			storeUpdate(LoginInterface, { state: eLoginStates.PasskeyCreateSuccessful } as LoginMethods, { replace: false });
+			storage.setCookie('pk_used', '1', 365);
+		}
 		console.log(passkey);
 	};
 
@@ -1005,6 +1015,7 @@ export class Login {
 
 	sendPasskey = async () => {
 		const _checkBiometrics = await checkBiometrics(false);
+		console.log(_checkBiometrics);
 		this.passObj['biometric'] = _checkBiometrics;
 		this.userLogin(this.passObj);
 	};

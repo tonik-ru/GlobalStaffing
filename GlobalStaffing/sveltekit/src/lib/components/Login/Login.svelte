@@ -27,7 +27,8 @@
 	import RecoverPassword from './components/RecoverPassword.svelte';
 	import TempPassword from './components/TempPassword.svelte';
 	import PasskeyOffer from './components/PasskeyOffer.svelte';
-	import PasskeyCreate from './components/PasskeyCreate.svelte';
+	import PasskeyCreateSuccessful from './components/PasskeyCreateSuccessful.svelte';
+	import PasskeyGet from './components/PasskeyGet.svelte';
 
 	export let URL = {} as LoginURLObject;
 
@@ -167,6 +168,12 @@
 
 				{#if $LoginInterface.state === eLoginStates.PasskeyOffer}
 					<PasskeyOffer {core} />
+				{/if}
+				{#if $LoginInterface.state === eLoginStates.PasskeyCreateSuccessful}
+					<PasskeyCreateSuccessful {core} />
+				{/if}
+				{#if $LoginInterface.state === eLoginStates.PasskeyGet}
+					<PasskeyGet {core} />
 				{/if}
 
 				<!-- {#if $LoginInterface.state === eLoginStates.PasskeyCreate}

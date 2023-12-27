@@ -46,7 +46,7 @@
 </script>
 
 {#if isMounted}
-	<h5 class="mt-4 mb-0">Passkeys</h5>
+	<h5 class="mt-4 mb-1 lh-1 d-flex ai-c gap-1"><SvgIcon icon="biometric" size={20} /> Passkeys</h5>
 	<span class="mb-4 db">When available, a passkey can be utilized instead of your two-factor authentication.</span>
 
 	<div class="row">
