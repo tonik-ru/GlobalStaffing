@@ -787,13 +787,13 @@ export class Login {
 					await handleInit();
 					_LoginInterface = new LoginMethods();
 
-					// CHECK PASSKEY OFFER
-					if (this.device.browserSupport.biometrics && !storage.getCookie('pk_used')) {
-						// loginStateSwitch(eLoginStates.PasskeyOffer);
-						_LoginInterface.screens.login = true;
-						_LoginInterface.state = eLoginStates.PasskeyOffer;
-						gotoDashboard = false;
-					}
+					// // CHECK PASSKEY OFFER
+					// if (this.device.browserSupport.biometrics && !storage.getCookie('pk_used')) {
+					// 	// loginStateSwitch(eLoginStates.PasskeyOffer);
+					// 	_LoginInterface.screens.login = true;
+					// 	_LoginInterface.state = eLoginStates.PasskeyOffer;
+					// 	gotoDashboard = false;
+					// }
 
 					LoginInterface.update((value) => (value = _LoginInterface));
 
