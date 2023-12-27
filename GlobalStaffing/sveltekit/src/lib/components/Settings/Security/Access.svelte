@@ -54,7 +54,7 @@
 			{#if !$AccessInterface.passkey.length}
 				<span class="mb-3 db">No existing passkeys.</span>
 			{:else}
-				<div class="mb-3 d-flex flex-column gap-1 w50 mW100">
+				<div class="mb-3 d-flex flex-column gap-2 w50 mw100">
 					{#each $AccessInterface.passkey as key}
 						<Ticket>
 							<div class="d-flex flex-row gap-2">
