@@ -3071,3 +3071,11 @@ table.pr0 th:last-of-type {
 	background-repeat: no-repeat;
 	background-size: 20px 20px;
 }
+
+.badge {
+	padding: 5px;
+}
+
+.badge-bba-primary {
+	background: var(--bba-primary);
+}

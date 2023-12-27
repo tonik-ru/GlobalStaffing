@@ -2,6 +2,7 @@ import { writable, get } from 'svelte/store';
 import fetch, { fetchCache } from '$lib/services/utilities/fetch';
 import Storage from '$lib/services/utilities/storage';
 import { UpdateStore, themeID, storeUpdate, userAccounts, captchaKey } from '$lib/services/utilities/stores';
+import { device } from '$lib/services/utilities/general';
 import { collectFingerprint } from '$lib/services/utilities/fingerprint';
 import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
 import topPageLoader from '../loaders/topPageLoader';
@@ -17,7 +18,7 @@ import { clearPermissions } from '$lib/services/utilities/permissions';
 import { goto } from '$app/navigation';
 import { page } from '$app/stores';
 import { eLoginStates } from '$lib/services/misc/types';
-import { checkBiometrics } from '../Settings/services';
+import { checkBiometrics, newBiometrics } from '../Settings/services';
 
 // let invitationKey = '';
 // let reset2faKey = '';
@@ -65,6 +66,11 @@ const clearStores = async () => {
 
 export const forceuserLogoff = async () => {
 	userLogoff({ auto: false, refresh: true, force: true });
+};
+
+export type LoginURLObject = {
+	url: string;
+	params: Record<string, string>;
 };
 
 type userLogoffConfig = {
@@ -615,6 +621,8 @@ export class Login {
 		sms: ''
 	};
 
+	device = get(device);
+
 	userLogin = async (object?: any) => {
 		let _LoginInterface = get(LoginInterface);
 		const _account = get(accountInformation);
@@ -677,7 +685,7 @@ export class Login {
 		// }
 
 		_LoginInterface.ui.pause2FACountDown = false;
-		console.log(this.passObj['biometric']);
+
 		const res = await fetch.POSTJSON('usersLogin', this.passObj);
 		if (res.ok) {
 			topPageLoader({ open: false });
@@ -772,20 +780,27 @@ export class Login {
 				if (this.rememberDevice && _LoginInterface.objects.loginObj['lad']) {
 					storage.setCookie('lad', _LoginInterface.objects.loginObj['lad'], 30);
 				}
+
+				let gotoDashboard = true;
+
 				if (window.location.pathname.toLowerCase().startsWith('/login')) {
 					await handleInit();
 					_LoginInterface = new LoginMethods();
+
+					// CHECK PASSKEY OFFER
+					if (this.device.browserSupport.biometrics && !storage.getCookie('pk_used')) {
+						// loginStateSwitch(eLoginStates.PasskeyOffer);
+						_LoginInterface.screens.login = true;
+						_LoginInterface.state = eLoginStates.PasskeyOffer;
+						gotoDashboard = false;
+					}
+
 					LoginInterface.update((value) => (value = _LoginInterface));
 
 					/* try recover previous session location or requested path location */
-					const ral = storage.getCookie('ral');
-					if (ral) {
-						storage.deleteCookie('ral');
-						location.replace(ral);
-					} else {
-						goto('/');
+					if (gotoDashboard) {
+						return this.gotoDashboard();
 					}
-					return;
 				}
 			}
 
@@ -827,6 +842,21 @@ export class Login {
 
 			LoginInterface.update((value) => (value = _LoginInterface));
 		}
+	};
+
+	gotoDashboard = async () => {
+		const ral = storage.getCookie('ral');
+		if (ral) {
+			storage.deleteCookie('ral');
+			location.replace(ral);
+		} else {
+			goto('/');
+		}
+	};
+
+	createPasskey = async () => {
+		const passkey = await newBiometrics();
+		console.log(passkey);
 	};
 
 	resetLoginScreen = async () => {

@@ -11,8 +11,6 @@
 
 	let coreSettings = new UserSettings();
 
-	// let ui_resetPassword = false;
-	// let ui_resetPIN = false;
 	let ui_pinExists = $SettingsInterface.data?.loggedUser?.pinExists;
 	let ui_emailCodeExists = $SettingsInterface.data?.loggedUser?.emailSecretCodeExists;
 	let ui_twoFAExists = $SettingsInterface.data?.loggedUser?.twoFAExists;
@@ -80,7 +78,7 @@
 									</span>
 								</div>
 								<span class="ms-auto">
-									<Context size="xs" kind="white" items={[{ text: 'Remove', value: 1, onClick: () => coreSettings.removeCredential() }]} />
+									<Context size="xs" kind="white" items={[{ text: 'Remove', value: 1, onClick: () => coreSettings.removeCredential(key.id) }]} />
 								</span>
 							</div>
 						</Ticket>

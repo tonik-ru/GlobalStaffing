@@ -1,7 +1,8 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
 	import { Button, Link, Dropdown, Input } from '$lib/services/elements';
-	import { type Login, LoginInterface } from '../services';
+	import { LoginInterface } from '../services';
+	import type { Login } from '../services';
 	import { onMount } from 'svelte';
 	import SpinLoader from '$lib/components/loaders/SpinLoader.svelte';
 

@@ -203,6 +203,7 @@ declare global {
 	};
 
 	type tGetCredentials = {
+		id: string;
 		lastUsed: Date;
 		name: string;
 		usedCount: number;

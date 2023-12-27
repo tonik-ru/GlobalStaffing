@@ -103,6 +103,7 @@ export const SettingsInterface = writable(new SettingsMethods());
 
 export const newBiometrics = async () => {
 	if (typeof window === 'undefined') return;
+	let r;
 	if (window.PublicKeyCredential) {
 		const mcOptions = await makeCredentialOptions({ attType: 'none', authType: '', userVerification: 'preferred' });
 		// const mcOptions = await makeCredentialOptions({ attType: 'direct', authType: 'platform', userVerification: 'required' });
@@ -110,10 +111,12 @@ export const newBiometrics = async () => {
 		if (biometric && biometric.id) {
 			console.log(biometric);
 			const mcCredential = await makeCredential(biometric);
+			r = mcCredential;
 		}
 	} else {
-		return undefined;
+		r = undefined;
 	}
+	return r;
 };
 
 export const checkBiometrics = async (triggerMakeAssertion = true) => {
@@ -612,7 +615,13 @@ export class UserSettings {
 		storeUpdate(AccessInterface, { passkey: credentials } as AccessMethods);
 	};
 
-	removeCredential = async () => {};
+	removeCredential = async (id) => {
+		const response = await fetch.POSTJSON('updateCredentials', { id: id, name: '' });
+		if (response.ok) {
+			const res = await response.json();
+			await this.getCredentials();
+		}
+	};
 
 	changePassword = async (openModal = false) => {
 		const _SettingsInterface = get(SettingsInterface);

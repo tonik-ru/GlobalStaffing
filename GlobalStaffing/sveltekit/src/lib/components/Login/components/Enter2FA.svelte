@@ -2,7 +2,8 @@
 	import _ from '$lib/services/utilities/languages';
 	import { eLoginStates } from '$lib/services/misc/types';
 	import { Button, Link, Checkbox, Input, Countdown } from '$lib/services/elements';
-	import { forceuserLogoff, type Login, LoginInterface } from '../services';
+	import { forceuserLogoff, LoginInterface } from '../services';
+	import type { Login } from '../services';
 	import { Regex } from '$lib/services/utilities/regex';
 	import { onMount } from 'svelte';
 

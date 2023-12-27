@@ -27,7 +27,10 @@ const DeviceMethods = {
 	desktop: false,
 	change: false,
 	pwa_standalone: false,
-	UAParse: {} as IResult
+	UAParse: {} as IResult,
+	browserSupport: {
+		biometrics: false
+	}
 };
 
 export const device = writable(DeviceMethods);
@@ -84,6 +87,7 @@ const checkDevice = (resize = false) => {
 		if (!resize) {
 			const uaParser = new UAParser();
 			_DeviceMethods.UAParse = uaParser.getResult();
+			_DeviceMethods.browserSupport.biometrics = typeof window !== 'undefined' && window.PublicKeyCredential ? true : false;
 		}
 
 		device.update((value) => (value = _DeviceMethods));

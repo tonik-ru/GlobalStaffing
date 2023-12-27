@@ -1,10 +1,10 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
 	import { Button, Link, Input } from '$lib/services/elements';
-
+	import type { Login } from '../services';
 	import { onMount } from 'svelte';
 
-	export let core: any;
+	export let core: Login;
 
 	let isMounted = false;
 

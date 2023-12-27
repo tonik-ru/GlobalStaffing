@@ -252,7 +252,10 @@ export enum eLoginStates {
 	Create2fa = 8,
 	Customers = 9,
 	Questions = 10,
-	KycComplete = 11
+	KycComplete = 11,
+	PasskeyOffer = 12,
+	PasskeyCreate = 13,
+	PasskeyGet = 14
 }
 
 export enum eNftContractType {

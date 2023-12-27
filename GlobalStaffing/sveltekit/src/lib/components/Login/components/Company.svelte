@@ -1,7 +1,8 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
 	import { Button, Link, Search } from '$lib/services/elements';
-	import { forceuserLogoff, type Login, LoginInterface } from '../services';
+	import { forceuserLogoff, LoginInterface } from '../services';
+	import type { Login } from '../services';
 	import { onMount } from 'svelte';
 	import { scale } from 'svelte/transition';
 	import { circOut } from 'svelte/easing';
