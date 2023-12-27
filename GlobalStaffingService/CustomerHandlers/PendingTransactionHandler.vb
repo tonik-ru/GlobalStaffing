@@ -3712,7 +3712,7 @@ Public Class PendingTransactionHandler
                 End If
 
                 If newConfirmStatus <> eTransactionStatus.Cancelled Then
-                    Dim completedLst = T.Details.Where(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True) AndAlso x.intermediateID = 0).ToList
+                    Dim completedLst = T.Details.Where(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True) AndAlso x.intermediateID = 0 AndAlso x.fromCoinCode.ToLower = coin.CoinCode.ToLower AndAlso x.Network.ToLower = coin.Network.ToLower).ToList
                     If completedLst.Count > 1 Then
                         completedLst.ForEach(Async Sub(x)
                                                  Dim teTest = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, x.txID, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
