@@ -1173,13 +1173,13 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function getCredentials() As HttpResponseMessage
         Return restUsers.GetCredentials(Request)
     End Function
 
     <HttpPost>
-    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function UpdateCredentials(<FromBody> req As UpdateCredentialsInput) As HttpResponseMessage
         Return restUsers.UpdateCredentials(Request, req)
     End Function
@@ -1187,21 +1187,25 @@ Public Class SiteController
 
 
     <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function makeCredentialOptions(request As HttpRequestMessage, input As MakeCredentialOptionsInput) As HttpResponseMessage
         Return restUsers.MakeCredentialOptions(request, input)
     End Function
 
     <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function makeCredential(request As HttpRequestMessage, input As MakeCredentialInput) As HttpResponseMessage
         Return restUsers.MakeCredential(request, input)
     End Function
 
     <HttpPost>
+    <Controller.Auth.OpenAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function assertionOptions(request As HttpRequestMessage) As HttpResponseMessage
         Return restUsers.AssertionOptions(request)
     End Function
 
     <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function makeAssertion(request As HttpRequestMessage, input As AuthenticatorAssertionRawResponse) As HttpResponseMessage
         Return restUsers.MakeAssertion(request, input)
     End Function
