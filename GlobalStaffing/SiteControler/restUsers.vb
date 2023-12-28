@@ -2503,10 +2503,6 @@ Public Class restUsers
                 Pin = eAuthenticateRequest.Skip
                 SMS = eAuthenticateRequest.Skip
                 Email = eAuthenticateRequest.Skip
-
-                output.pin = False
-                output.sms = False
-                output.email = False
             End If
 
             If (twoFA = eAuthenticateRequest.Force AndAlso req.twoFA = "" AndAlso req.biometric Is Nothing) OrElse
