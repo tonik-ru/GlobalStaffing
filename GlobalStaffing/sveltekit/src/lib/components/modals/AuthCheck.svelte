@@ -68,7 +68,7 @@
 			message = message.slice(0, -2);
 		}
 
-		if ($device.browserSupport.biometrics && (storage.getCookie(`pk_used-${$accountInformation.uid}`) || storage.get(`pk_used-${$accountInformation.uid}`))) {
+		if (!data.pass && !data.question && $device.browserSupport.biometrics && (storage.getCookie(`pk_used-${$accountInformation.uid}`) || storage.get(`pk_used-${$accountInformation.uid}`))) {
 			const credentials = await getCredentials();
 			passkeyAvailable = credentials.length ? true : false;
 			if (passkeyAvailable) {

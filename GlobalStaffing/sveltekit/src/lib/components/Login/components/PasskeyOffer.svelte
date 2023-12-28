@@ -67,7 +67,7 @@
 
 			<span class="fs80 text-muted mb-2">You can modify your passkey authenticators in settings.</span>
 
-			<Link text="Use Existing Passkeys" icon="biometric" iconSize={14} className="AlignCenter mt-1 t-6 fs90" onClick={() => core.checkExistingPasskeys()} />
+			<Link text="Link Existing Passkeys" icon="biometric" iconSize={14} className="AlignCenter mt-1 t-6 fs90" onClick={() => core.checkExistingPasskeys()} />
 
 			<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.checkExistingPasskeys()}>Use Existing Passkeys</span> -->
 

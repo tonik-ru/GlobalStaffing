@@ -190,9 +190,9 @@ export const runCaptcha = async () => {
 	try {
 		token = await recaptcha.execute('login');
 	} catch (error) {
-		if (!token) {
-			_RecurringModals.error({ title: 'Captcha Error', text: `Please try again.`, onCloseRun: () => location.reload() });
-		}
+		// if (!token) {
+		// 	_RecurringModals.error({ title: 'Captcha Error', text: `Please try again.`, onCloseRun: () => location.reload() });
+		// }
 	}
 	await bbaLoaderComponent({ open: false });
 	return token;
@@ -728,7 +728,6 @@ export class Login {
 					// add this when done testin:  && !loginObj.data.exists
 					loginStateSwitch(eLoginStates.Create2fa);
 				} else {
-					debugger;
 					if (storage.getCookie(`pk_used-${_account.uid}`) || storage.get(`pk_used-${_account.uid}`)) {
 						const credentials = await getCredentials();
 						if (credentials.length) {
@@ -736,6 +735,8 @@ export class Login {
 							await this.sendPasskey();
 						} else {
 							loginStateSwitch(eLoginStates.Enter2fa);
+							storage.remove(`pk_used-${_account.uid}`);
+							storage.deleteCookie(`pk_used-${_account.uid}`);
 						}
 					} else {
 						loginStateSwitch(eLoginStates.Enter2fa);
