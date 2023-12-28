@@ -258,7 +258,7 @@ Namespace BlockchainAccess.Kadena
             res.From = command.Command.Metadata.Sender
 
             'res.amount = New BigInteger().Select(Function(x) CDec(x.Parameters(2)) * CDec(Math.Pow(10, _nativeCoin.Decimals))).Sum())
-            res.gasUsed = New BigInteger(t.Gas.Value)
+            res.gasUsed = New BigInteger(t.Gas.Value) * New BigInteger(command.Command.Metadata.GasPrice * CDec(Math.Pow(10, _nativeCoin.Decimals)))
             res.gasPrice = New BigInteger(command.Command.Metadata.GasPrice * CDec(Math.Pow(10, _nativeCoin.Decimals)))
             res.blockNum = t.Metadata.BlockHeight
             res.txID = $"{t.RequestKey}:{command.Command.Metadata.ChainId}"
