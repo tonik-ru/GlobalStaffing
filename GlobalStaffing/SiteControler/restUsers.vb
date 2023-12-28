@@ -2500,6 +2500,10 @@ Public Class restUsers
             output.pass = (Password = eAuthenticateRequest.Force)
 
             If output.twoFA AndAlso req.biometric IsNot Nothing Then
+                Pin = eAuthenticateRequest.Skip
+                SMS = eAuthenticateRequest.Skip
+                Email = eAuthenticateRequest.Skip
+
                 output.pin = False
                 output.sms = False
                 output.email = False
