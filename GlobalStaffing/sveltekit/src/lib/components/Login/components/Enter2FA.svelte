@@ -78,10 +78,11 @@
 				</div>
 				<Button text="Confirm" size="xl" className="w100 mt-3" onClick={() => core.submit2FA()} />
 			</div>
-			<span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Login Using Passkey</span>
+			<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Use Passkeys Authenticator</span> -->
 		</div>
 	</div>
-	<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => forceuserLogoff()} />
+	<Link text="Use Passkeys Authenticator" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.sendPasskey()} />
+	<Link text="Cancel" className="loginNote AlignCenter mt-0 p-0" kind="white" onClick={() => forceuserLogoff()} />
 {/if}
 
 <style>

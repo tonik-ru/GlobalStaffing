@@ -29,6 +29,7 @@
 	import PasskeyOffer from './components/PasskeyOffer.svelte';
 	import PasskeyCreateSuccessful from './components/PasskeyCreateSuccessful.svelte';
 	import PasskeyGet from './components/PasskeyGet.svelte';
+	import Portal from 'svelte-portal';
 
 	export let URL = {} as LoginURLObject;
 
@@ -228,9 +229,11 @@
 			</div>
 		{/if}
 
-		<div class="altBg_w">
-			<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{isProduction ? `${contentTheme}/${$themeID}/altStyle-1.jpg` : `${contentTheme}/${$themeID}/altStyle-1.jpg`}');" />
-		</div>
+		<Portal target={document.body}>
+			<div class="altBg_w">
+				<div id="altStyleBG" class="altStyle_bg z1" style="background-image:url('{isProduction ? `${contentTheme}/${$themeID}/altStyle-1.jpg` : `${contentTheme}/${$themeID}/altStyle-1.jpg`}');" />
+			</div>
+		</Portal>
 	</main>
 {/if}
 

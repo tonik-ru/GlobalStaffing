@@ -182,12 +182,9 @@ export const runCaptcha = async () => {
 			captchaKey.set(_captchaKey);
 		}
 	}
-	// fullPageLoader(true);
 	await bbaLoaderComponent({ open: true });
-	// const recaptcha = await load('6LcQeAgdAAAAALHRCmR1becUnCYrF33vBtysrnNr');
 	const recaptcha = await load(_captchaKey);
 	const token = await recaptcha.execute('login');
-	// fullPageLoader(false);
 	await bbaLoaderComponent({ open: false });
 	return token;
 };
@@ -201,7 +198,6 @@ type StateParams = {
 export const loadState = async (state: StateParams | eLoginStates) => {
 	let proceed = true;
 	const account = get(accountInformation);
-	debugger;
 	if ((state as StateParams).params !== undefined) {
 		let _state = state as StateParams;
 		if (_state.invite && _state.url.indexOf('register') <= -1) {
@@ -627,7 +623,7 @@ export class Login {
 		let _LoginInterface = get(LoginInterface);
 		const _account = get(accountInformation);
 		const params = getAllParams();
-		debugger;
+		console.log('login-630');
 		topPageLoader({ open: true, lock: true });
 
 		if (object) {
@@ -678,16 +674,18 @@ export class Login {
 		if (_LoginInterface.screens.login && (storage.getCookie('lauc') || this.lauc)) {
 			this.passObj['lauc'] = this.lauc ? this.lauc : storage.getCookie('lauc');
 		}
-
+		console.log('login-680');
 		// if ((_LoginInterface.objects.error && _LoginInterface.objects.error.captcha) || _account.captchaNeeded) {
 		const captcha = await runCaptcha();
+		console.log('login-684');
 		this.passObj['captcha'] = captcha;
 		// }
 
 		_LoginInterface.ui.pause2FACountDown = false;
-
+		console.log('login-688');
 		const res = await fetch.POSTJSON('usersLogin', this.passObj);
 		if (res.ok) {
+			console.log('login-691');
 			topPageLoader({ open: false });
 			_LoginInterface.objects.loginObj = await res.json();
 			LoginInterface.update((value) => (value = _LoginInterface));
@@ -793,7 +791,7 @@ export class Login {
 					_LoginInterface = new LoginMethods();
 
 					// CHECK PASSKEY OFFER
-					if (this.device.browserSupport.biometrics && !storage.getCookie('pk_used')) {
+					if (this.device.browserSupport.biometrics && !storage.getCookie('pk_used') && !storage.getCookie('pk_noof')) {
 						// loginStateSwitch(eLoginStates.PasskeyOffer);
 						_LoginInterface.screens.login = true;
 						_LoginInterface.state = eLoginStates.PasskeyOffer;
@@ -857,6 +855,11 @@ export class Login {
 		} else {
 			goto('/');
 		}
+	};
+
+	skipPasskeyOffer = async () => {
+		storage.setCookie('pk_noof', '1', 60);
+		this.gotoDashboard();
 	};
 
 	createPasskey = async () => {

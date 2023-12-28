@@ -218,7 +218,7 @@
 {#if appStarted}
 	<HelloBar />
 	<BBALoader />
-	<div id="bba" class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios" class:pwa_sa={$device.pwa_standalone}>
+	<div id="bba" class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r z2" class:pwa_sa={$device.pwa_standalone}>
 		<!-- <ReloadPrompt /> -->
 
 		<div class="pull-to-refresh-ios__spinner">

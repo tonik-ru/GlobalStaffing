@@ -1,6 +1,5 @@
 <!--
     BBA Bottom Sheet
-    Developer: , 
     Example of use:
 		{#if open}
         <BottomSheet bind:open title="here title">
@@ -16,13 +15,11 @@
 </script>
 
 <script lang="ts">
-	import { modals, bodyScroller } from './Modal.svelte';
 	import { createEventDispatcher, onDestroy, tick } from 'svelte';
 	import { CupertinoPane } from 'cupertino-pane';
 	import { BackdropModule, FitHeightModule } from 'cupertino-pane/dist/modules';
 	import { onMount } from 'svelte';
 	import Portal from 'svelte-portal';
-	import { page } from '$app/stores';
 
 	let randomN = Math.floor(Math.random() * 10000);
 
@@ -64,11 +61,6 @@
 		if (!isHandler) {
 			await tick();
 		}
-		// if (bodyScroller) {
-		// 	body.classList.add('noScroll');
-		// 	htmlTag.classList.add('noScroll');
-		// 	document.addEventListener('touchmove', preventScrolling, false);
-		// }
 		await handleItemsConstructor();
 		if (!parentElement) parentElement = `#${id}`;
 
@@ -99,8 +91,8 @@
 		});
 		pane.getPaneHeight();
 		pane.updateScreenHeights();
-		await pane.present({ animate: true });
 		await pane.calcFitHeight(true);
+		await pane.present({ animate: true });
 		isInitializing = false;
 		presentedArray.push(presentedPaneID);
 		dispatch('open');
@@ -133,12 +125,6 @@
 		presentedArray = presentedArray.filter(function (item) {
 			return item !== presentedPaneID;
 		});
-
-		// if (!modals || (modals && bodyScroller)) {
-		// 	body.classList.remove('noScroll');
-		// 	htmlTag.classList.remove('noScroll');
-		// }
-		// document.removeEventListener('touchmove', preventScrolling, false);
 	};
 
 	const handleItemSelect = (item: any) => {

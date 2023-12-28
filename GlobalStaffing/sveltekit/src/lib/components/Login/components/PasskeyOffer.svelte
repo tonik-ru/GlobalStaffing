@@ -72,7 +72,8 @@
 			<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Login Using Passkey</span> -->
 		</div>
 	</div>
-	<Link text="Skip & Keep Using 2FA" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.gotoDashboard()} />
+	<Link text="Later" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.gotoDashboard()} />
+	<Link text="Skip & Keep Only 2FA" className="loginNote AlignCenter p-0" kind="white" onClick={() => core.skipPasskeyOffer()} />
 {/if}
 
 <style>

@@ -5,9 +5,16 @@
 	import { Login } from '../services';
 	import { Regex } from '$lib/services/utilities/regex';
 	import { onMount } from 'svelte';
+	import { createEventDispatcher } from 'svelte';
 
 	export let type: 'create' | 'get';
 	const core = new Login();
+
+	const dispatch = createEventDispatcher();
+
+	const handleNoPasskeys = () => {
+		dispatch('noPasskeys');
+	};
 </script>
 
 <div class="d-flex flex-column ac-c ai-c w100">
@@ -64,6 +71,8 @@
 
 			<span class=" w90 mw100 fs90 text-muted mb-2 text-center">Your browser will prompt you to complete verification using your Passkey. Please follow the instructions to complete verification.</span
 			>
+
+			<Link text="My Passkeys Are Not Available" icon="arrow-right" iconAlign="right" iconSize={10} className="fs80 t-6" onClick={handleNoPasskeys} />
 		{/if}
 
 		<!-- <Button text="Add Authenticator" size="xl" className="w100 mt-3" onClick={() => core.createPasskey()} /> -->

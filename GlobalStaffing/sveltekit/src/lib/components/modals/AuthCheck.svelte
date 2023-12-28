@@ -32,7 +32,6 @@
 	let pauseCountDowns = false;
 
 	let passkeyAvailable = false;
-	let isMounted = false;
 
 	onMount(async () => {
 		if (isGlobalAuth) {
@@ -74,12 +73,13 @@
 				await sendPasskey();
 			}
 		}
-
-		isMounted = true;
 	});
 
 	onDestroy(() => {
 		userAgreement = false;
+		passkeyAvailable = false;
+		sendPasskeyModal = false;
+		createPasskeyModal = false;
 	});
 
 	const handleAuthReturn = () => {
@@ -146,7 +146,7 @@
 	};
 </script>
 
-{#if data && open && isMounted}
+{#if data && open}
 	{#if data.agreementContent && !data.agreement}
 		<ModalHandler
 			bind:open
@@ -329,6 +329,6 @@
 
 {#if sendPasskeyModal}
 	<Modal bind:open={sendPasskeyModal} message singleAction actionKind="default round" {width} kind="full">
-		<ModularPasskey type="get" />
+		<ModularPasskey type="get" on:noPasskeys={() => (sendPasskeyModal = false)} />
 	</Modal>
 {/if}

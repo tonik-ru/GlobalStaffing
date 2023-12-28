@@ -87,6 +87,8 @@
 		caller: string | undefined = undefined,
 		onMountURLParameter: tObject2 = undefined, // {key:value}
 		onDestroyURLParameter: tObject2 = undefined, // {key:null}
+		step: number = -1,
+		stepDispatchBackOnly: boolean = true,
 		mobileNavBar = kind == 'full' || kind == 'page' || (kind == 'crystal' && !$device.desktop) ? true : false,
 		mobileSubBarTitle = '',
 		mobileNavBarTitleSwap = false,
@@ -132,6 +134,7 @@
 		onOpen();
 	}
 
+	let prevStep = -1;
 	afterUpdate(async () => {
 		if (!open) {
 			if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) {
@@ -151,6 +154,25 @@
 				}
 			}
 		}
+
+		// 	let prevStep = -1;
+		// $: if (step || !step) {
+		// 	const newUrl = new URL(window.location.href);
+		// 	newUrl.searchParams.set('step', String(step)); // Set the 'step' query parameter
+		// 	window.history.pushState({}, '', newUrl); // Update the URL without reloading the page
+		// 	if (stepDispatchBackOnly && step < prevStep) {
+		// 		dispatch('stepChanged', { step: step });
+		// 	} else if (!stepDispatchBackOnly) {
+		// 		dispatch('stepChanged', { step: step });
+		// 	}
+		// 	console.log('asdasdsadsa');
+		// 	if (step < prevStep) {
+		// 		dispatch('back');
+		// 	}
+		// 	prevStep = step;
+		// }
+
+		console.log(step);
 	});
 
 	const onOpen = () => {
