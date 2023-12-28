@@ -172,7 +172,8 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "userslogin", "userslogoff", "usersregister", "savecustomerpin", "savecustomergroup", "savekyc", "sessionsettings", "getcaptchakey", "savekycdoc", "usersgetkyc", "userstempinfo", "getannouncement", "saveannouncement", "getuniqueid", "getcredentials", "updatecredentials"
+                    Case "userslogin", "userslogoff", "usersregister", "savecustomerpin", "savecustomergroup", "savekyc", "sessionsettings", "getcaptchakey", "savekycdoc", "usersgetkyc", "userstempinfo", "getannouncement", "saveannouncement", "getuniqueid",
+                         "getcredentials", "updatecredentials", "makecredentialoptions", "makecredential", "assertionoptions", "makeassertion"
                         'users new - open permissions
                         Return True
                     Case "changepassword", "resetpin", "reset2fa", "resetquestions", "saveemailsecuritycode", "verifyphoneemail"

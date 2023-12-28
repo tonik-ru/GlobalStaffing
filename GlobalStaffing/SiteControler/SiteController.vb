@@ -1184,8 +1184,6 @@ Public Class SiteController
         Return restUsers.UpdateCredentials(Request, req)
     End Function
 
-
-
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function makeCredentialOptions(request As HttpRequestMessage, input As MakeCredentialOptionsInput) As HttpResponseMessage
