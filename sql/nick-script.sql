@@ -1261,7 +1261,7 @@ END
 GO
 
 
-create or ALTER   TRIGGER [dbo].[trTransactionsUpdateBalance]
+create or ALTER TRIGGER [dbo].[trTransactionsUpdateBalance]
    ON  [dbo].[transactions]
    AFTER INSERT,DELETE,UPDATE
 AS 
@@ -1277,7 +1277,7 @@ BEGIN
 
 	
 	/* declare variables */
-	DECLARE @id INT, @customerId INT, @confirmStatus INT, @fromWallet NVARCHAR(64), @toWallet NVARCHAR(64), @fromCoinCode NVARCHAR(20), @toCoinCode NVARCHAR(20), @toAmountFiat MONEY, @fromAmountFiat MONEY, @fromAmount DECIMAL(38, 18), @toAmount DECIMAL(38, 18)
+	DECLARE @id INT, @customerId INT, @confirmStatus INT, @fromWallet NVARCHAR(100), @toWallet NVARCHAR(100), @fromCoinCode NVARCHAR(20), @toCoinCode NVARCHAR(20), @toAmountFiat MONEY, @fromAmountFiat MONEY, @fromAmount DECIMAL(38, 18), @toAmount DECIMAL(38, 18)
 			declare @extfromAmountFiat money, @extToAmountFiat money, @extFromAmountCoin money, @extToAmountCoin money, @extConfirmStatus INT = 0, @rowAction char(6)
 
 	DECLARE cur_trx CURSOR FAST_FORWARD LOCAL READ_ONLY FOR 
@@ -6455,7 +6455,7 @@ GO
 ALTER proc [dbo].[spSaveCustomerReserveWallet]
 	@id int,
 	@reserveID int = null,
-	@address nvarchar(50) = null,
+	@address nvarchar(100) = null,
 	@privateKeyID nvarchar(500) = null,
 	@signerKeyID nvarchar(500) = null,
 	@coinCode nvarchar(10) = null,
@@ -12706,3 +12706,36 @@ BEGIN
 END
 GO
 
+ALTER proc [dbo].[spSaveReserveTransaction]
+	@id int,
+	@customerID int=null,
+	@reserveWalletID int=null,
+	@parentTransactionID int=null,
+	@fromWallet nvarchar(100)=null,
+	@toWallet nvarchar(100)=null,
+	@coinCode nvarchar(20)=null,
+	@amount decimal(38,18)=null,
+	@txID nvarchar(300)=null,
+	@confirmStatus int =null,
+	@burnTaskID int=null
+as
+	if @id<=0
+	begin
+		if @customerID is null or @parentTransactionID is null or @fromWallet is null or @coinCode is null or @amount is null
+			THROW 50000,'Invalid Argument',1
+		insert reserveTransactions (customerID,reserveWalletID,parentTransactionID,fromWallet,toWallet,coinCode,amount,txID,confirmStatus,confirmDate, burnTaskID)
+		select @customerID,@reserveWalletID,@parentTransactionID,@fromWallet,@toWallet,@coinCode,@amount,@txID,@confirmStatus,getdate(), @burnTaskID 
+		select SCOPE_IDENTITY() id
+	end
+	else
+	begin
+		update reserveTransactions
+		set txID = isnull(@txid,txID),
+			toWallet =  isnull(@toWallet, toWallet),
+			confirmStatus = isnull(@confirmStatus, confirmStatus ),
+			confirmDate = getDate(),
+			burnTaskID = isnull(@burnTaskID, burnTaskID)
+		where id=@id
+		select id from reserveTransactions where id=@id
+	end
+GO

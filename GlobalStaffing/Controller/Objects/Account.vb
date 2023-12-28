@@ -100,6 +100,16 @@ Public Class Account
             End Select
         End Get
     End Property
+    Public ReadOnly Property DisplayAddress
+        Get
+            If Coins.Exists(Function(x) x.coinCode = "KDA") Then
+                Return Left(Address, InStr(10, Address, ":") - 1)
+            Else
+                Return Address
+            End If
+        End Get
+    End Property
+
     Public ReadOnly Property DisplayName As String
         Get
             If Type = eAccountType.InterestWalet Then
@@ -115,13 +125,13 @@ Public Class Account
                     'If subAccount Then
                     '    Return Name & " " & CoinCodeDisplayname() & " (" & Right(Address, 4) & ")"
                     'Else
-                    Return Name & " (" & Right(Address, 4) & ")"
+                    Return Name & " (" & Right(DisplayAddress, 4) & ")"
                     'End If
                 Else
                     'If subAccount Then
                     '    Return TypeName & " " & CoinCodeDisplayname() & " (" & Right(Address, 4) & ")"
                     'Else
-                    Return TypeName & " (" & Right(Address, 4) & ")"
+                    Return TypeName & " (" & Right(DisplayAddress, 4) & ")"
                     'End If
                 End If
             End If
@@ -130,7 +140,7 @@ Public Class Account
     Public ReadOnly Property DisplayNameShort As String
         Get
             Dim WalletName As String
-            Dim detail = " " & CoinCodeDisplayname() & " (" & Right(Address, 4) & ")"
+            Dim detail = " " & CoinCodeDisplayname() & " (" & Right(DisplayAddress, 4) & ")"
 
             If Type = eAccountType.InterestWalet Then
                 WalletName = Name
@@ -163,7 +173,7 @@ Public Class Account
             If subAccount AndAlso parentAccountID > 0 Then 'nft
                 Return Coins(0).coinCodeDisplayName
             ElseIf subAccount AndAlso Not isCreditAccount Then 'multi-coin
-                Return Coins(0).coinCodeDisplayName & " (" & Right(Address, 4) & ")"
+                Return Coins(0).coinCodeDisplayName & " (" & Right(DisplayAddress, 4) & ")"
             ElseIf isCreditAccount Then
                 Return Coins(0).displayName
             Else

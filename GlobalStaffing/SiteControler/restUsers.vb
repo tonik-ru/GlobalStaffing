@@ -2505,7 +2505,7 @@ Public Class restUsers
                 output.email = False
             End If
 
-            If (twoFA = eAuthenticateRequest.Force AndAlso req.twoFA = "") OrElse
+            If (twoFA = eAuthenticateRequest.Force AndAlso req.twoFA = "" AndAlso req.biometric Is Nothing) OrElse
                 (Pin = eAuthenticateRequest.Force AndAlso req.pin = "") OrElse
                 (SMS = eAuthenticateRequest.Force AndAlso req.sms = "") OrElse
                 (Email = eAuthenticateRequest.Force AndAlso req.email = "") OrElse
