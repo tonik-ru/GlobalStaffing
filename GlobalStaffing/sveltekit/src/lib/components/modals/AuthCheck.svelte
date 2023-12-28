@@ -3,12 +3,14 @@
 	import { Input, ModalHandler, Button, Countdown, Link, Modal } from '$lib/services/elements';
 	import Storage from '$lib/services/utilities/storage';
 	import { Regex } from '$lib/services/utilities/regex';
-	const dispatch = createEventDispatcher();
 	import { device } from '$lib/services/utilities/general';
 	import { getCredentials } from '../Login/services';
 	import { newBiometrics, checkBiometrics } from '../Settings/services';
+	import { accountInformation } from '$lib/services/utilities/stores';
 
 	import ModularPasskey from '../Login/components/Modular-Passkey.svelte';
+
+	const dispatch = createEventDispatcher();
 
 	// Only used with AuthGloba.svelte component
 	export let isGlobalAuth = false;
@@ -66,7 +68,7 @@
 			message = message.slice(0, -2);
 		}
 
-		if ($device.browserSupport.biometrics && storage.getCookie('pk_used')) {
+		if ($device.browserSupport.biometrics && (storage.getCookie(`pk_used-${$accountInformation.uid}`) || storage.get(`pk_used-${$accountInformation.uid}`))) {
 			const credentials = await getCredentials();
 			passkeyAvailable = credentials.length ? true : false;
 			if (passkeyAvailable) {
@@ -121,7 +123,8 @@
 		createPasskeyModal = true;
 		const passkey = await newBiometrics();
 		if (passkey && passkey.status === 'ok') {
-			storage.setCookie('pk_used', '1', 365);
+			storage.setCookie(`pk_used-${$accountInformation.uid}`, '1', 365);
+			storage.set(`pk_used-${$accountInformation.uid}`, '1');
 			createPasskeyModal = false;
 			await sendPasskey();
 		}
@@ -308,13 +311,17 @@
 				<p class="m-3 t-6 text-center">{note}</p>
 			{/if}
 
-			{#if $device.browserSupport.biometrics && !passkeyAvailable}
+			{#if ($device.browserSupport.biometrics && !passkeyAvailable) || passkeyAvailable}
 				<div class="d-flex ai-c jc-c mt-4 flex-column">
 					<div class="d-flex ai-c jc-c gap-1 mb-1">
 						<span class="badge badge-bba-primary fs60">NEW</span>
 						<span class="fs90 t-6"> Use Passkeys to complete verification</span>
 					</div>
-					<Link text="Add Passkey Authenticator" icon="arrow-right" iconAlign="right" iconSize={10} className="fs90 t-6" onClick={() => createPasskey()} />
+					{#if !passkeyAvailable}
+						<Link text="Add Passkey Authenticator" icon="arrow-right" iconAlign="right" iconSize={10} className="fs90 t-6" onClick={() => createPasskey()} />
+					{:else}
+						<Link text="Use Passkey Authenticator" icon="arrow-right" iconAlign="right" iconSize={10} className="fs90 t-6" onClick={() => sendPasskey()} />
+					{/if}
 				</div>
 			{/if}
 		</ModalHandler>

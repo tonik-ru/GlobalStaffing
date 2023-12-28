@@ -19,6 +19,7 @@ import { goto } from '$app/navigation';
 import { page } from '$app/stores';
 import { eLoginStates } from '$lib/services/misc/types';
 import { checkBiometrics, newBiometrics } from '../Settings/services';
+import { RecurringModals } from '../modals/recurringModals';
 
 // let invitationKey = '';
 // let reset2faKey = '';
@@ -26,6 +27,7 @@ import { checkBiometrics, newBiometrics } from '../Settings/services';
 export const storage = new Storage();
 const modal = new ModalCreate();
 const updateStore = new UpdateStore();
+const _RecurringModals = new RecurringModals();
 
 interface PassObj {
 	lauc?: string;
@@ -184,7 +186,14 @@ export const runCaptcha = async () => {
 	}
 	await bbaLoaderComponent({ open: true });
 	const recaptcha = await load(_captchaKey);
-	const token = await recaptcha.execute('login');
+	let token = '';
+	try {
+		token = await recaptcha.execute('login');
+	} catch (error) {
+		if (!token) {
+			_RecurringModals.error({ title: 'Captcha Error', text: `Please try again.`, onCloseRun: () => location.reload() });
+		}
+	}
 	await bbaLoaderComponent({ open: false });
 	return token;
 };
@@ -620,10 +629,12 @@ export class Login {
 	device = get(device);
 
 	userLogin = async (object?: any) => {
+		// await new Promise((resolve) => setTimeout(resolve, 1000));
+
 		let _LoginInterface = get(LoginInterface);
-		const _account = get(accountInformation);
+		let _account = get(accountInformation);
 		const params = getAllParams();
-		console.log('login-630');
+
 		topPageLoader({ open: true, lock: true });
 
 		if (object) {
@@ -674,18 +685,14 @@ export class Login {
 		if (_LoginInterface.screens.login && (storage.getCookie('lauc') || this.lauc)) {
 			this.passObj['lauc'] = this.lauc ? this.lauc : storage.getCookie('lauc');
 		}
-		console.log('login-680');
-		// if ((_LoginInterface.objects.error && _LoginInterface.objects.error.captcha) || _account.captchaNeeded) {
+
 		const captcha = await runCaptcha();
-		console.log('login-684');
 		this.passObj['captcha'] = captcha;
-		// }
 
 		_LoginInterface.ui.pause2FACountDown = false;
-		console.log('login-688');
 		const res = await fetch.POSTJSON('usersLogin', this.passObj);
 		if (res.ok) {
-			console.log('login-691');
+			_account = get(accountInformation);
 			topPageLoader({ open: false });
 			_LoginInterface.objects.loginObj = await res.json();
 			LoginInterface.update((value) => (value = _LoginInterface));
@@ -714,12 +721,15 @@ export class Login {
 
 			// 2FA
 			if (_LoginInterface.objects.loginObj.status == 20) {
+				await getSessionSettings();
+				_account = get(accountInformation);
 				loginScreen('login');
 				if (_LoginInterface.objects.loginObj.data && _LoginInterface.objects.loginObj.data.entryKey) {
 					// add this when done testin:  && !loginObj.data.exists
 					loginStateSwitch(eLoginStates.Create2fa);
 				} else {
-					if (storage.getCookie('pk_used')) {
+					debugger;
+					if (storage.getCookie(`pk_used-${_account.uid}`) || storage.get(`pk_used-${_account.uid}`)) {
 						const credentials = await getCredentials();
 						if (credentials.length) {
 							loginStateSwitch(eLoginStates.PasskeyGet);
@@ -766,9 +776,14 @@ export class Login {
 
 			// LOGIN SUCCESSFUL
 			if (_LoginInterface.objects.loginObj.status == 200) {
+				if (window.location.pathname.toLowerCase().startsWith('/login')) {
+					await handleInit(); // runs get sessionsettings
+				}
+
+				_account = get(accountInformation);
 				if (window.location.search.indexOf('getKYC') > -1) {
 					LoginInterface.update((value) => (value = _LoginInterface));
-					await getSessionSettings(); // loadState will check for user logged in so session needs to be checked before
+					// loadState will check for user logged in so session needs to be checked before
 					// loadState(window.location.search); // TODO WHAT IS IT?
 					loadState({ params: getAllParams(true), url: window.location.href });
 					return;
@@ -787,11 +802,11 @@ export class Login {
 				let gotoDashboard = true;
 
 				if (window.location.pathname.toLowerCase().startsWith('/login')) {
-					await handleInit();
 					_LoginInterface = new LoginMethods();
 
 					// CHECK PASSKEY OFFER
-					if (this.device.browserSupport.biometrics && !storage.getCookie('pk_used') && !storage.getCookie('pk_noof')) {
+					debugger;
+					if (this.device.browserSupport.biometrics && !storage.getCookie(`pk_used-${_account.uid}`) && !storage.get(`pk_used-${_account.uid}`) && !storage.getCookie(`pk_noof-${_account.uid}`)) {
 						// loginStateSwitch(eLoginStates.PasskeyOffer);
 						_LoginInterface.screens.login = true;
 						_LoginInterface.state = eLoginStates.PasskeyOffer;
@@ -858,16 +873,19 @@ export class Login {
 	};
 
 	skipPasskeyOffer = async () => {
-		storage.setCookie('pk_noof', '1', 60);
+		const _accountInformation = get(accountInformation);
+		storage.setCookie(`pk_noof-${_accountInformation.uid}`, '1', 60);
 		this.gotoDashboard();
 	};
 
 	createPasskey = async () => {
 		const passkey = await newBiometrics();
+		const _accountInformation = get(accountInformation);
 
 		if (passkey && passkey.status === 'ok') {
 			storeUpdate(LoginInterface, { state: eLoginStates.PasskeyCreateSuccessful } as LoginMethods, { replace: false });
-			storage.setCookie('pk_used', '1', 365);
+			storage.setCookie(`pk_used-${_accountInformation.uid}`, '1', 365);
+			storage.set(`pk_used-${_accountInformation.uid}`, '1');
 		}
 		console.log(passkey);
 	};
@@ -1021,6 +1039,16 @@ export class Login {
 		console.log(_checkBiometrics);
 		this.passObj['biometric'] = _checkBiometrics;
 		this.userLogin(this.passObj);
+	};
+
+	checkExistingPasskeys = async () => {
+		const checkCredentials = await checkBiometrics(true);
+		const _accountInformation = get(accountInformation);
+		if (checkCredentials && checkCredentials.status === 'ok') {
+			storage.setCookie(`pk_used-${_accountInformation.uid}`, '1', 365);
+			storage.set(`pk_used-${_accountInformation.uid}`, '1');
+			loginStateSwitch(eLoginStates.PasskeyCreateSuccessful);
+		}
 	};
 }
 

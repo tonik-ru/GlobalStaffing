@@ -1568,13 +1568,21 @@ export class Payments {
 				_ui.transactionSuccess = false;
 			}
 
-			updateStore.store = PaymentsInterface;
-			updateStore.object = 'transactionInput';
-			updateStore.key = 'authentication_atempt';
-			updateStore.value = _PaymentsInterface.transactionInput.authentication_atempt + 1;
-			updateStore.update();
+			// updateStore.store = PaymentsInterface;
+			// updateStore.object = 'transactionInput';
+			// updateStore.key = 'authentication_atempt';
+			// updateStore.value = _PaymentsInterface.transactionInput.authentication_atempt + 1;
+			// updateStore.update();
 
 			const _PaymentsMethods = new PaymentMethods();
+
+			let authOpen = true;
+			if (success) {
+				authOpen = false;
+			}
+			// if (_PaymentsInterface.transactionInput.authentication_atempt < 2 && !success && res.authentication) {
+			// 	authOpen = true;
+			// }
 
 			multiUpdateStore.store = PaymentsInterface;
 			multiUpdateStore.set = [
@@ -1583,34 +1591,34 @@ export class Payments {
 				success ? { object: 'objects', key: 'transactionSettings', value: _PaymentsMethods.objects.transactionSettings } : null,
 				success ? { object: 'ui', value: _ui } : null,
 				!success && res.authentication ? { object: 'transactionInput', key: 'authentication', value: res.authentication } : null,
-				_PaymentsInterface.transactionInput.authentication_atempt < 2 && !success && res.authentication ? { object: 'objects', key: 'authOpen', value: true } : null
+				{ object: 'objects', key: 'authOpen', value: authOpen }
 			];
 			multiUpdateStore.update();
 
-			if (!success && res.authentication && _PaymentsInterface.transactionInput.authentication_atempt >= 2) {
-				modal.modalType = 'error';
-				modal.modalOpen = true;
-				modal.modalTitle = 'Authentication Failed';
-				modal.modalText = 'Please try again. Tip: code can only be used one time. In this case, please wait for a new one to be generated before trying again.';
-				modal.modalOnClose = async () => {
-					multiUpdateStore.store = PaymentsInterface;
-					multiUpdateStore.set = [
-						{ object: 'transactionInput', key: 'authentication', value: res.authentication },
-						{ object: 'transactionInput', key: 'authentication_atempt', value: 0 },
-						res.authentication.attempts >= 2 ? { object: 'objects', key: 'authOpen', value: true } : null
-					];
-					multiUpdateStore.update();
-				};
-				modal.create();
-			}
+			// if (!success && res.authentication && _PaymentsInterface.transactionInput.authentication_atempt >= 3 && authed) {
+			// 	modal.modalType = 'error';
+			// 	modal.modalOpen = true;
+			// 	modal.modalTitle = 'Authentication Failed';
+			// 	modal.modalText = 'Please try again. Tip: code can only be used one time. In this case, please wait for a new one to be generated before trying again.';
+			// 	modal.modalOnClose = async () => {
+			// 		multiUpdateStore.store = PaymentsInterface;
+			// 		multiUpdateStore.set = [
+			// 			{ object: 'transactionInput', key: 'authentication', value: res.authentication },
+			// 			{ object: 'transactionInput', key: 'authentication_atempt', value: 0 },
+			// 			res.authentication.attempts >= 2 ? { object: 'objects', key: 'authOpen', value: true } : null
+			// 		];
+			// 		multiUpdateStore.update();
+			// 	};
+			// 	modal.create();
+			// }
 		} else {
 			const res = await response.json();
 			if (Array.isArray(res) && res.length) {
 				// SERVER ERRORED (ERRORS LIKE CODE ALREADY USED ETC)
 				multiUpdateStore.store = PaymentsInterface;
 				multiUpdateStore.set = [
-					{ object: 'transactionInput', key: 'authentication', value: {} },
-					{ object: 'transactionInput', key: 'authentication_atempt', value: 0 }
+					{ object: 'transactionInput', key: 'authentication', value: {} }
+					// { object: 'transactionInput', key: 'authentication_atempt', value: 0 }
 				];
 				multiUpdateStore.update();
 			}

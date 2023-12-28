@@ -43,6 +43,13 @@
 	const handleKeyUp2 = (e: any) => {
 		runA11yKeyup(e, coreSettings.changePin, true);
 	};
+
+	const handleNewBiometric = async () => {
+		const bio = await newBiometrics();
+		if (bio && bio.status === 'ok') {
+			await coreSettings.getCredentials();
+		}
+	};
 </script>
 
 {#if isMounted}
@@ -87,7 +94,7 @@
 			{/if}
 		</div>
 		<div class="col-12">
-			<Button text="Add New Authenticator" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="" onClick={() => newBiometrics()} />
+			<Button text="Add New Authenticator" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="" onClick={handleNewBiometric} />
 		</div>
 		<!-- <Button text="get test" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="" onClick={() => checkBiometrics()} /> -->
 	</div>

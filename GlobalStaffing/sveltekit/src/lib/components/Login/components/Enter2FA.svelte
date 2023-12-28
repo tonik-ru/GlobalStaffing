@@ -81,7 +81,7 @@
 			<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Use Passkeys Authenticator</span> -->
 		</div>
 	</div>
-	<Link text="Use Passkeys Authenticator" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.sendPasskey()} />
+	<Link text="Use Passkeys Authenticator" icon="biometric" iconSize={14} className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.sendPasskey()} />
 	<Link text="Cancel" className="loginNote AlignCenter mt-0 p-0" kind="white" onClick={() => forceuserLogoff()} />
 {/if}
 

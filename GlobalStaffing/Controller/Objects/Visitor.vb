@@ -861,7 +861,7 @@ Public Class Visitor
             Dim list = SessionBasket.IpAddressLoginAttempts(Me.IPAddress)
             list.Add(Now)
             SessionBasket.IpAddressLoginAttempts(Me.IPAddress) = list
-            Return "Biometric Failed"
+            Return "Biometric failed. Please use your 2FA authenticator."
         End Try
     End Function
     Public Function Authonticate2FA(CN As SqlConnection, Token As String, Reset As Boolean) As String

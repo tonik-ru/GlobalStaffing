@@ -35,6 +35,17 @@ export class RecurringModals {
 		// }
 	};
 
+	error = async (config: modalConfig = { title: '', text: '', onCloseRun: undefined }) => {
+		modal.modalType = 'error';
+		modal.modalOpen = true;
+		modal.modalTitle = config.title;
+		modal.modalText = config.text ?? '';
+		if (config.onCloseRun !== undefined) {
+			modal.modalOnClose = config.onCloseRun;
+		}
+		modal.create();
+	};
+
 	noRecipientsPermissions = async () => {
 		modal.modalType = 'error';
 		modal.modalOpen = true;

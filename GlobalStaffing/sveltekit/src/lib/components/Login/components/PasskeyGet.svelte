@@ -2,6 +2,7 @@
 	import _ from '$lib/services/utilities/languages';
 	import { eLoginStates } from '$lib/services/misc/types';
 	import { Button, Link, Checkbox, Input, SvgIcon } from '$lib/services/elements';
+	import { loginStateSwitch } from '../services';
 	import type { Login } from '../services';
 	import { Regex } from '$lib/services/utilities/regex';
 	import { onMount } from 'svelte';
@@ -34,6 +35,8 @@
 
 			<span class=" w80 mw100 fs90 text-muted mb-2 text-center">Your browser will prompt you to complete verification using your Passkey. Please follow the instructions to complete verification.</span
 			>
+
+			<Link text="My Passkeys Are Not Available" icon="arrow-right" iconAlign="right" iconSize={10} className="fs80 t-6 mt-2" onClick={() => loginStateSwitch(eLoginStates.Enter2fa)} />
 
 			<Button text="Continue" size="xl" className="w100 mt-3" onClick={() => core.gotoDashboard()} />
 

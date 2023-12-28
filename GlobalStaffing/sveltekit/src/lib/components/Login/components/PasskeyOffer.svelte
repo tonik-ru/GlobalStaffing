@@ -67,9 +67,11 @@
 
 			<span class="fs80 text-muted mb-2">You can modify your passkey authenticators in settings.</span>
 
-			<Button text="Add Authenticator" size="xl" className="w100 mt-3" onClick={() => core.createPasskey()} />
+			<Link text="Use Existing Passkeys" icon="biometric" iconSize={14} className="AlignCenter mt-1 t-6 fs90" onClick={() => core.checkExistingPasskeys()} />
 
-			<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Login Using Passkey</span> -->
+			<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.checkExistingPasskeys()}>Use Existing Passkeys</span> -->
+
+			<Button text="Add Authenticator" size="xl" className="w100 mt-3" onClick={() => core.createPasskey()} />
 		</div>
 	</div>
 	<Link text="Later" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.gotoDashboard()} />
