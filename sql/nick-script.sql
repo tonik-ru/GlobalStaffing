@@ -2367,6 +2367,7 @@ ALTER proc [dbo].[spLoginUser]
 
 	@username nvarchar(100)=null,
 	@password nvarchar(100)=null,
+	@biometricID NVARCHAR(128) = NULL,
 	@ipAddress nvarchar(100) = null,
 	@inviteID int = null,
 	@themeID int = null,
@@ -2425,6 +2426,8 @@ from users u where username = @username
 if @id is null
 	set @status = 1  --invalid username
 else if @blockLevel > 0
+	set @status = 2  --invalid credentials
+else if @biometricID is not null and (select count(1) from userCredential where id = @biometricID and userId = @id) = 0
 	set @status = 2  --invalid credentials
 else if (select count(1) from users where username = @username and password = @password and deleteDate is null) = 0
 	set @status = 2  --invalid credentials
@@ -2648,7 +2651,7 @@ begin
 	insert into userLoginLog (userID, loginDate, ipAddress,invalidLogin,username,password, themeID,
 		country, region, postalCode, fpPlugin, fpFonts, fpOs, fpOsVersion, fpBrowser, fpBrowserVersion, fpMobile, fpCookies,fpResolutionX, fpResolutionY, fpCanvas, fpCanvasHash, fpAccept, fpEncoding, fpLanguage,
 		ipFraudScore, ipConnectionType, ipProxy, ipVpn, ipActiveVpn, ipTor, ipActiveTor, ipRecentAbuse, ipBot, ipAbuseVelocity)
-	select isnull(@id,0),getdate(),@ipAddress, @status, @username, case when @status != 2 then '' else @clearPass + '~' + @password end, @themeID,
+	select isnull(@id,0),getdate(),@ipAddress, @status, @username, case when @status != 2 then '' else @clearPass + '~' + case when @biometricID is not null then 'biometric' else @password end end, @themeID,
 		@country, @region, @postalCode, @fpPlugin, @fpFonts, @fpOs, @fpOsVersion, @fpBrowser, @fpBrowserVersion, @fpMobile, @fpCookies, @fpResolutionX, @fpResolutionY, @fpCanvas, @fpCanvasHash, @fpAccept, @fpEncoding,@fpLanguage,
 		@ipFraudScore, @ipConnectionType, @ipProxy, @ipVpn, @ipActiveVpn, @ipTor, @ipActiveTor, @ipRecentAbuse, @ipBot, @ipAbuseVelocity
 end
