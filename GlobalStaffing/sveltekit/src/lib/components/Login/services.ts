@@ -730,7 +730,7 @@ export class Login {
 				} else {
 					if (storage.getCookie(`pk_used-${_account.uid}`) || storage.get(`pk_used-${_account.uid}`)) {
 						const credentials = await getCredentials();
-						if (credentials.length) {
+						if (credentials?.length) {
 							loginStateSwitch(eLoginStates.PasskeyGet);
 							await this.sendPasskey();
 						} else {
