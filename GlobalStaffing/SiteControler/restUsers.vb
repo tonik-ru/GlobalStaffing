@@ -177,7 +177,7 @@ Public Class restUsers
                 End If
 
                 If validationError Is Nothing Then
-                    softError = V.Login(CN, req.userid, req.pass, req.fingerprint, inviteID, req.lauc, req.lld, req.lad)
+                    softError = V.Login(CN, req.userid, req.pass, req.fingerprint, inviteID, req.lauc, req.lld, req.lad, req.biometric)
                     If softError.ID <> "" AndAlso softError.ID <> "1" Then
                         Dim mes = BlockCheck(False, True, False, softError.Value2, softError.Value3, softError.Value4)
                         If mes <> "" Then

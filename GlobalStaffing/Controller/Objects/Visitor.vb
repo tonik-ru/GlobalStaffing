@@ -264,7 +264,7 @@ Public Class Visitor
     '    Return PopulateUser(DS, Nothing)
     'End Function
 
-    Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String, InviteID As Integer, lauc As String, lld As String, lad As String) As DataItem
+    Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String, InviteID As Integer, lauc As String, lld As String, lad As String, biometric As AuthenticatorAssertionRawResponse) As DataItem
         If String.IsNullOrEmpty(Fingerprint) Then
             Throw New gsException("Browser identification is missing")
         End If
@@ -399,6 +399,10 @@ Public Class Visitor
         params.Add(New SqlParameter("@username", Username))
         params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(Password, Common.Key)))
         params.Add(New SqlParameter("@clearPass", Password))
+        If biometric IsNot Nothing Then
+            Dim res = Biometrics.MakeAssertion(biometric)
+            params.Add(New SqlParameter("@biometricID", Convert.ToBase64String(biometric.Id)))
+        End If
         params.Add(New SqlParameter("@ipAddress", IPAddress))
         If InviteID > 0 Then params.Add(New SqlParameter("@inviteID", InviteID))
 
