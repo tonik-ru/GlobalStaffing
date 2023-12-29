@@ -455,6 +455,10 @@ Public Class NftHarvestStatsHandler
                 End If
             Next
 
+            If output.ContainsKey("BTC") = False Then
+                Throw New Exception("viaBTC response missing coin data")
+            End If
+
             Return output
         Catch ex As Exception
             Dim ex2 = New Exception("ViaBTC Stats not available", ex)

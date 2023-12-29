@@ -1,6 +1,7 @@
 ﻿Imports System.Net.Http
 Imports System.Web.Http
 Imports Fido2NetLib
+Imports GlobalStaffing.Controller.Auth
 
 Public Class SiteController
     Inherits ApiController
@@ -1173,7 +1174,7 @@ Public Class SiteController
     End Function
 
     <HttpPost>
-    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    <Controller.Auth.UserAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function getCredentials() As HttpResponseMessage
         Return restUsers.GetCredentials(Request)
     End Function
