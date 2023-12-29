@@ -148,7 +148,7 @@
 		</div>
 
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
-			<div class="loginPage_i maxW100 z2 w100 d-flex flex-column ai-c jc-c">
+			<div class="loginPage_i maxW100 z2 w100 d-flex flex-column ai-c jc-c" style="padding-bottom:100px;">
 				<!-- INVITE ENTRY -->
 				{#if $LoginInterface.screens.invite}
 					<LoginInvite />

@@ -2,7 +2,7 @@
 	import _ from '$lib/services/utilities/languages';
 	import { eLoginStates } from '$lib/services/misc/types';
 	import { Button, Link, Checkbox, Input, Countdown } from '$lib/services/elements';
-	import { forceuserLogoff, LoginInterface } from '../services';
+	import { forceuserLogoff, getCredentials, LoginInterface } from '../services';
 	import type { Login } from '../services';
 	import { Regex } from '$lib/services/utilities/regex';
 	import { onMount } from 'svelte';
@@ -11,7 +11,10 @@
 
 	let isMounted = false;
 
+	let _getCredentials;
+
 	onMount(async () => {
+		_getCredentials = await getCredentials();
 		isMounted = true;
 	});
 
@@ -81,8 +84,10 @@
 			<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Use Passkeys Authenticator</span> -->
 		</div>
 	</div>
-	<Link text="Use Passkeys Authenticator" icon="biometric" iconSize={14} className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.sendPasskey()} />
-	<Link text="Cancel" className="loginNote AlignCenter mt-0 p-0" kind="white" onClick={() => forceuserLogoff()} />
+	{#if _getCredentials && _getCredentials.length}
+		<Link text="Link Existing Passkeys" icon="biometric" iconSize={14} className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.linkExistingPasskey()} />
+	{/if}
+	<Link text="Cancel" className="loginNote AlignCenter {_getCredentials && _getCredentials.length ? 'mt-0 p-0' : ''}" kind="white" onClick={() => forceuserLogoff()} />
 {/if}
 
 <style>

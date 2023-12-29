@@ -887,6 +887,8 @@ export class Login {
 			storeUpdate(LoginInterface, { state: eLoginStates.PasskeyCreateSuccessful } as LoginMethods, { replace: false });
 			storage.setCookie(`pk_used-${_accountInformation.uid}`, '1', 365);
 			storage.set(`pk_used-${_accountInformation.uid}`, '1');
+
+			loginStateSwitch(eLoginStates.PasskeyCreateSuccessful);
 		}
 		console.log(passkey);
 	};
@@ -1040,6 +1042,15 @@ export class Login {
 		console.log(_checkBiometrics);
 		this.passObj['biometric'] = _checkBiometrics;
 		this.userLogin(this.passObj);
+	};
+
+	linkExistingPasskey = async () => {
+		const credentials = await getCredentials();
+		let r;
+		if (credentials?.length) {
+			r = await this.sendPasskey();
+		}
+		return r;
 	};
 
 	checkExistingPasskeys = async () => {
