@@ -3499,6 +3499,7 @@ Public Class SessionBasket
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
+                    Dim coin = CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = CoinCode.ToLower).Value
                     Select Case CoinCode.ToLower
                         Case "bbusdc", "bbusdt", "bbeth", "bbbtc"
                             List = New List(Of DataItem)
@@ -3536,7 +3537,7 @@ Public Class SessionBasket
 
                             Dim client As New ExchangeService.TokensExchangeServiceClient
                             Dim res = client.GetAssetDetails(New ExchangeService.GetAssetDetailsRequest With {
-                                                     .Asset = New ExchangeService.AssetInfo With {.Asset = asset},
+                                                     .Asset = New ExchangeService.AssetInfo With {.Asset = asset, .ContractAddress = coin.ContractAddress},
                                                      .ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {.Exchange = ExchangeService.Exchange.Binance, .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel}
                                                      }
                                                      )
