@@ -861,7 +861,9 @@ Public Class PendingTransactionHandler
                         toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
                     End If
                 End If
-
+                If String.IsNullOrEmpty(T.toWalletBB) Then
+                    T.toWalletBB = wal.BBaddress
+                End If
                 Dim toCustomer = Await customerService.GetById(wal.CustomerID).ConfigureAwait(False)
                 isSameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer) AndAlso Customer.ReserveID = toCustomer.ReserveID)
             Else
