@@ -19,24 +19,23 @@
 		InView,
 		Context
 	} from '$lib/services/elements';
-	import { device, src, assets } from '$lib/services/utilities/general';
+	import { device, assets } from '$lib/services/utilities/general';
 	import { FormatString, round } from '$lib/services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
-	import QR from '../Invoices/QR.svelte';
-	import { Accounts, Transactions, accountActivity, NFTs, MachinesData, AccountsInterface as DashboardAccountsInterface, NFTContracts, ForwardToGroupName } from './services';
-	import { appSettings, getForwardToAccounts, getApps } from '../Accounts/services';
+	import QrDeposit from '../Desposit/QRDeposit.svelte';
+	import { Accounts, Transactions, accountActivity, NFTs, MachinesData, AccountsInterface as DashboardAccountsInterface, NFTContracts } from './services';
 	import NFTType from './NFTType.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
-	import { accounts, accountsIncludingSub } from '$lib/services/utilities/stores';
+	import { accountsIncludingSub } from '$lib/services/utilities/stores';
 	import { fly } from 'svelte/transition';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
-	import { eAccountType, eAppLockType } from '$lib/services/misc/types';
+	import { eAccountType } from '$lib/services/misc/types';
 	import LineLoader from '../loaders/LineLoader.svelte';
 	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
-	import { newTransferRule } from '../Settings/TransferRules/TransferRules.svelte';
+	import { cryptoAddressValidator } from '$lib/services/utilities/format';
 
 	export let open = false;
 	export let data: iAccountView3;
@@ -50,9 +49,8 @@
 
 	$: account = $accountsIncludingSub.find((a: iAccountView3) => a.id === data.id) as iAccountView3;
 
-	$: if (!account && data) {
-		// NFT ACCOUNT STORAGE ASSETS
-		account = data;
+	$: if (account?.address) {
+		account.address = cryptoAddressValidator(account.address, account.coins[0]?.coinCode, account.coins[0]?.network);
 	}
 
 	let walletAddress = account != undefined ? account.address : '';
@@ -88,8 +86,6 @@
 			await activity(walletAddress, activityDays);
 		}
 
-		// getForwardAccountName();
-
 		if (account && account.coins) {
 			for (let dc of account.coins) {
 				coins.push(dc.coinCode);
@@ -116,15 +112,6 @@
 	const getItems = () => {
 		return $accountsIncludingSub.filter((a: iAccountView3) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount && a.type !== eAccountType.InterestWalet);
 	};
-
-	// const nftAppForwardToPopup = async () => {
-	// 	const apps = await getApps();
-	// 	const _accountID = account.appID;
-	// 	const NFTapp = apps.find((a: iApp) => a.id === _accountID && a.lockedType === eAppLockType.NftStorage);
-	// 	if (!NFTapp) return;
-	// 	$DashboardAccountsInterface.objects.forwardToWallets = await getForwardToAccounts();
-	// 	await appSettings(NFTapp.id, NFTapp.lockedType);
-	// };
 </script>
 
 {#if isMounted && open && account}
@@ -152,7 +139,14 @@
 						{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector' && !account.nftStore && !account.multiCoin}
 							{#if account.isDepositAllowed}
 								<div class="d-flex flex-column ai-c {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
-									<QR value={account.address} size={$device.mobile ? '80' : '150'} title={account.name} text="Deposit {coins.join(', ')} only!" />
+									<QrDeposit
+										address={account.address}
+										coinCode={account.coins[0]?.coinCode}
+										network={account.coins[0]?.network}
+										size={$device.mobile ? '80' : '150'}
+										title={account.name}
+										text="Deposit {coins.join(', ')} only!"
+									/>
 									<span class="fs80 text-center w90 nowrap">
 										Deposit <span class="t-6">
 											{coins.join(', ')}
@@ -170,7 +164,7 @@
 							<div class="d-flex flex-column gap-1 mai-c">
 								{#if !account.nftStore && !account.multiCoin}
 									{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
-										<WalletAddress address={account.address} className="mb-2" />
+										<WalletAddress address={account.address} coinCode={account.coins[0]?.coinCode} network={account.coins[0]?.network} className="mb-2" />
 									{/if}
 									<span class="d-flex gap-2 ai-c">
 										{#if account.typeAccount == 'apiconnector'}

@@ -148,7 +148,13 @@
 		</div>
 
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
-			<div class="loginPage_i maxW100 z2 w100 d-flex flex-column ai-c jc-c" style="padding-bottom:100px;">
+			<div
+				class="loginPage_i maxW100 z2 w100 d-flex flex-column ai-c jc-c"
+				class:login-bottom-space={$LoginInterface.state !== eLoginStates.Login &&
+					$LoginInterface.state !== eLoginStates.Enter2fa &&
+					$LoginInterface.state !== eLoginStates.PasskeyCreateSuccessful &&
+					$LoginInterface.state !== eLoginStates.PasskeyGet}
+			>
 				<!-- INVITE ENTRY -->
 				{#if $LoginInterface.screens.invite}
 					<LoginInvite />
@@ -327,6 +333,10 @@
 		font-size: 13px;
 		font-weight: 600;
 		text-shadow: 1px 2px 5px rgb(0 0 0 / 60%);
+	}
+
+	.login-bottom-space {
+		padding-bottom: 150px;
 	}
 
 	:global(._login .bbInput input.error) {

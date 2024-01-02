@@ -2,10 +2,8 @@
 	import _ from '$lib/services/utilities/languages';
 	import { eLoginStates } from '$lib/services/misc/types';
 	import { Button, Link, SvgIcon, Input } from '$lib/services/elements';
-	import { forceuserLogoff, handleInvite, type LoginURLObject } from '../services';
+	import { forceuserLogoff, handleInvite, storage, type LoginURLObject } from '../services';
 	import type { Login } from '../services';
-	import { scale } from 'svelte/transition';
-	import { circOut } from 'svelte/easing';
 	import { route, accountInformation } from '$lib/services/utilities/stores';
 	import { Regex } from '$lib/services/utilities/regex';
 	import { onMount } from 'svelte';
@@ -18,6 +16,7 @@
 
 	let isMounted = false;
 	let sessionExpired = false;
+	let biometrics = false;
 
 	onMount(async () => {
 		/* HANDLE SESSION EXPIRED */
@@ -27,6 +26,9 @@
 			removeURLQuery('sessionexpired');
 		}
 
+		if (storage.getCookie(`pk_used-${$accountInformation.uid}`) || storage.get(`pk_used-${$accountInformation.uid}`)) {
+			biometrics = true;
+		}
 		isMounted = true;
 	});
 
@@ -59,17 +61,28 @@
 						size="xl"
 						autoFocus
 					/>
-					<Input
-						required="ignorePattern"
-						hideErrorMessage
-						type="password"
-						placeholder="Password"
-						componentClass="btl0 btr0"
-						bind:value={core.pass}
-						size="xl"
-						on:enterKey={() => (core.pass ? core.userLogin() : undefined)}
-					/>
-					<p class="loginNote">Never share your login credentials with anyone else.</p>
+					<div class="login_passFieldW p-r d-flex flex-row">
+						<Input
+							required="ignorePattern"
+							hideErrorMessage
+							type="password"
+							placeholder="Password"
+							componentClass="btl0 btr0 bbr0"
+							bind:value={core.pass}
+							size="xl"
+							on:enterKey={() => (core.pass ? core.userLogin() : undefined)}
+						/>
+						<Button
+							icon="biometric"
+							className="btl0 btr0 bbl0 btn-w1"
+							tip="Use Passkeys to log into your account"
+							kind="white"
+							size="xl"
+							onClick={() => core.sendPasskey(core.user)}
+							disabled={!core.user}
+						/>
+					</div>
+					<p class="loginNote">{biometrics} Never share your login credentials with anyone else.</p>
 					<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" on:submit={() => core.userLogin()} />
 				</div>
 
@@ -103,5 +116,8 @@
 <style>
 	._login {
 		max-width: 400px;
+	}
+
+	.login_passFieldW {
 	}
 </style>

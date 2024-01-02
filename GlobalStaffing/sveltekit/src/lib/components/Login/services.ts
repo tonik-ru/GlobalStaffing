@@ -806,8 +806,13 @@ export class Login {
 					_LoginInterface = new LoginMethods();
 
 					// CHECK PASSKEY OFFER
-					debugger;
-					if (this.device.browserSupport.biometrics && !storage.getCookie(`pk_used-${_account.uid}`) && !storage.get(`pk_used-${_account.uid}`) && !storage.getCookie(`pk_noof-${_account.uid}`)) {
+					if (
+						this.device.browserSupport.biometrics &&
+						!storage.getCookie(`pk_used-${_account.uid}`) &&
+						!storage.get(`pk_used-${_account.uid}`) &&
+						!storage.getCookie(`pk_noof-${_account.uid}`) &&
+						!storage.get(`pk_noof-${_account.uid}`)
+					) {
 						// loginStateSwitch(eLoginStates.PasskeyOffer);
 						_LoginInterface.screens.login = true;
 						_LoginInterface.state = eLoginStates.PasskeyOffer;
@@ -861,6 +866,7 @@ export class Login {
 
 			LoginInterface.update((value) => (value = _LoginInterface));
 		}
+		delete this.passObj['biometric'];
 	};
 
 	gotoDashboard = async () => {
@@ -876,6 +882,7 @@ export class Login {
 	skipPasskeyOffer = async () => {
 		const _accountInformation = get(accountInformation);
 		storage.setCookie(`pk_noof-${_accountInformation.uid}`, '1', 60);
+		storage.set(`pk_noof-${_accountInformation.uid}`, '1');
 		this.gotoDashboard();
 	};
 
@@ -888,6 +895,7 @@ export class Login {
 			storage.setCookie(`pk_used-${_accountInformation.uid}`, '1', 365);
 			storage.set(`pk_used-${_accountInformation.uid}`, '1');
 
+			await loginScreen('login');
 			loginStateSwitch(eLoginStates.PasskeyCreateSuccessful);
 		}
 		console.log(passkey);
@@ -1037,9 +1045,12 @@ export class Login {
 		modal.create();
 	};
 
-	sendPasskey = async () => {
+	sendPasskey = async (userName?) => {
 		const _checkBiometrics = await checkBiometrics(false);
 		console.log(_checkBiometrics);
+		if (userName) {
+			this.passObj['userid'] = userName;
+		}
 		this.passObj['biometric'] = _checkBiometrics;
 		this.userLogin(this.passObj);
 	};

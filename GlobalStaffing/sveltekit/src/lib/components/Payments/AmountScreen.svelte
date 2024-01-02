@@ -14,7 +14,7 @@
 </script>
 
 <div class="col-12">
-	{#if $PaymentsInterface.objects.transactionSettings.fromAccount && $PaymentsInterface.objects.transactionSettings.fromAccount.coins[0]}
+	{#if Array.isArray($PaymentsInterface?.objects?.transactionSettings?.fromAccount?.coins) && $PaymentsInterface.objects.transactionSettings.fromAccount.coins[0]}
 		<div class="w100 text-center mb-3">
 			<h6>
 				Available: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.fromAccount.coins[0].balanceFiat)}

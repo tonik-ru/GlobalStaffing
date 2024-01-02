@@ -31,7 +31,7 @@ const InvoicesMethods: iInvoicesInterface = {
 			coinCode: undefined,
 			network: undefined
 		},
-		depositInfo: undefined,
+		depositInfo: {} as iInvoiceCurrency,
 		modal: undefined
 	},
 	data: {
@@ -166,7 +166,7 @@ export class Invoices {
 		_InvoicesInterface.modal.payment = undefined;
 		_InvoicesInterface.objects.paymentMethods = undefined;
 		_InvoicesInterface.objects.paymentMethod = { coinCode: undefined, network: undefined };
-		(_InvoicesInterface.objects.depositInfo = undefined), (multiUpdateStore.store = InvoicesInterface);
+		(_InvoicesInterface.objects.depositInfo = {} as iInvoiceCurrency), (multiUpdateStore.store = InvoicesInterface);
 		multiUpdateStore.set = [
 			{ object: 'modal', value: _InvoicesInterface.modal },
 			{ object: 'objects', value: _InvoicesInterface.objects }
@@ -198,7 +198,7 @@ export class Invoices {
 					publicID: _InvoicesInterface.objects.loadedInvoice && _InvoicesInterface.objects.loadedInvoice.invoices[0].publicURL,
 					coinCode: _InvoicesInterface.objects.paymentMethod.coinCode,
 					network: _InvoicesInterface.objects.paymentMethod.network,
-					walletAddress: _InvoicesInterface.objects.depositInfo && _InvoicesInterface.objects.depositInfo['depositAddress']
+					walletAddress: _InvoicesInterface.objects.depositInfo && _InvoicesInterface.objects.depositInfo.depositAddress
 			  };
 		const response = await fetch.POSTJSON('SaveSelectedInvoicePayment', _passObj);
 	};

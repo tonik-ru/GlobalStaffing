@@ -80,6 +80,8 @@ import VirtualListTemp from '$lib/components/elements/VirtualListTemp.svelte';
 
 import RegexMatch from '$lib/components/elements/RegexMatch.svelte';
 
+import QR from '$lib/components/elements/QR.svelte';
+
 // import Boundary from '$lib/services/misc/Boundary/DefaultBoundary';
 
 export {
@@ -151,5 +153,6 @@ export {
 	EachBlock,
 	Introductory,
 	Swiper,
-	HelloBar
+	HelloBar,
+	QR
 };

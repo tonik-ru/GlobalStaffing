@@ -2,7 +2,7 @@
 	import { eProfileTypes, eTransactionType, eTransferSpeed, eTransactionStatus } from '$lib/services/misc/types';
 	import { onMount } from 'svelte';
 	import { SvgIcon, Button, Context, Table, Note, Grid, Link, Label, Progress, Modal, WalletAddress } from '$lib/services/elements';
-	import { FormatString, ticksToTime } from '$lib/services/utilities/format';
+	import { FormatString, ticksToTime, cryptoAddressValidator } from '$lib/services/utilities/format';
 	import { TransactionDetailsInterface, Transactions } from './services';
 	import { Transactions as DashboardTransactions, Accounts } from '$lib/components/Dashboard/services';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
@@ -138,7 +138,12 @@
 					{/if}
 				</span>
 				<span>
-					<WalletAddress address={$TransactionDetailsInterface.transaction.toAddress} shorten />
+					<WalletAddress
+						address={$TransactionDetailsInterface.transaction.toAddress}
+						coinCode={$TransactionDetailsInterface.transaction.toCoinCode}
+						network={$TransactionDetailsInterface.transaction.network}
+						shorten
+					/>
 				</span>
 
 				<!-- {#if $TransactionDetailsInterface.transaction.description }
@@ -157,7 +162,12 @@
 					{$TransactionDetailsInterface.transaction.outgoing ? 'From' : 'To'}
 					<Link text={$TransactionDetailsInterface?.transaction?.Account?.name} onClick={() => accountDetails($TransactionDetailsInterface.transaction.Account.id, false)} />
 				</span>
-				<WalletAddress address={$TransactionDetailsInterface.transaction.Account.address} shorten />
+				<WalletAddress
+					address={$TransactionDetailsInterface.transaction.Account.address}
+					coinCode={$TransactionDetailsInterface.transaction.Account.coins[0]?.coinCode}
+					network={$TransactionDetailsInterface.transaction.Account.coins[0]?.network}
+					shorten
+				/>
 			</div>
 
 			{#if $TransactionDetailsInterface.transaction.detailError || $TransactionDetailsInterface.transaction.lastError}

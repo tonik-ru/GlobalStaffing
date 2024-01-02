@@ -1,18 +1,11 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import {
-		Dropdown,
-		SvgIcon,
-		Label,
-		Modal,
-		Countdown,
-		Button,
-		ToggleButton
-	} from '$lib/services/elements';
+	import { Dropdown, SvgIcon, Label, Modal, Countdown, Button, ToggleButton } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
-	import QR from './../Invoices/QR.svelte';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import { InvoicesInterface } from '../Invoices/services';
+
+	import QrDeposit from '../Desposit/QRDeposit.svelte';
 
 	export let open = false;
 	export let title = 'Pay Invoice';
@@ -31,7 +24,7 @@
 
 	const selectAsset = () => {
 		let asset = $InvoicesInterface.objects.paymentMethod.coinCode;
-		$InvoicesInterface.objects.depositInfo = undefined;
+		$InvoicesInterface.objects.depositInfo = {} as iInvoiceCurrency;
 		$InvoicesInterface.objects.paymentMethod.network = '';
 		if (availableAssets) {
 			for (let a of availableAssets) {
@@ -100,18 +93,7 @@
 </script>
 
 {#if open}
-	<svelte:component
-		this={Modal}
-		bind:open
-		{...$$restProps}
-		{text}
-		title=""
-		width={600}
-		kind="full"
-		closeButtonText="Close"
-		hidePrimaryButton
-		on:close={() => dispatch('close')}
-	>
+	<svelte:component this={Modal} bind:open {...$$restProps} {text} title="" width={600} kind="full" closeButtonText="Close" hidePrimaryButton on:close={() => dispatch('close')}>
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 			<div class="d-flex ai-c jc-between gap-1">
 				<div class="d-flex ai-c jc-c gap-3">
@@ -195,10 +177,7 @@
 					<h5>Invoice Paid Successfully</h5>
 				{:else}
 					<h6>Invoice Expired</h6>
-					<p>
-						Payment window expired. Please refresh the invoice if you would like to make a payment
-						now.
-					</p>
+					<p>Payment window expired. Please refresh the invoice if you would like to make a payment now.</p>
 					<Button
 						kind="primary round"
 						text="Refresh"
@@ -215,51 +194,31 @@
 		{#if !expired && $InvoicesInterface.objects.paymentMethod.coinCode != '' && $InvoicesInterface.objects.paymentMethod.network != '' && $InvoicesInterface.objects.depositInfo}
 			<Label text="Payment Amount" />
 			<h2 class="d-flex ai-c gap-2 mb-3">
-				{$InvoicesInterface.objects.depositInfo.amountFormatted}<span class="muted fs50 ns pa"
-					>{$InvoicesInterface.objects.paymentMethod.coinCode}</span
-				>
-				<Button
-					icon="clipboard"
-					size="sm"
-					kind="default"
-					clipboard={$InvoicesInterface.objects.depositInfo.amountFormatted.toString()}
-				/>
+				{$InvoicesInterface.objects.depositInfo.amountFormatted}<span class="muted fs50 ns pa">{$InvoicesInterface.objects.paymentMethod.coinCode}</span>
+				<Button icon="clipboard" size="sm" kind="default" clipboard={$InvoicesInterface.objects.depositInfo.amountFormatted.toString()} />
 			</h2>
 			<Label text="Payment Address" />
 			<div class="d-flex gap-2 ai-c mb-3 mt-3">
-				<!-- <QR size="80" value="{depositInfo["depositAddress"]}?amount={depositInfo.amountFormatted}" title="Payment Address" text="Asset: <b>{depositInfo["coinCode"]}</b><br><div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {depositInfo["coinCode"]} to this wallet address!</div>"/> -->
-				<QR
+				<QrDeposit
 					size="90"
-					value={$InvoicesInterface.objects.depositInfo['depositAddress']}
+					address={$InvoicesInterface.objects.depositInfo.depositAddress}
+					coinCode={$InvoicesInterface.objects.depositInfo.coinCode}
+					network={$InvoicesInterface.objects.depositInfo.network}
 					title="Payment Address"
-					html="Asset: <b>{$InvoicesInterface.objects.depositInfo[
-						'coinCode'
-					]}</b><br>Network: <b>{$InvoicesInterface.objects.depositInfo['network']}</b></b><br>
-                            <div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {$InvoicesInterface
-						.objects.depositInfo['coinCode']} ({$InvoicesInterface.objects.depositInfo[
-						'network'
-					]} network) to this wallet address!</div>"
+					html="Asset: <b>{$InvoicesInterface.objects.depositInfo.coinCode}</b><br>Network: <b>{$InvoicesInterface.objects.depositInfo.network}</b></b><br>
+                            <div class='alert alert-warning p5 mb-2 mt-3 fs90'>Only send {$InvoicesInterface.objects.depositInfo.coinCode} ({$InvoicesInterface.objects.depositInfo
+						.network} network) to this wallet address!</div>"
 				/>
 				<div class="d-flex gap-2 ai-c">
-					<span class="walletAddress t-6 fs100 nowrap lh-1"
-						>{$InvoicesInterface.objects.depositInfo['depositAddress']}</span
-					>
-					<Button
-						icon="clipboard"
-						size="sm"
-						kind="default"
-						clipboard={$InvoicesInterface.objects.depositInfo['depositAddress']}
-					/>
+					<span class="walletAddress t-6 fs100 nowrap lh-1">{$InvoicesInterface.objects.depositInfo.depositAddress}</span>
+					<Button icon="clipboard" size="sm" kind="default" clipboard={$InvoicesInterface.objects.depositInfo.depositAddress} />
 				</div>
 			</div>
 			<span class="db fs90 text-center alert alert-warning p5 b-r">
-				<b
-					>Transfer exact amount ({$InvoicesInterface.objects.depositInfo.amountFormatted}),
-					otherwise transfer might get lost!</b
-				>
+				<b>Transfer exact amount ({$InvoicesInterface.objects.depositInfo.amountFormatted}), otherwise transfer might get lost!</b>
 				<br />
-				Only transfer <b>{$InvoicesInterface.objects.depositInfo['coinCode']}</b> using
-				<b>{$InvoicesInterface.objects.depositInfo['network']}</b>
+				Only transfer <b>{$InvoicesInterface.objects.depositInfo.coinCode}</b> using
+				<b>{$InvoicesInterface.objects.depositInfo.network}</b>
 				network to the address generated above!
 				<br /><br />
 				After payment is made, you can close this page.

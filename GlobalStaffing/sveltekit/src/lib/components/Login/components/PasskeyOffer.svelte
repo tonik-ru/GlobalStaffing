@@ -74,8 +74,8 @@
 			<Button text="Add Authenticator" size="xl" className="w100 mt-3" onClick={() => core.createPasskey()} />
 		</div>
 	</div>
-	<Link text="Later" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.gotoDashboard()} />
-	<Link text="Skip & Keep Only 2FA" className="loginNote AlignCenter p-0" kind="white" onClick={() => core.skipPasskeyOffer()} />
+	<Link text="Skip" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.gotoDashboard()} />
+	<Link text="Don't Ask Again (on this device)" className="loginNote AlignCenter p-0" kind="white" onClick={() => core.skipPasskeyOffer()} />
 {/if}
 
 <style>

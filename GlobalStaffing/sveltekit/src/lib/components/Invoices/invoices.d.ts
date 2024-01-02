@@ -16,7 +16,7 @@ type TInvoicesInterface = {
 			coinCode: any;
 			network: any;
 		};
-		depositInfo: any;
+		depositInfo: iInvoiceCurrency;
 		modal: any;
 	};
 	data: {

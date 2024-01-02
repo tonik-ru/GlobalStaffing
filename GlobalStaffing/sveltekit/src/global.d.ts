@@ -2016,7 +2016,7 @@ declare global {
 				coinCode: string | undefined;
 				network: string | undefined;
 			};
-			depositInfo: iInvoiceCurrency | undefined;
+			depositInfo: iInvoiceCurrency;
 			modal:
 				| {
 						modalOpen?: boolean;

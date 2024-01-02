@@ -65,7 +65,7 @@ const getCoinDecimalLength = (currency?: string, input = false) => {
 };
 
 export default class Format {
-	Currency(inputElement: any, format?: string | number, input = false) {
+	Currency(inputElement: any, format?: '' | String | 'currency' | '%' | 'int%', input = false) {
 		// format as string = currency, format as number = decimals
 		const ref = inputElement;
 		if (!ref) return;
@@ -139,11 +139,11 @@ export default class Format {
 	}
 }
 
-const handleSpecialCases = (ref: any, format?: string | number) => {
+const handleSpecialCases = (ref: any, format?: '' | String | 'currency' | '%' | 'int%') => {
 	return { ref, format };
 };
 
-const imaskCurrencyFormat = (ref: any, format?: string | number, input = false) => {
+const imaskCurrencyFormat = (ref: any, format?: '' | String | 'currency' | '%' | 'int%', input = false) => {
 	const minDecimal = input ? 8 : 2;
 	const accLocale = get(accountLocale);
 	let forcedCurrency = '';
@@ -358,11 +358,11 @@ export const ticksToTime = (ticks) => {
 	return msToTime(ticks / 10000);
 };
 
-// Math.fixRounding = function fixRounding(value, precision) {
-//     var power = Math.pow(10, precision || 0);
-//     return Math.round(value * power) / power;
-// }
+export const cryptoAddressValidator = (address: string, coinCode: string, network: string) => {
+	// KDA remove last :x (blockchain indicator which is needed for server to work properly but frontend must hide it)
+	if (coinCode === 'KDA') {
+		address = address.replace(/:\d$/, '');
+	}
 
-// export const round = (number, decimal) => {
-//     Math.fixRounding(number, f3)
-// }
+	return address;
+};
