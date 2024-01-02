@@ -371,7 +371,7 @@ Namespace BlockchainAccess.Kadena
                     Dim tes = response.Events.Where(Function(x) x.Name = "TRANSFER" AndAlso x.Module.Module = "coin").Select(Function(te) New TransferEvent With
                    {
                        .Amount = CDec(te.Parameters(2)) * CDec(Math.Pow(10, _nativeCoin.Decimals)),
-                       .BlockDate = Utils.TimeHelper.ConvertFromMicroseconds(b.CreationTime),
+                       .BlockDate = Utils.TimeHelper.ConvertFromMicroseconds(b.CreationTime).ToLocalTime(),
                        .BlockNumber = b.Height,
                        .Coin = _nativeCoin,
                        .From = te.Parameters(0).ToString(),
