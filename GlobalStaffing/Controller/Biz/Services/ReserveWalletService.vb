@@ -2,6 +2,7 @@
 Imports System.Threading.Tasks
 Imports GlobalStaffing.Biz.Model
 Imports GlobalStaffing.Core.CacheManager
+Imports GlobalStaffing.DbAccess
 Imports Soss.Client
 
 Namespace Biz.Services
@@ -51,6 +52,24 @@ Namespace Biz.Services
 
             cache.Remove(_dataLoadedKey)
             cache.Insert(_dataLoadedKey, True, policy, True, False)
+        End Function
+
+        Public Async Function CreateWallet(rw As ReserveWalletInfo) As Task(Of ReserveWalletInfo)
+            Dim pl = ParametersList.Create("id", -1) _
+                .Add("reserveID", rw.ReserveId) _
+                .Add("address", rw.Address) _
+                .Add("privateKeyID", rw.PrivateKeyId) _
+                .Add("coinCode", rw.CoinCode) _
+                .Add("network", rw.Network)
+
+            Dim dt = Await DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pl).ConfigureAwait(False)
+            Dim w2 = dt.Select().Select(Function(x) New ReserveWalletInfo(x)).FirstOrDefault()
+
+            Dim policy = New CreatePolicy(TimeSpan.FromMinutes(1440), True)
+            Dim key = BuildKey(w2.Address, w2.CoinCode, w2.Network)
+            cache.Insert(key, w2, policy, True, False)
+
+            Return w2
         End Function
 
     End Class
