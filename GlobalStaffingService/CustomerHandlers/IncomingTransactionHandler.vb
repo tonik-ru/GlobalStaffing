@@ -719,7 +719,7 @@ Public Class IncomingTransactionHandler
         If w Is Nothing Then Return Nothing
 
         If Not String.IsNullOrEmpty(w.bbAddress) Then
-            Dim newWallet = Await CreateWalletForCoin(t.Coin, w.bbAddress, t.To).ConfigureAwait(False)
+            Dim newWallet = Await CreateWalletForCoin(t.Coin, w.bbAddress, w.address, t.To).ConfigureAwait(False)
             Return New CustomerAccount With {.App = New CustomerApp With {.bankID = newWallet}}
         End If
 
