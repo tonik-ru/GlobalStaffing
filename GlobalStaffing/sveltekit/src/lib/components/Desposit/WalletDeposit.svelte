@@ -4,9 +4,10 @@
 	import { getAccounts } from '../Dashboard/services';
 	import { onMount } from 'svelte';
 	import { accounts } from '$lib/services/utilities/stores';
-	import QR from '../Invoices/QR.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import { getBankAccount, DepositInterface } from './services';
+
+	import QrDeposit from './QRDeposit.svelte';
 
 	onMount(async () => {
 		if (!$accounts.length) {
@@ -56,7 +57,13 @@
 
 						<div class="col-auto">
 							{#if $DepositInterface.data.selectedAccount}
-								<QR value={$DepositInterface.data.selectedAccount.address} size={$device.mobile ? '80' : '150'} title={$DepositInterface.data.selectedAccount.name} />
+								<QrDeposit
+									address={$DepositInterface.data.selectedAccount.address}
+									coinCode={$DepositInterface.data.selectedAccount.coins[0]?.coinCode}
+									network={$DepositInterface.data.selectedAccount.coins[0]?.network}
+									size={$device.mobile ? '80' : '150'}
+									title={$DepositInterface.data.selectedAccount.name}
+								/>
 							{/if}
 						</div>
 						<div class="col-auto">

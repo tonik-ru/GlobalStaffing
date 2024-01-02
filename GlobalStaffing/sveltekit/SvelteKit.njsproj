@@ -1383,6 +1383,7 @@
     <Content Include="src\lib\components\Dashboard\RecentTransaction.svelte" />
     <Content Include="src\lib\components\Dashboard\Wallets.svelte" />
     <Content Include="src\lib\components\Desposit\CoinbaseDeposit.svelte" />
+    <Content Include="src\lib\components\Desposit\QRDeposit.svelte" />
     <Content Include="src\lib\components\Desposit\WalletDeposit.svelte" />
     <Content Include="src\lib\components\elements\Action.svelte" />
     <Content Include="src\lib\components\elements\Alert.svelte" />
@@ -1473,7 +1474,7 @@
     <Content Include="src\lib\components\Invoices\Invoices.svelte" />
     <Content Include="src\lib\components\Invoices\InvoiceSaveConfirm.svelte" />
     <Content Include="src\lib\components\Invoices\InvoiceStatus.svelte" />
-    <Content Include="src\lib\components\Invoices\QR.svelte" />
+    <Content Include="src\lib\components\elements\QR.svelte" />
     <Content Include="src\lib\components\Invoices\RecipientModal.svelte" />
     <Content Include="src\lib\components\Invoices\SelectCustomerModal.svelte" />
     <Content Include="src\lib\components\Invoices\ViewInvoice.svelte" />

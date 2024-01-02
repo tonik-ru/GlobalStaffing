@@ -1,11 +1,11 @@
 import { get, writable } from 'svelte/store';
 import Fetch from '$lib/services/utilities/fetch';
 
-const DepositMethods: any = {
+const DepositMethods = {
 	states: {},
 	data: {
 		exchanges: undefined,
-		selectedAccount: null
+		selectedAccount: {} as iAccountView3
 	},
 	modal: {
 		openExchange: false

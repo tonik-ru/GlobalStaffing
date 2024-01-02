@@ -9,14 +9,22 @@
 	import { device } from '$lib/services/utilities/general';
 	import { truncate } from '$lib/services/utilities/format';
 	import { helloBar } from '$lib/components/elements/services';
+	import { cryptoAddressValidator } from '$lib/services/utilities/format';
+	import { onMount } from 'svelte';
 
-	export let address = '',
+	export let address: string,
+		coinCode: string,
+		network: string,
 		className = '',
 		shorten = false,
 		shortenMobile = true;
 	// export let tiny = false;
 
 	const browserClipboardReadSupport = navigator && navigator.clipboard && navigator.clipboard.read !== undefined ? true : false;
+
+	onMount(async () => {
+		address = cryptoAddressValidator(address, coinCode, network);
+	});
 
 	let ref: any,
 		copied = false,

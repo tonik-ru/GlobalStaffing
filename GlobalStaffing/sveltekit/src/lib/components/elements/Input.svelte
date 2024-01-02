@@ -31,7 +31,7 @@
 		className: string = '',
 		componentClass: string = '',
 		placeholder: string = '',
-		format: '' | 'currency' | '%' | 'int%' = '', // supported: "currency", "%"
+		format: '' | String | 'currency' | '%' | 'int%' = '', // supported: "currency", "%"
 		selectAll: any = undefined,
 		onInput: any = undefined,
 		onKeyPress: any = undefined,
@@ -97,7 +97,7 @@
 		acRef: any = undefined,
 		error: boolean = false,
 		errorMessage: string,
-		prevFormat = '',
+		prevFormat: '' | String | 'currency' | '%' | 'int%' = '',
 		rejectPatternMatch = false,
 		prevValue: any = null,
 		prevValueUnmasked: any = null,
