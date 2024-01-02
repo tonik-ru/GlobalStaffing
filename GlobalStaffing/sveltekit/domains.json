@@ -84,6 +84,20 @@
 		"cf": "mintingdome"
 	},
 	{
+		"id": 16,
+		"domain": "https://mdvny.mintingdome.com",
+		"name": "MDVNY",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome"
+	},
+	{
+		"id": 17,
+		"domain": "https://mdvpoh.mintingdome.com",
+		"name": "MDVPOH",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome"
+	},
+	{
 		"id": 2,
 		"domain": "https://stage.ezblockchainapp.com",
 		"name": "Stage BBA",
