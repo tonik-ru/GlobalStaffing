@@ -830,6 +830,7 @@ export class Login {
 
 			LoginInterface.update((value) => (value = _LoginInterface));
 		} else {
+			delete this.passObj['biometric'];
 			topPageLoader({ open: false });
 			const err = (_LoginInterface.objects.error = await res.json());
 			if (err && err.errors && Array.isArray(err.errors) && err.errors[0] && err.errors[0].ID === 'info') {
@@ -866,7 +867,6 @@ export class Login {
 
 			LoginInterface.update((value) => (value = _LoginInterface));
 		}
-		delete this.passObj['biometric'];
 	};
 
 	gotoDashboard = async () => {

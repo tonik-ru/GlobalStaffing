@@ -61,6 +61,7 @@
 						size="xl"
 						autoFocus
 					/>
+
 					<div class="login_passFieldW p-r d-flex flex-row">
 						<Input
 							required="ignorePattern"
@@ -80,6 +81,7 @@
 							size="xl"
 							onClick={() => core.sendPasskey(core.user)}
 							disabled={!core.user}
+							iconSize={20}
 						/>
 					</div>
 					<p class="loginNote">{biometrics} Never share your login credentials with anyone else.</p>

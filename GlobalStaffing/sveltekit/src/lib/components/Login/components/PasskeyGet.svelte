@@ -38,7 +38,7 @@
 
 			<Link text="My Passkeys Are Not Available" icon="arrow-right" iconAlign="right" iconSize={10} className="fs80 t-6 mt-2" onClick={() => loginStateSwitch(eLoginStates.Enter2fa)} />
 
-			<Button text="Continue" size="xl" className="w100 mt-3" onClick={() => core.gotoDashboard()} />
+			<Button text="Continue" size="xl" className="w100 mt-3" onClick={() => core.sendPasskey()} />
 
 			<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Login Using Passkey</span> -->
 		</div>
