@@ -102,7 +102,7 @@ Public Class Account
     End Property
     Public ReadOnly Property DisplayAddress
         Get
-            If Coins.Exists(Function(x) x.coinCode = "KDA") Then
+            If Coins.Exists(Function(x) x.coinCode = "KDA") AndAlso InStr(10, Address, ":") > 0 Then
                 Return Left(Address, InStr(10, Address, ":") - 1)
             Else
                 Return Address

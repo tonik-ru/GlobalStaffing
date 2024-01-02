@@ -2429,7 +2429,7 @@ else if @blockLevel > 0
 	set @status = 2  --invalid credentials
 else if @biometricID is not null and (select count(1) from userCredential where id = @biometricID and userId = @id) = 0
 	set @status = 2  --invalid credentials
-else if (select count(1) from users where username = @username and password = @password and deleteDate is null) = 0
+else if @biometricID is null and (select count(1) from users where username = @username and password = @password and deleteDate is null) = 0
 	set @status = 2  --invalid credentials
 else if (select count(1) from ipControl where userid= @id) > 0 and (select count(1) from ipControl where userid= @id and ipAddress = @ipAddress and whiteList = 1)  = 0
 	set @status = 3 --bad IP
@@ -9908,7 +9908,7 @@ declare @output table (id int primary key, dt datetime, pname nvarchar(100),anam
 
 insert into @groupIDs
 select groupID 
-from vCustomerApp app inner join (select value from string_split(@walletAddress,',')) as w on app.bankID = w.value 
+from vCustomerApp app inner join (select distinct value from string_split(@walletAddress,',')) as w on app.bankID = w.value 
 where app.customerid = @customerID and app.network != ''
 
 insert into @withdrawPlofiles
@@ -9984,14 +9984,14 @@ select
 	'cat' = case when out.type =4 and t.type != 10 then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end)
 				when out.type=3 then 'Swap Adjustment'
 				when grF.id is not null then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
-				else isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + right(t.fromwallet,4) + ')' end) 
+				else isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + isnull(right(isnull(t.fromwallet,t.fromWalletBB),4),'...') + ')' end) 
 			end,  
 	'expense' = case when out.type =4 and t.type != 10 then 2 when out.type != 1 then 1 else 0 end
 from transactions t 
 	inner join @raw out on t.id = out.tID 
 	left join destinationProfile p on p.id = t.destinationProfileID 
 	left join customerAddress a on a.id = p.addressID 
-	left join customerAddressCategory cat on cat.id = a.categoryID and 1=0
+	left join customerAddressCategory cat on cat.id = a.categoryID
 	left join customerAccount acc on acc.appGroupID = t.fromGroupID and acc.deleteDate is null 
 	left join @groupIDs grF on t.fromGroupID = grF.id
 where t.customerID = @customerId

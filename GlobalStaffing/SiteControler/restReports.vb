@@ -4,6 +4,7 @@ Imports System.Linq.Expressions
 Imports System.Net.Http
 Imports System.ServiceModel.Configuration
 Imports System.Windows.Controls
+Imports System.Windows.Documents
 Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml
 Imports OfficeOpenXml.Table.PivotTable
@@ -59,7 +60,12 @@ Public Class restReports
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             'R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
             For Each A In ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
-                R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
+                If A.subAccounts.Count > 0 Then
+                    R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.subAccounts(0).ID, .Value = A.DisplayName})
+                    'R.creterias(0).dataValues.AddRange(A.subAccounts.Select(Function(x) New LookupItem() With {.ID = x.ID, .Value = x.DisplayName}))
+                Else
+                    R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
+                End If
                 If A.Type = eAccountType.IncomeWallet Then
                     R.creterias(0).value = A.ID
                 End If
@@ -296,8 +302,22 @@ Public Class restReports
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
                 Dim breakdown = CInt(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
                 If wallet <> "" Then
+                    Dim temp As New List(Of Account)
                     Dim list = Split(wallet, ",").Select(Function(x) CInt(x)).ToList
-                    wallet = Join(ActiveCustomer.Accounts.Where(Function(x) list.Contains(x.ID)).Select(Function(x) x.Address).ToArray, ",")
+                    For Each id In list
+                        Dim a = ActiveCustomer.Accounts.FindAccount(id)
+
+                        If a Is Nothing Then
+                            Continue For
+                        End If
+                        If a.subAccount = False Then
+                            temp.Add(a)
+                        Else
+                            temp.AddRange(ActiveCustomer.Accounts.FindParentAccount(a.ID).subAccounts)
+                        End If
+                    Next
+
+                    wallet = Join(temp.Select(Function(x) x.Address).ToArray, ",")
                 End If
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@walletAddress", wallet))
