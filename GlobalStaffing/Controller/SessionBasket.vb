@@ -3537,7 +3537,7 @@ Public Class SessionBasket
 
                             Dim client As New ExchangeService.TokensExchangeServiceClient
                             Dim res = client.GetAssetDetails(New ExchangeService.GetAssetDetailsRequest With {
-                                                     .Asset = New ExchangeService.AssetInfo With {.Asset = asset, .ContractAddress = coin.ContractAddress},
+                                                     .Asset = New ExchangeService.AssetInfo With {.Asset = asset, .ContractAddress = coin?.ContractAddress},
                                                      .ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {.Exchange = ExchangeService.Exchange.Binance, .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel}
                                                      }
                                                      )
