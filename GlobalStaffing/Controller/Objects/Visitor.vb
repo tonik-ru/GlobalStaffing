@@ -443,6 +443,11 @@ Public Class Visitor
         End Try
 
         If errors.ID = "" Then
+            If biometric IsNot Nothing Then
+                authorizedDevice = True
+                authorizedDeviceDate = Now
+            End If
+
             If String.IsNullOrWhiteSpace(lad) = False Then
                 Try
                     Dim text As String = Common.Decrypt(lad)
