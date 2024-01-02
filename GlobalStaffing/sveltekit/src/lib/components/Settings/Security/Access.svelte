@@ -188,7 +188,7 @@
 			<div class="d-flex flex-row gap-2 ai-c">
 				<span class="lh-1 t-6 d-flex flex-column">
 					Password
-					<span class="t-4 fs85 lh-sm"> To change your password, go to <a href="/settings/personal/user" class="t-6">user settings</a>. </span>
+					<span class="t-4 fs85 lh-sm"> To change your password, go to <a href="/settings/personal/user" class="t-6">User Settings</a>. </span>
 				</span>
 			</div>
 		</div>
@@ -197,7 +197,7 @@
 			<div class="d-flex flex-row gap-2 ai-c">
 				<span class="lh-1 t-6 d-flex flex-column">
 					Phone Number
-					<span class="t-4 fs85 lh-sm"> To change your phone number, go to <a href="/settings/personal/user" class="t-6">user settings</a>. </span>
+					<span class="t-4 fs85 lh-sm"> To change your phone number, go to <a href="/settings/personal/user" class="t-6">User Settings</a>. </span>
 				</span>
 			</div>
 		</div>
