@@ -116,14 +116,18 @@ Namespace BlockchainAccess.Kadena
 
         Public Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger? = Nothing, Optional gasLimit As BigInteger? = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
             'if we send 1 KDA, in strCmd we need 1 (not 1*10^12)
+            'also 1 is not a valid value, should be 1.0
             Dim normAmount = amount / CDec(Math.Pow(10, _nativeCoin.Decimals))
+            Dim strFormat = "0.0" + Strings.StrDup(_nativeCoin.Decimals - 1, "#C")
+            Dim strAmount = normAmount.ToString(strFormat)
+
             Dim acFrom = ParseAddressChain(fromAddress)
             Dim acTo = ParseAddressChain(toAddress)
 
             Dim isCrossChain = If(acFrom.Chain, "") <> If(acTo.Chain, "") AndAlso acTo.Chain IsNot Nothing
-            Dim strCmd = $"(coin.transfer-create ""{acFrom.Address}"" ""{acTo.Address}"" (read-keyset ""ks"") {normAmount})"
+            Dim strCmd = $"(coin.transfer-create ""{acFrom.Address}"" ""{acTo.Address}"" (read-keyset ""ks"") {strAmount})"
             If isCrossChain Then
-                strCmd = $"(coin.transfer-crosschain ""{acFrom.Address}"" ""{acTo.Address}"" (read-keyset ""ks"") ""{acTo.Chain}"" {normAmount})"
+                strCmd = $"(coin.transfer-crosschain ""{acFrom.Address}"" ""{acTo.Address}"" (read-keyset ""ks"") ""{acTo.Chain}"" {strAmount})"
             End If
 
             Dim receiverPubKey = acTo.Address
