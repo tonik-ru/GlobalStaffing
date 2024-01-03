@@ -38,7 +38,6 @@ interface PassObj {
 /* /////// GENERAL SESSION/USER SERVICES /////// */
 
 export const loginStateSwitch = (state: eLoginStates) => {
-	console.log('state', state);
 	storeUpdate(LoginInterface, { state: state } as LoginMethods, { replace: false });
 };
 

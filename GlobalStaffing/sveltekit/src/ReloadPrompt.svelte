@@ -29,7 +29,10 @@
 	import { eLoginStates } from '$lib/services/misc/types';
 	import Storage from '$lib/services/utilities/storage';
 
+	const storage = new Storage();
 	let invokeTmr: NodeJS.Timeout;
+	let updateColor = '#4f98fc';
+
 	export const invokeServiceWorkerUpdateFlow = async () => {
 		const registration: ServiceWorkerRegistration = await getReg();
 		if (registration && registration.waiting) {
@@ -37,8 +40,7 @@
 			registration.waiting.postMessage('SKIP_WAITING');
 			clearTimeout(invokeTmr);
 			invokeTmr = setTimeout(() => {
-				const storage = new Storage();
-				storage.setCookie('pwaUpdate', '1', 60 * 10);
+				storage.setCookie('pwaUpdated', '1', 60 * 3);
 				window.location.href = window.location.href;
 			}, 500);
 		}
@@ -47,11 +49,14 @@
 
 	let swTmr;
 	let autoUpdate = false;
+	let appUpdated = false;
 	$: showNotification = false;
 
 	onMount(async () => {
 		// if (dev) return;
 		await check();
+
+		appUpdated = storage.getCookie('pwaUpdated') === '1' ? true : false;
 
 		clearInterval(swTmr);
 		swTmr = setInterval(async () => {
@@ -75,7 +80,7 @@
 	let checkTmr: NodeJS.Timeout;
 	let checkTmr2: NodeJS.Timeout;
 	const check = async () => {
-		// console.log('check sw');
+		appUpdated = storage.getCookie('pwaUpdated') === '1' ? true : false;
 		if ('serviceWorker' in navigator) {
 			const _registration = await getReg();
 			if (_registration) {
@@ -83,6 +88,7 @@
 				// by re-invoking the prompt when there's a waiting Service Worker
 				if (_registration.waiting) {
 					showNotification = true;
+					updateColor = '#21da50';
 				}
 
 				// detect Service Worker update available and wait for it to become installed
@@ -95,6 +101,7 @@
 									// if there's an existing controller (previous Service Worker), show the prompt
 									if (navigator.serviceWorker.controller) {
 										showNotification = true;
+										updateColor = '#f13939';
 									} else {
 										// otherwise it's the first install, nothing to do
 										console.log('Service Worker initialized for the first time');
@@ -137,7 +144,9 @@
 {#if showNotification}
 	<div class="pwa-toast" role="alert">
 		<div class="message fs100 d-flex flex-row gap-1 ai-c lh-1 p-2 p-md-0">
-			<span class="ps-2 ps-md-3 flex-1">A new version is available</span>
+			<span class="ps-2 ps-md-3 flex-1 d-flex ai-c"
+				><span class="d-block" style="width:5px; height:5px; background:{updateColor}; margin-right:5px; border-radius:25px" /> A new version is available</span
+			>
 			<span class="ms-auto d-flex ai-c lh-1">
 				<span class="t-6 fs110 c-p lh-1 py-3 px-1" style="color:#a1c2fa !important;" on:click={() => invokeServiceWorkerUpdateFlow()} on:keypress={() => invokeServiceWorkerUpdateFlow()}>REFRESH</span>
 				<span on:click={() => (showNotification = false)} on:keypress={() => (showNotification = false)} class=" c-p lh-1 p-3">

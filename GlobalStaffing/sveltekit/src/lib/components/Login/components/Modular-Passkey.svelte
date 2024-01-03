@@ -15,13 +15,13 @@
 	const handleNoPasskeys = () => {
 		dispatch('noPasskeys');
 	};
+
+	const handleRetry = () => {
+		dispatch('retry');
+	};
 </script>
 
 <div class="d-flex flex-column ac-c ai-c w100">
-	<!-- <div class="d-flex ai-c jc-c gap-2 p30">
-			<h5 class="db p0 text-center mb-0">Passkey Protection</h5>
-			<span class="badge badge-bba-primary fs70">NEW</span>
-		</div> -->
 	<div class="w100 d-flex ai-c jc-c flex-column">
 		<div class="p-r">
 			<span class="biometricIcon p-a z2">
@@ -72,10 +72,10 @@
 			<span class=" w90 mw100 fs90 text-muted mb-2 text-center">Your browser will prompt you to complete verification using your Passkey. Please follow the instructions to complete verification.</span
 			>
 
-			<Link text="My Passkeys Are Not Available" icon="arrow-right" iconAlign="right" iconSize={10} className="fs80 t-6" onClick={handleNoPasskeys} />
+			<Link text="My Passkeys Are Not Available" icon="arrow-right" iconAlign="right" iconSize={10} className="fs90 t-6" onClick={handleNoPasskeys} />
 		{/if}
 
-		<!-- <Button text="Add Authenticator" size="xl" className="w100 mt-3" onClick={() => core.createPasskey()} /> -->
+		<Button text="Retry Authentication" size="" kind="primary round" className="w100 mt-3" onClick={handleRetry} />
 
 		<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Login Using Passkey</span> -->
 	</div>

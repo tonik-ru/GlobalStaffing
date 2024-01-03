@@ -342,6 +342,6 @@
 
 {#if sendPasskeyModal}
 	<Modal bind:open={sendPasskeyModal} message singleAction actionKind="default round" {width} kind="full">
-		<ModularPasskey type="get" on:noPasskeys={handleNoPasskeys} />
+		<ModularPasskey type="get" on:noPasskeys={handleNoPasskeys} on:retry={sendPasskey} />
 	</Modal>
 {/if}
