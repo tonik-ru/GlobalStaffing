@@ -14,7 +14,7 @@
 
 	const toggleDarkMode = () => {
 		let html = document.getElementsByTagName('html')[0];
-		let mode = _Storage.setCookie('dark', schemeMode);
+		let mode = _Storage.setCookie('dark', schemeMode, 60 * 60 * 24 * 365);
 		readColorScheme();
 		// if (schemeMode === "system") {
 
@@ -25,7 +25,7 @@
 		// 	darkActive = $prefersColorScheme === ColorScheme.Dark;
 		// }
 		// darkActive = !darkActive;
-		// storage.setCookie('dark', darkActive ? 'true' : 'false');
+		// storage.setCookie('dark', darkActive ? 'true' : 'false, 60 * 60 * 24);
 		// if (html) {
 		// 	html.setAttribute('data-theme', darkActive ? 'dark' : 'light');
 		// }

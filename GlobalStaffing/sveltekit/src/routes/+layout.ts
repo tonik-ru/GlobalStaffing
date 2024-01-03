@@ -92,7 +92,7 @@ const redirects = () => {
 type mobileView = 'page' | 'modal';
 
 export const load = async ({ params }) => {
-	storage.setCookie('appV', version);
+	storage.setCookie('appV', version, 60 * 60 * 24);
 	const _route = get(route);
 	_route.isPublic = false;
 	route.set(_route);

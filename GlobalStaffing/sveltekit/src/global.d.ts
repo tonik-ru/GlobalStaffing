@@ -38,6 +38,7 @@ import {
 	eTransferSpeed,
 	eScheduleFrequency,
 	ePowerType,
+	eLoginStatus,
 	eExchange
 } from '$lib/services/misc/types';
 
@@ -213,7 +214,7 @@ declare global {
 		kycApproved: boolean;
 		kycSubmitted: boolean;
 		kycRejectReasons: null;
-		loginStatus: number;
+		loginStatus: eLoginStatus;
 		captchaNeeded: boolean;
 		advancedSettings: boolean;
 	}
@@ -226,6 +227,20 @@ declare global {
 		gasPrices: boolean;
 		notifications: boolean;
 		pendingInvoices: boolean;
+	}
+
+	interface iUsersLoginResult {
+		status: eLoginStatus;
+		errors: tDataItems;
+		waitingURL: string;
+		captcha: boolean;
+		block: boolean;
+		data: Object<any> | undefined;
+		lookup: Dictionary<tLookupItems>;
+		lauc: string;
+		lld: string;
+		lad: string;
+		authentication: iUserAuthenticationResult;
 	}
 
 	interface iServerErrorObject {

@@ -1,22 +1,18 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { accountInformation, themeID, route, themeData } from '$lib/services/utilities/stores';
-	import { Button, Link, Input, Dropdown, Search, Label, Checkbox, SvgIcon, Countdown } from '$lib/services/elements';
-	import { src, device, isSafe, isProduction, assets, contentTheme } from '$lib/services/utilities/general';
-	import { getParam, removeURLQuery, getAllParams } from '$lib/services/utilities/urls';
-	import { Regex } from '$lib/services/utilities/regex';
-	import { userLogoff, forceuserLogoff, Login, LoginInterface, loadState, handleInvite, RegisterInterface, loginStateSwitch, type LoginURLObject } from './services';
+	import { accountInformation, themeID, themeData } from '$lib/services/utilities/stores';
+	import { Button } from '$lib/services/elements';
+	import { device, isProduction, contentTheme } from '$lib/services/utilities/general';
+	import { getParam } from '$lib/services/utilities/urls';
+	import { userLogoff, forceuserLogoff, Login, LoginInterface, loadState, RegisterInterface, loginStateSwitch, type LoginURLObject } from './services';
 	import { onMount } from 'svelte';
-	import { scale } from 'svelte/transition';
-	import { circOut } from 'svelte/easing';
 	import { ModalCreate } from '../modals/modalHandler';
 	import { goto } from '$app/navigation';
-	import { eLoginStates } from '$lib/services/misc/types';
+	import { eLoginStates, eLoginStatus } from '$lib/services/misc/types';
 
 	import Register from './Register.svelte';
 	import KYC from './KYC.svelte';
 	import topPageLoader from '../loaders/topPageLoader';
-	import SpinLoader from '../loaders/SpinLoader.svelte';
 	import LoginInvite from './components/LoginInvite.svelte';
 	import LoginForm from './components/LoginForm.svelte';
 	import Enter2Fa from './components/Enter2FA.svelte';
@@ -45,7 +41,7 @@
 		if (proceed) {
 			if (!$accountInformation) return;
 			/* LOAD STATES */
-			if ($accountInformation.loginStatus === 200) {
+			if ($accountInformation.loginStatus === eLoginStatus.Success) {
 				const permission = URL?.params['permission'];
 				if (permission === '0') {
 					core.waitingUI();
@@ -59,16 +55,22 @@
 				}
 			}
 			if (!$LoginInterface.screens.invite && !$LoginInterface.screens.kyc && !$LoginInterface.screens.register) {
-				if ($accountInformation.loginStatus === 200 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
+				if ($accountInformation.loginStatus === eLoginStatus.Success && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 					// redirect back to dashboard if login state is 200
 					core.waitingUI();
 					goto('/');
 					// location.replace('/');
-				} else if ($accountInformation.loginStatus > 0 && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
+				} else if ($accountInformation.loginStatus !== eLoginStatus.None && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 					// cases: customer switch
 					core.waitingUI();
 					core.userLogin();
-				} else if (!$accountInformation.isLoggedIn && $accountInformation.loginStatus > 0 && $accountInformation.loginStatus < 200 && $accountInformation.uid && $accountInformation.systemState == 1) {
+				} else if (
+					!$accountInformation.isLoggedIn &&
+					$accountInformation.loginStatus !== eLoginStatus.None &&
+					$accountInformation.loginStatus !== eLoginStatus.Success &&
+					$accountInformation.uid &&
+					$accountInformation.systemState == 1
+				) {
 					// state in the middle
 					core.waitingUI();
 					core.userLogin();
@@ -161,15 +163,15 @@
 				{/if}
 
 				<!-- LOGIN FORM -->
-				{#if $LoginInterface.state === eLoginStates.Login && !$LoginInterface.objects.loginObj}
+				{#if $LoginInterface.state === eLoginStates.Login}
 					<LoginForm {core} {URL} />
 				{/if}
 
 				<!-- 2FA -->
-				{#if $LoginInterface.objects.loginObj && $LoginInterface.state === eLoginStates.Enter2fa}
+				{#if $LoginInterface.state === eLoginStates.Enter2fa}
 					<Enter2Fa {core} />
 				{/if}
-				{#if $LoginInterface.objects.loginObj && $LoginInterface.state === eLoginStates.Create2fa}
+				{#if $LoginInterface.state === eLoginStates.Create2fa}
 					<Create2Fa {core} />
 				{/if}
 
@@ -188,12 +190,12 @@
 				{/if} -->
 
 				<!-- SELECT COMPANY -->
-				{#if $LoginInterface.objects.loginObj && $LoginInterface.objects.companyList && $LoginInterface.state === eLoginStates.Customers && $accountInformation.cid === 0}
+				{#if $LoginInterface.objects.companyList && $LoginInterface.state === eLoginStates.Customers && $accountInformation.cid === 0}
 					<Company {core} />
 				{/if}
 
 				<!-- SECURITY QUESTIONS -->
-				{#if $LoginInterface.objects.loginObj && $LoginInterface.state === eLoginStates.Questions}
+				{#if $LoginInterface.state === eLoginStates.Questions}
 					<Questions {core} />
 				{/if}
 

@@ -1,19 +1,13 @@
-<!-- <script lang="ts">
-	import type { LayoutData } from './$types';
-
-	export let data: LayoutData;
-	console.log(2232);
-</script> -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import 'external-svg-loader';
+	import type { AfterNavigate, BeforeNavigate } from '@sveltejs/kit';
 	import { ModalHandler, HelloBar } from '$lib/services/elements';
 	import { themeID, themeData, route } from '$lib/services/utilities/stores';
-	import { device, isProduction, assets, contentTheme } from '$lib/services/utilities/general';
+	import { device, isProduction, assets } from '$lib/services/utilities/general';
 	import Theme from '$lib/services/misc/themes';
 	import Storage from '$lib/services/utilities/storage';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
-	import { BSHandlerStore } from '$lib/components/modals/modalHandler';
 	import { onBSClose, onBSOpen } from '$lib/components/modals/BSHandler.svelte';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import topPageLoader from '$lib/components/loaders/topPageLoader';
@@ -24,12 +18,9 @@
 	import AuthGlobal from '$lib/components/modals/AuthGlobal.svelte';
 	import BBALoader from '$lib/components/loaders/BBALoader.svelte';
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
-	// import { setupIonicBase } from 'ionic-svelte';
-	// import { pulltorefresh } from '@operato/pull-to-refresh';
 	import pullToRefresh from 'mobile-pull-to-refresh';
 	import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
-	import type { AfterNavigate, BeforeNavigate } from '@sveltejs/kit';
 
 	const storage = new Storage();
 	let modalOpen = false,
@@ -65,9 +56,6 @@
 		$themeData.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
 		$themeData.defaults.statusBarColor = themeSettings.statusBarColor;
 
-		// ovserver on hold for now.
-		// runInViewObserver();
-
 		appStarted = true;
 		bodyTag.classList.add('mounted');
 
@@ -93,14 +81,6 @@
 			location.href = to.url.href;
 		}
 		topPageLoader({ open: true });
-		// debugger;
-		// if (delta !== undefined && delta < 0 && type == 'popstate' && $route.modalComponent.modals) {
-		// 	closeModalAllExternal();
-		// 	cancel();
-		// 	topPageLoader({ open: false });
-		// }
-		// cancel();
-		// await new Promise((resolve) => setTimeout(resolve, 1000));
 	});
 
 	afterNavigate(async ({ to, type }) => {
@@ -140,17 +120,6 @@
 				});
 			}
 		});
-
-		// let exel = document.querySelector('ox-pulltorefresh-control');
-		// if (exel) exel.remove();
-		// pull = pulltorefresh({
-		// 	container: document.querySelector('bba-content'),
-		// 	scrollable: document.querySelector('bba-content'),
-		// 	threshold: 200,
-		// 	refresh: () => {
-		// 		window.location.reload();
-		// 	}
-		// });
 	};
 
 	onBSClose(() => {
@@ -161,14 +130,6 @@
 			pull();
 		}
 	});
-
-	// $: if ($BSHandlerStore.open) {
-	// 	if (pull) {
-	// 		pull();
-	// 	}
-	// } else {
-	// 	console.log('closed');
-	// }
 </script>
 
 <svelte:head>
@@ -218,7 +179,7 @@
 {#if appStarted}
 	<HelloBar />
 	<BBALoader />
-	<div id="bba" class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r z2" class:pwa_sa={$device.pwa_standalone}>
+	<div id="bba" class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r" class:z2={$route.modalComponent.fullscreenModals === 0} class:pwa_sa={$device.pwa_standalone}>
 		<!-- <ReloadPrompt /> -->
 
 		<div class="pull-to-refresh-ios__spinner">
@@ -235,6 +196,7 @@
 			<div class="pull-to-refresh-ios__blade" />
 			<div class="pull-to-refresh-ios__blade" />
 		</div>
+
 		<bba-content class:d-flex={!$device.desktop} class:flex-column={!$device.desktop} use:pullManage scroll-y class="pull-to-refresh-ios__main">
 			<slot data-sveltekit-noscroll />
 		</bba-content>

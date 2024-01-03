@@ -1,4 +1,4 @@
-import { registerSW } from 'virtual:pwa-register';
+// import { registerSW } from 'virtual:pwa-register';
 import Storage from '$lib/services/utilities/storage';
 
 const storage = new Storage();
@@ -30,9 +30,9 @@ export const bbaRegisterSW = async () => {
 			});
 			console.log('destroying SW');
 		}
-		registerSW({
-			immediate: false
-		});
+		// registerSW({
+		// 	immediate: false
+		// });
 	}
-	storage.setCookie('appV', '__AppVersion__');
+	storage.setCookie('appV', '__AppVersion__', 60 * 60 * 24);
 };

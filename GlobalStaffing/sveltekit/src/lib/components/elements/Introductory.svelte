@@ -49,10 +49,10 @@
 				})
 				.oncomplete(() => {
 					// _introJs().setDontShowAgain(true);
-					showAgainCookie && storage.setCookie(showAgainCookie, true, 365); // so setting cookie ourself to check its show again condition
+					showAgainCookie && storage.setCookie(showAgainCookie, true, 60 * 60 * 24 * 365); // so setting cookie ourself to check its show again condition
 				})
 				.onexit(() => {
-					showAgainCookie && storage.setCookie(showAgainCookie, true, 365);
+					showAgainCookie && storage.setCookie(showAgainCookie, true, 60 * 60 * 24 * 365);
 				});
 		if (!storage.getCookie(showAgainCookie)) {
 			tour.start();

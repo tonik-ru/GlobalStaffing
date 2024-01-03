@@ -9,6 +9,7 @@ import { refreshToken, startSessionExpireCountdown, getToken } from '$lib/servic
 import { clearSession, userLogoff } from '$lib/components/Login/services';
 import { isProduction } from '$lib/services/utilities/general';
 import { updatePermissions } from '$lib/services/utilities/permissions';
+import { eLoginStatus } from './services/misc/types';
 
 const storage = new Storage();
 const _data = new Data();
@@ -43,7 +44,7 @@ export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPa
 		autoLogoff = autoLogoff === 'expired' ? 'expired' : true;
 
 		// SESSION EXPIRATION TIMER IF LOGGED IN
-		if (set.loginStatus == 200) {
+		if (set.loginStatus === eLoginStatus.Success) {
 			let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
 			if (resultInMinutes < 3 && resultInMinutes > 0) {
 				await refreshToken();

@@ -98,7 +98,7 @@
 
 	const handleAgreement = () => {
 		userAgreement = true;
-		storage.setCookie('fiatBankAgreement', '1', 1);
+		storage.setCookie('fiatBankAgreement', '1', 60 * 60 * 24 * 30);
 		authentication.agreement = true;
 		handleAuthReturn();
 	};
@@ -123,7 +123,7 @@
 		createPasskeyModal = true;
 		const passkey = await newBiometrics();
 		if (passkey && passkey.status === 'ok') {
-			storage.setCookie(`pk_used-${$accountInformation.uid}`, '1', 365);
+			storage.setCookie(`pk_used-${$accountInformation.uid}`, '1', 60 * 60 * 24 * 365);
 			storage.set(`pk_used-${$accountInformation.uid}`, '1');
 			createPasskeyModal = false;
 			await sendPasskey();
@@ -146,6 +146,12 @@
 		}
 
 		sendPasskeyModal = false;
+	};
+
+	const handleNoPasskeys = async () => {
+		sendPasskeyModal = false;
+		storage.deleteCookie(`pk_used-${$accountInformation.uid}`);
+		storage.remove(`pk_used-${$accountInformation.uid}`);
 	};
 </script>
 
@@ -336,6 +342,6 @@
 
 {#if sendPasskeyModal}
 	<Modal bind:open={sendPasskeyModal} message singleAction actionKind="default round" {width} kind="full">
-		<ModularPasskey type="get" on:noPasskeys={() => (sendPasskeyModal = false)} />
+		<ModularPasskey type="get" on:noPasskeys={handleNoPasskeys} />
 	</Modal>
 {/if}

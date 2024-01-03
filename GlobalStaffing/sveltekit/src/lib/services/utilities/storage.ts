@@ -21,10 +21,10 @@ export default class Storage {
 		localStorage.removeItem(key);
 	}
 
-	setCookie(name: string, value: string | boolean, expireDays = 1) {
+	setCookie(name: string, value: string | boolean, expireSECONDS = 60) {
 		const date = new Date();
 		// Set it expire // default 1 day
-		date.setTime(date.getTime() + expireDays * 86400000);
+		date.setTime(date.getTime() + expireSECONDS * 1000);
 		if (this.platform === 'desktop') {
 			document.cookie = name + '=' + value + '; expires=' + date.toUTCString() + '; path=/';
 		} else {

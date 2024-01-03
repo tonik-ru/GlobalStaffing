@@ -17,7 +17,7 @@ import { getParam, getAllParams, removeURLQuery } from '$lib/services/utilities/
 import { clearPermissions } from '$lib/services/utilities/permissions';
 import { goto } from '$app/navigation';
 import { page } from '$app/stores';
-import { eLoginStates } from '$lib/services/misc/types';
+import { eLoginStates, eLoginStatus } from '$lib/services/misc/types';
 import { checkBiometrics, newBiometrics } from '../Settings/services';
 import { RecurringModals } from '../modals/recurringModals';
 
@@ -112,7 +112,7 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	}
 
 	const account: any = get(accountInformation);
-	if (account && account.loginStatus != 200 && !config.force && !config.refresh) return;
+	if (account && account.loginStatus !== eLoginStatus.Success && !config.force && !config.refresh) return;
 
 	// fullPageLoader(true);
 	await bbaLoaderComponent({ open: true });
@@ -121,7 +121,7 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 		if (config.auto) {
 			const locationStore = location.href;
 			if (!_page || (_page && _page.route && _page.route.id && _page.route.id.indexOf('(public)') < 0)) {
-				storage.setCookie('ral', locationStore, config.auto === 'expired' ? 0.05 : 0.003);
+				storage.setCookie('ral', locationStore, config.auto === 'expired' ? 60 * 60 * 5 : 60 * 60 * 3);
 			}
 			if (config.auto === 'expired') {
 				location.replace('/login?sessionexpired=1');
@@ -572,7 +572,7 @@ class LoginMethods {
 	// },
 	state = eLoginStates.None;
 	objects = {
-		loginObj: undefined as any,
+		loginObj: {} as iUsersLoginResult,
 		passResetCode: '' as string,
 		companyList: undefined as any,
 		error: undefined,
@@ -641,7 +641,7 @@ export class Login {
 			this.passObj = object;
 		}
 
-		if (!_LoginInterface.objects.loginObj || !_LoginInterface.objects.loginObj.status) {
+		if (_LoginInterface.objects.loginObj.status === undefined || _LoginInterface.objects.loginObj.status === eLoginStatus.None) {
 			if (this.user && this.pass) {
 				this.passObj['userid'] = this.user;
 				this.passObj['pass'] = this.pass;
@@ -692,9 +692,20 @@ export class Login {
 		_LoginInterface.ui.pause2FACountDown = false;
 		const res = await fetch.POSTJSON('usersLogin', this.passObj);
 		if (res.ok) {
-			_account = get(accountInformation);
+			const response: iUsersLoginResult = await res.json();
+
 			topPageLoader({ open: false });
-			_LoginInterface.objects.loginObj = await res.json();
+			_account = get(accountInformation);
+			_LoginInterface.objects.loginObj = response;
+
+			// biometrics used instead of password - pass through
+			if (this.passObj['biometric'] && (response.status === eLoginStatus.Success || response.status === eLoginStatus.chooseCustomer || response.status === eLoginStatus.needKYC)) {
+				await getSessionSettings();
+				_account = get(accountInformation);
+				storage.setCookie(`pk_used-${_account.uid}`, '1', 60 * 60 * 24 * 365);
+				storage.set(`pk_used-${_account.uid}`, '1');
+			}
+
 			LoginInterface.update((value) => (value = _LoginInterface));
 
 			this.passObj['captcha'] = undefined;
@@ -714,13 +725,13 @@ export class Login {
 			}
 
 			// COMPANY LIST
-			if (_LoginInterface.objects.loginObj.status == 38) {
+			if (_LoginInterface.objects.loginObj.status === eLoginStatus.chooseCustomer) {
 				loginStateSwitch(eLoginStates.Customers);
 				_LoginInterface.objects.companyList = _LoginInterface.objects.loginObj.data;
 			}
 
 			// 2FA
-			if (_LoginInterface.objects.loginObj.status == 20) {
+			if (_LoginInterface.objects.loginObj.status === eLoginStatus.need2fa) {
 				await getSessionSettings();
 				_account = get(accountInformation);
 				loginScreen('login');
@@ -747,13 +758,13 @@ export class Login {
 			}
 
 			// SECURITY QUESTIONS
-			if (_LoginInterface.objects.loginObj.status == 35) {
+			if (_LoginInterface.objects.loginObj.status === eLoginStatus.missingQuestions) {
 				loginScreen('login');
 				loginStateSwitch(eLoginStates.Questions);
 			}
 
 			// RESET PASSWORD
-			if (_LoginInterface.objects.loginObj.status == 30) {
+			if (_LoginInterface.objects.loginObj.status == eLoginStatus.passReset) {
 				const query = window ? window.location.search : undefined;
 				if (query && query.indexOf('reset=') > -1) {
 					loginStateSwitch(eLoginStates.Recover);
@@ -762,7 +773,7 @@ export class Login {
 			}
 
 			// KYC NEEDED
-			if (_LoginInterface.objects.loginObj.status == 42) {
+			if (_LoginInterface.objects.loginObj.status === eLoginStatus.needKYC) {
 				loginScreen('kyc');
 				return;
 			}
@@ -776,7 +787,7 @@ export class Login {
 			}
 
 			// LOGIN SUCCESSFUL
-			if (_LoginInterface.objects.loginObj.status == 200) {
+			if (_LoginInterface.objects.loginObj.status === eLoginStatus.Success) {
 				if (window.location.pathname.toLowerCase().startsWith('/login')) {
 					await handleInit(); // runs get sessionsettings
 				}
@@ -791,13 +802,13 @@ export class Login {
 				}
 
 				if (_LoginInterface.objects.loginObj['lauc']) {
-					storage.setCookie('lauc', _LoginInterface.objects.loginObj['lauc'], 1);
+					storage.setCookie('lauc', _LoginInterface.objects.loginObj['lauc'], 60 * 60 * 24);
 				}
 				if (_LoginInterface.objects.loginObj['lld']) {
-					storage.setCookie('lld', _LoginInterface.objects.loginObj['lld'], 180);
+					storage.setCookie('lld', _LoginInterface.objects.loginObj['lld'], 60 * 60 * 24 * 180);
 				}
 				if (this.rememberDevice && _LoginInterface.objects.loginObj['lad']) {
-					storage.setCookie('lad', _LoginInterface.objects.loginObj['lad'], 30);
+					storage.setCookie('lad', _LoginInterface.objects.loginObj['lad'], 60 * 60 * 24 * 30);
 				}
 
 				let gotoDashboard = true;
@@ -881,7 +892,7 @@ export class Login {
 
 	skipPasskeyOffer = async () => {
 		const _accountInformation = get(accountInformation);
-		storage.setCookie(`pk_noof-${_accountInformation.uid}`, '1', 60);
+		storage.setCookie(`pk_noof-${_accountInformation.uid}`, '1', 60 * 60 * 24 * 365);
 		storage.set(`pk_noof-${_accountInformation.uid}`, '1');
 		this.gotoDashboard();
 	};
@@ -892,7 +903,7 @@ export class Login {
 
 		if (passkey && passkey.status === 'ok') {
 			storeUpdate(LoginInterface, { state: eLoginStates.PasskeyCreateSuccessful } as LoginMethods, { replace: false });
-			storage.setCookie(`pk_used-${_accountInformation.uid}`, '1', 365);
+			storage.setCookie(`pk_used-${_accountInformation.uid}`, '1', 60 * 60 * 24 * 365);
 			storage.set(`pk_used-${_accountInformation.uid}`, '1');
 
 			await loginScreen('login');
@@ -962,7 +973,7 @@ export class Login {
 			console.log('captcha reloaded');
 		}
 
-		if (ss.isLoggedIn && ss.loginStatus === 200 && ss.systemState === 1) {
+		if (ss.isLoggedIn && ss.loginStatus === eLoginStatus.Success && ss.systemState === 1) {
 			goto('/');
 			return;
 		}
@@ -1055,6 +1066,13 @@ export class Login {
 		this.userLogin(this.passObj);
 	};
 
+	passkeysNotAvailable = async () => {
+		const _accountInformation = get(accountInformation);
+		storage.deleteCookie(`pk_used-${_accountInformation.uid}`);
+		storage.remove(`pk_used-${_accountInformation.uid}`);
+		loginStateSwitch(eLoginStates.Enter2fa);
+	};
+
 	linkExistingPasskey = async () => {
 		const credentials = await getCredentials();
 		let r;
@@ -1068,7 +1086,7 @@ export class Login {
 		const checkCredentials = await checkBiometrics(true);
 		const _accountInformation = get(accountInformation);
 		if (checkCredentials && checkCredentials.status === 'ok') {
-			storage.setCookie(`pk_used-${_accountInformation.uid}`, '1', 365);
+			storage.setCookie(`pk_used-${_accountInformation.uid}`, '1', 60 * 60 * 24 * 365);
 			storage.set(`pk_used-${_accountInformation.uid}`, '1');
 			loginStateSwitch(eLoginStates.PasskeyCreateSuccessful);
 		}
@@ -1160,7 +1178,7 @@ export class KYC {
 
 			// if Business - skip sumsub (for now) and show thank you
 			if (_KYCInterface.objects.kycData && _KYCInterface.objects.kycData.kycMode != 'user') {
-				storage.setCookie('kycSubmitted', '1', 0.01);
+				storage.setCookie('kycSubmitted', '1', 60 * 60 * 4);
 				_KYCInterface.states.kycComplete = true;
 			}
 
@@ -1292,7 +1310,7 @@ export class KYC {
 			// 				/* show thank you */
 			// 				if (reviewResult && reviewResult.reviewRejectType) return false;
 
-			// 				storage.setCookie('kycSubmitted', '1', 0.01);
+			// 				storage.setCookie('kycSubmitted', '1', 60 * 60 * 24);
 			// 				_KYCInterface.states.kycComplete = true;
 			// 				KYCInterface.update((value) => (value = _KYCInterface));
 			// 			}
@@ -1339,7 +1357,7 @@ export class KYC {
 						/* show thank you */
 						if (reviewResult && reviewResult.reviewRejectType) return false;
 
-						storage.setCookie('kycSubmitted', '1', 0.01);
+						storage.setCookie('kycSubmitted', '1', 60 * 60 * 4);
 						_KYCInterface.states.kycComplete = true;
 						KYCInterface.update((value) => (value = _KYCInterface));
 					}

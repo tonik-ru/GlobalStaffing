@@ -36,14 +36,10 @@
 			<span class=" w80 mw100 fs90 text-muted mb-2 text-center">Your browser will prompt you to complete verification using your Passkey. Please follow the instructions to complete verification.</span
 			>
 
-			<Link text="My Passkeys Are Not Available" icon="arrow-right" iconAlign="right" iconSize={10} className="fs80 t-6 mt-2" onClick={() => loginStateSwitch(eLoginStates.Enter2fa)} />
-
+			<Link text="My Passkeys Are Not Available" icon="arrow-right" iconAlign="right" iconSize={10} className="fs90 t-6 mt-2" onClick={() => core.passkeysNotAvailable()} />
 			<Button text="Continue" size="xl" className="w100 mt-3" onClick={() => core.sendPasskey()} />
-
-			<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.sendPasskey()}>Login Using Passkey</span> -->
 		</div>
 	</div>
-	<!-- <Link text="Skip & Keep Using 2FA" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.gotoDashboard()} /> -->
 {/if}
 
 <style>

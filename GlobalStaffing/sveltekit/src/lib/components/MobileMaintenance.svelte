@@ -21,7 +21,7 @@
 		modal.modalActionText = 'OK';
 		modal.modalProps = { singleAction: true };
 		modal.modalOnClose = () => {
-			storage.setCookie('mobileMaint', '1', 0.1);
+			storage.setCookie('mobileMaint', '1', 60 * 60);
 		};
 		modal.create();
 	};

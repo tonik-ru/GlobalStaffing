@@ -26,6 +26,8 @@
 	import { dev } from '$app/environment';
 	import { page } from '$app/stores';
 	import { LoginInterface } from '$lib/components/Login/services';
+	import { eLoginStates } from '$lib/services/misc/types';
+	import Storage from '$lib/services/utilities/storage';
 
 	let invokeTmr: NodeJS.Timeout;
 	export const invokeServiceWorkerUpdateFlow = async () => {
@@ -35,6 +37,8 @@
 			registration.waiting.postMessage('SKIP_WAITING');
 			clearTimeout(invokeTmr);
 			invokeTmr = setTimeout(() => {
+				const storage = new Storage();
+				storage.setCookie('pwaUpdate', '1', 60 * 10);
 				window.location.href = window.location.href;
 			}, 500);
 		}
@@ -44,6 +48,7 @@
 	let swTmr;
 	let autoUpdate = false;
 	$: showNotification = false;
+
 	onMount(async () => {
 		// if (dev) return;
 		await check();
@@ -116,7 +121,7 @@
 					clearTimeout(checkTmr);
 					checkTmr = setTimeout(async () => {
 						const _LoginInterface = get(LoginInterface);
-						if (_LoginInterface && _LoginInterface.screens.login && _LoginInterface.states.login) {
+						if (_LoginInterface && _LoginInterface.screens.login && _LoginInterface.state === eLoginStates.Login) {
 							autoUpdate = true;
 						}
 						if (autoUpdate) {

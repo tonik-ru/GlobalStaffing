@@ -45,7 +45,7 @@ export const getToken = async () => {
 		loader(false);
 		sid = token;
 		storage.set('sid', sid);
-		storage.setCookie('sid', sid, 1);
+		storage.setCookie('sid', sid, 60 * 60 * 24);
 		storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
 		WINDOW['sid'] = sid;
 	}
@@ -245,7 +245,7 @@ export const refreshToken = async () => {
 			token = await res.text();
 			sid = token;
 			storage.set('sid', sid);
-			storage.setCookie('sid', sid, 1);
+			storage.setCookie('sid', sid, 60 * 60 * 24);
 			storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
 			if (WINDOW) {
 				window['sid'] = sid;
@@ -367,7 +367,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 					const rt = await refreshToken();
 					if (rt) {
 						storage.set('sid', rt);
-						storage.setCookie('sid', rt, 1);
+						storage.setCookie('sid', rt, 60 * 60 * 24);
 						storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
 						if (WINDOW) {
 							WINDOW['sid'] = rt;
