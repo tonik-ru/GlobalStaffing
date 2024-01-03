@@ -10,7 +10,6 @@ Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports HtmlAgilityPack
 Imports Newtonsoft.Json
-Imports PlaidApiClient.Models
 
 <WorkingPeriod(900, 800)>
 Public Class NftHarvestStatsHandler
@@ -41,11 +40,12 @@ Public Class NftHarvestStatsHandler
                 '    Continue For
                 'End If
                 For Each H In harvestList
-                    Dim totalUnits As Integer = 0
-                    Dim activeUnits As Integer = 0
-                    Dim downUnits As String = ""
-                    Dim datapoints As New List(Of dataPoint)
-                    Dim workerData As New List(Of viaBTCWorkerDetailshort)
+                    Dim hfd = New HarvesterFullData()
+                    'Dim totalUnits As Integer = 0
+                    'Dim activeUnits As Integer = 0
+                    'Dim downUnits As String = ""
+                    'Dim datapoints As New List(Of dataPoint)
+                    'Dim workerData As New List(Of viaBTCWorkerDetailshort)
 
                     Select Case H.type
                         Case eNFTHarvestDataType.viaBTC
@@ -79,12 +79,12 @@ Public Class NftHarvestStatsHandler
                                         Throw New Exception("failed to retrieve viaBTC worker stat")
                                     End If
                                 End Using
-                                downUnits += Join(viaBTCWorkerRes.data.data.Where(Function(x) x.status <> "active").Select(Function(x) x.name).ToArray, ",")
-                                totalUnits += viaBTCWorkerRes.data.data.Count
-                                activeUnits += viaBTCWorkerRes.data.data.Where(Function(x) x.status = "active").Count
+                                hfd.DownUnits += Join(viaBTCWorkerRes.data.data.Where(Function(x) x.status <> "active").Select(Function(x) x.name).ToArray, ",")
+                                hfd.TotalUnits += viaBTCWorkerRes.data.data.Count
+                                hfd.ActiveUnits += viaBTCWorkerRes.data.data.Where(Function(x) x.status = "active").Count
 
                                 'prepare worker details
-                                workerData.AddRange(viaBTCWorkerRes.data.data.Select(Function(x) New viaBTCWorkerDetailshort With {
+                                hfd.WorkerData.AddRange(viaBTCWorkerRes.data.data.Select(Function(x) New viaBTCWorkerDetailshort With {
                                                                                                                       .name = x.name,
                                                                                                                       .minHashrate = CLng(x.hashrate_10min),
                                                                                                                       .hourHashrate = CLng(x.hashrate_1hour)}).ToList)
@@ -122,7 +122,7 @@ Public Class NftHarvestStatsHandler
                                         Case Else
                                             multiplier = 1D
                                     End Select
-                                    datapoints.Add(New dataPoint With {.dt = chartStart.AddHours(count),
+                                    hfd.Datapoints.Add(New dataPoint With {.dt = chartStart.AddHours(count),
                                                                 .hashrate = viaBTCChartRes.data.hashrate(count) * multiplier,
                                                                 .rejectrate = viaBTCChartRes.data.reject_rate(count),
                                                                 .unitOfMesure = presentationUnit})
@@ -150,14 +150,14 @@ Public Class NftHarvestStatsHandler
                                 If values.Count < 4 Then
                                     Exit For
                                 End If
-                                workerData.Add(New viaBTCWorkerDetailshort With {
+                                hfd.WorkerData.Add(New viaBTCWorkerDetailshort With {
                                                                                 .name = values(0),
                                                                                 .minHashrate = CLng(values(1)) * 1000000,
                                                                                 .hourHashrate = CLng(values(2)) * 1000000})
 
-                                totalUnits += 1
-                                activeUnits += If(values(7) = "online", 1, 0)
-                                downUnits &= If(values(7) <> "online", If(downUnits <> "", ",", "") & values(0), "")
+                                hfd.TotalUnits += 1
+                                hfd.ActiveUnits += If(values(7) = "online", 1, 0)
+                                hfd.DownUnits &= If(values(7) <> "online", If(hfd.DownUnits <> "", ",", "") & values(0), "")
                             Next
 
                             Await Task.Delay(1000).ConfigureAwait(False)
@@ -179,23 +179,25 @@ Public Class NftHarvestStatsHandler
                             For count = 0 To zilChartRes.Count - 1
                                 Dim multiplier As Decimal = 0.000000001D 'hash to gigahash
 
-                                datapoints.Add(New dataPoint With {.dt = zilChartRes(count).time.ToLocalTime,
+                                hfd.Datapoints.Add(New dataPoint With {.dt = zilChartRes(count).time.ToLocalTime,
                                                             .hashrate = CDec(zilChartRes(count).short_average_hashrate) * multiplier,
                                                             .rejectrate = If(zilChartRes(count).accepted_shares_count = 0, 0, CDec(zilChartRes(count).rejected_shares_count) / CDec(zilChartRes(count).accepted_shares_count)),
                                                             .unitOfMesure = "G"})
                             Next
+                        Case eNFTHarvestDataType.Antpool
+                            Await CollectAntpoolData(rNFT, hfd, H)
                     End Select
 
-                    If totalUnits > 0 Then
+                    If hfd.TotalUnits > 0 Then
                         Dim formatSettings As New JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
-                        Dim jsonStats = Newtonsoft.Json.JsonConvert.SerializeObject(datapoints, formatSettings)
-                        Dim jsonWorkers = Newtonsoft.Json.JsonConvert.SerializeObject(workerData, formatSettings)
+                        Dim jsonStats = Newtonsoft.Json.JsonConvert.SerializeObject(hfd.Datapoints, formatSettings)
+                        Dim jsonWorkers = Newtonsoft.Json.JsonConvert.SerializeObject(hfd.WorkerData, formatSettings)
                         Dim pList = ParametersList.Create("@nftID", rNFT("id")) _
-                                .Add("@total", totalUnits) _
-                                .Add("@active", activeUnits) _
+                                .Add("@total", hfd.TotalUnits) _
+                                .Add("@active", hfd.ActiveUnits) _
                                 .Add("@stats", jsonStats) _
                                 .Add("@workers", jsonWorkers)
-                        If downUnits <> "" Then pList.Add("@inactiveWorkers", downUnits)
+                        If hfd.DownUnits <> "" Then pList.Add("@inactiveWorkers", hfd.DownUnits)
 
                         Dim DTStat = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFTMiningStat", pList.ToArray, 120).ConfigureAwait(False)
 
@@ -284,6 +286,8 @@ Public Class NftHarvestStatsHandler
                                         .Add("@balance", B.amount)
                                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerNftPendingBalance", pList.ToArray).ConfigureAwait(False)
                                 Next
+                            Case eNFTHarvestDataType.Antpool
+                                Await ProcessAntpoolBalance(rNFT, H)
                         End Select
                     End If
 
@@ -342,6 +346,80 @@ Public Class NftHarvestStatsHandler
         End Try
 
 
+    End Function
+
+    Private Async Function ProcessAntpoolBalance(rNft As DataRow, h As NFTHarvestData) As Task
+        Dim client = New Antpool.AntpoolClient(h.userID, h.apiKey, h.accessKey)
+        Dim coins = rNft.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
+
+        For Each coin In coins
+            Dim b = client.GetAccountBalance(coin)
+
+            Dim pList = ParametersList.Create("@nftID", rNft("id")) _
+                .Add("@coinCode", coin) _
+                .Add("@balance", Decimal.Parse(b.Result.data.balance))
+
+            Await DB.ExecuteDTAsyncV2(CN, "spSaveCustomerNftPendingBalance", pList).ConfigureAwait(False)
+        Next
+    End Function
+
+    Private Async Function CollectAntpoolData(rNft As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task
+        Dim epoch = New DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+        Dim client = New Antpool.AntpoolClient(h.userID, h.apiKey, h.accessKey)
+        Dim coins = rNft.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
+
+        For Each coin In coins
+            Dim statsRes = Await client.GetMiners(coin)
+
+            hfd.TotalUnits += statsRes.data.totalWorkers
+            hfd.ActiveUnits += statsRes.data.activeWorkers
+
+            Dim pageNum = 1
+            While True
+                Dim inactiveWorkers = Await client.GetUserWorkerList(coin, 2, pageNum, 100)
+                hfd.DownUnits += String.Join(",", inactiveWorkers.data.result.rows.Select(Function(x) x.workerId))
+
+                If pageNum >= inactiveWorkers.data.result.totalPage Then Exit While
+                pageNum += 1
+            End While
+
+            Dim hrcs = Await client.GetHashrateChart(coin)
+
+            Dim multiplier As Decimal = 1
+            Select Case hrcs.data(0).unit
+                Case "TH/s"
+                    multiplier = 1000D
+                Case "MH/s"
+                    multiplier = 0.001D
+                Case "GH/s"
+                    multiplier = 1D
+                Case "PH/s"
+                    multiplier = 1000000D
+                Case Else
+                    multiplier = 1D
+            End Select
+
+            For Each hrc In hrcs.data(0).poolSpeedBeanList
+                hfd.Datapoints.Add(New dataPoint With {
+                                   .dt = epoch.AddMilliseconds(hrc.date).ToLocalTime(),
+                                   .hashrate = CDec(hrc.speed) * multiplier,
+                                   .rejectrate = 0,
+                                   .unitOfMesure = hrcs.data(0).unit})
+            Next
+
+            pageNum = 1
+            While True
+                Dim workers = Await client.GetWorkers(coin, 100, pageNum)
+
+                'prepare worker details
+                hfd.WorkerData.AddRange(workers.data.rows.Select(Function(x) New viaBTCWorkerDetailshort With {
+                                                                     .name = x.worker,
+                                                                     .minHashrate = CLng(x.last10m),
+                                                                     .hourHashrate = CLng(x.last1h)}))
+                If pageNum >= workers.data.totalPage Then Exit While
+                pageNum += 1
+            End While
+        Next
     End Function
 
     Private lastCollection As DateTime = DateTime.MinValue
@@ -672,6 +750,14 @@ Public Class NftHarvestStatsHandler
         Public Property transaction_count As Double
         Public Property transaction_count_all_time As Double
         Public Property large_transaction_count As Double
+    End Class
+
+    Private Class HarvesterFullData
+        Public Property TotalUnits As Integer
+        Public Property ActiveUnits As Integer
+        Public Property DownUnits As String = ""
+        Public Property Datapoints As List(Of dataPoint) = New List(Of dataPoint)()
+        Public Property WorkerData As List(Of viaBTCWorkerDetailshort) = New List(Of viaBTCWorkerDetailshort)()
     End Class
 End Class
 

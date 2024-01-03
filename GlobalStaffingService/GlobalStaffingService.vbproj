@@ -242,6 +242,9 @@
     <Compile Include="BBCoinProcessor.vb" />
     <Compile Include="BBTransactionProcessor.vb" />
     <Compile Include="CommonHandlers\AdjustTransactionHandler.vb" />
+    <Compile Include="CommonHandlers\Antpool\AntpoolClient.vb" />
+    <Compile Include="CommonHandlers\Antpool\Requests.vb" />
+    <Compile Include="CommonHandlers\Antpool\Responses.vb" />
     <Compile Include="CommonHandlers\CoinRateHandler.vb" />
     <Compile Include="CommonHandlers\CoinRateProviders\CoinRateDto.vb" />
     <Compile Include="CommonHandlers\CommonAgreementHandler.vb" />
