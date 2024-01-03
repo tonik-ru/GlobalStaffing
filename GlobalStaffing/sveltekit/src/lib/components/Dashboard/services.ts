@@ -370,7 +370,6 @@ export class Accounts {
 
 				_AccountsInterface.objects.detailsData = obj;
 				_AccountsInterface.objects.details = true;
-
 				storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
 				// updateAccounts.objects('', _AccountsInterface.objects);
 			}
@@ -386,6 +385,7 @@ export class Accounts {
 		const _MachinesData: iGetNFTStatsResult[] = get(MachinesData);
 		_AccountsInterface.objects.detailsData = {} as iAccountView3;
 		_AccountsInterface.objects.details = false;
+
 		// updateAccounts.objects('', _AccountsInterface.objects);
 		storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
 

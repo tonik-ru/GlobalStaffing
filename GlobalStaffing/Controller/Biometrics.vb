@@ -134,7 +134,7 @@ Public Class Biometrics
         Dim creds = authnSvc.GetCredentialById(input.Id)
 
         If creds Is Nothing Then
-            Throw New ApplicationException("Unknown credentials")
+            Throw New ApplicationException("Passkeys not recognized. Please ensure that the passkeys for the user account you are attempting to access are available on your device, or consider creating a new passkey.")
         End If
 
         Dim storedCounter = creds.SignatureCounter

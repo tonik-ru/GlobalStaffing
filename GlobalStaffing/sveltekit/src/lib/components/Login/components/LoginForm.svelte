@@ -16,7 +16,7 @@
 
 	let isMounted = false;
 	let sessionExpired = false;
-	let biometrics = false;
+	// let biometrics = false;
 
 	onMount(async () => {
 		/* HANDLE SESSION EXPIRED */
@@ -26,9 +26,9 @@
 			removeURLQuery('sessionexpired');
 		}
 
-		if (storage.getCookie(`pk_used-${$accountInformation.uid}`) || storage.get(`pk_used-${$accountInformation.uid}`)) {
-			biometrics = true;
-		}
+		// if (storage.getCookie(`pk_used-${$accountInformation.uid}`) || storage.get(`pk_used-${$accountInformation.uid}`)) {
+		// 	biometrics = true;
+		// }
 		isMounted = true;
 	});
 
@@ -73,6 +73,7 @@
 							size="xl"
 							on:enterKey={() => (core.pass ? core.userLogin() : undefined)}
 						/>
+
 						<Button
 							icon="biometric"
 							className="btl0 btr0 bbl0 btn-w1"
@@ -84,7 +85,7 @@
 							iconSize={20}
 						/>
 					</div>
-					<p class="loginNote">{biometrics} Never share your login credentials with anyone else.</p>
+					<p class="loginNote">Never share your login credentials with anyone else.</p>
 					<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" on:submit={() => core.userLogin()} />
 				</div>
 

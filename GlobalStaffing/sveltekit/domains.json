@@ -1,170 +1,194 @@
 [
 	{
-		"id": 1,
-		"domain": "https://chimpion.mintingdome.com",
-		"name": "Blockchain",
-		"api": "https://api.mintingdome.com",
-		"cf": "mintingdome"
-	},
-	{
-		"id": 2,
-		"domain": "https://www.ezblockchainapp.com",
-		"name": "Blockchain",
-		"api": "https://api.ezblockchainapp.com",
-		"cf": "ezblockchainapp"
-	},
-	{
-		"id": 6,
-		"domain": "https://ezb.mintingdome.com",
-		"name": "Blockchain",
-		"api": "https://api.mintingdome.com",
-		"cf": "mintingdome"
-	},
-	{
-		"id": 7,
-		"domain": "https://www.adblockchainaccount.com",
-		"name": "ADBlockchain Bank",
-		"api": "https://api.adblockchainaccount.com",
-		"cf": "adbanking"
-	},
-	{
-		"id": 8,
-		"domain": "https://www.hashswaps.com",
-		"name": "Hashswaps",
-		"api": "https://api.hashswaps.com",
-		"cf": "Cochain"
-	},
-	{
-		"id": 9,
-		"domain": "https://coretech.mintingdome.com",
-		"name": "Coretech Mining",
-		"api": "https://api.mintingdome.com",
-		"cf": "mintingdome"
-	},
-	{
-		"id": 10,
-		"domain": "https://bitkern.mintingdome.com",
-		"name": "Minting Dome",
-		"api": "https://api.mintingdome.com",
-		"cf": "mintingdome"
-	},
-	{
-		"id": 11,
-		"domain": "https://www.zephyrmining.com",
-		"name": "Zephyr Mining",
-		"api": "https://api.zephyrmining.com",
-		"cf": "zephyr"
-	},
-	{
-		"id": 12,
-		"domain": "https://fcnc.mintingdome.com",
-		"name": "FCNC Mining",
-		"api": "https://api.mintingdome.com",
-		"cf": "mintingdome"
-	},
-	{
-		"id": 13,
-		"domain": "https://bitkernny.mintingdome.com",
-		"name": "Minting Dome",
-		"api": "https://api.mintingdome.com",
-		"cf": "mintingdome"
-	},
-	{
-		"id": 14,
-		"domain": "https://bitrenoh.mintingdome.com",
-		"name": "Minting Dome",
-		"api": "https://api.mintingdome.com",
-		"cf": "mintingdome"
-	},
-	{
-		"id": 15,
-		"domain": "https://dashboard.mintingdome.com",
-		"name": "Minting Dome",
-		"api": "https://api.mintingdome.com",
-		"cf": "mintingdome"
-	},
-	{
-		"id": 16,
-		"domain": "https://mdvny.mintingdome.com",
-		"name": "MDVNY",
-		"api": "https://api.mintingdome.com",
-		"cf": "mintingdome"
-	},
-	{
-		"id": 17,
-		"domain": "https://mdvpoh.mintingdome.com",
-		"name": "MDVPOH",
-		"api": "https://api.mintingdome.com",
-		"cf": "mintingdome"
-	},
-	{
 		"id": 2,
 		"domain": "https://stage.ezblockchainapp.com",
 		"name": "Stage BBA",
 		"api": "https://api.ezblockchainapp.com",
-		"cf": "ezblockchainapp"
+		"cf": "ezblockchainapp",
+		"meta_content": "Demo meta content text..."
 	},
 	{
 		"id": 2,
 		"domain": "http://localhost:5555",
 		"name": "DEV EZB",
 		"api": "https://www.globaltest.com",
-		"cf": "local"
+		"cf": "local",
+		"meta_content": "Demo meta content text..."
 	},
 	{
 		"id": 2,
 		"domain": "https://localhost:5555",
 		"name": "DEV EZB",
 		"api": "https://www.globaltest.com",
-		"cf": "local"
+		"cf": "local",
+		"meta_content": "Demo meta content text..."
 	},
 	{
 		"id": 2,
 		"domain": "https://www.globaltest.com",
 		"name": "DEV EZB",
 		"api": "https://www.globaltest.com",
-		"cf": "local"
+		"cf": "local",
+		"meta_content": "Demo meta content text..."
 	},
 	{
 		"id": 2,
 		"domain": "http://www.globaltest.com",
 		"name": "DEV EZB",
 		"api": "https://www.globaltest.com",
-		"cf": "local"
+		"cf": "local",
+		"meta_content": "Demo meta content text..."
 	},
 	{
 		"id": 2,
 		"domain": "http://localhost:3000",
 		"name": "DEV EZB",
 		"api": "https://www.globaltest.com",
-		"cf": "local"
+		"cf": "local",
+		"meta_content": "Demo meta content text..."
 	},
 	{
 		"id": 2,
 		"domain": "https://localhost:44339",
 		"name": "DEV EZB",
 		"api": "https://www.globaltest.com",
-		"cf": "local"
+		"cf": "local",
+		"meta_content": "Demo meta content text..."
 	},
 	{
 		"id": 2,
 		"domain": "http://localhost:44339",
 		"name": "DEV EZB",
 		"api": "https://www.globaltest.com",
-		"cf": "local"
+		"cf": "local",
+		"meta_content": "Demo meta content text..."
 	},
 	{
 		"id": 2,
 		"domain": "http://10.0.2.2:5001",
 		"name": "DEV EZB",
 		"api": "https://www.globaltest.com",
-		"cf": "local"
+		"cf": "local",
+		"meta_content": "Demo meta content text..."
 	},
 	{
 		"id": 2,
 		"domain": "http://127.0.0.1:5555",
 		"name": "DEV EZB",
 		"api": "https://www.globaltest.com",
-		"cf": "local"
+		"cf": "local",
+		"meta_content": "Demo meta content text..."
+	},
+	{
+		"id": 1,
+		"domain": "https://chimpion.mintingdome.com",
+		"name": "Blockchain",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
+		"meta_content": "Optimize marketing with metrics tools: Gain essential insights, monitor real-time data, and inform strategic decisions. Tailored for data-centric business strategies."
+	},
+	{
+		"id": 2,
+		"domain": "https://www.ezblockchainapp.com",
+		"name": "Blockchain",
+		"api": "https://api.ezblockchainapp.com",
+		"cf": "ezblockchainapp",
+		"meta_content": "Elevate your marketing with metrics tools: Track key data in real time, analyze performance, and guide your strategic choices. Ideal for data-driven enterprises."
+	},
+	{
+		"id": 6,
+		"domain": "https://ezb.mintingdome.com",
+		"name": "Blockchain",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
+		"meta_content": "Advance marketing effectiveness with metrics tools: Access crucial metrics, monitor live performance, and shape informed strategies. Perfect for analytics-focused businesses."
+	},
+	{
+		"id": 7,
+		"domain": "https://www.adblockchainaccount.com",
+		"name": "ADBlockchain Bank",
+		"api": "https://api.adblockchainaccount.com",
+		"cf": "adbanking",
+		"meta_content": "Streamline marketing decisions with metrics tools: Harness critical insights, follow real-time trends, and make data-led choices. Suited for result-oriented companies."
+	},
+	{
+		"id": 8,
+		"domain": "https://www.hashswaps.com",
+		"name": "Hashswaps",
+		"api": "https://api.hashswaps.com",
+		"cf": "Cochain",
+		"meta_content": "Enhance marketing intelligence with metrics tools: Get real-time metrics, understand performance dynamics, and make savvy decisions. Designed for data-savvy businesses."
+	},
+	{
+		"id": 9,
+		"domain": "https://coretech.mintingdome.com",
+		"name": "Coretech Mining",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
+		"meta_content": "Refine your marketing approach with metrics tools: Capture essential data, track performance instantly, and craft smart strategies. For businesses valuing data insights."
+	},
+	{
+		"id": 10,
+		"domain": "https://bitkern.mintingdome.com",
+		"name": "Minting Dome",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
+		"meta_content": "Boost marketing impact with metrics tools: Leverage vital metrics, observe real-time shifts, and steer strategic decisions. Best for businesses pursuing data accuracy."
+	},
+	{
+		"id": 11,
+		"domain": "https://www.zephyrmining.com",
+		"name": "Zephyr Mining",
+		"api": "https://api.zephyrmining.com",
+		"cf": "zephyr",
+		"meta_content": "Empower your marketing with metrics tools: Access key insights, follow real-time data, and base decisions on solid metrics. Ideal for companies prioritizing data intelligence."
+	},
+	{
+		"id": 12,
+		"domain": "https://fcnc.mintingdome.com",
+		"name": "FCNC Mining",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
+		"meta_content": "Transform marketing strategies with metrics tools: Utilize important metrics, monitor ongoing performance, and make informed decisions. Tailored for data-focused firms."
+	},
+	{
+		"id": 13,
+		"domain": "https://bitkernny.mintingdome.com",
+		"name": "Minting Dome",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
+		"meta_content": "Revitalize your marketing with metrics tools: Gather crucial data, track performance in real time, and drive decisions with precision. Suitable for analytics-driven businesses."
+	},
+	{
+		"id": 14,
+		"domain": "https://bitrenoh.mintingdome.com",
+		"name": "Minting Dome",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
+		"meta_content": "Elevate marketing prowess with metrics tools: Analyze key data, monitor live trends, and make strategic choices. Optimal for businesses that value data-driven insights."
+	},
+	{
+		"id": 15,
+		"domain": "https://dashboard.mintingdome.com",
+		"name": "Minting Dome",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
+		"meta_content": "Advance your marketing with metrics tools: Access real-time data, track key performance indicators, and make strategic business decisions. Ideal for data-driven marketing."
+	},
+	{
+		"id": 16,
+		"domain": "https://mdvny.mintingdome.com",
+		"name": "MDVNY",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
+		"meta_content": "Maximize marketing results with metrics tools: Harness detailed data, track performance continuously, and inform your strategic moves. Designed for data-focused enterprises."
+	},
+	{
+		"id": 17,
+		"domain": "https://mdvpoh.mintingdome.com",
+		"name": "MDVPOH",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
+		"meta_content": "Optimize marketing campaigns with metrics tools: Get instant access to vital metrics, understand market dynamics, and make informed decisions. For forward-thinking businesses."
 	}
 ]

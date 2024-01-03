@@ -28,7 +28,7 @@
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
-	import { accountsIncludingSub } from '$lib/services/utilities/stores';
+	import { accountsIncludingSub, accounts } from '$lib/services/utilities/stores';
 	import { fly } from 'svelte/transition';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
@@ -47,37 +47,49 @@
 	let coins: string[] = [];
 	let networks: string[] = [];
 
-	$: account = $accountsIncludingSub.find((a: iAccountView3) => a.id === data.id) as iAccountView3;
+	let account: iAccountView3;
 
-	$: if (account?.address) {
-		account.address = cryptoAddressValidator(account.address, account.coins[0]?.coinCode, account.coins[0]?.network);
-	}
-
-	let walletAddress = account != undefined ? account.address : '';
+	let walletAddress = '';
 	let activityDays = 3;
 	let showingMore = false;
 	let tippyIntance: DelegateInstance<Props>[] = [];
-	let blockchainExternalURL = account ? account.blockchainExternalURL : '';
-	let blockchainInternalURL = account ? account.blockchainInternalURL : '';
-	let accountAddress = account ? account.address : '';
-	let balanceLastError = account ? account.balanceLastError : '';
-	let accountID = account ? account.id : '';
-
+	let blockchainExternalURL = '';
+	let blockchainInternalURL = '';
+	let accountAddress = '';
+	let balanceLastError = '';
+	let accountID = -1;
 	let isMounted = false;
-	let nftAppID = 0;
+	let allAccountsCombined: iAccountView3[] = [];
+
 	onMount(async () => {
-		if (account && account.nfts && account.nfts.length > 0) {
-			tippyIntance = delegate('body', {
-				target: '[data-t]',
-				content: (reference: any) => {
-					return reference.getAttribute('data-t');
-				},
-				theme: 'translucent',
-				animation: false,
-				interactive: false,
-				allowHTML: true,
-				appendTo: document.body
-			});
+		allAccountsCombined = [...$accountsIncludingSub, ...$accounts];
+		account = allAccountsCombined.find((a: iAccountView3) => a.id === data.id) as iAccountView3;
+
+		if (account) {
+			walletAddress = account != undefined ? account.address : '';
+			blockchainExternalURL = account ? account.blockchainExternalURL : '';
+			blockchainInternalURL = account ? account.blockchainInternalURL : '';
+			accountAddress = account ? account.address : '';
+			balanceLastError = account ? account.balanceLastError : '';
+			accountID = account ? account.id : -1;
+
+			if (account.nfts && account.nfts.length > 0) {
+				tippyIntance = delegate('body', {
+					target: '[data-t]',
+					content: (reference: any) => {
+						return reference.getAttribute('data-t');
+					},
+					theme: 'translucent',
+					animation: false,
+					interactive: false,
+					allowHTML: true,
+					appendTo: document.body
+				});
+			}
+
+			if (account.address) {
+				account.address = cryptoAddressValidator(account.address, account.coins[0]?.coinCode, account.coins[0]?.network);
+			}
 		}
 
 		walletAddress = data ? data.address : account && account.address ? account.address : '';
@@ -118,7 +130,6 @@
 	<svelte:component
 		this={PageEmpty}
 		{open}
-		bind:data={account}
 		width={$NFTs.length > 0 ? 900 : 850}
 		kind="crystal"
 		centerAlign={false}

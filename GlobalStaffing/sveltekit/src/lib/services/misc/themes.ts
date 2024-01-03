@@ -23,11 +23,15 @@ export default class Theme {
 	bgPanelsColor = '';
 	bgPanelsColor_dark = '';
 
+	metaContent = '';
+
 	constructor(themeID: number) {
 		this.themeID = themeID;
 		this.themeName = this.domains.find((i) => i.id === this.themeID)?.name ?? '';
+		this.metaContent = this.domains.find((i) => i.id === this.themeID)?.meta_content ?? '';
+
 		switch (this.themeID) {
-			case 1: // CHIMPION
+			case 1: // CHIMP
 				this.maskIconColor = '#5bbad5';
 				this.tileColor = '#2d89ef';
 				this.themeColor = '#FFFFFF';

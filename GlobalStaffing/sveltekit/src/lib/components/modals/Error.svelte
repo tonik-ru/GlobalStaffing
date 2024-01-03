@@ -9,7 +9,7 @@
 	export let text = '';
 	export let data: any = [];
 	export let width = 600;
-	export let kind = 'error';
+	export let kind: 'crystal' | 'full' | 'page' | 'message' | 'warning' | 'form' | 'noaction' | 'success' | 'error' | 'iframe' | '' = 'error';
 
 	let systemError = false;
 	let bigError = false;

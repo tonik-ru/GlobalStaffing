@@ -15,13 +15,14 @@ export const resolveDomain = async () => {
 
 	const tID = get(themeID);
 	const themeSettings: Theme = new Theme(tID);
+
 	const _themeID = get(themeID);
 	const locationOrigin = typeof window === 'undefined' ? '' : window.location.origin;
-	const matchedDomain = _domains.find((i) => i.domain === locationOrigin) ?? { id: 2, name: '', domain: '', api: '' };
+	const matchedDomain = _domains.find((i) => i.domain === locationOrigin) ?? { id: 2, name: '', domain: '', api: '', meta_content: '' };
 	const _themeName = matchedDomain.name ?? '';
 	const _themeDomain = matchedDomain.domain ?? '';
 	const _themeAPI = matchedDomain.api ?? '';
-	// webName = themeSettings.themeName;
+	const metaContent = matchedDomain.meta_content ?? '';
 
 	themeData.update((value) => {
 		value.defaults.bgPanelsColor = themeSettings.bgPanelsColor;
@@ -30,6 +31,7 @@ export const resolveDomain = async () => {
 		value.domain.name = _themeName;
 		value.domain.id = _themeID;
 		value.domain.api = _themeAPI;
+		value.domain.meta.content = metaContent;
 		return value;
 	});
 	updateStatusBarColor();

@@ -39,7 +39,6 @@
 	import { afterNavigate } from '$app/navigation';
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 	import Portal from 'svelte-portal';
-	import topPageLoader from '$lib/components/loaders/topPageLoader';
 
 	export let id = '';
 	let randomN = Math.floor(Math.random() * 10000);

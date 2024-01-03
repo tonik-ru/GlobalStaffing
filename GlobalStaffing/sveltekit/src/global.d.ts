@@ -51,7 +51,7 @@ declare global {
 		[Key: string]: T;
 	}
 
-	type tDomains = { id: number; domain: string; name: string; api: string; cf: string }[];
+	type tDomains = { id: number; domain: string; name: string; api: string; cf: string; meta_content: string }[];
 
 	type tExchangeTypeKeys = keyof typeof eExchangeTypes;
 

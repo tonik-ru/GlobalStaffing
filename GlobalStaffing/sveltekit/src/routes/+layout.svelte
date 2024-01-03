@@ -135,10 +135,7 @@
 <svelte:head>
 	<title>{webName}</title>
 	<meta id="viewport" name="viewport" content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no" />
-	<meta
-		name="description"
-		content="Chimpion created the first ever online banking for the crypto community. Allowing you to safely and securely centralize all your crypto and bank accounts in one place."
-	/>
+	<meta name="description" content={$themeData.domain.meta.content} />
 	<meta name="appVersion" content="__AppVersion__" />
 	<!-- {#if isProduction}
 		<link rel="stylesheet" href="/bba-bundle-__AppVersionND__.css?v=__AppVersion__" />

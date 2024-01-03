@@ -5,10 +5,9 @@
 	export let open = false;
 	export let title = '';
 	export let text = '';
-	// export let data = [];
 	export let width = 900;
 	export let actionText = '';
-	export let kind = 'full';
+	export let kind: 'crystal' | 'full' | 'page' | 'message' | 'warning' | 'form' | 'noaction' | 'success' | 'error' | 'iframe' | '' = 'full';
 
 	const dispatch = createEventDispatcher();
 </script>

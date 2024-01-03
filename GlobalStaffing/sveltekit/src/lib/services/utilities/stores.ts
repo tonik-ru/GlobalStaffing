@@ -83,7 +83,6 @@ export const captchaKey = writable('');
 
 export const domains = writable<tDomains>([] as tDomains);
 export const themeID = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.theme);
-// 1 BBA, 2 GS, 4 CHIMPION, 5 WATTUM
 
 export const dictVersion = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.dictDt);
 export const accountLocale = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
@@ -205,6 +204,9 @@ interface themeDataDoamin {
 	name: string;
 	id: number;
 	api: string;
+	meta: {
+		content: string;
+	};
 }
 interface themeData {
 	statusBarColor: string;
@@ -225,7 +227,10 @@ export const themeData: Writable<themeData> = writable({
 		domain: '',
 		name: '',
 		id: 0,
-		api: ''
+		api: '',
+		meta: {
+			content: ''
+		}
 	}
 });
 
