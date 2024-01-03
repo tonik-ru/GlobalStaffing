@@ -101,7 +101,9 @@ Public Class BBTransactionProcessor
                                  Dim customerService = Biz.Services.ServiceFactory.GetCustomerService()
                                  Dim fromCust = Await customerService.GetById(T.CustomerID).ConfigureAwait(False)
                                  Dim toCust = Await customerService.GetById(toWallBb.CustomerID).ConfigureAwait(False)
-                                 ignoreToWallBb = ReservePoolMgr.IsWyrePool(fromCust.ReserveID) OrElse ReservePoolMgr.IsWyreReserveNeeded(toCust)
+                                 ignoreToWallBb = ReservePoolMgr.IsWyrePool(fromCust.ReserveID) OrElse
+                                    ReservePoolMgr.IsWyreReserveNeeded(toCust) OrElse
+                                    fromCust.ReserveID <> toCust.ReserveID
                              End If
 
                              If Not ignoreToWallBb Then
