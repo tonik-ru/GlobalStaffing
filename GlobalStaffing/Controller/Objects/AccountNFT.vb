@@ -83,6 +83,10 @@ Public Class AccountNFT
                 HashrateDividePower = 9
                 HashratePresentation = "G"
                 poolURL = $"https://ezil.me/personal_stats?wallet={harvestList(0).accessKey}&coin=etc&selectedPool=etc_zil&path=workers"
+            ElseIf nftType = Models.eNftContractType.Antpool Then
+                HashrateDividePower = 12
+                HashratePresentation = "T"
+                poolURL = $"https://www.antpool.com/observer?accessKey={harvestList(0).accountName}&coinType=KDA&observerUserId={harvestList(0).userID}"
             End If
         End If
 

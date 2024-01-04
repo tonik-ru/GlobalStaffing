@@ -3669,6 +3669,7 @@ begin
 				case 
 					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') like 'v1%' then 'Etchash'
 					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('l7') then 'Scrypt'
+					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('KA3') then 'Kadena'
 					else 'SHA-256'
 				end
 			FROM  @details.nodes('/ArrayOfNFTAsset/NFTAsset') AS a(assets)
@@ -3717,13 +3718,14 @@ if @customerID is null
 
 if @id <= 0
 begin
-	insert into [customerAppNft] (customerID,appID,createDate,nftID,ownership)
+	insert into [customerAppNft] (customerID,appID,createDate,nftID,ownership,preferredFeeAccountID)
 	select
 		@customerID,
 		@appID,
 		getdate(),
 		@nftID,
-		@ownership    
+		@ownership,
+		(select id from customerAccount where customerID = @customerID and typeID=1 and deleteDate is null)
 
 	select @id = SCOPE_IDENTITY()
 end
@@ -11039,6 +11041,7 @@ begin
 			case 
 				when @name like 'v1%' then 'Etchash'
 				when @name in ('l7') then 'Scrypt'
+				when @name in ('KA3') then 'Kadena'
 				else 'SHA-256'
 			end,
 			@errorID,
@@ -11086,7 +11089,7 @@ end
 select 'id' = @id, 'refreshTags' = @refreshTags
 GO
 
-ALTER   proc [dbo].[spGetReportNFTIncome2]
+ALTER proc [dbo].[spGetReportNFTIncome2]
 	@startDate datetime,
 	@endDate datetime,
 	@clientCustomerID int,
@@ -11148,7 +11151,11 @@ BEGIN
 		where nftID = @nftID 
 		and stamp = @dt 
 		and hashrate is not null
-		and ( (@algorithm = 'Scrypt' and @coinCode in ('LTC','DOGE')) or ((@algorithm = 'SHA-256' and @coinCode = 'BTC')) )
+		and ( 
+			(@algorithm = 'Scrypt' and @coinCode in ('LTC','DOGE')) 
+			or ((@algorithm = 'SHA-256' and @coinCode = 'BTC')) 
+			or ((@algorithm = 'Kadena' and @coinCode = 'KDA')) 
+			)
 
 		select @activeUnits = avg(activeMiners)
 		from nftMiningStats 
@@ -11271,13 +11278,13 @@ ALTER   proc [dbo].[spGetNFTHarvestData]
 as
 select n.id,n.harvestData
 from customerNft n 
-where n.harvestData is not null
+where n.harvestData is not null 
 
 select a.nftid, 
-	'coin' = case when a.algorithm = 'Scrypt' then 'LTC' else 'BTC' end 
+	'coin' = case when a.algorithm = 'Scrypt' then 'LTC' when a.algorithm = 'Kadena' then 'KDA' else 'BTC' end 
 from customerNft n inner join customerNftAsset a on n.id = a.nftID 
-where n.harvestData is not null
-group by  a.nftid, case when a.algorithm = 'Scrypt' then 'LTC' else 'BTC' end 
+where n.harvestData is not null 
+group by  a.nftid, case when a.algorithm = 'Scrypt' then 'LTC' when a.algorithm = 'Kadena' then 'KDA' else 'BTC' end 
 GO
 
 ALTER proc [dbo].[spGetAddresses]

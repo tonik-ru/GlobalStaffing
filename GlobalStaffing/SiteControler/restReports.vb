@@ -5,6 +5,7 @@ Imports System.Net.Http
 Imports System.ServiceModel.Configuration
 Imports System.Windows.Controls
 Imports System.Windows.Documents
+Imports GlobalStaffingCrypto.BlockchainAccess
 Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml
 Imports OfficeOpenXml.Table.PivotTable
@@ -223,6 +224,7 @@ Public Class restReports
             creteria.dataValues.Add(New LookupItem() With {.ID = "Scrypt", .Value = "Scrypt"})
             creteria.dataValues.Add(New LookupItem() With {.ID = "SHA-256", .Value = "SHA-256"})
             creteria.dataValues.Add(New LookupItem() With {.ID = "Etchash", .Value = "Etchash"})
+            creteria.dataValues.Add(New LookupItem() With {.ID = "Kadena", .Value = "Kadena"})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -238,6 +240,7 @@ Public Class restReports
             creteria.dataValues.Add(New LookupItem() With {.ID = "Scrypt", .Value = "Scrypt"})
             creteria.dataValues.Add(New LookupItem() With {.ID = "SHA-256", .Value = "SHA-256"})
             creteria.dataValues.Add(New LookupItem() With {.ID = "Etchash", .Value = "Etchash"})
+            creteria.dataValues.Add(New LookupItem() With {.ID = "Kadena", .Value = "Kadena"})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 

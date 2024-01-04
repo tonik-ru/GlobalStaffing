@@ -309,6 +309,8 @@ Public Class restNFT
             ElseIf req.nftType = Models.eNftContractType.eZil Then
                 miningCoins.Add(New MiningCoin With {.coinCode = "ETC", .network = "ETC"})
                 miningCoins.Add(New MiningCoin With {.coinCode = "ZIL", .network = "ZIL"})
+            ElseIf req.nftType = Models.eNftContractType.Antpool Then
+                miningCoins.Add(New MiningCoin With {.coinCode = "KDA", .network = "KDA"})
             End If
 
             Dim cs = Biz.Services.ServiceFactory.GetCustomerService()

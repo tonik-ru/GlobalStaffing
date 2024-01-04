@@ -21,6 +21,7 @@
     Public Enum eNftContractType
         viaBTC = 1
         eZil = 2
+        Antpool = 3
     End Enum
 
 End Namespace
