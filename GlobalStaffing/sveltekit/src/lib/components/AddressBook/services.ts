@@ -5,6 +5,7 @@ import { UpdateStore, storeUpdate } from '$lib/services/utilities/stores';
 import { ModalCreate } from '../modals/modalHandler';
 import { eDestinationTypes } from '$lib/services/misc/types';
 import { NewRecipient } from '$lib/components/Payments/services';
+import { eStatus } from '$lib/services/misc/types';
 
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
@@ -17,6 +18,25 @@ export const profilesGet = async () => {
 		profile = res.profiles;
 	}
 	return profile;
+};
+
+export const profileRemove = async (profile: any) => {
+	const response = await fetch.POSTJSON('saveProfile', { data: { ...profile, status: eStatus.Deleted, type: 1 } }); //harcoded type:1 until server code is fixed because it's brining type 0
+	let res = undefined;
+	if (response.ok) {
+		res = await response.json();
+	}
+	return res;
+};
+
+export const profileArchive = async (profile: iProfileViewFull) => {
+	profile.active = !profile.active; // allows toggle
+	const response = await fetch.POSTJSON('saveProfile', { data: { ...profile, status: eStatus.Updated } }); //harcoded type:1 until server code is fixed because it's brining type 0
+	let res = undefined;
+	if (response.ok) {
+		res = await response.json();
+	}
+	return res;
 };
 
 export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: false } as fetchOptions) => {
@@ -421,5 +441,4 @@ export class AddressBook {
 	saveProfile = async (profile: iProfileViewFull) => {
 		profileSave({ profile: profile, editProfile: true });
 	};
-	removeProfile = async (profile: iProfileViewFull) => {};
 }

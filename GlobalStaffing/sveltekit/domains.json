@@ -1,18 +1,18 @@
 [
 	{
 		"id": 2,
-		"domain": "https://stage.ezblockchainapp.com",
-		"name": "Stage BBA",
-		"api": "https://api.ezblockchainapp.com",
-		"cf": "ezblockchainapp",
-		"meta_content": "Demo meta content text..."
-	},
-	{
-		"id": 2,
 		"domain": "http://localhost:5555",
 		"name": "DEV EZB",
 		"api": "https://www.globaltest.com",
 		"cf": "local",
+		"meta_content": "Demo meta content text..."
+	},
+	{
+		"id": 2,
+		"domain": "https://stage.ezblockchainapp.com",
+		"name": "Stage BBA",
+		"api": "https://api.ezblockchainapp.com",
+		"cf": "ezblockchainapp",
 		"meta_content": "Demo meta content text..."
 	},
 	{

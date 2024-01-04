@@ -80,10 +80,6 @@ enum eLoginStatus {
 	needKYC = 42
 }
 
-enum eNftContractType {
-	WattumMiningMachine = 1
-}
-
 enum eNFTHarvestDataType {
 	None = 0,
 	viaBTC = 1

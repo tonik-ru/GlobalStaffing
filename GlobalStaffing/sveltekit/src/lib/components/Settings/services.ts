@@ -12,10 +12,12 @@ import { makeCredential, makeCredentialOptions, createBiometric, assertionOption
 import { goto } from '$app/navigation';
 import { getCredentials } from '$lib/components/Login/services';
 import { eStatus } from '$lib/services/misc/types';
+import Storage from '$lib/services/utilities/storage';
 
 const updateStore = new UpdateStore();
 const modal = new ModalCreate();
 const recurringModals = new RecurringModals();
+const storage = new Storage();
 
 class SettingsMethods {
 	states = {
@@ -613,13 +615,19 @@ export class UserSettings {
 	getCredentials = async () => {
 		const credentials = (await getCredentials()) as tGetCredentials[];
 		storeUpdate(AccessInterface, { passkey: credentials } as AccessMethods);
+		return credentials;
 	};
 
 	removeCredential = async (id) => {
 		const response = await fetch.POSTJSON('updateCredentials', { id: id, name: '' });
 		if (response.ok) {
 			const res = await response.json();
-			await this.getCredentials();
+			const credentials = await this.getCredentials();
+			if (!credentials || credentials?.length === 0) {
+				const _accountInformation = get(accountInformation);
+				storage.remove(`pk_used-${_accountInformation.uid}`);
+				storage.deleteCookie(`pk_used-${_accountInformation.uid}`);
+			}
 		}
 	};
 

@@ -104,20 +104,6 @@ export const BalanceCollection = writable([]);
 
 export const ForwardToGroupName = writable('');
 
-// export const updateAccounts = {
-// 	objects: (key = '', object: any) => {
-// 		AccountsInterface.update((value) => {
-// 			if (key) {
-// 				value.objects[key] = object;
-// 			} else {
-// 				value.objects = object;
-// 			}
-// 			// console.log(value)
-// 			return value;
-// 		});
-// 	}
-// };
-
 interface getAccountsOptions {
 	forceRerender: boolean;
 	loader: boolean;

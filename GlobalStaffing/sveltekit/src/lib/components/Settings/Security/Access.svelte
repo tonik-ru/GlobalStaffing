@@ -8,8 +8,13 @@
 	import { ContentLoader } from '$lib/services/loaders';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { checkBiometrics, newBiometrics } from '../services';
+	import Storage from '$lib/services/utilities/storage';
+	import { accountInformation } from '$lib/services/utilities/stores';
+	import { setBiometricsCookie } from '$lib/components/Login/services';
 
 	let coreSettings = new UserSettings();
+
+	let storage = new Storage();
 
 	let ui_pinExists = $SettingsInterface.data?.loggedUser?.pinExists;
 	let ui_emailCodeExists = $SettingsInterface.data?.loggedUser?.emailSecretCodeExists;
@@ -47,6 +52,7 @@
 	const handleNewBiometric = async () => {
 		const bio = await newBiometrics();
 		if (bio && bio.status === 'ok') {
+			await setBiometricsCookie($accountInformation);
 			await coreSettings.getCredentials();
 		}
 	};

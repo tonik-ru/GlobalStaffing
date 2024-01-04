@@ -260,7 +260,9 @@ export enum eLoginStates {
 }
 
 export enum eNftContractType {
-	WattumMiningMachine = 1
+	viaBTC = 1,
+	eZil = 2,
+	Antpool = 3
 }
 
 export enum eNFTHarvestDataType {

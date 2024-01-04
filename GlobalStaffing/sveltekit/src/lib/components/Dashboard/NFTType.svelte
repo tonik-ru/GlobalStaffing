@@ -13,6 +13,13 @@
 			</div>
 			<span class="nowrap fs80">ASIC Miner</span>
 		</span>
+	{:else}
+		<span class="d-flex ai-c justify-items-center gap-2">
+			<div class="nft d-flex ai-c jc-c">
+				<SvgIcon icon="server" size={16} />
+			</div>
+			<span class="nowrap fs80">ASIC Miner</span>
+		</span>
 	{/if}
 </span>
 

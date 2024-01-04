@@ -7,6 +7,7 @@
 	import { getCredentials } from '../Login/services';
 	import { newBiometrics, checkBiometrics } from '../Settings/services';
 	import { accountInformation } from '$lib/services/utilities/stores';
+	import { setBiometricsCookie } from '../Login/services';
 
 	import ModularPasskey from '../Login/components/Modular-Passkey.svelte';
 
@@ -123,8 +124,7 @@
 		createPasskeyModal = true;
 		const passkey = await newBiometrics();
 		if (passkey && passkey.status === 'ok') {
-			storage.setCookie(`pk_used-${$accountInformation.uid}`, '1', 60 * 60 * 24 * 365);
-			storage.set(`pk_used-${$accountInformation.uid}`, '1');
+			await setBiometricsCookie($accountInformation);
 			createPasskeyModal = false;
 			await sendPasskey();
 		}

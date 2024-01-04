@@ -16,7 +16,7 @@
 
 	let isMounted = false;
 	let sessionExpired = false;
-	// let biometrics = false;
+	let bioPassword = false;
 
 	onMount(async () => {
 		/* HANDLE SESSION EXPIRED */
@@ -26,9 +26,16 @@
 			removeURLQuery('sessionexpired');
 		}
 
-		// if (storage.getCookie(`pk_used-${$accountInformation.uid}`) || storage.get(`pk_used-${$accountInformation.uid}`)) {
-		// 	biometrics = true;
-		// }
+		const pk_cookies = storage.getCookiesByNamePrefix('pk_used');
+		const pk_localstorage = storage.getLocalStorageItemsByKeyPrefix('pk_used');
+		if ((pk_cookies && pk_cookies.length > 0) || (pk_localstorage && pk_localstorage.length > 0)) {
+			bioPassword = true;
+		}
+
+		if (storage.getCookie('lun') || storage.get('lun')) {
+			core.user = storage.getCookie('lun') || storage.get('lun');
+		}
+
 		isMounted = true;
 	});
 
@@ -51,40 +58,51 @@
 			<!-- NORMAL LOGIN SCREEN -->
 			{#if !$accountInformation.isLoggedIn}
 				<div class="w100">
-					<Input
-						required="silent"
-						rejectPattern={Regex.Email()}
-						on:rejectPattern={() => core.loginUserNameIsEmailError()}
-						placeholder="Username"
-						componentClass="bbl0 bbr0"
-						bind:value={core.user}
-						size="xl"
-						autoFocus
-					/>
-
 					<div class="login_passFieldW p-r d-flex flex-row">
 						<Input
-							required="ignorePattern"
-							hideErrorMessage
-							type="password"
-							placeholder="Password"
-							componentClass="btl0 btr0 bbr0"
-							bind:value={core.pass}
+							required="silent"
+							rejectPattern={Regex.Email()}
+							on:rejectPattern={() => core.loginUserNameIsEmailError()}
+							placeholder="Username"
+							componentClass="bbl0 bbr0 {bioPassword ? 'btr0' : ''}"
+							bind:value={core.user}
 							size="xl"
-							on:enterKey={() => (core.pass ? core.userLogin() : undefined)}
+							autoFocus
 						/>
-
-						<Button
-							icon="biometric"
-							className="btl0 btr0 bbl0 btn-w1"
-							tip="Use Passkeys to log into your account"
-							kind="white"
-							size="xl"
-							onClick={() => core.sendPasskey(core.user)}
-							disabled={!core.user}
-							iconSize={20}
-						/>
+						{#if bioPassword}
+							<span
+								class="bg-input c-p d-flex ai-c jc-c p-3 b-r btl0 bbl0 bbr0 opacity-1"
+								data-tip="Use Passkeys to log into your account"
+								style="opacity:1 !important;"
+								on:click={() => core.sendPasskey(core.user)}
+								class:disabled={!core.user}
+							>
+								<SvgIcon icon="biometric" className="text-default" />
+							</span>
+							<!-- <Button
+								icon="biometric"
+								className="btl0 bbl0 bbr0 btn-w1"
+								tip="Use Passkeys to log into your account"
+								kind="white"
+								size="xl"
+								onClick={() => core.sendPasskey(core.user)}
+								disabled={!core.user}
+								iconSize={20}
+							/> -->
+						{/if}
 					</div>
+
+					<Input
+						required="ignorePattern"
+						hideErrorMessage
+						type="password"
+						placeholder="Password"
+						componentClass="btl0 btr0"
+						bind:value={core.pass}
+						size="xl"
+						on:enterKey={() => (core.pass ? core.userLogin() : undefined)}
+					/>
+
 					<p class="loginNote">Never share your login credentials with anyone else.</p>
 					<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" on:submit={() => core.userLogin()} />
 				</div>

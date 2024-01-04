@@ -9,6 +9,7 @@
 	import { device } from '$lib/services/utilities/general';
 	import Destination from '$lib/components/Payments/Components/Destination.svelte';
 	import EditDestination from '$lib/components/Payments/Components/EditDestination.svelte';
+	import { profileArchive, profileRemove } from './services';
 
 	const addressBook = new AddressBook();
 
@@ -153,7 +154,8 @@
 														bind:profile
 														selectedProfileID={profile.id}
 														editProfileFunction={() => addressBook.editProfile(profile.id, recipient, false)}
-														removeProfileFunction={() => addressBook.removeProfile(profile)}
+														removeProfileFunction={() => profileRemove(profile)}
+														archiveProfileFunction={() => profileArchive(profile)}
 													/>
 												{/each}
 											</Row>

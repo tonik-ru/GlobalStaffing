@@ -1,4 +1,6 @@
 ﻿Public Class ProfileView1
+    Public Property active As Boolean
+
     Public Property id As Integer
     Public Property name As String
     Public Property description As String
@@ -20,6 +22,7 @@
     End Sub
 
     Public Sub New(R As DataRow)
+        active = GlobalStaffing.Common.ConvertBoolean(R("active"))
         id = GlobalStaffing.Common.ConvertInteger(R("id"))
         name = GlobalStaffing.Common.ConvertString(R("name"))
         description = R("description").ToString

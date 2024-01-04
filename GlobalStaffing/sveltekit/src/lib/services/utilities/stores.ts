@@ -47,9 +47,6 @@ class SessionSettingsInitial implements iSessionSettingsResult {
 }
 export const sessionSettings = writable<iSessionSettingsResult>(new SessionSettingsInitial());
 export const accountInformation = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
-	// if ($sessionSettings == undefined) {
-	// 	return undefined;
-	// }
 	const newObj = {
 		uid: $sessionSettings.uid,
 		cid: $sessionSettings.cid,

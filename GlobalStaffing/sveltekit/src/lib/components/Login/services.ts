@@ -701,8 +701,7 @@ export class Login {
 			if (this.passObj['biometric'] && (response.status === eLoginStatus.Success || response.status === eLoginStatus.chooseCustomer || response.status === eLoginStatus.needKYC)) {
 				await getSessionSettings();
 				_account = get(accountInformation);
-				storage.setCookie(`pk_used-${_account.uid}`, '1', 60 * 60 * 24 * 365);
-				storage.set(`pk_used-${_account.uid}`, '1');
+				await setBiometricsCookie(_account, this.user);
 			}
 
 			LoginInterface.update((value) => (value = _LoginInterface));
@@ -745,8 +744,7 @@ export class Login {
 							await this.sendPasskey();
 						} else {
 							loginStateSwitch(eLoginStates.Enter2fa);
-							storage.remove(`pk_used-${_account.uid}`);
-							storage.deleteCookie(`pk_used-${_account.uid}`);
+							await deleteBiometricsCookie(_account);
 						}
 					} else {
 						loginStateSwitch(eLoginStates.Enter2fa);
@@ -787,6 +785,11 @@ export class Login {
 
 			// LOGIN SUCCESSFUL
 			if (_LoginInterface.objects.loginObj.status === eLoginStatus.Success) {
+				if (this.user) {
+					storage.setCookie('lun', this.user, 60 * 60 * 24 * 365);
+					storage.set('lun', this.user);
+				}
+
 				if (window.location.pathname.toLowerCase().startsWith('/login')) {
 					await handleInit(); // runs get sessionsettings
 				}
@@ -840,9 +843,15 @@ export class Login {
 
 			LoginInterface.update((value) => (value = _LoginInterface));
 		} else {
-			delete this.passObj['biometric'];
-			topPageLoader({ open: false });
+			// ERROR HANDLERS
+
 			const err = (_LoginInterface.objects.error = await res.json());
+
+			delete this.passObj['biometric'];
+
+			topPageLoader({ open: false });
+
+			// INFO HANDLER - NOT AN ERROR! USED FOR PASSWORD RESET
 			if (err && err.errors && Array.isArray(err.errors) && err.errors[0] && err.errors[0].ID === 'info') {
 				// handle password reset code sent to user // else show error normally
 				if (_LoginInterface.state === eLoginStates.Reset) {
@@ -853,18 +862,23 @@ export class Login {
 					modal.create();
 				}
 			}
+
+			// BAD CAPTCHA ERROR HANDLER
 			if (err?.errors && err.errors[0]?.Value3 == 'badCaptcha') {
 				const captcha = await runCaptcha();
 				this.passObj['captcha'] = captcha;
 			} else if (err?.errors && err.errors[0]?.Value3 == 'InvitationExpired') {
+				// INVITATION EXPIRATION ERROR HANDLER
 				this.passObj['inviteData'] = undefined;
 				goto(`/login`);
 			} else if (err?.errors && err.errors[0]?.Value3 == 'enter2fa') {
+				// BAD 2FA ERROR HANDLER
 				if (_LoginInterface.state !== eLoginStates.Create2fa) {
 					loginScreen('login');
 					loginStateSwitch(eLoginStates.Enter2fa);
 				}
 			} else if (Array.isArray(err) && err[0]?.ID == 'abort') {
+				// ABORT LOGIN PROCESS, BACK TO LOGIN SCREEN
 				userLogoff({ auto: false, refresh: false, force: false });
 				loginScreen('login');
 				loginStateSwitch(eLoginStates.Login);
@@ -902,8 +916,7 @@ export class Login {
 
 		if (passkey && passkey.status === 'ok') {
 			storeUpdate(LoginInterface, { state: eLoginStates.PasskeyCreateSuccessful } as LoginMethods, { replace: false });
-			storage.setCookie(`pk_used-${_accountInformation.uid}`, '1', 60 * 60 * 24 * 365);
-			storage.set(`pk_used-${_accountInformation.uid}`, '1');
+			await setBiometricsCookie(_accountInformation, this.user);
 
 			await loginScreen('login');
 			loginStateSwitch(eLoginStates.PasskeyCreateSuccessful);
@@ -1067,8 +1080,7 @@ export class Login {
 
 	passkeysNotAvailable = async () => {
 		const _accountInformation = get(accountInformation);
-		storage.deleteCookie(`pk_used-${_accountInformation.uid}`);
-		storage.remove(`pk_used-${_accountInformation.uid}`);
+		await deleteBiometricsCookie(_accountInformation);
 		loginStateSwitch(eLoginStates.Enter2fa);
 	};
 
@@ -1085,8 +1097,7 @@ export class Login {
 		const checkCredentials = await checkBiometrics(true);
 		const _accountInformation = get(accountInformation);
 		if (checkCredentials && checkCredentials.status === 'ok') {
-			storage.setCookie(`pk_used-${_accountInformation.uid}`, '1', 60 * 60 * 24 * 365);
-			storage.set(`pk_used-${_accountInformation.uid}`, '1');
+			await setBiometricsCookie(_accountInformation);
 			loginStateSwitch(eLoginStates.PasskeyCreateSuccessful);
 		}
 	};
@@ -1438,6 +1449,27 @@ export class KYC {
 		KYCInterface.update((value) => (value = _KYCInterface));
 	};
 }
+
+export const setBiometricsCookie = async (account?: Partial<iSessionSettingsResult>, userName?: string) => {
+	if (!account) {
+		account = get(accountInformation);
+	}
+	if (userName) {
+		storage.setCookie('lun', userName, 60 * 60 * 24 * 365);
+		storage.set('lun', userName);
+	}
+
+	storage.setCookie(`pk_used-${account.uid}`, '1', 60 * 60 * 24 * 365);
+	storage.set(`pk_used-${account.uid}`, '1');
+};
+
+export const deleteBiometricsCookie = async (account?: Partial<iSessionSettingsResult>, userName?: string) => {
+	if (!account) {
+		account = get(accountInformation);
+	}
+	storage.remove(`pk_used-${account.uid}`);
+	storage.deleteCookie(`pk_used-${account.uid}`);
+};
 
 /*
 Public Enum eLoginStatus As Integer

@@ -702,6 +702,7 @@
     <Content Include="src\assets\content\icons\app\transfer-icon.svg" />
     <Content Include="src\assets\content\icons\app\trends.svg" />
     <Content Include="src\assets\content\icons\app\wallet2.svg" />
+    <Content Include="src\assets\content\icons\archive.svg" />
     <Content Include="src\assets\content\icons\arrow-down.svg" />
     <Content Include="src\assets\content\icons\arrow-full-left.svg" />
     <Content Include="src\assets\content\icons\arrow-left.svg" />

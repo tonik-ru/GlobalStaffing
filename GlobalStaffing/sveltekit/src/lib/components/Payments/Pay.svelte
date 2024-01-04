@@ -17,8 +17,9 @@
 	import EditDestination from './Components/EditDestination.svelte';
 	import SpritzConfig from './Components/SpritzConfig.svelte';
 	import SpritzAppDestination from './Components/SpritzAppDestination.svelte';
+	import type { Payments } from './services';
 
-	export let payments: any = [];
+	export let payments: Payments;
 	export let startingSourceID: number = 0;
 
 	const dispatch = createEventDispatcher();
@@ -227,7 +228,7 @@
 										on:select={() => payments.navigate(true)}
 									>
 										{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
-											{#if profile.type !== eDestinationTypes.Withdraw && profile.segment !== eProfileSegments.Bank}
+											{#if profile.active && profile.type !== eDestinationTypes.Withdraw && profile.segment !== eProfileSegments.Bank}
 												<Destination
 													selectable
 													bind:recipient={$PaymentsInterface.recipient.data.recipients[0]}
@@ -235,6 +236,7 @@
 													bind:selectedProfileID={$PaymentsInterface.profile.id}
 													editProfileFunction={() => payments.wizardEditProfile(profile.id)}
 													removeProfileFunction={() => payments.wizardRemoveProfile(profile)}
+													archiveProfileFunction={() => payments.wizardArchiveProfile(profile)}
 												/>
 											{/if}
 										{/each}

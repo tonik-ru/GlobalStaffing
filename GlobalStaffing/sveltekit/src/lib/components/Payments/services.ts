@@ -16,6 +16,7 @@ import { InvoicesInterface, Invoices } from '$lib/components/Invoices/services';
 import { page } from '$app/stores';
 import { createWyreUser, profileSave } from '$lib/components/AddressBook/services';
 import { deleteApp } from '$lib/components/Accounts/services';
+import { profileArchive, profileRemove } from '$lib/components/AddressBook/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -452,7 +453,7 @@ export class Payments {
 			_PaymentsInterface = get(PaymentsInterface);
 			savePaymentsInterfaceStore = true;
 		}
-		debugger;
+
 		if (
 			!_PaymentsInterface.ui.ignoreRecipient &&
 			(_PaymentsInterface.ui.editProfile || _PaymentsInterface.ui.newProfile || _PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient || _PaymentsInterface.ui.editRecipientBank)
@@ -2307,14 +2308,24 @@ export class Payments {
 		}
 	};
 
-	profileRemove = async (profile: any) => {
-		const response = await fetch.POSTJSON('saveProfile', { data: { ...profile, status: 4, type: 1 } }); //harcoded type:1 until server code is fixed because it's brining type 0
-		let res = undefined;
-		if (response.ok) {
-			res = await response.json();
-		}
-		return res;
-	};
+	// profileRemove = async (profile: any) => {
+	// 	const response = await fetch.POSTJSON('saveProfile', { data: { ...profile, status: 4, type: 1 } }); //harcoded type:1 until server code is fixed because it's brining type 0
+	// 	let res = undefined;
+	// 	if (response.ok) {
+	// 		res = await response.json();
+	// 	}
+	// 	return res;
+	// };
+
+	// profileArchive = async (profile: iProfileViewFull) => {
+	// 	profile.active = false;
+	// 	const response = await fetch.POSTJSON('saveProfile', { data: { ...profile, status: eStatus.Updated } }); //harcoded type:1 until server code is fixed because it's brining type 0
+	// 	let res = undefined;
+	// 	if (response.ok) {
+	// 		res = await response.json();
+	// 	}
+	// 	return res;
+	// };
 
 	// eslint-disable-next-line @typescript-eslint/no-empty-function
 	wizardRemoveBank = async () => {};
@@ -2494,7 +2505,32 @@ export class Payments {
 			recurringModals.confirmAction({ title: 'Destination Removal', text: 'Are you sure you want to remove this destination?', OnSubmitRun: () => this.wizardRemoveProfile(profile, true) });
 			return;
 		}
-		await this.profileRemove(profile);
+		// await this.profileRemove(profile);
+		await profileRemove(profile);
+		const _PaymentsInterface = get(PaymentsInterface);
+		const recipient = await this.recipientGet(_PaymentsInterface.recipient.id);
+		let profiles: Array<iProfileViewFull> = [];
+		if (recipient && recipient.recipients && recipient.recipients[0] && Array.isArray(recipient.recipients[0].profiles)) {
+			profiles = recipient.recipients[0].profiles;
+		}
+		if (!profiles.length) {
+			multiUpdateStore.store = PaymentsInterface;
+			multiUpdateStore.set = [
+				{ object: 'ui.newProfile', value: true },
+				{ object: 'ui.selectDestination', value: false }
+			];
+			multiUpdateStore.update();
+			this.resetNewProfile();
+		}
+	};
+
+	wizardArchiveProfile = async (profile: any, confirmed = false) => {
+		if (!confirmed) {
+			recurringModals.confirmAction({ title: 'Destination Archive', text: 'Are you sure you want to archive this destination?', OnSubmitRun: () => this.wizardArchiveProfile(profile, true) });
+			return;
+		}
+		// await this.profileArchive(profile);
+		await profileArchive(profile);
 		const _PaymentsInterface = get(PaymentsInterface);
 		const recipient = await this.recipientGet(_PaymentsInterface.recipient.id);
 		let profiles: Array<iProfileViewFull> = [];

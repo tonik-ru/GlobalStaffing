@@ -21,6 +21,18 @@ export default class Storage {
 		localStorage.removeItem(key);
 	}
 
+	getLocalStorageItemsByKeyPrefix(prefix) {
+		const items: any[] = [];
+		for (let i = 0; i < localStorage.length; i++) {
+			const key: string = localStorage.key(i) as string;
+			if (key && key.startsWith(prefix)) {
+				const value = localStorage.getItem(key);
+				items.push({ key: key, value: value });
+			}
+		}
+		return items;
+	}
+
 	setCookie(name: string, value: string | boolean, expireSECONDS = 60) {
 		const date = new Date();
 		// Set it expire // default 1 day
@@ -67,5 +79,14 @@ export default class Storage {
 		} else {
 			localStorage.removeItem(name);
 		}
+	}
+
+	getCookiesByNamePrefix(prefix: string) {
+		const cookies = document.cookie.split(';');
+		const filteredCookies = cookies.filter((cookie) => cookie.trim().startsWith(prefix));
+		return filteredCookies.map((cookie) => {
+			const parts = cookie.split('=');
+			return { name: parts[0].trim(), value: parts[1] ? parts[1].trim() : '' };
+		});
 	}
 }
