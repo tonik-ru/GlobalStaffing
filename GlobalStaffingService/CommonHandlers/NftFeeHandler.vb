@@ -481,13 +481,21 @@ Public Class NftFeeHandler
                                         End If
                                         Dim avail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(fromAddressBB <> "", fromAddressBB, fromAddress), C).ConfigureAwait(False)) / CDec(Math.Pow(10, C.Decimals))
                                         If avail < fromTotalCoin Then
-                                            'not enough funds in the preferred wallet.  take funds from original source
-                                            coinCode = tranR("toCoinCode").ToString
-                                            network = tranR("network").ToString
-                                            fromAddress = tranR("toWallet").ToString
-                                            fromAddressBB = tranR("toWallet").ToString
+                                            'not enough funds in the preferred wallet.  take funds from original source if there is at leat $10
+                                            If tranR("forwardBalance") = 0 Then
+                                                Dim sourceCoin = Coins.FindCoin(Coins.FindCoin(tranR("toCoinCode").ToString, tranR("network").ToString).bbCoinCode, "BB")
+                                                Dim sourceAvail = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(tranR("toWallet").ToString, sourceCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, C.Decimals))
+                                                Dim sourceFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(sourceCoin.CoinCode, fiatCode, sourceAvail).ConfigureAwait(False)
 
-                                            fromTotalCoin = toTotalCoin
+                                                If sourceFiat > 10 Then
+                                                    coinCode = tranR("toCoinCode").ToString
+                                                    network = tranR("network").ToString
+                                                    fromAddress = tranR("toWallet").ToString
+                                                    fromAddressBB = tranR("toWallet").ToString
+
+                                                    fromTotalCoin = toTotalCoin
+                                                End If
+                                            End If
 
                                             notEnoughWarning = True
                                         Else

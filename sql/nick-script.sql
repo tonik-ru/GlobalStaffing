@@ -3191,8 +3191,11 @@ as
 		left join customerApp vApp on vApp.id = n.vendorAppID 
 		left join (select distinct customerid, bankID from vCustomerApp where isCredit=1) as cAppCredit on n.customerID = cAppCredit.customerID 
 
-	select nfts.nftID, t.createDate,  t.id, t.fromWallet,t.fromWalletBB,t.fromNetwork,t.fromCoinCode,t.toCoinCode,t.toWallet,t.toWalletBB,t.network,t.toGroupID     
-	from transactions t inner join @nfts nfts on t.id = nfts.lastDepositID 
+	select nfts.nftID, t.createDate,  t.id, t.fromWallet,t.fromWalletBB,t.fromNetwork,t.fromCoinCode,t.toCoinCode,t.toWallet,t.toWalletBB,t.network,t.toGroupID  
+		,'forwardBalance' = case when r.id > 0 then 1 else 0 end
+	from transactions t 
+		inner join @nfts nfts on t.id = nfts.lastDepositID 
+		left join customerTransferRule r on t.toGroupID = r.appGroupID and r.typeID=1
 
 	select s.nftID, s.stamp, 'dt'=convert(datetime,Convert(date, s.stamp )), 'hr' = datepart(HOUR,s.stamp), 'active'=activeMiners, 'total'=totalMiners, 'inactive' = s.inactiveWorkers, 'registredWorkers' = w.total, 'hashrate' = isnull(s.hashrate,-1), 'rejectrate' = isnull(s.rejectRate,0)
 	from nftMiningStats s inner join @nfts nfts on s.nftID = nfts.nftID 
@@ -10431,10 +10434,12 @@ begin
 	delete from customerAccountBalance where transactionID = @id
 	delete from reserveTransactions where parentTransactionID = @id
 	delete from consolidationTransaction where transactionid = @id
+	delete from transactionsApproval where transactionID = @id
 	delete from transactions where id = @id
 end
 else
 	RAISERROR (N'Transaction cannot be removed', 16, 1)
+
 GO
 
 create or alter proc [spGetSpreadBook]
