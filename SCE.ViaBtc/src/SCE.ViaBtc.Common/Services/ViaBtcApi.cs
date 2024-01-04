@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using System.Threading;
 using SCE.ViaBtc.Common.Interfaces;
 using SCE.ViaBtc.Common.Models;
@@ -162,16 +164,6 @@ namespace SCE.ViaBtc.Common.Services
                     if (getUserInfo.Data.id != newAcc.Data.Id) throw new ServiceException($"Can't change userID on website! Please repeat [CreateSubAccount] later with userId: [{newAcc.Data.Id}]");
                 }
 
-                //_logger?.LogTrace($"[ViaBtcService][CreateSubAccount] RequestEmailCode");
-                //var requestCode = viaBtc.RequestEmailCode().GetAwaiter().GetResult();
-                //CheckResponseError("RequestEmailCode", requestCode, user);
-
-                //// waiting for email
-                //Thread.Sleep(30 * 1000);
-                //_logger?.LogTrace($"[ViaBtcService][CreateSubAccount] GetEmailCode");
-                //var emailCode = emailService.GetEmailCode(user.EmailConfig, DateTime.Today, DateTime.Now, user.CheckEmailsFrom);
-                //if (!string.IsNullOrEmpty(emailCode))
-                //{
                 SetAllWithdrawAddresses(user, request);
 
                 try
@@ -189,12 +181,6 @@ namespace SCE.ViaBtc.Common.Services
                 {
                     throw new ServiceException($"BBA Error! JSON:{e.Message}");
                 }
-                //}
-                //else
-                //{
-                //    _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] email code not found");
-                //    throw new ServiceException("Email Code not found!");
-                //}
 
                 Thread.Sleep(30 * 1000);
                 _logger?.LogTrace($"[ViaBtcService][CreateSubAccount][CreateWatcher] UserId: {newAcc.Data.Id}");
@@ -239,7 +225,6 @@ namespace SCE.ViaBtc.Common.Services
         {
             var setting = LocalConfig.Instance.GetSettings();
             var viaBtc = new ViaBtcClient(user.ViaBtcTokenInfo.ViaBtcToken);
-            var emailService = new EmailService(_logger);
 
             var allAddresses = new List<WithdrawAddress>();
             if (request.WithdrawAddresses != null)
@@ -247,22 +232,17 @@ namespace SCE.ViaBtc.Common.Services
             else
                 allAddresses = new List<WithdrawAddress>() { new WithdrawAddress { Coin = "BTC", Address = request.Wallet, MinimalPaymentAmount = request.MinimalPaymentAmount } };
 
+            var emailService = new EmailService(_logger, user.EmailConfig);
+            var receivedFrom = emailService.GetLatEmailDate();
+            if (receivedFrom == DateTime.MinValue)
+                receivedFrom = DateTime.Today;
+
             foreach (var a in allAddresses)
             {
-                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] RequestEmailCode");
-                var requestCode = viaBtc.RequestEmailCode().GetAwaiter().GetResult();
-                CheckResponseError("RequestEmailCode", requestCode, user);
+                RequestEmailCode(user, viaBtc);
 
-                // waiting for email
-                Thread.Sleep(30 * 1000);
-                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] GetEmailCode");
-
-                var emailCode = emailService.GetEmailCode(user.EmailConfig, DateTime.Today, DateTime.Now, user.CheckEmailsFrom);
-                if (string.IsNullOrEmpty(emailCode))
-                {
-                    _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] email code not found");
-                    throw new ServiceException("Email Code not found!");
-                }
+                var emailCode = GetEmailCode(emailService, user, receivedFrom);
+                receivedFrom = emailService.LastMessageDate;
 
                 _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] Email Code Found");
                 _logger?.LogTrace($"[ViaBtcService][SetWithdrawAddress] {a.Coin} => {a.Address}");
@@ -282,6 +262,59 @@ namespace SCE.ViaBtc.Common.Services
 
                 if (allAddresses.IndexOf(a) < allAddresses.Count - 1)
                     Thread.Sleep(45 * 1000);
+            }
+            emailService.Disconnect();
+        }
+
+        private string GetEmailCode(EmailService emailService, ViaBtcUser user, DateTime receievedFrom)
+        {
+            var endTimeForLookingEmail = DateTime.Now + TimeSpan.FromMinutes(2); // interval for looking for email
+            string emailCode = null;
+            int attempt = 1;
+            Exception lastException = null;
+            while (string.IsNullOrEmpty(emailCode) && DateTime.Now < endTimeForLookingEmail)
+            {
+                try
+                {
+                    // waiting for email
+                    Thread.Sleep(10 * 1000);
+                    _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] GetEmailCode attempt #{attempt++}");
+                    emailCode = emailService.GetEmailCode(receievedFrom, DateTime.Today.AddDays(1), user.CheckEmailsFrom);
+                }
+                catch (Exception ex)
+                {
+                    lastException = ex;
+                    emailService = new EmailService(_logger, user.EmailConfig);
+                }
+            }
+
+            if (string.IsNullOrEmpty(emailCode))
+            {
+                if (lastException != null)
+                {
+                    ExceptionDispatchInfo di = ExceptionDispatchInfo.Capture(lastException);
+                    di.Throw();
+                }
+                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] email code not found");
+                throw new ServiceException("Email Code not found!");
+            }
+            return emailCode;
+        }
+
+        private DateTime _lastMailRequestTime = DateTime.MinValue;
+        private readonly TimeSpan _minMailRequestInterval = TimeSpan.FromSeconds(70);
+        private readonly object _mailRequestLocker = new object();
+        private void RequestEmailCode(ViaBtcUser user, ViaBtcClient viaBtc)
+        {
+            lock (_mailRequestLocker)
+            {
+                var lastReqInterval = DateTime.Now - _lastMailRequestTime;
+                if (lastReqInterval < _minMailRequestInterval)
+                    Thread.Sleep((int)(_minMailRequestInterval - lastReqInterval).TotalMilliseconds);
+                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] RequestEmailCode");
+                var requestCode = viaBtc.RequestEmailCode().GetAwaiter().GetResult();
+                _lastMailRequestTime = DateTime.Now;
+                CheckResponseError("RequestEmailCode", requestCode, user);
             }
         }
 

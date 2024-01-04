@@ -15,19 +15,46 @@ namespace SCE.ViaBtc.Common.Services
     class EmailService
     {
         private readonly ILogger _logger;
-        public EmailService(ILogger logger)
+        private readonly Imap4Client _imapClient;
+        private readonly EmailConfig _srv;
+        private const string inboxFolder = "INBOX";
+
+        public DateTime LastMessageDate { get; set; }
+
+        public EmailService(ILogger logger, EmailConfig srv)
         {
             _logger = logger;
+            _imapClient = GetImapClient(srv);
+            _srv = srv;
         }
 
-        public string GetEmailCode(EmailConfig srv, DateTime receivedFrom, DateTime receivedTo, string emailsFrom)
+        public DateTime GetLatEmailDate()
         {
-            var imapClient = GetImapClient(srv);
-            var inboxFolder = "INBOX";
-            var inbox = imapClient.SelectMailbox(inboxFolder);
-            var filter = $"FROM {emailsFrom}";
-            _logger?.LogTrace("Total messages in " + srv.Username + " is " + inbox.MessageCount);
+            try
+            {
+                var inbox = _imapClient.SelectMailbox(inboxFolder);
+                var msgCount = inbox.MessageCount;
+                if (msgCount == 0)
+                    return DateTime.MinValue;
+                var msgHeader = inbox.Fetch.HeaderObject(msgCount);
+                return ConvertFromDateString(msgHeader.DateString);
+            }
+            catch (Exception)
+            {
+                return DateTime.MinValue;
+            }
+        }
+
+        public void Disconnect()
+        {
+            _imapClient.Disconnect();
+        }
+
+        public string GetEmailCode(DateTime receivedFrom, DateTime receivedTo, string emailsFrom)
+        {
+            var inbox = _imapClient.SelectMailbox(inboxFolder);
             var msgCount = inbox.MessageCount;
+            _logger?.LogTrace("Total messages in " + _srv.Username + " is " + msgCount);
 
             for (int i = 1; i <= msgCount; i++)
             {
@@ -36,50 +63,61 @@ namespace SCE.ViaBtc.Common.Services
 
                 int msgIdx = msgCount + 1 - i;
                 var msgHeader = inbox.Fetch.HeaderObject(msgIdx);
-                var date = msgHeader.Date;
+                var date = ConvertFromDateString(msgHeader.DateString);
 
-                if (date.Month < receivedFrom.Month || (date.Month == receivedFrom.Month && date.Day < receivedFrom.Day))
+                if (date <= receivedFrom)
                 {
                     _logger?.LogTrace($"Date: {receivedFrom} reached. Other messages will be skipped");
                     break;
                 }
 
-                if (date.Month > receivedTo.Month || (date.Month == receivedTo.Month && date.Day > receivedTo.Day))
+                if (date > receivedTo)
                     continue;
 
-                if ((date.Month >= receivedFrom.Month || (date.Month == receivedFrom.Month && date.Day >= receivedFrom.Day))
-                    && (date.Month <= receivedTo.Month || (date.Month == receivedTo.Month && date.Day <= receivedTo.Day)))
+                string msgID = null;
+                if (date >= receivedFrom && date <= receivedTo)
                 {
-                    if (!CheckHeader(msgHeader, emailsFrom))
+                    if (!CheckHeader(msgHeader, emailsFrom, out msgID))
                         continue;
                 }
 
-                var msg = inbox.Fetch.MessageObject(msgIdx);
+                var msgc = inbox.SearchParse($"HEADER \"MESSAGE-ID\" \"{msgID}\"");
+                //var msg = inbox.Fetch.MessageObject(msgIdx);
 
-                return FindCode(srv, msg);
+                return FindCode(msgc.Count > 0 ? msgc[0] : null);
             }
 
             return null;
         }
 
-        private bool CheckHeader(Header msgHeader, string emailFrom)
+        private DateTime ConvertFromDateString(string dateString)
         {
+            return DateTime.ParseExact(dateString, "ddd, d MMM yyyy HH:mm:ss zzzz", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        private bool CheckHeader(Header msgHeader, string emailFrom, out string msgId)
+        {
+            msgId = null;
             var from = msgHeader.From.Email;
             if (from != emailFrom && string.Equals(msgHeader.Subject, "[ViaBTC] Email Verification"))
             {
                 return false;
             }
 
-            _logger?.LogTrace($"Found message from {msgHeader.Date}");
-            string msgId = msgHeader.MessageId;
+            _logger?.LogTrace($"Found message from {msgHeader.DateString}");
+            msgId = msgHeader.MessageId;
             return true;
         }
 
-        protected string FindCode(EmailConfig srv, Message msg)
+        protected string FindCode(Message msg)
         {
+            if (msg == null)
+                return null;
             var rgx = new System.Text.RegularExpressions.Regex(@"<p>.*?(\d{6}).*?<\/p>");
             var m = rgx.Match(msg.BodyHtml.Text);
-            return m.Success ? m.Groups[1].Value : null;
+            if (!m.Success) return null;
+            LastMessageDate = ConvertFromDateString(msg.DateString);
+            return m.Groups[1].Value;
         }
 
         private Imap4Client GetImapClient(EmailConfig srv)
