@@ -407,8 +407,9 @@ Namespace BlockchainAccess.Kadena
         End Function
 
         Public Function GetAddressVariants(address As String) As List(Of String) Implements IAddressVariants.GetAddressVariants
-            Dim ac = ParseAddressChain(address)
             Dim res = New List(Of String)
+            If address Is Nothing Then Return res
+            Dim ac = ParseAddressChain(address)
 
             For Each c In _client.RecognizedChains
                 res.Add($"{ac.Address}:{c}")
