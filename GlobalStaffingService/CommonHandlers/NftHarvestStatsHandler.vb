@@ -30,7 +30,7 @@ Public Class NftHarvestStatsHandler
             DS.Tables(1).TableName = "coin"
             DS.Relations.Add(New DataRelation("coins", DS.Tables("nft").Columns("id"), DS.Tables("coin").Columns("nftid")))
 
-            For Each rNFT As DataRow In DS.Tables("nft").Select("")
+            For Each rNFT As DataRow In DS.Tables("nft").Select("id=169")
                 Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
                 Dim harvestList As List(Of NFTHarvestData)
                 Using temp = New IO.StringReader(rNFT("harvestData").ToString)
@@ -412,10 +412,11 @@ Public Class NftHarvestStatsHandler
                 Dim workers = Await client.GetWorkers(coin, 100, pageNum)
 
                 'prepare worker details
+                multiplier = 1000000D 'megahash to hash
                 hfd.WorkerData.AddRange(workers.data.rows.Select(Function(x) New viaBTCWorkerDetailshort With {
                                                                      .name = x.worker,
-                                                                     .minHashrate = CLng(x.last10m),
-                                                                     .hourHashrate = CLng(x.last1h)}))
+                                                                     .minHashrate = CLng(CDec(x.last10m) * multiplier),
+                                                                     .hourHashrate = CLng(CDec(x.last1h) * multiplier)}))
                 If pageNum >= workers.data.totalPage Then Exit While
                 pageNum += 1
             End While
