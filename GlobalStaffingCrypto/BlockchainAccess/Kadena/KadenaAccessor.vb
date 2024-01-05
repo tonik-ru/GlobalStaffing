@@ -178,6 +178,8 @@ Namespace BlockchainAccess.Kadena
 
         Public Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
             Dim ac = ParseAddressChain(incomingAddress)
+            If String.IsNullOrEmpty(ac.Chain) Then Return BigInteger.Zero
+
             Dim res = Await _cqs.GetAccountDetailsAsync(ac.Chain, "coin", New AccountIdentifier(ac.Address), True).ConfigureAwait(False)
             Return New BigInteger(If(res.Balance, 0) * CDec(Math.Pow(10, _nativeCoin.Decimals)))
         End Function
