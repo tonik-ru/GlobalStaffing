@@ -11,6 +11,7 @@
     Public Property poolURL As String
 
     Public Property workers As New List(Of worker)
+    Public Property assetsCount As Integer
 
     Public Class worker
         Public Property minHashrate As Decimal

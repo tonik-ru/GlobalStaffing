@@ -3,6 +3,7 @@ Imports System.Globalization
 Imports System.Net.Http
 Imports System.Xml
 Imports System.Xml.Serialization
+Imports GlobalStaffingCrypto.ExchangeService
 
 Public Class restNFT
     Public Shared Function SaveNFT(req As SaveNFTInput) As SaveNFTResult
@@ -886,6 +887,7 @@ Public Class restNFT
             output.LatestActiveMiners = DS.Tables("Stats").Rows(0)("activeMiners")
             output.LatestHashrate = DS.Tables("Stats").Rows(0)("hashrate")
             output.LatestTimestamp = DS.Tables("Stats").Rows(0)("stamp")
+            output.assetsCount = NFT.assetsCount
             'If DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString <> "" Then
             '    inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
             'End If
