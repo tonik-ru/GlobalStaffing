@@ -176,9 +176,12 @@ Namespace BlockchainAccess.Kadena
             Return Task.FromResult(New TransferEvent(_nativeCoin, $"{cmdModel.Hash}:{acFrom.Chain}") With {.RawTx = cmdModel.JsonEncodedForLocal, .Amount = amount, .From = fromAddress, .[To] = toAddress})
         End Function
 
-        Public Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
+        Public Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
+            Return _timeConstraint.Perform(Function() GetBalanceAsyncImp(incomingAddress, coin, blockNumber))
+        End Function
+
+        Private Async Function GetBalanceAsyncImp(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
             Dim ac = ParseAddressChain(incomingAddress)
-            If String.IsNullOrEmpty(ac.Chain) Then Return BigInteger.Zero
 
             Dim res = Await _cqs.GetAccountDetailsAsync(ac.Chain, "coin", New AccountIdentifier(ac.Address), True).ConfigureAwait(False)
             Return New BigInteger(If(res.Balance, 0) * CDec(Math.Pow(10, _nativeCoin.Decimals)))
@@ -400,7 +403,7 @@ Namespace BlockchainAccess.Kadena
 
         Public Function ParseAddressChain(address As String) As AddressChain
             Dim p1 = address.LastIndexOf(":"c)
-            If p1 < address.Length - 4 Then Return New AddressChain With {.Address = address}
+            If p1 < address.Length - 4 Then Return New AddressChain With {.Address = address, .Chain = _chain}
             Return New AddressChain With {.Address = address.Substring(0, p1), .Chain = address.Substring(p1 + 1)}
         End Function
 
