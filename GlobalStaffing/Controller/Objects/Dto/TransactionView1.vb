@@ -75,7 +75,7 @@
     End Sub
 
     Public Shared InfoErrors As String() = {"waiting", "in-progress", "cancelled by"}
-    Public Shared WarnErrors As String() = {"not enough", "Preparing reserves", "Gas Price is", "Transfer amount exceeds"}
+    Public Shared WarnErrors As String() = {"not enough", "Preparing reserves", "Gas Price is", "Transfer amount exceeds", "may take up"}
 
 
     Public Sub New(ActiveCustomer As Customer, R As DataRow, reqAcc As Account)
@@ -124,12 +124,12 @@
             reserveCount = Common.ConvertInteger(R("reserveCount"))
         End If
         cancelBy = Common.ConvertInteger(R("cancelBy"))
-        If Common.ConvertDate(R("lastErrorDate")) > Common.ConvertDate(R("confirmDate")) Then
+        If Common.ConvertDate(R("lastErrorDate")) > Common.ConvertDate(R("confirmDate")) AndAlso confirmStatus <> eTransactionStatus.Complete AndAlso confirmStatus <> eTransactionStatus.Cancelled Then
             lastError = Left(R("lastError").ToString, 200)
 
             If InfoErrors.FirstOrDefault(Function(x) InStr(lastError, x, CompareMethod.Text) > 0) IsNot Nothing Then
                 lastErrorSeverity = 1
-            ElseIf warnErrors.FirstOrDefault(Function(x) InStr(lastError, x, CompareMethod.Text) > 0) IsNot Nothing Then
+            ElseIf WarnErrors.FirstOrDefault(Function(x) InStr(lastError, x, CompareMethod.Text) > 0) IsNot Nothing Then
                 lastErrorSeverity = 2
             Else
                 lastErrorSeverity = 3

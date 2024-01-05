@@ -3106,11 +3106,11 @@ as
 		'totalCoin'=sum(d.amountCoin), 'totalFiat'=sum(d.amountFiat),
 		'lastServiceBillDate' = isnull(
 								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = tc.customerID where f.nftID =i.tokenId and f.feeTypeID=1), --new way
-								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes like 'service%' and customerid = tC.customerID) --old way
+								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes like 'service% ' + cast(i.tokenId as varchar(100)) and customerid = tC.customerID) --old way
 								),
 		'lastVendorBillDate' =  isnull(
 								(select max(f.createDate) from nftIncomeDistributionFees f inner join transactions t on f.feeTransactionID = t.id and t.confirmStatus != 3 and t.customerID = tc.customerID where f.nftID =i.tokenId and f.feeTypeID=2), --new way
-								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes like 'hosting%' and customerid = tC.customerID) --old way
+								(select max(createDate) from transactions where type = 6 and confirmStatus != 3 and notes like 'hosting% ' + cast(i.tokenId as varchar(100)) and customerid = tC.customerID) --old way
 								),
 		'lastDepositID' = max(tc.ID),
 		'extServiceFeeID' = case when max(tc.ID) > max(tService.id) then null else max(tService.id) end,
@@ -3120,8 +3120,8 @@ as
 		inner join customerNft n on n.id = i.tokenId 
 		inner join transactions tD on d.transactionId = tD.id
 		inner join transactions tC on tD.txIDBB = tC.txIDBB and tC.type=1 and tC.confirmStatus != 3
-		left join transactions tHosting on tHosting.parentTransactionID = tC.id and tHosting.notes like 'hosting%' and tHosting.confirmStatus != 3 and tHosting.id > d.transactionId 
-		left join transactions tService on tService.parentTransactionID = tC.id and tService.notes like 'service%' and tService.confirmStatus != 3 and tService.id > d.transactionId 
+		left join transactions tHosting on tHosting.parentTransactionID = tC.id and tHosting.notes like 'hosting% ' + cast(i.tokenId as varchar(100)) and tHosting.confirmStatus != 3 and tHosting.id > d.transactionId 
+		left join transactions tService on tService.parentTransactionID = tC.id and tService.notes like 'service% ' + cast(i.tokenId as varchar(100)) and tService.confirmStatus != 3 and tService.id > d.transactionId 
 	where feeIssued is null
 	and d.status = 100
 	and harvestData is not null
@@ -4805,8 +4805,8 @@ BEGIN
     DECLARE @customerID INT
        ,@type INT
        ,@destinationProfileID INT
-       ,@fromWallet NVARCHAR(50)
-       ,@toWallet NVARCHAR(50)
+       ,@fromWallet NVARCHAR(100)
+       ,@toWallet NVARCHAR(100)
        ,@fromCoinCode NVARCHAR(20)
        ,@toCoinCode NVARCHAR(20)
        ,@network NVARCHAR(10)

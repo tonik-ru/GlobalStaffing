@@ -112,7 +112,7 @@ Public Class TranferRuleHandler
                         destinationWallet = fundProfile.toAddress
                     End If
 
-                    If amountUSD > 0 Then
+                    If amountUSD > 10 Then
                         'convert maximum 10k USD value at a time
                         If amountUSD > 10000 _
                             AndAlso fundApp IsNot Nothing _
