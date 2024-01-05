@@ -1031,7 +1031,7 @@ Public Class SiteController
     Public Function GetNFTs(<FromBody> req As GetNFTsInput) As HttpResponseMessage
         If req.customerID = 0 Then
             Dim output = New GetNFTsResult
-            output.nfts = SessionBasket.NFTs(req.includeAssset)
+            output.nfts = SessionBasket.NFTs(req.includeAssset, req.id)
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

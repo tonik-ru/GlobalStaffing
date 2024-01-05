@@ -70,7 +70,7 @@ Public Class restNFT
     Public Shared Function GetNFTDocument(Request As HttpRequestMessage, req As GetNFTDocumentInput) As HttpResponseMessage
         Dim NFT As AccountNFT
         If req.anotherOwner = False Then
-            NFT = SessionBasket.NFTs(False).FirstOrDefault(Function(X) X.id = req.id)
+            NFT = SessionBasket.NFTs(False, req.id).FirstOrDefault
         Else
             Dim activeCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -272,7 +272,7 @@ Public Class restNFT
         params.Add(New SqlParameter("@preferredFeeAccountID", req.paymentAccountID))
         DB.ExecuteDT(CN, "spSaveNFTmapping", params.ToArray)
 
-        SessionBasket.NFTs(False) = Nothing
+        SessionBasket.NFTs(False, 0) = Nothing
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
@@ -788,7 +788,7 @@ Public Class restNFT
     End Function
 
     Public Shared Function SaveNFTWithdrawAmount(Request As HttpRequestMessage, req As SaveNFTWithdrawAmountInput) As HttpResponseMessage
-        Dim NFT = SessionBasket.NFTs(False).FirstOrDefault(Function(x) x.id = req.nftID)
+        Dim NFT = SessionBasket.NFTs(False, req.nftID).FirstOrDefault
         NFT.harvestList(0).minimalPaymentAmount = req.amount
         Using client = New HttpClient
             Dim url = "http://10.50.100.81:8002/ViaBtcService/rest/UpdateMinimalPayment"
@@ -827,7 +827,7 @@ Public Class restNFT
         Dim DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray, True)
         output.id = DT.Rows(0).Item("id")
 
-        SessionBasket.NFTs(False) = Nothing
+        SessionBasket.NFTs(False, 0) = Nothing
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
@@ -878,7 +878,7 @@ Public Class restNFT
         If DS.Tables("Stats").Rows.Count > 0 Then
             DS.Tables("Hashrate").PrimaryKey = New DataColumn() {DS.Tables("Hashrate").Columns("id")}
 
-            NFT = SessionBasket.NFTs(True).First(Function(x) x.id = DS.Tables("Stats").Rows(0)("nftID"))
+            NFT = SessionBasket.NFTs(False, DS.Tables("Stats").Rows(0)("nftID")).First
             'Dim inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
 
             output.poolURL = NFT.poolURL
@@ -909,7 +909,7 @@ Public Class restNFT
                                                    Return out
                                                End Function).ToList
         ElseIf req.nftID > 0 Then
-            NFT = SessionBasket.NFTs(True).First(Function(x) x.id = req.nftID)
+            NFT = SessionBasket.NFTs(True, req.nftID).First
             output.poolURL = NFT.poolURL
         End If
 
