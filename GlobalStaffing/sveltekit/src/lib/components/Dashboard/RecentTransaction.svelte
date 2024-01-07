@@ -5,6 +5,7 @@
 	import { TransactionsInterface, transactionDetailsInit } from '../Transactions/services';
 	import { SvgIcon, Button, ModalHandler, Context, Input } from '$lib/services/elements';
 	import _ from '$lib/services/utilities/languages';
+	import { eTransactionErrorSeverity } from '$lib/services/misc/types';
 
 	export let data: iTransactionView1;
 	export let core: Transactions;
@@ -86,7 +87,14 @@
 					</div>
 					{#if data.lastError && data.confirmStatus != 2}
 						<!-- if transaction cancelled-->
-						<SvgIcon icon="warning-red" size="xxxs" />
+
+						{#if data.lastErrorSeverity === eTransactionErrorSeverity.Info}
+							<SvgIcon icon="info" className="bba-primary" size={14} />
+						{:else if data.lastErrorSeverity === eTransactionErrorSeverity.Warning}
+							<SvgIcon icon="warning-black" className="text-muted text-warning" size={14} />
+						{:else}
+							<SvgIcon icon="warning-red" size="xxxs" />
+						{/if}
 					{:else if data.confirmStatus == 3}
 						<SvgIcon icon="warning-black" className="text-warning" size="xxxs" />
 					{/if}

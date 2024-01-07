@@ -51,6 +51,7 @@
 
 	let walletAddress = '';
 	let activityDays = 3;
+	let filterByCoin: string = '';
 	let showingMore = false;
 	let tippyIntance: DelegateInstance<Props>[] = [];
 	let blockchainExternalURL = '';
@@ -116,8 +117,8 @@
 	});
 
 	let promise: Promise<iDashboardTransactions | undefined> = Promise.resolve(undefined);
-	const activity = async (wallet: string, days: number) => {
-		promise = core.accountDetailsGetTransactions(wallet, days);
+	const activity = async (wallet: string, days: number, coinCode?: string) => {
+		promise = core.accountDetailsGetTransactions(wallet, days, coinCode);
 		showingMore = false;
 	};
 
@@ -350,11 +351,7 @@
 									{#if $device.mobile}
 										<span class="text-muted">QTY:</span>
 									{/if}
-									{#if $MachinesData[i]?.workers}
-										{$MachinesData[i]?.workers?.length}
-									{:else}
-										<LineLoader width="25px" height="20px" />
-									{/if}
+									{$MachinesData[i]?.assetsCount}
 								</div>
 								<div class="g-c ai-c jc-c mfs80">
 									{#if $device.mobile}
@@ -595,20 +592,36 @@
 						<div class="col col-12 p-r">
 							<div class="d-flex flex-row ai-c jc-between mb-2">
 								<h6 class="mb0 pb0">Recent Activity</h6>
-								<Dropdown
-									size="md"
-									className="wfc"
-									style="top:0; {$device.mobile ? 'right:15px' : 'right:25px'} ;"
-									items={[
-										{ text: 'Today', value: 1 },
-										{ text: '3 days', value: 3 },
-										{ text: '10 days', value: 10 },
-										{ text: '30 days', value: 30 },
-										{ text: '60 days', value: 60 }
-									]}
-									bind:selectedValue={activityDays}
-									on:select={() => activity(walletAddress, activityDays)}
-								/>
+
+								<div class="d-flex ms-auto gap-2">
+									{#if account?.coins?.length > 1}
+										<Dropdown
+											size="md"
+											className="wfc"
+											style="top:0; {$device.mobile ? 'right:15px' : 'right:25px'} ;"
+											forceDefault={[{ coinCodeDisplay: 'All', coinCode: '' }]}
+											items={account.coins}
+											itemsConstructor="text:coinCodeDisplay,value:coinCode"
+											bind:selectedValue={filterByCoin}
+											on:select={() => activity(walletAddress, activityDays, filterByCoin)}
+										/>
+									{/if}
+
+									<Dropdown
+										size="md"
+										className="wfc"
+										style="top:0; {$device.mobile ? 'right:15px' : 'right:25px'} ;"
+										items={[
+											{ text: 'Today', value: 1 },
+											{ text: '3 days', value: 3 },
+											{ text: '10 days', value: 10 },
+											{ text: '30 days', value: 30 },
+											{ text: '60 days', value: 60 }
+										]}
+										bind:selectedValue={activityDays}
+										on:select={() => activity(walletAddress, activityDays)}
+									/>
+								</div>
 							</div>
 
 							{#if activities && (activities.recent?.length > 0 || activities.pending.length > 0)}

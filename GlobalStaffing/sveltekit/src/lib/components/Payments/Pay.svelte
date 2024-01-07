@@ -79,7 +79,7 @@
 						<Input
 							className="flex-1"
 							size="xl"
-							autoComplete={$PaymentsInterface.objects.recipients.filter((i) => i.name !== 'Generic')}
+							autoComplete={$PaymentsInterface.objects.recipients.filter((i) => !i._hidden)}
 							acItem2OptionIcon="trash-o"
 							acItem2OptionText="Remove"
 							on:acItem2OptionClick={(i) => payments.recipientRemove(i.detail)}

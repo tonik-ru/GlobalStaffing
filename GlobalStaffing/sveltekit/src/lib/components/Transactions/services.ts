@@ -453,7 +453,7 @@ export class Transactions {
 			_TransactionsInterface.ui.accountType == eAccountType.InterestWalet
 		) {
 			_TransactionsInterface.debitGridHeaders = [
-				{ text: _.GetLabel('Date') },
+				{ text: _.GetLabel('Date'), class: 'w8' },
 				{ text: _.GetLabel('Type') },
 				{ text: 'Destination', class: 'w25' },
 				_TransactionsInterface.debit.headerRules.showInvoice ? { text: _.GetLabel('Invoice') } : {},
@@ -465,7 +465,7 @@ export class Transactions {
 				// { text: 'Coin Amount' },
 				{ text: _.GetLabel('Balance') },
 				_TransactionsInterface.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : {},
-				{ text: '', class: 'action' }
+				{ text: '', class: 'action w7' }
 			];
 		} else if (_TransactionsInterface.ui.accountType == eAccountType.Bank) {
 			// bank

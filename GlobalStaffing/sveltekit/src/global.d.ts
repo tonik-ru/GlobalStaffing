@@ -39,7 +39,8 @@ import {
 	eScheduleFrequency,
 	ePowerType,
 	eLoginStatus,
-	eExchange
+	eExchange,
+	eTransactionErrorSeverity
 } from '$lib/services/misc/types';
 
 declare interface Window {
@@ -849,6 +850,9 @@ declare global {
 		accountingCategoryNewName: string;
 
 		profiles: Array<iProfileViewFull>;
+
+		_addresses?: string;
+		_hidden?: boolean;
 	}
 
 	interface iCustomer extends iProfileViewFull {
@@ -1132,6 +1136,7 @@ declare global {
 		poolURL: string;
 
 		workers: iWorker[];
+		assetsCount: number;
 
 		type: number;
 	}
@@ -1368,7 +1373,7 @@ declare global {
 		txIDBB: string;
 		confirmStatusBB: eTransactionStatus;
 		lastError: string;
-		lastErrorSeverity: 0 | 1 | 2 | 3; // 0 - none, 1 - info, 2 - warning, 3 - error
+		lastErrorSeverity: eTransactionErrorSeverity;
 		detailError: string;
 		withdrawBankName: string;
 		exchangeData: string;

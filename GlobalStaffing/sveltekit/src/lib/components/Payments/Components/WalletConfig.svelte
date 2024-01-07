@@ -119,23 +119,23 @@
 	<div class="col-12">
 		<Input label="Destination Name *" required bind:value={$NewProfile.name} onKeyUp={!nameInputUserTyped ? () => (nameInputUserTyped = true) : null} />
 	</div>
+	<div class="col-12">
+		<Dropdown
+			required
+			label="Preferred Exchange Provider"
+			tip="Choose your preferred exchange to use with this destination. Note, if sending and receiving coins are the same, your preferred exchange will be ignored and no exchange will be used."
+			placeholder={$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ? 'Select Exchange Provider' : 'No Exchange Providers Available'}
+			placeholderRemoveIfSingleItem
+			disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ||
+				($PaymentsInterface.transactionInput.fromCoin.coinCode === $PaymentsInterface.transactionInput.toCoin.coinCode &&
+					$PaymentsInterface.transactionInput.fromCoin.network === $PaymentsInterface.transactionInput.toCoin.network)}
+			items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
+			itemsConstructor="text:Value,value:ID"
+			bind:selectedValue={$NewProfile.preferredExchangeProviderType}
+		/>
+	</div>
 {/if}
 
-<div class="col-12">
-	<Dropdown
-		required
-		label="Preferred Exchange Provider"
-		tip="Choose your preferred exchange to use with this destination. Note, if sending and receiving coins are the same, your preferred exchange will be ignored and no exchange will be used."
-		placeholder={$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ? 'Select Exchange Provider' : 'No Exchange Providers Available'}
-		placeholderRemoveIfSingleItem
-		disabled={!$PaymentsInterface.objects.exchangeTypes.exchangeTypes.length ||
-			($PaymentsInterface.transactionInput.fromCoin.coinCode === $PaymentsInterface.transactionInput.toCoin.coinCode &&
-				$PaymentsInterface.transactionInput.fromCoin.network === $PaymentsInterface.transactionInput.toCoin.network)}
-		items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
-		itemsConstructor="text:Value,value:ID"
-		bind:selectedValue={$NewProfile.preferredExchangeProviderType}
-	/>
-</div>
 {#if $NewProfile.preferredExchangeProviderType == 3}
 	<Dropdown
 		label="Preferred User Exchange Apps"

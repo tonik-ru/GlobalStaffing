@@ -342,7 +342,7 @@
 									<div class="acc_balance d-flex flex-column ai-e flex-wrap gap-1 ms-auto nowrap text-end">
 										<span class="fs125 mfs100 t-6 p0 m0 lh-1" class:fs100={$AccountsInterface.ui.dashSettings} class:fs110={$AccountsInterface.ui.largeList && !$AccountsInterface.ui.dashSettings}>
 											{#if a.balanceLastError}
-												<SvgIcon icon="warning-red" size={14} data-tip="Balance Error. Click for more information and help." />
+												<SvgIcon icon="warning-black" className="text-warning" size={14} data-tip="Balance Error. Click for more information and help." />
 											{/if}
 											{FormatString.Currency(a.balanceFiat)}
 										</span>
@@ -448,14 +448,10 @@
 																<div class="d-flex flex-column ai-e jc-c">
 																	<span class="fs100 mfs80 t-6 lh-1" style="margin-bottom: 2px;">
 																		<span class="d-flex ai-c gap-1">
+																			{#if sub.balanceLastError}
+																				<SvgIcon icon="warning-black" className="text-warning" size={12} data-tip="Balance Error. Click for more information and help." />
+																			{/if}
 																			{#if !sub.multiCoin && $AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode]}
-																				<!-- <Button
-																					icon="time-left"
-																					kind="success"
-																					className="btn-circle xs"
-																					iconSize={11}
-																					size="sm"
-																				/> -->
 																				{#if sub.transferRules?.length}
 																					<span class="fs70 t-6" data-tip="Auto Transfer Enabled">
 																						<SvgIcon icon="forward" className="text-success" size={13} />
@@ -467,16 +463,6 @@
 																				>
 																					Pending
 																				</span>
-																				<!-- <SvgIcon
-																					icon="time-left"
-																					className="text-success"
-																					data-tip="Pending Balance {FormatString.Currency(
-																						$AccountsInterface.objects.machinesPendingBalances[
-																							sub.coins[0].coinCode
-																						].pendingBalanceFiat
-																					)}"
-																					size={12}
-																				/> -->
 																			{/if}
 																			{FormatString.Currency(sub.coins[0].balanceFiat)}
 																		</span>

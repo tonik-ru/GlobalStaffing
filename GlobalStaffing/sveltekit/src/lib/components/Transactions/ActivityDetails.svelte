@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { eProfileTypes, eTransactionType, eTransferSpeed, eTransactionStatus } from '$lib/services/misc/types';
+	import { eProfileTypes, eTransactionType, eTransferSpeed, eTransactionStatus, eTransactionErrorSeverity } from '$lib/services/misc/types';
 	import { onMount } from 'svelte';
 	import { SvgIcon, Button, Context, Table, Note, Grid, Link, Label, Progress, Modal, WalletAddress } from '$lib/services/elements';
 	import { FormatString, ticksToTime, cryptoAddressValidator } from '$lib/services/utilities/format';
@@ -12,11 +12,29 @@
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
 
 	const _Transactions = new Transactions();
-	onMount(async () => {});
 
 	let showAccountDetails = false;
 	let detailedAccount: iAccountView3 = {} as iAccountView3;
 	let returnStatusType: returnStatusType;
+	let transactionNoteTitle = 'Transaction Note';
+	let transactionNoteType: 'danger' | 'warning' | 'info' | 'success' | 'primary' = 'info';
+
+	let isMounted = false;
+
+	onMount(async () => {
+		if ($TransactionDetailsInterface.transaction.lastError) {
+			if ($TransactionDetailsInterface.transaction.lastErrorSeverity === eTransactionErrorSeverity.Error) {
+				transactionNoteTitle = 'Transaction Error';
+				transactionNoteType = 'danger';
+			} else if ($TransactionDetailsInterface.transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning) {
+				transactionNoteTitle = 'Transaction Warning';
+				transactionNoteType = 'warning';
+			}
+		}
+
+		isMounted = true;
+	});
+
 	const accountDetails = (id, findByGroupID = false) => {
 		if (findByGroupID) {
 			detailedAccount = $accountsIncludingSub.find((i) => i.GroupID === id) as iAccountView3;
@@ -52,13 +70,13 @@
 	type TransactionProgressKeys = keyof typeof transaction_progress;
 
 	const cancelTransaction = async () => {
-		_Transactions.cancelTransaction($TransactionDetailsInterface.transaction.ID);
+		await _Transactions.cancelTransaction($TransactionDetailsInterface.transaction.ID);
 		dashboardTransactions = dashboardTransactions ? dashboardTransactions : new DashboardTransactions();
 		await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
 	};
 </script>
 
-{#if $TransactionDetailsInterface.open}
+{#if $TransactionDetailsInterface.open && isMounted}
 	<Modal
 		bind:open={$TransactionDetailsInterface.open}
 		kind="crystal"
@@ -172,9 +190,9 @@
 
 			{#if $TransactionDetailsInterface.transaction.detailError || $TransactionDetailsInterface.transaction.lastError}
 				<Note
-					title="Transaction Issue"
+					title={transactionNoteTitle}
 					text={$TransactionDetailsInterface.transaction.lastError ? $TransactionDetailsInterface.transaction.lastError : $TransactionDetailsInterface.transaction.detailError}
-					kind="danger"
+					kind={transactionNoteType}
 				/>
 			{/if}
 

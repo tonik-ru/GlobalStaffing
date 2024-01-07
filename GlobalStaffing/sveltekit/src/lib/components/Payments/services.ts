@@ -1926,7 +1926,10 @@ export class Payments {
 				for (const recipient of res.recipients) {
 					if (!recipient) continue;
 					if (recipient.profiles && Array.isArray(recipient.profiles)) {
-						recipient['_addresses'] = recipient.profiles.map((i: any) => i.toAddress).join(' ');
+						recipient._addresses = recipient.profiles.map((i: any) => i.toAddress).join(' ');
+					}
+					if (recipient.name === 'Generic') {
+						recipient._hidden = true;
 					}
 				}
 			}
@@ -2618,7 +2621,7 @@ export class Payments {
 
 			const profiles = _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients) ? _PaymentsInterface.recipient.data.recipients[0].profiles : [];
 			// if no profiles or profiles don't match coinCode
-			if (!profiles.length || (profiles.length && !profiles.filter((i: any) => i.toCoinCode === _NewProfile.toCoinCode).length)) {
+			if (!profiles.length || (profiles.length && !profiles.filter((i: any) => i.toAddress === _NewProfile.toAddress).length)) {
 				saveProfile = true;
 			}
 			if (saveProfile) {
@@ -2633,7 +2636,7 @@ export class Payments {
 			} else {
 				if (profiles.length) {
 					// find proper profile by coin
-					const findProfile = profiles.filter((i: any) => i.toCoinCode === _NewProfile.toCoinCode);
+					const findProfile = profiles.filter((i: any) => i.toAddress === _NewProfile.toAddress);
 					multiUpdateStore.store = PaymentsInterface;
 					multiUpdateStore.set = [
 						{ object: 'profile.id', value: findProfile[0].id },

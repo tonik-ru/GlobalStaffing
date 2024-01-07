@@ -777,15 +777,16 @@
 						{#if header && Object.keys(header).length}
 							<div
 								use:getHeaderLeft={i}
-								class="g-c {thClass} {col ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerTextKey] && header[headerTextKey].toLowerCase() == 'action' ? 'action' : ''} {header[headerClassKey]
-									? header[headerClassKey]
-									: ''} {pinLast && i === Object.keys(dynamicHeaders).length - 1 ? 'p-s l-r' : ''}"
+								class="g-c {thClass} {col ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerClassKey] ? header[headerClassKey] : ''} {pinLast && i === Object.keys(dynamicHeaders).length - 1
+									? 'p-s l-r'
+									: ''}"
 								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : '' + `min-width:${minTHWidth}px;`}
 								class:pinnedHeader={(pinColumnIndex && pinColumnIndex.includes(i)) || (pinLast && i === Object.keys(dynamicHeaders).length - 1)}
 								class:sortable={sortable && header.id}
 								class:pt5={$device.tablet || $device.mobile}
 								class:grid_hcell_first={i === 0}
 								class:grid_hcell_last={i === dynamicHeaders.length - 1}
+								class:action={header[headerTextKey]?.toLowerCase() === 'action' || thClass.indexOf('action') > -1 || header[headerClassKey]?.indexOf('action') > -1}
 								on:click={!noApiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
 							>
 								{#if header.component}

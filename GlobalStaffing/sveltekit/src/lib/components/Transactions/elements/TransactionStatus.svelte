@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { SvgIcon } from '$lib/services/elements';
-	import { eTransactionStatuses, eTransactionStatus } from '$lib/services/misc/types';
+	import { eTransactionStatuses, eTransactionStatus, eTransactionErrorSeverity } from '$lib/services/misc/types';
 
 	export let transaction: iTransactionView1 = {} as iTransactionView1;
 	export let returnStatusType: returnStatusType = 'pending';
@@ -16,7 +16,11 @@
 			returnStatusType = 'pending';
 		}
 	} else {
-		returnStatusType = 'error';
+		if (transaction.lastErrorSeverity === eTransactionErrorSeverity.Error) {
+			returnStatusType = 'pending';
+		} else {
+			returnStatusType = 'error';
+		}
 	}
 </script>
 
@@ -29,8 +33,10 @@
 		{:else}
 			<SvgIcon icon="nopack/animated-fixed-loader" />
 		{/if}
-	{:else}
+	{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Error}
 		<SvgIcon icon="warning-red" />
+	{:else if transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning}
+		<SvgIcon icon="warning-black" className="text-muted text-warning" />
 	{/if}
 	<span class="t-6">
 		{transaction.processStateText}

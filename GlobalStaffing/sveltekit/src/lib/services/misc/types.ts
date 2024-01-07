@@ -375,6 +375,13 @@ export enum eTransactionType {
 	AccountClosing = 13
 }
 
+export enum eTransactionErrorSeverity {
+	None = 0,
+	Info = 1,
+	Warning = 2,
+	Error = 3
+}
+
 export enum eTransferSpeed {
 	Auto = 0,
 	Safe = 1,

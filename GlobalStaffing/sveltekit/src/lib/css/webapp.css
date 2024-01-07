@@ -726,6 +726,18 @@ body .AlignCenter,
 .w10 {
 	width: 10% !important;
 }
+.w9 {
+	width: 9% !important;
+}
+.w8 {
+	width: 8% !important;
+}
+.w7 {
+	width: 7% !important;
+}
+.w6 {
+	width: 6% !important;
+}
 .w5 {
 	width: 5% !important;
 }
@@ -2213,6 +2225,9 @@ html.no-touch *[data-ta-arrow]:hover:after {
 	pointer-events: none;
 	filter: grayscale(1);
 	opacity: 0.6;
+}
+.inactive {
+	filter: grayscale(1);
 }
 .disabled-alt {
 	user-select: none !important;

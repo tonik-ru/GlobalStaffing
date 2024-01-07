@@ -179,11 +179,11 @@
 			{#each $TransactionsInterface.debitTransactions as item}
 				<div class="g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
-						<div class="g-c trans_date">
+						<div class="g-c trans_date fs80">
 							{FormatString.DateWithTime(item.createDate)}
 						</div>
 
-						<div class="g-c trans_name">
+						<div class="g-c trans_name fs90">
 							{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
 								{getETransactionType(item)}
 								<br />
@@ -221,14 +221,11 @@
 						</div>
 						<div class="g-c trans_status">
 							<div class="d-flex flex-column wfc">
-								<span class="db lh-1 fs85 text-muted nowrap">
+								<span class="db lh-sm fs75 text-muted">
 									{item.processStateText}
 								</span>
 								{#if item.processState != 2 && item.processState != 3}
 									<Progress className="trans_p_prog mb-1" progress={item.processState} confirmStatus={item.confirmStatus} />
-								{/if}
-								{#if item.allowCancel}
-									<Button text="Cancel" kind="default" size="xxs" className="round p-1 as-s btn-w1" icon="close" iconSize={8} onClick={() => core.cancelTransaction(item.ID)} />
 								{/if}
 							</div>
 						</div>
@@ -261,20 +258,25 @@
 						{#if $TransactionsInterface.debit.headerRules.showNote}
 							<div class="g-c text-break trans_note fs90"><Text text={item.notes} cutAt={100} /></div>
 						{/if}
-						<div class="g-c action">
-							<Context
-								className="hasTitle"
-								items={[
-									{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
-									item.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(item.blockchainURL, '_blank') } : null,
-									item.externalPrivateInvoiceID ? { text: _.GetLabel('Receipt'), onClick: () => core.getReceipt(item.externalPrivateInvoiceID) } : null,
-									item.externalPrivateInvoiceDetails ? { text: 'Details', onClick: () => core.getReceipt(item.externalPrivateInvoiceID, false) } : null,
-									item.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(item.sourceBlockchainURL, '_blank') } : null,
-									item.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(item.destinationBlockchainURL, '_blank') } : null
-								]}
-							>
-								<span class="gs_cm_title d-flex ai-c w100">ID: {item.ID}</span>
-							</Context>
+						<div class="g-c action text-end">
+							<div class="d-flex ai-c jc-e">
+								{#if item.allowCancel}
+									<Button text="" tip="Cancel" kind="default" size={40} className="btn-w1" icon="close" iconSize={10} onClick={() => core.cancelTransaction(item.ID)} />
+								{/if}
+								<Context
+									className="hasTitle"
+									items={[
+										{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
+										item.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(item.blockchainURL, '_blank') } : null,
+										item.externalPrivateInvoiceID ? { text: _.GetLabel('Receipt'), onClick: () => core.getReceipt(item.externalPrivateInvoiceID) } : null,
+										item.externalPrivateInvoiceDetails ? { text: 'Details', onClick: () => core.getReceipt(item.externalPrivateInvoiceID, false) } : null,
+										item.sourceBlockchainURL ? { text: _.GetLabel('Source Wallet'), onClick: () => window.open(item.sourceBlockchainURL, '_blank') } : null,
+										item.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(item.destinationBlockchainURL, '_blank') } : null
+									]}
+								>
+									<span class="gs_cm_title d-flex ai-c w100">ID: {item.ID}</span>
+								</Context>
+							</div>
 						</div>
 					{:else if $TransactionsInterface.debit.gridByAccountType == 6}
 						<div class="g-c">{FormatString.Date(item.dt)}</div>

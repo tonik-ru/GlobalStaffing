@@ -169,9 +169,7 @@
 		// 		dispatch('back');
 		// 	}
 		// 	prevStep = step;
-		// }
-
-		console.log(step);
+		// };
 	});
 
 	const onOpen = () => {

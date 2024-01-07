@@ -4,6 +4,7 @@
 	import { Progress, Button, SvgIcon, ModalHandler, InView } from '$lib/services/elements';
 	import { AccountsInterface, Transactions } from './services';
 	import { TransactionsInterface, transactionDetailsInit } from '../Transactions/services';
+	import { eTransactionErrorSeverity } from '$lib/services/misc/types';
 
 	export let data: iTransactionView1,
 		core: Transactions,
@@ -75,7 +76,13 @@
 						</span>
 					</div>
 					{#if data.lastError && data.confirmStatus != 2}
-						<SvgIcon icon="warning-red" size="xxxs" />
+						{#if data.lastErrorSeverity === eTransactionErrorSeverity.Info}
+							<SvgIcon icon="info" className="bba-primary" size={14} />
+						{:else if data.lastErrorSeverity === eTransactionErrorSeverity.Warning}
+							<SvgIcon icon="warning-black" className="text-muted text-warning" size={14} />
+						{:else}
+							<SvgIcon icon="warning-red" size="xxxs" />
+						{/if}
 						<!-- if transaction cancelled-->
 					{:else if data.confirmStatus == 3}
 						<SvgIcon icon="warning-black" className="text-warning" size="xxxs" />
@@ -88,7 +95,11 @@
 			<Progress
 				className="trans_p_prog"
 				animated={isInView}
-				kind={data.processStateText.toLowerCase() == 'completing' ? 'success' : data.processStateText.toLowerCase() == 'cancelling' || (data && data.lastError) ? 'danger' : 'primary'}
+				kind={data.processStateText.toLowerCase() == 'completing'
+					? 'success'
+					: data.processStateText.toLowerCase() == 'cancelling' || (data && data.lastError && data.lastErrorSeverity === eTransactionErrorSeverity.Error)
+					? 'danger'
+					: 'primary'}
 				progress={getProgress()}
 			/>
 		</InView>
@@ -97,18 +108,6 @@
 				<span class="fs90 text-muted db lh-1">Status: <span class="t-6">{data.processStateText}</span></span>
 				<!-- <span class="fs80 text-muted db lh-1 mt-1">ID: {data.ID}</span> -->
 			</div>
-
-			<!-- <div class="d-flex flex-row gap-1">
-				{#if data.allowCancel}
-					<Button text="Cancel" kind="danger round" size="xxs" onClick={() => core.cancelTransaction(data.ID)} />
-				{/if}
-				{#if data.allowExpedite}
-					<Button text="Expedite" data-tip="Push this transaction through immediately (higher rates may apply)" kind="primary round" size="xxs" onClick={() => core.expediteTransaction(data.ID)} />
-				{/if}
-				{#if data.lastError && data.confirmStatus != 2}
-					<Button kind="default round" size="xs" text="Help" icon="helpdesk" onClick={() => core.helpClick(data, 'Pending Transactions', 'defaultHelp')} />
-				{/if}
-			</div> -->
 		</div>
 		<span class="p-a l-t50 l-r pe-2 activity_side_arrow">
 			<SvgIcon icon="arrow-right" className="" size={16} />

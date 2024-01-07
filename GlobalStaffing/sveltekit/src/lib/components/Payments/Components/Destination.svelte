@@ -15,8 +15,11 @@
 	$: profileData = profile;
 </script>
 
-<Ticket value={profileData.id} {selectable} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID}>
-	<div class="d-flex gap-2 ai-c">
+<Ticket value={profileData.id} {selectable} group={String(recipientData.id)} bind:groupSelectedValue={selectedProfileID} className="p-r">
+	{#if !profileData.active}
+		<span class="t-6 fs70 p-a d-flex ai-c jc-c gap-1" style="top:7px; right:15px"><span class="bg-danger d-block p-r br-100" style="width:5px; height:5px;" />ARCHIVED</span>
+	{/if}
+	<div class="d-flex gap-2 ai-c {!profileData.active ? 'inactive p-r opacity-75' : ''}">
 		<!-- BANK ACCOUNT PROFILE-->
 		{#if profileData.type == eDestinationTypes.Wire}
 			<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
@@ -31,7 +34,9 @@
 					{/if}
 					{#if recipientData.bankCurrency}({recipientData.bankCurrency}){/if}
 				</span>
-				<span class="db fs110 lh-1 mb-1 text-break">{profileData.name}</span>
+				<span class="db fs110 lh-1 mb-1 text-break">
+					{profileData.name}
+				</span>
 				<span class="db fs85 lh-1 nowrap">
 					{recipientData.bankAccountNum} |
 					{recipientData.bankFirstName}
@@ -59,23 +64,6 @@
 				</span>
 			</div>
 		{:else if profileData.type == eDestinationTypes.Exchange}
-			<!-- {#if profile.segment == eProfileSegments.Bank}
-				<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
-					<SvgIcon icon="bank" size={16} />
-				</div>
-				<div class="overflow-h">
-					<span class="db fs70 lh-1 text-muted">
-						Exchange Withdrawal
-						{#if $PaymentsInterface.recipient.data.recipients[0].bankCurrency}({$PaymentsInterface.recipient.data.recipients[0].bankCurrency}){/if}
-					</span>
-					<span class="db fs110 lh-1 mb-1 text-break">{profile.name}</span>
-					<span class="db fs85 lh-1 nowrap">
-						{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum} |
-						{$PaymentsInterface.recipient.data.recipients[0].bankFirstName}
-						{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
-					</span>
-				</div>
-			{:else} -->
 			<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
 				<SvgIcon icon="plug" size={16} />
 			</div>
@@ -89,15 +77,20 @@
 					{profileData.toAddress}
 				</span>
 			</div>
-			<!-- {/if} -->
 		{/if}
 		{#if $permissions.pay}
 			<div class="d-flex ms-auto ai-c jc-c gap-2">
 				<span data-tip="Edit Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => editProfileFunction(profileData.id)}>
 					<SvgIcon icon="pencil-square-o" size={18} />
 				</span>
-				<span data-tip="Archive Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => archiveProfileFunction(profileData)}>
-					<SvgIcon icon="archive" size={16} />
+				<span
+					data-tip={profileData.active ? 'Archive Profile' : 'Unarchive Profile'}
+					class="c-p lh-1"
+					role="button"
+					tabindex="0"
+					on:click|preventDefault|stopPropagation={() => archiveProfileFunction(profileData)}
+				>
+					<SvgIcon icon={profileData.active ? 'archive' : 'ccw'} size={16} />
 				</span>
 				<span data-tip="Remove Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => removeProfileFunction(profileData)}>
 					<SvgIcon icon="trash-o" size={18} className="text-danger" />

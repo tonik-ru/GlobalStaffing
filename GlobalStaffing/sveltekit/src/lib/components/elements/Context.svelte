@@ -198,7 +198,7 @@
 	>
 		<SvgIcon icon={open && replaceCloseIcon ? 'close' : icon} size={open && replaceCloseIcon ? 'xxxxxs' : iconSize} className="ns ni" />
 		{#if open && $device.desktop}
-			<div class="gs_cmw d-flex flex-column animated animated-fast {contextClass}">
+			<div class="gs_cmw d-flex flex-column animated animated-fast ai-s {contextClass}">
 				{#if title}
 					<div class="gs_cm_title">
 						{title}

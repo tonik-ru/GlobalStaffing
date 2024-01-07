@@ -321,7 +321,6 @@
 	};
 
 	const handleSelection = async () => {
-		// console.log(selectedValueArray);
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
 			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
@@ -655,7 +654,8 @@
 			let icArr = itemsConstructor.split(',');
 			for (let c of icArr) {
 				let cRepl: string | object = c.split(':')[1];
-
+				c = c.trim();
+				c = c.replace(/\s/g, '');
 				c = c.split(':')[0];
 				switch (c) {
 					case 'text':

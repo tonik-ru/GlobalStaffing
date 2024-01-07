@@ -111,7 +111,7 @@
 								<div class="g-c action" />
 							</div>
 
-							{#each $AddressBookInterface.recipients as recipient}
+							{#each $AddressBookInterface.recipients.filter((i) => !i._hidden) as recipient}
 								{#if isRecipientIAddress(recipient)}
 									<RowGroup name={recipient.name} toggle={recipient.profiles.length ? true : false} height={false}>
 										<svelte:fragment slot="cells">
@@ -154,8 +154,14 @@
 														bind:profile
 														selectedProfileID={profile.id}
 														editProfileFunction={() => addressBook.editProfile(profile.id, recipient, false)}
-														removeProfileFunction={() => profileRemove(profile)}
-														archiveProfileFunction={() => profileArchive(profile)}
+														removeProfileFunction={async () => {
+															profileRemove(profile);
+															await addressBook.loadRecipients();
+														}}
+														archiveProfileFunction={async () => {
+															await profileArchive(profile);
+															await addressBook.loadRecipients();
+														}}
 													/>
 												{/each}
 											</Row>

@@ -114,6 +114,7 @@ export class Customers {
 			const fullRecipient: iGetRecipientsResult = await response.json();
 			storeUpdate(AddressBookInterface, { 'states.qboExists': fullRecipient.qboExists, 'objects.addressCategories': fullRecipient.addressCategories }, { replace: false });
 			const recipient = fullRecipient.recipients ? fullRecipient.recipients : undefined;
+			debugger;
 			return [fullRecipient, recipient];
 		}
 		return undefined;
@@ -400,6 +401,19 @@ export class AddressBook {
 				updateStore.update();
 				return;
 			}
+
+			for (let recipient of recipients.recipients) {
+				if (recipient.name === 'Generic') {
+					recipient._hidden = true;
+				}
+				recipient.profiles = recipient.profiles.sort((a, b) => {
+					if (a.active === b.active) {
+						return 0; // Keep original order if both have the same active status
+					}
+					return a.active ? -1 : 1; // Push inactive profiles to the bottom
+				});
+			}
+
 			_AddressBookInterface.recipients = recipients.recipients;
 			_AddressBookInterface.states.isLoad = true;
 
