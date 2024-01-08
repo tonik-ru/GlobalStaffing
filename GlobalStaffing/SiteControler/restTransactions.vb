@@ -808,11 +808,11 @@ Public Class restTransactions
             If {"GBP", "EUR"}.Contains(Profile.toCoinCode.ToUpper) Then
                 CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Profile.toCoinCode.ToUpper, .Decimals = 2, .ContractAddress = "", .Network = "FIAT"}
             Else
-                Dim network As String = "ETH"
-                If Profile.toCoinCode.ToLower = "btc" AndAlso Profile.PreferredNetwork = "" Then
-                    network = "btc"
+                If Profile.PreferredNetwork = "" AndAlso req.toNetwork = "" Then
+                    output.errors.Add(New DataItem With {.ID = "critical", .Value = "Blockchain network cannot be resolved"})
+                Else
+                    CoinTo = ActiveCustomer.Coin(Profile.toCoinCode, If(Profile.PreferredNetwork <> "", Profile.PreferredNetwork, req.toNetwork), True)
                 End If
-                CoinTo = ActiveCustomer.Coin(Profile.toCoinCode, If(Profile.PreferredNetwork <> "", Profile.PreferredNetwork, network), True)
             End If
 
             If Profile.PreferredNetwork <> "" Then req.toNetwork = Profile.PreferredNetwork

@@ -24,7 +24,6 @@
     Public Property accountingCompanySale As String
     Public Property accountingCompanySaleProxyID As Integer
     Public Property incomingWallet As String
-    Public Property active As Boolean
     Public Property status As eStatus
 
     Private withdrawSecretKeyID As String
@@ -64,7 +63,6 @@
         addressName = R("addressName").ToString
         publicAddressName = R("publicAddressName").ToString
         incomingWallet = R("incomingWallet").ToString
-        active = Common.ConvertBoolean(R.Item("active"))
 
         Dim rows = R.GetChildRows("bankSettings")
         If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso withdrawBankID = "" Then

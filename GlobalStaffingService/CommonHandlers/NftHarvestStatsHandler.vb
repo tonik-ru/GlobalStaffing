@@ -30,7 +30,7 @@ Public Class NftHarvestStatsHandler
             DS.Tables(1).TableName = "coin"
             DS.Relations.Add(New DataRelation("coins", DS.Tables("nft").Columns("id"), DS.Tables("coin").Columns("nftid")))
 
-            For Each rNFT As DataRow In DS.Tables("nft").Select("id=169")
+            For Each rNFT As DataRow In DS.Tables("nft").Select("")
                 Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
                 Dim harvestList As List(Of NFTHarvestData)
                 Using temp = New IO.StringReader(rNFT("harvestData").ToString)

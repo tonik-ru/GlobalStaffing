@@ -46,6 +46,9 @@
     Public Property stageID As eStage
     Public Property managementID As String
 
+    Public Property minHashrate As Decimal
+    Public Property hourHashrate As Decimal
+
     Public Sub New()
     End Sub
 

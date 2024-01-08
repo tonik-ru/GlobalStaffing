@@ -25,28 +25,7 @@ Public Class AccountNFT
         location = New AccountNFTLocation.AccountNFTLocationView1 With {.id = R("locationID"), .name = R("locationName").ToString}
         coinCode = "BTC"
 
-        If includeAssets Then
-            assets = R.GetChildRows("details").Select(Function(x)
-                                                          Dim a = New AccountNFTAsset(x)
-
-                                                          If x("lockBy").ToString <> "" Then
-                                                              a.lock.LockBy = New LookupItem() With {.ID = x("lockBy").ToString, .Value = x("lockByName").ToString}
-                                                              a.lock.LockDate = Common.ConvertDate(x("lockByDate"))
-                                                          End If
-
-                                                          Dim rows = x.GetChildRows("charts")
-                                                          If rows.Count > 0 Then
-                                                              a.hashrateLabels = rows.Select(Function(z) CDate(z("stamp")).ToString("ddd Htt")).ToList
-                                                              a.hashrateValues = rows.Select(Function(z) Math.Round(CLng(z("hashrate")) / CDec(Math.Pow(10, 12)), 3)).ToList
-                                                          End If
-
-                                                          Return a
-                                                      End Function).ToList
-            assetsCount = assets.Count
-        Else
-            assets = New List(Of AccountNFTAsset)
-            assetsCount = R.GetChildRows("details").Count
-        End If
+        Dim DS = R.Table.DataSet
 
         attachments = R.GetChildRows("attachmentN").Select(Function(x) New AccountNFTAttachment(x)).ToList
 
@@ -92,6 +71,35 @@ Public Class AccountNFT
 
         If harvestList.Count > 0 Then
             poolMinWithdrawAmount = harvestList(0).minimalPaymentAmount
+        End If
+
+        If includeAssets Then
+            assets = R.GetChildRows("details").Select(Function(x)
+                                                          Dim a = New AccountNFTAsset(x)
+
+                                                          If x("lockBy").ToString <> "" Then
+                                                              a.lock.LockBy = New LookupItem() With {.ID = x("lockBy").ToString, .Value = x("lockByName").ToString}
+                                                              a.lock.LockDate = Common.ConvertDate(x("lockByDate"))
+                                                          End If
+
+                                                          Dim rows = x.GetChildRows("charts")
+                                                          If rows.Count > 0 Then
+                                                              a.hashrateLabels = rows.Select(Function(z) CDate(z("stamp")).ToString("ddd Htt")).ToList
+                                                              a.hashrateValues = rows.Select(Function(z) Math.Round(CLng(z("hashrate")) / CDec(Math.Pow(10, 12)), 3)).ToList
+                                                          End If
+
+                                                          Dim row = DS.Tables("Hashrate").Rows.Find(a.id) '.Select("workerName = '" & x.minerName & "'")
+                                                          If row IsNot Nothing Then
+                                                              a.hourHashrate = Math.Round(Common.ConvertLong(row("hourHashrate")) / Math.Pow(10, HashrateDividePower), 3)
+                                                              a.minHashrate = Math.Round(Common.ConvertLong(row("minHashrate")) / Math.Pow(10, HashrateDividePower), 3)
+                                                          End If
+
+                                                          Return a
+                                                      End Function).ToList
+            assetsCount = assets.Count
+        Else
+            assets = New List(Of AccountNFTAsset)
+            assetsCount = R.GetChildRows("details").Count
         End If
 
         pendingBalances = R.GetChildRows("balances").Select(Function(x)

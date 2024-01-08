@@ -199,7 +199,9 @@ Public Class restProfiles
         ElseIf P.status = eStatus.Deleted AndAlso P.segment = ProfileViewFull.eSegment.Vendor Then
             DT = SessionBasket.Profiles
             Dim rows = DT.Select("id=" & P.id)
-            If rows(0)("totalSchedules") > 0 Then
+            If rows.Count = 0 Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Payee was not found"})
+            ElseIf rows(0)("totalSchedules") > 0 Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = rows(0)("totalSchedules").ToString & " Active Payment Schedule(s) exists for [" & rows(0)("name") & "] payee"})
             End If
         End If
