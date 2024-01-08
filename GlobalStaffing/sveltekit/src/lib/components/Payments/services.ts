@@ -1789,8 +1789,9 @@ export class Payments {
 				_PaymentsInterface.transactionInput.toProfileID = profile.id;
 				_PaymentsInterface.transactionInput.toCoin.coinCode = profile.data.toCoinCode;
 				_PaymentsInterface.transactionInput.toCoin.network = profile.data.preferredNetwork;
+				//TODO
 				profileToAddress = profile.data.toAddress;
-				if (profile.data.type == eDestinationTypes.Wallet && !profileToAddress && _PaymentsInterface.ui.dynamicWalletAddress) {
+				if (profile.data.type == eDestinationTypes.Wallet && !profileToAddress && (_PaymentsInterface.ui.dynamicWalletAddress || _PaymentsInterface.ui.ignoreRecipient)) {
 					// INSERT DYNAMIC WALLET ADDRESS CASE
 					profileToAddress = _PaymentsInterface.ui.dynamicWalletAddress;
 				}
@@ -2614,6 +2615,7 @@ export class Payments {
 
 		const genericRecipients = recipientsList.filter((i: any) => i.name === 'Generic');
 		let saveProfile = false;
+		let profileToAddress = _NewProfile.toAddress;
 		if (genericRecipients.length) {
 			_PaymentsInterface.recipient.id = genericRecipients[0].id;
 			_PaymentsInterface.recipient.name = genericRecipients[0].name;
@@ -2621,12 +2623,16 @@ export class Payments {
 
 			const profiles = _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients) ? _PaymentsInterface.recipient.data.recipients[0].profiles : [];
 			// if no profiles or profiles don't match coinCode
-			if (!profiles.length || (profiles.length && !profiles.filter((i: any) => i.toAddress === _NewProfile.toAddress).length)) {
+			if (!profiles.length || (profiles.length && !profiles.filter((i: any) => i.toCoinCode === _NewProfile.toCoinCode && i.network === _NewProfile.preferredNetwork).length)) {
 				saveProfile = true;
 			}
 			if (saveProfile) {
+				if (_PaymentsInterface.ui.ignoreRecipient) {
+					_NewProfile.toAddress = ''; // SAVE WITHOUT ADDRESS BECASUE GENERIC AND DYNAMIC PROFILES SHOULD NOT SAVE ADDRESSES! // PASS ADDRESS TO API TRASANCTION API !!!
+				}
 				const saveProfile = await this.profileSave({
 					recipient: _PaymentsInterface.recipient,
+					profile: _NewProfile,
 					editProfile: _PaymentsInterface.ui.editProfile,
 					withdrawAppID: _PaymentsInterface.objects.withdrawAppID
 				});
@@ -2635,8 +2641,11 @@ export class Payments {
 				}
 			} else {
 				if (profiles.length) {
-					// find proper profile by coin
-					const findProfile = profiles.filter((i: any) => i.toAddress === _NewProfile.toAddress);
+					// find proper profile by ADDRESS
+					const findProfile = profiles.filter((i: any) => i.toCoinCode === _NewProfile.toCoinCode && i.network === _NewProfile.preferredNetwork);
+					if (_PaymentsInterface.ui.ignoreRecipient && findProfile[0] !== undefined) {
+						findProfile[0].toAddress = ''; // SAVE WITHOUT ADDRESS BECASUE GENERIC AND DYNAMIC PROFILES SHOULD NOT SAVE ADDRESSES! // PASS ADDRESS TO API TRASANCTION API !!!
+					}
 					multiUpdateStore.store = PaymentsInterface;
 					multiUpdateStore.set = [
 						{ object: 'profile.id', value: findProfile[0].id },
@@ -2654,8 +2663,12 @@ export class Payments {
 				const _PaymentsInterface = get(PaymentsInterface);
 				const _PaymentsInterfaceRecipientObject = _PaymentsInterface.recipient;
 				_PaymentsInterfaceRecipientObject.data.recipients = [saveRecipient.recipient];
+				if (_PaymentsInterface.ui.ignoreRecipient) {
+					_NewProfile.toAddress = ''; // SAVE WITHOUT ADDRESS BECASUE GENERIC AND DYNAMIC PROFILES SHOULD NOT SAVE ADDRESSES! // PASS ADDRESS TO API TRASANCTION API !!!
+				}
 				const saveProfile = await this.profileSave({
 					recipient: _PaymentsInterfaceRecipientObject,
+					profile: _NewProfile,
 					editProfile: _PaymentsInterface.ui.editProfile,
 					withdrawAppID: _PaymentsInterface.objects.withdrawAppID
 				});
@@ -2663,6 +2676,11 @@ export class Payments {
 					success = false;
 				}
 			}
+		}
+
+		if (_PaymentsInterface.ui.ignoreRecipient) {
+			_PaymentsInterface.ui.dynamicWalletAddress = profileToAddress;
+			storeUpdate(PaymentsInterface, _PaymentsInterface);
 		}
 
 		if (success) {

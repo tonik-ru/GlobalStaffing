@@ -12,15 +12,47 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { createEventDispatcher } from 'svelte';
+	import { ActivityLoader } from '$lib/services/loaders';
+
+	export let promise: (() => Promise<any>) | undefined = undefined;
+	export let promiseLoader = true;
+	export let keepAliveOnOutView = false;
 
 	let observer: IntersectionObserver | null,
 		element: any,
 		isInView = false;
 
+	$: promiseFinished = false;
+
+	const dispatch = createEventDispatcher();
+
 	$: isInView = isInView;
 
-	const onChangeVisibility = (e: any) => {
+	const onChangeVisibility = async (e: any) => {
 		isInView = e[0].isIntersecting;
+		if (isInView) {
+			if (keepAliveOnOutView) {
+				if (observer) {
+					observer.disconnect();
+					observer = null;
+				}
+			}
+			if (promise && !promiseFinished) {
+				await promise().then(async () => {
+					if (!promiseFinished) {
+						setTimeout(() => {
+							promiseFinished = true;
+						}, 100);
+					}
+					dispatch('inView');
+				});
+				return;
+			}
+			dispatch('inView');
+		} else {
+			dispatch('outView');
+		}
 	};
 
 	onMount(() => {
@@ -37,5 +69,13 @@
 </script>
 
 <div class="bbaInView" bind:this={element}>
-	<slot {isInView} />
+	{#if promise}
+		{#if promiseFinished}
+			<slot {isInView} />
+		{:else if promiseLoader && !promiseFinished}
+			<ActivityLoader />
+		{/if}
+	{:else}
+		<slot {isInView} />
+	{/if}
 </div>

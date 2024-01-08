@@ -260,9 +260,14 @@ export enum eLoginStates {
 }
 
 export enum eNftContractType {
-	viaBTC = 1,
-	eZil = 2,
-	Antpool = 3
+	None = 0,
+Hourly = 1,
+Daily = 2
+}
+
+export enum eGetNFTStatsType {
+	None = 0,
+	viaBTC = 1
 }
 
 export enum eNFTHarvestDataType {

@@ -1,4 +1,4 @@
-import { eAccountType } from '$lib/services/misc/types';
+import { eAccountType, eNftContractType } from '$lib/services/misc/types';
 import { writable, get, type Writable } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import Data from '$lib/services/utilities/data';
@@ -351,7 +351,7 @@ export class Accounts {
 					updateStore.value = _NFTs;
 					await updateStore.update();
 
-					this.loadMachineStats(obj);
+					// this.loadMachineStats(obj);
 				}
 
 				_AccountsInterface.objects.detailsData = obj;
@@ -627,27 +627,23 @@ export class Accounts {
 		}, 10);
 	};
 
-	loadMachineStats = async (data: iAccountView3, type = 2) => {
+	loadMachineStats = async (nft: iAccountNFT, type: eNftContractType = eNftContractType.Daily) => {
 		let _MachinesData: iGetNFTStatsResult[] = get(MachinesData);
-
-		const nfts = data['nfts'];
-		if (nfts.length > 0) {
-			_MachinesData = [];
-			for (const nft of nfts) {
-				const minerData = await this.machineStats(nft.id, type);
-				if (minerData?.hashrateData) {
-					minerData.scaleMin = Math.min(...minerData.hashrateData);
-					minerData.scaleMax = Math.max(...minerData.hashrateData);
-				}
-				if (minerData) {
-					minerData['type'] = type;
-					_MachinesData.push(minerData);
-				}
-			}
-			updateStore.store = MachinesData;
-			updateStore.value = _MachinesData;
-			updateStore.update();
+		const minerData = await this.machineStats(nft.id, type);
+		if (minerData?.hashrateData) {
+			minerData.scaleMin = Math.min(...minerData.hashrateData);
+			minerData.scaleMax = Math.max(...minerData.hashrateData);
 		}
+		if (minerData) {
+			minerData['type'] = type;
+			_MachinesData.push(minerData);
+		}
+
+		updateStore.store = MachinesData;
+		updateStore.value = _MachinesData;
+		updateStore.update();
+
+		return minerData;
 	};
 
 	machineResolution = async (nftID: number, type: number, index: number) => {
@@ -663,7 +659,7 @@ export class Accounts {
 		}
 	};
 
-	machineStats = async (nftID: string | number, type = 2) => {
+	machineStats = async (nftID: string | number, type: eNftContractType = eNftContractType.Daily) => {
 		//type  None = 0 Hourly = 1 Daily = 2
 		const request = await fetch.POSTJSONSILENT('getNFTStats', { nftID: nftID, type: type }, { cache: true, cacheMaxAgeSeconds: 3600 });
 		if (request.ok) {

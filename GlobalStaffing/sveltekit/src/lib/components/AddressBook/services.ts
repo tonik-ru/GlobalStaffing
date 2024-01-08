@@ -264,11 +264,6 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	// const _PaymentsInterface = get(PaymentsInterface);
 	let save = true;
 
-	// sometimes server returns recipient.recipient (I think if there is an error)
-	// if (recipient && recipient.recipient) {
-	// 	recipient = recipient.recipient;
-	// }
-
 	let wireApps: any[] = [];
 
 	_NewProfile.active = true;
@@ -311,24 +306,24 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 			const recipientData = config.recipient.data.recipients[0];
 			if (Array.isArray(recipientData.profiles) && recipientData.profiles.length) {
 				const matchExistingProfile = recipientData.profiles.filter(
-					(i: any) => i.toAddress === _NewProfile.toAddress && i.toCoinCode === _NewProfile.toCoinCode && i.preferredNetwork === _NewProfile.preferredNetwork
+					(i: any) =>
+						i.toAddress &&
+						i.toAddress === _NewProfile.toAddress &&
+						i.toCoinCode === _NewProfile.toCoinCode &&
+						i.preferredNetwork === _NewProfile.preferredNetwork &&
+						i.preferredExchangeProviderType === _NewProfile.preferredExchangeProviderType &&
+						i.preferredExchangeProviderAppID === _NewProfile.preferredExchangeProviderAppID
 				);
 				if (matchExistingProfile.length && !useExistingAccount) {
 					modal.modalType = 'warning';
 					modal.modalOpen = true;
 					modal.modalTitle = 'Existing destination found';
-					modal.modalText = 'We detected a destination with identical wallet address, coin, and network. Proceed with the existing destination or add a new one.';
+					modal.modalText = "We've found a destination with the same wallet address, coin, network, and exchange preference.";
 					modal.modalActionText = 'Use existing';
 					modal.modalCloseOnSubmit = true;
 					modal.modalOnSubmit = async () => {
 						useExistingAccount = true;
 						res = { errors: [], qbURL: '', profile: matchExistingProfile[0], useExistingAccount };
-						// updateStore.store = PaymentsInterface;
-						// updateStore.object = 'profile.id';
-						// updateStore.value = matchExistingProfile[0].id; // set profile id so wizardPayAccountsSetup can find it if selection missing
-						// updateStore.update();
-						// await this.navigate(true);
-						// this.useExistingAccount = false;
 					};
 					modal.create();
 					save = false;
@@ -337,7 +332,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		}
 
 		if (config.recipient && config.recipient.name === 'Generic') {
-			_NewProfile.name = `Generic | ${_NewProfile.toCoinCode}`;
+			_NewProfile.name = `Generic | ${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
 			_NewProfile.active = false;
 			_NewProfile.addressID = config.recipient.id;
 		} else {
