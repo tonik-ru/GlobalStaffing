@@ -5083,7 +5083,11 @@ Public Class SessionBasket
             'IO.File.AppendAllText("c:\log\badTheme.txt", $"{Now} - requestURL:{RequestURL.ToString} / host:{URL} / referrer:{Web.HttpContext.Current.Request.UrlReferrer} / origin:{Web.HttpContext.Current.Request.ServerVariables("HTTP_ORIGIN")}{vbCrLf}{  (New System.Diagnostics.StackTrace).ToString()}{vbCrLf}{vbCrLf}")
 
             Try
-                theme = List(1)
+                If IsLocalAccess() Then
+                    theme = List.FirstOrDefault(Function(x) x.ID = 11)
+                Else
+                    Throw New Exception("Theme cannot be resolved")
+                End If
             Catch ex As Exception
                 Throw New Exception("Theme cannot be resolved")
             End Try
