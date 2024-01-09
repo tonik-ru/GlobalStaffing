@@ -860,6 +860,7 @@ Public Class SessionBasket
                 Dim key As String = "nft" & CurrentVisitor.ActiveCustomer.ID
                 Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
                 cache.Remove(key)
+                cache.Remove(key & "-wAsset")
             End If
         End Set
     End Property
