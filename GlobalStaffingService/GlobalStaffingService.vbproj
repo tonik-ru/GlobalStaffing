@@ -410,6 +410,10 @@
       <Project>{cd8e53d2-b177-494b-ae08-1ceef98e43d7}</Project>
       <Name>GlobalStaffing</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Nicehash\Nicehash\Nicehash.csproj">
+      <Project>{ca8bd4b9-88c6-4825-9a39-c7728b2359d1}</Project>
+      <Name>Nicehash</Name>
+    </ProjectReference>
     <ProjectReference Include="..\PlaidApiClient\PlaidApiClient.csproj">
       <Project>{e92eba7a-bd45-4f44-becd-0589178922d5}</Project>
       <Name>PlaidApiClient</Name>

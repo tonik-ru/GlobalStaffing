@@ -12,4 +12,5 @@ Public Enum eNFTHarvestDataType
     viaBTC = 1
     eZil = 2
     Antpool = 3
+    niceHash = 4
 End Enum

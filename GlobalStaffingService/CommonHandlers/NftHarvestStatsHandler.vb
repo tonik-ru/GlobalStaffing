@@ -8,8 +8,13 @@ Imports System.Xml.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
+Imports GlobalStaffing.GetNFTAssetInput
 Imports HtmlAgilityPack
 Imports Newtonsoft.Json
+Imports Nicehash.Api
+Imports Nicehash.Client
+Imports Nicehash.Model
+Imports Nicehash.Model.MiningRig2
 
 <WorkingPeriod(900, 800)>
 Public Class NftHarvestStatsHandler
@@ -30,7 +35,7 @@ Public Class NftHarvestStatsHandler
             DS.Tables(1).TableName = "coin"
             DS.Relations.Add(New DataRelation("coins", DS.Tables("nft").Columns("id"), DS.Tables("coin").Columns("nftid")))
 
-            For Each rNFT As DataRow In DS.Tables("nft").Select("")
+            For Each rNFT As DataRow In DS.Tables("nft").Select("", "id DESC").Take(1) ' TODO: delete descending
                 Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
                 Dim harvestList As List(Of NFTHarvestData)
                 Using temp = New IO.StringReader(rNFT("harvestData").ToString)
@@ -186,6 +191,8 @@ Public Class NftHarvestStatsHandler
                             Next
                         Case eNFTHarvestDataType.Antpool
                             Await CollectAntpoolData(rNFT, hfd, H)
+                        Case eNFTHarvestDataType.niceHash
+                            CollectNiceHashData(hfd, H)
                     End Select
 
                     If hfd.TotalUnits > 0 Then
@@ -288,6 +295,8 @@ Public Class NftHarvestStatsHandler
                                 Next
                             Case eNFTHarvestDataType.Antpool
                                 Await ProcessAntpoolBalance(rNFT, H)
+                            Case eNFTHarvestDataType.niceHash
+                                Await ProcessNiceHashBalance(rNFT, H)
                         End Select
                     End If
 
@@ -348,6 +357,30 @@ Public Class NftHarvestStatsHandler
 
     End Function
 
+    Private Async Function ProcessNiceHashBalance(rNft As DataRow, harvestData As NFTHarvestData) As Task
+        Dim conf As Configuration = FillNiceHashConf(harvestData)
+
+        Dim accApi = New AccountingApi(conf)
+        Dim accBalances = accApi.GetAllAccountBalances().Currencies.Where(Function(x) CBool(x.Active))
+
+        For Each accBalance In accBalances
+            Dim pList = ParametersList.Create("@nftID", rNft("id")) _
+                .Add("@coinCode", accBalance.Currency?.ToString().ToUpper) _
+                .Add("@balance", accBalance.TotalBalance)
+
+            Await DB.ExecuteDTAsyncV2(CN, "spSaveCustomerNftPendingBalance", pList).ConfigureAwait(False)
+        Next
+    End Function
+
+    Private Shared Function FillNiceHashConf(harvestData As NFTHarvestData) As Configuration
+        Dim conf = New Nicehash.Client.Configuration()
+        conf.ApiKey("apiKey") = harvestData.apiKey
+        conf.ApiKey("X-API-Key") = harvestData.apiKey
+        conf.ApiKey("apiSecret") = harvestData.accessKey
+        conf.ApiKey("orgId") = harvestData.userID
+        Return conf
+    End Function
+
     Private Async Function ProcessAntpoolBalance(rNft As DataRow, h As NFTHarvestData) As Task
         Dim client = New Antpool.AntpoolClient(h.userID, h.apiKey, h.accessKey)
         Dim coins = rNft.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
@@ -377,7 +410,7 @@ Public Class NftHarvestStatsHandler
             Dim pageNum = 1
             While True
                 Dim inactiveWorkers = Await client.GetUserWorkerList(coin, 2, pageNum, 100)
-                hfd.DownUnits += String.Join(",", inactiveWorkers.data.result.rows.Select(Function(x) x.workerId))
+                hfd.DownUnits += If(Not String.IsNullOrEmpty(hfd.DownUnits) AndAlso Not hfd.DownUnits.EndsWith(","), ",", "") + String.Join(",", inactiveWorkers.data.result.rows.Select(Function(x) x.workerId))
 
                 If pageNum >= inactiveWorkers.data.result.totalPage Then Exit While
                 pageNum += 1
@@ -422,6 +455,129 @@ Public Class NftHarvestStatsHandler
             End While
         Next
     End Function
+
+    Private Shared ReadOnly nhAlgoLocker As New Object()
+    Private Shared nhAlgoDictionary As New Dictionary(Of String, MiningAlgorithmDetails)
+    Private Function FindNHAlgorithmId(algo As String) As MiningAlgorithmDetails
+        SyncLock nhAlgoLocker
+            Dim result As MiningAlgorithmDetails
+            If Not nhAlgoDictionary.TryGetValue(algo, result) Then
+                Dim algorithms = New PublicApi().GetMiningAlgorithmDetailList().MiningAlgorithms
+                nhAlgoDictionary = algorithms.ToDictionary(Function(x) x.Title, Function(x) x)
+            Else
+                Return result
+            End If
+            nhAlgoDictionary.TryGetValue(algo, result)
+            Return result
+        End SyncLock
+    End Function
+
+    Private Sub CollectNiceHashData(hfd As HarvesterFullData, harvestData As NFTHarvestData)
+        Dim conf As Configuration = FillNiceHashConf(harvestData)
+
+        Dim accApi = New AccountingApi(conf)
+        Dim rc = New ReportsApi(conf)
+        Dim mp = New MinerPrivateApi(conf)
+
+        Dim usedAlgos As New HashSet(Of String)
+
+        Dim rigsResponse As Nicehash.Model.MiningRigGroup
+        Dim rigs As New List(Of Nicehash.Model.MiningRig2)
+
+        Try
+            rigsResponse = mp.GetRigs2(25)
+            rigs.AddRange(rigsResponse.MiningRigs)
+            While rigsResponse.Pagination.Page < rigsResponse.Pagination.TotalPageCount - 1
+                rigsResponse = mp.GetRigs2(25, rigsResponse.Pagination.Page + 1)
+                rigs.AddRange(rigsResponse.MiningRigs)
+            End While
+        Catch ex As Exception
+            Throw New Exception("Error getting mining rigs from niceHash", ex)
+        End Try
+
+        hfd.DownUnits += Join(rigs.Where(Function(x) CBool(x.MinerStatus <> MinerStatusEnum.MINING)).Select(Function(x) x.RigId).ToArray, ",")
+        hfd.TotalUnits += rigs.Count
+        hfd.ActiveUnits += rigs.Where(Function(x) CBool(x.MinerStatus = MinerStatusEnum.MINING)).Count
+
+        Dim oneHourAgo = New DateTimeOffset(DateTime.Now.AddHours(-1)).ToUnixTimeMilliseconds
+        oneHourAgo = CLng((oneHourAgo / 300000L)) * 300000L - 1 'we do it in multiples of five minutes downwards
+        Dim tenMinAgo = oneHourAgo + 50 * 60 * 1000
+
+        For Each rig In rigs
+            Dim algo = rig.Stats?.FirstOrDefault()?.Algorithm.Description
+            If algo Is Nothing Then Continue For
+
+            usedAlgos.Add(algo)
+            Dim algoInfo = FindNHAlgorithmId(algo)
+            Dim rigStats = mp.GetRigStatsAlgo1(rig.RigId, algoInfo.Order, oneHourAgo)
+            Dim timeIndex = rigStats.Columns.IndexOf("time")
+            Dim speedAcceptedIndex = rigStats.Columns.IndexOf("speed_accepted")
+            Dim HourAvg = rigStats.Data.Average(Function(x) CDbl(x(speedAcceptedIndex)))
+            Dim MinuteAvg = rigStats.Data.Where(Function(x) CLng(x(timeIndex)) > tenMinAgo).Average(Function(x) CDbl(x(speedAcceptedIndex)))
+
+            hfd.WorkerData.Add(New viaBTCWorkerDetailshort With {
+                                                            .name = rig.RigId,
+                                                            .minHashrate = CLng(MinuteAvg),
+                                                            .hourHashrate = CLng(HourAvg)})
+        Next
+
+
+        For Each algo In usedAlgos
+            Dim algoInfo = FindNHAlgorithmId(algo)
+
+            Dim rigsStats = mp.GetRigStatsAlgo(algoInfo.Order)
+            Dim timeIndex As Integer
+            Dim speedAcceptedIndex As Integer
+            Dim rejectIndexes As New List(Of Integer)
+            For i As Integer = 0 To rigsStats.Columns.Count - 1
+                If rigsStats.Columns(i) = "time" Then
+                    timeIndex = i
+                ElseIf rigsStats.Columns(i) = "speed_accepted" Then
+                    speedAcceptedIndex = i
+                ElseIf rigsStats.Columns(i).Contains("rejected") Then
+                    rejectIndexes.Add(i)
+                End If
+            Next
+
+            Dim stats = rigsStats.Data.Select(Function(x)
+                                                  Dim Rejected = 0L
+                                                  For Each rejInd In rejectIndexes
+                                                      Rejected += CLng(x(rejInd))
+                                                  Next
+                                                  Dim localTime = DateTimeOffset.FromUnixTimeMilliseconds(CLng(x(timeIndex))).ToLocalTime
+                                                  Dim dt = localTime.Date.AddHours(localTime.Hour)
+                                                  Return New With {
+                                                    .Accepted = CLng(x(speedAcceptedIndex)),
+                                                    Rejected,
+                                                    Key dt
+                                                  }
+                                              End Function).GroupBy(Function(x) x.dt).OrderBy(Function(x) x.Key).ToList
+
+            Dim multiplier As Decimal = 1
+            Select Case algoInfo.DisplayMiningFactor
+                Case "TH"
+                    multiplier = 1000D
+                Case "MH"
+                    multiplier = 0.001D
+                Case "GH"
+                    multiplier = 1D
+                Case "PH"
+                    multiplier = 1000000D
+                Case Else
+                    multiplier = 1D
+            End Select
+
+            For Each statGroup In stats
+                Dim hr = CDec(statGroup.Average(Function(x) x.Accepted))
+                Dim hrRej = CDec(statGroup.Average(Function(x) x.Rejected))
+                hfd.Datapoints.Add(New dataPoint With {
+                                   .dt = statGroup.Key,
+                                   .hashrate = hr * multiplier,
+                                   .rejectrate = If(hr = 0, 0, hrRej / hr),
+                                   .unitOfMesure = algoInfo.DisplayMiningFactor})
+            Next
+        Next
+    End Sub
 
     Private lastCollection As DateTime = DateTime.MinValue
     Private Async Function CollectBlockchainStats() As Task
