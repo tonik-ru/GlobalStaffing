@@ -558,7 +558,6 @@ declare global {
 		macAddress: string;
 		psuSerialNumber: string;
 		hostingType: eHostingType;
-		hourHashrate: number;
 		sellerWarrantyDate: string;
 		manufWarrantyDate: string;
 

@@ -487,7 +487,7 @@
 																				<Label text="Current Hash Rate" className="mb-0 nowrap" />
 																				<span class="fs90 lh-1 nowrap">
 																					<span class="fs120 lh-1">~</span>
-																					{round(asset.hourHashrate, 3)}
+																					{round(asset.currentHashrate, 3)}
 																					{$MachinesData[nft.id].hashratePresentation}H
 																				</span>
 																			</div>
