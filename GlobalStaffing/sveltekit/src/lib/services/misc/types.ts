@@ -261,8 +261,8 @@ export enum eLoginStates {
 
 export enum eNftContractType {
 	None = 0,
-Hourly = 1,
-Daily = 2
+	Hourly = 1,
+	Daily = 2
 }
 
 export enum eGetNFTStatsType {

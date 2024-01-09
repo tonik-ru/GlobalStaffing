@@ -254,7 +254,6 @@ type tProfileSaveConfig =
 	  };
 
 export const profileSave = async (config: tProfileSaveConfig) => {
-	debugger;
 	let res: (SaveProfileResult & { useExistingAccount: boolean; wireApps?: any[] }) | undefined = undefined;
 	let useExistingAccount = false;
 	if (!config.recipient) {
@@ -284,7 +283,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 					_NewProfile.name = recipientData.bankFirstName + ' ' + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`;
 				}
 			}
-			_NewProfile.addressID = config.recipient ? config.recipient.id : 0;
+			_NewProfile.addressID = config.recipient ? config.recipient.id : _NewProfile.addressID;
 			_NewProfile.withdrawAppID = config.withdrawAppID ? config.withdrawAppID : 0; // PROFILE NEEDS WITHDRAWAPPID (APP that will be used to make transfer with, mostly "Generic" unless changed by user in advanced settings of wizard)
 			if (!_NewProfile.withdrawAppID) {
 				const genericWire = await createWyreUser();
@@ -298,7 +297,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		} else {
 			// BANK WITHDRAWAL
 			if (!config.withdrawAppID) save = false;
-			_NewProfile.addressID = config.recipient ? config.recipient.id : 0;
+			_NewProfile.addressID = config.recipient ? config.recipient.id : _NewProfile.addressID;
 			_NewProfile.withdrawAppID = config.withdrawAppID ? config.withdrawAppID : 0;
 		}
 	} else {
@@ -334,12 +333,12 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		if (config.recipient && config.recipient.name === 'Generic') {
 			_NewProfile.name = `Generic | ${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
 			_NewProfile.active = false;
-			_NewProfile.addressID = config.recipient.id;
+			_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
 		} else {
 			if (_NewProfile.name == '') {
 				_NewProfile.name = `${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
 			}
-			_NewProfile.addressID = config.recipient ? config.recipient.id : 0;
+			_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
 		}
 	}
 
@@ -448,6 +447,6 @@ export class AddressBook {
 	};
 
 	saveProfile = async (profile: iProfileViewFull) => {
-		profileSave({ profile: profile, editProfile: true });
+		await profileSave({ profile: profile, editProfile: true });
 	};
 }

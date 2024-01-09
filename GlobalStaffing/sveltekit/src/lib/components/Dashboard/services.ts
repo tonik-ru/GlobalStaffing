@@ -96,7 +96,7 @@ const AccountsMethods: iAccountsMethods2 = {
 export const AccountsInterface: Writable<iAccountsMethods2> = writable(clone(AccountsMethods));
 export const VisibleAccountsCount: Writable<number> = writable(0);
 
-export const MachinesData: Writable<iGetNFTStatsResult[]> = writable([]);
+export const MachinesData: Writable<iMachineData> = writable({} as iMachineData);
 export const NFTs: Writable<iAccountNFT[]> = writable([]);
 export const NFTContracts: Writable<Record<number, iAccountNFTAttachment[]>> = writable({});
 
@@ -368,7 +368,7 @@ export class Accounts {
 	detailsClose = async () => {
 		const _AccountsInterface = get(AccountsInterface);
 		const _NFTs: iAccountNFT[] = get(NFTs);
-		const _MachinesData: iGetNFTStatsResult[] = get(MachinesData);
+		const _MachinesData = get(MachinesData);
 		_AccountsInterface.objects.detailsData = {} as iAccountView3;
 		_AccountsInterface.objects.details = false;
 
@@ -383,9 +383,9 @@ export class Accounts {
 			updateStore.value = [];
 			await updateStore.update();
 		}
-		if (_MachinesData.length > 0) {
+		if (_MachinesData) {
 			updateStore.store = MachinesData;
-			updateStore.value = [];
+			updateStore.value = {} as iMachineData;
 			await updateStore.update();
 		}
 	};
@@ -628,15 +628,17 @@ export class Accounts {
 	};
 
 	loadMachineStats = async (nft: iAccountNFT, type: eNftContractType = eNftContractType.Daily) => {
-		let _MachinesData: iGetNFTStatsResult[] = get(MachinesData);
+		let _MachinesData = get(MachinesData);
 		const minerData = await this.machineStats(nft.id, type);
 		if (minerData?.hashrateData) {
 			minerData.scaleMin = Math.min(...minerData.hashrateData);
 			minerData.scaleMax = Math.max(...minerData.hashrateData);
 		}
 		if (minerData) {
-			minerData['type'] = type;
-			_MachinesData.push(minerData);
+			minerData.type = type;
+			minerData._typeKey = type;
+			// _MachinesData.push(minerData);
+			_MachinesData[nft.id] = minerData;
 		}
 
 		updateStore.store = MachinesData;
@@ -646,16 +648,15 @@ export class Accounts {
 		return minerData;
 	};
 
-	machineResolution = async (nftID: number, type: number, index: number) => {
-		const _MachinesData: iGetNFTStatsResult[] = get(MachinesData);
+	machineResolution = async (nftID: number, type: eNftContractType) => {
+		const _MachinesData = get(MachinesData);
 		const minerData = await this.machineStats(nftID, type);
 		if (minerData) {
-			minerData['type'] = type;
-			_MachinesData[index] = minerData;
+			minerData.type = type;
+			minerData._typeKey = type;
+			_MachinesData[nftID] = minerData;
 
-			updateStore.store = MachinesData;
-			updateStore.value = _MachinesData;
-			updateStore.update();
+			storeUpdate(MachinesData, _MachinesData);
 		}
 	};
 
@@ -670,36 +671,35 @@ export class Accounts {
 		}
 	};
 
-	tempAssetsFetchedFlag = false;
-	expandMachines = async (nftIndex: number) => {
+	// tempAssetsFetchedFlag = false;
+	expandMachines = async (id: number, listIndex) => {
 		const _NFTs: iAccountNFT[] = get(NFTs);
 
-		let nftIncludingAssets: iAccountNFT[] = [];
+		const request = await fetch.POSTJSON('GetNFTs', { includeAssset: true, id: id }, { cache: true, cacheMaxAgeSeconds: 60 * 5 });
+		let nftIncludingAssets: { nfts: iAccountNFT[] } = { nfts: [] };
+		if (request.ok) {
+			nftIncludingAssets = await request.json();
+			// this.tempAssetsFetchedFlag = true;
+		}
 
-		if (this.tempAssetsFetchedFlag === false) {
-			const request = await fetch.POSTJSON('GetNFTs', { includeAssset: true }, { cache: true, cacheMaxAgeSeconds: 60 * 5 });
-			if (request.ok) {
-				let res = await request.json();
-				nftIncludingAssets = res?.nfts;
-				this.tempAssetsFetchedFlag = true;
+		for (const nft of _NFTs) {
+			nft.expand = false;
+		}
+
+		if (nftIncludingAssets?.nfts?.length) {
+			let nftIndex = _NFTs.findIndex((i: iAccountNFT) => i.id === nftIncludingAssets?.nfts[0]?.id);
+			if (_NFTs[nftIndex]) {
+				if (_NFTs[nftIndex]?.expand) {
+					_NFTs[nftIndex].expand = false;
+				} else {
+					_NFTs[nftIndex].expand = true;
+				}
+				nftIncludingAssets.nfts[0].expand = _NFTs[nftIndex].expand;
+				_NFTs[nftIndex] = nftIncludingAssets.nfts[0];
 			}
 		}
-
-		if (!nftIncludingAssets.length) {
-			nftIncludingAssets = _NFTs;
-		}
-
-		const nft = nftIncludingAssets[nftIndex];
-
-		if (nft.expand) {
-			nft.expand = false;
-		} else {
-			nft.expand = true;
-		}
-
-		updateStore.store = NFTs;
-		updateStore.value = nftIncludingAssets;
-		await updateStore.update();
+		console.log(_NFTs);
+		await storeUpdate(NFTs, _NFTs);
 	};
 
 	getNFTContracts = async (nft: iAccountNFT) => {
@@ -775,6 +775,7 @@ export class Accounts {
 		if (accountNFT && accountNFT['owners'] && accountNFT['owners'][0] !== undefined && accountNFT['owners'][0].paymentAccountID) {
 			selectedID = accountNFT['owners'][0].paymentAccountID;
 		}
+		debugger;
 
 		// message if forwarded to wallet doesn't allow transfers, warn a user that they can't set the paying wallet to automatic
 		let message = '';

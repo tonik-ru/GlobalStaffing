@@ -77,7 +77,8 @@
 		originalDataSelectedValue: string | number | undefined = undefined,
 		preselected: string | number | undefined = undefined,
 		currentItems: Array<[]> = [],
-		prevMaxSelect = maxSelect;
+		prevMaxSelect = maxSelect,
+		initClass: boolean = true;
 
 	const dispatch = createEventDispatcher();
 
@@ -531,6 +532,10 @@
 			initSelect(true);
 			isMounted = true;
 		}, 50);
+
+		setTimeout(() => {
+			initClass = false;
+		}, 150);
 	});
 
 	// onDestroy(async () => {
@@ -672,7 +677,7 @@
 				{/if}
 			{/each}
 			{#if nav}
-				<span class="nav_active_bg" class:opacity-0={!isMounted || !showNavSelected} />
+				<span class="nav_active_bg" class:init={initClass} class:opacity-0={!isMounted || !showNavSelected} />
 			{/if}
 		</div>
 		{#if ticket && maxShowItems && items.length > maxShowItems}
@@ -815,6 +820,9 @@
 		z-index: 1;
 		opacity: 1;
 		transition: left 0.2s ease, width 0.15s ease, opacity 0.2s ease;
+	}
+	.nav_active_bg.init {
+		transition: none !important;
 	}
 
 	.bbToggleButton.moreItemsTop {

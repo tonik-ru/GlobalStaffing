@@ -185,10 +185,18 @@
 	},
 	{
 		"id": 17,
-		"domain": "https://mdvpoh.mintingdome.com",
-		"name": "MDVPOH",
+		"domain": "https://mdvoh.mintingdome.com",
+		"name": "MDVOH",
 		"api": "https://api.mintingdome.com",
 		"cf": "mintingdome",
 		"meta_content": "Optimize marketing campaigns with metrics tools: Get instant access to vital metrics, understand market dynamics, and make informed decisions. For forward-thinking businesses."
+	},
+	{
+		"id": 18,
+		"domain": "https://mdvnc.mintingdome.com",
+		"name": "MDVNC",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
+		"meta_content": "Enhance your marketing initiatives with metrics tools: Instantly access key metrics, grasp market trends, and make well-informed decisions. Ideal for innovative businesses."
 	}
 ]

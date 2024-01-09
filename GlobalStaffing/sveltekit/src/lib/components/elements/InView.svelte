@@ -18,6 +18,7 @@
 	export let promise: (() => Promise<any>) | undefined = undefined;
 	export let promiseLoader = true;
 	export let keepAliveOnOutView = false;
+	export let observerRootMargin: string = '100px 0px 100px 0px'; // 100px before and after element
 
 	let observer: IntersectionObserver | null,
 		element: any,
@@ -43,7 +44,7 @@
 					if (!promiseFinished) {
 						setTimeout(() => {
 							promiseFinished = true;
-						}, 100);
+						}, 50);
 					}
 					dispatch('inView');
 				});
@@ -56,7 +57,7 @@
 	};
 
 	onMount(() => {
-		observer = new IntersectionObserver(onChangeVisibility);
+		observer = new IntersectionObserver(onChangeVisibility, { rootMargin: observerRootMargin, threshold: 0 });
 		observer.observe(element);
 
 		return () => {

@@ -10,6 +10,7 @@
 	import Destination from '$lib/components/Payments/Components/Destination.svelte';
 	import EditDestination from '$lib/components/Payments/Components/EditDestination.svelte';
 	import { profileArchive, profileRemove } from './services';
+	import { NewProfile } from '../Payments/services';
 
 	const addressBook = new AddressBook();
 
@@ -155,7 +156,7 @@
 														selectedProfileID={profile.id}
 														editProfileFunction={() => addressBook.editProfile(profile.id, recipient, false)}
 														removeProfileFunction={async () => {
-															profileRemove(profile);
+															await profileRemove(profile);
 															await addressBook.loadRecipients();
 														}}
 														archiveProfileFunction={async () => {
@@ -188,14 +189,23 @@
 {/if}
 
 {#if $ProfileInterface.ui.editProfile}
-	<svelte:component this={Modal} bind:open={$ProfileInterface.ui.editProfile} kind="crystal" title="Edit Profile" on:submit={() => addressBook.saveProfile($ProfileInterface.profile)}>
+	<Modal
+		bind:open={$ProfileInterface.ui.editProfile}
+		kind="crystal"
+		title="Edit Profile"
+		on:submit={async () => {
+			await addressBook.saveProfile($NewProfile);
+			await addressBook.loadRecipients();
+		}}
+		keepOpen={false}
+	>
 		<EditDestination
 			bind:profile={$ProfileInterface.profile}
 			bind:NewRecipient={$ProfileInterface.recipient}
 			reinitializePayments
 			reinitializePaymentsType={$ProfileInterface.ui.newProfile ? 'new' : 'edit'}
 		/>
-	</svelte:component>
+	</Modal>
 {/if}
 
 {#if modalDialogOpen}
@@ -209,8 +219,8 @@
 		contentClass="text-center pb0"
 		titleClass="jc-c"
 		text={typeof passData != 'number' ? passData.name : ''}
-		on:submit={() => {
-			if (typeof passData != 'number') addressBook.removeRecipient(passData.id);
+		on:submit={async () => {
+			if (typeof passData != 'number') await addressBook.removeRecipient(passData.id);
 		}}
 		on:close={() => handleClose()}
 	/>

@@ -76,6 +76,9 @@
 		chartJS = new Chart(refCanvas, {
 			type: 'line',
 			options: {
+				animation: {
+					duration: 0 // Disable initial animation
+				},
 				plugins: {
 					legend: {
 						display: title ? true : false

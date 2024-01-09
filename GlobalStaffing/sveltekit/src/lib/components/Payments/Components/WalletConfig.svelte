@@ -27,7 +27,7 @@
 				toCoinCode: $NewProfile.toCoinCode,
 				toNetwork: $NewProfile.preferredNetwork
 			});
-			if (!nameInputUserTyped) {
+			if (!nameInputUserTyped && !$PaymentsInterface.ui.editProfile) {
 				$NewProfile.name = await payments.defaultDestinationName($NewProfile);
 			}
 		}

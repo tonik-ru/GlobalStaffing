@@ -558,6 +558,7 @@ declare global {
 		macAddress: string;
 		psuSerialNumber: string;
 		hostingType: eHostingType;
+		hourHashrate: number;
 		sellerWarrantyDate: string;
 		manufWarrantyDate: string;
 
@@ -1123,6 +1124,10 @@ declare global {
 		scaleMax: number;
 	}
 
+	interface iMachineData {
+		[key]: iGetNFTStatsResult;
+	}
+
 	interface iGetNFTStatsResult extends iGetNFTStatsResultMINMAX {
 		LatestActiveMiners: number;
 		LatestHashrate: number;
@@ -1139,6 +1144,7 @@ declare global {
 		assetsCount: number;
 
 		type: number;
+		_typeKey: number;
 	}
 
 	interface iCustomFieldChoice {
