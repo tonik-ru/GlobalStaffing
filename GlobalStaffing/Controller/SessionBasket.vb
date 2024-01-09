@@ -804,21 +804,10 @@ Public Class SessionBasket
     Public Shared Property NFTs(includeAssset As Boolean, ID As Integer) As List(Of AccountNFT)
         Get
             Dim ActiveCustomer = CurrentVisitor.ActiveCustomer
-            Dim shortKey As String = $"nft{ActiveCustomer.ID}"
-            Dim key As String = $"nft{ActiveCustomer.ID}-wAsset"
+            Dim key As String = $"nft{ActiveCustomer.ID}"
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
             Dim DS = CType(cache.Retrieve(key, False), DataSet)
-
-            If includeAssset = False Then
-                DS = CType(cache.Retrieve(shortKey, False), DataSet)
-                If DS Is Nothing Then
-                    DS = CType(cache.Retrieve(key, False), DataSet)
-                End If
-            Else
-                DS = CType(cache.Retrieve(key, False), DataSet)
-                cache.Remove(shortKey)
-            End If
 
             If DS Is Nothing Then
                 Try
@@ -827,7 +816,7 @@ Public Class SessionBasket
                     Try
                         Dim r = SessionBasket.Apps.Select("lockedType=" & eAppLockType.NftStorage).FirstOrDefault
                         If r IsNot Nothing Then
-                            DS = LoadNFTs(ActiveCustomer.ID, 0, r("id"), True, False, False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0, 0, 0)
+                            DS = LoadNFTs(ActiveCustomer.ID, 0, r("id"), False, False, False, 0, "", Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, 0, 0, 0)
                         End If
 
                         cache.Insert(key, DS, New CreatePolicy(60, True), True, False)
@@ -860,7 +849,6 @@ Public Class SessionBasket
                 Dim key As String = "nft" & CurrentVisitor.ActiveCustomer.ID
                 Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
                 cache.Remove(key)
-                cache.Remove(key & "-wAsset")
             End If
         End Set
     End Property

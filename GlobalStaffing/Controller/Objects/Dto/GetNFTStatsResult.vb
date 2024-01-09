@@ -14,12 +14,18 @@
     Public Property assetsCount As Integer
 
     Public Class worker
-        Public Property minHashrate As Decimal
-        Public Property hourHashrate As Decimal
-        Public Property active As AccountNFTAsset.eActiveStatus
+        Public Property currentHashrate As Decimal
+        Public Property avgHashrate As Decimal
+        Public Property activeStatus As AccountNFTAsset.eActiveStatus
 
         Public Property hashrateLabels As New List(Of String)
         Public Property hashrateValues As New List(Of Decimal)
+
+        Public Property images As List(Of AccountNFTAttachment)
+        Public Property name As String
+        Public Property serialNumber As String
+        Public Property power As Decimal
+        Public Property tasksCount As Integer
     End Class
 End Class
 

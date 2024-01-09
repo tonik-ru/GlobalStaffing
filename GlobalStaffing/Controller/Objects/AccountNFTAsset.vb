@@ -91,8 +91,8 @@
             .tags = R.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString, .color = z("color").ToString, .icon = z("icon").ToString, .dueDate = Common.ConvertDate(z("dueDate")), .status = eStatus.Existing}).ToList
             .images = R.GetChildRows("attachmentA").Select(Function(x) New AccountNFTAttachment(x)).ToList
 
-            .currentHashrate = CDec(Math.Round(Common.ConvertLong(R("currentHashrate")) / CDec(Math.Pow(10, 12)), If(coinCode = "BTC", 1, 4)))
-            .avgHashrate = CDec(Math.Round(Common.ConvertLong(R("avgHashrate")) / CDec(Math.Pow(10, 12)), If(coinCode = "BTC", 1, 4)))
+            .currentHashrate = Common.ConvertDecimal(R("currentHashrate"))
+            .avgHashrate = Common.ConvertDecimal(R("avgHashrate"))
             .upTimeMinutes = upTimeMinutes
             .upTime = upTime
             .activeStatus = Common.ConvertInteger(R("activeStatus"))

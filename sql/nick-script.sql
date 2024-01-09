@@ -12041,11 +12041,12 @@ else if @type=2 --daily
 	order by dt
 GO
 
-ALTER   proc [dbo].[spGetNFTMiningStats]
+ALTER proc [dbo].[spGetNFTMiningStats]
 @nftID int = null,
 @appID int = null,
 @customerID int = null,
-@type int
+@type int,
+@includeAssets bit = null
 as
 
 if @nftID is null
@@ -12089,12 +12090,14 @@ from nftMininStatsWorkers w with (NOLOCK)
 				group by assetID) as wData on w.id = wData.id
 	inner join customerNftAsset a on a.id = w.assetID
 where a.deleteDate is null
+and 1=0
 
 --hashrate by worker
 select stamp, a.id, 'workerName' = a.internalName,  'hashrate' = avg(hourHashrate)
 from nftMininStatsWorkers w with (NOLOCK) inner join customerNftAsset a on a.id = w.assetID 
 where w.nftID = @nftID 
 and stamp >= dateadd(HOUR,-72,getdate())
+and @includeAssets = 1
 group by  a.id,a.internalName, stamp
 order by  a.internalName, stamp
 GO

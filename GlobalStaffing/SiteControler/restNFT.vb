@@ -868,6 +868,7 @@ Public Class restNFT
             pList.Add(New SqlParameter("@appID", req.appID))
             pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         End If
+        If req.includeAssets Then pList.Add(New SqlParameter("@includeAssets", 1))
         pList.Add(New SqlParameter("@type", req.type))
         Dim DS As DataSet = DB.ExecuteDS(CN, "spGetNFTMiningStats", pList.ToArray)
         DS.Tables(0).TableName = "Stats"
@@ -879,7 +880,7 @@ Public Class restNFT
         If DS.Tables("Stats").Rows.Count > 0 Then
             DS.Tables("Hashrate").PrimaryKey = New DataColumn() {DS.Tables("Hashrate").Columns("id")}
 
-            NFT = SessionBasket.NFTs(False, DS.Tables("Stats").Rows(0)("nftID")).First
+            NFT = SessionBasket.NFTs(req.includeAssets, DS.Tables("Stats").Rows(0)("nftID")).First
             'Dim inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
 
             output.poolURL = NFT.poolURL
@@ -893,19 +894,27 @@ Public Class restNFT
             'End If
 
             output.workers = NFT.assets.Select(Function(x)
-                                                   Dim out = New GetNFTStatsResult.worker
+                                                   Dim out = New GetNFTStatsResult.worker With {
+                                                       .activeStatus = x.activeStatus,
+                                                       .avgHashrate = x.avgHashrate,
+                                                       .currentHashrate = x.currentHashrate,
+                                                       .images = x.images,
+                                                       .name = x.name,
+                                                       .power = x.power,
+                                                       .serialNumber = x.serialNumber,
+                                                       .tasksCount = x.tasksCount
+                                                   }
 
-                                                   Dim row = DS.Tables("Hashrate").Rows.Find(x.id) '.Select("workerName = '" & x.minerName & "'")
-                                                   If row IsNot Nothing Then
-                                                       out.hourHashrate = Math.Round(Common.ConvertLong(row("hourHashrate")) / Math.Pow(10, NFT.HashrateDividePower), 3)
-                                                       out.minHashrate = Math.Round(Common.ConvertLong(row("minHashrate")) / Math.Pow(10, NFT.HashrateDividePower), 3)
-                                                       out.active = x.activeStatus
-                                                   End If
+                                                   'Dim row = DS.Tables("Hashrate").Rows.Find(x.id) '.Select("workerName = '" & x.minerName & "'")
+                                                   'If row IsNot Nothing Then
+                                                   '    out.hourHashrate = Math.Round(Common.ConvertLong(row("hourHashrate")) / Math.Pow(10, NFT.HashrateDividePower), 3)
+                                                   '    out.minHashrate = Math.Round(Common.ConvertLong(row("minHashrate")) / Math.Pow(10, NFT.HashrateDividePower), 3)
+                                                   '    out.active = x.activeStatus
+                                                   'End If
 
                                                    Dim rows = DS.Tables("Workers").Select("workerName = '" & x.minerName & "'")
                                                    out.hashrateLabels = rows.Select(Function(z) CDate(z("stamp")).ToString("ddd Htt")).ToList
                                                    out.hashrateValues = rows.Select(Function(z) CDec(Math.Round(Common.ConvertLong(z("hashrate")) / Math.Pow(10, NFT.HashrateDividePower), 3))).ToList
-
 
                                                    ' inactiveMiners.FirstOrDefault(Function(z) String.Compare(z, x.minerName, True) = 0) Is Nothing
                                                    Return out

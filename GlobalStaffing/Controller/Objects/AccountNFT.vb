@@ -98,11 +98,8 @@ Public Class AccountNFT
 
         If includeAssets Then
             assets.ForEach(Sub(a)
-                               Dim row = DS.Tables("chart").Rows.Find(a.id) '.Select("workerName = '" & x.minerName & "'")
-                               If row IsNot Nothing Then
-                                   a.hourHashrate = Math.Round(Common.ConvertLong(row("hourHashrate")) / Math.Pow(10, HashrateDividePower), 3)
-                                   a.minHashrate = Math.Round(Common.ConvertLong(row("minHashrate")) / Math.Pow(10, HashrateDividePower), 3)
-                               End If
+                               a.currentHashrate = Math.Round(a.currentHashrate / Math.Pow(10, HashrateDividePower), If(HashrateDividePower <= 9, 4, 1))
+                               a.avgHashrate = Math.Round(a.avgHashrate / Math.Pow(10, HashrateDividePower), If(HashrateDividePower <= 9, 4, 1))
                            End Sub)
         End If
 
