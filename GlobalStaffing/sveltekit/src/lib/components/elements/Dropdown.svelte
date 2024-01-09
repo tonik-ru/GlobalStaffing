@@ -235,6 +235,11 @@
 		placeholder = '';
 	}
 
+	$: if (!isInitializing && !items.length && !placeholder && !forceDefault.length) {
+		disabled = true;
+		placeholder = 'Not available';
+	}
+
 	const setSelectedItem = (item) => {
 		selectedItem = item;
 	};

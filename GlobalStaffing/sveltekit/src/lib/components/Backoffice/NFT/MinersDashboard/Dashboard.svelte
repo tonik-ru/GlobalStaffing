@@ -77,7 +77,7 @@
 				</div>
 			</div>
 			<div class="d-flex ai-e jc-e">
-				<Button text="Show" size="lg" className={$device.desktop ? '' : 'flex-1'} validate="bbReport" on:submit={() => core.getStats()} />
+				<Button text="Show" size="lg" className="{$device.desktop ? '' : 'flex-1'} btn-w1" validate="bbReport" on:submit={() => core.getStats()} />
 			</div>
 		{/if}
 	</div>

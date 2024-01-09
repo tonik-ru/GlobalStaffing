@@ -313,7 +313,7 @@
 					</div>
 					<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
 						{#each $MinersInterface.search.userTags[0].Tags as tag}
-							<Checkbox pill name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} bgColor={tag.color} on:checked={() => core.loadAssets()}>
+							<Checkbox pill size="sm" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} bgColor={tag.color} on:checked={() => core.loadAssets()}>
 								{tag.icon ? tag.icon + ' ' : ''}{tag.tag}
 								{#if tag.dueDate && !tag.dueDate.startsWith('000')}
 									<SvgIcon icon="time" size={14} className="ms-1 me-0" data-tip={FormatString.Date(tag.dueDate)} />

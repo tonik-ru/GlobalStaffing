@@ -17,7 +17,7 @@
 		align = 'center',
 		required = false,
 		disabled = false,
-		size = '', // nothing = default, sm
+		size: '' | 'sm' = '', // nothing = default, sm
 		pill = false,
 		bgColor = '',
 		textColor = '',
