@@ -6,6 +6,7 @@
     Public Property categories As New List(Of String)
     Public Property hashrateData As New List(Of Decimal)
     Public Property hashratePresentation As String
+    Public Property workerHashratePresentation As String
     Public Property activeMinerData As New List(Of Decimal)
 
     Public Property poolURL As String

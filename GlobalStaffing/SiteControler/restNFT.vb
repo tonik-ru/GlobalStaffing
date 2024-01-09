@@ -924,6 +924,8 @@ Public Class restNFT
             output.poolURL = NFT.poolURL
         End If
 
+        output.workerHashratePresentation = NFT.HashratePresentation
+
         Dim chartRows = DS.Tables("Chart").Select.ToList
         Dim multiplier As Decimal
         If NFT IsNot Nothing AndAlso NFT.HashratePresentation = "T" Then
