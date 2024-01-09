@@ -12062,7 +12062,7 @@ select top 1 @nftID 'nftID', stamp, hashrate,activeMiners,inactiveWorkers
 
 if @type=1 --hourly
 begin
-	select stamp, 'hashrate' = avg(hashrate),'activeMiners' = round(avg(convert(decimal(6,1),activeMiners)),1)
+	select stamp, 'hashrate' = avg(hashrate),'activeMiners' = floor(avg(convert(decimal(6,1),activeMiners)))
 	from nftMiningStats with (NOLOCK)
 	where nftID = @nftID 
 	and stamp >= dateadd(HOUR,-72,getdate())
@@ -12072,7 +12072,7 @@ begin
 end
 else if @type=2 --daily
 begin
-	select 'stamp' = convert(datetime,convert(date,stamp)), 'hashrate' = avg(hashrate),'activeMiners' = round(avg(convert(decimal(6,1),activeMiners)),1)
+	select 'stamp' = convert(datetime,convert(date,stamp)), 'hashrate' = avg(hashrate),'activeMiners' = floor(avg(convert(decimal(6,1),activeMiners)))
 	from nftMiningStats with (NOLOCK)
 	where nftID = @nftID 
 	and stamp >= dateadd(DAY,-72,getdate())
