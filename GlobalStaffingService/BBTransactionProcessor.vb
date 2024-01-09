@@ -166,7 +166,7 @@ Public Class BBTransactionProcessor
 
         Dim pList As New List(Of SqlParameter)
 
-        If SystemFee > 0 Then Await ApplySystemFee().ConfigureAwait(False)
+        'If SystemFee > 0 Then Await ApplySystemFee().ConfigureAwait(False)
 
         If rtList.Count = 0 AndAlso bbCoinTo Is Nothing Then
             ' Start sequence here (1,2)

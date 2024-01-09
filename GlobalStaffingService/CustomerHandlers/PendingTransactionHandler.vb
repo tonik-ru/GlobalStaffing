@@ -1067,7 +1067,7 @@ Public Class PendingTransactionHandler
                                     Dim rcoin As CryptoCoin = fromCoin
                                     If fromCoin.isbbEthBlockchain Then
                                         Try
-                                            Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, "", FiatCode, balance, False)
+                                            Dim bp As New BBTransactionProcessor(Customer, T, reserveID, "", FiatCode, balance, False)
                                             Dim RT = Await bp.GetOrCreateRT().ConfigureAwait(False)
                                             If RT.reserveWalletID > 0 Then
                                                 Dim rw = Await ReservePoolMgr.GetReserveWalletAsync(RT.reserveWalletID).ConfigureAwait(False)
@@ -1264,7 +1264,7 @@ Public Class PendingTransactionHandler
                                 DebugTrace(T)
                                 Return False
                             End If
-                            Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode, amount)
+                            Dim bp As New BBTransactionProcessor(Customer, T, reserveID, T.toAddress, FiatCode, amount)
                             Dim status = Await bp.Process(originalFromAmount = -100).ConfigureAwait(False)
                             If originalFromAmount < 0 OrElse T.toAmount <> amount OrElse T.fromAmount <> amount Then
                                 If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", amount))
@@ -1415,7 +1415,7 @@ Public Class PendingTransactionHandler
                                         T.toAmount -= coinAmount
                                         T.toAmountFiat = Await CoinRates.ConvertAmountAsync(toCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                                     End If
-                                    Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode)
+                                    Dim bp As New BBTransactionProcessor(customer, T, reserveID, T.toAddress, FiatCode)
                                     Dim status = Await bp.Process(originalFromAmount = -100).ConfigureAwait(False)
                                     pList.RemoveAll(Function(x) x.ParameterName = "@fromAmount")
                                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
@@ -1534,7 +1534,7 @@ Public Class PendingTransactionHandler
                                 End If
                             End If
                             If fromCoin.isbbEthBlockchain Then
-                                Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, info.wallet.address, FiatCode, amount, False)
+                                Dim bp As New BBTransactionProcessor(Customer, T, reserveID, info.wallet.address, FiatCode, amount, False)
                                 Dim status = Await bp.Process(originalFromAmount = -100).ConfigureAwait(False)
                                 If status = eTransactionStatus.Cancelled Then
                                     cancelingReason = If(String.IsNullOrWhiteSpace(bp.LastError), "Unexpected error", bp.LastError)
@@ -1998,7 +1998,7 @@ Public Class PendingTransactionHandler
                         If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
                             'forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
                             If fromCoin.isbbEthBlockchain Then
-                                Dim bb = New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode, T.fromAmount, True)
+                                Dim bb = New BBTransactionProcessor(Customer, T, reserveID, T.toAddress, FiatCode, T.fromAmount, True)
                                 bb.RT.confirmStatus = eTransactionStatus.Complete
                                 Await bb.RT.SaveAsync(CN).ConfigureAwait(False)
                                 Dim status = Await bb.Process().ConfigureAwait(False)
@@ -2018,7 +2018,7 @@ Public Class PendingTransactionHandler
                         ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
                             pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
                             If fromCoin.isbbEthBlockchain Then
-                                Dim bb = New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode, T.fromAmount, True)
+                                Dim bb = New BBTransactionProcessor(Customer, T, reserveID, T.toAddress, FiatCode, T.fromAmount, True)
                                 Await bb.CancelRefund().ConfigureAwait(False)
                             End If
                             newConfirmStatus = eTransactionStatus.Cancelled
@@ -2506,7 +2506,7 @@ Public Class PendingTransactionHandler
             Dim depositFrom = Wallet.address
 
             If typeID = eInvestTransactionType.Deposit AndAlso Not String.IsNullOrEmpty(T.fromWalletBB) Then
-                Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode, T.fromAmount)
+                Dim bp As New BBTransactionProcessor(Customer, T, reserveID, T.toAddress, FiatCode, T.fromAmount)
                 bp.SendReserves = False
                 Dim status = Await bp.Process().ConfigureAwait(False) ' 1) allocate reserves, setup RT, start bb transaction
                 For i = 0 To 20 ' waiting up to 10 seconds
@@ -2803,7 +2803,7 @@ Public Class PendingTransactionHandler
                         Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
                     Else
                         If Not String.IsNullOrEmpty(T.txIDBB) Then
-                            Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, "", FiatCode, 0, False)
+                            Dim bp As New BBTransactionProcessor(Customer, T, reserveID, "", FiatCode, 0, False)
                             Await bp.CancelRefund().ConfigureAwait(False)
                         Else
                             Await FakeRefund(T).ConfigureAwait(False)
@@ -2853,7 +2853,7 @@ Public Class PendingTransactionHandler
                                 Dim rcoin As CryptoCoin = fromCoin
                                 If fromCoin.isbbEthBlockchain Then
                                     Try
-                                        Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, "", FiatCode, balance, False)
+                                        Dim bp As New BBTransactionProcessor(Customer, T, reserveID, "", FiatCode, balance, False)
                                         Dim RT = Await bp.GetOrCreateRT().ConfigureAwait(False)
                                         If RT.reserveWalletID > 0 Then
                                             Dim rw = Await ReservePoolMgr.GetReserveWalletAsync(RT.reserveWalletID).ConfigureAwait(False)
@@ -3355,7 +3355,7 @@ Public Class PendingTransactionHandler
                                     iwa = New ExchangeService.IntermediateWyreAccount With {.UserId = FindWyreUserIdForCustomer()}
                                 End If
                                 If bbFromCoin IsNot Nothing Then
-                                    Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, fromAmount, False)
+                                    Dim bp As New BBTransactionProcessor(Customer, T, reserveID, toAddress, FiatCode, fromAmount, False)
                                     bp.SendReserves = False
                                     'If ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto Then
                                     '    bp.rCoin = fromCoin
@@ -3491,7 +3491,7 @@ Public Class PendingTransactionHandler
                                     toAddress = res.DepositAddress
                                     If wa Is Nothing AndAlso Not String.IsNullOrEmpty(toAddress) AndAlso wFrom.IsWalletSource Then
                                         If bbFromCoin IsNot Nothing Then
-                                            Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, fromAmount, False)
+                                            Dim bp As New BBTransactionProcessor(Customer, T, reserveID, toAddress, FiatCode, fromAmount, False)
                                             bp.rtList.Clear()
                                             Dim status = Await bp.Process(originalFromAmount = -100).ConfigureAwait(False)
                                             If status = eTransactionStatus.Cancelled Then
@@ -3694,7 +3694,7 @@ Public Class PendingTransactionHandler
                         End If
                     End If
 
-                    Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, toAddress, FiatCode, 0, False)
+                    Dim bp As New BBTransactionProcessor(Customer, T, reserveID, toAddress, FiatCode, 0, False)
                     If newConfirmStatus = eTransactionStatus.Cancelled Then
                         Await bp.CancelRefund().ConfigureAwait(False)
                     Else
@@ -3870,7 +3870,7 @@ Public Class PendingTransactionHandler
                             ElseIf String.IsNullOrEmpty(T.txID) Then
                                 Await FakeRefund(T.id).ConfigureAwait(False)
                             ElseIf Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
-                                Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, Nothing, FiatCode, 0, False)
+                                Dim bp As New BBTransactionProcessor(Customer, T, reserveID, Nothing, FiatCode, 0, False)
                                 Await bp.CancelRefund().ConfigureAwait(False)
                             End If
                             If T.reserveProfileID <> 0 Then
@@ -3896,7 +3896,7 @@ Public Class PendingTransactionHandler
                 If newConfirmStatus = eTransactionStatus.Complete OrElse newConfirmStatus = eTransactionStatus.SentToDestination Then
                     newConfirmStatus = eTransactionStatus.SentToDestination
                     If Not String.IsNullOrEmpty(T.txIDBB) AndAlso info?.it Is Nothing Then
-                        Dim bp As New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, Nothing, FiatCode)
+                        Dim bp As New BBTransactionProcessor(Customer, T, reserveID, Nothing, FiatCode)
                         If bp.RT.txID <> result.txID Then
                             Await bp.SetReserveTransactionHash(result.txID).ConfigureAwait(False)
                         End If
@@ -4282,7 +4282,7 @@ Public Class PendingTransactionHandler
             Dim feeAmount As Decimal = 0
 
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.bbBurn
-            Dim bb = New BBTransactionProcessor(Me.Customer.themeURL, T, reserveID, T.toAddress, FiatCode)
+            Dim bb = New BBTransactionProcessor(Customer, T, reserveID, T.toAddress, FiatCode)
             Dim status = Await bb.Process().ConfigureAwait(False)
             If status = eTransactionStatus.Complete Then
                 newConfirmStatus = eTransactionStatus.Complete
@@ -4550,7 +4550,7 @@ Public Class PendingTransactionHandler
             If txID = "" Then
                 If txs.Count > 0 Then
                     If Not String.IsNullOrEmpty(fT.fromWalletBB) AndAlso String.IsNullOrEmpty(fT.toWalletBB) Then
-                        Dim bb = New BBTransactionProcessor(Me.Customer.themeURL, fT, reserveID, fT.toAddress, FiatCode)
+                        Dim bb = New BBTransactionProcessor(Customer, fT, reserveID, fT.toAddress, FiatCode)
                         Await bb.Process().ConfigureAwait(False)
                         pList.Clear()
                         pList.Add(New SqlParameter("@id", tID))
