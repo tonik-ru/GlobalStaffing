@@ -13,13 +13,15 @@ Public Class BBTransactionProcessor
     'Protected CustomerID As Integer
     Protected CN As SqlConnection
     Protected T As Transaction
+    Public SystemFee As Decimal
     Public rtList As List(Of ReserveTransaction)
     Public RT As ReserveTransaction
     Protected bbCoin As CryptoCoin
     Protected bbCoinTo As CryptoCoin
+    Protected toCoin As CryptoCoin
     Public rCoin As CryptoCoin
     Protected fromAmountOrig As Decimal
-    Protected amount As Decimal
+    Protected rtAmount As Decimal
     Protected amountBB As Decimal
     Protected reserveID As Integer
     Protected toAddress As String
@@ -29,14 +31,17 @@ Public Class BBTransactionProcessor
     Protected gasSpeed As String
     Protected fromCoin As CryptoCoin
     Private innerLastError As String
+    Private finalDestination As Boolean
     Public ReadOnly Property LastError As String
         Get
             Return innerLastError
         End Get
     End Property
 
-    Public Sub New(ThemeURL As String, T As Transaction, reserveID As Integer, toAddress As String, FiatCode As String, Optional amount As Decimal = 0, Optional finalDestination As Boolean = True)
-        Me.themeURL = ThemeURL
+    Public Sub New(C As Customer, T As Transaction, reserveID As Integer, toAddress As String, FiatCode As String, Optional amount As Decimal = 0, Optional finalDestination As Boolean = True)
+        Me.themeURL = C.themeURL
+        Me.SystemFee = C.feeExchangeSpread
+        Me.finalDestination = finalDestination
         'CustomerID = T.CustomerID
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Me.T = T
@@ -48,12 +53,12 @@ Public Class BBTransactionProcessor
         End If
         If finalDestination Then
             If amount > 0 Then
-                Me.amount = amount
+                Me.rtAmount = amount
             Else
-                Me.amount = T.toAmount
+                Me.rtAmount = T.toAmount
             End If
         Else
-            Me.amount = amountBB
+            Me.rtAmount = amountBB
         End If
         Me.toAddress = toAddress
         Me.reserveID = reserveID
@@ -83,6 +88,7 @@ Public Class BBTransactionProcessor
                          drows = GlobalStaffing.SessionBasket.Apps(T.CustomerID).DataSet.Tables("Archives").Select("bankID='" & T.fromAddress & "' and network <> ''")
                      End If
                      fromCoin = coinList.FindCoin(T.fromCoinCode, T.fromNetwork)
+                     toCoin = coinList.FindCoin(T.toCoinCode, T.Network)
                      Dim tmpCoin = coinList.FindCoin(T.fromCoinCode, drows(0)("network").ToString)
                      If tmpCoin Is Nothing Then tmpCoin = fromCoin
                      bbCoin = coinList.FindCoin(tmpCoin.bbCoinCode, "BB")
@@ -133,7 +139,7 @@ Public Class BBTransactionProcessor
                              Me.toAddress = RT.toWallet
                          End If
                          If amount = 0 Then
-                             Me.amount = RT.amount
+                             Me.rtAmount = RT.amount
                          End If
                      End If
 
@@ -159,6 +165,8 @@ Public Class BBTransactionProcessor
     Public Async Function Process(Optional allowDecreaseAmount As Boolean = False) As Task(Of eTransactionStatus)
 
         Dim pList As New List(Of SqlParameter)
+
+        If SystemFee > 0 Then Await ApplySystemFee().ConfigureAwait(False)
 
         If rtList.Count = 0 AndAlso bbCoinTo Is Nothing Then
             ' Start sequence here (1,2)
@@ -356,14 +364,14 @@ Public Class BBTransactionProcessor
                         If rw IsNot Nothing Then
                             'Replenish source wallet with eth for gas if needed before sending coins
                             If PendingTransactionHandler.IsEthReplenishmentAvailable(themeURL, rCoin) Then
-                                Dim ethamount As Decimal = If(rCoin.IsNative, amount, 0)
+                                Dim ethamount As Decimal = If(rCoin.IsNative, rtAmount, 0)
                                 Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, PendingTransactionHandler.ReserveReplenishment, rw.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, rCoin.Decimals))), rCoin, T.toAddress).ConfigureAwait(False)
                                 If Not rCoin.IsNative AndAlso String.IsNullOrEmpty(id) Then
                                     Return eTransactionStatus.Pending
                                 End If
                             End If
 
-                            Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, amount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False, False, "reserveWithdrawal" & T.id.ToString, Nothing, allowDecreaseAmount AndAlso T.fromAddress.ToLower = rw.address.ToLower).ConfigureAwait(False)
+                            Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, rtAmount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False, False, "reserveWithdrawal" & T.id.ToString, Nothing, allowDecreaseAmount AndAlso T.fromAddress.ToLower = rw.address.ToLower).ConfigureAwait(False)
                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                 Await PendingTransactionHandler.RefundBB(themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
                                 innerLastError = If(te?.LastError?.Message, "Unexpected error")
@@ -507,6 +515,64 @@ Public Class BBTransactionProcessor
             End If
         End If
         Return eTransactionStatus.Processing
+    End Function
+
+    Private Async Function ApplySystemFee() As Task
+        Dim coinAmount As Decimal
+        Dim coinCode As String
+        'Check if fee applicable
+        If SystemFee = 0 OrElse T.fromCoinCode.ToLower = T.toCoinCode.ToLower Then Return
+        'Check if fee applied already
+        Dim DT = Await DB.ExecuteTextDTAsync(CN, $"select * from spreadBook where transactionID ={T.id}", {})
+        If DT.Rows.Count > 0 Then
+            Dim R = DT.Rows(0)
+            coinAmount = GlobalStaffing.Common.ConvertDecimal(R("coinAmount"))
+            coinCode = GlobalStaffing.Common.ConvertString(R("coinCode"))
+            If Not finalDestination AndAlso coinCode.ToLower = rCoin.CoinCode.ToLower Then
+                rtAmount = amountBB - coinAmount ' amountBB contains spread fee. deduct it before sending reserves
+            End If
+            Return
+        End If
+        'fee not applied yet
+
+        Dim pList As New List(Of SqlParameter) From
+            {
+                New SqlParameter("@id", T.id),
+                New SqlParameter("@customerID", T.CustomerID),
+                New SqlParameter("@createBy", DBNull.Value)
+            }
+
+        If T.toAmountFixed Then
+            coinAmount = Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
+            coinCode = T.fromCoinCode
+
+            T.fromAmount += coinAmount
+            T.fromAmountFiat = Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
+            amountBB = T.fromAmount
+            pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+            pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+        Else
+            coinAmount = Math.Round(T.toAmount * SystemFee / 100D, toCoin.Decimals)
+            coinCode = T.toCoinCode
+
+            T.toAmount -= coinAmount
+            T.toAmountFiat = Await CoinRates.ConvertAmountAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+            pList.Add(New SqlParameter("@toAmount", T.toAmount))
+            pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+        End If
+
+        pList.Add(New SqlParameter("@confirmDate", Now))
+
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList, "BBTransactionProcessor.ApplySystemFee").ConfigureAwait(False)
+
+        Dim coinFiat = Await CoinRates.ConvertAmountAsync(coinCode, FiatCode, coinAmount).ConfigureAwait(False)
+        Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, 0, {New ExchangeService.Fee() With {
+                                                .AmountCoin = coinAmount,
+                                                .AmountUSD = coinFiat,
+                                                .Coin = coinCode,
+                                                .ExchangeAccountId = 0,
+                                                .FeeType = ExchangeService.FeeType.TESSystem}})
+
     End Function
 
     Private Async Function SettleReservePoolUsageFee() As Task(Of ReservePoolUsageFee)
@@ -1012,7 +1078,7 @@ Public Class BBTransactionProcessor
         If Not useWyreReserve Then
             Dim notEnough = False
             Dim forceConsolidation = T.transactionSpeed = eTransferSpeed.Immediate OrElse (Now - T.createDate).TotalMinutes >= 60
-            Dim list = Await ReservePoolMgr.GetReserveV3(T, reserveID, rCoin, amount, lockAmount, forceConsolidation).ConfigureAwait(False)
+            Dim list = Await ReservePoolMgr.GetReserveV3(T, reserveID, rCoin, rtAmount, lockAmount, forceConsolidation).ConfigureAwait(False)
             If list Is Nothing OrElse list.Count <> 1 Then
                 If list IsNot Nothing AndAlso lockAmount Then
                     For Each R In list
@@ -1029,7 +1095,7 @@ Public Class BBTransactionProcessor
                     ret = list(0).Transaction
                 Else
                     ret = New ReserveTransaction With {
-                                        .amount = amount,
+                                        .amount = rtAmount,
                                         .coinCode = rCoin.CoinCode,
                                         .confirmDate = Now,
                                         .confirmStatus = eTransactionStatus.Pending,
@@ -1044,7 +1110,7 @@ Public Class BBTransactionProcessor
             End If
         Else
             ret = New ReserveTransaction With {
-                        .amount = amount,
+                        .amount = rtAmount,
                         .coinCode = rCoin.CoinCode,
                         .confirmDate = Now,
                         .confirmStatus = eTransactionStatus.Pending,
