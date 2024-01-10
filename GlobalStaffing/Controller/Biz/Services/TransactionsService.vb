@@ -61,10 +61,10 @@ Namespace Biz.Services
         End Sub
 
         Public Async Function SaveTransactionDTAsync(pList As IEnumerable(Of SqlParameter), Optional IgnoreHackCheck As Boolean = True) As Task(Of DataTable)
-            Return Await SaveTransactionDTAsync(Nothing, pList, IgnoreHackCheck).ConfigureAwait(False)
+            Return Await SaveTransactionDTAsync(Nothing, pList, IgnoreHackCheck:=IgnoreHackCheck).ConfigureAwait(False)
         End Function
 
-        Public Async Function SaveTransactionDTAsync(T As Transaction, pList As IEnumerable(Of SqlParameter), Optional IgnoreHackCheck As Boolean = True) As Task(Of DataTable)
+        Public Async Function SaveTransactionDTAsync(T As Transaction, pList As IEnumerable(Of SqlParameter), Optional IgnoreHackCheck As Boolean = True, Optional placeTag As String = Nothing, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataTable)
             If Not IgnoreHackCheck Then
                 DB.HackSafe(pList.ToArray())
             End If
@@ -87,8 +87,19 @@ Namespace Biz.Services
                 End If
             End If
 
+            If placeTag Is Nothing Then
+                'Dim st As New Diagnostics.StackTrace(True)
+                'Dim f = st.GetFrame(1)
+                'Dim fname = IO.Path.GetFileName(f.GetFileName())
+                'Dim lineNum = f.GetFileLineNumber()
+                'Dim method = f.GetMethod().Name
+                'placeTag = fname & ":" & lineNum.ToString() & " in " & method
+                placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
+            End If
+            'TODO comment out on release
+            placeTag = Nothing
 
-            Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+            Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray(), placeTag).ConfigureAwait(False)
             Dim paramID = pList.FirstOrDefault(Function(x) {"id", "@id"}.Contains(x.ParameterName.ToLower()))
             If dt.Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
                 Await UpdateTransactionIDAsync(dt).ConfigureAwait(False)
