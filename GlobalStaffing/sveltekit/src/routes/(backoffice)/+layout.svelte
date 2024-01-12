@@ -19,10 +19,11 @@
 	<Header wide={true} />
 
 	<div class="container-fluid p-0 flex-1 d-flex flex-column">
-		<div class="d-flex flex-row flex-1">
-			<div class="{$device.desktop ? '' : 'w100'} bg-default" style={$device.desktop ? 'width:250px; min-width:250px' : ''}>
+		<div class="d-flex flex-row flex-1 {$device.desktop ? 'pe-3' : ''}">
+			<div class="{$device.desktop ? '' : 'w100'} " style={$device.desktop ? 'width:250px; min-width:250px' : ''}>
 				<Tabs
 					side
+					minimal
 					wideLayout
 					preselect={$device.desktop}
 					mobileKind="pages"
@@ -95,9 +96,9 @@
 				</Tabs>
 			</div>
 			{#if $device.desktop}
-				<div class="flex-1 p-4" style="width:calc(100% - 250px)">
-					<h3 class={$page.data.headingAbsolutePosition ? 'p-a pt-3' : 'mb-5 mt-3'}>{$page.data.title}</h3>
-					<div class={$page.data.headingAbsolutePosition ? 'mt-3' : ''}>
+				<div class="flex-1 {$device.desktop ? 'bg-white shadow-ticket b-r mt-3' : ''}" style="width:calc(100% - 250px)">
+					<div class="d-flex fs110 t-6 p-4 bb-1">{$page.data.title}</div>
+					<div class="{$page.data.headingAbsolutePosition ? 'mt-3' : ''} p-4">
 						<slot />
 					</div>
 				</div>

@@ -41,7 +41,7 @@
 </script>
 
 {#if mounted}
-	<div id="bbMinersStatsSearch" class="d-flex {$device.desktop ? 'flex-row gap-1' : 'flex-column gap-2'}  bg-white ss p-3 b-r mt-3 mb-4">
+	<div id="bbMinersStatsSearch" class="d-flex {$device.desktop ? 'flex-row gap-1' : 'flex-column gap-2'}  bg-lightgrey p-3 b-r mt-3 mb-4">
 		{#if $DashboardInterface.getNFTLocations.response}
 			<div class="flex-1 row g-3">
 				<div class="col-12 col-md-3">
@@ -85,7 +85,7 @@
 	{#if $DashboardInterface.getNFTLocations.selectedLocation}
 		<div class="row g-3 mb-4">
 			<div class="col-md-3 col-12">
-				<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss">
+				<div class="d-flex flex-column gap-1 p-3 b-r bg-lightgrey">
 					<h6>Assets</h6>
 					<!-- <PieMinimal
 							colorASuccess
@@ -101,7 +101,7 @@
 							]}
 						/> -->
 					<!-- yangqs -->
-					<div>
+					<div class="d-flex gap-2 flex-column">
 						<span class="db">
 							<span class="text-muted">Installed:</span>
 							<b>{$DashboardInterface.getNFTLocations.selectedLocation.totalUnits}</b>
@@ -119,18 +119,18 @@
 			</div>
 
 			<div class="col-12 col-md-3 d-flex {$device.mobile ? 'flex-row' : 'flex-column'} flex-stretch gap-3">
-				<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss ai-c jc-c flex-1">
+				<div class="d-flex flex-column gap-1 p-3 b-r bg-lightgrey ai-c jc-c flex-1">
 					<span class="text-center t-6" style="font-size:35px;">{$DashboardInterface.getNFTLocations.selectedLocation.repair}</span>
 					<span class="fs110 text-muted text-center">In Repair</span>
 				</div>
-				<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss ai-c jc-c flex-1">
+				<div class="d-flex flex-column gap-1 p-3 b-r bg-lightgrey ai-c jc-c flex-1">
 					<span class="text-center t-6" style="font-size:35px;">{$DashboardInterface.getNFTLocations.selectedLocation.hostingSpaces}</span>
 					<span class="fs110 text-muted text-center">Hosting Spaces</span>
 				</div>
 			</div>
 
 			<div class="col-12 col-md-6 d-flex flex-column">
-				<div class="d-flex flex-column gap-1 p-3 b-r bg-white ss flex-1">
+				<div class="d-flex flex-column gap-1 p-3 b-r bg-lightgrey flex-1">
 					<h6>Location Information</h6>
 					<span class="db">
 						<span class="text-muted">Name:</span>

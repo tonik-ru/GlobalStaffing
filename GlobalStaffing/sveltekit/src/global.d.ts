@@ -1136,6 +1136,7 @@ declare global {
 		hashrateData: number[];
 		activeMinerData: number[];
 		hashratePresentation: string;
+		workerHashratePresentation: string;
 
 		poolURL: string;
 
@@ -1564,6 +1565,7 @@ declare global {
 		transactionsExist: boolean;
 		processed: boolean;
 		timestamp: number;
+		coins: string[];
 	}
 
 	interface iAccountsMethods2Objects {

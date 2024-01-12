@@ -94,8 +94,6 @@
 		}, 300);
 	};
 
-	let compactView = true;
-
 	const handleDetailsClick = async (event: tMouseEventH, i: number, id: number) => {
 		if (!event) return;
 		let target = event.target;
@@ -287,7 +285,7 @@
 				bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
 				on:select={() => core.loadAssets()}
 			/>
-			<Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} />
+			<!-- <Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} /> -->
 		</div>
 	</div>
 
@@ -424,7 +422,7 @@
 	<Grid
 		id="workersGrid"
 		kind="minimal"
-		compact={compactView}
+		compact
 		dynamicHeaders={[
 			{ text: '', component: 'CheckboxBasic', class: 'w2' },
 			{ text: '', class: 'w1' },
@@ -436,7 +434,6 @@
 			{ text: 'Current', class: 'w5 nowrap text-center', id: '6' },
 			{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },
 			{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
-			!compactView ? { text: '', class: '' } : null,
 			{ text: 'Status', class: 'w3' },
 			{ text: '', class: 'w0' }
 		]}
@@ -454,7 +451,7 @@
 		}}
 	>
 		{#if $Assets.length > 0}
-			<VirtualListTemp
+			<VirtualList
 				itemClass="ffff"
 				activeItemClass="ffff2"
 				className="g-r c-p"
@@ -463,11 +460,16 @@
 				items={$Assets}
 				let:item
 				let:index
-				bind:start
-				bind:end
 				on:refresh={() => core.handleActiveRowWidth()}
 			>
-				<div class="ffff g-r c-p" on:click={(event) => handleClick(event, index, item.id)} on:keyup={(event) => handleClick(event, index, item.id)} class:active={item.ui_active}>
+				<div
+					role="button"
+					tabindex="0"
+					class="ffff g-r c-p"
+					on:click={(event) => handleClick(event, index, item.id)}
+					on:keyup={(event) => (event.key === 'Enter' ? handleClick(event, index, item.id) : null)}
+					class:active={item.ui_active}
+				>
 					<div class="g-c wrkr_cb align-vm">
 						<CheckboxBasic
 							bind:checked={$MinersInterface.ui.checkedRows[index]['checked']}
@@ -527,13 +529,7 @@
 						<span class="fs70">{item.HashratePresentation}H</span>
 					</div>
 					<div class="g-c align-vm fs80 text-center nowrap {item.upTimeMinutes < 0 ? 'bg-danger-light' : ''}" style="letter-spacing: -0.15px;">{item.upTime}</div>
-					{#if !compactView}
-						<div class="g-c align-vm text-center">
-							{#if item.hashrateValues}
-								<ChartsMinimal chartPadding={0} height={40} width={60} lineSmooth={3} categories={item.hashrateLabels} series={item.hashrateValues} /> <!-- yangqs -->
-							{/if}
-						</div>
-					{/if}
+
 					<div class="g-c align-vm text-center">
 						<div class="d-flex gap-1 flex-row ai-c jc-c">
 							{#if item.activeStatus == 0}
@@ -668,7 +664,7 @@
 						</div>
 					</div>
 				{/if}
-			</VirtualListTemp>
+			</VirtualList>
 		{/if}
 	</Grid>
 {:else}

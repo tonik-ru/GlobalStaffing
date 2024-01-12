@@ -1353,12 +1353,14 @@ body .AlignCenter,
 /* CONTROLS SIZES */
 .form-control {
 	height: var(--control-size);
+	border-radius: var(--border-radius);
 }
 .form-control.md {
 	height: var(--control-size-md);
 }
 .btn {
 	height: var(--control-size);
+	border-radius: var(--border-radius);
 }
 .btn.iconOnly,
 .btn-circle {
@@ -1563,6 +1565,9 @@ h5 {
 
 .text-muted-light {
 	color: var(--text-muted-light);
+}
+.text-muted-dark {
+	color: var(--text-muted-dark);
 }
 
 .form-label {

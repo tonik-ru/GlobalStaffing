@@ -1,157 +1,109 @@
-<svelte:options accessors />
-
 <script lang="ts">
+	import { viewportSize, scrollY } from '$lib/services/misc/window-stores/viewport';
 	import { onMount, tick, createEventDispatcher, onDestroy } from 'svelte';
 
-	export let id = 'bbVL-' + Math.floor(Math.random() * 10000);
+	let randomN = Math.floor(Math.random() * 10000);
+	export let id = 'bbVL-' + randomN;
 	export let items: any = [];
-	export let extraLoadOffset: number = 0; // extra pixels for lazyload trigger
+
+	export let rowHeight: number = 25;
 
 	export let className: string = '';
 	export let topElementClass: string = '';
 	export let bottomElementClass: string = '';
 
+	export let start = 0;
+	export let end = 0;
+
+	// export let wrapTag = true;
 	export let itemClass: string = '';
 	export let activeItemClass: string = '';
 	export let activeTriggerItemClass: string = 'active';
 
-	export let start = 0;
-	export let end = 0;
-
 	const dispatch = createEventDispatcher();
 
-	let itemHeight: number = 0;
-	let heightMap: any = [];
 	let rows: any;
 	let activeRows: any;
 	let contents: any;
-	let visible: any;
+	let visible: any[];
+
 	let top = 0;
 	let bottom = 0;
-	let mounted: boolean = false;
-	let refreshedOnce: boolean = false;
 
-	$: viewportHeight = window.innerHeight;
+	let isMounted = false;
 
-	$: visible = items.slice(start, end).map((data: any, i: number) => {
-		return { index: i + start, data };
+	let frameStartPosition = 0;
+	$: viewportHeight = $viewportSize.height;
+	$: if (contents) {
+		frameStartPosition = contentsPosition();
+		calculate();
+	}
+	$: if ($scrollY || !$scrollY) {
+		calculate();
+	}
+	$: frameHeight = viewportHeight - frameStartPosition + $scrollY - top;
+
+	onMount(() => {
+		isMounted = true;
 	});
 
-	$: if (mounted) refresh(items);
+	const calculateTop = () => {
+		top = $scrollY < frameStartPosition ? 0 : $scrollY - frameStartPosition;
+	};
 
-	export async function refreshVirtualList() {
-		await refresh(items);
-	}
+	const calculateBottom = () => {
+		const expectedHeight = items.length * rowHeight;
+		bottom = expectedHeight - frameHeight - top;
+	};
 
-	const getRows = () => {
-		if (itemClass) {
-			rows = document.getElementsByClassName(itemClass);
-		} else {
+	const calculate = () => {
+		calculateTop();
+		calculateBottom();
+
+		calculateVisibleRows();
+		assignIndexVisible();
+	};
+
+	const calculateVisibleRows = () => {
+		const expectedRowsFit = frameHeight / rowHeight;
+		const startRow = Math.ceil(top / rowHeight);
+		const expectedHeight = items.length * rowHeight;
+
+		const endRows = $scrollY >= expectedHeight ? items.length : Math.ceil($scrollY / rowHeight);
+
+		// console.log(top, startRow);
+		start = startRow;
+		end = expectedRowsFit + endRows;
+	};
+
+	const assignIndexVisible = () => {
+		visible = items.slice(start, end).map((data: any, i: number) => {
+			return { index: i + start, data };
+		});
+		return visible;
+	};
+
+	const contentsPosition = () => {
+		const startPosition = contents.getBoundingClientRect().top;
+		return startPosition;
+	};
+
+	const getRows = async () => {
+		if (!itemClass) {
 			rows = document.getElementsByTagName('svelte-virtual-list-row');
+		} else {
+			let topPad = document.getElementById('t-' + id);
+			let bottomPad = document.getElementById('b-' + id);
+			if (topPad && bottomPad) {
+				rows = document.getElementsByClassName(itemClass);
+				activeRows = document.getElementsByClassName(activeItemClass);
+			}
 		}
-		activeRows = document.getElementsByClassName(activeItemClass);
 	};
-
-	const getBottom = () => {
-		let b = 0;
-		for (let i = end; i < items.length; i++) {
-			b += heightMap[i] || itemHeight;
-		}
-		bottom = b;
-	};
-
-	const getRowHeight = (row) => {
-		let rowHeight = row.getBoundingClientRect().height + 1;
-		if (!itemHeight) itemHeight = rowHeight;
-		if (activeRows && activeRows.length > 0 && row.classList.contains(activeTriggerItemClass)) {
-			const activeSibling = row.nextElementSibling;
-			if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
-				rowHeight += activeSibling.getBoundingClientRect().height + 1;
-			}
-		}
-		return rowHeight;
-	}
-
-	async function refresh(items) {
-		await tick();
-		dispatch('refresh');
-		getRows();
-
-		let contentHeight = 0;
-		let i = start;
-
-		const scrollY = Math.max(refreshedOnce && contents ? -contents.getBoundingClientRect().top : 0, 0);
-		while (contentHeight < scrollY + viewportHeight + extraLoadOffset && i < items.length) {
-			let row = rows[i - start];
-			if (!row && !refreshedOnce) {
-				end = i + 1;
-				await tick(); // render the newly visible row
-				row = rows[i - start];
-			}
-			if (row) {
-				const rowHeight = getRowHeight(row);
-				contentHeight += rowHeight;
-				heightMap[i] = rowHeight;
-			} else {
-				break;
-			}
-			i += 1;
-		}
-		end = i;
-
-		getBottom();
-
-		if (!refreshedOnce) refreshedOnce = true;
-	}
-
-	async function handleScroll() {
-		const scrollY = contents ? -contents.getBoundingClientRect().top : 0;
-		
-		let i = 0;
-		let y = 0;
-		while (i < items.length) {
-			const rowHeight = heightMap[i] || itemHeight;
-			if (y + rowHeight > scrollY - extraLoadOffset) {
-				start = i;
-				top = y;
-				break;
-			}
-			y += rowHeight;
-			i++;
-		}
-		while (i < items.length) {
-			y += heightMap[i] || itemHeight;
-			i++;
-			if (y > scrollY + viewportHeight + extraLoadOffset) break;
-		}
-
-		end = i;
-
-		await tick();
-		dispatch('refresh');
-		getRows();
-
-		for (let i = 0; i < rows.length; i++) {
-			const row = rows[i];
-			heightMap[start + i] = getRowHeight(row);
-		}
-
-		getBottom();
-	}
-
-	onMount(async () => {
-		window.addEventListener('scroll', handleScroll, false);
-		heightMap.length = items.length;
-		mounted = true;
-	});
-
-	onDestroy(() => {
-		window.removeEventListener('scroll', handleScroll, false);
-	});
 </script>
 
-{#if items.length > 0}
-	<div id={'t-' + id} class={topElementClass} bind:this={contents} style="height:{top}px;" />
+<div id={'t-' + id} class={topElementClass} bind:this={contents} style="height:{top}px;" />
+{#if isMounted}
 	{#each visible as row (row.index)}
 		{#if !itemClass}
 			<svelte-virtual-list-row class={className}>
@@ -161,8 +113,8 @@
 			<slot item={row.data} index={row.index}>Missing template</slot>
 		{/if}
 	{/each}
-	<div id={'b-' + id} class={bottomElementClass} style="height:{bottom}px;" />
 {/if}
+<div id={'b-' + id} class={bottomElementClass} style="height:{bottom}px;" />
 
 <style>
 	svelte-virtual-list-row {

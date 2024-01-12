@@ -3,7 +3,7 @@
    ========================================================================== */
 @media (min-width: 992px) {
 	:root {
-		--border-radius: 5px;
+		--border-radius: 8px;
 
 		--shadow-normal: 0 3px 27px rgba(4, 28, 72, 0.05);
 		--shadow-popup: 0 3px 20px rgba(0, 0, 0, 0.1);

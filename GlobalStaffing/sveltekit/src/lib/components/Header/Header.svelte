@@ -154,7 +154,7 @@
 	};
 </script>
 
-<div id="bbHeader" class="container-fluid p0 w100 {$route.isDashboard && $device.mobile ? 'bbH_dash' : ''}" bind:this={ref}>
+<div id="bbHeader" class="container-fluid p0 w100 {$route.isDashboard && $device.mobile ? 'bbH_dash' : ''}" bind:this={ref} class:wide>
 	{#if $permissions.isLoggedIn}
 		<Notifications />
 	{/if}
@@ -163,7 +163,11 @@
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
 		{#if !$device.mobile}
-			<header class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c bg-blur {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}" bind:this={refHeader}>
+			<header
+				class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}"
+				bind:this={refHeader}
+				class:bg-blur={!wide}
+			>
 				{#if $mobilesearch.search}
 					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
 				{:else}
@@ -313,6 +317,9 @@
 		z-index: 4;
 		transition: padding 0.3s ease;
 		height: 65px;
+	}
+	#bbHeader.wide header {
+		border-bottom: none;
 	}
 	#bbHeader header.sticky {
 		padding: 5px 0;

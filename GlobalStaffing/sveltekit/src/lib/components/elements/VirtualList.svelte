@@ -1,19 +1,14 @@
-<script context="module" lang="ts">
-	type tRowHeight = { desktop: number; tablet: number; mobile: number };
-</script>
+<svelte:options accessors />
 
 <script lang="ts">
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { onMount, tick, createEventDispatcher, onDestroy } from 'svelte';
-	import { device } from '$lib/services/utilities/general';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbVL-' + randomN;
 	export let items: any = [];
 	export let height: number | string = '500px';
-	export let rowHeight: tRowHeight = { desktop: 50, tablet: 50, mobile: 50 };
-	export let activeRowHeight: tRowHeight = { desktop: 160, tablet: 160, mobile: 160 };
-
+	export let itemHeight: number = 0;
 	export let extraLoadOffset: number = 300; // extra pixels for lazyload trigger
 
 	export let parentElement: any = window;
@@ -51,14 +46,26 @@
 		return { index: i + start, data };
 	});
 
-	$: if (mounted) refresh(items, $viewportSize.height, rowHeight);
+	// whenever `items` changes, invalidate the current heightmap
+	$: if (mounted) refresh(items, $viewportSize.height, itemHeight);
 
 	export async function refreshVirtualList() {
-		await refresh(items, $viewportSize.height, rowHeight);
+		await refresh(items, $viewportSize.height, itemHeight);
 	}
 
+	// case of calling refreshVirtualList from outside:
+	/*
+    script>>
+    let vlBind = [];
+	const handleVLRefresh = (index) => {
+		vlBind[1].refreshVirtualList();
+	};
+
+    and put bind:this={vlBind[1]} on <VirtualList component
+    */
+
 	let rfrTmr: NodeJS.Timeout;
-	async function refresh(items: any, viewport_height: number, rowHeight: tRowHeight) {
+	async function refresh(items: any, viewport_height: number, itemHeight: number) {
 		activeRows = document.getElementsByClassName(activeItemClass);
 		const scrollY = viewport.scrollY - (contents ? contents.offsetTop : 0);
 
@@ -66,14 +73,7 @@
 		let content_height = 0; //top - scrollY;
 		let i = start;
 
-		let itemHeightDeviceMatch = rowHeight.desktop;
-		let activeItemHeightDeviceMatch = activeRowHeight.desktop;
-
-		if (!$device.desktop) {
-			itemHeightDeviceMatch = $device.mobile ? rowHeight.mobile : rowHeight.tablet;
-			activeItemHeightDeviceMatch = $device.mobile ? activeRowHeight.mobile : activeRowHeight.tablet;
-		}
-
+		let active_rows_height = 0;
 		while (content_height < viewport_height + extraLoadOffset && i < items.length) {
 			let row = rows && rows.length ? rows[i - start] : undefined;
 
@@ -83,15 +83,15 @@
 				row = rows[i - start];
 			}
 
-			let row_height = 0;
+			let row_height = (height_map[i] = itemHeight || row ? row.offsetHeight : 0);
 
 			if (activeRows && activeRows.length) {
 				if (row.classList.contains(activeTriggerItemClass)) {
 					let activeSibling = row.nextElementSibling;
 					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
-						// let activeSiblingHeight = activeSibling.offsetHeight;
-						row_height += itemHeightDeviceMatch;
-						row_height += activeItemHeightDeviceMatch;
+						let activeSiblingHeight = activeSibling.offsetHeight;
+						row_height += activeSiblingHeight;
+						active_rows_height += activeSiblingHeight;
 					}
 				}
 			}
@@ -120,26 +120,21 @@
 		// console.log('handlescroll');
 		let refresh = false;
 
-		let itemHeightDeviceMatch = rowHeight.desktop;
-		let activeItemHeightDeviceMatch = activeRowHeight.desktop;
-
-		if (!$device.desktop) {
-			itemHeightDeviceMatch = $device.mobile ? rowHeight.mobile : rowHeight.tablet;
-			activeItemHeightDeviceMatch = $device.mobile ? activeRowHeight.mobile : activeRowHeight.tablet;
-		}
-
+		let active_rows_height = 0;
 		for (let v = 0; v < rows.length; v += 1) {
-			let rowHeight = itemHeightDeviceMatch;
+			let rowHeight = rows[v].offsetHeight;
 			if (activeRows && activeRows.length) {
 				refresh = true;
 				if (rows[v].classList.contains(activeTriggerItemClass)) {
 					let activeSibling = rows[v].nextElementSibling;
 					if (activeSibling && activeSibling.classList.contains(activeItemClass)) {
-						rowHeight += activeItemHeightDeviceMatch;
+						let activeSiblingHeight = activeSibling.offsetHeight;
+						rowHeight += activeSiblingHeight;
+						active_rows_height += activeSiblingHeight;
 					}
 				}
 			}
-			height_map[start + v] = rowHeight;
+			height_map[start + v] = itemHeight || rowHeight;
 		}
 		let i = 0;
 		let y = 0;
@@ -181,11 +176,12 @@
 			for (let i = start; i < old_start; i += 1) {
 				if (rows[i - start]) {
 					expected_height += height_map[i];
-					actual_height += itemHeightDeviceMatch;
+					actual_height += itemHeight || rows[i - start].offsetHeight;
 				}
 			}
 
 			const d = actual_height - expected_height;
+			// viewport.scrollTo(0, scrollY + d);
 		}
 
 		if (refresh) {
@@ -196,6 +192,10 @@
 		sTmr = setTimeout(() => {
 			refreshVirtualList();
 		}, 100);
+
+		// TODO if we overestimated the space these
+		// rows would occupy we may need to add some
+		// more. maybe we can just call handle_scroll again?
 	}
 
 	const getRows = async () => {
@@ -231,6 +231,10 @@
 	});
 </script>
 
+<!-- <span on:click={refreshVirtualList} style="position:fixed; top:0; left:0; background:green; z-index:100">CLICK TO REFRESH</span> -->
+
+<!-- <svelte:window bind:innerHeight={viewport_height} on:scroll={handle_scroll} /> -->
+
 {#if items.length > 0}
 	<div id={'t-' + id} class={topElementClass} bind:this={contents} style="height:{top}px;" />
 	<!-- <svelte-virtual-list-contents bind:this={contents} style="padding-top: {top}px; padding-bottom: {bottom}px;"> -->
@@ -248,6 +252,13 @@
 {/if}
 
 <style>
+	/* svelte-virtual-list-viewport {
+		position: relative;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
+		display: block;
+	} */
+
 	svelte-virtual-list-row {
 		overflow: hidden;
 	}

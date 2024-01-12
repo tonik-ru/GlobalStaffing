@@ -5,7 +5,6 @@
 	import { device } from '$lib/services/utilities/general';
 	import { notifications as nt, route } from '$lib/services/utilities/stores';
 	import ApprovalsModal from './ApprovalsModal.svelte';
-	// import { approvals } from '$lib/services/utilities/stores';
 
 	let core = new Approvals();
 
@@ -16,12 +15,12 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		setTimeout(async () => {
-			/* WAIT is neccesary - waits for route to do a switch, particular case login->dashboard switch */
-			notifications = await core_notify.getNotifications();
-			isMounted = true;
-		}, 50);
-		if (!notifications) return;
+		notifications = await core_notify.getNotifications();
+		isMounted = true;
+		// setTimeout(async () => {
+		// 	/* WAIT is neccesary - waits for route to do a switch, particular case login->dashboard switch */
+		// }, 50);
+		// if (!notifications) return;
 	});
 
 	const showApprovalsPopup = async () => {

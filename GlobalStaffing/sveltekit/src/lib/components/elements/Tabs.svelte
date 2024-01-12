@@ -21,6 +21,7 @@
 		side: boolean = false,
 		full: boolean = true,
 		wideLayout: boolean = false,
+		minimal: boolean = false,
 		preselect: boolean = true,
 		mobileKind: string = 'normal', // nav, normal, pages
 		activeComponent: any = null,
@@ -331,7 +332,6 @@
 
 <!--
     BBA Tabs
-    Developer:  and Nejc 
     **> 'title' and 'name' key is MANDATORY for tabs objects
     **> for ACCORDION style, component must be place inside tabs component slot
 
@@ -383,6 +383,7 @@
 		class:full
 		class:nav={mobileKind == 'nav' && !$device.desktop}
 		class:wideLayout
+		class:minimal
 		class:pages={!$device.desktop && (mobileKind == 'pages' || side)}
 		class:p-3={wideLayout}
 		class:nm={navBGAnimDisable}
@@ -392,16 +393,16 @@
 				{#if tab}
 					{#if $device.desktop}
 						{#if tab.group && side && tab.group.visibility !== false}
-							<span class="bbTab_gn fs100 t-6 db">{tab.group.name}</span>
+							<span class="bbTab_gn fs90 t-6 db">{tab.group.name}</span>
 							<div class="bbTabsGroup d-flex">
 								{#each tab.group.tabs as groupTab}
 									{#if groupTab.visibility == undefined || groupTab.visibility == true}
-										<Tab {side} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
+										<Tab {side} {minimal} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
 									{/if}
 								{/each}
 							</div>
 						{:else if tab.group === undefined && (tab.visibility == undefined || tab.visibility == true)}
-							<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
+							<Tab {side} {minimal} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
 						{/if}
 					{:else if mobileKind == 'pages' || side}
 						{#if tab.group && side && tab.group.visibility !== false}
@@ -409,16 +410,16 @@
 							<div class="bbTabsGroup">
 								{#each tab.group.tabs as groupTab}
 									{#if groupTab.visibility == undefined || groupTab.visibility == true}
-										<Tab {side} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
+										<Tab {side} {minimal} {mobileKind} bind:tab={groupTab} bind:_activeInternal {handleActiveTab} />
 									{/if}
 								{/each}
 							</div>
 						{:else if tab.group === undefined && (tab.visibility == undefined || tab.visibility == true)}
-							<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
+							<Tab {side} {minimal} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
 						{/if}
 					{:else}
 						{#if tab.visibility == undefined || tab.visibility == true}
-							<Tab {side} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
+							<Tab {side} {minimal} {mobileKind} bind:tab bind:_activeInternal {handleActiveTab} />
 						{/if}
 
 						{#if mobileKind == 'nav'}
@@ -551,6 +552,15 @@
 		}
 		:global(.bbTabs.side .bbTab.active, .bbTabs.side .bbTab:hover) {
 			color: var(--bba-primary);
+		}
+
+		/* MINIMAL SIDE */
+		:global(.bbTabs.side.minimal .bbTab) {
+			background: none;
+			box-shadow: none;
+			padding: 8px 8px;
+		}
+		:global(.bbTabs.side.minimal .bbTab) {
 		}
 	}
 

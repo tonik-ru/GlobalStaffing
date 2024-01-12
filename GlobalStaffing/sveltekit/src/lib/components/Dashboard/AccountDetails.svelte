@@ -125,6 +125,11 @@
 	const getItems = () => {
 		return $accountsIncludingSub.filter((a: iAccountView3) => a.isTransferAllowed && !a.nftStore && !a.multiCoin && !a.isCreditAccount && a.type !== eAccountType.InterestWalet);
 	};
+
+	const handleActivityCoinFilter = () => {
+		// filterByCoin = account?.coins[0]?.coinCode;
+		activity(walletAddress, activityDays, filterByCoin);
+	};
 </script>
 
 {#if isMounted && open && account}
@@ -488,7 +493,7 @@
 																				<span class="fs90 lh-1 nowrap">
 																					<span class="fs120 lh-1">~</span>
 																					{round(asset.currentHashrate, 3)}
-																					{$MachinesData[nft.id].hashratePresentation}H
+																					{$MachinesData[nft.id].workerHashratePresentation}H
 																				</span>
 																			</div>
 																			<div class="d-flex flex-column">
@@ -550,7 +555,7 @@
 												iconAlign="right"
 												icon={$NFTs[i].expand ? 'arrow-up' : 'arrow-down'}
 												text={$NFTs[i].expand ? 'Hide Machines' : 'Show Machines'}
-												onClick={() => coreAccounts.expandMachines(nft.id, i)}
+												onClick={() => coreAccounts.expandMachines(nft.id, $MachinesData[nft.id].type, i)}
 											/>
 										</div>
 									</div>
@@ -573,16 +578,15 @@
 								<h6 class="mb0 pb0">Recent Activity</h6>
 
 								<div class="d-flex ms-auto gap-2">
-									{#if account?.coins?.length > 1}
+									{#if activities?.coins.length}
 										<Dropdown
 											size="md"
 											className="wfc"
 											style="top:0; {$device.mobile ? 'right:15px' : 'right:25px'} ;"
-											forceDefault={[{ coinCodeDisplay: 'All', coinCode: '' }]}
-											items={account.coins}
-											itemsConstructor="text:coinCodeDisplay,value:coinCode"
+											forceDefault={[{ text: 'All Coins', value: '' }]}
+											items={activities.coins}
 											bind:selectedValue={filterByCoin}
-											on:select={() => activity(walletAddress, activityDays, filterByCoin)}
+											on:select={() => handleActivityCoinFilter()}
 										/>
 									{/if}
 

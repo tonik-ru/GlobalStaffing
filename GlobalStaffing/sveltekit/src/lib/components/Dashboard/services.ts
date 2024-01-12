@@ -54,7 +54,8 @@ const AccountsMethods: iAccountsMethods2 = {
 			recent: [],
 			pending: [],
 			transactionsExist: false,
-			timestamp: 0
+			timestamp: 0,
+			coins: []
 		},
 		// machinesPendingBalance: {},
 		machinesPendingBalances: {},
@@ -672,33 +673,32 @@ export class Accounts {
 	};
 
 	// tempAssetsFetchedFlag = false;
-	expandMachines = async (id: number, listIndex) => {
+	expandMachines = async (id: number, type: eNftContractType = eNftContractType.Daily, listIndex) => {
 		const _NFTs: iAccountNFT[] = get(NFTs);
 
-		const request = await fetch.POSTJSON('GetNFTs', { includeAssset: true, id: id }, { cache: true, cacheMaxAgeSeconds: 60 * 5 });
-		let nftIncludingAssets: { nfts: iAccountNFT[] } = { nfts: [] };
-		if (request.ok) {
-			nftIncludingAssets = await request.json();
-			// this.tempAssetsFetchedFlag = true;
-		}
+		let nftIndex = _NFTs.findIndex((i: iAccountNFT) => i.id === id);
+		if (_NFTs[nftIndex].expand) {
+			_NFTs[nftIndex].expand = false;
+		} else {
+			// const request = await fetch.POSTJSON('GetNFTs', { includeAssset: true, id: id }, { cache: true, cacheMaxAgeSeconds: 60 * 5 });
+			const request = await fetch.POSTJSONSILENT('getNFTStats', { nftID: id, type: type, includeAssets: true }, { cache: true, cacheMaxAgeSeconds: 3600 });
+			let nftIncludingAssets: Array<iAccountNFTAsset> = [];
+			if (request.ok) {
+				let r = await request.json();
+				nftIncludingAssets = r.workers;
+				// this.tempAssetsFetchedFlag = true;
+			}
 
-		for (const nft of _NFTs) {
-			nft.expand = false;
-		}
+			for (const nft of _NFTs) {
+				nft.expand = false;
+			}
 
-		if (nftIncludingAssets?.nfts?.length) {
-			let nftIndex = _NFTs.findIndex((i: iAccountNFT) => i.id === nftIncludingAssets?.nfts[0]?.id);
 			if (_NFTs[nftIndex]) {
-				if (_NFTs[nftIndex]?.expand) {
-					_NFTs[nftIndex].expand = false;
-				} else {
-					_NFTs[nftIndex].expand = true;
-				}
-				nftIncludingAssets.nfts[0].expand = _NFTs[nftIndex].expand;
-				_NFTs[nftIndex] = nftIncludingAssets.nfts[0];
+				_NFTs[nftIndex].expand = true;
+				_NFTs[nftIndex].assets = nftIncludingAssets;
 			}
 		}
-		console.log(_NFTs);
+
 		await storeUpdate(NFTs, _NFTs);
 	};
 
@@ -988,7 +988,7 @@ export class Transactions {
 		let toDate, fromDate;
 		if (!config) config = { walletAddress: '', days: 30, clearCache: false };
 		if (!config.days) config.days = 30;
-		const tObject: iDashboardTransactions = { recent: [], pending: [], transactionsExist: false, processed: false, timestamp: new Date().valueOf() };
+		const tObject: iDashboardTransactions = { recent: [], pending: [], transactionsExist: false, processed: false, timestamp: new Date().valueOf(), coins: [] };
 		if (config.walletAddress) {
 			toDate = new Date();
 			fromDate = new Date();
@@ -1008,6 +1008,12 @@ export class Transactions {
 					tObject.recent.push(transaction);
 				} else {
 					tObject.pending.push(transaction);
+				}
+
+				if (!tObject.coins.includes(transaction.toCoinCode)) {
+					tObject.coins.push(transaction.toCoinCode);
+				} else if (!tObject.coins.includes(transaction.fromCoinCode)) {
+					tObject.coins.push(transaction.fromCoinCode);
 				}
 			}
 			tObject.transactionsExist = transactions.transactions.length > 0 ? true : false;

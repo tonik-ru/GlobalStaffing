@@ -693,7 +693,6 @@ export class Login {
 		if (res.ok) {
 			const response: iUsersLoginResult = await res.json();
 
-			topPageLoader({ open: false });
 			_account = get(accountInformation);
 			_LoginInterface.objects.loginObj = response;
 
@@ -782,6 +781,8 @@ export class Login {
 					return;
 				}
 			}
+
+			topPageLoader({ open: false });
 
 			// LOGIN SUCCESSFUL
 			if (_LoginInterface.objects.loginObj.status === eLoginStatus.Success) {

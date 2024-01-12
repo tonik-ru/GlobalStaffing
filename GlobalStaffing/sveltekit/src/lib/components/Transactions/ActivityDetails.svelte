@@ -181,9 +181,9 @@
 					<Link text={$TransactionDetailsInterface?.transaction?.Account?.name} onClick={() => accountDetails($TransactionDetailsInterface.transaction.Account.id, false)} />
 				</span>
 				<WalletAddress
-					address={$TransactionDetailsInterface.transaction.Account.address}
-					coinCode={$TransactionDetailsInterface.transaction.Account.coins[0]?.coinCode}
-					network={$TransactionDetailsInterface.transaction.Account.coins[0]?.network}
+					address={$TransactionDetailsInterface.transaction?.Account?.address}
+					coinCode={$TransactionDetailsInterface.transaction?.Account?.coins[0]?.coinCode}
+					network={$TransactionDetailsInterface.transaction?.Account?.coins[0]?.network}
 					shorten
 				/>
 			</div>

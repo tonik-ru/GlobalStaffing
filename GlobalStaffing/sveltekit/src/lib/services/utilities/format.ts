@@ -14,7 +14,7 @@ declare global {
 let accLocale = get(accountLocale);
 
 export const truncate = (fullStr: string, strLen = 15, separator = '...') => {
-	if (fullStr.length <= strLen) return fullStr;
+	if (!fullStr || fullStr.length <= strLen) return fullStr;
 
 	const sepLen = separator.length,
 		charsToShow = strLen - sepLen,
