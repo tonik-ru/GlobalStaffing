@@ -35,7 +35,7 @@ Public Class NftHarvestStatsHandler
             DS.Tables(1).TableName = "coin"
             DS.Relations.Add(New DataRelation("coins", DS.Tables("nft").Columns("id"), DS.Tables("coin").Columns("nftid")))
 
-            For Each rNFT As DataRow In DS.Tables("nft").Select("", "id DESC").Take(1) ' TODO: delete descending
+            For Each rNFT As DataRow In DS.Tables("nft").Select("")
                 Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
                 Dim harvestList As List(Of NFTHarvestData)
                 Using temp = New IO.StringReader(rNFT("harvestData").ToString)
@@ -456,20 +456,17 @@ Public Class NftHarvestStatsHandler
         Next
     End Function
 
-    Private Shared ReadOnly nhAlgoLocker As New Object()
     Private Shared nhAlgoDictionary As New Dictionary(Of String, MiningAlgorithmDetails)
     Private Function FindNHAlgorithmId(algo As String) As MiningAlgorithmDetails
-        SyncLock nhAlgoLocker
-            Dim result As MiningAlgorithmDetails
-            If Not nhAlgoDictionary.TryGetValue(algo, result) Then
-                Dim algorithms = New PublicApi().GetMiningAlgorithmDetailList().MiningAlgorithms
-                nhAlgoDictionary = algorithms.ToDictionary(Function(x) x.Title, Function(x) x)
-            Else
-                Return result
-            End If
-            nhAlgoDictionary.TryGetValue(algo, result)
+        Dim result As MiningAlgorithmDetails
+        If Not nhAlgoDictionary.TryGetValue(algo, result) Then
+            Dim algorithms = New PublicApi().GetMiningAlgorithmDetailList().MiningAlgorithms
+            nhAlgoDictionary = algorithms.ToDictionary(Function(x) x.Title, Function(x) x)
+        Else
             Return result
-        End SyncLock
+        End If
+        nhAlgoDictionary.TryGetValue(algo, result)
+        Return result
     End Function
 
     Private Sub CollectNiceHashData(hfd As HarvesterFullData, harvestData As NFTHarvestData)
