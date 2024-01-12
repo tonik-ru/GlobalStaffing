@@ -537,14 +537,14 @@ Public Class NftHarvestStatsHandler
             Next
 
             Dim stats = rigsStats.Data.Select(Function(x)
-                                                  Dim Rejected = 0L
+                                                  Dim Rejected = 0D
                                                   For Each rejInd In rejectIndexes
-                                                      Rejected += CLng(x(rejInd))
+                                                      Rejected += CDec(x(rejInd))
                                                   Next
                                                   Dim localTime = DateTimeOffset.FromUnixTimeMilliseconds(CLng(x(timeIndex))).ToLocalTime
                                                   Dim dt = localTime.Date.AddHours(localTime.Hour)
                                                   Return New With {
-                                                    .Accepted = CLng(x(speedAcceptedIndex)),
+                                                    .Accepted = CDec(x(speedAcceptedIndex)),
                                                     Rejected,
                                                     Key dt
                                                   }
