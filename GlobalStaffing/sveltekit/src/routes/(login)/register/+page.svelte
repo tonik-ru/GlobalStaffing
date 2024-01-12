@@ -3,10 +3,10 @@
 	import { page } from '$app/stores';
 	import { getAllParams } from '$lib/services/utilities/urls';
 
-	let state = {
+	let URL = {
 		url: $page.url.href,
-		params: getAllParams()
+		params: getAllParams(true) as Record<string, string>
 	};
 </script>
 
-<Login {state} />
+<Login {URL} />

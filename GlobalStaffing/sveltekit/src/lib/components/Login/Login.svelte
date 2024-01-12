@@ -28,7 +28,6 @@
 	import Portal from 'svelte-portal';
 
 	export let URL = {} as LoginURLObject;
-
 	const core = new Login();
 	const modalCreate = new ModalCreate();
 
@@ -36,6 +35,7 @@
 
 	onMount(async () => {
 		topPageLoader({ open: true, lock: true });
+		debugger;
 		let proceed = await loadState({ params: URL.params, url: URL.url });
 
 		if (proceed) {

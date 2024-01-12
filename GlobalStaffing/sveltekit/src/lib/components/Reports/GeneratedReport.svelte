@@ -34,7 +34,7 @@
 
 {#if isMounted}
 	{#if $ReportsInterface.generatedReports}
-		<div class=" d-flex jc-between ai-c gap-1 mt-5 bg-white ss p-3">
+		<div class=" d-flex jc-between ai-c gap-1 mt-5 bg-lightgrey p-3">
 			{#if !passGenerateData}
 				<div>
 					<h5 class="mb-0 lh-1">Generated Report</h5>

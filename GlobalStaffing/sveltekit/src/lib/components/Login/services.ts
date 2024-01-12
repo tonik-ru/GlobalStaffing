@@ -206,9 +206,10 @@ type StateParams = {
 export const loadState = async (state: StateParams | eLoginStates) => {
 	let proceed = true;
 	const account = get(accountInformation);
+	debugger;
 	if ((state as StateParams).params !== undefined) {
 		let _state = state as StateParams;
-		if (_state.invite && _state.url.indexOf('register') <= -1) {
+		if (_state.params.invite && _state.url.indexOf('register') <= -1) {
 			await userLogoff({ auto: false, refresh: false, force: true });
 			loginScreen('invite');
 		} else if (_state.url && _state.url.indexOf('register') > -1) {

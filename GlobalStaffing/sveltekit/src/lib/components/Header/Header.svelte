@@ -163,11 +163,7 @@
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
 		{#if !$device.mobile}
-			<header
-				class="w100 {$mobilesearch.search ? '' : 'd-flex'} ai-c {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}"
-				bind:this={refHeader}
-				class:bg-blur={!wide}
-			>
+			<header class="w100 bg-blur {$mobilesearch.search ? '' : 'd-flex'} ai-c {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}" bind:this={refHeader}>
 				{#if $mobilesearch.search}
 					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
 				{:else}

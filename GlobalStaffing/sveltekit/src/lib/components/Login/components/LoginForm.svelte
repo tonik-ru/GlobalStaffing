@@ -20,7 +20,7 @@
 
 	onMount(async () => {
 		/* HANDLE SESSION EXPIRED */
-		const sessionexpired = URL?.params['sessionexpired'];
+		const sessionexpired = URL?.params ? URL?.params['sessionexpired'] : '';
 		if (sessionexpired === '1') {
 			sessionExpired = true;
 			removeURLQuery('sessionexpired');
