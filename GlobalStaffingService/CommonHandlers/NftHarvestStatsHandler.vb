@@ -361,7 +361,7 @@ Public Class NftHarvestStatsHandler
         Dim conf As Configuration = FillNiceHashConf(harvestData)
 
         Dim accApi = New AccountingApi(conf)
-        Dim accBalances = accApi.GetAllAccountBalances().Currencies.Where(Function(x) CBool(x.Active))
+        Dim accBalances = accApi.GetAllAccountBalances().Currencies.Where(Function(x) x.Active.HasValue AndAlso x.Active.Value)
 
         For Each accBalance In accBalances
             Dim pList = ParametersList.Create("@nftID", rNft("id")) _
@@ -492,9 +492,9 @@ Public Class NftHarvestStatsHandler
             Throw New Exception("Error getting mining rigs from niceHash", ex)
         End Try
 
-        hfd.DownUnits += Join(rigs.Where(Function(x) CBool(x.MinerStatus <> MinerStatusEnum.MINING)).Select(Function(x) x.RigId).ToArray, ",")
-        hfd.TotalUnits += rigs.Count
-        hfd.ActiveUnits += rigs.Where(Function(x) CBool(x.MinerStatus = MinerStatusEnum.MINING)).Count
+        hfd.DownUnits += Join(rigs.Where(Function(x) Not x.MinerStatus.HasValue OrElse x.MinerStatus.Value <> MinerStatusEnum.MINING).Select(Function(x) x.RigId).ToArray, ",")
+        hfd.TotalUnits += rigs.Count()
+        hfd.ActiveUnits += rigs.Where(Function(x) x.MinerStatus.HasValue AndAlso x.MinerStatus.Value = MinerStatusEnum.MINING).Count()
 
         Dim oneHourAgo = New DateTimeOffset(DateTime.Now.AddHours(-1)).ToUnixTimeMilliseconds
         oneHourAgo = CLng((oneHourAgo / 300000L)) * 300000L - 1 'we do it in multiples of five minutes downwards
@@ -509,8 +509,8 @@ Public Class NftHarvestStatsHandler
             Dim rigStats = mp.GetRigStatsAlgo1(rig.RigId, algoInfo.Order, oneHourAgo)
             Dim timeIndex = rigStats.Columns.IndexOf("time")
             Dim speedAcceptedIndex = rigStats.Columns.IndexOf("speed_accepted")
-            Dim HourAvg = rigStats.Data.Average(Function(x) CDbl(x(speedAcceptedIndex)))
-            Dim MinuteAvg = rigStats.Data.Where(Function(x) CLng(x(timeIndex)) > tenMinAgo).Average(Function(x) CDbl(x(speedAcceptedIndex)))
+            Dim HourAvg = rigStats.Data.Average(Function(x) CDec(x(speedAcceptedIndex)))
+            Dim MinuteAvg = rigStats.Data.Where(Function(x) CLng(x(timeIndex)) > tenMinAgo).Average(Function(x) CDec(x(speedAcceptedIndex)))
 
             hfd.WorkerData.Add(New viaBTCWorkerDetailshort With {
                                                             .name = rig.RigId,
@@ -518,10 +518,8 @@ Public Class NftHarvestStatsHandler
                                                             .hourHashrate = CLng(HourAvg)})
         Next
 
-
         For Each algo In usedAlgos
             Dim algoInfo = FindNHAlgorithmId(algo)
-
             Dim rigsStats = mp.GetRigStatsAlgo(algoInfo.Order)
             Dim timeIndex As Integer
             Dim speedAcceptedIndex As Integer
@@ -546,11 +544,12 @@ Public Class NftHarvestStatsHandler
                                                   Return New With {
                                                     .Accepted = CDec(x(speedAcceptedIndex)),
                                                     Rejected,
-                                                    Key dt
+                                                    Key dt,
+                                                    localTime
                                                   }
-                                              End Function).GroupBy(Function(x) x.dt).OrderBy(Function(x) x.Key).ToList
+                                              End Function).GroupBy(Function(x) x.dt).OrderBy(Function(x) x.Key).ToList()
 
-            Dim multiplier As Decimal = 1
+            Dim multiplier = 1D
             Select Case algoInfo.DisplayMiningFactor
                 Case "TH"
                     multiplier = 1000D
@@ -565,11 +564,13 @@ Public Class NftHarvestStatsHandler
             End Select
 
             For Each statGroup In stats
-                Dim hr = CDec(statGroup.Average(Function(x) x.Accepted))
-                Dim hrRej = CDec(statGroup.Average(Function(x) x.Rejected))
+                Dim startGroupTime = statGroup.Last()
+                If startGroupTime.dt < DateTime.Now.Date.AddDays(-1) AndAlso startGroupTime.localTime.Minute <> 0 Then Continue For ' to avoid changing old statistic per hour
+                Dim hr = statGroup.Average(Function(x) x.Accepted) * multiplier
+                Dim hrRej = statGroup.Average(Function(x) x.Rejected) * multiplier
                 hfd.Datapoints.Add(New dataPoint With {
                                    .dt = statGroup.Key,
-                                   .hashrate = hr * multiplier,
+                                   .hashrate = hr,
                                    .rejectrate = If(hr = 0, 0, hrRej / hr),
                                    .unitOfMesure = algoInfo.DisplayMiningFactor})
             Next
