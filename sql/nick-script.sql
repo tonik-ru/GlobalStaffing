@@ -12757,3 +12757,16 @@ as
 		select id from reserveTransactions where id=@id
 	end
 GO
+
+
+ALTER TABLE globalStaffingAudit.dbo.AuditSQL ADD placeTag nvarchar(max) NULL
+GO
+ALTER   proc [dbo].[spSaveAuditSQL]
+@sql nvarchar(max),
+@params nvarchar(max)=null,
+@placeTag nvarchar(max)=null
+as
+insert into globalStaffingAudit.dbo.AuditSQL(sql, params, dt, placeTag) select @sql, @params, getdate(), @placeTag;
+GO
+
+
