@@ -3507,7 +3507,7 @@ Public Class SessionBasket
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
-                    Dim coin = CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.bbCoinCode.ToLower = CoinCode.ToLower).Value
+                    Dim coin = CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = CoinCode.ToLower).Value
                     Select Case CoinCode.ToLower
                         Case "bbusdc", "bbusdt", "bbeth", "bbbtc"
                             List = New List(Of DataItem)
