@@ -1357,6 +1357,15 @@ Public Class restTransactions
             If defiAvailable Then
                 output.exchangeTypes.Add(New LookupItem2 With {.ID = eExchangeProviderType.Defi, .Value = "DeFi", .Selected = defiSelected})
             End If
+
+            If preferredExchangeProviderAppID > 0 Then
+                Dim item = output.exchangeProviders.FirstOrDefault(Function(x) x.ID = preferredExchangeProviderAppID)
+                If item IsNot Nothing Then
+                    item.Selected = True
+                End If
+            ElseIf output.exchangeProviders.Count > 0 Then
+                output.exchangeProviders(0).Selected = True
+            End If
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

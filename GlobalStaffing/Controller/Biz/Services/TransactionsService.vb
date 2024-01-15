@@ -99,7 +99,7 @@ Namespace Biz.Services
             'TODO comment out on release
             placeTag = Nothing
 
-            Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray(), placeTag).ConfigureAwait(False)
+            Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             Dim paramID = pList.FirstOrDefault(Function(x) {"id", "@id"}.Contains(x.ParameterName.ToLower()))
             If dt.Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
                 Await UpdateTransactionIDAsync(dt).ConfigureAwait(False)

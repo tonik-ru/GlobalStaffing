@@ -3144,6 +3144,7 @@ Public Class SessionBasket
             End If
 
             If RequestRequired AndAlso (ExchangeInfo1 Is Nothing OrElse SendAnonymously) Then
+                ' exchangeProviderType =
                 ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                                         .Exchange = ExchangeService.Exchange.Binance,
                                                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
@@ -3272,6 +3273,10 @@ Public Class SessionBasket
             'End Select
 
             If ExchangeInfo1.Exchange = ExchangeService.Exchange.Binance AndAlso ExchangeInfo1.ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel Then
+                If exchangeProviderType = eExchangeProviderType.None Then
+                    Throw New Exception("Exhcange Provider wasn't defined")
+                End If
+
                 If exchangeProviderType = eExchangeProviderType.Defi Then
                     ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto
                 ElseIf exchangeProviderType = eExchangeProviderType.UserExchange Then

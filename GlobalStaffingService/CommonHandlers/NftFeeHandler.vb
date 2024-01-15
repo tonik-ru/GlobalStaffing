@@ -224,7 +224,8 @@ Public Class NftFeeHandler
                                                         If startDate.AddDays(3) >= newdt Then
                                                             'very first distribution. and units turned on later in a day
                                                             Dim u = units.FirstOrDefault(Function(x) x.dt = newdt)
-                                                            If u Is Nothing AndAlso units.Where(Function(x) x.hashrate > 0).Min(Function(X) X.dt) > newdt Then
+                                                            Dim liveU = units.Where(Function(x) x.hashrate > 0)
+                                                            If u Is Nothing AndAlso (liveU.Count = 0 OrElse liveU.Min(Function(X) X.dt) > newdt) Then
                                                                 'units didn't turned on on this date yet
                                                                 Continue For
                                                             ElseIf u.hr > hour OrElse u.hashrate = -1 Then

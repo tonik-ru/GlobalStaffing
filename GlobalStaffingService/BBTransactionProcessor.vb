@@ -407,7 +407,9 @@ Public Class BBTransactionProcessor
                             If ReservePoolMgr.IsWyrePool(reserveID) Then
                                 rCoin.Network = GlobalStaffingCrypto.CryptoCoin.NetworkWyre
                             End If
-                            details = T.Details.LastOrDefault(Function(x) x.txID.ToLower = RT.txID.ToLower OrElse (x.fromAmount = RT.amount * CDec(Math.Pow(10, rCoin.Decimals)) AndAlso x.fromCoinCode.ToLower = RT.coinCode.ToLower))
+                            details = T.Details.LastOrDefault(Function(x) x.txID.ToLower = RT.txID.ToLower)
+                            If details Is Nothing Then details = T.Details.LastOrDefault(Function(x) x.fromAmount = RT.amount * CDec(Math.Pow(10, rCoin.Decimals)) AndAlso x.fromCoinCode.ToLower = RT.coinCode.ToLower)
+
                             TE = New TransferEvent(rCoin, If(details IsNot Nothing, details.txID, RT.txID)) With {.RawTx = details?.rawTx}
                             Dim pk As String = Nothing
                             If Not String.IsNullOrEmpty(details?.privateKeyID) Then
