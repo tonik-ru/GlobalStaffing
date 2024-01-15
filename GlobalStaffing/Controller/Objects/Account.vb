@@ -516,6 +516,7 @@ Public Class Account
                                      x.balanceCoin = 0
                                  End Sub)
                 subAccounts.ForEach(Sub(x)
+                                        x.isTransferToAllowed = (nftStore = False)
                                         For Each coin In Me.coins
                                             Dim subjects = subAccounts.Where(Function(z) z.coins(0).coinCode = coin.coinCode).Select(Function(z) z.coins(0))
                                             coin.balanceCoin = subjects.Sum(Function(z) z.balanceCoin)
@@ -524,7 +525,7 @@ Public Class Account
                                     End Sub)
             End If
 
-            isTransferToAllowed = Source.nftStorage = False AndAlso subAccounts.Count = 0
+            isTransferToAllowed = nftStore = False AndAlso subAccounts.Count = 0 AndAlso isCreditAccount = False AndAlso type <> eAccountType.InterestWalet
         End Sub
 
         Public Function Clone() As Object Implements ICloneable.Clone
