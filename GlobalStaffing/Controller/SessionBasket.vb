@@ -3023,12 +3023,13 @@ Public Class SessionBasket
             Else
                 Profile = SessionBasket.ProfilesForCustomerAsync(Customer.ID).GetAwaiter.GetResult.Tables(0).Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
             End If
+
+            splits = Profile.exchangeSplit
+            NeedSameAssetExchange = Profile.Anonymous <> eAnonymousType.None OrElse splits > 0
+            toAddress = Profile.toAddress
         End If
 
-        splits = Profile.exchangeSplit
-        NeedSameAssetExchange = Profile.Anonymous <> eAnonymousType.None OrElse splits > 0
         NeedWalletTransfer = True
-        toAddress = Profile.toAddress
         reserveWallet = Task.Run(Async Function() Await ReservePoolMgr.GetEstimatedReserve(Customer.ReserveID, OutputCoin.CoinCode, OutputCoin.Network, usdAmount, Speed, Customer)).GetAwaiter().GetResult()
         reservePoolExists = reserveWallet IsNot Nothing
 
