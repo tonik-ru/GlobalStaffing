@@ -21,9 +21,10 @@
 
 	const getAvailableExchangeProviders = async () => {
 		if ($NewProfile.toCoinCode && $NewProfile.preferredNetwork) {
+			console.log($PaymentsInterface.transactionInput.fromCoin.coinCode);
 			await payments.availableExchangeProviders({
-				fromCoinCode: '',
-				fromNetwork: '',
+				fromCoinCode: $PaymentsInterface.transactionInput.fromCoin.coinCode,
+				fromNetwork: $PaymentsInterface.transactionInput.fromCoin.network,
 				toCoinCode: $NewProfile.toCoinCode,
 				toNetwork: $NewProfile.preferredNetwork
 			});

@@ -900,7 +900,6 @@ export class Payments {
 			} else {
 				availableExchangeProvidersInput.toAccountID = _PaymentsInterface.transactionInput.toAccountID;
 			}
-			debugger;
 			_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
 		}
 
@@ -2381,6 +2380,15 @@ export class Payments {
 			directRoute: false
 		};
 		const _PaymentsInterface: PaymentMethods = PI ? get(PI) : get(PaymentsInterface);
+
+		if (!AvailableExchangeProvidersInput.fromCoinCode && _PaymentsInterface.transactionInput.fromAccountID) {
+			let accountCoins = _PaymentsInterface.objects.accounts.find((i) => i.id == _PaymentsInterface.transactionInput.fromAccountID);
+			let fromAccountCoin = accountCoins ? accountCoins.coins[0] : undefined;
+			if (fromAccountCoin) {
+				AvailableExchangeProvidersInput.fromCoinCode = fromAccountCoin.coinCode;
+				AvailableExchangeProvidersInput.fromNetwork = fromAccountCoin.network;
+			}
+		}
 
 		const response = await fetch.POSTJSON('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 10 });
 		let res = {} as tAvailableExchangeProvidersResult;

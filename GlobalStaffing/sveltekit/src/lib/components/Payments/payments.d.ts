@@ -264,6 +264,8 @@ declare global {
 				toNetwork?: string;
 		  })
 		| {
+				fromCoinCode: string;
+				fromNetwork: string;
 				profileID?: number;
 				toCoinCode: string;
 				toNetwork: string;
