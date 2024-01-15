@@ -495,6 +495,7 @@ interface iAccountView3 extends iAccountView2 {
 	blockchainExternalURL: string;
 	blockchainInternalURL: string;
 	isTransferAllowed: boolean;
+	isTransferToAllowed: boolean;
 	isPaymentAllowed: boolean;
 	isDepositAllowed: boolean;
 	isCreditAccount: boolean;

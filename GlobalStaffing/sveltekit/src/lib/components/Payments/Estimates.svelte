@@ -24,6 +24,15 @@
 	const convertSlippageToAmount = (slippage, amount) => {
 		return (convertedSlippageToAmount = amount * (slippage / 100));
 	};
+
+	let hscTmr;
+	const handleSlippageChange = async () => {
+		clearTimeout(hscTmr);
+		hscTmr = setTimeout(async () => {
+			await payments.estimateAmount(true);
+			convertSlippageToAmount($PaymentsInterface.transactionInput.allowedSlippage, $PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiat);
+		}, 500);
+	};
 </script>
 
 {#if $PaymentsInterface.objects.transactionSettings?.transferEstimate}
@@ -150,8 +159,8 @@
 							itemSelectedKey="Selected"
 							required
 							bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderType}
-							on:select={() => {
-								payments.estimateAmount(true);
+							on:select={async () => {
+								await payments.estimateAmount(true);
 								convertSlippageToAmount;
 							}}
 						/>
@@ -161,14 +170,7 @@
 					<tr>
 						<td>Allowed Slippage:</td>
 						<td class="ps-3">
-							<Input
-								size="sm"
-								required
-								bind:valueUnmasked={$PaymentsInterface.transactionInput.allowedSlippage}
-								format="%"
-								max={100}
-								on:maskUpdated={() => convertSlippageToAmount($PaymentsInterface.transactionInput.allowedSlippage, $PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiat)}
-							/>
+							<Input size="sm" required bind:valueUnmasked={$PaymentsInterface.transactionInput.allowedSlippage} format="%" max={100} on:maskUpdated={handleSlippageChange} />
 						</td>
 					</tr>
 					<tr>

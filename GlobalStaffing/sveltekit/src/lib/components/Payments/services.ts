@@ -1446,10 +1446,10 @@ export class Payments {
 
 		//TODO: get all exchange types ids and appids from availableExchangeProviders and don't rely on profiles or anything!!!!
 		_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
-		if (_PaymentsInterface.profile.data) {
-			// _PaymentsInterface.transactionInput.exchangeProviderType = _PaymentsInterface.profile.data.preferredExchangeProviderType;
-			_PaymentsInterface.transactionInput.exchangeProviderAppID = _PaymentsInterface.profile.data.preferredExchangeProviderAppID;
-		}
+		// if (_PaymentsInterface.profile.data) {
+		// 	// _PaymentsInterface.transactionInput.exchangeProviderType = _PaymentsInterface.profile.data.preferredExchangeProviderType;
+		// 	_PaymentsInterface.transactionInput.exchangeProviderAppID = _PaymentsInterface.profile.data.preferredExchangeProviderAppID;
+		// }
 
 		_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
 		_PaymentsInterface.transactionInput.fees = estimate.fromFees;
@@ -1679,7 +1679,6 @@ export class Payments {
 		// source 1 = FROM ACCOUNT, source 2 = TO ACCOUNT
 		const _PaymentsInterface = get(PaymentsInterface);
 		let _accounts: any = get(accountsIncludingSub);
-
 		if (!_accounts || !_accounts.length) {
 			_accounts = await getAccounts({ cache: true });
 		}
@@ -1704,10 +1703,10 @@ export class Payments {
 			}
 
 			if (_PaymentsInterface.transactionInput.fromAccountID) {
-				if (a.id != _PaymentsInterface.transactionInput.fromAccountID) {
+				if (a.id != _PaymentsInterface.transactionInput.fromAccountID && a.isTransferToAllowed) {
 					_PaymentsInterface.objects.toAccounts.push(a);
 				}
-			} else {
+			} else if (a.isTransferToAllowed) {
 				_PaymentsInterface.objects.toAccounts.push(a);
 			}
 
@@ -2393,8 +2392,11 @@ export class Payments {
 			exchangeTypes.directRoute = res.directRoute;
 
 			const exchangeTypeSelected = (res.exchangeTypes.find((i) => i.Selected)?.ID as number) ?? 0;
+			const exchangeProviderSelected = (res.exchangeProviders.find((i) => i.Selected)?.ID as number) ?? 0;
+
 			_PaymentsInterface.objects.exchangeTypes = exchangeTypes;
 			_PaymentsInterface.transactionInput.exchangeProviderType = exchangeTypeSelected;
+			_PaymentsInterface.transactionInput.exchangeProviderAppID = exchangeProviderSelected;
 
 			storeUpdate(PaymentsInterface, _PaymentsInterface);
 		}

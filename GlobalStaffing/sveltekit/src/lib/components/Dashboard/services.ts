@@ -133,6 +133,7 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 
 	// preprocess accounts list with subaccounts
 	const as: iAccountView3[] = [];
+
 	for (const account of d) {
 		if (account.nftStore) {
 			account.isPaymentAllowed = false;
@@ -155,7 +156,6 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 		updateStore.value = [];
 		await updateStore.update();
 	}
-
 	// console.log(d);
 	updateStore.store = accounts;
 	updateStore.value = d;

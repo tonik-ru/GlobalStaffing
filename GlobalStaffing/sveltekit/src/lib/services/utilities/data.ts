@@ -58,8 +58,10 @@ export default class Data {
 		} else {
 			response = await fetch.POSTJSONSILENT(...postConfig);
 		}
+
 		if (typeof response !== undefined && response.ok) {
 			const r = await response.json();
+
 			const store = options && options.store != undefined && options.store == false ? false : true;
 			if (store && options && options.storageName) {
 				window[options.storageName] = options.scope ? r[options.scope] : r;
@@ -74,7 +76,6 @@ export default class Data {
 				res = r;
 			}
 		}
-
 		return res;
 	};
 }
