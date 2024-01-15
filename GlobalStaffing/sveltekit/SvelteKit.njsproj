@@ -52,7 +52,6 @@
     <TypeScriptCompile Include="src\lib\components\Settings\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\settings.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\TransferRules\services.ts" />
-    <TypeScriptCompile Include="src\lib\components\Transactions\index.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Transactions\services.ts" />
     <TypeScriptCompile Include="src\global.d.ts" />
     <TypeScriptCompile Include="src\iconsViewer.ts" />
