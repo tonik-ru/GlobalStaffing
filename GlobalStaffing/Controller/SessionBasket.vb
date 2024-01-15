@@ -3007,80 +3007,117 @@ Public Class SessionBasket
 
         Dim reserveWallet As ReserveAmount = Nothing
         Dim reservePoolExists As Boolean = False
+        Dim fromAppO = New CustomerApp(fromApp, Nothing)
 
-        If ProfileID > 0 Then
-            Dim Profile As DestinationProfile
+        Dim Profile As DestinationProfile
 
+        If ToAccount IsNot Nothing Then
+            If HttpContext.Current IsNot Nothing Then
+                Profile = SessionBasket.Profiles.Select("incomingTransfer=1", "id").Select(Function(x) New DestinationProfile(x))(0)
+            Else
+                Profile = SessionBasket.ProfilesForCustomerAsync(Customer.ID).GetAwaiter.GetResult.Tables(0).Select("incomingTransfer=1", "id").Select(Function(x) New DestinationProfile(x))(0)
+            End If
+        Else
             If HttpContext.Current IsNot Nothing Then
                 Profile = SessionBasket.Profiles.Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
             Else
                 Profile = SessionBasket.ProfilesForCustomerAsync(Customer.ID).GetAwaiter.GetResult.Tables(0).Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
             End If
+        End If
 
-            splits = Profile.exchangeSplit
-            NeedSameAssetExchange = Profile.Anonymous <> eAnonymousType.None OrElse splits > 0
-            NeedWalletTransfer = True
-            toAddress = Profile.toAddress
-            reserveWallet = Task.Run(Async Function() Await ReservePoolMgr.GetEstimatedReserve(Customer.ReserveID, OutputCoin.CoinCode, OutputCoin.Network, usdAmount, Speed, Customer)).GetAwaiter().GetResult()
-            reservePoolExists = reserveWallet IsNot Nothing
+        splits = Profile.exchangeSplit
+        NeedSameAssetExchange = Profile.Anonymous <> eAnonymousType.None OrElse splits > 0
+        NeedWalletTransfer = True
+        toAddress = Profile.toAddress
+        reserveWallet = Task.Run(Async Function() Await ReservePoolMgr.GetEstimatedReserve(Customer.ReserveID, OutputCoin.CoinCode, OutputCoin.Network, usdAmount, Speed, Customer)).GetAwaiter().GetResult()
+        reservePoolExists = reserveWallet IsNot Nothing
 
-            Dim fromAppO = New CustomerApp(fromApp, Nothing)
+        If fromAppO.Provider = eNetworkProvider.Wyre Then
+            RequestRequired = True
+        End If
 
-            If fromAppO.Provider = eNetworkProvider.Wyre Then
-                RequestRequired = True
-            End If
-
-            If NeedSameAssetExchange OrElse ((OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode) AndAlso
+        If NeedSameAssetExchange OrElse ((OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode) AndAlso
                 Not (FromAccount.IsBB AndAlso reservePoolExists)) Then
-                RequestRequired = True
+            RequestRequired = True
+        End If
+        If Profile.Anonymous <> eAnonymousType.None Then
+            SendAnonymously = Profile.Anonymous <> eAnonymousType.None
+            SendAnonymouslyPrivate = Profile.Anonymous = eAnonymousType.Monero
+            RequestRequired = True
+        End If
+        If Profile.Type = eDestinationProfileType.Exchange Then
+            RequestRequired = True
+        ElseIf Profile.Type = eDestinationProfileType.BitPay OrElse Profile.Type = eDestinationProfileType.BitRefill Then
+            RequestRequired = True
+            'If NeedSameAssetExchange OrElse OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
+            'we don't need exchange if OutputAmountCurrency is different
+            If NeedSameAssetExchange OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
+                splits += 1
             End If
-            If Profile.Anonymous <> eAnonymousType.None Then
-                SendAnonymously = Profile.Anonymous <> eAnonymousType.None
-                SendAnonymouslyPrivate = Profile.Anonymous = eAnonymousType.Monero
-                RequestRequired = True
-            End If
-            If Profile.Type = eDestinationProfileType.Exchange Then
-                RequestRequired = True
-            ElseIf Profile.Type = eDestinationProfileType.BitPay OrElse Profile.Type = eDestinationProfileType.BitRefill Then
-                RequestRequired = True
-                'If NeedSameAssetExchange OrElse OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
-                'we don't need exchange if OutputAmountCurrency is different
-                If NeedSameAssetExchange OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
-                    splits += 1
+            If Profile.toAddress.StartsWith("card:") Then
+                taskDestination = ExchangeService.TaskDestination.BitpayInvoice 'gift card
+                If Profile.Type = eDestinationProfileType.BitRefill Then
+                    cardProvider = ExchangeService.CardProvider.Bitrefill
+                Else
+                    cardProvider = ExchangeService.CardProvider.BitPay
                 End If
-                If Profile.toAddress.StartsWith("card:") Then
-                    taskDestination = ExchangeService.TaskDestination.BitpayInvoice 'gift card
-                    If Profile.Type = eDestinationProfileType.BitRefill Then
-                        cardProvider = ExchangeService.CardProvider.Bitrefill
-                    Else
-                        cardProvider = ExchangeService.CardProvider.BitPay
-                    End If
+            End If
+        ElseIf Profile.Type = eDestinationProfileType.SpritzBill OrElse Profile.Type = eDestinationProfileType.SpritzBank Then
+            RequestRequired = True
+            taskDestination = ExchangeService.TaskDestination.Spritz
+            toAddress = "{IntegrationKey:'" + ConfigurationManager.AppSettings("SpritzIntegrationKey").ToString + "',ApiKey:'" + Profile.withdrawApiKey + "',AccountId:'" + Profile.toAddress + "'}"
+        End If
+        If Profile.toAddress.StartsWith("DebitCard:") Then
+            RequestRequired = True
+            cardProvider = ExchangeService.CardProvider.BitPay
+            taskDestination = ExchangeService.TaskDestination.DebitCard
+        End If
+        If toAddress = "123" Then
+            toAddress = ""
+        End If
+
+        If ToAccount IsNot Nothing Then 'transfer
+            If InputCoin.CoinCode <> OutputCoin.CoinCode Then
+                Select Case FromAccount.Type
+                    Case eAccountType.Exchange, eAccountType.Bank
+                        NeedWalletTransfer = False
+                    Case Else
+                        NeedWalletTransfer = True
+                End Select
+
+                Select Case ToAccount.Type
+                    Case eAccountType.Exchange
+                        WithdrawToBank = False
+                    Case eAccountType.Bank
+                        WithdrawToBank = True
+                    Case Else
+                        WithdrawToBank = False
+                End Select
+
+                Dim App As DataRow
+                If HttpContext.Current IsNot Nothing Then
+                    App = Apps.Select("id = " & ToAccount.AppID)(0)
+                Else
+                    App = Apps(Customer.ID).Select("id = " & ToAccount.AppID)(0)
                 End If
-            ElseIf Profile.Type = eDestinationProfileType.SpritzBill OrElse Profile.Type = eDestinationProfileType.SpritzBank Then
-                RequestRequired = True
-                taskDestination = ExchangeService.TaskDestination.Spritz
-                toAddress = "{IntegrationKey:'" + ConfigurationManager.AppSettings("SpritzIntegrationKey").ToString + "',ApiKey:'" + Profile.withdrawApiKey + "',AccountId:'" + Profile.toAddress + "'}"
+
+                If Common.ConvertInteger(App("exchangeID")) = GlobalStaffingCrypto.ExchangeService.Exchange.Binance Then
+                    taskDestination = 4 'exchange1
+                End If
             End If
-            If Profile.toAddress.StartsWith("DebitCard:") Then
-                RequestRequired = True
-                cardProvider = ExchangeService.CardProvider.BitPay
-                taskDestination = ExchangeService.TaskDestination.DebitCard
-            End If
-            If toAddress = "123" Then
-                toAddress = ""
-            End If
+        End If
 
-            If Profile.withdrawExchangeID > 0 Then
-                withdrawExchange = Profile.withdrawExchangeID
+        If Profile.withdrawExchangeID > 0 Then
+            withdrawExchange = Profile.withdrawExchangeID
 
-                RequestRequired = True
-                WithdrawToBank = True
+            RequestRequired = True
+            WithdrawToBank = True
 
-                Dim withdrawBankID As String = If(CType(Profile.withdrawExchangeID, GlobalStaffingCrypto.ExchangeService.Exchange) = ExchangeService.Exchange.BitPay, "", Profile.withdrawBankID)
-                If Not String.IsNullOrEmpty(Profile.withdrawApiKey) Then
-                    Dim exchangeID As Integer = 1 'Binance
+            Dim withdrawBankID As String = If(CType(Profile.withdrawExchangeID, GlobalStaffingCrypto.ExchangeService.Exchange) = ExchangeService.Exchange.BitPay, "", Profile.withdrawBankID)
+            If Not String.IsNullOrEmpty(Profile.withdrawApiKey) Then
+                Dim exchangeID As Integer = 1 'Binance
 
-                    ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
+                ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
                             .Exchange = Profile.withdrawExchangeID,
                             .Proxy = New ExchangeService.ProxyAccount() With {.RawData = Profile.withdrawProxy},
                             .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
@@ -3090,14 +3127,14 @@ Public Class SessionBasket
                                 }
                         }
 
-                    If Profile.withdrawExchangeID = ExchangeService.Exchange.BinanceJE Then
-                        taskDestination = ExchangeService.TaskDestination.Exchange2
-                    End If
+                If Profile.withdrawExchangeID = ExchangeService.Exchange.BinanceJE Then
+                    taskDestination = ExchangeService.TaskDestination.Exchange2
                 End If
+            End If
 
-                Dim BankPaymentMethodInfo As ExchangeService.BankPaymentMethodInfo = Nothing
-                If Profile.BankSettings IsNot Nothing Then
-                    BankPaymentMethodInfo = New ExchangeService.BankPaymentMethodInfo With {
+            Dim BankPaymentMethodInfo As ExchangeService.BankPaymentMethodInfo = Nothing
+            If Profile.BankSettings IsNot Nothing Then
+                BankPaymentMethodInfo = New ExchangeService.BankPaymentMethodInfo With {
                             .BeneficiaryName = Profile.BankSettings.BeneficiaryName,
                             .BeneficiaryCompanyName = Profile.BankSettings.BeneficiaryCompanyName,
                             .Country = Profile.BankSettings.Country,
@@ -3117,43 +3154,76 @@ Public Class SessionBasket
                             .SwiftBic = Profile.BankSettings.SwiftBic,
                             .AccountType = Profile.BankSettings.AccountType
                         }
-                End If
+            End If
 
-                BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(withdrawBankID <> "", withdrawBankID, Nothing),
+            BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(withdrawBankID <> "", withdrawBankID, Nothing),
                                                                                               .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
-            ElseIf taskDestination <> ExchangeService.TaskDestination.BitpayInvoice AndAlso taskDestination <> ExchangeService.TaskDestination.DebitCard Then
-                ReserveExists = False
-            End If
+        ElseIf taskDestination <> ExchangeService.TaskDestination.BitpayInvoice AndAlso taskDestination <> ExchangeService.TaskDestination.DebitCard Then
+            ReserveExists = False
+        End If
 
-            If Profile.Type = eDestinationProfileType.Withdraw AndAlso Profile.withdrawExchangeID <> ExchangeService.Exchange.BinanceJE Then
-                ExchangeInfo1 = ExchangeInfo2
-                ExchangeInfo2 = Nothing
-            ElseIf Profile.Type = eDestinationProfileType.BitPay AndAlso InputCoin.CoinCode.ToLower = OutputCoin.CoinCode.ToLower AndAlso Profile.Anonymous = eAnonymousType.None Then
-                ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+        If Profile.Type = eDestinationProfileType.Withdraw AndAlso Profile.withdrawExchangeID <> ExchangeService.Exchange.BinanceJE Then
+            ExchangeInfo1 = ExchangeInfo2
+            ExchangeInfo2 = Nothing
+        ElseIf Profile.Type = eDestinationProfileType.BitPay AndAlso InputCoin.CoinCode.ToLower = OutputCoin.CoinCode.ToLower AndAlso Profile.Anonymous = eAnonymousType.None Then
+            ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                                         .Exchange = ExchangeService.Exchange.None
                                                         }
-            ElseIf Profile.Type = eDestinationProfileType.BitRefill AndAlso InputCoin.CoinCode.ToLower = OutputCoin.CoinCode.ToLower AndAlso Profile.Anonymous = eAnonymousType.None Then
-                ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+        ElseIf Profile.Type = eDestinationProfileType.BitRefill AndAlso InputCoin.CoinCode.ToLower = OutputCoin.CoinCode.ToLower AndAlso Profile.Anonymous = eAnonymousType.None Then
+            ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                                         .Exchange = ExchangeService.Exchange.None
                                                         }
-            End If
+        End If
 
-            If ReservePoolMgr.IsWyreReserveNeeded(fromAppO) AndAlso ExchangeInfo1 Is Nothing Then
-                ExchangeInfo1 = ReservePoolMgr.GetMasterWyreExchangeAcc(Customer.themeURL)
-                NeedWalletTransfer = False
-            End If
+        If ReservePoolMgr.IsWyreReserveNeeded(fromAppO) AndAlso ExchangeInfo1 Is Nothing Then
+            ExchangeInfo1 = ReservePoolMgr.GetMasterWyreExchangeAcc(Customer.themeURL)
+            NeedWalletTransfer = False
+        End If
 
-            If RequestRequired AndAlso (ExchangeInfo1 Is Nothing OrElse SendAnonymously) Then
-                ' exchangeProviderType =
+        If RequestRequired AndAlso (ExchangeInfo1 Is Nothing OrElse SendAnonymously) Then
+            ' exchangeProviderType =
+            If exchangeProviderType = eExchangeProviderType.Defi Then
                 ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                                                        .Exchange = ExchangeService.Exchange.DeFiAuto,
+                                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                                                        }
+            ElseIf exchangeProviderType = eExchangeProviderType.UserExchange Then
+                Dim appR = Apps.Select("id = " & exchangeProviderAppID).FirstOrDefault
+                If appR Is Nothing Then
+                    Throw New Exception("Exchange App is not available")
+                End If
+                Dim app = New CustomerApp(appR, "")
+                ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                        .Exchange = app.exchangeID,
+                        .Credentials = New ExchangeService.ExchangeApi() With {
+                            .ApiKey = app.apiKey,
+                            .ApiSecret = app.SignerKey
+                        },
+                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                        .Proxy = If(Not String.IsNullOrEmpty(app.proxy), New ExchangeService.ProxyAccount With {.RawData = app.proxy}, Nothing)
+                    }
+            Else
+                If Customer.allowSystemExchange Then
+                    ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                                         .Exchange = ExchangeService.Exchange.Binance,
                                                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
                                                         }
-
+                Else
+                    ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                                                        .Exchange = ExchangeService.Exchange.DeFiAuto,
+                                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                                                        }
+                End If
             End If
 
-            If Profile.withdrawExchangeID = ExchangeService.Exchange.BinanceJE Then
-                ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
+        ElseIf RequestAllNetworks AndAlso ExchangeInfo1 Is Nothing Then
+            ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                                    .Exchange = ExchangeService.Exchange.None
+                                    }
+        End If
+
+        If Profile.withdrawExchangeID = ExchangeService.Exchange.BinanceJE Then
+            ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
                             .Credentials = New ExchangeService.ExchangeApi With {
                                 .ApiKey = Profile.withdrawApiKey,
                                 .ApiSecret = Profile.withdrawSecretKey
@@ -3162,59 +3232,10 @@ Public Class SessionBasket
                             .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
                             .Proxy = If(Not String.IsNullOrEmpty(Profile.withdrawProxy), New ExchangeService.ProxyAccount With {.RawData = Profile.withdrawProxy}, Nothing)
                         }
-                taskDestination = ExchangeService.TaskDestination.Exchange2
-            End If
-        Else
-            'If InputCoin.CoinCode <> OutputAmountCurrency.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
-            'we don't need exchange if OutputAmountCurrency is different
-            If InputCoin.CoinCode <> OutputCoin.CoinCode Then
-                Select Case FromAccount.Type
-                    Case eAccountType.Exchange, eAccountType.Bank
-                        NeedWalletTransfer = False
-                    Case Else
-                        NeedWalletTransfer = True
-                End Select
-
-                Select Case ToAccount.Type
-                    Case eAccountType.Exchange
-                        WithdrawToBank = False
-                    Case eAccountType.Bank
-                        WithdrawToBank = True
-                        'WithdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId =
-                        '                                                                      , .ExtensionData =
-                        '                                                                      , .SendWyreBankPaymentMethod = }
-                    Case Else
-                        WithdrawToBank = False
-                End Select
-
-                Dim App As DataRow
-                If HttpContext.Current IsNot Nothing Then
-                    App = Apps.Select("id = " & ToAccount.AppID)(0)
-                Else
-                    App = Apps(Customer.ID).Select("id = " & ToAccount.AppID)(0)
-                End If
-
-                If Common.ConvertInteger(App("exchangeID")) = GlobalStaffingCrypto.ExchangeService.Exchange.Binance Then
-                    taskDestination = 4 'exchange1
-                End If
-
-                ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                                                        .Exchange = ExchangeService.Exchange.Binance,
-                                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
-                                                        }
-
-                RequestRequired = True
-            End If
+            taskDestination = ExchangeService.TaskDestination.Exchange2
         End If
 
-
         If RequestRequired OrElse RequestAllNetworks Then
-            If ExchangeInfo1 Is Nothing Then
-                ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                                        .Exchange = ExchangeService.Exchange.None
-                                        }
-            End If
-
             If OutputAmountCurrency.CoinCode <> InputCoin.CoinCode Then
                 Dim tempAmount As Decimal
                 If OutputAmountCurrency.isFiat Then
@@ -3271,31 +3292,6 @@ Public Class SessionBasket
             '            outputAmountAsset = ExchangeService.Asset.ERC20Token
             '        End If
             'End Select
-
-            If ExchangeInfo1.Exchange = ExchangeService.Exchange.Binance AndAlso ExchangeInfo1.ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel Then
-                If exchangeProviderType = eExchangeProviderType.None Then
-                    Throw New Exception("Exhcange Provider wasn't defined")
-                End If
-
-                If exchangeProviderType = eExchangeProviderType.Defi Then
-                    ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto
-                ElseIf exchangeProviderType = eExchangeProviderType.UserExchange Then
-                    Dim appR = Apps.Select("id = " & exchangeProviderAppID).FirstOrDefault
-                    If appR Is Nothing Then
-                        Throw New Exception("Exchange App is not available")
-                    End If
-                    Dim app = New CustomerApp(appR, "")
-                    ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                        .Exchange = app.exchangeID,
-                        .Credentials = New ExchangeService.ExchangeApi() With {
-                            .ApiKey = app.apiKey,
-                            .ApiSecret = app.SignerKey
-                        },
-                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
-                        .Proxy = If(Not String.IsNullOrEmpty(app.proxy), New ExchangeService.ProxyAccount With {.RawData = app.proxy}, Nothing)
-                    }
-                End If
-            End If
 
             Dim InputBlockchain As ExchangeService.Blockchain = ExchangeService.Blockchain.None
             If InputCoin.isEthBlockchain Then
