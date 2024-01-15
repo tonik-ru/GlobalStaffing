@@ -448,6 +448,7 @@ Public Class Account
         Public Property blockchainInternalURL As String
         Public Property isTransferAllowed As Boolean
         Public Property isPaymentAllowed As Boolean
+        Public Property isTranferToAllowed As Boolean
         Public Property isDepositAllowed As Boolean
         Public Property isCreditAccount As Boolean
         Public Property isBB As Boolean
@@ -456,7 +457,7 @@ Public Class Account
         Public Property transferRules As List(Of appTransferRule)
         Public Property status As eStatus
 
-        Public Property subAccounts As List(Of AccountView3)
+        Public Property subAccounts As New List(Of AccountView3)
 
         Public Sub New()
         End Sub
@@ -522,6 +523,8 @@ Public Class Account
                                         Next
                                     End Sub)
             End If
+
+            isTranferToAllowed = Source.nftStorage = False AndAlso subAccounts.Count = 0
         End Sub
 
         Public Function Clone() As Object Implements ICloneable.Clone
