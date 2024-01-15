@@ -251,4 +251,22 @@ declare global {
 		id: number;
 		data: iGetRecipientsResult & { receipt?: any[] };
 	};
+
+	type availableExchangeProvidersInput =
+		| ({
+				fromCoinCode: string;
+				fromNetwork: string;
+				fromAccountID?: number;
+				toAccountID?: number;
+		  } & {
+				profileID: number;
+				toCoinCode?: string;
+				toNetwork?: string;
+		  })
+		| {
+				profileID?: number;
+				toCoinCode: string;
+				toNetwork: string;
+				toAccountID?: number;
+		  };
 }

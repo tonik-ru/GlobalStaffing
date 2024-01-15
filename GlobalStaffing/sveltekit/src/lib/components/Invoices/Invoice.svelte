@@ -171,9 +171,9 @@
 														className="w100"
 														componentClass="btl0 bbl0 bbr0 p-r focus-z3"
 														bind:valueUnmasked={item['price']}
-														on:maskUpdated={() => {
-															coreInvoices.calcTotalAll();
-															coreInvoices.calcItemTotal(item['qty'], item['price']);
+														on:maskUpdated={async () => {
+															await coreInvoices.calcTotalAll();
+															await coreInvoices.calcItemTotal(item['qty'], item['price']);
 														}}
 													/>
 												</div>

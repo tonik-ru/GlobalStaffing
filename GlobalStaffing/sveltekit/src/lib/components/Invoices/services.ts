@@ -375,6 +375,7 @@ export class Invoices {
 				_InvoicesInterface.states.warnEditAwaitPayment = true;
 			}
 		}
+		console.log(_itemsTotalValue);
 		_itemsTotalValue = FormatString.Currency(_itemsTotalValue);
 		updateStore.store = InvoicesInterface;
 		updateStore.object = 'states';

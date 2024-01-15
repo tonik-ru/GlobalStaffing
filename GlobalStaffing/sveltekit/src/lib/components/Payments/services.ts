@@ -59,7 +59,7 @@ class PaymentMethodsObjects {
 			exchangeTypes: [] as Array<iLookupItem>,
 			exchangeProviders: [] as Array<iLookupItem>,
 			directRoute: false
-		} satisfies tAvailableExchangeProvidersResult,
+		} as tAvailableExchangeProvidersResult,
 		destinationWalletOrigins: [] as iDataItem[]
 	};
 }
@@ -540,8 +540,8 @@ export class Payments {
 							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
 							toAccountID: _PaymentsInterface.transactionInput.toAccountID
 						};
-						_PaymentsInterface.transactionInput.exchangeProviderType = 0;
-						await this.availableExchangeProviders(availableExchangeProvidersInput);
+
+						_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
 						estimate = await this.estimateAmount();
 						if (!estimate || !estimate.toAmount) return;
 
@@ -591,10 +591,14 @@ export class Payments {
 							await this.navigate(false);
 							return;
 						}
+
 						const step2 = await this.PAY_process_step2(_PaymentsInterface, proceed, keepStep);
+						_PaymentsInterface = step2._PaymentsInterface;
+
 						proceed = step2.proceed;
 						keepStep = step2.keepStep;
 					} else if (activeStep == 3) {
+						debugger;
 						estimate = await this.estimateAmount();
 						if (!estimate) return;
 						if (!estimate.toAmount) return;
@@ -625,7 +629,8 @@ export class Payments {
 							toAccountID: _PaymentsInterface.transactionInput.toAccountID,
 							profileID: _PaymentsInterface.profile.id
 						};
-						await this.availableExchangeProviders(availableExchangeProvidersInput);
+						_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
+						debugger;
 						_PaymentsInterface = (await this.WITHDRAW_prepare_step3(_PaymentsInterface))._PaymentsInterface;
 						estimate = await this.estimateAmount(true);
 						if (!estimate) return;
@@ -883,15 +888,20 @@ export class Payments {
 		}
 		// AMOUNT SCREEN CHECK EXCHANGE TYPES BEFOREHAND
 		if (wizardType !== 2 && activeStep === 2) {
-			const availableExchangeProvidersInput = {
+			const availableExchangeProvidersInput: availableExchangeProvidersInput = {
 				fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
 				fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
 				toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
 				toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
-				profileID: _PaymentsInterface.profile.id,
 				fromAccountID: _PaymentsInterface.transactionInput.fromAccountID
 			};
-			const availableExchangeProviders = await this.availableExchangeProviders(availableExchangeProvidersInput);
+			if (_PaymentsInterface.profile.id) {
+				availableExchangeProvidersInput.profileID = _PaymentsInterface.profile.id;
+			} else {
+				availableExchangeProvidersInput.toAccountID = _PaymentsInterface.transactionInput.toAccountID;
+			}
+			debugger;
+			_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
 		}
 
 		_PaymentsInterface = await this.wizardHandleWording(_PaymentsInterface);
@@ -930,7 +940,6 @@ export class Payments {
 			_PaymentsInterface.ui.newRecipient = false;
 			_PaymentsInterface.ui.wizardTitle = 'Quick Pay';
 		} else {
-			debugger;
 			if (_PaymentsInterface.recipient.id == -1) {
 				_PaymentsInterface.ui.newRecipient = true;
 			}
@@ -1041,7 +1050,7 @@ export class Payments {
 			if (matchedPaymentMethod) {
 				_PaymentsInterface.transactionInput.amount = matchedPaymentMethod.amountFormatted;
 				_PaymentsInterface.transactionInput.direction = 2;
-				await this.wizardPayAccountsSetup(_PaymentsInterface);
+				_PaymentsInterface = await this.wizardPayAccountsSetup(_PaymentsInterface);
 			}
 		}
 		return { _PaymentsInterface };
@@ -1174,8 +1183,6 @@ export class Payments {
 				if (_NewProfile.type == eDestinationTypes.Wallet && _NewProfile.toAddress == '') {
 					_NewProfile._dynamicWallet = true;
 				}
-				debugger;
-
 				if (_PaymentsInterface.ui.profileSetRecipientUpdate) {
 					saveRecipient = true;
 				}
@@ -1261,7 +1268,18 @@ export class Payments {
 			}
 
 			if (proceed && !keepStep) {
-				await this.wizardPayAccountsSetup();
+				_PaymentsInterface = await this.wizardPayAccountsSetup(_PaymentsInterface);
+				const availableExchangeProvidersInput = {
+					fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
+					fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
+					toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
+					toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
+					profileID: _PaymentsInterface.profile.id,
+					fromAccountID: _PaymentsInterface.transactionInput.fromAccountID
+				};
+				_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
+
+				_PaymentsInterface = await this.wizardPayAccountsSetup(_PaymentsInterface);
 			}
 		}
 
@@ -1283,7 +1301,7 @@ export class Payments {
 			_PaymentsInterface.ui.enableModifyDirection = true;
 			_PaymentsInterface.transactionInput.direction = 2; // RECEIVING AMOUNT
 
-			await this.wizardPayAccountsSetup(_PaymentsInterface);
+			_PaymentsInterface = await this.wizardPayAccountsSetup(_PaymentsInterface);
 		};
 
 		if (_PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient) {
@@ -1425,12 +1443,12 @@ export class Payments {
 			profileID: _PaymentsInterface.profile.id,
 			fromAccountID: _PaymentsInterface.transactionInput.fromAccountID
 		};
-		const availableExchangeProviders = await this.availableExchangeProviders(availableExchangeProvidersInput);
+
+		//TODO: get all exchange types ids and appids from availableExchangeProviders and don't rely on profiles or anything!!!!
+		_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
 		if (_PaymentsInterface.profile.data) {
-			_PaymentsInterface.transactionInput.exchangeProviderType = _PaymentsInterface.profile.data.preferredExchangeProviderType;
+			// _PaymentsInterface.transactionInput.exchangeProviderType = _PaymentsInterface.profile.data.preferredExchangeProviderType;
 			_PaymentsInterface.transactionInput.exchangeProviderAppID = _PaymentsInterface.profile.data.preferredExchangeProviderAppID;
-		} else {
-			_PaymentsInterface.transactionInput.exchangeProviderType = 0;
 		}
 
 		_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
@@ -1474,11 +1492,11 @@ export class Payments {
 
 	WITHDRAW_prepare_step2 = async (_PaymentsInterface: PaymentMethods) => {
 		const apps = await this.wizardGetApps();
-		await this.wizardPayAccountsSetup();
+		_PaymentsInterface = await this.wizardPayAccountsSetup();
 		return { _PaymentsInterface };
 	};
 	WITHDRAW_process_step2 = async (_PaymentsInterface: PaymentMethods) => {
-		await this.wizardPayAccountsSetup();
+		_PaymentsInterface = await this.wizardPayAccountsSetup();
 		return { _PaymentsInterface };
 	};
 
@@ -1494,6 +1512,7 @@ export class Payments {
 
 	estimateAmount = async (updateStore = false) => {
 		const _PaymentsInterface = get(PaymentsInterface);
+		debugger;
 		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: _PaymentsInterface.transactionInput });
 		let res = {} as tEstimateTransactionResult;
 		if (response.ok) {
@@ -1732,7 +1751,6 @@ export class Payments {
 	};
 
 	wizardPayAccountsSetup = async (paymentsInterface?) => {
-		debugger;
 		const _PaymentsInterface = paymentsInterface ? paymentsInterface : get(PaymentsInterface);
 		let _accounts: any = get(accountsIncludingSub);
 
@@ -1805,7 +1823,6 @@ export class Payments {
 			}
 
 			_PaymentsInterface.objects.availableAssets = await this.extractAssets();
-
 			multiUpdateStore.store = PaymentsInterface;
 			multiUpdateStore.set = [
 				{ object: 'objects', key: 'fromAccount', value: _PaymentsInterface.objects.transactionSettings.fromAccount },
@@ -1818,6 +1835,8 @@ export class Payments {
 		}
 
 		await this.changeDirection(this.isInvoice ? false : true);
+
+		return _PaymentsInterface;
 	};
 
 	changeDirection = async (clearAmount = true) => {
@@ -1827,7 +1846,7 @@ export class Payments {
 		const from = _PaymentsInterface.transactionInput.fromCoin;
 		const to = _PaymentsInterface.transactionInput.toCoin;
 
-		_PaymentsInterface.transactionInput.exchangeProviderType = 0;
+		// _PaymentsInterface.transactionInput.exchangeProviderType = 0;
 
 		if (direction == 1 || !to.coinCode) {
 			_PaymentsInterface.transactionInput.coinCurrency.coinCode = from.coinCode;
@@ -2356,38 +2375,30 @@ export class Payments {
 		return requireET;
 	};
 
-	availableExchangeProviders = async (
-		AvailableExchangeProvidersInput:
-			| ({
-					fromCoinCode: string;
-					fromNetwork: string;
-					fromAccountID?: number;
-					toAccountID?: number;
-			  } & { profileID: number; toCoinCode?: string; toNetwork?: string })
-			| { profileID?: number; toCoinCode: string; toNetwork: string }
-	) => {
+	availableExchangeProviders = async (AvailableExchangeProvidersInput: availableExchangeProvidersInput, PI?: Writable<PaymentMethods>) => {
 		const exchangeTypes: tAvailableExchangeProvidersResult = {
 			exchangeTypes: [],
 			exchangeProviders: [],
 			directRoute: false
 		};
+		const _PaymentsInterface: PaymentMethods = PI ? get(PI) : get(PaymentsInterface);
 
 		const response = await fetch.POSTJSON('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 10 });
 		let res = {} as tAvailableExchangeProvidersResult;
 		if (response.ok) {
 			res = await response.json();
 
-			const _PaymentsInterface = get(PaymentsInterface);
-
 			exchangeTypes.exchangeTypes = res.exchangeTypes;
 			exchangeTypes.exchangeProviders = res.exchangeProviders;
 			exchangeTypes.directRoute = res.directRoute;
 
-			multiUpdateStore.store = PaymentsInterface;
-			multiUpdateStore.set = [{ object: 'objects.exchangeTypes', value: exchangeTypes }];
-			multiUpdateStore.update();
+			const exchangeTypeSelected = (res.exchangeTypes.find((i) => i.Selected)?.ID as number) ?? 0;
+			_PaymentsInterface.objects.exchangeTypes = exchangeTypes;
+			_PaymentsInterface.transactionInput.exchangeProviderType = exchangeTypeSelected;
+
+			storeUpdate(PaymentsInterface, _PaymentsInterface);
 		}
-		return exchangeTypes;
+		return _PaymentsInterface;
 	};
 
 	wizardEditProfile = async (profileID: number) => {

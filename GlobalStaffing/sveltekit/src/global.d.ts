@@ -358,7 +358,7 @@ declare global {
 	}
 
 	interface iLookupItem {
-		ID: string;
+		ID: string | number;
 		Value: string;
 		Selected: boolean;
 	}
