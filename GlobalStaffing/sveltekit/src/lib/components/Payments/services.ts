@@ -1702,10 +1702,12 @@ export class Payments {
 			}
 
 			if (_PaymentsInterface.transactionInput.fromAccountID) {
-				if (a.id != _PaymentsInterface.transactionInput.fromAccountID && a.isTransferToAllowed) {
+				if (a.id != _PaymentsInterface.transactionInput.fromAccountID) {
+					// && a.isTransferToAllowed
 					_PaymentsInterface.objects.toAccounts.push(a);
 				}
-			} else if (a.isTransferToAllowed) {
+				//} else if (a.isTransferToAllowed) {
+			} else {
 				_PaymentsInterface.objects.toAccounts.push(a);
 			}
 
