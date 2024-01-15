@@ -30,7 +30,7 @@
 
 	let ref: HTMLDivElement;
 
-	const handleClick = (event: tMouseEventH) => {
+	const handleClick = (event: UI.mouseEventH) => {
 		let t;
 		if (event && event.target) {
 			t = event.target;

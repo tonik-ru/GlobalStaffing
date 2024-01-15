@@ -6,13 +6,14 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import type { cUserDetails } from '$lib/services/misc/types';
+	import User from '$lib/components/Settings/Personal/User.svelte';
 
 	export let UserDetailsStore: cUserDetails;
 	export let user: iUserViewBackoffice;
 
 	let core = new Backoffice();
 	let isMounted = false;
-	let kyc: iKycView1 | undefined = undefined;
+	let kyc: User.kycView1 | undefined = undefined;
 	let verified = false;
 	onMount(async () => {
 		kyc = UserDetailsStore.data?.kyc;

@@ -7,9 +7,9 @@ import { get } from 'svelte/store';
 
 export const resolveDomain = async () => {
 	let _domainsStore = get(domains);
-	let _domains = [] as tDomains;
+	let _domains = [] as Session.domains;
 	if (!_domainsStore.length) {
-		_domains = typeof process.env.DOMAINS === 'object' ? process.env.DOMAINS : ([] as tDomains);
+		_domains = typeof process.env.DOMAINS === 'object' ? process.env.DOMAINS : ([] as Session.domains);
 		domains.set(_domains);
 	}
 

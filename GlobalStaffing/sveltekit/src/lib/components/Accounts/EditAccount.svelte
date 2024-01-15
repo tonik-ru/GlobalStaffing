@@ -13,7 +13,7 @@
 	// data;
 
 	let accounts_ = [{}],
-		proxyList: tProxies = [],
+		proxyList: iProxy[] = [],
 		mounted = false;
 	const core = new Accounts();
 
@@ -50,7 +50,7 @@
 	});
 
 	const getItems = () => {
-		return Object.keys(eExchangeTypes).map((k) => ({ name: k, id: eExchangeTypes[k as tExchangeTypeKeys] }));
+		return Object.keys(eExchangeTypes).map((k) => ({ name: k, id: eExchangeTypes[k as Payments.exchangeTypes] }));
 	};
 
 	const proxyStateIcon = () => {

@@ -8,7 +8,7 @@
 
 	export let type: 'app' | 'profile' = 'app';
 	export let payments: Payments;
-	export let spritzData: Array<iApp> = [];
+	export let spritzData: Array<AddressBook.app> = [];
 </script>
 
 {#if type === 'app'}

@@ -59,11 +59,11 @@
 		goto('/settings/gas');
 	};
 
-	const handleKeyUp = (e: tKeyboardEventH) => {
+	const handleKeyUp = (e: UI.keyboardEventH) => {
 		runA11yKeyup(e, gotoBilling);
 	};
 
-	const handleKeyUp2 = (e: tKeyboardEventH, type: string) => {
+	const handleKeyUp2 = (e: UI.keyboardEventH, type: string) => {
 		runA11yKeyup(e, getGas, type);
 	};
 </script>

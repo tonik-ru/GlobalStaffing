@@ -37,11 +37,11 @@ class PaymentMethodsObjects {
 			includeETA: false,
 			includeNetworks: false
 		},
-		accounts: [] as Array<tAccountsType>,
-		fromAccounts: [] as Array<tAccountsType>,
-		toAccounts: [] as Array<tAccountsType>,
+		accounts: [] as AddressBook.account[],
+		fromAccounts: [] as AddressBook.account[],
+		toAccounts: [] as AddressBook.account[],
 		availableAssets: [] as Array<{ text: string; value: string; value2: string }>,
-		recipients: [] as tAddresses,
+		recipients: [] as iAddress[],
 		modal: {
 			open: false,
 			title: '',
@@ -50,11 +50,11 @@ class PaymentMethodsObjects {
 		},
 		authOpen: false,
 		transactionConfirmationData: {} as tCreateTransactionResult & typeof PMO_transactionSettings,
-		apps: [] as tApps,
-		selectedApp: {} as iApp,
+		apps: [] as AddressBook.app[],
+		selectedApp: {} as AddressBook.app,
 		withdrawAppID: 0,
-		withdrawalApps: [] as tApps,
-		wireApps: [] as tApps,
+		withdrawalApps: [] as AddressBook.app[],
+		wireApps: [] as AddressBook.app[],
 		exchangeTypes: {
 			exchangeTypes: [] as Array<iLookupItem>,
 			exchangeProviders: [] as Array<iLookupItem>,
@@ -293,7 +293,7 @@ class SpritzAppObject {
 	};
 	id: number = 0;
 	userData: tSpritzAccountData = {} as tSpritzAccountData;
-	spritzApps: tApps = [] as tApps;
+	spritzApps: AddressBook.app[] = [] as AddressBook.app[];
 	spritzConstructor = {
 		accountEmail: '',
 		billTypes: [] as Array<iDataItem>,
@@ -2094,7 +2094,7 @@ export class Payments {
 		const apps = await getApps();
 		console.log('getSelectedAppDetails');
 
-		const app: iApp | undefined = apps.find((i: any) => i.id === id);
+		const app: AddressBook.app | undefined = apps.find((i: any) => i.id === id);
 		if (app !== undefined) {
 			storeUpdate(PaymentsInterface, { 'objects.selectedApp': app });
 		}
@@ -2945,7 +2945,7 @@ export class Payments {
 		// }
 	};
 
-	getSpritzApps = async (apps?: iApp[], forcePull?, saveSpritzStore = false) => {
+	getSpritzApps = async (apps?: AddressBook.app[], forcePull?, saveSpritzStore = false) => {
 		const _apps = apps ?? (await getApps(forcePull));
 		const spritzApps = _apps.filter((i) => i.provider === eNetworkProvider.Spritz);
 		for (let i in spritzApps) {
@@ -3004,7 +3004,7 @@ export class Payments {
 		const _PaymentsInterface = get(PaymentsInterface);
 
 		if (!_PaymentsInterface.objects.apps.length) {
-			_PaymentsInterface.objects.apps = (await this.wizardGetApps())?.apps ?? ([] as iApp[]);
+			_PaymentsInterface.objects.apps = (await this.wizardGetApps())?.apps ?? ([] as AddressBook.app[]);
 		}
 		const spritzApps = await this.getSpritzApps(_PaymentsInterface.objects.apps);
 		_SpritzApp.userData = spritzApps.find((i) => i.id === _SpritzApp.id)?.providerSpritzData ?? ({} as tSpritzAccountData);

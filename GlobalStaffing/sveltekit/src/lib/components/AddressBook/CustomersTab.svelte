@@ -34,7 +34,7 @@
 		isMounted = true;
 	};
 
-	const rowActions = (event: tMouseEventH, show: boolean) => {
+	const rowActions = (event: UI.mouseEventH, show: boolean) => {
 		let target;
 		if (event) {
 			target = (event.target as Element).querySelector('.opacity0');
@@ -99,9 +99,9 @@
 		window.open('https://etherscan.io/address/' + e.incomingWallet, '_blank')?.focus();
 	};
 
-	const handleMouseEnter = (event: tMouseEventH) => rowActions(event, true);
+	const handleMouseEnter = (event: UI.mouseEventH) => rowActions(event, true);
 
-	const handleMouseLeave = (event: tMouseEventH) => rowActions(event, false);
+	const handleMouseLeave = (event: UI.mouseEventH) => rowActions(event, false);
 
 	// const isRecipientiCustomer = (customer: iCustomer): customer is iCustomer => {
 	// 	debugger;

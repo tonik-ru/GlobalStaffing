@@ -159,7 +159,7 @@
 		}
 	};
 
-	const accountClick = (node: tMouseEventH, account: iAccountView3) => {
+	const accountClick = (node: UI.mouseEventH, account: iAccountView3) => {
 		let target = node.target;
 		if (target && ((target as Element).classList.contains('bbContext') || (target as Element).closest('.bbContext'))) {
 			return;
@@ -198,7 +198,7 @@
 	});
 	let showPane = false;
 
-	const handleClick = (e: tMouseEventH, sub: iAccountView3) => {
+	const handleClick = (e: UI.mouseEventH, sub: iAccountView3) => {
 		if (!$AccountsInterface.ui.dashSettings) {
 			accountClick(e, sub);
 		}

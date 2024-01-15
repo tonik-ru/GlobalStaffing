@@ -15,15 +15,15 @@ const storage = new Storage();
 const _data = new Data();
 let autoLogoff: boolean | 'expired' = false;
 
-export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPayload>): Promise<iSessionSettingsResult | undefined> => {
-	const requestObj: Partial<iGetSessionSettingsPayload> = payload ? payload : { approvals: true, notifications: true };
+export const getSessionSettings = async (payload?: Partial<Session.getSessionSettingsPayload>): Promise<Session.sessionSettingsResult | undefined> => {
+	const requestObj: Partial<Session.getSessionSettingsPayload> = payload ? payload : { approvals: true, notifications: true };
 	if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
 		// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT
 		clearInterval(refreshTmr);
 		await userLogoff({ auto: false, refresh: true, force: true });
 		return undefined;
 	}
-	const set: iSessionSettingsResult = await _data.download('sessionSettings', requestObj, {
+	const set: Session.sessionSettingsResult = await _data.download('sessionSettings', requestObj, {
 		cache: false
 	});
 	if (typeof set != 'object' || set == undefined) return; // could be 520 CF error or similar, ignore
@@ -88,7 +88,7 @@ export const getSessionSettings = async (payload?: Partial<iGetSessionSettingsPa
 
 let refreshTmr: NodeJS.Timeout;
 export const handleInit = async () => {
-	const settings: iSessionSettingsResult | undefined = await getSessionSettings({
+	const settings: Session.sessionSettingsResult | undefined = await getSessionSettings({
 		approvals: true,
 		menu: true,
 		notifications: true,

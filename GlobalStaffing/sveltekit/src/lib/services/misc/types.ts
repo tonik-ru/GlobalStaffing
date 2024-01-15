@@ -1,8 +1,8 @@
 export class cUserDetails {
 	open = false;
 	data: iBackofficeGetUserDetailsResult | undefined;
-	documents: tKycDocViews = [];
-	masterAccounts: Record<number, iKycCustomer> | undefined;
+	documents: User.kycDocViews = [];
+	masterAccounts: Record<number, User.kycCustomer> | undefined;
 	activityLog: tEventLogs | undefined;
 	verified = false;
 }

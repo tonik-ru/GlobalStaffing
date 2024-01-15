@@ -17,7 +17,7 @@
 	let advanced = $device.desktop ? true : false;
 	const _eAccountType = eAccountType;
 	const getETransactionType = (item: any) => {
-		return cTransactionType[item.type as tCTransactionTypeKeys];
+		return cTransactionType[item.type as Transactions.cTransactionTypeKeys];
 	};
 
 	const handleActivityDetails = (transaction, node) => {

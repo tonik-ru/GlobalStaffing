@@ -28,7 +28,7 @@
 		await addressBook.destroyRecipients();
 	});
 
-	const rowActions = (event: tMouseEventH, show: boolean) => {
+	const rowActions = (event: UI.mouseEventH, show: boolean) => {
 		let target;
 		if (event) {
 			target = (event.target as Element).querySelector('.opacity0');

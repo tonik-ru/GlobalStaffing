@@ -1,12 +1,12 @@
 ﻿<script lang="ts">
 	import { SvgIcon } from '$lib/services/elements';
 	import { device, runA11yKeyup } from '$lib/services/utilities/general';
-	export let tab: iTabs, _activeInternal: string | undefined, handleActiveTab: (tab: iTabs) => void;
+	export let tab: UI.tabs, _activeInternal: string | undefined, handleActiveTab: (tab: UI.tabs) => void;
 	export let side = false;
 	export let minimal = false;
 	export let mobileKind = 'normal';
 
-	const keyup = (e: tKeyboardEventH) => {
+	const keyup = (e: UI.keyboardEventH) => {
 		runA11yKeyup(e, handleActiveTab, tab);
 	};
 </script>

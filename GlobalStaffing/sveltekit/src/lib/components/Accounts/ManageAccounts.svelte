@@ -59,7 +59,7 @@
 		}
 	};
 
-	const accountClick = (node: tMouseEventH, account: number, type: string) => {
+	const accountClick = (node: UI.mouseEventH, account: number, type: string) => {
 		let target = node ? (node.target as Element) : '';
 		if (
 			target &&
@@ -97,22 +97,22 @@
 		return categories;
 	};
 
-	const handleKeyUp = (e: tKeyboardEventH, toggleList: Function, type: string) => {
+	const handleKeyUp = (e: UI.keyboardEventH, toggleList: Function, type: string) => {
 		runA11yKeyup(e, toggleList, type);
 	};
 
-	const handleKeyUp2 = (e: tKeyboardEventH, wallet: iAccountView3) => {
+	const handleKeyUp2 = (e: UI.keyboardEventH, wallet: iAccountView3) => {
 		runA11yKeyup(e, () => {
 			!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false);
 		});
 	};
 
-	const handleClick = (el: tMouseEventH, i: number, type: string) => {
+	const handleClick = (el: UI.mouseEventH, i: number, type: string) => {
 		accountClick(el, i, type);
 	};
 
 	const getExChangeType = (app) => {
-		return eExchangeTypes[app.app[0].exchangeID as tExchangeTypeKeys];
+		return eExchangeTypes[app.app[0].exchangeID as Payments.exchangeTypes];
 	};
 </script>
 
@@ -218,11 +218,11 @@
 																				<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
 																			</span>
 																		{/if}
-																		{#if wallet.forwardToGroupID}
+																		<!-- {#if wallet.forwardToGroupID}
 																			<span class="br-100 fs80 text-default t-6 lh-1 p-r" style="top:-2px">
 																				<SvgIcon icon="forward" className="text-success me-1" size={12} />Forwarded
 																			</span>
-																		{/if}
+																		{/if} -->
 																	</span>
 																	<span class="t-6 fs100 mfs90 lh-sm acc_name">{wallet.displayName}</span>
 																</div>

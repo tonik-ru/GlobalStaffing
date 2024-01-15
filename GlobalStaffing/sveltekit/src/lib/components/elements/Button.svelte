@@ -30,7 +30,7 @@
 		validate: string = ''; // pass id or class of parent that wraps fields to validate before save !! OR element object
 
 	let valid: boolean | undefined = true, // default set to valid unless validate function returns false
-		postFunction: (event: tMouseEventH) => void,
+		postFunction: (event: UI.mouseEventH) => void,
 		validateFunction: (parent: string | Element) => boolean | undefined,
 		modalComponent: any,
 		modalOpen = false,
@@ -51,7 +51,7 @@
 		}
 
 		if (postURL != '' && postForm != '') {
-			postFunction = (event: tMouseEventH) => {
+			postFunction = (event: UI.mouseEventH) => {
 				let target = event.target as Element;
 				let parentForm: Element | null | undefined = undefined;
 				if (postForm == '') {

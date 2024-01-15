@@ -1,10 +1,6 @@
 // 🔴🔴🔴 IMPORTANT BBA INTERNALIZED FORMATS:
-// Prefixes for types and intefraces names logic:
-// i - for interfaces created and used for front end purposes, example: iAccountNFTAssetTag
-// t - for types created and used for front end purposes, example: tApps
 // e - for enums created and used for front end purposes, example: eAccountNFTAssetTagType
-
-// 🙏 Store general types in app.d.ts, global.d.ts, specific types should go in appropriate Components folders /src/components/...
+// 🙏 Store general types in global.d.ts, specific types should go into appropriate namespaces
 
 /// <reference types="svelte" />
 
@@ -52,45 +48,293 @@ declare global {
 		[Key: string]: T;
 	}
 
-	type tDomains = { id: number; domain: string; name: string; api: string; cf: string; meta_content: string }[];
+	namespace Session {
+		type domains = { id: number; domain: string; name: string; api: string; cf: string; meta_content: string }[];
+		interface sessionSettingsResult {
+			locale: string;
+			currency: string;
+			cryptoDefault: string;
+			decimals: string;
+			thousands: string;
+			currencyFormat: string;
+			theme: number;
+			dictDt: string;
+			isLoggedIn: boolean;
+			isSuperUser: boolean;
+			isMasterUser: boolean;
+			tokenDt: string;
+			publicTokens: iCryptoCoinView1[];
+			headerMenu: Record<string, string>;
+			customerName: string;
+			startDate: string;
+			firstName: string;
+			emailAddress: string;
+			countryCode: string;
+			approvals: {
+				id: string;
+				transactionID: string;
+				customer: string;
+				triggerBy: string;
+				amountFiat: string;
+				type: string;
+				detail: string;
+			}[];
+			notifications: {
+				id: string;
+				transactionID: string;
+				customer: string;
+				triggerBy: string;
+				amountFiat: string;
+				type: string;
+				detail: string;
+			}[];
+			escrow: number;
+			availableFunds: number;
+			customerList: null;
+			pendingInvoices: number;
+			gasPrices: iLookupItem[];
+			announcements: iAnnouncement[];
+			customerState: number;
+			publicInvoice: boolean;
+			reserveID: number;
+			systemState: number;
+			accountingToken: boolean;
+			kycLevel: number;
+			uKycId: number;
+			uid: number;
+			cid: number;
+			kycApproved: boolean;
+			kycSubmitted: boolean;
+			kycRejectReasons: null;
+			loginStatus: eLoginStatus;
+			captchaNeeded: boolean;
+			advancedSettings: boolean;
+		}
+		interface getSessionSettingsPayload {
+			approvals: boolean;
+			menu: boolean;
+			announcements: boolean;
+			escrow: boolean;
+			gasPrices: boolean;
+			notifications: boolean;
+			pendingInvoices: boolean;
+		}
+	}
 
-	type tExchangeTypeKeys = keyof typeof eExchangeTypes;
+	namespace Payments {
+		type exchangeTypes = keyof typeof eExchangeTypes;
+	}
 
-	type tTransactionStatusesKeys = keyof typeof eTransactionStatuses;
+	namespace AddressBook {
+		type account = iAccountView3 & { app?: AddressBook.app[] };
 
-	type tCTransactionTypeKeys = keyof typeof cTransactionType;
+		interface app {
+			errors: tDataItems;
+			id: number;
+			groupID: number;
+			recreateInterval: number;
+			name: string;
+			displayName: string;
+			exchangeID: eExchange;
+			apiKey: string;
+			isSecretKeyExists: boolean;
+			isSignerKeyExists: boolean;
+			bankID: string;
+			bankName: string;
+			bbWalletAddress: string;
+			bbWalletSecretKey: string;
+			network: string;
+			plaidID: number;
+			cardExternalID: string;
+			wyreUserID: string;
+			autoReplenish: boolean;
+			autoReplinishMinTrigger: number;
+			autoReplinishAmount: number;
+			proxyID: number;
+			locked: boolean;
+			lockedType: eAppLockType;
+			investTypeID: eInvestAccountType;
+			archiveDate: string;
+			archiveScanDate: string;
+			archiveLastTransferDate: string;
+			useIntermediate: eChoice;
+			clearGas: eChoice;
+			tag: string;
+			bbWallet: string;
+			secretKeyExposedDate: string;
+			forwardToGroupID: number;
+
+			type: eAppType;
+			withdrawAvailable: boolean;
+			wireAvailable: boolean;
+			status: eStatus;
+
+			secretKey: string;
+			bbSecretKeyID: string;
+			forceOriginalBlockchain: boolean;
+			reserveWalletNetwork: string;
+			provider: eNetworkProvider;
+			providerData: string;
+			providerSpritzData: tSpritzAccountData;
+			coins: Array<iCryptoCoinView1>;
+		}
+	}
+
+	namespace Transactions {
+		type returnStatusType = 'pending' | 'complete' | 'cancelled' | 'error';
+		type cTransactionTypeKeys = keyof typeof cTransactionType;
+	}
+
+	namespace Settings {}
+
+	namespace Backoffice {}
+
+	namespace Login {}
+
+	namespace User {
+		type kycDocViews = Array<kycDocView>;
+		interface applicantDoc {
+			id: string;
+			reviewAnswer: string;
+			mime: string;
+			content: string;
+			type: string;
+			country: string;
+			rejectLabels: Array<string>;
+		}
+		interface kycApplicant {
+			reviewStatus: string;
+			reviewDate: string;
+			reviewType: string;
+			riskScore: string;
+			riskLevel: string;
+			riskCheckDate: string;
+			riskitems: Array<iLookupItem>;
+			documents: Array<applicantDoc>;
+		}
+		interface kycDocView {
+			ID: number;
+			typeID: eKYCDocType;
+			Filename: string;
+			imgData: string;
+			Verified: boolean;
+		}
+		interface kycCustomer {
+			id: number;
+			name: string;
+			activeStatus: number;
+			tierID: number;
+			balance: number;
+			total: number;
+			total30: number;
+			riskScore: number;
+		}
+		interface kycView1 {
+			kycMode: string;
+			sumSubFlow: string;
+			sumSubToken: string;
+			sumSubURL: string;
+
+			newssn: string;
+
+			id: number;
+			applicantID: string;
+			applicant: kycApplicant;
+			createDate: string;
+			rejectDate: string;
+			approveDate: string;
+			rejectMessage: string;
+			rejectRequest: string;
+			dob: string;
+			ssn: string;
+			countryCode: string;
+			address1: string;
+			address2: string;
+			city: string;
+			state: string;
+			postalCode: string;
+			occupation: string;
+			grossIncome: number;
+			incomeSource: number;
+			accountPurpose: string;
+			depositVolume: number;
+			depositNumber: number;
+			withdrawVolume: number;
+			withdrawNumber: number;
+			bankRoutingNum: string;
+			bankAccountNum: string;
+			bankAccounType: number;
+			bankNotes: string;
+			electronicSignature1: string;
+			electronicSignature2: string;
+			legalName: string;
+			companyType: number;
+			taxID: string;
+			website: string;
+			businessDate: string;
+			publicBusiness: number;
+			beneficialOwners: Array<string>;
+			operatingAddress: string;
+			whiteListRules: tDataItems;
+			documents: User.kycDocViews;
+
+			firstName: string;
+			lastName: string;
+			emailAddress: string;
+			mobile: string;
+			mobileCountryCode: string;
+			emailVerified: number;
+			mobileVerified: number;
+
+			userID: number;
+			customerID: number;
+			customerName: string;
+			businessAccountType: number;
+			customerLookup: Array<User.kycCustomer>;
+		}
+	}
+
+	namespace Helpdesk {}
+
+	namespace UI {
+		type menus = Record<string, string>;
+		interface tabsGroup {
+			name: string;
+			visibility?: boolean;
+			tabs: Array<iTabs>;
+		}
+		// conditional types typescript
+		type tabs = ({ route?: undefined; routeName?: string } | { route: string; routeName: string }) & {
+			group?: tabsGroup;
+			visibility?: boolean;
+			name?: string;
+			title?: string;
+			pageTitle?: string;
+			url?: string;
+			icon?: string;
+			iconSize?: number;
+			iconAlign?: string;
+			disabled?: boolean;
+		};
+
+		type keyboardEventH = KeyboardEvent & { currentTarget: EventTarget & HTMLElement };
+
+		type mouseEventH = MouseEvent & { currentTarget: EventTarget & HTMLElement };
+
+		type keyboardEventW = KeyboardEvent & { currentTarget: EventTarget & Window };
+
+		type mouseEventW = MouseEvent & { currentTarget: EventTarget & Window };
+	}
 
 	type tProfileTypeKeys = keyof typeof eProfileTypes;
 
-	type tMenus = Record<string, string>;
-
-	type tProxies = Array<iProxy>;
-
-	type tKeyboardEventH = KeyboardEvent & { currentTarget: EventTarget & HTMLElement };
-
-	type tMouseEventH = MouseEvent & { currentTarget: EventTarget & HTMLElement };
-
-	type tKeyboardEventW = KeyboardEvent & { currentTarget: EventTarget & Window };
-
-	type tMouseEventW = MouseEvent & { currentTarget: EventTarget & Window };
-
-	type tApps = Array<iApp>;
-
-	type tAccountsType = iAccountView3 & { app?: tApps };
-
-	type tAccountsTypes = Array<tAccountsType>;
-
 	type tLookupItems = Array<iLookupItem>;
-
-	type tPlaids = Array<iPlaid>;
 
 	type tNetworks = Array<iNetwork>;
 
 	type tObject2 = { [key: string]: string | null | undefined } | null | undefined;
 
 	type tProfiles = Array<iProfileViewFull>;
-
-	type tAddresses = Array<iAddress>;
 
 	type tGenericArray<T> = Array<T>;
 
@@ -101,22 +345,6 @@ declare global {
 	type tUserViewBackoffices = Array<iUserViewBackoffice>;
 
 	type tUserViewCustomerAccesses = Array<iUserViewCustomerAccess>;
-
-	type tKycDocViews = Array<iKycDocView>;
-
-	// conditional types typescript
-	type iTabs = ({ route?: undefined; routeName?: string } | { route: string; routeName: string }) & {
-		group?: iTabsGroup;
-		visibility?: boolean;
-		name?: string;
-		title?: string;
-		pageTitle?: string;
-		url?: string;
-		icon?: string;
-		iconSize?: number;
-		iconAlign?: string;
-		disabled?: boolean;
-	};
 
 	interface iCryptoCoinView1 {
 		coinCode: string;
@@ -156,78 +384,6 @@ declare global {
 		name: string;
 		proxy: string;
 		proxyStatus: number;
-	}
-
-	/* START: BBA GLOBALS */
-	interface iSessionSettingsResult {
-		locale: string;
-		currency: string;
-		cryptoDefault: string;
-		decimals: string;
-		thousands: string;
-		currencyFormat: string;
-		theme: number;
-		dictDt: string;
-		isLoggedIn: boolean;
-		isSuperUser: boolean;
-		isMasterUser: boolean;
-		tokenDt: string;
-		publicTokens: iCryptoCoinView1[];
-		headerMenu: Record<string, string>;
-		customerName: string;
-		startDate: string;
-		firstName: string;
-		emailAddress: string;
-		countryCode: string;
-		approvals: {
-			id: string;
-			transactionID: string;
-			customer: string;
-			triggerBy: string;
-			amountFiat: string;
-			type: string;
-			detail: string;
-		}[];
-		notifications: {
-			id: string;
-			transactionID: string;
-			customer: string;
-			triggerBy: string;
-			amountFiat: string;
-			type: string;
-			detail: string;
-		}[];
-		escrow: number;
-		availableFunds: number;
-		customerList: null;
-		pendingInvoices: number;
-		gasPrices: iLookupItem[];
-		announcements: iAnnouncement[];
-		customerState: number;
-		publicInvoice: boolean;
-		reserveID: number;
-		systemState: number;
-		accountingToken: boolean;
-		kycLevel: number;
-		uKycId: number;
-		uid: number;
-		cid: number;
-		kycApproved: boolean;
-		kycSubmitted: boolean;
-		kycRejectReasons: null;
-		loginStatus: eLoginStatus;
-		captchaNeeded: boolean;
-		advancedSettings: boolean;
-	}
-
-	interface iGetSessionSettingsPayload {
-		approvals: boolean;
-		menu: boolean;
-		announcements: boolean;
-		escrow: boolean;
-		gasPrices: boolean;
-		notifications: boolean;
-		pendingInvoices: boolean;
 	}
 
 	interface iUsersLoginResult {
@@ -286,14 +442,10 @@ declare global {
 		attempts: number;
 	}
 
-	/* END: BBA GLOBALS */
-
-	/* START: Payments */
 	interface User {
 		name: string;
 		age: number;
 	}
-	/* END: Payments */
 
 	/* START: Accounts */
 	interface iGeneralTVD {
@@ -356,7 +508,7 @@ declare global {
 				availableNetworks: string[];
 			};
 			forwardToWallets: iAccountView3[];
-			proxyList: tProxies;
+			proxyList: iProxy[];
 			plaid: {
 				plaidMeta: any;
 				plaidToken: string | undefined;
@@ -369,12 +521,12 @@ declare global {
 				text: string;
 				type: string;
 			};
-			accounts: tAccountsTypes;
-			wallets: tAccountsTypes;
-			apps: tAccountsTypes;
-			cards: tAccountsTypes;
-			banks: tAccountsTypes;
-			plaids: tPlaids;
+			accounts: AddressBook.account[];
+			wallets: AddressBook.account[];
+			apps: AddressBook.account[];
+			cards: AddressBook.account[];
+			banks: AddressBook.account[];
+			plaids: iPlaid[];
 			authentication_atempt: number;
 			authentication: any;
 			wallet_id: number;
@@ -426,22 +578,10 @@ declare global {
 		subAccounts: Array<iAccountView3>;
 	}
 
-	// interface iApp {
-	// 	apiKey: string;
-	// 	exchangeID: number;
-	// 	name: string;
-	// 	proxyID: number;
-	// 	bankName: string;
-	// 	autoReplenish: boolean;
-	// 	autoReplinishMinTrigger: number;
-	// 	autoReplinishAmount: number;
-	// 	forwardToGroupID: number;
-	// }
-
 	interface iAccountEditMethods {
 		open: boolean;
 		data: iAccountEditMethodsData;
-		app: iApp;
+		app: AddressBook.app;
 	}
 	/* END: Accounts */
 
@@ -701,57 +841,6 @@ declare global {
 		_ui_hidden?: boolean;
 	}
 
-	interface iApp {
-		errors: tDataItems;
-		id: number;
-		groupID: number;
-		recreateInterval: number;
-		name: string;
-		displayName: string;
-		exchangeID: eExchange;
-		apiKey: string;
-		isSecretKeyExists: boolean;
-		isSignerKeyExists: boolean;
-		bankID: string;
-		bankName: string;
-		bbWalletAddress: string;
-		bbWalletSecretKey: string;
-		network: string;
-		plaidID: number;
-		cardExternalID: string;
-		wyreUserID: string;
-		autoReplenish: boolean;
-		autoReplinishMinTrigger: number;
-		autoReplinishAmount: number;
-		proxyID: number;
-		locked: boolean;
-		lockedType: eAppLockType;
-		investTypeID: eInvestAccountType;
-		archiveDate: string;
-		archiveScanDate: string;
-		archiveLastTransferDate: string;
-		useIntermediate: eChoice;
-		clearGas: eChoice;
-		tag: string;
-		bbWallet: string;
-		secretKeyExposedDate: string;
-		forwardToGroupID: number;
-
-		type: eAppType;
-		withdrawAvailable: boolean;
-		wireAvailable: boolean;
-		status: eStatus;
-
-		secretKey: string;
-		bbSecretKeyID: string;
-		forceOriginalBlockchain: boolean;
-		reserveWalletNetwork: string;
-		provider: eNetworkProvider;
-		providerData: string;
-		providerSpritzData: tSpritzAccountData;
-		coins: Array<iCryptoCoinView1>;
-	}
-
 	type tSpritzAccountData = {
 		id: string;
 		email: string;
@@ -881,122 +970,8 @@ declare global {
 		Value5: string;
 	}
 
-	interface iApplicantDoc {
-		id: string;
-		reviewAnswer: string;
-		mime: string;
-		content: string;
-		type: string;
-		country: string;
-		rejectLabels: Array<string>;
-	}
-
-	interface iKycApplicant {
-		reviewStatus: string;
-		reviewDate: string;
-		reviewType: string;
-		riskScore: string;
-		riskLevel: string;
-		riskCheckDate: string;
-		riskitems: Array<iLookupItem>;
-		documents: Array<iApplicantDoc>;
-	}
-
-	interface iKYCdoc {
-		IsDirty: boolean;
-		ID: number;
-		typeID: eKYCDocType;
-		imgID: string;
-		Filename: string;
-		img: Array<string | number>;
-		Verified: boolean;
-	}
-
-	interface iKycDocView {
-		ID: number;
-		typeID: eKYCDocType;
-		Filename: string;
-		imgData: string;
-		Verified: boolean;
-	}
-
-	interface iKycCustomer {
-		id: number;
-		name: string;
-		activeStatus: number;
-		tierID: number;
-		balance: number;
-		total: number;
-		total30: number;
-		riskScore: number;
-	}
-
-	interface iKycView1 {
-		kycMode: string;
-		sumSubFlow: string;
-		sumSubToken: string;
-		sumSubURL: string;
-
-		newssn: string;
-
-		id: number;
-		applicantID: string;
-		applicant: iKycApplicant;
-		createDate: string;
-		rejectDate: string;
-		approveDate: string;
-		rejectMessage: string;
-		rejectRequest: string;
-		dob: string;
-		ssn: string;
-		countryCode: string;
-		address1: string;
-		address2: string;
-		city: string;
-		state: string;
-		postalCode: string;
-		occupation: string;
-		grossIncome: number;
-		incomeSource: number;
-		accountPurpose: string;
-		depositVolume: number;
-		depositNumber: number;
-		withdrawVolume: number;
-		withdrawNumber: number;
-		bankRoutingNum: string;
-		bankAccountNum: string;
-		bankAccounType: number;
-		bankNotes: string;
-		electronicSignature1: string;
-		electronicSignature2: string;
-		legalName: string;
-		companyType: number;
-		taxID: string;
-		website: string;
-		businessDate: string;
-		publicBusiness: number;
-		beneficialOwners: Array<string>;
-		operatingAddress: string;
-		whiteListRules: tDataItems;
-		documents: tKycDocViews;
-
-		firstName: string;
-		lastName: string;
-		emailAddress: string;
-		mobile: string;
-		mobileCountryCode: string;
-		emailVerified: number;
-		mobileVerified: number;
-
-		userID: number;
-		customerID: number;
-		customerName: string;
-		businessAccountType: number;
-		customerLookup: Array<iKycCustomer>;
-	}
-
 	interface iBackofficeGetUserDetailsResult {
-		kyc: iKycView1;
+		kyc: User.kycView1;
 		errors: tDataItems;
 	}
 
@@ -1698,7 +1673,7 @@ declare global {
 	interface iSaveAppResult {
 		// GlobalStaffing/Controller/Objects/Dto/SaveAppResult.vb
 		errors: iDataItem[];
-		app: iApp;
+		app: AddressBook.app;
 	}
 
 	interface iGasHeatmap {
@@ -1799,12 +1774,6 @@ declare global {
 			transactionID: string;
 			open: boolean;
 		};
-	}
-
-	interface iTabsGroup {
-		name: string;
-		visibility?: boolean;
-		tabs: Array<iTabs>;
 	}
 
 	interface iContextItem {

@@ -15,7 +15,7 @@
 	const core = new Backoffice();
 
 	let isMounted = false;
-	let kyc: iKycView1 | undefined = undefined;
+	let kyc: User.kycView1 | undefined = undefined;
 	onMount(async () => {
 		kyc = UserDetailsStore.data?.kyc;
 		isMounted = true;

@@ -1,7 +1,7 @@
 import { writable, derived, type Writable } from 'svelte/store';
 
 // GENERAL STORES
-class SessionSettingsInitial implements iSessionSettingsResult {
+class SessionSettingsInitial implements Session.sessionSettingsResult {
 	locale = 'en-US';
 	currency = 'USD-';
 	cryptoDefault = 'USDC-ETH';
@@ -45,8 +45,8 @@ class SessionSettingsInitial implements iSessionSettingsResult {
 	publicTokens = [];
 	headerMenu = {};
 }
-export const sessionSettings = writable<iSessionSettingsResult>(new SessionSettingsInitial());
-export const accountInformation = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
+export const sessionSettings = writable<Session.sessionSettingsResult>(new SessionSettingsInitial());
+export const accountInformation = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => {
 	const newObj = {
 		uid: $sessionSettings.uid,
 		cid: $sessionSettings.cid,
@@ -71,18 +71,18 @@ export const accountInformation = derived(sessionSettings, ($sessionSettings: iS
 	return newObj;
 });
 export const escrow = writable(0);
-export const approvals = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.approvals);
-export const notifications = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.notifications);
+export const approvals = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => $sessionSettings && $sessionSettings.approvals);
+export const notifications = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => $sessionSettings && $sessionSettings.notifications);
 export const pendingInvoices = writable(0);
 
-export const tokenDate = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.tokenDt);
+export const tokenDate = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => $sessionSettings && $sessionSettings.tokenDt);
 export const captchaKey = writable('');
 
-export const domains = writable<tDomains>([] as tDomains);
-export const themeID = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.theme);
+export const domains = writable<Session.domains>([] as Session.domains);
+export const themeID = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => $sessionSettings && $sessionSettings.theme);
 
-export const dictVersion = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => $sessionSettings && $sessionSettings.dictDt);
-export const accountLocale = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
+export const dictVersion = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => $sessionSettings && $sessionSettings.dictDt);
+export const accountLocale = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => {
 	if ($sessionSettings == undefined) {
 		return undefined;
 	}
@@ -98,9 +98,7 @@ export const accountLocale = derived(sessionSettings, ($sessionSettings: iSessio
 	return newObj;
 });
 
-// export const menus = writable<tMenus>({});
-
-export const gasInfo = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
+export const gasInfo = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => {
 	if ($sessionSettings == undefined) {
 		return undefined;
 	}
@@ -112,13 +110,13 @@ export const gasInfo = derived(sessionSettings, ($sessionSettings: iSessionSetti
 export const balanceChange = writable(false);
 
 export const accounts: Writable<iAccountView3[]> = writable([]);
-export const apps = writable<tApps>([]);
+export const apps = writable<AddressBook.app[]>([]);
 export const accountsIncludingSub: Writable<iAccountView3[] | []> = writable([]); // TODO: bring real type object
 export const availableAssets = writable(undefined);
 
 export const documentTitle = writable(undefined);
 
-export const publicTokens = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
+export const publicTokens = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => {
 	if ($sessionSettings == undefined) {
 		return undefined;
 	}
@@ -144,7 +142,7 @@ export const publicTokensConsolidated = derived(publicTokens, ($publicTokens) =>
 	return mergedPT;
 });
 
-export const allTokens = derived(sessionSettings, ($sessionSettings: iSessionSettingsResult) => {
+export const allTokens = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => {
 	if ($sessionSettings == undefined) {
 		return undefined;
 	}

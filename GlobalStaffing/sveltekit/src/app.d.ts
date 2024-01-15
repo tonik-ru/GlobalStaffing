@@ -3,12 +3,8 @@
 // and what to do when importing types
 
 // 🔴🔴🔴 IMPORTANT BBA INTERNALIZED FORMATS:
-// Prefixes for types and intefraces names logic:
-// i - for interfaces created and used for front end purposes, example: iAccountNFTAssetTag
-// t - for types created and used for front end purposes, example: tApps
 // e - for enums created and used for front end purposes, example: eAccountNFTAssetTagType
-
-// 🙏 Store general types in app.d.ts, global.d.ts, specific types should go in appropriate Components folders /src/components/...
+// 🙏 Store general types in global.d.ts, specific types should go into appropriate namespaces
 
 import { version } from './package.json';
 declare global {

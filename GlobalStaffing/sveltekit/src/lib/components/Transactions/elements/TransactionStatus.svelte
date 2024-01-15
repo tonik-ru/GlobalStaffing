@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
 	import { SvgIcon } from '$lib/services/elements';
-	import { eTransactionStatuses, eTransactionStatus, eTransactionErrorSeverity } from '$lib/services/misc/types';
+	import { eTransactionStatus, eTransactionErrorSeverity } from '$lib/services/misc/types';
 
 	export let transaction: iTransactionView1 = {} as iTransactionView1;
-	export let returnStatusType: returnStatusType = 'pending';
+	export let returnStatusType: Transactions.returnStatusType = 'pending';
 	export let className = '';
 
 	if (!transaction.lastError) {

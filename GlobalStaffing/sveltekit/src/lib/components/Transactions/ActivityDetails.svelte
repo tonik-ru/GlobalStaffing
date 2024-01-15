@@ -15,7 +15,7 @@
 
 	let showAccountDetails = false;
 	let detailedAccount: iAccountView3 = {} as iAccountView3;
-	let returnStatusType: returnStatusType;
+	let returnStatusType: Transactions.returnStatusType;
 	let transactionNoteTitle = 'Transaction Note';
 	let transactionNoteType: 'danger' | 'warning' | 'info' | 'success' | 'primary' = 'info';
 

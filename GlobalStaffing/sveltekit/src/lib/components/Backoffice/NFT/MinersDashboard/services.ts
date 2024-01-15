@@ -490,7 +490,7 @@ export class Miners {
 	};
 
 	lockAsset = async (ID?: number[] | number, systemLock?: boolean) => {
-		const _accountInformation: Partial<iSessionSettingsResult> = get(accountInformation);
+		const _accountInformation: Partial<Session.sessionSettingsResult> = get(accountInformation);
 		const _Assets: iAccountNFTAsset[] = get(Assets);
 
 		let IDarray: number[] = [];

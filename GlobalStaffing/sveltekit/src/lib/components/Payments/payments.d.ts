@@ -6,94 +6,6 @@ type tAvailableNetworks = {
 };
 
 declare global {
-	// type tPaymentsInterface = {
-	// 	ui: {
-	// 		startingType: number;
-	// 		wizardType: number;
-	// 		wizardStep: number;
-	// 		wizardGlobalStepsBar: number;
-	// 		transactionSuccess: boolean;
-	// 		wizardTitle: string;
-	// 		wizardSubtitle: string;
-	// 		wizardActionText: string;
-	// 		wizardCloseText: string;
-	// 		wizardStepsBar: {
-	// 			initial: {
-	// 				text: string;
-	// 				value: number;
-	// 				icon: string;
-	// 			}[];
-	// 			transfer: {
-	// 				text: string;
-	// 				value: number;
-	// 			}[];
-	// 		};
-	// 		showDoneButton: boolean;
-	// 		doneButtonFunction: any;
-	// 		amountFormat: string;
-	// 		selectDestination: boolean;
-	// 		editFromDestination: boolean;
-	// 		newRecipient: boolean;
-	// 		editRecipient: boolean;
-	// 		editRecipientBank: boolean;
-	// 		newRecipientBank: boolean;
-	// 		newRecipientAccounting: boolean;
-	// 		newRecipientDetails: boolean;
-	// 		allowAccounting: boolean;
-	// 		profileSetRecipientUpdate: boolean;
-	// 		ignoreRecipient: boolean;
-	// 		warnAutomaticNetworkSelect: boolean;
-	// 		newProfile: boolean;
-	// 		editProfile: boolean;
-	// 		newProfileAdvanced: boolean;
-	// 		profileAvailableNetworks: any[];
-	// 		profileLimitType: number;
-	// 		balanceConvertedToWorkingCoin: string;
-	// 		enterDynamicWalletAddress: boolean;
-	// 		dynamicWalletAddress: string;
-	// 		accountsNeedsReloading: boolean;
-	// 	};
-	// 	transactionInput: tCreateTransactionPayload;
-	// 	objects: {
-	// 		transactionSettings: {
-	// 			transferEstimate: any;
-	// 			fromAccount: any;
-	// 			toAccount: any;
-	// 			feesConfirmed: boolean;
-	// 		};
-	// 		estimate: {
-	// 			includeETA: boolean;
-	// 			includeNetworks: boolean;
-	// 		};
-	// 		accounts: Array<iAccountView3>;
-	// 		fromAccounts: iAccountView3[];
-	// 		toAccounts: Record<string, string | number>[];
-	// 		availableAssets: Record<string, string | number>[];
-	// 		recipients: Record<string, string | number>[];
-	// 		modal: {
-	// 			open: boolean;
-	// 			title: string;
-	// 			text: string;
-	// 			type: string;
-	// 		};
-	// 		authOpen: boolean;
-	// 		transactionConfirmationData: any;
-	// 		apps: never[];
-	// 		withdrawAppID: number;
-	// 		withdrawalApps: Record<string, string | number>[];
-	// 		wireApps: Record<string, string | number>[];
-	// 	};
-	// 	recipient: {
-	// 		name: string;
-	// 		id: number;
-	// 		data: any;
-	// 	};
-	// 	profile: {
-	// 		data: any;
-	// 		id: any;
-	// 	};
-	// };
-
 	type tEstimateTransactionResult = {
 		errors: any[];
 		fromFees: number;
@@ -165,7 +77,7 @@ declare global {
 	};
 
 	interface iGetRecipientsResult {
-		recipients: tAddresses;
+		recipients: iAddress[];
 		qboExists: boolean;
 		hasPublicInvoice: boolean;
 		accountingCompanyPrivate: string;

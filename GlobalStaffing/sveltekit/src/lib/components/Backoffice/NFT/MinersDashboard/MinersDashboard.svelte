@@ -94,7 +94,7 @@
 		}, 300);
 	};
 
-	const handleDetailsClick = async (event: tMouseEventH, i: number, id: number) => {
+	const handleDetailsClick = async (event: UI.mouseEventH, i: number, id: number) => {
 		if (!event) return;
 		let target = event.target;
 		if ((target as Element).classList.contains('bbCB_b') || (target as Element).closest('.bbCB_b')) return;
@@ -176,24 +176,24 @@
 		lastClickedCheckbox = index;
 	};
 
-	const handleKeydown = (event: tKeyboardEventW) => {
+	const handleKeydown = (event: UI.keyboardEventW) => {
 		if (event.key === 'Shift') {
 			shiftIsHeld = true;
 		} else {
 			shiftIsHeld = false;
 		}
 	};
-	const handleKeyup = (event: tKeyboardEventW) => {
+	const handleKeyup = (event: UI.keyboardEventW) => {
 		if (event.key === 'Shift') {
 			shiftIsHeld = false;
 		}
 	};
 
-	const handleClick = (event: tMouseEventH, index: number, id: number) => {
+	const handleClick = (event: UI.mouseEventH, index: number, id: number) => {
 		handleDetailsClick(event, index, id);
 	};
 
-	const handleSpanKeyUp = (e: tKeyboardEventH, deleteTag: (tag: iAccountNFTAssetTag) => void, tag: iAccountNFTAssetTag) => {
+	const handleSpanKeyUp = (e: UI.keyboardEventH, deleteTag: (tag: iAccountNFTAssetTag) => void, tag: iAccountNFTAssetTag) => {
 		runA11yKeyup(e, deleteTag, tag);
 	};
 

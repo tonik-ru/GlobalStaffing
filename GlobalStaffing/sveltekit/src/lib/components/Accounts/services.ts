@@ -24,7 +24,7 @@ export const getApps = async (forcePull = false) => {
 		return _apps;
 	}
 	const responseApps = await fetch.POSTJSON('getApps', {}, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
-	let res: tApps = [];
+	let res: AddressBook.app[] = [];
 	if (responseApps.ok) {
 		res = await responseApps.json();
 	}
@@ -87,7 +87,7 @@ class AccountsMethods {
 			availableNetworks: []
 		},
 		forwardToWallets: [] as iAccountView3[],
-		proxyList: [] as tProxies,
+		proxyList: [] as iProxy[],
 		plaid: {
 			plaidMeta: '',
 			plaidToken: '',
@@ -127,12 +127,12 @@ class AccountsManagePage {
 		showWizard: false
 	};
 	accounts = {
-		accounts: [] as tAccountsTypes,
-		wallets: [] as tAccountsTypes,
-		apps: [] as tAccountsTypes,
-		cards: [] as tAccountsTypes,
-		banks: [] as tAccountsTypes,
-		plaids: [] as tPlaids
+		accounts: [] as AddressBook.account[],
+		wallets: [] as AddressBook.account[],
+		apps: [] as AddressBook.account[],
+		cards: [] as AddressBook.account[],
+		banks: [] as AddressBook.account[],
+		plaids: [] as iPlaid[]
 	};
 
 	accountEditInterface = {
@@ -159,7 +159,7 @@ class AccountsManagePage {
 			isSecretKeyExists: false,
 			subAccounts: []
 		},
-		app: {} as iApp
+		app: {} as AddressBook.app
 	} as iAccountEditMethods;
 
 	states = {
@@ -185,7 +185,7 @@ class AccountsManagePage {
 export const AccountsManagePageInterface = writable(new AccountsManagePage());
 
 class AppSettingsMethod {
-	app = {} as iApp;
+	app = {} as AddressBook.app;
 	ui = {
 		open: false,
 		message: ''
@@ -447,7 +447,7 @@ export class Accounts {
 		}, 1000);
 	};
 
-	extractProxyName = (selectedID: number, list: tProxies) => {
+	extractProxyName = (selectedID: number, list: iProxy[]) => {
 		const _AccountsInterface = get(AccountsInterface);
 		let proxyString = '';
 		if (list.length > 0 && selectedID > 0) {
@@ -601,7 +601,7 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	checkApp = async (e: Partial<iApp>) => {
+	checkApp = async (e: Partial<AddressBook.app>) => {
 		const _AccountsManagePageInterface = new AccountsManagePage();
 		_AccountsManagePageInterface.states.appState = eProxyStateTypes.loading;
 		updateStore.store = AccountsManagePageInterface;
@@ -647,10 +647,10 @@ export class Accounts {
 				wallets[index].showSubAccounts = true;
 			}
 
-			let apps: tAccountsTypes = [];
-			let cards: tAccountsTypes = [];
-			let banks: tApps = [];
-			const responseApps: tApps = await getApps(forcePull);
+			let apps: AddressBook.account[] = [];
+			let cards: AddressBook.account[] = [];
+			let banks: AddressBook.app[] = [];
+			const responseApps: AddressBook.app[] = await getApps(forcePull);
 			if (responseApps.length) {
 				apps = res.filter((e: iAccountView3) => {
 					return e.type === eAccountType.Exchange;
@@ -667,7 +667,7 @@ export class Accounts {
 				});
 
 				for (let index = 0; index < cards.length; index++) {
-					cards[index].app = responseApps.filter((e: iApp) => {
+					cards[index].app = responseApps.filter((e: AddressBook.app) => {
 						return e.id == cards[index].appID;
 					});
 				}
@@ -871,7 +871,7 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	toggleAutoReplanish = (app: Partial<iApp>) => {
+	toggleAutoReplanish = (app: Partial<AddressBook.app>) => {
 		if (!app.autoReplenish) {
 			app.autoReplinishMinTrigger = 0;
 			// data.app[0].autoReplinishMinTrigger_ = 0;
@@ -889,7 +889,7 @@ export class Accounts {
 		const _AccountsManagePageInterface = get(AccountsManagePageInterface);
 		await getApps(true);
 
-		const app = get(apps).filter((e: iApp) => {
+		const app = get(apps).filter((e: AddressBook.app) => {
 			return e.id === _AccountsManagePageInterface.accountEditInterface.data['appID'];
 		});
 
@@ -900,11 +900,11 @@ export class Accounts {
 	};
 }
 
-const saveApp = async (e: iApp) => {
+const saveApp = async (e: AddressBook.app) => {
 	const response = await fetch.POSTJSON('SaveApp', { data: e });
-	let res: iApp | undefined = undefined;
+	let res: AddressBook.app | undefined = undefined;
 	if (response.ok) {
-		res = (await response.json()) as iApp;
+		res = (await response.json()) as AddressBook.app;
 		if (res.errors && res.errors.length) {
 			res = undefined;
 		}
@@ -912,13 +912,13 @@ const saveApp = async (e: iApp) => {
 	return res;
 };
 
-export const deleteApp = async (e: iApp) => {
+export const deleteApp = async (e: AddressBook.app) => {
 	const _appData = e;
 	_appData.status = eStatus.Deleted;
 	const response = await fetch.POSTJSON('SaveApp', { data: _appData });
-	let res: iApp | undefined = undefined;
+	let res: AddressBook.app | undefined = undefined;
 	if (response.ok) {
-		res = (await response.json()) as iApp;
+		res = (await response.json()) as AddressBook.app;
 	}
 	return res;
 };
@@ -940,7 +940,7 @@ export const getForwardToAccounts = async (idToExclude?: number) => {
 	return wallets;
 };
 
-export const accountEdit = async (account: iAccountView3 & { app?: tApps }) => {
+export const accountEdit = async (account: iAccountView3 & { app?: AddressBook.app[] }) => {
 	const ac = clone(account);
 	const _AccountsManagePageInterface = new AccountsManagePage();
 
@@ -956,7 +956,7 @@ export const accountEdit = async (account: iAccountView3 & { app?: tApps }) => {
 
 export const appSettingsGetApp = async (appID: number) => {
 	const apps = await getApps();
-	const app: iApp | undefined = apps.find((e: iApp) => e.id === appID);
+	const app: AddressBook.app | undefined = apps.find((e: AddressBook.app) => e.id === appID);
 	return app;
 };
 

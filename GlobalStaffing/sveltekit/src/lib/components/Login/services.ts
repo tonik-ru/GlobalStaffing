@@ -977,7 +977,7 @@ export class Login {
 			removeURLQuery('reset');
 		}
 
-		const ss: iSessionSettingsResult | undefined = await getSessionSettings();
+		const ss: Session.sessionSettingsResult | undefined = await getSessionSettings();
 		if (!ss) {
 			return;
 		}
@@ -1452,7 +1452,7 @@ export class KYC {
 	};
 }
 
-export const setBiometricsCookie = async (account?: Partial<iSessionSettingsResult>, userName?: string) => {
+export const setBiometricsCookie = async (account?: Partial<Session.sessionSettingsResult>, userName?: string) => {
 	if (!account) {
 		account = get(accountInformation);
 	}
@@ -1465,7 +1465,7 @@ export const setBiometricsCookie = async (account?: Partial<iSessionSettingsResu
 	storage.set(`pk_used-${account.uid}`, '1');
 };
 
-export const deleteBiometricsCookie = async (account?: Partial<iSessionSettingsResult>, userName?: string) => {
+export const deleteBiometricsCookie = async (account?: Partial<Session.sessionSettingsResult>, userName?: string) => {
 	if (!account) {
 		account = get(accountInformation);
 	}

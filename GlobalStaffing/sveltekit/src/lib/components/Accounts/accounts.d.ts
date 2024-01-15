@@ -416,13 +416,9 @@ interface iAccountNFTLocationView1 {
 
 type tAccountsType = Array<iAccountView3>;
 
-type tAccountsType2 = Array<iAccountView3 & { app: tApps }>;
-
-type tApps = Array<iApp>;
+type tAccountsType2 = Array<iAccountView3 & { app: AddressBook.app[] }>;
 
 type tBankAccounts = Array<iLookupItem>;
-
-type tPlaids = Array<Plaid>;
 
 interface iNFTOwner {
 	mappingID?: number;
@@ -512,57 +508,6 @@ interface iAccountView3 extends iAccountView2 {
 	isRemoveAllowed: boolean;
 }
 
-interface iApp {
-	id: number;
-	groupID: number;
-	recreateInterval: number;
-	name: string;
-	displayName: string;
-	exchangeID: EExchange;
-	apiKey: string;
-	isSecretKeyExists: boolean;
-	isSignerKeyExists: boolean;
-	bankID: string;
-	bankName: string;
-	bbWalletAddress: string;
-	bbWalletSecretKey: string;
-	network: string;
-	plaidID: number;
-	cardExternalID: string;
-	wyreUserID: string;
-	autoReplenish: boolean;
-	autoReplinishMinTrigger: number;
-	autoReplinishAmount: number;
-	proxyID: number;
-	locked: boolean;
-	lockedType: eAppLockType;
-	investTypeID: eInvestAccountType;
-	archiveDate: Date;
-	archiveScanDate: Date;
-	archiveLastTransferDate: Date;
-	useIntermediate: eChoice;
-	clearGas: eChoice;
-	tag: string;
-	bbWallet: string;
-	secretKeyExposedDate: Date;
-	forwardToGroupID: number;
-
-	type: eAppType;
-	withdrawAvailable: boolean;
-	wireAvailable: boolean;
-	status: eStatus;
-
-	secretKey: string;
-	bbSecretKeyID: string;
-	forceOriginalBlockchain: boolean;
-	reserveWalletNetwork: string;
-	provider: eNetworkProvider;
-	providerData: string;
-	coins: Array<iCryptoCoinView1>;
-
-	errors?: iDataItem[];
-}
-
 interface PlaidAccountView1 {
 	id?: number;
 	name?: string;
@@ -634,7 +579,7 @@ interface iAccountsMethods {
 			availableNetworks?: string[];
 		};
 		forwardToWallets?: iAccountView3[];
-		proxyList: tProxies;
+		proxyList: iProxy[];
 		plaid: {
 			plaidMeta?: any;
 			plaidToken?: string | undefined;
@@ -652,7 +597,7 @@ interface iAccountsMethods {
 		apps: tAccountsType2;
 		cards: tAccountsType2;
 		banks: tAccountsType2;
-		plaids?: tPlaids;
+		plaids?: iPlaid[];
 		authentication_atempt?: number;
 		authentication?: any;
 		wallet_id?: number;

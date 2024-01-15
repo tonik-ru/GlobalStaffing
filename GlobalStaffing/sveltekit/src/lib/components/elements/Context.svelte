@@ -177,7 +177,7 @@
 		}
 	};
 
-	const handleClick = (event: tMouseEventH) => {
+	const handleClick = (event: UI.mouseEventH) => {
 		handleOpen(event.target);
 	};
 
