@@ -2381,7 +2381,7 @@ export class Payments {
 		};
 		const _PaymentsInterface: PaymentMethods = PI ? get(PI) : get(PaymentsInterface);
 
-		if (!AvailableExchangeProvidersInput.fromCoinCode && _PaymentsInterface.transactionInput.fromAccountID) {
+		if (_PaymentsInterface.transactionInput.fromAccountID) {
 			let accountCoins = _PaymentsInterface.objects.accounts.find((i) => i.id == _PaymentsInterface.transactionInput.fromAccountID);
 			let fromAccountCoin = accountCoins ? accountCoins.coins[0] : undefined;
 			if (fromAccountCoin) {
