@@ -190,5 +190,13 @@
 		"api": "https://api.mintingdome.com",
 		"cf": "mintingdome",
 		"meta_content": "Enhance your marketing initiatives with metrics tools: Instantly access key metrics, grasp market trends, and make well-informed decisions. Ideal for innovative businesses."
+	},
+	{
+		"id": 18,
+		"domain": "https://ezbberry2.mintingdome.com",
+		"name": "EZBBERRY2",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
+		"meta_content": "Improve your marketing strategies with metrics tools: Gain immediate access to essential metrics, comprehend market movements, and execute knowledgeable decisions. Perfect for progressive businesses."
 	}
 ]

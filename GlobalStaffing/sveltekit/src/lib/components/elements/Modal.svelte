@@ -154,8 +154,8 @@
 			}
 		}
 
-		// 	let prevStep = -1;
-		// $: if (step || !step) {
+		// let prevStep = -1;
+		// if (step && step !== prevStep) {
 		// 	const newUrl = new URL(window.location.href);
 		// 	newUrl.searchParams.set('step', String(step)); // Set the 'step' query parameter
 		// 	window.history.pushState({}, '', newUrl); // Update the URL without reloading the page
@@ -169,7 +169,7 @@
 		// 		dispatch('back');
 		// 	}
 		// 	prevStep = step;
-		// };
+		// }
 	});
 
 	const onOpen = () => {

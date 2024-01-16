@@ -643,6 +643,7 @@
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
 			if (!ref) return;
+			console.log(ref.getAttribute('value-nomask'));
 			valueUnmasked = ref.getAttribute('value-nomask');
 		}, 10);
 	};

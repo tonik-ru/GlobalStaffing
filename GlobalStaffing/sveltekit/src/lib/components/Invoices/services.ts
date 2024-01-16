@@ -393,7 +393,7 @@ export class Invoices {
 		price = number(price);
 		qty = number(qty);
 		const calc = price * qty;
-		return FormatString.Currency(calc);
+		return calc;
 	};
 
 	findUnclaimed = async (InvoiceId: string | number) => {

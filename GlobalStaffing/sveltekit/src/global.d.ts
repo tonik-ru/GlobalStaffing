@@ -1861,6 +1861,8 @@ declare global {
 		description: string;
 		groupName: string;
 		status: eStatus;
+
+		_total: number;
 	}
 
 	interface iAddressView1 {

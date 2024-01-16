@@ -4,6 +4,7 @@ import 'imask/esm/masked/number';
 import 'imask/esm/masked/dynamic';
 import 'imask/esm/masked/pattern';
 import { accountLocale, publicTokens } from './stores';
+import type { InputMask } from 'imask/esm/index';
 
 declare global {
 	interface Window {
@@ -76,7 +77,7 @@ export default class Format {
 		ref.dataset.imask = true;
 		const maskOptions = imaskCurrencyFormat(ref, format, input);
 
-		let mask: any;
+		let mask: InputMask = {} as InputMask;
 		if (setNew) {
 			mask = IMask(ref, maskOptions);
 		} else {
@@ -112,6 +113,8 @@ export default class Format {
 						ref.removeAttribute('value-nomask');
 					}
 
+					console.log('imaskupdate', mask);
+
 					if (!clear && amount) {
 						mask.value = String(amount);
 					}
@@ -125,15 +128,15 @@ export default class Format {
 		ref.dataset.lmu = true;
 
 		mask.on('complete', function () {
-			console.log('imask complete');
+			console.log('imask complete', mask, ref);
 			if (ref) {
-				ref.setAttribute('value-nomask', mask.unmaskedValue);
+				ref.setAttribute('value-nomask', mask._unmaskedValue);
 				const event = new CustomEvent('IMASK_UPDATED_UPDATEREF');
 				ref.dispatchEvent(event);
 			}
 		});
 
-		mask.on('accept', () => null);
+		mask.on('accept', () => {});
 
 		return mask;
 	}

@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "4.05",
+	"version": "4.06",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -47,7 +47,7 @@
 		"@capacitor/core": "^5.0.4",
 		"@cdellacqua/debounce": "^1.0.3",
 		"@easepick/bundle": "^1.2.1",
-		"@imask/svelte": "^6.4.2",
+		"@imask/svelte": "^7.3.0",
 		"@ionic/core": "^7.4.2",
 		"@operato/pull-to-refresh": "^1.4.64",
 		"@sentry/svelte": "^7.56.0",
@@ -61,7 +61,7 @@
 		"fast-glob": "^3.2.11",
 		"file-saver": "^2.0.5",
 		"image-resize-compress": "^1.0.8",
-		"imask": "^6.4.3",
+		"imask": "^7.3.0",
 		"inobounce": "^0.2.1",
 		"intro.js": "^6.0.0",
 		"ionic-svelte": "^0.5.82",

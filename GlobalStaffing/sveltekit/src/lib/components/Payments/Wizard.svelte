@@ -155,6 +155,7 @@
 		mobileBarBack={$PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
 		mobileNavBarTitleSwap={$PaymentsInterface.ui.wizardStep > 1}
 		step={$PaymentsInterface.ui.wizardStep}
+		stepDispatchBackOnly
 		contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
 		footClass={$device.desktop ? 'p-r' : ''}
 		on:back={() => payments.navigate(false)}

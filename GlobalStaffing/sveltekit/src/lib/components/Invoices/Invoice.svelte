@@ -62,7 +62,7 @@
 </script>
 
 <!-- ##################### -->
-<div id="invoice" class="container" on:dragstart|preventDefault={() => null}>
+<div id="invoice" class="container">
 	{#if $InvoicesInterface.data.workingData && $InvoicesInterface.data.workingData.invoices[0] && $InvoicesInterface.states.editInvoice}
 		{#if $InvoicesInterface.states.invoiceID > -1}
 			<div class="row jc-e ai-e flex-column mb-5">
@@ -140,16 +140,16 @@
 		<div class="bg-white p-3 ss">
 			<div class="row mb-4">
 				<div class="col-12">
-					{#each $InvoicesInterface.data.workingData['invoices'] as invoice}
-						{#each invoice['items'] as item, i}
-							{#if item && item['status'] != 4}
+					{#each $InvoicesInterface.data?.workingData?.invoices as invoice}
+						{#each invoice.items as item, i}
+							{#if item && item.status != 4}
 								<!--4 means deleted-->
 								<div class="d-flex flex-row gap-0 bg-white mb-3 b-r">
 									<div class="d-flex w100">
 										<div class="flex-1">
 											<div class="row g-0">
 												<div class="col-md-8">
-													<Input required label={_.GetLabel('ItmN') + '*'} className="w100" componentClass="bbl0 btr0 bbr0 p-r focus-z3" bind:value={item['item']} />
+													<Input required label={_.GetLabel('ItmN') + '*'} className="w100" componentClass="bbl0 btr0 bbr0 p-r focus-z3" bind:value={item.item} />
 												</div>
 												<div class="col-md-2">
 													<Input
@@ -159,7 +159,7 @@
 														componentClass="btr0 bbr0 btl0 bbl0 p-r focus-z3"
 														type="number"
 														preventPattern={Regex.digitsOnly()}
-														bind:value={item['qty']}
+														bind:value={item.qty}
 														onInput={() => coreInvoices.calcTotalAll()}
 													/>
 												</div>
@@ -170,23 +170,27 @@
 														label={_.GetLabel('Amount') + '*'}
 														className="w100"
 														componentClass="btl0 bbl0 bbr0 p-r focus-z3"
-														bind:valueUnmasked={item['price']}
+														bind:valueUnmasked={item.price}
 														on:maskUpdated={async () => {
+															// await coreInvoices.calcItemTotal(item.qty, item.price);
 															await coreInvoices.calcTotalAll();
-															await coreInvoices.calcItemTotal(item['qty'], item['price']);
 														}}
 													/>
 												</div>
 											</div>
 											<div class="d-flex flex-row">
-												<TextArea placeholder={_.GetLabel('Description')} className="w100" componentClass="btl0 btr0 bt-0 p-r focus-z3" bind:value={item['description']} />
+												<TextArea placeholder={_.GetLabel('Description')} className="w100" componentClass="btl0 btr0 bt-0 p-r focus-z3" bind:value={item.description} />
 											</div>
 										</div>
 
 										<div class="w20 d-flex flex-column">
 											<span class="form-label db text-end">{_.GetLabel('ItmT')}</span>
 											<div class="bg-lightgrey h-100 p-3 b-r-t-r b-r-b-r">
-												<span class="t-6 float-end text-end">{item['total'] ? item['total'] : coreInvoices.calcItemTotal(item['qty'], item['price'])}</span>
+												{#key item.qty && item.price}
+													<span class="t-6 float-end text-end">
+														{FormatString.Currency(item.qty * Number(item.price))}
+													</span>
+												{/key}
 												{#if i > 0}
 													<Link className="cb float-end" kind="danger" iconSize="xxxs" icon="trash-o" iconClass="text-danger" text="Delete Item" onClick={() => (invoice['items'][i]['status'] = 4)} />
 												{/if}
@@ -202,7 +206,7 @@
 							size="md"
 							kind="primary light"
 							onClick={() => {
-								invoice['items'].push({ id: -1, status: 2, price: '0', qty: 1, description: '', groupName: '', item: '' });
+								invoice['items'].push({ id: -1, status: 2, price: '0', qty: 1, description: '', groupName: '', item: '', _total: 0 });
 								$InvoicesInterface.data.workingData = $InvoicesInterface.data.workingData;
 							}}
 						/>
