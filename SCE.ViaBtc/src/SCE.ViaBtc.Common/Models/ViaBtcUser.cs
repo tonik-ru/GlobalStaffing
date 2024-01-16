@@ -1,4 +1,6 @@
-﻿namespace SCE.ViaBtc.Common.Models
+﻿using System;
+
+namespace SCE.ViaBtc.Common.Models
 {
     public class ViaBtcUser
     {
@@ -18,5 +20,8 @@
         public string GuardSecretKey { get; set; }
         public string CheckEmailsFrom { get; set; }
         public bool IsBusy { get; set; }
+        public DateTime LastEmailRequestTime { get; set; }
+        public DateTime LastEmailReceiveTime { get; set; }
+        public DateTime LastSetPymentRequestTime { get; set; }
     }
 }

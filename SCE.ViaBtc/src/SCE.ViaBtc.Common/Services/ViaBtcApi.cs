@@ -216,15 +216,40 @@ namespace SCE.ViaBtc.Common.Services
             }
             finally
             {
+                try
+                {
+                    LocalConfig.Instance.Save();
+                }
+                catch (Exception ex)
+                {
+                    var id = Guid.NewGuid().ToString();
+                    _logger?.LogError($"[ViaBtcService][CreateSubAccount] Error[{id}] - {ex.Message}. UserId - [{newAcc?.Data?.Id ?? 0}]", ex);
+                }
                 if (user != null) user.IsBusy = false;
                 _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] Ended");
             }
+        }
+
+        private DateTime GetLastMailDate(EmailService emailService)
+        {
+            var receivedFrom = emailService.GetLastEmailDate();
+            var receivedFromString = $"{receivedFrom:yyyy-MM-dd HH:mm:ss.fff}";
+            if (receivedFrom == DateTime.MinValue)
+            {
+                receivedFromString = "not found";
+                receivedFrom = DateTime.Today;
+            }
+            _logger?.LogTrace($"[ViaBtcService][GetLastMailDate] Last email date: {receivedFromString}");
+            return receivedFrom;
         }
 
         public void SetAllWithdrawAddresses(ViaBtcUser user, SubAccountRequest request)
         {
             var setting = LocalConfig.Instance.GetSettings();
             var viaBtc = new ViaBtcClient(user.ViaBtcTokenInfo.ViaBtcToken);
+
+            var currentAddresses = viaBtc.GetAccountWithdrawalSettings().GetAwaiter().GetResult();
+            CheckResponseError("GetAccountWithdrawalSettings", currentAddresses, user);
 
             var allAddresses = new List<WithdrawAddress>();
             if (request.WithdrawAddresses != null)
@@ -233,42 +258,76 @@ namespace SCE.ViaBtc.Common.Services
                 allAddresses = new List<WithdrawAddress>() { new WithdrawAddress { Coin = "BTC", Address = request.Wallet, MinimalPaymentAmount = request.MinimalPaymentAmount } };
 
             var emailService = new EmailService(_logger, user.EmailConfig);
-            var receivedFrom = emailService.GetLatEmailDate();
-            if (receivedFrom == DateTime.MinValue)
-                receivedFrom = DateTime.Today;
+            var receivedFrom = DateTime.MinValue;
+            if (user.LastEmailReceiveTime > DateTime.MinValue)
+            {
+                receivedFrom = user.LastEmailReceiveTime;
+                _logger?.LogTrace($"[ViaBtcService][SetAllWithdrawAddresses] Last email receive date: {receivedFrom}");
+            }
+            else if (user.LastEmailRequestTime > DateTime.MinValue)
+            {
+                receivedFrom = user.LastEmailRequestTime.Date;
+                _logger?.LogTrace($"[ViaBtcService][SetAllWithdrawAddresses] Last email request date: {receivedFrom}");
+            }
+            else
+            {
+                receivedFrom = GetLastMailDate(emailService);
+            }
+
+            if (receivedFrom.AddSeconds(1) > DateTime.Now) Thread.Sleep(1000); // to make sure that the date of the next email will be longer than received by at least one second
 
             foreach (var a in allAddresses)
             {
-                RequestEmailCode(user, viaBtc);
+                var curCoinAddress = currentAddresses?.data?.FirstOrDefault(x => x.coin.ToLower() == a.Coin.ToLower());
 
-                var emailCode = GetEmailCode(emailService, user, receivedFrom);
-                receivedFrom = emailService.LastMessageDate;
-
-                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] Email Code Found");
-                _logger?.LogTrace($"[ViaBtcService][SetWithdrawAddress] {a.Coin} => {a.Address}");
-                var withdrawAddress = viaBtc.WithdrawAddress(new WithdrawAddressRequest
+                if (curCoinAddress?.address == a.Address)
+                    _logger?.LogTrace($"[ViaBtcService][SetAllWithdrawAddresses] {a.Coin} already has the required address => {curCoinAddress.address}");
+                else
                 {
-                    coin = a.Coin,
-                    withdraw_address = a.Address,
-                    email_captcha = emailCode,
-                    verify_code = GuardService.ComputeCode(user.GuardSecretKey)
-                }).GetAwaiter().GetResult();
-                CheckResponseError("WithdrawAddress", withdrawAddress, user);
+                    RequestEmailCode(user, viaBtc);
 
-                var setMinimalPayment = viaBtc.SetMinimalPayment(
-                        new SetMinimalPaymentRequest { coin = a.Coin, minimal_payment = a.MinimalPaymentAmount }).GetAwaiter()
-                    .GetResult();
-                CheckResponseError("SetMinimalPayment", setMinimalPayment, user);
+                    var emailCode = GetEmailCode(emailService, user, receivedFrom);
+                    user.LastEmailReceiveTime = receivedFrom = emailService.LastMessageDate;
+                    SetWithdrawAddress(user, viaBtc, a, emailCode);
+                }
 
-                if (allAddresses.IndexOf(a) < allAddresses.Count - 1)
-                    Thread.Sleep(45 * 1000);
+                if (curCoinAddress?.minimal_payment == a.MinimalPaymentAmount)
+                    _logger?.LogTrace($"[ViaBtcService][SetAllWithdrawAddresses] {a.Coin} already has the required minimal payment => {curCoinAddress.minimal_payment}");
+                else
+                    SetMinimalPayment(user, viaBtc, a);
             }
             emailService.Disconnect();
         }
 
+        private void SetMinimalPayment(ViaBtcUser user, ViaBtcClient viaBtc, WithdrawAddress a)
+        {
+            RequestLimiter(() =>
+            {
+                _logger?.LogTrace($"[ViaBtcService][SetMinimalPayment] {a.Coin} => {a.MinimalPaymentAmount}");
+                user.LastSetPymentRequestTime = DateTime.Now;
+                var setMinimalPayment = viaBtc.SetMinimalPayment(
+                            new SetMinimalPaymentRequest { coin = a.Coin, minimal_payment = a.MinimalPaymentAmount })
+                .GetAwaiter().GetResult();
+                CheckResponseError("SetMinimalPayment", setMinimalPayment, user);
+            }, TimeSpan.FromSeconds(5), user.LastSetPymentRequestTime);
+        }
+
+        private void SetWithdrawAddress(ViaBtcUser user, ViaBtcClient viaBtc, WithdrawAddress a, string emailCode)
+        {
+            _logger?.LogTrace($"[ViaBtcService][SetWithdrawAddress] {a.Coin} => {a.Address}");
+            var withdrawAddress = viaBtc.WithdrawAddress(new WithdrawAddressRequest
+            {
+                coin = a.Coin,
+                withdraw_address = a.Address,
+                email_captcha = emailCode,
+                verify_code = GuardService.ComputeCode(user.GuardSecretKey)
+            }).GetAwaiter().GetResult();
+            CheckResponseError("WithdrawAddress", withdrawAddress, user);
+        }
+
         private string GetEmailCode(EmailService emailService, ViaBtcUser user, DateTime receievedFrom)
         {
-            var endTimeForLookingEmail = DateTime.Now + TimeSpan.FromMinutes(2); // interval for looking for email
+            var endTimeForLookingEmail = DateTime.Now + TimeSpan.FromMinutes(10); // interval for looking for email
             string emailCode = null;
             int attempt = 1;
             Exception lastException = null;
@@ -278,12 +337,17 @@ namespace SCE.ViaBtc.Common.Services
                 {
                     // waiting for email
                     Thread.Sleep(10 * 1000);
-                    _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] GetEmailCode attempt #{attempt++}");
+                    _logger?.LogTrace($"[ViaBtcService][GetEmailCode] Geting Email Code attempt #{attempt++}");
                     emailCode = emailService.GetEmailCode(receievedFrom, DateTime.Today.AddDays(1), user.CheckEmailsFrom);
                 }
                 catch (Exception ex)
                 {
                     lastException = ex;
+                    try
+                    {
+                        emailService.Disconnect();
+                    }
+                    catch (Exception) { }
                     emailService = new EmailService(_logger, user.EmailConfig);
                 }
             }
@@ -295,27 +359,31 @@ namespace SCE.ViaBtc.Common.Services
                     ExceptionDispatchInfo di = ExceptionDispatchInfo.Capture(lastException);
                     di.Throw();
                 }
-                _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] email code not found");
+                _logger?.LogTrace($"[ViaBtcService][GetEmailCode] email code not found");
                 throw new ServiceException("Email Code not found!");
             }
+            _logger?.LogTrace($"[ViaBtcService][GetEmailCode] Email Code Found");
+
             return emailCode;
         }
 
-        private DateTime _lastMailRequestTime = DateTime.MinValue;
-        private readonly TimeSpan _minMailRequestInterval = TimeSpan.FromSeconds(70);
-        private readonly object _mailRequestLocker = new object();
         private void RequestEmailCode(ViaBtcUser user, ViaBtcClient viaBtc)
         {
-            lock (_mailRequestLocker)
+            RequestLimiter(() =>
             {
-                var lastReqInterval = DateTime.Now - _lastMailRequestTime;
-                if (lastReqInterval < _minMailRequestInterval)
-                    Thread.Sleep((int)(_minMailRequestInterval - lastReqInterval).TotalMilliseconds);
                 _logger?.LogTrace($"[ViaBtcService][CreateSubAccount] RequestEmailCode");
+                user.LastEmailRequestTime = DateTime.Now;
                 var requestCode = viaBtc.RequestEmailCode().GetAwaiter().GetResult();
-                _lastMailRequestTime = DateTime.Now;
                 CheckResponseError("RequestEmailCode", requestCode, user);
-            }
+            }, TimeSpan.FromSeconds(70), user.LastEmailRequestTime);
+        }
+
+        private void RequestLimiter(Action action, TimeSpan minInterval, DateTime lastRequestTime)
+        {
+            var lastReqInterval = DateTime.Now - lastRequestTime;
+            if (lastReqInterval < minInterval)
+                Thread.Sleep((int)(minInterval - lastReqInterval).TotalMilliseconds);
+            action?.Invoke();
         }
 
         public string UpdateToken(UpdateTokenRequest request)

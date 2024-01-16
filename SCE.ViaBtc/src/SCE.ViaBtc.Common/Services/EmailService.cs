@@ -1,6 +1,7 @@
 ﻿#region using
 
 using System;
+using System.Globalization;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using ActiveUp.Net.Mail;
@@ -15,7 +16,7 @@ namespace SCE.ViaBtc.Common.Services
     class EmailService
     {
         private readonly ILogger _logger;
-        private readonly Imap4Client _imapClient;
+        private Imap4Client _imapClient;
         private readonly EmailConfig _srv;
         private const string inboxFolder = "INBOX";
 
@@ -24,20 +25,27 @@ namespace SCE.ViaBtc.Common.Services
         public EmailService(ILogger logger, EmailConfig srv)
         {
             _logger = logger;
-            _imapClient = GetImapClient(srv);
             _srv = srv;
         }
 
-        public DateTime GetLatEmailDate()
+        private Imap4Client Client { 
+            get 
+            {
+                if (_imapClient == null) { _imapClient = GetImapClient(_srv); }
+                return _imapClient; 
+            } 
+        }
+
+        public DateTime GetLastEmailDate()
         {
             try
             {
-                var inbox = _imapClient.SelectMailbox(inboxFolder);
+                var inbox = Client.SelectMailbox(inboxFolder);
                 var msgCount = inbox.MessageCount;
                 if (msgCount == 0)
                     return DateTime.MinValue;
                 var msgHeader = inbox.Fetch.HeaderObject(msgCount);
-                return ConvertFromDateString(msgHeader.DateString);
+                return ExtractDate(msgHeader);
             }
             catch (Exception)
             {
@@ -47,12 +55,12 @@ namespace SCE.ViaBtc.Common.Services
 
         public void Disconnect()
         {
-            _imapClient.Disconnect();
+            Client?.Disconnect();
         }
 
         public string GetEmailCode(DateTime receivedFrom, DateTime receivedTo, string emailsFrom)
         {
-            var inbox = _imapClient.SelectMailbox(inboxFolder);
+            var inbox = Client.SelectMailbox(inboxFolder);
             var msgCount = inbox.MessageCount;
             _logger?.LogTrace("Total messages in " + _srv.Username + " is " + msgCount);
 
@@ -63,7 +71,7 @@ namespace SCE.ViaBtc.Common.Services
 
                 int msgIdx = msgCount + 1 - i;
                 var msgHeader = inbox.Fetch.HeaderObject(msgIdx);
-                var date = ConvertFromDateString(msgHeader.DateString);
+                var date = ExtractDate(msgHeader);
 
                 if (date <= receivedFrom)
                 {
@@ -90,9 +98,18 @@ namespace SCE.ViaBtc.Common.Services
             return null;
         }
 
-        private DateTime ConvertFromDateString(string dateString)
+        private DateTime ExtractDate(Header header)
         {
-            return DateTime.ParseExact(dateString, "ddd, d MMM yyyy HH:mm:ss zzzz", System.Globalization.CultureInfo.InvariantCulture);
+            string[] formats = { "ddd, dd MMM yyyy HH:mm:ss zzz", "ddd, dd MMM yyyy HH:mm:ss 'GMT'", "ddd, d MMM yyyy HH:mm:ss zzzz" };
+
+            if (DateTime.TryParseExact(header.DateString, formats, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var result))
+            {
+                return result;
+            }
+            else
+            {
+                return header.Date;
+            }
         }
 
         private bool CheckHeader(Header msgHeader, string emailFrom, out string msgId)
@@ -104,7 +121,7 @@ namespace SCE.ViaBtc.Common.Services
                 return false;
             }
 
-            _logger?.LogTrace($"Found message from {msgHeader.DateString}");
+            _logger?.LogTrace($"Found message from {ExtractDate(msgHeader)} ({msgHeader.DateString})");
             msgId = msgHeader.MessageId;
             return true;
         }
@@ -116,7 +133,7 @@ namespace SCE.ViaBtc.Common.Services
             var rgx = new System.Text.RegularExpressions.Regex(@"<p>.*?(\d{6}).*?<\/p>");
             var m = rgx.Match(msg.BodyHtml.Text);
             if (!m.Success) return null;
-            LastMessageDate = ConvertFromDateString(msg.DateString);
+            LastMessageDate = ExtractDate(msg);
             return m.Groups[1].Value;
         }
 
