@@ -532,7 +532,9 @@ Public Class restNFT
                 End Try
 
                 output.nftID = DT.Rows(0)("id")
-                output.watcherLink = $"https://ezil.me/personal_stats?wallet={miningCoins(0).depositAddress}.{miningCoins(1).depositAddress}&coin=etc&selectedPool=etc_zil&path=workers"
+                If req.nftType = Models.eNftContractType.eZil Then
+                    output.watcherLink = $"https://ezil.me/personal_stats?wallet={miningCoins(0).depositAddress}.{miningCoins(1).depositAddress}&coin=etc&selectedPool=etc_zil&path=workers"
+                End If
 
                 params.Clear()
                 params.Add(New SqlParameter("@id", output.nftID))

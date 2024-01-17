@@ -8,7 +8,7 @@ End Class
 
 Public Enum eTelegramDestination
     Test = 0
-    WattumAlerts = 1
+    MDAlert = 1
     BbaMonitor = 2
     BbaAlerts = 3
     BbaAlertsSql = 4

@@ -3572,14 +3572,14 @@ if @id <= 0
 begin
 	if @vendorAppID is null and @vendorFees is not null
 	begin
-		if @type in (1,2) --mining
+		if @type in (1,2,3) --mining
 		begin
 			--ezBlockchain gross services bbBTC wallet
 			select @vendorAppID = id from customerapp where customerid = @customerID and name = 'Gross Services' and bankName = 'USDC' and bbWallet is not null
 		end
 	end 
 	declare @serviceFee decimal(8,4), @serviceAppID int
-	if @type in (1,2) --mining.  attach to cochain
+	if @type in (1,2,3) --mining.  attach to cochain
 	begin
 		select @serviceFee=0,@serviceAppID=id from customerapp where customerid = @customerID and name = 'NFT Services' and bankName = 'BTC' and bbWallet is not null
 		if @serviceAppID is null
@@ -3705,6 +3705,7 @@ begin
 end
 
 select id, customerID from customerNFT where id  = @id
+
 GO
 
 ALTER proc [dbo].[spSaveNFTmapping]
@@ -6706,15 +6707,15 @@ as
 			from nftMininStatsWorkers w
 			where w.id = @wID
 
-			--if @status in (2,3,4)
-			--begin
-			--	declare @lastOnlineDt datetime 
-			--	select top 1 @lastOnlineDt = createDate from nftMininStatsWorkers where assetID = @aID and activeStatus = 1 order by createDate desc
+			if @status in (2,3,4)
+			begin
+				declare @lastOnlineDt datetime 
+				select top 1 @lastOnlineDt = createDate from nftMininStatsWorkers where assetID = @aID and activeStatus = 1 order by createDate desc
 
-			--	if not exists(select 1 from customerNftAssetAlert where assetID = @aID and createDate > isnull(@lastOnlineDt,'1/1/2000') and status = @status)
-			--		insert into @alertWorkers
-			--		select @aID, @status 
-			--end
+				if not exists(select 1 from customerNftAssetAlert where assetID = @aID and createDate > isnull(@lastOnlineDt,'1/1/2000') and status = @status)
+					insert into @alertWorkers
+					select @aID, @status 
+			end
 
 			FETCH NEXT FROM cur into @wID, @aID
 		end
@@ -6853,6 +6854,7 @@ as
 	from @alertWorkers as w inner join customerNftAsset a on w.assetID = a.id 
 		inner join customerNft n on n.id = a.nftID 
 		inner join customerNftLocation l on l.id = n.locationID 
+	order by l.name, a.nftID,w.activeStatus  
 
 	insert into customerNftAssetAlert (assetID,createDate,status)
 	select assetID,getdate(),activeStatus
@@ -11282,13 +11284,17 @@ GO
 ALTER   proc [dbo].[spGetNFTHarvestData]
 as
 select n.id,n.harvestData
-from customerNft n 
+from customerNft n
 where n.harvestData is not null 
+and n.id in (select distinct nftID from customerNftAsset where deleteDate is null)
+and n.startDate < getdate()
 
 select a.nftid, 
 	'coin' = case when a.algorithm = 'Scrypt' then 'LTC' when a.algorithm = 'Kadena' then 'KDA' else 'BTC' end 
 from customerNft n inner join customerNftAsset a on n.id = a.nftID 
 where n.harvestData is not null 
+and a.deleteDate is null
+and n.startDate < getdate()
 group by  a.nftid, case when a.algorithm = 'Scrypt' then 'LTC' when a.algorithm = 'Kadena' then 'KDA' else 'BTC' end 
 GO
 

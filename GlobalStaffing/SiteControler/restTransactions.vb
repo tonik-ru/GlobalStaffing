@@ -662,7 +662,7 @@ Public Class restTransactions
 
                 DT = DB.ExecuteDT(CN, "spSaveTransactionCancelBy", params.ToArray)
                 If DT.Rows(0).Item("result") = 0 Then
-                    Tr.exchangeTicketID = DT.Rows(0).Item("exchangeTicketID")
+                    Tr.exchangeTicketID = Val(DT.Rows(0).Item("exchangeTicketID").ToString)
 
                     Try
                         Dim ec As New ExchangeService.TokensExchangeServiceClient()
@@ -674,6 +674,9 @@ Public Class restTransactions
                         params.Add(New SqlParameter("@cancelBy", SessionBasket.CurrentVisitor.User.ID))
 
                         DT = DB.ExecuteDT(CN, "spSaveTransactionCancelBy", params.ToArray)
+                        If DT.Rows(0).Item("result") = 0 Then
+                            Throw New gsException("cannot cancel")
+                        End If
                     Catch ex As Exception
                         Throw New gsException("Transaction cannot be cancelled at this time")
                     End Try

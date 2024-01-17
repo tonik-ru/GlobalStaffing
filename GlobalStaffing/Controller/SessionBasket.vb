@@ -3037,7 +3037,7 @@ Public Class SessionBasket
             RequestRequired = True
         End If
 
-        If NeedSameAssetExchange OrElse ((OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode) AndAlso
+        If NeedSameAssetExchange OrElse ((OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode OrElse InputCoin.Network <> OutputCoin.Network) AndAlso
                 Not (FromAccount.IsBB AndAlso reservePoolExists)) Then
             RequestRequired = True
         End If
