@@ -72,7 +72,7 @@
 			buttonDestroy: true,
 			bottomClose: true,
 			modules: [BackdropModule, FitHeightModule],
-			fitHeight: false,
+			fitHeight: true,
 			zStack: {
 				pushElements: ['#bba'],
 				cardYOffset: 0,

@@ -9,9 +9,11 @@ import { isProduction } from './general';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
 import { latestFetchStatus, storeUpdate, route, fetchPendingCount } from './stores';
 import { gotoAdvanced } from './urls';
+// import { RecurringModals } from '$lib/components/modals/recurringModals';
 
 const storage = new Storage();
 const modal = new ModalCreate();
+// const recurringModals = new RecurringModals();
 
 const WINDOW = typeof window !== 'undefined' ? window : undefined;
 let _themeID = 0;
@@ -432,11 +434,11 @@ const sessionErrorsHandler = (error: any) => {
 
 	if (!error) return;
 	if (error.Message) {
-		if (error.Message.toLowerCase() == 'session expired') {
+		if (error.Message.toLowerCase() === 'session expired') {
 			redirectToLogin(true);
-		} else if (error.Message.toLowerCase() == 'account kyc block') {
+		} else if (error.Message.toLowerCase() === 'account kyc block') {
 			redirectToLogin(true);
-		} else if (error.Message.toLowerCase() == 'not allowed') {
+		} else if (error.Message.toLowerCase() === 'not allowed') {
 			modal.modalType = '';
 			modal.modalOpen = true;
 			modal.modalTitle = 'Missing Permissions';
@@ -460,16 +462,11 @@ const sessionErrorsHandler = (error: any) => {
 			modal.modalText = error.Value;
 		} else if (Array.isArray(error)) {
 			modal.modalData = error;
-
-			// if (Array.isArray(error) && error[0] && error[0].ID && error[0].ID == 'abort') {
-			// 	modal.modalData = error;
-			// } else if (error[0] && error[0].ID && error[0].ID == 'critical') {
-			// 	modal.modalData = error;
-			// }
 		} else {
 			modal.modalTitle = 'Error Occurred';
 			modal.modalText = JSON.stringify(error);
 		}
+
 		modal.modalType = 'error';
 		modal.modalOpen = true;
 		modal.create();

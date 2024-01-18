@@ -28,12 +28,11 @@
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
-	import { accountsIncludingSub, accounts } from '$lib/services/utilities/stores';
+	import { accountsIncludingSub, accounts, accountsTokens } from '$lib/services/utilities/stores';
 	import { fly } from 'svelte/transition';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { eAccountType, eNftContractType } from '$lib/services/misc/types';
-	import LineLoader from '../loaders/LineLoader.svelte';
 	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';
 
@@ -74,6 +73,8 @@
 			balanceLastError = account ? account.balanceLastError : '';
 			accountID = account ? account.id : -1;
 
+			filterByCoin = account.coins[0]?.coinCode;
+
 			if (account.nfts && account.nfts.length > 0) {
 				tippyIntance = delegate('body', {
 					target: '[data-t]',
@@ -96,7 +97,7 @@
 		walletAddress = data ? data.address : account && account.address ? account.address : '';
 
 		if (open) {
-			await activity(walletAddress, activityDays);
+			await activity(walletAddress, activityDays, filterByCoin);
 		}
 
 		if (account && account.coins) {
@@ -578,13 +579,13 @@
 								<h6 class="mb0 pb0">Recent Activity</h6>
 
 								<div class="d-flex ms-auto gap-2">
-									{#if activities?.coins.length}
+									{#if $accountsTokens.length}
 										<Dropdown
 											size="md"
 											className="wfc"
 											style="top:0; {$device.mobile ? 'right:15px' : 'right:25px'} ;"
 											forceDefault={[{ text: 'All Coins', value: '' }]}
-											items={activities.coins}
+											items={$accountsTokens}
 											bind:selectedValue={filterByCoin}
 											on:select={() => handleActivityCoinFilter()}
 										/>
@@ -602,7 +603,7 @@
 											{ text: '60 days', value: 60 }
 										]}
 										bind:selectedValue={activityDays}
-										on:select={() => activity(walletAddress, activityDays)}
+										on:select={() => activity(walletAddress, activityDays, filterByCoin)}
 									/>
 								</div>
 							</div>

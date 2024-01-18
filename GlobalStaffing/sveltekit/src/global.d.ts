@@ -1541,7 +1541,6 @@ declare global {
 		transactionsExist: boolean;
 		processed: boolean;
 		timestamp: number;
-		coins: string[];
 	}
 
 	interface iAccountsMethods2Objects {

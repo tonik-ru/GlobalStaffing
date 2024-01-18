@@ -69,6 +69,19 @@ export class ModalCreate extends ModalInterface {
 			modalVersion: randomN,
 			modalIframeConfig: this.modalIframeConfig
 		};
+
+		// REJECT EMPTY MODAL
+		if (
+			this._modalObj.modalType === '' &&
+			this._modalObj.modalData === undefined &&
+			this._modalObj.modalProps === undefined &&
+			this._modalObj.modalTitle === undefined &&
+			this._modalObj.modalHTML === undefined &&
+			this._modalObj.modalText === undefined
+		) {
+			return false;
+		}
+
 		modalHandler.update((value) => (value = this._modalObj));
 
 		// RESET ModalInterface values

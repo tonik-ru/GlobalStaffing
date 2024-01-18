@@ -57,6 +57,8 @@ export const clearSession = async (auto: boolean | string = false) => {
 
 	storage.remove('switchCRecent');
 	storage.deleteCookie('mobileMaint'); // temp remove after mobile is polished
+	storage.deleteCookie('pwaUpdated');
+
 	await clearPermissions();
 	await clearStores();
 };

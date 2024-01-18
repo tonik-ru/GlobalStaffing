@@ -170,7 +170,7 @@
 					<tr>
 						<td>Allowed Slippage:</td>
 						<td class="ps-3">
-							<Input size="sm" required bind:valueUnmasked={$PaymentsInterface.transactionInput.allowedSlippage} format="%" max={100} on:maskUpdated={handleSlippageChange} />
+							<Input size="sm" inputmode="decimal" required bind:valueUnmasked={$PaymentsInterface.transactionInput.allowedSlippage} format="%" max={100} on:maskUpdated={handleSlippageChange} />
 						</td>
 					</tr>
 					<tr>

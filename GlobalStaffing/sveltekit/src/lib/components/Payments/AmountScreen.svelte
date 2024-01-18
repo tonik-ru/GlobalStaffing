@@ -28,6 +28,7 @@
 		<Input
 			id="wiz_amount"
 			type="text"
+			inputmode="decimal"
 			required="silent"
 			size="xxl"
 			autofocus

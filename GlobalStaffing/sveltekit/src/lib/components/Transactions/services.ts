@@ -522,13 +522,9 @@ export class Transactions {
 			updateStore.store = TransactionsInterface;
 			updateStore.value = _TransactionsInterface;
 			updateStore.update();
-		} else {
-			modal.modalType = 'error';
-			modal.modalTitle = 'Error occurred';
+			modal.modalOpen = true;
+			modal.create();
 		}
-		modal.modalOpen = true;
-		modal.create();
-		// fullPageLoader(false);
 		bbaLoaderComponent({ open: false });
 	};
 
@@ -562,13 +558,9 @@ export class Transactions {
 			updateStore.update();
 			modal.modalType = 'success';
 			modal.modalTitle = 'Successfully approved!';
-		} else {
-			modal.modalType = 'error';
-			modal.modalTitle = 'Error occurred';
+			modal.modalOpen = true;
+			modal.create();
 		}
-		modal.modalOpen = true;
-		modal.create();
-		// fullPageLoader(false);
 		bbaLoaderComponent({ open: false });
 	};
 
@@ -586,7 +578,9 @@ export class Transactions {
 			ID: id,
 			Cancel: true
 		});
+		let removedSuccessfully = false;
 		if (response.ok) {
+			removedSuccessfully = true;
 			modal.modalType = 'success';
 			modal.modalTitle = 'Successfully cancelled!';
 			const _TransactionsInterface = get(TransactionsInterface);
@@ -602,14 +596,13 @@ export class Transactions {
 			updateStore.update();
 
 			this.search(2);
-		} else {
-			modal.modalType = 'error';
-			modal.modalTitle = 'Error occurred';
+
+			modal.modalOpen = true;
+			modal.create();
 		}
-		modal.modalOpen = true;
-		modal.create();
-		// fullPageLoader(false);
 		bbaLoaderComponent({ open: false });
+
+		return removedSuccessfully;
 	};
 
 	checkAllRows = (checked: boolean) => {

@@ -23,7 +23,6 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { get } from 'svelte/store';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
-	import { dev } from '$app/environment';
 	import { page } from '$app/stores';
 	import { LoginInterface } from '$lib/components/Login/services';
 	import { eLoginStates } from '$lib/services/misc/types';
@@ -40,7 +39,7 @@
 			registration.waiting.postMessage('SKIP_WAITING');
 			clearTimeout(invokeTmr);
 			invokeTmr = setTimeout(() => {
-				storage.setCookie('pwaUpdated', '1', 60 * 3);
+				storage.setCookie('pwaUpdated', '1', 120);
 				window.location.href = window.location.href;
 			}, 500);
 		}
@@ -49,7 +48,7 @@
 
 	let swTmr;
 	let autoUpdate = false;
-	let appUpdated = false;
+	$: appUpdated = false;
 	$: showNotification = false;
 
 	onMount(async () => {
@@ -70,6 +69,7 @@
 
 	const checkUpdate = async () => {
 		if ('serviceWorker' in navigator) {
+			appUpdated = storage.getCookie('pwaUpdated') === '1' ? true : false;
 			const _registration = await getReg();
 			if (_registration && typeof _registration.update !== 'undefined') {
 				_registration.update();
@@ -141,7 +141,7 @@
 	};
 </script>
 
-{#if showNotification}
+{#if showNotification && !appUpdated}
 	<div class="pwa-toast" role="alert">
 		<div class="message fs100 d-flex flex-row gap-1 ai-c lh-1 p-2 p-md-0">
 			<span class="ps-2 ps-md-3 flex-1 d-flex ai-c"

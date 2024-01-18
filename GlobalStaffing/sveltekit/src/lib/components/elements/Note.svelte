@@ -8,12 +8,16 @@
 
 	let kindIcon = 'warning-red';
 	let kindClass = '';
+
 	if (kind === 'warning') {
 		kindIcon = 'warning-black';
 		kindClass = 'text-warning';
 	} else if (kind === 'info') {
 		kindIcon = 'info';
 		kindClass = 'text-muted';
+	} else {
+		kindIcon = 'warning-red';
+		kindClass = '';
 	}
 </script>
 

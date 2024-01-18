@@ -5,7 +5,7 @@ import Data from '$lib/services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '$lib/services/utilities/regex';
 import Storage from '$lib/services/utilities/storage';
-import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets, storeUpdate } from '$lib/services/utilities/stores';
+import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets, storeUpdate, accountsTokens } from '$lib/services/utilities/stores';
 import { generatePDFfromBlob, scrollTo } from '$lib/services/utilities/general';
 import { gotoAdvanced } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
@@ -54,8 +54,7 @@ const AccountsMethods: iAccountsMethods2 = {
 			recent: [],
 			pending: [],
 			transactionsExist: false,
-			timestamp: 0,
-			coins: []
+			timestamp: 0
 		},
 		// machinesPendingBalance: {},
 		machinesPendingBalances: {},
@@ -134,6 +133,8 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 	// preprocess accounts list with subaccounts
 	const as: iAccountView3[] = [];
 
+	const accountsTokensList: string[] = [];
+
 	for (const account of d) {
 		if (account.nftStore) {
 			account.isPaymentAllowed = false;
@@ -143,11 +144,19 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 		if (account.subAccounts && account.subAccounts.length) {
 			for (const sub of account.subAccounts) {
 				as.push(sub);
+				if (sub.coins[0]?.coinCode && !accountsTokensList.includes(sub.coins[0]?.coinCode)) {
+					accountsTokensList.push(sub.coins[0].coinCode);
+				}
 			}
 		} else {
 			as.push(account);
+			if (account.coins[0]?.coinCode && !accountsTokensList.includes(account.coins[0]?.coinCode)) {
+				accountsTokensList.push(account.coins[0].coinCode);
+			}
 		}
 	}
+
+	await storeUpdate(accountsTokens, accountsTokensList.sort());
 
 	// returnIncludingSubAccounts will return sub accounts in parent list! Not ok for cases like dashboard, but ok and used in dropdowns where all accounts are shown
 	if (options.forceRerender) {
@@ -988,7 +997,7 @@ export class Transactions {
 		let toDate, fromDate;
 		if (!config) config = { walletAddress: '', days: 30, clearCache: false };
 		if (!config.days) config.days = 30;
-		const tObject: iDashboardTransactions = { recent: [], pending: [], transactionsExist: false, processed: false, timestamp: new Date().valueOf(), coins: [] };
+		const tObject: iDashboardTransactions = { recent: [], pending: [], transactionsExist: false, processed: false, timestamp: new Date().valueOf() };
 		if (config.walletAddress) {
 			toDate = new Date();
 			fromDate = new Date();
@@ -1002,24 +1011,16 @@ export class Transactions {
 			tObject.recent = [];
 			tObject.pending = [];
 			tObject.transactionsExist = false;
-			// parsedData = false;
 			for (const transaction of transactions.transactions) {
 				if (transaction.confirmStatus === 2 || transaction.confirmStatus === 3) {
 					tObject.recent.push(transaction);
 				} else {
 					tObject.pending.push(transaction);
 				}
-
-				if (!tObject.coins.includes(transaction.toCoinCode)) {
-					tObject.coins.push(transaction.toCoinCode);
-				} else if (!tObject.coins.includes(transaction.fromCoinCode)) {
-					tObject.coins.push(transaction.fromCoinCode);
-				}
 			}
 			tObject.transactionsExist = transactions.transactions.length > 0 ? true : false;
 			tObject.processed = true;
 			return tObject;
-			// parsedData = true;
 		} else {
 			return undefined;
 		}

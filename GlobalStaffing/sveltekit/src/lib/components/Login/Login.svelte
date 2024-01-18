@@ -35,7 +35,6 @@
 
 	onMount(async () => {
 		topPageLoader({ open: true, lock: true });
-		debugger;
 		let proceed = await loadState({ params: URL.params, url: URL.url });
 
 		if (proceed) {

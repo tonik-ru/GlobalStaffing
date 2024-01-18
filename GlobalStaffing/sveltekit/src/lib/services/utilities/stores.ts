@@ -126,6 +126,9 @@ export const publicTokens = derived(sessionSettings, ($sessionSettings: Session.
 		return publicTokens;
 	}
 });
+
+export const accountsTokens: Writable<string[] | []> = writable([]);
+
 export const publicTokensConsolidated = derived(publicTokens, ($publicTokens) => {
 	if ($publicTokens == undefined) {
 		return undefined;
@@ -294,6 +297,20 @@ interface suConfig {
 
 export const storeUpdate = async (store: Writable<any>, updateArray: Array<storeUpdate> | storeUpdate | number | string | undefined, suConfig = { replace: false }) => {
 	store.update((v) => {
+		// handle simple arrays without objects
+		if (Array.isArray(updateArray)) {
+			const arrayHasObjects =
+				updateArray.length > 0 &&
+				(typeof updateArray[0] === 'object' ||
+					updateArray.every((value) => {
+						return typeof value === 'object';
+					}));
+			if (!arrayHasObjects) {
+				v = updateArray;
+				return v;
+			}
+		}
+
 		if (Array.isArray(updateArray) && !suConfig.replace) {
 			for (const object of updateArray) {
 				const key = Object.keys(object).pop();
@@ -336,8 +353,6 @@ export const storeUpdate = async (store: Writable<any>, updateArray: Array<store
 						} catch (error) {
 							console.log(error);
 						}
-						// if (_updateArrayStoreObject[key]) {
-						// }
 					}
 				}
 			}

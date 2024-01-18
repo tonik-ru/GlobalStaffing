@@ -153,6 +153,7 @@
 												</div>
 												<div class="col-md-2">
 													<Input
+														inputmode="numeric"
 														required
 														label={_.GetLabel('Quantity') + '*'}
 														className="w100"
@@ -165,6 +166,7 @@
 												</div>
 												<div class="col-md-2">
 													<Input
+														inputmode="decimal"
 														required
 														format="currency"
 														label={_.GetLabel('Amount') + '*'}
