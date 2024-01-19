@@ -1213,6 +1213,7 @@
 		z-index: 4;
 		border-radius: 5px;
 	}
+
 	.gs_cmw.search {
 		padding-top: 0px;
 	}

@@ -2,6 +2,7 @@ import type { PageLoad } from './$types';
 
 export const load = (async () => {
 	return {
-		title: 'Billing Information'
+		title: 'Billing Information',
+		mobileView: 'modal'
 	};
 }) satisfies PageLoad;

@@ -671,6 +671,7 @@
 						{#if text || html || (hasSlots && !hideContent) || kind === 'iframe'}
 							<div
 								class="OBContent df w100 {contentClass}"
+								class:mobilePage={fullSize && !$device.desktop && kind === 'page'}
 								class:flex-jc={widget}
 								class:pt0={(title || icon) && !fullSize}
 								class:mt-4={fullSize && !hideSubTitle && (title || $$slots.subtitle)}
@@ -971,6 +972,10 @@
 			padding: 20px;
 			position: relative;
 		}
+		.OBContent.mobilePage {
+			padding: 0;
+		}
+
 		.OBoxWrapper.full,
 		.OBoxWrapper.full .OBox {
 			max-height: 100dvh !important;

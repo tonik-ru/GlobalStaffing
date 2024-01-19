@@ -189,8 +189,6 @@
 											componentClass="tlf"
 										>
 											{#each $AccountsManagePageInterface.accounts.wallets as wallet, i}
-												<!-- {#if $AccountsManagePageInterface.ui.ref.wallets[i]} -->
-
 												<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.wallets[i]}>
 													<div class="accounts_w">
 														<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>

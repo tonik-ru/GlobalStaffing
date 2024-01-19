@@ -6,6 +6,7 @@ const $UserSettings = new UserSettings();
 export const load = (async () => {
 	return {
 		title: 'Users',
+		mobileView: 'modal',
 		action: {
 			text: 'Invite',
 			callback: () => $UserSettings.openUser(1)

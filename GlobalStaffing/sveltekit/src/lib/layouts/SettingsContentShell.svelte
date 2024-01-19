@@ -15,10 +15,12 @@
 </script>
 
 <div class="flex-1 {$device.desktop ? 'bg-white shadow-ticket b-r mt-3' : ''}" {...$$restProps}>
-	<div class="d-flex fs120 t-6 jc-between ai-c panel_title {tabs.length ? 'px-4 pt-3 pb-0 tabs' : 'bb-1 p-4 py-3'}">
-		<span class="py-2">
-			{title}
-		</span>
+	<div class="d-flex fs120 t-6 jc-between ai-c panel_title {$device.desktop ? (tabs.length ? 'px-4 pt-3 pb-0 tabs' : 'bb-1 p-4 py-3') : ''}">
+		{#if $device.desktop}
+			<span class="py-2">
+				{title}
+			</span>
+		{/if}
 		{#if action !== undefined && action?.callback !== undefined}
 			<Button size="md" kind="primary" className="btn-w1" text={action?.text} onClick={action?.callback} />
 		{/if}

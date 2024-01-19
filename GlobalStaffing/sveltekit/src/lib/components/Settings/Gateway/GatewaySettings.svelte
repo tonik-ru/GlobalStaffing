@@ -59,40 +59,38 @@
 	};
 </script>
 
-<div class="bg-white">
-	<h5 class="my-4">API Information</h5>
+<h5>API Information</h5>
 
-	<div class="col-8" class:col-12={$device.mobile}>
-		{#key $SettingsInterface.gateway.key}
-			<div class="mb-3 d-flex">
-				<Input type="text" label="API Key:" disabled value={$SettingsInterface.gateway.key} className="col-10" />
-				<div class="mt-4 px-1">
-					<Button icon="clipboard" size="lg" iconSize="s" clipboard={$SettingsInterface.gateway.key} kind="default" className={clipboard ? 'opacity-1' : 'opacity-0'} />
-				</div>
+<div class="col-8" class:col-12={$device.mobile}>
+	{#key $SettingsInterface.gateway.key}
+		<div class="mb-3 d-flex">
+			<Input type="text" label="API Key:" disabled value={$SettingsInterface.gateway.key} className="col-10" />
+			<div class="mt-4 px-1">
+				<Button icon="clipboard" size="lg" iconSize="s" clipboard={$SettingsInterface.gateway.key} kind="default" className={clipboard ? 'opacity-1' : 'opacity-0'} />
 			</div>
-			<div class="mb-3 d-flex">
-				<Input type="text" label="Secret Key:" disabled value={$SettingsInterface.gateway.secret} className="col-10" />
-				<div class="mt-4 px-1">
-					<Button icon="clipboard" size="lg" iconSize="s" clipboard={$SettingsInterface.gateway.secret} kind="default" className={clipboard ? 'opacity-1' : 'opacity-0'} />
-				</div>
+		</div>
+		<div class="mb-3 d-flex">
+			<Input type="text" label="Secret Key:" disabled value={$SettingsInterface.gateway.secret} className="col-10" />
+			<div class="mt-4 px-1">
+				<Button icon="clipboard" size="lg" iconSize="s" clipboard={$SettingsInterface.gateway.secret} kind="default" className={clipboard ? 'opacity-1' : 'opacity-0'} />
 			</div>
-		{/key}
-		<Button onClick={() => coreSettings.generateMerchantAPI()}>Generate New</Button>
-	</div>
+		</div>
+	{/key}
+	<Button onClick={() => coreSettings.generateMerchantAPI()}>Generate New</Button>
+</div>
 
-	<h5 class="my-4">Billing Information</h5>
-	<div class="col-md-10">
-		<Dropdown label="Refunds:" className="mb-3" items={billingInfoList} bind:selectedValue={$SettingsInterface.data.gateway.FeePaySteps} />
+<h5 class="my-4">Billing Information</h5>
+<div class="col-md-10">
+	<Dropdown label="Refunds:" className="mb-3" items={billingInfoList} bind:selectedValue={$SettingsInterface.data.gateway.FeePaySteps} />
 
-		<Dropdown label="Transaction Fees:" className="mb-3" items={billingInfoList} bind:selectedValue={$SettingsInterface.data.gateway.ChargeBackPaySteps} />
+	<Dropdown label="Transaction Fees:" className="mb-3" items={billingInfoList} bind:selectedValue={$SettingsInterface.data.gateway.ChargeBackPaySteps} />
 
-		<Dropdown label="Chargeback:" className="mb-4" items={billingInfoList} bind:selectedValue={$SettingsInterface.data.gateway.ChargeBackPaySteps} />
+	<Dropdown label="Chargeback:" className="mb-4" items={billingInfoList} bind:selectedValue={$SettingsInterface.data.gateway.ChargeBackPaySteps} />
 
-		<h5 class="my-4">Payment Method</h5>
-		<Label text="Credit Card" />
-		<Label text="Not Setup" className="mb-4" />
-		<Button onClick={() => (openModal = true)}>Add New Card</Button>
-	</div>
+	<h5 class="my-4">Payment Method</h5>
+	<Label text="Credit Card" />
+	<Label text="Not Setup" className="mb-4" />
+	<Button onClick={() => (openModal = true)}>Add New Card</Button>
 </div>
 
 {#if openModal}

@@ -6,6 +6,7 @@ const customers = new Customers();
 export const load = (async () => {
 	return {
 		title: 'Customers',
+		mobileView: 'modal',
 		action: {
 			text: 'New',
 			callback: () => customers.newCustomer()

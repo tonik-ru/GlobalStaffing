@@ -6,6 +6,7 @@ const addressBook = new AddressBook();
 export const load = (async () => {
 	return {
 		title: 'Recipients',
+		mobileView: 'modal',
 		action: {
 			text: 'New',
 			callback: () => addressBook.newRecipient()

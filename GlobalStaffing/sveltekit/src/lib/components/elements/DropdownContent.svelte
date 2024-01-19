@@ -191,6 +191,10 @@
 		border-bottom: none;
 	}
 
+	:global(.gs_cm_item) {
+		width: 100%;
+	}
+
 	.BBdd_addon span {
 		max-height: 30px;
 		overflow: hidden;

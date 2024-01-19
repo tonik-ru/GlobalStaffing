@@ -100,43 +100,10 @@
 								tabs: [
 									{ title: 'Recipients', route: '/settings/recipients', routeName: 'recipients', visibility: Boolean($permissions.recipients), icon: 'payees', iconSize: 16 },
 									{ title: 'Customers', route: '/settings/customers', routeName: 'customers', visibility: Boolean($permissions.recipients), icon: 'payees', iconSize: 16 }
-									// {
-									// 	name: 'Vendor Profiles',
-									// 	title: 'Vendor Profiles',
-									// 	path: ['/v0/[any]', { any: 'vendor' }],
-									// 	visibility: Boolean($permissions.pay),
-									// 	icon: 'arrow-point-right',
-									// 	iconSize: 13
-									// },
-									// {
-									// 	name: 'Banks Profiles',
-									// 	title: 'Banks Profiles',
-									// 	path: ['/v0/[any]', { any: 'bank' }],
-									// 	visibility: Boolean($permissions.pay),
-									// 	icon: 'arrow-point-right',
-									// 	iconSize: 13
-									// },
-									// {
-									// 	name: 'Wires Profiles',
-									// 	title: 'Wires Profiles',
-									// 	path: ['/v0/[any]', { any: 'wire' }],
-									// 	visibility: Boolean($permissions.pay),
-									// 	icon: 'arrow-point-right',
-									// 	iconSize: 13
-									// }
 								]
 							}
 						},
 
-						// {
-						// 	group: {
-						// 		name: 'Accounting',
-						// 		tabs: [
-						// 			{ name: 'Reports', title: 'Reports', route: '/reports', routeName: 'reports', icon: 'invest', visibility: Boolean($permissions.reports), iconSize: 16 },
-						// 			{ title: 'Quickbooks', name: 'Quickbooks', route: '/settings/quickbooks', routeName: 'quickbooks', icon: 'table', iconSize: 16 }
-						// 		]
-						// 	}
-						// },
 						{
 							group: {
 								name: 'Advanced',
@@ -176,7 +143,9 @@
 					bind:activePath
 					on:select={handleTabNav}
 				>
-					<slot />
+					<SettingsContentShell bind:title={$page.data.title} tabs={$page.data.tabs} action={$page.data.action}>
+						<slot />
+					</SettingsContentShell>
 				</Tabs>
 
 				<div class="d-flex flex-column mt-4 mb-5" style="padding-right: 25px">
