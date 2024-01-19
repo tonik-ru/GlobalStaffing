@@ -122,411 +122,397 @@
 
 {#if !$device.mobile || !isProduction}
 	{#if isMounted}
-		<div class="container">
-			<div class="row g-3 g-lg-4 g-xl-5">
-				<div class="col col-12">
-					<div class="d-flex flex-column gap-4">
-						<div class="d-flex flex-row jc-between ai-c w100">
-							<div class="d-flex">
-								{#if !emptyResults}
-									<Dropdown
-										bind:selectedValue={filterAccounts}
-										items={getCategories()}
-										on:select={(e) => {
-											core.toggleList(filterAccounts);
-										}}
-									/>
-								{/if}
-							</div>
-							<div class="d-flex">
-								{#if !emptyResults}
-									<SearchExpand
-										componentClass="b-r b-1 no-shadow"
-										on:complete={() => core.afterSearch()}
-										bind:searchString={search}
-										expanded={$device.desktop}
-										element="accounts_w"
-										child="account_wrp"
-										side="right"
-										className="d-flex"
-										maxWidth={230}
-										width={45}
-									/>
-								{/if}
-							</div>
+		<div class="d-flex flex-column gap-4">
+			<div class="d-flex flex-row jc-between ai-c w100">
+				<div class="d-flex">
+					{#if !emptyResults}
+						<Dropdown
+							bind:selectedValue={filterAccounts}
+							items={getCategories()}
+							on:select={(e) => {
+								core.toggleList(filterAccounts);
+							}}
+						/>
+					{/if}
+				</div>
+				<div class="d-flex">
+					{#if !emptyResults}
+						<SearchExpand
+							componentClass="b-r b-1 no-shadow"
+							on:complete={() => core.afterSearch()}
+							bind:searchString={search}
+							expanded={$device.desktop}
+							element="accounts_w"
+							child="account_wrp"
+							side="right"
+							className="d-flex"
+							maxWidth={230}
+							width={45}
+						/>
+					{/if}
+				</div>
+			</div>
+			<div class="accounts_w">
+				{#if filterAccounts === eAccountType.IncomeWallet || filterAccounts === eAccountType.StorageWallet}
+					{#if $AccountsManagePageInterface.accounts.wallets.length > 0}
+						<div class="mb-1 d-flex jc-between ai-c wallets_title" class:mb-4={$AccountsManagePageInterface.states.showWallets == false} class:dn-i={$AccountsManagePageInterface.ui.w_count == 0}>
+							<span class="d-flex flex-row c-p ai-c gap-2 ns" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'wallets')} on:click={() => core.toggleList('wallets')}>
+								<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
+									<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsManagePageInterface.states.showWallets ? 'r45' : ''}" />
+								</span>
+								<span class="t-6 fs120 lh-1">Wallets</span>
+								<small class="text-muted">({$AccountsManagePageInterface.ui.w_count})</small>
+							</span>
 						</div>
-						<div class="accounts_w">
-							{#if filterAccounts === eAccountType.IncomeWallet || filterAccounts === eAccountType.StorageWallet}
-								{#if $AccountsManagePageInterface.accounts.wallets.length > 0}
-									<div
-										class="mb-1 d-flex jc-between ai-c wallets_title"
-										class:mb-4={$AccountsManagePageInterface.states.showWallets == false}
-										class:dn-i={$AccountsManagePageInterface.ui.w_count == 0}
-									>
-										<span class="d-flex flex-row c-p ai-c gap-2 ns" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'wallets')} on:click={() => core.toggleList('wallets')}>
-											<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
-												<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsManagePageInterface.states.showWallets ? 'r45' : ''}" />
-											</span>
-											<span class="t-6 fs120 lh-1">Wallets</span>
-											<small class="text-muted">({$AccountsManagePageInterface.ui.w_count})</small>
-										</span>
-									</div>
-									<div class="{$AccountsManagePageInterface.states.showWallets == true ? '' : 'd-none'} wallets" class:dn-i={$AccountsManagePageInterface.ui.w_count == 0}>
-										<Grid
-											dynamicHeaders={[
-												{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
-												{ text: 'Name', class: 'flex-2' },
-												{ text: 'Coin', class: 'nowrap p0 jc-s' },
-												{ text: 'Transfers', class: 'nowrap p0 jc-c' },
-												{ text: 'Balance', class: 'nowrap p0 jc-e' },
-												{ text: '', class: 'action' }
-											]}
-											mobileFlex={false}
-											compact
-											kind="minimal"
-											flex={true}
-											className="mb-3"
-											componentClass="tlf"
-										>
-											{#each $AccountsManagePageInterface.accounts.wallets as wallet, i}
-												<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.wallets[i]}>
-													<div class="accounts_w">
-														<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>
-															{#if $device.desktop}
-																<div class="g-c maxW5 w5 nowrap me-2">
-																	<ToggleSwitch
-																		size="sm"
-																		disabled={wallet.isDefault || wallet.investType > 0}
-																		disabledGrayscale={false}
-																		checked={wallet.favorite}
-																		data-tip={wallet.isDefault || wallet.investType > 0 ? '' : wallet.favorite ? 'Unpin Wallet From Dashboard' : 'Pin Wallet to Dashboard'}
-																		on:change={() => core.pinChange(wallet)}
-																	/>
-																</div>
+						<div class="{$AccountsManagePageInterface.states.showWallets == true ? '' : 'd-none'} wallets" class:dn-i={$AccountsManagePageInterface.ui.w_count == 0}>
+							<Grid
+								dynamicHeaders={[
+									{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
+									{ text: 'Name', class: 'flex-2' },
+									{ text: 'Coin', class: 'nowrap p0 jc-s' },
+									{ text: 'Transfers', class: 'nowrap p0 jc-c' },
+									{ text: 'Balance', class: 'nowrap p0 jc-e' },
+									{ text: '', class: 'action' }
+								]}
+								mobileFlex={false}
+								compact
+								kind="minimal"
+								flex={true}
+								className="mb-3"
+								componentClass="tlf"
+							>
+								{#each $AccountsManagePageInterface.accounts.wallets as wallet, i}
+									<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.wallets[i]}>
+										<div class="accounts_w">
+											<div class="g-r flex-wrap account_i ai-c ss c-p" class:mb-0={wallet.multiCoin} on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>
+												{#if $device.desktop}
+													<div class="g-c maxW5 w5 nowrap me-2">
+														<ToggleSwitch
+															size="sm"
+															disabled={wallet.isDefault || wallet.investType > 0}
+															disabledGrayscale={false}
+															checked={wallet.favorite}
+															data-tip={wallet.isDefault || wallet.investType > 0 ? '' : wallet.favorite ? 'Unpin Wallet From Dashboard' : 'Pin Wallet to Dashboard'}
+															on:change={() => core.pinChange(wallet)}
+														/>
+													</div>
+												{/if}
+												<div class="g-c {$device.desktop ? 'flex-2' : 'flex-1'}">
+													<div class="acc_n d-flex flex-column">
+														<span class="fs80 mfs70 text-muted acc_typename lh-1">
+															{wallet.typeName}
+															{!wallet.isTransferAllowed && wallet.typeAccount != 'debitcard' && wallet.typeAccount != 'bankconnector' && !wallet.multiCoin && !wallet.nftStore ? ' | View Only' : ''}
+															{#if wallet.isBB}
+																<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px">
+																	<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
+																</span>
 															{/if}
-															<div class="g-c {$device.desktop ? 'flex-2' : 'flex-1'}">
-																<div class="acc_n d-flex flex-column">
-																	<span class="fs80 mfs70 text-muted acc_typename lh-1">
-																		{wallet.typeName}
-																		{!wallet.isTransferAllowed && wallet.typeAccount != 'debitcard' && wallet.typeAccount != 'bankconnector' && !wallet.multiCoin && !wallet.nftStore
-																			? ' | View Only'
-																			: ''}
-																		{#if wallet.isBB}
-																			<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px">
-																				<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
-																			</span>
-																		{/if}
-																		<!-- {#if wallet.forwardToGroupID}
+															<!-- {#if wallet.forwardToGroupID}
 																			<span class="br-100 fs80 text-default t-6 lh-1 p-r" style="top:-2px">
 																				<SvgIcon icon="forward" className="text-success me-1" size={12} />Forwarded
 																			</span>
 																		{/if} -->
-																	</span>
-																	<span class="t-6 fs100 mfs90 lh-sm acc_name">{wallet.displayName}</span>
-																</div>
-															</div>
+														</span>
+														<span class="t-6 fs100 mfs90 lh-sm acc_name">{wallet.displayName}</span>
+													</div>
+												</div>
 
-															<div class="g-c mor1 flex-1 as-c">
-																{#if !wallet.multiCoin}
-																	{#if wallet.coins.length > 0}
-																		<SvgIcon coinCode={wallet.coins[0].coinCode} showCoinCode={$device.desktop ? true : false} size={26} />
-																	{:else}
-																		-
-																	{/if}
-																{:else}
-																	<div class="d-flex ai-c">
-																		<ColorCircle text={$device.desktop ? 'Multi Coin' : ''} size={26} />
-																		<span class="ms-1 nowrap lh-1 fs90 mfs80">MultiCoin</span>
-																	</div>
-																{/if}
-															</div>
-															{#if $device.desktop}
-																<div class="g-c flex-1 jc-c">
-																	<SvgIcon className={wallet.isTransferAllowed ? 'text-success' : 'text-warning'} icon={wallet.isTransferAllowed ? 'check' : 'cross'} />
-																</div>
-															{/if}
-															<div class="g-c flex-1 jc-e total">
-																<span class="t-6">
-																	{FormatString.Currency(wallet.balanceFiat)}
-																</span>
-																<!-- <SvgIcon className={wallet.checkBalance ? 'text-success' : 'text-warning'} icon={wallet.checkBalance ? 'check' : 'cross'} /> -->
-															</div>
-															<div class="g-c action jc-e">
-																<div class="d-flex jc-e">
-																	{#if !wallet.nftStore}
-																		<Context title={wallet.id ? `ID: ${wallet.id}` : `GroupID: ${wallet.GroupID}`} items={coreDashboard.generateAccountContextItems(wallet, true)} />
-																	{/if}
-																</div>
-															</div>
+												<div class="g-c mor1 flex-1 as-c">
+													{#if !wallet.multiCoin}
+														{#if wallet.coins.length > 0}
+															<SvgIcon coinCode={wallet.coins[0].coinCode} showCoinCode={$device.desktop ? true : false} size={26} />
+														{:else}
+															-
+														{/if}
+													{:else}
+														<div class="d-flex ai-c">
+															<ColorCircle text={$device.desktop ? 'Multi Coin' : ''} size={26} />
+															<span class="ms-1 nowrap lh-1 fs90 mfs80">MultiCoin</span>
 														</div>
-														<!-- SUB ACCOUNTS MULTI WALLETS -->
-														{#if wallet.subAccounts && wallet.subAccounts.length > 0}
-															<div
-																class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c p-r {wallet.showSubAccounts ? 'w100' : 'w98'}"
-																class:active={wallet.showSubAccounts}
-															>
-																{#if wallet.showSubAccounts}
-																	<div class="d-flex w100 flex-column gap-2">
-																		{#each wallet.subAccounts as sub, i}
-																			{#if sub.coins && sub.coins.length}
-																				<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-																				<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>
-																					<div class="d-flex jc-around ai-c gap-3">
-																						<div class="d-flex flex-row ai-c gap-2 w25">
-																							<span>
-																								<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
-																							</span>
-																							<div class="d-flex flex-column ai-s">
-																								<span class="lh-1 t-6">{sub.displayNameDashboard}</span>
-																							</div>
-																						</div>
-																						<div class="flex-1">
-																							<span class="lh-1" style="margin-bottom: 2px;">{sub.address}</span>
-																						</div>
-																						<div class="d-flex flex-row ai-c jc-c">
-																							<span class="t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
-																							<!-- <span class="lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span> -->
-																							<Context
-																								title={sub.id ? `ID: ${sub.id}` : `GroupID: ${sub.GroupID}`}
-																								className="text-start"
-																								kind="white"
-																								size="xs"
-																								items={coreDashboard.generateSubAccountContextItems(sub, true)}
-																							/>
-																						</div>
-																					</div>
+													{/if}
+												</div>
+												{#if $device.desktop}
+													<div class="g-c flex-1 jc-c">
+														<SvgIcon className={wallet.isTransferAllowed ? 'text-success' : 'text-warning'} icon={wallet.isTransferAllowed ? 'check' : 'cross'} />
+													</div>
+												{/if}
+												<div class="g-c flex-1 jc-e total">
+													<span class="t-6">
+														{FormatString.Currency(wallet.balanceFiat)}
+													</span>
+													<!-- <SvgIcon className={wallet.checkBalance ? 'text-success' : 'text-warning'} icon={wallet.checkBalance ? 'check' : 'cross'} /> -->
+												</div>
+												<div class="g-c action jc-e">
+													<div class="d-flex jc-e">
+														{#if !wallet.nftStore}
+															<Context title={wallet.id ? `ID: ${wallet.id}` : `GroupID: ${wallet.GroupID}`} items={coreDashboard.generateAccountContextItems(wallet, true)} />
+														{/if}
+													</div>
+												</div>
+											</div>
+											<!-- SUB ACCOUNTS MULTI WALLETS -->
+											{#if wallet.subAccounts && wallet.subAccounts.length > 0}
+												<div
+													class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c p-r {wallet.showSubAccounts ? 'w100' : 'w98'}"
+													class:active={wallet.showSubAccounts}
+												>
+													{#if wallet.showSubAccounts}
+														<div class="d-flex w100 flex-column gap-2">
+															{#each wallet.subAccounts as sub, i}
+																{#if sub.coins && sub.coins.length}
+																	<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
+																	<div class="mw_i dt bg-white ss br-100 p-1 ps-2 pe-3 w100 c-p" on:keyup on:click={(e) => handleClick(e, i, 'wallet')}>
+																		<div class="d-flex jc-around ai-c gap-3">
+																			<div class="d-flex flex-row ai-c gap-2 w25">
+																				<span>
+																					<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
+																				</span>
+																				<div class="d-flex flex-column ai-s">
+																					<span class="lh-1 t-6">{sub.displayNameDashboard}</span>
 																				</div>
-																			{/if}
-																		{/each}
+																			</div>
+																			<div class="flex-1">
+																				<span class="lh-1" style="margin-bottom: 2px;">{sub.address}</span>
+																			</div>
+																			<div class="d-flex flex-row ai-c jc-c">
+																				<span class="t-6 lh-1" style="margin-bottom: 2px;">{FormatString.Currency(sub.coins[0].balanceFiat)}</span>
+																				<!-- <span class="lh-1">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span> -->
+																				<Context
+																					title={sub.id ? `ID: ${sub.id}` : `GroupID: ${sub.GroupID}`}
+																					className="text-start"
+																					kind="white"
+																					size="xs"
+																					items={coreDashboard.generateSubAccountContextItems(sub, true)}
+																				/>
+																			</div>
+																		</div>
 																	</div>
 																{/if}
+															{/each}
+														</div>
+													{/if}
 
-																<span
-																	class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
-																	role="button"
-																	tabindex="0"
-																	on:keyup={(e) => handleKeyUp2(e, wallet)}
-																	on:click={() => (!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false))}
-																>
-																	<span>{!wallet.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
-																</span>
-															</div>
-														{/if}
-													</div>
+													<span
+														class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
+														role="button"
+														tabindex="0"
+														on:keyup={(e) => handleKeyUp2(e, wallet)}
+														on:click={() => (!wallet.showSubAccounts ? (wallet.showSubAccounts = true) : (wallet.showSubAccounts = false))}
+													>
+														<span>{!wallet.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
+													</span>
 												</div>
-												<!-- {/if} -->
-											{/each}
-										</Grid>
+											{/if}
+										</div>
 									</div>
-								{/if}
-							{/if}
-							{#if filterAccounts === eAccountType.IncomeWallet || filterAccounts === eAccountType.InterestWalet}
-								{#if $AccountsManagePageInterface.accounts.apps.length > 0}
-									<div class="mb-1 d-flex jc-between apps_title" class:mb-4={!$AccountsManagePageInterface.states.showApps} class:dn-i={$AccountsManagePageInterface.ui.a_count == 0}>
-										<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'apps')} on:click={() => core.toggleList('apps')}>
-											<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
-												<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsManagePageInterface.states.showApps ? 'r45' : ''}" />
-											</span>
-											<span class="t-6 fs120 lh-1">API Connectors</span>
-											<small class="text-muted">({$AccountsManagePageInterface.ui.a_count})</small>
-										</span>
-									</div>
-									<div class="{$AccountsManagePageInterface.states.showApps ? '' : 'd-none'} apps" class:dn-i={$AccountsManagePageInterface.ui.a_count == 0}>
-										<Grid
-											dynamicHeaders={[
-												{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
-												{ text: 'Name', class: 'flex-1' },
-												{ text: 'API Key', class: 'flex-2 nowrap jc-s' },
-												{ text: '', class: 'action' }
-											]}
-											mobileFlex={false}
-											kind="minimal"
-											flex={true}
-											className="mb-3"
-											componentClass="tlf"
-										>
-											{#each $AccountsManagePageInterface.accounts.apps as app, i}
-												<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.apps[i]}>
-													<div class="g-r flex-wrap ai-c ss c-p account_i">
-														{#if $device.desktop}
-															<div class="g-c maxW5 w5 nowrap me-2">
-																<ToggleSwitch disabledGrayscale={false} checked={app.favorite} on:change={() => core.pinChange(app)} />
-															</div>
-														{/if}
+									<!-- {/if} -->
+								{/each}
+							</Grid>
+						</div>
+					{/if}
+				{/if}
+				{#if filterAccounts === eAccountType.IncomeWallet || filterAccounts === eAccountType.InterestWalet}
+					{#if $AccountsManagePageInterface.accounts.apps.length > 0}
+						<div class="mb-1 d-flex jc-between apps_title" class:mb-4={!$AccountsManagePageInterface.states.showApps} class:dn-i={$AccountsManagePageInterface.ui.a_count == 0}>
+							<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'apps')} on:click={() => core.toggleList('apps')}>
+								<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
+									<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsManagePageInterface.states.showApps ? 'r45' : ''}" />
+								</span>
+								<span class="t-6 fs120 lh-1">API Connectors</span>
+								<small class="text-muted">({$AccountsManagePageInterface.ui.a_count})</small>
+							</span>
+						</div>
+						<div class="{$AccountsManagePageInterface.states.showApps ? '' : 'd-none'} apps" class:dn-i={$AccountsManagePageInterface.ui.a_count == 0}>
+							<Grid
+								dynamicHeaders={[
+									{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
+									{ text: 'Name', class: 'flex-1' },
+									{ text: 'API Key', class: 'flex-2 nowrap jc-s' },
+									{ text: '', class: 'action' }
+								]}
+								mobileFlex={false}
+								kind="minimal"
+								flex={true}
+								className="mb-3"
+								componentClass="tlf"
+							>
+								{#each $AccountsManagePageInterface.accounts.apps as app, i}
+									<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.apps[i]}>
+										<div class="g-r flex-wrap ai-c ss c-p account_i">
+											{#if $device.desktop}
+												<div class="g-c maxW5 w5 nowrap me-2">
+													<ToggleSwitch disabledGrayscale={false} checked={app.favorite} on:change={() => core.pinChange(app)} />
+												</div>
+											{/if}
 
-														<div class="g-c mor3 flex-1">
-															<div class="acc_n d-flex flex-column">
-																<span class="fs80 mfs70 text-muted acc_typename lh-1">
-																	{#if app && app.app && app.app[0]}
-																		{getExChangeType(app)}
-																	{/if}
-																</span>
-																<span class="t-6 fs100 mfs90 lh-sm acc_name">{app.displayName}</span>
-															</div>
-														</div>
-														<div class="g-c mor3 flex-2">
-															<span class="apiKey">
-																{#if app && app.app && app.app[0]}
-																	{app.app[0].apiKey}
-																{/if}
-															</span>
-														</div>
-														<div class="g-c action">
-															<div class="d-flex gap-1 jc-e">
-																<Context title={app.id ? `ID: ${app.id}` : `GroupID: ${app.GroupID}`} items={coreDashboard.generateAccountContextItems(app, true)} />
-															</div>
-														</div>
-													</div>
+											<div class="g-c mor3 flex-1">
+												<div class="acc_n d-flex flex-column">
+													<span class="fs80 mfs70 text-muted acc_typename lh-1">
+														{#if app && app.app && app.app[0]}
+															{getExChangeType(app)}
+														{/if}
+													</span>
+													<span class="t-6 fs100 mfs90 lh-sm acc_name">{app.displayName}</span>
 												</div>
-											{/each}
-										</Grid>
+											</div>
+											<div class="g-c mor3 flex-2">
+												<span class="apiKey">
+													{#if app && app.app && app.app[0]}
+														{app.app[0].apiKey}
+													{/if}
+												</span>
+											</div>
+											<div class="g-c action">
+												<div class="d-flex gap-1 jc-e">
+													<Context title={app.id ? `ID: ${app.id}` : `GroupID: ${app.GroupID}`} items={coreDashboard.generateAccountContextItems(app, true)} />
+												</div>
+											</div>
+										</div>
 									</div>
-								{/if}
-							{/if}
-							{#if filterAccounts === eAccountType.IncomeWallet || filterAccounts === eAccountType.Bank}
-								{#if $AccountsManagePageInterface.accounts.banks.length > 0}
-									<div class="mb-1 d-flex jc-between banks_title" class:mb-4={!$AccountsManagePageInterface.states.showBanks} class:dn-i={$AccountsManagePageInterface.ui.b_count == 0}>
-										<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'banks')} on:click={() => core.toggleList('banks')}>
-											<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
-												<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsManagePageInterface.states.showBanks ? 'r45' : ''}" />
-											</span>
-											<span class="t-6 fs120 lh-1">Bank Connectors</span>
-											<small class="text-muted">({$AccountsManagePageInterface.ui.b_count})</small>
-										</span>
-									</div>
-									<div class="{$AccountsManagePageInterface.states.showBanks ? '' : 'd-none'} banks" class:dn-i={$AccountsManagePageInterface.ui.b_count == 0}>
-										<Grid
-											dynamicHeaders={[
-												// { text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
-												{ text: 'Name', class: 'flex-1' },
-												{ text: 'API Key', class: 'flex-2 nowrap jc-s' },
-												{ text: '', class: 'action' }
-											]}
-											mobileFlex={false}
-											kind="minimal"
-											flex={true}
-											className="mb-3"
-											componentClass="tlf"
-										>
-											{#each $AccountsManagePageInterface.accounts.banks as bank, i}
-												<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.banks[i]}>
-													<div class="g-r flex-wrap ai-c ss">
-														<!-- {#if $device.desktop}
+								{/each}
+							</Grid>
+						</div>
+					{/if}
+				{/if}
+				{#if filterAccounts === eAccountType.IncomeWallet || filterAccounts === eAccountType.Bank}
+					{#if $AccountsManagePageInterface.accounts.banks.length > 0}
+						<div class="mb-1 d-flex jc-between banks_title" class:mb-4={!$AccountsManagePageInterface.states.showBanks} class:dn-i={$AccountsManagePageInterface.ui.b_count == 0}>
+							<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'banks')} on:click={() => core.toggleList('banks')}>
+								<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
+									<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsManagePageInterface.states.showBanks ? 'r45' : ''}" />
+								</span>
+								<span class="t-6 fs120 lh-1">Bank Connectors</span>
+								<small class="text-muted">({$AccountsManagePageInterface.ui.b_count})</small>
+							</span>
+						</div>
+						<div class="{$AccountsManagePageInterface.states.showBanks ? '' : 'd-none'} banks" class:dn-i={$AccountsManagePageInterface.ui.b_count == 0}>
+							<Grid
+								dynamicHeaders={[
+									// { text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
+									{ text: 'Name', class: 'flex-1' },
+									{ text: 'API Key', class: 'flex-2 nowrap jc-s' },
+									{ text: '', class: 'action' }
+								]}
+								mobileFlex={false}
+								kind="minimal"
+								flex={true}
+								className="mb-3"
+								componentClass="tlf"
+							>
+								{#each $AccountsManagePageInterface.accounts.banks as bank, i}
+									<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.banks[i]}>
+										<div class="g-r flex-wrap ai-c ss">
+											<!-- {#if $device.desktop}
 															<div class="g-c maxW5 w5 nowrap me-2">
 																<ToggleSwitch disabledGrayscale={false} checked={bank.favorite} on:change={() => core.pinChange(bank)} />
 															</div>
 														{/if} -->
-														<div class="g-c mor3 flex-1">
-															<div class="acc_n d-flex flex-column">
-																<span class="t-6 fs100 mfs90 lh-sm acc_name">
-																	{bank.name}
-																</span>
-															</div>
-														</div>
-														<div class="g-c mor3 flex-2">
-															<span class="apiKey">
-																{#if bank.app && bank.app[0]}
-																	{bank.app[0].apiKey}
-																{:else}
-																	-
-																{/if}
-															</span>
-														</div>
-														<div class="g-c action">
-															<div class="d-flex gap-1 jc-e">
-																<Context title={bank.id ? `ID: ${bank.id}` : `GroupID: ${bank.GroupID}`} items={coreDashboard.generateAccountContextItems(bank, true)} />
-															</div>
-														</div>
-													</div>
+											<div class="g-c mor3 flex-1">
+												<div class="acc_n d-flex flex-column">
+													<span class="t-6 fs100 mfs90 lh-sm acc_name">
+														{bank.name}
+													</span>
 												</div>
-											{/each}
-										</Grid>
-									</div>
-								{/if}
-							{/if}
-							{#if filterAccounts === eAccountType.IncomeWallet || filterAccounts === eAccountType.Exchange}
-								{#if $AccountsManagePageInterface.accounts.cards.length > 0}
-									<div class="mb-1 d-flex jc-between cards_title" class:mb-4={!$AccountsManagePageInterface.states.showCards} class:dn-i={$AccountsManagePageInterface.ui.c_count == 0}>
-										<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'cards')} on:click={() => core.toggleList('cards')}>
-											<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
-												<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsManagePageInterface.states.showCards ? 'r45' : ''}" />
-											</span>
-											<span class="t-6 fs120 lh-1">Debit Cards</span>
-											<small class="text-muted">({$AccountsManagePageInterface.ui.c_count})</small>
-										</span>
-									</div>
-									<div class="{$AccountsManagePageInterface.states.showCards ? '' : 'd-none'} cards" class:dn-i={$AccountsManagePageInterface.ui.c_count == 0}>
-										<Grid
-											dynamicHeaders={[
-												{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
-												{ text: 'Name', class: 'flex-1' },
-												{ text: 'Number', class: 'flex-2 nowrap jc-s' },
-												{ text: '', class: 'action' }
-											]}
-											mobileFlex={true}
-											mobileColumnsIndex="0,1,2"
-											kind="minimal"
-											flex={true}
-											className="mb-3"
-											componentClass="tlf"
-										>
-											{#each $AccountsManagePageInterface.accounts.cards as cards, i}
-												<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.cards[i]}>
-													<div class="g-r flex-wrap ai-c ss c-p account_i" on:keyup on:click={(e) => handleClick(e, i, 'card')}>
-														{#if $device.desktop}
-															<div class="g-c maxW5 w5 nowrap me-2">
-																<ToggleSwitch disabledGrayscale={false} checked={cards.favorite} on:change={() => core.pinChange(cards)} />
-															</div>
-														{/if}
-														<div class="g-c mor3 flex-1">
-															<div class="acc_n d-flex flex-column">
-																<span class="fs80 mfs70 text-muted acc_typename lh-1">
-																	{cards.app && cards.app[0].bankName}
-																</span>
-																<span class="t-6 fs100 mfs90 lh-sm acc_name">{cards.name}</span>
-															</div>
-														</div>
-														<div class="g-c mor3 flex-2">
-															{cards.app && cards.app[0].bankID}
-														</div>
-														<div class="g-c action">
-															<div class="d-flex gap-1 jc-e">
-																<Context title={cards.id ? `ID: ${cards.id}` : `GroupID: ${cards.GroupID}`} items={coreDashboard.generateAccountContextItems(cards, true)} />
-															</div>
-														</div>
-													</div>
+											</div>
+											<div class="g-c mor3 flex-2">
+												<span class="apiKey">
+													{#if bank.app && bank.app[0]}
+														{bank.app[0].apiKey}
+													{:else}
+														-
+													{/if}
+												</span>
+											</div>
+											<div class="g-c action">
+												<div class="d-flex gap-1 jc-e">
+													<Context title={bank.id ? `ID: ${bank.id}` : `GroupID: ${bank.GroupID}`} items={coreDashboard.generateAccountContextItems(bank, true)} />
 												</div>
-											{/each}
-										</Grid>
+											</div>
+										</div>
 									</div>
-								{/if}
-							{/if}
-							{#if $AccountsManagePageInterface.states.showEmpty || emptyResults}
-								<div class="mb-4 dt w100 grid_regular">
-									<div id="MainContent_noDebitMsg" class="missingDataMessage mis_payee">
-										<img src="{assets}/content/images/modules/missingWallet@2x.png" width="72" alt="Missing Payees" />
-										<span class="messageTitle">Add Your First Account.</span>
-										<span class="messageText">Please add an account by clicking on the "Add Account" button.</span>
-										<Button
-											icon="add-plus"
-											text="Add Account"
-											className="round btn-lg AlignCenter"
-											onClick={() => {
-												core.showWizard();
-											}}
-										/>
+								{/each}
+							</Grid>
+						</div>
+					{/if}
+				{/if}
+				{#if filterAccounts === eAccountType.IncomeWallet || filterAccounts === eAccountType.Exchange}
+					{#if $AccountsManagePageInterface.accounts.cards.length > 0}
+						<div class="mb-1 d-flex jc-between cards_title" class:mb-4={!$AccountsManagePageInterface.states.showCards} class:dn-i={$AccountsManagePageInterface.ui.c_count == 0}>
+							<span class="d-flex flex-row c-p ai-c gap-2" role="button" tabindex="0" on:keyup={(e) => handleKeyUp(e, core.toggleList, 'cards')} on:click={() => core.toggleList('cards')}>
+								<span class="bg-default p-1 br-100 lh-1 d-flex ai-c jc-c" style="width:26px; height:26px;">
+									<SvgIcon icon="add-plus" size={14} className="transform-animate {$AccountsManagePageInterface.states.showCards ? 'r45' : ''}" />
+								</span>
+								<span class="t-6 fs120 lh-1">Debit Cards</span>
+								<small class="text-muted">({$AccountsManagePageInterface.ui.c_count})</small>
+							</span>
+						</div>
+						<div class="{$AccountsManagePageInterface.states.showCards ? '' : 'd-none'} cards" class:dn-i={$AccountsManagePageInterface.ui.c_count == 0}>
+							<Grid
+								dynamicHeaders={[
+									{ text: 'Pinned', class: 'maxW5 w5 nowrap p0 mx-2' },
+									{ text: 'Name', class: 'flex-1' },
+									{ text: 'Number', class: 'flex-2 nowrap jc-s' },
+									{ text: '', class: 'action' }
+								]}
+								mobileFlex={true}
+								mobileColumnsIndex="0,1,2"
+								kind="minimal"
+								flex={true}
+								className="mb-3"
+								componentClass="tlf"
+							>
+								{#each $AccountsManagePageInterface.accounts.cards as cards, i}
+									<div class="account_wrp" bind:this={$AccountsManagePageInterface.ui.ref.cards[i]}>
+										<div class="g-r flex-wrap ai-c ss c-p account_i" on:keyup on:click={(e) => handleClick(e, i, 'card')}>
+											{#if $device.desktop}
+												<div class="g-c maxW5 w5 nowrap me-2">
+													<ToggleSwitch disabledGrayscale={false} checked={cards.favorite} on:change={() => core.pinChange(cards)} />
+												</div>
+											{/if}
+											<div class="g-c mor3 flex-1">
+												<div class="acc_n d-flex flex-column">
+													<span class="fs80 mfs70 text-muted acc_typename lh-1">
+														{cards.app && cards.app[0].bankName}
+													</span>
+													<span class="t-6 fs100 mfs90 lh-sm acc_name">{cards.name}</span>
+												</div>
+											</div>
+											<div class="g-c mor3 flex-2">
+												{cards.app && cards.app[0].bankID}
+											</div>
+											<div class="g-c action">
+												<div class="d-flex gap-1 jc-e">
+													<Context title={cards.id ? `ID: ${cards.id}` : `GroupID: ${cards.GroupID}`} items={coreDashboard.generateAccountContextItems(cards, true)} />
+												</div>
+											</div>
+										</div>
 									</div>
-								</div>
-							{/if}
+								{/each}
+							</Grid>
+						</div>
+					{/if}
+				{/if}
+				{#if $AccountsManagePageInterface.states.showEmpty || emptyResults}
+					<div class="mb-4 dt w100 grid_regular">
+						<div id="MainContent_noDebitMsg" class="missingDataMessage mis_payee">
+							<img src="{assets}/content/images/modules/missingWallet@2x.png" width="72" alt="Missing Payees" />
+							<span class="messageTitle">Add Your First Account.</span>
+							<span class="messageText">Please add an account by clicking on the "Add Account" button.</span>
+							<Button
+								icon="add-plus"
+								text="Add Account"
+								className="round btn-lg AlignCenter"
+								onClick={() => {
+									core.showWizard();
+								}}
+							/>
 						</div>
 					</div>
-				</div>
+				{/if}
 			</div>
 		</div>
 	{:else}
-		<div class="container">
-			<ActivityLoader />
-		</div>
+		<ActivityLoader />
 	{/if}
 {:else}
 	<span class="h6 text-center w100 db">Advanced Wallets Mode is currently only available on desktop version of the app.</span>

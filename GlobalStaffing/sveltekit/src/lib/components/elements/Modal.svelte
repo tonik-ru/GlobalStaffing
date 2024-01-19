@@ -603,9 +603,9 @@
 					>
 						<!-- OB TITLE AND ICON -->
 						{#if mobileNavBar && !$device.desktop}
-							<div class="mobileNavBar bg-blur d-flex flex-row ai-c jc-between gap-1 p-s z10 top-0 w100">
+							<div class="mobileNavBar bg-blur d-flex flex-row ai-c jc-c ai-c p-r gap-1 p-s z10 top-0 w100">
 								{#if mobileBarClose || mobileBarBack}
-									<div class="m_n_b_bb d-flex ai-c jc-c" on:keyup on:click={handleMobileBarBackClose}>
+									<div class="m_n_b_bb d-flex ai-c jc-c p-a" on:keyup on:click={handleMobileBarBackClose}>
 										{#if mobileBarBack}
 											<SvgIcon icon="arrow-full-left" size={16} className="bba-primary" />
 										{:else if mobileBarClose}
@@ -633,7 +633,11 @@
 									{/if}
 								</div>
 
-								<div class="m_n_b_rb d-flex ai-c jc-c" />
+								<div class="m_n_b_rb d-flex ai-c jc-c p-a">
+									{#if !$device.desktop && mobileBarTitle && $page.data.action && $page.data.action?.text && kind === 'page'}
+										<Button size="sm" kind="link" className="pe-4 ps-4" text={$page.data.action?.text} onClick={$page.data.action?.callback} />
+									{/if}
+								</div>
 							</div>
 						{/if}
 						<!-- {#if !fullSize} -->
@@ -962,10 +966,16 @@
 			min-height: 3rem;
 			max-height: 3rem;
 		}
+		.m_n_b_bb {
+			width: 3rem;
+			left: 0;
+		}
 		.m_n_b_bb,
 		.m_n_b_rb {
-			width: 3rem;
 			height: 3rem;
+		}
+		.m_n_b_rb {
+			right: 0;
 		}
 
 		.OBContent {

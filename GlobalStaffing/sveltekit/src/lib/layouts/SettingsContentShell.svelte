@@ -22,7 +22,13 @@
 			</span>
 		{/if}
 		{#if action !== undefined && action?.callback !== undefined}
-			<Button size="md" kind="primary" className="btn-w1" text={action?.text} onClick={action?.callback} />
+			{#if $device.desktop}
+				<Button size="md" kind="primary" className="btn-w1 " text={action?.text} onClick={action?.callback} />
+				<!-- {:else}
+				<div class="d-flex w100 px-4 mt-4">
+					<Button size="lg" kind="primary wire" className="w100" text={action?.text} onClick={action?.callback} />
+				</div> -->
+			{/if}
 		{/if}
 	</div>
 	{#key tabs.length}
