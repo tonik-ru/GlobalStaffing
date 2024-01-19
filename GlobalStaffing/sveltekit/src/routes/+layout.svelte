@@ -22,6 +22,9 @@
 	import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
 
+	import type { LayoutData } from './$types';
+	export let data: LayoutData;
+
 	const storage = new Storage();
 	let modalOpen = false,
 		appStarted = false,

@@ -2,6 +2,11 @@ import type { LayoutLoad } from './$types';
 
 export const load = (async () => {
 	return {
-		mobileView: 'modal'
+		mobileView: 'modal',
+		title: 'Personal',
+		tabs: [
+			{ name: 'User', route: '/settings/personal/user', routeName: 'user', title: 'User Information' },
+			{ name: 'Appearance', route: '/settings/personal/appearance', routeName: 'appearance', title: 'Appearance' }
+		]
 	};
 }) satisfies LayoutLoad;

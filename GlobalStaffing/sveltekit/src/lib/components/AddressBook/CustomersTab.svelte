@@ -13,7 +13,6 @@
 	let isMounted = false;
 	onMount(async () => {
 		await load_Customer();
-		console.log($AddressBookInterface.customers);
 		isMounted = true;
 	});
 
@@ -21,12 +20,8 @@
 		await core.destroyCustomers();
 	});
 
-	let activeComponent = 'Customers';
-	let modalOpen = false;
 	let modalDialogOpen = false;
 	let passData: iCustomer;
-	let isClone = false;
-	let title = 'New Customer';
 
 	const load_Customer = async () => {
 		isMounted = false;
@@ -44,31 +39,6 @@
 		}
 	};
 
-	const addRecipients = (e?: iCustomer) => {
-		if (!e) {
-			title = 'New Customer';
-			let passData = {} as iCustomer;
-			passData.addressID = -1;
-		} else {
-			title = 'Edit Customer';
-			core.editCustomer(e);
-			passData = e;
-		}
-
-		modalOpen = true;
-		isClone = false;
-	};
-
-	const clone = (e: iCustomer) => {
-		e.id = -1;
-		e.isClone = true;
-		e.status = 2;
-		core.editCustomer(e);
-		passData = e;
-		title = 'New Customer';
-		modalOpen = true;
-	};
-
 	const deactive = async (e: iCustomer) => {
 		e.status = 1;
 		e.active = false;
@@ -82,13 +52,6 @@
 		await core.saveProfile();
 	};
 
-	const handleClose = async () => {
-		// await core.loadCustomers();
-		let passData = {} as iCustomer;
-		passData.addressID = -1;
-		modalOpen = false;
-		isClone = false;
-	};
 	const showDialog = async (e: iCustomer) => {
 		e.status = 4;
 		modalDialogOpen = true;
@@ -102,88 +65,66 @@
 	const handleMouseEnter = (event: UI.mouseEventH) => rowActions(event, true);
 
 	const handleMouseLeave = (event: UI.mouseEventH) => rowActions(event, false);
-
-	// const isRecipientiCustomer = (customer: iCustomer): customer is iCustomer => {
-	// 	debugger;
-	// 	return 'recipient' in customer;
-	// };
 </script>
 
 {#if isMounted}
 	{#if $AddressBookInterface.states.isLoad && $AddressBookInterface.customers.length}
-		<div class="container page_main">
-			<div class="bg-white shadow-ticket msn">
-				<div class="dt w100">
-					<div class="row p-4">
-						<div class="d-flex jc-between ai-c mb-3">
-							<div>
-								<h4 class="">Customers</h4>
-							</div>
-							<div>
-								<Button text="Add New" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => addRecipients()} />
-							</div>
+		<Grid search sortable mobileFlex={false} mobileColumnsIndex="0,6" componentClass="tlf fs90" className="mb-0">
+			<div class="g-h">
+				<div class="g-c w30">Name</div>
+				<div class="g-c">Recipient</div>
+				<div class="g-c">Description</div>
+				<div class="g-c">Activity</div>
+				<div class="g-c action" />
+			</div>
+
+			{#each $AddressBookInterface.customers as customer}
+				<div class="g-r ai-c flex-wrap {customer.active ? '' : 'deactive'}" on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave}>
+					<div class="g-c mor3 flex-1 short">
+						{customer.name}
+					</div>
+					<div class="g-c mor3 flex-1 text-start">
+						<!-- data-tip={$device.desktop ? 'test' : undefined} -->
+						{#if customer.recipient}
+							<span class="recipientTooltip px-2 py-1 br-100 b-1" data-tip={customer.recipient.name + '\n' + customer.recipient.address1 + ' ' + customer.recipient.city}> Recipient </span>
+						{/if}
+					</div>
+					<div class="g-c mor3 flex-1">
+						{customer.description}
+					</div>
+					<div class="g-c mor3 flex-1">
+						{#if customer.lastAmount}
+							${customer.lastAmount}
+							<br />
+							{Dates.DateText(customer.lastTransaction)}
+						{/if}
+					</div>
+					<div class="g-c action">
+						<div class="d-flex gap-1 jc-e">
+							{#if !customer.locked}
+								<Device type="desktop">
+									<div class="d-flex gap-1 opacity0 ai-c">
+										<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit" onClick={() => core.newCustomer(customer)} />
+										<Button icon="clipboard" size="sm" kind="default" data-tip="Clone" onClick={() => core.newCustomer(customer, true)} />
+									</div>
+								</Device>
+								<Context
+									items={[
+										{ text: 'Edit', onClick: () => core.newCustomer(customer) },
+										{ text: 'Clone', onClick: () => core.newCustomer(customer, true) },
+										customer.active ? { text: 'Deactive', onClick: () => deactive(customer) } : { text: 'Activate', onClick: () => active(customer) },
+										{ text: 'Delete', onClick: () => showDialog(customer), class: 'text-danger' },
+										customer.incomingWallet ? { text: 'View Blockchain', onClick: () => viewBlockchain(customer) } : null
+									]}
+								/>
+							{/if}
 						</div>
 					</div>
-
-					<Grid search sortable mobileFlex={false} mobileColumnsIndex="0,6" componentClass="tlf fs90" className="mb-0">
-						<div class="g-h">
-							<div class="g-c w30">Name</div>
-							<div class="g-c">Recipient</div>
-							<div class="g-c">Description</div>
-							<div class="g-c">Activity</div>
-							<div class="g-c action" />
-						</div>
-
-						{#each $AddressBookInterface.customers as customer}
-							<div class="g-r ai-c flex-wrap {customer.active ? '' : 'deactive'}" on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave}>
-								<div class="g-c mor3 flex-1 short">
-									{customer.name}
-								</div>
-								<div class="g-c mor3 flex-1 text-start">
-									<!-- data-tip={$device.desktop ? 'test' : undefined} -->
-									{#if customer.recipient}
-										<span class="recipientTooltip px-2 py-1 br-100 b-1" data-tip={customer.recipient.name + '\n' + customer.recipient.address1 + ' ' + customer.recipient.city}> Recipient </span>
-									{/if}
-								</div>
-								<div class="g-c mor3 flex-1">
-									{customer.description}
-								</div>
-								<div class="g-c mor3 flex-1">
-									{#if customer.lastAmount}
-										${customer.lastAmount}
-										<br />
-										{Dates.DateText(customer.lastTransaction)}
-									{/if}
-								</div>
-								<div class="g-c action">
-									<div class="d-flex gap-1 jc-e">
-										{#if !customer.locked}
-											<Device type="desktop">
-												<div class="d-flex gap-1 opacity0 ai-c">
-													<Button icon="pencil-square-o" size="sm" kind="default" data-tip="Edit" onClick={() => addRecipients(customer)} />
-													<Button icon="clipboard" size="sm" kind="default" data-tip="Clone" onClick={() => clone(customer)} />
-												</div>
-											</Device>
-											<Context
-												items={[
-													{ text: 'Edit', onClick: () => addRecipients(customer) },
-													{ text: 'Clone', onClick: () => clone(customer) },
-													customer.active ? { text: 'Deactive', onClick: () => deactive(customer) } : { text: 'Activate', onClick: () => active(customer) },
-													{ text: 'Delete', onClick: () => showDialog(customer), class: 'text-danger' },
-													customer.incomingWallet ? { text: 'View Blockchain', onClick: () => viewBlockchain(customer) } : null
-												]}
-											/>
-										{/if}
-									</div>
-								</div>
-							</div>
-						{/each}
-					</Grid>
 				</div>
-			</div>
-		</div>
+			{/each}
+		</Grid>
 	{:else if $AddressBookInterface.states.isLoad && $AddressBookInterface.states.missingData}
-		<MissingData title="No Customers" text="Add your first customer." buttonText="Add Customers" onClick={() => addRecipients()} />
+		<MissingData title="No Customers" text="Add your first customer." buttonText="Add Customers" onClick={() => core.newCustomer()} />
 	{:else}
 		<div class="container page_main mb-5">
 			<ActivityLoader />
@@ -193,8 +134,14 @@
 	<ActivityLoader />
 {/if}
 
-{#if modalOpen}
-	<EditCustomer open={true} {title} data={passData} on:close={() => handleClose()} on:save={load_Customer} />
+{#if $AddressBookInterface.newCustomer.modalOpen}
+	<EditCustomer
+		bind:open={$AddressBookInterface.newCustomer.modalOpen}
+		bind:title={$AddressBookInterface.newCustomer.title}
+		data={$AddressBookInterface.newCustomer.customerData}
+		on:close={() => core.clearNewCustomerData()}
+		on:save={load_Customer}
+	/>
 {/if}
 
 {#if modalDialogOpen}
@@ -211,7 +158,7 @@
 		on:submit={() => {
 			if (typeof passData !== 'number' && passData) core.removeCustomer(passData);
 		}}
-		on:close={() => handleClose()}
+		on:close={() => core.clearNewCustomerData()}
 	/>
 {/if}
 

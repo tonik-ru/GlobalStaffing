@@ -20,9 +20,7 @@ import { permissions } from '$lib/services/utilities/permissions';
 import { isProduction } from '$lib/services/utilities/general';
 import Storage from '$lib/services/utilities/storage';
 import { version } from '$app/environment';
-import { getAllParams, gotoAdvanced } from '$lib/services/utilities/urls';
-import { page } from '$app/stores';
-// import * as Sentry from '@sentry/svelte';
+import { getAllParams } from '$lib/services/utilities/urls';
 
 export const ssr = false;
 export const prerender = false;
@@ -40,54 +38,7 @@ let _permissions = get(permissions);
 
 const redirects = () => {
 	const locationHost = location.host;
-	// PREVENT API. DOMAINS
-	//if (locationHost.startsWith('api.')) {
-	//	gotoAdvanced('/404');
-	//}
-
-	// REDIRECT TO WWW. IF NOT ALREADY
-	//const dots = locationHost.split('.');
-	//if (dots.length < 3 && dots[0] !== 'www') {
-	//	const newURL = 'https://www.' + location.host + location.pathname;
-	//	window.location.href = newURL;
-	//}
 };
-
-// const initSentry = () => {
-// 	const hostname = window.location.hostname;
-// 	const _domains = get(domains);
-// 	if (isProduction && hostname != 'localhost' && hostname.indexOf('globaltest') < 0 && Sentry) {
-// 		const _accountInformation = get(accountInformation);
-// 		const _themeID = get(themeID);
-// 		const matchedTheme = _domains.find((i) => i.id === _themeID) ?? { id: 2, name: '', domain: '', api: '' };
-// 		const _themeName = matchedTheme.name ?? '';
-// 		const _themeDomain = matchedTheme.domain ?? '';
-
-// 		Sentry.init({
-// 			dsn: 'https://ac5afaa9a46747ba85ccff6011dba6f0@sentry.wphcube.com/18',
-// 			release: process.env.npm_package_version,
-// 			integrations: [
-// 				new Sentry.BrowserTracing({
-// 					// Set `tracePropagationTargets` to control for which URLs distributed tracing should be enabled
-// 					tracePropagationTargets: [/^https:\/\/api\/Site/]
-// 				}),
-// 				new Sentry.Replay()
-// 			],
-// 			tracesSampleRate: 1.0,
-// 			replaysSessionSampleRate: 0.1,
-// 			replaysOnErrorSampleRate: 1.0
-// 		});
-
-// 		if (_accountInformation && _accountInformation.uid) {
-// 			Sentry.setTag('theme', _themeName);
-// 			Sentry.setTag('domain', _themeDomain);
-// 			Sentry.setTag('uid', _accountInformation.uid);
-// 			Sentry.setTag('uname', _accountInformation.firstName);
-// 			Sentry.setTag('cid', _accountInformation.cid);
-// 			Sentry.setTag('cname', _accountInformation.customerName);
-// 		}
-// 	}
-// };
 
 type mobileView = 'page' | 'modal';
 
@@ -118,12 +69,11 @@ export const load = async ({ params }) => {
 
 	await updateRouteParams(location.search);
 
-	// initSentry();
 	return {
 		wide: false,
 		title: '',
-		headingAbsolutePosition: false,
 		mobileView: 'page' as mobileView,
-		slug: ''
+		slug: '',
+		tabs: [] as UI.tabs[]
 	};
-}; // satisfies LayoutLoad; // yangqs
+};

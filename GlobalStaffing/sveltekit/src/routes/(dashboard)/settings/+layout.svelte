@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/stores';
 	import { Tabs, Button } from '$lib/services/elements';
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
@@ -13,6 +14,8 @@
 
 	import type { LayoutData } from './$types';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import SettingsContentShell from '$lib/layouts/SettingsContentShell.svelte';
+
 	export let data: LayoutData;
 
 	let activeComponent: any;
@@ -61,6 +64,7 @@
 			<div class={$device.desktop ? 'col-3' : 'col-12'}>
 				<Tabs
 					side
+					minimal
 					preselect={$device.desktop}
 					mobileKind="pages"
 					tabs={[
@@ -195,7 +199,9 @@
 			</div>
 			{#if $device.desktop}
 				<div class="col-9">
-					<slot />
+					<SettingsContentShell bind:title={$page.data.title} tabs={$page.data.tabs} action={$page.data.action}>
+						<slot />
+					</SettingsContentShell>
 				</div>
 			{/if}
 		</div>

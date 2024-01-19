@@ -5,7 +5,7 @@
 <div class="bg-white shadow-ticket">
 	<div class="p-4" style="width: 200px;"><Lineloader width="130" height="24" contentR={4} /></div>
 
-	<TabsLoader />
+	<!-- <TabsLoader /> -->
 
 	<div class="p-4" style="width: 170px;"><Lineloader width="130" height="20" contentR={4} /></div>
 

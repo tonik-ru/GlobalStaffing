@@ -73,7 +73,12 @@
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\credits\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\newcustomer\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\accounts\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\billing\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\customers\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\gas\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\gas\details\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\notifications\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\personal\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\quickbooks\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\users\+page.ts" />
@@ -88,8 +93,10 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\invoices\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\reports\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\request\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\recipients\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\security\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\transferrules\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\users\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\uitest\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\farewell\+page.ts" />
@@ -277,6 +284,7 @@
     <Folder Include="src\routes\%28dashboard%29\settings\accounts\" />
     <Folder Include="src\routes\%28dashboard%29\settings\customers\" />
     <Folder Include="src\routes\%28dashboard%29\settings\gas\" />
+    <Folder Include="src\routes\%28dashboard%29\settings\gas\details\" />
     <Folder Include="src\routes\%28dashboard%29\settings\gateway\" />
     <Folder Include="src\routes\%28dashboard%29\settings\notifications\" />
     <Folder Include="src\routes\%28dashboard%29\settings\personal\" />
@@ -1667,6 +1675,7 @@
     <Content Include="src\lib\components\Reports\Reports.svelte" />
     <Content Include="src\lib\components\Settings\AddressBook.svelte" />
     <Content Include="src\lib\components\Settings\Billing.svelte" />
+    <Content Include="src\lib\components\Settings\BillingDetails.svelte" />
     <Content Include="src\lib\components\Settings\CustomerInfo.svelte" />
     <Content Include="src\lib\components\Settings\CustomerInfo\CustomerSettings.svelte" />
     <Content Include="src\lib\components\Settings\CustomerInfo\FeeSettings.svelte" />
@@ -1715,6 +1724,7 @@
     <Content Include="src\lib\css\webapp_low.css" />
     <Content Include="src\lib\layouts\ContentFrame.svelte" />
     <Content Include="src\lib\layouts\ContentFrameBorderless.svelte" />
+    <Content Include="src\lib\layouts\SettingsContentShell.svelte" />
     <Content Include="src\lib\services\misc\window-stores\appearance\index.js" />
     <Content Include="src\lib\services\misc\window-stores\appearance\_prefers-color-scheme.js" />
     <Content Include="src\lib\services\misc\window-stores\document\index.js" />
@@ -1755,7 +1765,9 @@
     <Content Include="src\routes\%28dashboard%29\settings\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\accounts\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\customers\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\settings\gas\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\gas\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\settings\gas\details\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\gateway\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\notifications\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\personal\+layout.svelte" />

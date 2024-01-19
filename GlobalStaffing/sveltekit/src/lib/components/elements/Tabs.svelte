@@ -447,9 +447,12 @@
 
 	:global(.bbTabs:not(.nav) .bbTab) {
 		color: var(--text-color);
-		padding: 15px 20px;
 		text-decoration: none !important;
 		font-weight: 600;
+	}
+
+	:global(.bbTabs:not(.nav):not(.minimal) .bbTab) {
+		text-decoration: none !important;
 	}
 
 	:global(.bbTabs.full .bbTab) {
@@ -472,7 +475,7 @@
 		color: var(--text-color);
 	}
 
-	:global(.bbTabs:not(.side):not(.nav) .bbTab:after, .bbTabs.sub:not(.nav) .bbTab:after) {
+	:global(.bbTabs:not(.side):not(.nav):not(.minimal) .bbTab:after, .bbTabs.sub:not(.nav):not(.minimal) .bbTab:after) {
 		content: '';
 		width: 100%;
 		height: 1px;
@@ -506,7 +509,7 @@
 		:global(.bbTabs:not(.nav) .bbTab:hover, .bbTabs:not(.side) .bbTab:hover, .bbTabs.sub .bbTab:hover) {
 			color: var(--text-color);
 		}
-		.bbTabs:not(.full):not(.side):not(.nav):after {
+		.bbTabs:not(.full):not(.side):not(.nav):not(.minimal):after {
 			content: '';
 			width: 100%;
 			height: 1px;
@@ -517,13 +520,13 @@
 			display: block;
 			position: absolute;
 		}
-		:global(.bbTabs:not(.side) .bbTab) {
+		:global(.bbTabs:not(.side):not(.minimal) .bbTab) {
 			padding: 20px 28px;
 			text-align: center;
 			border: none !important;
 			position: relative;
 		}
-		:global(.bbTabs:not(.side) .bbTab:hover:after, .bbTabs.sub .bbTab:hover:after) {
+		:global(.bbTabs:not(.side):not(.minimal) .bbTab:hover:after, .bbTabs.sub .bbTab:hover:after) {
 			height: 3px;
 			background: var(--bba-primary);
 			bottom: -1px;
@@ -561,6 +564,14 @@
 			padding: 8px 8px;
 		}
 		:global(.bbTabs.side.minimal .bbTab) {
+		}
+
+		/* MINIMAL NOT SIDE */
+		:global(.bbTabs:not(.side).minimal) {
+			display: flex;
+			gap: 15px;
+		}
+		:global(.bbTabs:not(.side).minimal .bbTab) {
 		}
 	}
 

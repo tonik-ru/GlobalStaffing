@@ -36,13 +36,18 @@
 </div>
 
 <style>
-	.bbTab.side.minimal {
-		color: var(--text-muted-dark) !important;
-	}
-	.bbTab.side.minimal.active {
-		background: var(--bg-primary);
-		color: var(--bg-primary-text) !important;
-		border-radius: var(--border-radius);
-		box-shadow: var(--shadow-ss);
+	/* ==========================================================================
+   DESKTOP ONLY
+   ========================================================================== */
+	@media (min-width: 992px) {
+		.bbTab.side.minimal {
+			color: var(--text-muted-dark) !important;
+		}
+		.bbTab.side.minimal.active {
+			background: var(--bg-primary);
+			color: var(--bg-primary-text) !important;
+			border-radius: var(--border-radius);
+			box-shadow: var(--shadow-ss);
+		}
 	}
 </style>

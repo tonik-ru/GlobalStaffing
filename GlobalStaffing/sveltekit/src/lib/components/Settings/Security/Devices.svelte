@@ -37,48 +37,46 @@
 	};
 </script>
 
-<div class="bg-white">
-	<h5 class="mt-5 mb-2">{_.GetLabel('Devices')}</h5>
-	<p>Review devices where you have signed in.</p>
+<h5 class="mb-2">{_.GetLabel('Devices')}</h5>
+<p>Review devices where you have signed in.</p>
 
-	<div class="row g-4">
-		{#if $SettingsInterface.data.devices}
-			{#each $SettingsInterface.data.devices.sort(compare).reverse() as deviceInfo}
-				<div class="bg-white shadow-ticket msn col-12 col-md-6">
-					<div class="d-flex jc-between p-4 pb-2">
-						<div>
-							<SvgIcon className="md" icon="app/devices/{deviceInfo.deviceIcon}" />
-							<span class="ms-2">{deviceInfo.deviceName}</span>
-						</div>
-						<Context
-							size="xs"
-							kind="white"
-							items={[
-								{ text: 'Rename', onClick: () => handleRename(deviceInfo) },
-								{ text: 'Invalidate', onClick: () => coerSettings.invalidateDevice(deviceInfo) }
-							]}
-						/>
+<div class="row g-4">
+	{#if $SettingsInterface.data.devices}
+		{#each $SettingsInterface.data.devices.sort(compare).reverse() as deviceInfo}
+			<div class="bg-white shadow-ticket msn col-12 col-md-6">
+				<div class="d-flex jc-between p-4 pb-2">
+					<div>
+						<SvgIcon className="md" icon="app/devices/{deviceInfo.deviceIcon}" />
+						<span class="ms-2">{deviceInfo.deviceName}</span>
 					</div>
-					<div class="row px-4">
-						<div class="col-6">
-							<p class="mb-0 fs11">Recent Sign in</p>
-							<p class="mb-2">{deviceInfo.lastLogin}</p>
-							<p class="mb-0 fs11">Browser</p>
-							<p class="mb-2">{deviceInfo.browser}</p>
-							<p class="mb-0 fs11">Location</p>
-							<p class="mb-2">{deviceInfo.location}</p>
-						</div>
-						<div class="col-6">
-							<p class="mb-0 fs11">First Sign in</p>
-							<p class="mb-2">{FormatString.Date(deviceInfo.createDate)}</p>
-							<p class="mb-0 fs11">IP Address</p>
-							<p class="mb-2">{deviceInfo.ipAddress}</p>
-						</div>
+					<Context
+						size="xs"
+						kind="white"
+						items={[
+							{ text: 'Rename', onClick: () => handleRename(deviceInfo) },
+							{ text: 'Invalidate', onClick: () => coerSettings.invalidateDevice(deviceInfo) }
+						]}
+					/>
+				</div>
+				<div class="row px-4">
+					<div class="col-6">
+						<p class="mb-0 fs11">Recent Sign in</p>
+						<p class="mb-2">{deviceInfo.lastLogin}</p>
+						<p class="mb-0 fs11">Browser</p>
+						<p class="mb-2">{deviceInfo.browser}</p>
+						<p class="mb-0 fs11">Location</p>
+						<p class="mb-2">{deviceInfo.location}</p>
+					</div>
+					<div class="col-6">
+						<p class="mb-0 fs11">First Sign in</p>
+						<p class="mb-2">{FormatString.Date(deviceInfo.createDate)}</p>
+						<p class="mb-0 fs11">IP Address</p>
+						<p class="mb-2">{deviceInfo.ipAddress}</p>
 					</div>
 				</div>
-			{/each}
-		{/if}
-	</div>
+			</div>
+		{/each}
+	{/if}
 </div>
 
 {#if openModal && deviceData}

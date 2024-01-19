@@ -216,8 +216,8 @@
 			<Button text="Download" size="lg" className="btn-glow btn-w2" onClick={() => (exportAssetsModal = true)} />
 		{/if}
 		{#if $permissions.NFTEdit}
-			<label id="" for="w_csvFile">
-				<span class="btn btn-lg btn-primary btn-glow btn-w2">Upload CSV</span>
+			<label id="w_csvFilelbl" for="w_csvFile">
+				<!-- <span class="btn btn-lg btn-primary btn-glow btn-w2">Upload CSV</span> -->
 				<input
 					id="w_csvFile"
 					type="file"

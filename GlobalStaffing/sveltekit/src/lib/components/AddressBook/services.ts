@@ -1,6 +1,5 @@
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
-import clone from 'just-clone';
 import { UpdateStore, storeUpdate } from '$lib/services/utilities/stores';
 import { ModalCreate } from '../modals/modalHandler';
 import { eDestinationTypes } from '$lib/services/misc/types';
@@ -49,8 +48,8 @@ export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeco
 	return r;
 };
 
-const AddressBookMethods: iAddressBookMethods = {
-	states: {
+class AddressBookMethods {
+	states = {
 		editRecipeint: false,
 		missingData: true,
 		isLoad: false,
@@ -58,8 +57,8 @@ const AddressBookMethods: iAddressBookMethods = {
 		isNew: false,
 		qboExists: false,
 		editProfile: false
-	},
-	objects: {
+	};
+	objects = {
 		income: {
 			addressID: 0,
 			name: '',
@@ -75,16 +74,28 @@ const AddressBookMethods: iAddressBookMethods = {
 			active: true
 		},
 		addressCategories: [] as iLookupItem[]
-	},
-	modal: {
+	};
+	modal = {
 		type: undefined,
 		title: 'Add Recipient',
 		modalData: undefined
-	},
-	customers: {} as iCustomer[],
-	recipients: {} as iAddress[]
-};
-export const AddressBookInterface = writable(clone(AddressBookMethods));
+	};
+	customers = {} as iCustomer[];
+	recipients = {} as iAddress[];
+	newRecipient = {
+		id: -1,
+		modalOpen: false,
+		isClone: false
+	};
+	newCustomer = {
+		customerData: {} as iCustomer,
+		title: '',
+		isClone: false,
+		modalOpen: false
+	};
+}
+
+export const AddressBookInterface = writable(new AddressBookMethods());
 
 export class Customers {
 	loadCustomers = async () => {
@@ -121,7 +132,6 @@ export class Customers {
 	};
 
 	saveProfile = async () => {
-		alert(1);
 		const _AddressBookInterface = get(AddressBookInterface);
 		const data = _AddressBookInterface.objects.income;
 		console.log(data);
@@ -143,7 +153,7 @@ export class Customers {
 	};
 
 	clearStore = async () => {
-		const _AddressBookMethods = clone(AddressBookMethods);
+		const _AddressBookMethods = new AddressBookMethods();
 		updateStore.store = AddressBookInterface;
 		updateStore.object = 'objects';
 		updateStore.key = 'income';
@@ -201,6 +211,35 @@ export class Customers {
 		updateStore.key = 'isLoad';
 		updateStore.value = false;
 		updateStore.update();
+	};
+
+	newCustomer = async (data?: iCustomer, isClone?: boolean) => {
+		const $AddressBookInterface = get(AddressBookInterface);
+		if (!data) {
+			$AddressBookInterface.newCustomer.customerData = {} as iCustomer;
+			$AddressBookInterface.newCustomer.customerData.addressID = -1;
+			$AddressBookInterface.newCustomer.title = 'New Customer';
+			$AddressBookInterface.newCustomer.isClone = false;
+		} else if (data && !isClone) {
+			$AddressBookInterface.newCustomer.title = 'Edit Customer';
+			this.editCustomer(data);
+			$AddressBookInterface.newCustomer.customerData = data;
+		} else {
+			$AddressBookInterface.newCustomer.title = 'New Customer';
+			$AddressBookInterface.newCustomer.customerData = data;
+			$AddressBookInterface.newCustomer.isClone = true;
+			$AddressBookInterface.newCustomer.customerData.id = -1;
+			$AddressBookInterface.newCustomer.customerData.isClone = true;
+			$AddressBookInterface.newCustomer.customerData.status = 2;
+		}
+
+		$AddressBookInterface.newCustomer.modalOpen = true;
+
+		storeUpdate(AddressBookInterface, $AddressBookInterface);
+	};
+
+	clearNewCustomerData = async () => {
+		storeUpdate(AddressBookInterface, { newCustomer: new AddressBookMethods().newCustomer });
 	};
 }
 
@@ -448,5 +487,13 @@ export class AddressBook {
 
 	saveProfile = async (profile: iProfileViewFull) => {
 		await profileSave({ profile: profile, editProfile: true });
+	};
+
+	newRecipient = async (id?, clone?) => {
+		const _AddressBookInterface = get(AddressBookInterface);
+		_AddressBookInterface.newRecipient.id = id ? id : -1;
+		_AddressBookInterface.newRecipient.modalOpen = true;
+		_AddressBookInterface.newRecipient.isClone = clone ?? false;
+		storeUpdate(AddressBookInterface, _AddressBookInterface);
 	};
 }

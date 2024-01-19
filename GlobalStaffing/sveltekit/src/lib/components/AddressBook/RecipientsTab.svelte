@@ -14,7 +14,6 @@
 
 	const addressBook = new AddressBook();
 
-	let activeComponent = 'Recipients';
 	let modalOpen = false;
 	let modalDialogOpen = false;
 	let passData: iProfileViewFull | iAddress | number;
@@ -28,35 +27,10 @@
 		await addressBook.destroyRecipients();
 	});
 
-	const rowActions = (event: UI.mouseEventH, show: boolean) => {
-		let target;
-		if (event) {
-			target = (event.target as Element).querySelector('.opacity0');
-		}
-		if (target) {
-			show ? target.classList.add('opacity1') : target.classList.remove('opacity1');
-		}
-	};
-
-	const addRecipients = (e = -1) => {
-		console.log(e);
-		passData = e;
-		modalOpen = true;
-		isClone = false;
-	};
-
-	const clone = (e: number) => {
-		isClone = true;
-		passData = e;
-		modalOpen = true;
-	};
-
 	const handleClose = async () => {
 		await addressBook.loadRecipients();
-		passData = -1;
-		modalOpen = false;
-		isClone = false;
 	};
+
 	const showDialog = async (e: iProfileViewFull | iAddress) => {
 		modalDialogOpen = true;
 		passData = e;
@@ -69,7 +43,7 @@
 	const returnAddressCategory = (categoryID) => {
 		const addresses = $AddressBookInterface.objects.addressCategories;
 		let cat = '';
-		if (addresses.length) {
+		if (addresses?.length) {
 			const address = addresses.find((i) => i.ID === categoryID);
 			if (address) {
 				cat = address.Value as string;
@@ -80,112 +54,92 @@
 </script>
 
 {#if $AddressBookInterface.states.isLoad && $AddressBookInterface.recipients && $AddressBookInterface.recipients.length > 0}
-	{#if activeComponent == 'Recipients'}
-		<div class="bg-white shadow-ticket msn">
-			<div class="row p-4">
-				<div class="d-flex jc-between ai-c mb-3">
-					<div>
-						<h4 class="">Recipients</h4>
-					</div>
-					<div>
-						<Button text="Add New" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => addRecipients()} />
-					</div>
-				</div>
-			</div>
-			<!-- put destinations on toggles and have tolggl all somewhere-->
-			<div class="pb-4" class:px-4={$device.desktop}>
-				<div class="container page_main">
-					<div class="dt w100">
-						<Grid search sortable mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf fs90" let:gridWidth>
-							<div class="g-h">
-								<div class="g-c w30">Name</div>
-								<div class="g-c w30">Company</div>
-								<!-- <div class="g-c">Country</div> -->
-								<!-- <div class="g-c">Address</div> -->
-								<!-- <div class="g-c">Destinations</div> -->
-								<!-- profile-->
-								<div class="g-c">Category</div>
-								<!-- address category-->
-								{#if $AddressBookInterface.states.qboExists}
-									<div class="g-c">QBO</div>
-								{/if}
-								<div class="g-c action" />
-							</div>
-
-							{#each $AddressBookInterface.recipients.filter((i) => !i._hidden) as recipient}
-								{#if isRecipientIAddress(recipient)}
-									<RowGroup name={recipient.name} toggle={recipient.profiles.length ? true : false} height={false}>
-										<svelte:fragment slot="cells">
-											{#if !recipient.profiles.length}
-												<div class="g-c mor3 flex-1 short t-6">
-													{recipient.name}
-												</div>
-											{/if}
-											<div class="g-c mor3 flex-1 short">
-												{recipient.company}
-											</div>
-											<div class="g-c mor3 flex-1">
-												{returnAddressCategory(recipient.categoryID)}
-											</div>
-											{#if $AddressBookInterface.states.qboExists}
-												<div class="g-c mor3 flex-1">
-													{recipient.accountingCategory}
-												</div>
-											{/if}
-											<div class="g-c action">
-												<div class="d-flex gap-1 jc-e">
-													<Context
-														items={[
-															{ text: 'Edit', onClick: () => addRecipients(recipient.id) },
-															{ text: 'Clone', onClick: () => clone(recipient.id) },
-															{ text: 'Delete', onClick: () => showDialog(recipient), class: 'text-danger' }
-														]}
-													/>
-												</div>
-											</div>
-										</svelte:fragment>
-										{#if recipient.profiles.length}
-											<Row indentLevel={2} singleCell singleCellWidth={gridWidth}>
-												<div>
-													<Label text="{recipient.name} Destinations" />
-												</div>
-												{#each recipient.profiles as profile}
-													<Destination
-														bind:recipient
-														bind:profile
-														selectedProfileID={profile.id}
-														editProfileFunction={() => addressBook.editProfile(profile.id, recipient, false)}
-														removeProfileFunction={async () => {
-															await profileRemove(profile);
-															await addressBook.loadRecipients();
-														}}
-														archiveProfileFunction={async () => {
-															await profileArchive(profile);
-															await addressBook.loadRecipients();
-														}}
-													/>
-												{/each}
-											</Row>
-										{/if}
-									</RowGroup>
-								{/if}
-							{/each}
-						</Grid>
-					</div>
-				</div>
-			</div>
+	<Grid search sortable mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf fs90" let:gridWidth>
+		<div class="g-h">
+			<div class="g-c w30">Name</div>
+			<div class="g-c w30">Company</div>
+			<div class="g-c">Category</div>
+			{#if $AddressBookInterface.states.qboExists}
+				<div class="g-c">QBO</div>
+			{/if}
+			<div class="g-c action" />
 		</div>
-	{/if}
+
+		{#each $AddressBookInterface.recipients.filter((i) => !i._hidden) as recipient}
+			{#if isRecipientIAddress(recipient)}
+				<RowGroup name={recipient.name} toggle={recipient.profiles.length ? true : false} height={false}>
+					<svelte:fragment slot="cells">
+						{#if !recipient.profiles.length}
+							<div class="g-c mor3 flex-1 short t-6">
+								{recipient.name}
+							</div>
+						{/if}
+						<div class="g-c mor3 flex-1 short">
+							{recipient.company}
+						</div>
+						<div class="g-c mor3 flex-1">
+							{returnAddressCategory(recipient.categoryID)}
+						</div>
+						{#if $AddressBookInterface.states.qboExists}
+							<div class="g-c mor3 flex-1">
+								{recipient.accountingCategory}
+							</div>
+						{/if}
+						<div class="g-c action">
+							<div class="d-flex gap-1 jc-e">
+								<Context
+									items={[
+										{ text: 'Edit', onClick: () => addressBook.newRecipient(recipient.id) },
+										{ text: 'Clone', onClick: () => addressBook.newRecipient(recipient.id, true) },
+										{ text: 'Delete', onClick: () => showDialog(recipient), class: 'text-danger' }
+									]}
+								/>
+							</div>
+						</div>
+					</svelte:fragment>
+					{#if recipient.profiles.length}
+						<Row indentLevel={2} singleCell singleCellWidth={gridWidth}>
+							<div>
+								<Label text="{recipient.name} Destinations" />
+							</div>
+							{#each recipient.profiles as profile}
+								<Destination
+									bind:recipient
+									bind:profile
+									selectedProfileID={profile.id}
+									editProfileFunction={() => addressBook.editProfile(profile.id, recipient, false)}
+									removeProfileFunction={async () => {
+										await profileRemove(profile);
+										await addressBook.loadRecipients();
+									}}
+									archiveProfileFunction={async () => {
+										await profileArchive(profile);
+										await addressBook.loadRecipients();
+									}}
+								/>
+							{/each}
+						</Row>
+					{/if}
+				</RowGroup>
+			{/if}
+		{/each}
+	</Grid>
 {:else if $AddressBookInterface.states.isLoad && $AddressBookInterface.states.missingData}
-	<MissingData title="No Recipients" text="Add your first recipient." buttonText="Add Recipients" onClick={() => addRecipients()} />
+	<MissingData title="No Recipients" text="Add your first recipient." buttonText="Add Recipients" onClick={() => addressBook.newRecipient()} />
 {:else}
 	<div class="container page_main mb-5">
 		<ActivityLoader />
 	</div>
 {/if}
 
-{#if modalOpen}
-	<RecipientModal bind:open={modalOpen} title={'Add Recipient'} data={passData} on:close={() => handleClose()} {isClone} />
+{#if $AddressBookInterface.newRecipient.modalOpen}
+	<RecipientModal
+		bind:open={$AddressBookInterface.newRecipient.modalOpen}
+		title="Add Recipient"
+		data={$AddressBookInterface.newRecipient.id}
+		on:close={() => handleClose()}
+		bind:isClone={$AddressBookInterface.newRecipient.isClone}
+	/>
 {/if}
 
 {#if $ProfileInterface.ui.editProfile}

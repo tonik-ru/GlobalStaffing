@@ -153,42 +153,6 @@ declare global {
 		availableExchangeProviderType: iLookupItem2;
 	}
 
-	interface iAddressBookMethods {
-		states: {
-			editRecipeint: boolean;
-			missingData: boolean;
-			isLoad: boolean;
-			modalOpen: boolean;
-			isNew: boolean;
-			qboExists: boolean;
-			editProfile: boolean;
-		};
-		objects: {
-			income: {
-				addressID: number;
-				name: string;
-				description: string;
-				incomingWallet: string;
-				type: number;
-				toCoinCode: string;
-				anonymous: number;
-				status: number;
-				segment: number;
-				id: number;
-				isClone: boolean;
-				active: boolean;
-			};
-			addressCategories: Array<iLookupItem>;
-		};
-		modal: {
-			type: string | undefined;
-			title: string;
-			modalData: undefined;
-		};
-		customers: iCustomer[];
-		recipients: Address[];
-	}
-
 	type tProfileView1 = {
 		id: number;
 		name: string;

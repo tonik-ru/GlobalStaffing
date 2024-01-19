@@ -33,21 +33,17 @@
 </script>
 
 {#if isMounted}
-	<div class="bg-white">
-		<div class="col-12 col-md-8">
-			<h5 class="mt-5 mb-4">Theme Settings</h5>
+	<h5 class="">Theme Settings</h5>
 
-			<ToggleButton
-				label="Dark Mode"
-				nav
-				items={[
-					{ text: 'System Default', value: 'system' },
-					{ text: 'Light Mode', value: 'light' },
-					{ text: 'Dark Mode', value: 'dark' }
-				]}
-				bind:selectedValue={schemeMode}
-				on:select={toggleDarkMode}
-			/>
-		</div>
-	</div>
+	<ToggleButton
+		label="Dark Mode"
+		nav
+		items={[
+			{ text: 'System Default', value: 'system' },
+			{ text: 'Light Mode', value: 'light' },
+			{ text: 'Dark Mode', value: 'dark' }
+		]}
+		bind:selectedValue={schemeMode}
+		on:select={toggleDarkMode}
+	/>
 {/if}

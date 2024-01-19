@@ -6,7 +6,6 @@ export const prerender = false;
 export const load = (async ({ params }) => {
 	return {
 		wide: false,
-		title: '',
-		headingAbsolutePosition: false
+		title: ''
 	};
 }) satisfies LayoutLoad;

@@ -297,6 +297,13 @@ declare global {
 	namespace Helpdesk {}
 
 	namespace UI {
+		namespace Layout {
+			type Action = {
+				text: string;
+				callback: () => void | Promise<void>;
+			};
+		}
+
 		type menus = Record<string, string>;
 		interface tabsGroup {
 			name: string;

@@ -1,0 +1,46 @@
+<script lang="ts">
+	import { device } from '$lib/services/utilities/general';
+	import { Button, Tabs } from '$lib/services/elements';
+	import { goto } from '$app/navigation';
+
+	export let title: string = '';
+	export let action: UI.Layout.Action | undefined = undefined;
+	export let tabs: UI.tabs[] = [];
+
+	let activePath: string;
+
+	const handleTabNav = () => {
+		goto(activePath);
+	};
+</script>
+
+<div class="flex-1 {$device.desktop ? 'bg-white shadow-ticket b-r mt-3' : ''}" {...$$restProps}>
+	<div class="d-flex fs120 t-6 jc-between ai-c panel_title {tabs.length ? 'px-4 pt-3 pb-0 tabs' : 'bb-1 p-4 py-3'}">
+		<span class="py-2">
+			{title}
+		</span>
+		{#if action !== undefined && action?.callback !== undefined}
+			<Button size="md" kind="primary" className="btn-w1" text={action?.text} onClick={action?.callback} />
+		{/if}
+	</div>
+	{#key tabs.length}
+		<div class="d-flex panel_tabs fs95 p-r">
+			<Tabs sub full={false} {tabs} bind:activePath on:select={handleTabNav} />
+		</div>
+	{/key}
+	<div class="p-4">
+		<slot />
+	</div>
+</div>
+
+<style>
+	/* DESKTOP */
+	@media (min-width: 992px) {
+		.panel_title:not(.tabs) {
+			height: 78px;
+		}
+		.panel_title.tabs {
+			height: 60px;
+		}
+	}
+</style>

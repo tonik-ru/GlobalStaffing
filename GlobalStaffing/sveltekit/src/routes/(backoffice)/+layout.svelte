@@ -6,6 +6,7 @@
 	import { permissions } from '$lib/services/utilities/permissions';
 	import Header from '$lib/components/Header/Header.svelte';
 	import { goto } from '$app/navigation';
+	import SettingsContentShell from '$lib/layouts/SettingsContentShell.svelte';
 
 	export let data: LayoutData;
 	let activePath: string;
@@ -96,12 +97,9 @@
 				</Tabs>
 			</div>
 			{#if $device.desktop}
-				<div class="flex-1 {$device.desktop ? 'bg-white shadow-ticket b-r mt-3' : ''}" style="width:calc(100% - 250px)">
-					<div class="d-flex fs110 t-6 p-4 bb-1">{$page.data.title}</div>
-					<div class="{$page.data.headingAbsolutePosition ? 'mt-3' : ''} p-4">
-						<slot />
-					</div>
-				</div>
+				<SettingsContentShell bind:title={$page.data.title} style="width:calc(100% - 250px)" action={$page.data.action}>
+					<slot />
+				</SettingsContentShell>
 			{/if}
 		</div>
 	</div>

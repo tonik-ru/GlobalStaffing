@@ -13,12 +13,8 @@
 	};
 </script>
 
-<div class="bg-white shadow-ticket msn">
-	{#if $device.desktop}
-		<h4 class="p-4">Security</h4>
-	{/if}
-
-	<Tabs
+<slot />
+<!-- <Tabs
 		sub
 		full={false}
 		tabs={[
@@ -34,9 +30,4 @@
 		]}
 		bind:activePath
 		on:select={handleTabNav}
-	/>
-
-	<div class="px-2 px-md-4 pb-4">
-		<slot />
-	</div>
-</div>
+	/> -->
