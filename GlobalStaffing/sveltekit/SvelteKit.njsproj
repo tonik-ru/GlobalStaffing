@@ -78,6 +78,9 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\customers\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\gas\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\gas\details\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\gateway\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\gateway\fees\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\gateway\gatewaysettings\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\notifications\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\personal\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\quickbooks\+page.ts" />
@@ -286,6 +289,8 @@
     <Folder Include="src\routes\%28dashboard%29\settings\gas\" />
     <Folder Include="src\routes\%28dashboard%29\settings\gas\details\" />
     <Folder Include="src\routes\%28dashboard%29\settings\gateway\" />
+    <Folder Include="src\routes\%28dashboard%29\settings\gateway\fees\" />
+    <Folder Include="src\routes\%28dashboard%29\settings\gateway\gatewaysettings\" />
     <Folder Include="src\routes\%28dashboard%29\settings\notifications\" />
     <Folder Include="src\routes\%28dashboard%29\settings\personal\" />
     <Folder Include="src\routes\%28dashboard%29\settings\personal\appearance\" />
@@ -1680,6 +1685,8 @@
     <Content Include="src\lib\components\Settings\CustomerInfo\CustomerSettings.svelte" />
     <Content Include="src\lib\components\Settings\CustomerInfo\FeeSettings.svelte" />
     <Content Include="src\lib\components\Settings\Gateway.svelte" />
+    <Content Include="src\lib\components\Settings\GatewayFees.svelte" />
+    <Content Include="src\lib\components\Settings\GatewaySettings.svelte" />
     <Content Include="src\lib\components\Settings\Gateway\GatewayActivity.svelte" />
     <Content Include="src\lib\components\Settings\Gateway\GatewayFeeSettings.svelte" />
     <Content Include="src\lib\components\Settings\Gateway\GatewaySettings.svelte" />
@@ -1769,6 +1776,8 @@
     <Content Include="src\routes\%28dashboard%29\settings\gas\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\gas\details\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\gateway\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\settings\gateway\fees\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\settings\gateway\gatewaysettings\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\notifications\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\personal\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\personal\appearance\+page.svelte" />
