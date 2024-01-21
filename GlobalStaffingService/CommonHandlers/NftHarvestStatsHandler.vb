@@ -112,7 +112,7 @@ Public Class NftHarvestStatsHandler
 
                     Await SaveUnitData(rNFT, newHfd, alerts)
                 Else
-                    If data(0).TotalUnits > 0 Then
+                    If data.Count > 0 AndAlso data(0).TotalUnits > 0 Then
                         Await SaveUnitData(rNFT, data(0), alerts)
                     End If
                 End If
@@ -846,6 +846,13 @@ Public Class NftHarvestStatsHandler
 
         Return output
     End Function
+
+    Private Class alert
+        Public Property nftID As Integer
+        Public Property location As String
+        Public Property status As Integer
+        Public Property assetName As String
+    End Class
 
     Private Class viaBTCResponse
         Public Property code As Integer
