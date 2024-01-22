@@ -20,6 +20,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { createEventDispatcher } from 'svelte';
 
+	export let id: string = '';
 	export let group: string;
 	export let value: any = undefined;
 	export let required = false;
@@ -84,6 +85,6 @@
 	};
 </script>
 
-<div class="bbTG {className}" aria-selected={value === undefined ? 'false' : value} data-required={required} bind:this={ref} data-group={group}>
+<div {id} class="bbTG {className}" aria-selected={value === undefined ? 'false' : value} data-required={required} bind:this={ref} data-group={group}>
 	<slot />
 </div>

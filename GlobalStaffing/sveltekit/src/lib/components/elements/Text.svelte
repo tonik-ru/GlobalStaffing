@@ -9,19 +9,34 @@
 	export let capitalize: boolean = false;
 	export let cutAt: number | false = false;
 
+	let textCut = '';
+
 	onMount(() => {
+		// text = handleTextCut(text);
+	});
+
+	const handleTextCut = () => {
+		text = 'Lorem ipsum aasd asd aksdlas kdlasdkasld kasldk';
+		textCut = text;
 		if (truncate) {
-			text = trunc(text, cutAt as number);
+			textCut = trunc(text, cutAt as number);
 		}
 		if (capitalize) {
-			text = capi(text);
+			textCut = capi(text);
 		}
 		if (cutAt !== false && text.length > cutAt) {
-			text = text.slice(0, cutAt) + '...';
+			textCut = text.slice(0, cutAt) + '...';
 		}
-	});
+		return textCut;
+	};
+
+	$: {
+		textCut = handleTextCut();
+	}
 </script>
 
-<span class={className}>
-	{text}
-</span>
+{#key cutAt}
+	<span class={className} data-tip={text}>
+		{textCut}
+	</span>
+{/key}

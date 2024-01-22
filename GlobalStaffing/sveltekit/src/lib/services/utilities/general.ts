@@ -21,19 +21,20 @@ export const Selectors = {
 const WINDOW: Window = globalThis.window;
 const DOCUMENT: any = globalThis.document;
 
-const DeviceMethods = {
-	mobile: false,
-	tablet: false,
-	desktop: false,
-	change: false,
-	pwa_standalone: false,
-	UAParse: {} as IResult,
-	browserSupport: {
+class DeviceMethods {
+	mobile = false;
+	tablet = false;
+	desktop = false;
+	change = false;
+	deviceSize = 'xs' as 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
+	pwa_standalone = false;
+	UAParse = {} as IResult;
+	browserSupport = {
 		biometrics: false
-	}
-};
+	};
+}
 
-export const device = writable(DeviceMethods);
+export const device = writable(new DeviceMethods());
 export const mobilesearch = writable({
 	search: false,
 	searchParent: '',
@@ -51,6 +52,21 @@ export const debounce = (func: any, time = 100) => {
 const checkDevice = (resize = false) => {
 	if (typeof WINDOW !== 'undefined') {
 		const _DeviceMethods = get(device);
+
+		if (WINDOW.innerWidth < 576) {
+			_DeviceMethods.deviceSize = 'xs';
+		} else if (WINDOW.innerWidth >= 576 && WINDOW.innerWidth < 768) {
+			_DeviceMethods.deviceSize = 'sm';
+		} else if (WINDOW.innerWidth >= 768 && WINDOW.innerWidth < 992) {
+			_DeviceMethods.deviceSize = 'md';
+		} else if (WINDOW.innerWidth >= 992 && WINDOW.innerWidth < 1200) {
+			_DeviceMethods.deviceSize = 'lg';
+		} else if (WINDOW.innerWidth >= 1200 && WINDOW.innerWidth < 1400) {
+			_DeviceMethods.deviceSize = 'xl';
+		} else if (WINDOW.innerWidth >= 1400) {
+			_DeviceMethods.deviceSize = 'xxl';
+		}
+
 		if (WINDOW.matchMedia('only screen and (max-width: 767px)').matches) {
 			if (!_DeviceMethods.mobile) {
 				_DeviceMethods.change = true;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Input, Button, Context, Dropdown, Progress, Grid, Daterange, SectionReveal, Label, Text } from '$lib/services/elements';
+	import { Input, Button, Context, Dropdown, Progress, Grid, TicketsGrid, SectionReveal, Label, Text, Ticket, TicketsGroup } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import _ from '$lib/services/utilities/languages';
@@ -69,7 +69,7 @@
 			/>
 		</div>
 	</div>
-	<SectionReveal bind:reveal={advanced} preventHide={$device.desktop}>
+	<SectionReveal bind:reveal={advanced} preventHide={$device.desktop} text="Additional Filters">
 		<div class="row">
 			<div class="col col-12 col-md-4 mb-2">
 				<Dropdown
@@ -175,15 +175,119 @@
 			{/if}
 		</div>
 
+		<TicketsGrid>
+			{#each $TransactionsInterface.debitTransactions as item}
+				<Ticket selectable onClick={(node) => handleActivityDetails(item, node)}>
+					<div class="row g-0">
+						<div class="col-4 d-flex flex-row gap-3">
+							<span class="fs80 lh-sm">
+								{@html FormatString.DateWithTime(item.createDate, true)}
+							</span>
+							<div class="d-flex flex-column gap-1">
+								<span class="fs80 lh-1">
+									{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
+										{getETransactionType(item)}
+										( {item.toWalletBB.slice(-4)} )
+									{:else}
+										{getETransactionType(item)}
+									{/if}
+								</span>
+
+								<span class="lh-1">
+									{#if item.description !== ''}
+										{#if item.agreement !== ''}
+											{item.name}
+											<br />
+											<span class="muted smaller">{item.description}</span>
+											<br />
+											<span class="muted smaller">{item.agreement}</span>
+										{:else}
+											{item.name}
+											<br />
+											<span class="muted smaller">{item.description}</span>
+										{/if}
+									{:else if item.agreement !== ''}
+										{item.name}
+										<br />
+										<span class="muted smaller">{item.agreement}</span>
+									{:else}
+										{item.name}
+									{/if}
+								</span>
+							</div>
+						</div>
+
+						<div class="col-6">
+							<div class="row">
+								<div class="col-4">
+									<div class="d-flex flex-column">
+										{#if item.fromAmount && item.toAmount}
+											<span class="db fs90">
+												-{`${item.fromAmount} ${item.fromCoinCode}`}
+											</span>
+											<span class="db fs80 text-muted">
+												{FormatString.Currency(item.fromAmountFiat)}
+											</span>
+										{:else}
+											--
+										{/if}
+									</div>
+								</div>
+								<div class="col-4">
+									<div class="d-flex flex-column">
+										{#if item.fromAmount && item.toAmount}
+											<span class="db fs90">
+												{`${item.toAmount} ${item.toCoinCode}`}
+											</span>
+											<span class="db fs80 text-muted">
+												{FormatString.Currency(item.toAmountFiat)}
+											</span>
+										{:else}
+											--
+										{/if}
+									</div>
+								</div>
+
+								{#if $device.deviceSize !== 'xs'}
+									<div class="col-4">
+										<span class="">{FormatString.Currency(item.runningBalance)}</span>
+									</div>
+								{/if}
+							</div>
+						</div>
+
+						<div class="col-1">
+							<Text className="fs80" text={item.notes} cutAt={15} />
+							<!-- {#if $TransactionsInterface.debit.headerRules.showNote}
+							{/if} -->
+						</div>
+
+						<div class="col-1">
+							<div class="trans_status">
+								<div class="d-flex flex-column wfc">
+									<span class="db lh-sm fs75 text-muted">
+										{item.processStateText}
+									</span>
+									{#if item.processState != 2 && item.processState != 3}
+										<Progress className="trans_p_prog mb-1" progress={item.processState} confirmStatus={item.confirmStatus} />
+									{/if}
+								</div>
+							</div>
+						</div>
+					</div>
+				</Ticket>
+			{/each}
+		</TicketsGrid>
+
 		<Grid search dynamicHeaders={$TransactionsInterface.debitGridHeaders} componentClass="tlf" mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
 			{#each $TransactionsInterface.debitTransactions as item}
 				<div class="g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
-						<div class="g-c trans_date fs80">
+						<!-- <div class="g-c trans_date fs80">
 							{FormatString.DateWithTime(item.createDate)}
-						</div>
+						</div> -->
 
-						<div class="g-c trans_name fs90">
+						<!-- <div class="g-c trans_name fs90">
 							{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
 								{getETransactionType(item)}
 								<br />
@@ -191,14 +295,14 @@
 							{:else}
 								{getETransactionType(item)}
 							{/if}
-						</div>
+						</div> -->
 						{#if $TransactionsInterface.debit.headerRules.showInvoice}
 							<div class="g-c trans_invoice">{item.invoice}</div>
 						{/if}
 						{#if $TransactionsInterface.debit.headerRules.showPO}
 							<div class="g-c trans_po">{item.po}</div>
 						{/if}
-						<div class="g-c trans_desc">
+						<!-- <div class="g-c trans_desc">
 							{#if item.description !== ''}
 								{#if item.agreement !== ''}
 									{item.name}
@@ -218,8 +322,8 @@
 							{:else}
 								{item.name}
 							{/if}
-						</div>
-						<div class="g-c trans_status">
+						</div> -->
+						<!-- <div class="g-c trans_status">
 							<div class="d-flex flex-column wfc">
 								<span class="db lh-sm fs75 text-muted">
 									{item.processStateText}
@@ -228,8 +332,8 @@
 									<Progress className="trans_p_prog mb-1" progress={item.processState} confirmStatus={item.confirmStatus} />
 								{/if}
 							</div>
-						</div>
-						<div class="g-c trans_fromFiat">
+						</div> -->
+						<!-- <div class="g-c trans_fromFiat">
 							{#if item.fromAmount && item.toAmount}
 								<span class="db fs90">
 									{`${item.fromAmount} ${item.fromCoinCode}`}
@@ -240,8 +344,8 @@
 							{:else}
 								--
 							{/if}
-						</div>
-						<div class="g-c trans_toFiat">
+						</div> -->
+						<!-- <div class="g-c trans_toFiat">
 							{#if item.fromAmount && item.toAmount}
 								<span class="db fs90">
 									{`${item.toAmount} ${item.toCoinCode}`}
@@ -252,12 +356,12 @@
 							{:else}
 								--
 							{/if}
-						</div>
+						</div> -->
 						<!-- <div class="g-c trans_toCoinCode nowrap fs90" /> -->
-						<div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div>
-						{#if $TransactionsInterface.debit.headerRules.showNote}
+						<!-- <div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div> -->
+						<!-- {#if $TransactionsInterface.debit.headerRules.showNote}
 							<div class="g-c text-break trans_note fs90"><Text text={item.notes} cutAt={100} /></div>
-						{/if}
+						{/if} -->
 						<div class="g-c action text-end">
 							<div class="d-flex ai-c jc-e">
 								{#if item.allowCancel}

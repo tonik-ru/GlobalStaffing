@@ -193,6 +193,7 @@
 
 	:global(.gs_cm_item) {
 		width: 100%;
+		text-align: left;
 	}
 
 	.BBdd_addon span {

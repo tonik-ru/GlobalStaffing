@@ -267,14 +267,13 @@ export class FormatString {
 		return string;
 	}
 
-	static DateWithTime(string: Date | string | undefined, withTime = false) {
+	static DateWithTime(string: Date | string | undefined, timeNewLine = false) {
 		const accLocale = get(accountLocale);
 		const locale = accLocale?.locale;
-		// string = new Date(string).toLocaleDateString(locale);
 		if (string) {
 			string = new Date(string).toLocaleDateString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true });
-			if (withTime) {
-				string = new Date(string).toLocaleString('en-US');
+			if (timeNewLine) {
+				string = string.replace(' ', '').replace(',', '<br/>'); // requires {@html string} svelte mode!
 			}
 		}
 		return string;

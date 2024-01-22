@@ -140,7 +140,7 @@
 		width={$NFTs.length > 0 ? 900 : 850}
 		kind="crystal"
 		centerAlign={false}
-		hideContent={account.nfts && account.nfts.length > 0 ? true : undefined}
+		hideContent={account.nfts ? true : undefined}
 		onMountURLParameter={{ aid: account.id }}
 		onDestroyURLParameter={{ aid: account.id }}
 		{...$$restProps}
@@ -565,6 +565,8 @@
 						{/each}
 					</Grid>
 				</div>
+			{:else if !$NFTs.length && account.nftStore}
+				<span class="mAlignCenter"> No Machines Data Available </span>
 			{/if}
 		</div>
 

@@ -22,6 +22,7 @@ import Link from '$lib/components/elements/Link.svelte';
 import Modal from '$lib/components/elements/Modal.svelte';
 import Tabs from '$lib/components/elements/Tabs.svelte';
 import TicketsGroup from '$lib/components/elements/TicketsGroup.svelte';
+import TicketsGrid from '$lib/components/elements/TicketsGrid.svelte';
 import Ticket from '$lib/components/elements/Ticket.svelte';
 import Label from '$lib/components/elements/Label.svelte';
 import Countdown from '$lib/components/elements/Countdown.svelte';
@@ -107,6 +108,7 @@ export {
 	Table,
 	Tabs,
 	TicketsGroup,
+	TicketsGrid,
 	Ticket,
 	Label,
 	Device,

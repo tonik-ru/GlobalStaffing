@@ -31,7 +31,7 @@
 
 	let ref: any;
 
-	const handleSelect = async () => {
+	const handleSelect = async (node) => {
 		let hasActive = false;
 		if (group != '' && selectable) {
 			if (sharedSelectedValue == value) {
@@ -67,6 +67,8 @@
 			if (!hasActive) value = undefined;
 			const event = new CustomEvent(`tg-${group}`, { detail: sharedSelectedValue });
 			document.dispatchEvent(event);
+		} else if (onClick !== undefined) {
+			onClick(node);
 		}
 	};
 
@@ -117,7 +119,7 @@
 	class:disabled
 	class:selectable
 	{...$$restProps}
-	on:click={selectable != undefined ? () => handleSelect() : undefined}
+	on:click={selectable != undefined ? (node) => handleSelect(node) : undefined}
 	on:click|preventDefault={handleClick}
 	aria-valuetext={value}
 	aria-label={group}

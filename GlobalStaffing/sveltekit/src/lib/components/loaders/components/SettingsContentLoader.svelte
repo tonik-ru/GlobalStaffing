@@ -2,7 +2,7 @@
 	import { TabsLoader, TabsContentLoader, Lineloader } from '$lib/services/loaders';
 </script>
 
-<div class="bg-white shadow-ticket">
+<div class="layout_scs bg-white shadow-ticket">
 	<div class="p-4" style="width: 200px;"><Lineloader width="130" height="24" contentR={4} /></div>
 
 	<!-- <TabsLoader /> -->
@@ -15,3 +15,11 @@
 		</div>
 	</div>
 </div>
+
+<style>
+	@media (min-width: 992px) {
+		.layout_scs {
+			min-height: 400px;
+		}
+	}
+</style>
