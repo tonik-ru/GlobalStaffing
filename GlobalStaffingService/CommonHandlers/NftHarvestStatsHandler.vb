@@ -31,7 +31,7 @@ Public Class NftHarvestStatsHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim alerts As New SortedDictionary(Of String, List(Of List(Of String)))
+            Dim alerts As New List(Of alert)
 
             Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetNFTHarvestData", Nothing).ConfigureAwait(False)
             DS.Tables(0).TableName = "nft"
@@ -118,58 +118,7 @@ Public Class NftHarvestStatsHandler
                 End If
             Next
 
-            Dim alertHeader As Boolean = False
-            Dim prevLocation As String = ""
-            Dim Msg As New Text.StringBuilder
-            For Each pair In alerts
-                If pair.Value IsNot Nothing AndAlso pair.Value.Count > 0 Then
-                    Dim alert = Split(pair.Key, "~")
-                    For Each batch In pair.Value
-                        Dim txt = Join(batch.ToArray(), vbCrLf)
-
-                        If Msg.Length > 0 AndAlso Msg.Length + txt.Length > 4000 Then
-                            'Dim Bot = New Telegram.Bot.TelegramBotClient("5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM") 't.me/WattumAlertsBot
-                            'Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Left(Msg.ToString, 4095)).ConfigureAwait(False)
-
-                            _msgService.EnqueueMessage(eTelegramDestination.MDAlert, Left(Msg.ToString, 4095))
-
-                            Msg.Clear()
-                            alertHeader = False
-                            prevLocation = ""
-                        End If
-
-                        If prevLocation <> "" AndAlso prevLocation <> alert(1) Then
-                            Msg.AppendLine(vbCrLf)
-                            alertHeader = False
-                        End If
-
-                        Dim status As String
-                        Select Case CInt(alert(0))
-                            Case 1 : status = "active"
-                            Case 2 : status = "lowhash"
-                            Case 3 : status = "interrupt"
-                            Case 4 : status = "down"
-                            Case Else : status = "unknown"
-                        End Select
-
-                        If alertHeader = False Then
-                            Msg.AppendLine($"The following issues detected in {alert(1)}:")
-                            alertHeader = True
-                        End If
-                        Msg.AppendLine(vbCrLf & status & vbCrLf & txt)
-                        prevLocation = alert(1)
-                    Next
-                End If
-            Next
-            If Msg.Length > 0 Then
-                'chatID -655563338
-                'chatTitle "Wattum Alerts"
-
-                'Dim Bot = New Telegram.Bot.TelegramBotClient("5303394323:AAFWKp0uYpXFKtjmlXgfhf5-T4cLLHocZtM") 't.me/WattumAlertsBot
-                'Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(-655563338), Left(Msg.ToString, 4095)).ConfigureAwait(False)
-
-                _msgService.EnqueueMessage(eTelegramDestination.MDAlert, Left(Msg.ToString, 4095))
-            End If
+            ProcessAlerts(alerts)
 
             Await CollectBlockchainStats().ConfigureAwait(False)
         Catch ex As Exception
@@ -179,7 +128,7 @@ Public Class NftHarvestStatsHandler
 
     End Function
 
-    Private Async Function SaveUnitData(rNft As DataRow, hfd As HarvesterFullData, alerts As SortedDictionary(Of String, List(Of List(Of String)))) As Task
+    Private Async Function SaveUnitData(rNft As DataRow, hfd As HarvesterFullData, alerts As List(Of alert)) As Task
         Dim formatSettings As New JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
         Dim jsonStats = Newtonsoft.Json.JsonConvert.SerializeObject(hfd.Datapoints, formatSettings)
         Dim jsonWorkers = Newtonsoft.Json.JsonConvert.SerializeObject(hfd.WorkerData, formatSettings)
@@ -195,18 +144,22 @@ Public Class NftHarvestStatsHandler
 
         'alert operator about unit down
         If DTStat.Rows.Count > 0 Then
-            For Each rr As DataRow In DTStat.Rows
-                Dim status = rr("activeStatus").ToString & "~" & rr("location").ToString
-                If alerts.ContainsKey(status) = False Then
-                    alerts.Add(status, New List(Of List(Of String)))
-                End If
-                If alerts(status) Is Nothing OrElse alerts(status).Count = 0 Then
-                    alerts(status).Add(New List(Of String))
-                ElseIf alerts(status)(alerts(status).Count - 1).Count > 100 Then '100 workers per message batch
-                    alerts(status).Add(New List(Of String))
-                End If
-                alerts(status)(alerts(status).Count - 1).Add(rr("internalName").ToString & vbTab & "sub" & rr("nftID").ToString)
-            Next
+            alerts.AddRange(DTStat.Select("").Select(Function(x)
+                                                         Dim status As String
+                                                         Select Case CInt(x("activeStatus").ToString)
+                                                             Case 1 : status = "active"
+                                                             Case 2 : status = "lowhash"
+                                                             Case 3 : status = "interrupt"
+                                                             Case 4 : status = "down"
+                                                             Case Else : status = "unknown"
+                                                         End Select
+
+                                                         Return New alert With {.assetName = x("internalName").ToString,
+                                                                                .location = x("location").ToString,
+                                                                                .nftID = CInt(x("nftID").ToString),
+                                                                                .statusID = CInt(x("activeStatus").ToString),
+                                                                                .status = status}
+                                                     End Function))
         End If
 
 
@@ -222,6 +175,54 @@ Public Class NftHarvestStatsHandler
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerNftPendingBalance", pList.ToArray).ConfigureAwait(False)
         Next
     End Function
+
+    Private Sub ProcessAlerts(alerts As List(Of alert))
+
+        Dim Msg As New Text.StringBuilder
+
+        Dim locations = alerts.GroupBy(Function(x) New With {Key .location = x.location, Key .status = x.status}).Where(Function(x) x.Count > 5).ToList
+        For Each L In locations
+            Msg.AppendLine($"Location {L.Key.location}  [{L.Key.status}]  {L.Count } alerts")
+
+            If Msg.Length > 4000 Then
+                _msgService.EnqueueMessage(eTelegramDestination.MDAlert, Left(Msg.ToString, 4095))
+                Msg.Clear()
+            End If
+
+            alerts.RemoveAll(Function(x) x.location = L.Key.location AndAlso x.status = L.Key.status)
+        Next
+        If Msg.Length > 0 Then
+            _msgService.EnqueueMessage(eTelegramDestination.MDAlert, Left(Msg.ToString, 4095))
+            Msg.Clear()
+        End If
+
+
+
+        Dim locations2 = alerts.GroupBy(Function(x) x.location).ToList
+        For Each L In locations2
+            If Msg.Length > 0 Then
+                Msg.AppendLine("")
+            End If
+            Msg.AppendLine($"Issues detected in {L.Key}:")
+
+            Dim grouped = alerts.Where(Function(x) x.location = L.Key).GroupBy(Function(x) x.status).ToList
+            For Each g In grouped
+                Msg.AppendLine()
+                Dim txt = $"{g.Key}{vbCrLf}" & Join(g.ToList.Select(Function(x) $"{x.assetName}  [{x.nftID}]").ToArray, vbCrLf)
+
+                If Msg.Length > 0 AndAlso Msg.Length + txt.Length > 4000 Then
+                    _msgService.EnqueueMessage(eTelegramDestination.MDAlert, Left(Msg.ToString, 4095))
+                    Msg.Clear()
+                End If
+                Msg.AppendLine(txt)
+            Next
+        Next
+        If Msg.Length > 0 Then
+            _msgService.EnqueueMessage(eTelegramDestination.MDAlert, Left(Msg.ToString, 4095))
+            Msg.Clear()
+        End If
+
+    End Sub
 
     Private Async Function ProcessViaBTCBalance(rNft As DataRow, hfd As HarvesterFullData, harvestData As NFTHarvestData) As Task
         If harvestData.apiKey <> "" AndAlso harvestData.userID <> "" Then
@@ -850,7 +851,8 @@ Public Class NftHarvestStatsHandler
     Private Class alert
         Public Property nftID As Integer
         Public Property location As String
-        Public Property status As Integer
+        Public Property statusID As Integer
+        Public Property status As String
         Public Property assetName As String
     End Class
 
