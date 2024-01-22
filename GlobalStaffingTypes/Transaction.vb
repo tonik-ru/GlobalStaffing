@@ -181,6 +181,12 @@
     Public Property exchangeProviderType As eExchangeProviderType
     Public Property exchangeProviderAppID As Integer
 
+    Public ReadOnly Property isDefi As Boolean
+        Get
+            Return exchangeProviderType = eExchangeProviderType.Defi
+        End Get
+    End Property
+
     Public Overrides Function ToString() As String
         Return id.ToString & " " & fromAmount
     End Function

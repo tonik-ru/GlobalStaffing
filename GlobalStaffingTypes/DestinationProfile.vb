@@ -104,4 +104,13 @@ Public Class DestinationProfile
     Public Property accountingCompanySale As String
     Public Property accountingCompanySaleProxyID As Integer
     Public Property PreferredNetwork As String
+
+    Public ReadOnly Property isSpritz As Boolean
+        Get
+            Return Type = eDestinationProfileType.SpritzBank OrElse
+                Type = eDestinationProfileType.SpritzBill OrElse
+                Type = eDestinationProfileType.SpritzCard
+        End Get
+    End Property
+
 End Class

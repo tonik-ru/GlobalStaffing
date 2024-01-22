@@ -54,6 +54,7 @@ Partial Class Form1
         Me.btnReplenishGas = New System.Windows.Forms.Button()
         Me.btnMassiveMove = New System.Windows.Forms.Button()
         Me.btnSetExchangeTaskState = New System.Windows.Forms.Button()
+        Me.btnSendTransaction = New System.Windows.Forms.Button()
         Me.SuspendLayout()
         '
         'btnTest
@@ -367,6 +368,16 @@ Partial Class Form1
         Me.btnSetExchangeTaskState.Text = "SetExchageTaskState"
         Me.btnSetExchangeTaskState.UseVisualStyleBackColor = True
         '
+        'btnSendTransaction
+        '
+        Me.btnSendTransaction.Location = New System.Drawing.Point(652, 229)
+        Me.btnSendTransaction.Margin = New System.Windows.Forms.Padding(4, 6, 4, 6)
+        Me.btnSendTransaction.Name = "btnSendTransaction"
+        Me.btnSendTransaction.Size = New System.Drawing.Size(220, 44)
+        Me.btnSendTransaction.TabIndex = 0
+        Me.btnSendTransaction.Text = "Send Transaction"
+        Me.btnSendTransaction.UseVisualStyleBackColor = True
+        '
         'Form1
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(12.0!, 25.0!)
@@ -402,6 +413,7 @@ Partial Class Form1
         Me.Controls.Add(Me.btnReplenishGas)
         Me.Controls.Add(Me.btnMintBB)
         Me.Controls.Add(Me.btnAnalyze)
+        Me.Controls.Add(Me.btnSendTransaction)
         Me.Controls.Add(Me.btnTest2)
         Me.Controls.Add(Me.btnTest)
         Me.Margin = New System.Windows.Forms.Padding(4, 6, 4, 6)
@@ -444,4 +456,5 @@ End Sub
     Friend WithEvents btnReplenishGas As Button
     Friend WithEvents btnMassiveMove As Button
     Friend WithEvents btnSetExchangeTaskState As Button
+    Friend WithEvents btnSendTransaction As Button
 End Class

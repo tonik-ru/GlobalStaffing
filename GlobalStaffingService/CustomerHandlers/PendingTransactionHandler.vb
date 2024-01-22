@@ -42,8 +42,8 @@ Public Class PendingTransactionHandlerDataProviderAttribute
     End Function
 End Class
 
-<ObsoleteHandler("CommonPendingTransactionHandler is calling instead")>
-<WorkingPeriod(15.0)>
+<ObsoleteHandlerAttribute("CommonPendingTransactionHandler is calling instead")>
+<WorkingPeriodAttribute(15.0)>
 <PendingTransactionHandlerDataProviderAttribute>
 Public Class PendingTransactionHandler
     Inherits HandlerBase
@@ -549,7 +549,7 @@ Public Class PendingTransactionHandler
 
                 If te Is Nothing Then
                     te = New TransferEvent(coin, detail.txID) With {
-                            .Amount = detail.fromAmount,
+                            .amount = detail.fromAmount,
                             .From = detail.fromWallet,
                             .GasLimit = detail.gasLimit,
                             .GasPrice = detail.gasPrice,
@@ -1825,12 +1825,12 @@ Public Class PendingTransactionHandler
                 If Not toCoin.isBtcBlockchain Then
                     'commented out by Pavel. Let Anton replenish gas if he uses intermediate wallet
                     'Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, IntermediateReplenishment, ip.entryWallet, FiatCode, 0, toCoin, "").ConfigureAwait(False)
-                    interWallets.Add(New WalletAccount() With {.privateKey = ip.privateKey, .Tag = ip.ID.ToString})
+                    interWallets.Add(New WalletAccount() With {.PrivateKey = ip.privateKey, .Tag = ip.ID.ToString})
                     'If id IsNot Nothing AndAlso id <> "skip" Then
                     '    checkSubjects.Add(ip.entryWallet)
                     'End If
                 Else
-                    interWallets.Add(New WalletAccount() With {.privateKey = ip.privateKeyBTC, .Tag = ip.ID.ToString})
+                    interWallets.Add(New WalletAccount() With {.PrivateKey = ip.privateKeyBTC, .Tag = ip.ID.ToString})
                 End If
             Next
 
@@ -2468,7 +2468,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@id", -1))
             pList.Add(New SqlParameter("@customerID", CustomerID))
             pList.Add(New SqlParameter("@fromWallet", rw.address))
-            pList.Add(New SqlParameter("@toWallet", refundAddress))
+            pList.Add(New SqlParameter("@toWallet", T.fromAddress))
             pList.Add(New SqlParameter("@fromCoinCode", T.toCoinCode))
             pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
             pList.Add(New SqlParameter("@fromAmount", T.toAmount))
@@ -2487,21 +2487,21 @@ Public Class PendingTransactionHandler
             Dim dt As DataTable = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
             ClearAnnouncementCache(CustomerID)
             Dim tID = CInt(dt.Rows(0)("id"))
-            If tID > 0 Then
-                Dim txID = dt.Rows(0)("txID").ToString
-                If txID = "" Then
-                    If Not String.IsNullOrEmpty(T.txIDBB) AndAlso T.confirmStatusBB = eTransactionStatus.Complete Then
-                        Dim bbCoin = Coins.FindCoin(coin.bbCoinCode, "BB")
-                        If bbCoin IsNot Nothing Then
-                            Dim W = Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
-                            Dim mintAddress = If(W IsNot Nothing, W.bbAddress, T.fromWalletBB)
+    If tID > 0 Then
+    Dim txID = dt.Rows(0)("txID").ToString
+    If txID = "" Then
+    If Not String.IsNullOrEmpty(T.txIDBB) AndAlso T.confirmStatusBB = eTransactionStatus.Complete Then
+    Dim bbCoin = Coins.FindCoin(coin.bbCoinCode, "BB")
+    If bbCoin IsNot Nothing Then
+    Dim W = Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
+    Dim mintAddress = If(W IsNot Nothing, W.bbAddress, T.fromWalletBB)
 
-                            Dim requestID = "RefundBB" & T.id
-                            Await BBCoinProcessor.RequestMintCoin(requestID, T.CustomerID, bbCoin.CoinCode, mintAddress, T.fromAmount, T.txID, T.id)
+    Dim requestID = "RefundBB" & tID
+                            Await BBCoinProcessor.RequestMintCoin(requestID, T.CustomerID, bbCoin.CoinCode, mintAddress, T.fromAmount, T.txID, tID)
                         End If
-                    End If
-                    Dim rT As New Transaction With {.id = tID, .Details = New List(Of TransactionDetail)}
-                    Dim te = Await SendAsync(CN, rT, 0, 0, 0, rw.address, rw.PrivateKey, Nothing, rw.privateKeyID, Nothing, refundAddress, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
+    End If
+    Dim rT As New Transaction With {.id = tID, .Details = New List(Of TransactionDetail)}
+    Dim te = Await SendAsync(CN, rT, 0, 0, 0, rw.address, rw.PrivateKey, Nothing, rw.privateKeyID, Nothing, refundAddress, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
                     If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on Refund in SendAsync", te?.LastError)
 
                     If Not String.IsNullOrEmpty(te.TxID) Then
@@ -2515,11 +2515,11 @@ Public Class PendingTransactionHandler
 
                         Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                     End If
-                Else
-                    Throw New Exception("Error on Refund - Transaction stuck id: " & tID & " txID: " & txID)
-                End If
-            End If
-        Finally
+    Else
+    Throw New Exception("Error on Refund - Transaction stuck id: " & tID & " txID: " & txID)
+    End If
+    End If
+    Finally
             SubTask.Exit()
         End Try
     End Function
@@ -2824,7 +2824,7 @@ Public Class PendingTransactionHandler
                     dtip = Await GetIntermediateProfile(ret.it.intermediateProfileID).ConfigureAwait(False)
                     If dtip.Rows.Count > 0 Then
                         ret.ip = New IntermediateProfile(dtip.Rows(0))
-                        ret.wallet = New ReserveWallet() With {.address = If(T.fromCoinCode.ToLower = "btc", ret.ip.entryWalletBTC, ret.ip.entryWallet), .privateKeyID = If(T.fromCoinCode.ToLower = "btc", ret.ip.privateKeyIDBTC, ret.ip.privateKeyID)}
+                        ret.wallet = New ReserveWallet() With {.address = If(T.fromCoinCode.ToLower = "btc", ret.ip.entryWalletBTC, ret.ip.entryWallet), .PrivateKeyID = If(T.fromCoinCode.ToLower = "btc", ret.ip.privateKeyIDBTC, ret.ip.privateKeyID)}
                     Else
                         ret.it.confirmStatus = eTransactionStatus.Cancelled
                     End If
@@ -5503,7 +5503,7 @@ Public Class PendingTransactionHandler
         Dim ft = New FinalizationTransaction With {
             .CoinCode = fromCoin.CoinCode,
             .Network = fromCoin.Network,
-            .TxId = t.txID,
+            .txID = t.txID,
             .ParentTransactionId = t.id,
             .Status = eFinalizationTrasactionStatus.Pending
         }
