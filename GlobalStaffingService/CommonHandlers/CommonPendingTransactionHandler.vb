@@ -10,35 +10,35 @@ Public Class CommonPendingTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim pList As New List(Of SqlParameter)
-            pList.Add(New SqlParameter("@customerID", -1))
-            pList.Add(New SqlParameter("@type", -1))
-            pList.Add(New SqlParameter("@status", -1))
-            Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
-            If DS.Tables.Count > 1 Then
-                'Array.ForEach(DS.Tables(0).Select("id<90000"), Sub(x) DS.Tables(0).Rows.Remove(x))
-                'Array.ForEach(DS.Tables(1).Select("transactionID<90000"), Sub(x) DS.Tables(1).Rows.Remove(x))
+            'pList.Add(New SqlParameter("@customerID", -1))
+            'pList.Add(New SqlParameter("@type", -1))
+            'pList.Add(New SqlParameter("@status", -1))
+            'Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
+            'If DS.Tables.Count > 1 Then
+            '    'Array.ForEach(DS.Tables(0).Select("id<90000"), Sub(x) DS.Tables(0).Rows.Remove(x))
+            '    'Array.ForEach(DS.Tables(1).Select("transactionID<90000"), Sub(x) DS.Tables(1).Rows.Remove(x))
 
-                If DS.Tables(0).Rows.Count = 0 Then Return
-                DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
-                Dim customerIDs As String = String.Join(",", DS.Tables(0).Select().Select(Function(x) x("customerID").ToString()).Distinct())
-                pList.Clear()
-                pList.Add(New SqlParameter("@getAll", 0))
-                pList.Add(New SqlParameter("@ids", customerIDs))
-                Dim dsCust = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", pList.ToArray).ConfigureAwait(False)
+            '    If DS.Tables(0).Rows.Count = 0 Then Return
+            '    DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+            '    Dim customerIDs As String = String.Join(",", DS.Tables(0).Select().Select(Function(x) x("customerID").ToString()).Distinct())
+            'pList.Clear()
+            pList.Add(New SqlParameter("@getAll", 0))
+            pList.Add(New SqlParameter("@pendingTransactionsOnly", 1))
+            Dim dsCust = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", pList.ToArray).ConfigureAwait(False)
                 dsCust.Relations.Add(New DataRelation("CustomerCoins", dsCust.Tables(0).Columns("id"), dsCust.Tables(1).Columns("customerID")))
                 dsCust.Relations.Add(New DataRelation("CustomerAccounts", dsCust.Tables(0).Columns("id"), dsCust.Tables(2).Columns("customerID")))
                 dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
                 Dim tasks As List(Of Task)
-                tasks = dsCust.Tables(0).Select.Select(Function(x) RunHandlerAsync(DS, x)).ToList()
-                'Await Task.WhenAll(tasks).ConfigureAwait(False)
+            tasks = dsCust.Tables(0).Select.Select(Function(x) RunHandlerAsync(x)).ToList()
+            'Await Task.WhenAll(tasks).ConfigureAwait(False)
 
-            End If
+            'End If
         Catch ex As Exception
             Logger.Log("CommonPendingTransactionHandler.RunAsync", ex)
         End Try
     End Function
 
-    Private Shared Async Function RunHandlerAsync(DS As DataSet, R As DataRow) As Task
+    Private Shared Async Function RunHandlerAsync(R As DataRow) As Task
         Try
             Dim id As Integer = GlobalStaffing.Common.ConvertInteger(R("id"))
             Dim isStarted As Boolean = False
