@@ -1719,7 +1719,7 @@ Public Class PendingTransactionHandler
 
         pList.Add(New SqlParameter("@confirmDate", Now))
 
-        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList, "PendingTransactionHandler.ApplySystemFee").ConfigureAwait(False)
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
 
         Dim coinFiat = Await CoinRates.ConvertAmountAsync(coinCode, FiatCode, coinAmount).ConfigureAwait(False)
         Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, 0, {New ExchangeService.Fee() With {
