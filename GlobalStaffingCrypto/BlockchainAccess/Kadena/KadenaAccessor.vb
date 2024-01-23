@@ -255,9 +255,12 @@ Namespace BlockchainAccess.Kadena
             Dim txBlock = Await _client.GetBlockHeaderAsync(ac.Chain, t.Metadata.BlockHash).ConfigureAwait(False)
             Dim command = Await _cqs.FetchTransactionAsync(ac.Chain, ac.Address).ConfigureAwait(False)
 
-            Dim receiverPubKey = command.Command.Payload.Exec.DataAsObject("ks")("keys")(0).ToString()
             Dim events = t.Events.Where(Function(x) x.Name = "TRANSFER" OrElse x.Name = "TRANSFER_XCHAIN").ToList()
-            Dim toEvent = events.Where(Function(x) (CStr(x.Parameters(1)).IndexOf(receiverPubKey, StringComparison.CurrentCultureIgnoreCase) <> -1)).FirstOrDefault()
+            Dim toEvent = events.OrderByDescending(Function(x) CDec(x.Parameters(2))).First()
+            If command.Command.Payload.Exec.DataAsObject?("ks") IsNot Nothing Then
+                Dim receiverPubKey = command.Command.Payload.Exec.DataAsObject("ks")("keys")(0).ToString()
+                toEvent = events.Where(Function(x) (CStr(x.Parameters(1)).IndexOf(receiverPubKey, StringComparison.CurrentCultureIgnoreCase) <> -1)).FirstOrDefault()
+            End If
 
             If toEvent IsNot Nothing Then
                 res.To = CStr(toEvent.Parameters(1))
