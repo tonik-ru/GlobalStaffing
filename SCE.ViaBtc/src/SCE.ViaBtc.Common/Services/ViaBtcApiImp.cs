@@ -392,10 +392,12 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
-        protected override EmailConfig EmailConfig(ViaBtcUser user) => user.ViaBtcEmailConfig;
+        protected override EmailConfig EmailConfig(ViaBtcUser user) => user.EmailConfig;
 
         protected override ViaBtcTokenInfo TokenInfo(ViaBtcUser user) => user.ViaBtcTokenInfo;
 
         protected override RequestTimes RequestTimes(ViaBtcUser user) => user.ViaBtcRequestTimes;
+
+        protected override string CheckEmailsFrom(ViaBtcUser user) => user.CheckEmailsFrom;
     }
 }

@@ -427,5 +427,7 @@ namespace SCE.ViaBtc.Common.Services
         protected override ViaBtcTokenInfo TokenInfo(ViaBtcUser user) => user.AntpoolTokenInfo;
 
         protected override RequestTimes RequestTimes(ViaBtcUser user) => user.AntpoolRequestTimes;
+
+        protected override string CheckEmailsFrom(ViaBtcUser user) => user.AntpoolCheckEmailsFrom;
     }
 }

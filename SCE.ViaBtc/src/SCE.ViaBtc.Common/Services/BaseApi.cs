@@ -166,7 +166,7 @@ namespace SCE.ViaBtc.Common.Services
                     _logger?.LogTrace($"{logPrefix} Geting Email Code attempt #{attempt++}");
                     emailCode = emailService.GetEmailCode(receievedFrom,
                                                           DateTime.Today.AddDays(1),
-                                                          EmailConfig(user).CheckEmailsFrom,
+                                                          CheckEmailsFrom(user),
                                                           subject,
                                                           regex);
                 }
@@ -198,9 +198,9 @@ namespace SCE.ViaBtc.Common.Services
         }
 
         protected abstract EmailConfig EmailConfig(ViaBtcUser user);
-
         protected abstract ViaBtcTokenInfo TokenInfo(ViaBtcUser user);
         protected abstract RequestTimes RequestTimes(ViaBtcUser user);
+        protected abstract string CheckEmailsFrom(ViaBtcUser user);
 
         public string UpdateToken(UpdateTokenRequest request)
         {
