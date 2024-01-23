@@ -1578,6 +1578,7 @@
     <Content Include="src\lib\components\elements\Text.svelte" />
     <Content Include="src\lib\components\elements\TextArea.svelte" />
     <Content Include="src\lib\components\elements\Ticket.svelte" />
+    <Content Include="src\lib\components\elements\TicketsGrid.svelte" />
     <Content Include="src\lib\components\elements\TicketsGroup.svelte" />
     <Content Include="src\lib\components\elements\Tip.svelte" />
     <Content Include="src\lib\components\elements\Toggle.svelte" />
