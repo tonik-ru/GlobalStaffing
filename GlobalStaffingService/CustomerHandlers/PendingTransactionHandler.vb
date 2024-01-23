@@ -2935,6 +2935,10 @@ Public Class PendingTransactionHandler
                     If (T.fromAmount = -100 OrElse info?.wallet IsNot Nothing) Then
                         If info?.wallet IsNot Nothing AndAlso info?.it IsNot Nothing Then
                             balance = info.it.amount
+                            Dim DTfee = Await DB.ExecuteTextDTAsync(CN, $"select * from spreadBook where transactionID ={T.id} and coinAmount>=0", {}).ConfigureAwait(False)
+                            If DTfee.Rows.Count > 0 Then
+                                balance -= DTfee.Select($"coincode='{T.fromCoinCode}'").Sum(Function(x) x("coinAmount"))
+                            End If
                         Else
                             balance = CDec(Await GetBalanceAsync(wFrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                         End If
