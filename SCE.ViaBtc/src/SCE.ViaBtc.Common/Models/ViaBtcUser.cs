@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 
 namespace SCE.ViaBtc.Common.Models
 {
@@ -7,21 +8,28 @@ namespace SCE.ViaBtc.Common.Models
         public ViaBtcUser()
         {
             ViaBtcTokenInfo = new ViaBtcTokenInfo();
+            AntpoolTokenInfo = new ViaBtcTokenInfo();
             BBASettings = new BBASettings();
+            ViaBtcRequestTimes = new RequestTimes();
+            AntpoolRequestTimes = new RequestTimes();
         }
 
         public string Email { get; set; } // for internal understanding 
         public string ApiKey { get; set; } // associated api key for web extension/telegram bot/EDF 
-        public EmailConfig EmailConfig { get; set; }
+        public EmailConfig AntpoolEmailConfig { get; set; }
+        public EmailConfig ViaBtcEmailConfig { get; set; }
         public TelegramUser TelegramUser { get; set; }
+        public ViaBtcTokenInfo AntpoolTokenInfo { get; set; }
         public ViaBtcTokenInfo ViaBtcTokenInfo { get; set; }
         public BBASettings BBASettings { get; set; }
         public int ViaBtcSomeAccToPushApis { get; set; }
+        public int AntpoolSomeAccToPushApis { get; set; }
         public string GuardSecretKey { get; set; }
-        public string CheckEmailsFrom { get; set; }
+        [JsonIgnore]
         public bool IsBusy { get; set; }
-        public DateTime LastEmailRequestTime { get; set; }
-        public DateTime LastEmailReceiveTime { get; set; }
-        public DateTime LastSetPymentRequestTime { get; set; }
+        public RequestTimes ViaBtcRequestTimes { get; set; }
+        public RequestTimes AntpoolRequestTimes { get; set; }
     }
+
+    
 }

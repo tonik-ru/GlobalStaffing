@@ -13,7 +13,7 @@ using SCE.ViaBtc.Common.Models;
 
 namespace SCE.ViaBtc.Common.Services
 {
-    class EmailService
+    public class EmailService
     {
         private readonly ILogger _logger;
         private Imap4Client _imapClient;
@@ -55,10 +55,10 @@ namespace SCE.ViaBtc.Common.Services
 
         public void Disconnect()
         {
-            Client?.Disconnect();
+            _imapClient?.Disconnect();
         }
 
-        public string GetEmailCode(DateTime receivedFrom, DateTime receivedTo, string emailsFrom)
+        public string GetEmailCode(DateTime receivedFrom, DateTime receivedTo, string emailsFrom, string subject, string codeRegex)
         {
             var inbox = Client.SelectMailbox(inboxFolder);
             var msgCount = inbox.MessageCount;
@@ -85,14 +85,14 @@ namespace SCE.ViaBtc.Common.Services
                 string msgID = null;
                 if (date >= receivedFrom && date <= receivedTo)
                 {
-                    if (!CheckHeader(msgHeader, emailsFrom, out msgID))
+                    if (!CheckHeader(msgHeader, emailsFrom, subject, out msgID))
                         continue;
                 }
 
                 var msgc = inbox.SearchParse($"HEADER \"MESSAGE-ID\" \"{msgID}\"");
                 //var msg = inbox.Fetch.MessageObject(msgIdx);
 
-                return FindCode(msgc.Count > 0 ? msgc[0] : null);
+                return FindCode(msgc.Count > 0 ? msgc[0] : null, codeRegex);
             }
 
             return null;
@@ -100,7 +100,7 @@ namespace SCE.ViaBtc.Common.Services
 
         private DateTime ExtractDate(Header header)
         {
-            string[] formats = { "ddd, dd MMM yyyy HH:mm:ss zzz", "ddd, dd MMM yyyy HH:mm:ss 'GMT'", "ddd, d MMM yyyy HH:mm:ss zzzz" };
+            string[] formats = { "ddd, dd MMM yyyy HH:mm:ss zzz", "ddd, dd MMM yyyy HH:mm:ss 'GMT'", "ddd, d MMM yyyy HH:mm:ss zzzz", "ddd, d MMM yyyy HH:mm:ss zzz (UTC)" };
 
             if (DateTime.TryParseExact(header.DateString, formats, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var result))
             {
@@ -108,15 +108,16 @@ namespace SCE.ViaBtc.Common.Services
             }
             else
             {
-                return header.Date;
+                return header.Date.ToLocalTime();
             }
         }
 
-        private bool CheckHeader(Header msgHeader, string emailFrom, out string msgId)
+        private bool CheckHeader(Header msgHeader, string emailFrom, string subject, out string msgId)
         {
             msgId = null;
             var from = msgHeader.From.Email;
-            if (from != emailFrom && string.Equals(msgHeader.Subject, "[ViaBTC] Email Verification"))
+            if (from.IndexOf(emailFrom, StringComparison.InvariantCultureIgnoreCase) < 0
+                || !string.Equals(msgHeader.Subject, subject, StringComparison.InvariantCultureIgnoreCase))
             {
                 return false;
             }
@@ -126,11 +127,11 @@ namespace SCE.ViaBtc.Common.Services
             return true;
         }
 
-        protected string FindCode(Message msg)
+        protected string FindCode(Message msg, string regex)
         {
             if (msg == null)
                 return null;
-            var rgx = new System.Text.RegularExpressions.Regex(@"<p>.*?(\d{6}).*?<\/p>");
+            var rgx = new System.Text.RegularExpressions.Regex(regex);
             var m = rgx.Match(msg.BodyHtml.Text);
             if (!m.Success) return null;
             LastMessageDate = ExtractDate(msg);

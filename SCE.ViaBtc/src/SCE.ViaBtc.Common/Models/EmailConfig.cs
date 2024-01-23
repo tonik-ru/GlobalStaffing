@@ -9,6 +9,7 @@ namespace SCE.ViaBtc.Common.Models
 
         public string Username { get; set; }
         public string Password { get; set; }
+        public string CheckEmailsFrom { get; set; }
 
         public EncryptionType EncryptionType { get; set; }
         public ServerType ServerType { get; set; }

@@ -64,7 +64,7 @@ namespace SCE.ViaBtc.Common.Services
 
             foreach (var viaBtcUser in sett.ViaBtcUsers)
             {
-                if (viaBtcUser.TelegramUser != null && !viaBtcUser.ViaBtcTokenInfo.ViaBtcTokenIsActive)
+                if (viaBtcUser.TelegramUser != null && (!viaBtcUser.ViaBtcTokenInfo.ViaBtcTokenIsActive || !viaBtcUser.AntpoolTokenInfo.ViaBtcTokenIsActive))
                 {
                     var telegramUser = _telegramUsers.Find(u => u.TelegramUser?.UserId == viaBtcUser.TelegramUser.UserId).TelegramUser;
                     if (telegramUser.LastNotifyMessageSend.AddMinutes(sett.TelegramBotMessageFreqInMinutes) >= DateTime.Now) continue;
@@ -72,7 +72,7 @@ namespace SCE.ViaBtc.Common.Services
                     telegramUser.LastNotifyMessageSend = DateTime.Now;
                     viaBtcUser.TelegramUser.LastNotifyMessageSend = DateTime.Now;
                     _bot.SendTextMessageAsync(chatId: viaBtcUser.TelegramUser.UserId,
-                        text: $"You need to update ViaBtc token for - {viaBtcUser.Email}");
+                        text: $"You need to update {(!viaBtcUser.ViaBtcTokenInfo.ViaBtcTokenIsActive ? "ViaBtc" : "Antpool")} token for - {viaBtcUser.Email}");
 
                 }
             }

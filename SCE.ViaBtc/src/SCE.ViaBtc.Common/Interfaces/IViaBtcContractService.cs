@@ -8,8 +8,8 @@ namespace SCE.ViaBtc.Common.Interfaces
     interface IViaBtcContractService
     {
         [OperationContract]
-        SubAccountResponse CreateSubAccount(SubAccountRequest request);      
-        
+        SubAccountResponse CreateSubAccount(SubAccountRequest request);
+
         [OperationContract]
         [WebInvoke(Method = "POST", BodyStyle = WebMessageBodyStyle.WrappedRequest, UriTemplate = "UpdateToken")]
         string UpdateToken(UpdateTokenRequest request);
@@ -27,26 +27,41 @@ namespace SCE.ViaBtc.Common.Interfaces
         AccountBalanceResponse GetAccountBalanceV2(GetAccountBalanceRequest request);
     }
 
-    public class UpdateTokenRequest
+    public enum PoolType
+    {
+        ViaBtc = 0,
+        Antpool = 1,
+    }
+
+    public class BaseRequest
+    {
+        public PoolType PoolType { get; set; }
+    }
+
+    public class UpdateTokenRequest : BaseRequest
     {
         public string ApiKey { get; set; }
         public string Token { get; set; }
     }
 
-    public class GetAccountBalanceRequest
+    public class GetAccountBalanceRequest : BaseRequest
     {
         public string ApiKey { get; set; }
         public int SubAccountId { get; set; }
         public string CoinCode { get; set; }
+        public string UserId { get; set; }
     }
-    public class UpdateMinimalPaymentRequest
+
+    public class UpdateMinimalPaymentRequest : BaseRequest
     {
         public string ApiKey { get; set; }
         public int SubAccountId { get; set; }
         public string MinimalPaymentAmount { get; set; }
+        public string UserId { get; set; }
+        public string Coin { get; set; }
     }
 
-    public class SubAccountRequest
+    public class SubAccountRequest : BaseRequest
     {
         public string ApiKey { get; set; }
         public string SubAccountName { get; set; }
@@ -55,7 +70,7 @@ namespace SCE.ViaBtc.Common.Interfaces
         public int SubAccountId { get; set; }
         public int NftId { get; set; }
         public string SubAccountDescription { get; set; }
-        public  List<WithdrawAddress> WithdrawAddresses { get; set; }
+        public List<WithdrawAddress> WithdrawAddresses { get; set; }
     }
 
     public class WithdrawAddress
@@ -65,13 +80,15 @@ namespace SCE.ViaBtc.Common.Interfaces
         public string MinimalPaymentAmount { get; set; }
     }
 
-
     public class SubAccountResponse
     {
         public int SubAccountId { get; set; }
         public string WatcherLink { get; set; }
         public string Message { get; set; }
         public string Error { get; set; }
+        public string UserId { get; set; }
+        public string ApiKey { get; set; }
+        public string ApiSecret { get; set; }
     }
 
     public class AccountBalanceResponse

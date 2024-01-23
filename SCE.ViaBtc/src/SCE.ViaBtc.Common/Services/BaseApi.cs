@@ -1,0 +1,242 @@
+﻿using SCE.ViaBtc.Common.Interfaces;
+using SCE.ViaBtc.Common.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Reflection;
+using System.Runtime.ExceptionServices;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace SCE.ViaBtc.Common.Services
+{
+    abstract public class BaseApi
+    {
+        protected readonly ILogger _logger;
+        private static readonly object _lockObject = new object();
+        protected readonly string _serviceName;
+
+        public BaseApi(string serviceName)
+        {
+            _logger = new FileLogger();
+            _serviceName = serviceName;
+        }
+
+        protected ViaBtcUser CheckUser(Settings setting, string apiKey)
+        {
+            if (string.IsNullOrEmpty(apiKey))
+                throw new ServiceException("ApiKey can't be empty");
+
+            var user = setting.ViaBtcUsers.Find(i => string.Equals(i.ApiKey, apiKey));
+            if (user == null)
+                throw new ServiceException("Api key is not valid!");
+
+            if (!TokenInfo(user).ViaBtcTokenIsActive)
+                throw new ServiceException("Token is not valid. Please come back later");
+
+            lock (_lockObject)
+            {
+                CheckUserBusyThreeTimes(user);
+                user.IsBusy = true;
+            }
+
+            return user;
+        }
+
+        protected void CheckUserBusyThreeTimes(ViaBtcUser user)
+        {
+            int attempts = 0;
+
+            while (attempts < 3)
+            {
+                if (!user.IsBusy)
+                    break;
+
+                Thread.Sleep(2000);
+                attempts++;
+
+                if (attempts == 3)
+                    throw new ServiceException("Service is busy. Please come back later");
+            }
+        }
+
+        protected void RequestLimiter(Action action, TimeSpan minInterval, DateTime lastRequestTime)
+        {
+            var logPrefix = $"[{_serviceName}][{nameof(RequestLimiter)}]";
+
+            var lastReqInterval = DateTime.Now - lastRequestTime;
+            if (lastReqInterval < minInterval)
+            {
+                var sleepInterval = (minInterval - lastReqInterval).TotalMilliseconds;
+                _logger?.LogTrace($"{logPrefix} waiting before next requset: {sleepInterval / 1000} sec");
+
+                Thread.Sleep((int)sleepInterval);
+            }
+            action?.Invoke();
+        }
+
+        protected abstract void CheckResponseError(string methodName, object response, ViaBtcUser user);
+
+        protected T MakeApiCallWithCheck<T>(ViaBtcUser user, Expression<Func<Task<T>>> apiCall, [System.Runtime.CompilerServices.CallerMemberName] string caller = null) where T : class
+        {
+            if (apiCall.Body is MethodCallExpression body)
+            {
+                var methodInfo = body.Method;
+
+                if (methodInfo != null)
+                {
+                    string methodName = methodInfo.Name;
+                    string logMsg = $"[{_serviceName}][{caller}] {methodName}";
+                    _logger?.LogTrace(logMsg);
+                    var res = apiCall.Compile().Invoke().GetAwaiter().GetResult();
+                    CheckResponseError(methodName, res, user);
+                    return res;
+                }
+            }
+            throw new ServiceException($"Error [{_serviceName}][{caller}]: Can't find body at {apiCall}");
+        }
+
+        protected void SaveConfig(ViaBtcUser user)
+        {
+            var logPrefix = $"[{_serviceName}][{nameof(SaveConfig)}]";
+
+            try
+            {
+                LocalConfig.Instance.Save();
+            }
+            catch (Exception ex)
+            {
+                var id = Guid.NewGuid().ToString();
+                _logger?.LogError($"{logPrefix} Error[{id}] - {ex.Message}. User - [{user?.Email}]", ex);
+            }
+        }
+
+        protected DateTime GetLastMailDate(EmailService emailService)
+        {
+            var receivedFrom = emailService.GetLastEmailDate();
+            var receivedFromString = $"{receivedFrom:yyyy-MM-dd HH:mm:ss.fff}";
+            if (receivedFrom == DateTime.MinValue)
+            {
+                receivedFromString = "not found";
+                receivedFrom = DateTime.Today;
+            }
+            _logger?.LogTrace($"[{_serviceName}][GetLastMailDate] Last email date: {receivedFromString}");
+            return receivedFrom;
+        }
+
+        protected DateTime GetReceiveFrom(ViaBtcUser user, EmailService emailService)
+        {
+            DateTime receivedFrom;
+            if (RequestTimes(user).LastEmailReceiveTime > DateTime.MinValue)
+            {
+                receivedFrom = RequestTimes(user).LastEmailReceiveTime;
+                _logger?.LogTrace($"[{_serviceName}][SetAllWithdrawAddresses] Last email receive date: {receivedFrom}");
+            }
+            else if (RequestTimes(user).LastEmailRequestTime > DateTime.MinValue)
+            {
+                receivedFrom = RequestTimes(user).LastEmailRequestTime.Date;
+                _logger?.LogTrace($"[{_serviceName}][SetAllWithdrawAddresses] Last email request date: {receivedFrom}");
+            }
+            else
+            {
+                receivedFrom = GetLastMailDate(emailService);
+            }
+
+            if (receivedFrom.AddSeconds(1) > DateTime.Now) Thread.Sleep(1000); // to make sure that the date of the next email will be longer than received by at least one second
+            return receivedFrom;
+        }
+
+        protected string GetEmailCode(EmailService emailService, ViaBtcUser user, DateTime receievedFrom, string subject, string regex)
+        {
+            var logPrefix = $"[{_serviceName}][{nameof(GetEmailCode)}]";
+
+            var endTimeForLookingEmail = DateTime.Now + TimeSpan.FromMinutes(10); // interval for looking for email
+            string emailCode = null;
+            int attempt = 1;
+            Exception lastException = null;
+            while (string.IsNullOrEmpty(emailCode) && DateTime.Now < endTimeForLookingEmail)
+            {
+                try
+                {
+                    // waiting for email
+                    Thread.Sleep(10 * 1000);
+                    _logger?.LogTrace($"{logPrefix} Geting Email Code attempt #{attempt++}");
+                    emailCode = emailService.GetEmailCode(receievedFrom,
+                                                          DateTime.Today.AddDays(1),
+                                                          EmailConfig(user).CheckEmailsFrom,
+                                                          subject,
+                                                          regex);
+                }
+                catch (Exception ex)
+                {
+                    lastException = ex;
+                    try
+                    {
+                        emailService.Disconnect();
+                    }
+                    catch (Exception) { }
+                    emailService = new EmailService(_logger, EmailConfig(user));
+                }
+            }
+
+            if (string.IsNullOrEmpty(emailCode))
+            {
+                if (lastException != null)
+                {
+                    ExceptionDispatchInfo di = ExceptionDispatchInfo.Capture(lastException);
+                    di.Throw();
+                }
+                _logger?.LogTrace($"{logPrefix} email code not found");
+                throw new ServiceException("Email Code not found!");
+            }
+            _logger?.LogTrace($"{logPrefix} Email Code Found");
+
+            return emailCode;
+        }
+
+        protected abstract EmailConfig EmailConfig(ViaBtcUser user);
+
+        protected abstract ViaBtcTokenInfo TokenInfo(ViaBtcUser user);
+        protected abstract RequestTimes RequestTimes(ViaBtcUser user);
+
+        public string UpdateToken(UpdateTokenRequest request)
+        {
+            var logPrefix = $"[{_serviceName}][{nameof(UpdateToken)}]";
+
+            ViaBtcUser user = null;
+            try
+            {
+                _logger?.LogTrace($"{logPrefix} Started");
+                var setting = LocalConfig.Instance.GetSettings();
+
+                user = CheckUser(setting, request.ApiKey);
+
+                ViaBtcTokenInfo token = TokenInfo(user);
+
+                token.ViaBtcToken = request.Token;
+                token.UpdatedDate = DateTime.Now;
+                token.ViaBtcTokenIsActive = true;
+
+                return "Server received the token";
+            }
+            catch (ServiceException exc)
+            {
+                return exc.Message;
+            }
+            catch (Exception exc)
+            {
+                _logger?.LogError($"{logPrefix} Error - {exc.Message}", exc);
+                return exc.Message;
+            }
+            finally
+            {
+                SaveConfig(user);
+                if (user != null) user.IsBusy = false;
+                _logger?.LogTrace($"{logPrefix} Ended");
+            }
+        }
+    }
+}
