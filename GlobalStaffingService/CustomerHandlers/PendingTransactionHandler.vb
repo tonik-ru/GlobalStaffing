@@ -1715,6 +1715,10 @@ Public Class PendingTransactionHandler
             T.toAmountFiat = Await CoinRates.ConvertAmountAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
             pList.Add(New SqlParameter("@toAmount", T.toAmount))
             pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+            If T.exchangeProviderType = eExchangeProviderType.Defi AndAlso T.transactionSpeed < eTransferSpeed.Immediate Then
+                coinAmount = Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
+                coinCode = T.fromCoinCode
+            End If
         End If
 
         pList.Add(New SqlParameter("@confirmDate", Now))
