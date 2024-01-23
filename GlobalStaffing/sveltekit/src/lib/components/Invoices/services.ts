@@ -367,8 +367,6 @@ export class Invoices {
 		if (workingData) {
 			for (const item of workingData.invoices[0].items) {
 				item['qty'] = item['qty'] == 0 ? 1 : item['qty'];
-				// let price = String(number(item['price'])).replace(Regex.digitsOnly(), '');
-				// _itemsTotalValue = number(price) * number(item['qty']) + number(_itemsTotalValue);
 				_itemsTotalValue = number(item['price']) * number(item['qty']) + number(_itemsTotalValue);
 			}
 			if (workingData.invoices[0].invoiceStatus == 6) {

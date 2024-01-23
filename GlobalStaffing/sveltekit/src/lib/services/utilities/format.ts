@@ -12,8 +12,6 @@ declare global {
 	}
 }
 
-let accLocale = get(accountLocale);
-
 export const truncate = (fullStr: string, strLen = 15, separator = '...') => {
 	if (!fullStr || fullStr.length <= strLen) return fullStr;
 
@@ -66,6 +64,7 @@ const getCoinDecimalLength = (currency?: string, input = false) => {
 };
 
 export default class Format {
+	accLocale = get(accountLocale);
 	Currency(inputElement: any, format?: '' | String | 'currency' | '%' | 'int%', input = false) {
 		// format as string = currency, format as number = decimals
 		const ref = inputElement;
@@ -74,6 +73,10 @@ export default class Format {
 		if (ref && ref.dataset && ref.dataset.imask) {
 			setNew = false;
 		}
+		const strippedRefValue = number(ref.value);
+		const formattedRefValue = this.formattedNumber(strippedRefValue);
+		ref.value = ref.value ? formattedRefValue : ref.value;
+
 		ref.dataset.imask = true;
 		const maskOptions = imaskCurrencyFormat(ref, format, input);
 
@@ -90,9 +93,10 @@ export default class Format {
 				const clipboardData = event.clipboardData || window['clipboardData'];
 				const pastedData = clipboardData.getData('Text');
 				const stripped: number = number(pastedData);
+				console.log(pastedData, stripped);
 				if (typeof stripped == 'number' && stripped) {
 					ref.value = stripped;
-					mask.value = String(stripped);
+					mask.value = this.formattedNumber(stripped);
 				}
 			});
 			ref.dataset.lp = true;
@@ -105,6 +109,7 @@ export default class Format {
 				let amount = event.detail.amount ? number(event.detail.amount) : undefined;
 				if (!amount && ref) {
 					amount = number(ref.value);
+					console.log(amount, ref.value);
 				}
 				if (mask) {
 					if (clear) {
@@ -116,7 +121,8 @@ export default class Format {
 					console.log('imaskupdate', mask);
 
 					if (!clear && amount) {
-						mask.value = String(amount);
+						let amountFormatted = this.formattedNumber(amount);
+						mask.value = amountFormatted;
 					}
 				}
 				if (format && update && mask) {
@@ -140,6 +146,26 @@ export default class Format {
 
 		return mask;
 	}
+
+	formattedNumber = (number: Number) => {
+		let formattedNumber: string = String(number);
+		if (!this.accLocale) return formattedNumber;
+
+		if (formattedNumber.includes(this.accLocale.thousands) && formattedNumber.includes(this.accLocale.decimals)) {
+			if (this.accLocale.thousands === '.') {
+				formattedNumber = formattedNumber.replaceAll('.', '');
+				formattedNumber = formattedNumber.replaceAll(',', '.');
+			} else if (this.accLocale.thousands === ',') {
+				formattedNumber = formattedNumber.replaceAll(',', '');
+			} else if (this.accLocale.thousands === ' ') {
+				formattedNumber = formattedNumber.replaceAll(' ', '');
+				formattedNumber = formattedNumber.replaceAll(',', '.');
+			}
+		} else {
+			formattedNumber = formattedNumber.replaceAll(',', this.accLocale.decimals).replaceAll('.', this.accLocale.decimals);
+		}
+		return formattedNumber;
+	};
 }
 
 const handleSpecialCases = (ref: any, format?: '' | String | 'currency' | '%' | 'int%') => {
@@ -183,7 +209,8 @@ const imaskCurrencyFormat = (ref: any, format?: '' | String | 'currency' | '%' |
 				mask: formatSet,
 				prepare: function (str: string, event: any) {
 					if (ref.dataset.prepare) {
-						return str.replace(thousandsSep, '');
+						str = str.replace(thousandsSep, '');
+						return str;
 					} else {
 						return str;
 					}
@@ -316,32 +343,37 @@ export const round = (number: number, decimal: number) => {
 };
 
 export const number = (value: string | number) => {
-	let num = 0;
-	// prevents NaN
-	if (typeof value == 'string') {
-		if (value == '.' || value == ',') {
-			num = 0;
-		} else {
-			let ston: any = value.replace(/^(-)|[^0-9.,]+/g, '$1');
-			if (!accLocale) accLocale = get(accountLocale);
-			const thousandsSep = accLocale?.thousands ? accLocale.thousands : ',';
-			if (thousandsSep === '.') {
-				ston = ston.replaceAll('.', '');
-			} else if (thousandsSep === ',') {
-				ston = ston.replaceAll(',', '');
-			} else if (thousandsSep === ' ') {
-				ston = ston.replaceAll(' ', '');
-			}
-			if (ston === '' || ston == '.' || ston == ',' || ston == '-' || ston == '+') {
-				ston = 0;
-			} else {
-				num = Number(parseFloat(ston));
-			}
-		}
-	} else {
-		num = value;
+	const accLocale = get(accountLocale);
+
+	if (typeof value === 'number') {
+		return value;
+	} else if (!value) {
+		return 0;
 	}
-	return num;
+
+	value = value.replace(/^(-)|[^0-9.,]+/g, '$1'); // remove any non digit characters
+	const valueFormatted = value.includes(',') && (value.includes('.') || value.includes(' ')) ? true : false;
+	const receivedFormat = value.replace(/^(-)|[^ .,]+/g, '$1');
+	// Replace common thousands separators with an empty string
+
+	let normalizedString = '';
+
+	if (valueFormatted && receivedFormat.endsWith('.,')) {
+		normalizedString = value.replace(/[. ]+/g, '');
+	} else if (valueFormatted) {
+		normalizedString = value.replace(/[, ]+/g, '');
+	} else {
+		normalizedString = value.replaceAll(',', '.');
+	}
+
+	// Replace other decimal separators with a dot
+	normalizedString = normalizedString.replace(/,/g, '.');
+
+	// Convert to a number
+	const num = Number(normalizedString);
+
+	// Check if the conversion result is a valid number
+	return isNaN(num) ? 0 : num;
 };
 
 export const msToTime = (ms) => {

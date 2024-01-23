@@ -462,7 +462,6 @@ export class Transactions {
 				{ text: 'Sent' },
 				{ text: 'Received' },
 
-				// { text: 'Coin Amount' },
 				{ text: _.GetLabel('Balance') },
 				_TransactionsInterface.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : {},
 				{ text: '', class: 'action w7' }

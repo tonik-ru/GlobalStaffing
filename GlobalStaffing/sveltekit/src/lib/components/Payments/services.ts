@@ -4,7 +4,7 @@ import fetch, { refreshToken } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountsIncludingSub, publicTokens, accountLocale, storeUpdate } from '$lib/services/utilities/stores';
 import { isSafe, removeItemFromArray, windowOpen } from '$lib/services/utilities/general';
-import { FormatString, round } from '$lib/services/utilities/format';
+import { FormatString, round, number } from '$lib/services/utilities/format';
 import { Validate } from '$lib/services/utilities/validate';
 import { Accounts, getApps } from '../Accounts/services';
 import { ModalCreate } from '../modals/modalHandler';
@@ -351,10 +351,12 @@ export class Payments {
 		if (response.ok) {
 			const res: tEstimateTransactionResult = await response.json();
 			const decimals = res && res['CoinCurrency'] && res['CoinCurrency']['decimals'] ? res['CoinCurrency']['decimals'] : 2;
+
 			const maxInWallet = res['maxCoinCurrency'];
 			const prefilled = Number((maxInWallet * prefill) / 100);
 
 			_PaymentsInterface.transactionInput.amount = round(prefilled, decimals);
+
 			_PaymentsInterface.transactionInput.newFromAmount = res.newFromAmount;
 
 			updateStore.store = PaymentsInterface;
