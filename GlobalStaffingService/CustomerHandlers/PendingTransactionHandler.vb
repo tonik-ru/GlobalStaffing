@@ -1456,7 +1456,7 @@ Public Class PendingTransactionHandler
                                 DebugTrace(T)
                             Else
                                 If T.exchangeProviderType = eExchangeProviderType.Defi Then
-                                    'here is: T.transactionSpeed = eTransferSpeed.Urgent, take fee from gas account
+                                    'here is: T.transactionSpeed = eTransferSpeed.Immediate, take fee from gas account
                                     Dim feeAmount As Decimal = T.fromAmountFiat * SystemFee / 100D
                                     Await InsertTransactionFeeAsync(T.id, 0, -feeAmount, -feeAmount, eTransactrionFeeType.Transaction, "", 0)
                                 End If
