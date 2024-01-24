@@ -7,7 +7,6 @@ Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.extListOfCryptoCoin
-Imports Zammad.Client.Resources.Internal
 
 Public Class BBTransactionProcessor
     'Protected CustomerID As Integer
@@ -529,12 +528,8 @@ Public Class BBTransactionProcessor
             Dim R = DT.Rows(0)
             coinAmount = GlobalStaffing.Common.ConvertDecimal(R("coinAmount"))
             coinCode = GlobalStaffing.Common.ConvertString(R("coinCode"))
-            If T.toAmountFixed Then
-                If Not finalDestination Then
-                    rtAmount = amountBB - coinAmount ' amountBB contains spread fee. deduct it before sending reserves
-                End If
-            Else
-
+            If Not finalDestination AndAlso rCoin.CoinCode.ToLower = coinCode.ToLower Then
+                rtAmount = amountBB - coinAmount ' amountBB contains spread fee. deduct it before sending reserves
             End If
             Return
         End If
@@ -550,7 +545,9 @@ Public Class BBTransactionProcessor
         If T.toAmountFixed Then
             coinAmount = Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
             coinCode = T.fromCoinCode
-
+            If Not finalDestination AndAlso rCoin.CoinCode.ToLower = coinCode.ToLower Then
+                rtAmount = amountBB
+            End If
             T.fromAmount += coinAmount
             T.fromAmountFiat = Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
             amountBB = T.fromAmount
@@ -567,6 +564,9 @@ Public Class BBTransactionProcessor
             If T.exchangeProviderType = eExchangeProviderType.Defi Then
                 coinAmount = Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
                 coinCode = T.fromCoinCode
+            End If
+            If Not finalDestination Then
+                rtAmount = amountBB - Math.Round(amountBB * SystemFee / 100D, fromCoin.Decimals)
             End If
         End If
 
