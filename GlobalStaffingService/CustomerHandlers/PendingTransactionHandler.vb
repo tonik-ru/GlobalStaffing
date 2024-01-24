@@ -2941,7 +2941,7 @@ Public Class PendingTransactionHandler
                             balance = info.it.amount
                             Dim DTfee = Await DB.ExecuteDTAsyncV2(CN, "spGetSpreads", {New SqlParameter("@transactionID", T.id)}).ConfigureAwait(False)
                             If DTfee.Rows.Count > 0 Then
-                                balance -= DTfee.Select($"coincode='{T.fromCoinCode}'").Sum(Function(x) x("coinAmount"))
+                                balance -= DTfee.Select($"coincode='{T.fromCoinCode}'").Sum(Function(x) GlobalStaffing.Common.ConvertDecimal(x("coinAmount")))
                             End If
                         Else
                             balance = CDec(Await GetBalanceAsync(wFrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
