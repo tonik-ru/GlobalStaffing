@@ -20,7 +20,7 @@ Public Class BBTransactionProcessor
     Protected toCoin As CryptoCoin
     Public rCoin As CryptoCoin
     Protected fromAmountOrig As Decimal
-    Protected rtAmount As Decimal
+    Public rtAmount As Decimal
     Protected amountBB As Decimal
     Protected reserveID As Integer
     Protected toAddress As String
@@ -517,7 +517,7 @@ Public Class BBTransactionProcessor
         Return eTransactionStatus.Processing
     End Function
 
-    Private Async Function ApplySystemFee() As Task
+    Public Async Function ApplySystemFee() As Task
         Dim coinAmount As Decimal
         Dim coinCode As String
         'Check if fee applicable

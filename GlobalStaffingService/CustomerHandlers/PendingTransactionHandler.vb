@@ -3533,6 +3533,15 @@ Public Class PendingTransactionHandler
                                 'If System.Reflection.Assembly.GetEntryAssembly().GetName().Name = "Tester" Then
                                 '    taskID = Nothing
                                 'End If
+                                Dim feeToApply = SystemFee
+                                If wa Is Nothing AndAlso bbFromCoin IsNot Nothing Then
+                                    Dim bp As New BBTransactionProcessor(Customer, T, reserveID, toAddress, FiatCode, fromAmount, False)
+                                    Await bp.ApplySystemFee().ConfigureAwait(False)
+                                    If bp.rtAmount < fromAmount Then
+                                        fromAmount = bp.rtAmount
+                                        feeToApply = 0
+                                    End If
+                                End If
 
                                 Dim speed As GlobalStaffingCrypto.ExchangeService.ExchangeUrgency
                                 Select Case T.transactionSpeed
@@ -3549,7 +3558,7 @@ Public Class PendingTransactionHandler
                                 res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, P.destinationTransactionNote, nominatedCoin, P.Anonymous,
                                     ExchangeInfo1, taskID, P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
                                     speed, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress),
-                                    T.fromAmount, T.Network, cardProvider, iwa, SystemFee, T.allowedSlippage).ConfigureAwait(False)
+                                    T.fromAmount, T.Network, cardProvider, iwa, feeToApply, T.allowedSlippage).ConfigureAwait(False)
                             Catch ex As Exception
                                 If ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
                                     'need to retry
