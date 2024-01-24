@@ -13,7 +13,6 @@ Imports System.Text.RegularExpressions
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto.EthDTO
 Imports SumSub.Models
-Imports NBitcoin
 
 Public Class PendingTransactionHandlerDataProviderAttribute
     Inherits CustomerHandlerDataProviderAttribute
@@ -1459,7 +1458,7 @@ Public Class PendingTransactionHandler
                                 If T.exchangeProviderType = eExchangeProviderType.Defi Then
                                     'here is: T.transactionSpeed = eTransferSpeed.Urgent, take fee from gas account
                                     Dim feeAmount As Decimal = T.fromAmountFiat * SystemFee / 100D
-                                    Await InsertTransactionFeeAsync(T.id, 0, feeAmount, feeAmount, eTransactrionFeeType.Transaction, "", 0)
+                                    Await InsertTransactionFeeAsync(T.id, 0, -feeAmount, -feeAmount, eTransactrionFeeType.Transaction, "", 0)
                                 End If
                                 If originalFromAmount <> -100 AndAlso fromCoin.CoinCode.ToLower <> "eth" AndAlso Not fromCoin.isBtcBlockchain Then 'step6 will recalculate again
                                     If gasAmount > 0 Then
