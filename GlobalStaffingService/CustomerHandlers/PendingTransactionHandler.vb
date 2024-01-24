@@ -13,6 +13,7 @@ Imports System.Text.RegularExpressions
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto.EthDTO
 Imports SumSub.Models
+Imports NBitcoin
 
 Public Class PendingTransactionHandlerDataProviderAttribute
     Inherits CustomerHandlerDataProviderAttribute
@@ -549,7 +550,7 @@ Public Class PendingTransactionHandler
 
                 If te Is Nothing Then
                     te = New TransferEvent(coin, detail.txID) With {
-                            .amount = detail.fromAmount,
+                            .Amount = detail.fromAmount,
                             .From = detail.fromWallet,
                             .GasLimit = detail.gasLimit,
                             .GasPrice = detail.gasPrice,
@@ -1455,7 +1456,11 @@ Public Class PendingTransactionHandler
                                 End Try
                                 DebugTrace(T)
                             Else
-
+                                If T.exchangeProviderType = eExchangeProviderType.Defi Then
+                                    'here is: T.transactionSpeed = eTransferSpeed.Urgent, take fee from gas account
+                                    Dim feeAmount As Decimal = T.fromAmountFiat * SystemFee / 100D
+                                    Await InsertTransactionFeeAsync(T.id, 0, feeAmount, feeAmount, eTransactrionFeeType.Transaction, "", 0)
+                                End If
                                 If originalFromAmount <> -100 AndAlso fromCoin.CoinCode.ToLower <> "eth" AndAlso Not fromCoin.isBtcBlockchain Then 'step6 will recalculate again
                                     If gasAmount > 0 Then
                                         Dim detail As TransactionDetail = T?.Details.LastOrDefault(Function(x)
