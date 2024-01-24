@@ -1686,7 +1686,7 @@ Public Class PendingTransactionHandler
         'Check if fee applicable
         If SystemFee = 0 OrElse T.fromCoinCode.ToLower = T.toCoinCode.ToLower Then Return
         'Check if fee applied already
-        Dim DT = Await DB.ExecuteTextDTAsync(CN, $"select * from spreadBook where transactionID ={T.id} and coinAmount>=0", {}).ConfigureAwait(False)
+        Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetSpreads", {New SqlParameter("@transactionID", T.id)}).ConfigureAwait(False)
         If DT.Rows.Count > 0 Then
             Return
         End If
@@ -2939,7 +2939,7 @@ Public Class PendingTransactionHandler
                     If (T.fromAmount = -100 OrElse info?.wallet IsNot Nothing) Then
                         If info?.wallet IsNot Nothing AndAlso info?.it IsNot Nothing Then
                             balance = info.it.amount
-                            Dim DTfee = Await DB.ExecuteTextDTAsync(CN, $"select * from spreadBook where transactionID ={T.id} and coinAmount>=0", {}).ConfigureAwait(False)
+                            Dim DTfee = Await DB.ExecuteDTAsyncV2(CN, "spGetSpreads", {New SqlParameter("@transactionID", T.id)}).ConfigureAwait(False)
                             If DTfee.Rows.Count > 0 Then
                                 balance -= DTfee.Select($"coincode='{T.fromCoinCode}'").Sum(Function(x) x("coinAmount"))
                             End If

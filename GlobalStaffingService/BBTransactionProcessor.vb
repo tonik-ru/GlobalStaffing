@@ -524,7 +524,7 @@ Public Class BBTransactionProcessor
         'Check if fee applicable
         If SystemFee = 0 OrElse T.fromCoinCode.ToLower = T.toCoinCode.ToLower Then Return
         'Check if fee applied already
-        Dim DT = Await DB.ExecuteTextDTAsync(CN, $"select * from spreadBook where transactionID ={T.id} and coinAmount>=0", {}).ConfigureAwait(False)
+        Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetSpreads", {New SqlParameter("@transactionID", T.id)}).ConfigureAwait(False)
         If DT.Rows.Count > 0 Then
             Dim R = DT.Rows(0)
             coinAmount = GlobalStaffing.Common.ConvertDecimal(R("coinAmount"))
@@ -607,7 +607,7 @@ Public Class BBTransactionProcessor
             Await RT.SaveAsync(CN).ConfigureAwait(False)
         End If
         'check if fee was applied and cancel the spread
-        Dim DT = Await DB.ExecuteTextDTAsync(CN, $"select * from spreadBook where transactionID ={T.id}", {}).ConfigureAwait(False)
+        Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetSpreads", {New SqlParameter("@transactionID", T.id)}).ConfigureAwait(False)
         If DT.Rows.Count > 0 Then
             For Each R As DataRow In DT.Select("coinAmount>0")
                 If DT.Select($"coinAmount={-CDec(R("coinAmount"))} and coinCode={R("coinCode")}").Length = 0 Then
