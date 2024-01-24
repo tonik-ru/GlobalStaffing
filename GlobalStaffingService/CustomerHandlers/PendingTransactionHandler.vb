@@ -1510,7 +1510,7 @@ Public Class PendingTransactionHandler
                                 If T.exchangeProviderType = eExchangeProviderType.Defi OrElse
                                     P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard Then
                                     Await ApplySystemFee(T, fromCoin, toCoin).ConfigureAwait(False)
-                                    info = Await PrepareDeFi(T, iCoin).ConfigureAwait(False)
+                                    info = Await PrepareDeFi(T, iCoin, amount).ConfigureAwait(False)
                                     If info Is Nothing Then
                                         DebugTrace(T)
                                         Return True
@@ -1736,7 +1736,7 @@ Public Class PendingTransactionHandler
 
     End Function
 
-    Private Async Function PrepareDeFi(T As Transaction, iCoin As CryptoCoin) As Task(Of IntermediateInfo)
+    Private Async Function PrepareDeFi(T As Transaction, iCoin As CryptoCoin, outputAmount As Decimal) As Task(Of IntermediateInfo)
         SubTask.Enter("PrepareDeFi")
         Try
             Dim pl As New List(Of SqlParameter)
@@ -1773,7 +1773,7 @@ Public Class PendingTransactionHandler
                 New SqlParameter("@parentTransactionID", T.id),
                 New SqlParameter("@intermediateWallet", w.address),
                 New SqlParameter("@dt", Now),
-                New SqlParameter("@amount", T.fromAmount),
+                New SqlParameter("@amount", outputAmount),
                 New SqlParameter("@confirmStatus", eTransactionStatus.Pending)
                 })
             Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pl.ToArray).ConfigureAwait(False)
