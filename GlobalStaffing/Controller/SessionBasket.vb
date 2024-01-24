@@ -3391,9 +3391,10 @@ Public Class SessionBasket
                         out.ReceivingFee = 0
                     End If
                 End If
-                out.NewInputAmount = res.InputAmount
+                out.InputAmount = res.InputAmount
                 out.Network = res.Network
                 out.Type = feetype
+                out.OutputAmount = res.OutputAmount
 
                 If network?.ID = res.Network Then
                     out.Choosen = True
@@ -3541,6 +3542,10 @@ Public Class SessionBasket
                                     asset = ExchangeService.Asset.XRP
                                 Case "kda"
                                     asset = ExchangeService.Asset.KDA
+                                Case "doge"
+                                    asset = ExchangeService.Asset.DOGE
+                                Case "ltc"
+                                    asset = ExchangeService.Asset.LTC
                                 Case Else
                                     asset = ExchangeService.Asset.ERC20Token
                             End Select

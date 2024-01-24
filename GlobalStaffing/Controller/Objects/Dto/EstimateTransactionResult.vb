@@ -30,6 +30,7 @@
     Public Property toAmountFiatTotal As Decimal
     Public Property gasThreshold As Decimal
     Public Property newFromAmount As Decimal
+    Public Property lossAmountFiat As Decimal
 
     Public Property exchangeProviderType As eExchangeProviderType
     Public Property exchangeProviderAppID As Integer

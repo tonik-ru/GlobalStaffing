@@ -3377,7 +3377,8 @@ ALTER PROC [dbo].[spGetCustomers]
 	@masterOnly bit = null,
 	@id int = null,
 	@includeBalances bit = null,
-	@ids nvarchar(max) = null
+	@ids nvarchar(max) = null,
+	@pendingTransactionsOnly bit = null
 AS
 SET NOCOUNT ON;
 
@@ -3392,6 +3393,7 @@ SET NOCOUNT ON;
 		insert @idTable 
 		select convert(int, value) from string_split(@ids,',')
 
+
 	insert @customerSubject
 	select c.id, app.id, w.id, runBatch   
 	from customer c inner join customerAccount w on c.id = w.customerID and w.typeID = 1
@@ -3402,6 +3404,12 @@ SET NOCOUNT ON;
 	and ((@id is null and c.id > 1) or c.id = @id)
 	and (@masterOnly is not null or @ids is null or c.id in (select id from @idTable))
 	and c.deleteDate is null
+	and inactiveDate is null
+	and (@pendingTransactionsOnly is null or c.id in (	select distinct customerID 
+														from transactions t inner join customer c on c.id = t.customerID 
+														where t.confirmStatus in (1,4,5,6,7,8,9)
+														and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
+														and c.inactiveDate is null and c.deleteDate is null) )
 	--and c.activeStatus = 1
 	and exists(select 1 from config where systemState = 1)
 
@@ -6713,6 +6721,7 @@ as
 				select top 1 @lastOnlineDt = createDate from nftMininStatsWorkers where assetID = @aID and activeStatus = 1 order by createDate desc
 
 				if not exists(select 1 from customerNftAssetAlert where assetID = @aID and createDate > isnull(@lastOnlineDt,'1/1/2000') and status = @status)
+					and not exists(select 1 from @alertWorkers where assetID = @aID)
 					insert into @alertWorkers
 					select @aID, @status 
 			end
@@ -8292,6 +8301,8 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBETC','BB Etherium Classic','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBDOGE','BB DOGE','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBLTC','BB LTC','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'KDA','KDA','KDA'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBKDA','BB KDA','BB'
 
 	INSERT INTO dbo.customerCoinCode
 	(
@@ -12775,4 +12786,9 @@ as
 insert into globalStaffingAudit.dbo.AuditSQL(sql, params, dt, placeTag) select @sql, @params, getdate(), @placeTag;
 GO
 
-
+create or alter proc spGetSpreads
+	@transactionID int
+as
+	select * from spreadBook
+	where transactionID=@transactionID and coinAmount>=0
+GO

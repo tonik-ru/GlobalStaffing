@@ -1671,21 +1671,46 @@ Public Class restTransactions
                 End If
                 output.fromAmountFiatTotal = fiatAmount + fees.FiatSendingFee
 
-                output.toAmountFiat = fiatAmount
-                output.toAmount = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fees.FiatReceivingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits)
-                output.toAmountFiatTotal = fiatAmount - fees.FiatReceivingFee
-            Else
-                output.fromAmountFiat = fiatAmount
-                output.fromAmount = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinFrom.RoundingDigits)
-                output.fromAmountFiatTotal = fiatAmount + fees.FiatSendingFee
-
-                output.toAmountFiat = fiatAmount
-                If CoinTo.CoinCode = CoinCurrency.CoinCode Then
-                    output.toAmount = req.transaction.amount
-                Else
+                If fees.OutputAmount > 0 Then
+                    'with exchange
+                    fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fees.OutputAmount).GetAwaiter.GetResult())
+                    output.toAmountFiat = fiatAmount
+                    output.toAmount = fees.OutputAmount
+                    output.toAmountFiatTotal = fiatAmount
+                Else 'without exchange
+                    output.toAmountFiat = fiatAmount
                     output.toAmount = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fees.FiatReceivingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits)
+                    output.toAmountFiatTotal = fiatAmount - fees.FiatReceivingFee
                 End If
-                output.toAmountFiatTotal = fiatAmount - fees.FiatReceivingFee
+            Else
+                If fees.OutputAmount > 0 Then
+                    'with exchange
+                    fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fees.InputAmount).GetAwaiter.GetResult())
+                    output.fromAmountFiat = fiatAmount
+                    output.fromAmount = fees.InputAmount
+                    output.fromAmountFiatTotal = fiatAmount
+
+                    fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fees.OutputAmount).GetAwaiter.GetResult())
+                    output.toAmountFiat = fiatAmount
+                    output.toAmount = fees.OutputAmount
+                    output.toAmountFiatTotal = fiatAmount
+                Else 'without exchange
+                    output.fromAmountFiat = fiatAmount
+                    output.fromAmount = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinFrom.RoundingDigits)
+                    output.fromAmountFiatTotal = fiatAmount + fees.FiatSendingFee
+
+                    output.toAmountFiat = fiatAmount
+                    If CoinTo.CoinCode = CoinCurrency.CoinCode Then
+                        output.toAmount = req.transaction.amount
+                    Else
+                        output.toAmount = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fees.FiatReceivingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits)
+                    End If
+                    output.toAmountFiatTotal = fiatAmount - fees.FiatReceivingFee
+                End If
+            End If
+
+            If req.transaction.exchangeProviderType = eExchangeProviderType.Defi Then
+                output.lossAmountFiat = Math.Max(0, output.fromAmountFiat - output.toAmountFiat)
             End If
 
             If CoinFrom.isEthBlockchain AndAlso req.transaction.speed <> eTransferSpeed.Urgent AndAlso req.transaction.speed <> eTransferSpeed.Immediate AndAlso WalletFrom.IsBB = False Then
@@ -1697,7 +1722,7 @@ Public Class restTransactions
             output.exchangeProviderType = req.transaction.exchangeProviderType
             output.exchangeProviderAppID = req.transaction.exchangeProviderAppID
             If Profile IsNot Nothing AndAlso (Profile.Type = eDestinationProfileType.SpritzBill OrElse Profile.Type = eDestinationProfileType.SpritzBank) Then
-                output.newFromAmount = fees.NewInputAmount
+                output.newFromAmount = fees.InputAmount
             End If
 
         End If
