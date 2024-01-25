@@ -88,15 +88,17 @@ namespace SCE.ViaBtc.Common.Services
 
                 ApiSettings apiSettings = SetApiKey(user, antpool, newAcc.userId);
 
+                SaveHarvestApiKeys(user, antpool, apiSettings);
+
                 try
                 {
                     var bbaResp = bbaClient.SaveNFT(request.NftId,
-                        user.BBASettings.HarvestDataAccessKey,
-                        user.BBASettings.HarvestDataType,
-                        newAcc.id.ToString(),
+                        user.BBASettings.HarvestAntpoolDataAccessKey,
+                        user.BBASettings.HarvestAntpoolDataType,
+                        newAcc.userId,
                         request.MinimalPaymentAmount,
                         request.SubAccountName,
-                        user.ApiKey)
+                        user.BBASettings.HarvestAntpoolApiKey)
                         .GetAwaiter().GetResult();
                 }
                 catch (Exception e)
@@ -136,6 +138,26 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
+        private void SaveHarvestApiKeys(ViaBtcUser user, AntpoolClient antpool, ApiSettings apiSettings)
+        {
+            try
+            {
+                if (user.BBASettings.HarvestAntpoolDataType == 0) user.BBASettings.HarvestAntpoolDataType = 3; // 3 is eNFTHarvestDataType.Antpool
+                user.BBASettings.HarvestAntpoolApiKey = apiSettings.apiKey;
+                user.BBASettings.HarvestAntpoolDataAccessKey = apiSettings.apiSecret;
+                SaveConfig(user);
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    MakeApiCallWithCheck(user, () => antpool.DeleteApiKey(apiSettings.apiKey));
+                }
+                catch (Exception) { }
+                throw new ServiceException($"Can't save api settings!", ex);
+            }
+        }
+
         private ApiSettings SetApiKey(ViaBtcUser user, AntpoolClient antpool, string userId)
         {
             CheckAndSwitchIfNeed(userId, user, antpool);
@@ -145,14 +167,42 @@ namespace SCE.ViaBtc.Common.Services
             if (createdApi == null)
                 throw new ServiceException($"Can't create api for user: {userId}");
             MakeApiCallWithCheck(user, () => antpool.ActivateApiKey(createdApi.apiKey));
-            Thread.Sleep(10000); // we are waiting for the changes to be applied on the server
-            resp = MakeApiCallWithCheck(user, () => antpool.GetApiSettings());
-            var activatedApi = resp?.data?.items?.OrderByDescending(x => x.id).FirstOrDefault(x => x.apiKey == createdApi.apiKey);
-            if (activatedApi == null)
-                throw new ServiceException($"Can't find created api for user: {userId}, apiKey {createdApi.apiKey}");
-            if (activatedApi.activateFlag != "1")
-                throw new ServiceException($"Can't activate created api for user: {userId}, apiKey {createdApi.apiKey}");
+            Retry(() => // we are waiting for the changes to be applied on the server
+            {
+                resp = MakeApiCallWithCheck(user, () => antpool.GetApiSettings());
+                var activatedApi = resp?.data?.items?.OrderByDescending(x => x.id).FirstOrDefault(x => x.apiKey == createdApi.apiKey);
+                if (activatedApi == null)
+                    throw new ServiceException($"Can't find created api for user: {userId}, apiKey {createdApi.apiKey}");
+                if (activatedApi.activateFlag != "1")
+                    throw new ServiceException($"Can't activate created api for user: {userId}, apiKey {createdApi.apiKey}");
+            }, 3, TimeSpan.FromSeconds(5));
             return createdApi;
+        }
+
+        private void Retry(Action action, int maxAttempts, TimeSpan interval)
+        {
+            for (int attempt = 1; attempt <= maxAttempts; attempt++)
+            {
+                try
+                {
+                    action();
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    _logger?.LogTrace($"Attempt {attempt} failed: {ex.Message}");
+                    if (attempt < maxAttempts)
+                    {
+                        _logger?.LogTrace($"Retrying in {interval.TotalSeconds} seconds...");
+                        Thread.Sleep(interval);
+                    }
+                    else
+                    {
+                        _logger?.LogTrace($"Max attempts reached. Unable to complete action.");
+                        throw;
+                    }
+                }
+            }
         }
 
         private void CheckAndSwitchIfNeed(string userId, ViaBtcUser user, AntpoolClient antpool)
@@ -318,8 +368,11 @@ namespace SCE.ViaBtc.Common.Services
                 }
 
                 if (alreadyAddress && alreadyMinPayments) continue;
-                curCoinAddress = GetCoinWithdrawalSettings(user, coin, antpool, request.SubAccountName, out currentAddresses);
-                CheckMinPaymentAndAddress(curCoinAddress, minPaymentAmount, a.Address);
+                Retry(() => // we are waiting for the changes to be applied on the server
+                {
+                    curCoinAddress = GetCoinWithdrawalSettings(user, coin, antpool, request.SubAccountName, out currentAddresses);
+                    CheckMinPaymentAndAddress(curCoinAddress, minPaymentAmount, a.Address);
+                }, 3, TimeSpan.FromSeconds(5));
             }
             emailService.Disconnect();
         }
@@ -371,7 +424,7 @@ namespace SCE.ViaBtc.Common.Services
         private void CheckMinPaymentAndAddress(AccountWithdrawalSettingsItem coinSetting, decimal minPayment, string address)
         {
             if (coinSetting?.wallet?.ToLower() != address.ToLower() || coinSetting?.miniPayment != minPayment)
-                throw new ServiceException($"failed to install Withdraw Addresse [{coinSetting?.coinType} / {address} / {minPayment}]!");
+                throw new ServiceException($"failed to install Withdraw Address [{coinSetting?.coinType} / {address} / {minPayment}]!");
         }
 
         public string UpdateMinimalPayment(UpdateMinimalPaymentRequest request)

@@ -172,6 +172,18 @@ namespace SCE.ViaBtc.Common.Services
             return getAccountWithdrawalSettings;
         }
 
+        public async Task<BaseResponse> DeleteApiKey(string apiKey)
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("GET"),
+            };
+
+            var response = await SendRequest($"/api/v3/apiSettings/delete?key={apiKey}", httpRequestMessage).ConfigureAwait(false);
+            var getAccountWithdrawalSettings = JsonConvert.DeserializeObject<BaseResponse>(ContentToString(response.Content));
+            return getAccountWithdrawalSettings;
+        }
+
         public async Task<BaseResponse> CreateWatcher(CreateWatcherRequest req)
         {
             var httpRequestMessage = new HttpRequestMessage()

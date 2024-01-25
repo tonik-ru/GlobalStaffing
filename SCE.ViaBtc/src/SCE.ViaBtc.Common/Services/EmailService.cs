@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
+using System.Text.RegularExpressions;
 using ActiveUp.Net.Mail;
 using ActiveUp.Net.Security;
 using SCE.ViaBtc.Common.Interfaces;
@@ -34,6 +35,13 @@ namespace SCE.ViaBtc.Common.Services
                 if (_imapClient == null) { _imapClient = GetImapClient(_srv); }
                 return _imapClient; 
             } 
+        }
+
+        public void ResetClient()
+        {
+            var prev = _imapClient;
+            _imapClient = null;
+            prev?.Dispose();
         }
 
         public DateTime GetLastEmailDate()
@@ -108,6 +116,16 @@ namespace SCE.ViaBtc.Common.Services
             }
             else
             {
+                string pattern = @"(\w{3}, \d{2} \w{3} \d{4} \d{2}:\d{2}:\d{2} [+-]?\w{3,4})";
+                Match match = Regex.Match(header.DateString, pattern);
+                if (match.Success)
+                {
+                    string dateString = match.Groups[1].Value;
+                    if (DateTime.TryParseExact(dateString, formats, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out result))
+                    {
+                        return result;
+                    }
+                }
                 return header.Date.ToLocalTime();
             }
         }

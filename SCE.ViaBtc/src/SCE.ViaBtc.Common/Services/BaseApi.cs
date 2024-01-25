@@ -80,6 +80,8 @@ namespace SCE.ViaBtc.Common.Services
 
         protected abstract void CheckResponseError(string methodName, object response, ViaBtcUser user);
 
+        protected virtual TimeSpan GetMinRequestDelay { get; } = TimeSpan.FromSeconds(1);
+        private DateTime _lastRequestTime = DateTime.MinValue;
         protected T MakeApiCallWithCheck<T>(ViaBtcUser user, Expression<Func<Task<T>>> apiCall, [System.Runtime.CompilerServices.CallerMemberName] string caller = null) where T : class
         {
             if (apiCall.Body is MethodCallExpression body)
@@ -89,9 +91,16 @@ namespace SCE.ViaBtc.Common.Services
                 if (methodInfo != null)
                 {
                     string methodName = methodInfo.Name;
-                    string logMsg = $"[{_serviceName}][{caller}] {methodName}";
+                    string logMsg = $"[{_serviceName}][{caller}] {{{methodName}}}";
                     _logger?.LogTrace(logMsg);
+                    var reqInterval = GetMinRequestDelay - (DateTime.Now - _lastRequestTime);
+                    if (reqInterval.TotalMilliseconds > 0)
+                    {
+                        _logger?.LogTrace(logMsg + $" waiting for {reqInterval} before next request...");
+                        Thread.Sleep((int)reqInterval.TotalMilliseconds);
+                    }
                     var res = apiCall.Compile().Invoke().GetAwaiter().GetResult();
+                    _lastRequestTime = DateTime.Now;
                     CheckResponseError(methodName, res, user);
                     return res;
                 }
@@ -175,10 +184,9 @@ namespace SCE.ViaBtc.Common.Services
                     lastException = ex;
                     try
                     {
-                        emailService.Disconnect();
+                        emailService.ResetClient();
                     }
                     catch (Exception) { }
-                    emailService = new EmailService(_logger, EmailConfig(user));
                 }
             }
 
