@@ -238,9 +238,7 @@ Public Class BBTransactionProcessor
                 T.txIDBB = te.TxID
                 T.confirmStatusBB = eTransactionStatus.Processing
                 If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
-                    If te.Amount > 0 Then
-                        T.fromAmount = amountBB
-                    End If
+                    T.fromAmount = amountBB
                 End If
                 'If Not T.toAmountFixed Then
                 '    T.toAmount = T.fromAmount
