@@ -239,8 +239,6 @@ Public Class BBTransactionProcessor
                 T.confirmStatusBB = eTransactionStatus.Processing
                 If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
                     If te.Amount > 0 Then
-                        T.fromAmount = te.Amount / CDec(Math.Pow(10, bbCoin.Decimals))
-                    Else
                         T.fromAmount = amountBB
                     End If
                 End If
