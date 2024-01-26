@@ -26,12 +26,18 @@
 	};
 
 	let hscTmr;
-	const handleSlippageChange = async () => {
+	let hscValue;
+	const handleSlippageChange = async (instant = false) => {
+		if ($PaymentsInterface.transactionInput.allowedSlippage === hscValue) return;
 		clearTimeout(hscTmr);
-		hscTmr = setTimeout(async () => {
-			await payments.estimateAmount(true);
-			convertSlippageToAmount($PaymentsInterface.transactionInput.allowedSlippage, $PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiat);
-		}, 500);
+		hscTmr = setTimeout(
+			async () => {
+				await payments.estimateAmount(true);
+				convertSlippageToAmount($PaymentsInterface.transactionInput.allowedSlippage, $PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiat);
+				hscValue = $PaymentsInterface.transactionInput.allowedSlippage;
+			},
+			instant ? 1 : 800
+		);
 	};
 </script>
 
@@ -82,6 +88,19 @@
 						<span class="fs85 t-i lh-1 mt-1">
 							Fee: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toFees)}
 						</span>
+						{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi && $PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat}
+							<span class="fs85 t-i lh-1 mt-1">
+								<span class="d-flex ai-c jc-e gap-1">
+									DEX Loss
+									<Tip
+										size={12}
+										title="DEX Loss"
+										text="The DEX Loss is the amount of crypto that is lost in the exchange process. This is due to the fact that the exchange rate is not 1:1. The DEX Loss is calculated based on the current market price of the crypto you are exchanging."
+									/>
+									~{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat)}
+								</span>
+							</span>
+						{/if}
 					</div>
 				{:else if $PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2}
 					{#if isBankWithdraw}
@@ -146,11 +165,11 @@
 		</div>
 	{/if}
 
-	<div class="wfc minW60 mminW80 mx-auto mt-4">
+	<div class="wiz_t_estimate_tbl_wrp d-flex flex-column mx-auto mt-4">
 		<table class="wiz_t_estimate_tbl w100">
 			{#if !$PaymentsInterface.objects.exchangeTypes.directRoute && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 				<tr>
-					<td>Exchange Type:</td>
+					<td class="wiz_t_etbl_lbl t-6 fs90">Exchange Type:</td>
 					<td class="ps-3">
 						<Dropdown
 							size="sm"
@@ -168,21 +187,31 @@
 				</tr>
 				{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
 					<tr>
-						<td>Allowed Slippage:</td>
+						<td class="wiz_t_etbl_lbl t-6 fs90">Allowed Slippage:</td>
 						<td class="ps-3">
-							<Input size="sm" inputmode="decimal" required bind:valueUnmasked={$PaymentsInterface.transactionInput.allowedSlippage} format="%" max={100} on:maskUpdated={handleSlippageChange} />
-						</td>
-					</tr>
-					<tr>
-						<td />
-						<td class="ps-3 text-end t-6 fs90">
-							Allowed Slippage: {FormatString.Currency(convertedSlippageToAmount)}
+							<div class="d-flex p-r">
+								<Input
+									size="sm"
+									className="flex-2"
+									componentClass="btr0 bbr0"
+									inputmode="decimal"
+									required
+									bind:valueUnmasked={$PaymentsInterface.transactionInput.allowedSlippage}
+									format="%"
+									max={100}
+									on:maskUpdated={() => handleSlippageChange()}
+									onBlur={() => handleSlippageChange(true)}
+								/>
+								<div class="px-2 d-flex ai-c jc-c gap-2 bg-default b-1 b-r btl0 bbl0 flex-1 fs90 t-6 bl-0">
+									~{FormatString.Currency(convertedSlippageToAmount)}
+								</div>
+							</div>
 						</td>
 					</tr>
 				{/if}
 				{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.UserExchange && $PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
 					<tr>
-						<td>Exchange User App:</td>
+						<td class="wiz_t_etbl_lbl t-6 fs90">Exchange User App:</td>
 						<td class="ps-3">
 							<Dropdown
 								size="sm"
@@ -210,44 +239,60 @@
 			{#if $PaymentsInterface.objects.exchangeTypes.directRoute || (!$PaymentsInterface.objects.exchangeTypes.directRoute && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length)}
 				{#if isBankWithdraw}
 					<tr>
-						<td>Wire Note:</td>
-						<td class="text-end">
-							<Input componentClass="line text-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
+						<td class="wiz_t_etbl_lbl t-6 fs90">Wire Note:</td>
+						<td class="text-start text-md-end ps-3">
+							<Input componentClass="line text-start text-md-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
 						</td>
 					</tr>
 				{/if}
 				<tr>
-					<td>Transfer Speed:</td>
-					<td class="text-end">
+					<td class="wiz_t_etbl_lbl t-6 fs90">Transfer Speed:</td>
+					<td class="ps-3">
 						{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB}
-							Instant
-						{:else if $PaymentsInterface.transactionInput.speed == 3}
-							Fast
-						{:else if $PaymentsInterface.transactionInput.speed == 10}
-							<SvgIcon icon="fire" size={18} /> Immediate
+							<SvgIcon icon="app/pay-bill" size={18} /> Instant
+						{:else}
+							<Dropdown
+								size="sm"
+								items={[
+									{ text: 'Fast', value: 3 },
+									{ text: 'Immediate', value: 10 }
+								]}
+								bind:selectedValue={$PaymentsInterface.transactionInput.speed}
+								on:select={() => payments.estimateAmount(true)}
+							/>
+							<!-- {#if $PaymentsInterface.transactionInput.speed == 3}
+								Fast
+							{:else if $PaymentsInterface.transactionInput.speed == 10}
+								<SvgIcon icon="fire" size={18} /> Immediate
+							{/if} -->
 						{/if}
 					</td>
 				</tr>
 				{#if $PaymentsInterface.transactionInput.gurantee}
 					<tr>
-						<td>Guarantee Rate:</td>
-						<td class="text-end">
+						<td class="wiz_t_etbl_lbl t-6 fs90">Guarantee Rate:</td>
+						<td class="text-start text-md-end">
 							<SvgIcon size={18} icon="check-circle-green" />
 						</td>
 					</tr>
 				{/if}
 				{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB}
 					<tr>
-						<td style="vertical-align:middle">
+						<td class="wiz_t_etbl_lbl t-6 fs90" style="vertical-align:middle">
 							<SvgIcon size={14} icon="app/pay-bill" />BB Transfer: <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." />
 						</td>
-						<td class="text-end">
+						<td class="text-start text-md-end">
 							<SvgIcon size={18} icon="check-circle-green" />
 						</td>
 					</tr>
 				{/if}
 			{/if}
 		</table>
+		{#if $PaymentsInterface.transactionInput.speed === 10 && $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
+			<div class="mt-3">
+				<Note title="DeFi Address Exposure" text="Note that using the immediate speed setting reveals your actual wallet address on the DeFi network" kind="info" />
+			</div>
+		{/if}
 	</div>
 {/if}
 
@@ -281,5 +326,44 @@
 
 	.wiz_t_estimate_tbl td {
 		padding: 3px;
+
+		min-height: 40px;
+		height: 40px;
+	}
+
+	@media (min-width: 992px) {
+		.wiz_t_estimate_tbl_wrp {
+			width: 100%;
+			max-width: 410px;
+		}
+		.wiz_t_estimate_tbl td + td {
+			max-width: 180px;
+		}
+	}
+
+	@media (max-width: 991px) {
+		.wiz_t_estimate_tbl_wrp {
+			width: 100%;
+			max-width: 90%;
+		}
+		.wiz_t_estimate_tbl {
+			display: flex;
+			flex-direction: column;
+		}
+		.wiz_t_estimate_tbl tr {
+			display: flex;
+			flex-direction: column;
+		}
+		.wiz_t_etbl_lbl {
+			font-size: 11px !important;
+		}
+		.wiz_t_estimate_tbl td {
+			height: auto;
+			min-height: 0;
+			padding: 3px !important;
+		}
+		.wiz_t_estimate_tbl td:not(.wiz_t_etbl_lbl) {
+			padding-bottom: 10px !important;
+		}
 	}
 </style>

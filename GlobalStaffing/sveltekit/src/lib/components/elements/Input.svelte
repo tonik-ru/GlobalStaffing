@@ -34,6 +34,7 @@
 		format: '' | String | 'currency' | '%' | 'int%' = '', // supported: "currency", "%"
 		selectAll: any = undefined,
 		onInput: any = undefined,
+		onBlur: (() => void) | Promise<void> | undefined = undefined,
 		onKeyPress: any = undefined,
 		onKeyUp: any = undefined,
 		onKeyDown: any = undefined,
@@ -643,7 +644,6 @@
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
 			if (!ref) return;
-			console.log(ref.getAttribute('value-nomask'));
 			valueUnmasked = ref.getAttribute('value-nomask');
 		}, 10);
 	};
@@ -1016,6 +1016,7 @@
 			on:focus={highlightOnFocus || undefined}
 			on:focus={autoComplete.length ? () => handleACStart() : undefined}
 			on:blur={errorOnBlur || undefined}
+			on:blur={onBlur || undefined}
 			class="form-control{componentClass != '' ? ' ' + componentClass : ''} {size}  {actionIcon !== '' ? 'bbInput_withActionIcon' : ''}"
 			class:error
 			class:t-i={placeholder && !value}

@@ -153,23 +153,6 @@
 				}
 			}
 		}
-
-		// let prevStep = -1;
-		// if (step && step !== prevStep) {
-		// 	const newUrl = new URL(window.location.href);
-		// 	newUrl.searchParams.set('step', String(step)); // Set the 'step' query parameter
-		// 	window.history.pushState({}, '', newUrl); // Update the URL without reloading the page
-		// 	if (stepDispatchBackOnly && step < prevStep) {
-		// 		dispatch('stepChanged', { step: step });
-		// 	} else if (!stepDispatchBackOnly) {
-		// 		dispatch('stepChanged', { step: step });
-		// 	}
-		// 	console.log('asdasdsadsa');
-		// 	if (step < prevStep) {
-		// 		dispatch('back');
-		// 	}
-		// 	prevStep = step;
-		// }
 	});
 
 	const onOpen = () => {
@@ -231,10 +214,6 @@
 	});
 
 	afterNavigate((path) => {
-		// console.log(open);
-		// if (open && !onMountURLParameter && !onDestroyURLParameter) {
-		// 	close();
-		// }
 		if (open && onDestroyURLParameter) {
 			let key = Object.keys(onDestroyURLParameter)[0];
 			if (!$route.params[key]) {
@@ -470,19 +449,6 @@
 				modalBox.style.top = `0`;
 			}
 		}
-
-		// {!fullSize && (modalWidth < $viewportSize.width || $viewportSize.width > 767) ? 'left:calc(50% - ' + modalWidth / 2 + 'px)' : 'left:0'};
-		//     {!fullSize ? (!modalH_gt_windowH ? 'top:calc(50% - ' + modalHeight / 2 + 'px)' : 'top:' + setTopPosition + 'px;') : ''};
-
-		/* temp */
-		// clearTimeout(mTmr);
-		// mTmr = setTimeout(async () => {
-		// 	if (modalBox) {
-		// 		modalWidth = modalBox.offsetWidth;
-		// 		modalHeight = modalBox.offsetHeight;
-		// 	}
-		// 	setTopPosition = window.scrollY;
-		// }, 50);
 	};
 	/* End Modal Size Logic */
 

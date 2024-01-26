@@ -9,11 +9,16 @@
 	import { SvgIcon, ModalHandler, Device } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 
-	export const className = '';
-	export const size: string | number = $device.mobile ? 20 : 16;
+	export let className = '';
+	export let size: string | number = 16;
+
 	export let title: string = '',
 		text: string = '',
 		tooltip: string = '';
+
+	if ($$props.size === undefined) {
+		size = $device.mobile ? 20 : 16;
+	}
 
 	if (tooltip && !text) {
 		text = tooltip;
@@ -27,7 +32,6 @@
 	};
 </script>
 
-<!-- data-tip="{!$device.mobile ? text: undefined}" data-btip={hasSlots && !$device.mobile ? true : undefined}-->
 <div
 	class="bbTip dib c-p {className}"
 	data-tip={$device.desktop && tooltip ? tooltip : undefined}

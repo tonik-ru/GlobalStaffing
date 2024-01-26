@@ -1674,7 +1674,6 @@ declare global {
 		executeDate: Date | undefined;
 		exchangeProviderType: number;
 		exchangeProviderAppID: number;
-		newFromAmount: number;
 	}
 
 	interface iSaveAppResult {

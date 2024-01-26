@@ -5,6 +5,7 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { isSafe, device } from '$lib/services/utilities/general';
 	import { PaymentsInterface, type Payments } from './services';
+	import { eDestinationTypes } from '$lib/services/misc/types';
 
 	export let payments: Payments;
 
@@ -72,10 +73,11 @@
 		</div>
 	</div>
 {/if}
-{#if isSafe(() => $PaymentsInterface.profile.data.type) && $PaymentsInterface.profile.data.type != 5}
+
+{#if $PaymentsInterface.profile?.data?.type !== eDestinationTypes.Wire}
 	<!-- 5 = BANK TRANSFER-->
 	<div class="d-flex flex-row gap-3 ai-c">
-		{#if isSafe(() => $PaymentsInterface.transactionInput.fromCoin.coinCode) && (!$PaymentsInterface.transactionInput.fromCoin.coinCode.startsWith('USD') || !$PaymentsInterface.transactionInput.toCoin.coinCode.startsWith('USD'))}
+		{#if !$PaymentsInterface.transactionInput?.fromCoin?.coinCode.startsWith('USD') || !$PaymentsInterface.transactionInput?.toCoin?.coinCode.startsWith('USD')}
 			<div class="flex-1">
 				<ToggleSwitch
 					label="Guarantee Rate"
@@ -84,7 +86,8 @@
 				/>
 			</div>
 		{/if}
-		{#if $PaymentsInterface.ui.wizardType == 1 || !$PaymentsInterface.objects.transactionSettings.fromAccount.isBB || !$PaymentsInterface.objects.transactionSettings.toAccount.isBB}
+
+		{#if !$PaymentsInterface.objects.transactionSettings.fromAccount.isBB}
 			<div class="flex-1">
 				<ToggleSwitch
 					label="Immediate Transfer"

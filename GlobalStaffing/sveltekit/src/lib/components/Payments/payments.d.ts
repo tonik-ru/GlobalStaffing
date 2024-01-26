@@ -33,7 +33,7 @@ declare global {
 		gasThreshold: number;
 		exchangeProviderType: eExchangeProviderType;
 		exchangeProviderAppID: number;
-		newFromAmount: number;
+		lossAmountFiat: number;
 	};
 
 	type tCreateTransactionPayload = {

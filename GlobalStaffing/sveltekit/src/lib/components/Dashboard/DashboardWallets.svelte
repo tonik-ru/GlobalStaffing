@@ -451,12 +451,12 @@
 																			{#if sub.balanceLastError}
 																				<SvgIcon icon="warning-black" className="text-warning" size={12} data-tip="Balance Error. Click for more information and help." />
 																			{/if}
+																			{#if sub.transferRules?.length}
+																				<span class="fs70 t-6" data-tip="Auto Transfer Enabled">
+																					<SvgIcon icon="forward" className="text-success" size={13} />
+																				</span>
+																			{/if}
 																			{#if !sub.multiCoin && $AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode]}
-																				{#if sub.transferRules?.length}
-																					<span class="fs70 t-6" data-tip="Auto Transfer Enabled">
-																						<SvgIcon icon="forward" className="text-success" size={13} />
-																					</span>
-																				{/if}
 																				<span
 																					class="bg-default p-1 bg-default-text br-100 lh-1 fs70 px-2"
 																					data-tip="Pending Balance {FormatString.Currency($AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode].pendingBalanceFiat)}"

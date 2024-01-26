@@ -59,9 +59,24 @@
 	let balanceLastError = '';
 	let accountID = -1;
 	let isMounted = false;
-	let allAccountsCombined: iAccountView3[] = [];
+
+	$: allAccountsCombined = [] as iAccountView3[];
+	$: if ($accountsIncludingSub && isMounted) {
+		handleAccounts();
+	}
 
 	onMount(async () => {
+		isMounted = true;
+	});
+
+	onDestroy(() => {
+		open = false;
+		if (tippyIntance.length > 0) {
+			tippyIntance[0].destroy();
+		}
+	});
+
+	const handleAccounts = async () => {
 		allAccountsCombined = [...$accountsIncludingSub, ...$accounts];
 		account = allAccountsCombined.find((a: iAccountView3) => a.id === data.id) as iAccountView3;
 
@@ -92,13 +107,13 @@
 			if (account.address) {
 				account.address = cryptoAddressValidator(account.address, account.coins[0]?.coinCode, account.coins[0]?.network);
 			}
+
+			if (open) {
+				await activity(walletAddress, activityDays, filterByCoin);
+			}
 		}
 
 		walletAddress = data ? data.address : account && account.address ? account.address : '';
-
-		if (open) {
-			await activity(walletAddress, activityDays, filterByCoin);
-		}
 
 		if (account && account.coins) {
 			for (let dc of account.coins) {
@@ -106,16 +121,7 @@
 				networks.push(dc.network);
 			}
 		}
-
-		isMounted = true;
-	});
-
-	onDestroy(() => {
-		open = false;
-		if (tippyIntance.length > 0) {
-			tippyIntance[0].destroy();
-		}
-	});
+	};
 
 	let promise: Promise<iDashboardTransactions | undefined> = Promise.resolve(undefined);
 	const activity = async (wallet: string, days: number, coinCode?: string) => {
@@ -238,25 +244,6 @@
 											>
 										</span>
 									{/if}
-
-									<!-- {#if account.forwardToGroupID}
-										<span class="d-flex gap-2 ai-c c-p" on:click={() => appSettings(account.appID)} on:keyup={() => appSettings(account.appID)}>
-											<span class="fs90 text-muted jc-c">Forwarded To:</span>
-											<span class="t-6"><SvgIcon icon="forward" className="text-success me-1" size={16} />{$ForwardToGroupName}</span>
-										</span>
-									{:else if !account.forwardToGroupID && (account.type == eAccountType.IncomeWallet || account.type == eAccountType.StorageWallet)}
-										<Button
-											text="Set Auto-Forward"
-											disabled
-											tip="Temporarily Disabled"
-											icon="forward"
-											size="xxs"
-											kind="default"
-											className="round mt-2 das-s"
-											iconClass="text-success"
-											onClick={() => appSettings(account.appID)}
-										/> 
-									 {/if} -->
 								{/if}
 							</div>
 						</div>

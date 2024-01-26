@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "4.10",
+	"version": "4.12",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -78,6 +78,7 @@
 		"svelte-file-dropzone": "^2.0.1",
 		"svelte-portal": "^2.2.0",
 		"svelte-qrcode": "^1.0.0",
+		"svelte-tiny-virtual-list": "github:bghub1/svelte-tiny-virtual-list#production",
 		"swiper": "^9.3.2",
 		"tiny-date-picker": "^3.2.8",
 		"tippy.js": "^6.3.7",

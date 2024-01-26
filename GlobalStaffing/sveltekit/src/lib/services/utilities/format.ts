@@ -93,7 +93,6 @@ export default class Format {
 				const clipboardData = event.clipboardData || window['clipboardData'];
 				const pastedData = clipboardData.getData('Text');
 				const stripped: number = number(pastedData);
-				console.log(pastedData, stripped);
 				if (typeof stripped == 'number' && stripped) {
 					ref.value = stripped;
 					mask.value = this.formattedNumber(stripped);
@@ -104,7 +103,6 @@ export default class Format {
 
 		if (!ref.dataset.lmu) {
 			ref.addEventListener('IMASKUpdate', (event: any) => {
-				console.log('imask update');
 				const { format, update, clear, input } = event.detail;
 				let amount = event.detail.amount ? number(event.detail.amount) : undefined;
 				if (!amount && ref) {
@@ -117,8 +115,6 @@ export default class Format {
 						ref.value = '';
 						ref.removeAttribute('value-nomask');
 					}
-
-					console.log('imaskupdate', mask);
 
 					if (!clear && amount) {
 						let amountFormatted = this.formattedNumber(amount);
@@ -134,7 +130,6 @@ export default class Format {
 		ref.dataset.lmu = true;
 
 		mask.on('complete', function () {
-			console.log('imask complete', mask, ref);
 			if (ref) {
 				ref.setAttribute('value-nomask', mask._unmaskedValue);
 				const event = new CustomEvent('IMASK_UPDATED_UPDATEREF');

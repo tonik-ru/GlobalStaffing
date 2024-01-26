@@ -158,8 +158,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 		frequency: undefined,
 		executeDate: undefined,
 		exchangeProviderType: 0,
-		exchangeProviderAppID: 0,
-		newFromAmount: 0
+		exchangeProviderAppID: 0
 	};
 
 	recipient = {
@@ -357,8 +356,6 @@ export class Payments {
 
 			_PaymentsInterface.transactionInput.amount = round(prefilled, decimals);
 
-			_PaymentsInterface.transactionInput.newFromAmount = res.newFromAmount;
-
 			updateStore.store = PaymentsInterface;
 			updateStore.object = 'transactionInput';
 			updateStore.value = _PaymentsInterface.transactionInput;
@@ -549,7 +546,6 @@ export class Payments {
 
 						_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
 						_PaymentsInterface.transactionInput.fees = estimate.fromFees;
-						_PaymentsInterface.transactionInput.newFromAmount = estimate.newFromAmount;
 
 						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
 							proceed = false;
@@ -604,7 +600,6 @@ export class Payments {
 						estimate = await this.estimateAmount();
 						if (!estimate) return;
 						if (!estimate.toAmount) return;
-						_PaymentsInterface.transactionInput.newFromAmount = estimate.newFromAmount;
 
 						const step3 = await this.PAY_process_step3(_PaymentsInterface, estimate, proceed);
 						_PaymentsInterface = step3._PaymentsInterface;
@@ -637,7 +632,6 @@ export class Payments {
 						estimate = await this.estimateAmount(true);
 						if (!estimate) return;
 						if (!estimate.toAmount) return;
-						_PaymentsInterface.transactionInput.newFromAmount = estimate.newFromAmount;
 					} else if (activeStep == 4) {
 						const step4 = await this.PAY_process_step4(_PaymentsInterface, estimate, proceed);
 						_PaymentsInterface = step4._PaymentsInterface;
@@ -1520,7 +1514,6 @@ export class Payments {
 			res = await response.json();
 			if (updateStore) {
 				_PaymentsInterface.transactionInput.fees = res.fromFees;
-				_PaymentsInterface.transactionInput.newFromAmount = res.newFromAmount;
 
 				multiUpdateStore.store = PaymentsInterface;
 				multiUpdateStore.set = [

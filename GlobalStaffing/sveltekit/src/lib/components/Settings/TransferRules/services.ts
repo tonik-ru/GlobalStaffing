@@ -156,10 +156,8 @@ export class TransferRules {
 
 		if (_ui.openAuth && !authenticated) return;
 		if (_ui.sourceGroupID < 1) return;
-		debugger;
-		let authentication = _TransferRulesInterface.ui.authentication;
 
-		let distributions: { appGroupID?: number; profileID?: number; percentage: number }[] = [];
+		let authentication = _TransferRulesInterface.ui.authentication;
 
 		let rule: UI & { status?: eStatus; appGroupID?: number; fundAppGroupID?: number } = _ui;
 
@@ -184,11 +182,8 @@ export class TransferRules {
 			let res = await response.json();
 			if (res.authentication.success) {
 				recurringModals.hellobar_success({ title: 'Transfer Rule Created', open: true, type: 'success', timeout: 2000 });
-				// await storeUpdate(TransferRulesInterface, { ui: new UI() }, { replace: false });
 				await this.clearAddRuleScreen(true);
 				await this.getTransferRules(true);
-				// if (_ui.shortcutAccount === undefined) {
-				// }
 			} else {
 				_ui.authentication = res.authentication;
 				_ui.openAuth = true;
@@ -366,10 +361,7 @@ export class TransferRules {
 
 	viewRules = async (account: iAccountView3) => {
 		let _rules = await this.getTransferRules();
-		// if (!_rules.length) {
-		// 	_rules = await this.getTransferRules();
-		// }
-		debugger;
+
 		const accountTransferRules = account.transferRules;
 		let rules = [] as tGetTransferRulesResponse[];
 		if (accountTransferRules?.length) {
@@ -386,20 +378,12 @@ export class TransferRules {
 			console.log(rules);
 			await storeUpdate(TransferRulesInterface, { _TransferRulesInterface }, { replace: false });
 		}
-		// const rule = _rules.find((r) => r.id === id);
-		// if (rule) {
-		// 	const _TransferRulesInterface = get(TransferRulesInterface);
-		// 	_TransferRulesInterface.ui.viewRule = true;
-		// 	_TransferRulesInterface.viewRule = rule;
-		// 	await storeUpdate(TransferRulesInterface, { _TransferRulesInterface }, { replace: false });
-		// }
 		return rules;
 	};
 
 	clearAddRuleScreen = async (saved = false) => {
 		const _TransferRulesInterface = get(TransferRulesInterface);
 		if (saved) {
-			debugger;
 			if (_TransferRulesInterface.ui.shortcutAccount !== undefined) {
 				await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 			}
@@ -408,13 +392,11 @@ export class TransferRules {
 
 		if (!saved) {
 			newInterface.ui = new UI();
-			// newInterface.viewRules = [];
 			newInterface.ui.editRule = _TransferRulesInterface.ui.editRule;
 			newInterface.ui.viewRule = _TransferRulesInterface.ui.viewRule;
 			newInterface.ui.viewRules = _TransferRulesInterface.ui.viewRules;
 		} else {
 			newInterface.ui = new UI();
-			// newInterface.viewRules = [];
 		}
 		await storeUpdate(TransferRulesInterface, newInterface, { replace: false });
 	};

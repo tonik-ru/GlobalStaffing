@@ -11,6 +11,10 @@
 	import { goto } from '$app/navigation';
 	import ActivityDetails from './ActivityDetails.svelte';
 	import DaterangeTemp from '$lib/components/elements/DaterangeTemp.svelte';
+	import VirtualList from 'svelte-tiny-virtual-list';
+	import Grid2 from '../elements/DataGrid/Grid2.svelte';
+	import Cell from '../elements/DataGrid/Cell.svelte';
+	import Row from '../elements/DataGrid/Row.svelte';
 
 	const core = new Transactions();
 
@@ -175,6 +179,12 @@
 			{/if}
 		</div>
 
+		<!-- <VirtualList items={$TransactionsInterface.debitTransactions} height={0} itemSize={0}>
+			<div slot="item" let:index let:style {style}>
+				Letter: {index}, Row: #{index}
+			</div>
+		</VirtualList> -->
+
 		<!-- <TicketsGrid>
 			{#each $TransactionsInterface.debitTransactions as item}
 				<Ticket selectable onClick={(node) => handleActivityDetails(item, node)}>
@@ -258,7 +268,6 @@
 
 						<div class="col-1">
 							<Text className="fs80" text={item.notes} cutAt={15} />
-						
 						</div>
 
 						<div class="col-1">
@@ -277,6 +286,48 @@
 				</Ticket>
 			{/each}
 		</TicketsGrid> -->
+
+		<!-- <Grid2 items={$TransactionsInterface.debitTransactions} gutter={3} let:item>
+			<Row singleCell>
+				<Cell spread={0} spreadBySize={{ lg: 1 }} className="fs90">
+					{FormatString.DateWithTime(item.createDate)}
+				</Cell>
+				<Cell spread={1}>
+					<span class="text-center">
+						{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
+							{getETransactionType(item)}
+							<br />
+							<span class="fs90">({item.toWalletBB.slice(-4)})</span>
+						{:else}
+							{getETransactionType(item)}
+						{/if}
+					</span>
+				</Cell>
+
+				<Cell spread={4}>
+					{#if item.description !== ''}
+						{#if item.agreement !== ''}
+							{item.name}
+							<br />
+							<span class="muted smaller">{item.description}</span>
+							<br />
+							<span class="muted smaller">{item.agreement}</span>
+						{:else}
+							{item.name}
+							<br />
+							<span class="muted smaller">{item.description}</span>
+						{/if}
+					{:else if item.agreement !== ''}
+						{item.name}
+						<br />
+						<span class="muted smaller">{item.agreement}</span>
+					{:else}
+						{item.name}
+					{/if}
+				</Cell>
+				<Cell spread={2}>{FormatString.Currency(item.runningBalance)}</Cell>
+			</Row>
+		</Grid2> -->
 
 		<Grid search dynamicHeaders={$TransactionsInterface.debitGridHeaders} componentClass="tlf" mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
 			{#each $TransactionsInterface.debitTransactions as item}
@@ -359,7 +410,7 @@
 						<!-- <div class="g-c trans_toCoinCode nowrap fs90" /> -->
 						<div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div>
 						{#if $TransactionsInterface.debit.headerRules.showNote}
-							<div class="g-c text-break trans_note fs90"><Text text={item.notes} cutAt={100} /></div>
+							<div class="g-c text-break trans_note fs90"><Text text={item.notes} cutAt={11} /></div>
 						{/if}
 						<div class="g-c action text-end">
 							<div class="d-flex ai-c jc-e">
