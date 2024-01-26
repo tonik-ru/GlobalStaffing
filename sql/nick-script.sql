@@ -11695,7 +11695,7 @@ from theme t
 	inner join vCustomerApp appFee on appFee.groupID = t.feeServiceAppGroupID 
 GO
 
-create or ALTER   PROCEDURE [dbo].[spGetBBRestV3]
+CREATE OR ALTER PROCEDURE [dbo].[spGetBBRestV3]
     @coinCode AS NVARCHAR(10) = NULL,
 	@poolId AS INTEGER = 0
 AS
@@ -11723,15 +11723,15 @@ pb AS
 	WHERE t.customerID = a.customerID
 	GROUP BY a.id
 )
-SELECT bankName AS CoinCode, SUM(blockchainBalance) - SUM(d.AmountPending) AS BalanceRest, SUM(d.AmountPending) AS SumPending, poolId 
-FROM (SELECT a.bankName, wbt.blockchainBalance, ISNULL(pb.amountPending, 0.0) AS AmountPending, CASE WHEN a.providerId = 1 THEN 2 ELSE c.reserveID END AS poolId  FROM dbo.vCustomerApp a 
+SELECT bankName AS CoinCode, SUM(blockchainBalance) - SUM(d.AmountPending) AS BalanceRest, SUM(d.AmountPending) AS SumPending, poolId, d.network
+FROM (SELECT a.bankName, a.network, wbt.blockchainBalance, ISNULL(pb.amountPending, 0.0) AS AmountPending, CASE WHEN a.providerId = 1 THEN 2 ELSE c.reserveID END AS poolId  FROM dbo.vCustomerApp a 
 INNER JOIN wbt ON wbt.appID = a.id
 INNER JOIN dbo.customer c ON c.id=a.customerID
 LEFT JOIN pb ON pb.appId=a.id
 where a.bbWallet IS NOT NULL) d
 WHERE (bankName = @coinCode OR @coinCode IS NULL)
 	  AND (poolId = @poolId OR @poolId = 0)
-GROUP BY bankName, poolId;
+GROUP BY bankName, d.network, poolId;
 
 
 /*

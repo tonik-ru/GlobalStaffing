@@ -22,7 +22,8 @@ Public Class SpreadBookHandler
                                                         Return New income With {.coinAmount = CDec(x("coinAmount")),
                                                                                 .coinCode = x("coinCode").ToString,
                                                                                 .exchangeAccountID = CInt(x("exchangeAccountID")),
-                                                                                .themeID = CInt(x("themeID"))}
+                                                                                .themeID = CInt(x("themeID")),
+                                                                                .reserveID = CInt(x("reserveID"))}
                                                     End Function).ToList
 
         Dim incomes = ds.Tables(1).Select.Select(Function(x) New income(x)).ToList()
@@ -67,6 +68,7 @@ Public Class SpreadBookHandler
             .Add("@exchangeAccountID", I.exchangeAccountID) _
             .Add("@exchangeTaskID", DBNull.Value) _
             .Add("@themeID", I.themeID) _
+            .Add("@reserveID", I.reserveID) _
             .Add("@currentStatus", eTransactionStatus.Unknown)
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveSpreadBook", pList)
 
@@ -185,6 +187,7 @@ Public Class SpreadBookHandler
             coinCode = r("coinCode").ToString
             exchangeAccountID = CInt(r("exchangeAccountID"))
             themeID = CInt(r("themeID"))
+            reserveID = CInt(r("reserveID"))
             id = CInt(r("id"))
             exchangeTaskID = GlobalStaffing.Common.ConvertInteger(r("exchangeTaskID"))
             bbBookID = GlobalStaffing.Common.ConvertInteger(r("bbBookID"))
@@ -195,6 +198,7 @@ Public Class SpreadBookHandler
 
         Public Property exchangeAccountID As Integer
         Public Property themeID As Integer
+        Public Property reserveID As Integer
         Public Property coinAmount As Decimal
         Public Property coinCode As String
         Public Property usdAmount As Decimal
