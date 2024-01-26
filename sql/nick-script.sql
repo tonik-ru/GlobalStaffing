@@ -10459,18 +10459,20 @@ else
 
 GO
 
-create or alter proc [spGetSpreadBook]
-as
+create or ALTER proc [dbo].[spGetSpreadBook]
+AS
+BEGIN
 	--new income
-	select b.coinCode,b.exchangeAccountID,b.themeID, 'coinAmount' = sum(b.coinAmount)  
+	select b.coinCode,b.exchangeAccountID,'themeID' = min(b.themeID), 'coinAmount' = sum(b.coinAmount), reserveID
 	from spreadBook b inner join etherToken t on 'bb' + b.coinCode = t.coinCode  
-	group by b.coinCode, b.exchangeAccountID, b.themeID
+	group by b.coinCode, b.exchangeAccountID, reserveID
 
 	--in progress
 	select s.*, b.taskID AS mintTaskId
 	from spreadBook s 
 	LEFT JOIN dbo.bbCoinBook b ON b.id = s.bbBookId
 	where s.entryType = 2 and s.currentStatus not in (2,3)
+END
 GO
 
 ALTER proc [dbo].[spGetCustomerApps] 
