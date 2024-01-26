@@ -29,7 +29,7 @@ Public Class SpreadBookHandler
 
         For Each i In newIncomes
             i.usdAmount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(i.coinCode, "USD", i.coinAmount)
-            If i.usdAmount > 500 Then
+            If i.usdAmount > i.Threshold Then
                 Await ProcessStep1(i)
                 incomes.Add(i)
             End If
@@ -204,6 +204,25 @@ Public Class SpreadBookHandler
         Public Property withdrawTaskId As Integer
         Public Property mintTaskId As Integer
         Public Property currentStatus As eTransactionStatus
+
+        Public ReadOnly Property Threshold As Integer
+            Get
+                Select Case coinCode.ToUpper
+                    Case "USDC"
+                        Return 100
+                    Case "USDT"
+                        Return 500
+                    Case "DOGE"
+                        Return 1000
+                    Case "LTC", "ETH", "BTC"
+                        Return 300
+                    Case "ETC", "ZIL"
+                        Return 100
+                    Case Else
+                        Return 500
+                End Select
+            End Get
+        End Property
     End Class
 End Class
 

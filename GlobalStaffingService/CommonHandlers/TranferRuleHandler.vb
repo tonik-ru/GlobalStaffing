@@ -10,9 +10,9 @@ Imports Microsoft.Win32.SafeHandles
 Public Class TranferRuleHandler
     Inherits CommonHandlerBase
     Protected Overrides Async Function RunAsync() As Task
-        If Now.Hour < 1 OrElse (Now.Hour = 1 AndAlso Now.Minute < 30) Then
-            Return 'don't process between 12am and 1:30am.. viaBTC stats might not be ready yet and nftFeeHandler is not running until 1:20am
-        End If
+        'If Now.Hour < 1 OrElse (Now.Hour = 1 AndAlso Now.Minute < 30) Then
+        '    Return 'don't process between 12am and 1:30am.. viaBTC stats might not be ready yet and nftFeeHandler is not running until 1:20am
+        'End If
 
         Dim params As New List(Of SqlParameter)
         'params.Add(New SqlParameter("@ruleid", 54))

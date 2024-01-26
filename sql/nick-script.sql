@@ -10,6 +10,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='LastError')
 	ALTER TABLE customerClosing ADD LastError nvarchar(128) null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('spreadbook') and name='reserveID')
+	alter table spreadbook add reserveID int null
+go
 if not exists (select * from transactionType where id=13)
 	insert transactionType(id,name) select 13,'Account Closing'
 go
@@ -9337,6 +9340,7 @@ create or ALTER proc [dbo].[spSaveSpreadBook]
 @exchangeAccountID int = NULL,
 @exchangeTaskID int = NULL,
 @themeID int =NULL,
+@reserveID int=null,
 @currentStatus int = NULL,
 @bbBookId INT = NULL,
 @withdrawTaskId INT = NULL
@@ -9345,8 +9349,8 @@ BEGIN
 	if @id<=0 and @entryType = 1 and not exists(select 1 from spreadBook where transactionID = @transactionID and isnull(exchangeTaskID,0) = isnull(@exchangeTaskID,0))
 	begin
 		-- new income
-		insert into spreadBook (entryType,transactionID,coinCode,coinAmount,fiatAmount,exchangeAccountID,exchangeTaskID,themeID)
-		select @entryType,@transactionID,@coinCode,@coinAmount,@fiatAmount,@exchangeAccountID,@exchangeTaskID,@themeID
+		insert into spreadBook (entryType,transactionID,coinCode,coinAmount,fiatAmount,exchangeAccountID,exchangeTaskID,themeID,reserveID)
+		select @entryType,@transactionID,@coinCode,@coinAmount,@fiatAmount,@exchangeAccountID,@exchangeTaskID,@themeID,@reserveID 
 
 		select @id = SCOPE_IDENTITY()
 	end
@@ -9358,8 +9362,8 @@ BEGIN
 		if isnull(@id,0) <= 0
 		begin
 			--new withdrawal
-			insert into spreadBook (entryType,transactionID,coinCode,coinAmount,fiatAmount,exchangeAccountID,exchangeTaskID,themeID,currentStatus,statusDate,bbBookId, withdrawTaskId)
-			select @entryType,@transactionID,@coinCode,@coinAmount,@fiatAmount,@exchangeAccountID,@exchangeTaskID,@themeID,@currentStatus,getdate(), @bbBookId, @withdrawTaskId  
+			insert into spreadBook (entryType,transactionID,coinCode,coinAmount,fiatAmount,exchangeAccountID,exchangeTaskID,themeID,reserveID,currentStatus,statusDate,bbBookId, withdrawTaskId)
+			select @entryType,@transactionID,@coinCode,@coinAmount,@fiatAmount,@exchangeAccountID,@exchangeTaskID,@themeID,@reserveID,@currentStatus,getdate(), @bbBookId, @withdrawTaskId  
 
 			select @id = SCOPE_IDENTITY()
 		end

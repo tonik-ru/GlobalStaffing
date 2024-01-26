@@ -211,7 +211,7 @@ Public Class BBTransactionProcessor
                     Dim fee = Await SettleReservePoolUsageFee().ConfigureAwait(False)
                     Dim feeCoinAmount As Decimal = Await CoinRates.ConvertAmountAsync(FiatCode, T.fromCoinCode, fee.FeeAmountFiat).ConfigureAwait(False)
                     amountBB += feeCoinAmount
-                    Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, 0, {New ExchangeService.Fee() With {
+                    Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, Customer.ReserveID, 0, {New ExchangeService.Fee() With {
                                     .AmountCoin = feeCoinAmount,
                                     .AmountUSD = fee.FeeAmountFiat,
                                     .Coin = T.fromCoinCode,
@@ -296,7 +296,7 @@ Public Class BBTransactionProcessor
                                 Dim fee = Await SettleReservePoolUsageFee().ConfigureAwait(False)
                                 Dim feeCoinAmount As Decimal = Await CoinRates.ConvertAmountAsync(FiatCode, T.toCoinCode, fee.FeeAmountFiat).ConfigureAwait(False)
                                 T.toAmount -= feeCoinAmount
-                                Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, 0, {New ExchangeService.Fee() With {
+                                Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, Customer.ReserveID, 0, {New ExchangeService.Fee() With {
                                     .AmountCoin = feeCoinAmount,
                                     .AmountUSD = fee.FeeAmountFiat,
                                     .Coin = T.toCoinCode,
@@ -571,7 +571,7 @@ Public Class BBTransactionProcessor
         Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
 
         Dim coinFiat = Await CoinRates.ConvertAmountAsync(coinCode, FiatCode, coinAmount).ConfigureAwait(False)
-        Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, 0, {New ExchangeService.Fee() With {
+        Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, Customer.ReserveID, 0, {New ExchangeService.Fee() With {
                                                 .AmountCoin = coinAmount,
                                                 .AmountUSD = coinFiat,
                                                 .Coin = coinCode,
@@ -607,7 +607,7 @@ Public Class BBTransactionProcessor
         If DT.Rows.Count > 0 Then
             For Each R As DataRow In DT.Select("coinAmount>0")
                 If DT.Select($"coinAmount={-CDec(R("coinAmount"))} and coinCode={R("coinCode")}").Length = 0 Then
-                    Await PendingTransactionHandler.SaveSpreadBook(T.id, T.exchangeTicketID, Customer.themeID, CN, R("coinCode").ToString(), -CDec(R("coinAmount")), -CDec(R("fiatAmount")), CInt(R("exchangeAccountID"))).ConfigureAwait(False)
+                    Await PendingTransactionHandler.SaveSpreadBook(T.id, T.exchangeTicketID, Customer.themeID, Customer.ReserveID, CN, R("coinCode").ToString(), -CDec(R("coinAmount")), -CDec(R("fiatAmount")), CInt(R("exchangeAccountID"))).ConfigureAwait(False)
                 End If
             Next
 

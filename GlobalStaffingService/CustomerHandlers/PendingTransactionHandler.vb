@@ -1730,7 +1730,7 @@ Public Class PendingTransactionHandler
         Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
 
         Dim coinFiat = Await CoinRates.ConvertAmountAsync(coinCode, FiatCode, coinAmount).ConfigureAwait(False)
-        Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, 0, {New ExchangeService.Fee() With {
+        Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, Customer.ReserveID, 0, {New ExchangeService.Fee() With {
                                                 .AmountCoin = coinAmount,
                                                 .AmountUSD = coinFiat,
                                                 .Coin = coinCode,
@@ -2710,7 +2710,7 @@ Public Class PendingTransactionHandler
         Return DT.Rows(0).Item("id")
     End Function
 
-    Friend Shared Async Function InsertTransactionFeeDetailsAsync(feeID As Integer, T As Transaction, fiatGrossAmount As Decimal, Fees As IEnumerable(Of ExchangeService.Fee)) As Task
+    Friend Shared Async Function InsertTransactionFeeDetailsAsync(feeID As Integer, T As Transaction, ReserveID As Integer, fiatGrossAmount As Decimal, Fees As IEnumerable(Of ExchangeService.Fee)) As Task
         If Fees Is Nothing Then
             Return
         End If
@@ -2732,7 +2732,7 @@ Public Class PendingTransactionHandler
                 Dim amount As Decimal = list.Sum(Function(x) x.AmountUSD)
                 If type = ExchangeService.FeeType.TESSystem Then
                     For Each fee In list
-                        Await SaveSpreadBook(T.id, T.exchangeTicketID, T.ThemeId, CN, fee.Coin, fee.AmountCoin, fee.AmountUSD, fee.ExchangeAccountId).ConfigureAwait(False)
+                        Await SaveSpreadBook(T.id, T.exchangeTicketID, T.ThemeId, ReserveID, CN, fee.Coin, fee.AmountCoin, fee.AmountUSD, fee.ExchangeAccountId).ConfigureAwait(False)
                     Next
                 Else
                     If type = ExchangeService.FeeType.ReplenishmentWithdrawal Then
@@ -2761,7 +2761,7 @@ Public Class PendingTransactionHandler
         'End Try
     End Function
 
-    Public Shared Async Function SaveSpreadBook(transactionID As Integer, exchangeTaskID As Integer, themeID As Integer, CN As SqlConnection, coin As String, amountCoin As Decimal, amountUsd As Decimal, ExchangeAccountId As Integer) As Task
+    Public Shared Async Function SaveSpreadBook(transactionID As Integer, exchangeTaskID As Integer, themeID As Integer, reserveID As Integer, CN As SqlConnection, coin As String, amountCoin As Decimal, amountUsd As Decimal, ExchangeAccountId As Integer) As Task
         Dim pList As List(Of SqlParameter) = New List(Of SqlParameter)
         pList.Add(New SqlParameter("@entryType", 1))
         pList.Add(New SqlParameter("@transactionID", transactionID))
@@ -2771,6 +2771,7 @@ Public Class PendingTransactionHandler
         pList.Add(New SqlParameter("@exchangeAccountID", ExchangeAccountId))
         pList.Add(New SqlParameter("@exchangeTaskID", exchangeTaskID))
         pList.Add(New SqlParameter("@themeID", themeID))
+        pList.Add(New SqlParameter("@reserveID", reserveID))
         Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveSpreadBook", pList.ToArray).ConfigureAwait(False)
     End Function
 
@@ -4178,7 +4179,7 @@ Public Class PendingTransactionHandler
                             '    realFee -= Math.Floor(result.Fees.Sum(Function(x) x.AmountUSD) * 100) / 100
                             'End If
                             Dim feeID As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
-                            Await InsertTransactionFeeDetailsAsync(feeID, T, T.fromAmountFiat, result.Fees).ConfigureAwait(False)
+                            Await InsertTransactionFeeDetailsAsync(feeID, T, Customer.ReserveID, T.fromAmountFiat, result.Fees).ConfigureAwait(False)
 
                             'If result.Fees IsNot Nothing Then
                             '    For Each F In result.Fees
@@ -4285,7 +4286,7 @@ Public Class PendingTransactionHandler
                         Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
                         Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
                         Dim feeId As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
-                        Await InsertTransactionFeeDetailsAsync(feeId, T, T.fromAmountFiat, result.Fees).ConfigureAwait(False)
+                        Await InsertTransactionFeeDetailsAsync(feeId, T, Customer.ReserveID, T.fromAmountFiat, result.Fees).ConfigureAwait(False)
 
                         Dim filedGasAmount = result.Fees.Where(Function(x) x.FeeType = ExchangeService.FeeType.Network).Select(Function(x) x.AmountUSD).DefaultIfEmpty(0).Sum
                         Await AccountingStep8(T, coin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
