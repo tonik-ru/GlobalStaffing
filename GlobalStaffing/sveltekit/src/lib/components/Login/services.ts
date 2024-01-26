@@ -1073,13 +1073,18 @@ export class Login {
 	};
 
 	sendPasskey = async (userName?) => {
-		const _checkBiometrics = await checkBiometrics(false);
-		console.log(_checkBiometrics);
-		if (userName) {
-			this.passObj['userid'] = userName;
+		// TODO: Firefox biometrics pass sometimes errors with CredentialContainer request is not allowed
+		try {
+			const _checkBiometrics = await checkBiometrics(false);
+			console.log(_checkBiometrics);
+			if (userName) {
+				this.passObj['userid'] = userName;
+			}
+			this.passObj['biometric'] = _checkBiometrics;
+			this.userLogin(this.passObj);
+		} catch (error) {
+			console.log(error);
 		}
-		this.passObj['biometric'] = _checkBiometrics;
-		this.userLogin(this.passObj);
 	};
 
 	passkeysNotAvailable = async () => {

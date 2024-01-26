@@ -122,7 +122,8 @@ class PaymentMethods extends PaymentMethodsObjects {
 		dynamicWalletAddress: '',
 		accountsNeedsReloading: false,
 		isInvoice: false,
-		isSpritz: false
+		isSpritz: false,
+		allowCreateTransaction: false
 	};
 
 	transactionInput: iCreateTransactionPayload = {
@@ -1512,16 +1513,27 @@ export class Payments {
 		let res = {} as tEstimateTransactionResult;
 		if (response.ok) {
 			res = await response.json();
+
+			_PaymentsInterface.ui.allowCreateTransaction = true;
+
 			if (updateStore) {
 				_PaymentsInterface.transactionInput.fees = res.fromFees;
 
 				multiUpdateStore.store = PaymentsInterface;
 				multiUpdateStore.set = [
 					{ object: 'objects.transactionSettings.transferEstimate', value: res },
-					{ object: 'transactionInput', value: _PaymentsInterface.transactionInput }
+					{ object: 'transactionInput', value: _PaymentsInterface.transactionInput },
+					{ object: 'ui', value: _PaymentsInterface.ui }
 				];
 				multiUpdateStore.update();
+			} else {
+				multiUpdateStore.store = PaymentsInterface;
+				multiUpdateStore.set = [{ object: 'ui', value: _PaymentsInterface.ui }];
+				multiUpdateStore.update();
 			}
+		} else {
+			_PaymentsInterface.ui.allowCreateTransaction = false;
+			storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
 		}
 		return res;
 	};
@@ -1536,6 +1548,10 @@ export class Payments {
 
 	createTransaction = async (authed: boolean) => {
 		const _PaymentsInterface = get(PaymentsInterface);
+		if (!_PaymentsInterface.ui.allowCreateTransaction) {
+			recurringModals.error({ title: 'Transaction Not Allowed', text: 'The requested transaction route is not supported at this time.' });
+			return;
+		}
 		if (!authed) {
 			_PaymentsInterface.transactionInput.authentication = {};
 		}
