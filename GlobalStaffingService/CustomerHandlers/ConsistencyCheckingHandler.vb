@@ -27,7 +27,7 @@ Public Class ConsistencyCheckingHandler
             Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
             Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
 
-            Await CheckCustomer(CustomerID, Today.AddDays(-10)).ConfigureAwait(False)
+            Await CheckCustomer(CustomerID, Today.AddDays(-1)).ConfigureAwait(False)
         Catch ex As Exception
             If Not isDisposed Then
                 Logger.Log("ConsistencyCheckingHandler.RunAsync - customer ID:" & CustomerID, ex)
