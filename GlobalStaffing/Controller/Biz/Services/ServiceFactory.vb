@@ -37,6 +37,7 @@ Namespace Biz.Services
             RegisterSingletonService(Of CustomerClosingService)()
             RegisterSingletonService(Of ReserveWalletService)()
             RegisterSingletonService(Of FinalizationTransactionService)()
+            RegisterSingletonService(Of SpreadBookService)()
 
             RegisterSingletonService(Of AuthnService)()
 
@@ -160,6 +161,10 @@ Namespace Biz.Services
 
         Public Shared Function GetFinalizationTransactionService() As FinalizationTransactionService
             Return GetService(Of FinalizationTransactionService)()
+        End Function
+
+        Public Shared Function GetSpreadBookService() As SpreadBookService
+            Return GetService(Of SpreadBookService)()
         End Function
     End Class
 End Namespace

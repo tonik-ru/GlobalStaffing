@@ -69,11 +69,11 @@ Public Class ReservePoolMgr
         'Return output
     End Function
 
-    Public Shared Async Function GetBBMintedAmountRest(coinCode As String, poolId As Integer) As Task(Of BBRest)
+    Public Shared Async Function GetBBMintedAmountRest(coinCode As String, network As String, poolId As Integer) As Task(Of BBRest)
         Dim cache = CacheFactory.GetCache(CacheName)
         Dim key = $"bbRests"
         Dim allBBRests = Await cache.GetOrAddWithPollingAsync(key, Function() LoadBBMintedAmountRests(), 1)
-        Dim r = allBBRests.Where(Function(x) String.Compare(x.CoinCode, coinCode, True) = 0 AndAlso x.PoolId = poolId).FirstOrDefault()
+        Dim r = allBBRests.Where(Function(x) String.Compare(x.CoinCode, coinCode, True) = 0 AndAlso String.Compare(x.Network, network, True) = 0 AndAlso x.PoolId = poolId).FirstOrDefault()
         If r Is Nothing Then
             r = New BBRest()
         End If
@@ -85,12 +85,6 @@ Public Class ReservePoolMgr
         Dim r = dt.Select().Select(Function(x) New BBRest(x)).ToList()
         Return r
     End Function
-
-    Public Shared Async Function GetBBRestsAsync() As Task(Of List(Of BBRest))
-        Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spGetBBRest")
-        Return dt.Select().Select(Function(x) New BBRest(x)).ToList()
-    End Function
-
 
     Public Shared Async Function LoadReservePoolAsync(id As Integer) As Task(Of List(Of ReservePool))
         Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@poolId", id)}).ConfigureAwait(False)
@@ -427,8 +421,8 @@ Public Class ReservePoolMgr
         Dim pool = Await ReservePoolAsyncImp(poolId, coin.CoinCode, network).ConfigureAwait(False)
         Dim mintedAmountCoin = 0D
         'here we need explicit attribute
-        If network <> CryptoCoin.NetworkTron Then
-            Dim mintedAmount = Await GetBBMintedAmountRest(coin.CoinCode, poolId).ConfigureAwait(False)
+        If True OrElse network <> CryptoCoin.NetworkTron Then
+            Dim mintedAmount = Await GetBBMintedAmountRest(coin.CoinCode, coin.Network, poolId).ConfigureAwait(False)
             mintedAmountCoin = Math.Max(0D, mintedAmount.BalanceRest)
         End If
 

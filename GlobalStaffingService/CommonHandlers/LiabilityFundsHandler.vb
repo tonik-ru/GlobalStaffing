@@ -19,6 +19,7 @@ Public Class LiabilityFundsHandler
 
     Private _binanceBalances As ExchangeService.ListBalancesResult
     Private _pendingConsolidations As List(Of ConsolidationTransaction)
+    Private _spreadBook As List(Of SpreadBookItem)
 
     Public Sub New()
         _wyreApiKeyService = Services.ServiceFactory.GetService(Of Services.IWyreApiKeyService)()
@@ -31,6 +32,9 @@ Public Class LiabilityFundsHandler
         If lastCheckDate.AddSeconds(RUN_INTERVAL_SECONDS) > DateTime.Now Then Return
 
         _pendingConsolidations = Await _ctService.GetPendingConsolidationTransactions()
+        Dim sbs = ServiceFactory.GetSpreadBookService()
+        _spreadBook = (Await sbs.GetSpreadBook()).Item1
+
 
         Dim pools = Await ReservePoolMgr.LoadAsync().ConfigureAwait(False)
         For Each p In pools
@@ -54,9 +58,15 @@ Public Class LiabilityFundsHandler
         Dim bbRest = Await ReservePoolMgr.LoadBBMintedAmountRests()
         Dim coinLiabilities = New List(Of CoinLiability)()
 
-        For Each bbr In bbRest.Where(Function(x) x.PoolId = p.ID)
-            Dim mintedFiat = Await CoinRates.GetAmountFromCoinAsync(bbr.CoinCode, "USD", bbr.BalanceRest)
-            coinLiabilities.Add(New CoinLiability With {.Coin = bbr.CoinCode, .MintedAmountCoin = bbr.BalanceRest, .MintedAmountFiat = mintedFiat})
+        For Each bbr In bbRest.Where(Function(x) x.PoolId = p.ID).GroupBy(Function(x) x.CoinCode)
+            Dim spreadPending = _spreadBook.Where(Function(x) x.coinCode = bbr.Key AndAlso x.reserveId = p.ID) _
+                .Select(Function(x) x.coinAmount) _
+                .DefaultIfEmpty() _
+                .Sum()
+
+            Dim balanceRest = bbr.Sum(Function(x) x.BalanceRest) + spreadPending
+            Dim mintedFiat = Await CoinRates.GetAmountFromCoinAsync(bbr.Key, "USD", balanceRest)
+            coinLiabilities.Add(New CoinLiability With {.Coin = bbr.Key, .MintedAmountCoin = balanceRest, .MintedAmountFiat = mintedFiat})
         Next
 
         Await PopulateAvailableFunds(p, coinLiabilities)

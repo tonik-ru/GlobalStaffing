@@ -210,6 +210,7 @@
     <Compile Include="Reserve\ReserveTransaction.vb" />
     <Compile Include="Reserve\ReserveWallet.vb" />
     <Compile Include="Reserve\ReserveWalletInfo.vb" />
+    <Compile Include="SpreadBookItem.vb" />
     <Compile Include="TelegramMessage.vb" />
     <Compile Include="Ticker\CandleDto.vb" />
     <Compile Include="Ticker\CandleInfo.vb" />

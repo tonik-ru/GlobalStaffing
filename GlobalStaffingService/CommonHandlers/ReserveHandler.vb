@@ -1,15 +1,11 @@
 ﻿Option Strict On
 
-Imports System.Configuration
-Imports System.Data.SqlClient
 Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService.Dto
 Imports GlobalStaffing.Core.CacheManager
-Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.Biz.Services
-Imports System.Security.Cryptography
 
 <WorkingPeriod(15)>
 Public Class ReserveHandler
@@ -41,6 +37,7 @@ Public Class ReserveHandler
     Private pendingConsolidations As List(Of ConsolidationTransaction) = New List(Of ConsolidationTransaction)()
     Private masterWallet As ReserveWallet
     Private needRefreshAllWallets As Boolean
+    Private spreadBook As List(Of SpreadBookItem)
 
     Protected Overrides Async Function RunAsync() As Task
         Await ProcessConsolidation().ConfigureAwait(False)
@@ -93,7 +90,7 @@ Public Class ReserveHandler
 
         Dim collectedAmount = 0D
 
-        Dim bbRest = (Await ReservePoolMgr.GetBBMintedAmountRest(r.CoinCode, p.ID).ConfigureAwait(False)).BalanceRest
+        Dim bbRest = (Await GetBBMintedAmountRest(r.CoinCode, r.Network, p.ID).ConfigureAwait(False)).BalanceRest
 
         For Each w In ruleWallets
             For Each rcr In r.ConsolidationRules
@@ -137,6 +134,9 @@ Public Class ReserveHandler
             .Where(Function(x) x.ToWalletId.HasValue) _
             .Select(Function(x) x.ToWalletId.Value) _
             .ToList()
+
+        Dim sbs = ServiceFactory.GetSpreadBookService()
+        spreadBook = (Await sbs.GetSpreadBook()).Item1
 
         Dim networksToProcess = New List(Of String)()
         walletBlocks = Await GetWalletsBlocks().ConfigureAwait(False)
@@ -338,11 +338,11 @@ Public Class ReserveHandler
 
         Dim gasFeePercent = Await GetGasFeePercent(r.Network).ConfigureAwait(False)
 
-        Dim bbRest = (Await ReservePoolMgr.GetBBMintedAmountRest(r.CoinCode, p.ID).ConfigureAwait(False)).BalanceRest
+        Dim bbRest = (Await GetBBMintedAmountRest(r.CoinCode, r.Network, p.ID).ConfigureAwait(False)).BalanceRest
         bbRest = Math.Max(0, bbRest)
-        If r.Network = CryptoCoin.NetworkTron Then
-            bbRest = 0
-        End If
+        'If r.Network = CryptoCoin.NetworkTron Then
+        '    bbRest = 0
+        'End If
 
         Dim rules = r.ConsolidationRules.Where(Function(x) x.ConditionType = eConsolidationConditionType.Replenishment).ToList()
         'Dim ruleWallets = GetPoolWallets(p, r)
@@ -403,7 +403,7 @@ Public Class ReserveHandler
         If masterWallet.coinCode = r.CoinCode AndAlso masterWallet.network = r.Network Then Return transferReq
 
 
-        Dim bbRest = (Await ReservePoolMgr.GetBBMintedAmountRest(r.CoinCode, p.ID).ConfigureAwait(False)).BalanceRest
+        Dim bbRest = (Await GetBBMintedAmountRest(r.CoinCode, r.Network, p.ID).ConfigureAwait(False)).BalanceRest
         Dim rules = r.ConsolidationRules.Where(Function(x) x.ConditionType = eConsolidationConditionType.SendToMain).ToList()
 
         Dim poolWallets = GetPoolWallets(p, r)
@@ -1005,4 +1005,18 @@ Public Class ReserveHandler
             _jsCache.Insert("CRW_FullRefresh", DateTime.Now, New CreatePolicy(60 * 24 * 30, True), True, False)
         End If
     End Sub
+
+    Private Async Function GetBBMintedAmountRest(coinCode As String, network As String, poolId As Integer) As Task(Of BBRest)
+        Dim bbRest = (Await ReservePoolMgr.GetBBMintedAmountRest(coinCode, network, poolId).ConfigureAwait(False))
+        'SpreadBook doesn't have network. the only coin in multiple networks is USDT. we assume that spread balance belongs to default network
+        If network = CryptoCoin.NetworkTron Then Return bbRest
+
+        'if we have something in spreadBook that is not minted yet, suppose it to be part of reserve (minted)
+        Dim spreadPending = spreadBook.Where(Function(x) x.coinCode = coinCode AndAlso x.exchangeAccountID = 0 AndAlso x.reserveId = poolId) _
+            .Select(Function(x) x.coinAmount) _
+            .DefaultIfEmpty() _
+            .Sum()
+
+        Return New BBRest With {.BalanceRest = bbRest.BalanceRest + spreadPending}
+    End Function
 End Class

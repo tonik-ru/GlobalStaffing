@@ -565,6 +565,7 @@
     <Compile Include="Controller\Biz\Services\MessagesService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\BinanceRateService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\IRatesService.vb" />
+    <Compile Include="Controller\Biz\Services\SpreadBookService.vb" />
     <Compile Include="Controller\Biz\Services\StateDurationRulesService.vb" />
     <Compile Include="Controller\Biz\Services\TransactionsService.vb" />
     <Compile Include="Controller\Biz\Services\WyreApiKeyService.vb" />
