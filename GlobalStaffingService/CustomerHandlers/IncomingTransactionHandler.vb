@@ -25,7 +25,7 @@ Public Class IncomingTransactionHandler
 
     Private wyreMasterAcc As String = Nothing
 
-    Private skipWallets As HashSet(Of String)
+    Private skipWallets As New HashSet(Of String)
     Friend Shared SavedEvents As New HashSet(Of String)
 
     Protected Overrides Async Function RunAsync() As Task
@@ -35,11 +35,11 @@ Public Class IncomingTransactionHandler
             If StartDate > Now Then Return
             If Not GasPriceHandler.GasPriceReady Then Return
             Await LoadEvents().ConfigureAwait(False)
-            Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spAllowIncomingTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
-            skipWallets = New HashSet(Of String)
-            If ds.Tables(0).Rows(0)("flag") = "0" Then
-                skipWallets.UnionWith(ds.Tables(1).Rows.Cast(Of DataRow).Select(Function(x) x("toWallet").ToString.ToLower))
-            End If
+            'Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spAllowIncomingTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
+            'skipWallets = New HashSet(Of String)
+            'If ds.Tables(0).Rows(0)("flag") = "0" Then
+            '    skipWallets.UnionWith(ds.Tables(1).Rows.Cast(Of DataRow).Select(Function(x) x("toWallet").ToString.ToLower))
+            'End If
             DebugLog(DateTime.Now.ToString("HH:mm:ss.ffffff") & ": CID:" & CustomerID.ToString() & " Events:" & workingEvents.Count.ToString())
 
             Dim networks = Coins.Select(Function(x) x.Network).Distinct().Where(Function(y) y <> "WYRE").ToList()
