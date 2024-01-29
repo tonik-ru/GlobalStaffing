@@ -1372,6 +1372,11 @@ BEGIN
 			end
 		end
 
+		if (@extConfirmStatus <> 2 and @confirmStatus = 2) and @rowAction = 'update'
+		begin
+			update spreadBook set entryType =1 where entryType =0 and transactionID = @id
+		end
+
 	    FETCH NEXT FROM cur_trx INTO @id, @customerId, @confirmStatus, @fromWallet, @toWallet, @fromCoinCode, @toCoinCode, @fromAmount, @fromAmountFiat, @toAmount, @toAmountFiat
 			,@extConfirmStatus, @extfromAmountFiat, @extToAmountFiat, @extFromAmountCoin, @extToAmountCoin, @rowAction
 	END
@@ -9346,7 +9351,7 @@ create or ALTER proc [dbo].[spSaveSpreadBook]
 @withdrawTaskId INT = NULL
 as
 BEGIN
-	if @id<=0 and @entryType = 1 and not exists(select 1 from spreadBook where transactionID = @transactionID and isnull(exchangeTaskID,0) = isnull(@exchangeTaskID,0))
+	if @id<=0 and @entryType in(0,1) and not exists(select 1 from spreadBook where transactionID = @transactionID and isnull(exchangeTaskID,0) = isnull(@exchangeTaskID,0))
 	begin
 		-- new income
 		insert into spreadBook (entryType,transactionID,coinCode,coinAmount,fiatAmount,exchangeAccountID,exchangeTaskID,themeID,reserveID)
@@ -10465,6 +10470,7 @@ BEGIN
 	--new income
 	select b.coinCode,b.exchangeAccountID,'themeID' = min(b.themeID), 'coinAmount' = sum(b.coinAmount), reserveID
 	from spreadBook b inner join etherToken t on 'bb' + b.coinCode = t.coinCode  
+	where b.entryType >0
 	group by b.coinCode, b.exchangeAccountID, reserveID
 
 	--in progress

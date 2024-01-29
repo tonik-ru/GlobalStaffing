@@ -217,7 +217,7 @@ Public Class SpreadBookHandler
                     Case "USDT"
                         Return 500
                     Case "DOGE"
-                        Return 1000
+                        Return 800
                     Case "LTC", "ETH", "BTC"
                         Return 300
                     Case "ETC", "ZIL"

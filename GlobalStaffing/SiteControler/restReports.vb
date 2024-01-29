@@ -401,6 +401,7 @@ Public Class restReports
                 dtOutput.Columns.Add(New DataColumn("ToWallet", GetType(String)))
                 dtOutput.Columns.Add(New DataColumn("FromAccount", GetType(String)))
                 dtOutput.Columns.Add(New DataColumn("ToAccount", GetType(String)))
+                dtOutput.Columns.Add(New DataColumn("Running Balance", GetType(Decimal)))
                 dtOutput.Columns.Add(New DataColumn("ID", GetType(Integer)))
                 For Each row As DataRow In DT.Rows
                     Dim privateCat = ""
@@ -427,6 +428,7 @@ Public Class restReports
                     newRow("ToWallet") = row("toWallet")
                     newRow("FromAccount") = row("fromAccountName")
                     newRow("ToAccount") = row("toAccountName")
+                    newRow("Running Balance") = Val(row("runningBalance"))
                     newRow("ID") = row("id")
                     dtOutput.Rows.Add(newRow)
                 Next

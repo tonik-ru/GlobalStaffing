@@ -521,7 +521,7 @@ Public Class NftHarvestStatsHandler
                 'prepare worker details
                 multiplier = 1000000D 'megahash to hash
                 hfd.WorkerData.AddRange(workers.data.rows.Select(Function(x) New viaBTCWorkerDetailshort With {
-                                                                     .name = x.worker,
+                                                                     .name = x.worker.Replace($"{h.userID}.", ""),
                                                                      .minHashrate = CLng(CDec(x.last10m) * multiplier),
                                                                      .hourHashrate = CLng(CDec(x.last1h) * multiplier)}))
                 If pageNum >= workers.data.totalPage Then Exit While
