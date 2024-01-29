@@ -3539,6 +3539,13 @@ Public Class PendingTransactionHandler
                                     Dim bp As New BBTransactionProcessor(Customer, T, reserveID, toAddress, FiatCode, fromAmount, False)
                                     Await bp.ApplySystemFee().ConfigureAwait(False)
                                     If bp.rtAmount < fromAmount Then
+                                        If originalFromAmount < 0 Then
+                                            T.fromAmount = fromAmount
+                                            T.fromAmountFiat = Await CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, fromAmount).ConfigureAwait(False)
+                                            pList.RemoveAll(Function(x) x.ParameterName = "@fromAmount" OrElse x.ParameterName = "@fromAmountFiat")
+                                            pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                                            pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                                        End If
                                         fromAmount = bp.rtAmount
                                         feeToApply = 0
                                     End If
