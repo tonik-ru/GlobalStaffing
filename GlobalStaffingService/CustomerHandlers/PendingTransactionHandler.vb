@@ -2763,7 +2763,7 @@ Public Class PendingTransactionHandler
 
     Public Shared Async Function SaveSpreadBook(transactionID As Integer, exchangeTaskID As Integer, themeID As Integer, reserveID As Integer, CN As SqlConnection, coin As String, amountCoin As Decimal, amountUsd As Decimal, ExchangeAccountId As Integer) As Task
         Dim pList As List(Of SqlParameter) = New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@entryType", 1))
+        pList.Add(New SqlParameter("@entryType", 0))
         pList.Add(New SqlParameter("@transactionID", transactionID))
         pList.Add(New SqlParameter("@coinCode", coin))
         pList.Add(New SqlParameter("@coinAmount", amountCoin))
