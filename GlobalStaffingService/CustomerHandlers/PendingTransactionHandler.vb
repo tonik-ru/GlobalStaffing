@@ -3545,6 +3545,7 @@ Public Class PendingTransactionHandler
                                             pList.RemoveAll(Function(x) x.ParameterName = "@fromAmount" OrElse x.ParameterName = "@fromAmountFiat")
                                             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                                             pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                                            originalFromAmount = T.fromAmount
                                         End If
                                         fromAmount = bp.rtAmount
                                         feeToApply = 0
