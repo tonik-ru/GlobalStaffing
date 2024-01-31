@@ -885,7 +885,12 @@ Public Class ConsistencyCheckingHandler
                     End If
 
                     If rt("coinCode").ToString.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong coin code in reserve transaction: " & rt("coinCode").ToString)
-                    If rt("amount") <> T.fromAmount Then Info(T, "Wrong amount in reserve transaction: " & rt("amount").ToString)
+                    Dim rtAmount = CDec(rt("amount"))
+                    Dim feeCoinAmount As Decimal = 0D
+                    If Customer.feeExchangeSpread > 0 Then
+                        feeCoinAmount = Math.Round(T.fromAmount * Customer.feeExchangeSpread / 100D, rcoin.Decimals)
+                    End If
+                    If (rtAmount + feeCoinAmount) <> T.fromAmount Then Info(T, "Wrong amount in reserve transaction: " & rt("amount").ToString)
                     If rt("confirmStatus") <> 2 Then Info(T, "Wrong confirmStatus in reserve transaction: " & rt("confirmStatus"))
                     If Not rcoin.isWyreBlockchain AndAlso T.Network.ToLower <> "xrp" Then
                         Dim det = T.Details.FirstOrDefault(Function(x) x.reserveID = CInt(rt("id")) AndAlso x.txID.EnsureHexPrefix.ToLower = rt("txID").ToString.EnsureHexPrefix.ToLower)
@@ -1010,7 +1015,7 @@ Public Class ConsistencyCheckingHandler
             Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(detBB.txID, path.fromCoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
             If d Is Nothing Then Throw New Exception("BB lock transaction not found in blockchain: " & detBB.txID)
             Dim burnTaskID = 0
-            If String.IsNullOrEmpty(T.toWalletBB) Then
+            If String.IsNullOrEmpty(T.toWalletBB) OrElse Not path.isSameReservePool Then
                 ' reserve transaction
                 If DS.Tables("reserve").Rows.Count <> 1 Then Throw New Exception("Wrong reserve transactions count: " & DS.Tables("reserve").Rows.Count.ToString)
                 Dim rt = DS.Tables("reserve").Rows(0)
@@ -1018,6 +1023,9 @@ Public Class ConsistencyCheckingHandler
                 If path.Wfrom.App.Provider = eNetworkProvider.Wyre Then
                     rcoin = rcoin.Clone
                     rcoin.Network = "WYRE"
+                End If
+                If rcoin.isBBNetwork Then
+                    rcoin = CoinList.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = rcoin.CoinCode.ToLower AndAlso x.Network.ToLower = T.Network.ToLower)
                 End If
                 d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(rt("txID").ToString, rcoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 If d Is Nothing Then Throw New Exception("Reserve transaction not found in blockchain: " & rt("txID").ToString)

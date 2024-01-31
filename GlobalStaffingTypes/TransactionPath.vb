@@ -8,4 +8,5 @@ Public Class TransactionPath
     Public Wfrom As CustomerAccount
     Public Wto As CustomerAccount
     Public Anonymous As eAnonymousType
+    Public isSameReservePool As Boolean
 End Class
