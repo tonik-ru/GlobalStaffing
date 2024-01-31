@@ -90,6 +90,10 @@ namespace SCE.ViaBtc.Common.Services
 
                 SaveHarvestApiKeys(user, antpool, apiSettings);
 
+                var newWatcherItem = CreateWatcherItem(request, newAcc, user, antpool);
+                var watcherUrl = $"https://v3.antpool.com/observer?accessKey={newWatcherItem.accessKey}&coinType={{coinType}}&observerUserId={request.SubAccountName}";
+                _logger?.LogTrace($"{logPrefix}[CreatedWatcher] : {watcherUrl}");
+
                 try
                 {
                     var bbaResp = bbaClient.SaveNFT(request.NftId,
@@ -97,7 +101,7 @@ namespace SCE.ViaBtc.Common.Services
                         user.BBASettings.HarvestAntpoolDataType,
                         newAcc.userId,
                         request.MinimalPaymentAmount,
-                        request.SubAccountName,
+                        newWatcherItem.accessKey,
                         user.BBASettings.HarvestAntpoolApiKey)
                         .GetAwaiter().GetResult();
                 }
@@ -106,14 +110,11 @@ namespace SCE.ViaBtc.Common.Services
                     throw new ServiceException($"BBA Error! JSON:{e.Message}");
                 }
 
-                var watcherUrls = CreateWatcherLink(request, newAcc, user, antpool);
-                _logger?.LogTrace($"{logPrefix}[CreatedWatcher] : {watcherUrls}");
-
                 return new SubAccountResponse
                 {
                     SubAccountId = newAcc.id,
                     Message = "Success!",
-                    WatcherLink = watcherUrls,
+                    WatcherLink = watcherUrl,
                     UserId = newAcc.userId,
                     ApiKey = apiSettings.apiKey,
                     ApiSecret = apiSettings.apiSecret,
@@ -222,9 +223,9 @@ namespace SCE.ViaBtc.Common.Services
             if (userInfo?.userId != subAccName) throw new ServiceException($"Can't change userID on website! Please repeat later with userId: [{userInfo.userId}] ({userInfo.email})");
         }
 
-        private string CreateWatcherLink(SubAccountRequest request, AccountItem newAcc, ViaBtcUser user, AntpoolClient antpool)
+        private WatcherItem CreateWatcherItem(SubAccountRequest request, AccountItem newAcc, ViaBtcUser user, AntpoolClient antpool)
         {
-            var logPrefix = $"[{_serviceName}][{nameof(CreateWatcherLink)}]";
+            var logPrefix = $"[{_serviceName}][{nameof(CreateWatcherItem)}]";
 
             _logger?.LogTrace($"{logPrefix} UserId: {newAcc.userId}, id: {newAcc.id}");
             string remark = request.SubAccountDescription ?? $"{newAcc.userId}";
@@ -255,7 +256,7 @@ namespace SCE.ViaBtc.Common.Services
             var newWatcherItem = watcherLinks.OrderByDescending(x => x.createTime).FirstOrDefault(x => x.userId == request.SubAccountName && x.remark == remark);
             if (newWatcherItem == null)
                 throw new ServiceException("Can't find created Watcher Link!");
-            return $"https://v3.antpool.com/observer?accessKey={newWatcherItem.accessKey}&coinType={{coinType}}&observerUserId={request.SubAccountName}";
+            return newWatcherItem;
             //return string.Join(",", allAddresses.Select(x => $"https://v3.antpool.com/observer?accessKey={newWatcherItem.accessKey}&coinType={x.Coin.ToUpper()}&observerUserId={request.SubAccountName}"));
         }
 
