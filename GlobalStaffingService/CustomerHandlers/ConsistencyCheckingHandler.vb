@@ -435,7 +435,18 @@ Public Class ConsistencyCheckingHandler
         End If
         If source <> destination_s Then
             Dim addrs = destination_s.Split({","c}, StringSplitOptions.RemoveEmptyEntries)
-            Return addrs.Contains(source)
+            If Not addrs.Contains(source) Then
+                'check if KDA address
+                If source.ToLower.StartsWith("k:") AndAlso destination_s.ToLower.StartsWith("k:") Then
+                    Dim sa = source.ToLower.Split(":")(1)
+                    Dim da = destination_s.ToLower.Split(":")(1)
+                    Return sa = da
+                Else
+                    Return False
+                End If
+            Else
+                Return True
+            End If
         Else
             Return True
         End If
