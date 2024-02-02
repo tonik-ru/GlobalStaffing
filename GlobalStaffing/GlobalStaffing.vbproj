@@ -594,6 +594,8 @@
     <Compile Include="Controller\Objects\Dto\ExportNFTAssetsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetCustomerClosingResponse.vb" />
     <Compile Include="Controller\Objects\Dto\getEventLogInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetNFTDepositAddressesInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetNFTDepositAddressesResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTLocationHeatmapInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTLocationsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTStatsByGroupInput.vb" />

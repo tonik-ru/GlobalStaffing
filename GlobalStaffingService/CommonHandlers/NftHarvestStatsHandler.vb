@@ -120,7 +120,12 @@ Public Class NftHarvestStatsHandler
 
             ProcessAlerts(alerts)
 
-            Await CollectBlockchainStats().ConfigureAwait(False)
+            Try
+                Await CollectBlockchainStats().ConfigureAwait(False)
+            Catch ex As Exception
+                Throw New Exception("Error collecting Blockchain Stats", ex)
+            End Try
+
         Catch ex As Exception
             Logger.Log("NftHarvestStatsHandler.RunAsync", ex)
         End Try
@@ -193,7 +198,7 @@ Public Class NftHarvestStatsHandler
                     Using temp = New IO.StringReader(R("harvestData").ToString)
                         harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
                     End Using
-                    txt &= $"{vbCrLf}Pool: "
+                    txt &= " Pool: "
                     For Each H In harvestList
                         txt &= $" <a href='{H.poolURL}'>{ID.ToString}</a>"
                     Next

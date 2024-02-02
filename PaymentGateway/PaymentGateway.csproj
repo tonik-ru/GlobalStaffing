@@ -166,6 +166,8 @@
     <Compile Include="Models\BBA\Payments\CreateChargeResponse.cs" />
     <Compile Include="Models\BBA\Payments\CreateRefundResponse.cs" />
     <Compile Include="Models\BBA\Payments\CreateSettleResponse.cs" />
+    <Compile Include="Models\BBA\User\GetNFTDepositAddressesRequest.cs" />
+    <Compile Include="Models\BBA\User\GetNFTDepositAddressesResponse.cs" />
     <Compile Include="Models\BBA\User\GetNFTLocationsResponse.cs" />
     <Compile Include="Models\BBA\User\GetNFTRequest.cs" />
     <Compile Include="Models\BBA\User\GetNFTResponse.cs" />

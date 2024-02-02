@@ -11018,9 +11018,9 @@ ALTER proc [dbo].[spSaveCustomerNftAssset]
 @sellerwarrantydate datetime = null,
 @manufwarrantydate datetime = null,
 @updateBy int = null,
-@errorID int null, 
-@stageID int null, 
-@managementID nvarchar(50) null
+@errorID int = null, 
+@stageID int = null, 
+@managementID nvarchar(50) = null
 as
 
 declare @refreshTags bit

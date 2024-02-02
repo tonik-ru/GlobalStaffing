@@ -181,6 +181,28 @@ namespace PaymentGateway.Controllers
             }
         }
 
+        [Route("api/User/GetNFTDepositAddresses")]
+        [HMACAuthentication]
+        [HttpPost]
+        public GetNFTDepositAddressesResponse GetNFTDepositAddresses(GetNFTDepositAddressesRequest  req)
+        {
+            try
+            {
+                var res = GS.restNFT.GetNFTDepositAddresses(req.GetNFTDepositAddressesInput);
+                return new GetNFTDepositAddressesResponse  { IsSuccessful = true, GetNFTDepositAddressesResult  = res };
+            }
+            catch (GS.gsException e)
+            {
+                return new GetNFTDepositAddressesResponse { IsSuccessful = false, ErrorMessage = e.Message };
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "GetNFT", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
+            }
+        }
+
         [Route("api/User/AddNFTAssets")]
         [HMACAuthentication]
         [HttpPost]

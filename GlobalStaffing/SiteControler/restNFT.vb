@@ -3,7 +3,9 @@ Imports System.Globalization
 Imports System.Net.Http
 Imports System.Xml
 Imports System.Xml.Serialization
+Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto.ExchangeService
+Imports OfficeOpenXml.LoadFunctions
 
 Public Class restNFT
     Public Shared Function SaveNFT(req As SaveNFTInput) As SaveNFTResult
@@ -295,6 +297,26 @@ Public Class restNFT
         Next
     End Function
 
+    Public Shared Function GetNFTDepositAddresses(req As GetNFTDepositAddressesInput) As GetNFTDepositAddressesResult
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim output As New GetNFTDepositAddressesResult
+
+        For Each id In req.nftIDs
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", id))
+            Dim dsNFT = DB.ExecuteDS(CN, "spGetNFT", params.ToArray)
+            dsNFT.Tables(0).TableName = "nft"
+            dsNFT.Tables(1).TableName = "deposits"
+            dsNFT.Tables(2).TableName = "details"
+            dsNFT.Tables(3).TableName = "customer"
+
+            Dim list = dsNFT.Tables("deposits").Select.Select(Function(x) New DataItem() With {.ID = x("bankName").ToString, .Value = x("bankID").ToString}).ToList
+            output.deposits.Add(id, list)
+        Next
+
+        Return output
+    End Function
+
     Public Shared Function MintNFT(req As MintNFTInput, CreatorCustomerID As Integer) As MintNFTResult
         Try
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -303,18 +325,35 @@ Public Class restNFT
             Dim output As New MintNFTResult With {.owners = New List(Of NFTOwner2)}
             Dim miningCoins As New List(Of MiningCoin)
 
-            If req.nftType = Models.eNftContractType.viaBTC Then
-                miningCoins.Add(New MiningCoin With {.coinCode = "BTC", .network = "BTC"})
-                If req.assets.FirstOrDefault(Function(x) x.Name = "L7") IsNot Nothing Then
-                    miningCoins.Add(New MiningCoin With {.coinCode = "LTC", .network = "LTC"})
-                    miningCoins.Add(New MiningCoin With {.coinCode = "DOGE", .network = "DOGE"})
-                End If
-            ElseIf req.nftType = Models.eNftContractType.eZil Then
+            If req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "L7") IsNot Nothing Then
+                miningCoins.Add(New MiningCoin With {.coinCode = "LTC", .network = "LTC"})
+                miningCoins.Add(New MiningCoin With {.coinCode = "DOGE", .network = "DOGE"})
+                req.name = "LTC-DOGE"
+            ElseIf req.assets.FirstOrDefault(Function(x) x.Name.ToUpper.StartsWith("v1")) IsNot Nothing Then
                 miningCoins.Add(New MiningCoin With {.coinCode = "ETC", .network = "ETC"})
                 miningCoins.Add(New MiningCoin With {.coinCode = "ZIL", .network = "ZIL"})
-            ElseIf req.nftType = Models.eNftContractType.Antpool Then
+                req.name = "ETC-ZIL"
+            ElseIf req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "KA3") IsNot Nothing Then
                 miningCoins.Add(New MiningCoin With {.coinCode = "KDA", .network = "KDA"})
+                req.name = "KDA"
+            Else
+                miningCoins.Add(New MiningCoin With {.coinCode = "BTC", .network = "BTC"})
+                req.name = "BTC"
             End If
+
+
+            'If req.nftType = Models.eNftContractType.viaBTC Then
+            '    miningCoins.Add(New MiningCoin With {.coinCode = "BTC", .network = "BTC"})
+            '    If req.assets.FirstOrDefault(Function(x) x.Name = "L7") IsNot Nothing Then
+            '        miningCoins.Add(New MiningCoin With {.coinCode = "LTC", .network = "LTC"})
+            '        miningCoins.Add(New MiningCoin With {.coinCode = "DOGE", .network = "DOGE"})
+            '    End If
+            'ElseIf req.nftType = Models.eNftContractType.eZil Then
+            '    miningCoins.Add(New MiningCoin With {.coinCode = "ETC", .network = "ETC"})
+            '    miningCoins.Add(New MiningCoin With {.coinCode = "ZIL", .network = "ZIL"})
+            'ElseIf req.nftType = Models.eNftContractType.Antpool Then
+            '    miningCoins.Add(New MiningCoin With {.coinCode = "KDA", .network = "KDA"})
+            'End If
 
             Dim cs = Biz.Services.ServiceFactory.GetCustomerService()
 
@@ -700,6 +739,7 @@ Public Class restNFT
                 params.Add(New SqlParameter("@tokenID", nftRes2.MintedToken.TokenId))
                 params.Add(New SqlParameter("@contractTokenID", nftRes2.MintedToken.ContractTokenId))
                 params.Add(New SqlParameter("@contractAddress", nftRes2.MintedToken.ContractAddress))
+                params.Add(New SqlParameter("@name", $"{req.name} {output.nftID}"))
                 DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
                 SessionBasket.NFTLookup = Nothing
                 SessionBasket.AppBB("", "") = Nothing
@@ -742,7 +782,7 @@ Public Class restNFT
     Public Shared Function GetNFTs(req As GetNFTsInput) As GetNFTsResult
         Dim output As New GetNFTsResult
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DS = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, (New Integer() {req.customerID}).ToList, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
+        Dim DS = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, (New Integer() {req.customerID}).ToList, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, req.id)
         output.nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList, req.includeAssset)).ToList
         Return output
     End Function
