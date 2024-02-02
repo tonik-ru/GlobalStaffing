@@ -74,21 +74,25 @@ Public Class AccountNFT
 
                     HashrateDividePower = 12
                     HashratePresentation = "T"
+                    If harvestList(0).coinCode = "" Then harvestList(0).coinCode = coin
                 Else
                     coin = "LTC"
 
                     HashrateDividePower = 9
                     HashratePresentation = "G"
+                    If harvestList(0).coinCode = "" Then harvestList(0).coinCode = coin
                 End If
                 poolURL = $"https://www.viabtc.net/observer/worker?access_key={harvestList(0).accessKey}&coin={coin}"
             ElseIf nftType = Models.eNftContractType.eZil Then
                 HashrateDividePower = 9
                 HashratePresentation = "G"
                 poolURL = $"https://ezil.me/personal_stats?wallet={harvestList(0).accessKey}&coin=etc&selectedPool=etc_zil&path=workers"
+                If harvestList(0).coinCode = "" Then harvestList(0).coinCode = "ZIL"
             ElseIf nftType = Models.eNftContractType.Antpool Then
                 HashrateDividePower = 12
                 HashratePresentation = "T"
                 poolURL = $"https://www.antpool.com/observer?accessKey={harvestList(0).accountName}&coinType=KDA&observerUserId={harvestList(0).userID}"
+                If harvestList(0).coinCode = "" Then harvestList(0).coinCode = "KDA"
             End If
         End If
 

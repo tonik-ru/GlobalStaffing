@@ -49,10 +49,10 @@ Public Class SpreadBookHandler
             End Try
         Next
 
-        'if we didn't have any incomes, do not run handler for next 12 hrs
-        'handler will work every 12 hrs
+        'if we didn't have any incomes, do not run handler for next 8 hrs
+        'handler will work every 8 hrs
         If Not incomes.Any() Then
-            nextRunDate = DateTime.Now.AddHours(12)
+            nextRunDate = DateTime.Now.AddHours(8)
         End If
     End Function
 

@@ -5,6 +5,56 @@
     Public Property apiKey As String
     Public Property accountName As String
     Public Property minimalPaymentAmount As String
+    Public Property coinCode As String
+
+    Public Sub New()
+    End Sub
+    Public Sub New(Type As eNFTHarvestDataType, CoinCode As String)
+        Me.coinCode = CoinCode
+        Me.type = Type
+        SetPoolAttributes()
+    End Sub
+    Public Sub SetPoolAttributes()
+        If coinCode = "" Then
+            Throw New Exception("CoinCode is not set")
+        End If
+        If type = eNFTHarvestDataType.None Then
+            Throw New Exception("Type is not set")
+        End If
+
+        Select Case coinCode?.ToUpper
+            Case "BTC"
+                hashrateDividePower = 12
+                hashratePresentation = "T"
+            Case "LTC"
+                hashrateDividePower = 9
+                hashratePresentation = "G"
+            Case "ZIL"
+                hashrateDividePower = 9
+                hashratePresentation = "G"
+            Case "KDA"
+                hashrateDividePower = 12
+                hashratePresentation = "T"
+        End Select
+    End Sub
+
+    Public Property hashrateDividePower As Integer
+    Public Property hashratePresentation As String
+
+    Public ReadOnly Property poolURL As String
+        Get
+            If type = Models.eNftContractType.viaBTC Then
+                Return $"https://www.viabtc.net/observer/worker?access_key={accessKey}&coin={coinCode}"
+            ElseIf type = Models.eNftContractType.eZil Then
+                Return $"https://ezil.me/personal_stats?wallet={accessKey}&coin=etc&selectedPool=etc_zil&path=workers"
+            ElseIf type = Models.eNftContractType.Antpool Then
+                Return $"https://www.antpool.com/observer?accessKey={accountName}&coinType={coinCode}&observerUserId={userID}"
+            Else
+                Throw New Exception("type is not defined")
+            End If
+        End Get
+    End Property
+
 End Class
 
 Public Enum eNFTHarvestDataType

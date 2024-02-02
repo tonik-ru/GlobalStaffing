@@ -182,7 +182,24 @@ Public Class NftHarvestStatsHandler
 
         Dim locations = alerts.GroupBy(Function(x) New With {Key .location = x.location, Key .status = x.status}).Where(Function(x) x.Count > 5).ToList
         For Each L In locations
-            Msg.AppendLine($"Location {L.Key.location}  [{L.Key.status}]  {L.Count } alerts")
+            Dim txt = $"Location {L.Key.location}  [{L.Key.status}]  <b>{L.Count } alerts</b>"
+            If L.Count > 10 Then
+                Dim nftIDs = alerts.Where(Function(x) x.location = L.Key.location And x.status = L.Key.status).Select(Function(x) x.nftID).Distinct.ToList
+                For Each ID In nftIDs
+                    Dim ds = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, eSearchType.Any, "", Nothing, eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, eLock.None, 0, ID)
+                    Dim R = ds.Tables("nft").Rows(0)
+                    Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
+                    Dim harvestList As List(Of NFTHarvestData)
+                    Using temp = New IO.StringReader(R("harvestData").ToString)
+                        harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
+                    End Using
+                    txt &= $"{vbCrLf}Pool: "
+                    For Each H In harvestList
+                        txt &= $" <a href='{H.poolURL}'>{ID.ToString}</a>"
+                    Next
+                Next
+            End If
+            Msg.AppendLine(txt)
 
             If Msg.Length > 4000 Then
                 _msgService.EnqueueMessage(eTelegramDestination.MDAlert, Left(Msg.ToString, 4095))

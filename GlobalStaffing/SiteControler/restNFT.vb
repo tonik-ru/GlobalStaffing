@@ -19,6 +19,8 @@ Public Class restNFT
         Dim xmlserializer = New XmlSerializer(GetType(List(Of NFTHarvestData)))
         Dim xml = ""
         If req.harvestData IsNot Nothing AndAlso req.harvestData.Count > 0 Then
+            req.harvestData.ForEach(Sub(x) x.SetPoolAttributes())
+
             Dim emptyNamespaces = New XmlSerializerNamespaces({XmlQualifiedName.Empty})
             Using strignWriter = New IO.StringWriter
                 Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
@@ -489,7 +491,7 @@ Public Class restNFT
 
                 Dim harvestXml = ""
                 If req.nftType = Models.eNftContractType.eZil Then
-                    Dim harvestData = New NFTHarvestData With {.type = eNFTHarvestDataType.eZil,
+                    Dim harvestData = New NFTHarvestData(eNFTHarvestDataType.eZil, "ZIL") With {.type = eNFTHarvestDataType.eZil,
                                                         .accountName = "Zil",
                                                         .minimalPaymentAmount = 0.01,
                                                         .accessKey = $"{miningCoins(0).depositAddress}.{miningCoins(1).depositAddress}"}
@@ -558,6 +560,7 @@ Public Class restNFT
                 'depositAppId = dsNFT.Tables("nft")(0).GetChildRows("deposits")(0)("depositAppID")
             End If
 
+            output.miningCoinCodes = miningCoins.Select(Function(x) x.coinCode).ToList
 
 
             'create nft holder wallet for each customer
@@ -1395,8 +1398,8 @@ Public Class restNFT
             If Common.ConvertInteger(sourceR("hostingType")) > 0 Then R("Hosting Type") = Common.ConvertInteger(sourceR("hostingType"))
             If Common.ConvertDate(sourceR("sellerWarrantyDate")) > #1/1/2000# Then R("Seller Warranty Date") = Common.ConvertDate(sourceR("sellerWarrantyDate"))
             If Common.ConvertDate(sourceR("manufWarrantyDate")) > #1/1/2000# Then R("Manufaturer Warranty Date") = Common.ConvertDate(sourceR("manufWarrantyDate"))
-            R("Error ID") = sourceR("errorID").ToString
-            R("Stage ID") = sourceR("stageID").ToString
+            R("Error ID") = Val(sourceR("errorID").ToString)
+            R("Stage ID") = Val(sourceR("stageID").ToString)
 
             DT.Rows.Add(R)
         Next

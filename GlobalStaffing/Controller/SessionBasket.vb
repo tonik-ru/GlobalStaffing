@@ -750,7 +750,7 @@ Public Class SessionBasket
         ElseIf assets IsNot Nothing AndAlso assets.Count > 1 Then
             params.Add(New SqlParameter("@assets", String.Join(",", assets.ToArray)))
         End If
-        If CurrentVisitor.User IsNot Nothing Then
+        If Web.HttpContext.Current IsNot Nothing AndAlso CurrentVisitor.User IsNot Nothing Then
             params.Add(New SqlParameter("@operatorUerId", CurrentVisitor.User?.ID))
         Else
             params.Add(New SqlParameter("@operatorUerId", 0))

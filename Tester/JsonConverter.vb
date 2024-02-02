@@ -1,4 +1,8 @@
-﻿Imports System.Web
+﻿Imports System.Configuration
+Imports System.Data.SqlClient
+Imports System.Web
+Imports System.Xml
+Imports System.Xml.Serialization
 Imports GlobalStaffing
 
 Public Class JsonConverter
@@ -8,38 +12,38 @@ Public Class JsonConverter
         Dim invoice As New InvoiceV2
         invoice.id = -1
         invoice.status = eStatus.NewAdded
-        invoice.ExchangeFee = 0
-        invoice.NetworkFee = 0
-        invoice.Discount = 0
-        invoice.Shipping = 0
-        invoice.Tax = 0
-        invoice.Memo = "invoice notes"
-        invoice.Items = New List(Of InvoiceV2Item)
+        invoice.exchangeFee = 0
+        invoice.networkFee = 0
+        invoice.discount = 0
+        invoice.shipping = 0
+        invoice.tax = 0
+        invoice.memo = "invoice notes"
+        invoice.items = New List(Of InvoiceV2Item)
 
         item = New InvoiceV2Item
-        item.ID = -1
+        item.id = -1
         invoice.status = eStatus.NewAdded
         item.item = "item 1"
-        item.Qty = 2
-        item.Description = "notes 1"
-        item.Price = 100
-        invoice.Items.Add(item)
+        item.qty = 2
+        item.description = "notes 1"
+        item.price = 100
+        invoice.items.Add(item)
 
         item = New InvoiceV2Item
-        item.ID = -1
+        item.id = -1
         invoice.status = eStatus.NewAdded
         item.item = "item 2"
-        item.Qty = 4
-        item.Description = "notes 2"
-        item.Price = 100
-        invoice.Items.Add(item)
+        item.qty = 4
+        item.description = "notes 2"
+        item.price = 100
+        invoice.items.Add(item)
 
-        invoice.DueDate = Today.AddDays(+1)
-        invoice.InvoiceDate = Today
-        invoice.ExpirationDate = Today.AddDays(+3)
-        invoice.ToAccountID = 1
-        invoice.ToCustomerID = 1
-        invoice.FromCustomerID = 1
+        invoice.dueDate = Today.AddDays(+1)
+        invoice.invoiceDate = Today
+        invoice.expirationDate = Today.AddDays(+3)
+        invoice.toAccountID = 1
+        invoice.toCustomerID = 1
+        invoice.fromCustomerID = 1
 
 
         'invoice.PaymentMethods = New List(Of InvoicePaymentMethod)
@@ -55,12 +59,10 @@ Public Class JsonConverter
         '                                                        .secretKeyID = "",
         '                                                        .id = -1,
         '                                                        .status = eStatus.NewAdded})
-        invoice.Payments = New List(Of InvoiceTransaction)
-        invoice.Payments.Add(New InvoiceTransaction() With {.ID = 1,
-                                                    .AmountCoin = "100",
-                                                    .AmountFiat = "100"})
-
-
+        invoice.payments = New List(Of InvoiceTransaction)
+        invoice.payments.Add(New InvoiceTransaction() With {.id = 1,
+                                                    .amountCoin = "100",
+.amountFiat = "100"})
         Clipboard.SetText(Newtonsoft.Json.JsonConvert.SerializeObject(invoice))
         Debug.Print(Newtonsoft.Json.JsonConvert.SerializeObject(invoice))
 
@@ -87,13 +89,14 @@ Public Class JsonConverter
         fees.Add(New NFTFeeDetail With {.Description = "management", .valueP = 1})
         fees.Add(New NFTFeeDetail With {.Description = "hosting", .valueF = 20, .flatHarvestDriven = True})
         fees(0).extras = New List(Of NFTFeeDetailExtra)
-        fees(0).extras.Add(New NFTFeeDetailExtra With {.name = "cooling", .value = .025})
+        fees(0).extras.Add(New NFTFeeDetailExtra With {.name = "cooling", .value = 0.025
+        })
         fees(0).extras.Add(New NFTFeeDetailExtra With {.name = "power", .value = 0.02})
 
         Dim req As New MintNFTInput
-        req.Name = "s19 acics"
-        req.LegalAgreementPDF = MS.ToArray
-        req.Assets = assets
+        req.name = "s19 acics"
+        req.legalAgreementPDF = MS.ToArray
+        req.assets = assets
         req.owners = owners
         req.vendorFee = fees
         req.nftType = GlobalStaffingCrypto.Models.eNftContractType.viaBTC
@@ -120,9 +123,50 @@ Public Class JsonConverter
         Dim req As New SaveNFTInput
         req.id = 7
         req.harvestData = New List(Of NFTHarvestData)
-        req.harvestData.Add(New NFTHarvestData With {.type = eNFTHarvestDataType.viaBTC, .accessKey = "f19f4c7755e64bd78ae664ebf9bda058", .userID = "1036779"})
+        req.harvestData.Add(New NFTHarvestData(eNFTHarvestDataType.viaBTC, "BTC") With {.type = eNFTHarvestDataType.viaBTC, .accessKey = "f19f4c7755e64bd78ae664ebf9bda058", .userID = "1036779"})
 
         Clipboard.SetText(Newtonsoft.Json.JsonConvert.SerializeObject(req))
         Debug.Print(Newtonsoft.Json.JsonConvert.SerializeObject(req))
+
+
+
+        'fix harvestdata html
+        Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DS = GlobalStaffing.DB.ExecuteDS(CN, $"spGetNFT", {})
+        For Each R In DS.Tables(0).Rows
+            Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
+            Dim harvestList As List(Of NFTHarvestData)
+            Using temp = New IO.StringReader(R("harvestData").ToString)
+                harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
+            End Using
+            If harvestList(0).coinCode = "" Then
+                Select Case harvestList(0).type
+                    Case eNFTHarvestDataType.viaBTC
+                        If R("name").ToString.StartsWith("BTC") Then
+                            harvestList(0).coinCode = "BTC"
+                        Else
+                            harvestList(0).coinCode = "LTC"
+                        End If
+                    Case eNFTHarvestDataType.eZil
+                        harvestList(0).coinCode = "ZIL"
+                    Case eNFTHarvestDataType.Antpool
+                        harvestList(0).coinCode = "KDA"
+                End Select
+                harvestList(0).SetPoolAttributes()
+            End If
+
+            Dim xmlserializer = New XmlSerializer(GetType(List(Of NFTHarvestData)))
+            Dim xml = ""
+            Dim emptyNamespaces = New XmlSerializerNamespaces({XmlQualifiedName.Empty})
+            Using strignWriter = New IO.StringWriter
+                Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
+                Using writer = XmlWriter.Create(strignWriter, writerSettings)
+                    xmlserializer.Serialize(writer, harvestList, emptyNamespaces)
+                    xml = strignWriter.ToString()
+                End Using
+            End Using
+
+            GlobalStaffing.DB.ExecuteDT(CN, $"spSaveNFT", New SqlParameter() {New SqlParameter("@id", R("id")), New SqlParameter("@harvestData", xml)}, True)
+        Next
     End Sub
 End Class

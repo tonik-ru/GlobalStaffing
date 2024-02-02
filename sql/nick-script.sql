@@ -250,9 +250,6 @@ begin
 	ALTER TABLE dbo.spreadBook ADD CONSTRAINT DF_spreadBook_createDate DEFAULT getdate() FOR createDate
 	ALTER TABLE dbo.spreadBook ADD CONSTRAINT PK_spreadBook PRIMARY KEY CLUSTERED (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 	ALTER TABLE dbo.spreadBook ADD CONSTRAINT FK_spreadBook_transactions FOREIGN KEY (transactionID) REFERENCES dbo.transactions (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
-
-	CREATE NONCLUSTERED INDEX IX_spreadBook ON dbo.spreadBook (transactionID,exchangeTaskID) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY] 
-	CREATE NONCLUSTERED INDEX IX_spreadBook_1 ON dbo.spreadBook (themeID) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 end
 go
 
@@ -9345,7 +9342,7 @@ create or ALTER proc [dbo].[spSaveSpreadBook]
 @exchangeAccountID int = NULL,
 @exchangeTaskID int = NULL,
 @themeID int =NULL,
-@reserveID int=null,
+@reserveID int =NULL,
 @currentStatus int = NULL,
 @bbBookId INT = NULL,
 @withdrawTaskId INT = NULL
@@ -9362,7 +9359,7 @@ BEGIN
 	else if @id <=0 and @entryType = 2
 	begin
 		-- existing withdrawal
-		select @id = id from spreadBook where entryType = 2 and exchangeAccountID = @exchangeAccountID and themeID = @themeID and coinCode = @coinCode and currentStatus not in (2,3)
+		select @id = id from spreadBook where entryType = 2 and exchangeAccountID = @exchangeAccountID and reserveID = @reserveID and coinCode = @coinCode and currentStatus not in (2,3)
 
 		if isnull(@id,0) <= 0
 		begin
@@ -12803,4 +12800,39 @@ create or alter proc spGetSpreads
 as
 	select * from spreadBook
 	where transactionID=@transactionID and coinAmount>=0
+GO
+
+ALTER proc [dbo].[spGetTransactionApproval] 
+@userID int
+as
+
+select a.id, a.transactionID, t.fromAmountFiat, c.name, u.fname + ' ' + u.lname 'user'   
+	,'type' = case when t.type = 2 then 'Service Fee'
+			when t.type = 3 then 'Tax Fee'
+			when t.type = 10 then 'Fee Escrow'
+			when t.type = 9 then 'Transfer' 
+			when t.type != 9 and p.destinationWallet like 'card:%' then p.name 
+			when t.type != 9 and p.destinationWallet not like 'card:%' then 'To: ' + p.name 
+			else 'unknown'
+		end
+	,'detail' = case when t.type in (5,6,7) then p.name
+				when t.type = 9 then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' / ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				end
+	,t.createBy 
+from transactionsApproval a inner join transactions t on t.id = a.transactionID  
+	inner join customer c on c.id = t.customerID 
+	left join users u on u.id = t.createBy
+	left join destinationProfile p on t.destinationProfileID = p.id
+	left join customerApp w1 on c.id = w1.customerID and w1.archiveDate is null and w1.deleteDate is null and t.fromGroupID = w1.groupID and t.fromCoinCode = w1.bankName
+	left join customerApp w2 on c.id = w2.customerID and w2.archiveDate is null and w2.deleteDate is null and t.toGroupID = w2.groupID and (w2.bankName is null or t.toCoinCode = w2.bankName) 
+	left join customerAccount ca1 on w1.groupID = ca1.appGroupID and ca1.deleteDate is null
+	left join customerAccount ca2 on w2.groupID = ca2.appGroupID and ca2.deleteDate is null
+where (
+	(@userID in (a.approveBy1aID, a.approveBy1bID,a.approveBy1cID) and a.approveBy1Date is null)
+	or (a.approveBy1Date is not null and @userID in (a.approveBy2aID, a.approveBy2bID,a.approveBy2cID) and a.approveBy2Date is null)
+	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3ID = @userID and a.approveBy3Date is null)
+	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4ID = @userID and a.approveBy4Date is null)
+	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4Date is not null and a.approveBy5ID = @userID and a.approveBy5Date is null)
+	)
+	and t.confirmStatus not in (2,3)
 GO
