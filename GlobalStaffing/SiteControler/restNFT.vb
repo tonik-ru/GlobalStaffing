@@ -556,7 +556,9 @@ Public Class restNFT
                 Dim nft = New AccountNFT(dsNFT.Tables("nft")(0), "USD", True)
                 output.depositAddresses = dsNFT.Tables("nft")(0).GetChildRows("deposits").Select(Function(x) New DataItem() With {.ID = x("bankName").ToString, .Value = x("bankID").ToString}).ToList
                 output.nftID = dsNFT.Tables("nft")(0)("id")
-                output.watcherLink = nft.poolURL
+                If nft.harvestList.Count > 0 Then
+                    output.watcherLink = nft.harvestList(0).poolURL
+                End If
                 'depositAppId = dsNFT.Tables("nft")(0).GetChildRows("deposits")(0)("depositAppID")
             End If
 
@@ -888,7 +890,7 @@ Public Class restNFT
             NFT = SessionBasket.NFTs(req.includeAssets, DS.Tables("Stats").Rows(0)("nftID")).First
             'Dim inactiveMiners = Split(DS.Tables("Stats").Rows(0)("inactiveWorkers").ToString, ",").ToList
 
-            output.poolURL = NFT.poolURL
+            output.poolURLs = NFT.harvestList.Select(Function(x) New DataItem With {.ID = x.type, .Value = x.poolURL}).ToList
 
             output.LatestActiveMiners = DS.Tables("Stats").Rows(0)("activeMiners")
             output.LatestHashrate = DS.Tables("Stats").Rows(0)("hashrate")
@@ -926,7 +928,7 @@ Public Class restNFT
                                                End Function).ToList
         ElseIf req.nftID > 0 Then
             NFT = SessionBasket.NFTs(True, req.nftID).First
-            output.poolURL = NFT.poolURL
+            output.poolURLs = NFT.harvestList.Select(Function(x) New DataItem With {.ID = x.type, .Value = x.poolURL}).ToList
         End If
 
         output.workerHashratePresentation = NFT.HashratePresentation

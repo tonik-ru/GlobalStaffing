@@ -10,7 +10,7 @@ Public Class AccountNFT
     Public Property location As AccountNFTLocation.AccountNFTLocationView1
     Public Property attachments As List(Of AccountNFTAttachment)
 
-    Public Property poolURL As String
+    Public Property poolURLs As List(Of DataItem)
     Public Property poolMinWithdrawAmount As Decimal
     Public Property pendingBalances As List(Of NFTBalance)
     Public Property coinCode As String
@@ -65,35 +65,9 @@ Public Class AccountNFT
             nftType = harvestList(0).type
             'poolURL = "https://www.viabtc.net/observer/worker?access_key=" & harvestList(0).accessKey & "&user_id=" & harvestList(0).userID & "&coin=BTC&type=all"
 
-            If nftType = Models.eNftContractType.viaBTC Then
-                Dim coin = "BTC"
-                Dim LTCs = assets.Where(Function(x) x.name = "L7").Count
-                Dim BTCs = assets.Count - LTCs
-                If BTCs > LTCs Then
-                    coin = "BTC"
-
-                    HashrateDividePower = 12
-                    HashratePresentation = "T"
-                    If harvestList(0).coinCode = "" Then harvestList(0).coinCode = coin
-                Else
-                    coin = "LTC"
-
-                    HashrateDividePower = 9
-                    HashratePresentation = "G"
-                    If harvestList(0).coinCode = "" Then harvestList(0).coinCode = coin
-                End If
-                poolURL = $"https://www.viabtc.net/observer/worker?access_key={harvestList(0).accessKey}&coin={coin}"
-            ElseIf nftType = Models.eNftContractType.eZil Then
-                HashrateDividePower = 9
-                HashratePresentation = "G"
-                poolURL = $"https://ezil.me/personal_stats?wallet={harvestList(0).accessKey}&coin=etc&selectedPool=etc_zil&path=workers"
-                If harvestList(0).coinCode = "" Then harvestList(0).coinCode = "ZIL"
-            ElseIf nftType = Models.eNftContractType.Antpool Then
-                HashrateDividePower = 12
-                HashratePresentation = "T"
-                poolURL = $"https://www.antpool.com/observer?accessKey={harvestList(0).accountName}&coinType=KDA&observerUserId={harvestList(0).userID}"
-                If harvestList(0).coinCode = "" Then harvestList(0).coinCode = "KDA"
-            End If
+            HashrateDividePower = harvestList(0).hashrateDividePower
+            HashratePresentation = harvestList(0).hashratePresentation
+            poolURLs = harvestList.Select(Function(x) New DataItem With {.ID = x.type, .Value = x.poolURL}).ToList
         End If
 
         If harvestList.Count > 0 Then

@@ -9,7 +9,7 @@
     Public Property workerHashratePresentation As String
     Public Property activeMinerData As New List(Of Decimal)
 
-    Public Property poolURL As String
+    Public Property poolURLs As List(Of DataItem)
 
     Public Property workers As New List(Of worker)
     Public Property assetsCount As Integer
