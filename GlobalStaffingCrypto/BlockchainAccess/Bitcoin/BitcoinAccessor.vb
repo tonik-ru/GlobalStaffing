@@ -204,15 +204,24 @@ Namespace BlockchainAccess.Bitcoin
                 If t Is Nothing AndAlso allowDecreaseAmount Then
                     builder = Network.CreateTransactionBuilder()
                     If fee Is Nothing Then
+                        't = builder.AddCoins(listCoins).AddKeys(key) _
+                        '    .SendAll(BitcoinAddress.Create(toAddress, Network)) _
+                        '    .SendEstimatedFees(New FeeRate(GetFeeRateByKey(feeRate))) _
+                        '    .BuildTransaction(True)
                         t = builder.AddCoins(listCoins).AddKeys(key) _
-                        .SendAll(BitcoinAddress.Create(toAddress, Network)) _
-                        .SendEstimatedFees(New FeeRate(GetFeeRateByKey(feeRate))) _
-                        .BuildTransaction(True)
+                            .SetChange(BitcoinAddress.Create(toAddress, Network)) _
+                            .SendEstimatedFees(New FeeRate(GetFeeRateByKey(feeRate))) _
+                            .BuildTransaction(True)
                     Else
+                        't = builder.AddCoins(listCoins).AddKeys(key) _
+                        '    .SendAll(BitcoinAddress.Create(toAddress, Network)) _
+                        '    .SendFees(New Money(fee.ToUlong)) _
+                        '    .BuildTransaction(True)
                         t = builder.AddCoins(listCoins).AddKeys(key) _
-                        .SendAll(BitcoinAddress.Create(toAddress, Network)) _
-                        .SendFees(New Money(fee.ToUlong)) _
-                        .BuildTransaction(True)
+                            .SetChange(BitcoinAddress.Create(toAddress, Network)) _
+                            .SendFees(New Money(fee.ToUlong)) _
+                            .BuildTransaction(True)
+
                     End If
                     Dim out = t.Outputs.FirstOrDefault(Function(x) x.ScriptPubKey = toA.ScriptPubKey)
                     sentAmount = CDec(out?.Value.Satoshi)
