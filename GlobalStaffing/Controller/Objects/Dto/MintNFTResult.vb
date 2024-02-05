@@ -1,5 +1,6 @@
 ﻿Public Class MintNFTResult
     Public Property nftID As Integer
+    Public Property nftName As String
     Public Property depositAddresses As List(Of DataItem)
     Public Property owners As List(Of NFTOwner2)
     Public Property miningCoinCodes As List(Of String)

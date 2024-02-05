@@ -189,6 +189,7 @@ Public Class NftHarvestStatsHandler
         For Each L In locations
             Dim txt = $"Location {L.Key.location}  [{L.Key.status}]  <b>{L.Count } alerts</b>"
             If L.Count > 10 Then
+                txt &= " Pool: "
                 Dim nftIDs = alerts.Where(Function(x) x.location = L.Key.location And x.status = L.Key.status).Select(Function(x) x.nftID).Distinct.ToList
                 For Each ID In nftIDs
                     Dim ds = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, eSearchType.Any, "", Nothing, eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, eLock.None, 0, ID)
@@ -198,7 +199,6 @@ Public Class NftHarvestStatsHandler
                     Using temp = New IO.StringReader(R("harvestData").ToString)
                         harvestList = CType(serializer.Deserialize(temp), List(Of NFTHarvestData))
                     End Using
-                    txt &= " Pool: "
                     For Each H In harvestList
                         txt &= $" <a href='{H.poolURL}'>{ID.ToString}</a>"
                     Next

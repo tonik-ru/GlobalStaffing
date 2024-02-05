@@ -733,19 +733,20 @@ Public Class restNFT
 
                 Dim nftRes = System.Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.MintNft(nft)).GetAwaiter.GetResult()
                 Dim nftRes2 = System.Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetMintNftTaskStatus(nftRes.TaskId)).GetAwaiter.GetResult()
+
+                output.nftName = $"{req.name} {output.nftID}"
                 params.Clear()
                 params.Add(New SqlParameter("@id", output.nftID))
                 params.Add(New SqlParameter("@mintTaskID", nftRes.TaskId))
                 params.Add(New SqlParameter("@tokenID", nftRes2.MintedToken.TokenId))
                 params.Add(New SqlParameter("@contractTokenID", nftRes2.MintedToken.ContractTokenId))
                 params.Add(New SqlParameter("@contractAddress", nftRes2.MintedToken.ContractAddress))
-                params.Add(New SqlParameter("@name", $"{req.name} {output.nftID}"))
+                params.Add(New SqlParameter("@name", output.nftName))
                 DT = DB.ExecuteDT(CN, "spSaveNFT", params.ToArray)
                 SessionBasket.NFTLookup = Nothing
                 SessionBasket.AppBB("", "") = Nothing
                 SessionBasket.GetNFTClients(DT.Rows(0)("customerID")) = Nothing
             End If
-
 
 
             'save legal document
