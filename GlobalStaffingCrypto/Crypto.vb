@@ -897,12 +897,12 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
+    Public Shared Async Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing, Optional extData As ExtData = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent)
         Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
-            Return Await accessor.AdjustGasPriceAsync(TE, privateKey, signerKey, coin, maxGasSpeed).ConfigureAwait(False)
+            Return Await accessor.AdjustGasPriceAsync(TE, privateKey, signerKey, coin, maxGasSpeed, allowDecreaseAmount).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
-            Return Await Bitcoin.AdjustGasPriceAsync(TE, privateKey, maxGasSpeed, False).ConfigureAwait(False)
+            Return Await Bitcoin.AdjustGasPriceAsync(TE, privateKey, maxGasSpeed, allowDecreaseAmount).ConfigureAwait(False)
         ElseIf coin.isbbEthBlockchain Then
             Return Await bbEth.AdjustGasPriceAsync(TE, privateKey, signerKey, coin, maxGasSpeed).ConfigureAwait(False)
         Else

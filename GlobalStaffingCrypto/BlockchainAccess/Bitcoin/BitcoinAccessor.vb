@@ -508,10 +508,13 @@ Namespace BlockchainAccess.Bitcoin
                     Dim cTasks = tx.Transaction.Inputs.Select(Function(x) FindCoin(client, x.PrevOut)).ToArray()
                     coins = Await Task.WhenAll(cTasks).ConfigureAwait(False)
                     'Dim stats = Await client.GetBlockStatsAsync(tx.BlockHash).ConfigureAwait(False)
-
-                    Dim r1 = Await client.SendCommandAsync("getblockheader", tx.BlockHash, True).ConfigureAwait(False)
-                    Dim json = DirectCast(r1.Result, JObject)
-                    ret.blockNum = json.Value(Of Integer)("height")
+                    If tx.BlockHash Is Nothing Then
+                        ret.blockNum = 0
+                    Else
+                        Dim r1 = Await client.SendCommandAsync("getblockheader", tx.BlockHash, True).ConfigureAwait(False)
+                        Dim json = DirectCast(r1.Result, JObject)
+                        ret.blockNum = json.Value(Of Integer)("height")
+                    End If
                 End Using
 
                 Dim inputs = tx.Transaction.Inputs.Select(Function(x) DecodeAddressFromInput(x)).Distinct.ToList
