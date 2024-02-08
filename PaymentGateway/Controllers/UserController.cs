@@ -167,7 +167,8 @@ namespace PaymentGateway.Controllers
             {
                 req.GetNFTsInput.includeAssset = true;
                 var res = GS.restNFT.GetNFTs(req.GetNFTsInput);
-                return new GetNFTResponse { IsSuccessful = true, GetNFTsResult = res };
+                var extendedRes = new GS.GetNFTsResultExtended(res.nfts);
+                return new GetNFTResponse { IsSuccessful = true, GetNFTsResult = extendedRes };
             }
             catch (GS.gsException e)
             {

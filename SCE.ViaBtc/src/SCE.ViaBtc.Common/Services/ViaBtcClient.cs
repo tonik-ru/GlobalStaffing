@@ -175,6 +175,19 @@ namespace SCE.ViaBtc.Common.Services
             return getAccountWithdrawalHistory;
         }
 
+        public async Task<GetWatcherResponse> GetWatchers(int page = 1)
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("GET"),
+            };
+
+            var response = await SendRequest($"/res/setting/observer?page={page}&limit=20", httpRequestMessage)
+                .ConfigureAwait(false);
+            var getAccountWithdrawalHistory = JsonConvert.DeserializeObject<GetWatcherResponse>(ContentToString(response.Content));
+            return getAccountWithdrawalHistory;
+        }
+
         public async Task<CreateWatcherResponse> CreateWatcher(CreateWatcherRequest req)
         {
             var httpRequestMessage = new HttpRequestMessage()

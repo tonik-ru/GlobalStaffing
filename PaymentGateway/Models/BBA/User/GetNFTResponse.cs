@@ -9,6 +9,6 @@ namespace PaymentGateway.Models.BBA.User
 {
     public class GetNFTResponse : BaseResponse
     {
-        public GS.GetNFTsResult GetNFTsResult { get; set; }
+        public GS.GetNFTsResultExtended GetNFTsResult { get; set; }
     }
 }

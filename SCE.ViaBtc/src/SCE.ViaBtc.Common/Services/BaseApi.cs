@@ -246,5 +246,119 @@ namespace SCE.ViaBtc.Common.Services
                 _logger?.LogTrace($"{logPrefix} Ended");
             }
         }
+
+        protected List<WithdrawAddress> GetWithdrawAddresses(SubAccountRequest request)
+        {
+            var allAddresses = new List<WithdrawAddress>();
+            if (request.WithdrawAddresses != null)
+                allAddresses = request.WithdrawAddresses;
+            else
+                allAddresses = new List<WithdrawAddress>() { new WithdrawAddress { Coin = "BTC", Address = request.Wallet, MinimalPaymentAmount = request.MinimalPaymentAmount } };
+            return allAddresses;
+        }
+
+        protected void FixAllAddresses(List<WithdrawAddress> allAddresses, SubAccountRequest request)
+        {
+            foreach (var item in allAddresses)
+            {
+                if (string.IsNullOrWhiteSpace(item.MinimalPaymentAmount) || Convert.ToDecimal(item.MinimalPaymentAmount) == 0)
+                    item.MinimalPaymentAmount = request.MinimalPaymentAmount;
+            }
+        }
+
+        protected void MissingValuesRedefinition(SubAccountRequest request, AccountNFT nftData)
+        {
+            if (string.IsNullOrWhiteSpace(request.MinimalPaymentAmount) || Convert.ToDecimal(request.MinimalPaymentAmount) == 0)
+                request.MinimalPaymentAmount = FindNftHarvest(
+                    nftData,
+                    x => !string.IsNullOrEmpty(x.minimalPaymentAmount) && Convert.ToDecimal(x.minimalPaymentAmount) != 0)?.minimalPaymentAmount;
+            if (string.IsNullOrWhiteSpace(request.SubAccountDescription))
+                request.SubAccountDescription = nftData?.name;
+            if (string.IsNullOrWhiteSpace(request.MiningCoinCode))
+                request.MiningCoinCode = FindNftHarvest(nftData, x => !string.IsNullOrEmpty(x.coinCode))?.coinCode;
+            if (string.IsNullOrWhiteSpace(request.MiningCoinCode))
+                throw new ServiceException("Not provided or can't find MiningCoinCode");
+        }
+
+        private NFTHarvestData FindNftHarvest(AccountNFT nftData, Func<NFTHarvestData, bool> func)
+        {
+            return nftData?.harvestList?.FirstOrDefault(func);
+        }
+
+        protected GetNftResponse GetNftData(BBAClient bbaClient, int nftId)
+        {
+            var nftDataString = MakeBBACall(() =>
+            {
+                return bbaClient.GetNFT(nftId)
+                .GetAwaiter().GetResult();
+            });
+            try
+            {
+                return Newtonsoft.Json.JsonConvert.DeserializeObject<GetNftResponse>(nftDataString);
+            }
+            catch (Exception ex)
+            {
+                throw new ServiceException($"BBA Error! Can't deserialize object. JSON: {nftDataString}; Ex: {ex.Message}");
+            }
+        }
+
+        protected string MakeBBACall(Func<string> func)
+        {
+            try
+            {
+                return func();
+            }
+            catch (Exception e)
+            {
+                throw new ServiceException($"BBA Error! JSON:{e.Message}");
+            }
+        }
+
+        protected abstract int CurrentPoolInt(ViaBtcUser user);
+
+        protected NFTHarvestData FindHarvestForCurrentPool(List<NFTHarvestData> harvestList, ViaBtcUser user)
+        { 
+            return harvestList?.FirstOrDefault(x => x.type == CurrentPoolInt(user));
+        }
+
+        protected void SaveHarvestData(BBAClient bbaClient, SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, List<NFTHarvestData> harvestList)
+        {
+            var newHarvest = false;
+            var harvest = FindHarvestForCurrentPool(harvestList, user);
+            if (harvest == null)
+            {
+                harvest = new NFTHarvestData();
+                newHarvest = true;
+            }
+            FillHarvest(request, userId, user, accessKey, harvest);
+
+            if (harvestList == null)
+                harvestList = new List<NFTHarvestData> { harvest };
+            else if (newHarvest)
+                harvestList.Add(harvest);
+
+            FixCoinCodes(harvestList, request.MiningCoinCode);
+
+            MakeBBACall(() =>
+            {
+                return bbaClient.SaveNFT(request.NftId,
+                harvestList)
+                .GetAwaiter().GetResult();
+            });
+        }
+
+        private void FixCoinCodes(List<NFTHarvestData> harvestList, string currentCoinCode)
+        {
+            if (string.IsNullOrWhiteSpace(currentCoinCode))
+            {
+                currentCoinCode = harvestList.FirstOrDefault(x=>!string.IsNullOrWhiteSpace(x.coinCode))?.coinCode;
+            }
+            foreach (var item in harvestList)
+            {
+                item.coinCode = currentCoinCode;
+            }
+        }
+
+        protected abstract void FillHarvest(SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, NFTHarvestData harvest);
     }
 }

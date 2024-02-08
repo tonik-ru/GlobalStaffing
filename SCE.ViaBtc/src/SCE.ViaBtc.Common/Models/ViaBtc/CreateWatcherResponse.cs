@@ -8,10 +8,10 @@ namespace SCE.ViaBtc.Common.Models.ViaBtc
 {
     public class CreateWatcherResponse : BaseResponse
     {
-        public Data data { get; set; }
+        public WatcherData data { get; set; }
     }
 
-    public class Data
+    public class WatcherData
     {
         public string access_key { get; set; }
         public string default_coin { get; set; }

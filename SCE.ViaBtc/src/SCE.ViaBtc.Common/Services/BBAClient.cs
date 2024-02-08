@@ -1,4 +1,6 @@
-﻿using System;
+﻿using SCE.ViaBtc.Common.Models;
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -27,25 +29,14 @@ namespace SCE.ViaBtc.Common.Services
             _jss = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue, RecursionLimit = 500 };
         }
 
-        public async Task<string> SaveNFT(int nftId, string accessKey, int type, string userId, string minimalPaymentAmount, string accountName, string apiKey)
+        public async Task<string> SaveNFT(int nftId, IEnumerable<NFTHarvestData> harvestData)
         {
             var body = new
             {
                 SaveNFTInput = new
                 {
                     id = nftId,
-                    harvestData = new[]
-                        {
-                            new
-                            {
-                                type = type,
-                                accessKey = accessKey,
-                                userID = userId,
-                                apiKey = apiKey,
-                                accountName = accountName,
-                                minimalPaymentAmount = minimalPaymentAmount
-                            }
-                        }.ToList()
+                    harvestData
                 }
             };
 
@@ -58,6 +49,29 @@ namespace SCE.ViaBtc.Common.Services
             };
 
             var response = await SendRequest($"/api/User/SaveNFT", requestBody).ConfigureAwait(false);
+            return ContentToString(response.Content);
+        }
+
+        public async Task<string> GetNFT(int nftId)
+        {
+            var body = new
+            {
+                GetNFTsInput = new
+                {
+                    id = nftId,
+                    includeAssset = false
+                }
+            };
+
+            var requestBody = new HttpRequestMessage(HttpMethod.Post, _baseUrl)
+            {
+                Content = new StringContent(
+                    _jss.Serialize(body),
+                    Encoding.UTF8, "application/json"
+                )
+            };
+
+            var response = await SendRequest($"/api/User/GetNFT", requestBody).ConfigureAwait(false);
             return ContentToString(response.Content);
         }
 

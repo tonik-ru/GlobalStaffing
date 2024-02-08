@@ -76,8 +76,11 @@ namespace SCE.ViaBtc.Common.Services
 
                 user = CheckUser(setting, request.ApiKey);
 
-                var antpool = new AntpoolClient(TokenInfo(user).ViaBtcToken);
                 var bbaClient = new BBAClient(setting.BBAGatewayUrl, user.BBASettings.BBAGatewayApiKey, user.BBASettings.BBAGatewaySecret);
+                var nftData = GetNftData(bbaClient, request.NftId)?.GetNFTsResult?.nfts?.FirstOrDefault();
+                MissingValuesRedefinition(request, nftData);
+
+                var antpool = new AntpoolClient(TokenInfo(user).ViaBtcToken);
                 newAcc = CreateOrFindAcc(request, user, antpool);
                 request.SubAccountName = newAcc.userId;
 
@@ -86,29 +89,26 @@ namespace SCE.ViaBtc.Common.Services
 
                 SetAllWithdrawAddresses(user, request, antpool);
 
-                ApiSettings apiSettings = SetApiKey(user, antpool, newAcc.userId);
+                ApiSettings apiSettings = SetApiKey(user, antpool, newAcc.userId, FindHarvestForCurrentPool(nftData?.harvestList, user));
 
                 SaveHarvestApiKeys(user, antpool, apiSettings);
 
-                var newWatcherItem = CreateWatcherItem(request, newAcc, user, antpool);
-                var watcherUrl = $"https://v3.antpool.com/observer?accessKey={newWatcherItem.accessKey}&coinType={{coinType}}&observerUserId={request.SubAccountName}";
-                _logger?.LogTrace($"{logPrefix}[CreatedWatcher] : {watcherUrl}");
+                WatcherItem watcherItem = null;
+                var existWatcherItem = FindExistWatcherItem(request, newAcc.userId, user, antpool);
+                if (existWatcherItem != null)
+                {
+                    _logger?.LogTrace($"{logPrefix} Watcher already exist : {existWatcherItem.accessKey}");
+                    watcherItem = existWatcherItem;
+                }
+                else
+                {
+                    watcherItem = CreateWatcherItem(request, newAcc.userId, user, antpool);
+                    _logger?.LogTrace($"{logPrefix}[CreatedWatcher] : {watcherItem.accessKey}");
+                }
 
-                try
-                {
-                    var bbaResp = bbaClient.SaveNFT(request.NftId,
-                        user.BBASettings.HarvestAntpoolDataAccessKey,
-                        user.BBASettings.HarvestAntpoolDataType,
-                        newAcc.userId,
-                        request.MinimalPaymentAmount,
-                        newWatcherItem.accessKey,
-                        user.BBASettings.HarvestAntpoolApiKey)
-                        .GetAwaiter().GetResult();
-                }
-                catch (Exception e)
-                {
-                    throw new ServiceException($"BBA Error! JSON:{e.Message}");
-                }
+                var watcherUrl = $"https://v3.antpool.com/observer?accessKey={watcherItem.accessKey}&coinType={{coinType}}&observerUserId={request.SubAccountName}";
+
+                SaveHarvestData(bbaClient, request, newAcc.userId, user, watcherItem.accessKey, nftData?.harvestList);
 
                 return new SubAccountResponse
                 {
@@ -139,6 +139,17 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
+        protected override void FillHarvest(SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, NFTHarvestData harvest)
+        {
+            harvest.accessKey = user.BBASettings.HarvestAntpoolDataAccessKey;
+            harvest.type = CurrentPoolInt(user);
+            harvest.userID = userId;
+            harvest.minimalPaymentAmount = request.MinimalPaymentAmount;
+            harvest.accountName = accessKey;
+            harvest.apiKey = user.BBASettings.HarvestAntpoolApiKey;
+            harvest.coinCode = request.MiningCoinCode;
+        }
+
         private void SaveHarvestApiKeys(ViaBtcUser user, AntpoolClient antpool, ApiSettings apiSettings)
         {
             try
@@ -159,11 +170,23 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
-        private ApiSettings SetApiKey(ViaBtcUser user, AntpoolClient antpool, string userId)
+        private ApiSettings SetApiKey(ViaBtcUser user, AntpoolClient antpool, string userId, NFTHarvestData currentPoolHarvest)
         {
             CheckAndSwitchIfNeed(userId, user, antpool);
+            GetApiSettingsResponse resp = null;
+            if (currentPoolHarvest != null && !string.IsNullOrWhiteSpace(currentPoolHarvest.accessKey))
+            {
+                resp = MakeApiCallWithCheck(user, () => antpool.GetApiSettings());
+                var existApi = resp?.data?.items?.OrderByDescending(x => x.id).FirstOrDefault(x => x.apiKey == currentPoolHarvest.apiKey);
+                if (existApi != null)
+                {
+                    existApi.apiSecret = currentPoolHarvest.accessKey;
+                    return existApi;
+                }
+            }
+
             MakeApiCallWithCheck(user, () => antpool.GenerateApiKey());
-            var resp = MakeApiCallWithCheck(user, () => antpool.GetApiSettings());
+            resp = MakeApiCallWithCheck(user, () => antpool.GetApiSettings());
             var createdApi = resp?.data?.items?.OrderByDescending(x => x.id).FirstOrDefault(x => x.userId == userId && x.apiSecret != "Hidden");
             if (createdApi == null)
                 throw new ServiceException($"Can't create api for user: {userId}");
@@ -223,26 +246,48 @@ namespace SCE.ViaBtc.Common.Services
             if (userInfo?.userId != subAccName) throw new ServiceException($"Can't change userID on website! Please repeat later with userId: [{userInfo.userId}] ({userInfo.email})");
         }
 
-        private WatcherItem CreateWatcherItem(SubAccountRequest request, AccountItem newAcc, ViaBtcUser user, AntpoolClient antpool)
+        private WatcherItem FindExistWatcherItem(SubAccountRequest request, string userId, ViaBtcUser user, AntpoolClient antpool)
+        {
+            var logPrefix = $"[{_serviceName}][{nameof(CreateWatcherItem)}]";
+            _logger?.LogTrace($"{logPrefix} UserId: {userId}");
+
+            List<WatcherItem> watcherLinks = GetAllWatcherIetms(request.SubAccountName, user, antpool);
+            return watcherLinks?.FirstOrDefault(x=>x.remark.ToLower() == request.SubAccountDescription.ToLower() && x.userId == request.SubAccountName);
+        }
+
+        private WatcherItem CreateWatcherItem(SubAccountRequest request, string userId, ViaBtcUser user, AntpoolClient antpool)
         {
             var logPrefix = $"[{_serviceName}][{nameof(CreateWatcherItem)}]";
 
-            _logger?.LogTrace($"{logPrefix} UserId: {newAcc.userId}, id: {newAcc.id}");
-            string remark = request.SubAccountDescription ?? $"{newAcc.userId}";
+            _logger?.LogTrace($"{logPrefix} UserId: {userId}");
+            string remark = request.SubAccountDescription ?? $"{userId}";
             MakeApiCallWithCheck(user, () => antpool.CreateWatcher(new CreateWatcherRequest
             {
                 coinType = "BTC",
                 permissions = "dashboard,worker",
-                userId = newAcc.userId,
+                userId = userId,
                 remark = remark
             }));
 
+            List<WatcherItem> watcherLinks = GetAllWatcherIetms(request.SubAccountName, user, antpool);
+
+            //var allAddresses = GetWithdrawAddresses(request);
+
+            var newWatcherItem = watcherLinks.OrderByDescending(x => x.createTime).FirstOrDefault(x => x.userId == request.SubAccountName && x.remark == remark);
+            if (newWatcherItem == null)
+                throw new ServiceException("Can't find created Watcher Link!");
+            return newWatcherItem;
+            //return string.Join(",", allAddresses.Select(x => $"https://v3.antpool.com/observer?accessKey={newWatcherItem.accessKey}&coinType={x.Coin.ToUpper()}&observerUserId={request.SubAccountName}"));
+        }
+
+        private List<WatcherItem> GetAllWatcherIetms(string userId, ViaBtcUser user, AntpoolClient antpool)
+        {
             var watcherLinks = new List<WatcherItem>();
 
             int page = 1;
             while (true)
             {
-                var watchersBatch = MakeApiCallWithCheck(user, () => antpool.GetWatcherlinks(page, request.SubAccountName, "BTC"));
+                var watchersBatch = MakeApiCallWithCheck(user, () => antpool.GetWatcherlinks(page, userId, "BTC"));
 
                 watcherLinks.AddRange(watchersBatch.data.ItemList);
                 if (watchersBatch.data.pages <= page)
@@ -251,13 +296,7 @@ namespace SCE.ViaBtc.Common.Services
                     page++;
             }
 
-            var allAddresses = GetWithdrawAddresses(request);
-
-            var newWatcherItem = watcherLinks.OrderByDescending(x => x.createTime).FirstOrDefault(x => x.userId == request.SubAccountName && x.remark == remark);
-            if (newWatcherItem == null)
-                throw new ServiceException("Can't find created Watcher Link!");
-            return newWatcherItem;
-            //return string.Join(",", allAddresses.Select(x => $"https://v3.antpool.com/observer?accessKey={newWatcherItem.accessKey}&coinType={x.Coin.ToUpper()}&observerUserId={request.SubAccountName}"));
+            return watcherLinks;
         }
 
         private AccountItem CreateOrFindAcc(SubAccountRequest request, ViaBtcUser user, AntpoolClient antpool)
@@ -287,16 +326,6 @@ namespace SCE.ViaBtc.Common.Services
             return newAcc;
         }
 
-        private List<WithdrawAddress> GetWithdrawAddresses(SubAccountRequest request)
-        {
-            var allAddresses = new List<WithdrawAddress>();
-            if (request.WithdrawAddresses != null)
-                allAddresses = request.WithdrawAddresses;
-            else
-                allAddresses = new List<WithdrawAddress>() { new WithdrawAddress { Coin = "BTC", Address = request.Wallet, MinimalPaymentAmount = request.MinimalPaymentAmount } };
-            return allAddresses;
-        }
-
         public void SetAllWithdrawAddresses(ViaBtcUser user, SubAccountRequest request, AntpoolClient antpool)
         {
             var logPrefix = $"[{_serviceName}][{nameof(SetAllWithdrawAddresses)}]";
@@ -304,6 +333,7 @@ namespace SCE.ViaBtc.Common.Services
             List<AccountWithdrawalSettingsItem> currentAddresses = null;
 
             var allAddresses = GetWithdrawAddresses(request);
+            FixAllAddresses(allAddresses, request);
 
             var emailService = new EmailService(_logger, EmailConfig(user));
             var receivedFrom = GetReceiveFrom(user, emailService);
@@ -483,5 +513,7 @@ namespace SCE.ViaBtc.Common.Services
         protected override RequestTimes RequestTimes(ViaBtcUser user) => user.AntpoolRequestTimes;
 
         protected override string CheckEmailsFrom(ViaBtcUser user) => user.AntpoolCheckEmailsFrom;
+
+        protected override int CurrentPoolInt(ViaBtcUser user) => user.BBASettings.HarvestAntpoolDataType;
     }
 }

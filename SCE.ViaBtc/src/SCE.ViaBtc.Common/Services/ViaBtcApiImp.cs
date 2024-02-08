@@ -60,6 +60,29 @@ namespace SCE.ViaBtc.Common.Services
             return existingAccountId;
         }
 
+        private WatcherData GetExistingWatcher(ViaBtcClient viaBtc, string subAccountName, string description, ViaBtcUser user)
+        {
+            int page = 1;
+            while (true)
+            {
+                var getAccountUsers = MakeApiCallWithCheck(user, () => viaBtc.GetWatchers(page));
+                if (getAccountUsers.data == null)
+                    break;
+
+                var existingWatcher = getAccountUsers.data.data.Find(i => i.name.ToLower() == subAccountName.ToLower() && i.remark.ToLower() == description.ToLower());
+                if (existingWatcher != null)
+                {
+                    return existingWatcher;
+                }
+
+                if (!getAccountUsers.data.has_next)
+                    break;
+
+                page++;
+            }
+            return null;
+        }
+
         #endregion
 
         public SubAccountResponse CreateSubAccount(SubAccountRequest request)
@@ -75,10 +98,11 @@ namespace SCE.ViaBtc.Common.Services
                     throw new ServiceException("SubAccountName Can't be empty!");
 
                 user = CheckUser(setting, request.ApiKey);
+                var bbaClient = new BBAClient(setting.BBAGatewayUrl, user.BBASettings.BBAGatewayApiKey, user.BBASettings.BBAGatewaySecret);
+                var nftData = GetNftData(bbaClient, request.NftId)?.GetNFTsResult?.nfts?.FirstOrDefault();
+                MissingValuesRedefinition(request, nftData);
 
                 var viaBtc = new ViaBtcClient(TokenInfo(user).ViaBtcToken);
-                //var emailService = new EmailService(_logger);
-                var bbaClient = new BBAClient(setting.BBAGatewayUrl, user.BBASettings.BBAGatewayApiKey, user.BBASettings.BBAGatewaySecret);
                 newAcc = CreateOrFindAcc(request, user, viaBtc);
 
                 //_logger?.LogTrace($"{logPrefix} SetUserId");
@@ -95,40 +119,54 @@ namespace SCE.ViaBtc.Common.Services
 
                 SetAllWithdrawAddresses(user, request, viaBtc);
 
-                try
+                //try
+                //{
+                //    var bbaResp = bbaClient.SaveNFT(request.NftId,
+                //        user.BBASettings.HarvestDataAccessKey,
+                //        user.BBASettings.HarvestDataType,
+                //        newAcc.Data.Id.ToString(),
+                //        request.MinimalPaymentAmount,
+                //        request.SubAccountName,
+                //        user.ApiKey,
+                //        request.MiningCoinCode)
+                //        .GetAwaiter().GetResult();
+                //}
+                //catch (Exception e)
+                //{
+                //    throw new ServiceException($"BBA Error! JSON:{e.Message}");
+                //}
+
+                string remark = request.SubAccountDescription;
+                WatcherData watcher = null;
+
+                var existWatcher = GetExistingWatcher(viaBtc, request.SubAccountName, remark, user);
+                if (existWatcher != null)
                 {
-                    var bbaResp = bbaClient.SaveNFT(request.NftId,
-                        user.BBASettings.HarvestDataAccessKey,
-                        user.BBASettings.HarvestDataType,
-                        newAcc.Data.Id.ToString(),
-                        request.MinimalPaymentAmount,
-                        request.SubAccountName,
-                        user.ApiKey)
-                        .GetAwaiter().GetResult();
+                    _logger?.LogTrace($"{logPrefix} Watcher already exist : {existWatcher.url}");
+                    watcher = existWatcher;
                 }
-                catch (Exception e)
+                else
                 {
-                    throw new ServiceException($"BBA Error! JSON:{e.Message}");
+                    Thread.Sleep(30 * 1000);
+                    CreateWatcherResponse watcherResp = MakeApiCallWithCheck(user, () => viaBtc.CreateWatcher(new CreateWatcherRequest
+                    {
+                        user_id = newAcc.Data.Id,
+                        open_auth = "[\"dashboard\",\"worker\",\"profit\",\"asset\"]",
+                        verify_code = GuardService.ComputeCode(user.GuardSecretKey),
+                        verify_type = "google_code",
+                        remark = remark
+                    }));
+                    _logger?.LogTrace($"{logPrefix} CreatedWatcher : {watcherResp.data.url}, Code: {watcherResp.Code} {watcherResp.Message}");
+                    watcher = watcherResp.data;
                 }
 
-                Thread.Sleep(30 * 1000);
-                string remark = request.SubAccountDescription ?? $"{newAcc.Data.Account}";
-                var watcher = MakeApiCallWithCheck(user, () => viaBtc.CreateWatcher(new CreateWatcherRequest
-                {
-                    user_id = newAcc.Data.Id,
-                    open_auth = "[\"dashboard\",\"worker\",\"profit\",\"asset\"]",
-                    verify_code = GuardService.ComputeCode(user.GuardSecretKey),
-                    verify_type = "google_code",
-                    remark = remark
-                }));
-
-                _logger?.LogTrace($"{logPrefix} CreatedWatcher : {watcher.data.url}, Code: {watcher.Code} {watcher.Message}");
+                SaveHarvestData(bbaClient, request, newAcc.Data.Id.ToString(), user, watcher?.access_key, nftData?.harvestList);
 
                 return new SubAccountResponse
                 {
                     SubAccountId = newAcc.Data.Id,
                     Message = "Success!",
-                    WatcherLink = watcher.data.url
+                    WatcherLink = watcher?.url
                 };
             }
             catch (ServiceException exc)
@@ -156,6 +194,17 @@ namespace SCE.ViaBtc.Common.Services
                 if (user != null) user.IsBusy = false;
                 _logger?.LogTrace($"{logPrefix} Ended");
             }
+        }
+
+        protected override void FillHarvest(SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, NFTHarvestData harvest)
+        {
+            harvest.accessKey = accessKey;
+            harvest.type = CurrentPoolInt(user);
+            harvest.userID = userId;
+            harvest.minimalPaymentAmount = request.MinimalPaymentAmount;
+            harvest.accountName = request.SubAccountName;
+            harvest.apiKey = user.ApiKey;
+            harvest.coinCode = request.MiningCoinCode;
         }
 
         private CreateSubAccountResponse CreateOrFindAcc(SubAccountRequest request, ViaBtcUser user, ViaBtcClient viaBtc)
@@ -193,11 +242,8 @@ namespace SCE.ViaBtc.Common.Services
 
             var currentAddresses = MakeApiCallWithCheck(user, () => viaBtc.GetAccountWithdrawalSettings());
 
-            var allAddresses = new List<WithdrawAddress>();
-            if (request.WithdrawAddresses != null)
-                allAddresses = request.WithdrawAddresses;
-            else
-                allAddresses = new List<WithdrawAddress>() { new WithdrawAddress { Coin = "BTC", Address = request.Wallet, MinimalPaymentAmount = request.MinimalPaymentAmount } };
+            var allAddresses = GetWithdrawAddresses(request);
+            FixAllAddresses(allAddresses, request);
 
             var emailService = new EmailService(_logger, EmailConfig(user));
             var receivedFrom = GetReceiveFrom(user, emailService);
@@ -270,7 +316,7 @@ namespace SCE.ViaBtc.Common.Services
             }, TimeSpan.FromSeconds(70), RequestTimes(user).LastEmailRequestTime);
         }
 
-        
+
 
         public AccountBalanceResponse GetAccountBalanceV2(GetAccountBalanceRequest request)
         {
@@ -399,5 +445,7 @@ namespace SCE.ViaBtc.Common.Services
         protected override RequestTimes RequestTimes(ViaBtcUser user) => user.ViaBtcRequestTimes;
 
         protected override string CheckEmailsFrom(ViaBtcUser user) => user.CheckEmailsFrom;
+
+        protected override int CurrentPoolInt(ViaBtcUser user) => user.BBASettings.HarvestDataType;
     }
 }

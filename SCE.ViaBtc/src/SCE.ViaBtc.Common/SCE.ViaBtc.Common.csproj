@@ -120,6 +120,7 @@
     <Compile Include="Models\Antpool\WithdrawAddressRequest.cs" />
     <Compile Include="Models\BBASettings.cs" />
     <Compile Include="Models\EmailConfig.cs" />
+    <Compile Include="Models\GetNftResponse.cs" />
     <Compile Include="Models\RequestTimes.cs" />
     <Compile Include="Models\ServiceException.cs" />
     <Compile Include="Models\Settings.cs" />
@@ -135,6 +136,7 @@
     <Compile Include="Models\ViaBtc\GetAccountWithdrawalHistoryResponse.cs" />
     <Compile Include="Models\ViaBtc\GetAccountWithdrawalSettingsResponse.cs" />
     <Compile Include="Models\ViaBtc\GetUserInfoResponse.cs" />
+    <Compile Include="Models\ViaBtc\GetWatcherResponse.cs" />
     <Compile Include="Models\ViaBtc\SetMinimalPaymentRequest.cs" />
     <Compile Include="Models\ViaBtc\SetUserIdRequest.cs" />
     <Compile Include="Models\ViaBtcTokenInfo.cs" />
