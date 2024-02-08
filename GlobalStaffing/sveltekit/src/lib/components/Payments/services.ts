@@ -227,48 +227,53 @@ receipt: Public Class InvoiceV2Item
     Public Property status As eStatus 2
 End Class
 */
+//, { _dynamicWallet: boolean }
+class NewProfileMethod implements iProfileViewFull {
+	id = -1;
+	type = 1; // None = 0 Wallet = 1 Exchange = 2 BitPay = 4 Withdraw = 5 BitRefill = 6
+	segment = 1; // None = 0 Vendor = 1 Income = 2 Bank = 3 Wire = 4 GiftCard = 5 DebitCard = 6
+	name = '';
+	toAddress = '';
+	description = '';
+	addressID = 0;
+	publicAddressID = 0;
+	withdrawApiKey = '';
+	withdrawBankName = '';
+	withdrawAppID = 0;
+	lastTransaction = '';
+	lastAmount = 0;
+	addressName = '';
+	publicAddressName = '';
+	withdrawExchangeID = 0;
+	withdrawBankID = '';
+	withdrawProxy = '';
+	createDate = new Date().toUTCString();
+	locked = false;
+	bankSettings = {} as iBankSettings;
+	withdrawSecretKeyID = '';
+	isClone = false;
+	recipient = {} as iAddress;
+	availableExchangeProviderType = {} as iLookupItem2;
+	destinationTransactionNote = '';
+	toCoinCode = '';
+	preferredNetwork = '';
+	fiatLimit7Day = 0;
+	fiatLimit30Day = 0;
+	Anonymous = 0;
+	exchangeDelay = 0;
+	exchangeSplit = 0;
+	accountingCompanySale = '';
+	accountingCompanySaleProxyID = 0;
+	preferredExchangeProviderAppID = 0;
+	preferredExchangeProviderType = 0;
+	destinationWalletOriginID = 0;
+	incomingWallet = ''; // customer mapping (manual mapping from transactions, not used in wizard)
+	status = eStatus.NewAdded;
+	active = true; // will make profile active // 0 is deactivated
+	_dynamicWallet = false;
+}
 
-const newProfileMethod = {
-	type: 1, // None = 0 Wallet = 1 Exchange = 2 BitPay = 4 Withdraw = 5 BitRefill = 6
-	segment: 1, // None = 0 Vendor = 1 Income = 2 Bank = 3 Wire = 4 GiftCard = 5 DebitCard = 6
-	name: '',
-	toAddress: '',
-	description: '',
-	addressID: 0,
-	publicAddressID: 0,
-	withdrawApiKey: '',
-	withdrawBankName: '',
-	withdrawAppID: 0,
-	lastTransaction: '',
-	lastAmount: 0,
-	addressName: '',
-	publicAddressName: '',
-	withdrawExchangeID: 0,
-	withdrawBankID: '',
-	withdrawProxy: '',
-	// _coin: [{
-	//     coinCode: "",
-	//     network: ""
-	// }],
-	toCoinCode: '',
-	preferredNetwork: '',
-	fiatLimit7Day: 0,
-	fiatLimit30Day: 0,
-	Anonymous: 0,
-	exchangeDelay: 0,
-	exchangeSplit: 0,
-	accountingCompanySale: '',
-	accountingCompanySaleProxyID: 0,
-	preferredExchangeProviderAppID: 0,
-	preferredExchangeProviderType: 0,
-	destinationWalletOriginID: 0,
-	incomingWallet: '', // customer mapping (manual mapping from transactions, not used in wizard)
-	status: eStatus.NewAdded,
-	active: true, // will make profile active // 0 is deactivated
-	_dynamicWallet: false
-} as iProfileViewFull & { _dynamicWallet: boolean };
-
-export const NewProfile = writable(clone(newProfileMethod));
+export const NewProfile = writable(new NewProfileMethod());
 
 export enum eSpritzUI {
 	None = 0,
@@ -793,7 +798,7 @@ export class Payments {
 						}
 					} else if (activeStep == 3) {
 						_PaymentsInterface.ui.dynamicWalletAddress = '';
-						_PaymentsInterface.profile.id = 0;
+						_PaymentsInterface.profile.id = _PaymentsInterface.profile.id ?? 0;
 						_PaymentsInterface.profile.data = {} as iProfileViewFull;
 						_PaymentsInterface.ui.newProfile = _PaymentsInterface.ui.ignoreRecipient;
 						_PaymentsInterface.ui.newProfileAdvanced = false;
@@ -2584,13 +2589,13 @@ export class Payments {
 		}
 	};
 
-	defaultDestinationName = async (NewProfile: typeof newProfileMethod) => {
+	defaultDestinationName = async (NewProfile: NewProfileMethod) => {
 		const name = `${NewProfile.toCoinCode} (${NewProfile.preferredNetwork})`;
 		return name;
 	};
 
 	resetNewProfile = async () => {
-		const _resetProfile = clone(newProfileMethod);
+		const _resetProfile = new NewProfileMethod();
 		updateStore.store = NewProfile;
 		updateStore.value = _resetProfile;
 		updateStore.update();
@@ -2761,7 +2766,7 @@ export class Payments {
 	};
 
 	initCreateNewDestination = async (type?: number) => {
-		const _newProfileMethod = clone(newProfileMethod);
+		const _newProfileMethod = new NewProfileMethod();
 		const _permissions = get(permissions);
 		let _NewProfile = get(NewProfile);
 		const _PaymentsInterface = get(PaymentsInterface);
@@ -2917,7 +2922,7 @@ export class Payments {
 		updateStore.update();
 
 		updateStore.store = NewProfile;
-		updateStore.value = clone(newProfileMethod);
+		updateStore.value = new NewProfileMethod();
 		updateStore.update();
 	};
 

@@ -38,8 +38,8 @@ const InvoicesMethods: iInvoicesInterface = {
 		workingData: null,
 		initialData: null,
 		passData: null,
-		selectedClient: null,
-		recipient: null,
+		selectedClient: 0,
+		recipient: {} as iAddress,
 		recipientMapping: null
 	},
 	modal: {
@@ -353,8 +353,8 @@ export class Invoices {
 		_InvoicesInterface.states.invoiceID = -1;
 		_InvoicesInterface.data.workingData = null;
 		_InvoicesInterface.data.initialData = null;
-		_InvoicesInterface.data.recipient = null;
-		_InvoicesInterface.data.selectedClient = null;
+		_InvoicesInterface.data.recipient = {} as iAddress;
+		_InvoicesInterface.data.selectedClient = 0;
 		updateStore.store = InvoicesInterface;
 		updateStore.value = _InvoicesInterface;
 		updateStore.update();
@@ -456,7 +456,7 @@ export class Invoices {
 }
 
 export const recipientGet = async (id: number, isClone = false) => {
-	const response = await fetch.POSTJSON('recipientsGet', { id: id, details: 1, status: id == -1 ? 0 : 1 });
+	const response = await fetch.POSTJSON('recipientsGet', { id: id, details: 1, status: id == -1 ? 0 : 1 }, { cache: true, cacheMaxAgeSeconds: 3 });
 	let ret = { fullRecipient: {} as iGetRecipientsResult, recipient: {} as iAddress };
 	if (response.ok) {
 		const fullRecipient: iGetRecipientsResult = await response.json();
@@ -482,12 +482,12 @@ export class Recipient {
 		});
 	};
 
-	searchPublicCompanies = async (recipient: any) => {
-		const customer = await fetch.POSTJSON('recipientCustomerSearch', { Phrase: recipient.company, PostalCode: recipient.zip });
+	searchPublicCompanies = async (recipient: iAddress) => {
+		const customer = await fetch.POSTJSONSILENT('recipientCustomerSearch', { Phrase: recipient.company, PostalCode: recipient.zip }, { cache: true, cacheMaxAgeSeconds: 3 });
 		if (customer.ok) {
 			const cJson: iCustomerSearchResult = await customer.json();
 			if (cJson.customers.length > 0) {
-				const getRec = await fetch.POSTJSON('recipientsGet', { id: recipient.id, details: 1 });
+				const getRec = await fetch.POSTJSONSILENT('recipientsGet', { id: recipient.id, details: 1 }, { cache: true, cacheMaxAgeSeconds: 3 });
 				const detailedRecipient: iGetRecipientsResult = await getRec.json();
 				return { detailedRecipient, cJson };
 			}
@@ -496,18 +496,18 @@ export class Recipient {
 		return undefined;
 	};
 
-	recipientSelect = async (selectedClient: any) => {
+	recipientSelect = async (selectedClient: number) => {
 		const _InvoicesInterface = get(InvoicesInterface);
 		if (!_InvoicesInterface) return;
 
 		const workingData = _InvoicesInterface.data.workingData;
-		let recipient;
+		let recipient = {} as iAddress | null;
 		if (workingData) {
 			workingData['invoices'][0]['addressID'] = selectedClient;
-			recipient = workingData['recipient'].find((a: iAddressView1) => a.id == selectedClient);
+			recipient = workingData['recipient'].find((a: iAddress) => a.id == selectedClient) ?? null;
 		}
 
-		_InvoicesInterface.data.recipient = recipient;
+		_InvoicesInterface.data.recipient = recipient ?? ({} as iAddress);
 		_InvoicesInterface.data.selectedClient = selectedClient;
 
 		_InvoicesInterface.objects.modal = {

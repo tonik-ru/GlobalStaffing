@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { eAccountType, eNftContractType, eNFTHarvestDataType } from '$lib/services/misc/types';
 	import PageEmpty from '../modals/PageEmpty.svelte';
 	import {
 		SvgIcon,
@@ -32,7 +33,7 @@
 	import { fly } from 'svelte/transition';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
-	import { eAccountType, eNftContractType } from '$lib/services/misc/types';
+
 	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';
 
@@ -414,8 +415,8 @@
 														on:select={() => coreAccounts.machineResolution(nft.id, $MachinesData[nft.id].type)}
 													/>
 
-													{#if $MachinesData[nft.id].poolURL}
-														<Button text="Pool" kind="default round {$device.mobile ? 'btn-w1' : ''}" size="sm" onClick={() => window.open($MachinesData[nft.id].poolURL, '_blank')} />
+													{#if $MachinesData[nft.id]._poolURLsContext?.length}
+														<Context size="sm" kind="default" items={$MachinesData[nft.id]._poolURLsContext} />
 													{/if}
 												</div>
 

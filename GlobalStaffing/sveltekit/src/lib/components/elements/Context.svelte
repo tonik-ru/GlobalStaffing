@@ -18,6 +18,12 @@
 	import { BottomSheet } from '$lib/services/elements';
 	import { onBSClose } from '../modals/BSHandler.svelte';
 
+	class ItemsConstructor {
+		text: string = '';
+		value: string | number = '';
+		onClick?: VoidFunction | Promise<void> | undefined = undefined;
+	}
+
 	/* Element options */
 	export let items: (iContextItem | null)[] = [];
 	export let keepOpen = false; // if true it will keep context menu open when item is clicked
@@ -27,10 +33,12 @@
 	export let contextClass: string = '';
 	export let icon = 'menu-dots';
 	export let iconSize = 'xxs';
-	export let kind: '' | 'white' = ''; // white
+	export let kind: '' | 'default' | 'white' = ''; // white
 	export let size: '' | 'sm' | 'xs' = ''; //sm
 	export let title = '';
 	/* End element options */
+
+	export let itemsConstructor = {} as ItemsConstructor;
 
 	export const text: string = '';
 	export const value: string | number = '';
@@ -398,6 +406,10 @@
 
 	:global(.bbContext.kind-white) {
 		background-color: var(--bg-white) !important;
+	}
+
+	:global(.bbContext.kind-default) {
+		background-color: var(--bg-default) !important;
 	}
 
 	/* desktop only */

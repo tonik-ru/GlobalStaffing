@@ -1401,7 +1401,7 @@
     <Content Include="src\assets\content\icons\nopack\unused\ios-circle-outline.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\key.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\layers-outline.svg" />
-    <Content Include="src\assets\content\icons\nopack\unused\link.svg" />
+    <Content Include="src\assets\content\icons\link.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\list-alt.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\login.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\mask.svg" />

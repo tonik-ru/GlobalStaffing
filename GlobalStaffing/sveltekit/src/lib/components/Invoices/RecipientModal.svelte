@@ -1,46 +1,58 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import { Modal, Input, Dropdown, Tabs, Phone } from '$lib/services/elements';
+	import { Modal, Input, Dropdown, Tabs, Phone, Label, Button } from '$lib/services/elements';
 	import { createEventDispatcher, onMount } from 'svelte';
 	import { Validate } from '$lib/services/utilities/validate';
 	import { getCountries, getStates } from '$lib/services/misc/getCountriesStates';
 	import { Recipient } from './services';
 	import { recipientGet } from '$lib/components/Invoices/services';
+	import SvgIcon from '../elements/SvgIcon.svelte';
+	import Checkbox from '../elements/Checkbox.svelte';
 
 	export let open = false;
 	export let title = 'New Customer';
 	export let text = '';
-	export let data;
+	export let data: number;
 	export let isClone = false;
 
 	const dispatch = createEventDispatcher();
 
 	let id = data ? data : -1;
 
-	let recipient: any;
+	let recipient: iAddress;
 	let fullRecipient: any;
 	let countries: any;
 	let states: any;
 	let activeComponent = 'Contact';
 	let coreRecipient = new Recipient();
 
+	$: linkCustomer = false;
+
 	onMount(async () => {
 		const res: any = await recipientGet(id, isClone);
 		fullRecipient = res.fullRecipient;
 		recipient = res.recipient;
 		countries = await getCountries();
+
+		if (data) {
+			title = 'Edit Customer';
+		}
 	});
 
 	const getState = async (country: string) => {
 		states = await getStates(country);
 	};
 
-	const saveRecipient = async () => {
+	const saveRecipient = async (linkCustomer = false) => {
 		let valid = await Validate('newCustomer');
 		if (!valid) return false;
 		if (await coreRecipient.saveRecipient(recipient)) {
 			open = false;
 			dispatch('save');
+
+			// if (linkCustomer) {
+			// 	await coreRecipient.searchPublicCompanies(recipient);
+			// }
 		} else {
 			alert('Error saving customer');
 		}
@@ -54,7 +66,7 @@
 </script>
 
 {#if open && recipient != undefined}
-	<svelte:component this={Modal} bind:open kind="form" width={900} {title} {text} on:close={() => dispatch('close')} on:submit={() => saveRecipient()}>
+	<svelte:component this={Modal} bind:open kind="form" width={900} {title} {text} on:close={() => dispatch('close')} on:submit={() => saveRecipient(linkCustomer)}>
 		<Tabs
 			full
 			className="mb-4"
@@ -65,7 +77,6 @@
 			]}
 			bind:activeComponent
 		/>
-
 		<div id="newCustomer">
 			<div class="row w100 {activeComponent == 'Contact' ? '' : 'dn'}">
 				<div class="col-12 col-lg-6">
@@ -73,16 +84,16 @@
 						<Input bind:value={recipient.name} required label="Name" />
 					</div>
 					<div class="mb-3">
-						<Input bind:value={recipient.emailAddress} type="email" label="Email Address" required={recipient.bankAccountNum} />
+						<Input bind:value={recipient.emailAddress} type="email" label="Email Address" required={recipient.bankAccountNum ? true : false} />
 					</div>
 					<div class="mb-3">
-						<Input bind:value={recipient.company} label="Company or Full Name" required={recipient.bankAccountNum} />
+						<Input bind:value={recipient.company} label="Company or Full Name" required={recipient.bankAccountNum ? true : false} />
 					</div>
 					<div class="mb-3">
 						<Phone label="Phone" bind:fullNumber={recipient.phone} />
 					</div>
 					<div class="mb-3">
-						<Input bind:value={recipient.ein} label="Tax ID" required={recipient.bankAccountNum} />
+						<Input bind:value={recipient.ein} label="Tax ID" required={recipient.bankAccountNum ? true : false} />
 					</div>
 					<div class="mb-3">
 						<Dropdown
@@ -120,13 +131,13 @@
 						/>
 					</div>
 					<div class="mb-3">
-						<Input id="rec_address1" bind:value={recipient.address1} required={recipient.bankAccountNum} label="Address 1" />
+						<Input id="rec_address1" bind:value={recipient.address1} required={recipient.bankAccountNum ? true : false} label="Address 1" />
 					</div>
 					<div class="mb-3">
 						<Input bind:value={recipient.address2} label="Address 2" />
 					</div>
 					<div class="mb-3">
-						<Input id="rec_city" bind:value={recipient.city} required={recipient.bankAccountNum} label="City" />
+						<Input id="rec_city" bind:value={recipient.city} required={recipient.bankAccountNum ? true : false} label="City" />
 					</div>
 					<div class="mb-3">
 						<Dropdown
@@ -142,7 +153,26 @@
 						/>
 					</div>
 					<div class="mb-3">
-						<Input id="rec_zip" bind:value={recipient.zip} required={recipient.bankAccountNum} label="Zip" />
+						<Input id="rec_zip" bind:value={recipient.zip} required={recipient.bankAccountNum ? true : false} label="Zip" />
+					</div>
+				</div>
+
+				<div class="row">
+					<div class="col-12">
+						<Label text="Linked Customer" />
+						{#if recipient.linkedCustomerID}
+							<div class="d-flex ai-c gap-1">
+								<SvgIcon icon="check-circle-green" size={16} /><span class="fs90 t-6">Customer ID {recipient.linkedCustomerID} Linked</span>
+							</div>
+						{:else}
+							<div class="d-flex flex-column">
+								<Checkbox text="Link a customer" bind:checked={linkCustomer} />
+								{#if linkCustomer}
+									<span class="t-6 fs90">Save a customer to initiate a customer linking search.</span>
+								{/if}
+								<!-- <Button text="Link a Customer" size="xs" kind="default" icon="link" iconSize={11} /> -->
+							</div>
+						{/if}
 					</div>
 				</div>
 			</div>

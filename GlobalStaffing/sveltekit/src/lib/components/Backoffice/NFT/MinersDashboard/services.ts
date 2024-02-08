@@ -1,3 +1,4 @@
+import { eNFTHarvestDataType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
@@ -117,7 +118,7 @@ const MinersMethods: iMinersMethods = {
 export const MinersInterface = writable(clone(MinersMethods));
 
 export const AssetsData = writable({});
-export const Assets: Writable<iAccountNFTAsset[]> = writable([]);
+export const Assets: Writable<iAccountNFTAsset[]> = writable([] as iAccountNFTAsset[]);
 export const NFTs: Writable<iAccountNFT[]> = writable([]);
 
 export class Miners {
@@ -191,14 +192,14 @@ export class Miners {
 		if (!response) return;
 		/* testing if this is ok with performance */
 		if (response.assets && response.assets.length && response.nfts) {
-			const nftsByID = Object.assign({}, ...response.nfts.map((x: iAccountNFT) => ({ [x.id]: x })));
+			const nftsByID = Object.assign({}, ...response.nfts.map((x: iAccountNFT) => ({ [x.id]: x }))) as Record<number, iAccountNFT>;
 			for (const asset of response.assets) {
 				const nft = nftsByID[asset.nftID];
 				if (nft) {
 					asset['_location'] = nft.location;
 					asset['_owners'] = nft.owners;
-					asset['HashrateDividePower'] = nft.HashrateDividePower;
-					asset['HashratePresentation'] = nft.HashratePresentation;
+					asset['_HashrateDividePower'] = nft.HashrateDividePower;
+					asset['_HashratePresentation'] = nft.HashratePresentation;
 				}
 			}
 		}
@@ -563,11 +564,14 @@ export class Miners {
 		let ownersArray: iNFTOwner[] = [];
 		const nftOwners: iAccountNFT[] = nfts.filter((nft: iAccountNFT) => nft.id == assets[assetIndex].nftID);
 		assets[assetIndex].owners = [];
-		assets[assetIndex].poolURL = '';
 		if (nftOwners.length > 0 && nftOwners[0].owners && nftOwners[0].owners.length > 0) {
 			assets[assetIndex].owners = nftOwners[0].owners;
-			assets[assetIndex].poolURL = nftOwners[0].poolURL;
 			ownersArray = assets[assetIndex].owners;
+
+			assets[assetIndex]._poolURLsContext = [];
+			for (let pool of nftOwners[0].poolURLs) {
+				assets[assetIndex]._poolURLsContext.push({ text: eNFTHarvestDataType[pool.ID], value: pool.ID, onClick: () => window.open(pool.Value, '_blank') });
+			}
 		}
 		return ownersArray;
 	};
@@ -704,6 +708,11 @@ export class Miners {
 									const miners = new Miners();
 									miners.loadAssets(true);
 								}
+							} else {
+								modal.modalType = 'error';
+								modal.modalTitle = 'Error Processing';
+								modal.modalOpen = true;
+								modal.create();
 							}
 						}
 					});

@@ -10,7 +10,6 @@
 	export let text = "Here is a list of public companies we found based on your selected recipient's name and postal code. Please select for the list or add a new one.";
 	export let data: any;
 
-	let selectedCompany = '';
 	let coreRecipient: any = new Recipient();
 	const dispatch = createEventDispatcher();
 
@@ -44,14 +43,12 @@
 	const getFilteredCompanies = () => {
 		return data.companies.filter((i: any) => i.company);
 	};
-	//selectedCompany = company["id"]
 </script>
 
 {#if open}
 	<svelte:component this={Modal} bind:open {title} width={850} kind="form" {text} on:close={() => dispatch('close')} on:submit={() => saveRecipient()}>
 		<div class="d-flex w100 ai-c mb-3">
 			<label for="" class="form-label mb0 flex-1">List of Public Companies</label>
-			<!-- <Button kind="primary" icon="add-plus" text="Add New" size="md" onClick={()=> newRecipient()} /> -->
 		</div>
 		<div class="row">
 			{#each getFilteredCompanies() as company}

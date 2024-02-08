@@ -12,9 +12,10 @@
 	import ActivityDetails from './ActivityDetails.svelte';
 	import DaterangeTemp from '$lib/components/elements/DaterangeTemp.svelte';
 	import VirtualList from 'svelte-tiny-virtual-list';
-	import Grid2 from '../elements/DataGrid/Grid2.svelte';
+	import GridMinimal from '../elements/DataGrid/GridMinimal.svelte';
 	import Cell from '../elements/DataGrid/Cell.svelte';
 	import Row from '../elements/DataGrid/Row.svelte';
+	import ActivityCreditsGrid from './elements/ActivityCreditsGrid.svelte';
 
 	const core = new Transactions();
 
@@ -29,6 +30,16 @@
 		if (target.classList.contains('bbContext') || target.closest('.bbContext') || target.classList.contains('btn') || target.closest('.btn')) return;
 		transactionDetailsInit(transaction);
 	};
+
+	// const handleExpand = (index) => {
+	// 	console.log(index);
+	// 	if (expandedItems.includes(index)) {
+	// 		expandedItems = expandedItems.filter((i) => i !== index);
+	// 	} else {
+	// 		expandedItems.push(index);
+	// 	}
+	// };
+	// $: expandedItems = [] as number[];
 </script>
 
 <div class="maxW70 mmaxW100">
@@ -179,11 +190,13 @@
 			{/if}
 		</div>
 
-		<!-- <VirtualList items={$TransactionsInterface.debitTransactions} height={0} itemSize={0}>
-			<div slot="item" let:index let:style {style}>
+		<VirtualList items={$TransactionsInterface.debitTransactions} height={0} itemSize={50} expandItemSize={300} onClick={() => console.log(1)}>
+			<div slot="item" let:index let:style {style} let:item>
+				{item.name}
 				Letter: {index}, Row: #{index}
 			</div>
-		</VirtualList> -->
+			<div slot="expandItem">asdasdsa</div>
+		</VirtualList>
 
 		<!-- <TicketsGrid>
 			{#each $TransactionsInterface.debitTransactions as item}
@@ -287,47 +300,7 @@
 			{/each}
 		</TicketsGrid> -->
 
-		<!-- <Grid2 items={$TransactionsInterface.debitTransactions} gutter={3} let:item>
-			<Row singleCell>
-				<Cell spread={0} spreadBySize={{ lg: 1 }} className="fs90">
-					{FormatString.DateWithTime(item.createDate)}
-				</Cell>
-				<Cell spread={1}>
-					<span class="text-center">
-						{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
-							{getETransactionType(item)}
-							<br />
-							<span class="fs90">({item.toWalletBB.slice(-4)})</span>
-						{:else}
-							{getETransactionType(item)}
-						{/if}
-					</span>
-				</Cell>
-
-				<Cell spread={4}>
-					{#if item.description !== ''}
-						{#if item.agreement !== ''}
-							{item.name}
-							<br />
-							<span class="muted smaller">{item.description}</span>
-							<br />
-							<span class="muted smaller">{item.agreement}</span>
-						{:else}
-							{item.name}
-							<br />
-							<span class="muted smaller">{item.description}</span>
-						{/if}
-					{:else if item.agreement !== ''}
-						{item.name}
-						<br />
-						<span class="muted smaller">{item.agreement}</span>
-					{:else}
-						{item.name}
-					{/if}
-				</Cell>
-				<Cell spread={2}>{FormatString.Currency(item.runningBalance)}</Cell>
-			</Row>
-		</Grid2> -->
+		<!-- <ActivityCreditsGrid items={$TransactionsInterface.debitTransactions} /> -->
 
 		<Grid search dynamicHeaders={$TransactionsInterface.debitGridHeaders} componentClass="tlf" mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
 			{#each $TransactionsInterface.debitTransactions as item}

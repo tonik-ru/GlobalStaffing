@@ -1,12 +1,11 @@
-<svelte:options accessors />
-
 <script lang="ts">
+	type T = $$Generic;
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { onMount, tick, createEventDispatcher, onDestroy } from 'svelte';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbVL-' + randomN;
-	export let items: any = [];
+	export let items: Array<T> = [];
 	export let height: number | string = '500px';
 	export let itemHeight: number = 0;
 	export let extraLoadOffset: number = 300; // extra pixels for lazyload trigger
@@ -35,7 +34,7 @@
 	let viewport = window;
 	let contents: any;
 	// $: viewport_height = window.innerHeight;
-	let visible: any;
+	let visible: Array<T & { index: number; data: T }> = [];
 	let mounted: boolean;
 
 	let top = 0;
@@ -43,7 +42,7 @@
 	let average_height: number;
 
 	$: visible = items.slice(start, end).map((data: any, i: number) => {
-		return { index: i + start, data };
+		return { index: i + start, data } as T & { index: number; data: T };
 	});
 
 	// whenever `items` changes, invalidate the current heightmap

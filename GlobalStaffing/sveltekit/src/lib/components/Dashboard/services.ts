@@ -1,4 +1,4 @@
-import { eAccountType, eNftContractType } from '$lib/services/misc/types';
+import { eAccountType, eNftContractType, eNFTHarvestDataType } from '$lib/services/misc/types';
 import { writable, get, type Writable } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import Data from '$lib/services/utilities/data';
@@ -649,6 +649,12 @@ export class Accounts {
 			minerData._typeKey = type;
 			// _MachinesData.push(minerData);
 			_MachinesData[nft.id] = minerData;
+			minerData._poolURLsContext = [];
+			// get eNFTHarvestDataType key name by value
+
+			for (let pool of minerData.poolURLs) {
+				minerData._poolURLsContext.push({ text: eNFTHarvestDataType[pool.ID], value: pool.ID, onClick: () => window.open(pool.Value, '_blank') });
+			}
 		}
 
 		updateStore.store = MachinesData;

@@ -39,7 +39,7 @@
 				<div class="lh-1 mb-1">
 					<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
 					<span class="text-muted fs80 lh-1">
-						| {data.outgoing ? (data.type == 9 ? 'Transfer from:' : data.Account ? 'From:' : 'Outgoing') + ' ' : data.Account ? 'To: ' : 'Incoming'}
+						| {data.outgoing ? (data.type == 9 ? 'Transfer from: ' : data.Account ? 'From: ' : 'Outgoing') + ' ' : data.Account ? 'To: ' : 'Incoming'}
 						<span class="t-4 text-color">
 							{#if data.Account}
 								{data.Account.name}
@@ -51,7 +51,7 @@
 					{/if}
 				</div>
 				<span class="fs90 t-4 lh-1">
-					{data.type == 9 ? data.name + ':' + data.description : data.name}
+					{data.type == 9 ? data.name + ': ' + data.description : data.name}
 					<!-- {#if data.description}
 						{data.description}
 					{/if} -->

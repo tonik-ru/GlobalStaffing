@@ -731,7 +731,10 @@ declare global {
 		ui_active: boolean;
 		owners: iNFTOwner[];
 
-		poolURL: string;
+		poolURLs: iDataItem[];
+		_poolURLsContext: iContextItem[];
+		_HashrateDividePower: number;
+		_HashratePresentation: string;
 	}
 
 	interface iNFTOwner {
@@ -776,13 +779,16 @@ declare global {
 		location: iAccountNFTLocationView1;
 		attachments: Array<iAccountNFTAttachment>;
 
-		poolURL: string;
+		poolURLs: iDataItem[];
 		poolMinWithdrawAmount: number;
 		pendingBalance: number;
 		pendingBalanceFiat: number;
 		pendingBalanceCheckDate: Date;
 		coinCode: string;
 		harvestList: Array<iNFTHarvestData>;
+
+		HashratePresentation: string;
+		HashrateDividePower: number;
 
 		pendingBalances: Array<tNFTBalance>;
 
@@ -1121,13 +1127,14 @@ declare global {
 		hashratePresentation: string;
 		workerHashratePresentation: string;
 
-		poolURL: string;
+		poolURLs: iDataItem[];
 
 		workers: iWorker[];
 		assetsCount: number;
 
 		type: number;
 		_typeKey: number;
+		_poolURLsContext: iContextItem[];
 	}
 
 	interface iCustomFieldChoice {
@@ -1903,8 +1910,8 @@ declare global {
 		totalValue: number;
 		totalPaid: number;
 		totalSent: number;
-		recipient: iAddressView1;
-		toCustomer: iAddressView1;
+		recipient: iAddress;
+		toCustomer: iAddress;
 		toCustonmerCoinCode: string;
 		toCustomerFiatCode: string;
 		taskCreateDate: string;
@@ -1939,7 +1946,7 @@ declare global {
 		// GlobalStaffing/Controller/Objects/Dto/GetInvoicesResult.vb
 		invoices: iInvoiceV2[];
 		accounts: iAccountView2[];
-		recipient: iAddressView1[];
+		recipient: iAddress[];
 		paymentMapping: iInvoicePaymentMapping[];
 	}
 
@@ -2033,8 +2040,8 @@ declare global {
 			workingData: iGetInvoicesResult | null;
 			initialData: iGetInvoicesResult | null;
 			passData: null;
-			selectedClient: number | null;
-			recipient: iAddressView1 | null;
+			selectedClient: number;
+			recipient: iAddress;
 			recipientMapping: null;
 		};
 		modal: {

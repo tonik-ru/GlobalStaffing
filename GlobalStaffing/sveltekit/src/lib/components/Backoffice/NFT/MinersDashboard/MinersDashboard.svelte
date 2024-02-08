@@ -22,6 +22,7 @@
 		ColorSelector,
 		TextArea,
 		Link,
+		Context,
 		Tabs
 	} from '$lib/services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
@@ -37,6 +38,8 @@
 
 	const core = new Miners();
 	let data = new Data();
+
+	$: assets = $Assets as iAccountNFTAsset[];
 
 	let editTags = false;
 	let filters = false;
@@ -413,7 +416,7 @@
 	{/if}
 
 	<div class="d-flex flex-row">
-		<span class="fs80 t-6 align-self-center mb-1">Found: {$Assets.length}</span>
+		<span class="fs80 t-6 align-self-center mb-1">Found: {assets.length}</span>
 		<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
 
 		<Link class="fs80 t-6 ms-auto" onClick={() => core.clearFilters()}>Clear Filters</Link>
@@ -450,14 +453,14 @@
 			lastClickedCheckbox = undefined;
 		}}
 	>
-		{#if $Assets.length > 0}
+		{#if assets.length > 0}
 			<VirtualList
 				itemClass="ffff"
 				activeItemClass="ffff2"
 				className="g-r c-p"
 				topElementClass="g-r"
 				bottomElementClass="g-r"
-				items={$Assets}
+				items={assets}
 				let:item
 				let:index
 				on:refresh={() => core.handleActiveRowWidth()}
@@ -516,17 +519,17 @@
 					</div>
 					<div class="g-c align-vm fs90 text-center nowrap">
 						{item.OutputTH}
-						<span class="fs70">{item.HashratePresentation}H</span>
+						<span class="fs70">{item._HashratePresentation}H</span>
 					</div>
 					<div class="g-c align-vm fs90">{item.address}</div>
 					<div class="g-c fs80 align-vm">{item.internalName}</div>
 					<div class="g-c align-vm fs90 text-center nowrap">
 						{item.currentHashrate}
-						<span class="fs70">{item.HashratePresentation}H</span>
+						<span class="fs70">{item._HashratePresentation}H</span>
 					</div>
 					<div class="g-c align-vm fs90 text-center nowrap">
 						{item.avgHashrate}
-						<span class="fs70">{item.HashratePresentation}H</span>
+						<span class="fs70">{item._HashratePresentation}H</span>
 					</div>
 					<div class="g-c align-vm fs80 text-center nowrap {item.upTimeMinutes < 0 ? 'bg-danger-light' : ''}" style="letter-spacing: -0.15px;">{item.upTime}</div>
 
@@ -576,8 +579,9 @@
 									<div class="d-flex ms-auto">
 										<Button icon="equalizer" size="sm" kind="white" data-tip="Stats" onClick={() => core.showStats(item)} />
 										<Button icon="log" size="sm" kind="white" data-tip="History" onClick={() => core.showHistory(item)} />
-										{#if item.poolURL}
-											<Button text="Pool" size="sm" kind="default" className="px-2 round" data-tip="Pool" onClick={() => window.open(item.poolURL, '_blank')} />
+										{#if item._poolURLsContext?.length}
+											<Context size="sm" kind="white" items={item._poolURLsContext} />
+											<!-- <Button text="Pool" size="sm" kind="default" className="px-2 round" data-tip="Pool" onClick={() => window.open(item.poolURL, '_blank')} /> -->
 										{/if}
 									</div>
 								</div>

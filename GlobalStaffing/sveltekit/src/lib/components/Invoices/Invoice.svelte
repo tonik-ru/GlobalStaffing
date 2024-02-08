@@ -1,7 +1,7 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
 	import { FormatString } from '$lib/services/utilities/format';
-	import { Dropdown, Input, TextArea, Button, Link, Label, ToggleSwitch } from '$lib/services/elements';
+	import { Dropdown, Input, TextArea, Button, Link, Label, ToggleSwitch, SvgIcon } from '$lib/services/elements';
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import { Invoices, Recipient, InvoicesInterface, itemsTotal } from './services';
@@ -9,7 +9,7 @@
 	import { onMount } from 'svelte';
 	import { Regex } from '$lib/services/utilities/regex';
 
-	let recipient: any = null,
+	let recipient: iAddress = {} as iAddress,
 		modalComponent: any,
 		modalOpen = false,
 		passData: any;
@@ -40,7 +40,7 @@
 		}
 	};
 
-	const addNewRecipient = (id = null) => {
+	const addNewRecipient = (id = 0) => {
 		import('./RecipientModal.svelte').then((component) => {
 			modalComponent = component.default;
 			modalOpen = true;
@@ -107,13 +107,18 @@
 				</div>
 				{#if recipient != null}
 					<Label text="Client Information" />
-					<div>{recipient.company}</div>
+					<div class="d-flex ai-c gap-1">
+						{recipient.company}
+						{#if recipient.linkedCustomerID}
+							<SvgIcon icon="link" size={13} className="text-muted" data-tip="Linked Customer" />
+						{/if}
+					</div>
 					<div>{recipient.address1}</div>
 					{#if recipient.state}
 						<div>{recipient.city} {recipient.state} {recipient.zip}</div>
 					{/if}
 					<div>{recipient.country}</div>
-					<div>{recipient.email}</div>
+					<!-- <div>{recipient.email}</div> -->
 				{/if}
 			</div>
 			<div class="col-lg-6">

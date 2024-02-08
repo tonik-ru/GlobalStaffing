@@ -79,6 +79,7 @@
 		acMobileModalOpen = false;
 
 	let acResults: any = [],
+		acMatchedItem: any = undefined,
 		acTextKey = 'text',
 		acValueKey = 'value',
 		acValue2Key = 'value2',
@@ -680,17 +681,19 @@
 				// processedACArray.filter((i) => i.indexOf(value) > -1);
 				let results = Object.keys(processedACDict).filter((key) => processedACDict[key].indexOf(value.toLowerCase()) > -1);
 				acResults = results.map((i) => autoComplete[i]);
-				if (acResults.length == 1 && value === acResults[0][acTextKey]) {
+				// if (acResults.length == 1 && value === acResults[0][acTextKey]) {
+				acMatchedItem = acResults.find((i) => i[acTextKey] === value);
+				if (acResults.length && acMatchedItem) {
 					acItemMatch = true;
 					acItemNoMatch = false;
-					if (acResults[0][acValueKey]) {
-						acSelect = acResults[0][acValueKey];
+					if (acMatchedItem[acValueKey]) {
+						acSelect = acMatchedItem[acValueKey];
 					} else {
 						acSelect = acResults[0][acTextKey];
 					}
 				} else {
 					/* if input mounted with value existing and matching, pass it */
-					if (acResults && acResults[0] && acResults[0][acTextKey] && value === acResults[0][acTextKey]) {
+					if (acResults && acMatchedItem) {
 						acItemMatch = true;
 						acItemNoMatch = false;
 						acSelect = acResults[0][acValueKey];
@@ -1068,7 +1071,13 @@
 								<Label text={acItemsLabel} className="gs_cm_ac_lbl fs80 m0 px-3 py-2" />
 							{/if}
 							{#each acResults as acItem}
-								<span class="gs_cm_item px-3 py-3 py-md-2 lh-sm c-p wfc minW100 d-flex gap-2 flex-row jc-s ai-c" on:click={() => handleAutoCompleteSelect(acItem)} on:keyup use:hoverClass>
+								<span
+									class="gs_cm_item px-3 py-3 py-md-2 lh-sm c-p wfc minW100 d-flex gap-2 flex-row jc-s ai-c"
+									class:bg-default={acMatchedItem && acMatchedItem[acValue2Key] === acItem[acValue2Key]}
+									on:click={() => handleAutoCompleteSelect(acItem)}
+									on:keyup
+									use:hoverClass
+								>
 									{#if acConstructor}
 										{acItem[acTextKey]}
 										{#if acItem[acValue2Key]}
