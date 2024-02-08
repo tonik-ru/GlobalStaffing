@@ -1716,6 +1716,7 @@
     <Content Include="src\lib\components\Settings\Users.svelte" />
     <Content Include="src\lib\components\Transactions\ActivityDetails.svelte" />
     <Content Include="src\lib\components\Transactions\Credits.svelte" />
+    <Content Include="src\lib\components\Transactions\elements\ActivityCreditsGrid.svelte" />
     <Content Include="src\lib\components\Transactions\elements\TransactionStatus.svelte" />
     <Content Include="src\lib\components\Transactions\elements\WalletsDropDown.svelte" />
     <Content Include="src\lib\components\Transactions\Quickbooks.svelte" />
