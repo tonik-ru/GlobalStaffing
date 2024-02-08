@@ -5088,13 +5088,19 @@ as
 		FROM [dbo].[users] u 
 			inner join (select uc.userid,
 							STRING_AGG(CONVERT(NVARCHAR(max),
-								c.name + '~' + cast(c.id as varchar(10)) + '~' + cast(c.tierID as varchar(10)) + '~' + cast(c.masterUserID as varchar(10)) + '~' + convert(varchar(20), c.startDate,101)
+								c.name 
+								+ '~' + cast(c.id as varchar(10)) 
+								+ '~' + cast(c.tierID as varchar(10)) 
+								+ '~' + cast(c.masterUserID as varchar(10)) 
+								+ '~' + convert(varchar(20), c.startDate,101)
+								+ '~' +  cast(c.activeStatus as varchar(10)) 
 								), ',') 'customers'
 						from userCustomer uc inner join customer c on c.id = uc.customerID
 							inner join theme th on th.id = c.themeID
 						where (@themeID is null or c.themeID = @themeID)
 							and (@masterCustomerID is null or th.masterCustomerID = @masterCustomerID) 
 							and (@userID is null or uc.userID = @userID)
+							and deleteDate is null
 						group by uc.userID) as uc on u.id = uc.userID 
 			left join kycField kyc on kyc.userID = u.id and kyc.customerID is null
 			left join (select userid, 'loginDate' = max(loginDate), 'loginCount' = count(*) 

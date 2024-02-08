@@ -1,4 +1,4 @@
 ﻿Public Class BackofficeGetUserDetailsInput
-    Public Property userID As Integer
     Public Property kycID As Integer
+    Public Property includeApplicant As Boolean
 End Class

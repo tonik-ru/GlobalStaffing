@@ -140,11 +140,14 @@ Public Class KYC
                                                      .tierID = y("tierID")}
 
                                                 If y.Table.Columns.Contains("balance") Then
-                                                    SetBalance(y)
+                                                    k.balance = Common.ConvertDecimal(y("balance"))
+                                                    k.total = Common.ConvertDecimal(y("total"))
+                                                    k.total30 = Common.ConvertDecimal(y("total30"))
                                                 End If
 
                                                 Return k
                                             End Function)
+            Me.BalanceSet = True
         End If
 
         Me.UserID = R("userID")
@@ -160,19 +163,16 @@ Public Class KYC
 
         If R.Table.Columns.Contains("riskScore") Then
             Me.RiskScore = Common.ConvertInteger(R("riskScore"))
-            SetBalance(R)
+
+            Me.BalanceSet = True
+            Me.Balance = Common.ConvertDecimal(R("balance"))
+            Me.Total = Common.ConvertDecimal(R("total"))
+            Me.Total30 = Common.ConvertDecimal(R("total30"))
         End If
 
         Me.themeURL = Common.ConvertString(R("themeURL"))
         Me.activeCustomerID = Common.ConvertInteger(R("activeCustomerID"))
         Me.activeCustomerName = Common.ConvertString(R("activeCustomerName"))
-    End Sub
-
-    Public Sub SetBalance(R As DataRow)
-        Me.BalanceSet = True
-        Me.Balance = Common.ConvertDecimal(R("balance"))
-        Me.Total = Common.ConvertDecimal(R("total"))
-        Me.Total30 = Common.ConvertDecimal(R("total30"))
     End Sub
 
     Public Sub Save(CN As SqlConnection, Optional lockUser As Integer = -1, Optional lockCustomer As Customer.eActiveStatus = Customer.eActiveStatus.None)

@@ -13,7 +13,7 @@ Public Class AccountNFT
     Public Property poolURLs As List(Of DataItem)
     Public Property poolMinWithdrawAmount As Decimal
     Public Property pendingBalances As List(Of NFTBalance)
-    Public Property coinCode As String
+    'Public Property coinCode As String
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public harvestList As List(Of NFTHarvestData)
 
     Public Property HashratePresentation As String
@@ -23,7 +23,7 @@ Public Class AccountNFT
         id = R("id")
         name = R("name").ToString
         location = New AccountNFTLocation.AccountNFTLocationView1 With {.id = R("locationID"), .name = R("locationName").ToString}
-        coinCode = "BTC"
+        'coinCode = "BTC"
 
         Dim DS = R.Table.DataSet
 

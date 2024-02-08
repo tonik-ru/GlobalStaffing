@@ -824,6 +824,31 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function SaveCustomerStatus(Request As HttpRequestMessage, req As SaveCustomerStatusInput) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim U As User = SessionBasket.CurrentVisitor.User
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", req.id))
+        params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+        params.Add(New SqlParameter("@activeStatus", req.status))
+
+        Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        Dim C As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = req.id)
+        If C IsNot Nothing Then
+            C.ActiveStatus = req.status
+
+            SessionBasket.Visitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
     Public Shared Function SaveCustomerGroup(Request As HttpRequestMessage, req As SaveCustomerGroupInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -1301,13 +1326,17 @@ Public Class restUsers
         Dim AllowMasterKYC = Request.GetRequestContext.Principal.IsInRole("AllowMasterKYC")
 
         output.kyc = New kycView1(KYC, AllowMasterKYC, True)
-        output.kyc.sumSubURL = $"{sumSubURL}/checkus/#/applicant/{KYC.ApplicantID}/basicInfo?clientId=chimpion.io"
 
-        Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
-        Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
-        Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
+        If AllowMasterKYC Then
+            output.kyc.sumSubURL = $"{sumSubURL}/checkus/#/applicant/{KYC.ApplicantID}/basicInfo?clientId=chimpion.io"
 
-        output.kyc.applicant = New kycApplicant(output.kyc.applicantID, sumSubClient, AllowMasterKYC)
+            Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
+            Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
+            Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
+
+            output.kyc.applicant = New kycApplicant(output.kyc.applicantID, sumSubClient, AllowMasterKYC)
+        End If
+
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

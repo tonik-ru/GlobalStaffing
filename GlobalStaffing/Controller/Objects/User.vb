@@ -368,7 +368,8 @@ Public Class User
                                                                                    .id = parts(1),
                                                                                    .tierID = parts(2),
                                                                                    .isMaster = (parts(3) = Me.id.ToString),
-                                                                                   .createDate = parts(4)
+                                                                                   .createDate = parts(4),
+                                                                                   .status = parts(5)
                                                                                    })
                                                               End Sub)
         End Sub
@@ -380,5 +381,6 @@ Public Class User
         Public Property createDate As DateTime
         Public Property tierID As Integer
         Public Property isMaster As Boolean
+        Public Property status As Customer.eActiveStatus
     End Class
 End Class

@@ -89,7 +89,11 @@ Public Class restReports
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
             For Each A In ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
-                R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
+                If A.subAccounts.Count > 0 Then
+                    R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.subAccounts(0).ID, .Value = A.DisplayName})
+                Else
+                    R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
+                End If
             Next
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1), .required = False})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today, .required = False})
@@ -364,7 +368,7 @@ Public Class restReports
                     txID = 0
                 End If
                 If wallet <> "0" AndAlso Not String.IsNullOrEmpty(wallet) Then
-                    wallet = ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = wallet).Address
+                    wallet = ActiveCustomer.Accounts.FindAccount(CInt(wallet)).Address
                 Else
                     wallet = "0"
                 End If
@@ -428,7 +432,7 @@ Public Class restReports
                     newRow("ToWallet") = row("toWallet")
                     newRow("FromAccount") = row("fromAccountName")
                     newRow("ToAccount") = row("toAccountName")
-                    newRow("Running Balance") = Val(row("runningBalance"))
+                    newRow("Running Balance") = Val(row("runningBalance").ToString)
                     newRow("ID") = row("id")
                     dtOutput.Rows.Add(newRow)
                 Next

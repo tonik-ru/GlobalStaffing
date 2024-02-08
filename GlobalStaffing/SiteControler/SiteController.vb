@@ -1275,6 +1275,13 @@ Public Class SiteController
     End Function
 
     <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveCustomerStatus(<FromBody> req As SaveCustomerStatusInput) As HttpResponseMessage
+        Return restUsers.SaveCustomerStatus(Request, req)
+    End Function
+
+
+    <HttpPost>
     <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveKYC(<FromBody> req As kycView1) As HttpResponseMessage
         Return restUsers.SaveKYC(Request, req)
