@@ -1421,6 +1421,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         DeFiAuto = 10
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        OKX = 11
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
