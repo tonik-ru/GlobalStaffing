@@ -199,7 +199,7 @@ namespace SCE.ViaBtc.Common.Services
                     throw new ServiceException($"Can't find created api for user: {userId}, apiKey {createdApi.apiKey}");
                 if (activatedApi.activateFlag != "1")
                     throw new ServiceException($"Can't activate created api for user: {userId}, apiKey {createdApi.apiKey}");
-            }, 3, TimeSpan.FromSeconds(5));
+            }, 5, TimeSpan.FromSeconds(10));
             return createdApi;
         }
 
@@ -210,6 +210,7 @@ namespace SCE.ViaBtc.Common.Services
                 try
                 {
                     action();
+                    _logger?.LogTrace($"Retrying completed successfully.");
                     return;
                 }
                 catch (Exception ex)
@@ -252,7 +253,7 @@ namespace SCE.ViaBtc.Common.Services
             _logger?.LogTrace($"{logPrefix} UserId: {userId}");
 
             List<WatcherItem> watcherLinks = GetAllWatcherIetms(request.SubAccountName, user, antpool);
-            return watcherLinks?.FirstOrDefault(x=>x.remark.ToLower() == request.SubAccountDescription.ToLower() && x.userId == request.SubAccountName);
+            return watcherLinks?.FirstOrDefault(x => x.remark.ToLower() == request.SubAccountDescription.ToLower() && x.userId == request.SubAccountName);
         }
 
         private WatcherItem CreateWatcherItem(SubAccountRequest request, string userId, ViaBtcUser user, AntpoolClient antpool)
@@ -333,6 +334,46 @@ namespace SCE.ViaBtc.Common.Services
             return curMinValue;
         }
 
+        private bool CheckExistMergeWallet(MergeWalletData mergeWalletData, MergeAddressRequest mergeAddressRequest)
+        {
+            return (mergeWalletData.coinType == mergeAddressRequest.coinType
+                && mergeWalletData.mergeCoin == mergeAddressRequest.mergeCoin
+                && mergeWalletData.userId == mergeAddressRequest.userId
+                && mergeWalletData.wallet == mergeAddressRequest.wallet);
+        }
+
+        private DateTime ProcessMergeDoge(ViaBtcUser user, AntpoolClient antpool, EmailService emailService, DateTime receivedFrom, string address, string userId)
+        {
+            var logPrefix = $"[{_serviceName}][{nameof(ProcessMergeDoge)}]";
+
+            var mergeAddrReq = new MergeAddressRequest
+            {
+                coinType = "LTC",
+                mergeCoin = "DOC",
+                userId = userId,
+                wallet = address,
+            };
+            var curDogeWallet = MakeApiCallWithCheck(user, () => antpool.GetAccountMergeWallet(userId, mergeAddrReq.coinType, mergeAddrReq.mergeCoin));
+            if (CheckExistMergeWallet(curDogeWallet.data, mergeAddrReq))
+            {
+                _logger?.LogTrace($"{logPrefix} DOGE already has the required merged address => {address}");
+                return receivedFrom;
+            }
+
+            RequestTimes(user).LastEmailRequestTime = DateTime.Now;
+            MakeApiCallWithCheck(user, () => antpool.MergeAddress(mergeAddrReq));
+            receivedFrom = ProcessAndValidateEmail(user, antpool, emailService, receivedFrom, "DOC");
+
+            Retry(() => // we are waiting for the changes to be applied on the server
+            {
+                curDogeWallet = MakeApiCallWithCheck(user, () => antpool.GetAccountMergeWallet(userId, mergeAddrReq.coinType, mergeAddrReq.mergeCoin));
+                if (!CheckExistMergeWallet(curDogeWallet.data, mergeAddrReq))
+                    throw new ServiceException($"failed to install Merge Address [{mergeAddrReq?.coinType} / {address} / {mergeAddrReq.mergeCoin}]!");
+            }, 5, TimeSpan.FromSeconds(10));
+
+            return receivedFrom;
+        }
+
         public void SetAllWithdrawAddresses(ViaBtcUser user, SubAccountRequest request, AntpoolClient antpool)
         {
             var logPrefix = $"[{_serviceName}][{nameof(SetAllWithdrawAddresses)}]";
@@ -358,7 +399,10 @@ namespace SCE.ViaBtc.Common.Services
                     currentAddresses.FirstOrDefault(x => x.coinType.ToUpper() == coin);
                 if (curCoinAddress == null)
                 {
-                    _logger?.LogTrace($"{logPrefix} Unsupported coin could not be setted. Coin: {coin}");
+                    if (coin == "DOGE")
+                        receivedFrom = ProcessMergeDoge(user, antpool, emailService, receivedFrom, a.Address, request.SubAccountName);
+                    else
+                        _logger?.LogTrace($"{logPrefix} Unsupported coin could not be setted. Coin: {coin}");
                     continue;
                 }
                 minPaymentAmount = FixSpecificMinAmount(minPaymentAmount, curCoinAddress);
@@ -382,14 +426,7 @@ namespace SCE.ViaBtc.Common.Services
                         userId = request.SubAccountName,
                         wallet = a.Address,
                     }));
-
-                    var emailCode = GetEmailCode(emailService,
-                                                 user,
-                                                 receivedFrom,
-                                                 "AntPool Account Modify",
-                                                 /*language = regex */ @"token=(.*?)""");
-                    RequestTimes(user).LastEmailReceiveTime = receivedFrom = emailService.LastMessageDate;
-                    MakeApiCallWithCheck(user, () => antpool.EmailValidate(coin, emailCode));
+                    receivedFrom = ProcessAndValidateEmail(user, antpool, emailService, receivedFrom, coin);
                     alreadySetup = true;
                 }
 
@@ -416,9 +453,21 @@ namespace SCE.ViaBtc.Common.Services
                 {
                     curCoinAddress = GetCoinWithdrawalSettings(user, coin, antpool, request.SubAccountName, out currentAddresses);
                     CheckMinPaymentAndAddress(curCoinAddress, minPaymentAmount, a.Address);
-                }, 3, TimeSpan.FromSeconds(5));
+                }, 5, TimeSpan.FromSeconds(10));
             }
             emailService.Disconnect();
+        }
+
+        private DateTime ProcessAndValidateEmail(ViaBtcUser user, AntpoolClient antpool, EmailService emailService, DateTime receivedFrom, string coin)
+        {
+            var emailCode = GetEmailCode(emailService,
+                                                             user,
+                                                             receivedFrom,
+                                                             "AntPool Account Modify",
+                                                             /*language = regex */ @"token=(.*?)""");
+            RequestTimes(user).LastEmailReceiveTime = receivedFrom = emailService.LastMessageDate;
+            MakeApiCallWithCheck(user, () => antpool.EmailValidate(coin, emailCode));
+            return receivedFrom;
         }
 
         public string GetAccountBalance(GetAccountBalanceRequest request)

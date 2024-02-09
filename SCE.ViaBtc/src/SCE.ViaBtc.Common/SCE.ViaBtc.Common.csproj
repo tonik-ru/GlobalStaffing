@@ -109,12 +109,14 @@
     <Compile Include="Models\Antpool\CreateWatcherRequest.cs" />
     <Compile Include="Models\Antpool\EmailValidateResponse.cs" />
     <Compile Include="Models\Antpool\GetAccountBalanceResponse.cs" />
+    <Compile Include="Models\Antpool\GetAccountMergeWalletResponse.cs" />
     <Compile Include="Models\Antpool\GetAccountUsersResponse.cs" />
     <Compile Include="Models\Antpool\GetAccountWithdrawalSettingsResponse.cs" />
     <Compile Include="Models\Antpool\GetApiSettingsResponse.cs" />
     <Compile Include="Models\Antpool\GetUserInfoResponse.cs" />
     <Compile Include="Models\Antpool\GetWatcherlinksResponse.cs" />
     <Compile Include="Models\Antpool\ItemsDataResponse.cs" />
+    <Compile Include="Models\Antpool\MergeAddressRequest.cs" />
     <Compile Include="Models\Antpool\PagedDataResponse.cs" />
     <Compile Include="Models\Antpool\SetUserIdRequest.cs" />
     <Compile Include="Models\Antpool\WithdrawAddressRequest.cs" />

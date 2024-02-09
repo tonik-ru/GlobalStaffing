@@ -98,6 +98,24 @@ namespace SCE.ViaBtc.Common.Services
             return withdrawAddress;
         }
 
+        public async Task<BaseResponse> MergeAddress(MergeAddressRequest req)
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("POST"),
+                Content = new StringContent(
+                    JsonConvert.SerializeObject(req, Formatting.None,
+                        new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }),
+                    Encoding.UTF8, "application/json"
+                )
+            };
+
+            var response = await SendRequest("/api/v3/set/account/wallet/merge/update", httpRequestMessage)
+                .ConfigureAwait(false);
+            var withdrawAddress = JsonConvert.DeserializeObject<BaseResponse>(ContentToString(response.Content));
+            return withdrawAddress;
+        }
+
         public async Task<EmailValidateResponse> EmailValidate(string coinType, string token)
         {
             var httpRequestMessage = new HttpRequestMessage()
@@ -133,6 +151,18 @@ namespace SCE.ViaBtc.Common.Services
 
             var response = await SendRequest($"/api/v3/set/account/setting/query?userId={userId}", httpRequestMessage).ConfigureAwait(false);
             var getAccountWithdrawalSettings = JsonConvert.DeserializeObject<GetAccountWithdrawalSettingsResponse>(ContentToString(response.Content));
+            return getAccountWithdrawalSettings;
+        }
+
+        public async Task<GetAccountMergeWalletResponse> GetAccountMergeWallet(string userId, string coinType, string mergeCoin)
+        {
+            var httpRequestMessage = new HttpRequestMessage()
+            {
+                Method = new HttpMethod("GET"),
+            };
+
+            var response = await SendRequest($"/api/v3/set/account/wallet/merge/query?coinType={coinType}&mergeCoin={mergeCoin}&userId={userId}", httpRequestMessage).ConfigureAwait(false);
+            var getAccountWithdrawalSettings = JsonConvert.DeserializeObject<GetAccountMergeWalletResponse>(ContentToString(response.Content));
             return getAccountWithdrawalSettings;
         }
 
