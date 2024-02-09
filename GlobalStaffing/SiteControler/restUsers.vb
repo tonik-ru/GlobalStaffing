@@ -13,6 +13,8 @@ Imports GlobalStaffing.Core.CacheManager.CacheExtensions
 Imports GlobalStaffing.Auth
 Imports Org.BouncyCastle.Asn1.X509.Qualified
 Imports Antlr.Runtime
+Imports Spritz.GraphQL
+Imports System.Web.Http.Results
 
 Public Class restUsers
     Public Const captchaAttempts As Integer = 1
@@ -546,7 +548,7 @@ Public Class restUsers
                     End If
 
                     If isCheckPhone AndAlso output.errors.Count = 0 Then
-                        Dim phoneInfo = siteKyc.GetPhoneNumberDetails(req.phoneCountry, req.phone, "")
+                        Dim phoneInfo = restCommon.GetPhoneNumberDetails(req.phoneCountry, req.phone, "")
                         If phoneInfo.ErrorText <> "" Then
                             output.errors.Add(New DataItem() With {.ID = "critical", .Value = phoneInfo.ErrorText})
                         Else
@@ -697,7 +699,7 @@ Public Class restUsers
         If Len(Username) < 4 Then Throw New gsException("Username must be at least 4 characters long")
 
         If String.IsNullOrEmpty(PhoneCarrierName) Then
-            Dim phoneInfo = siteKyc.GetPhoneNumberDetails(PhoneCountry, PhoneNumber, ThemeUrl)
+            Dim phoneInfo = restCommon.GetPhoneNumberDetails(PhoneCountry, PhoneNumber, ThemeUrl)
             If phoneInfo.ErrorText <> "" Then
                 Throw New gsException(phoneInfo.ErrorText)
             Else
@@ -928,6 +930,81 @@ Public Class restUsers
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
+
+
+    Public Shared Function SaveKycStaus(Request As HttpRequestMessage, req As SaveKycStausInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim kycV As New kycView1 With {.id = req.kycID}
+        Dim fullKYC = kycV.GetKYC
+        fullKYC.Save(CN)
+
+        Dim lockUser As Integer = 0
+        Dim lockCustomer As Customer.eActiveStatus = Customer.eActiveStatus.None
+
+
+        If req.kycStatus = eKYCStatus.Approved Then
+            fullKYC.ApproveDate = Now
+            lockUser = 0
+            Notifications.SendUserKYCNotification(fullKYC.ID, "approve")
+        ElseIf req.kycStatus = eKYCStatus.Rejected Then
+            If String.IsNullOrEmpty(req.rejectReasons) Then
+                Throw New gsException("Reject Reason required")
+            End If
+
+            fullKYC.RejectDate = Now
+            fullKYC.ApproveDate = #1/1/2000#
+
+            Dim rows As DataRow() = SessionBasket.KYCRejectReasons.Select("id in (" & req.rejectReasons & ")")
+            If rows.Where(Function(x) Common.ConvertBoolean(x.Item("lockAccount")) = True).Count > 0 Then
+                lockCustomer = Customer.eActiveStatus.Locked
+            Else
+                lockCustomer = Customer.eActiveStatus.ViewOnly
+            End If
+
+
+            If req.blockCompany = "1" OrElse lockCustomer = Customer.eActiveStatus.Locked Then
+                fullKYC.rejectMessage = "Application was rejected. Please contact us For further assistance"
+                fullKYC.RejectRequest = ""
+                lockUser = 2
+
+                Notifications.SendUserKYCNotification(fullKYC.ID, "block")
+            Else
+                fullKYC.RejectMessage = "Application contains following Error(s)"
+                fullKYC.RejectRequest = req.rejectReasons
+                lockUser = 1
+
+                Notifications.SendUserKYCNotification(fullKYC.ID, "reject")
+            End If
+
+            If req.removeAll Then
+                For Each Doc As KYCdoc In fullKYC.Documents
+                    Doc.Save(CN, fullKYC.ID, True)
+                Next
+            End If
+        ElseIf req.kycStatus = eKYCStatus.Reset Then
+            fullKYC.ApproveDate = #1/1/2000#
+            fullKYC.RejectDate = #1/1/2000#
+            fullKYC.SubmitDate = #1/1/2000#
+            fullKYC.RejectMessage = ""
+            fullKYC.RejectRequest = ""
+            lockUser = 0
+
+            If fullKYC.ApplicantID <> "" Then
+                Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
+                Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
+                Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
+                sumSubClient.ResetApplicant(fullKYC.ApplicantID)
+            End If
+
+            Notifications.SendUserKYCNotification(fullKYC.ID, "reset")
+        End If
+        fullKYC.Save(CN, lockUser, lockCustomer)
+        SessionBasket.KYC(fullKYC.ID) = fullKYC
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
     Public Shared Function SaveKYC(Request As HttpRequestMessage, kyc As kycView1) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim oldID As Integer = kyc.id
@@ -958,7 +1035,7 @@ Public Class restUsers
     End Function
 
     Public Shared Function SaveKYCdoc(Request As HttpRequestMessage) As HttpResponseMessage
-        'Throw New Exception("CODE NOT READY")
+        'Throw New Exception("CODE Not READY")
         If Not Request.Content.IsMimeMultipartContent() Then
             Throw New Http.HttpResponseException(Net.HttpStatusCode.UnsupportedMediaType)
         End If
@@ -1040,14 +1117,14 @@ Public Class restUsers
         End If
 
         If Not itself Then
-            Throw New gsException("not allowed")
+            Throw New gsException("Not allowed")
             If Not Request.GetRequestContext.Principal.IsInRole("AllowUsers") Then
                 errors.Add(New DataItem With {.ID = "critical", .Value = "Not allowed"})
             End If
         End If
 
         If errors.Count = 0 Then
-            If itself AndAlso Encryptor.EncryptString128Bit(req.passwordOld, Common.Key) <> SessionBasket.CurrentVisitor.User.Password Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Old Password is not correct"})
+            If itself AndAlso Encryptor.EncryptString128Bit(req.passwordOld, Common.Key) <> SessionBasket.CurrentVisitor.User.Password Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Old Password Is Not correct"})
             If String.IsNullOrEmpty(req.passwordNew) Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password cannot be blank"})
             If req.passwordNew <> req.confirmPassword Then errors.Add(New DataItem With {.ID = "txtPasswordC", .Value = "Password don't match"})
             If Common.ValidatePassword(req.passwordNew) = False Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"})
@@ -1342,6 +1419,7 @@ Public Class restUsers
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
 
     Public Shared Function GetUsers(Request As HttpRequestMessage, req As GetUsersInput) As HttpResponseMessage
         Dim output As New GetUsersResult
@@ -1679,7 +1757,7 @@ Public Class restUsers
 
         If output.errors.Count = 0 AndAlso (output.authentication Is Nothing OrElse output.authentication.success) Then
             If phone <> "" AndAlso phone <> ActiveUser.Mobile Then
-                Dim phoneInfo = siteKyc.GetPhoneNumberDetails(req.phoneCountry, req.phone, "")
+                Dim phoneInfo = restCommon.GetPhoneNumberDetails(req.phoneCountry, req.phone, "")
                 If phoneInfo.ErrorText <> "" Then
                     output.errors.Add(New DataItem() With {.ID = "critical", .Value = phoneInfo.ErrorText})
                 Else
@@ -1740,7 +1818,7 @@ Public Class restUsers
                     End If
 
                     If (verifyFlag = "emailphone" OrElse verifyFlag = "phone") Then
-                        Dim phoneInfo As siteKyc.PhoneDetail = SessionBasket.SessionData("kycVerificationPhone-" & KYC.ID)
+                        Dim phoneInfo As restCommon.PhoneDetail = SessionBasket.SessionData("kycVerificationPhone-" & KYC.ID)
 
                         params.Add(New SqlParameter("@phoneMobile", KYC.Mobile))
                         params.Add(New SqlParameter("@phoneMobileCarrier", Left(phoneInfo.CarrierName, 50)))
@@ -1941,6 +2019,23 @@ Public Class restUsers
             Dim r1 = New DataItem With {.ID = cc.Id, .Value = "OK"}
             res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(r1), Encoding.UTF8, "application/json")
         End If
+        Return res
+    End Function
+
+    Public Shared Function GetMonitorRules(request As HttpRequestMessage, req As GetMonitorRulesInput) As HttpResponseMessage
+        Dim output As New GetMonitorRulesResult
+        output.Rules = SessionBasket.MonitorRules.Select.Select(Function(x) New MonitorRule(x)).ToList
+
+        If req.kycID > 0 Then
+            Dim kyc = SessionBasket.KYC(req.kycID)
+            Dim whitelistRules = kyc.CustomerLookup(req.customerID).whiteListRules
+            whitelistRules.ForEach(Sub(x)
+                                       output.rules.First(Function(y) y.id = CInt(x.ID)).selected = True
+                                   End Sub)
+        End If
+
+        Dim res = request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
 

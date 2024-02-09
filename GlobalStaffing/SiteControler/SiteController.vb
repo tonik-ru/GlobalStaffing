@@ -1283,6 +1283,17 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetMonitorRules(<FromBody> req As GetMonitorRulesInput) As HttpResponseMessage
+        Return restUsers.GetMonitorRules(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function SaveKycStaus(<FromBody> req As SaveKycStausInput) As HttpResponseMessage
+        Return restUsers.SaveKycStaus(Request, req)
+    End Function
+    <HttpPost>
+    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveKYC(<FromBody> req As kycView1) As HttpResponseMessage
         Return restUsers.SaveKYC(Request, req)
     End Function

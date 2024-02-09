@@ -582,6 +582,12 @@
     <Compile Include="Controller\Objects\Dto\BackofficeGetUserDetailsResult.vb" />
     <Compile Include="Controller\Objects\Dto\BackofficeGetUsersInput.vb" />
     <Compile Include="Controller\Objects\Dto\BackofficeGetUsersResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetMonitorRulesInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetMonitorRulesResult.vb" />
+    <Compile Include="Controller\Objects\Dto\MonitorAlert.vb" />
+    <Compile Include="Controller\Objects\Dto\MonitorAlertTransaction.vb" />
+    <Compile Include="Controller\Objects\Dto\MonitorRule.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveKycStausInput.vb" />
     <Compile Include="Controller\Objects\Dto\coinBalance.vb" />
     <Compile Include="Controller\Objects\Dto\CreateBankAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\CreateCreditInput.vb" />

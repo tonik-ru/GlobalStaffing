@@ -3,10 +3,12 @@ Imports Org.BouncyCastle.Crypto
 Imports System.Windows.Controls
 Imports PlaidApiClient.Models
 Imports SumSub
+Imports Spritz.GraphQL
 
 <Serializable>
 Public Class KYC
     Public Property ID As Long
+    Public Property Status As eKYCStatus 'readonly based on values
     Public Property MasterUserKycID As Long
     Public Property ApplicantID As String
     Public Property SubmittedOn As DateTime 'used as readOnly from database
@@ -49,7 +51,6 @@ Public Class KYC
     Public Property OperatingAddress As String
     Public Property Documents As New List(Of KYCdoc)
     Public Property IsDocumentsLoaded As Boolean
-    Public Property WhiteListRules As New List(Of DataItem)
     Public Property CustomerLookup As New Dictionary(Of Integer, KYCcustomer)
 
     Public Property FirstName As String
@@ -91,6 +92,15 @@ Public Class KYC
         Me.ApproveDate = Common.ConvertDate(R("ApproveDate"))
         Me.RejectMessage = Common.ConvertString(R("RejectMessage"))
         Me.RejectRequest = Common.ConvertString(R("RejectRequest"))
+        If ApproveDate > #1/1/2000# Then
+            Status = eKYCStatus.Approved
+        ElseIf RejectDate > #1/1/2000# Then
+            Status = eKYCStatus.Rejected
+        ElseIf SubmittedOn > #1/1/2000# Then
+            Status = eKYCStatus.Pending
+        Else
+            Status = eKYCStatus.None
+        End If
         Me.Dob = Common.ConvertDate(R("Dob"))
         Me.SSN = Common.ConvertString(R("ssn"))
         Me.SsnID = Common.ConvertString(R("SsnID"))
@@ -126,9 +136,7 @@ Public Class KYC
         IsDocumentsLoaded = Documents.Count > 0 AndAlso Documents(0).IsImageLoaded
 
         If R.Table.DataSet.Tables.Contains("WhiteListRules") Then
-            WhiteListRules = R.Table.DataSet.Tables("WhiteListRules").Select("customerID = " & Me.CustomerID).
-                    Select(Function(x) New DataItem() With {.ID = x("ruleID"),
-                                                            .Value = x("whitelistDate")}).ToList
+            Dim dtRules = R.Table.DataSet.Tables("WhiteListRules")
 
             CustomerLookup = R.Table.DataSet.Tables("CustomerLookup").Select.ToDictionary(
                                             Function(x) CInt(x("id")),
@@ -144,6 +152,10 @@ Public Class KYC
                                                     k.total = Common.ConvertDecimal(y("total"))
                                                     k.total30 = Common.ConvertDecimal(y("total30"))
                                                 End If
+
+                                                k.WhiteListRules = dtRules.Select("customerID = " & Me.CustomerID).
+                                                                    Select(Function(x) New DataItem() With {.ID = x("ruleID"),
+                                                                                         .Value = x("whitelistDate")}).ToList
 
                                                 Return k
                                             End Function)
@@ -394,9 +406,17 @@ Enum eKYCMode As Integer
     Customer = 2
 End Enum
 
+Public Enum eKYCStatus As Integer
+    None = 0
+    Pending = 1
+    Approved = 2
+    Rejected = 3
+    Reset = 4 'write only to reset status
+End Enum
 
 Public Class kycView1
     Public Property kycMode As String
+    Public Property status As eKYCStatus
     Public Property sumSubFlow As String
     Public Property sumSubToken As String
     Public Property sumSubURL As String
@@ -463,6 +483,7 @@ Public Class kycView1
 
     Public Sub New(kyc As KYC, PersonalData As Boolean, loadDocuments As Boolean)
         Me.id = kyc.ID
+        Me.status = kyc.Status
         Me.applicantID = kyc.ApplicantID
         Me.createDate = kyc.CreateDate
         Me.rejectDate = kyc.RejectDate
@@ -517,6 +538,7 @@ Public Class kycView1
 
                                                 Return out
                                             End Function).ToList
+
         Me.userID = kyc.UserID
         If kyc.CustomerID > 0 Then
             Me.customerID = kyc.CustomerID

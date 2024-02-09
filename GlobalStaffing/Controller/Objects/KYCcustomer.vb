@@ -8,4 +8,5 @@ Public Class KYCcustomer
     Public Property total As Decimal
     Public Property total30 As Decimal
     Public Property riskScore As Integer
+    Public Property whiteListRules As New List(Of DataItem)
 End Class

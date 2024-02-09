@@ -5108,15 +5108,23 @@ as
 						where invalidLogin = 0 and loginDate > dateadd(month,-1,getdate()) 
 						group by userid) as logs on u.id = logs.userID 
 			left join country c on c.countryCode = u.phoneMobileCountryCode 
+			left join (select uc.userid
+						from userCustomer uc inner join customer c on c.id = uc.customerID
+							inner join theme th on th.id = c.themeID
+						where (@themeID is null or c.themeID = @themeID)
+							and (@masterCustomerID is null or th.masterCustomerID = @masterCustomerID) 
+							and (@userID is null or uc.userID = @userID)
+							and @searchName is not null and (c.name like @searchName + '%' or c.company like @searchName + '%')
+							and deleteDate is null
+						group by uc.userID) as cc on u.id = uc.userID
 		where deleteDate is null 
 			and (isnull(@blocked,0) = 0 or u.blockLevel > 0 or u.kycBlockLevel > 0)
 			and (@searchEmail is null or u.emailAddress like @searchEmail + '%')
-			and (@searchName is null or u.fname like @searchName + '%' or u.lname like @searchName + '%')
+			and (@searchName is null or u.fname like @searchName + '%' or u.lname like @searchName + '%' or cc.userID is not null)
 			and (@searchPhone is null or u.phoneMobile like @searchPhone)
 			and (@searchRegisterDtFrom is null or u.createDate >= @searchRegisterDtFrom)
 			and (@searchRegisterDtTo is null or u.createDate < dateadd(day,1,@searchRegisterDtTo))
 			and (@searchActive is null or logs.userID > 0)
-
 	end
 GO
 

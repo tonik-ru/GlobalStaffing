@@ -105,229 +105,156 @@ Public Class siteKyc
 
     End Function
 
-    'Public Shared Function Edit(Request As HttpRequestMessage) As HttpResponseMessage
-    '    Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-
-
-    '    Dim id As String = ReqParams("id")
-    '    Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-
-    '    Dim kyc As KYC = SessionBasket.KYC(id)
-    '    Dim errors As String = ""
-
-    '    Dim html As New StringBuilder
-    '    Dim readonlyMode As String = " readonly='readonly'"
-
-    '    If errors = "" Then
-    '        html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
-    '    Else
-    '        html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
-    '    End If
-    '    html.Append("<div class='row gEditPopMainRow'>")
-    '    html.Append("<div class='col-lg-12 col-sm-12'>")
-
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & kyc.FirstName & "'/></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & kyc.LastName & "'/></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>DOB:</label><div class='col-sm-8'><input type='text' id='txtDOB' name='txtDOB' class='form-control' " & readonlyMode & " value='" & kyc.Dob.ToShortDateString & "'/></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>SSN:</label><div class='col-sm-8'><input type='text' id='txtSSN' name='txtSSN' class='form-control' " & readonlyMode & " value='" & kyc.SSN & "'/></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Mobile:</label><div class='col-sm-8'><input type='text' id='txtMobile' name='txtMobile' class='form-control' " & readonlyMode & " value='" & kyc.Mobile & "'/></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Email:</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & kyc.EmailAddress & "'/></div></div>")
-
-    '    If kyc.CustomerID > 0 Then
-    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Business Legal Name:</label><div class='col-sm-8'><input type='text' id='txtLegalName' name='txtLegalName' class='form-control' " & readonlyMode & " value='" & kyc.LegalName & "'/></div></div>")
-    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>Company Type:</label><div class='col-sm-9'><select id='cboCompanyType' name='cboCompanyType' class='form-control' " & readonlyMode & ">
-    '            <option value='1' " & If(kyc.CompanyType = 1, "selected", "") & ">General Partnership</option>
-    '            <option value='2' " & If(kyc.CompanyType = 2, "selected", "") & ">For-profit Corporation (Inc)</option>
-    '            <option value='3' " & If(kyc.CompanyType = 3, "selected", "") & ">Limited Company</option>
-    '            <option value='4' " & If(kyc.CompanyType = 4, "selected", "") & ">Limited Liability Company (LLC)</option>
-    '            <option value='5' " & If(kyc.CompanyType = 5, "selected", "") & ">Limited Liability Partnership (LLP)</option>
-    '            <option value='6' " & If(kyc.CompanyType = 6, "selected", "") & ">Limited Partnership (LP)</option>
-    '            <option value='7' " & If(kyc.CompanyType = 7, "selected", "") & ">Non-profit Corporation</option>
-    '            <option value='8' " & If(kyc.CompanyType = 8, "selected", "") & ">Sole Proprietorship</option>
-    '            <option value='9' " & If(kyc.CompanyType = 9, "selected", "") & ">Other</option>
-    '        </select></div></div>")
-    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Tax ID:</label><div class='col-sm-8'><input type='text' id='txtTaxID' name='txtTaxID' class='form-control' " & readonlyMode & " value='" & kyc.TaxID & "'/></div></div>")
-    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Website:</label><div class='col-sm-8'><input type='text' id='txtWebsite' name='txtWebsite' class='form-control' " & readonlyMode & " value='" & kyc.Website & "'/></div></div>")
-    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Business Established:</label><div class='col-sm-8'><input type='text' id='txtBusinessDate' name='txtBusinessDate' class='form-control' " & readonlyMode & " value='" & kyc.BusinessDate.ToShortDateString & "'/></div></div>")
-    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-3 col-form-label'>Public Company:</label><div class='col-sm-9'><select id='cboPublicBusiness' name='cboPublicBusiness' class='form-control' " & readonlyMode & ">
-    '            <option value='1' " & If(kyc.PublicBusiness = 1, "selected", "") & ">No</option>
-    '            <option value='2' " & If(kyc.PublicBusiness = 2, "selected", "") & ">Yes</option>
-    '        </select></div></div>")
-    '        html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Beneficial Owners:</label><div class='col-sm-8'><input type='text' id='txtOwner' name='txtOwner' class='form-control' " & readonlyMode & " value='" & Join(kyc.BeneficialOwners.ToArray, ", ") & "'/></div></div>")
-    '    End If
-
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Country:</label><div class='col-sm-8'><input type='text' id='cboCountry' name='cboCountry' class='form-control' " & readonlyMode & " value='" & kyc.CountryCode & "'/></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Address 1:</label><div class='col-sm-8'><input type='text' id='txtAddress1' name='txtAddress1' class='form-control' " & readonlyMode & " value='" & kyc.Address1 & "'/></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Address 2:</label><div class='col-sm-8'><input type='text' id='txtAddress2' name='txtAddress2' class='form-control' " & readonlyMode & " value='" & kyc.Address2 & "'/></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>City:</label><div class='col-sm-8'><input type='text' id='txtCity' name='txtCity' class='form-control' " & readonlyMode & " value='" & kyc.City & "'/></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>State:</label><div class='col-sm-8'><input type='text' id='cboState' name='cboState' class='form-control' " & readonlyMode & " value='" & kyc.State & "'/></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Postal Code:</label><div class='col-sm-8'><input type='text' id='txtPostalCode' name='txtPostalCode' class='form-control' " & readonlyMode & " value='" & kyc.PostalCode & "'/></div></div>")
-
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Routing Number:</label><div class='col-sm-8'><input type='text' id='txtRouting' name='txtRouting' class='form-control' " & readonlyMode & " value='" & kyc.BankRoutingNum & "'/></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Account Number:</label><div class='col-sm-8'><input type='text' id='txtAccount' name='txtAccount' class='form-control' " & readonlyMode & " value='" & kyc.BankAccountNum & "'/></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Account Type:</label><div class='col-sm-9'><select id='cboAccountType' name='cboAccountType' class='form-control' " & readonlyMode & ">
-    '            <option value='1' " & If(kyc.BankAccounType = 1, "selected", "") & ">Checking</option>
-    '            <option value='2' " & If(kyc.BankAccounType = 2, "selected", "") & ">Saving</option>
-    '        </select></div></div>")
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Bank Notes:</label><div class='col-sm-8'><input type='text' id='txtNotes' name='txtNotes' class='form-control' " & readonlyMode & " value='" & kyc.BankNotes & "'/></div></div>")
-
-    '    html.Append("<div class='fg mb-3 row'><Label Class='col-sm-4 col-form-label'>Documents:</label><div class='col-sm-8'>
-    '        <ul>" & Join(kyc.Documents.Select(Function(x) "<li><a href='javascript:void(showDocImage(" & kyc.ID & "," & x.ID & "))'>" & x.typeID.ToString & "</a></li>").ToArray, " ") & "</ul>
-    '    </div></div>")
-
-    '    html.Append("</div>") 'end col-lg-6 col-sm-12
-    '    html.Append("</div>") 'end gEditPopMainRow
-
-
-    '    res.Content = New StringContent("<form name='frmEdit' id='frmEdit' autocomplete='off'>" & html.ToString & "</form>")
-    '    Return res
-    'End Function
-
     Public Shared Function SaveKYCStatus(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-
-        Dim id As Integer = ReqParams("id")
-        Dim flag As Integer = ReqParams("flag")
-        Dim customerID As Integer = Val(ReqParams("customerID"))
-        Dim reason As String = ReqParams("reason")
-        Dim removeAll As Boolean = Common.ConvertBoolean(ReqParams("removeAll"))
-        Dim rejectReasons As String = ReqParams("chkReject")
-        Dim blockCompany As String = ReqParams("blockAccount")
-        Dim lockUser As Integer = 0
-        Dim lockCustomer As Customer.eActiveStatus = Customer.eActiveStatus.None
+        'MOVED
 
 
-        Dim res As HttpResponseMessage
-        Dim js As New Script.Serialization.JavaScriptSerializer()
-        js.RecursionLimit = 500
+        'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        'Dim id As Integer = ReqParams("id")
+        'Dim flag As Integer = ReqParams("flag")
+        'Dim customerID As Integer = Val(ReqParams("customerID"))
+        'Dim reason As String = ReqParams("reason")
+        'Dim removeAll As Boolean = Common.ConvertBoolean(ReqParams("removeAll"))
+        'Dim rejectReasons As String = ReqParams("chkReject")
+        'Dim blockCompany As String = ReqParams("blockAccount")
+        'Dim lockUser As Integer = 0
+        'Dim lockCustomer As Customer.eActiveStatus = Customer.eActiveStatus.None
 
 
-        Dim kyc As KYC = SessionBasket.KYC(id)
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-
-        If flag = 1 Then
-            kyc.ApproveDate = Now
-            lockUser = 0
-            Notifications.SendUserKYCNotification(kyc.ID, "approve")
-        ElseIf flag = 2 Then
-            If String.IsNullOrEmpty(rejectReasons) Then
-                Dim errors As New List(Of DataItem)
-                errors.Add(New DataItem With {.ID = "chkReject", .Value = "Reject Reason required"})
-
-                res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-                res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
-                Return res
-            End If
-
-            kyc.RejectDate = Now
-            kyc.ApproveDate = #1/1/2000#
-
-            Dim rows As DataRow() = SessionBasket.KYCRejectReasons.Select("id in (" & rejectReasons & ")")
-            If rows.Where(Function(x) Common.ConvertBoolean(x.Item("lockAccount")) = True).Count > 0 Then
-                lockCustomer = Customer.eActiveStatus.Locked
-            Else
-                lockCustomer = Customer.eActiveStatus.ViewOnly
-            End If
+        'Dim res As HttpResponseMessage
+        'Dim js As New Script.Serialization.JavaScriptSerializer()
+        'js.RecursionLimit = 500
 
 
-            If blockCompany = "1" OrElse lockCustomer = Customer.eActiveStatus.Locked Then
-                kyc.RejectMessage = "Application was rejected. Please contact us for further assistance"
-                kyc.RejectRequest = ""
-                lockUser = 2
+        'Dim kyc As KYC = SessionBasket.KYC(id)
+        'Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-                Notifications.SendUserKYCNotification(kyc.ID, "block")
-            Else
-                kyc.RejectMessage = "Application contains following error(s)"
-                kyc.RejectRequest = rejectReasons
-                lockUser = 1
+        'If flag = 1 Then
+        '    kyc.ApproveDate = Now
+        '    lockUser = 0
+        '    Notifications.SendUserKYCNotification(kyc.ID, "approve")
+        'ElseIf flag = 2 Then
+        '    If String.IsNullOrEmpty(rejectReasons) Then
+        '        Dim errors As New List(Of DataItem)
+        '        errors.Add(New DataItem With {.ID = "chkReject", .Value = "Reject Reason required"})
 
-                Notifications.SendUserKYCNotification(kyc.ID, "reject")
-            End If
+        '        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+        '        res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+        '        Return res
+        '    End If
 
-            If removeAll Then
-                For Each Doc As KYCdoc In kyc.Documents
-                    Doc.Save(CN, kyc.ID, True)
-                Next
-            End If
-        ElseIf flag = 3 Then
-            kyc.ApproveDate = #1/1/2000#
-            kyc.RejectDate = #1/1/2000#
-            kyc.SubmitDate = #1/1/2000#
-            kyc.RejectMessage = ""
-            kyc.RejectRequest = ""
-            lockUser = 0
+        '    kyc.RejectDate = Now
+        '    kyc.ApproveDate = #1/1/2000#
 
-            If kyc.ApplicantID <> "" Then
-                Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
-                Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
-                Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
-                sumSubClient.ResetApplicant(kyc.ApplicantID)
-            End If
+        '    Dim rows As DataRow() = SessionBasket.KYCRejectReasons.Select("id in (" & rejectReasons & ")")
+        '    If rows.Where(Function(x) Common.ConvertBoolean(x.Item("lockAccount")) = True).Count > 0 Then
+        '        lockCustomer = Customer.eActiveStatus.Locked
+        '    Else
+        '        lockCustomer = Customer.eActiveStatus.ViewOnly
+        '    End If
 
-            Notifications.SendUserKYCNotification(kyc.ID, "reset")
-        End If
-        kyc.Save(CN, lockUser, lockCustomer)
-        SessionBasket.KYC(kyc.ID) = kyc
 
-        res = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Return res
+        '    If blockCompany = "1" OrElse lockCustomer = Customer.eActiveStatus.Locked Then
+        '        kyc.RejectMessage = "Application was rejected. Please contact us for further assistance"
+        '        kyc.RejectRequest = ""
+        '        lockUser = 2
+
+        '        Notifications.SendUserKYCNotification(kyc.ID, "block")
+        '    Else
+        '        kyc.RejectMessage = "Application contains following error(s)"
+        '        kyc.RejectRequest = rejectReasons
+        '        lockUser = 1
+
+        '        Notifications.SendUserKYCNotification(kyc.ID, "reject")
+        '    End If
+
+        '    If removeAll Then
+        '        For Each Doc As KYCdoc In kyc.Documents
+        '            Doc.Save(CN, kyc.ID, True)
+        '        Next
+        '    End If
+        'ElseIf flag = 3 Then
+        '    kyc.ApproveDate = #1/1/2000#
+        '    kyc.RejectDate = #1/1/2000#
+        '    kyc.SubmitDate = #1/1/2000#
+        '    kyc.RejectMessage = ""
+        '    kyc.RejectRequest = ""
+        '    lockUser = 0
+
+        '    If kyc.ApplicantID <> "" Then
+        '        Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
+        '        Dim appSecret = ConfigurationManager.AppSettings.Item("subSubSecret")
+        '        Dim sumSubClient As SumSub.SumSubClient = New SumSub.SumSubClient(appToken, appSecret, ("0" = ConfigurationManager.AppSettings.Item("sumSubEnv")))
+        '        sumSubClient.ResetApplicant(kyc.ApplicantID)
+        '    End If
+
+        '    Notifications.SendUserKYCNotification(kyc.ID, "reset")
+        'End If
+        'kyc.Save(CN, lockUser, lockCustomer)
+        'SessionBasket.KYC(kyc.ID) = kyc
+
+        'res = Request.CreateResponse(Net.HttpStatusCode.OK)
+        'Return res
     End Function
 
 
     Public Shared Function ProcessUploads(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim KYC As KYC = SessionBasket.KYC(ReqParams("id"))
-        Dim docType As String = ReqParams("doc")
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim errors As New List(Of DataItem)
-        Dim err As Boolean = False
+        'MOVED 
 
-        For Each key As String In Web.HttpContext.Current.Request.Files.AllKeys
-            Dim File As HttpPostedFile = Web.HttpContext.Current.Request.Files(key)
-            If File IsNot Nothing Then
-                If File.ContentLength > 5 * (1024 * 1024) Then
-                    errors.Add(New DataItem With {.ID = File.FileName, .Value = "File cannot exceed 5mb"})
-                    err = True
-                End If
-                If docType = "" Then
-                    errors.Add(New DataItem With {.ID = File.FileName, .Value = "Document Type is required"})
-                    err = True
-                End If
-                Select Case IO.Path.GetExtension(File.FileName).ToLower
-                    Case ".jpeg", ".jpg", ".jpe", ".bmp", ".gif", ".png", ".tif", ".tiff", ".webp"
-                        'good
-                    Case Else
-                        errors.Add(New DataItem With {.ID = File.FileName, .Value = "Invalid file. Please upload image"})
-                        err = True
-                End Select
+        'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        'Dim KYC As KYC = SessionBasket.KYC(ReqParams("id"))
+        'Dim docType As String = ReqParams("doc")
+        'Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        'Dim errors As New List(Of DataItem)
+        'Dim err As Boolean = False
 
-                Dim m_Bytes As Byte()
-                Using helper As New IO.MemoryStream
-                    File.InputStream.CopyTo(helper)
-                    m_Bytes = helper.ToArray
-                End Using
+        'For Each key As String In Web.HttpContext.Current.Request.Files.AllKeys
+        '    Dim File As HttpPostedFile = Web.HttpContext.Current.Request.Files(key)
+        '    If File IsNot Nothing Then
+        '        If File.ContentLength > 5 * (1024 * 1024) Then
+        '            errors.Add(New DataItem With {.ID = File.FileName, .Value = "File cannot exceed 5mb"})
+        '            err = True
+        '        End If
+        '        If docType = "" Then
+        '            errors.Add(New DataItem With {.ID = File.FileName, .Value = "Document Type is required"})
+        '            err = True
+        '        End If
+        '        Select Case IO.Path.GetExtension(File.FileName).ToLower
+        '            Case ".jpeg", ".jpg", ".jpe", ".bmp", ".gif", ".png", ".tif", ".tiff", ".webp"
+        '                'good
+        '            Case Else
+        '                errors.Add(New DataItem With {.ID = File.FileName, .Value = "Invalid file. Please upload image"})
+        '                err = True
+        '        End Select
 
-                Dim doc As New KYCdoc With {.ID = (KYC.Documents.Count + 1) * -1,
-                                            .typeID = docType,
-                                            .Filename = File.FileName}
-                doc.SetImage(m_Bytes)
-                doc.IsDirty = False
+        '        Dim m_Bytes As Byte()
+        '        Using helper As New IO.MemoryStream
+        '            File.InputStream.CopyTo(helper)
+        '            m_Bytes = helper.ToArray
+        '        End Using
 
-                KYC.Documents.Add(doc)
+        '        Dim doc As New KYCdoc With {.ID = (KYC.Documents.Count + 1) * -1,
+        '                                    .typeID = docType,
+        '                                    .Filename = File.FileName}
+        '        doc.SetImage(m_Bytes)
+        '        doc.IsDirty = False
 
-                errors.Add(New DataItem With {.ID = File.FileName, .Value = ""})
-            End If
-        Next
-        KYC.Save(CN)
-        SessionBasket.KYC(KYC.ID) = KYC
+        '        KYC.Documents.Add(doc)
+
+        '        errors.Add(New DataItem With {.ID = File.FileName, .Value = ""})
+        '    End If
+        'Next
+        'KYC.Save(CN)
+        'SessionBasket.KYC(KYC.ID) = KYC
 
 
-        Dim js As New Script.Serialization.JavaScriptSerializer()
-        js.RecursionLimit = 500
+        'Dim js As New Script.Serialization.JavaScriptSerializer()
+        'js.RecursionLimit = 500
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(If(err = False, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
-        res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
-        Return res
+        'Dim res As HttpResponseMessage = Request.CreateResponse(If(err = False, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        'res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+        'Return res
     End Function
 
     Public Shared Function VerifyStart(KYCid As Long, Flag As String) As Boolean
@@ -841,7 +768,7 @@ Public Class siteKyc
         html.Append("       <div class='dcolumns-count3 tcolumns-count2'>")
         For Each R As DataRow In SessionBasket.MonitorRules.Rows
             html.Append("       <div>")
-            html.Append("           <div class='modCheckBox small s l'><input type='checkbox' id='rulesChk" & R("id") & "' name='rulesChk" & R("id") & "' data-id='" & customerID & "' data-rid='" & R("id") & "' onchange='kycRules(" & customerID & ",this, """ & R("id") & """)' value='1'" & If(kyc.WhiteListRules.Exists(Function(x) x.ID = R("id")), "", " checked") & "/><label class='form-label' for='rulesChk" & R("id") & "'>" & R("name") & "</label></div>")
+            'html.Append("           <div class='modCheckBox small s l'><input type='checkbox' id='rulesChk" & R("id") & "' name='rulesChk" & R("id") & "' data-id='" & customerID & "' data-rid='" & R("id") & "' onchange='kycRules(" & customerID & ",this, """ & R("id") & """)' value='1'" & If(kyc.WhiteListRules.Exists(Function(x) x.ID = R("id")), "", " checked") & "/><label class='form-label' for='rulesChk" & R("id") & "'>" & R("name") & "</label></div>")
             html.Append("       </div>")
         Next
         html.Append("       </div>") 'end dcolumns-count2
@@ -1081,36 +1008,40 @@ Public Class siteKyc
     End Function
 
     Public Shared Function StatusChange(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim id As Integer = ReqParams("id"),
-                status As Customer.eActiveStatus = CInt(ReqParams("status"))
+        'MOVED
 
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", id))
-        params.Add(New SqlParameter("@versionStamp", DBNull.Value))
-        params.Add(New SqlParameter("@activeStatus", status))
+        'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        'Dim id As Integer = ReqParams("id"),
+        '        status As Customer.eActiveStatus = CInt(ReqParams("status"))
 
-        Dim CN As SqlConnection = SessionBasket.CN
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+        'Dim params As New List(Of SqlParameter)
+        'params.Add(New SqlParameter("@id", id))
+        'params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+        'params.Add(New SqlParameter("@activeStatus", status))
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Return res
+        'Dim CN As SqlConnection = SessionBasket.CN
+        'Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        'Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        'Return res
     End Function
     Public Shared Function TierChange(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim id As Integer = ReqParams("id"),
-                tier As Integer = ReqParams("tier")
+        'MOVED 
 
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", id))
-        params.Add(New SqlParameter("@versionStamp", DBNull.Value))
-        params.Add(New SqlParameter("@tierID", tier))
+        'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        'Dim id As Integer = ReqParams("id"),
+        '        tier As Integer = ReqParams("tier")
 
-        Dim CN As SqlConnection = SessionBasket.CN
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+        'Dim params As New List(Of SqlParameter)
+        'params.Add(New SqlParameter("@id", id))
+        'params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+        'params.Add(New SqlParameter("@tierID", tier))
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Return res
+        'Dim CN As SqlConnection = SessionBasket.CN
+        'Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        'Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        'Return res
     End Function
     Public Shared Function RuleSave(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
@@ -1155,63 +1086,5 @@ Public Class siteKyc
         Return res
     End Function
 
-    Public Shared Function GetPhoneNumberDetails(CountryCode As String, MobileNumber As String, ThemeUrl As String) As PhoneDetail
-        Try
-            Dim Theme As Theme = SessionBasket.CurrentTheme(ThemeUrl)
-            Dim countryR = SessionBasket.Countries.Tables(0).Select("countryCode='" & CountryCode & "'")(0)
 
-            Dim accountSid = Theme.smsAccount ' "AC82416426413e621bc89a9e09803767c5"
-            Dim authToken = Theme.smsToken ' "b4131cb1d6039780a674e7ad01de679f"
-            Dim sourcePhone = Theme.smsPhone '"+16466920040"
-            Dim destinationPhone = "+" & countryR("countryPhoneCode") & MobileNumber
-
-            TwilioClient.Init(accountSid, authToken)
-
-            Dim type As New List(Of String)
-            type.Add("carrier")
-
-            Dim phoneNumber = PhoneNumberResource.Fetch(pathPhoneNumber:=New Twilio.Types.PhoneNumber(destinationPhone),
-                                                        type:=type)
-
-            Dim output As New PhoneDetail With {
-                .CarrierName = phoneNumber.Carrier("name")?.ToLower,
-                .Type = phoneNumber.Carrier("type")?.ToLower,
-                .ErrorCode = phoneNumber.Carrier("error_code")
-                }
-
-
-            If output.ErrorCode = "60601" Then
-                output.ErrorText = "Canada Phone number could not be validated at this time. Contact us for further assistance"
-            ElseIf output.ErrorCode <> "" Then
-                output.ErrorText = "Phone number could not be validated. Try again later or contact us for further assistance"
-            End If
-            If output.Type = "voip" AndAlso output.CarrierName <> "" Then
-                output.CarrierName = "voip; " & output.CarrierName
-            ElseIf output.Type <> "mobile" Then
-                output.ErrorText = "Not a valid mobile phone number. Please put a valid number and try again"
-            End If
-            If output.CarrierName = "" Then
-                output.ErrorText = "Burner numbers are not allowed"
-            End If
-
-            Return output
-
-        Catch ex As Exception
-            If ex.ToString.Contains("was not found") Then
-                Return New PhoneDetail With {.ErrorText = "Not valid phone number"}
-            Else
-                IO.File.AppendAllText("c:\log\notificationError.txt", Now & " Error getting phone number details: Phone: " & MobileNumber & vbCrLf & ex.ToString & vbCrLf)
-                Return New PhoneDetail With {.ErrorText = ex.Message}
-            End If
-        End Try
-
-    End Function
-
-    <Serializable>
-    Public Class PhoneDetail
-        Public Property Type As String
-        Public Property CarrierName As String
-        Public Property ErrorCode As String
-        Public Property ErrorText As String
-    End Class
 End Class
