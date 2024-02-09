@@ -292,7 +292,7 @@ Public Class restUsers
                     End If
 
                     Try
-                        Dim k As kycView1 = CheckKYC(False)
+                        Dim k As kycViewFull = CheckKYC(False)
                         If k Is Nothing Then
                             output.lauc = Common.Encrypt(V.User.ID & "~" & V.ActiveCustomer.ID)
                             output.status = eLoginStatus.Success
@@ -329,7 +329,7 @@ Public Class restUsers
                 End If
 
                 Try
-                    Dim k As kycView1 = CheckKYC(False)
+                    Dim k As kycViewFull = CheckKYC(False)
                     If k Is Nothing Then
                         output.lauc = Common.Encrypt(V.User.ID & "~" & V.ActiveCustomer.ID)
                         output.status = eLoginStatus.Success
@@ -409,7 +409,7 @@ Public Class restUsers
         Dim output As New GetKycResult With {.errors = New List(Of DataItem)}
 
         Try
-            Dim k As kycView1 = CheckKYC(True)
+            Dim k As kycViewFull = CheckKYC(True)
             If k Is Nothing Then
                 output.status = eLoginStatus.Success
             Else
@@ -935,7 +935,7 @@ Public Class restUsers
     Public Shared Function SaveKycStaus(Request As HttpRequestMessage, req As SaveKycStausInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim kycV As New kycView1 With {.id = req.kycID}
+        Dim kycV As New kycViewFull With {.id = req.kycID}
         Dim fullKYC = kycV.GetKYC
         fullKYC.Save(CN)
 
@@ -964,7 +964,7 @@ Public Class restUsers
 
 
             If req.blockCompany = "1" OrElse lockCustomer = Customer.eActiveStatus.Locked Then
-                fullKYC.rejectMessage = "Application was rejected. Please contact us For further assistance"
+                fullKYC.RejectMessage = "Application was rejected. Please contact us For further assistance"
                 fullKYC.RejectRequest = ""
                 lockUser = 2
 
@@ -1005,7 +1005,7 @@ Public Class restUsers
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
-    Public Shared Function SaveKYC(Request As HttpRequestMessage, kyc As kycView1) As HttpResponseMessage
+    Public Shared Function SaveKYC(Request As HttpRequestMessage, kyc As kycViewFull) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim oldID As Integer = kyc.id
 
@@ -1030,7 +1030,7 @@ Public Class restUsers
         SessionBasket.KYC(kyc.id) = fullKYC
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(New kycView1(fullKYC, True, False)), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(New kycViewFull(fullKYC, True, False)), Encoding.UTF8, "application/json")
         Return res
     End Function
 
@@ -1402,7 +1402,7 @@ Public Class restUsers
         Dim sumSubURL As String = If(ConfigurationManager.AppSettings.Item("sumSubEnv") = 0, SumSub.SumSubClient._sumsubTestBaseUrl, SumSub.SumSubClient._sumsubProductionBaseUrl)
         Dim AllowMasterKYC = Request.GetRequestContext.Principal.IsInRole("AllowMasterKYC")
 
-        output.kyc = New kycView1(KYC, AllowMasterKYC, True)
+        output.kyc = New kycViewFull(KYC, AllowMasterKYC, True)
 
         If AllowMasterKYC AndAlso req.includeApplicant Then
             output.kyc.sumSubURL = $"{sumSubURL}/checkus/#/applicant/{KYC.ApplicantID}/basicInfo?clientId=chimpion.io"
@@ -2024,7 +2024,7 @@ Public Class restUsers
 
     Public Shared Function GetMonitorRules(request As HttpRequestMessage, req As GetMonitorRulesInput) As HttpResponseMessage
         Dim output As New GetMonitorRulesResult
-        output.Rules = SessionBasket.MonitorRules.Select.Select(Function(x) New MonitorRule(x)).ToList
+        output.rules = SessionBasket.MonitorRules.Select.Select(Function(x) New MonitorRule(x)).ToList
 
         If req.kycID > 0 Then
             Dim kyc = SessionBasket.KYC(req.kycID)
@@ -2084,7 +2084,26 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function GetKYCs(request As HttpRequestMessage, req As GetKYCsInput) As HttpResponseMessage
+        Dim output As New GetKYCsResult
 
+        Dim params As New List(Of SqlParameter)
+        If req.lastName <> "" Then params.Add(New SqlParameter("@lname", req.lastName))
+        If req.firstName <> "" Then params.Add(New SqlParameter("@fname", req.firstName))
+        If req.submitFromDate > #1/1/2000# Then params.Add(New SqlParameter("@fromDt", req.submitFromDate))
+        If req.submitToDate > #1/1/2000# Then params.Add(New SqlParameter("@toDt", req.submitToDate))
+        If req.status > 0 Then params.Add(New SqlParameter("@status", req.status))
+        If req.flag <> 0 Then params.Add(New SqlParameter("@flag", req.flag))
+
+        Dim CN As SqlConnection = SessionBasket.CN
+        Dim DT = DB.ExecuteDT(CN, "spGetKYC", params.ToArray)
+
+        output.data = DT.Select.Select(Function(x) New kycView1(x)).ToList
+
+        Dim res = request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
     '------------------------------------
 
 #Region "WebAuthn"
@@ -2316,7 +2335,7 @@ Public Class restUsers
         Return output
     End Function
 
-    Private Shared Function CheckKYC(ForceUserKYC As Boolean) As kycView1
+    Private Shared Function CheckKYC(ForceUserKYC As Boolean) As kycViewFull
         Dim V As Visitor = SessionBasket.CurrentVisitor
         Dim U As User = V.User
         Dim C As Customer = V.ActiveCustomer
@@ -2411,7 +2430,7 @@ Public Class restUsers
                 SessionBasket.KYC(KYC.ID) = KYC
             End If
 
-            Dim output As New kycView1(KYC, True, False) With {.customerName = C.Name}
+            Dim output As New kycViewFull(KYC, True, False) With {.customerName = C.Name}
 
             Select Case kycMode
                 Case eKYCMode.User

@@ -92,9 +92,9 @@ Public Class KYC
         Me.ApproveDate = Common.ConvertDate(R("ApproveDate"))
         Me.RejectMessage = Common.ConvertString(R("RejectMessage"))
         Me.RejectRequest = Common.ConvertString(R("RejectRequest"))
-        If ApproveDate > #1/1/2000# Then
+        If SubmittedOn > #1/1/2000# AndAlso ApproveDate > SubmittedOn Then
             Status = eKYCStatus.Approved
-        ElseIf RejectDate > #1/1/2000# Then
+        ElseIf SubmittedOn > #1/1/2000# AndAlso RejectDate > SubmitDate Then
             Status = eKYCStatus.Rejected
         ElseIf SubmittedOn > #1/1/2000# Then
             Status = eKYCStatus.Pending
@@ -415,6 +415,68 @@ Public Enum eKYCStatus As Integer
 End Enum
 
 Public Class kycView1
+    Public Property status As eKYCStatus
+    Public Property id As Integer
+    Public Property userID As Integer
+    Public Property customerID As Integer
+    Public Property countryCode As String
+    Public Property createDate As DateTime
+    Public Property FirstName As String
+    Public Property LastName As String
+    Public Property company As String
+    Public Property startDate As DateTime
+    Public Property Balance As Decimal
+    Public Property Total As Decimal
+    Public Property Total30 As Decimal
+    Public Property RiskScore As Integer
+    Public Property SubmittedOn As DateTime
+    Public Property ApproveDate As DateTime
+    Public Property RejectDate As DateTime
+    Public Property SubmitDate As DateTime
+    Public Sub New()
+    End Sub
+
+    Public Sub New(R As DataRow)
+        Me.id = R("id")
+        Me.userID = R("userID")
+        Me.customerID = Common.ConvertInteger(R("customerID"))
+        Me.createDate = Common.ConvertDate(R("createDate"))
+        Me.SubmittedOn = Common.ConvertDate(R("submitDate"))
+        Me.RejectDate = Common.ConvertDate(R("rejectDate"))
+        Me.ApproveDate = Common.ConvertDate(R("ApproveDate"))
+        Me.countryCode = Common.ConvertString(R("CountryCode"))
+        Me.FirstName = R("fname").ToString
+        Me.LastName = R("lname").ToString
+        Me.startDate = Common.ConvertDate(R("startDate"))
+
+        Me.RiskScore = Common.ConvertInteger(R("riskScore"))
+        Me.Balance = Common.ConvertDecimal(R("balance"))
+        Me.Total = Common.ConvertDecimal(R("total"))
+        Me.Total30 = Common.ConvertDecimal(R("total30"))
+
+        If SubmittedOn > #1/1/2000# AndAlso ApproveDate > SubmittedOn Then
+            status = eKYCStatus.Approved
+        ElseIf SubmittedOn > #1/1/2000# AndAlso RejectDate > SubmitDate Then
+            status = eKYCStatus.Rejected
+        ElseIf SubmittedOn > #1/1/2000# Then
+            status = eKYCStatus.Pending
+        Else
+            status = eKYCStatus.None
+        End If
+
+        company = R("legalname").ToString
+        If company = "" Then
+            Dim U As User = SessionBasket.CurrentVisitor.User
+            If U.SuperUser Then
+                company = R("name")
+            Else
+                company = "--"
+            End If
+        End If
+    End Sub
+End Class
+
+Public Class kycViewFull
     Public Property kycMode As String
     Public Property status As eKYCStatus
     Public Property sumSubFlow As String

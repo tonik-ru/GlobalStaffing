@@ -1301,13 +1301,19 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetKYCs(<FromBody> req As GetKYCsInput) As HttpResponseMessage
+        Return restUsers.GetKYCs(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function SaveKycStaus(<FromBody> req As SaveKycStausInput) As HttpResponseMessage
         Return restUsers.SaveKycStaus(Request, req)
     End Function
 
     <HttpPost>
     <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function saveKYC(<FromBody> req As kycView1) As HttpResponseMessage
+    Public Function saveKYC(<FromBody> req As kycViewFull) As HttpResponseMessage
         Return restUsers.SaveKYC(Request, req)
     End Function
 

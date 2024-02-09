@@ -11,97 +11,99 @@ Public Class siteKyc
     End Function
 
     Public Shared Function Search(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim U As User = SessionBasket.CurrentVisitor.User
+        'MOVED 
 
-        Dim params As New List(Of SqlParameter)
-        'If txtID.Text <> "" Then params.Add(New SqlParameter("@id", txtID.Text))
-        If ReqParams(FindKey("txtLast")) <> "" Then params.Add(New SqlParameter("@lname", ReqParams(FindKey("txtLast"))))
-        If ReqParams(FindKey("txtFirst")) <> "" Then params.Add(New SqlParameter("@fname", ReqParams(FindKey("txtFirst"))))
-        If ReqParams(FindKey("txtFrom")) <> "" Then params.Add(New SqlParameter("@fromDt", ReqParams(FindKey("txtFrom"))))
-        If ReqParams(FindKey("toDt")) <> "" Then params.Add(New SqlParameter("@toDt", ReqParams(FindKey("toDt"))))
-        If ReqParams(FindKey("cboStatus")) <> "0" Then params.Add(New SqlParameter("@status", ReqParams(FindKey("cboStatus"))))
-        If ReqParams(FindKey("cboFlagged")) <> "0" Then params.Add(New SqlParameter("@flag", ReqParams(FindKey("cboFlagged"))))
+        'Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        'Dim U As User = SessionBasket.CurrentVisitor.User
 
-        'If txtID.Text = "" AndAlso txtLast.Text = "" Then params.Add(New SqlParameter("@flag", 1))
-        Dim CN As SqlConnection = SessionBasket.CN
-        Dim DT = DB.ExecuteDT(CN, "spGetKYC", params.ToArray)
+        'Dim params As New List(Of SqlParameter)
+        ''If txtID.Text <> "" Then params.Add(New SqlParameter("@id", txtID.Text))
+        'If ReqParams(FindKey("txtLast")) <> "" Then params.Add(New SqlParameter("@lname", ReqParams(FindKey("txtLast"))))
+        'If ReqParams(FindKey("txtFirst")) <> "" Then params.Add(New SqlParameter("@fname", ReqParams(FindKey("txtFirst"))))
+        'If ReqParams(FindKey("txtFrom")) <> "" Then params.Add(New SqlParameter("@fromDt", ReqParams(FindKey("txtFrom"))))
+        'If ReqParams(FindKey("toDt")) <> "" Then params.Add(New SqlParameter("@toDt", ReqParams(FindKey("toDt"))))
+        'If ReqParams(FindKey("cboStatus")) <> "0" Then params.Add(New SqlParameter("@status", ReqParams(FindKey("cboStatus"))))
+        'If ReqParams(FindKey("cboFlagged")) <> "0" Then params.Add(New SqlParameter("@flag", ReqParams(FindKey("cboFlagged"))))
 
-        Dim html As New StringBuilder
+        ''If txtID.Text = "" AndAlso txtLast.Text = "" Then params.Add(New SqlParameter("@flag", 1))
+        'Dim CN As SqlConnection = SessionBasket.CN
+        'Dim DT = DB.ExecuteDT(CN, "spGetKYC", params.ToArray)
 
-        If DT.Rows.Count = 0 Then
-            html.Append("No Records found")
-        Else
-            html.Append(
-                "<div class='grid_regular borderRadius shadow-normal'>" &
-                "    <div class=""recSearchWrp mt-4""><span data-icon=""<svg class='icon-search-find'><use xlink:href='ui/assets/content/icons/icons.svg#icon-search-find'></use></svg>""><svg class=""icon-search-find""><use xlink:href=""ui/assets/content/icons/icons.svg#icon-search-find""></use></svg></span><input type=""text"" id=""recSearch"" class=""recSearch form-control"" onkeyup=""searchTable('kycDTrans')"" onpaste=""searchTable('kycDTrans')"" placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "pSearchApps") & " autocomplete=""off""/></div>" &
-                "    <Table id='kycDTrans' Class=""cell-valignMiddle"">" &
-                "        <thead>" &
-                "            <th Class="" d-none d-sm-table-cell"">Date</th>" &
-                "            <th Class="" text-left"">User</th>" &
-                "            <th Class="" text-left"">Company</th>" &
-                "            <th Class="" text-left d-none d-lg-table-cell"">Activity</th>" &
-                "            <th Class="" text-left"">Risk</th>" &
-                "            <th Class="" text-left d-none d-lg-table-cell"">Created</th>" &
-                "            <th Class="" text-left d-none d-lg-table-cell"">Country</th>" &
-                "            <th Class="" text-left d-none d-lg-table-cell"">Status</th>" &
-                "            <th Class=""action""></th>" &
-                "        </thead>" &
-                "        <tbody>")
+        'Dim html As New StringBuilder
 
-            For Each R As DataRow In DT.Rows
-                Dim status As String
-                If Common.ConvertDate(R("approveDate")) > Common.ConvertDate(R("submitDate")) Then
-                    status = "Approved"
-                ElseIf Common.ConvertDate(R("rejectDate")) > Common.ConvertDate(R("submitDate")) Then
-                    status = "Rejected"
-                Else
-                    status = "Pending"
-                End If
+        'If DT.Rows.Count = 0 Then
+        '    html.Append("No Records found")
+        'Else
+        '    html.Append(
+        '        "<div class='grid_regular borderRadius shadow-normal'>" &
+        '        "    <div class=""recSearchWrp mt-4""><span data-icon=""<svg class='icon-search-find'><use xlink:href='ui/assets/content/icons/icons.svg#icon-search-find'></use></svg>""><svg class=""icon-search-find""><use xlink:href=""ui/assets/content/icons/icons.svg#icon-search-find""></use></svg></span><input type=""text"" id=""recSearch"" class=""recSearch form-control"" onkeyup=""searchTable('kycDTrans')"" onpaste=""searchTable('kycDTrans')"" placeholder=" & LabelMgr.GetText(LabelMgr.eType.Label, "pSearchApps") & " autocomplete=""off""/></div>" &
+        '        "    <Table id='kycDTrans' Class=""cell-valignMiddle"">" &
+        '        "        <thead>" &
+        '        "            <th Class="" d-none d-sm-table-cell"">Date</th>" &
+        '        "            <th Class="" text-left"">User</th>" &
+        '        "            <th Class="" text-left"">Company</th>" &
+        '        "            <th Class="" text-left d-none d-lg-table-cell"">Activity</th>" &
+        '        "            <th Class="" text-left"">Risk</th>" &
+        '        "            <th Class="" text-left d-none d-lg-table-cell"">Created</th>" &
+        '        "            <th Class="" text-left d-none d-lg-table-cell"">Country</th>" &
+        '        "            <th Class="" text-left d-none d-lg-table-cell"">Status</th>" &
+        '        "            <th Class=""action""></th>" &
+        '        "        </thead>" &
+        '        "        <tbody>")
 
-                Dim company As String = R("legalname").ToString
-                If company = "" Then
-                    If U.SuperUser Then
-                        company = R("name")
-                    Else
-                        company = "--"
-                    End If
-                End If
+        '    For Each R As DataRow In DT.Rows
+        '        Dim status As String
+        '        If Common.ConvertDate(R("approveDate")) > Common.ConvertDate(R("submitDate")) Then
+        '            status = "Approved"
+        '        ElseIf Common.ConvertDate(R("rejectDate")) > Common.ConvertDate(R("submitDate")) Then
+        '            status = "Rejected"
+        '        Else
+        '            status = "Pending"
+        '        End If
 
-
-                html.Append(
-                    "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"" data-uid='" & R("userID") & "' data-kycid='" & R("id") & "' data-cid='" & R("customerID") & "'>
-                            <td class='kyci_date'>" & Common.ConvertDate(R("createDate")).ToShortDateString & "</td>
-                            <td Class=""kyci_user text-left"">" & R("fname").ToString & " " & R("lname").ToString & "</td>
-                            <td Class=""kyci_company text-left"">" & company & "</td>
-                            <td class='kyci_act text-left d-none d-lg-table-cell'>
-                                <span class='db fs100 nowrap mb-1'>Balance: " & FormatCurrency(Common.ConvertDecimal(R("balance"))) & "</span>
-                                <span class='db muted fs90 nowrap mb-1'>30-Day Activity: " & FormatCurrency(Common.ConvertDecimal(R("total30"))) & "</span>
-                                <span class='db muted fs90 nowrap'>Lifetime Activity: " & FormatCurrency(Common.ConvertDecimal(R("total"))) & "</span>
-                            </td>
-                            <td Class=""kyci_risk text-left"">" & If(R("riskScore") < 0, "n/a", R("riskScore")) & "</td>
-                            <td class='kyci_created text-left d-none d-lg-table-cell'>" & CDate(R("startDate")).ToShortDateString & "</td>
-                            <td class='kyci_country text-left d-none d-lg-table-cell'>" & R("countryCode").ToString & "</td>
-                            <td class='kyci_status text-left d-none d-lg-table-cell'>" & status & "</td>
-                            <td Class=""action wBtn noContext"">
-                                <div class='d-flex'>
-                                    <a href='javascript:void(0)' class='btn btn-xs btn-primary' onclick=""expandKYC(this," & R("ID") & "," & R("customerID") & ")"">Details</a>
-                                </div>  
-                            </td>
-                        </tr>")
-
-            Next
-
-            html.Append(
-                "        </tbody>
-                    </table>
-                    </div>")
-        End If
+        '        Dim company As String = R("legalname").ToString
+        '        If company = "" Then
+        '            If U.SuperUser Then
+        '                company = R("name")
+        '            Else
+        '                company = "--"
+        '            End If
+        '        End If
 
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(html.ToString)
-        Return res
+        '        html.Append(
+        '            "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"" data-uid='" & R("userID") & "' data-kycid='" & R("id") & "' data-cid='" & R("customerID") & "'>
+        '                    <td class='kyci_date'>" & Common.ConvertDate(R("createDate")).ToShortDateString & "</td>
+        '                    <td Class=""kyci_user text-left"">" & R("fname").ToString & " " & R("lname").ToString & "</td>
+        '                    <td Class=""kyci_company text-left"">" & company & "</td>
+        '                    <td class='kyci_act text-left d-none d-lg-table-cell'>
+        '                        <span class='db fs100 nowrap mb-1'>Balance: " & FormatCurrency(Common.ConvertDecimal(R("balance"))) & "</span>
+        '                        <span class='db muted fs90 nowrap mb-1'>30-Day Activity: " & FormatCurrency(Common.ConvertDecimal(R("total30"))) & "</span>
+        '                        <span class='db muted fs90 nowrap'>Lifetime Activity: " & FormatCurrency(Common.ConvertDecimal(R("total"))) & "</span>
+        '                    </td>
+        '                    <td Class=""kyci_risk text-left"">" & If(R("riskScore") < 0, "n/a", R("riskScore")) & "</td>
+        '                    <td class='kyci_created text-left d-none d-lg-table-cell'>" & CDate(R("startDate")).ToShortDateString & "</td>
+        '                    <td class='kyci_country text-left d-none d-lg-table-cell'>" & R("countryCode").ToString & "</td>
+        '                    <td class='kyci_status text-left d-none d-lg-table-cell'>" & status & "</td>
+        '                    <td Class=""action wBtn noContext"">
+        '                        <div class='d-flex'>
+        '                            <a href='javascript:void(0)' class='btn btn-xs btn-primary' onclick=""expandKYC(this," & R("ID") & "," & R("customerID") & ")"">Details</a>
+        '                        </div>  
+        '                    </td>
+        '                </tr>")
+
+        '    Next
+
+        '    html.Append(
+        '        "        </tbody>
+        '            </table>
+        '            </div>")
+        'End If
+
+
+        'Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        'res.Content = New StringContent(html.ToString)
+        'Return res
 
     End Function
 
