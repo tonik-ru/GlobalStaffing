@@ -66,7 +66,7 @@ namespace SCE.ViaBtc.Common.Services
             _imapClient?.Disconnect();
         }
 
-        public string GetEmailCode(DateTime receivedFrom, DateTime receivedTo, string emailsFrom, string subject, string codeRegex)
+        public string GetEmailCode(DateTime receivedFrom, DateTime receivedTo, string emailsFrom, string subject, string codeRegex, System.Threading.CancellationToken cancellationTokenSource)
         {
             var inbox = Client.SelectMailbox(inboxFolder);
             var msgCount = inbox.MessageCount;
@@ -74,6 +74,8 @@ namespace SCE.ViaBtc.Common.Services
 
             for (int i = 1; i <= msgCount; i++)
             {
+                if (cancellationTokenSource.IsCancellationRequested)
+                    return null;
                 if (i % 100 == 0)
                     _logger?.LogTrace("Processed " + i + " records (" + (int)(i * 100 / msgCount) + "%)");
 
@@ -99,7 +101,8 @@ namespace SCE.ViaBtc.Common.Services
 
                 var msgc = inbox.SearchParse($"HEADER \"MESSAGE-ID\" \"{msgID}\"");
                 //var msg = inbox.Fetch.MessageObject(msgIdx);
-
+                if (cancellationTokenSource.IsCancellationRequested)
+                    return null;
                 return FindCode(msgc.Count > 0 ? msgc[0] : null, codeRegex);
             }
 

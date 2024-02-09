@@ -1,4 +1,5 @@
-﻿using SCE.ViaBtc.Common.Interfaces;
+﻿using Newtonsoft.Json;
+using SCE.ViaBtc.Common.Interfaces;
 using SCE.ViaBtc.Common.Models;
 using System;
 using System.Collections.Generic;
@@ -78,6 +79,28 @@ namespace SCE.ViaBtc.Common.Services
             action?.Invoke();
         }
 
+        private string FormatRequestString(MethodCallExpression methodCall)
+        {
+            var arguments = new StringBuilder();
+            var methodInfo = methodCall.Method;
+            var parameterNames = methodInfo.GetParameters().Select(p => p.Name).ToArray();
+            for (int i = 0; i < parameterNames.Length; i++)
+            {
+                var argumentValue = EvaluateExpression(methodCall.Arguments[i]);
+
+                string json = JsonConvert.SerializeObject(argumentValue);
+                arguments.Append($"{parameterNames[i]}: {json}");
+            }
+            return arguments.ToString();
+        }
+
+        static object EvaluateExpression(Expression expression)
+        {
+            var lambda = Expression.Lambda(expression);
+            var compiledLambda = lambda.Compile();
+            return compiledLambda.DynamicInvoke();
+        }
+
         protected abstract void CheckResponseError(string methodName, object response, ViaBtcUser user);
 
         protected virtual TimeSpan GetMinRequestDelay { get; } = TimeSpan.FromSeconds(1);
@@ -101,7 +124,18 @@ namespace SCE.ViaBtc.Common.Services
                     }
                     var res = apiCall.Compile().Invoke().GetAwaiter().GetResult();
                     _lastRequestTime = DateTime.Now;
-                    CheckResponseError(methodName, res, user);
+                    try
+                    {
+                        CheckResponseError(methodName, res, user);
+                    }
+                    catch (Exception ex)
+                    {
+                        var reStr = $"Api call [{methodName}] failed, the call details - request: {FormatRequestString(body)}; response: {JsonConvert.SerializeObject(res)}";
+                        var editedEx = new ServiceException(ex.Message, new Exception(reStr));
+                        _logger?.LogTrace(reStr);
+                        throw editedEx;
+                    }
+
                     return res;
                 }
             }
@@ -173,11 +207,18 @@ namespace SCE.ViaBtc.Common.Services
                     // waiting for email
                     Thread.Sleep(10 * 1000);
                     _logger?.LogTrace($"{logPrefix} Geting Email Code attempt #{attempt++}");
-                    emailCode = emailService.GetEmailCode(receievedFrom,
+                    var cancellationTokenSource = new CancellationTokenSource();
+                    var task = Task.Run(() => {
+                        return emailService.GetEmailCode(receievedFrom,
                                                           DateTime.Today.AddDays(1),
                                                           CheckEmailsFrom(user),
                                                           subject,
-                                                          regex);
+                                                          regex, cancellationTokenSource.Token);
+                    });
+                    if (!Task.WaitAll(new[] { task }, 60 * 1000, cancellationTokenSource.Token))
+                        cancellationTokenSource.Cancel();
+                    else
+                        emailCode = task.Result;
                 }
                 catch (Exception ex)
                 {
@@ -317,7 +358,7 @@ namespace SCE.ViaBtc.Common.Services
         protected abstract int CurrentPoolInt(ViaBtcUser user);
 
         protected NFTHarvestData FindHarvestForCurrentPool(List<NFTHarvestData> harvestList, ViaBtcUser user)
-        { 
+        {
             return harvestList?.FirstOrDefault(x => x.type == CurrentPoolInt(user));
         }
 
@@ -351,7 +392,7 @@ namespace SCE.ViaBtc.Common.Services
         {
             if (string.IsNullOrWhiteSpace(currentCoinCode))
             {
-                currentCoinCode = harvestList.FirstOrDefault(x=>!string.IsNullOrWhiteSpace(x.coinCode))?.coinCode;
+                currentCoinCode = harvestList.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x.coinCode))?.coinCode;
             }
             foreach (var item in harvestList)
             {

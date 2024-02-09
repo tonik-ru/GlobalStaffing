@@ -326,6 +326,13 @@ namespace SCE.ViaBtc.Common.Services
             return newAcc;
         }
 
+        private decimal FixSpecificMinAmount(decimal curMinValue, AccountWithdrawalSettingsItem currentAddresses)
+        {
+            if (currentAddresses.miniPaymentSystem.HasValue && curMinValue < currentAddresses.miniPaymentSystem)
+                return (decimal)currentAddresses.miniPaymentSystem;
+            return curMinValue;
+        }
+
         public void SetAllWithdrawAddresses(ViaBtcUser user, SubAccountRequest request, AntpoolClient antpool)
         {
             var logPrefix = $"[{_serviceName}][{nameof(SetAllWithdrawAddresses)}]";
@@ -349,6 +356,12 @@ namespace SCE.ViaBtc.Common.Services
                 var curCoinAddress = currentAddresses == null ?
                     GetCoinWithdrawalSettings(user, coin, antpool, request.SubAccountName, out currentAddresses) :
                     currentAddresses.FirstOrDefault(x => x.coinType.ToUpper() == coin);
+                if (curCoinAddress == null)
+                {
+                    _logger?.LogTrace($"{logPrefix} Unsupported coin could not be setted. Coin: {coin}");
+                    continue;
+                }
+                minPaymentAmount = FixSpecificMinAmount(minPaymentAmount, curCoinAddress);
                 bool alreadySetup = false;
                 bool alreadyAddress = false;
                 bool alreadyMinPayments = false;
