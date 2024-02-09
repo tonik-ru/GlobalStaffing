@@ -8,7 +8,6 @@ Public Class NFTDataItem
         Me.assets = accNft.assets
         Me.assetsCount = accNft.assetsCount
         Me.attachments = accNft.attachments
-        Me.coinCode = accNft.coinCode
         Me.HashrateDividePower = accNft.HashrateDividePower
         Me.HashratePresentation = accNft.HashratePresentation
         Me.id = accNft.id
@@ -24,7 +23,6 @@ Public Class NFTDataItem
     Public Property assets As List(Of AccountNFTAsset)
     Public Property assetsCount As Integer
     Public Property attachments As List(Of AccountNFTAttachment)
-    Public Property coinCode As String
     Public Property HashrateDividePower As Integer
     Public Property HashratePresentation As String
     Public Property id As Integer
