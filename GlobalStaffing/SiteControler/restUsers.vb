@@ -1404,7 +1404,7 @@ Public Class restUsers
 
         output.kyc = New kycView1(KYC, AllowMasterKYC, True)
 
-        If AllowMasterKYC Then
+        If AllowMasterKYC AndAlso req.includeApplicant Then
             output.kyc.sumSubURL = $"{sumSubURL}/checkus/#/applicant/{KYC.ApplicantID}/basicInfo?clientId=chimpion.io"
 
             Dim appToken = ConfigurationManager.AppSettings.Item("sumSubToken")
@@ -2039,6 +2039,53 @@ Public Class restUsers
         Return res
     End Function
 
+    Public Shared Function GetMonitorAlerts(request As HttpRequestMessage, req As GetMonitorAlertsInput) As HttpResponseMessage
+        Dim output As New GetMonitorAlertsResult
+        output.Alerts = SessionBasket.MonitorAlerts(req.customerId).Tables("Rule").Select("", "sort").Select(Function(x)
+                                                                                                                 Dim out = New MonitorAlert(x)
+                                                                                                                 out.transactions = x.GetChildRows("Transactions").Select(Function(y) New MonitorAlertTransaction(y))
+                                                                                                                 Return out
+                                                                                                             End Function).ToList
+
+        Dim res = request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function GetKYCRejectReasons(request As HttpRequestMessage) As HttpResponseMessage
+        Dim output As New GetKYCRejectReasonsResult
+        output.reasons = SessionBasket.KYCRejectReasons.Select.Select(Function(x) New DataItem() With {.ID = x("id"), .Value = x("name").ToString, .Value2 = Common.ConvertBoolean(x("lockAccount"))})
+
+        Dim res = request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveKYCRule(request As HttpRequestMessage, req As SaveKYCRuleInput) As HttpResponseMessage
+        For Each ruleID In req.ruleIDs
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@customerId", req.customerId))
+            params.Add(New SqlParameter("@ruleId", ruleID))
+
+            If req.whiteListed Then
+                params.Add(New SqlParameter("@whitelistBy", SessionBasket.CurrentVisitor.User.ID))
+            ElseIf req.reviewed Then
+                params.Add(New SqlParameter("@reviewBy", SessionBasket.CurrentVisitor.User.ID))
+            Else
+                params.Add(New SqlParameter("@whitelistBy", -1))
+            End If
+
+            Dim CN As SqlConnection = SessionBasket.CN
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomerMonitorRule", params.ToArray)
+        Next
+        SessionBasket.MonitorAlerts(req.customerId) = Nothing
+
+        Dim res = request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+
+    '------------------------------------
 
 #Region "WebAuthn"
 

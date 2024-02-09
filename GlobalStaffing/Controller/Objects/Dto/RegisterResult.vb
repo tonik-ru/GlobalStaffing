@@ -10,5 +10,5 @@
     Public Property lastName As String
     Public Property emailAddress As String
     Public Property questions As Dictionary(Of Integer, List(Of LookupItem))
-    Public Property phoneDetails As siteKyc.PhoneDetail
+    Public Property phoneDetails As restCommon.PhoneDetail
 End Class

@@ -1289,9 +1289,22 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetMonitorAlerts(<FromBody> req As GetMonitorAlertsInput) As HttpResponseMessage
+        Return restUsers.GetMonitorAlerts(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetKYCRejectReasons() As HttpResponseMessage
+        Return restUsers.GetKYCRejectReasons(Request)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function SaveKycStaus(<FromBody> req As SaveKycStausInput) As HttpResponseMessage
         Return restUsers.SaveKycStaus(Request, req)
     End Function
+
     <HttpPost>
     <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function saveKYC(<FromBody> req As kycView1) As HttpResponseMessage
@@ -1303,6 +1316,14 @@ Public Class SiteController
     Public Function saveKYCdoc() As HttpResponseMessage
         Return restUsers.SaveKYCdoc(Request)
     End Function
+
+    <HttpPost>
+    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function SaveKYCRule(<FromBody> req As SaveKYCRuleInput) As HttpResponseMessage
+        Return restUsers.SaveKYCRule(Request, req)
+    End Function
+
+
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
@@ -1725,11 +1746,11 @@ Public Class SiteController
         Return siteKyc.VerifyValidate(Request)
     End Function
 
-    <HttpPost>
-    <Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function kycCountryStates() As HttpResponseMessage
-        Return siteKyc.CountryStates(Request)
-    End Function
+    '<HttpPost>
+    '<Controller.Auth.UserAuthAttribute> <Controller.Auth.bbaAuthorizeAttrubute>
+    'Public Function kycCountryStates() As HttpResponseMessage
+    '    Return siteKyc.CountryStates(Request)
+    'End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

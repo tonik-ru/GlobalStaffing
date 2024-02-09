@@ -4,7 +4,7 @@ Public Class RegisterInputForBasket
     Public Property registerKey As String
     Public Property tempID As String
     Public Property inviteData As String
-    Public Property phoneDetails As siteKyc.PhoneDetail
+    Public Property phoneDetails As restCommon.PhoneDetail
 
     Public Property captcha As String
 
@@ -32,7 +32,7 @@ Public Class RegisterInput
     Public Property registerKey As String
     Public Property tempID As String
     Public Property inviteData As String
-    Public Property phoneDetails As siteKyc.PhoneDetail
+    Public Property phoneDetails As restCommon.PhoneDetail
 
     Public Property captcha As String
 
