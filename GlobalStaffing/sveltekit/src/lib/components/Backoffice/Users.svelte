@@ -2,10 +2,12 @@
 	import { Dropdown, Input, Button, Daterange, ToggleSwitch, Label, Grid, SvgIcon, Context, Modal, Tabs, ModalHandler } from '$lib/services/elements';
 	import { onMount } from 'svelte';
 	import { FormatString } from '$lib/services/utilities/format';
+	import { BackofficeInterface, Backoffice, UsersResult, UserDetails, SelectedUser, VerifyIdentityUI } from './services';
+	import { protectGenericClickableElements } from '$lib/services/utilities/general';
 	import UserDetailsView from '$lib/components/Backoffice/components/UserDetailsView.svelte';
 	import UserAccountsView from '$lib/components/Backoffice/components/UserAccountsView.svelte';
 	import ActivityLogView from '$lib/components/Backoffice/components/ActivityLogView.svelte';
-	import { BackofficeInterface, Backoffice, UsersResult, UserDetails, SelectedUser, VerifyIdentityUI } from './services';
+	import UserKycView from '$lib/components/Backoffice/components/UserKYCView.svelte';
 
 	let core = new Backoffice();
 	let activeComponent: any;
@@ -58,9 +60,11 @@
 						class="g-r c-p"
 						class:bg-danger-light={user['blockLevel'] && user['blockLevel'] > 0}
 						on:keyup
-						on:click={() => {
-							$SelectedUser = user;
-							core.userDetails(user);
+						on:click={(node) => {
+							if (protectGenericClickableElements(node)) {
+								$SelectedUser = user;
+								core.userDetails({ user: user });
+							}
 						}}
 					>
 						<div class="g-c">
@@ -109,7 +113,7 @@
 								size="sm"
 								onClick={() => {
 									$SelectedUser = user;
-									core.userDetails(user);
+									core.userDetails({ user: user });
 								}}
 							/>
 							<!-- <Context
@@ -155,16 +159,19 @@
 		<Tabs
 			tabs={[
 				{ name: 'Details', title: 'Details' },
+				{ name: 'KYC', title: 'KYC' },
 				{ name: 'Accounts', title: 'Accounts', disabled: !$UserDetails.verified },
 				{ name: 'Activity', title: 'Activity Log', disabled: !$UserDetails.verified }
 			]}
 			bind:activeComponent
 		/>
-		{#if activeComponent == 'Details'}
+		{#if activeComponent === 'Details'}
 			<UserDetailsView bind:UserDetailsStore={$UserDetails} bind:user={$SelectedUser} />
-		{:else if activeComponent == 'Accounts'}
+		{:else if activeComponent === 'KYC'}
+			<UserKycView bind:UserDetailsStore={$UserDetails} bind:user={$SelectedUser} />
+		{:else if activeComponent === 'Accounts'}
 			<UserAccountsView bind:UserDetailsStore={$UserDetails} />
-		{:else if activeComponent == 'Activity'}
+		{:else if activeComponent === 'Activity'}
 			<ActivityLogView bind:UserDetailsStore={$UserDetails} bind:user={$SelectedUser} />
 		{/if}
 	</Modal>
@@ -192,7 +199,7 @@
 			className="mt-3 btn-w1"
 			onClick={() => {
 				$VerifyIdentityUI.open = false;
-				core.userDetails($VerifyIdentityUI.user, true);
+				core.userDetails({ user: $VerifyIdentityUI.user, skipVerify: true });
 			}}
 		/>
 		<br />

@@ -271,7 +271,7 @@
 				{#if $PaymentsInterface.transactionInput.gurantee}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Guarantee Rate:</td>
-						<td class="text-start text-md-end">
+						<td class="text-start text-md-start ps-3">
 							<SvgIcon size={18} icon="check-circle-green" />
 						</td>
 					</tr>
@@ -281,7 +281,7 @@
 						<td class="wiz_t_etbl_lbl t-6 fs90" style="vertical-align:middle">
 							<SvgIcon size={14} icon="app/pay-bill" />BB Transfer: <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." />
 						</td>
-						<td class="text-start text-md-end">
+						<td class="text-start text-md-start ps-3">
 							<SvgIcon size={18} icon="check-circle-green" />
 						</td>
 					</tr>

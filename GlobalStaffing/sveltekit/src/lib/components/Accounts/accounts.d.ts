@@ -1,4 +1,4 @@
-import type { eNetworkProvider } from '$lib/services/misc/types';
+import type { eNetworkProvider, eActiveStatus } from '$lib/services/misc/types';
 
 ////////// ENUMS
 enum eExchangeTypes {
@@ -20,13 +20,6 @@ enum eAccountType {
 	Exchange = 5,
 	DebitCard = 6,
 	InternalUse = 7
-}
-
-enum eActiveStatus {
-	None = 0,
-	Active = 1,
-	Locked = 2,
-	ViewOnly = 3
 }
 
 enum eAnnouncementType {

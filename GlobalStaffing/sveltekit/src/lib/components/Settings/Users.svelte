@@ -10,8 +10,8 @@
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import AuthCheckModal from '../modals/AuthCheck.svelte';
 
-	let userSettings = new UserSettings(),
-		usersWithoutLogged = null;
+	let userSettings = new UserSettings();
+	let usersWithoutLogged: any = null;
 
 	onMount(async () => {
 		await userSettings.getUsers();

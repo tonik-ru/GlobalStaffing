@@ -102,7 +102,6 @@
 		} else if (state == 'register') {
 			if (getParam('invite')) {
 				let inviteKey = getParam('invite') || '';
-				// goto('/login', { invite: inviteKey });
 				goto(`/login?`);
 			} else {
 				goto('/login');
@@ -132,8 +131,6 @@
 	}
 </script>
 
-<!-- ##################### -->
-<!-- {JSON.stringify($LoginInterface)} -->
 {#if isMounted}
 	<main
 		class="d-flex ns {pageAlignment} ai-c z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface.screens.register

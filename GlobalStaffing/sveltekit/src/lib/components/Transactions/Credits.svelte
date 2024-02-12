@@ -19,6 +19,8 @@
 
 	const core = new Transactions();
 
+	let vl;
+
 	let advanced = $device.desktop ? true : false;
 	const _eAccountType = eAccountType;
 	const getETransactionType = (item: any) => {
@@ -31,15 +33,9 @@
 		transactionDetailsInit(transaction);
 	};
 
-	// const handleExpand = (index) => {
-	// 	console.log(index);
-	// 	if (expandedItems.includes(index)) {
-	// 		expandedItems = expandedItems.filter((i) => i !== index);
-	// 	} else {
-	// 		expandedItems.push(index);
-	// 	}
-	// };
-	// $: expandedItems = [] as number[];
+	const handleVLItemClick = (index) => {
+		vl?.onClick(index);
+	};
 </script>
 
 <div class="maxW70 mmaxW100">
@@ -190,13 +186,15 @@
 			{/if}
 		</div>
 
-		<VirtualList items={$TransactionsInterface.debitTransactions} height={0} itemSize={50} expandItemSize={300} onClick={() => console.log(1)}>
-			<div slot="item" let:index let:style {style} let:item>
+		<!-- <VirtualList items={$TransactionsInterface.debitTransactions} height={0} itemSize={50} expandItemSize={300} bind:this={vl}>
+			<div slot="item" let:index let:style {style} let:item on:click={() => handleVLItemClick(index)}>
 				{item.name}
 				Letter: {index}, Row: #{index}
 			</div>
-			<div slot="expandItem">asdasdsa</div>
-		</VirtualList>
+			<div slot="expandItem" let:item let:index let:style style="overflow:hidden; {style}}">
+				<div style="display:block; width:100%; height:1000px; background:blue;">expanded</div>
+			</div>
+		</VirtualList> -->
 
 		<!-- <TicketsGrid>
 			{#each $TransactionsInterface.debitTransactions as item}

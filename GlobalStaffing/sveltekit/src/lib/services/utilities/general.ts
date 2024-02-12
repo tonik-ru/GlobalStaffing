@@ -18,6 +18,24 @@ export const Selectors = {
 	bbProgress: '.bbProgress'
 };
 
+export const genericClickableElements = {
+	bbInput: 'bbInput',
+	bbTextArea: 'bbTextArea',
+	bbToggle: 'bbToggle',
+	bbTicket: 'bbTicket',
+	bbButton: 'btn'
+};
+
+export const protectGenericClickableElements = (node: Event) => {
+	if (!node) return true;
+	let t: HTMLElement = node.target as HTMLElement;
+	if (!t) return true;
+	for (let i in genericClickableElements) {
+		if (t.classList.contains(genericClickableElements[i]) || t.closest(`.${genericClickableElements[i]}`)) return false;
+	}
+	return true;
+};
+
 const WINDOW: Window = globalThis.window;
 const DOCUMENT: any = globalThis.document;
 

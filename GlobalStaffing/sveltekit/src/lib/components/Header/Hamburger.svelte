@@ -257,7 +257,10 @@
 					{#if $permissions.newCustomer}
 						<Card delay={290} icon="mc-newcustomer" onKeyup={handleKeyUp6('newcustomer')} onClick={() => handleGoTo('/backoffice/newcustomer')} menuTitle="New Customer" />
 					{/if}
-					{#if $permissions.exchanges}
+					{#if $permissions.compliance}
+						<Card delay={320} icon="mc-proxies" onKeyup={handleKeyUp6('kyc')} onClick={() => handleGoTo('/backoffice/users')} menuTitle="Compliance" />
+					{/if}
+					<!-- {#if $permissions.exchanges}
 						<Card delay={300} icon="mc-exchanges" onKeyup={handleKeyUp6('exchanges')} onClick={() => handleGoTo('/v0/exchanges')} menuTitle="Exchanges" />
 					{/if}
 					{#if $permissions.reserves}
@@ -277,7 +280,7 @@
 					{/if}
 					{#if $permissions.adhoc}
 						<Card delay={330} icon="mc-proxies" onKeyup={handleKeyUp6('ReportAdhoc')} onClick={() => handleGoTo('/v0/ReportAdhoc')} menuTitle="Adhoc Reports" />
-					{/if}
+					{/if} -->
 				</div>
 			{/if}
 		</div>

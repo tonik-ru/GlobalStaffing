@@ -36,7 +36,7 @@ class GetUsersResult {
 class VIUI {
 	open = false;
 	method: number | number[] = 1;
-	user: iUserViewBackoffice | undefined = undefined;
+	user: iUserViewBackoffice = {} as iUserViewBackoffice;
 	code: number | undefined;
 }
 
@@ -96,6 +96,12 @@ export const TierChangeInterface = writable(new TierChange());
 
 export const BackofficeSuperUser = writable(new SuperUser());
 
+type userDetailsInput = {
+	user: iUserViewBackoffice;
+	skipVerify?: boolean;
+	includeApplicant?: boolean;
+};
+
 export class Backoffice {
 	getUsers = async () => {
 		const _BackofficeInterface = get(BackofficeInterface);
@@ -115,18 +121,20 @@ export class Backoffice {
 		return _getUsersResult;
 	};
 
-	userDetails = async (user: iUserViewBackoffice | undefined, skipVerify = false) => {
+	//{user: iUserViewBackoffice | undefined, skipVerify = false}
+	userDetails = async (config: userDetailsInput = { user: {} as iUserViewBackoffice, skipVerify: false, includeApplicant: false }) => {
 		let isVerified = false;
 		const _VerifiedIdentities: number[] = get(VerifiedIdentities);
 		const _permissions = get(permissions);
-		if (_permissions.compliance || (user && _VerifiedIdentities?.includes(user.id))) {
+		if (_permissions.compliance || (config.user && _VerifiedIdentities?.includes(config.user.id))) {
 			isVerified = true; // KYC-compliance permission can skip identity verification
 		}
 
-		if (user && (isVerified || skipVerify)) {
-			const response = await fetch.POSTJSON('backofficeGetUserDetails', { userID: user.id, kycID: user.kycID });
+		if (config.user && (isVerified || config.skipVerify)) {
+			const response = await fetch.POSTJSON('backofficeGetUserDetails', { userID: config.user.id, kycID: config.user.kycID, includeApplicant: config.includeApplicant });
 			if (response.ok) {
 				const res: iBackofficeGetUserDetailsResult = await response.json();
+				debugger;
 				const _userDetails = new cUserDetails();
 				_userDetails.open = true;
 				_userDetails.data = res;
@@ -148,11 +156,11 @@ export class Backoffice {
 				storeUpdate(UserDetails, _userDetails);
 			}
 		} else {
-			this.verifyIdentity(user);
+			this.verifyIdentity(config.user);
 		}
 	};
 
-	verifyIdentity = async (user: iUserViewBackoffice | undefined, method?: number | number[], code?: number) => {
+	verifyIdentity = async (user: iUserViewBackoffice, method?: number | number[], code?: number) => {
 		if (user && ((typeof method === 'object' ? method.length > 0 : method) || code)) {
 			const isMethodOne = typeof method === 'object' ? method.includes(1) : method === 1;
 			const isMethodTwo = typeof method === 'object' ? method.includes(2) : method === 2;
@@ -171,7 +179,7 @@ export class Backoffice {
 					const _VerifiedIdentities: number[] = get(VerifiedIdentities);
 					_VerifiedIdentities.push(user.id);
 					await storeUpdate(VerifiedIdentities, _VerifiedIdentities);
-					await this.userDetails(user);
+					await this.userDetails({ user: user });
 				} else {
 					storeUpdate(VerifyIdentityUI, { open: true, user: user, method: method });
 				}

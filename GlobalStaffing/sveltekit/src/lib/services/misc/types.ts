@@ -182,17 +182,17 @@ export enum eAccountType {
 	InternalUse = 7
 }
 
+export enum eAnnouncementType {
+	None = 0,
+	Info = 1,
+	System = 2
+}
+
 export enum eActiveStatus {
 	None = 0,
 	Active = 1,
 	Locked = 2,
 	ViewOnly = 3
-}
-
-export enum eAnnouncementType {
-	None = 0,
-	Info = 1,
-	System = 2
 }
 
 export enum eChangeReason {
