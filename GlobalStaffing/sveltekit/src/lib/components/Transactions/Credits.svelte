@@ -186,15 +186,15 @@
 			{/if}
 		</div>
 
-		<!-- <VirtualList items={$TransactionsInterface.debitTransactions} height={0} itemSize={50} expandItemSize={300} bind:this={vl}>
+		<VirtualList items={$TransactionsInterface.debitTransactions} height={0} itemSize={50} expandItemSize={300} bind:this={vl}>
 			<div slot="item" let:index let:style {style} let:item on:click={() => handleVLItemClick(index)}>
 				{item.name}
 				Letter: {index}, Row: #{index}
 			</div>
-			<div slot="expandItem" let:item let:index let:style style="overflow:hidden; {style}}">
+			<div slot="expandItem" let:item let:index let:style {style}>
 				<div style="display:block; width:100%; height:1000px; background:blue;">expanded</div>
 			</div>
-		</VirtualList> -->
+		</VirtualList>
 
 		<!-- <TicketsGrid>
 			{#each $TransactionsInterface.debitTransactions as item}
