@@ -683,6 +683,7 @@
 				acResults = results.map((i) => autoComplete[i]);
 				// if (acResults.length == 1 && value === acResults[0][acTextKey]) {
 				acMatchedItem = acResults.find((i) => i[acTextKey] === value);
+				console.log(acMatchedItem);
 				if (acResults.length && acMatchedItem) {
 					acItemMatch = true;
 					acItemNoMatch = false;
@@ -712,6 +713,7 @@
 					acOpen = false;
 				}
 			} else {
+				acMatchedItem = undefined;
 				acItemMatch = false;
 				acItemNoMatch = undefined;
 				if (open) {
