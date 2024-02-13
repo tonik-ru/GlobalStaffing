@@ -95,6 +95,10 @@ Public Class ReserveHandler
         For Each w In ruleWallets
             For Each rcr In r.ConsolidationRules
                 If pendingFromWallets.Contains(w.address) Then Continue For
+
+                'do not consolidate if we have some pending txs from this wallet
+                If w.PendingBalance > 0 Then Continue For
+
                 If Not ConsolidationRuleMeetsConditions(p, r, consolidationWallet, w, rcr, gasFeePercent, collectedAmount, bbRest, poolBalanceCoin) Then Continue For
 
                 collectedAmount += w.Balance
@@ -420,6 +424,10 @@ Public Class ReserveHandler
 
                 Dim amountCoin = Await GetAmountToConvertToMasterWallet(p, r, w, rcr, gasFeePercent, collectedAmount, bbRest, realPoolBalance, immediateTasks, poolWallets)
                 If amountCoin <= 0 Then Continue For
+                'do not send -100 if we have some pending txs from this wallet
+                If amountCoin = w.Balance AndAlso w.PendingBalance > 0 Then
+                    Continue For
+                End If
 
                 collectedAmount += amountCoin
                 transferReq.Add(New WalletTransferRequest With
