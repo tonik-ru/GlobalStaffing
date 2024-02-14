@@ -230,7 +230,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ArchiveAppHandler), 40)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 346)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 344)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 380)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
@@ -257,7 +257,7 @@ Public Class Form1
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 322).ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler)).ConfigureAwait(False)
-        'Await ConsistencyCheckingHandler.CheckTransaction(75, 139483).ConfigureAwait(False)
+        'Await ConsistencyCheckingHandler.CheckTransaction(383, 147065).ConfigureAwait(False)
         'Await ConsistencyCheckingHandler.CheckCustomer(27).ConfigureAwait(False)
         'Await DebugConsistency().ConfigureAwait(False)
         'Await CheckFees().ConfigureAwait(False)
@@ -270,7 +270,61 @@ Public Class Form1
         'Await CloseCustomers().ConfigureAwait(False)
         'Await MoveCustomersFromBBToPureBlockchain().ConfigureAwait(False)
         'Await MoveCustomersToReservePool().ConfigureAwait(False)
+        Await CreateOKXWallets().ConfigureAwait(False)
     End Sub
+
+    Private Async Function CreateOKXWallets() As Task
+        Dim DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(HandlerBase.CN, "select * from etherToken where network<>'BB'", {}).ConfigureAwait(False)
+        Dim Coins = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
+        Dim Wallets = New Dictionary(Of String, NewWallet)
+        Dim poolID = ReservePoolMgr.GetOKXPoolID()
+        Dim p = Await ReservePoolMgr.LoadReservePoolByIdAsync(poolID).ConfigureAwait(False)
+        p.Wallets.Select(Function(x) New KeyValuePair(Of String, String)())
+        For Each R As DataRow In DT.Select()
+            Dim coinCode = GlobalStaffing.Common.ConvertString(R("coinCode"))
+            Dim network = GlobalStaffing.Common.ConvertString(R("network"))
+            If p.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = coinCode.ToLower AndAlso x.network.ToLower = network.ToLower AndAlso x.Preferred > 0) Is Nothing Then
+                Dim w = p.Wallets.FirstOrDefault(Function(x) x.network.ToLower = network.ToLower)
+                If w Is Nothing Then
+                    If Not Wallets.ContainsKey(network) Then
+                        Dim coin = Coins.FindCoin(coinCode, GlobalStaffing.Common.ConvertString(R("network")))
+                        If coin Is Nothing Then Continue For
+                        Try
+                            Wallets(network) = Await GlobalStaffingCrypto.Crypto.CreateWallet(coin).ConfigureAwait(False)
+                        Catch ex As Exception
+                            If ex.Message.IndexOf("Not supported") >= 0 Then Continue For
+                            Throw
+                        End Try
+                        Dim key = Await GlobalStaffing.Common.SaveVaultStringAsync(Wallets(network).privateKey).ConfigureAwait(False)
+                        Wallets(network).privateKey = key.EncodedKey
+                    End If
+                    w = New ReserveWallet()
+                    w.address = Wallets(network).address
+                    w.privateKeyID = Wallets(network).privateKey
+                End If
+                Dim pl As New List(Of SqlParameter)
+                pl.AddRange({
+                    New SqlParameter("@id", -1),
+                    New SqlParameter("@reserveID", poolID),
+                    New SqlParameter("@address", w.address),
+                    New SqlParameter("@privateKeyID", w.privateKeyID),
+                    New SqlParameter("@coinCode", coinCode),
+                    New SqlParameter("@network", network),
+                    New SqlParameter("@preferred", 1)
+                    })
+                Dim DTRW = Await GlobalStaffing.DB.ExecuteDTAsync(HandlerBase.CN, "spSaveCustomerReserveWallet", pl.ToArray()).ConfigureAwait(False)
+                p.Wallets.Add(New ReserveWallet() With {
+                    .address = w.address,
+                    .coinCode = coinCode,
+                    .ID = CInt(DTRW(0)("id")),
+                    .network = network,
+                    .Preferred = 1,
+                    .privateKeyID = w.privateKeyID,
+                    .reserveID = poolID})
+            End If
+
+        Next
+    End Function
 
     Private Async Function MoveCustomersToReservePool() As Task
         Dim customersToMove = {45, 49, 60, 67, 73, 74, 85, 177, 205, 206, 217, 227, 242, 264, 269, 349}.ToList()
