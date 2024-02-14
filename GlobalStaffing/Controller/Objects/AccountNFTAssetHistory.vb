@@ -6,14 +6,8 @@
     Public Property createBy As String
     Public Property notes As String
 
-    Public Property poNumber As String
-    Public Property salesNumber As String
-    Public Property fromAddress As String
-    Public Property toAddress As String
-    Public Property trackingNumber As String
-    Public Property cost As Decimal
-    Public Property shippingCost As Decimal
-    Public Property taxCost As Decimal
+    Public Property oldValue As String
+    Public Property newValue As String
     Public Property images As List(Of AccountNFTAttachment)
 
     Public Property status As eStatus
@@ -28,14 +22,8 @@
         createBy = R("createBy").ToString
         notes = R("notes").ToString
         reason = Common.ConvertInteger(R("changeReason"))
-        poNumber = R("poNumber").ToString
-        salesNumber = R("salesNumber").ToString
-        fromAddress = R("fromAddress").ToString
-        toAddress = R("toAddress").ToString
-        trackingNumber = R("trackingNumber").ToString
-        cost = Common.ConvertDecimal(R("cost"))
-        shippingCost = Common.ConvertDecimal(R("shippingCost"))
-        taxCost = Common.ConvertDecimal(R("taxCost"))
+        oldValue = R("oldValue").ToString
+        newValue = R("newValue").ToString
 
         images = R.GetChildRows("attachmentH").Select(Function(x) New AccountNFTAttachment(x)).ToList
 
@@ -51,7 +39,7 @@
         CustomNote = 6
         ChangeOwnership = 7
         PhysicalMove = 8
-
+        SerialNumberChange = 9
     End Enum
     Public Enum eChangeReason
         Invalid = 0

@@ -40,8 +40,8 @@ namespace SCE.ViaBtc.Service
             // 
             // serviceInstaller1
             // 
-            this.serviceInstaller1.DisplayName = "SCE ViaBtc Service";
-            this.serviceInstaller1.ServiceName = "SCE.ViaBtc.Service";
+            this.serviceInstaller1.DisplayName = "BBA ViaBtc Service";
+            this.serviceInstaller1.ServiceName = "BBA.ViaBtc.Service";
             // 
             // ProjectInstaller
             // 

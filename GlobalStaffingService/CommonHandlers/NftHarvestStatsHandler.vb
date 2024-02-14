@@ -118,7 +118,9 @@ Public Class NftHarvestStatsHandler
                 End If
             Next
 
-            ProcessAlerts(alerts)
+            If alerts.Count > 0 Then
+                ProcessAlerts(alerts)
+            End If
 
             Try
                 Await CollectBlockchainStats().ConfigureAwait(False)
@@ -278,7 +280,9 @@ Public Class NftHarvestStatsHandler
 
                 Catch ex As Net.WebException
                     Dim sr As New IO.StreamReader(ex.Response.GetResponseStream())
-                    Throw New Exception(sr.ReadToEnd)
+                    Logger.Log("NftHarvestStatsHandler.ProcessViaBTCBalance", sr.ReadToEnd)
+                Catch ex As Exception
+                    Logger.Log("NftHarvestStatsHandler.ProcessViaBTCBalance", ex)
                 End Try
             End Using
         End If
