@@ -25,6 +25,7 @@ Public Class ReservePoolMgr
     Const wyrePoolId As Integer = 2
     Const DeFiPoolId As Integer = 3
     Const CustomerClosingPoolId As Integer = 4
+    Const OKXPoolID As Integer = 7
 
     Private Shared tokenService As EtherTokenService = ServiceFactory.GetEtherTokenService()
     Private Shared _log As ILogger
@@ -1035,6 +1036,9 @@ Public Class ReservePoolMgr
 
     Public Shared Function GetDeFiPoolId() As Integer
         Return DeFiPoolId
+    End Function
+    Public Shared Function GetOKXPoolID() As Integer
+        Return OKXPoolId
     End Function
     Public Shared Function GetCustomerClosingPoolId() As Integer
         Return CustomerClosingPoolId
