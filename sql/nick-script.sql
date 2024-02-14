@@ -13,6 +13,12 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('spreadbook') and name='reserveID')
 	alter table spreadbook add reserveID int null
 go
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transactionDetails') and name='allowDecrease')
+	ALTER TABLE transactionDetails ADD allowDecrease bit null
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('config') and name= 'systemExchangeID')
+	alter table config ADD systemExchangeID int null
+GO
 if not exists (select * from transactionType where id=13)
 	insert transactionType(id,name) select 13,'Account Closing'
 go
@@ -11798,7 +11804,8 @@ ALTER proc [dbo].[spSaveTransactionDetail]
 @lastError nvarchar(max) = NULL,
 @network NVARCHAR(10) = NULL,
 @blockNumber BIGINT = NULL,
-@updateOnly BIT = 0
+@updateOnly BIT = 0,
+@allowDecrease BIT = 0
 as
 
 BEGIN
@@ -11815,7 +11822,7 @@ begin
 	if @rawTx is NULL AND NOT @updateOnly = 1
 		THROW 50000,'RawTx must exis',1
 
-	insert into transactionDetails (dt,transactionID,intermediateID,reserveID,investID,txID,rawTx,fromWallet,toWallet,fromCoinCode,fromAmount,gasLimit,gasPrice,gasused,gasFiat,nonce,isGas,groupID,pkID,skID,lastError,network,blockNumber)
+	insert into transactionDetails (dt,transactionID,intermediateID,reserveID,investID,txID,rawTx,fromWallet,toWallet,fromCoinCode,fromAmount,gasLimit,gasPrice,gasused,gasFiat,nonce,isGas,groupID,pkID,skID,lastError,network,blockNumber, allowDecrease)
 	select getdate(),
 		@transactionID,
 		@intermediateID,
@@ -11838,7 +11845,8 @@ begin
 		@skID,
 		@lastError,
 		@network,
-		@blockNumber
+		@blockNumber,
+		@allowDecrease 
 
 	set @id = SCOPE_IDENTITY()
 
@@ -12849,4 +12857,9 @@ where (
 	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4Date is not null and a.approveBy5ID = @userID and a.approveBy5Date is null)
 	)
 	and t.confirmStatus not in (2,3)
+GO
+
+create or alter proc spGetSystemExchangeID
+as
+	select top 1 systemExchangeID from config
 GO
