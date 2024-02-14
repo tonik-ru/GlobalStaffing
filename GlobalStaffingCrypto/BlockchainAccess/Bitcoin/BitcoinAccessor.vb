@@ -271,9 +271,32 @@ Namespace BlockchainAccess.Bitcoin
                 If tx.Confirmations >= confirmationsNeeded Then Return TransactionStatus.Completed
                 Return TransactionStatus.Processing
             Catch ex As Exception
+                ' check if tx was cancelled by spending it's inputs
+                If Not String.IsNullOrEmpty(TE.RawTx) Then
+                    Dim tx = NBitcoin.Transaction.Parse(TE.RawTx, Network.Main)
+                    If areTransactionInputsHaveSpent(tx).GetAwaiter().GetResult() Then
+                        Return TransactionStatus.Cancelled
+                    End If
+                End If
                 Return TransactionStatus.Processing
             End Try
         End Function
+
+        Private Async Function areTransactionInputsHaveSpent(tx As NBitcoin.Transaction) As Task(Of Boolean)
+            Dim client = GetRpcClient()
+            For Each txIn In tx.Inputs
+                Dim t = txIn.ToRPCInputs()
+                Await _nodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                Try
+                    Dim info = Await client.GetTxOutAsync(t.TxId, CInt(t.vout)).ConfigureAwait(False)
+                    If info Is Nothing Then Return True
+                Finally
+                    _nodeAccessLimit.Release(1)
+                End Try
+            Next
+            Return False
+        End Function
+
 
         Public Function GetBlockTimestamp(blockNumber As BigInteger) As Task(Of DateTime) Implements IBlockchainAccess.GetBlockTimestamp
             Dim client = GetRpcClient()

@@ -13,6 +13,8 @@ Imports System.Text.RegularExpressions
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto.EthDTO
 Imports SumSub.Models
+Imports Org.BouncyCastle.Asn1
+Imports System.Runtime.InteropServices
 
 Public Class PendingTransactionHandlerDataProviderAttribute
     Inherits CustomerHandlerDataProviderAttribute
@@ -592,6 +594,7 @@ Public Class PendingTransactionHandler
                         pDetail.Add(New SqlParameter("@pkID", privateKeyID))
                         pDetail.Add(New SqlParameter("@skID", signerKeyID))
                         pDetail.Add(New SqlParameter("@network", coin.Network))
+                        pDetail.Add(New SqlParameter("@allowDecrease", allowDecreaseAmount))
                         If String.IsNullOrEmpty(groupID) = False Then pDetail.Add(New SqlParameter("@groupID", groupID))
                         Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
 
@@ -661,6 +664,7 @@ Public Class PendingTransactionHandler
                     pDetail.Add(New SqlParameter("@pkID", privateKeyID))
                     pDetail.Add(New SqlParameter("@skID", signerKeyID))
                     pDetail.Add(New SqlParameter("@network", coin.Network))
+                    pDetail.Add(New SqlParameter("@allowDecrease", allowDecreaseAmount))
                     If String.IsNullOrEmpty(groupID) = False Then pDetail.Add(New SqlParameter("@groupID", groupID))
                     Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
 
@@ -701,6 +705,7 @@ Public Class PendingTransactionHandler
                         pDetail.Add(New SqlParameter("@pkID", privateKeyID))
                         pDetail.Add(New SqlParameter("@skID", signerKeyID))
                         pDetail.Add(New SqlParameter("@network", coin.Network))
+                        pDetail.Add(New SqlParameter("@allowDecrease", allowDecreaseAmount))
                         Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
                         T.Details.Add(New TransactionDetail(dtDetails.Rows(0)))
                     Else
@@ -1461,6 +1466,7 @@ Public Class PendingTransactionHandler
                                         pDetail.Add(New SqlParameter("@skID", SignerKeyID))
                                         pDetail.Add(New SqlParameter("@groupID", "fundbinance"))
                                         pDetail.Add(New SqlParameter("@network", fromCoin.Network))
+                                        pDetail.Add(New SqlParameter("@allowDecrease", 0))
                                         Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
                                     End If
                                 End If
@@ -1818,6 +1824,17 @@ Public Class PendingTransactionHandler
             '        Throw New Exception("Error replenishing IntermediateForExchange - wallet: " & detail.toWallet & " txID: " & detail.txID)
             '    End If
             'Loop
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+    Private Async Function PrepareIntermediateForOKXAsync(T As Transaction, interWallets As List(Of GlobalStaffingCrypto.WalletAccount), toCoin As CryptoCoin) As Task
+        SubTask.Enter("PrepareIntermediateForOKXAsync")
+        Try
+            Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetOKXPoolID()).ConfigureAwait(False)
+            Dim W = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = toCoin.CoinCode.ToLower AndAlso x.network.ToLower = toCoin.Network.ToLower AndAlso x.Preferred > 0)
+            If W Is Nothing Then Throw New Exception($"No OKX wallet for {toCoin.CoinCode}({toCoin.Network})")
+            interWallets.Add(New WalletAccount() With {.privateKey = W.PrivateKey, .Tag = "OKX" & W.ID.ToString})
         Finally
             SubTask.Exit()
         End Try
@@ -3141,7 +3158,7 @@ Public Class PendingTransactionHandler
                     End If
 
 
-                    Dim exchangeID = eExchangeType.Binance
+                    Dim exchangeID = Await GetSystemExchangeID().ConfigureAwait(False)
 
                     Dim withdrawExchangeID As ExchangeService.Exchange = P.withdrawExchangeID
 
@@ -3169,14 +3186,21 @@ Public Class PendingTransactionHandler
                         exchangeID = eExchangeType.None
                     End If
                     Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
-                    If P.exchangeSplit > 1 Then
-                        interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
-                        Await PrepareIntermediateForExchangeAsync(T, interWallets, P.exchangeSplit, toCoin).ConfigureAwait(False)
-                    End If
-                    'only send intermediate wallets if binance is used
-                    If interWallets Is Nothing AndAlso exchangeID > eExchangeType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso (toCoin.isEthBlockchain) Then
-                        interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
-                        Await PrepareIntermediateForExchangeAsync(T, interWallets, 1, toCoin).ConfigureAwait(False)
+                    If exchangeID = ExchangeService.Exchange.OKX Then
+                        If interWallets Is Nothing Then
+                            interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
+                            Await PrepareIntermediateForOKXAsync(T, interWallets, toCoin).ConfigureAwait(False)
+                        End If
+                    Else
+                        If P.exchangeSplit > 1 Then
+                            interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
+                            Await PrepareIntermediateForExchangeAsync(T, interWallets, P.exchangeSplit, toCoin).ConfigureAwait(False)
+                        End If
+                        'only send intermediate wallets if binance is used
+                        If interWallets Is Nothing AndAlso exchangeID > eExchangeType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso (toCoin.isEthBlockchain) Then
+                            interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
+                            Await PrepareIntermediateForExchangeAsync(T, interWallets, 1, toCoin).ConfigureAwait(False)
+                        End If
                     End If
                     Dim reservesAddress As String = FindReserveForChange(toCoin) 'TODO Create new or find existing reserve wallet for transfer change 
                     Dim reserveWallets As List(Of WalletAccount) = Nothing
@@ -3733,6 +3757,11 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
+    Private Async Function GetSystemExchangeID() As Task(Of ExchangeService.Exchange)
+        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetSystemExchangeID").ConfigureAwait(False)
+        Return GlobalStaffing.Common.ConvertInteger(DT.Rows(0)("systemExchangeID"))
+    End Function
+
     Protected Friend Async Function ProcessStep7(T As Transaction) As Task
         SubTask.Enter("ProcessStep7")
         Try
@@ -4085,11 +4114,20 @@ Public Class PendingTransactionHandler
                         ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
                         cancelingReason = "cancelled by exchange service"
                         newConfirmStatus = eTransactionStatus.Cancelled
-                        If info.ip IsNot Nothing Then
-                            'check if anton didn't really take coins
-                            If String.IsNullOrEmpty(result.txID) AndAlso result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) (coin.isBtcBlockchain AndAlso x.FromAddress = info.ip.entryWalletBTC OrElse coin.isEthBlockchain AndAlso x.FromAddress.ToLower = info.ip.entryWallet.ToLower) AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
-                                Await Refund(T, coin, info.ip).ConfigureAwait(False)
-                                Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                        'check if anton didn't really take coins
+                        If String.IsNullOrEmpty(result.txID) Then
+                            If info.ip IsNot Nothing Then
+                                If result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) (coin.isBtcBlockchain AndAlso x.FromAddress = info.ip.entryWalletBTC OrElse coin.isEthBlockchain AndAlso x.FromAddress.ToLower = info.ip.entryWallet.ToLower) AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
+                                    Await Refund(T, coin, info.ip).ConfigureAwait(False)
+                                    Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                                End If
+                            ElseIf info.it IsNot Nothing Then
+                                ' refund defi transaction
+                                'check if defi reserve wallet has enough balance 
+                                Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(info.wallet.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                                If bal >= info.it.amount Then
+                                    Await Refund(T, coin, info.wallet).ConfigureAwait(False)
+                                End If
                             End If
                         End If
                         resetCache = True
@@ -5493,7 +5531,7 @@ Public Class PendingTransactionHandler
         Dim ft = New FinalizationTransaction With {
             .CoinCode = fromCoin.CoinCode,
             .Network = fromCoin.Network,
-            .txID = t.txID,
+            .TxId = t.txID,
             .ParentTransactionId = t.id,
             .Status = eFinalizationTrasactionStatus.Pending
         }

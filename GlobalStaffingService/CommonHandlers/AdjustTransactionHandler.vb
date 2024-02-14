@@ -152,7 +152,7 @@ Public Class AdjustTransactionHandler
                         Dim teNew As GlobalStaffingCrypto.TransferEvent = Nothing
                         Dim lastError As Exception = Nothing
                         Try
-                            teNew = Await GlobalStaffingCrypto.Crypto.AdjustGasPriceAsync(te, pk, sk, coin, maxGasSpeed).ConfigureAwait(False)
+                            teNew = Await GlobalStaffingCrypto.Crypto.AdjustGasPriceAsync(te, pk, sk, coin, maxGasSpeed, Nothing, D.AllowDecrease).ConfigureAwait(False)
                         Catch ex As Exception
                             If ex.ToString.IndexOf("nonce too low") > -1 Then
                                 nonceToLow = True
@@ -190,6 +190,7 @@ Public Class AdjustTransactionHandler
                             pList.Add(New SqlParameter("@pkID", D.privateKeyID))
                             pList.Add(New SqlParameter("@skID", D.signerKeyID))
                             pList.Add(New SqlParameter("@network", D.Network))
+                            pList.Add(New SqlParameter("@allowDecrease", D.AllowDecrease))
                             If String.IsNullOrEmpty(D.groupID) = False Then pList.Add(New SqlParameter("@groupID", D.groupID))
 
                             Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)
@@ -274,6 +275,7 @@ Public Class AdjustTransactionHandler
                         pList.Add(New SqlParameter("@pkID", D.privateKeyID))
                         pList.Add(New SqlParameter("@skID", D.signerKeyID))
                         pList.Add(New SqlParameter("@network", D.Network))
+                        pList.Add(New SqlParameter("@allowDecrease", D.AllowDecrease))
                         If String.IsNullOrEmpty(D.groupID) = False Then pList.Add(New SqlParameter("@groupID", D.groupID))
 
                         Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)

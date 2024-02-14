@@ -31,6 +31,7 @@ Public Class TransactionDetail
     Public Property Network As String
     Public Property BlockNumber As ULong
     Public Property ThemeId As Integer
+    Public Property AllowDecrease As Boolean
     Public Sub New()
     End Sub
     Public Sub New(CustomerID As Integer, transactionSpeed As eTransferSpeed, R As DataRow)
@@ -73,6 +74,7 @@ Public Class TransactionDetail
         If R.Table.Columns.Contains("themeId") Then
             ThemeId = Common.ConvertInteger(R("themeId"))
         End If
+        AllowDecrease = Common.ConvertBoolean(R("allowDecrease"))
         EnsureHexPrefixes()
     End Sub
 

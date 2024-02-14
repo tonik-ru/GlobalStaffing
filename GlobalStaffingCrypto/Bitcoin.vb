@@ -343,8 +343,30 @@ Public Class Bitcoin
             If tx.Confirmations >= ConfirmationsNeeded Then Return 2 ' Completed
             Return 4 ' Processing
         Catch ex As Exception
+            ' check if tx was cancelled by spending it's inputs
+            If Not String.IsNullOrEmpty(TE.RawTx) Then
+                Dim tx = NBitcoin.Transaction.Parse(TE.RawTx, Network.Main)
+                If areTransactionInputsHaveSpent(tx).GetAwaiter().GetResult() Then
+                    Return 3 ' Cancelled
+                End If
+            End If
             Return 4 ' Cancelled
         End Try
+    End Function
+
+    Private Shared Async Function areTransactionInputsHaveSpent(tx As NBitcoin.Transaction) As Task(Of Boolean)
+        Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
+        For Each txIn In tx.Inputs
+            Dim t = txIn.ToRPCInputs()
+            Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+            Try
+                Dim info = Await client.GetTxOutAsync(t.TxId, t.vout).ConfigureAwait(False)
+                If info Is Nothing Then Return True
+            Finally
+                NodeAccessLimit.Release(1)
+            End Try
+        Next
+        Return False
     End Function
 
     Private Shared blockDatesLock As New SemaphoreSlim(1, 1)
