@@ -456,6 +456,12 @@ const sessionErrorsHandler = (error: any) => {
 			modal.create();
 		}
 	} else {
+		if (Array.isArray(error) && error[0]?.ID === 'confirmation') {
+			return false;
+		} else if (error?.errors && Array.isArray(error.errors) && error.errors[0]?.ID === 'confirmation') {
+			return false;
+		}
+
 		if (error.errors && error.errors.length > 0) {
 			modal.modalData = error.errors;
 		} else if (!Array.isArray(error) && error.Value) {

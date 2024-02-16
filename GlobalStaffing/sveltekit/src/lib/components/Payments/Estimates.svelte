@@ -20,9 +20,8 @@
 
 	onDestroy(async () => {});
 
-	let convertedSlippageToAmount = 0;
 	const convertSlippageToAmount = (slippage, amount) => {
-		return (convertedSlippageToAmount = amount * (slippage / 100));
+		return ($PaymentsInterface.transactionInput._convertedSlippageToAmount = amount * (slippage / 100));
 	};
 
 	let hscTmr;
@@ -68,23 +67,6 @@
 		</div>
 
 		<div class="p-r">
-			{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
-				<div class="p-a z2" style="top:-11px; right:20px;">
-					<Button
-						icon="refresh"
-						size="xxxs"
-						kind="default round"
-						text="Refresh"
-						iconSize={11}
-						className="fs70 px-1 py-0 lh-1"
-						style="height:22px;"
-						onClick={async () => {
-							await payments.estimateAmount(true);
-							convertSlippageToAmount;
-						}}
-					/>
-				</div>
-			{/if}
 			<hr class="p0 m0" />
 		</div>
 		<div class="d-flex flex-column gap-2 p-4">
@@ -170,8 +152,23 @@
 								forceCrypto: true
 							})}
 						</span>
-						<span class="fs85 t-i lh-1 mt-1">
+						<span class="fs85 t-i lh-1 mt-1 d-fle ai-c jc-c">
 							Fee: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toFees)}
+							{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
+								<Button
+									icon="refresh"
+									size="xxxs"
+									kind="default round"
+									tip="Refresh Estimate"
+									iconSize={10}
+									className="p-0"
+									style="height:17px;"
+									onClick={async () => {
+										await payments.estimateAmount(true);
+										convertSlippageToAmount;
+									}}
+								/>
+							{/if}
 						</span>
 					</div>
 				{/if}
@@ -223,9 +220,24 @@
 									onBlur={() => handleSlippageChange(true)}
 								/>
 								<div class="px-2 d-flex ai-c jc-c gap-2 bg-default b-1 b-r btl0 bbl0 flex-1 fs90 t-6 bl-0">
-									~{FormatString.Currency(convertedSlippageToAmount)}
+									~{FormatString.Currency($PaymentsInterface.transactionInput._convertedSlippageToAmount)}
 								</div>
 							</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="wiz_t_etbl_lbl t-6 fs90">Allowed Retries:</td>
+						<td class="ps-3">
+							<Dropdown
+								size="sm"
+								items={$PaymentsInterface.ui.transactionSettings.allowedRetries}
+								required
+								bind:selectedValue={$PaymentsInterface.transactionInput.allowedRetries}
+								on:select={async () => {
+									await payments.estimateAmount(true);
+									convertSlippageToAmount;
+								}}
+							/>
 						</td>
 					</tr>
 				{/if}

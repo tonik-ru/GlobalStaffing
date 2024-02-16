@@ -35,6 +35,7 @@ import {
 	eScheduleFrequency,
 	ePowerType,
 	eLoginStatus,
+	eLargeAmountDirective,
 	eExchange,
 	eTransactionErrorSeverity
 } from '$lib/services/misc/types';
@@ -1681,6 +1682,13 @@ declare global {
 		executeDate: Date | undefined;
 		exchangeProviderType: number;
 		exchangeProviderAppID: number;
+
+		allowedFiatLoss: number;
+		allowedRetries: number;
+
+		largeAmountDirective: eLargeAmountDirective;
+
+		_convertedSlippageToAmount: number;
 	}
 
 	interface iSaveAppResult {

@@ -1,5 +1,10 @@
 import { writable, get } from 'svelte/store';
 
+export type ModalChoices = {
+	text: string;
+	value: any;
+};
+
 class ModalInterface {
 	// IF ADD, DON'T FORGET TO ALSO ADD ON RESET BELOW
 	modalID = 1;
@@ -19,6 +24,9 @@ class ModalInterface {
 	modalIframeConfig? = {
 		url: ''
 	};
+
+	modalChoiceLabel?: string = '';
+	modalChoices?: ModalChoices[] = [];
 }
 
 export class ModalInsert extends ModalInterface {
@@ -53,6 +61,7 @@ export class ModalCreate extends ModalInterface {
 		// debugger
 		const randomN = Math.floor(Math.random() * 10000);
 		this._modalObj = {
+			modalVersion: randomN,
 			modalID: Math.floor(Math.random() * 10000),
 			modalType: this.modalType,
 			modalComponent: this.modalComponent,
@@ -66,8 +75,10 @@ export class ModalCreate extends ModalInterface {
 			modalOnClose: this.modalOnClose ? this.modalOnClose : undefined,
 			modalOnSubmit: this.modalOnSubmit ? this.modalOnSubmit : undefined,
 			modalCloseOnSubmit: this.modalCloseOnSubmit ? this.modalCloseOnSubmit : false,
-			modalVersion: randomN,
-			modalIframeConfig: this.modalIframeConfig
+			modalIframeConfig: this.modalIframeConfig,
+
+			modalChoiceLabel: this.modalChoiceLabel,
+			modalChoices: this.modalChoices
 		};
 
 		// REJECT EMPTY MODAL
@@ -100,6 +111,9 @@ export class ModalCreate extends ModalInterface {
 		this.modalOnSubmit = r.modalOnSubmit;
 		this.modalCloseOnSubmit = r.modalCloseOnSubmit;
 		this.modalIframeConfig = r.modalIframeConfig;
+
+		this.modalChoiceLabel = r.modalChoiceLabel;
+		this.modalChoices = r.modalChoices;
 	};
 }
 export const modalReset = async () => {

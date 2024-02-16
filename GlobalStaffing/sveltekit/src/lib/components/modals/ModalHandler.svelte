@@ -16,6 +16,7 @@
 	import PageEmpty from './PageEmpty.svelte';
 	import Success from './Success.svelte';
 	import Iframe from './Iframe.svelte';
+	import Warning from './Warning.svelte';
 
 	export let type: string = '';
 	export let kind: string = '';
@@ -60,6 +61,9 @@
 				break;
 			case 'error':
 				component = Error;
+				break;
+			case 'warning':
+				component = Warning;
 				break;
 			case 'success':
 				component = Success;
@@ -147,6 +151,7 @@
 			this={component}
 			bind:open={$modalHandler.modalOpen}
 			{...$$restProps}
+			id={$modalHandler.modalVersion}
 			data={$modalHandler.modalData ? $modalHandler.modalData : undefined}
 			title={$modalHandler.modalTitle ? $modalHandler.modalTitle : undefined}
 			text={$modalHandler.modalText ? $modalHandler.modalText : undefined}
@@ -158,6 +163,8 @@
 			{uniqueID}
 			iframeConfig={$modalHandler.modalIframeConfig ?? undefined}
 			{...$modalHandler.modalProps}
+			choiceLabel={$modalHandler.modalChoiceLabel}
+			choices={$modalHandler.modalChoices}
 			on:close={$modalHandler.modalOnClose ? $modalHandler.modalOnClose : undefined}
 			on:close={() => handleClose('close')}
 			on:submit={$modalHandler.modalOnSubmit ? $modalHandler.modalOnSubmit : undefined}

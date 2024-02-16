@@ -1,4 +1,4 @@
-import { eDestinationTypes, eProfileSegments, eStatus, eNetworkProvider, eAccountType, eBankAccountType } from '$lib/services/misc/types';
+import { eDestinationTypes, eProfileSegments, eStatus, eNetworkProvider, eAccountType, eBankAccountType, eLargeAmountDirective, eExchangeProviderType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch, { refreshToken } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
@@ -123,7 +123,23 @@ class PaymentMethods extends PaymentMethodsObjects {
 		accountsNeedsReloading: false,
 		isInvoice: false,
 		isSpritz: false,
-		allowCreateTransaction: false
+		allowCreateTransaction: false,
+
+		transactionSettings: {
+			allowedRetries: [
+				{ text: 1, value: 1 },
+				{ text: 2, value: 2 },
+				{ text: 3, value: 3 },
+				{ text: 4, value: 4 },
+				{ text: 5, value: 5 },
+				{ text: 6, value: 6 },
+				{ text: 7, value: 7 },
+				{ text: 8, value: 8 },
+				{ text: 9, value: 9 },
+				{ text: 10, value: 10 },
+				{ text: 'Many (retry for 5 hours)', value: 600 }
+			]
+		}
 	};
 
 	transactionInput: iCreateTransactionPayload = {
@@ -159,7 +175,13 @@ class PaymentMethods extends PaymentMethodsObjects {
 		frequency: undefined,
 		executeDate: undefined,
 		exchangeProviderType: 0,
-		exchangeProviderAppID: 0
+		exchangeProviderAppID: 0,
+
+		allowedFiatLoss: 0, // given loss from server + slippage $ amount
+		allowedRetries: 3,
+		largeAmountDirective: eLargeAmountDirective.None,
+
+		_convertedSlippageToAmount: 0
 	};
 
 	recipient = {
@@ -1575,6 +1597,13 @@ export class Payments {
 			_PaymentsInterface.transactionInput.prefill = undefined;
 		}
 
+		if (_PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi) {
+			// given loss from server + slippage $ amount
+			let lossAmountServer = _PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat;
+			if (lossAmountServer > 0) lossAmountServer = 0; // only care about negative numbers, positive means gain on cex/dex
+			_PaymentsInterface.transactionInput.allowedFiatLoss = Math.abs(lossAmountServer - _PaymentsInterface.transactionInput._convertedSlippageToAmount);
+		}
+
 		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput);
 		let success = false;
 		if (response.ok) {
@@ -1647,14 +1676,24 @@ export class Payments {
 			// 	modal.create();
 			// }
 		} else {
-			const res = await response.json();
+			const res: iCreateTransactionResult = await response.json();
+
+			if (res.errors && Array.isArray(res.errors) && res.errors[0]?.ID === 'confirmation') {
+				recurringModals.confirmAction({
+					title: 'WIP DEV - CLOSE WINDOW - Large Amount Directive',
+					text: res.errors[0]?.Value,
+					choiceLabel: 'Proceed With',
+					choices: [
+						{ text: 'Split Into Multiple Transactions', value: eLargeAmountDirective.Split },
+						{ text: 'Force Transaction as Single Large Transaction', value: eLargeAmountDirective.Bulk }
+					]
+				});
+			}
+
 			if (Array.isArray(res) && res.length) {
 				// SERVER ERRORED (ERRORS LIKE CODE ALREADY USED ETC)
 				multiUpdateStore.store = PaymentsInterface;
-				multiUpdateStore.set = [
-					{ object: 'transactionInput', key: 'authentication', value: {} }
-					// { object: 'transactionInput', key: 'authentication_atempt', value: 0 }
-				];
+				multiUpdateStore.set = [{ object: 'transactionInput', key: 'authentication', value: {} }];
 				multiUpdateStore.update();
 			}
 		}

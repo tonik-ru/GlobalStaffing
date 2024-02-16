@@ -1661,6 +1661,7 @@
     <Content Include="src\lib\components\modals\ModalHandler.svelte" />
     <Content Include="src\lib\components\modals\PageEmpty.svelte" />
     <Content Include="src\lib\components\modals\Success.svelte" />
+    <Content Include="src\lib\components\modals\Warning.svelte" />
     <Content Include="src\lib\components\PageTitle.svelte" />
     <Content Include="src\lib\components\Payments\AmountScreen.svelte" />
     <Content Include="src\lib\components\Payments\BankInformation.svelte" />

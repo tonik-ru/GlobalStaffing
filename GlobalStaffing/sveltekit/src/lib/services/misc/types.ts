@@ -429,3 +429,9 @@ export enum eTransferRuleType {
 	AutoForwardSplit = 3,
 	MaintainBalance = 4
 }
+
+export enum eLargeAmountDirective {
+	None = 0,
+	Split = 1,
+	Bulk = 2
+}

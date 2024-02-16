@@ -1,4 +1,5 @@
 import { ModalCreate } from './modalHandler';
+import type { ModalChoices } from './modalHandler';
 import type { Writable } from 'svelte/store';
 import { HelloBar, type tHBConfig } from '../elements/services';
 
@@ -10,6 +11,9 @@ interface modalConfig {
 	text?: string;
 	onCloseRun?: (() => void | Promise<void> | Promise<Writable<any>>) | undefined;
 	OnSubmitRun?: (() => void | Promise<void> | Promise<Writable<any>>) | undefined;
+
+	choiceLabel?: string;
+	choices?: ModalChoices[];
 }
 
 export class RecurringModals {
@@ -81,12 +85,18 @@ export class RecurringModals {
 		modal.create();
 	};
 
-	confirmAction = async (config: modalConfig = { title: 'Confirmation Needed', text: '', onCloseRun: undefined }) => {
+	confirmAction = async (config: modalConfig = { title: 'Confirmation Needed', text: '', onCloseRun: undefined, choiceLabel: '', choices: [] }) => {
 		modal.modalType = 'warning';
 		modal.modalOpen = true;
 		modal.modalTitle = config.title;
 		modal.modalText = config.text;
 		modal.modalCloseOnSubmit = true;
+
+		if (config.choices && config.choices.length) {
+			modal.modalChoiceLabel = config.choiceLabel ?? '';
+			modal.modalChoices = config.choices ?? [];
+		}
+
 		if (config.onCloseRun !== undefined) {
 			modal.modalOnClose = config.onCloseRun;
 		}
