@@ -864,7 +864,7 @@ export class Accounts {
 			(a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'bankconnector') && !a.multiCoin && !a.nftStore && a.typeAccount != 'apiconnector'
 				? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) }
 				: null,
-			a.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(a.id) } : null,
+			a.isPaymentAllowed && a.balanceFiat > 0 ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(a.id) } : null,
 			a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(a.id) } : null,
 			a.isDepositAllowed && !a.multiCoin ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(a) } : null,
 			// a.type == 3 ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
@@ -903,7 +903,7 @@ export class Accounts {
 		const items = [
 			// sub.typeAccount != "apiconnector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
 			sub.typeAccount != 'apiconnector' ? { text: 'Account Activity', value: '0', onClick: () => accountActivity(sub) } : null,
-			sub.isDefault ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(sub.id) } : null,
+			sub.isPaymentAllowed && sub.balanceFiat > 0 ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(sub.id) } : null,
 			sub.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(sub) } : null,
 			sub.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(sub.id) } : null,
 			sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainInternalURL && sub.isBB

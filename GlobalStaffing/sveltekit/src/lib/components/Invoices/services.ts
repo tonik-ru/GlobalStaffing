@@ -191,7 +191,6 @@ export class Invoices {
 
 	sendSelectedPaymentMethod = async (passObj?: { publicID: string; coinCode: string; network: string; walletAddress: string }) => {
 		const _InvoicesInterface = get(InvoicesInterface);
-
 		const _passObj = passObj
 			? passObj
 			: {

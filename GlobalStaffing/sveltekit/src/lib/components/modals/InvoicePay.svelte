@@ -191,7 +191,7 @@
 			</div>
 		{/if}
 
-		{#if !expired && $InvoicesInterface.objects.paymentMethod.coinCode != '' && $InvoicesInterface.objects.paymentMethod.network != '' && $InvoicesInterface.objects.depositInfo}
+		{#if !expired && $InvoicesInterface.objects.paymentMethod.coinCode !== '' && $InvoicesInterface.objects.paymentMethod.network !== '' && $InvoicesInterface.objects.depositInfo?.amountFormatted}
 			<Label text="Payment Amount" />
 			<h2 class="d-flex ai-c gap-2 mb-3">
 				{$InvoicesInterface.objects.depositInfo.amountFormatted}<span class="muted fs50 ns pa">{$InvoicesInterface.objects.paymentMethod.coinCode}</span>

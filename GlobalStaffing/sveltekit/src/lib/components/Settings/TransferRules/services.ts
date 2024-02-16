@@ -99,8 +99,8 @@ export class TransferRules {
 
 		const _recipients = await recipientsGet({ cache: true, cacheMaxAgeSeconds: 120 });
 		const _recipientsProfiles = _recipients?.recipients?.flatMap((r) => {
-			return r.profiles.map((profile) => ({ ...profile, recipientName: r.name, mergedName: r.name !== profile.name ? ` ${r.name} - ${profile.name}` : r.name }));
-		}) as iAddress[] & Partial<iAddress[]>;
+			return r.profiles.filter((i) => i.active).map((profile) => ({ ...profile, recipientName: r.name, mergedName: r.name !== profile.name ? ` ${r.name} - ${profile.name}` : r.name }));
+		});
 		console.log(_recipientsProfiles);
 		const profilesDict = Object.assign(
 			{},

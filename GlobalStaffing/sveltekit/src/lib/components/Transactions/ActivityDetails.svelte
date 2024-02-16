@@ -206,11 +206,19 @@
 						</td>
 					</tr>
 					<tr>
+						<td class="text-muted">Create Date:</td>
+						<td>
+							{FormatString.DateWithTime($TransactionDetailsInterface.transaction.createDate)}
+						</td>
+					</tr>
+					<tr>
 						<td class="text-muted">Transaction Date:</td>
 						<td>
-							{FormatString.DateWithTime(
-								$TransactionDetailsInterface.transaction.confirmDate ? $TransactionDetailsInterface.transaction.confirmDate : $TransactionDetailsInterface.transaction.createDate
-							)}
+							{#if $TransactionDetailsInterface.transaction.confirmDate}
+								{FormatString.DateWithTime($TransactionDetailsInterface.transaction.confirmDate)}
+							{:else}
+								--
+							{/if}
 						</td>
 					</tr>
 					<tr>

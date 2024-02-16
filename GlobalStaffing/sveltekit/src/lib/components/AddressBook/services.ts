@@ -45,7 +45,7 @@ export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeco
 		const res = await response.json();
 		r = res;
 	}
-	return r;
+	return r as iGetRecipientsResult;
 };
 
 class AddressBookMethods {
