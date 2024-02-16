@@ -20,7 +20,6 @@
     Public Property allowedSlippage As Decimal
     Public Property allowedFiatLoss As Decimal
     Public Property allowedRetries As Integer
-    Public Property maxAmountOverride As Boolean
     Public Property fees As Decimal
     Public Property feeType As eFeeType
     Public Property newFromAmount As Decimal

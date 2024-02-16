@@ -885,19 +885,21 @@ Public Class restTransactions
             (CoinFrom.CoinCode <> CoinTo.CoinCode OrElse CoinFrom.Network <> CoinTo.Network) Then
 
             If req.largeAmountDirective = eLargeAmountDirective.None Then
-                Throw New gsException("Large amount transaction directive is required")
+                output.errors.Add(New DataItem With {.ID = "confirmation", .Value = "Large amount transaction directive is required"})
             ElseIf req.direction = eTransferDirection.Receiving AndAlso req.largeAmountDirective = eLargeAmountDirective.Split Then
                 Throw New gsException("Large amount transaction cannot deliver exact amount because it will be split into multiple")
             End If
         End If
 
         Dim holdPayment As TransactionsApprovalRule = Nothing
-        If Profile Is Nothing Then
-            Profile = New DestinationProfile(SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0))
+        If output.errors.Count = 0 Then
+            If Profile Is Nothing Then
+                Profile = New DestinationProfile(SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0))
 
-            holdPayment = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Account, WalletTo.ID, fiatAmount)
-        Else
-            holdPayment = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Profile, Profile.ID, fiatAmount)
+                holdPayment = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Account, WalletTo.ID, fiatAmount)
+            Else
+                holdPayment = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Profile, Profile.ID, fiatAmount)
+            End If
         End If
 
 
@@ -918,7 +920,7 @@ Public Class restTransactions
             Else
                 output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin")})
             End If
-        Else
+        ElseIf output.errors.Count = 0 Then
             If Profile IsNot Nothing Then
                 If Profile.fiatLimit7Day > 0 OrElse Profile.fiatLimit30Day > 0 Then
                     Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", Profile.ID)})
@@ -1183,9 +1185,9 @@ Public Class restTransactions
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", req.speed))
             params.Add(New SqlParameter("@allowedSlippage", req.allowedSlippage))
-            ',allowedFiatLoss
-            ',allowedRetries
-            ',maxAmountOverride
+            params.Add(New SqlParameter("@allowedFiatLoss", req.allowedFiatLoss))
+            params.Add(New SqlParameter("@allowedRetries", req.allowedRetries))
+
             If req.wireNote <> "" Then params.Add(New SqlParameter("@notes", req.wireNote))
 
             Dim client As New ExchangeService.TokensExchangeServiceClient
@@ -1264,6 +1266,9 @@ Public Class restTransactions
                     End If
                 Loop
             Else
+                If fiatAmount > largeAmountLimit Then
+                    params.Add(New SqlParameter("@maxAmountOverride", 1))
+                End If
                 DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
                 transactionID = DT.Rows(0).Item("id")
             End If
