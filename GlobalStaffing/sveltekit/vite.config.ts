@@ -166,9 +166,9 @@ const config: UserConfig = {
 		'process.env.DEVICE': JSON.stringify('desktop'),
 		'process.env.PRODUCTION': production,
 		'process.env.SERVERMODE': serverMode,
-		__AppVersion__: appVersionND, // env.mjs fails if two dots, 2.0.0, so using dotless here as well
-		__AppVersionND__: appVersionND,
-		__ICONSVERSION__: ICONSSPRITESVERSION,
+		'process.env.__AppVersion__': appVersionND, // env.mjs fails if two dots, 2.0.0, so using dotless here as well
+		'process.env.__AppVersionND__': appVersionND,
+		'process.env.__ICONSVERSION__': ICONSSPRITESVERSION,
 		'process.env.DOMAINS': JSON.stringify(domains)
 	}
 };

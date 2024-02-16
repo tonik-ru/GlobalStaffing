@@ -6,7 +6,7 @@ const storage = new Storage();
 export const bbaRegisterSW = async () => {
 	const currentAppV = storage.getCookie('appV');
 	let forceDestorySW = false;
-	if (!currentAppV || currentAppV != '__AppVersion__') {
+	if (!currentAppV || currentAppV != `${process.env.__AppVersion__}`) {
 		forceDestorySW = true;
 	}
 	if ('serviceWorker' in navigator) {
@@ -34,5 +34,5 @@ export const bbaRegisterSW = async () => {
 		// 	immediate: false
 		// });
 	}
-	storage.setCookie('appV', '__AppVersion__', 60 * 60 * 24);
+	storage.setCookie('appV', `${process.env.__AppVersion__}`, 60 * 60 * 24);
 };

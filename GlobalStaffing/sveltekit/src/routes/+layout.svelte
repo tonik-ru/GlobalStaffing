@@ -139,19 +139,17 @@
 	<title>{webName}</title>
 	<meta id="viewport" name="viewport" content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no" />
 	<meta name="description" content={$themeData.domain.meta.content} />
-	<meta name="appVersion" content="__AppVersion__" />
-	<!-- {#if isProduction}
-		<link rel="stylesheet" href="/bba-bundle-__AppVersionND__.css?v=__AppVersion__" />
-	{/if} -->
+	<meta name="appVersion" content={process.env.__AppVersion__} />
+
 	{#if appStarted}
 		{#if isProduction}
-			<link rel="stylesheet" href="{/ContentTheme/}{$themeID}/webapp-theme-__AppVersionND__.css?v=__AppVersion__" />
-			<link rel="apple-touch-icon" sizes="180x180" href="/ContentTheme/{$themeID}/favicon/apple-touch-icon.png?v=__AppVersion__" />
-			<link rel="icon" type="image/png" sizes="32x32" href="/ContentTheme/{$themeID}/favicon/favicon-32x32.png?v=__AppVersion__" />
-			<link rel="icon" type="image/png" sizes="16x16" href="/ContentTheme/{$themeID}/favicon/favicon-16x16.png?v=__AppVersion__" />
-			<link rel="mask-icon" href="/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg?v=__AppVersion__" color={themeSettings.maskIconColor} />
-			<link rel="shortcut icon" href="/ContentTheme/{$themeID}/favicon/favicon.ico?v=__AppVersion__" />
-			<link rel="manifest" crossorigin="use-credentials" href="/ContentTheme/{$themeID}/favicon/manifest.json?v=__AppVersion__" />
+			<link rel="stylesheet" href="{/ContentTheme/}{$themeID}/webapp-theme-{process.env.__AppVersionND__}.css?v={process.env.__AppVersion__}" />
+			<link rel="apple-touch-icon" sizes="180x180" href="/ContentTheme/{$themeID}/favicon/apple-touch-icon.png?v={process.env.__AppVersion__}" />
+			<link rel="icon" type="image/png" sizes="32x32" href="/ContentTheme/{$themeID}/favicon/favicon-32x32.png?v={process.env.__AppVersion__}" />
+			<link rel="icon" type="image/png" sizes="16x16" href="/ContentTheme/{$themeID}/favicon/favicon-16x16.png?v={process.env.__AppVersion__}" />
+			<link rel="mask-icon" href="/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg?v={process.env.__AppVersion__}" color={themeSettings.maskIconColor} />
+			<link rel="shortcut icon" href="/ContentTheme/{$themeID}/favicon/favicon.ico?v={process.env.__AppVersion__}" />
+			<link rel="manifest" crossorigin="use-credentials" href="/ContentTheme/{$themeID}/favicon/manifest.json?v={process.env.__AppVersion__}" />
 		{:else}
 			<link rel="stylesheet" href="{assets}/ContentTheme/{$themeID}/webapp-theme.css" />
 			<link rel="apple-touch-icon" sizes="180x180" href="{assets}/ContentTheme/{$themeID}/favicon/apple-touch-icon.png" />
