@@ -7,6 +7,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerAddress') and name='tag')
 	alter table customerAddress add tag nvarchar(50) null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='allowedFiatLoss')
+	ALTER TABLE dbo.transactions ADD allowedFiatLoss money NULL, allowedRetries int NULL, maxAmountOverride bit NULL
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='LastError')
 	ALTER TABLE customerClosing ADD LastError nvarchar(128) null
 GO
@@ -2328,8 +2331,7 @@ as
 
 	if @includeHistory=1
 	begin
-		select h.id,h.assetID, h.changeType, h.createDate, 'createBy' = u.fname + ' ' + u.lname, notes, h.changeReason, h.cost , h.fromAddress, h.toAddress, 
-			h.poNumber, h.salesNumber, h.shippingCost, h.taxCost, h.trackingNumber 
+		select h.id,h.assetID, h.changeType, h.createDate, 'createBy' = u.fname + ' ' + u.lname, notes, h.changeReason--, h.cost , h.fromAddress, h.toAddress, h.poNumber, h.salesNumber, h.shippingCost, h.taxCost, h.trackingNumber 
 		from customerNftAssetHistory h inner join @aids ids on ids.id = h.assetID 
 			left join users u on u.id= h.createBy
 		where h.createDate > dateadd(month,-6,getdate())
@@ -3848,6 +3850,9 @@ ALTER proc [dbo].[spSaveTransaction]
 @invoiceDate datetime = null,
 @transactionSpeeed tinyint = null,
 @allowedSlippage decimal(3,1) = null,
+@allowedFiatLoss money = NULL, 
+@allowedRetries int = NULL, 
+@maxAmountOverride bit = NULL,
 @exchangeTicketID int = null,
 @exchangeState tinyint = null,
 @lastError nvarchar(max) = null,
@@ -4096,6 +4101,9 @@ begin
 			,invoiceDate
 			,transactionSpeeed 
 			,allowedSlippage
+			,allowedFiatLoss
+			,allowedRetries
+			,maxAmountOverride
 			,exchangeTicketID
 			,exchangeState
 			,updateBy
@@ -4160,6 +4168,9 @@ begin
 			@invoiceDate,
 			@transactionSpeeed,
 			@allowedSlippage,
+			@allowedFiatLoss,
+			@allowedRetries, 
+			@maxAmountOverride,
 			@exchangeTicketID,
 			@exchangeState, 
 			@createBy,
@@ -4361,6 +4372,9 @@ begin
 	  ,invoiceDate = isnull(@invoiceDate,invoiceDate)
 	  ,transactionSpeeed = isnull(@transactionSpeeed,transactionSpeeed)
 	  ,allowedSlippage = isnull(@allowedSlippage,allowedSlippage)
+	  ,allowedFiatLoss = isnull(@allowedFiatLoss,allowedFiatLoss)
+	  ,allowedRetries = isnull(@allowedRetries,allowedRetries)
+	  ,maxAmountOverride = isnull(@maxAmountOverride,maxAmountOverride)
 	  ,exchangeTicketID = isnull(@exchangeTicketID,exchangeTicketID)
 	  ,exchangeState = isnull(@exchangeState,exchangeState)
 	  ,agreementID = isnull(@agreementID,agreementID)
@@ -4587,6 +4601,9 @@ select t.customerID
 	  ,t.[po]
 	  ,t.transactionSpeeed
 	  ,t.allowedSlippage 
+  	  ,t.allowedFiatLoss
+	  ,t.allowedRetries
+	  ,t.maxAmountOverride
 	  ,t.exchangeTicketID
 	  ,t.exchangeState
 	  ,t.exchangePauseReason 
@@ -5479,6 +5496,9 @@ as
 	  ,t.[po]
 	  ,t.transactionSpeeed
 	  ,t.allowedSlippage 
+	  ,t.allowedFiatLoss
+	  ,t.allowedRetries
+	  ,t.maxAmountOverride
 	  ,t.exchangeTicketID
 	  ,t.exchangeState
 	  ,t.exchangePauseReason 

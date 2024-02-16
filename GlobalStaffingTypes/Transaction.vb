@@ -44,6 +44,9 @@
         po = GlobalStaffing.Common.ConvertString(R("po"))
         transactionSpeed = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
         allowedSlippage = GlobalStaffing.Common.ConvertDecimal(R("allowedSlippage"))
+        allowedFiatLoss = GlobalStaffing.Common.ConvertDecimal(R("allowedFiatLoss"))
+        allowedRetries = GlobalStaffing.Common.ConvertInteger(R("allowedRetries"))
+        maxAmountOverride = GlobalStaffing.Common.ConvertBoolean(R("maxAmountOverride"))
         If R.Table.Columns.Contains("profileType") Then
             ProfileType = GlobalStaffing.Common.ConvertInteger(R("profileType"))
         End If
@@ -144,6 +147,9 @@
     Public Property po As String
     Public Property transactionSpeed As eTransferSpeed
     Public Property allowedSlippage As Decimal
+    Public Property allowedFiatLoss As Decimal
+    Public Property allowedRetries As Integer
+    Public Property maxAmountOverride As Boolean
     Public Property ProfileType As Integer
     Public Property replenishAmountFiat As Decimal
     'Public Property inv As InvoiceBase

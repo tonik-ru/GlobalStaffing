@@ -3876,10 +3876,6 @@ Public Class SessionBasket
                 AllowCancel = False
             Case eTransactionStatus.SentToDestination, eTransactionStatus.bbBurn, eTransactionStatus.Processing
                 AllowCancel = False
-            Case eTransactionStatus.Step6, eTransactionStatus.Step7
-                If R("toCoinCode").ToString.ToUpper <> "USDC" Then 'only USDC refunds accepted
-                    AllowCancel = False
-                End If
         End Select
 
         If CDate(R("createDate")) > Now Then

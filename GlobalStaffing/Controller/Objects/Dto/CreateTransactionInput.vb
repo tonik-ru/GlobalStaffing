@@ -18,6 +18,9 @@
     Public Property prefill As Integer
     Public Property speed As eTransferSpeed
     Public Property allowedSlippage As Decimal
+    Public Property allowedFiatLoss As Decimal
+    Public Property allowedRetries As Integer
+    Public Property maxAmountOverride As Boolean
     Public Property fees As Decimal
     Public Property feeType As eFeeType
     Public Property newFromAmount As Decimal
@@ -30,7 +33,7 @@
     Public Property invoceDate As DateTime
     'Public Property po As String
 
-
+    Public Property largeAmountDirective As eLargeAmountDirective
 End Class
 
 Public Enum eScheduleFrequency
@@ -39,4 +42,10 @@ Public Enum eScheduleFrequency
     Weekly = 2
     Monthly = 3
     Annually = 4
+End Enum
+
+Public Enum eLargeAmountDirective
+    None = 0
+    Split = 1
+    Bulk = 2
 End Enum

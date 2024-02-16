@@ -11,6 +11,8 @@ Imports PlaidApiClient.Models
 Imports Twilio.Http
 
 Public Class restTransactions
+    Public Const largeAmountLimit As Decimal = 20000
+
     Public Shared Function LoadInvoices(id As Integer, publicID As String, Customer As Customer) As List(Of InvoiceV2)
         Dim publicInvoiceID As String = ""
 
@@ -879,6 +881,15 @@ Public Class restTransactions
             fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, ActiveCustomer.fiatCode, req.amount).GetAwaiter.GetResult())
         End If
 
+        If req.exchangeProviderType = eExchangeProviderType.SystemExchange AndAlso fiatAmount > largeAmountLimit AndAlso
+            (CoinFrom.CoinCode <> CoinTo.CoinCode OrElse CoinFrom.Network <> CoinTo.Network) Then
+
+            If req.largeAmountDirective = eLargeAmountDirective.None Then
+                Throw New gsException("Large amount transaction directive is required")
+            ElseIf req.direction = eTransferDirection.Receiving AndAlso req.largeAmountDirective = eLargeAmountDirective.Split Then
+                Throw New gsException("Large amount transaction cannot deliver exact amount because it will be split into multiple")
+            End If
+        End If
 
         Dim holdPayment As TransactionsApprovalRule = Nothing
         If Profile Is Nothing Then
@@ -1172,6 +1183,9 @@ Public Class restTransactions
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", req.speed))
             params.Add(New SqlParameter("@allowedSlippage", req.allowedSlippage))
+            ',allowedFiatLoss
+            ',allowedRetries
+            ',maxAmountOverride
             If req.wireNote <> "" Then params.Add(New SqlParameter("@notes", req.wireNote))
 
             Dim client As New ExchangeService.TokensExchangeServiceClient
@@ -1220,8 +1234,41 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
             End If
 
-            DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
-            Dim transactionID As Integer = DT.Rows(0).Item("id")
+            Dim transactionID As Integer = 0
+            If req.largeAmountDirective = eLargeAmountDirective.Split Then
+                Dim pFA = params.FirstOrDefault(Function(x) x.ParameterName.ToLower = "@fromamount")
+                Dim pFFA = params.FirstOrDefault(Function(x) x.ParameterName.ToLower = "@fromamountfiat")
+
+                Dim leftAmount = pFFA.Value
+
+                Do While leftAmount > 0
+                    Dim newParamList As New List(Of SqlParameter)
+                    Dim newFiat = Math.Min(largeAmountLimit, leftAmount)
+                    Dim newCoinAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, newFiat).GetAwaiter.GetResult)
+
+                    For Each P In params
+                        If P Is pFFA Then
+                            newParamList.Add(New SqlParameter(pFFA.ParameterName, newFiat))
+                            newParamList.Add(New SqlParameter(pFA.ParameterName, newCoinAmount))
+                        ElseIf P Is pFA Then
+                            Continue For
+                        Else
+                            newParamList.Add(New SqlParameter(P.ParameterName, P.Value))
+                        End If
+                    Next
+                    leftAmount -= newFiat
+
+                    DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(newParamList, False)
+                    If transactionID = 0 Then
+                        transactionID = DT.Rows(0).Item("id")
+                    End If
+                Loop
+            Else
+                DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
+                transactionID = DT.Rows(0).Item("id")
+            End If
+
+
             output.transactionID = transactionID
             output.sourcewallet = WalletFrom.Address
             output.blockchain = restCommon.BlockchainURL(WalletFrom, WalletFrom.Type, 0)

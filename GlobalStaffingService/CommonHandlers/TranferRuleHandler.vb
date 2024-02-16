@@ -114,12 +114,12 @@ Public Class TranferRuleHandler
 
                     If amountUSD > 10 Then
                         'convert maximum 10k USD value at a time
-                        If amountUSD > 10000 _
+                        If amountUSD > restTransactions.largeAmountLimit _
                             AndAlso fundApp IsNot Nothing _
                             AndAlso (String.IsNullOrEmpty(monitoredApp.bbWallet) = False OrElse String.IsNullOrEmpty(fundApp.bbWallet) = False) _
                             AndAlso (fundApp.bankName.ToUpper & fundApp.Network.ToUpper <> monitoredApp.bankName.ToUpper & monitoredApp.Network.ToUpper) Then
 
-                            amountUSD = 10000
+                            amountUSD = restTransactions.largeAmountLimit
                             amountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, amountUSD)
                             amountOverride = True
                         End If

@@ -4069,7 +4069,6 @@ Public Class PendingTransactionHandler
 
             If T.confirmDate.AddMinutes(1) < Now Then
                 Dim errText As String = Nothing
-                Dim resetCache = False
                 Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
                 Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
                 If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
@@ -4132,7 +4131,6 @@ Public Class PendingTransactionHandler
                                 End If
                             End If
                         End If
-                        resetCache = True
                     Else
                         If result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
                             Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
@@ -4228,7 +4226,6 @@ Public Class PendingTransactionHandler
                             Await FakeRefund(T).ConfigureAwait(False)
 
                             pList.Clear()
-                            resetCache = True
                         End If
 
                     ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso (Wto?.typeID = eAccountType.Exchange OrElse Not String.IsNullOrEmpty(result.txID)) Then
@@ -4376,9 +4373,7 @@ Public Class PendingTransactionHandler
                     Catch ex As Exception
                         Logger.Log("PendingTransactionHandler.runAsync ProcessStep8 customerID: " & CustomerID & " / tID: " & T.id, ex)
                     End Try
-                End If
 
-                If resetCache Then
                     GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
                     If String.IsNullOrEmpty(T.toAddress) = False Then
                         GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
