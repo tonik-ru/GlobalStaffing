@@ -1497,6 +1497,7 @@
     <Content Include="src\lib\components\Backoffice\components\ActivityLogView.svelte" />
     <Content Include="src\lib\components\Backoffice\components\UserAccountsView.svelte" />
     <Content Include="src\lib\components\Backoffice\components\UserDetailsView.svelte" />
+    <Content Include="src\lib\components\Backoffice\components\UserKYCView.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\Credits.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\Dashboard.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard.svelte" />
