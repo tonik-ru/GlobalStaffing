@@ -1071,7 +1071,7 @@
 				{:else}
 					{#if search && items.length > 5}
 						<div class="p-3">
-							<Search element={id} autoFocus={$device.desktop} size="" child="gs_cm_item" className="" />
+							<Search element={id} autoFocus={$device.desktop} size="sm" child="gs_cm_item" className="" />
 						</div>
 					{/if}
 					<div class="gs_cmw_i w100 h100 c-p py-2" class:p0={accounts.length > 0 || search} use:createScrollBar>

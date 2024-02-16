@@ -10,6 +10,12 @@
 	onMount(async () => {
 		isMounted = true;
 	});
+
+	const switchDestinationTypes = (type) => {
+		$TransferRulesInterface.ui.Distributions.forEach((distribution) => {
+			distribution._destinationType = type;
+		});
+	};
 </script>
 
 {#if isMounted}
@@ -73,12 +79,14 @@
 							<div class="d-flex mb-1 gap-1">
 								<Dropdown
 									className="wfc w20"
+									disabled={i > 0}
 									items={[
 										{ text: 'Account', value: 1 },
 										{ text: 'Profile', value: 2 }
 									]}
 									bind:selectedValue={distribution._destinationType}
 									on:select={() => {
+										switchDestinationTypes(distribution._destinationType);
 										distribution.appGroupID = undefined;
 										distribution.profileID = undefined;
 									}}
