@@ -1532,6 +1532,7 @@
     <Content Include="src\lib\components\elements\CustomValidator.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\Grid.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\Cell.svelte" />
+    <Content Include="src\lib\components\elements\DataGrid\GridMinimal.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\Row.svelte">
       <SubType>Code</SubType>
     </Content>

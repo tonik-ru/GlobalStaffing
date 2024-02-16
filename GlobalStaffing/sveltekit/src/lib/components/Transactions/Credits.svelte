@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Input, Button, Context, Dropdown, Progress, Grid, TicketsGrid, SectionReveal, Label, Text, Ticket, TicketsGroup } from '$lib/services/elements';
+	import { Input, Button, Context, Dropdown, Progress, Grid, TicketsGrid, SectionReveal, Label, Text, Ticket, Daterange } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import _ from '$lib/services/utilities/languages';
@@ -10,7 +10,6 @@
 	import { cTransactionType, eAccountType } from '$lib/services/misc/types';
 	import { goto } from '$app/navigation';
 	import ActivityDetails from './ActivityDetails.svelte';
-	import DaterangeTemp from '$lib/components/elements/DaterangeTemp.svelte';
 	import VirtualList from 'svelte-tiny-virtual-list';
 	import GridMinimal from '../elements/DataGrid/GridMinimal.svelte';
 	import Cell from '../elements/DataGrid/Cell.svelte';
@@ -20,6 +19,7 @@
 	const core = new Transactions();
 
 	let vl;
+	$: vlItemSize = $device.desktop ? 50 : 100;
 
 	let advanced = $device.desktop ? true : false;
 	const _eAccountType = eAccountType;
@@ -61,8 +61,7 @@
 			/>
 		</div>
 		<div class="col col-12 col-md-4 mb-2">
-			<DaterangeTemp label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
-			<!-- maxDate={new Date()} -->
+			<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
 		</div>
 
 		<div class="col col-12 col-md-4 mb-2">
@@ -186,7 +185,7 @@
 			{/if}
 		</div>
 
-		<VirtualList items={$TransactionsInterface.debitTransactions} height={0} itemSize={50} expandItemSize={300} bind:this={vl}>
+		<!-- <VirtualList items={$TransactionsInterface.debitTransactions} height={0} itemSize={50} expandItemSize={300} bind:this={vl}>
 			<div slot="item" let:index let:style {style} let:item on:click={() => handleVLItemClick(index)}>
 				{item.name}
 				Letter: {index}, Row: #{index}
@@ -194,7 +193,7 @@
 			<div slot="expandItem" let:item let:index let:style {style}>
 				<div style="display:block; width:100%; height:1000px; background:blue;">expanded</div>
 			</div>
-		</VirtualList>
+		</VirtualList> -->
 
 		<!-- <TicketsGrid>
 			{#each $TransactionsInterface.debitTransactions as item}
