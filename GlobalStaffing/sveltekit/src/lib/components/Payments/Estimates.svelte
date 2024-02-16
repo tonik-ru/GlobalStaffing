@@ -66,7 +66,27 @@
 				</div>
 			</div>
 		</div>
-		<hr class="p0 m0" />
+
+		<div class="p-r">
+			{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
+				<div class="p-a z2" style="top:-11px; right:20px;">
+					<Button
+						icon="refresh"
+						size="xxxs"
+						kind="default round"
+						text="Refresh"
+						iconSize={11}
+						className="fs70 px-1 py-0 lh-1"
+						style="height:22px;"
+						onClick={async () => {
+							await payments.estimateAmount(true);
+							convertSlippageToAmount;
+						}}
+					/>
+				</div>
+			{/if}
+			<hr class="p0 m0" />
+		</div>
 		<div class="d-flex flex-column gap-2 p-4">
 			<!-- RECEIVING -->
 			<span class="lh-1 fs90 t-6">Receiving</span>
@@ -288,6 +308,7 @@
 				{/if}
 			{/if}
 		</table>
+
 		{#if $PaymentsInterface.transactionInput.speed === 10 && $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
 			<div class="mt-3">
 				<Note title="DeFi Address Exposure" text="Note that using the immediate speed setting reveals your actual wallet address on the DeFi network" kind="info" />
