@@ -925,7 +925,7 @@ Public Class Crypto
             For Each W In interWallets
                 Dim acc As New ExchangeService.WalletAccount
                 acc.PrivateKey = W.privateKey
-                acc.Address = Eth.GetWalletAddress(W.privateKey)
+                acc.Address = Crypto.GetWalletAddress(W.privateKey, toCoin)
                 'acc.AddressTag = W.Tag
                 IntermediateWallets.Add(acc)
                 Addresses.Add(New AddressInfo With {.Address = acc.Address, .Tag = W.Tag})
