@@ -5,6 +5,10 @@ import 'imask/esm/masked/dynamic';
 import 'imask/esm/masked/pattern';
 import { accountLocale, publicTokens } from './stores';
 import type { InputMask } from 'imask/esm/index';
+import Storage from './storage';
+
+const storage = new Storage();
+const displayBalances = storage.getCookie('displayBalances') === '0' ? false : true;
 
 declare global {
 	interface Window {
@@ -240,7 +244,6 @@ interface iCurrencyConfig {
 export class FormatString {
 	static Currency(string: any, config: iCurrencyConfig = {}) {
 		// set defaults
-
 		if (config.currency === undefined) config.currency = '';
 		if (config.isInput === undefined) config.isInput = false;
 		if (config.forceCrypto === undefined) config.forceCrypto = false;
@@ -272,6 +275,10 @@ export class FormatString {
 
 		if (negative) {
 			string = '-' + string;
+		}
+
+		if (!displayBalances) {
+			string = '*****';
 		}
 
 		return string;

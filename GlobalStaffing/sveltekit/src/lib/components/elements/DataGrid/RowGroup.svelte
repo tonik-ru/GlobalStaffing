@@ -10,11 +10,12 @@
 	export let cellCount: number = 1;
 	export let indentLevel: number = 0;
 	export let toggle: boolean = false;
+	export let open: boolean = false;
 	export let hideCellsOnToggle: boolean = false;
 	export let borderless: boolean = false;
 
 	let ref;
-	let toggled = false;
+	$: toggled = open;
 	let cellsSlot;
 
 	onMount(async () => {});

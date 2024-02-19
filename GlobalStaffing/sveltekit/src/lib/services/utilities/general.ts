@@ -37,7 +37,7 @@ export const protectGenericClickableElements = (node: Event) => {
 };
 
 const WINDOW: Window = globalThis.window;
-const DOCUMENT: any = globalThis.document;
+const DOCUMENT: Document = globalThis.document;
 
 class DeviceMethods {
 	mobile = false;

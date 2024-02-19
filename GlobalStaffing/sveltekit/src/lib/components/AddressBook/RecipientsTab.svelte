@@ -20,8 +20,11 @@
 	let passData: iProfileViewFull | iAddress | number;
 	let isClone = false;
 
+	let goToRecipient;
+
 	onMount(async () => {
 		await addressBook.loadRecipients();
+		goToRecipient = Number($route.params.id);
 	});
 
 	onDestroy(async () => {
@@ -68,7 +71,7 @@
 
 		{#each $AddressBookInterface.recipients.filter((i) => !i._hidden) as recipient}
 			{#if isRecipientIAddress(recipient)}
-				<RowGroup name={recipient.name} toggle={recipient.profiles.length ? true : false} height={false}>
+				<RowGroup name={recipient.name} toggle={recipient.profiles.length ? true : false} open={goToRecipient === recipient.id} height={false}>
 					<svelte:fragment slot="cells">
 						{#if !recipient.profiles.length}
 							<div class="g-c mor3 flex-1 short t-6">

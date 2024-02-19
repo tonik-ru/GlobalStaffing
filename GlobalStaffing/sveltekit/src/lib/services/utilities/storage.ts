@@ -1,3 +1,6 @@
+const WINDOW: Window = globalThis.window;
+const DOCUMENT: Document = globalThis.document;
+
 export default class Storage {
 	platform;
 
@@ -34,19 +37,21 @@ export default class Storage {
 	}
 
 	setCookie(name: string, value: string | boolean, expireSECONDS = 60) {
+		if (!DOCUMENT) return;
 		const date = new Date();
 		// Set it expire // default 1 day
 		date.setTime(date.getTime() + expireSECONDS * 1000);
 		if (this.platform === 'desktop') {
-			document.cookie = name + '=' + value + '; expires=' + date.toUTCString() + '; path=/';
+			DOCUMENT.cookie = name + '=' + value + '; expires=' + date.toUTCString() + '; path=/';
 		} else {
 			localStorage.setItem('__cookie__' + name, JSON.stringify({ value, expire: date.getTime() }));
 		}
 	}
 
 	getCookie(name: string) {
+		if (!DOCUMENT) return;
 		if (this.platform === 'desktop') {
-			const value = '; ' + document.cookie;
+			const value = '; ' + DOCUMENT.cookie;
 			const parts = value.split('; ' + name + '=');
 
 			if (parts.length == 2) {
@@ -70,19 +75,21 @@ export default class Storage {
 	}
 
 	deleteCookie(name: string) {
+		if (!DOCUMENT) return;
 		if (this.platform === 'desktop') {
 			const date = new Date();
 			// Set it expire in -1 days
 			date.setTime(date.getTime() + -1 * 24 * 60 * 60 * 1000);
 			// Set it
-			document.cookie = name + '=; expires=' + date.toUTCString() + '; path=/';
+			DOCUMENT.cookie = name + '=; expires=' + date.toUTCString() + '; path=/';
 		} else {
 			localStorage.removeItem(name);
 		}
 	}
 
 	getCookiesByNamePrefix(prefix: string) {
-		const cookies = document.cookie.split(';');
+		if (!DOCUMENT) return;
+		const cookies = DOCUMENT.cookie.split(';');
 		const filteredCookies = cookies.filter((cookie) => cookie.trim().startsWith(prefix));
 		return filteredCookies.map((cookie) => {
 			const parts = cookie.split('=');
