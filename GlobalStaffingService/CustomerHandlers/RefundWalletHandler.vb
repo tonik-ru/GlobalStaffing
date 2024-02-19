@@ -423,7 +423,7 @@ Public Class RefundWalletHandler
         SubTask.Enter("RefundStep2")
         Try
             Dim Coin = Coins.FindCoin(tx.toCoinCode, tx.Network)
-            Dim status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, tx.txID), Nothing, Coin, 2).ConfigureAwait(False)
+            Dim status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, If(String.IsNullOrEmpty(tx.refundTxID), tx.txID, tx.refundTxID)), Nothing, Coin, 2).ConfigureAwait(False)
             If status <> eTransactionStatus.Processing Then
                 If status = eTransactionStatus.Complete Then
                     Dim detail = tx.Details.LastOrDefault(Function(x) String.Compare(x.txID, tx.refundTxID, True) = 0)
