@@ -3988,6 +3988,13 @@ Public Class PendingTransactionHandler
 
                                 Await Refund(T, coin, info.ip).ConfigureAwait(False)
                                 Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                            ElseIf info.it IsNot Nothing Then
+                                ' refund defi transaction
+                                'check if defi reserve wallet has enough balance 
+                                Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(info.wallet.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                                If bal >= info.it.amount Then
+                                    Await Refund(T, coin, info.wallet).ConfigureAwait(False)
+                                End If
                             ElseIf String.IsNullOrEmpty(T.txID) Then
                                 Await FakeRefund(T.id).ConfigureAwait(False)
                             ElseIf Not String.IsNullOrEmpty(Wfrom.bbAddress) Then

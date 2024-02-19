@@ -422,8 +422,8 @@ Public Class RefundWalletHandler
     Private Async Function RefundStep2(tx As Transaction) As Task
         SubTask.Enter("RefundStep2")
         Try
-            Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.fromNetwork)
-            Dim status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, tx.refundTxID), Nothing, Coin, 2).ConfigureAwait(False)
+            Dim Coin = Coins.FindCoin(tx.toCoinCode, tx.Network)
+            Dim status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, tx.txID), Nothing, Coin, 2).ConfigureAwait(False)
             If status <> eTransactionStatus.Processing Then
                 If status = eTransactionStatus.Complete Then
                     Dim detail = tx.Details.LastOrDefault(Function(x) String.Compare(x.txID, tx.refundTxID, True) = 0)
@@ -463,7 +463,7 @@ Public Class RefundWalletHandler
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@confirmStatus", status))
                 pList.Add(New SqlParameter("@confirmDate", Now))
-                pList.Add(New SqlParameter("@toWallet", IncomingAddress))
+                pList.Add(New SqlParameter("@toWallet", tx.toAddress))
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
             End If
         Finally
