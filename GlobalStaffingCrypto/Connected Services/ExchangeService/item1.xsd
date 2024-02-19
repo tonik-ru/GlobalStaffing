@@ -331,6 +331,7 @@
       <xs:element minOccurs="0" name="AnonymousExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="CardProvider" type="tns:CardProvider" />
       <xs:element minOccurs="0" name="ClientId" nillable="true" type="xs:int" />
+      <xs:element minOccurs="0" name="DeFiAllowedRetries" type="xs:int" />
       <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="ExternalTaskId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="FundsSource" type="tns:FundsSource" />
@@ -338,6 +339,7 @@
       <xs:element minOccurs="0" name="Input" nillable="true" type="tns:AssetAmount" />
       <xs:element minOccurs="0" name="IntermediateWallets" nillable="true" type="tns:ArrayOfWalletAccount" />
       <xs:element minOccurs="0" name="IntermediateWyreAccount" nillable="true" type="tns:IntermediateWyreAccount" />
+      <xs:element minOccurs="0" name="MaxAmountOverride" type="xs:boolean" />
       <xs:element minOccurs="0" name="MaxSlippagePercent" type="xs:double" />
       <xs:element minOccurs="0" name="Output" nillable="true" type="tns:AssetOutput" />
       <xs:element minOccurs="0" name="RefundAddress" nillable="true" type="xs:string" />
@@ -1032,6 +1034,7 @@
       <xs:element minOccurs="0" name="Input" nillable="true" type="tns:AssetAmount" />
       <xs:element minOccurs="0" name="InputBlockchain" type="tns:Blockchain" />
       <xs:element minOccurs="0" name="IntermediateWallets" type="xs:int" />
+      <xs:element minOccurs="0" name="MaxSlippagePercent" type="xs:double" />
       <xs:element minOccurs="0" name="NeedSameAssetExchange" type="xs:boolean" />
       <xs:element minOccurs="0" name="NeedWalletTransfer" type="xs:boolean" />
       <xs:element minOccurs="0" name="Output" nillable="true" type="tns:AssetOutput" />

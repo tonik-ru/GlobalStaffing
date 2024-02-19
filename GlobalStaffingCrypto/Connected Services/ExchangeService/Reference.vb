@@ -1726,6 +1726,9 @@ Namespace ExchangeService
         Private ClientIdField As System.Nullable(Of Integer)
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private DeFiAllowedRetriesField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExchangeInfoField As ExchangeService.ExchangeAccountAuth
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1745,6 +1748,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private IntermediateWyreAccountField As ExchangeService.IntermediateWyreAccount
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private MaxAmountOverrideField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private MaxSlippagePercentField As Double
@@ -1870,6 +1876,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property DeFiAllowedRetries() As Integer
+            Get
+                Return Me.DeFiAllowedRetriesField
+            End Get
+            Set
+                If (Me.DeFiAllowedRetriesField.Equals(value) <> true) Then
+                    Me.DeFiAllowedRetriesField = value
+                    Me.RaisePropertyChanged("DeFiAllowedRetries")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property ExchangeInfo() As ExchangeService.ExchangeAccountAuth
             Get
                 Return Me.ExchangeInfoField
@@ -1956,6 +1975,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.IntermediateWyreAccountField, value) <> true) Then
                     Me.IntermediateWyreAccountField = value
                     Me.RaisePropertyChanged("IntermediateWyreAccount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property MaxAmountOverride() As Boolean
+            Get
+                Return Me.MaxAmountOverrideField
+            End Get
+            Set
+                If (Me.MaxAmountOverrideField.Equals(value) <> true) Then
+                    Me.MaxAmountOverrideField = value
+                    Me.RaisePropertyChanged("MaxAmountOverride")
                 End If
             End Set
         End Property
@@ -5610,6 +5642,9 @@ Namespace ExchangeService
         Private IntermediateWalletsField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private MaxSlippagePercentField As Double
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private NeedSameAssetExchangeField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -5736,6 +5771,19 @@ Namespace ExchangeService
                 If (Me.IntermediateWalletsField.Equals(value) <> true) Then
                     Me.IntermediateWalletsField = value
                     Me.RaisePropertyChanged("IntermediateWallets")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property MaxSlippagePercent() As Double
+            Get
+                Return Me.MaxSlippagePercentField
+            End Get
+            Set
+                If (Me.MaxSlippagePercentField.Equals(value) <> true) Then
+                    Me.MaxSlippagePercentField = value
+                    Me.RaisePropertyChanged("MaxSlippagePercent")
                 End If
             End Set
         End Property
