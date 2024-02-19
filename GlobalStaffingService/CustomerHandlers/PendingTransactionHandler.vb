@@ -3952,12 +3952,20 @@ Public Class PendingTransactionHandler
                         ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
                         cancelingReason = "cancelled by exchange service"
                         newConfirmStatus = eTransactionStatus.Cancelled
-                        If info.ip IsNot Nothing Then
-                            'check if anton didn't really take coins
-                            If String.IsNullOrEmpty(result.txID()) AndAlso
-                                (result.Transactions Is Nothing OrElse result.Transactions.FirstOrDefault(Function(x) (coin.isBtcBlockchain AndAlso x.FromAddress = info.ip.entryWalletBTC OrElse coin.isEthBlockchain AndAlso x.FromAddress.ToLower = info.ip.entryWallet.ToLower) AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing) Then
-                                Await Refund(T, coin, info.ip).ConfigureAwait(False)
-                                Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                        'check if anton didn't really take coins
+                        If String.IsNullOrEmpty(result.txID) Then
+                            If info.ip IsNot Nothing Then
+                                If result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) (coin.isBtcBlockchain AndAlso x.FromAddress = info.ip.entryWalletBTC OrElse coin.isEthBlockchain AndAlso x.FromAddress.ToLower = info.ip.entryWallet.ToLower) AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
+                                    Await Refund(T, coin, info.ip).ConfigureAwait(False)
+                                    Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                                End If
+                            ElseIf info.it IsNot Nothing Then
+                                ' refund defi transaction
+                                'check if defi reserve wallet has enough balance 
+                                Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(info.wallet.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                                If bal >= info.it.amount Then
+                                    Await Refund(T, coin, info.wallet).ConfigureAwait(False)
+                                End If
                             End If
                         End If
                     Else

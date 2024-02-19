@@ -277,7 +277,10 @@ Public Class ReplenishmentHandler
         Dim lowLimit = If(T.transactionSpeed >= GlobalStaffing.eTransferSpeed.Urgent, GlobalStaffing.GasMgr.NetworkFeeV2(coin, GlobalStaffing.eTransferSpeed.Urgent), replenishment.LowLimit)
         Dim amountFiat = If(T.transactionSpeed >= GlobalStaffing.eTransferSpeed.Urgent, lowLimit * 2, replenishment.AmountFiat)
 
-        If originalToAddress.StartsWith("DebitCard:") Then
+        If T.exchangeProviderType = eExchangeProviderType.Defi Then
+            lowLimit *= 3
+            amountFiat *= 2
+        ElseIf originalToAddress.StartsWith("DebitCard:") Then
             lowLimit *= 2
             amountFiat *= 2
         End If
