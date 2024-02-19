@@ -137,14 +137,14 @@ export class Approvals {
 				if (_HelpdeskInterface.data.length > 0) {
 					// success modal with on cancel modal
 					await getSessionSettings({ notifications: true });
-					modal.modalType = `${e == 0 ? 'error' : 'success'}`;
+					modal.modalKind = `${e == 0 ? 'error' : 'success'}`;
 					modal.modalOpen = true;
 					modal.modalTitle = `${e == 0 ? 'Approval Rejected' : 'Approval Successful'}`;
 					modal.modalText = `Transaction ID: ${id}`;
 					modal.create();
 				} else {
 					// success modal with on cancel -> cancel all modals
-					modal.modalType = `${e == 0 ? 'error' : 'success'}`;
+					modal.modalKind = `${e == 0 ? 'error' : 'success'}`;
 					modal.modalOpen = true;
 					modal.modalTitle = `${e == 0 ? 'Approval Rejected' : 'Approval Successful'}`;
 					modal.modalText = `Transaction ID: ${id}`;

@@ -202,7 +202,7 @@
 {#if $RegisterInterface.objects.modal && $RegisterInterface.objects.modal.modalOpen}
 	<ModalHandler
 		bind:open={$RegisterInterface.objects.modal.modalOpen}
-		type={$RegisterInterface.objects.modal.modalType}
+		type={$RegisterInterface.objects.modal.modalKind}
 		data={$RegisterInterface.objects.error ? $RegisterInterface.objects.error : undefined}
 		on:close={() => (trackDispatch ? dispatch(trackDispatch) : undefined)}
 		{...$RegisterInterface.objects.modal.modalProps ? $RegisterInterface.objects.modal.modalProps : undefined}

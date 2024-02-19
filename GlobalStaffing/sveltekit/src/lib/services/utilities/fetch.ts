@@ -439,7 +439,7 @@ const sessionErrorsHandler = (error: any) => {
 		} else if (error.Message.toLowerCase() === 'account kyc block') {
 			redirectToLogin(true);
 		} else if (error.Message.toLowerCase() === 'not allowed') {
-			modal.modalType = '';
+			modal.modalKind = '';
 			modal.modalOpen = true;
 			modal.modalTitle = 'Missing Permissions';
 			modal.modalText = 'Your user is missing permissions to view this page. Please check with your account manager or contact our support team.';
@@ -473,7 +473,7 @@ const sessionErrorsHandler = (error: any) => {
 			modal.modalText = JSON.stringify(error);
 		}
 
-		modal.modalType = 'error';
+		modal.modalKind = 'error';
 		modal.modalOpen = true;
 		modal.create();
 	}

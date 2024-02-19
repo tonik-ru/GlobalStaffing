@@ -99,7 +99,7 @@ export class Invoices {
 		const response = await fetch.SAVEJSON('transactionsSaveInvoiceV2', passObjWorking, passObjInitial);
 		if (response.ok) {
 			//`Invoice ${$InvoicesInterface.states.invoiceID > -1 ? 'Updated' : 'Created'} Successfully.`
-			modal.modalType = 'success';
+			modal.modalKind = 'success';
 			modal.modalOpen = true;
 			modal.modalTitle = `Invoice ${_InvoicesInterface.states.invoiceID > -1 ? 'Updated' : 'Created'} Successfully.`;
 			modal.modalOnClose = async () => {
@@ -114,7 +114,7 @@ export class Invoices {
 		modal.modalTitle = 'Invoice already initiated!';
 		modal.modalText = 'Any unsettled payments of this invoice might not get settled.';
 		modal.modalOpen = true;
-		modal.modalType = 'warning';
+		modal.modalKind = 'warning';
 		modal.modalProps = { actionText: 'Proceed', keepOpen: false };
 		modal.modalOnSubmit = agreeFunction;
 		//proceed or cancel
@@ -436,7 +436,7 @@ export class Invoices {
 		if (response.ok) {
 			const res = await response.json();
 			modal.modalTitle = 'Transaction Mapped';
-			modal.modalType = 'success';
+			modal.modalKind = 'success';
 			modal.modalText = `Invoice ID ${_InvoicesInterface.mapUnclaimed.invoiceId} was successfully mapped to transaction txID ${_InvoicesInterface.mapUnclaimed.txId}.`;
 			modal.modalOpen = true;
 			modal.create();

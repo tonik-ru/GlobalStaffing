@@ -385,7 +385,7 @@ export class Miners {
 			multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
 			multiUpdateStore.update();
 
-			modal.modalType = 'success';
+			modal.modalKind = 'success';
 			modal.modalTitle = 'Worker Updated';
 			modal.modalOpen = true;
 			modal.create();
@@ -439,10 +439,6 @@ export class Miners {
 			multiUpdateStore.store = MinersInterface;
 			multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
 			multiUpdateStore.update();
-			// modal.modalType = 'success';
-			// modal.modalTitle = 'Tags Assigned';
-			// modal.modalOpen = true;
-			// modal.create();
 
 			await this.loadAssets(true);
 		}
@@ -693,13 +689,13 @@ export class Miners {
 								res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter((i: string) => i != '') : undefined;
 
 								if (res && res.errors && res.errors.length) {
-									modal.modalType = 'error';
+									modal.modalKind = 'error';
 									modal.modalTitle = 'Error Processing';
 									modal.modalText = res.errors.map((i: iDataItem) => i.Value).join(', ');
 									modal.modalOpen = true;
 									modal.create();
 								} else {
-									modal.modalType = 'success';
+									modal.modalKind = 'success';
 									modal.modalTitle = 'CSV Processed Successfully';
 									modal.modalText = res.matchNotFound ? 'The following serial numbers were not found or updated: ' + res.matchNotFound.join(', ') : undefined;
 									modal.modalOpen = true;
@@ -709,7 +705,7 @@ export class Miners {
 									miners.loadAssets(true);
 								}
 							} else {
-								modal.modalType = 'error';
+								modal.modalKind = 'error';
 								modal.modalTitle = 'Error Processing';
 								modal.modalOpen = true;
 								modal.create();
@@ -810,7 +806,7 @@ export class Miners {
 
 			this.loadAssets(true);
 
-			modal.modalType = 'success';
+			modal.modalKind = 'success';
 			modal.modalTitle = 'Asana task assigned';
 			if (task) {
 				modal.modalText = 'Asana Task ID: ' + task.id;
@@ -934,7 +930,7 @@ export class Miners {
 		if (confirmed || !locationMismatch) {
 			const response = await fetch.POSTJSON('saveNFTClient', { assetIDs: assetIDs, customerID: _MinersInterface.miners.owner.customerID, nftID: newOwnerNFTID });
 			if (response.ok) {
-				modal.modalType = 'success';
+				modal.modalKind = 'success';
 				modal.modalTitle = 'Asset Moved to a New Owner';
 				modal.modalHTML = `<span class="nowrap">Asset was moved to new customer ID: ${_MinersInterface.miners.owner.customerID}, NFT ID: ${_MinersInterface.miners.owner.nftID}</span>`;
 				modal.modalProps = { width: 550, actionText: 'Close' };
@@ -948,7 +944,7 @@ export class Miners {
 				modal.create();
 			}
 		} else {
-			modal.modalType = 'warning';
+			modal.modalKind = 'warning';
 			modal.modalOpen = true;
 			modal.modalTitle = 'Locations Warning';
 			modal.modalText = `Miners locations mismatch was detected while trying to move ownership. Please confirm to proceed with the moving process.`;
@@ -1069,7 +1065,7 @@ export class Credits {
 					customerName = customer.length ? customer[0].tag : `ID: ${_CreditsInterface.credit.toCustomerID}`;
 				}
 
-				modal.modalType = 'success';
+				modal.modalKind = 'success';
 				modal.modalOpen = true;
 				modal.modalTitle = 'Credit Issued';
 				modal.modalHTML = `Credit of <b>${_CreditsInterface.credit.amount} ${_CreditsInterface.credit.coinCodeDisplay}</b> was issued to <b>${customerName}</b>.`;

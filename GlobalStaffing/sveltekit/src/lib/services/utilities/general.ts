@@ -600,7 +600,7 @@ export const runA11yKeyup = (e: any, fn: any, funcParam?: any) => {
 export const windowOpen = (url: string, target?: '_blank' | '_new' | 'iframe', tabName?: string) => {
 	if (target === 'iframe') {
 		const modal = new ModalCreate();
-		modal.modalType = 'iframe';
+		modal.modalKind = 'iframe';
 		modal.modalIframeConfig = {
 			url: url
 		};

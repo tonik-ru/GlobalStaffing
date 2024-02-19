@@ -138,7 +138,7 @@ export class Customers {
 		const res = await fetch.POSTJSON('saveProfile', { data });
 		if (res.ok) {
 			const response = await res.json();
-			modal.modalType = 'success';
+			modal.modalKind = 'success';
 			modal.modalOpen = true;
 			modal.modalTitle = `Customer ${data.id > -1 ? 'Updated' : 'Created'} Successfully.`;
 			modal.modalOnClose = async () => {
@@ -353,7 +353,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 						i.preferredExchangeProviderAppID === _NewProfile.preferredExchangeProviderAppID
 				);
 				if (matchExistingProfile.length && !useExistingAccount) {
-					modal.modalType = 'warning';
+					modal.modalKind = 'warning';
 					modal.modalOpen = true;
 					modal.modalTitle = 'Existing destination found';
 					modal.modalText = "We've found a destination with the same wallet address, coin, network, and exchange preference.";

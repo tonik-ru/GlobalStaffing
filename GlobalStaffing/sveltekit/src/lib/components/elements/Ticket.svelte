@@ -31,17 +31,17 @@
 
 	let ref: any;
 
+	let hasActive = false;
 	const handleSelect = async (node) => {
-		let hasActive = false;
 		if (group != '' && selectable) {
-			if (sharedSelectedValue == value) {
+			if (sharedSelectedValue === value) {
 				if (!ref) return;
 				ref.classList.remove('active');
 				ref.setAttribute('aria-selected', '');
 				sharedSelectedValue = '';
 				dispatch('unselect');
 				hasActive = false;
-				if (!hasActive) value = undefined;
+				// if (!hasActive) value = undefined;
 				const event = new CustomEvent(`tg-${group}`, { detail: sharedSelectedValue });
 				document.dispatchEvent(event);
 				return;
@@ -49,12 +49,19 @@
 			sharedSelectedValue = value;
 			elements.forEach((el) => {
 				let e: any = el;
-				if (e.getAttribute('aria-label') == group) {
+				if (e.getAttribute('aria-label') === group) {
 					if (!e) return;
-					e.setAttribute('aria-selected', '');
+					if (e.classList.contains('active')) {
+						e['classList'].remove('active');
+						e.setAttribute('aria-selected', '');
+						if (value !== sharedSelectedValue) {
+							dispatch('unselect');
+						}
+					}
+
 					// e['dataset'].group = sharedSelectedValue;
-					e['classList'].remove('active');
-					if (e.getAttribute('aria-valuetext') == sharedSelectedValue) {
+
+					if (e.getAttribute('aria-valuetext') === String(sharedSelectedValue)) {
 						// active = true;
 						e['classList'].add('active');
 						e.setAttribute('aria-selected', true);
@@ -64,7 +71,7 @@
 				}
 			});
 
-			if (!hasActive) value = undefined;
+			// if (!hasActive) value = undefined;
 			const event = new CustomEvent(`tg-${group}`, { detail: sharedSelectedValue });
 			document.dispatchEvent(event);
 		} else if (onClick !== undefined) {
@@ -94,15 +101,35 @@
 
 	const handleTicketCommunication = async (event: any) => {
 		if (event) {
-			value = event['detail'] ? event['detail'] : undefined;
-			if (!value) {
-				if (ref) {
-					ref.classList.remove('active');
-					ref.setAttribute('aria-selected', '');
+			debugger;
+			let groupValue = event['detail'];
+			if (value === groupValue) {
+				if (!ref) return;
+				ref.classList.add('active');
+				ref.setAttribute('aria-selected', true);
+				console.log(sharedSelectedValue);
+				if (sharedSelectedValue !== value) {
+					dispatch('select', { selectedValue: sharedSelectedValue });
 				}
-				dispatch('unselect');
 				sharedSelectedValue = value;
+			} else {
+				if (!ref) return;
+				if (hasActive) {
+					dispatch('unselect');
+					hasActive = false;
+				}
+				ref.classList.remove('active');
+				ref.setAttribute('aria-selected', false);
 			}
+			// value = event['detail'] ? event['detail'] : $$props.value;
+			// if (!value) {
+			// 	if (ref) {
+			// 		ref.classList.remove('active');
+			// 		ref.setAttribute('aria-selected', '');
+			// 	}
+			// 	dispatch('unselect');
+			// 	sharedSelectedValue = value;
+			// }
 		}
 	};
 
@@ -115,7 +142,7 @@
 
 <div
 	bind:this={ref}
-	class="bbTicket b-r p-3 ss w100 {className}"
+	class="bbTicket b-r p-3 ss w100 ns {className}"
 	class:disabled
 	class:selectable
 	{...$$restProps}
@@ -155,6 +182,7 @@
 		outline: 2px solid var(--bg-primary);
 		outline-offset: -2px;
 		color: var(--text-color);
-		font-weight: 600;
+		-webkit-text-stroke-width: 0.4px;
+		-webkit-text-stroke-color: black;
 	}
 </style>

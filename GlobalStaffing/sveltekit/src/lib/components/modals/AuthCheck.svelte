@@ -190,6 +190,7 @@
 			iconSize={45}
 			title="Authentication Required"
 			{width}
+			hideCloseButton={false}
 			componentClass="text-center"
 			keepOpen={false}
 			validate

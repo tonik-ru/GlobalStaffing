@@ -18,8 +18,8 @@
 	import Iframe from './Iframe.svelte';
 	import Warning from './Warning.svelte';
 
-	export let type: string = '';
-	export let kind: string = '';
+	// export let type: string = '';
+	export let kind: '' | 'success' | 'form' | 'iframe' | 'warning' | 'error' | 'crystal' | 'full' | 'page' | 'message' | 'noaction' | undefined = '';
 	export let open: boolean = false; // recommended to two-way bind this in case stores are used for modal data, to avoid modal reopen after store update if open false wasn't specified -- common bug
 	export let data: any = undefined;
 	export let title: string = '';
@@ -37,7 +37,7 @@
 	let uniqueIDMount: string | number;
 	onMount(async () => {
 		isInsert = true;
-		await importModule(type);
+		await importModule(kind);
 		uniqueIDMount = uniqueID;
 		beforeMount = false;
 	});
@@ -47,10 +47,10 @@
 	let propKind: string | number | undefined;
 
 	let armTmr;
-	const importModule = async (type: string) => {
+	const importModule = async (kind: UI.ModalKind) => {
 		propKind = undefined;
 		component = undefined;
-		type = type.toLowerCase();
+		let type = kind?.toString().toLowerCase();
 		switch (type) {
 			case 'modal':
 				component = Modal;
@@ -90,15 +90,8 @@
 	};
 
 	$: if (uniqueID && uniqueIDMount == uniqueID && $modalHandler.modalOpen && !beforeMount) {
-		importModule($modalHandler.modalType);
-		// if (!beforeMount && $modalHandler.modalOpen) {
-		// 	$modalHandler.modalOpen = false;
-		// }
+		importModule($modalHandler.modalKind);
 	}
-
-	// $: if ((open) || ($modalHandler && $modalHandler.modalOpen)) {
-	//     importModule(isInsert ? type : $modalHandler.modalType);
-	// }
 
 	const handleClose = async (d: any) => {
 		await modalReset();
@@ -163,8 +156,6 @@
 			{uniqueID}
 			iframeConfig={$modalHandler.modalIframeConfig ?? undefined}
 			{...$modalHandler.modalProps}
-			choiceLabel={$modalHandler.modalChoiceLabel}
-			choices={$modalHandler.modalChoices}
 			on:close={$modalHandler.modalOnClose ? $modalHandler.modalOnClose : undefined}
 			on:close={() => handleClose('close')}
 			on:submit={$modalHandler.modalOnSubmit ? $modalHandler.modalOnSubmit : undefined}

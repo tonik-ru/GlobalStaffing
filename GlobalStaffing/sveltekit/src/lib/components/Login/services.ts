@@ -1066,7 +1066,7 @@ export class Login {
 	};
 
 	loginUserNameIsEmailError = () => {
-		modal.modalType = 'error';
+		modal.modalKind = 'error';
 		modal.modalOpen = true;
 		modal.modalTitle = 'Username cannot be email address';
 		modal.create();

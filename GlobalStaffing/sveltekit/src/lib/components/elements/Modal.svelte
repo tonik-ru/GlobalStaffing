@@ -47,7 +47,7 @@
 	export let title: string = '',
 		text: string = '',
 		html: string = '', // BE CAREFUL HOW THIS IS USED, AVOID XSS
-		kind: 'crystal' | 'full' | 'page' | 'message' | 'warning' | 'form' | 'noaction' | 'success' | 'error' | 'iframe' | '' = '',
+		kind: UI.ModalKind = '',
 		actionKind: any = 'primary',
 		look: any = 'default',
 		postURL: string = '',
@@ -118,7 +118,7 @@
 		if (!actionText) {
 			if (message && singleAction) {
 				actionText = 'Close';
-			} else if (kind.toLowerCase() == 'warning') {
+			} else if (kind?.toString().toLowerCase() == 'warning') {
 				actionText = 'Confirm';
 			} else if (widget && !singleAction) {
 				actionText = 'Submit';
@@ -691,7 +691,7 @@
 							{/if}
 
 							<!-- {#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate) && closeButtonText !== actionText)} -->
-							{#if ((closeButtonText !== actionText && !hidePrimaryButton) || hidePrimaryButton) && !hideCloseButton && ((!mobileBarClose && !mobileBarBack && !$device.desktop) || $device.desktop || (!$device.desktop && !fullSize)) && (!singleAction || (singleAction && hidePrimaryButton))}
+							{#if (((closeButtonText !== actionText && !hidePrimaryButton) || hidePrimaryButton) && !hideCloseButton && ((!mobileBarClose && !mobileBarBack && !$device.desktop) || $device.desktop || (!$device.desktop && !fullSize)) && (!singleAction || (singleAction && hidePrimaryButton))) || $$props.hideCloseButton === false}
 								<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
 							{/if}
 						</div>

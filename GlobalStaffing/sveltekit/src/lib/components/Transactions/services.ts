@@ -511,7 +511,7 @@ export class Transactions {
 			ChangeNote: true
 		});
 		if (response.ok) {
-			modal.modalType = 'success';
+			modal.modalKind = 'success';
 			modal.modalTitle = 'Successfully saved!';
 			_TransactionsInterface.debitTransactions.forEach((item: any) => {
 				if (item.ID === transactionID) {
@@ -555,7 +555,7 @@ export class Transactions {
 			updateStore.store = TransactionsInterface;
 			updateStore.value = _TransactionsInterface;
 			updateStore.update();
-			modal.modalType = 'success';
+			modal.modalKind = 'success';
 			modal.modalTitle = 'Successfully approved!';
 			modal.modalOpen = true;
 			modal.create();
@@ -580,7 +580,7 @@ export class Transactions {
 		let removedSuccessfully = false;
 		if (response.ok) {
 			removedSuccessfully = true;
-			modal.modalType = 'success';
+			modal.modalKind = 'success';
 			modal.modalTitle = 'Successfully cancelled!';
 			const _TransactionsInterface = get(TransactionsInterface);
 			_TransactionsInterface.scheduledTransactions.forEach((item: any) => {

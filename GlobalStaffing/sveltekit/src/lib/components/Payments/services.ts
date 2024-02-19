@@ -83,17 +83,9 @@ class PaymentMethods extends PaymentMethodsObjects {
 				{ text: 'Pay', value: 1, icon: 'bolt', title: 'Pay Someone' },
 				{ text: 'Withdraw', value: 2, icon: 'bank', title: 'Withdraw', visibility: this._permissions.bankWithdrawal }
 			],
-			// payOptions: [
-			// 	{ text: 'Crypto', value: 1, icon: 'exchange' },
-			// 	{ text: 'Wire', value: 2, icon: 'exchange' },
-			// 	{ text: 'Bank Withdrawal', value: 3, icon: 'exchange' },
-			// 	{ text: 'Pay Bills', value: 4, icon: 'exchange' }
-			// ],
 			transfer: [
 				{ text: 'Sending Amount', value: 1 },
 				{ text: 'Receiving Amount', value: 2 }
-				// {text:"Sending Amount", value:1, sub: "Approx. amount to destination"},
-				// {text:"Receiving Amount", value:2, sub: "Exact amount to destination"}
 			]
 		},
 		enableModifyDirection: true,
@@ -194,7 +186,25 @@ class PaymentMethods extends PaymentMethodsObjects {
 		data: {} as iProfileViewFull,
 		id: 0
 	};
+
+	modals = {
+		transactionDirectiveConfirmation: {
+			modalOpen: false,
+			modalKind: 'warning',
+			modalTitle: 'Large Amount Directive',
+			modalText: '',
+			modalData: transactionDirectiveConfirmationData
+		} as UI.ModalInterface<typeof transactionDirectiveConfirmationData>
+	};
 }
+
+const transactionDirectiveConfirmationData = {
+	label: 'Proceed With',
+	choices: [
+		{ text: 'Split transaction into multiple smaller transactions', value: eLargeAmountDirective.Split }, // Assuming eLargeAmountDirective.Split is 'Split'
+		{ text: 'Force push transaction as a single transaction', value: eLargeAmountDirective.Bulk } // Assuming eLargeAmountDirective.Bulk is 'Bulk'
+	]
+};
 
 // const PaymentsMethods: any = {
 // 	objects: {}
@@ -577,7 +587,7 @@ export class Payments {
 
 						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
 							proceed = false;
-							modal.modalType = 'error';
+							modal.modalKind = 'error';
 							modal.modalOpen = true;
 							modal.modalTitle = estimate.feeConfirmations.message;
 							modal.create();
@@ -589,7 +599,7 @@ export class Payments {
 						}
 						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'confirm' && !_PaymentsInterface.objects.transactionSettings.feesConfirmed) {
 							proceed = false;
-							modal.modalType = 'warning';
+							modal.modalKind = 'warning';
 							modal.modalOpen = true;
 							modal.modalTitle = 'Fee Charge Confirmation';
 							modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`;
@@ -634,6 +644,8 @@ export class Payments {
 						estimate = step3.estimate;
 						proceed = step3.proceed;
 					} else if (activeStep == 4) {
+						debugger;
+						_PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None;
 						const step4 = await this.PAY_process_step4(_PaymentsInterface, estimate, proceed);
 						_PaymentsInterface = step4._PaymentsInterface;
 						estimate = step4.estimate;
@@ -1477,7 +1489,7 @@ export class Payments {
 		_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
 		_PaymentsInterface.transactionInput.fees = estimate.fromFees;
 		if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
-			modal.modalType = 'error';
+			modal.modalKind = 'error';
 			modal.modalOpen = true;
 			modal.modalTitle = estimate.feeConfirmations.message;
 			modal.create();
@@ -1494,7 +1506,7 @@ export class Payments {
 		if (proceed) {
 			if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'confirm' && !_PaymentsInterface.objects.transactionSettings.feesConfirmed) {
 				proceed = false;
-				modal.modalType = 'warning';
+				modal.modalKind = 'warning';
 				modal.modalOpen = true;
 				modal.modalTitle = 'Fee Charge Confirmation';
 				modal.modalText = `Please confirm a charge of ${FormatString.Currency(estimate.feeConfirmations.needed)} to replenish your Gas Account and complete this transaction.`;
@@ -1508,8 +1520,11 @@ export class Payments {
 		if (proceed) {
 			_PaymentsInterface.objects.transactionSettings.feesConfirmed = false; // reset
 			const transfer = await this.createTransaction(false);
-			if (!transfer) proceed = false;
+			if (!transfer) {
+				proceed = false;
+			}
 		}
+
 		return { _PaymentsInterface, estimate, proceed };
 	};
 
@@ -1632,21 +1647,12 @@ export class Payments {
 				_ui.transactionSuccess = false;
 			}
 
-			// updateStore.store = PaymentsInterface;
-			// updateStore.object = 'transactionInput';
-			// updateStore.key = 'authentication_atempt';
-			// updateStore.value = _PaymentsInterface.transactionInput.authentication_atempt + 1;
-			// updateStore.update();
-
 			const _PaymentsMethods = new PaymentMethods();
 
 			let authOpen = true;
 			if (success) {
 				authOpen = false;
 			}
-			// if (_PaymentsInterface.transactionInput.authentication_atempt < 2 && !success && res.authentication) {
-			// 	authOpen = true;
-			// }
 
 			multiUpdateStore.store = PaymentsInterface;
 			multiUpdateStore.set = [
@@ -1658,36 +1664,16 @@ export class Payments {
 				{ object: 'objects', key: 'authOpen', value: authOpen }
 			];
 			multiUpdateStore.update();
-
-			// if (!success && res.authentication && _PaymentsInterface.transactionInput.authentication_atempt >= 3 && authed) {
-			// 	modal.modalType = 'error';
-			// 	modal.modalOpen = true;
-			// 	modal.modalTitle = 'Authentication Failed';
-			// 	modal.modalText = 'Please try again. Tip: code can only be used one time. In this case, please wait for a new one to be generated before trying again.';
-			// 	modal.modalOnClose = async () => {
-			// 		multiUpdateStore.store = PaymentsInterface;
-			// 		multiUpdateStore.set = [
-			// 			{ object: 'transactionInput', key: 'authentication', value: res.authentication },
-			// 			{ object: 'transactionInput', key: 'authentication_atempt', value: 0 },
-			// 			res.authentication.attempts >= 2 ? { object: 'objects', key: 'authOpen', value: true } : null
-			// 		];
-			// 		multiUpdateStore.update();
-			// 	};
-			// 	modal.create();
-			// }
 		} else {
 			const res: iCreateTransactionResult = await response.json();
 
 			if (res.errors && Array.isArray(res.errors) && res.errors[0]?.ID === 'confirmation') {
-				recurringModals.confirmAction({
-					title: 'WIP DEV - CLOSE WINDOW - Large Amount Directive',
-					text: res.errors[0]?.Value,
-					choiceLabel: 'Proceed With',
-					choices: [
-						{ text: 'Split Into Multiple Transactions', value: eLargeAmountDirective.Split },
-						{ text: 'Force Transaction as Single Large Transaction', value: eLargeAmountDirective.Bulk }
-					]
-				});
+				const warningModal = _PaymentsInterface.modals.transactionDirectiveConfirmation;
+				warningModal.modalOpen = true;
+				if (res.errors[0]?.Value) {
+					warningModal.modalText = res.errors[0]?.Value;
+				}
+				storeUpdate(PaymentsInterface, { 'modals.transactionDirectiveConfirmation': warningModal }, { replace: false });
 			}
 
 			if (Array.isArray(res) && res.length) {
@@ -2879,7 +2865,7 @@ export class Payments {
 		} else if (_NewProfile.type == eDestinationTypes.Withdraw) {
 			const apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
 			if (!apps || !apps.bankWithdrawalApps || (apps.bankWithdrawalApps && !apps.bankWithdrawalApps.length)) {
-				modal.modalType = 'error';
+				modal.modalKind = 'error';
 				modal.modalOpen = true;
 				modal.modalTitle = 'Missing Withdrawal API or Permissions';
 				modal.modalText = 'Please contact your account owner or customer support for further assistance.';

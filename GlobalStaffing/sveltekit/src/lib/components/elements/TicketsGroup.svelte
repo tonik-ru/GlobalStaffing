@@ -33,17 +33,13 @@
 
 	const handleTicketCommunication = async (event: any) => {
 		if (event) {
+			debugger;
 			value = event['detail'] ? event['detail'] : undefined;
 		}
 	};
 	let isMounted = false;
 	onMount(() => {
 		document.addEventListener(`tg-${group}`, handleTicketCommunication, false);
-
-		// if (preselectIfSingle && ref && ref.querySelectorAll(".bbTicket").length == 1) {
-
-		// }
-
 		isMounted = true;
 	});
 
@@ -77,7 +73,6 @@
 			if (prevValue !== 'unloaded' && prevValue && !value) {
 				const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
 				document.dispatchEvent(event);
-				// dispatch('select');?????
 				dispatch('unselect');
 			}
 			prevValue = value;

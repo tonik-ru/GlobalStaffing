@@ -1,5 +1,4 @@
 import { ModalCreate } from './modalHandler';
-import type { ModalChoices } from './modalHandler';
 import type { Writable } from 'svelte/store';
 import { HelloBar, type tHBConfig } from '../elements/services';
 
@@ -11,14 +10,11 @@ interface modalConfig {
 	text?: string;
 	onCloseRun?: (() => void | Promise<void> | Promise<Writable<any>>) | undefined;
 	OnSubmitRun?: (() => void | Promise<void> | Promise<Writable<any>>) | undefined;
-
-	choiceLabel?: string;
-	choices?: ModalChoices[];
 }
 
 export class RecurringModals {
 	noPermissions = async (page?: string) => {
-		modal.modalType = 'error';
+		modal.modalKind = 'error';
 		modal.modalOpen = true;
 		modal.modalTitle = 'Missing Permissions';
 		modal.modalText = `${page ? `No permissions to visit ${page}. ` : ''}Please contact your account owner or customer support for further assistance.`;
@@ -26,7 +22,7 @@ export class RecurringModals {
 	};
 
 	message = async (config: modalConfig = { title: '', text: '', onCloseRun: undefined }) => {
-		modal.modalType = 'empty';
+		modal.modalKind = 'empty';
 		modal.modalOpen = true;
 		modal.modalTitle = config.title;
 		modal.modalText = config.text ?? '';
@@ -40,7 +36,7 @@ export class RecurringModals {
 	};
 
 	error = async (config: modalConfig = { title: '', text: '', onCloseRun: undefined }) => {
-		modal.modalType = 'error';
+		modal.modalKind = 'error';
 		modal.modalOpen = true;
 		modal.modalTitle = config.title;
 		modal.modalText = config.text ?? '';
@@ -51,7 +47,7 @@ export class RecurringModals {
 	};
 
 	noRecipientsPermissions = async () => {
-		modal.modalType = 'error';
+		modal.modalKind = 'error';
 		modal.modalOpen = true;
 		modal.modalTitle = 'Missing Permissions to Edit Recipients';
 		modal.modalText = 'Please contact your account owner or customer support for further assistance.';
@@ -59,7 +55,7 @@ export class RecurringModals {
 	};
 
 	notEnoughFundsToProceed = async () => {
-		modal.modalType = 'error';
+		modal.modalKind = 'error';
 		modal.modalOpen = true;
 		modal.modalTitle = 'Not enough funds in your source wallet';
 		modal.modalText = 'Please fund your source wallet or select another to proceed.';
@@ -67,7 +63,7 @@ export class RecurringModals {
 	};
 
 	featureNotAvailable = async () => {
-		modal.modalType = 'error';
+		modal.modalKind = 'error';
 		modal.modalOpen = true;
 		modal.modalTitle = 'This action is currently not available';
 		modal.modalText = 'Please contact customer support for further assistance.';
@@ -75,7 +71,7 @@ export class RecurringModals {
 	};
 
 	success = async (config: modalConfig = { title: 'Success', text: '', onCloseRun: undefined }) => {
-		modal.modalType = 'success';
+		modal.modalKind = 'success';
 		modal.modalOpen = true;
 		modal.modalTitle = config.title;
 		modal.modalText = config.text;
@@ -85,17 +81,12 @@ export class RecurringModals {
 		modal.create();
 	};
 
-	confirmAction = async (config: modalConfig = { title: 'Confirmation Needed', text: '', onCloseRun: undefined, choiceLabel: '', choices: [] }) => {
-		modal.modalType = 'warning';
+	confirmAction = async (config: modalConfig = { title: 'Confirmation Needed', text: '', onCloseRun: undefined }) => {
+		modal.modalKind = 'warning';
 		modal.modalOpen = true;
 		modal.modalTitle = config.title;
 		modal.modalText = config.text;
 		modal.modalCloseOnSubmit = true;
-
-		if (config.choices && config.choices.length) {
-			modal.modalChoiceLabel = config.choiceLabel ?? '';
-			modal.modalChoices = config.choices ?? [];
-		}
 
 		if (config.onCloseRun !== undefined) {
 			modal.modalOnClose = config.onCloseRun;

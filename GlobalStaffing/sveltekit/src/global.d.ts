@@ -332,6 +332,28 @@ declare global {
 		type keyboardEventW = KeyboardEvent & { currentTarget: EventTarget & Window };
 
 		type mouseEventW = MouseEvent & { currentTarget: EventTarget & Window };
+
+		type ModalKind = '' | 'success' | 'form' | 'iframe' | 'warning' | 'error' | 'crystal' | 'full' | 'page' | 'message' | 'noaction' | 'empty' | undefined;
+
+		interface ModalInterface<TData = any> {
+			modalKind: ModalKind;
+			modalOpen: boolean;
+			modalData?: TData;
+			modalProps?: any;
+			modalTitle?: string;
+			modalText?: string;
+			modalHTML?: string;
+			modalActionText?: string;
+			modalOnClose?: () => void | Promise<void>; // Consider using a more specific type instead of any if possible
+			modalOnSubmit?: () => void | Promise<void>; // Same as above
+			modalCloseOnSubmit?: boolean;
+			modalIframeConfig?: {
+				url: string;
+			};
+			modalID?: number;
+			modalComponent?: any;
+			modalVersion?: string;
+		}
 	}
 
 	type tProfileTypeKeys = keyof typeof eProfileTypes;

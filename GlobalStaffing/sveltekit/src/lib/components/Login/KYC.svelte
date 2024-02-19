@@ -530,7 +530,7 @@
 {#if $KYCInterface.objects.modal && $KYCInterface.objects.modal.modalOpen}
 	<ModalHandler
 		bind:open={$KYCInterface.objects.modal.modalOpen}
-		type={$KYCInterface.objects.modal.modalType}
+		type={$KYCInterface.objects.modal.modalKind}
 		data={$KYCInterface.objects.modal.modalData ? $KYCInterface.objects.modal.modalData : undefined}
 		{...$KYCInterface.objects.modal.modalProps ? $KYCInterface.objects.modal.modalProps : undefined}
 	/>

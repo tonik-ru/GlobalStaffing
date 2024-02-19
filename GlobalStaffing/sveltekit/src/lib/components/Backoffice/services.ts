@@ -223,7 +223,7 @@ export class Backoffice {
 			if (response.ok) {
 				const res = await response.json();
 				const _UserDetails: cUserDetails = get(UserDetails);
-				modal.modalType = 'success';
+				modal.modalKind = 'success';
 				modal.modalOpen = true;
 				if (pass.type === 1) {
 					modal.modalTitle = 'Email Change Successful';
@@ -271,7 +271,7 @@ export class Backoffice {
 			const response = await fetch.POSTJSON('unblockUser', { userID, ipAddress: _UnblockUserInterface.ipAddress });
 			if (response.ok) {
 				modal.modalOpen = true;
-				modal.modalType = 'success';
+				modal.modalKind = 'success';
 				modal.modalTitle = 'User Unblocked';
 				modal.create();
 			}

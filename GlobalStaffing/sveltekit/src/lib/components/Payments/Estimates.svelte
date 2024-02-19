@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { eDestinationTypes, eProfileSegments, eExchangeProviderType, eLargeAmountDirective } from '$lib/services/misc/types';
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Note, Image } from '$lib/services/elements';
-	import { eDestinationTypes, eProfileSegments, eExchangeProviderType } from '$lib/services/misc/types';
+	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Note, TicketsGroup, Ticket } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { PaymentsInterface, type Payments, SpritzApp } from './services';
 
@@ -327,6 +327,48 @@
 			</div>
 		{/if}
 	</div>
+{/if}
+
+{#if $PaymentsInterface.modals.transactionDirectiveConfirmation}
+	<Modal
+		bind:open={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalOpen}
+		kind={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalKind}
+		title={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalTitle}
+		text={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalText}
+		validate
+		differentiateCloseClick
+		keepOpen={false}
+		on:clickclose={() => ($PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None)}
+		on:submit={() => payments.createTransaction(false)}
+	>
+		<div class="d-flex ai-c flex-column">
+			<Label text={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalData?.label} />
+			<TicketsGroup group="warningChoiceTrans" required bind:value={$PaymentsInterface.transactionInput.largeAmountDirective} className="d-flex flex-column gap-1">
+				{#if $PaymentsInterface.modals.transactionDirectiveConfirmation.modalData?.choices.length}
+					{#each $PaymentsInterface.modals.transactionDirectiveConfirmation.modalData.choices as choice, i}
+						<Ticket
+							group="warningChoiceTrans"
+							value={choice.value}
+							selectable
+							required
+							bind:groupSelectedValue={$PaymentsInterface.transactionInput.largeAmountDirective}
+							on:select={() => console.log('select', i)}
+							on:unselect={() => console.log('unselect', i)}
+							className="d-flex ai-c jc-s gap-2"
+						>
+							<div class="d-flex gap-1 jc-s ai-s">
+								<input type="radio" name="warningChoiceTrans" bind:group={$PaymentsInterface.transactionInput.largeAmountDirective} value={choice.value} class="mt-1" />
+								{choice.text}
+								{#if choice.value === eLargeAmountDirective.Bulk}
+									<SvgIcon icon="warning-black" data-tip="Transaction might not succeed. Proceed with caution and at your own discretion." className="text-warning" size={18} />
+								{/if}
+							</div>
+						</Ticket>
+					{/each}
+				{/if}
+			</TicketsGroup>
+		</div>
+	</Modal>
 {/if}
 
 <style>

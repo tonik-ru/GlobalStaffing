@@ -1,14 +1,8 @@
 import { writable, get } from 'svelte/store';
 
-export type ModalChoices = {
-	text: string;
-	value: any;
-};
-
-class ModalInterface {
-	// IF ADD, DON'T FORGET TO ALSO ADD ON RESET BELOW
+class ModalInterface implements UI.ModalInterface {
 	modalID = 1;
-	modalType: 'empty' | 'error' | 'warning' | 'success' | 'pageempty' | 'iframe' | '' = ''; // "" or "Empty", "Error", "Success", "PageEmpty"
+	modalKind: UI.ModalKind = '';
 	modalComponent = undefined;
 	modalOpen = false;
 	modalData?: any = undefined;
@@ -25,8 +19,7 @@ class ModalInterface {
 		url: ''
 	};
 
-	modalChoiceLabel?: string = '';
-	modalChoices?: ModalChoices[] = [];
+	// DON'T FORGET TO ALSO ADD ON RESET BELOW
 }
 
 export class ModalInsert extends ModalInterface {
@@ -34,7 +27,7 @@ export class ModalInsert extends ModalInterface {
 	insert = () => {
 		this._modalObj = {
 			modalID: Math.floor(Math.random() * 10000),
-			modalType: this.modalType,
+			modalKind: this.modalKind,
 			modalComponent: this.modalComponent,
 			modalOpen: this.modalOpen,
 			modalData: this.modalData ? this.modalData : undefined,
@@ -63,7 +56,7 @@ export class ModalCreate extends ModalInterface {
 		this._modalObj = {
 			modalVersion: randomN,
 			modalID: Math.floor(Math.random() * 10000),
-			modalType: this.modalType,
+			modalKind: this.modalKind,
 			modalComponent: this.modalComponent,
 			modalOpen: this.modalOpen,
 			modalData: this.modalData ? this.modalData : undefined,
@@ -75,15 +68,12 @@ export class ModalCreate extends ModalInterface {
 			modalOnClose: this.modalOnClose ? this.modalOnClose : undefined,
 			modalOnSubmit: this.modalOnSubmit ? this.modalOnSubmit : undefined,
 			modalCloseOnSubmit: this.modalCloseOnSubmit ? this.modalCloseOnSubmit : false,
-			modalIframeConfig: this.modalIframeConfig,
-
-			modalChoiceLabel: this.modalChoiceLabel,
-			modalChoices: this.modalChoices
+			modalIframeConfig: this.modalIframeConfig
 		};
 
 		// REJECT EMPTY MODAL
 		if (
-			this._modalObj.modalType === '' &&
+			this._modalObj.modalKind === '' &&
 			this._modalObj.modalData === undefined &&
 			this._modalObj.modalProps === undefined &&
 			this._modalObj.modalTitle === undefined &&
@@ -98,7 +88,7 @@ export class ModalCreate extends ModalInterface {
 		// RESET ModalInterface values
 		const r = this._origianlMI;
 		this.modalID = r.modalID;
-		this.modalType = r.modalType;
+		this.modalKind = r.modalKind;
 		this.modalComponent = r.modalComponent;
 		this.modalOpen = r.modalOpen;
 		this.modalData = r.modalData;
@@ -111,9 +101,6 @@ export class ModalCreate extends ModalInterface {
 		this.modalOnSubmit = r.modalOnSubmit;
 		this.modalCloseOnSubmit = r.modalCloseOnSubmit;
 		this.modalIframeConfig = r.modalIframeConfig;
-
-		this.modalChoiceLabel = r.modalChoiceLabel;
-		this.modalChoices = r.modalChoices;
 	};
 }
 export const modalReset = async () => {

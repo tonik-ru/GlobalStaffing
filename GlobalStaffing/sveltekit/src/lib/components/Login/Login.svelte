@@ -45,7 +45,7 @@
 				if (permission === '0') {
 					core.waitingUI();
 					userLogoff({ auto: false, refresh: false });
-					modalCreate.modalType = 'error';
+					modalCreate.modalKind = 'error';
 					modalCreate.modalTitle = 'No Permissions To Access Account';
 					modalCreate.modalOpen = true;
 					modalCreate.create();

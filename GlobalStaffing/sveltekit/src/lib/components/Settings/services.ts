@@ -598,7 +598,7 @@ export class UserSettings {
 				_SettingsInterface.states.authenticate = false;
 				const userInfo = user ?? get(accountInformation);
 				modal.modalOpen = true;
-				modal.modalType = 'success';
+				modal.modalKind = 'success';
 				modal.modalTitle = 'Two-Factor Authentication Reset Link Sent';
 				modal.modalText = `Reset link was sent to ${userInfo.emailAddress || 'your inbox'}. `;
 				modal.create();
@@ -660,7 +660,7 @@ export class UserSettings {
 				_SettingsInterface.data.passwordObj = new SettingsMethods().data.passwordObj;
 
 				modal.modalOpen = true;
-				modal.modalType = 'success';
+				modal.modalKind = 'success';
 				modal.modalTitle = 'Password Reset Successfully';
 				modal.modalText = `Your password was changed successfully and will be required on your next login.`;
 				modal.create();
@@ -677,7 +677,7 @@ export class UserSettings {
 		const response = await fetch.POSTJSON('changePassword', pass);
 		if (response.ok) {
 			modal.modalOpen = true;
-			modal.modalType = 'success';
+			modal.modalKind = 'success';
 			modal.modalTitle = 'Password Reset Link Sent';
 			modal.modalText = `Link to reset user password was sent to ${user.emailAddress || 'your inbox'}. `;
 			modal.create();
@@ -723,7 +723,7 @@ export class UserSettings {
 				_SettingsInterface.modal = new SettingsMethods().modal;
 				_SettingsInterface.data.pinObj = new SettingsMethods().data.pinObj;
 				modal.modalOpen = true;
-				modal.modalType = 'success';
+				modal.modalKind = 'success';
 				modal.modalTitle = 'PIN Changed Successful';
 				modal.create();
 			}
@@ -757,7 +757,7 @@ export class UserSettings {
 				_SettingsInterface.states.authenticate = false;
 				const userInfo = user ?? get(accountInformation);
 				modal.modalOpen = true;
-				modal.modalType = 'success';
+				modal.modalKind = 'success';
 				modal.modalTitle = 'Secret Questions Reset Link Sent';
 				modal.modalText = `Link to reset your secret questions was sent to ${userInfo.emailAddress || 'your inbox'}. `;
 				modal.create();
@@ -809,10 +809,9 @@ export class UserSettings {
 
 			if (response.ok) {
 				modal.modalOpen = true;
-				modal.modalType = 'success';
+				modal.modalKind = 'success';
 				modal.modalTitle = 'Master User Changed Successfully';
 				modal.create();
-				// _SettingsInterface.states.masterUser = true;
 			}
 		}
 		storeUpdate(SettingsInterface, _SettingsInterface);
