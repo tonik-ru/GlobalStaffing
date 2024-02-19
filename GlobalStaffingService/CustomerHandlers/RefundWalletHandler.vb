@@ -423,14 +423,15 @@ Public Class RefundWalletHandler
         SubTask.Enter("RefundStep2")
         Try
             Dim Coin = Coins.FindCoin(tx.toCoinCode, tx.Network)
-            Dim status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, If(String.IsNullOrEmpty(tx.refundTxID), tx.txID, tx.refundTxID)), Nothing, Coin, 2).ConfigureAwait(False)
+            Dim txID = If(String.IsNullOrEmpty(tx.refundTxID), tx.txID, tx.refundTxID)
+            Dim status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, txID), Nothing, Coin, 2).ConfigureAwait(False)
             If status <> eTransactionStatus.Processing Then
                 If status = eTransactionStatus.Complete Then
-                    Dim detail = tx.Details.LastOrDefault(Function(x) String.Compare(x.txID, tx.refundTxID, True) = 0)
+                    Dim detail = tx.Details.LastOrDefault(Function(x) String.Compare(x.txID, txID, True) = 0)
                     Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, If(status = eTransactionStatus.Cancelled, eTransactionStatus.Pending, eTransactionStatus.Complete), detail).ConfigureAwait(False)
 
-                    Dim repl = ReplenishmentHandler.GetReplenishment(Me.Customer.themeURL, Coin, eReplenishmentType.Refund)
-                    Await PendingTransactionHandler.SendGasToReserve(repl, RefundWallet, RefundWalletPrivateKey, Nothing, refundWalletPrivateKeyID, Nothing, Coin.CoinCode, CustomerID, CN).ConfigureAwait(False)
+                    'Dim repl = ReplenishmentHandler.GetReplenishment(Me.Customer.themeURL, Coin, eReplenishmentType.Refund)
+                    'Await PendingTransactionHandler.SendGasToReserve(repl, RefundWallet, RefundWalletPrivateKey, Nothing, refundWalletPrivateKeyID, Nothing, Coin.CoinCode, CustomerID, CN).ConfigureAwait(False)
                     Dim newInvoice As New GlobalStaffing.Invoice() With {
                     .id = -1,
                     .items = New List(Of GlobalStaffing.InvoiceItem),
