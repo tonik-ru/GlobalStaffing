@@ -647,11 +647,9 @@ export class Accounts {
 		if (minerData) {
 			minerData.type = type;
 			minerData._typeKey = type;
-			// _MachinesData.push(minerData);
+
 			_MachinesData[nft.id] = minerData;
 			minerData._poolURLsContext = [];
-			// get eNFTHarvestDataType key name by value
-
 			for (let pool of minerData.poolURLs) {
 				minerData._poolURLsContext.push({ text: eNFTHarvestDataType[pool.ID], value: pool.ID, onClick: () => window.open(pool.Value, '_blank') });
 			}
@@ -671,6 +669,10 @@ export class Accounts {
 			minerData.type = type;
 			minerData._typeKey = type;
 			_MachinesData[nftID] = minerData;
+			minerData._poolURLsContext = [];
+			for (let pool of minerData.poolURLs) {
+				minerData._poolURLsContext.push({ text: eNFTHarvestDataType[pool.ID], value: pool.ID, onClick: () => window.open(pool.Value, '_blank') });
+			}
 
 			storeUpdate(MachinesData, _MachinesData);
 		}
