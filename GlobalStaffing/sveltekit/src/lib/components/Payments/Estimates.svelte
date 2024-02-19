@@ -87,8 +87,23 @@
 								forceCrypto: true
 							})}
 						</span>
-						<span class="fs85 t-i lh-1 mt-1">
+						<span class="fs85 t-i lh-1 mt-1 d-fle ai-c jc-c">
 							Fee: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toFees)}
+							{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
+								<Button
+									icon="refresh"
+									size="xxxs"
+									kind="default round"
+									tip="Refresh Estimate"
+									iconSize={10}
+									className="p-0"
+									style="height:17px;"
+									onClick={async () => {
+										await payments.estimateAmount(true);
+										convertSlippageToAmount;
+									}}
+								/>
+							{/if}
 						</span>
 						{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi && $PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat}
 							<span class="fs85 t-i lh-1 mt-1">
