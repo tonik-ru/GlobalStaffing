@@ -32,7 +32,7 @@
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { Button, SvgIcon } from '$lib/services/elements';
 	import { createEventDispatcher } from 'svelte';
-	import { device, scrollTo, removeItemFromArray, runA11yKeyup } from '$lib/services/utilities/general';
+	import { device, jumpTo, removeItemFromArray, runA11yKeyup } from '$lib/services/utilities/general';
 	import { route } from '$lib/services/utilities/stores';
 	import { deleteParams, gotoAdvanced, getAllParams } from '$lib/services/utilities/urls';
 	import { page } from '$app/stores';
@@ -149,7 +149,7 @@
 				body.classList.remove('noScroll');
 				htmlTag.classList.remove('noScroll');
 				if (rememberPositionTop != undefined) {
-					scrollTo(rememberPositionTop, false);
+					jumpTo(rememberPositionTop, { smooth: false });
 				}
 			}
 		}
@@ -275,7 +275,7 @@
 			body.classList.remove('noScroll');
 			htmlTag.classList.remove('noScroll');
 			if (rememberPositionTop != undefined) {
-				scrollTo(rememberPositionTop, false);
+				jumpTo(rememberPositionTop, { smooth: false });
 			}
 		}
 		open = typeof $$props.open === 'number' ? 0 : false;

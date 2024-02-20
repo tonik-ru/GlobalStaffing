@@ -9,10 +9,10 @@
 	},
 	{
 		"id": 2,
-		"domain": "https://stage.ezblockchainapp.com",
-		"name": "Stage BBA",
-		"api": "https://api.ezblockchainapp.com",
-		"cf": "ezblockchainapp",
+		"domain": "https://stage.adblockchainaccount.com",
+		"name": "STAGE ADB",
+		"api": "https://api.adblockchainaccount.com",
+		"cf": "adbanking",
 		"meta_content": "Demo meta content text..."
 	},
 	{

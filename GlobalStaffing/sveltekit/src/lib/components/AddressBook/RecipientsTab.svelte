@@ -6,7 +6,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import MissingData from '../MissingData.svelte';
 	import RecipientModal from '../Invoices/RecipientModal.svelte';
-	import { device } from '$lib/services/utilities/general';
+	import { device, jumpTo } from '$lib/services/utilities/general';
 	import Destination from '$lib/components/Payments/Components/Destination.svelte';
 	import EditDestination from '$lib/components/Payments/Components/EditDestination.svelte';
 	import { profileArchive, profileRemove } from './services';
@@ -24,7 +24,15 @@
 
 	onMount(async () => {
 		await addressBook.loadRecipients();
-		goToRecipient = Number($route.params.id);
+		goToRecipient = Number($route?.params?.id);
+
+		if (goToRecipient) {
+			let el: HTMLElement | null = document.querySelector(`[data-anchor="${goToRecipient}"]`);
+			if (el) {
+				console.log(el, '8');
+				// jumpTo(el, { offset: -100 });
+			}
+		}
 	});
 
 	onDestroy(async () => {
@@ -71,7 +79,7 @@
 
 		{#each $AddressBookInterface.recipients.filter((i) => !i._hidden) as recipient}
 			{#if isRecipientIAddress(recipient)}
-				<RowGroup name={recipient.name} toggle={recipient.profiles.length ? true : false} open={goToRecipient === recipient.id} height={false}>
+				<RowGroup data-anchor={recipient.id} name={recipient.name} toggle={recipient.profiles.length ? true : false} open={goToRecipient === recipient.id} height={false}>
 					<svelte:fragment slot="cells">
 						{#if !recipient.profiles.length}
 							<div class="g-c mor3 flex-1 short t-6">

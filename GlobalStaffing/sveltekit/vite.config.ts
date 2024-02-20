@@ -119,7 +119,10 @@ viteStaticCopyTargets.push(...themeBuildProcess(appVersionND, domains));
 const config: UserConfig = {
 	clearScreen: false,
 	server: {
-		port: 5555
+		port: 5555,
+		watch: {
+			ignored: ['**/static/**', '**/src/assets/**']
+		}
 	},
 	// resolve: {
 	// 	alias: {

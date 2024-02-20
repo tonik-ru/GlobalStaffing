@@ -180,7 +180,6 @@
 			}
 
 			const d = actual_height - expected_height;
-			// viewport.scrollTo(0, scrollY + d);
 		}
 
 		if (refresh) {

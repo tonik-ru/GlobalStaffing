@@ -26,13 +26,7 @@ const config = {
 	// 	sourceMap: true
 	// }),
 	kit: {
-		// adapter: adapter({
-		// 	fallback: 'index.html', // SET TO INDEX.HTML for SW old cache reasons, add default document type index.html in IIS to run locally!
-		// 	pages: 'build',
-		// 	assets: 'build'
-		// }),
 		adapter: adapterSetting,
-		// adapter: adapter(),
 		prerender: { entries: [] }
 	},
 	onwarn: (warning, handler) => {

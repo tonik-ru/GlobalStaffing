@@ -6,7 +6,7 @@ import clone from 'just-clone';
 import { Regex } from '$lib/services/utilities/regex';
 import Storage from '$lib/services/utilities/storage';
 import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets, storeUpdate, accountsTokens } from '$lib/services/utilities/stores';
-import { generatePDFfromBlob, scrollTo } from '$lib/services/utilities/general';
+import { generatePDFfromBlob, jumpTo } from '$lib/services/utilities/general';
 import { gotoAdvanced } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { getSessionSettings } from '$lib/main-shared';
@@ -620,7 +620,7 @@ export class Accounts {
 		}
 		// TEMP SOLUTION
 
-		if (scroll) scrollTo(0);
+		if (scroll) jumpTo(0);
 	};
 
 	removeFilters = () => {

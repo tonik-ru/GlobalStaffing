@@ -12,7 +12,7 @@ import { getSessionSettings, handleInit } from '$lib/main-shared';
 import { load } from 'recaptcha-v3';
 import { ModalCreate } from '../modals/modalHandler';
 import { accountInformation, route } from '$lib/services/utilities/stores';
-import { scrollTo } from '$lib/services/utilities/general';
+import { jumpTo } from '$lib/services/utilities/general';
 import { getParam, getAllParams, removeURLQuery } from '$lib/services/utilities/urls';
 import { clearPermissions } from '$lib/services/utilities/permissions';
 import { goto } from '$app/navigation';
@@ -528,7 +528,7 @@ export class Register {
 
 		RegisterInterface.update((value) => (value = _RegisterInterface));
 
-		scrollTo();
+		jumpTo(0);
 	};
 
 	stepBack = (step: number) => {
@@ -542,7 +542,7 @@ export class Register {
 			this.passObj['wizardStep'] = 2;
 			RegisterInterface.update((value) => (value = _RegisterInterface));
 		}
-		scrollTo();
+		jumpTo(0);
 	};
 }
 
@@ -1304,7 +1304,7 @@ export class KYC {
 			// 			}
 
 			// 			if (type == 'idCheck.onStepInitiated') {
-			// 				scrollTo();
+			// 				scrollTo(0);
 			// 			}
 
 			// 			let status = '';
@@ -1364,7 +1364,7 @@ export class KYC {
 					}, 500);
 				})
 				.on('idCheck.onStepInitiated', () => {
-					scrollTo();
+					jumpTo(0);
 				})
 				.on('idCheck.applicantStatus', (payload: any) => {
 					let status = '';
