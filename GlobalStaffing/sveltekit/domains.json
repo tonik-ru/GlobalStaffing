@@ -9,10 +9,10 @@
 	},
 	{
 		"id": 2,
-		"domain": "https://stage.adblockchainaccount.com",
-		"name": "STAGE ADB",
-		"api": "https://api.adblockchainaccount.com",
-		"cf": "adbanking",
+		"domain": "https://stage.mintingdome.com",
+		"name": "STAGE MD",
+		"api": "https://api.mintingdome.com",
+		"cf": "mintingdome",
 		"meta_content": "Demo meta content text..."
 	},
 	{
