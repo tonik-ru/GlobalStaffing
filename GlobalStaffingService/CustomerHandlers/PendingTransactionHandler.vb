@@ -3761,7 +3761,7 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
-    Private Async Function GetSystemExchangeID() As Task(Of ExchangeService.Exchange)
+    Public Shared Async Function GetSystemExchangeID() As Task(Of ExchangeService.Exchange)
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetSystemExchangeID").ConfigureAwait(False)
         Return GlobalStaffing.Common.ConvertInteger(DT.Rows(0)("systemExchangeID"))
     End Function

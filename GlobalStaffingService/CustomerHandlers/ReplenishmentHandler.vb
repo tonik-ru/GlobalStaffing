@@ -126,10 +126,34 @@ Public Class ReplenishmentHandler
             Dim cID As Integer = Theme.masterCustomerID
             If CustomerID = cID Then
                 Dim pID = Theme.ethReplenishProfileId
-                Await TryCheckRegularGasWallet(Me.Customer.themeURL, CryptoCoin.NetworkEth, pID)
-                'TODO: create profileId for tron and uncomment next lines
-                'pID = CInt(reader.GetValue("TrxReplenishmentFromProfile", GetType(Integer)))
-                'Await TryCheckRegularGasWallet(CryptoCoin.NetworkTron, pID)
+                Await TryCheckRegularGasWallet(Me.Customer.themeURL, CryptoCoin.NetworkEth, pID).ConfigureAwait(False)
+                If Theme.trxReplenishProfileId > 0 Then
+                    Await TryCheckRegularGasWallet(Me.Customer.themeURL, CryptoCoin.NetworkTron, Theme.trxReplenishProfileId).ConfigureAwait(False)
+                End If
+                'replenish OKX intermediate wallets if OKX is using instead of Binance
+                If Await PendingTransactionHandler.GetSystemExchangeID().ConfigureAwait(False) = ExchangeService.Exchange.OKX Then
+                    Dim p = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetOKXPoolID()).ConfigureAwait(False)
+                    Dim ReplenishableNetworks = {"eth", "trx"}
+                    ' take those wallets for selected
+                    ' networks(because only that networks contains not-native coins which needs additional gas)
+                    ' and since we are using same wallets for every coin of the network so to select
+                    ' the wallet once just select native coin only
+                    Dim wl = p.Wallets.Where(Function(x) ReplenishableNetworks.Contains(x.network.ToLower) AndAlso CoinList.FindCoin(x.coinCode, x.network)?.NativeCoinCode.ToLower = x.coinCode).ToList
+                    For Each W In wl
+                        Dim gasCoin = CoinList.FindCoin(W.coinCode, W.network)
+                        pID = 0
+                        Select Case W.network.ToLower
+                            Case "eth"
+                                pID = Theme.ethReplenishProfileId
+                            Case "trx"
+                                pID = Theme.trxReplenishProfileId
+                        End Select
+                        If pID > 0 Then
+                            Await CheckGasWallet(W.address, pID, gasCoin).ConfigureAwait(False)
+                        End If
+                    Next
+                End If
+
             End If
 
             If isIntermediateReplenishmentAvailable(Me.Customer.themeURL) Then
