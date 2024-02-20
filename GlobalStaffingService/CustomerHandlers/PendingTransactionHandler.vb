@@ -1835,6 +1835,9 @@ Public Class PendingTransactionHandler
             Dim W = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = toCoin.CoinCode.ToLower AndAlso x.network.ToLower = toCoin.Network.ToLower AndAlso x.Preferred > 0)
             If W Is Nothing Then Throw New Exception($"No OKX wallet for {toCoin.CoinCode}({toCoin.Network})")
             interWallets.Add(New WalletAccount() With {.privateKey = W.PrivateKey, .Tag = "OKX" & W.ID.ToString})
+            If toCoin.IsNative = False Then
+                Await ReplenishmentHandler.ReplenishGasIfNeeded(Customer.themeURL, T, 0, 0, 0, EthReplenishment, W.address, FiatCode, 0, toCoin, T.toAddress).ConfigureAwait(False)
+            End If
         Finally
             SubTask.Exit()
         End Try
