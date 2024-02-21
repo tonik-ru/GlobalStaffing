@@ -8,11 +8,11 @@
 		"meta_content": "Demo meta content text..."
 	},
 	{
-		"id": 15,
-		"domain": "https://stage.mintingdome.com",
-		"name": "STAGE MD",
-		"api": "https://api.mintingdome.com",
-		"cf": "mintingdome",
+		"id": 2,
+		"domain": "https://stage.zephyrmining.com",
+		"name": "STAGE ZM",
+		"api": "https://api.zephyrmining.com",
+		"cf": "zephyr",
 		"meta_content": "Demo meta content text..."
 	},
 	{
