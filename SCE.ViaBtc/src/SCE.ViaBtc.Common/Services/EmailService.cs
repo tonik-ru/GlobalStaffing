@@ -1,7 +1,9 @@
 ﻿#region using
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
@@ -29,12 +31,13 @@ namespace SCE.ViaBtc.Common.Services
             _srv = srv;
         }
 
-        private Imap4Client Client { 
-            get 
+        private Imap4Client Client
+        {
+            get
             {
                 if (_imapClient == null) { _imapClient = GetImapClient(_srv); }
-                return _imapClient; 
-            } 
+                return _imapClient;
+            }
         }
 
         public void ResetClient()
@@ -66,7 +69,7 @@ namespace SCE.ViaBtc.Common.Services
             _imapClient?.Disconnect();
         }
 
-        public string GetEmailCode(DateTime receivedFrom, DateTime receivedTo, string emailsFrom, string subject, string codeRegex, System.Threading.CancellationToken cancellationTokenSource)
+        public string GetEmailCode(DateTime receivedFrom, DateTime receivedTo, IEnumerable<string> emailsFrom, string subject, string codeRegex, System.Threading.CancellationToken cancellationTokenSource)
         {
             var inbox = Client.SelectMailbox(inboxFolder);
             var msgCount = inbox.MessageCount;
@@ -133,11 +136,11 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
-        private bool CheckHeader(Header msgHeader, string emailFrom, string subject, out string msgId)
+        private bool CheckHeader(Header msgHeader, IEnumerable<string> emailFrom, string subject, out string msgId)
         {
             msgId = null;
             var from = msgHeader.From.Email;
-            if (from.IndexOf(emailFrom, StringComparison.InvariantCultureIgnoreCase) < 0
+            if (!emailFrom.Any(x => from.IndexOf(x.Trim(), StringComparison.InvariantCultureIgnoreCase) >= 0)
                 || !string.Equals(msgHeader.Subject, subject, StringComparison.InvariantCultureIgnoreCase))
             {
                 return false;
@@ -152,7 +155,7 @@ namespace SCE.ViaBtc.Common.Services
         {
             if (msg == null)
                 return null;
-            var rgx = new System.Text.RegularExpressions.Regex(regex);
+            var rgx = new System.Text.RegularExpressions.Regex(regex, RegexOptions.IgnoreCase | RegexOptions.Singleline);
             var m = rgx.Match(msg.BodyHtml.Text);
             if (!m.Success) return null;
             LastMessageDate = ExtractDate(msg);

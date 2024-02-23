@@ -192,15 +192,15 @@ namespace SCE.ViaBtc.Common.Services
             return receivedFrom;
         }
 
-        protected string GetEmailCode(EmailService emailService, ViaBtcUser user, DateTime receievedFrom, string subject, string regex)
+        protected string GetEmailCode(EmailService emailService, ViaBtcUser user, DateTime receievedFrom, string subject, string regex, DateTime? endTimeForLookingEmail = null)
         {
             var logPrefix = $"[{_serviceName}][{nameof(GetEmailCode)}]";
 
-            var endTimeForLookingEmail = DateTime.Now + TimeSpan.FromMinutes(10); // interval for looking for email
+            var endTimeForLooking = endTimeForLookingEmail ?? DateTime.Now + TimeSpan.FromMinutes(10); // interval for looking for email
             string emailCode = null;
             int attempt = 1;
             Exception lastException = null;
-            while (string.IsNullOrEmpty(emailCode) && DateTime.Now < endTimeForLookingEmail)
+            while (string.IsNullOrEmpty(emailCode) && DateTime.Now < endTimeForLooking)
             {
                 try
                 {
@@ -211,7 +211,7 @@ namespace SCE.ViaBtc.Common.Services
                     var task = Task.Run(() => {
                         return emailService.GetEmailCode(receievedFrom,
                                                           DateTime.Today.AddDays(1),
-                                                          CheckEmailsFrom(user),
+                                                          CheckEmailsFrom(user).Split(new[] {','}, StringSplitOptions.RemoveEmptyEntries),
                                                           subject,
                                                           regex, cancellationTokenSource.Token);
                     });

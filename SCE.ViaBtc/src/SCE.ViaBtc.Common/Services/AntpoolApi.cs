@@ -362,7 +362,7 @@ namespace SCE.ViaBtc.Common.Services
 
             RequestTimes(user).LastEmailRequestTime = DateTime.Now;
             MakeApiCallWithCheck(user, () => antpool.MergeAddress(mergeAddrReq));
-            receivedFrom = ProcessAndValidateEmail(user, antpool, emailService, receivedFrom, "DOC");
+            receivedFrom = ProcessAndValidateEmail(user, antpool, emailService, receivedFrom, "DOC", address);
 
             Retry(() => // we are waiting for the changes to be applied on the server
             {
@@ -426,7 +426,7 @@ namespace SCE.ViaBtc.Common.Services
                         userId = request.SubAccountName,
                         wallet = a.Address,
                     }));
-                    receivedFrom = ProcessAndValidateEmail(user, antpool, emailService, receivedFrom, coin);
+                    receivedFrom = ProcessAndValidateEmail(user, antpool, emailService, receivedFrom, coin, a.Address);
                     alreadySetup = true;
                 }
 
@@ -458,13 +458,13 @@ namespace SCE.ViaBtc.Common.Services
             emailService.Disconnect();
         }
 
-        private DateTime ProcessAndValidateEmail(ViaBtcUser user, AntpoolClient antpool, EmailService emailService, DateTime receivedFrom, string coin)
+        private DateTime ProcessAndValidateEmail(ViaBtcUser user, AntpoolClient antpool, EmailService emailService, DateTime receivedFrom, string coin, string address)
         {
             var emailCode = GetEmailCode(emailService,
                                                              user,
                                                              receivedFrom,
                                                              "AntPool Account Modify",
-                                                             /*language = regex */ @"token=(.*?)""");
+                                                             /*language = regex */ $@"{address}.*?token=(.*?)""");
             RequestTimes(user).LastEmailReceiveTime = receivedFrom = emailService.LastMessageDate;
             MakeApiCallWithCheck(user, () => antpool.EmailValidate(coin, emailCode));
             return receivedFrom;

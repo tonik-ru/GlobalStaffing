@@ -246,9 +246,7 @@ namespace SCE.ViaBtc.Common.Services
             FixAllAddresses(allAddresses, request);
 
             var emailService = new EmailService(_logger, EmailConfig(user));
-            var receivedFrom = GetReceiveFrom(user, emailService);
-
-            if (receivedFrom.AddSeconds(1) > DateTime.Now) Thread.Sleep(1000); // to make sure that the date of the next email will be longer than received by at least one second
+            DateTime receivedFrom = DateTime.MinValue;
 
             foreach (var a in allAddresses)
             {
@@ -258,23 +256,53 @@ namespace SCE.ViaBtc.Common.Services
                     _logger?.LogTrace($"{logPrefix} {a.Coin} already has the required address => {curCoinAddress.address}");
                 else
                 {
-                    RequestEmailCode(user, viaBtc);
-
-                    var emailCode = GetEmailCode(emailService,
-                                                 user,
-                                                 receivedFrom,
-                                                 "[ViaBTC] Email Verification",
-                                                 /* language=regex */ @"<p>.*?(\d{6}).*?<\/p>");
-                    RequestTimes(user).LastEmailReceiveTime = receivedFrom = emailService.LastMessageDate;
-                    SetWithdrawAddress(user, viaBtc, a, emailCode);
+                    bool processed = false;
+                    if (RequestTimes(user).LastEmailRequestTime > RequestTimes(user).LastEmailReceiveTime && ReferenceEquals(a, allAddresses.First())) // this case if email recieved too late and it's firt loop
+                    {
+                        try
+                        {
+                            receivedFrom = GetEmailAndSetWithdraw(user, viaBtc, emailService, RequestTimes(user).LastEmailRequestTime, a, DateTime.Now + TimeSpan.FromMinutes(1));
+                            processed = true;
+                        }
+                        catch (Exception) { }
+                    }
+                    if (!processed)
+                    {
+                        RequestEmailCode(user, viaBtc);
+                        receivedFrom = GetReceiveFrom(user, emailService);
+                        receivedFrom = GetEmailAndSetWithdraw(user, viaBtc, emailService, receivedFrom, a);
+                    }
                 }
 
-                if (curCoinAddress?.minimal_payment == a.MinimalPaymentAmount)
+                if (curCoinAddress?.minimal_payment == a.MinimalPaymentAmount || curCoinAddress.minimal_payment_choices == null || !curCoinAddress.minimal_payment_choices.Any())
                     _logger?.LogTrace($"{logPrefix} {a.Coin} already has the required minimal payment => {curCoinAddress.minimal_payment}");
                 else
+                {
+                    FixSpecificMinAmount(curCoinAddress, a);
                     SetMinimalPayment(user, viaBtc, a);
+                }
             }
             emailService.Disconnect();
+        }
+
+        private void FixSpecificMinAmount(AccountWithdrawalSettings curCoinAddress, WithdrawAddress a)
+        {
+            if (curCoinAddress.minimal_payment_choices.Contains(a.MinimalPaymentAmount))
+                return;
+            a.MinimalPaymentAmount = curCoinAddress.min_minimal_payment;
+        }
+
+        private DateTime GetEmailAndSetWithdraw(ViaBtcUser user, ViaBtcClient viaBtc, EmailService emailService, DateTime receivedFrom, WithdrawAddress a, DateTime? endTimeForLookingEmail = null)
+        {
+            var emailCode = GetEmailCode(emailService,
+                                                                 user,
+                                                                 receivedFrom,
+                                                                 "[ViaBTC] Email Verification",
+                                                                 /* language=regex */ @"<p>.*?(\d{6}).*?<\/p>",
+                                                                 endTimeForLookingEmail);
+            RequestTimes(user).LastEmailReceiveTime = receivedFrom = emailService.LastMessageDate;
+            SetWithdrawAddress(user, viaBtc, a, emailCode);
+            return receivedFrom;
         }
 
         private void SetMinimalPayment(ViaBtcUser user, ViaBtcClient viaBtc, WithdrawAddress a)
