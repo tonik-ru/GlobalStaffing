@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { Swiper, type SwiperOptions, Navigation, Pagination, Scrollbar, Mousewheel } from 'swiper';
+	import { Swiper } from 'swiper';
+	import { Navigation, Pagination, Scrollbar, Mousewheel } from 'swiper/modules';
+	import type { SwiperModule } from 'swiper/types';
 	import 'swiper/css';
 	import 'swiper/css/navigation';
 	import 'swiper/css/pagination';
 	import 'swiper/css/scrollbar';
 	import { onMount, onDestroy } from 'svelte';
-	import type { SwiperModule } from 'swiper/types/shared';
+	// import type SwiperModule from 'swiper/types/modules';
 
 	let randomN = Math.floor(Math.random() * 10000);
 
@@ -61,7 +63,7 @@
 
 		const swiper = new Swiper(`#${id}`, {
 			...config,
-			modules: modules,
+			modules: modules
 		});
 	};
 </script>

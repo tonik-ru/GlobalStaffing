@@ -37,7 +37,8 @@ const config = {
 			code.startsWith('unused-export') ||
 			code.startsWith('css') ||
 			code.startsWith('style') ||
-			code.startsWith('a11y-no-')
+			code.startsWith('a11y-no-') ||
+			code.endsWith('unchanged to be resolved at runtime')
 		)
 			return;
 		console.log('onwarn', code, frame);

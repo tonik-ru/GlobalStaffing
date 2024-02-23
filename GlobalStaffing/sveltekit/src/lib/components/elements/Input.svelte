@@ -1075,7 +1075,7 @@
 							{#each acResults as acItem}
 								<span
 									class="gs_cm_item px-3 py-3 py-md-2 lh-sm c-p wfc minW100 d-flex gap-2 flex-row jc-s ai-c"
-									class:bg-default={acMatchedItem && acMatchedItem[acValue2Key] === acItem[acValue2Key]}
+									class:bg-default={acMatchedItem && acMatchedItem[acValueKey] === acItem[acValueKey]}
 									on:click={() => handleAutoCompleteSelect(acItem)}
 									on:keyup
 									use:hoverClass
