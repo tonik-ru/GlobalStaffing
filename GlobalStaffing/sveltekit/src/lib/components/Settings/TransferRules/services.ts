@@ -53,8 +53,8 @@ class TransferRulesMethods {
 	dictionary = {} as {
 		accountsDict: any;
 		accountsByGroupIDDict: Record<number, iAccountView3>;
-		profilesDict: Record<number, iAddress & { mergedName: string }>;
-		profiles: iAddress[];
+		profilesDict: Record<number, iProfileViewFull & { mergedName: string }>;
+		profiles: iProfileViewFull[];
 	};
 
 	rules = [] as tGetTransferRulesResponse[];
@@ -82,7 +82,7 @@ export class TransferRules {
 		storeUpdate(TransferRulesInterface, _TransferRulesInterface, { replace: false });
 	};
 
-	createAppsDictionary = async () => {
+	createAppsDictionary = async (purgeCache?) => {
 		const _accounts = get(accountsIncludingSub);
 		const accountsDict = Object.assign(
 			{},
@@ -97,7 +97,7 @@ export class TransferRules {
 			})
 		);
 
-		const _recipients = await recipientsGet({ cache: true, cacheMaxAgeSeconds: 120 });
+		const _recipients = await recipientsGet({ cache: true, cacheMaxAgeSeconds: 120, forceNewCache: purgeCache });
 		const _recipientsProfiles = _recipients?.recipients?.flatMap((r) => {
 			return r.profiles.filter((i) => i.active).map((profile) => ({ ...profile, recipientName: r.name, mergedName: r.name !== profile.name ? ` ${r.name} - ${profile.name}` : r.name }));
 		});

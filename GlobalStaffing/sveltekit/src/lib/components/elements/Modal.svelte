@@ -728,6 +728,9 @@
 	.bbModal[data-count='4'] {
 		z-index: 9;
 	}
+	.bbModal[data-count='5'] {
+		z-index: 10;
+	}
 
 	.bbModal.full + .bbModal[data-count='2'] .OBBG,
 	.bbModal.full + .bbModal[data-count='3'] + .bbModal[data-count='3'] .OBBG,

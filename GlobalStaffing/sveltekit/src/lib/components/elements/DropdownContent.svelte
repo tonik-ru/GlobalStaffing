@@ -27,7 +27,13 @@
 		itemAddonSubTextClass: string,
 		addonTitle: string,
 		addonTitleClass: string,
-		interacted: boolean;
+		interacted: boolean,
+		itemFunction1Icon: string,
+		itemFunction1ClassName: string,
+		itemFunction1IconSize: number,
+		itemFunction2Icon: string,
+		itemFunction2ClassName: string,
+		itemFunction2IconSize: number;
 
 	const dispatch = createEventDispatcher();
 
@@ -35,6 +41,16 @@
 		interacted = true;
 		selectedValue = selValue;
 		dispatch('select');
+	};
+
+	const handleACOption = async (event, item: any, number: 1 | 2) => {
+		// event.stopPropagation();
+		// event.preventDefault();
+		if (number === 1) {
+			dispatch('itemF1Click', { ...item });
+		} else {
+			dispatch('itemF2Click', { ...item });
+		}
 	};
 
 	// TEST: CHANGED THIS ON LIKE 42: FROM value={item[itemValueKey]} TO data-value={item[itemValueKey]}
@@ -132,45 +148,64 @@
 				on:click={item['click'] || undefined}
 				on:keyup
 			>
-				{#if flags}
-					<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
-				{/if}
-				{#if coins}
-					<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
-				{/if}
-				{#if icon && item[itemIconKey]}
-					<span class="wfc nowrap d-flex ai-c"><Image src={item[itemIconKey]} height={25} width={25} /></span>
-				{/if}
-
-				<!-- GENERAL ITEM DISPLAY -->
-				<span class="wfc text-break" class:nowrap={!$device.mobile}>
-					{item[itemTextKey]}
-				</span>
-
-				{#if flags && codes && item['phoneCode']}
-					<span class="muted-light ms-2">+{item['phoneCode']}</span>
-				{/if}
-
-				<!-- ADDON -->
-				{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
-					<div class="BBdd_addon text-break {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
-						{#if item[itemAddonText]}
-							<span class="BBdd_addon_title fs90 text-break {item[itemAddonTextClass] || undefined}">
-								{item[itemAddonText]}
-							</span>
+				<div class="d-flex jc-s gap-1">
+					<div class="d-flex flex-column jc-s gap-1">
+						{#if flags}
+							<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
 						{/if}
-						{#if itemAddonSubText && item[itemAddonSubText]}
-							<span class="BBdd_addon_subtitle fs80 text-break overflow-x-hidden {item[itemAddonSubTextClass] || undefined}">
-								{item[itemAddonSubText]}
-							</span>
+						{#if coins}
+							<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
 						{/if}
-						{#if addonTitle}
-							<span class="BBdd_addon_title fs70 text-break {addonTitleClass || undefined}">
-								{addonTitle}
-							</span>
+						{#if icon && item[itemIconKey]}
+							<span class="wfc nowrap d-flex ai-c"><Image src={item[itemIconKey]} height={25} width={25} /></span>
+						{/if}
+
+						<!-- GENERAL ITEM DISPLAY -->
+						<span class="wfc text-break" class:nowrap={!$device.mobile}>
+							{item[itemTextKey]}
+						</span>
+
+						{#if flags && codes && item['phoneCode']}
+							<span class="muted-light ms-2">+{item['phoneCode']}</span>
+						{/if}
+
+						<!-- ADDON -->
+						{#if (itemAddonText && item[itemAddonText]) || (itemAddonSubText && item[itemAddonSubText])}
+							<div class="BBdd_addon text-break {!itemAddonText && itemAddonSubText ? '' : 'ms-auto text-end'} d-flex flex-column {addonParentClass}">
+								{#if item[itemAddonText]}
+									<span class="BBdd_addon_title fs90 text-break {item[itemAddonTextClass] || undefined}">
+										{item[itemAddonText]}
+									</span>
+								{/if}
+								{#if itemAddonSubText && item[itemAddonSubText]}
+									<span class="BBdd_addon_subtitle fs80 text-break overflow-x-hidden {item[itemAddonSubTextClass] || undefined}">
+										{item[itemAddonSubText]}
+									</span>
+								{/if}
+								{#if addonTitle}
+									<span class="BBdd_addon_title fs70 text-break {addonTitleClass || undefined}">
+										{addonTitle}
+									</span>
+								{/if}
+							</div>
 						{/if}
 					</div>
-				{/if}
+
+					{#if (itemFunction1Icon || itemFunction2Icon) && $device.desktop}
+						<span class="d-flex ms-auto BBdd_itemF_wrap gap-1">
+							{#if itemFunction1Icon}
+								<span on:click|preventDefault|stopPropagation={(event) => handleACOption(event, item, 1)} on:keyup>
+									<SvgIcon icon={itemFunction1Icon} size={itemFunction1IconSize} className={itemFunction1ClassName} />
+								</span>
+							{/if}
+							{#if itemFunction2Icon}
+								<span on:click|preventDefault|stopPropagation={(event) => handleACOption(event, item, 2)} on:keyup>
+									<SvgIcon icon={itemFunction2Icon} size={itemFunction2IconSize} className={itemFunction2ClassName} />
+								</span>
+							{/if}
+						</span>
+					{/if}
+				</div>
 			</span>
 		{/if}
 	{/each}

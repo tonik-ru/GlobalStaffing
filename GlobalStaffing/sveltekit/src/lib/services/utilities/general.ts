@@ -151,31 +151,29 @@ type ScrollToConfig = {
 
 // Optimized and fixed scrollTo function
 export const jumpTo = (target: number | string | HTMLElement, config: ScrollToConfig = {}) => {
-	console.log('scrolltosa');
-	// Default configuration values
-	// const { offset = 0, smooth = true } = config;
-	// let targetPosition = 0;
+	const { offset = 0, smooth = true } = config;
+	let targetPosition = 0;
 	// debugger;
-	// if (typeof target === 'number') {
-	// 	targetPosition = target;
-	// } else if (typeof target === 'object' && target !== null) {
-	// 	// Assuming the target element's position is relative to the viewport
-	// 	targetPosition = target.getBoundingClientRect().top + WINDOW.pageYOffset;
-	// } else if (typeof target === 'string') {
-	// 	const targetElement: HTMLElement = (document.getElementById(target) as HTMLElement) || (document.getElementsByClassName(target)[0] as HTMLElement);
-	// 	if (targetElement) {
-	// 		// OffsetTop is relative to the offsetParent, adding pageYOffset for absolute position from the top
-	// 		targetPosition = targetElement.offsetTop + WINDOW.pageYOffset;
-	// 	}
-	// }
-	// // Use the global window object to scroll, checking if it's defined for SSR/Universal JavaScript environments
-	// if (typeof WINDOW !== 'undefined') {
-	// 	WINDOW.scrollTo({
-	// 		top: targetPosition + offset,
-	// 		left: 0,
-	// 		behavior: smooth ? 'smooth' : 'auto'
-	// 	});
-	// }
+	if (typeof target === 'number') {
+		targetPosition = target;
+	} else if (typeof target === 'object' && target !== null) {
+		// Assuming the target element's position is relative to the viewport
+		targetPosition = target.getBoundingClientRect().top + WINDOW.pageYOffset;
+	} else if (typeof target === 'string') {
+		const targetElement: HTMLElement = (document.getElementById(target) as HTMLElement) || (document.getElementsByClassName(target)[0] as HTMLElement);
+		if (targetElement) {
+			// OffsetTop is relative to the offsetParent, adding pageYOffset for absolute position from the top
+			targetPosition = targetElement.offsetTop + WINDOW.pageYOffset;
+		}
+	}
+	// Use the global window object to scroll, checking if it's defined for SSR/Universal JavaScript environments
+	if (typeof WINDOW !== 'undefined') {
+		WINDOW.scrollTo({
+			top: targetPosition + offset,
+			left: 0,
+			behavior: smooth ? 'smooth' : 'auto'
+		});
+	}
 };
 
 export function arraysEqual(a: string | any[] | null, b: string | any[] | null) {

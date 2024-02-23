@@ -931,7 +931,7 @@ declare global {
 		preferredNetwork: string;
 		addressID: number;
 		withdrawAppID: number;
-		destinationTransactionNote: String;
+		destinationTransactionNote: string;
 		destinationWalletOriginID: number;
 	}
 

@@ -89,7 +89,13 @@
 		addonTitleClass = '',
 		addonParentClass = '', // set class name for
 		destroyCleanupValue: any = -999,
-		selectedIndex: number | undefined = undefined;
+		selectedIndex: number | undefined = undefined,
+		itemFunction1Icon = '',
+		itemFunction1ClassName = '',
+		itemFunction1IconSize = 16,
+		itemFunction2Icon = '',
+		itemFunction2ClassName = '',
+		itemFunction2IconSize = 16;
 
 	export const value: string | number = '';
 	export const onclick: object = {};
@@ -240,6 +246,14 @@
 		placeholder = 'Not available';
 	}
 
+	// $: if (!isInitializing && !interacted && items && selectedItem && selectedValue !== undefined) {
+	// 	const rescanItem = items.find((i) => i[itemValueKey] === selectedItem[itemValueKey]);
+	// 	console.log('rescan items');
+	// 	if (!rescanItem) {
+	// 		setSelectedItem(undefined);
+	// 	}
+	// }
+
 	const setSelectedItem = (item) => {
 		selectedItem = item;
 	};
@@ -341,7 +355,20 @@
 			return;
 		}
 
-		if (selectedValue !== undefined && selectedValue === prevSelectedValue) return;
+		if (selectedValue !== undefined && selectedValue === prevSelectedValue && selectedItem) {
+			const findItem = items.find((i) => i[itemValueKey] === selectedItem[itemValueKey]);
+			if (!findItem) {
+				// If ITEMS changed, check if selectedValue is still in the list
+				setSelectedItem(undefined);
+				setSelectedValue(undefined);
+			} else if (findItem && findItem[itemTextKey] !== selectedItem[itemTextKey]) {
+				// If ITEMS changed, check if selectedValue is still in the list
+				setSelectedItem(findItem);
+				setSelectedValue(undefined);
+			}
+
+			return;
+		}
 
 		/* Read custom items contructor string and change variable/keys to match the items object */
 		itemsConstructorPrepare();
@@ -728,6 +755,7 @@
 				if ((t.classList.contains('gs_cm_item') && !keepOpen) || (t.closest('.gs_cm_item') && !keepOpen)) {
 					setTimeout(() => {
 						errorHandler();
+						console.log('asds');
 						open = false;
 					}, 1);
 				} else {
@@ -736,7 +764,12 @@
 			}
 		} else {
 			try {
-				if (ref && ((!scrollBarClicked && ref != t && !t.closest('#' + id)) || (t.classList.contains('gs_cm_item') && !keepOpen) || (t.closest('.gs_cm_item') && !keepOpen))) {
+				if (
+					ref &&
+					!t.classList.contains('BBdd_itemF_wrap') &&
+					!t.closest('.BBdd_itemF_wrap') &&
+					((!scrollBarClicked && ref != t && !t.closest('#' + id)) || (t.classList.contains('gs_cm_item') && !keepOpen) || (t.closest('.gs_cm_item') && !keepOpen))
+				) {
 					setTimeout(() => {
 						open = false;
 						destroyScrollBar();
@@ -954,7 +987,6 @@
 		if (!$device.desktop) {
 			open = ref.contains(target) ? !open : false;
 		}
-		// if (search) searchString = ''; // resetting search value
 	}
 
 	function onFocus(event: any) {
@@ -977,6 +1009,17 @@
 	function handleMouseDown(event: any) {
 		onMouseDown(event.target);
 	}
+
+	const handleItemFunctionClick = (event, number, item) => {
+		event.preventDefault();
+		event.stopPropagation();
+		if (number === 1) {
+			dispatch('itemFunction1Click', { ...item });
+		} else {
+			dispatch('itemFunction2Click', { ...item });
+		}
+		open = true;
+	};
 </script>
 
 <div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style={style ? style : undefined}>
@@ -1099,8 +1142,16 @@
 							{itemAddonSubTextClass}
 							{addonTitle}
 							{addonTitleClass}
+							{itemFunction1Icon}
+							{itemFunction1ClassName}
+							{itemFunction1IconSize}
+							{itemFunction2Icon}
+							{itemFunction2ClassName}
+							{itemFunction2IconSize}
 							bind:interacted
 							on:select={handleSelection}
+							on:itemF1Click={(e) => handleItemFunctionClick(e, 1, e.detail)}
+							on:itemF2Click={(e) => handleItemFunctionClick(e, 2, e.detail)}
 						/>
 					</div>
 				{/if}
@@ -1136,6 +1187,12 @@
 				{itemAddonSubTextClass}
 				{addonTitle}
 				{addonTitleClass}
+				{itemFunction1Icon}
+				{itemFunction1ClassName}
+				{itemFunction1IconSize}
+				{itemFunction2Icon}
+				{itemFunction2ClassName}
+				{itemFunction2IconSize}
 				bind:interacted
 			/>
 		</BottomSheet>

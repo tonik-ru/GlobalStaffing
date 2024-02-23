@@ -29,8 +29,7 @@
 		if (goToRecipient) {
 			let el: HTMLElement | null = document.querySelector(`[data-anchor="${goToRecipient}"]`);
 			if (el) {
-				console.log(el, '8');
-				// jumpTo(el, { offset: -100 });
+				jumpTo(el, { offset: -100 });
 			}
 		}
 	});

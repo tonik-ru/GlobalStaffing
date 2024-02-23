@@ -5,8 +5,17 @@
 	import { accountsIncludingSub } from '$lib/services/utilities/stores';
 	import { eTransferRulesMode } from './services';
 	import { onMount } from 'svelte';
+	import RecipientsTab from '$lib/components/AddressBook/RecipientsTab.svelte';
+	import { AddressBook, ProfileInterface, recipientsGet, profileRemove } from '$lib/components/AddressBook/services';
+	import { NewProfile } from '$lib/components/Payments/services';
+	import EditDestination from '$lib/components/Payments/Components/EditDestination.svelte';
+	import { RecurringModals } from '$lib/components/modals/recurringModals';
 
 	let isMounted = false;
+	let addressBook = new AddressBook();
+	let recurringModals = new RecurringModals();
+	let confirmProfileRemove = false;
+
 	onMount(async () => {
 		isMounted = true;
 	});
@@ -14,6 +23,34 @@
 	const switchDestinationTypes = (type) => {
 		$TransferRulesInterface.ui.Distributions.forEach((distribution) => {
 			distribution._destinationType = type;
+		});
+	};
+
+	const handleRecipientEditClose = async () => {
+		await TransferRulesClass.createAppsDictionary(true);
+	};
+
+	const handleProfileEdit = async (item: iProfileViewFull) => {
+		const recipientID = item.addressID;
+		const profileID = item.id;
+		const recipients = await recipientsGet();
+		const recipient = recipients?.recipients.find((i) => i.id === recipientID);
+		if (!recipient) {
+			return;
+		}
+		addressBook.editProfile(profileID, recipient, false);
+	};
+
+	const handleProfileRemove = async (item: iProfileViewFull) => {
+		recurringModals.confirmAction({
+			title: 'Remove Profile',
+			text: 'Are you sure you want to remove this profile?',
+			OnSubmitRun: async () => {
+				await profileRemove(item);
+				await addressBook.loadRecipients();
+				await handleRecipientEditClose();
+				recurringModals.hellobar_success({ open: true, title: 'Profile Removed', type: 'success' });
+			}
 		});
 	};
 </script>
@@ -110,6 +147,13 @@
 										className="flex-1"
 										itemsConstructor="text:mergedName,value:id"
 										itemAddonSubText="toAddress"
+										itemFunction1Icon="pencil-square-o"
+										itemFunction1IconSize={14}
+										on:itemFunction1Click={(node) => handleProfileEdit(node.detail)}
+										itemFunction2Icon="trash-o"
+										itemFunction2IconSize={14}
+										itemFunction2ClassName="text-danger"
+										on:itemFunction2Click={(node) => handleProfileRemove(node.detail)}
 										bind:selectedValue={distribution.profileID}
 									/>
 								{/if}
@@ -207,4 +251,28 @@
 			{/if}
 		{/if}
 	</div>
+{/if}
+
+<!-- <Modal bind:open={recipientEdit} kind="crystal" title="Edit Recipient" on:close={handleRecipientEditClose}>
+	<RecipientsTab />
+</Modal> -->
+{#if $ProfileInterface.ui.editProfile}
+	<Modal
+		bind:open={$ProfileInterface.ui.editProfile}
+		kind="crystal"
+		title="Edit Profile"
+		on:submit={async () => {
+			await addressBook.saveProfile($NewProfile);
+			await addressBook.loadRecipients();
+			await handleRecipientEditClose();
+		}}
+		keepOpen={false}
+	>
+		<EditDestination
+			bind:profile={$ProfileInterface.profile}
+			bind:NewRecipient={$ProfileInterface.recipient}
+			reinitializePayments
+			reinitializePaymentsType={$ProfileInterface.ui.newProfile ? 'new' : 'edit'}
+		/>
+	</Modal>
 {/if}
