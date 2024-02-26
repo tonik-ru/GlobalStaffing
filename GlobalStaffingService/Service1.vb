@@ -138,15 +138,15 @@ Public Class Service1
         Next
     End Sub
 
-    Private Async Function IsHandlerReadyToRun(hi As HandlerInfo) As Task(Of Boolean)
-        If Await hi.ReadyToRun(hi).ConfigureAwait(False) Then Return True
+    Private Function IsHandlerReadyToRun(hi As HandlerInfo) As Boolean
+        If hi.ReadyToRun(hi) Then Return True
         If (hi.DailyStartTime.HasValue AndAlso Now.TimeOfDay >= hi.DailyStartTime.Value AndAlso hi.LastRunDate < Today) _
             OrElse (Not hi.DailyStartTime.HasValue AndAlso (hi.LastRunDate + New TimeSpan(hi.Period)) <= DateTime.Now) Then
 
-            Return True
-        Else
-            Return False
-        End If
+                Return True
+            Else
+                Return False
+            End If
     End Function
 
     Public Sub mainLoop()

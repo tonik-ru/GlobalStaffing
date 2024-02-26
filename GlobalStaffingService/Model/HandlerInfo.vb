@@ -7,7 +7,7 @@ Namespace Model
         Public Property MaxRunTime As TimeSpan
         Public Property StarterTask As Task
         Public Property InstanceStarter As Func(Of HandlerInfo, Task)
-        Public Property ReadyToRun As Func(Of HandlerInfo, Task(Of Boolean))
+        Public Property ReadyToRun As Func(Of HandlerInfo, Boolean)
         Public Property DailyStartTime As TimeSpan?
         Public Property Period As Long
         Public Property LastRunDate As DateTime

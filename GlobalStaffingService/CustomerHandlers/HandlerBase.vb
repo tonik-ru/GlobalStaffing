@@ -25,7 +25,7 @@ Public MustInherit Class HandlerBase
     Private Shared HandlerLock As New Dictionary(Of Integer, Threading.SemaphoreSlim)
     Public Shared Logger As New Logger
     Public Shared DebugLogContainer As New ConcurrentBag(Of KeyValuePair(Of Long, String))
-    Protected Overridable Async Function ReadyToRun(hi As HandlerInfo) As Task(Of Boolean)
+    Public Shared Function ReadyToRun(hi As HandlerInfo) As Boolean
         Return False
     End Function
     Public Shared Function DebugLog(Text As String)
@@ -91,7 +91,7 @@ Public MustInherit Class HandlerBase
             Dim last As Long = 0
             Dim lastDate As Date
 
-            Dim UnscheduledRun As Boolean = Await hi.ReadyToRun(hi).ConfigureAwait(False)
+            Dim UnscheduledRun As Boolean = hi.ReadyToRun(hi)
             If UnscheduledRun = False Then
                 If Not ((startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
                 OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) OrElse CustomerID > 0) Then Return

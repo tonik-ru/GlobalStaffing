@@ -13,7 +13,10 @@ Public MustInherit Class CommonHandlerBase
     Public Shared ReadOnly TaskList As New List(Of CommonHandlerBase)
     Public Shared TaskListSync As New SemaphoreSlim(1, 1)
     Public Property StartTime As Date
-    Protected Overridable Async Function ReadyToRun(hi As HandlerInfo) As Task(Of Boolean)
+    Public Shared Function ReadyToRun(hi As HandlerInfo) As Boolean
+        If hi.Type.FullName = "GlobalStaffingService.CommonPendingTransactionHandler" Then
+            Return CommonPendingTransactionHandler.ReadyToRun()
+        End If
         Return False
     End Function
     Public Shared Async Function RunAsync(Of T As {CommonHandlerBase, New})() As Task
@@ -38,7 +41,7 @@ Public MustInherit Class CommonHandlerBase
             Dim lastDate As Date
 
             'this is just a safety trigger. we have the same check in Service1
-            Dim UnscheduledRun As Boolean = Await hi.ReadyToRun(hi).ConfigureAwait(False)
+            Dim UnscheduledRun As Boolean = hi.ReadyToRun(hi)
             If UnscheduledRun = False Then
                 If Not ((startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
                 OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0)))) Then Return

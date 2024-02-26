@@ -8,7 +8,7 @@ Imports GlobalStaffingService.Model
 Public Class CommonPendingTransactionHandler
     Inherits CommonHandlerBase
 
-    Protected Overrides Async Function ReadyToRun(hi As HandlerInfo) As Task(Of Boolean)
+    Public Shared Function ReadyToRun() As Boolean
         Return SessionBasket.IsNewTransactionWaiting
     End Function
     Protected Overrides Async Function RunAsync() As Task
