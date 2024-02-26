@@ -4947,7 +4947,11 @@ Public Class SessionBasket
         End Get
         Set(value As Boolean)
             Dim cache = CacheFactory.GetCache(CacheName)
-            cache.Insert(strNTW, value, New CreatePolicy(1440), True, False)
+            If value Then
+                cache.Insert(strNTW, value, New CreatePolicy(1440), True, False)
+            Else
+                cache.Remove(strNTW)
+            End If
         End Set
     End Property
 
