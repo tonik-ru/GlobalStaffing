@@ -329,7 +329,7 @@ Public Class restNFT
                 miningCoins.Add(New MiningCoin With {.coinCode = "LTC", .network = "LTC"})
                 miningCoins.Add(New MiningCoin With {.coinCode = "DOGE", .network = "DOGE"})
                 req.name = "LTC-DOGE"
-            ElseIf req.assets.FirstOrDefault(Function(x) x.Name.ToUpper.StartsWith("v1")) IsNot Nothing Then
+            ElseIf req.nftType = Models.eNftContractType.eZil Then
                 miningCoins.Add(New MiningCoin With {.coinCode = "ETC", .network = "ETC"})
                 miningCoins.Add(New MiningCoin With {.coinCode = "ZIL", .network = "ZIL"})
                 req.name = "ETC-ZIL"

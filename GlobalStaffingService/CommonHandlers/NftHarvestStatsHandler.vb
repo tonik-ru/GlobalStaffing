@@ -125,7 +125,7 @@ Public Class NftHarvestStatsHandler
             Try
                 Await CollectBlockchainStats().ConfigureAwait(False)
             Catch ex As Exception
-                Throw New Exception("Error collecting Blockchain Stats", ex)
+                Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception("Error collecting Blockchain Stats", ex))
             End Try
 
         Catch ex As Exception
@@ -289,11 +289,16 @@ Public Class NftHarvestStatsHandler
     End Function
     Private Async Function ProcessZilBalance(rNft As DataRow, hfd As HarvesterFullData, harvestData As NFTHarvestData) As Task
         Dim balances As zilBalances
-        Using client = New Net.WebClient()
-            Dim url = $"https://billing.ezil.me/v2/accounts/{harvestData.accessKey}"
-            Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
-            balances = Newtonsoft.Json.JsonConvert.DeserializeObject(Of zilBalances)(res, New JsonSerializerSettings With {.NullValueHandling = NullValueHandling.Ignore})
-        End Using
+        Try
+            Using client = New Net.WebClient()
+                Dim url = $"https://billing.ezil.me/v2/accounts/{harvestData.accessKey}"
+                Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                balances = Newtonsoft.Json.JsonConvert.DeserializeObject(Of zilBalances)(res, New JsonSerializerSettings With {.NullValueHandling = NullValueHandling.Ignore})
+            End Using
+        Catch ex As Exception
+            Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve eZil balance . nftID: " & rNft("id").ToString & " res: " & ex.Message)
+            Return
+        End Try
 
         If balances.created_at < #1/1/2000# Then
             Return
@@ -364,8 +369,8 @@ Public Class NftHarvestStatsHandler
                 lines = Split(response, vbLf)
             End Using
         Catch ex As Exception
-            Logger.Info("NftHarvestStatsHandler.RunAsync", "failed to retrieve eZil stat . nftID: " & rNft("id").ToString & " res: " & ex.Message)
-            Throw New Exception("failed to retrieve viaBTC stat")
+            Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve eZil stat . nftID: " & rNft("id").ToString & " res: " & ex.Message)
+            Return
         End Try
 
         For i = 1 To lines.Count - 1
@@ -396,8 +401,8 @@ Public Class NftHarvestStatsHandler
                 zilChartRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of zilChartResponseData))(res)
             End Using
         Catch ex As Exception
-            Logger.Info("NftHarvestStatsHandler.RunAsync", "failed to retrieve eZil hashrate stat . nftID: " & rNft("id").ToString & " res: " & ex.Message)
-            Throw New Exception("failed to retrieve viaBTC stat")
+            Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve eZil hashrate stat . nftID: " & rNft("id").ToString & " res: " & ex.Message)
+            Return
         End Try
 
 
@@ -416,7 +421,7 @@ Public Class NftHarvestStatsHandler
     Private Async Function CollectViaBtcData(rNft As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task
         For Each rCoin In rNft.GetChildRows("coins")
 
-            Dim viaBTCWorkerRes As viaBTCWorkerResponse
+            Dim viaBTCWorkerRes As viaBTCWorkerResponse = Nothing
             'get worker data
             Using client = New Net.WebClient()
                 Dim url As String
@@ -426,21 +431,23 @@ Public Class NftHarvestStatsHandler
                     url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={h.accessKey}&coin={rCoin("coin")}&limit=50000"
                 End If
 
-                Dim res As String
+                Dim res As String = ""
                 Try
                     res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
                 Catch ex As Exception
-                    Throw New Exception("Error getting data from viaBTC", ex)
+                    Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception("Error getting data from viaBTC", ex))
+                    Return
                 End Try
                 Try
                     viaBTCWorkerRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of viaBTCWorkerResponse)(res)
                 Catch ex As Exception
-                    Throw New Exception("Error parsing " & url & ".  payload: " & res)
+                    Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception("Error parsing " & url & ".  payload: " & res))
+                    Return
                 End Try
 
                 If viaBTCWorkerRes.message <> "OK" Then
-                    Logger.Info("NftHarvestStatsHandler.RunAsync", "failed to retrieve viaBTC worker stat . nftID: " & rNft("id").ToString & " res: " & res)
-                    Throw New Exception("failed to retrieve viaBTC worker stat")
+                    Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve viaBTC worker stat . nftID: " & rNft("id").ToString & " res: " & res)
+                    Return
                 End If
             End Using
             hfd.DownUnits.AddRange(viaBTCWorkerRes.data.data.Where(Function(x) x.status <> "active").Select(Function(x) x.name))
@@ -463,8 +470,8 @@ Public Class NftHarvestStatsHandler
                 Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
                 viaBTCChartRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of viaBTCChartResponse)(res)
                 If viaBTCChartRes.message <> "OK" Then
-                    Logger.Info("NftHarvestStatsHandler.RunAsync", "failed to retrieve viaBTC stat . nftID: " & rNft("id").ToString & " res: " & res)
-                    Throw New Exception("failed to retrieve viaBTC stat")
+                    Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve viaBTC stat . nftID: " & rNft("id").ToString & " res: " & res)
+                    Return
                 End If
             End Using
             Dim Epoch As New DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)
@@ -591,7 +598,8 @@ Public Class NftHarvestStatsHandler
                 rigs.AddRange(rigsResponse.MiningRigs)
             End While
         Catch ex As Exception
-            Throw New Exception("Error getting mining rigs from niceHash", ex)
+            Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception("Error getting mining rigs from niceHash", ex))
+            Return
         End Try
 
         hfd.DownUnits.AddRange(rigs.Where(Function(x) Not x.MinerStatus.HasValue OrElse x.MinerStatus.Value <> MinerStatusEnum.MINING).Select(Function(x) x.RigId))
