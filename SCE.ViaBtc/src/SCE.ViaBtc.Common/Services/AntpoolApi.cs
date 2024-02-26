@@ -106,7 +106,7 @@ namespace SCE.ViaBtc.Common.Services
                     _logger?.LogTrace($"{logPrefix}[CreatedWatcher] : {watcherItem.accessKey}");
                 }
 
-                var watcherUrl = $"https://v3.antpool.com/observer?accessKey={watcherItem.accessKey}&coinType={{coinType}}&observerUserId={request.SubAccountName}";
+                var watcherUrl = $"https://v3.antpool.com/observer?accessKey={watcherItem.accessKey}&coinType={GetWithdrawAddresses(request)?.FirstOrDefault()?.Coin?.ToUpper()}&observerUserId={request.SubAccountName}";
 
                 SaveHarvestData(bbaClient, request, newAcc.userId, user, watcherItem.accessKey, nftData?.harvestList);
 
