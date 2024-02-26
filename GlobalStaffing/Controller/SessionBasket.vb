@@ -4935,6 +4935,22 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Const strNTW = "NewTransactionWaiting"
+    Public Shared Property IsNewTransactionWaiting As Boolean
+        Get
+            Dim cache = CacheFactory.GetCache(CacheName)
+            If cache.Contains(strNTW) Then
+                Dim retVal = CBool(cache.Retrieve(strNTW, False))
+                Return retVal
+            End If
+            Return False
+        End Get
+        Set(value As Boolean)
+            Dim cache = CacheFactory.GetCache(CacheName)
+            cache.Insert(strNTW, value, New CreatePolicy(1440), True, False)
+        End Set
+    End Property
+
     Public Shared Function TwoFA(code As String) As List(Of DataItem)
         Dim V = CurrentVisitor()
         Dim User = V.User

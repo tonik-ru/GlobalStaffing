@@ -2,14 +2,19 @@
 Imports GlobalStaffingService
 Imports GlobalStaffing
 Imports System.Data.SqlClient
+Imports GlobalStaffingService.Model
 
 <WorkingPeriod(15)>
 Public Class CommonPendingTransactionHandler
     Inherits CommonHandlerBase
 
+    Protected Overrides Async Function ReadyToRun(hi As HandlerInfo) As Task(Of Boolean)
+        Return SessionBasket.IsNewTransactionWaiting
+    End Function
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim pList As New List(Of SqlParameter)
+            SessionBasket.IsNewTransactionWaiting = False
             'pList.Add(New SqlParameter("@customerID", -1))
             'pList.Add(New SqlParameter("@type", -1))
             'pList.Add(New SqlParameter("@status", -1))
@@ -25,9 +30,9 @@ Public Class CommonPendingTransactionHandler
             pList.Add(New SqlParameter("@getAll", 0))
             pList.Add(New SqlParameter("@pendingTransactionsOnly", 1))
             Dim dsCust = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", pList.ToArray).ConfigureAwait(False)
-                dsCust.Relations.Add(New DataRelation("CustomerCoins", dsCust.Tables(0).Columns("id"), dsCust.Tables(1).Columns("customerID")))
-                dsCust.Relations.Add(New DataRelation("CustomerAccounts", dsCust.Tables(0).Columns("id"), dsCust.Tables(2).Columns("customerID")))
-                dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
+            dsCust.Relations.Add(New DataRelation("CustomerCoins", dsCust.Tables(0).Columns("id"), dsCust.Tables(1).Columns("customerID")))
+            dsCust.Relations.Add(New DataRelation("CustomerAccounts", dsCust.Tables(0).Columns("id"), dsCust.Tables(2).Columns("customerID")))
+            dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
                 Dim tasks As List(Of Task)
             tasks = dsCust.Tables(0).Select.Select(Function(x) RunHandlerAsync(x)).ToList()
             'Await Task.WhenAll(tasks).ConfigureAwait(False)
@@ -82,7 +87,7 @@ Public Class CommonPendingTransactionHandler
                     pList.Add(New SqlParameter("@status", -1))
                     Dim DSTrans As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(HandlerBase.CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
                     DSTrans.Relations.Add(New DataRelation("Details", DSTrans.Tables(0).Columns("id"), DSTrans.Tables(1).Columns("transactionID")))
-
+                    If DSTrans.Tables(0).Select($"sendTxDate is null and createDate>'{Today.AddDays(-3)}'").Length > 0 Then SessionBasket.IsNewTransactionWaiting = True
                     Await DirectCast(instance, PendingTransactionHandler).Run2Async(DSTrans).ConfigureAwait(False)
                 Catch e As ObjectDisposedException
                     lastError = New Exception("handler hanged and disposed, customer:" & id.ToString & ", working time: " & (Now - startTime).ToString())

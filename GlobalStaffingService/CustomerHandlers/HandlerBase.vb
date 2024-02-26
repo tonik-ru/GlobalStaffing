@@ -25,7 +25,9 @@ Public MustInherit Class HandlerBase
     Private Shared HandlerLock As New Dictionary(Of Integer, Threading.SemaphoreSlim)
     Public Shared Logger As New Logger
     Public Shared DebugLogContainer As New ConcurrentBag(Of KeyValuePair(Of Long, String))
-
+    Protected Overridable Async Function ReadyToRun(hi As HandlerInfo) As Task(Of Boolean)
+        Return False
+    End Function
     Public Shared Function DebugLog(Text As String)
         'DebugLogContainer.Add(New KeyValuePair(Of Long, String)(Diagnostics.Stopwatch.GetTimestamp(), Text))
     End Function
@@ -89,11 +91,14 @@ Public MustInherit Class HandlerBase
             Dim last As Long = 0
             Dim lastDate As Date
 
-            If Not ((startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
+            Dim UnscheduledRun As Boolean = Await hi.ReadyToRun(hi).ConfigureAwait(False)
+            If UnscheduledRun = False Then
+                If Not ((startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
                 OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) OrElse CustomerID > 0) Then Return
+            End If
 
             Using Await runLock.UseWaitAsync().ConfigureAwait(False)
-                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - start - " & type & vbCrLf)
+                IO.File.AppendAllText("c:\log\gs_taskstart.txt", $"{Now} - start {If(UnscheduledRun, "unscheduled ", "")}- {type}{vbCrLf}")
                 'LastRun(type) = Stopwatch.GetTimestamp() 'work started
                 'If startTime.HasValue Then LastDateRun(type) = Now
             End Using
@@ -132,7 +137,7 @@ Public MustInherit Class HandlerBase
 
             Using Await runLock.UseWaitAsync().ConfigureAwait(False)
                 Dim elapsed = New TimeSpan(Stopwatch.GetTimestamp() - timestamp)
-                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - stop  - " & type & If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "") & vbCrLf)
+                IO.File.AppendAllText("c:\log\gs_taskstart.txt", $"{Now} - stop {If(UnscheduledRun, "unscheduled ", "")}- {type}{If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "")}{vbCrLf}")
             End Using
 
             LastRun(type) = Stopwatch.GetTimestamp()

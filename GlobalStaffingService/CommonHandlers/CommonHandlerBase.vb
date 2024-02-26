@@ -13,7 +13,9 @@ Public MustInherit Class CommonHandlerBase
     Public Shared ReadOnly TaskList As New List(Of CommonHandlerBase)
     Public Shared TaskListSync As New SemaphoreSlim(1, 1)
     Public Property StartTime As Date
-
+    Protected Overridable Async Function ReadyToRun(hi As HandlerInfo) As Task(Of Boolean)
+        Return False
+    End Function
     Public Shared Async Function RunAsync(Of T As {CommonHandlerBase, New})() As Task
         Await RunAsync(GetType(T)).ConfigureAwait(False)
     End Function
@@ -35,19 +37,15 @@ Public MustInherit Class CommonHandlerBase
             Dim last As Long = 0
             Dim lastDate As Date
 
-            If type = "GlobalStaffingService.CommonPendingTransactionHandler" Then
-                Dim cache As NamedCache = CacheFactory.GetCache(GlobalStaffing.Common.VaultCacheName)
-                If cache.Retrieve("ImmediateTransactionIsWaiting", False) IsNot Nothing Then
-
-                End If
+            'this is just a safety trigger. we have the same check in Service1
+            Dim UnscheduledRun As Boolean = Await hi.ReadyToRun(hi).ConfigureAwait(False)
+            If UnscheduledRun = False Then
+                If Not ((startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
+                OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0)))) Then Return
             End If
 
-            'this is just a safety trigger. we have the same check in Service1
-            If Not ((startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
-                OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0)))) Then Return
-
             Using Await HandlerBase.runLock.UseWaitAsync().ConfigureAwait(False)
-                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - start - " & type & vbCrLf)
+                IO.File.AppendAllText("c:\log\gs_taskstart.txt", $"{Now} - start {If(UnscheduledRun, "unscheduled ", "")}- {type}{vbCrLf}")
             End Using
 
             Dim instance As CommonHandlerBase = Activator.CreateInstance(hi.Type)
@@ -72,7 +70,7 @@ Public MustInherit Class CommonHandlerBase
 
             Using Await HandlerBase.runLock.UseWaitAsync().ConfigureAwait(False)
                 Dim elapsed = New TimeSpan(Stopwatch.GetTimestamp() - timestamp)
-                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - stop  - " & type & If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "") & vbCrLf)
+                IO.File.AppendAllText("c:\log\gs_taskstart.txt", $"{Now} - stop {If(UnscheduledRun, "unscheduled ", "")}- {type}{If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "")}{vbCrLf}")
             End Using
 
             hri.FinishTime = DateTime.Now

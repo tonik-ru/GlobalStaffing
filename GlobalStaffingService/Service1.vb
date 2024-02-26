@@ -94,8 +94,10 @@ Public Class Service1
 
             If t.IsSubclassOf(hb) Then
                 hi.InstanceStarter = Function(x) HandlerBase.RunAsync(x)
+                hi.ReadyToRun = Function(x) HandlerBase.ReadyToRun(x)
             ElseIf t.IsSubclassOf(chb) Then
                 hi.InstanceStarter = Function(x) CommonHandlerBase.RunAsync(x)
+                hi.ReadyToRun = Function(x) CommonHandlerBase.ReadyToRun(x)
             End If
 
             handlers.Add(hi)
@@ -136,7 +138,8 @@ Public Class Service1
         Next
     End Sub
 
-    Private Function IsHandlerReadyToRun(hi As HandlerInfo) As Boolean
+    Private Async Function IsHandlerReadyToRun(hi As HandlerInfo) As Task(Of Boolean)
+        If Await hi.ReadyToRun(hi).ConfigureAwait(False) Then Return True
         If (hi.DailyStartTime.HasValue AndAlso Now.TimeOfDay >= hi.DailyStartTime.Value AndAlso hi.LastRunDate < Today) _
             OrElse (Not hi.DailyStartTime.HasValue AndAlso (hi.LastRunDate + New TimeSpan(hi.Period)) <= DateTime.Now) Then
 
