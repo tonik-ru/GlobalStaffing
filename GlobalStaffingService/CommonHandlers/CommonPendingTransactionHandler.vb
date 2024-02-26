@@ -9,8 +9,8 @@ Public Class CommonPendingTransactionHandler
     Inherits CommonHandlerBase
 
     Public Shared Function ReadyToRun() As Boolean
-        Return False
-        'Return SessionBasket.IsNewTransactionWaiting
+        'Return False
+        Return SessionBasket.IsNewTransactionWaiting
     End Function
     Protected Overrides Async Function RunAsync() As Task
         Try

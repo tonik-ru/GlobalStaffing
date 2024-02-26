@@ -91,7 +91,7 @@ Public MustInherit Class HandlerBase
             Dim last As Long = 0
             Dim lastDate As Date
 
-            Dim UnscheduledRun As Boolean = hi.ReadyToRun(hi)
+            Dim UnscheduledRun As Boolean = ReadyToRun(hi)
             If UnscheduledRun = False Then
                 If Not ((startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
                 OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) OrElse CustomerID > 0) Then Return

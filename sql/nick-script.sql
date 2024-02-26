@@ -5414,6 +5414,8 @@ ALTER proc [dbo].[spGetTransactions]
 @recCount int = null,
 @includeRefunds bit = null
 as
+	SET ARITHABORT ON
+
 	declare @groups table (groupID int)
 	if @walletAddress is not null and @customerID > 0
 	begin
