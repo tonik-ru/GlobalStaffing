@@ -12951,3 +12951,163 @@ as
 		inner join customerNftLocation loc on loc.id = att.locationID 
 	where deleteDate is null and customerid = @customerID 
 GO
+
+create or alter proc spGetTransactionForProcess
+	@typeID int = null
+as
+	SET ARITHABORT On
+
+	declare @ids table (id int,themeId int,fiatCode nvarchar(10), primary key (id))
+
+	if @typeID is null
+		insert into @ids 
+		select t.id, c.themeID, c.fiatCode  
+		FROM [dbo].[transactions] t WITH(NOLOCK) 
+			inner join dbo.customer c ON c.id = t.customerID
+		where t.confirmStatus in(1,4,5,6,7,8,9) 
+			and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
+			and c.inactiveDate is null and c.deleteDate is null
+	else
+		insert into @ids 
+		select t.id, c.themeID, c.fiatCode 
+		FROM [dbo].[transactions] t WITH(NOLOCK) 
+			inner join dbo.customer c ON c.id = t.customerID
+		where t.confirmStatus in(1,4,5,6,7,8,9) 
+			and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
+			and c.inactiveDate is null and c.deleteDate is null
+			and t.type = @typeID 
+
+
+	SELECT 
+		'sortOrder' = case when t.confirmStatus = 1 then dateadd(YEAR,1,t.createDate)
+						  when t.confirmStatus in (4,5,6,7,8) then dateadd(week,2,t.createDate)
+						  else t.createDate end
+	  ,t.customerID 
+	  ,t.[id]
+      ,t.[scheduleID]
+      ,t.[parentTransactionID]
+      ,'destinationProfileID' = p.id 
+      ,t.[fromWallet]
+      ,t.[toWallet]
+      ,t.[fromCoinCode]
+      ,t.[toCoinCode]
+      ,t.[fromAmount]
+      ,t.[fromAmountFiat] --+ isnull(network.networkfee,0) 'fromAmountFiat'
+      ,t.[toAmount]
+      ,t.[toAmountFiat]
+      ,t.[txID]
+      ,t.[confirmStatus]
+      ,t.[confirmDate]
+      ,t.[type]
+      ,t.[createDate]
+      ,t.[createBy]
+      ,t.[notes]
+      ,t.[externalPrivateInvoiceID] 
+      ,t.[externalPublicInvoiceID] 
+	  ,t.[externalSalesInvoiceID]
+      ,t.[internalInvoiceID]
+	  ,'name' = ''
+	  ,'description' = ''
+	  ,'fromAccountName' = ''
+	  ,'toAccountName' = ''
+	  ,'profileType' = p.profileType
+	  ,'withdrawExchangeID' = app.exchangeID 
+	  ,t.[invoice]
+	  ,t.[po]
+	  ,t.transactionSpeeed
+	  ,t.allowedSlippage 
+	  ,t.allowedFiatLoss
+	  ,t.allowedRetries
+	  ,t.maxAmountOverride
+	  ,t.exchangeTicketID
+	  ,t.exchangeState
+	  ,t.exchangePauseReason 
+	  ,t.exchangeData 
+	  ,t.agreementID
+	  ,'runningBalance' = null 
+	  ,t.timeToComplete
+	  ,t.replenishAmountFiat
+	  ,'lastError' = left(t.lastError,300)
+	  ,t.lastErrorDate 
+	  ,'publicInvoiceID' = iPublic.id
+	  ,'publicInvoiceStatus' = case when iPublic.accountingError != '' then 'error' when iPublic.accountingSyncDate is not null then 'synced' else 'none' end
+	  ,'privateInvoiceID' = iPrivate.id
+	  ,'privateInvoiceStatus' = iPrivate.status
+	  ,'salesInvoiceID' = iSales.id
+	  ,'salesInvoiceStatus' = case when iSales.accountingError != '' then 'error' when iSales.accountingSyncDate is not null then 'synced' else 'none' end
+	  ,'subTotal' = case when t.type in (1,8,9) then t.toAmountFiat else iPrivate.subTotal end
+	  ,iPrivate.networkFee 
+	  ,iPrivate.exchangeFee
+	  ,iPrivate.groupNameExists
+	  ,t.withdrawInvoiceID   
+	  ,t.refundTxID  
+	  ,'withdrawBankName' = app.bankName 
+	  ,'publicQBcat' = aPu.accountingCategory
+	  ,'privateQBcat' = aPr.accountingCategory 
+	  ,t.archiveDate 
+	  ,'createByName' = u.fname
+	  ,t.reserveProfileID
+	  ,t.reserveAmount 
+	  ,t.toAmountFixed
+	  ,t.fromAmountFixed  
+	  ,t.estimateFee
+	  ,t.fromNetwork 
+	  ,t.network
+	  ,t.exchangeProviderType
+	  ,t.exchangeProviderAppID 
+	  --,'additionalReserve' = reserves.amount 
+	  ,t.cancelBy 
+	  ,t.lostTxID
+	  ,t.sendTxDate
+	  ,'activeTransactions' = 0
+						/*	is needed for app.ClearGas which is temporary disabled
+						case when @status not in (4,8) then 0
+									else (select count(1) 
+											from [transactions] tt inner join @apps ww on tt.fromGroupID = ww.groupID and tt.fromCoinCode = ww.bankName
+											where tt.id != t.id
+											and tt.confirmStatus not in (2,3)
+										)
+							  end*/
+	  ,'agreement' = aat.name
+	  ,'detailID' = null
+	  ,'detailError' = null
+	  ,t.toGroupID
+	  ,t.fromGroupID 
+	  ,'gasStatus' = null 
+	  ,'feeStatus' = null
+	  ,t.fromWalletBB
+	  ,t.toWalletBB
+	  ,t.txIDBB
+  	  ,t.confirmStatusBB
+	  ,t.lastError
+	  ,t.exchangeStateDate
+	  ,t.notVisible
+	  ,ids.themeID
+	FROM [dbo].[transactions] t WITH(NOLOCK)
+		inner join @ids as ids on t.id = ids.id 
+		inner join [destinationProfile] p on p.id = isnull(t.destinationProfileID, (select top 1 id from destinationProfile where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))--profile is missing for manual escrow replenishment, and should be counted as profileType=Wallet
+		inner join customerAddress aPr on aPr.id = p.addressID 
+		left join customerApp app on app.id = p.withdrawAppID 
+		left join customerAddress aPu on apu.id = p.publicAddressID 
+		left join payoutInvoice iPublic on t.externalPublicInvoiceID = iPublic.id
+		left join payoutInvoice iSales on t.externalSalesInvoiceID  = iSales.id
+		left join (select i.id, 
+					'status' = case when i.accountingError != '' then 'error' when i.accountingSyncDate is not null then 'synced' else 'none' end,
+					'subTotal' = sum((item.amountFiat * item.qty)  + isnull(shipping,0) + isnull(tax,0) - isnull(discount,0)),
+					i.networkFee,
+					i.exchangeFee,
+					i.groupNameExists  
+				   from payoutInvoice i inner join payoutInvoiceItem item on i.id = item.invoiceID 
+				   group by i.id, i.accountingError, i.accountingSyncDate, i.networkFee,i.exchangeFee,groupNameExists 
+				  ) as iPrivate on t.externalPrivateInvoiceID = iPrivate.id
+		--left join (select coinCode, 'amount' = sum(amount), 'tID' = parentTransactionID from reserveTransactions where confirmStatus = 2 group by parentTransactionID, coinCode) as reserves on t.id = reserves.tID  and t.fromCoinCode = reserves.coinCode 
+		left join users u on u.id = t.createBy 
+		left join (select transactionID, min(agreementID) 'agreementID' from transactionAgreements group by transactionID)  ta on t.id = ta.transactionID 
+		left join agreement ag on ag.id= ta.agreementID 
+		left join agreementTrigger aat on aat.id = ag.triggerID 
+	order by sortOrder desc
+
+	select d.*, ids.fiatCode, ids.themeID 
+	from transactionDetails d inner join @ids ids on ids.id = d.transactionID 
+	order by d.id 
+GO

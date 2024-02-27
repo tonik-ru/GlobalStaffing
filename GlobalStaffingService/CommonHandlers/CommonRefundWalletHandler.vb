@@ -10,10 +10,8 @@ Public Class CommonRefundWalletHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim pList As New List(Of SqlParameter)
-            pList.Add(New SqlParameter("@customerID", -1))
             pList.Add(New SqlParameter("@type", 8))
-            pList.Add(New SqlParameter("@status", -1))
-            Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
+            Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactionForProcess", pList.ToArray).ConfigureAwait(False)
             If DS.Tables.Count > 1 Then
                 DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
                 Dim DS2 As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {
