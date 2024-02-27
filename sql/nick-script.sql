@@ -5634,8 +5634,7 @@ as
 		and (@profileID is null or t.destinationProfileID = @profileID)
 		and (@status is null or (@status <> -1 and t.confirmStatus = @status) or (@status = -1 
 																					and t.confirmStatus in(1,4,5,6,7,8,9) 
-																					and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
-																					and c.inactiveDate is null and c.deleteDate is null))
+																					))
 		and (@scheduleID is null or t.scheduleID = @scheduleID) 
 		and (@parentTransactionID is null or t.parentTransactionID = @parentTransactionID)
 		and (@exchangeTicketID is null or t.exchangeTicketID = @exchangeTicketID)
@@ -5662,8 +5661,7 @@ as
 	where (@customerID = -1 or t.customerid = @customerID)
 		and (@status is null or (@status <> -1 and confirmStatus = @status or (@status = -1 
 																					and t.confirmStatus in(1,4,5,6,7,8,9) 
-																					and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
-																					and c.inactiveDate is null and c.deleteDate is null) or @id is not null))
+																					) or @id is not null))
 		and (@type =-1 or (@type =8 and t.type =8))
 		and (@status is not null or t.id = @id)
 		and @walletAddress is null
@@ -12953,13 +12951,13 @@ as
 GO
 
 create or alter proc spGetTransactionForProcess
-	@typeID int = null
+	@type int = null
 as
 	SET ARITHABORT On
 
 	declare @ids table (id int,themeId int,fiatCode nvarchar(10), primary key (id))
 
-	if @typeID is null
+	if @type is null
 		insert into @ids 
 		select t.id, c.themeID, c.fiatCode  
 		FROM [dbo].[transactions] t WITH(NOLOCK) 
@@ -12967,6 +12965,7 @@ as
 		where t.confirmStatus in(1,4,5,6,7,8,9) 
 			and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
 			and c.inactiveDate is null and c.deleteDate is null
+			and (t.id in (81701,82227) or t.id>90000)
 	else
 		insert into @ids 
 		select t.id, c.themeID, c.fiatCode 
@@ -12975,7 +12974,7 @@ as
 		where t.confirmStatus in(1,4,5,6,7,8,9) 
 			and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
 			and c.inactiveDate is null and c.deleteDate is null
-			and t.type = @typeID 
+			and t.type = @type 
 
 
 	SELECT 

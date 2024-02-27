@@ -303,8 +303,9 @@ Public Class WalletConsolidationConfirmationHandler
                 Dim app = Await ServiceFactory.GetCustomerAppService().FindByAddress(C.FeeServiceWallet, "USDC", "ETH").ConfigureAwait(False)
                 If app Is Nothing Then Continue For
                 Dim bbID As Integer
-                Dim dtProfiles = Await DB.ExecuteDTAsyncV2(CN, "spGetProfiles", {New SqlParameter("@customerID", C.ID)}).ConfigureAwait(False)
-                Dim profileID = dtProfiles.Select("incomingTransfer=1").Select(Function(x) GlobalStaffing.Common.ConvertInteger(x("id"))).FirstOrDefault()
+                'Dim dtProfiles = Await DB.ExecuteDTAsyncV2(CN, "spGetProfiles", {New SqlParameter("@customerID", C.ID)}).ConfigureAwait(False)
+                Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(C.ID).ConfigureAwait(False)
+                Dim profileID = dsProfiles.Tables(0).Select("incomingTransfer=1").Select(Function(x) GlobalStaffing.Common.ConvertInteger(x("id"))).FirstOrDefault()
                 Dim coin = CoinList.FindCoin(app.BankName, app.Network)
                 Dim bbcoin = CoinList.FindCoin(coin.bbCoinCode, "BB")
                 Dim pList As New List(Of SqlParameter)
