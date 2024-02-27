@@ -92,13 +92,7 @@ Public Class CommonPendingTransactionHandler
                     If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
                         instance.CoinList = New List(Of CryptoCoin)(instance.Coins) ' Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
                     End If
-                    Dim pList As New List(Of SqlParameter)
-                    pList.Add(New SqlParameter("@customerID", id))
-                    pList.Add(New SqlParameter("@type", -1))
-                    pList.Add(New SqlParameter("@status", -1))
-                    Dim DSTrans As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(HandlerBase.CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
-                    DSTrans.Relations.Add(New DataRelation("Details", DSTrans.Tables(0).Columns("id"), DSTrans.Tables(1).Columns("transactionID")))
-                    If DSTrans.Tables(0).Select($"sendTxDate is null and createDate>'{Today.AddDays(-3)}'").Length > 0 Then SessionBasket.IsNewTransactionWaiting = True
+                    'If DSTrans.Tables(0).Select($"sendTxDate is null and createDate>'{Today.AddDays(-3)}'").Length > 0 Then SessionBasket.IsNewTransactionWaiting = True
                     Await instance.Run3Async().ConfigureAwait(False)
                 Catch e As ObjectDisposedException
                     lastError = New Exception("handler hanged and disposed, customer:" & id.ToString & ", working time: " & (Now - startTime).ToString())
