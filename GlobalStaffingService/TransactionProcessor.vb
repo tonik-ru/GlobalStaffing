@@ -397,7 +397,7 @@ newTransactionsAwaiter.status = TaskStatus.Canceled OrElse
     End Function
 
     Private Async Function AllowProceed() As Task(Of Boolean)
-        If Not Await Handler.AllowProceed(T, Nothing, False).ConfigureAwait(False) Then Return False
+        If Not Await Handler.AllowProceed(T, New List(Of Transaction), False).ConfigureAwait(False) Then Return False
         If T.type = eTransactionType.ServiceReplenish OrElse
                  T.type = eTransactionType.ServiceFee OrElse
                  T.type = eTransactionType.ServiceTax OrElse

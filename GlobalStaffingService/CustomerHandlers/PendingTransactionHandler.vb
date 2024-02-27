@@ -58,24 +58,6 @@ Public Class PendingTransactionHandler
 
     Shared Sub New()
         Dim reader = New AppSettingsReader()
-        'EthReplenishment.AmountFiat = reader.GetValue("EthReplenishmentAmount", GetType(Decimal))
-        'EthReplenishment.LowLimit = reader.GetValue("EthReplenishmentLowLimit", GetType(Decimal))
-        'EthReplenishment.FromAddress = reader.GetValue("EthReplenishmentFromAddress", GetType(String))
-        ''TODO replace read from config by getting from vault
-        'EthReplenishment.PrivateKey = reader.GetValue("EthReplenishmentPrivateKey", GetType(String))
-        'EthReplenishment.PrivateKeyID = reader.GetValue("EthReplenishmentPrivateKeyID", GetType(String))
-        'IntermediateReplenishment.AmountFiat = reader.GetValue("IntermediateReplenishmentAmount", GetType(Decimal))
-        'IntermediateReplenishment.LowLimit = reader.GetValue("IntermediateReplenishmentLowLimit", GetType(Decimal))
-        'IntermediateReplenishment.FromAddress = reader.GetValue("IntermediateReplenishmentFromAddress", GetType(String))
-        ''TODO replace read from config by getting from vault
-        'IntermediateReplenishment.PrivateKey = reader.GetValue("IntermediateReplenishmentPrivateKey", GetType(String))
-        'IntermediateReplenishment.PrivateKeyID = reader.GetValue("IntermediateReplenishmentPrivateKeyID", GetType(String))
-        'RefundReplenishment.AmountFiat = reader.GetValue("RefundReplenishmentAmount", GetType(Decimal))
-        'RefundReplenishment.LowLimit = reader.GetValue("RefundReplenishmentLowLimit", GetType(Decimal))
-        'RefundReplenishment.FromAddress = reader.GetValue("RefundReplenishmentFromAddress", GetType(String))
-        ''TODO replace read from config by getting from vault
-        'RefundReplenishment.PrivateKey = reader.GetValue("RefundReplenishmentPrivateKey", GetType(String))
-        'RefundReplenishment.PrivateKeyID = reader.GetValue("RefundReplenishmentPrivateKeyID", GetType(String))
         EthGasPriceForClearGas = reader.GetValue("EthGasPriceForClearGas", GetType(Decimal))
         Rnd = New Random
         Rnd.Next()
@@ -130,6 +112,118 @@ Public Class PendingTransactionHandler
     '        'Return IntermediateReplenishment.AmountFiat > 0 AndAlso IntermediateReplenishment.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(IntermediateReplenishment.FromAddress) AndAlso Not String.IsNullOrEmpty(IntermediateReplenishment.PrivateKey)
     '    End Get
     'End Property
+
+    Friend Async Function Run3Async() As Task
+        SubTask.Enter("Run3Async")
+        Try
+            Dim currentTransaction As Transaction = Nothing
+            Dim lastException As Exception = Nothing
+            If Not GasPriceHandler.GasPriceReady Then Return
+
+            Try
+                walletsInProgress.Clear()
+
+                Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
+                Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
+
+                Dim txs = Await CommonPendingTransactionHandler.GetCustomerTransactions(CustomerID).ConfigureAwait(False)
+
+                For CurrentStep As Integer = 9 To 1 Step -1
+                    Dim Stp = CurrentStep
+                    If Stp = 2 OrElse Stp = 3 Then Continue For
+                    Dim tl = txs.Where(Function(x) x.confirmStatus = Stp).OrderBy(Function(x) x.id)
+                    If tl.Any() AndAlso (Stp > 1 OrElse AllowToProceed(txs)) Then
+                        For Each T In tl
+                            If Service1.isPaused(CustomerID) Then Return
+                            If Stp <= 6 AndAlso Not Await CheckTransactionQueue(T).ConfigureAwait(False) Then Continue For
+                            currentTransaction = T
+                            ' check if we have any other transactions besides dust on this wallet
+                            If currentTransaction.fromAmount = -100 Then
+                                Dim txWait = txs.FirstOrDefault(Function(x)
+                                                                    Return x.fromAddress.ToLower = currentTransaction.fromAddress.ToLower AndAlso
+                                                  x.id < currentTransaction.id AndAlso
+                                                  x.fromCoinCode.ToLower = currentTransaction.fromCoinCode.ToLower AndAlso
+                                                  x.Network.ToLower = currentTransaction.Network.ToLower
+                                                                End Function)
+                                If txWait IsNot Nothing Then
+                                    Await SaveErrorInTransaction(currentTransaction, $"Waiting in queue for transaction {txWait.id}")
+                                    Continue For
+                                End If
+                            End If
+                            If Await AllowProceed(currentTransaction, txs).ConfigureAwait(False) Then
+                                If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
+                                    lastException = Nothing
+                                    Try
+                                        If currentTransaction.type <> eTransactionType.Refund Then
+                                            Dim result As Boolean = True
+                                            Select Case Stp
+                                                Case 9
+                                                    Await ProcessStep9(currentTransaction).ConfigureAwait(False)
+                                                Case 8
+                                                    Await ProcessStep8(currentTransaction).ConfigureAwait(False)
+                                                Case 7
+                                                    Await ProcessStep7(currentTransaction).ConfigureAwait(False)
+                                                Case 6
+                                                    result = Await ProcessStep6(currentTransaction).ConfigureAwait(False)
+                                                Case 5
+                                                    result = Await ProcessStep5(currentTransaction).ConfigureAwait(False)
+                                                Case 4
+                                                    result = Await ProcessStep4(currentTransaction).ConfigureAwait(False)
+                                                Case 1
+                                                    Await ProcessStep1(currentTransaction).ConfigureAwait(False)
+                                                    If currentTransaction.confirmStatus = eTransactionStatus.Pending Then
+                                                        result = False
+                                                    End If
+                                            End Select
+                                            If result = False Then
+                                                MarkTransactionForQueue(currentTransaction)
+                                            End If
+                                        End If
+                                    Catch ex As WalletLockedException
+                                        lastException = ex
+                                    Catch ex As Exception
+                                        If ex.Message.Contains("Sending Fees") Then
+                                            Return
+                                        ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
+                                            Logger.Log("PendingTransactionHandler.RunAsync", ex)
+                                        Else
+                                            If Not isDisposed Then
+                                                Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
+                                            End If
+                                        End If
+                                        lastException = ex
+                                    Finally
+                                        ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
+                                    End Try
+
+                                End If
+                            ElseIf Stp = 1 Then
+                                lastException = New Exception("UVE: Current Account Status or other in-progress transactions is restricting transaction to complete")
+                            End If
+                            If lastException IsNot Nothing Then
+                                Await SaveErrorInTransaction(currentTransaction, lastException.Message)
+                                lastException = Nothing
+                            End If
+                            Await CommonPendingTransactionHandler.RemoveTransaction(currentTransaction.id).ConfigureAwait(False)
+                        Next
+                        currentTransaction = Nothing
+                    End If
+                Next CurrentStep
+            Catch ex As Exception
+                If Not isDisposed Then
+                    Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
+                End If
+                lastException = ex
+            End Try
+            If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
+                Await SaveLastError(currentTransaction, lastException)
+            End If
+
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
     Friend Async Function Run2Async(DS As DataSet) As Task
         SubTask.Enter("Run2Async")
         Try
@@ -402,6 +496,33 @@ Public Class PendingTransactionHandler
         Return True
     End Function
 
+    Friend Async Function AllowProceed(T As GlobalStaffing.Transaction, txList As List(Of GlobalStaffing.Transaction), Optional CheckAutoPay As Boolean = True) As Task(Of Boolean)
+        Dim output = Customer.ActiveStatus = Customer.eActiveStatus.Active OrElse
+            (Customer.ActiveStatus = Customer.eActiveStatus.ViewOnly AndAlso
+                (T.type = eTransactionType.ServiceReplenish OrElse
+                 T.type = eTransactionType.ServiceFee OrElse
+                 T.type = eTransactionType.ServiceTax OrElse
+                 T.type = eTransactionType.VendorAutoPay OrElse
+                 T.type = eTransactionType.AccountClosing))
+
+        If output = True AndAlso T.confirmStatus = eTransactionStatus.Pending Then
+            If CheckAutoPay AndAlso Not (T.type = eTransactionType.ServiceReplenish OrElse
+                 T.type = eTransactionType.ServiceFee OrElse
+                 T.type = eTransactionType.ServiceTax OrElse
+                 T.type = eTransactionType.VendorAutoPay OrElse
+                 T.type = eTransactionType.AccountClosing) Then
+
+                If txList.Exists(Function(x) x.type = eTransactionType.VendorAutoPay AndAlso x.fromCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.fromNetwork.ToLower = T.fromNetwork.ToLower AndAlso x.fromAddress.ToLower = T.fromAddress.ToLower) Then
+                    If Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso String.IsNullOrEmpty(x.bbAddress) = False) Is Nothing Then
+                        output = False
+                    End If
+                End If
+            End If
+        End If
+
+        Return output
+    End Function
+
     Friend Async Function AllowProceed(T As Transaction, Optional DS As DataSet = Nothing, Optional CheckAutoPay As Boolean = True) As Task(Of Boolean)
         Dim output = Customer.ActiveStatus = Customer.eActiveStatus.Active OrElse
             (Customer.ActiveStatus = Customer.eActiveStatus.ViewOnly AndAlso
@@ -432,6 +553,19 @@ Public Class PendingTransactionHandler
         Return output
     End Function
 
+    Friend Shared Function AllowToProceed(tList As List(Of Transaction)) As Boolean
+        Dim txs = tList.Where(Function(x) x.type = eTransactionType.ServiceReplenish).ToArray
+        If txs.Count > 0 Then
+            For Each tx In txs
+                If tx.Details.Count > 0 Then
+                    Return False
+                End If
+            Next
+        End If
+        Return True
+    End Function
+
+    <Obsolete("Use new version for List(Of Transaction)")>
     Friend Shared Async Function AllowToProceed(CN As SqlConnection, CustomerID As Integer, Optional DS As DataSet = Nothing) As Task(Of Boolean)
         If DS Is Nothing Then
             DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 10), New SqlParameter("@status", -1)}).ConfigureAwait(False)
@@ -2767,7 +2901,7 @@ Public Class PendingTransactionHandler
             'SubTask.Exit()
         End Try
     End Function
-    Public Shared Async Function FakeRefund(T As Transaction) As Task
+    Public Shared Async Function FakeRefund(T As GlobalStaffing.Transaction) As Task
         'SubTask.Enter("FakeRefund(Transaction)")
         Try
             Await FakeRefund(T.id).ConfigureAwait(False)
