@@ -50,7 +50,7 @@ Public Class BatchHandler
                     End If
 
                     Dim dtR = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(params).ConfigureAwait(False)
-
+                    SessionBasket.IsNewTransactionWaiting = True
 
                     params = New List(Of SqlParameter)
                     params.Add(New SqlParameter("@id", R("id")))

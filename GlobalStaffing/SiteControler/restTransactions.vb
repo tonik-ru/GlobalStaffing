@@ -1272,7 +1272,7 @@ Public Class restTransactions
                 DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
                 transactionID = DT.Rows(0).Item("id")
             End If
-
+            SessionBasket.IsNewTransactionWaiting = True
 
             output.transactionID = transactionID
             output.sourcewallet = WalletFrom.Address

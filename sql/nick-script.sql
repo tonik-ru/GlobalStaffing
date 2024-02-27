@@ -5142,7 +5142,7 @@ as
 							and (@userID is null or uc.userID = @userID)
 							and @searchName is not null and (c.name like @searchName + '%' or c.company like @searchName + '%')
 							and deleteDate is null
-						group by uc.userID) as cc on u.id = uc.userID
+						group by uc.userID) as cc on u.id = cc.userID
 		where deleteDate is null 
 			and (isnull(@blocked,0) = 0 or u.blockLevel > 0 or u.kycBlockLevel > 0)
 			and (@searchEmail is null or u.emailAddress like @searchEmail + '%')
@@ -5151,6 +5151,7 @@ as
 			and (@searchRegisterDtFrom is null or u.createDate >= @searchRegisterDtFrom)
 			and (@searchRegisterDtTo is null or u.createDate < dateadd(day,1,@searchRegisterDtTo))
 			and (@searchActive is null or logs.userID > 0)
+
 	end
 GO
 
@@ -5570,6 +5571,7 @@ as
 	  ,t.notVisible
 	  ,c.themeID
 	FROM [dbo].[transactions] t WITH(NOLOCK)
+		inner join dbo.customer c ON c.id = t.customerID
 		inner join [destinationProfile] p on p.id = isnull(t.destinationProfileID, (select top 1 id from destinationProfile where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))--profile is missing for manual escrow replenishment, and should be counted as profileType=Wallet
 		inner join customerAddress aPr on aPr.id = p.addressID 
 		left join customerApp app on app.id = p.withdrawAppID 
@@ -5624,14 +5626,16 @@ as
 					and (@fromDt is null or createDate >= @fromDt)
 					group by parentTransactionID) as tFeeIDs on tFeeIDs.parentTransactionID = t.id 
 		left join transactions tFee on tFee.id = tFeeIDs.id 
-		LEFT JOIN dbo.customer c ON c.id = t.customerID
 	where (@customerID = -1 or t.customerid = @customerID) 
 		and (@type=-1 or t.[type] = @type)
 		and (@type not in (8,10) or t.destinationProfileID >0 or @includeRefunds =1)
 		and (@fromDt is null or t.createDate >= @fromDt or (@includeRefunds =1 and t.createDate is null))
 		and (@toDt is null or t.createDate <= dateadd(day,1,@toDt))
 		and (@profileID is null or t.destinationProfileID = @profileID)
-		and (@status is null or (@status <> -1 and t.confirmStatus = @status) or (@status = -1 and t.confirmStatus in(1,4,5,6,7,8,9)))
+		and (@status is null or (@status <> -1 and t.confirmStatus = @status) or (@status = -1 
+																					and t.confirmStatus in(1,4,5,6,7,8,9) 
+																					and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
+																					and c.inactiveDate is null and c.deleteDate is null))
 		and (@scheduleID is null or t.scheduleID = @scheduleID) 
 		and (@parentTransactionID is null or t.parentTransactionID = @parentTransactionID)
 		and (@exchangeTicketID is null or t.exchangeTicketID = @exchangeTicketID)
@@ -5656,7 +5660,10 @@ as
 	from transactionDetails d inner join transactions t on t.id = d.transactionID 
 		inner join customer c on c.id = t.customerID
 	where (@customerID = -1 or t.customerid = @customerID)
-		and (@status is null or (@status <> -1 and confirmStatus = @status or (@status = -1 and confirmStatus in(1,4,5,6,7,8,9)) or @id is not null))
+		and (@status is null or (@status <> -1 and confirmStatus = @status or (@status = -1 
+																					and t.confirmStatus in(1,4,5,6,7,8,9) 
+																					and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
+																					and c.inactiveDate is null and c.deleteDate is null) or @id is not null))
 		and (@type =-1 or (@type =8 and t.type =8))
 		and (@status is not null or t.id = @id)
 		and @walletAddress is null
@@ -5719,10 +5726,9 @@ from globalStaffingAudit.dbo.eventLog e
 	left join destinationProfile p on p.id = e.profileID 
 	left join transactionSchedule s on s.id = e.scheduleID 
 where (
-		@customerID is null
-		or (e.userID = @userID and isnull(e.customerID,@customerID) = @customerID)
-		or e.customerID in (select customerID from userCustomer where masterUserID = @userID and customerID = @customerID) 
-		or (e.userID in (select userid from userCustomer where masterUserID = @userID and customerID = @customerID) and e.customerID is null) 
+		(e.userID = @userID and (@customerID is null or isnull(e.customerID,@customerID) = @customerID))
+		or e.customerID in (select customerID from customer c inner join userCustomer uc on c.id = uc.customerID where masterUserID = @userID and c.id = @customerID) 
+		or (e.userID in (select userid from customer c inner join userCustomer uc on c.id = uc.customerID where masterUserID = @userID and c.id = @customerID) and e.customerID is null) 
 	)
 	and dt >= @fromDt 
 	and (typeID != 8 or e.customerID is not null)

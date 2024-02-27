@@ -18,10 +18,8 @@ Public Class CommonPendingTransactionHandler
         Try
             Dim pList As New List(Of SqlParameter)
             SessionBasket.IsNewTransactionWaiting = False
-            pList.Add(New SqlParameter("@customerID", -1))
-            pList.Add(New SqlParameter("@type", -1))
-            pList.Add(New SqlParameter("@status", -1))
-            Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray).ConfigureAwait(False)
+
+            Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactionForProcess", Nothing).ConfigureAwait(False)
             If DS.Tables.Count > 1 Then
                 'Array.ForEach(DS.Tables(0).Select("id<90000"), Sub(x) DS.Tables(0).Rows.Remove(x))
                 'Array.ForEach(DS.Tables(1).Select("transactionID<90000"), Sub(x) DS.Tables(1).Rows.Remove(x))
