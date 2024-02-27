@@ -3446,7 +3446,7 @@ Public Class PendingTransactionHandler
                         Select Case T.exchangeProviderType
                             Case eExchangeProviderType.SystemExchange, eExchangeProviderType.None
                                 ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                                    .Exchange = ExchangeService.Exchange.Binance,
+                                    .Exchange = If(exchangeID > ExchangeService.Exchange.None, exchangeID, Await GetSystemExchangeID().ConfigureAwait(False)),
                                     .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel,
                                     .PoolId = reservePoolID
                                 }
