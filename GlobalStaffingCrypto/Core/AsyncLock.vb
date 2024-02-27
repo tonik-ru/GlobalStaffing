@@ -5,6 +5,7 @@ Imports System.Text
 Imports System.Threading
 Imports System.Threading.Tasks
 Imports System.Runtime.CompilerServices
+Imports WyreApi.Model
 
 Namespace Core
     Public Module SemaphoreSlimExtensions
@@ -19,6 +20,36 @@ Namespace Core
             semaphore.Wait(cancelToken)
             Return New ReleaseWrapper(semaphore)
         End Function
+
+        <Extension()>
+        Async Function ExecuteLockedAsync(Of TResult)(semaphore As SemaphoreSlim, func As Func(Of TResult), Optional cancelToken As CancellationToken = Nothing) As Task(Of TResult)
+            Await semaphore.WaitAsync(cancelToken).ConfigureAwait(False)
+            Try
+                Return func()
+            Finally
+                semaphore.Release()
+            End Try
+        End Function
+
+        <Extension()>
+        Async Function ExecuteLockedAsync(semaphore As SemaphoreSlim, func As Action, Optional cancelToken As CancellationToken = Nothing) As Task
+            Await semaphore.WaitAsync(cancelToken).ConfigureAwait(False)
+            Try
+                func()
+            Finally
+                semaphore.Release()
+            End Try
+        End Function
+
+        <Extension()>
+        Sub ExecuteLocked(semaphore As SemaphoreSlim, func As Action, Optional cancelToken As CancellationToken = Nothing)
+            semaphore.Wait(cancelToken)
+            Try
+                func()
+            Finally
+                semaphore.Release()
+            End Try
+        End Sub
 
         Private Class ReleaseWrapper
             Implements IDisposable

@@ -6,6 +6,7 @@ Imports GlobalStaffingService.Model
 Imports System.Configuration
 Imports System.Threading
 Imports System.CodeDom
+Imports GlobalStaffingCrypto.Core
 
 <WorkingPeriod(15)>
 Public Class CommonPendingTransactionHandler
@@ -28,12 +29,8 @@ Public Class CommonPendingTransactionHandler
 
                 Await InsertTransactions(DS.Tables(0).Select()).ConfigureAwait(False)
                 Dim customerIDs As String
-                Await tLock.WaitAsync()
-                Try
-                    customerIDs = String.Join(",", Transactions.Values.Select(Function(x) x.CustomerID.ToString()).Distinct())
-                Finally
-                    tLock.Release()
-                End Try
+
+                Await tLock.ExecuteLockedAsync(Sub() customerIDs = String.Join(",", Transactions.Values.Select(Function(x) x.CustomerID.ToString()).Distinct())).ConfigureAwait(False)
 
                 pList.Clear()
                 pList.Add(New SqlParameter("@getAll", 0))
@@ -90,7 +87,10 @@ Public Class CommonPendingTransactionHandler
                     If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
                         instance.CoinList = New List(Of CryptoCoin)(instance.Coins) ' Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
                     End If
-                    'If DSTrans.Tables(0).Select($"sendTxDate is null and createDate>'{Today.AddDays(-3)}'").Length > 0 Then SessionBasket.IsNewTransactionWaiting = True
+                    tLock.ExecuteLocked(Function()
+                                            If Transactions.Values.Any(Function(x) x.sendTxDate < #1/1/2000# AndAlso x.createDate > Today.AddDays(-3)) Then SessionBasket.IsNewTransactionWaiting = True
+                                        End Function)
+
                     Await instance.Run3Async().ConfigureAwait(False)
                 Catch e As ObjectDisposedException
                     lastError = New Exception("handler hanged and disposed, customer:" & id.ToString & ", working time: " & (Now - startTime).ToString())
@@ -105,12 +105,7 @@ Public Class CommonPendingTransactionHandler
 
                 Try
                     If instance IsNot Nothing Then
-                        Await HandlerBase.TaskListSync.WaitAsync.ConfigureAwait(False)
-                        Try
-                            HandlerBase.TaskList.Remove(instance)
-                        Finally
-                            HandlerBase.TaskListSync.Release()
-                        End Try
+                        Await HandlerBase.TaskListSync.ExecuteLockedAsync(Sub() HandlerBase.TaskList.Remove(instance)).ConfigureAwait(False)
                         instance.Dispose()
                     End If
                 Catch
@@ -131,38 +126,25 @@ Public Class CommonPendingTransactionHandler
 
     Protected Shared Async Function InsertTransactions(rows As IEnumerable(Of DataRow)) As Task
         Dim cn = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Await tLock.WaitAsync()
-        Try
-            For Each R In rows
-                Dim T = New GlobalStaffing.Transaction(cn, R)
-                If Transactions.ContainsKey(T.id) = False Then
-                    Transactions(T.id) = T
-                End If
-            Next
-        Finally
-            tLock.Release()
-        End Try
+        Await tLock.ExecuteLockedAsync(Sub()
+                                           For Each R In rows
+                                               Dim T = New GlobalStaffing.Transaction(cn, R)
+                                               If Transactions.ContainsKey(T.id) = False Then
+                                                   Transactions(T.id) = T
+                                               End If
+                                           Next
+                                       End Sub).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function GetCustomerTransactions(cID As Integer) As Task(Of List(Of GlobalStaffing.Transaction))
-        Await tLock.WaitAsync()
-        Try
-            Return Transactions.Values.Where(Function(x) x.CustomerID = cID).ToList
-        Finally
-            tLock.Release()
-        End Try
+        Return Await tLock.ExecuteLockedAsync(Function()
+                                                  Return Transactions.Values.Where(Function(x) x.CustomerID = cID).ToList
+                                              End Function).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function RemoveTransaction(tID As Integer) As Task(Of Boolean)
-        Await tLock.WaitAsync()
-        Try
-            Return Transactions.Remove(tID)
-        Finally
-            tLock.Release()
-        End Try
-
+        Return Await tLock.ExecuteLockedAsync(Function()
+                                                  Return Transactions.Remove(tID)
+                                              End Function).ConfigureAwait(False)
     End Function
-
-
-
 End Class
