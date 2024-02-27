@@ -29,8 +29,14 @@ Public Class CommonPendingTransactionHandler
                 DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
 
                 Await InsertTransactions(DS.Tables(0).Select()).ConfigureAwait(False)
+                Dim customerIDs As String
+                Await tLock.WaitAsync()
+                Try
+                    customerIDs = String.Join(",", Transactions.Values.Select(Function(x) x.CustomerID.ToString()).Distinct())
+                Finally
+                    tLock.Release()
+                End Try
 
-                Dim customerIDs As String = String.Join(",", Transactions.Values.Select(Function(x) x.CustomerID.ToString()).Distinct())
                 pList.Clear()
                 pList.Add(New SqlParameter("@getAll", 0))
                 pList.Add(New SqlParameter("@ids", customerIDs))
