@@ -302,60 +302,58 @@ Public Class restTransactions
                 Else
                     params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.Defi))
                 End If
+                params.Add(New SqlParameter("@estimateCoinAmount", totalCoinTo))
 
-                If params.Exists(Function(x) x.ParameterName = "@exchangeProviderType" AndAlso x.Value = eExchangeProviderType.Defi) Then
-                    params.Add(New SqlParameter("@estimateCoinAmount", totalCoinTo))
-                End If
                 If Not String.IsNullOrEmpty(ForcePayment.clientWalletBB) Then
-                        params.Add(New SqlParameter("@fromWalletBB", ForcePayment.clientWalletBB))
-                    End If
-                    If Not String.IsNullOrEmpty(W.bbWallet) Then
-                        params.Add(New SqlParameter("@toWalletBB", W.bbWallet))
-                    End If
-                    params.Add(New SqlParameter("@externalPrivateInvoiceID", Invoice.id))
-                    Dim DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
-                    output.paymentTransactionID = DT.Rows(0)("id")
+                    params.Add(New SqlParameter("@fromWalletBB", ForcePayment.clientWalletBB))
                 End If
-                '    If Invoice.status <> eStatus.Deleted AndAlso Invoice.paymentMethods IsNot Nothing AndAlso Invoice.paymentMethods.Count > 0 Then
-                '        For Each item As InvoicePaymentMethod In Invoice.paymentMethods.ToArray
-                '            If item.status = eStatus.NewAdded Then
-                '                item.id = -1
-                '            End If
-
-                '            If item.status = eStatus.Deleted Then
-                '                params = New List(Of SqlParameter)
-                '                params.Add(New SqlParameter("@id", item.id))
-                '                params.Add(New SqlParameter("@invoiceID", -1))
-                '                DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", params.ToArray)
-                '                Invoice.paymentMethods.Remove(item)
-                '            ElseIf item.status <> eStatus.Invalid AndAlso item.status <> eStatus.Existing Then
-                '                params = New List(Of SqlParameter)
-
-                '                If item.status = eStatus.NewAdded AndAlso item.secretKeyID = "" Then
-                '                    Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = item.coinCode.ToLower AndAlso ((String.IsNullOrEmpty(item.network) AndAlso x.Value.Network = "ETH") OrElse x.Value.Network = item.network)).Value
-                '                    Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
-
-                '                    item.walletAddress = newWallet.Address
-                '                    item.secretKeyID = newWallet.EncodedKey
-
-                '                    params.Add(New SqlParameter("@walletAddress", item.walletAddress))
-                '                    params.Add(New SqlParameter("@secretKeyID", item.secretKeyID))
-
-                '                    item.secretKeyID = "" 'dont send it back to the client
-                '                End If
-
-                '                params.Add(New SqlParameter("@id", item.id))
-                '                params.Add(New SqlParameter("@invoiceID", Invoice.id))
-                '                params.Add(New SqlParameter("@coinCode", item.coinCode))
-                '                params.Add(New SqlParameter("@network", item.network))
-
-                '                Dim DT = DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", params.ToArray)
-                '                item.id = DT.Rows(0).Item("id")
-                '                item.status = eStatus.Existing
-                '            End If
-                '        Next
-                '    End If
+                If Not String.IsNullOrEmpty(W.bbWallet) Then
+                    params.Add(New SqlParameter("@toWalletBB", W.bbWallet))
+                End If
+                params.Add(New SqlParameter("@externalPrivateInvoiceID", Invoice.id))
+                Dim DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
+                output.paymentTransactionID = DT.Rows(0)("id")
             End If
+            '    If Invoice.status <> eStatus.Deleted AndAlso Invoice.paymentMethods IsNot Nothing AndAlso Invoice.paymentMethods.Count > 0 Then
+            '        For Each item As InvoicePaymentMethod In Invoice.paymentMethods.ToArray
+            '            If item.status = eStatus.NewAdded Then
+            '                item.id = -1
+            '            End If
+
+            '            If item.status = eStatus.Deleted Then
+            '                params = New List(Of SqlParameter)
+            '                params.Add(New SqlParameter("@id", item.id))
+            '                params.Add(New SqlParameter("@invoiceID", -1))
+            '                DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", params.ToArray)
+            '                Invoice.paymentMethods.Remove(item)
+            '            ElseIf item.status <> eStatus.Invalid AndAlso item.status <> eStatus.Existing Then
+            '                params = New List(Of SqlParameter)
+
+            '                If item.status = eStatus.NewAdded AndAlso item.secretKeyID = "" Then
+            '                    Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Value.CoinCode.ToLower = item.coinCode.ToLower AndAlso ((String.IsNullOrEmpty(item.network) AndAlso x.Value.Network = "ETH") OrElse x.Value.Network = item.network)).Value
+            '                    Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(coin).GetAwaiter.GetResult
+
+            '                    item.walletAddress = newWallet.Address
+            '                    item.secretKeyID = newWallet.EncodedKey
+
+            '                    params.Add(New SqlParameter("@walletAddress", item.walletAddress))
+            '                    params.Add(New SqlParameter("@secretKeyID", item.secretKeyID))
+
+            '                    item.secretKeyID = "" 'dont send it back to the client
+            '                End If
+
+            '                params.Add(New SqlParameter("@id", item.id))
+            '                params.Add(New SqlParameter("@invoiceID", Invoice.id))
+            '                params.Add(New SqlParameter("@coinCode", item.coinCode))
+            '                params.Add(New SqlParameter("@network", item.network))
+
+            '                Dim DT = DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", params.ToArray)
+            '                item.id = DT.Rows(0).Item("id")
+            '                item.status = eStatus.Existing
+            '            End If
+            '        Next
+            '    End If
+        End If
 
         output.errors = errors
         output.invoice = If(Invoice.status <> eStatus.Deleted, Invoice, Nothing)
@@ -1238,6 +1236,7 @@ Public Class restTransactions
             If bbW IsNot Nothing Then
                 params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
             End If
+            params.Add(New SqlParameter("@estimateCoinAmount", params.FirstOrDefault(Function(x) x.ParameterName.ToLower = "@toamount").Value))
 
             Dim transactionID As Integer = 0
             If req.largeAmountDirective = eLargeAmountDirective.Split Then

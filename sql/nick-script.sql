@@ -109,6 +109,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('etherToken') and name='exclude')
 	alter table etherToken add exclude bit null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='estimateCoinAmount')
+	ALTER TABLE transactions ADD estimateCoinAmount decimal(38,18) null
+GO
 
 if  NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('controlCommands')) 
 	create table controlCommands(
@@ -126,6 +129,21 @@ if NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('archiveT
 		constraint FK_archiveTransactions_CustomerApp foreign key (customerAppID) references customerApp(id),
 		constraint PK_archiveTransactions primary key (transactionID)
 	)
+GO
+
+if NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customerAccountBankBalanceHistory')) 
+	CREATE TABLE [dbo].[customerAccountBankBalanceHistory](
+		[id] [int] IDENTITY(1,1) NOT NULL,
+		[customerID] int NOT NULL,
+		[accountID] [int] NOT NULL,
+		[createDate] [datetime] NOT NULL,
+		[stamp] [datetime] NOT NULL,
+		[amountFiat] [money] NOT NULL,
+		[amountCoin] [decimal](38, 18) NOT NULL,
+		[currency] [nvarchar](10) NOT NULL,
+		CONSTRAINT [PK_customerAccountBankBalanceHistory] PRIMARY KEY CLUSTERED  ([id] ASC ) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 85, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF),
+		CONSTRAINT [FK_customerAccountBankBalanceHistory_customerAccount] FOREIGN KEY([accountID]) REFERENCES [dbo].[customerAccount] ([id])
+	) ON [PRIMARY]
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.tables t WHERE t.name='finalizationTransactions')
@@ -3234,21 +3252,11 @@ as
 	where feeIssued is null
 	--and d.createDate < Convert(date, getdate() )
 
-	SELECT [id]
-		  ,a.[nftID]
-		  ,[createDate]
-		  ,[name]
+	SELECT a.[nftID]
 		  ,[serialNumber]
 		  ,[internalName] 'minerName'
-		  ,[description]
 		  ,[power] 'minerpower'
 		  ,[output] 'outputTH'
-		  ,[psuSerialNumber]
-		  ,[ipAddress]
-		  ,[macAddress]
-		  ,[address]
-		  ,[brand]
-		  ,a.algorithm 
 	from customerNftAsset a
 		inner join @nfts as ids on a.nftID = ids.nftID
 	where a.deleteDate is null
@@ -3891,7 +3899,8 @@ ALTER proc [dbo].[spSaveTransaction]
 @nftIncomeDistributionId int = null,
 @nftIncomeDistributionIdForFee int = null,
 @nftIncomeDistributionFeeTypeID int = null,
-@logIndex int =null
+@logIndex int =null,
+@estimateCoinAmount decimal(38,18) =null
 as
 
 --SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
@@ -4138,7 +4147,8 @@ begin
 			,confirmStatusBB
 			,batchID
 			,exchangeStateDate
-			,logIndex)
+			,logIndex
+			,estimateCoinAmount)
 	select	@customerID,
 			@scheduleID,
 			@parentTransactionID,
@@ -4205,7 +4215,8 @@ begin
 			@confirmStatusBB,
 			@batchID,
 			GETDATE(),
-			@logIndex
+			@logIndex,
+			@estimateCoinAmount
 	select @id = SCOPE_IDENTITY()
 
 	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,transactionID,profileID,details,dangerScore,dangerScoreReason)
@@ -4408,6 +4419,7 @@ begin
 	  ,confirmStatusBB = isnull(@confirmStatusBB,confirmStatusBB)
 	  ,exchangeStateDate = CASE WHEN (exchangeState = ISNULL(@exchangeState, exchangeState) OR ( @exchangeState IS NULL AND exchangeState IS NULL )) THEN exchangeStateDate ELSE GETDATE() END
 	  ,logIndex = isnull(@logIndex,logIndex)
+	  ,estimateCoinAmount = case when @estimateCoinAmount = -1 then null else isnull(@estimateCoinAmount,estimateCoinAmount) end
 	WHERE id = @id
 
 	--IF @depositAppId IS NOT NULL
@@ -4643,6 +4655,7 @@ select t.customerID
 	  ,t.exchangeStateDate
 	  ,t.notVisible
 	  ,c.themeID
+	  ,t.estimateCoinAmount
 from transactions t
 left join (select d.transactionID, 'id' = max(d.id)
 			from transactionDetails d
@@ -5570,6 +5583,7 @@ as
 	  ,t.exchangeStateDate
 	  ,t.notVisible
 	  ,c.themeID
+	  ,t.estimateCoinAmount
 	FROM [dbo].[transactions] t WITH(NOLOCK)
 		inner join dbo.customer c ON c.id = t.customerID
 		inner join [destinationProfile] p on p.id = isnull(t.destinationProfileID, (select top 1 id from destinationProfile where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))--profile is missing for manual escrow replenishment, and should be counted as profileType=Wallet
@@ -13083,6 +13097,7 @@ as
 	  ,t.exchangeStateDate
 	  ,t.notVisible
 	  ,ids.themeID
+	  ,t.estimateCoinAmount
 	FROM [dbo].[transactions] t WITH(NOLOCK)
 		inner join @ids as ids on t.id = ids.id 
 		inner join [destinationProfile] p on p.id = isnull(t.destinationProfileID, (select top 1 id from destinationProfile where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))--profile is missing for manual escrow replenishment, and should be counted as profileType=Wallet

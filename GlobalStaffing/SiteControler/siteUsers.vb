@@ -1131,6 +1131,7 @@ Public Class siteUsers
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID), New SqlParameter("@transationID", transactionID), New SqlParameter("@confirmed", confirmed)})
+        SessionBasket.IsNewTransactionWaiting = True
 
         Dim output As New Dictionary(Of String, String)
         output.Add("affected", DT.Rows(0)("affected").ToString)

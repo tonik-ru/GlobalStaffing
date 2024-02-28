@@ -48,6 +48,7 @@ Public Class SmsController
 
                     Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                     Dim DS As DataSet = DB.ExecuteDS(CN, "spProcessConfirmingTransaction", params.ToArray)
+                    SessionBasket.IsNewTransactionWaiting = True
                     Dim waitingRuleID = Val(DS.Tables(0).Rows(0)("waiting").ToString)
                     If success AndAlso waitingRuleID > 0 Then
                         Dim waitingCustomerID = Val(DS.Tables(0).Rows(0)("customerID").ToString)
