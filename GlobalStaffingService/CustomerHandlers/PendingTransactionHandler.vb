@@ -1174,10 +1174,18 @@ Public Class PendingTransactionHandler
                                     End If
                                 Case "confirm", "success"
                                     If CDec(cf("needed")) > 0 Then
+                                        Dim needToCancel As Boolean = False
                                         Try
                                             Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
-                                        Catch
+                                        Catch ex As Exception
+                                            If ex.Message = "Not enough balance to replenish gas account" Then
+                                                needToCancel = True
+                                            End If
                                         End Try
+                                        If needToCancel Then
+                                            Await CancelPendingTransaction(T, P, Wfrom, Wto, "Not enough balance to replenish gas account").ConfigureAwait(False)
+                                            Return False
+                                        End If
                                         Throw New Exception("Sending Fees")
                                     End If
                             End Select
@@ -4774,6 +4782,9 @@ Public Class PendingTransactionHandler
 
             Dim amount = Await CoinRates.GetAmountFromFiatAsync(coin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
             If amount = 0 Then Return True
+            Dim bal = CDec(Await GetBalanceAsync(IncomingAddress, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+            If amount > bal Then Throw New Exception("Not enough balance to replenish gas account")
+
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", -1))
             pList.Add(New SqlParameter("@customerID", CustomerID))
