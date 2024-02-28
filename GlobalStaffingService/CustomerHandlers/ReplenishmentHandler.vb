@@ -130,6 +130,14 @@ Public Class ReplenishmentHandler
                 If Theme.trxReplenishProfileId > 0 Then
                     Await TryCheckRegularGasWallet(Me.Customer.themeURL, CryptoCoin.NetworkTron, Theme.trxReplenishProfileId).ConfigureAwait(False)
                 End If
+                If CustomerID = cID Then ' повторяем условие, чтобы убрать из области видимости переменные
+                    Dim p = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+                    Dim W = p.Wallets.FirstOrDefault(Function(x) x.DeFi AndAlso x.Preferred > 0 AndAlso x.coinCode.ToLower = "eth" AndAlso x.network.ToLower = "eth")
+                    If W IsNot Nothing Then
+                        Dim gasCoin = CoinList.FindCoin(W.coinCode, W.network)
+                        Await CheckGasWallet(W.address, Theme.ethReplenishProfileId, gasCoin).ConfigureAwait(False)
+                    End If
+                End If
                 'replenish OKX intermediate wallets if OKX is using instead of Binance
                 If Await PendingTransactionHandler.GetSystemExchangeID().ConfigureAwait(False) = ExchangeService.Exchange.OKX Then
                     Dim p = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetOKXPoolID()).ConfigureAwait(False)
