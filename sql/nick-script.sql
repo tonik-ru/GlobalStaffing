@@ -12963,7 +12963,7 @@ as
 		FROM [dbo].[transactions] t WITH(NOLOCK) 
 			inner join dbo.customer c ON c.id = t.customerID
 		where t.confirmStatus in(1,4,5,6,7,8,9) 
-			and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
+			--and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
 			and c.inactiveDate is null and c.deleteDate is null
 			and (t.id in (81701,82227) or t.id>90000)
 	else
@@ -12972,9 +12972,10 @@ as
 		FROM [dbo].[transactions] t WITH(NOLOCK) 
 			inner join dbo.customer c ON c.id = t.customerID
 		where t.confirmStatus in(1,4,5,6,7,8,9) 
-			and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
+			--and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
 			and c.inactiveDate is null and c.deleteDate is null
 			and t.type = @type 
+
 
 
 	SELECT 
@@ -13010,7 +13011,7 @@ as
 	  ,'fromAccountName' = ''
 	  ,'toAccountName' = ''
 	  ,'profileType' = p.profileType
-	  ,'withdrawExchangeID' = app.exchangeID 
+	  ,'withdrawExchangeID' = null
 	  ,t.[invoice]
 	  ,t.[po]
 	  ,t.transactionSpeeed
@@ -13040,9 +13041,9 @@ as
 	  ,iPrivate.groupNameExists
 	  ,t.withdrawInvoiceID   
 	  ,t.refundTxID  
-	  ,'withdrawBankName' = app.bankName 
-	  ,'publicQBcat' = aPu.accountingCategory
-	  ,'privateQBcat' = aPr.accountingCategory 
+	  ,'withdrawBankName' = null
+	  ,'publicQBcat' = null
+	  ,'privateQBcat' = null
 	  ,t.archiveDate 
 	  ,'createByName' = u.fname
 	  ,t.reserveProfileID
@@ -13085,9 +13086,9 @@ as
 	FROM [dbo].[transactions] t WITH(NOLOCK)
 		inner join @ids as ids on t.id = ids.id 
 		inner join [destinationProfile] p on p.id = isnull(t.destinationProfileID, (select top 1 id from destinationProfile where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))--profile is missing for manual escrow replenishment, and should be counted as profileType=Wallet
-		inner join customerAddress aPr on aPr.id = p.addressID 
-		left join customerApp app on app.id = p.withdrawAppID 
-		left join customerAddress aPu on apu.id = p.publicAddressID 
+		--inner join customerAddress aPr on aPr.id = p.addressID 
+		--left join customerApp app on app.id = p.withdrawAppID 
+		--left join customerAddress aPu on apu.id = p.publicAddressID 
 		left join payoutInvoice iPublic on t.externalPublicInvoiceID = iPublic.id
 		left join payoutInvoice iSales on t.externalSalesInvoiceID  = iSales.id
 		left join (select i.id, 
