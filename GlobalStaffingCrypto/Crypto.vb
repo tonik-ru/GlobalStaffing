@@ -910,7 +910,7 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function ExchangeV2(fromWallet As WalletAccount, toWallet As String, amount As Decimal, outputAmount As Decimal, ClientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, outputMemo As String, nominatedCoin As CryptoCoin, Anonymous As Integer, ExchangeInfo As ExchangeService.ExchangeAccountAuth, taskID As String, splitCount As Integer, interWallets As IEnumerable(Of WalletAccount), reservesAddress As String, reserveWallets As IEnumerable(Of WalletAccount), taskDestination As TaskDestination, urgency As ExchangeUrgency, withdrawToBank As Boolean, useSecondExchange As Boolean, withdrawDelay As TimeSpan, secondExchange As ExchangeAccountAuth, withdrawToBankExchangeInfo As WithdrawToBankInfo, replenishmentWallet As WalletAccount, AnonymousExchangeInfo As ExchangeService.ExchangeAccountAuth, RefundAddress As String, RefundAmount As Decimal, BlockchainNetwork As String, cardProvider As ExchangeService.CardProvider, iwa As IntermediateWyreAccount, systemFee As Decimal, MaxSlippagePercent As Decimal, DeFiAllowedRetries As Integer, MaxAmountOverride As Boolean) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function ExchangeV2(fromWallet As WalletAccount, toWallet As String, amount As Decimal, outputAmount As Decimal, ClientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, outputMemo As String, nominatedCoin As CryptoCoin, Anonymous As Integer, ExchangeInfo As ExchangeService.ExchangeAccountAuth, taskID As String, splitCount As Integer, interWallets As IEnumerable(Of WalletAccount), reservesAddress As String, reserveWallets As IEnumerable(Of WalletAccount), taskDestination As TaskDestination, urgency As ExchangeUrgency, withdrawToBank As Boolean, useSecondExchange As Boolean, withdrawDelay As TimeSpan, secondExchange As ExchangeAccountAuth, withdrawToBankExchangeInfo As WithdrawToBankInfo, replenishmentWallet As WalletAccount, AnonymousExchangeInfo As ExchangeService.ExchangeAccountAuth, RefundAddress As String, RefundAmount As Decimal, BlockchainNetwork As String, cardProvider As ExchangeService.CardProvider, iwa As IntermediateWyreAccount, systemFee As Decimal, MaxSlippagePercent As Decimal, DeFiAllowedRetries As Integer, MaxAmountOverride As Boolean, minAmountCoin As Decimal) As Task(Of ExchangeTaskResult)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Dim Addresses As New List(Of ExchangeService.AddressInfo)
 
@@ -940,7 +940,8 @@ Public Class Crypto
             .NominatedIn = CreateAssetInfo(nominatedCoin),
             .OutputAddress = toWallet,
             .Memo = outputMemo,
-            .Network = If(String.IsNullOrEmpty(BlockchainNetwork), Nothing, BlockchainNetwork)
+            .Network = If(String.IsNullOrEmpty(BlockchainNetwork), Nothing, BlockchainNetwork),
+            .MinAmountCoin = minAmountCoin
             }
         Dim rWallets As New List(Of WalletAssetAmount)
         If replenishmentWallet IsNot Nothing AndAlso Not String.IsNullOrEmpty(replenishmentWallet.address) Then

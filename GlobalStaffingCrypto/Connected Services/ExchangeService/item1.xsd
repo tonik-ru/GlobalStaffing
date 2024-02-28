@@ -420,6 +420,7 @@
       <xs:element minOccurs="0" name="Amount" nillable="true" type="tns:AssetAmount" />
       <xs:element minOccurs="0" name="FeesIncluded" type="xs:boolean" />
       <xs:element minOccurs="0" name="Memo" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="MinAmountCoin" type="xs:decimal" />
       <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="NominatedIn" nillable="true" type="tns:AssetInfo" />
       <xs:element minOccurs="0" name="OutputAddress" nillable="true" type="xs:string" />

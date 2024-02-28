@@ -2515,6 +2515,9 @@ Namespace ExchangeService
         Private MemoField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private MinAmountCoinField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private NetworkField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -2568,6 +2571,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.MemoField, value) <> true) Then
                     Me.MemoField = value
                     Me.RaisePropertyChanged("Memo")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property MinAmountCoin() As Decimal
+            Get
+                Return Me.MinAmountCoinField
+            End Get
+            Set
+                If (Me.MinAmountCoinField.Equals(value) <> true) Then
+                    Me.MinAmountCoinField = value
+                    Me.RaisePropertyChanged("MinAmountCoin")
                 End If
             End Set
         End Property

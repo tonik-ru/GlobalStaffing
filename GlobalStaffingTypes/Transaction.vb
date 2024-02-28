@@ -103,6 +103,7 @@
         ThemeId = Common.ConvertInteger(R("themeId"))
         exchangeProviderType = CType(Common.ConvertInteger(R("exchangeProviderType")), eExchangeProviderType)
         exchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
+        estimateCoinAmount = Common.ConvertDecimal(R("estimateCoinAmount"))
 
     End Sub
 
@@ -186,6 +187,7 @@
     Public Property ThemeId As Integer
     Public Property exchangeProviderType As eExchangeProviderType
     Public Property exchangeProviderAppID As Integer
+    Public Property estimateCoinAmount As Decimal
 
     Public ReadOnly Property isDefi As Boolean
         Get
