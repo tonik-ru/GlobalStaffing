@@ -5434,9 +5434,9 @@ as
 	if @walletAddress is not null and @customerID > 0
 	begin
 		if @multiCoin = 1
-			insert into @groups select groupID from customerApp where customerid = @customerID and (bankID = @walletAddress or bbWallet = @walletAddress) and bankName = isnull(@coinCode,bankName)
+			insert into @groups select groupID from customerApp WITH(NOLOCK) where customerid = @customerID and (bankID = @walletAddress or bbWallet = @walletAddress) and bankName = isnull(@coinCode,bankName)
 		else
-			insert into @groups select groupID from customerApp where customerid = @customerID and bankID = @walletAddress and bankName = isnull(@coinCode,bankName)
+			insert into @groups select groupID from customerApp WITH(NOLOCK) where customerid = @customerID and bankID = @walletAddress and bankName = isnull(@coinCode,bankName)
 	end
 	
 	if @recCount is null
@@ -5446,7 +5446,7 @@ as
 	if @customerID > 0
 		insert @apps 
 		select max(id), groupID, bankName, name,bankID,lockedType
-		from customerApp
+		from customerApp WITH(NOLOCK)
 		where customerid = @customerID 
 			and deleteDate is null
 			and archiveDate is null
@@ -5457,6 +5457,38 @@ as
 	if @ids is not null
 		insert @idTable 
 		select convert(int, value) from string_split(@ids,',')
+	else
+		insert into @idTable 
+		select t.id
+		from transactions t WITH(NOLOCK)
+			left join @apps w2 on t.toGroupID = w2.groupID and (w2.bankName is null or t.toCoinCode = w2.bankName)
+		where (@customerID = -1 or t.customerid = @customerID) 
+			and (@type=-1 or t.[type] = @type)
+			and (@type not in (8,10) or t.destinationProfileID >0 or @includeRefunds =1)
+			and (@fromDt is null or t.createDate >= @fromDt or (@includeRefunds =1 and t.createDate is null))
+			and (@toDt is null or t.createDate <= dateadd(day,1,@toDt))
+			and (@profileID is null or t.destinationProfileID = @profileID)
+			and (@status is null or (@status <> -1 and t.confirmStatus = @status) or (@status = -1 
+																						and t.confirmStatus in(1,4,5,6,7,8,9) 
+																						))
+			and (@scheduleID is null or t.scheduleID = @scheduleID) 
+			and (@parentTransactionID is null or t.parentTransactionID = @parentTransactionID)
+			and (@exchangeTicketID is null or t.exchangeTicketID = @exchangeTicketID)
+			and (@toWallet is null or t.toWallet like @toWallet + '%')
+			and (@archived is null or (@archived = 0 and t.archiveDate is null) or (@archived = 1 and t.archiveDate is not null))
+			and (@invoice is null 
+					or (@invoice=1 and t.[externalPublicInvoiceID] is not null and t.[externalPrivateInvoiceID] is not null and t.[internalInvoiceID] is not null)
+					or (@invoice=2 and t.[internalInvoiceID] is not null)
+					or (@invoice=3 and t.[externalPublicInvoiceID] is not null )
+					or (@invoice=4 and t.[externalPrivateInvoiceID] is not null )
+					or (@invoice=5 and t.[internalInvoiceID] is null)
+					or (@invoice=6 and t.[externalPublicInvoiceID] is null )
+					or (@invoice=7 and t.[externalPrivateInvoiceID] is null )
+				)
+			and (@id is null or t.id = @id)
+			and (@walletAddress is null or t.fromGroupID in (select groupID from @groups) or t.toGroupID in (select groupID from @groups))
+			and (@ids is null or t.id in (select id from @idTable))
+			and (@walletAddress is null or t.type != 1 or isnull(w2.lockedType,0) !=7 or isnull(t.fromWalletBB,'') != '' )
 
 
 	SELECT top (@recCount) 
@@ -5585,15 +5617,16 @@ as
 	  ,c.themeID
 	  ,t.estimateCoinAmount
 	FROM [dbo].[transactions] t WITH(NOLOCK)
+		inner join @idTable ids on t.id = ids.id 
 		inner join dbo.customer c ON c.id = t.customerID
-		inner join [destinationProfile] p on p.id = isnull(t.destinationProfileID, (select top 1 id from destinationProfile where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))--profile is missing for manual escrow replenishment, and should be counted as profileType=Wallet
+		inner join [destinationProfile] p on p.id = t.destinationProfileID
 		inner join customerAddress aPr on aPr.id = p.addressID 
-		left join customerApp app on app.id = p.withdrawAppID 
+		left join customerApp app WITH(NOLOCK) on app.id = p.withdrawAppID 
 		left join customerAddress aPu on apu.id = p.publicAddressID 
 		left join @apps w1 on t.fromGroupID = w1.groupID and t.fromCoinCode = w1.bankName  --and t.fromWallet = @walletAddress 
 		left join @apps w2 on t.toGroupID = w2.groupID and (w2.bankName is null or t.toCoinCode = w2.bankName)  --and t.toWallet = @walletAddress 
-		left join customerAccount ca1 on w1.groupID = ca1.appGroupID and ca1.deleteDate is null
-		left join customerAccount ca2 on w2.groupID = ca2.appGroupID and ca2.deleteDate is null
+		left join customerAccount ca1 WITH(NOLOCK) on w1.groupID = ca1.appGroupID and ca1.deleteDate is null
+		left join customerAccount ca2 WITH(NOLOCK) on w2.groupID = ca2.appGroupID and ca2.deleteDate is null
 		left join customerAccountBalance b on t.id = b.transactionID and ( 
 			(t.type in (1,8)  and b.accountID = ca2.id)
 			or
@@ -5603,15 +5636,16 @@ as
 			or 
 			(t.type = 9 and ca1.id = b.accountID and w1.groupID in (select groupID from @groups) )
 			)
-		left join payoutInvoice iPublic on t.externalPublicInvoiceID = iPublic.id
-		left join payoutInvoice iSales on t.externalSalesInvoiceID  = iSales.id
+		left join payoutInvoice iPublic WITH(NOLOCK) on t.externalPublicInvoiceID = iPublic.id
+		left join payoutInvoice iSales WITH(NOLOCK) on t.externalSalesInvoiceID  = iSales.id
 		left join (select i.id, 
 					'status' = case when i.accountingError != '' then 'error' when i.accountingSyncDate is not null then 'synced' else 'none' end,
 					'subTotal' = sum((item.amountFiat * item.qty)  + isnull(shipping,0) + isnull(tax,0) - isnull(discount,0)),
 					i.networkFee,
 					i.exchangeFee,
 					i.groupNameExists  
-				   from payoutInvoice i inner join payoutInvoiceItem item on i.id = item.invoiceID 
+				   from payoutInvoice i WITH(NOLOCK) inner join payoutInvoiceItem item WITH(NOLOCK) on i.id = item.invoiceID 
+				   where i.createDate >= dateadd(day,-1,@fromDt)
 				   group by i.id, i.accountingError, i.accountingSyncDate, i.networkFee,i.exchangeFee,groupNameExists 
 				  ) as iPrivate on t.externalPrivateInvoiceID = iPrivate.id
 		--left join (select coinCode, 'amount' = sum(amount), 'tID' = parentTransactionID from reserveTransactions where confirmStatus = 2 group by parentTransactionID, coinCode) as reserves on t.id = reserves.tID  and t.fromCoinCode = reserves.coinCode 
@@ -5621,56 +5655,32 @@ as
 		left join agreement ag on ag.id= ta.agreementID 
 		left join agreementTrigger aat on aat.id = ag.triggerID 
 		left join (select d.transactionID, 'id' = max(d.id)
-					from transactionDetails d
+					from transactionDetails d WITH(NOLOCK)
+						inner join @idTable ids on d.transactionID = ids.id 
 					where transactionID > 0
-					and (@fromDt is null or d.dt >= @fromDt)
+					and d.dt >= @fromDt
 					group by d.transactionID) as detailIDs on t.id = detailIDs.transactionID 
 		left join (select d.transactionID, 'id' = max(d.id)
-					from transactionDetails d
+					from transactionDetails d WITH(NOLOCK)
+						inner join @idTable ids on d.transactionID = ids.id 
 					where transactionID > 0
 					and isGas = 1
-					and (@fromDt is null or d.dt >= @fromDt)
+					and d.dt >= @fromDt
 					group by d.transactionID) as detailIDs2 on t.id = detailIDs2.transactionID 
 		left join transactionDetails d on d.id = detailIDs.id 
 		left join transactionDetails dGas on dGas.id = detailIDs2.id 
-		left join (select parentTransactionID, id = max(id)
-					from transactions
+		left join (select parentTransactionID, id = max(t.id)
+					from transactions t WITH(NOLOCK)
+						inner join @idTable ids on t.id = ids.id 
 					where parentTransactionID > 0
 					and type = 10
-					and (@fromDt is null or createDate >= @fromDt)
+					and createDate >= @fromDt
 					group by parentTransactionID) as tFeeIDs on tFeeIDs.parentTransactionID = t.id 
-		left join transactions tFee on tFee.id = tFeeIDs.id 
-	where (@customerID = -1 or t.customerid = @customerID) 
-		and (@type=-1 or t.[type] = @type)
-		and (@type not in (8,10) or t.destinationProfileID >0 or @includeRefunds =1)
-		and (@fromDt is null or t.createDate >= @fromDt or (@includeRefunds =1 and t.createDate is null))
-		and (@toDt is null or t.createDate <= dateadd(day,1,@toDt))
-		and (@profileID is null or t.destinationProfileID = @profileID)
-		and (@status is null or (@status <> -1 and t.confirmStatus = @status) or (@status = -1 
-																					and t.confirmStatus in(1,4,5,6,7,8,9) 
-																					))
-		and (@scheduleID is null or t.scheduleID = @scheduleID) 
-		and (@parentTransactionID is null or t.parentTransactionID = @parentTransactionID)
-		and (@exchangeTicketID is null or t.exchangeTicketID = @exchangeTicketID)
-		and (@toWallet is null or t.toWallet like @toWallet + '%')
-		and (@archived is null or (@archived = 0 and t.archiveDate is null) or (@archived = 1 and t.archiveDate is not null))
-		and (@invoice is null 
-				or (@invoice=1 and t.[externalPublicInvoiceID] is not null and t.[externalPrivateInvoiceID] is not null and t.[internalInvoiceID] is not null)
-				or (@invoice=2 and t.[internalInvoiceID] is not null)
-				or (@invoice=3 and t.[externalPublicInvoiceID] is not null )
-				or (@invoice=4 and t.[externalPrivateInvoiceID] is not null )
-				or (@invoice=5 and t.[internalInvoiceID] is null)
-				or (@invoice=6 and t.[externalPublicInvoiceID] is null )
-				or (@invoice=7 and t.[externalPrivateInvoiceID] is null )
-			)
-		and (@id is null or t.id = @id)
-		and (@walletAddress is null or t.fromGroupID in (select groupID from @groups) or t.toGroupID in (select groupID from @groups))
-		and (@ids is null or t.id in (select id from @idTable))
-		and (@walletAddress is null or t.type != 1 or isnull(w2.lockedType,0) !=7 or isnull(t.fromWalletBB,'') != '' )
+		left join transactions tFee WITH(NOLOCK) on tFee.id = tFeeIDs.id 
 	order by sortOrder desc
 
 	select d.*, c.fiatCode, c.themeID 
-	from transactionDetails d inner join transactions t on t.id = d.transactionID 
+	from transactionDetails d WITH(NOLOCK) inner join transactions t WITH(NOLOCK) on t.id = d.transactionID 
 		inner join customer c on c.id = t.customerID
 	where (@customerID = -1 or t.customerid = @customerID)
 		and (@status is null or (@status <> -1 and confirmStatus = @status or (@status = -1 
@@ -6089,7 +6099,7 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	/*
+	
 	 INSERT INTO dbo.coinHistoryRate
 	 (
 	     baseAsset,
@@ -6107,7 +6117,7 @@ BEGIN
             (BaseAsset NVARCHAR(10)
             ,QuoteAsset NVARCHAR(10)
             ,Rate DECIMAL(38, 18)) j;
-	*/
+	
 	
 	MERGE dbo.coinRate AS cr
     USING ( SELECT j.BaseAsset
@@ -11362,6 +11372,7 @@ else
 		,'net profit' = cast(sum(deposits) - sum(hostingFee) as numeric(9,2))
 	from @output 
 	group by dt
+	order by dt
 GO
 
 ALTER   proc [dbo].[spGetNFTHarvestData]

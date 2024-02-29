@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports Microsoft.Ajax.Utilities
 
 Public Class restBilling
     Public Shared Function GetTransactionFees(Request As HttpRequestMessage, req As GetTransactionFeesInput) As HttpResponseMessage
@@ -140,6 +141,7 @@ Public Class restBilling
             Try
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+                Dim profileID As Integer = SessionBasket.Profiles.Select("incomingTransfer = 1 and locked = 1")(0)("id")
                 Dim params As List(Of SqlParameter)
                 params = New List(Of SqlParameter)
 
@@ -160,6 +162,7 @@ Public Class restBilling
                 params.Add(New SqlParameter("@fromNetwork", Account.Network))
                 params.Add(New SqlParameter("@network", "ETH"))
                 params.Add(New SqlParameter("@exchangeProviderType", eExchangeProviderType.SystemExchange))
+                params.Add(New SqlParameter("@destinationProfileID", profileID))
 
                 If Account.IsBB Then
                     params.Add(New SqlParameter("@fromWalletBB", Account.bbWallet))
