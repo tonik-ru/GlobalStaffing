@@ -466,7 +466,7 @@ Public Class PendingTransactionHandler
     End Function
     Private Async Function CheckTransactionQueue(T As Transaction) As Task(Of Boolean)
         Dim key As String = (T.fromAddress & "-" & T.fromNetwork).ToLower
-        If walletsInProgress.ContainsKey(key) Then
+        If walletsInProgress.ContainsKey(key) AndAlso walletsInProgress(key) <> T.id Then
             Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(CustomerID, T.id, 0, $"Waiting in queue for transaction {walletsInProgress(key)}").ConfigureAwait(False)
             Return False
         Else
