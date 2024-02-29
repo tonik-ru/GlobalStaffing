@@ -61,6 +61,7 @@ class SettingsMethods {
 		notifications: {} as any,
 		lookup: undefined as any,
 		passwordObj: {
+			userID: 0,
 			passwordOld: '',
 			passwordNew: '',
 			confirmPassword: '',
@@ -634,9 +635,11 @@ export class UserSettings {
 	changePassword = async (openModal = false) => {
 		const _SettingsInterface = get(SettingsInterface);
 		if (openModal) {
+			const userInfo = get(accountInformation);
 			_SettingsInterface.modal.name = 'changePassword';
 			_SettingsInterface.modal.title = 'Change Password';
 			_SettingsInterface.data.passwordObj = new SettingsMethods().data.passwordObj;
+			_SettingsInterface.data.passwordObj.userID = userInfo.uid;
 			_SettingsInterface.modal.open = true;
 			_SettingsInterface.data.pinObj = new SettingsMethods().data.pinObj;
 

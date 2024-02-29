@@ -27,6 +27,21 @@
 		}
 	});
 
+	const authSubmit = (name: string) => {
+		// debugger;
+		if (name === 'saveEmailSecret') {
+			coreSettings.saveEmailSecret();
+		} else if (name === 'changePassword') {
+			coreSettings.changePassword();
+		} else if (name === 'changePin') {
+			coreSettings.changePin();
+		} else if (name === 'Reset2FA') {
+			coreSettings.reset2FA();
+		} else if (name === 'resetQuestions') {
+			coreSettings.resetQuestions();
+		}
+	};
+
 	// const biometric_create = async () => {
 
 	// 	const credential = await navigator.credentials.create({
@@ -118,6 +133,20 @@
 			</div>
 		{/each}
 	</Modal>
+{/if}
+
+<!-- this is auth check modal, which will handle all types of required auth check -->
+{#if $SettingsInterface.states.authenticate && $SettingsInterface.data.authentication}
+	<AuthCheckModal
+		bind:data={$SettingsInterface.data.authentication}
+		bind:open={$SettingsInterface.states.authenticate}
+		on:close={() => coreSettings.modalClose(true)}
+		on:submit={() => authSubmit($SettingsInterface.modal.name)}
+		differentiateCloseClick
+		on:clickclose={() => {
+			coreSettings.modalClose(true);
+		}}
+	/>
 {/if}
 
 <style>

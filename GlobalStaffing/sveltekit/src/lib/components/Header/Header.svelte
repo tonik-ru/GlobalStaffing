@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Device, Search } from '$lib/services/elements';
+	import { Search } from '$lib/services/elements';
 	import { themeID, route, themeData } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import Data from '$lib/services/utilities/data';
@@ -167,7 +167,7 @@
 				{#if $mobilesearch.search}
 					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
 				{:else}
-					<Device type="desktop,tablet">
+					{#if $device.desktop || $device.tablet}
 						<div class="flex-1 ai-c jc-s d-flex">
 							<img
 								class="bbLogo c-p"
@@ -180,11 +180,11 @@
 								style="margin-left:15px;"
 							/>
 						</div>
-					</Device>
+					{/if}
 					<div class={!wide ? 'container' : 'container-fluid'}>
 						<div class="d-flex jc-s gap-2 p-r">
 							<Hamburger className="flex-shrink-0 align-self-center {wide ? 'ms-2' : ''}" bind:hamburgerActive bind:passFunction />
-							<Device type="desktop">
+							{#if $device.desktop}
 								<div class="bbMenu d-flex gap-4 p-r ai-c">
 									<!-- MENUS-->
 									<a href="/" class:active={$page.url.pathname === '/'}>Dashboard</a>
@@ -263,13 +263,13 @@
 											</div>
 										{/if} -->
 								</div>
-							</Device>
-							<Device type="mobile">
+							{/if}
+							{#if $device.mobile}
 								<div class="flex-1 ai-c jc-c d-flex" on:keyup on:click={() => goto('/')}>
 									<img class="bbLogo" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt="logo" />
 								</div>
-							</Device>
-							<Device type="desktop,tablet">
+							{/if}
+							{#if $device.desktop || $device.tablet}
 								<div class="ms-auto d-flex flex-row gap-3 ai-c jc-e">
 									<div>
 										<Announcements />
@@ -278,9 +278,7 @@
 										<CompanySwitch deviceType={$device} />
 									</div>
 								</div>
-							</Device>
-							<!-- <Device type="desktop">
-                    </Device> -->
+							{/if}
 						</div>
 					</div>
 				{/if}

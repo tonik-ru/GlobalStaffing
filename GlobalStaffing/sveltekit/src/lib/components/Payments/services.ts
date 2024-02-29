@@ -30,17 +30,6 @@ const PMO_transactionSettings = {
 	feesConfirmed: false
 };
 
-// export enum ePaymentWizardScreen {
-// 	None = 0,
-// 	NewProfile = 1,
-// 	EditProfile = 2,
-// 	SelectDestination = 3,
-// 	NewDestination = 4,
-// 	NewRecipient = 5,
-// 	EditRecipient = 6,
-// 	enterDynamicWalletAddress = 10
-// }
-
 class PaymentMethodsObjects {
 	objects = {
 		transactionSettings: PMO_transactionSettings,
@@ -103,7 +92,6 @@ class PaymentMethods extends PaymentMethodsObjects {
 		showDoneButton: false, // used to save recipient or profile and not continue wizard steps (appears top right of wizard)
 		doneButtonFunction: undefined as (() => Promise<void>) | undefined,
 		amountFormat: '',
-		// wizardPaymentScreen: ePaymentWizardScreen.None,
 		selectDestination: false,
 		editFromDestination: false,
 		newRecipient: false,

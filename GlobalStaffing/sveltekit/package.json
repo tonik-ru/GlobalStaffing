@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "4.20",
+	"version": "4.22",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -24,10 +24,15 @@
 		"@sveltejs/kit": "^2.5.0",
 		"@typescript-eslint/eslint-plugin": "^7.0.2",
 		"@typescript-eslint/parser": "^7.0.2",
+		"bigint-conversion": "^2.4.3",
+		"bigint-serialiser": "^1.0.0",
+		"bn.js": "^5.2.1",
+		"elliptic": "^6.5.4",
 		"eslint": "^8.28.0",
 		"eslint-config-prettier": "^8.5.0",
 		"eslint-plugin-svelte": "^2.30.0",
 		"lightgallery": "^2.5.0",
+		"paillier-bigint": "^3.4.3",
 		"prettier": "^2.8.0",
 		"prettier-plugin-svelte": "^2.10.1",
 		"svelte": "^4.0.5",

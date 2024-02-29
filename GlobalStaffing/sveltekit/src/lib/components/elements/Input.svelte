@@ -687,6 +687,7 @@
 				if (acResults.length && acMatchedItem) {
 					acItemMatch = true;
 					acItemNoMatch = false;
+					dispatchACMatch(true);
 					if (acMatchedItem[acValueKey]) {
 						acSelect = acMatchedItem[acValueKey];
 					} else {
@@ -697,10 +698,12 @@
 					if (acResults && acMatchedItem) {
 						acItemMatch = true;
 						acItemNoMatch = false;
+						dispatchACMatch(true);
 						acSelect = acResults[0][acValueKey];
 					} else {
 						acItemMatch = false;
 						acItemNoMatch = true;
+						dispatchACMatch(false);
 						acSelect = undefined;
 						if (clearValue) {
 							value = undefined;
@@ -716,6 +719,7 @@
 				acMatchedItem = undefined;
 				acItemMatch = false;
 				acItemNoMatch = undefined;
+				dispatchACMatch(false);
 				if (open) {
 					acResults = autoComplete;
 					acOpen = true;
@@ -786,11 +790,24 @@
 		// value = item[acTextKey];
 		acItemMatch = true;
 		acItemNoMatch = false;
+		dispatchACMatch(true);
 		acResults = [];
 		dispatch('select', { acSelect });
 		if (acMobileModalOpen) {
 			closeACMobileModal();
 		}
+	};
+
+	let acmatchtmr;
+	const dispatchACMatch = (match) => {
+		clearTimeout(acmatchtmr);
+		acmatchtmr = setTimeout(() => {
+			if (match) {
+				dispatch('acItemMatch');
+			} else {
+				dispatch('acItemNoMatch');
+			}
+		}, 50);
 	};
 
 	/* autocomplete dropdown */

@@ -68,6 +68,14 @@
     <TypeScriptCompile Include="src\lib\services\misc\window-stores\viewport\_screen.d.ts" />
     <TypeScriptCompile Include="src\lib\services\misc\window-stores\viewport\_scroll.d.ts" />
     <TypeScriptCompile Include="src\lib\services\misc\window-stores\viewport\_size.d.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\dealer.d.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\index.d.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\bigInt.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\broadcastService.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\keygenClient.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\misc.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\partyIService.ts" />
     <TypeScriptCompile Include="src\registerSW.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\credits\+page.ts" />
@@ -260,6 +268,9 @@
     <Folder Include="src\lib\services\misc\window-stores\appearance\" />
     <Folder Include="src\lib\services\misc\window-stores\document\" />
     <Folder Include="src\lib\services\misc\window-stores\viewport\" />
+    <Folder Include="src\lib\services\mpcWallet\" />
+    <Folder Include="src\lib\services\mpcWallet\model\" />
+    <Folder Include="src\lib\services\mpcWallet\Services\" />
     <Folder Include="src\routes\" />
     <Folder Include="src\routes\%28backoffice%29\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\" />
