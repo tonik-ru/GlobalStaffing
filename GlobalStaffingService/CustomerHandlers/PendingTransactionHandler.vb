@@ -113,6 +113,135 @@ Public Class PendingTransactionHandler
     '    End Get
     'End Property
 
+    Friend Async Function RunTransactionAsync(T As Transaction) As Task
+        SubTask.Enter("RunTransactionAsync")
+        Try
+            Dim lastException As Exception = Nothing
+            If ExitRequested Then Return
+            If Not GasPriceHandler.GasPriceReady Then Return
+            If T.type = eTransactionType.Refund Then Return
+            Try
+                While {eTransactionStatus.AdminConfirmation,
+                    eTransactionStatus.Pending,
+                    eTransactionStatus.Processing,
+                    eTransactionStatus.ProcessingInt,
+                    eTransactionStatus.Step6,
+                    eTransactionStatus.Step7,
+                    eTransactionStatus.SentToDestination,
+                    eTransactionStatus.bbBurn}.Contains(T.confirmStatus)
+
+                    If ExitRequested Then Return
+
+                    Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
+                    Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
+
+                    If Service1.isPaused(CustomerID) Then Return
+                    If Service1.isHandlerPaused("GlobalStaffingService.CommonPendingTransactionHandler") Then Return
+
+                    Await Task.Delay(500).ConfigureAwait(False)
+
+                    'If Service1.isTransactionPaused(T.id) Then Continue While
+
+                    Dim txs = Await CommonPendingTransactionHandler.GetCustomerTransactions(CustomerID).ConfigureAwait(False)
+
+                    If T.confirmStatus = eTransactionStatus.Pending AndAlso Not AllowToProceed(txs) Then Continue While
+
+                    If (T.confirmStatus = eTransactionStatus.Pending OrElse
+                        T.confirmStatus = eTransactionStatus.Step6) AndAlso
+                        Not Await CheckTransactionQueue(T).ConfigureAwait(False) Then Continue While
+
+                    If T.fromAmount = -100 Then
+                        Dim txWait = txs.FirstOrDefault(Function(x)
+                                                            Return x.fromAddress.ToLower = T.fromAddress.ToLower AndAlso
+                                                            x.id < T.id AndAlso
+                                                            x.fromCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso
+                                                            x.Network.ToLower = T.Network.ToLower
+                                                        End Function)
+                        If txWait IsNot Nothing Then
+                            Await SaveErrorInTransaction(T, $"Waiting in queue for transaction {txWait.id}")
+                            Continue While
+                        End If
+                    End If
+                    If Not Await AllowProceed(T, txs).ConfigureAwait(False) Then
+                        'step1 additional message
+                        If T.confirmStatus = eTransactionStatus.Pending Then
+                            Dim msg = "UVE: Current Account Status or other in-progress transactions is restricting transaction to complete"
+                            If T.LastError <> msg Then
+                                Await SaveErrorInTransaction(T, msg)
+                            End If
+                        End If
+                        Continue While
+                    End If
+                    lastException = Nothing
+                    If Await LockTransaction(T).ConfigureAwait(False) Then
+                        Try
+                            Dim result As Boolean = True
+                            Select Case T.confirmStatus
+                                Case 9
+                                    Await ProcessStep9(T).ConfigureAwait(False)
+                                Case 8
+                                    Await ProcessStep8(T).ConfigureAwait(False)
+                                Case 7
+                                    Await ProcessStep7(T).ConfigureAwait(False)
+                                Case 6
+                                    result = Await ProcessStep6(T).ConfigureAwait(False)
+                                Case 5
+                                    result = Await ProcessStep5(T).ConfigureAwait(False)
+                                Case 4
+                                    result = Await ProcessStep4(T).ConfigureAwait(False)
+                                Case 1
+                                    Await ProcessStep1(T).ConfigureAwait(False)
+                                    If T.confirmStatus = eTransactionStatus.Pending Then
+                                        result = False
+                                    End If
+                            End Select
+                            If result = False Then
+                                MarkTransactionForQueue(T)
+                            End If
+                            If T.confirmStatus = eTransactionStatus.Cancelled Then
+                                Await CleanUpOnCancel(T).ConfigureAwait(False)
+                            End If
+                        Catch ex As WalletLockedException
+                            lastException = ex
+                        Catch ex As Exception
+                            If ex.Message.Contains("Sending Fees") Then
+                                Return
+                            ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
+                                Logger.Log("PendingTransactionHandler.RunTransactionAsync", ex)
+                            Else
+                                If Not isDisposed Then
+                                    Logger.Log("PendingTransactionHandler.RunTransactionAsync", New Exception("error on processing transaction " & T.id, ex))
+                                End If
+                            End If
+                            lastException = ex
+                        Finally
+                            ReleaseTransaction(T).GetAwaiter().GetResult()
+                        End Try
+                        If lastException IsNot Nothing Then
+                            Await SaveErrorInTransaction(T, lastException.Message)
+                            lastException = Nothing
+                        End If
+                    End If
+                End While
+
+            Catch ex As Exception
+                If Not isDisposed Then
+                    Logger.Log("PendingTransactionHandler.RunTransactionAsync", New Exception("error on processing transaction " & T?.id, ex))
+                End If
+                lastException = ex
+            End Try
+            If lastException IsNot Nothing AndAlso T IsNot Nothing Then
+                Await SaveLastError(T, lastException)
+            End If
+        Finally
+            Try
+                CommonPendingTransactionHandler.RemoveTransaction(T.id)
+            Catch
+            End Try
+            SubTask.Exit()
+        End Try
+    End Function
+
     Friend Async Function Run3Async() As Task
         SubTask.Enter("Run3Async")
         Try
@@ -204,7 +333,7 @@ Public Class PendingTransactionHandler
                                 Await SaveErrorInTransaction(currentTransaction, lastException.Message)
                                 lastException = Nothing
                             End If
-                            Await CommonPendingTransactionHandler.RemoveTransaction(currentTransaction.id).ConfigureAwait(False)
+                            CommonPendingTransactionHandler.RemoveTransaction(currentTransaction.id)
                         Next
                         currentTransaction = Nothing
                     End If
@@ -5706,6 +5835,23 @@ Public Class PendingTransactionHandler
 
         Logger.Info($"CreateKdaConsolidation", $"Created KDA consolidation. TransactionId: {t.id}, FinalizationId: {ft.Id}")
     End Function
+
+    Private Async Function CleanUpOnCancel(T As Transaction) As Task
+        SubTask.Enter("CleanUpOnCancel")
+        Try
+            If T.confirmStatus <> eTransactionStatus.Cancelled Then Return
+            Dim rtList = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
+            For Each RT In rtList
+                If RT.confirmStatus <> eTransactionStatus.Complete AndAlso RT.confirmStatus <> eTransactionStatus.Cancelled Then
+                    RT.confirmStatus = eTransactionStatus.Cancelled
+                    Await RT.SaveAsync(CN).ConfigureAwait(False)
+                End If
+            Next
+        Finally
+            SubTask.Exit()
+        End Try
+    End Function
+
 End Class
 
 'Public Class EthReplenishment

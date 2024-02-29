@@ -105,6 +105,9 @@ Public Class Service1
 
         Dim tp = HandlerInfoFactory.CreateHandlerInfo(GetType(TransactionProcessor))
         tp.InstanceStarter = Function() TransactionProcessor.RunAsync()
+        tp.ReadyToRun = Function(x)
+                            Return False
+                        End Function
         handlers.Add(tp)
 
         Return handlers

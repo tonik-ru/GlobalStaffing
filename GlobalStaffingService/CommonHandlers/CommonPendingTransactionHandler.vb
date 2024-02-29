@@ -7,6 +7,7 @@ Imports System.Configuration
 Imports System.Threading
 Imports System.CodeDom
 Imports GlobalStaffingCrypto.Core
+Imports System.Data.Odbc
 
 <WorkingPeriod(15)>
 Public Class CommonPendingTransactionHandler
@@ -39,8 +40,68 @@ Public Class CommonPendingTransactionHandler
                 dsCust.Relations.Add(New DataRelation("CustomerCoins", dsCust.Tables(0).Columns("id"), dsCust.Tables(1).Columns("customerID")))
                 dsCust.Relations.Add(New DataRelation("CustomerAccounts", dsCust.Tables(0).Columns("id"), dsCust.Tables(2).Columns("customerID")))
                 dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
-                Dim tasks As List(Of Task)
-                tasks = dsCust.Tables(0).Select.Select(Function(x) RunHandlerAsync(x)).ToList()
+
+                Dim ids As New List(Of GlobalStaffing.Transaction)
+                tLock.ExecuteLocked(Sub()
+                                        ids = Transactions.Values.Where(Function(x) Handlers.ContainsKey(x.id) = False).ToList
+                                    End Sub)
+                If ids.Count > 0 Then
+                    ids.ForEach(Sub(x)
+                                    Dim instance As PendingTransactionHandler = Nothing
+                                    Dim t = Task.Run(Async Sub()
+                                                         Dim lastError As Exception = Nothing
+                                                         Dim cRow = dsCust.Tables(0).Select($"id={x.CustomerID}").FirstOrDefault()
+                                                         If cRow Is Nothing Then
+                                                             Logger.Log("CommonPendingTransactionHandler.RunAsync", $"The customer not loaded for transaction {x.id}")
+                                                             Return
+                                                         End If
+                                                         Try
+                                                             instance = Activator.CreateInstance(Of PendingTransactionHandler)()
+                                                             instance.TaskName = $"PendingTransactionHandler customerid: {x.CustomerID} tID: {x.id}"
+                                                             StartTime = Now
+                                                             instance.StartTime = StartTime
+                                                             Await HandlerBase.TaskListSync.ExecuteLockedAsync(Sub()
+                                                                                                                   HandlerBase.TaskList.Add(instance)
+                                                                                                               End Sub).ConfigureAwait(False)
+                                                             instance.EndTime = DateTime.MinValue
+                                                             instance.Init(cRow)
+
+                                                             If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
+                                                                 instance.CoinList = New List(Of CryptoCoin)(instance.Coins)
+                                                             End If
+
+                                                             Await instance.RunTransactionAsync(x).ConfigureAwait(False)
+                                                         Catch e As ObjectDisposedException
+                                                             lastError = New Exception($"handler hanged and disposed, customer:{x.CustomerID}, working time: {Now - StartTime}")
+                                                         Catch e As Exception
+                                                             lastError = New Exception($"unexpected error, customer:{x.CustomerID} - {e.ToString}")
+                                                         End Try
+                                                         If instance IsNot Nothing Then
+                                                             instance.EndTime = Now
+                                                         End If
+
+                                                         HandlerStopped(x.id)
+
+                                                         Service1.DecrementWorkingThreads(x.CustomerID)
+
+                                                         Try
+                                                             If instance IsNot Nothing Then
+                                                                 Await HandlerBase.TaskListSync.ExecuteLockedAsync(Sub() HandlerBase.TaskList.Remove(instance)).ConfigureAwait(False)
+                                                                 instance.Dispose()
+                                                             End If
+                                                         Catch
+                                                         End Try
+
+                                                         If lastError IsNot Nothing Then
+                                                             Logger.Log("CommonPendingTransactionHandler.RunAsync", lastError)
+                                                         End If
+                                                     End Sub)
+                                    HandlerStarted(x.id, instance, t)
+                                End Sub)
+                End If
+
+                'Dim tasks As List(Of Task)
+                'tasks = dsCust.Tables(0).Select.Select(Function(x) RunHandlerAsync(x)).ToList()
                 'Await Task.WhenAll(tasks).ConfigureAwait(False)
 
             End If
@@ -121,6 +182,27 @@ Public Class CommonPendingTransactionHandler
 
     End Function
 
+    Protected Shared Handlers As New Dictionary(Of Integer, PendingTransactionHandler)
+    Protected Shared HandlerTasks As New Dictionary(Of Integer, Task)
+    Protected Shared Sub HandlerStarted(tID As Integer, handler As PendingTransactionHandler, task As Task)
+        tLock.ExecuteLocked(Sub()
+                                Handlers(tID) = handler
+                                HandlerTasks(tID) = task
+                            End Sub)
+    End Sub
+
+    Public Shared Sub HandlerStopped(tID As Integer)
+        tLock.ExecuteLocked(Sub()
+                                If Handlers.ContainsKey(tID) Then
+                                    Handlers.Remove(tID)
+                                End If
+                                If HandlerTasks.ContainsKey(tID) Then
+                                    HandlerTasks.Remove(tID)
+                                End If
+                            End Sub)
+    End Sub
+
+
     Protected Shared Transactions As New Dictionary(Of Integer, GlobalStaffing.Transaction)
     Protected Shared tLock As New SemaphoreSlim(1, 1)
 
@@ -142,9 +224,11 @@ Public Class CommonPendingTransactionHandler
                                               End Function).ConfigureAwait(False)
     End Function
 
-    Public Shared Async Function RemoveTransaction(tID As Integer) As Task(Of Boolean)
-        Return Await tLock.ExecuteLockedAsync(Function()
-                                                  Return Transactions.Remove(tID)
-                                              End Function).ConfigureAwait(False)
+    Public Shared Function RemoveTransaction(tID As Integer) As Boolean
+        Dim retVal As Boolean = False
+        tLock.ExecuteLocked(Sub()
+                                retVal = Transactions.Remove(tID)
+                            End Sub)
+        Return retVal
     End Function
 End Class
