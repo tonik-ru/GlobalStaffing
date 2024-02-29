@@ -4782,7 +4782,13 @@ Public Class PendingTransactionHandler
 
             Dim amount = Await CoinRates.GetAmountFromFiatAsync(coin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
             If amount = 0 Then Return True
-            Dim bal = CDec(Await GetBalanceAsync(IncomingAddress, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+            Dim bal As Decimal
+            If Not String.IsNullOrEmpty(T.fromWalletBB) Then
+                Dim bbCoin = Coins.FindCoin(CheckingWallet.bbCoinCode, "BB")
+                bal = CDec(Await GetBalanceAsync(CheckingWallet.App.bbWallet, bbCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
+            Else
+                bal = CDec(Await GetBalanceAsync(IncomingAddress, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+            End If
             If amount > bal Then Throw New Exception("Not enough balance to replenish gas account")
 
             Dim pList As New List(Of SqlParameter)
