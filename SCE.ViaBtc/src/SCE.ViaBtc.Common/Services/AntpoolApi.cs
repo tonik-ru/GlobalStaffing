@@ -265,7 +265,7 @@ namespace SCE.ViaBtc.Common.Services
             MakeApiCallWithCheck(user, () => antpool.CreateWatcher(new CreateWatcherRequest
             {
                 coinType = "BTC",
-                permissions = "dashboard,worker",
+                permissions = "dashboard,recv,worker",
                 userId = userId,
                 remark = remark
             }));
