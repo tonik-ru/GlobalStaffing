@@ -9,6 +9,7 @@ export class KeygenClient {
 		// stage 1
 		const input: MpcWallet.Model.KeyGenStage1Input = { index: signupData.partyNum - 1 };
 		const resStage1 = await this.keygenStage1(input);
+
 		debugger;
 
 		const round1_ans_vec = await bs.pollForBroadcasts(signupData.partyNum, p.shareCount, 'round1', signupData.uuid);

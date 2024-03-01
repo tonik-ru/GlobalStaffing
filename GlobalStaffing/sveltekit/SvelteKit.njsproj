@@ -1643,6 +1643,7 @@
     <Content Include="src\lib\components\loaders\components\WalletLoader.svelte" />
     <Content Include="src\lib\components\loaders\components\WalletMenuLoader.svelte" />
     <Content Include="src\lib\components\loaders\ContentLoader.svelte" />
+    <Content Include="src\lib\components\loaders\CubeLoader.svelte" />
     <Content Include="src\lib\components\loaders\InvoiceLoader.svelte" />
     <Content Include="src\lib\components\loaders\layouts\DashboardLoader.svelte" />
     <Content Include="src\lib\components\loaders\LineLoader.svelte" />
