@@ -1,20 +1,20 @@
 interface ECPoint {
-	x: BigInt;
-	y: BigInt;
+	x: bigint;
+	y: bigint;
 }
 
 declare namespace MpcWallet {
 	namespace Model {
 		interface Keys {
-			u_i: BigInt;
+			u_i: bigint;
 			y_i: ECPoint;
 			dk: string;
 			ek: string;
 			party_index: number;
-			n_tilde: BigInt;
-			h1: BigInt;
-			h2: BigInt;
-			xhi: BigInt;
+			n_tilde: bigint;
+			h1: bigint;
+			h2: bigint;
+			xhi: bigint;
 		}
 
 		interface GenerateKeyParams {
@@ -47,12 +47,12 @@ declare namespace MpcWallet {
 		interface KeyGenBroadcastMessage1 {
 			e: string;
 			dlog_statement: DLogStatement;
-			com: BigInt;
+			com: bigint;
 			correct_key_proof: NICorrectKeyProof;
 			composite_dlog_proof: CompositeDLogProof;
 		}
 		interface KeyGenDecommitMessage1 {
-			blind_factor: BigInt;
+			blind_factor: bigint;
 			y_i: ECPoint;
 		}
 
@@ -65,15 +65,31 @@ declare namespace MpcWallet {
 		}
 
 		interface H1H2NTilde {
-			u_i: BigInt;
+			u_i: bigint;
 			y_i: ECPoint;
 			dk: string;
 			ek: string;
 			index: number;
-			n_tilde: BigInt;
-			h1: BigInt;
-			h2: BigInt;
-			xhi: BigInt;
+			n_tilde: bigint;
+			h1: bigint;
+			h2: bigint;
+			xhi: bigint;
+		}
+
+		interface DLogStatement {
+			n: bigint;
+			g: bigint;
+			ni: bigint;
+		}
+
+		interface CompositeDLogProof {
+			x: bigint;
+			y: bigint;
+		}
+
+		export interface Phase1Result {
+			broadcastMessage: KeyGenBroadcastMessage1;
+			decommitMessage: KeyGenDecommitMessage1;
 		}
 	}
 

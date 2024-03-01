@@ -1,7 +1,9 @@
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './bigInt';
-import { keyToXmlString, powerModBigInt, calculateModularInverse } from './misc';
+import { keyToXmlString, powerModBigInt, calculateModularInverse, serializeECPoint } from './misc';
 import { NICorrectKeyProofService } from './niCorrectKeyProofService';
+import { CompositDLogProofService } from './compositDLogProofService';
+import { HashTools } from './hashTools';
 import { ec as EC } from 'elliptic';
 import * as bigintConversion from 'bigint-conversion';
 import * as bigintSerializer from 'bigint-serialiser'; //https://github.com/michaelficarra/bigint-serialiser
@@ -23,6 +25,7 @@ export class PartyIService {
 
 		//var pkp = pk.ExportParameters(true);
 		const h1h2 = await this.generate_h1_h2_n_tilde();
+		debugger;
 		const res: MpcWallet.Model.Keys = {
 			u_i: u,
 			y_i: normalizedY,
@@ -82,10 +85,48 @@ export class PartyIService {
  return stringBuilder.ToString(); */
 	};
 
-	phase1_broadcast_phase3_proof_of_correct_key_proof_of_correct_h1h2 = (keys: MpcWallet.Model.Keys) => {
-		const bi = new BigInteger();
-		const ni = new NICorrectKeyProofService();
-		const blind_factor = bi.bigIntegerRandom(256);
-		const correct_key_proof = ni.proof(keys.dk);
+	phase1_broadcast_phase3_proof_of_correct_key_proof_of_correct_h1h2 = async (keys: MpcWallet.Model.Keys) => {
+		const BI = new BigInteger();
+		const NI = new NICorrectKeyProofService();
+		const HT = new HashTools();
+		debugger;
+		const blind_factor = BI.bigIntegerRandom(256);
+		const correct_key_proof = await NI.proof(keys.dk);
+
+		const dlog_statement: MpcWallet.Model.DLogStatement = {
+			n: keys.n_tilde,
+			g: keys.h1,
+			ni: keys.h2
+		};
+
+		const CDLPS = new CompositDLogProofService();
+
+		const composite_dlog_proof = await CDLPS.prove(dlog_statement, keys.xhi);
+		const isValidProof = CDLPS.verify(composite_dlog_proof, dlog_statement);
+
+		if (!isValidProof) {
+			throw new Error('Invalid proof');
+		}
+
+		const y_i_serialized = serializeECPoint(keys.y_i);
+		const y_i_bigint = BI.uint8ArrayToBigInt(y_i_serialized);
+		const com = await HT.createCommitmentWithUserDefinedRandomnessBigInt(y_i_bigint, blind_factor);
+
+		const bcm1: MpcWallet.Model.KeyGenBroadcastMessage1 = {
+			e: keys.ek,
+			dlog_statement: dlog_statement,
+			com: com,
+			correct_key_proof: correct_key_proof,
+			composite_dlog_proof: composite_dlog_proof
+		};
+
+		const decom1: MpcWallet.Model.KeyGenDecommitMessage1 = {
+			blind_factor: blind_factor,
+			y_i: keys.y_i // Assuming y_i is directly usable in TypeScript context
+		};
+
+		const r: MpcWallet.Model.Phase1Result = { broadcastMessage: bcm1, decommitMessage: decom1 };
+
+		return r;
 	};
 }

@@ -8,22 +8,31 @@ export class HashTools {
 	BI = new BigInteger();
 
 	// Directly using bigintConversion for base64 conversion, and manually handling BigInt to Uint8Array for hashing
-	computeDigestBigInt = async (...values: BigInt[]): Promise<BigInt> => {
+	computeDigestBigInt = async (...values: bigint[]): Promise<bigint> => {
 		const buffer = values.map((value) => this.BI.bigIntToUint8Array(value)).flat();
 		const buffer_concat = concatUint8Arrays(buffer);
 		const hashBuffer = await crypto.subtle.digest('SHA-256', new Uint8Array(buffer_concat));
-		return bigintConversion.hexToBigint(Buffer.from(hashBuffer).toString('hex'));
+		// Convert hashBuffer (which is an ArrayBuffer) to a hex string without using Buffer
+		const hexString = Array.from(new Uint8Array(hashBuffer))
+			.map((b) => b.toString(16).padStart(2, '0'))
+			.join('');
+		return bigintConversion.hexToBigint(hexString);
 	};
 
 	// Assuming serialization for ECPoint to Uint8Array is handled
-	computeDigestECPoint = async (...values: ECPoint[]): Promise<BigInt> => {
+	computeDigestECPoint = async (...values: ECPoint[]): Promise<bigint> => {
+		// Assuming serializeECPoint(point) correctly serializes ECPoint to Uint8Array
 		const buffer = values.map((point) => this.serializeECPoint(point)).flat();
 		const buffer_concat = concatUint8Arrays(buffer);
 		const hashBuffer = await crypto.subtle.digest('SHA-256', new Uint8Array(buffer_concat));
-		return bigintConversion.hexToBigint(Buffer.from(hashBuffer).toString('hex'));
+		// Convert hashBuffer to a hex string without using Buffer
+		const hexString = Array.from(new Uint8Array(hashBuffer))
+			.map((b) => b.toString(16).padStart(2, '0'))
+			.join('');
+		return bigintConversion.hexToBigint(hexString);
 	};
 
-	createCommitmentWithUserDefinedRandomnessBigInt = (...data: BigInt[]): BigInt => {
+	createCommitmentWithUserDefinedRandomnessBigInt = (...data: bigint[]): bigint => {
 		const buffer = data.map((value) => this.BI.bigIntToUint8Array(value)).flat();
 		const buffer_concat = concatUint8Arrays(buffer);
 		const hash = sha3_256(buffer_concat);

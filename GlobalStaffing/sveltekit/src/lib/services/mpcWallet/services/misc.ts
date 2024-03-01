@@ -1,6 +1,8 @@
 import * as bigintConversion from 'bigint-conversion';
 import BN from 'bn.js'; // https://github.com/indutny/bn.js
+import { BigInteger } from './bigInt';
 
+const BI = new BigInteger();
 // export function bigIntToBase64(bigint: BigInt) {
 // 	const hex: string = bigint.toString(16);
 // 	const hexArray: number[] = [];
@@ -42,7 +44,7 @@ export function keyToXmlString(key, includePrivateParameters = false) {
 	return xmlStr;
 }
 
-export function calculateModularInverse(aValue: string, mValue: string): BigInt {
+export function calculateModularInverse(aValue: string, mValue: string): bigint {
 	// Create BN instances
 	const a = new BN(aValue, 10); // The '10' specifies base-10 (decimal) input
 	const m = new BN(mValue, 10);
@@ -54,10 +56,10 @@ export function calculateModularInverse(aValue: string, mValue: string): BigInt 
 	return BigInt(inverse.toString(10));
 }
 
-export function powerModBigInt(base: BigInt, exponent: BigInt, modulus: BigInt): BigInt {
-	let b = BigInt(base as bigint) as bigint;
-	let e = (exponent = BigInt(exponent as bigint) as bigint);
-	let m = (modulus = BigInt(modulus as bigint) as bigint);
+export function powerModBigInt(base: bigint, exponent: bigint, modulus: bigint): bigint {
+	let b = BigInt(base);
+	let e = (exponent = BigInt(exponent));
+	let m = (modulus = BigInt(modulus));
 	if (m === 1n) return 0n;
 	let result = 1n;
 	b = b % m;
@@ -82,6 +84,18 @@ export function concatUint8Arrays(arrays: Uint8Array[]): Uint8Array {
 	}
 
 	return result;
+}
+
+export function serializeECPoint(point: ECPoint): Uint8Array {
+	// Convert the x and y bigint components to Uint8Array
+	const xBytes = BI.bigIntToUint8Array(point.x);
+	const yBytes = BI.bigIntToUint8Array(point.y);
+
+	const combined = new Uint8Array(xBytes.length + yBytes.length);
+	combined.set(xBytes);
+	combined.set(yBytes, xBytes.length);
+
+	return combined;
 }
 
 // export const modInverse = (a: any, m: any): BigInt | null => {

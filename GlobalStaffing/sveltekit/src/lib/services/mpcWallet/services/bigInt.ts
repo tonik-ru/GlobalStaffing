@@ -1,7 +1,7 @@
 import BN from 'bn.js'; // https://github.com/indutny/bn.js
 
 export class BigInteger {
-	bigIntegerRandom = (sizeInBits: number, bytes?: Uint8Array): BigInt => {
+	bigIntegerRandom = (sizeInBits: number, bytes?: Uint8Array): bigint => {
 		if (sizeInBits < 0) {
 			throw new Error('sizeInBits must be non-negative');
 		}
@@ -25,10 +25,32 @@ export class BigInteger {
 			bigInt &= bitMask;
 		}
 
-		return bigInt as BigInt;
+		return bigInt;
 	};
 
-	genRandomBigIntInRange = async (minValue: BigInt, maxValue: BigInt): Promise<BigInt> => {
+	bigIntegerRandomFromBigInt = async (max: bigint): Promise<bigint> => {
+		if (max <= 0n) {
+			throw new Error('Max must be positive');
+		}
+		const maxBytes = (max.toString(2).length + 7) >> 3; // Calculate byte length
+		const maxBits = maxBytes * 8;
+		let randBigInt;
+		do {
+			const randBytes = new Uint8Array(maxBytes);
+			window.crypto.getRandomValues(randBytes);
+			randBigInt = BigInt(
+				'0x' +
+					Array.from(randBytes)
+						.map((b) => b.toString(16).padStart(2, '0'))
+						.join('')
+			);
+			// Clear bits above the maximum's bit length to ensure uniform distribution
+			randBigInt = randBigInt & ((1n << BigInt(maxBits)) - 1n);
+		} while (randBigInt >= max);
+		return randBigInt;
+	};
+
+	genRandomBigIntInRange = async (minValue: bigint, maxValue: bigint): Promise<bigint> => {
 		// Ensure minValue and maxValue are BN instances
 		const minBN = new BN(minValue);
 		const maxBN = new BN(maxValue);
@@ -53,7 +75,7 @@ export class BigInteger {
 		} while (randomBN.gte(range)); // This check is now redundant since mod ensures it's within range
 
 		// Shift the randomBN into the correct range [minValue, maxValue)
-		return randomBN.add(minBN);
+		return BigInt(randomBN.add(minBN).toString(10));
 	};
 	// // Usage, equivalent to BigInteger.One.GenRandomBits(BigInteger.One, phi, _rng);
 	// const minValue = BigInt(1);
@@ -62,7 +84,7 @@ export class BigInteger {
 	//     console.log(`Random BigInt: ${randomBigInt}`);
 	// });
 
-	bigIntToUint8Array = (bigint: BigInt): Uint8Array => {
+	bigIntToUint8Array = (bigint: bigint): Uint8Array => {
 		const hex = bigint.toString(16);
 		const size = Math.ceil(hex.length / 2);
 		const buffer = new Uint8Array(size);
@@ -70,5 +92,28 @@ export class BigInteger {
 			buffer[i] = parseInt(hex.substr(i * 2, 2), 16);
 		}
 		return buffer;
+	};
+
+	uint8ArrayToBigInt = (bytes: Uint8Array): bigint => {
+		// Convert a Uint8Array to a hexadecimal string
+		const hex = Array.from(bytes)
+			.map((b) => b.toString(16).padStart(2, '0'))
+			.join('');
+		// Convert the hexadecimal string to BigInt
+		return BigInt(`0x${hex}`);
+	};
+
+	gcd = (a: bigint, b: bigint): bigint => {
+		// Ensure inputs are non-negative
+		let u = a >= 0n ? a : -a;
+		let v = b >= 0n ? b : -b;
+
+		while (v !== 0n) {
+			let r = u % v;
+			u = v;
+			v = r;
+		}
+
+		return u;
 	};
 }

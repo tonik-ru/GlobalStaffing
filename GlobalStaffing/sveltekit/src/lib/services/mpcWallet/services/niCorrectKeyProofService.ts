@@ -13,6 +13,7 @@ export class NICorrectKeyProofService {
 	static readonly M2: number = 11;
 	static readonly DIGEST_SIZE: number = 256;
 	HT = new HashTools(); // Instance of HashTools
+	BI = new BigInteger(); // Instance of BigInteger
 
 	proof = async (dkStr: string, saltStr: Uint8Array = NICorrectKeyProofService.SALT_STRING): Promise<NICorrectKeyProof> => {
 		// Assuming Paillier is initialized similarly in paillier-bigint
@@ -30,8 +31,11 @@ export class NICorrectKeyProofService {
 
 		const sigma_vec = await Promise.all(
 			rho_vec.map(async (x) => {
-				debugger; // TODO TEST
-				return privateKey.decrypt(x as any); // Ensure decrypt is awaited if it's an async operation
+				// Convert x from BigInt to Uint8Array before decrypting
+				// This step depends on how you've implemented bigIntToUint8Array or similar functionality
+				// const xUint8Array = this.BI.bigIntToUint8Array(await x);
+				const xx: bigint = (await x) as bigint;
+				return privateKey.decrypt(xx); // Now passing Uint8Array to decrypt
 			})
 		);
 
@@ -67,7 +71,7 @@ export class NICorrectKeyProofService {
 		return isValid;
 	};
 
-	private mask_generation = async (out_length: number, seed: BigInt): Promise<BigInt> => {
+	private mask_generation = async (out_length: number, seed: bigint): Promise<bigint> => {
 		const msklen = Math.ceil(out_length / NICorrectKeyProofService.DIGEST_SIZE);
 		let acc: bigint = BigInt(0);
 
@@ -77,10 +81,10 @@ export class NICorrectKeyProofService {
 			acc += ((x as bigint) << BigInt(j * NICorrectKeyProofService.DIGEST_SIZE)) as bigint;
 		}
 
-		return acc as BigInt;
+		return acc;
 	};
 }
 
 interface NICorrectKeyProof {
-	sigma_vec: BigInt[];
+	sigma_vec: bigint[];
 }

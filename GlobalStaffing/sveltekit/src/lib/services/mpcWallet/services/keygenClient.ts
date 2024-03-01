@@ -8,8 +8,8 @@ export class KeygenClient {
 
 		// stage 1
 		const input: MpcWallet.Model.KeyGenStage1Input = { index: signupData.partyNum - 1 };
-		debugger;
 		const resStage1 = await this.keygenStage1(input);
+		debugger;
 
 		const round1_ans_vec = await bs.pollForBroadcasts(signupData.partyNum, p.shareCount, 'round1', signupData.uuid);
 		const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec.map((x) => JSON.parse(x));
@@ -37,30 +37,19 @@ export class KeygenClient {
 		const pIservice = new PartyIService();
 
 		const party_keys = await pIservice.createKeys(input.index);
-		const phase1Result = pIservice.phase1_broadcast_phase3_proof_of_correct_key_proof_of_correct_h1h2(party_keys);
+		console.log('party keys created');
+		const phase1Result = await pIservice.phase1_broadcast_phase3_proof_of_correct_key_proof_of_correct_h1h2(party_keys);
+
+		const res: MpcWallet.Model.KeyGenStage1Result = {
+			party_keys_l: party_keys,
+			bc_com1_l: phase1Result.broadcastMessage,
+			decom1_l: phase1Result.decommitMessage,
+			h1_h2_N_tilde_l: phase1Result.broadcastMessage.dlog_statement
+		};
+		console.log(res);
 
 		debugger;
 
-		const res: MpcWallet.Model.KeyGenStage1Result = {} as MpcWallet.Model.KeyGenStage1Result;
-
 		return res;
 	};
-
-	/*private KeyGenStage1Result KeygenStage1(KeyGenStage1Input input)
-{
-    var pIservice = new PartyIService();
-
-    var party_keys = pIservice.CreateKeys(input.Index);
-    var phase1Result = pIservice.phase1_broadcast_phase3_proof_of_correct_key_proof_of_correct_h1h2(party_keys);
-    var res = new KeyGenStage1Result
-    {
-        party_keys_l = party_keys,
-        bc_com1_l = phase1Result.BroadcastMessage,
-        decom1_l = phase1Result.DecommitMessage,
-        h1_h2_N_tilde_l = phase1Result.BroadcastMessage.dlog_statement
-    };
-
-
-    return res;
-} */
 }
