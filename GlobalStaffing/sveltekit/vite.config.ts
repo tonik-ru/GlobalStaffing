@@ -158,9 +158,9 @@ const config: UserConfig = {
 			}
 		}
 	],
-	test: {
-		include: ['src/**/*.{test,spec}.{js,ts}']
-	},
+	// test: {
+	// 	include: ['src/**/*.{test,spec}.{js,ts}']
+	// },
 	ssr: {
 		noExternal: ['imask']
 	},
