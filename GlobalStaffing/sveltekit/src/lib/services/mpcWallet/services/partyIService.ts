@@ -1,7 +1,8 @@
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './bigInt';
-import { ec as EC } from 'elliptic';
 import { keyToXmlString, powerModBigInt, calculateModularInverse } from './misc';
+import { NICorrectKeyProofService } from './niCorrectKeyProofService';
+import { ec as EC } from 'elliptic';
 import * as bigintConversion from 'bigint-conversion';
 import * as bigintSerializer from 'bigint-serialiser'; //https://github.com/michaelficarra/bigint-serialiser
 
@@ -81,5 +82,10 @@ export class PartyIService {
  return stringBuilder.ToString(); */
 	};
 
-	phase1_broadcast_phase3_proof_of_correct_key_proof_of_correct_h1h2 = (keys: MpcWallet.Model.Keys) => {};
+	phase1_broadcast_phase3_proof_of_correct_key_proof_of_correct_h1h2 = (keys: MpcWallet.Model.Keys) => {
+		const bi = new BigInteger();
+		const ni = new NICorrectKeyProofService();
+		const blind_factor = bi.bigIntegerRandom(256);
+		const correct_key_proof = ni.proof(keys.dk);
+	};
 }

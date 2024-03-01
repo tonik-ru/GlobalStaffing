@@ -61,4 +61,14 @@ export class BigInteger {
 	// genRandomBigIntInRange(minValue, maxValue).then(randomBigInt => {
 	//     console.log(`Random BigInt: ${randomBigInt}`);
 	// });
+
+	bigIntToUint8Array = (bigint: BigInt): Uint8Array => {
+		const hex = bigint.toString(16);
+		const size = Math.ceil(hex.length / 2);
+		const buffer = new Uint8Array(size);
+		for (let i = 0; i < size; i++) {
+			buffer[i] = parseInt(hex.substr(i * 2, 2), 16);
+		}
+		return buffer;
+	};
 }

@@ -73,8 +73,10 @@
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\bigInt.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\broadcastService.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\hashTools.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\keygenClient.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\misc.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\niCorrectKeyProofService.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\partyIService.ts" />
     <TypeScriptCompile Include="src\registerSW.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\+page.ts" />
