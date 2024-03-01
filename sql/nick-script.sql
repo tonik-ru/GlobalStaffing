@@ -1291,7 +1291,7 @@ END
 GO
 
 
-create or ALTER TRIGGER [dbo].[trTransactionsUpdateBalance]
+create or ALTER   TRIGGER [dbo].[trTransactionsUpdateBalance]
    ON  [dbo].[transactions]
    AFTER INSERT,DELETE,UPDATE
 AS 
@@ -1333,14 +1333,14 @@ BEGIN
 
 	WHILE @@FETCH_STATUS = 0
 	BEGIN
-		SELECT top 1 @depositWalletID = id, @depositTypeID = typeID  from customerAccount with (nolock) where appGroupID = (select top 1 groupID from customerApp where customerID = @customerID and bankID = @toWallet and isnull(bankName,'USDC') = @toCoinCode and deleteDate is null) and deleteDate is null
-		SELECT top 1 @withdrawWalletID = id, @withdrawTypeID = typeID  from customerAccount with (nolock) where appGroupID = (select top 1 groupID from customerApp where customerID = @customerID and bankID = @fromWallet and isnull(bankName,'USDC') = @fromCoinCode and deleteDate is null) and deleteDate is null
+		SELECT top 1 @depositWalletID = id, @depositTypeID = typeID  from customerAccount with (nolock) where appGroupID = (select top 1 groupID from customerApp with (nolock) where customerID = @customerID and bankID = @toWallet and isnull(bankName,'USDC') = @toCoinCode and deleteDate is null) and deleteDate is null
+		SELECT top 1 @withdrawWalletID = id, @withdrawTypeID = typeID  from customerAccount with (nolock) where appGroupID = (select top 1 groupID from customerApp with (nolock) where customerID = @customerID and bankID = @fromWallet and isnull(bankName,'USDC') = @fromCoinCode and deleteDate is null) and deleteDate is null
 
 		IF @depositWalletID = @withdrawWalletID
 			SET @withdrawWalletID = null --in case of refund depost and withdrawal wallets are the same, only one record needed 
 
-		SELECT @depositAppId = (select top 1 a.id from customerApp a WHERE a.customerID = @customerID and a.bankID = @toWallet and isnull(a.bankName,'USDC') = @toCoinCode AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
-		SELECT @withdrawAppId = (select top 1 a.id from customerApp a WHERE a.customerID = @customerID and a.bankID = @fromWallet and isnull(a.bankName,'USDC') = @fromCoinCode AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
+		SELECT @depositAppId = (select top 1 a.id from customerApp a with (nolock) WHERE a.customerID = @customerID and a.bankID = @toWallet and isnull(a.bankName,'USDC') = @toCoinCode AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
+		SELECT @withdrawAppId = (select top 1 a.id from customerApp a with (nolock) WHERE a.customerID = @customerID and a.bankID = @fromWallet and isnull(a.bankName,'USDC') = @fromCoinCode AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
 
 		IF @depositAppId IS NOT NULL
 			SELECT @availableBalanceDeposit = b.amountCoin, @availableBalanceFiatDeposit = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @toWallet, 0, @toCoinCode,0) b
@@ -1358,7 +1358,7 @@ BEGIN
 			if @depositWalletID is not null
 			begin
 				if @depositTypeID in (1,2,7) 
-					if not exists(select 1 from customerAccountBalance where accountid = @depositWalletID and transactionid = @id)
+					if not exists(select 1 from customerAccountBalance with (nolock) where accountid = @depositWalletID and transactionid = @id)
 						insert into customerAccountBalance (accountID,transactionID,balance)
 						select @depositWalletID,@id, @availableBalanceFiatDeposit 
 					else
@@ -1367,7 +1367,7 @@ BEGIN
 			if @withdrawWalletID is not null
 			begin
 				if @withdrawTypeID in (1,2,7) 
-					if not exists(select 1 from customerAccountBalance where accountid = @withdrawWalletID and transactionid = @id)
+					if not exists(select 1 from customerAccountBalance with (nolock) where accountid = @withdrawWalletID and transactionid = @id)
 						insert into customerAccountBalance (accountID,transactionID,balance)
 						select @withdrawWalletID,@id, @availableBalanceFiatWithdraw 
 					else
@@ -3905,10 +3905,7 @@ as
 
 --SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
-declare @runningBalanceDeposit money = null, @runningBalanceDepositCoin money = null, @depositWalletID int = null, @depositTypeID int = NULL, @depositAppId INT
-declare @runningBalanceWithdraw money = null, @runningBalanceWithdrawCoin money = null, @withdrawWalletID int = null, @withdrawTypeID int = NULL, @withdrawAppId INT
-DECLARE @availableBalanceDeposit DECIMAL(36,18), @availableBalanceWithdraw DECIMAL(36, 18), @availableBalanceFiatDeposit MONEY, @availableBalanceFiatWithdraw MONEY
-
+declare @originalID int = @id
 declare @fromGroupID int = null, @toGroupID int = null
 declare @mes nvarchar(500) 
 
@@ -3973,54 +3970,16 @@ if @toWallet not like 'accID:%'
 else
 	select @toGroupID = appGroupID from customerAccount where customerID = @customerID and id = cast(replace(@toWallet,'accID:','') as int)
 
-	
-begin transaction
-
-if isnull(@clonePrivateInvoiceID,0) > 0
-begin
-	insert into payoutInvoice (customerID,addressID,exchangeFee,networkFee,discount,shipping,tax,createDate) 
-	select customerID,addressID,exchangeFee,networkFee,discount,shipping,tax,getdate() 
-	from payoutInvoice 
-	where id = @clonePrivateInvoiceID
-
-	select @externalPrivateInvoiceID = SCOPE_IDENTITY()
-
-	insert into payoutInvoiceItem (invoiceID,description,qty,note,amountFiat)
-	select @externalPrivateInvoiceID,description,qty,note,amountFiat 
-	from payoutInvoiceItem 
-	where invoiceID = @clonePrivateInvoiceID
-end
-
-if isnull(@clonePublicInvoiceID,0) > 0
-begin
-	insert into payoutInvoice (customerID,addressID,exchangeFee,networkFee,discount,shipping,tax,createDate) 
-	select customerID,addressID,exchangeFee,networkFee,discount,shipping,tax,getdate() 
-	from payoutInvoice 
-	where id = @clonePublicInvoiceID
-
-	select @externalPublicInvoiceID = SCOPE_IDENTITY()
-
-	insert into payoutInvoiceItem (invoiceID,description,qty,note,amountFiat)
-	select @externalPublicInvoiceID,description,qty,note,amountFiat 
-	from payoutInvoiceItem 
-	where invoiceID = @clonePublicInvoiceID
-end
-
 if @toCoinCode is null and @id > 0
 	select @toCoinCode = toCoinCode from transactions with (nolock) where id = @id
 if @fromCoinCode is null and @id > 0
 	select @fromCoinCode = fromCoinCode from transactions with (nolock) where id = @id
 
-select top 1 @depositWalletID = id, @depositTypeID = typeID  from customerAccount with (nolock) where appGroupID = (select top 1 groupID from customerApp where customerID = @customerID and bankID = @toWallet and isnull(bankName,'USDC') = @toCoinCode and deleteDate is null) and deleteDate is null
-select top 1 @withdrawWalletID = id, @withdrawTypeID = typeID  from customerAccount with (nolock) where appGroupID = (select top 1 groupID from customerApp where customerID = @customerID and bankID = @fromWallet and isnull(bankName,'USDC') = @fromCoinCode and deleteDate is null) and deleteDate is null
 
-select @depositAppId = (select top 1 a.id from customerApp a WHERE a.customerID = @customerID and a.bankID = @toWallet and isnull(a.bankName,'USDC') = @toCoinCode AND a.bbWallet IS NOT NULL AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
-select @withdrawAppId = (select top 1 a.id from customerApp a WHERE a.customerID = @customerID and a.bankID = @fromWallet and isnull(a.bankName,'USDC') = @fromCoinCode AND a.bbWallet IS NOT NULL AND ISNULL(a.network, '') <> '' AND a.deleteDate is NULL)
+--PRE begin trans
+declare @extfromAmountFiat money, @extToAmountFiat money, @extfromAmountCoin money, @extToAmountCoin money, @extConfirmStatus int, @extFromWallet nvarchar(200)
 
-IF @depositWalletID = @withdrawWalletID
-	set @withdrawWalletID = null --in case of refund depost and withdrawal wallets are the same, only one record needed 
-
-if @id <= 0
+if @originalID <= 0
 begin
 	if @destinationProfileID is null and @type in  (1,8)
 		select @destinationProfileID = id from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =1
@@ -4037,25 +3996,12 @@ begin
 		end
 	end
 
-	--if @fromAmount = -100 and exists(select 1 from transactions where fromGroupID = @fromGroupID and confirmStatus not in (2,3) )
-	--begin
-	--	rollback transaction
-	--	set @mes = 'UVE:DUST is not allowed while another transaction from selected wallet in progress';
-	--	THROW 50000,@mes,1
-	--end
-
 	if isnull(@toWallet,'') = '' and not exists(select 1 from destinationProfile where id = @destinationProfileID and withdrawAppID > 0)
 	begin
 		rollback transaction
 		set @mes = 'UVE:WITHDRAW APP was not defined';
 		THROW 50000,@mes,1
 	end
-	/*
-	if @depositWalletID is not null
-		select @runningBalanceDeposit = amountFiat, @runningBalanceDepositCoin = amountCoin from ftAvailableBalanace(@customerID,@toWallet,0,@toCoinCode)
-	if @withdrawWalletID is not null
-		select @runningBalanceWithdraw = amountFiat, @runningBalanceWithdrawCoin = amountCoin from ftAvailableBalanace(@customerID,@fromWallet,0,@fromCoinCode)
-	*/
 
 	--replace From Wallet in case refund came from tokenService or refund wallet
 	if @type = 8 and isnull(@parentTransactionID,0) > 0
@@ -4065,21 +4011,110 @@ begin
 	if @type = 8 and @toAmount < 0 and isnull(@parentTransactionID,0) > 0
 		select @toAmount = case when fromAmount>=0 then fromAmount else 1 end from transactions where id = @parentTransactionID 
 
-	--add service and tax fees to the batch
-	declare @batchID int = null
-/*
-	if @type = 2 or @type = 3
+	if isnull(@clonePrivateInvoiceID,0) > 0
 	begin
-		select @batchID = id from transactionBatch with (nolock) where customerID = @customerID and cast(createDate as date) = cast(getdate() as date) and execDate is null and towallet = @toWallet
-		
-		if @batchID is null
+		insert into payoutInvoice (customerID,addressID,exchangeFee,networkFee,discount,shipping,tax,createDate) 
+		select customerID,addressID,exchangeFee,networkFee,discount,shipping,tax,getdate() 
+		from payoutInvoice 
+		where id = @clonePrivateInvoiceID
+
+		select @externalPrivateInvoiceID = SCOPE_IDENTITY()
+
+		insert into payoutInvoiceItem (invoiceID,description,qty,note,amountFiat)
+		select @externalPrivateInvoiceID,description,qty,note,amountFiat 
+		from payoutInvoiceItem 
+		where invoiceID = @clonePrivateInvoiceID
+	end
+
+	if isnull(@clonePublicInvoiceID,0) > 0
+	begin
+		insert into payoutInvoice (customerID,addressID,exchangeFee,networkFee,discount,shipping,tax,createDate) 
+		select customerID,addressID,exchangeFee,networkFee,discount,shipping,tax,getdate() 
+		from payoutInvoice 
+		where id = @clonePublicInvoiceID
+
+		select @externalPublicInvoiceID = SCOPE_IDENTITY()
+
+		insert into payoutInvoiceItem (invoiceID,description,qty,note,amountFiat)
+		select @externalPublicInvoiceID,description,qty,note,amountFiat 
+		from payoutInvoiceItem 
+		where invoiceID = @clonePublicInvoiceID
+	end
+else
+	select  @extfromAmountFiat = isnull(fromAmountFiat,0), 
+			@extfromAmountCoin = isnull(fromAmount,0),
+			@extToAmountFiat = isnull(toAmountFiat,isnull(fromAmountFiat,0)),
+			@extToAmountCoin = isnull(toAmount,isnull(toAmount,0)),
+			@extConfirmStatus = confirmStatus,
+			@type = isnull(type,@type),
+			@parentTransactionID = isnull(parentTransactionID,@parentTransactionID)
+	from [transactions] with (nolock) where id = @id
+
+	if @extConfirmStatus = 2 and @confirmStatus != 2
+	begin
+		rollback transaction;
+		THROW 50000,'UVE:Completed Transaction cannot be changed',1 
+	end
+	if @extConfirmStatus != 3 and @confirmStatus = 3 and @type = 6
+	begin
+		rollback transaction;
+		THROW 50000,'UVE:Vendor Forced Transactions cannot be cancelled',1 
+	end
+	if @confirmStatus > 1 and @fromWallet != @extFromWallet
+	begin
+		rollback transaction;
+		THROW 50000,'UVE:Source Wallet cannot be changed once transaction started processing',1 
+	end
+
+	if @confirmStatus=2 and @txID is not null --find possible incoming transactions that insterted before status updated
+	begin
+		declare @extraID int 
+		select @extraID = id 
+		from transactions with (nolock)
+		where txID = @txID 
+		and type = 1
+
+		if @extraID is not null
 		begin
-			insert into transactionBatch (customerID,createDate,toWallet) select @customerID, getdate(),@toWallet 
-			select @batchID = SCOPE_IDENTITY()
+			declare @dependID int 
+			select @dependID = id from transactions with (nolock) where parentTransactionID = @extraID and type = 11 
+			if @dependID is not null
+			begin
+				update transactions set parentTransactionID = @id where id = @dependID 
+				update transactions set parentTransactionID = null where id = @extraID
+			end
+
+			declare @invoiceIDs table (id int)
+
+			insert into @invoiceIDs 
+			select externalPrivateInvoiceID from transactions with (nolock) where id = @extraID and externalPrivateInvoiceID is not null
+			insert into @invoiceIDs 
+			select internalInvoiceID from transactions with (nolock) where id = @extraID and internalInvoiceID is not null
+			insert into @invoiceIDs 
+			select externalSalesInvoiceID from transactions with (nolock) where id = @extraID and externalSalesInvoiceID is not null
+			insert into @invoiceIDs 
+			select externalPrivateInvoiceID from transactions with (nolock) where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID and externalPrivateInvoiceID is not null
+
+			update transactionDetails set transactionID = @id where transactionid = @extraID
+
+			delete from customerAccountBalance where transactionid in (select id from transactions with (nolock) where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID )
+			delete from transactions where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID 
+
+			delete from customerAccountBalance where transactionID = @extraID 
+			delete from transactions where id = @extraID 
+
+			delete from payoutInvoiceItem where invoiceID in (select id from @invoiceIDs)
+			delete from payoutInvoice where id in (select id from @invoiceIDs)
 		end
 	end
-*/
+end
+--end PRE begin trans
 
+
+begin transaction
+
+if @id <= 0
+begin
 	INSERT INTO [dbo].[transactions]
            ([customerID]
            ,[scheduleID]
@@ -4213,19 +4248,16 @@ begin
 			@toWalletBB, 
 			@txIDBB, 
 			@confirmStatusBB,
-			@batchID,
+			null,--@batchID,
 			GETDATE(),
 			@logIndex,
 			@estimateCoinAmount
 	select @id = SCOPE_IDENTITY()
 
-	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,transactionID,profileID,details,dangerScore,dangerScoreReason)
-	select getdate(), case when @type = 1 then 2 else 1 end, @createBy, @customerID,@id, @destinationProfileID,'',@dangerScore,@dangerScoreReason  
-
 	if @approveRuleId is not null
 		insert into transactionsApproval (customerID,transactionID,ruleID,approveBy1aID,approveBy1bID,approveBy1cID,approveBy2aID,approveBy2bID,approveBy2cID,approveBy3ID,approveBy4ID,approveBy5ID)
 		select @customerID,@id,@approveRuleId, isnull(@approveById, approveBy1a),approveBy1b,approveBy1c,approveBy2a,approveBy2b,approveBy2c,approveBy3,approveBy4,approveBy5  
-		from customerApprovalRule 
+		from customerApprovalRule with (nolock)
 		where id = @approveRuleId 
 	else if @approveById is not null
 		insert into transactionsApproval (customerID,transactionID,approveBy1aID)
@@ -4240,131 +4272,11 @@ begin
 	if @nftIncomeDistributionIdForFee is not null
 		insert into nftIncomeDistributionFees (nftID,incomeID,distributionID,createDate,feeTypeID,feeTransactionID)
 		select i.tokenId,i.id,d.id,GETDATE(),@nftIncomeDistributionFeeTypeID, @id 
-		from nftIncomeDistribution d inner join nftIncome i on i.id = d.nftIncomeId 
+		from nftIncomeDistribution d with (nolock) inner join nftIncome i with (nolock) on i.id = d.nftIncomeId 
 		where d.id = @nftIncomeDistributionIdForFee
-
-	--IF @depositAppId IS NOT NULL
-	--	SELECT @availableBalanceDeposit = b.amountCoin, @availableBalanceFiatDeposit = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @toWallet, 0, @toCoinCode) b
-	--IF @withdrawAppId IS NOT NULL
-	--	SELECT @availableBalanceWithdraw = b.amountCoin, @availableBalanceFiatWithdraw = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @fromWallet, 0, @toCoinCode) b
-
-	--if @depositWalletID is not null
-	--begin
-	--	if @depositTypeID in (1,2)
-	--		insert into customerAccountBalance (accountID,transactionID,balance)
-	--		select @depositWalletID,@id, @availableBalanceFiatDeposit 
-	--end
-	--if @withdrawWalletID is not null
-	--begin
-	--	if @withdrawTypeID in (1,2)
-	--		insert into customerAccountBalance (accountID,transactionID,balance)
-	--		select @withdrawWalletID,@id, @availableBalanceFiatWithdraw 
-	--END
-    
-	--IF @depositAppId IS NOT NULL
-	--	EXEC spSaveCustomerAppBalance @appId = @depositAppId, @balance = @availableBalanceDeposit, @balanceFiat = @availableBalanceFiatDeposit
-
-	--IF @withdrawAppId IS NOT NULL
-	--	EXEC spSaveCustomerAppBalance @appId = @withdrawAppId, @balance = @availableBalanceWithdraw, @balanceFiat = @availableBalanceFiatWithdraw
-    
 end
 else
 begin
-	declare @extfromAmountFiat money, @extToAmountFiat money, @extfromAmountCoin money, @extToAmountCoin money, @extConfirmStatus int, @extFromWallet nvarchar(200)
-	select  @extfromAmountFiat = isnull(fromAmountFiat,0), 
-			@extfromAmountCoin = isnull(fromAmount,0),
-			@extToAmountFiat = isnull(toAmountFiat,isnull(fromAmountFiat,0)),
-			@extToAmountCoin = isnull(toAmount,isnull(toAmount,0)),
-			@extConfirmStatus = confirmStatus,
-			@type = isnull(type,@type),
-			@parentTransactionID = isnull(parentTransactionID,@parentTransactionID)
-	from [transactions] where id = @id
-
-	if @extConfirmStatus = 2 and @confirmStatus != 2
-	begin
-		rollback transaction;
-		THROW 50000,'UVE:Completed Transaction cannot be changed',1 
-	end
-	if @extConfirmStatus != 3 and @confirmStatus = 3 and @type = 6
-	begin
-		rollback transaction;
-		THROW 50000,'UVE:Vendor Forced Transactions cannot be cancelled',1 
-	end
-	if @confirmStatus > 1 and @fromWallet != @extFromWallet
-	begin
-		rollback transaction;
-		THROW 50000,'UVE:Source Wallet cannot be changed once transaction started processing',1 
-	end
-
-	--if @extConfirmStatus <>2 and @confirmStatus =2
-	--begin
-	--	if @depositWalletID is not null
-	--	begin
-	--		if @depositTypeID != 1
-	--			insert into customerAccountBankBalance (accountID,createDate,amountFiat,amountCoin,currency,pending)
-	--			select @depositWalletID, 
-	--					getdate(), 
-	--					amountFiat +  isnull(@toAmountFiat,isnull(@fromAmountFiat,isnull(@extToAmountFiat,0))), 
-	--					amountCoin + isnull(@toAmount,isnull(@fromAmount,isnull(@extToAmountCoin,0))),
-	--					@toCoinCode, 0 			
-	--			from ftAvailableBalanace(@customerID, @toWallet,@id, @toCoinCode) 
-	--	end
-	--	if @withdrawWalletID is not null
-	--	begin
-	--		if @withdrawTypeID != 1
-	--			insert into customerAccountBankBalance (accountID,createDate,amountFiat,amountCoin,currency,pending)
-	--			select @withdrawWalletID, 
-	--					getdate(), 
-	--					amountFiat + isnull( @fromAmountFiat,isnull(@extfromAmountFiat,0)),
-	--					amountCoin + isnull( @fromAmount,isnull(@extfromAmountCoin,0)), 
-	--					@fromCoinCode,0 
-	--			from ftAvailableBalanace(@customerID,@fromWallet,@id, @fromCoinCode)
-	--	end
-	--end
-
-	if @confirmStatus=2 and @txID is not null --find possible incoming transactions that insterted before status updated
-	begin
-		declare @extraID int 
-		select @extraID = id 
-		from transactions
-		where txID = @txID 
-		and type = 1
-
-		if @extraID is not null
-		begin
-			declare @dependID int 
-			select @dependID = id from transactions where parentTransactionID = @extraID and type = 11 
-			if @dependID is not null
-			begin
-				update transactions set parentTransactionID = @id where id = @dependID 
-				update transactions set parentTransactionID = null where id = @extraID
-			end
-
-			declare @invoiceIDs table (id int)
-
-			insert into @invoiceIDs 
-			select externalPrivateInvoiceID from transactions where id = @extraID and externalPrivateInvoiceID is not null
-			insert into @invoiceIDs 
-			select internalInvoiceID from transactions where id = @extraID and internalInvoiceID is not null
-			insert into @invoiceIDs 
-			select externalSalesInvoiceID from transactions where id = @extraID and externalSalesInvoiceID is not null
-			insert into @invoiceIDs 
-			select externalPrivateInvoiceID from transactions where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID and externalPrivateInvoiceID is not null
-
-			update transactionDetails set transactionID = @id where transactionid = @extraID
-
-			delete from customerAccountBalance where transactionid in (select id from transactions where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID )
-			delete from transactions where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID 
-
-			delete from customerAccountBalance where transactionID = @extraID 
-			delete from transactions where id = @extraID 
-
-			delete from payoutInvoiceItem where invoiceID in (select id from @invoiceIDs)
-			delete from payoutInvoice where id in (select id from @invoiceIDs)
-		end
-	end
-	
-
 	UPDATE [dbo].[transactions]
 		SET 
 		[scheduleID] = isnull(@scheduleID,[scheduleID])
@@ -4422,36 +4334,6 @@ begin
 	  ,estimateCoinAmount = case when @estimateCoinAmount = -1 then null else isnull(@estimateCoinAmount,estimateCoinAmount) end
 	WHERE id = @id
 
-	--IF @depositAppId IS NOT NULL
-	--	SELECT @availableBalanceDeposit = b.amountCoin, @availableBalanceFiatDeposit = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @toWallet, 0, @toCoinCode) b
-	--IF @withdrawAppId IS NOT NULL
-	--	SELECT @availableBalanceWithdraw = b.amountCoin, @availableBalanceFiatWithdraw = b.amountFiat FROM dbo.ftAvailableBalanace(@customerID, @fromWallet, 0, @toCoinCode) b
-
-
-	----record running balance
-	--if (@extConfirmStatus != 2 and @confirmStatus = 2) or (@extConfirmStatus !=3 and @confirmStatus = 3)
-	--begin
-	--	if @depositWalletID is not null
-	--	begin
-	--		if @depositTypeID in (1,2) and not exists(select 1 from customerAccountBalance where accountid = @depositWalletID and transactionid = @id)
-	--			insert into customerAccountBalance (accountID,transactionID,balance)
-	--			select @depositWalletID,@id, @availableBalanceFiatDeposit 
-	--	end
-	--	if @withdrawWalletID is not null
-	--	begin
-	--		if @withdrawTypeID in (1,2) and not exists(select 1 from customerAccountBalance where accountid = @withdrawWalletID and transactionid = @id)
-	--			insert into customerAccountBalance (accountID,transactionID,balance)
-	--			select @withdrawWalletID,@id, @availableBalanceFiatWithdraw 
-	--	end
-	--end
-
-	--IF @depositAppId IS NOT NULL AND @extConfirmStatus <> @confirmStatus
-	--	EXEC spSaveCustomerAppBalance @appId = @depositAppId, @balance = @availableBalanceDeposit, @balanceFiat = @availableBalanceFiatDeposit
-
-	--IF @withdrawAppId IS NOT NULL AND @extConfirmStatus <> @confirmStatus
-	--	EXEC spSaveCustomerAppBalance @appId = @withdrawAppId, @balance = @availableBalanceWithdraw, @balanceFiat = @availableBalanceFiatWithdraw
-
-
 	--manual funding of fee account
 	if @extConfirmStatus != 2 and @confirmStatus = 2 and @type = 2 and @parentTransactionID is null
 	begin
@@ -4469,7 +4351,7 @@ begin
 			,txID
 			,fromAmountFiat 
 			,toCoinCode 
-		from [transactions]
+		from [transactions] with (nolock)
 		where id = @id
 	end
 
@@ -4477,13 +4359,6 @@ begin
 	if @extConfirmStatus != 3 and @confirmStatus = 3
 	begin
 		update transactionFees set amount=0, transactionAmount=0  where transactionID = @id and amount < 0
-	end
-
-	--zero out child service fee transaction that might be lost
-	if @extConfirmStatus != 3 and @confirmStatus = 3
-	begin
-		update transactions set fromAmount = 0,toAmount=0, fromAmountFiat=0,toAmountFiat=0,confirmStatus=3, confirmDate=getdate() 
-		where type=10 and parentTransactionID = @id and confirmStatus < 2
 	end
 
 	--commission payout
@@ -4497,14 +4372,14 @@ begin
 			,@themeCommissionTo = t.profitShareCustomerID 
 			,@friendCommission = case when c.referredby is not null then t.profitShareFriendAmount else null end
 			,@friendCommissionTo = c.referredby 
-		from customer c inner join theme t on t.id = c.themeID 
+		from customer c  with (nolock) inner join theme t with (nolock) on t.id = c.themeID 
 		where c.id = @customerID 
 
 		if @friendCommissionTo = @themeCommissionTo 
 			set @friendCommissionTo = null
 
 		if @friendCommissionTo is not null or @themeCommissionTo is not null
-			select @profit = sum(amount - spent) * -1 from transactionFees where transactionID = @id and spent < 0
+			select @profit = sum(amount - spent) * -1 from transactionFees  with (nolock) where transactionID = @id and spent < 0
 			 
 		if @friendCommissionTo is not null and @friendCommission > 0 and @profit > 0
 		begin
@@ -4519,8 +4394,19 @@ begin
 			,@themeCommissionTo,2,@id,@extfromAmountFiat,@customerID,2,round(@profit * @themeCommission / 100,2)
 		end
 	end
+end
 
-	
+commit transaction
+
+
+--POST commint transaction
+if @originalID <=0
+begin
+	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,transactionID,profileID,details,dangerScore,dangerScoreReason)
+	select getdate(), case when @type = 1 then 2 else 1 end, @createBy, @customerID,@id, @destinationProfileID,'',@dangerScore,@dangerScoreReason  
+end
+else
+begin
 	--create invoice for service fee replenishment (gas station)
 	if @extConfirmStatus != 2 and @confirmStatus = 2 and @type=10
 	begin
@@ -4535,13 +4421,13 @@ begin
 		select @externalPrivateInvoiceID = SCOPE_IDENTITY()
 
 		insert into payoutInvoiceItem (invoiceID,description,qty,note,amountFiat)
-		select @externalPrivateInvoiceID,'service fee replenishment',1,'',(select fromAmountFiat from transactions where id = @id) 
+		select @externalPrivateInvoiceID,'service fee replenishment',1,'',(select fromAmountFiat from transactions with (nolock) where id = @id) 
 
 		update transactions set externalPrivateInvoiceID = @externalPrivateInvoiceID where id = @id
 	end
-	
+
 	--adjust fromFiatAmount in case fromAmount was different
-	if @fromAmount > 0 and exists(select 1 from transactions where id = @id and fromAmount != fromAmountFiat and fromcoinCode = 'USDC')
+	if @fromAmount > 0 and exists(select 1 from transactions with (nolock) where id = @id and fromAmount != fromAmountFiat and fromcoinCode = 'USDC')
 	begin
 		update payoutInvoiceItem set
 			amountFiat = @fromAmount 
@@ -4559,22 +4445,22 @@ begin
 	begin
 		update customerTransferRule set 
 			lastCheckDate=DATEADD(day,-1,getdate()) 
-		where appGroupID = (select toGroupID from transactions where id = @id and type=9) 
+		where appGroupID = (select toGroupID from transactions with (nolock) where id = @id and type=9) 
 		and deleteDate is null and typeID != 4
 
 		update customerTransferRule set 
 			lastCheckDate=DATEADD(day,-1,getdate()) 
-		where appGroupID = (select fromGroupID from transactions where id = @id and type in (5,6)) 
+		where appGroupID = (select fromGroupID from transactions with (nolock) where id = @id and type in (5,6)) 
 		and deleteDate is null and typeID = 4
 	end
 
 	--record system spending when replenishing system gas wallet
-	if @extConfirmStatus != 2 and @confirmStatus = 2 and exists(select 1 from transactions where id = @id and notes like 'gas replenish:%')
+	if @extConfirmStatus != 2 and @confirmStatus = 2 and exists(select 1 from transactions with (nolock) where id = @id and notes like 'gas replenish:%')
 	begin
 		declare @fees money
 		select @fees = isnull(
-							(select sum(abs(amount)) from transactionFees where transactionid= @id),
-							(select sum(isnull(gasFiat,0)) from transactionDetails where transactionID = @id)
+							(select sum(abs(amount)) from transactionFees with (nolock) where transactionid= @id),
+							(select sum(isnull(gasFiat,0)) from transactionDetails with (nolock) where transactionID = @id)
 							)
 		insert into gasReplenishSpending (dt,coinCode,network,parentTransactionID,amountFiat)
 		select getdate(), 
@@ -4582,17 +4468,31 @@ begin
 			isnull(network,'eth'),
 			id,
 			(fromamountfiat - toamountfiat + isnull(@fees,0)) / toAmount
-		from transactions where id = @id
+		from transactions with (nolock) where id = @id
 	end
+
+	--zero out child service fee transaction that might be lost
+	--if @extConfirmStatus != 3 and @confirmStatus = 3
+	--begin
+	--	update transactions set fromAmount = 0,toAmount=0, fromAmountFiat=0,toAmountFiat=0,confirmStatus=3, confirmDate=getdate() 
+	--	where type=10 and parentTransactionID = @id and confirmStatus < 2
+	--end
 end
 
-commit transaction
+--END post commint transaction
+
+
+declare @feeTransID int = null
+select @feeTransID = max(id)
+from transactions
+where parentTransactionID = @originalID 
+and type = 10
 
 select t.customerID 
 	  ,t.[id]
       ,t.[scheduleID]
       ,t.[parentTransactionID]
-      ,'destinationProfileID' = isnull(t.destinationProfileID, (select top 1 id from destinationProfile where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))
+      ,'destinationProfileID' = isnull(t.destinationProfileID, (select top 1 id from destinationProfile with (nolock) where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))
       ,t.[fromWallet]
       ,t.[toWallet]
       ,t.[fromCoinCode]
@@ -4645,7 +4545,7 @@ select t.customerID
 	  ,t.sendTxDate
 	  ,t.toGroupID
 	  ,t.fromGroupID 
-	  ,'gasStatus' = case when dGas.id is null or dGas.status = 2 then 2 else 4 end 
+	  ,'gasStatus' = 0-- case when dGas.id is null or dGas.status = 2 then 2 else 4 end 
 	  ,'feeStatus' = isnull(case when (tFee.id > 0 and tFee.confirmStatus is null) or tFee.confirmStatus in (2,3) then 2 else tFee.confirmStatus end,0)
 	  ,t.fromWalletBB
 	  ,t.toWalletBB
@@ -4656,25 +4556,20 @@ select t.customerID
 	  ,t.notVisible
 	  ,c.themeID
 	  ,t.estimateCoinAmount
-from transactions t
-left join (select d.transactionID, 'id' = max(d.id)
-			from transactionDetails d
-			where transactionID > 0
-			and isGas = 1
-			group by d.transactionID) as detailIDs2 on t.id = detailIDs2.transactionID 
-left join transactionDetails dGas on dGas.id = detailIDs2.id 
-left join (select parentTransactionID, id = max(id)
-			from transactions
-			where parentTransactionID > 0
-			and type = 10
-			group by parentTransactionID) as tFeeIDs on tFeeIDs.parentTransactionID = t.id 
-left join transactions tFee on tFee.id = tFeeIDs.id 
-LEFT JOIN dbo.customer c ON c.id = t.customerID
+from transactions t with (nolock) 
+--left join (select d.transactionID, 'id' = max(d.id)
+--			from transactionDetails d
+--			where transactionID > 0
+--			and isGas = 1
+--			group by d.transactionID) as detailIDs2 on t.id = detailIDs2.transactionID 
+--left join transactionDetails dGas on dGas.id = detailIDs2.id 
+left join transactions tFee with (nolock) on tFee.id = @feeTransID
+LEFT JOIN dbo.customer c with (nolock) ON c.id = t.customerID
 where t.id = @id
 
 select d.* 
-from transactionDetails d inner join transactions t on t.id = d.transactionID 
-where t.id = @id
+from transactionDetails d  with (nolock)
+where d.transactionID = @id
 order by d.id 
 go
 
@@ -13218,4 +13113,40 @@ as
 		else
 			select 0 id, 0 'changed'
 	end
+GO
+
+ALTER PROCEDURE [dbo].[spSaveCustomerAppBalance]
+    @appId INT,
+    @balance DECIMAL(36, 18),
+    @balanceFiat MONEY
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS
+    (
+        SELECT 1
+        FROM dbo.customerAppBalance ab WITH (NOLOCK)
+        WHERE ab.appId = @appId
+    )
+    BEGIN
+        UPDATE dbo.customerAppBalance
+        SET balance = @balance,
+            balanceFiat = @balanceFiat,
+            updateDate = GETDATE()
+        WHERE appId = @appId;
+    END;
+    ELSE
+    BEGIN
+        INSERT INTO dbo.customerAppBalance
+        (
+            appId,
+            balance,
+            updateDate,
+            balanceFiat
+        )
+        VALUES
+        (@appId, @balance, GETDATE(), @balanceFiat);
+    END;
+END;
 GO
