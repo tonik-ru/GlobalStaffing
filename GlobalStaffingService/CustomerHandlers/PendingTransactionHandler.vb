@@ -235,7 +235,9 @@ Public Class PendingTransactionHandler
             End If
         Finally
             Try
-                CommonPendingTransactionHandler.RemoveTransaction(T.id)
+                If T.confirmStatus = eTransactionStatus.Cancelled OrElse T.confirmStatus = eTransactionStatus.Complete Then
+                    CommonPendingTransactionHandler.RemoveTransaction(T.id)
+                End If
             Catch
             End Try
             SubTask.Exit()
