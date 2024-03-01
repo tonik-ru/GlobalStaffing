@@ -1,8 +1,9 @@
 <script lang="ts">
+	export let size = 0.22;
 </script>
 
-<div class="cubeLoader">
-	<div class="cubeLoaderCont">
+<div class="cubeLoader" {...$$restProps}>
+	<div class="cubeLoaderCont" style="transform: scale({size});">
 		<div class="h1Container">
 			<div class="cl_cube _h1 _w1 _l1">
 				<div class="cl_face cl_top" />
@@ -186,7 +187,6 @@
 		position: relative;
 		height: 100px;
 		width: 86px;
-		transform: scale(0.3);
 	}
 
 	.cl_cube {
