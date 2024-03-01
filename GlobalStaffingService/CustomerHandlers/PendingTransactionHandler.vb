@@ -4912,7 +4912,7 @@ Public Class PendingTransactionHandler
             Dim amount = Await CoinRates.GetAmountFromFiatAsync(coin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
             If amount = 0 Then Return True
             Dim bal As Decimal
-            If Not String.IsNullOrEmpty(T.fromWalletBB) Then
+            If Not String.IsNullOrEmpty(CheckingWallet.bbAddress) Then
                 Dim bbCoin = Coins.FindCoin(CheckingWallet.bbCoinCode, "BB")
                 bal = CDec(Await GetBalanceAsync(CheckingWallet.App.bbWallet, bbCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, bbCoin.Decimals))
             Else

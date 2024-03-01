@@ -5621,7 +5621,7 @@ as
 		inner join dbo.customer c ON c.id = t.customerID
 		inner join [destinationProfile] p on p.id = t.destinationProfileID
 		inner join customerAddress aPr on aPr.id = p.addressID 
-		left join customerApp app WITH(NOLOCK) on app.id = p.withdrawAppID 
+		left join customerApp app WITH(NOLOCK) on @fromDt is not null and app.id = p.withdrawAppID 
 		left join customerAddress aPu on apu.id = p.publicAddressID 
 		left join @apps w1 on t.fromGroupID = w1.groupID and t.fromCoinCode = w1.bankName  --and t.fromWallet = @walletAddress 
 		left join @apps w2 on t.toGroupID = w2.groupID and (w2.bankName is null or t.toCoinCode = w2.bankName)  --and t.toWallet = @walletAddress 
@@ -13136,4 +13136,86 @@ as
 	select d.*, ids.fiatCode, ids.themeID 
 	from transactionDetails d inner join @ids ids on ids.id = d.transactionID 
 	order by d.id 
+GO
+
+ALTER proc [dbo].[spSaveCustomerAccountBankBalance]
+	@id int,
+	@customerID int,
+	@accountID int,
+	@createDate datetime,
+	@amountFiat money ,
+	@amountCoin decimal(38,18),
+	@currency nvarchar(10) ,
+	@pending bit,
+	
+	@walletAddress nvarchar(50) = null  --find account based on wallet address
+as
+	declare @errMes nvarchar(max)
+
+	if @accountID <=0 and @walletAddress != '' and @walletAddress != 'readonly'
+		select @accountID = (select min(id) 
+								from customerAccount 
+								where appGroupID = (select top 1 groupID  
+												from vCustomerApp 
+												where customerID = @customerID and bankID = @walletAddress and isnull(bankName,'USDC') = @currency and deleteDate is null) and deleteDate is null)
+	if isnull(@accountID,0) <= 0
+	begin
+		
+		set @errMes = N'Account ID could not be resolved'
+		RAISERROR (@errMes, 16, 1)
+		return -1
+	end	 
+	if isnull(@walletAddress,'') = ''
+		select @walletAddress = bankID from vCustomerApp app inner join customerAccount a on app.groupID = a.appGroupID where a.id = @accountID 
+
+	if @walletAddress != '' and @walletAddress != 'readonly' 
+	begin
+		if exists(select 1 from transactions where customerID = @customerID and confirmStatus in (1,4,5) and (fromWallet = @walletAddress or toWallet = @walletAddress))
+		begin
+			select @id id, 0 'changed'
+			return
+		end
+	end 
+
+	if @id<=0
+	begin
+		select @id = id from 
+				(select top 1 id, amountFiat, amountCoin
+					from customerAccountBankBalance 
+					where accountid = @accountID 
+					and amountCoin is not null
+					order by id desc) as data
+			where amountFiat = @amountFiat
+				and amountCoin = @amountCoin 
+		if @id is not null and @id > 0
+			select @id id, 0 'changed'
+		else
+		begin
+			if @amountCoin is null
+			begin
+				set @errMes = N'@amountCoin cannot be null.  AccountID: ' + cast(@accountID as varchar(50))
+				RAISERROR (@errMes, 16, 1)
+				return -1
+			end
+
+			insert customerAccountBankBalance (accountID,createDate,amountFiat,amountCoin,currency,pending)
+			select @accountID,@createDate,@amountFiat,@amountCoin,@currency,@pending
+			select SCOPE_IDENTITY() id, 1 'changed'
+		end
+	end
+	else
+	begin
+		update customerAccountBankBalance
+		set accountID = accountID, 
+			createDate = @createDate,
+			amountFiat = isnull(@amountFiat,amountFiat),
+			amountCoin = isnull(@amountCoin,amountCoin),
+			currency = isnull(@currency,currency),
+			pending = isnull(@pending,pending)
+		where id=@id 
+		if @@ROWCOUNT >0 
+			select @id id, 1 'changed'
+		else
+			select 0 id, 0 'changed'
+	end
 GO

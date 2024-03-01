@@ -116,6 +116,8 @@ Public Class StorageWalletBalanceHandler
                 pList.Add(New SqlParameter("@amountFiat", amount))
                 pList.Add(New SqlParameter("@amountCoin", CDec(B) / CDec(Math.Pow(10, coin.Decimals))))
                 pList.Add(New SqlParameter("@pending", 0))
+                pList.Add(New SqlParameter("@walletAddress", If(w.readoOnly, "readonly", w.Address)))
+
                 Dim DT As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBankBalance", pList.ToArray()).ConfigureAwait(False)
                 If DT.Rows(0).Item("changed") = 1 Then
                     GlobalStaffing.SessionBasket.ResetAvailableFunds(w.CustomerID, w.Address, coin.CoinCode)
@@ -207,6 +209,7 @@ Public Class StorageWalletBalanceHandler
             pList.Add(New SqlParameter("@amountFiat", amount))
             pList.Add(New SqlParameter("@amountCoin", amountCoin))
             pList.Add(New SqlParameter("@pending", 0))
+            pList.Add(New SqlParameter("@walletAddress", If(w.readoOnly, "readonly", w.Address)))
             Dim DT As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBankBalance", pList.ToArray()).ConfigureAwait(False)
             If DT.Rows(0).Item("changed") = 1 Then
                 GlobalStaffing.SessionBasket.ResetAvailableFunds(w.CustomerID, w.Address, coin.CoinCode)
@@ -268,6 +271,7 @@ Public Class StorageWalletBalanceHandler
         Public Property LastCheckError As String
         Public Property Provider As GlobalStaffing.eNetworkProvider
         Public Property BBWallet As String
+        Public Property readoOnly As Boolean
         Public Sub New(walletR As DataRow)
             ID = walletR("ID")
             CustomerID = walletR("customerID")
@@ -278,6 +282,8 @@ Public Class StorageWalletBalanceHandler
             DateTime.TryParse(walletR("balanceLastCheckDt").ToString, LastCheck)
             Provider = DirectCast(GlobalStaffing.Common.ConvertInteger(walletR("providerId")), GlobalStaffing.eNetworkProvider)
             BBWallet = walletR("bbWallet").ToString()
+
+            readoOnly = (walletR("typeID") = 2 AndAlso walletR("privatekeyid").ToString = "")
         End Sub
     End Class
 End Class
