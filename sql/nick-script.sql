@@ -4048,7 +4048,7 @@ else
 			@extConfirmStatus = confirmStatus,
 			@type = isnull(type,@type),
 			@parentTransactionID = isnull(parentTransactionID,@parentTransactionID)
-	from [transactions] with (nolock) where id = @id
+	from [transactions] where id = @id
 
 	if @extConfirmStatus = 2 and @confirmStatus != 2
 	begin
@@ -4070,14 +4070,14 @@ else
 	begin
 		declare @extraID int 
 		select @extraID = id 
-		from transactions with (nolock)
+		from transactions
 		where txID = @txID 
 		and type = 1
 
 		if @extraID is not null
 		begin
 			declare @dependID int 
-			select @dependID = id from transactions with (nolock) where parentTransactionID = @extraID and type = 11 
+			select @dependID = id from transactions where parentTransactionID = @extraID and type = 11 
 			if @dependID is not null
 			begin
 				update transactions set parentTransactionID = @id where id = @dependID 
@@ -4087,13 +4087,13 @@ else
 			declare @invoiceIDs table (id int)
 
 			insert into @invoiceIDs 
-			select externalPrivateInvoiceID from transactions with (nolock) where id = @extraID and externalPrivateInvoiceID is not null
+			select externalPrivateInvoiceID from transactions where id = @extraID and externalPrivateInvoiceID is not null
 			insert into @invoiceIDs 
-			select internalInvoiceID from transactions with (nolock) where id = @extraID and internalInvoiceID is not null
+			select internalInvoiceID from transactions where id = @extraID and internalInvoiceID is not null
 			insert into @invoiceIDs 
-			select externalSalesInvoiceID from transactions with (nolock) where id = @extraID and externalSalesInvoiceID is not null
+			select externalSalesInvoiceID from transactions where id = @extraID and externalSalesInvoiceID is not null
 			insert into @invoiceIDs 
-			select externalPrivateInvoiceID from transactions with (nolock) where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID and externalPrivateInvoiceID is not null
+			select externalPrivateInvoiceID from transactions where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID and externalPrivateInvoiceID is not null
 
 			update transactionDetails set transactionID = @id where transactionid = @extraID
 
@@ -13240,7 +13240,7 @@ as
 
 if exists(select 1 
 			from transactions with (nolock)
-			where fromGroupID = @appGroupID  
+			where (fromGroupID = @appGroupID or toGroupID = @appGroupID) 
 				and (
 						(type in (5,6) and confirmStatus in (4,5,6,7,9))
 						or (type in (9) and confirmStatus in (4,5,6,7,8,9))
@@ -13259,9 +13259,10 @@ where groupID = @appGroupID
 select 'proceed'=1,
 	'amountCoin' = sum(amountCoin),
 	'amountCoinPending' = sum(amountCoinPending),
-	'toAmountCoinPending' = sum(toAmountCoinPending)
+	'toAmountCoinPending' = sum(toAmountCoinPending),
+	'lastTxID' = (SELECT isnull(max(id),0) FROM transactions with (nolock) where fromGroupID=@appGroupID or toGroupID=@appGroupID)
 from customerApp app with (nolock)
-	cross apply dbo.ftAvailableBalanaceV2(app.customerid,app.id,app.bankName,1) b
+	cross apply dbo.ftAvailableBalanaceV2(app.customerid,app.bankID,app.bankName,1) b
 where (app.groupID = @appGroupID 
 		or app.bbWallet = @bbWallet and app.bankName = @coinCode)
 and deleteDate is null

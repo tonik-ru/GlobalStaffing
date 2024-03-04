@@ -95,31 +95,17 @@ Public Class BalanceTrackingHandler
     Private Async Function CheckWalletBalance(A As CustomerApp, W As CustomerAccount, anotherApps As IEnumerable(Of CustomerApp)) As Task
 
         Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@g", A.groupID))
-        Dim DT = Await DB.ExecuteTextDTAsync(CN, "SELECT isnull(max(id),0) FROM transactions with (nolock) where fromGroupID=@g or toGroupID=@g", pList.ToArray, False).ConfigureAwait(False)
-        Dim lastTxID = CInt(DT.Rows(0)(0))
-        pList.Clear()
-        pList.Add(New SqlParameter("@cid", CustomerID))
-        pList.Add(New SqlParameter("@a", A.bankID))
-        pList.Add(New SqlParameter("@c", A.bankName))
-        pList.Add(New SqlParameter("@p", 1))
-        DT = Await DB.ExecuteTextDTAsync(CN, "SELECT * FROM ftAvailableBalanaceV2 (@cid,@a,@c,@p)", pList.ToArray, False).ConfigureAwait(False)
+        pList.Add(New SqlParameter("@appGroupID", A.groupID))
+        Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetAppBalanceForCheck", pList.ToArray, False).ConfigureAwait(False)
+        If DT.Rows(0)("proceed") = 0 Then
+            Return
+        End If
+
+        Dim lastTxID As Integer = GlobalStaffing.Common.ConvertInteger(DT.Rows(0)("lastTxID"))
         Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin"))
         Dim dbPending As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoinPending")) +
                                    GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("toAmountCoinPending"))
-        If anotherApps?.Count > 0 Then
-            For Each App In anotherApps
-                pList.Clear()
-                pList.Add(New SqlParameter("@cid", CustomerID))
-                pList.Add(New SqlParameter("@a", App.bankID))
-                pList.Add(New SqlParameter("@c", App.bankName))
-                pList.Add(New SqlParameter("@p", 1))
-                DT = Await DB.ExecuteTextDTAsync(CN, "SELECT * FROM ftAvailableBalanaceV2 (@cid,@a,@c,@p)", pList.ToArray, False).ConfigureAwait(False)
-                dbAmount += GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin"))
-                dbPending += GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoinPending")) +
-                                   GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("toAmountCoinPending"))
-            Next
-        End If
+
 
         Dim address As String = A.bankID
         Dim coinCode As String = A.bankName
