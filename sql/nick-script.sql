@@ -840,18 +840,18 @@ BEGIN
 
 	if @walletAddress like 'plaid%'
 		select @accountID = a.id, @typeID = typeID, @coinCode = ''
-		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		from vCustomerApp app with(nolock) inner join customerAccount a with(nolock) on a.appGroupID = app.groupID 
 		where app.customerID = @customerID and app.plaidID = replace(@walletAddress,'plaid','')
 				and app.deleteDate is null and a.deleteDate is null
 	else if @walletAddress like 'exchange%'
 		select @accountID = a.id, @typeID = typeID, @coinCode =  case when app.exchangeID in (3,5) then 'USDC' else '' end
-		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		from vCustomerApp app with(nolock) inner join customerAccount a with(nolock) on a.appGroupID = app.groupID 
 		where app.customerID = @customerID and app.id = replace(@walletAddress,'exchange','')
 				and app.deleteDate is null and a.deleteDate is null
 	else
 		if @coinCode = '' --bank/exchange
 			select @accountID = a.id, @typeID = typeID, @coinCode = isnull(app.bankName,'USDC') 
-			from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+			from vCustomerApp app with(nolock) inner join customerAccount a with(nolock) on a.appGroupID = app.groupID 
 			where app.customerID = @customerID and bankID = @walletAddress 
 					and app.deleteDate is null and a.deleteDate is null
 		else
@@ -865,7 +865,7 @@ BEGIN
 							when app.locked is null then 2 --if account not available, resolve type
 							else 1 --if account not available, resolve type
 						  end
-			from vCustomerApp app left join customerAccount a on a.appGroupID = app.groupID 
+			from vCustomerApp app with(nolock) left join customerAccount a with(nolock) on a.appGroupID = app.groupID 
 			where app.customerID = @customerID and bankID = @walletAddress 
 					and (typeID in (4,5) 
 						or isnull(app.bankName,'USDC') = @coinCode
@@ -877,23 +877,23 @@ BEGIN
 		if (@coinCode = 'USDC' or @coinCode = '')
 		begin
 			select @amountCoin =
-			(select isnull((select 'amount' = sum(toAmount) from transactions where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
+			(select isnull((select 'amount' = sum(toAmount) from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
 			-
-			(select isnull((select 'amount' = sum(fromAmount) from transactions where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
+			(select isnull((select 'amount' = sum(fromAmount) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
 		
 			set @amountFiat = FLOOR(@amountCoin * 100) / 100
 		end
 		else
 		begin
 			select @amountCoin =
-			(select isnull((select 'amount' = sum(toAmount) from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode =@coinCode  and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
+			(select isnull((select 'amount' = sum(toAmount) from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress  and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode =@coinCode  and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
 			-
-			(select isnull((select 'amount' = sum(fromAmount) from transactions where customerID = @customerID and fromWallet = @walletAddress  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
+			(select isnull((select 'amount' = sum(fromAmount) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
 
 			select @amountFiat =
-			(select isnull((select 'amount' = sum(toAmountFiat) from transactions where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
+			(select isnull((select 'amount' = sum(toAmountFiat) from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and confirmStatus in (2,3) and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
 			-
-			(select isnull((select 'amount' = sum(fromAmountFiat) from transactions where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
+			(select isnull((select 'amount' = sum(fromAmountFiat) from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode and (fromAmount >=0 or confirmStatus in (2,3)) ),0))
 
 			set @amountFiat = FLOOR(@amountFiat * 100) / 100
 		end
@@ -906,11 +906,11 @@ BEGIN
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0)),
 				@amountCoinPending = sum(isnull(fromAmount,0))	
-			from transactions where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8) and (confirmStatusBB is null or confirmStatusBB <>2) and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode  
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8) and (confirmStatusBB is null or confirmStatusBB <>2) and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode  
 
 			select
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3)  and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3)  and (@uptoID = 0 or id < @upToID) and toCoinCode = @coinCode 
 		end
 	end
 	else if @typeID = 3 --saving interest
@@ -920,11 +920,11 @@ BEGIN
 			 @interestFiatPending = marketPendingAccrual,
 			 @amountFiatTotal = accrued,
 			 @amountEarned = accrued
-		from customerAccountInvestBalance
+		from customerAccountInvestBalance with(nolock)
 		where accountID = @accountID
 
 		select @amountFiatTotal = @amountFiatTotal + sum(case when typeID = 1 then amountFiat else amountFiat * -1 end)
-		from investTransaction 
+		from investTransaction with(nolock) 
 		where accountID = @accountID 
 		and confirmStatus in (2,4)
 
@@ -937,30 +937,30 @@ BEGIN
 	begin
 		if @coinCode = ''
 		begin
-			select top 1 @dt=createDate from customerAccountBankBalance where accountID = @accountID order by id desc
+			select top 1 @dt=createDate from customerAccountBankBalance with(nolock) where accountID = @accountID order by id desc
 
 			select @amountFiat = sum(amountFiat),
 				@amountCoin =sum(amountCoin)
-			from customerAccountBankBalance where accountID = @accountID and createDate=@dt
+			from customerAccountBankBalance with(nolock) where accountID = @accountID and createDate=@dt
 		end
 		else
 			select top 1 @amountFiat = amountFiat,
 				@amountCoin =amountCoin,
 				@dt = createDate  
-			from customerAccountBankBalance where accountID = @accountID and (currency = @coinCode or (currency='USD' and @coinCode='USDC')) order by id desc
+			from customerAccountBankBalance with(nolock) where accountID = @accountID and (currency = @coinCode or (currency='USD' and @coinCode='USDC')) order by id desc
 
 		if @includePending = 1
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0) + isnull(estimateFee,0)) ,
 				@amountCoinPending=sum(isnull(fromAmount,0)) 
-			from transactions where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (2,3)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (2,3)  and (@uptoID = 0 or id < @upToID) and fromCoinCode = @coinCode 
 	end
 	else
 	begin
 		select top 1 @amountFiat = amountFiat,
 			@amountCoin = amountCoin ,
 			@dt = createDate  
-		from customerAccountBankBalance where accountID = @accountID and (currency = @coinCode or (currency='USD' and @coinCode='USDC')) order by id desc
+		from customerAccountBankBalance with(nolock) where accountID = @accountID and (currency = @coinCode or (currency='USD' and @coinCode='USDC')) order by id desc
 	end
 
 	insert into @balance select isnull(@amountCoin,0),  isnull(@amountFiat,0), isnull(@amountCoinPending,0), isnull(@amountFiatPending,0), isnull(@amountFiatTotal,0), isnull(@interestFiatPending,0), @dt, isnull(@amountEarned,0), isnull(@toAmountCoinPending,0)
@@ -969,7 +969,7 @@ BEGIN
 END
 GO
 
-create or ALTER FUNCTION [dbo].[ftAvailableBalanaceV2]
+create or ALTER   FUNCTION [dbo].[ftAvailableBalanaceV2]
 (
 	@customerID int,
 	@walletAddress nvarchar(500),
@@ -993,18 +993,18 @@ BEGIN
 
 	if @walletAddress like 'plaid%'
 		select @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode = ''
-		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		from vCustomerApp app with(nolock) inner join customerAccount a with(nolock) on a.appGroupID = app.groupID 
 		where app.customerID = @customerID and app.plaidID = replace(@walletAddress,'plaid','')
 				and app.deleteDate is null and a.deleteDate is null
 	else if @walletAddress like 'exchange%'
 		select @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode =  case when app.exchangeID in (3,5) then 'USDC' else '' end
-		from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+		from vCustomerApp app with(nolock) inner join customerAccount a with(nolock) on a.appGroupID = app.groupID 
 		where app.customerID = @customerID and app.id = replace(@walletAddress,'exchange','')
 				and app.deleteDate is null and a.deleteDate is null
 	else
 		if @coinCode = '' --bank/exchange
 			select @accountID = a.id, @typeID = typeID, @appID = app.id, @coinCode = isnull(app.bankName,'USDC') 
-			from vCustomerApp app inner join customerAccount a on a.appGroupID = app.groupID 
+			from vCustomerApp app with(nolock) inner join customerAccount a on a.appGroupID = app.groupID 
 			where app.customerID = @customerID and bankID = @walletAddress 
 					and app.deleteDate is null and a.deleteDate is null
 		else
@@ -1018,7 +1018,7 @@ BEGIN
 							when app.locked is null then 2 --if account not available, resolve type
 							else 1 --if account not available, resolve type
 						  end
-			from vCustomerApp app left join customerAccount a on a.appGroupID = app.groupID 
+			from vCustomerApp app with(nolock) left join customerAccount a with(nolock) on a.appGroupID = app.groupID 
 			where app.customerID = @customerID and bankID = @walletAddress 
 					and (typeID in (4,5) 
 						or isnull(app.bankName,'USDC') = @coinCode
@@ -1029,7 +1029,7 @@ BEGIN
 	begin
 		select @amountCoin = balance,
 			@amountFiat = FLOOR(balanceFiat * 100) / 100 
-		from customerAppBalance 
+		from customerAppBalance with(nolock) 
 		where appId = @appID
 
 		set @dt = getdate() 
@@ -1042,11 +1042,11 @@ BEGIN
 				@amountFiatPending = sum(isnull(fromAmountFiat,0)),
 				@amountCoinPending = sum(isnull(fromAmount,0)),
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8) and (confirmStatusBB is null or confirmStatusBB <>2) and fromCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress  and confirmStatus not in (2,3,8) and (confirmStatusBB is null or confirmStatusBB <>2) and fromCoinCode = @coinCode 
 
 			select
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3) and toCoinCode = @coinCode
+			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3) and toCoinCode = @coinCode
 		end
 	end
 	else if @typeID = 3 --saving interest
@@ -1056,11 +1056,11 @@ BEGIN
 			 @interestFiatPending = marketPendingAccrual,
 			 @amountFiatTotal = accrued,
 			 @amountEarned = accrued
-		from customerAccountInvestBalance
+		from customerAccountInvestBalance with(nolock)
 		where accountID = @accountID
 
 		select @amountFiatTotal = @amountFiatTotal + sum(case when typeID = 1 then amountFiat else amountFiat * -1 end)
-		from investTransaction 
+		from investTransaction with(nolock) 
 		where accountID = @accountID 
 		and confirmStatus in (2,4)
 
@@ -1073,34 +1073,34 @@ BEGIN
 	begin
 		if @coinCode = ''
 		begin
-			select top 1 @dt=createDate from customerAccountBankBalance where accountID = @accountID order by id desc
+			select top 1 @dt=createDate from customerAccountBankBalance with(nolock) where accountID = @accountID order by id desc
 
 			select @amountFiat = sum(amountFiat),
 				@amountCoin =sum(amountCoin)
-			from customerAccountBankBalance where accountID = @accountID and createDate=@dt
+			from customerAccountBankBalance with(nolock) where accountID = @accountID and createDate=@dt
 		end
 		else
 			select top 1 @amountFiat = amountFiat,
 				@amountCoin =amountCoin,
 				@dt = createDate  
-			from customerAccountBankBalance where accountID = @accountID and (currency = @coinCode or (currency='USD' and @coinCode='USDC')) order by id desc
+			from customerAccountBankBalance with(nolock) where accountID = @accountID and (currency = @coinCode or (currency='USD' and @coinCode='USDC')) order by id desc
 
 		if @includePending = 1
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0) + isnull(estimateFee,0)) ,
 				@amountCoinPending=sum(isnull(fromAmount,0)) 
-			from transactions where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (2,3)  and fromCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (2,3)  and fromCoinCode = @coinCode 
 	end
 	else
 	begin
 		select top 1 @amountFiat = amountFiat,
 			@amountCoin = amountCoin ,
 			@dt = createDate  
-		from customerAccountBankBalance where accountID = @accountID and (currency = @coinCode or (currency='USD' and @coinCode='USDC')) order by id desc
+		from customerAccountBankBalance with(nolock) where accountID = @accountID and (currency = @coinCode or (currency='USD' and @coinCode='USDC')) order by id desc
 	end
 
 	if @coinCode != 'USDC'
-		select @amountFiat = isnull((select @amountCoin * rate from coinrate where quoteAsset='USDC' and baseAsset = @coinCode),@amountFiat)
+		select @amountFiat = isnull((select @amountCoin * rate from coinrate with(nolock) where quoteAsset='USDC' and baseAsset = @coinCode),@amountFiat)
 
 	insert into @balance select isnull(@amountCoin,0),  isnull(@amountFiat,0), isnull(@amountCoinPending,0), isnull(@amountFiatPending,0), isnull(@amountFiatTotal,0), isnull(@interestFiatPending,0), @dt, isnull(@amountEarned,0), isnull(@toAmountCoinPending,0)
 
@@ -5995,7 +5995,7 @@ BEGIN
 	SET NOCOUNT ON;
 
 	
-	 INSERT INTO dbo.coinHistoryRate
+	 INSERT INTO globalStaffingLookup.dbo.coinRateHistory
 	 (
 	     baseAsset,
 	     quoteAsset,
@@ -6033,6 +6033,7 @@ BEGIN
         VALUES ( src.BaseAsset, src.QuoteAsset, @date, src.Rate ) ;
 	
 END
+
 GO
 
 ALTER proc [dbo].[spGetRandomIntermediateProfile]
@@ -9360,7 +9361,7 @@ ALTER proc [dbo].[spSaveBlockchainStats]
 @dailyProfit numeric(38,4) = null
 as
 
-insert into blockchainStats select @code,getdate(),@blockReward,@blockTime,@difficulty,@dailyProfit 
+insert into globalStaffingLookup.dbo.blockchainStats select @code,getdate(),@blockReward,@blockTime,@difficulty,@dailyProfit 
 GO
 
 ALTER proc [dbo].[spInsertTransactionFeeDetail]
@@ -11135,7 +11136,7 @@ BEGIN
 	
 		select @dailyProfit = avg(dailyProfit),
 			@difficulty = avg(difficulty)
-		from blockchainStats
+		from globalStaffingLookup.dbo.blockchainStats
 		where code = @coinCode
 		and createDate >= @dt 
 		and createDate < dateadd(day,1,@dt)
@@ -11677,28 +11678,28 @@ BEGIN
 
 ;WITH ct AS
 (
-	SELECT bt.appID, MAX(bt.id) id FROM dbo.customerWalletBalanceTracking bt 
+	SELECT bt.appID, MAX(bt.id) id FROM dbo.customerWalletBalanceTracking bt with (nolock) 
 	GROUP BY bt.appID
 ),
 --latest customerWalletBalanceTracking record per customerApp
 wbt AS
 (
-	SELECT t.* FROM dbo.customerWalletBalanceTracking t
+	SELECT t.* FROM dbo.customerWalletBalanceTracking t with (nolock)
 	INNER JOIN ct ON ct.id = t.id
 ),
 --find pendingBalance (outgoing BB) amount that is not reflected in blockchainBalance yet
 pb AS
 (
-	SELECT a.id appId, SUM(td.fromAmount / POWER(CAST(10.0 AS DECIMAL(36,18)), et.decimals)) AS amountPending FROM dbo.vCustomerApp a
+	SELECT a.id appId, SUM(td.fromAmount / POWER(CAST(10.0 AS DECIMAL(36,18)), et.decimals)) AS amountPending FROM dbo.vCustomerApp a with (nolock)
 	INNER JOIN wbt ON wbt.appID = a.id
 	INNER JOIN dbo.etherToken et ON et.coinCode=a.bankName AND et.network=a.network
-	INNER JOIN dbo.transactionDetails td ON td.fromWallet=a.bbWallet AND td.fromCoinCode=et.bbCoinCode AND td.blockNumber > wbt.lastBlockNumber -- AND td.status = 2 --exclude this filter, because its not updated!
-	INNER JOIN dbo.transactions t ON t.id = td.transactionID
+	INNER JOIN dbo.transactionDetails td  with (nolock) ON td.fromWallet=a.bbWallet AND td.fromCoinCode=et.bbCoinCode AND td.blockNumber > wbt.lastBlockNumber -- AND td.status = 2 --exclude this filter, because its not updated!
+	INNER JOIN dbo.transactions t  with (nolock) ON t.id = td.transactionID
 	WHERE t.customerID = a.customerID
 	GROUP BY a.id
 )
 SELECT bankName AS CoinCode, SUM(blockchainBalance) - SUM(d.AmountPending) AS BalanceRest, SUM(d.AmountPending) AS SumPending, poolId, d.network
-FROM (SELECT a.bankName, a.network, wbt.blockchainBalance, ISNULL(pb.amountPending, 0.0) AS AmountPending, CASE WHEN a.providerId = 1 THEN 2 ELSE c.reserveID END AS poolId  FROM dbo.vCustomerApp a 
+FROM (SELECT a.bankName, a.network, wbt.blockchainBalance, ISNULL(pb.amountPending, 0.0) AS AmountPending, CASE WHEN a.providerId = 1 THEN 2 ELSE c.reserveID END AS poolId  FROM dbo.vCustomerApp a with (nolock) 
 INNER JOIN wbt ON wbt.appID = a.id
 INNER JOIN dbo.customer c ON c.id=a.customerID
 LEFT JOIN pb ON pb.appId=a.id
@@ -11726,6 +11727,7 @@ WHERE (bankName = @coinCode OR @coinCode IS NULL)
 GROUP BY bankName, poolId
 */
 END
+
 GO
 
 ALTER proc [dbo].[spSaveTransactionDetail]	
@@ -11761,7 +11763,7 @@ BEGIN
 
 IF isnull(@id,0) <= 0 AND @txID	IS NOT NULL
 BEGIN
-	SELECT @id = d.id FROM dbo.transactionDetails d WHERE d.txID = @txID AND d.network = @network AND d.toWallet = @toWallet AND d.fromWallet = @fromWallet
+	SELECT @id = d.id FROM dbo.transactionDetails d with (nolock) WHERE d.txID = @txID AND d.network = @network AND d.toWallet = @toWallet AND d.fromWallet = @fromWallet
 	IF @id IS NULL AND @updateOnly = 1
 		RETURN
 END
@@ -11836,30 +11838,34 @@ else
 		status = isnull(@status,status)
 		,lastError = @lastError
 		,blockNumber = ISNULL(@blockNumber, blockNumber)
+		,gasused = isnull(@gasUsed,gasused)
+		,gasFiat = isnull(@gasFiat,gasfiat)  
+		,gasLimit = isnull(@gaslimit,gasLimit)
+		,gasprice = isnull(@gasPrice,gasPrice)
 	where id = @id
 
 
 if @status is not null
 begin
-	update transactionDetails set
-		status = 1,
-		gasused = isnull(@gasUsed,gasused),
-		gasFiat = isnull(@gasFiat,gasfiat)  
-	from transactionDetails d inner join (select fromwallet,nonce 
-											from transactionDetails 
-											where id = @id) as data on d.fromWallet = data.fromWallet and d.nonce = data.nonce 
-	where d.status is null
+	--update transactionDetails set
+	--	status = 1,
+	--	gasused = isnull(@gasUsed,gasused),
+	--	gasFiat = isnull(@gasFiat,gasfiat)  
+	--from transactionDetails d inner join (select fromwallet,nonce 
+	--										from transactionDetails  with (nolock)
+	--										where id = @id) as data on d.fromWallet = data.fromWallet and d.nonce = data.nonce 
+	--where d.status is null
 
 	if @status = 2
 	begin
-		update transactionDetails set
-			gasused = isnull(@gasUsed,gasused),
-			gasFiat = isnull(@gasFiat,gasfiat)  
-		where id = @id and (@gasUsed is not null or @gasFiat is not null)
+		--update transactionDetails set
+		--	gasused = isnull(@gasUsed,gasused),
+		--	gasFiat = isnull(@gasFiat,gasfiat)  
+		--where id = @id and (@gasUsed is not null or @gasFiat is not null)
 
 		declare @tID int, @trID int, @tiID int, @iID int, @newTxID nvarchar(500)
 		select @tID = transactionID , @trID = reserveID, @tiID = intermediateID, @iID = investID, @newTxID = txID 
-					from transactionDetails d 
+					from transactionDetails d  with (nolock)
 					where id = @id
 					and isnull(isGas,0)=0
 
@@ -11883,16 +11889,16 @@ begin
 			where id = @tID 
 	end
 end
-else
-	update transactionDetails set
-		gasLimit = isnull(@gaslimit,gasLimit),
-		gasprice = isnull(@gasPrice,gasPrice)
- 	where id = @id
+--else
+--	update transactionDetails set
+--		gasLimit = isnull(@gaslimit,gasLimit),
+--		gasprice = isnull(@gasPrice,gasPrice)
+-- 	where id = @id
 
 
 select d.*, t.customerID, t.transactionSpeeed, c.fiatCode 
-from transactionDetails d
-left join transactions t on d.transactionID = t.id
+from transactionDetails d with (nolock)
+left join transactions t with (nolock) on d.transactionID = t.id
 	left join customer c on t.customerID = c.id
 where d.id = @id
 
@@ -12870,7 +12876,7 @@ as
 	where deleteDate is null and customerid = @customerID 
 GO
 
-create or alter proc spGetTransactionForProcess
+create or ALTER proc [dbo].[spGetTransactionForProcess]
 	@type int = null
 as
 	SET ARITHABORT On
@@ -13029,7 +13035,7 @@ as
 	order by sortOrder desc
 
 	select d.*, ids.fiatCode, ids.themeID 
-	from transactionDetails d inner join @ids ids on ids.id = d.transactionID 
+	from transactionDetails d  WITH(NOLOCK) inner join @ids ids on ids.id = d.transactionID 
 	order by d.id 
 GO
 
@@ -13149,4 +13155,114 @@ BEGIN
         (@appId, @balance, GETDATE(), @balanceFiat);
     END;
 END;
+GO
+
+ALTER proc [dbo].[spFindOutgoingTransaction]
+	@customerID int,
+    @txID nvarchar(300) = null,
+    @from nvarchar(50) = null,
+    @to nvarchar(50) = null,
+    @coinCode nvarchar(20) = null,
+    @amount decimal (38,18) = null,
+    @fromDt datetime = null
+AS
+select 0 as alert 
+	if not exists(select top 1 1 from transactions t with (nolock) inner join destinationProfile p with (nolock) on t.destinationProfileID = p.id where 
+		(@txID is not null and txID = @txID) or 
+			(t.customerID= @customerID and 
+			txID is null and 
+			t.createDate >= @fromDt and 
+			fromWallet = @from and
+			(@amount is null or fromAmount = @amount) and
+			(@coinCode is null or fromCoinCode = @coinCode) and 
+			confirmStatus in (1,4,5,6)) or
+				(t.customerID= @customerID and -- approve tx for bitpay
+				p.profileType = 4 and 
+				t.createDate >= @fromDt and 
+				fromWallet = @from and
+				confirmStatus in (6,7,8)))
+	  and (@txID is null or not exists(select top 1 1 from intermediateTransaction with (nolock) where txID = @txID))
+	  and (@txID is null or not exists(select top 1 1 from transactionDetails with (nolock) where txID = @txID))
+	begin
+		select 1 as alert
+	end
+	else
+		select 0 as alert
+GO
+
+ALTER proc [dbo].[spGetSubTransactions]
+	@id int
+AS
+	select * from reserveTransactions with (nolock) where parentTransactionID =@id
+	select * from intermediateTransaction with (nolock) where parentTransactionID =@id
+	select * from intermediateProfile with (nolock) where id in (select intermediateProfileID from intermediateTransaction where parentTransactionID =@id)
+	select * from investTransaction with (nolock) where parentTransactionID =@id
+	select * from bbCoinBook with (nolock) where parentTransactionID =@id
+	select d.*, c.fiatCode from transactionDetails d with (nolock) inner join transactions t with (nolock) on d.transactionID = t.id inner join customer c on t.customerID = c.id where transactionID =@id
+GO
+
+ALTER proc [dbo].[spGetTransactionDetails]
+	@transactionID int=null,
+	@status int=-1,
+	@txID nvarchar(300)=null,
+	@groupID nvarchar(50)=null
+as
+	select d.*, isnull(t.customerID,c2.id) 'customerID', t.transactionSpeeed , 'fiatCode' = isnull(c.fiatCode,c2.fiatCode)
+	from transactionDetails d with (nolock)
+	left join transactions t with (nolock) on d.transactionID = t.id
+	left join customer c on t.customerID = c.id
+	left join customer c2 on d.transactionID is null and d.groupID like 'tw-%' and c2.tempWallet = d.fromWallet 
+	where (
+			(@transactionID is null and dateadd(dd,3,dt)>getdate())
+				or @transactionID = transactionID
+			)
+		and (
+			(@status is null and status is null) 
+			or @status = status 
+			or (@status=-1 and (t.id is null 
+								or (t.confirmStatus != 2 and (t.confirmStatus != 3 or d.isGas = 1))
+							   )
+			)
+		)
+		and (
+			@txID is null
+			or (transactionID is not null and transactionID = (select top 1 transactionID from transactionDetails with (nolock) where txid=@txID))
+			or (groupID is not null and groupID = (select top 1 groupID from transactionDetails with (nolock) where txID=@txID))
+		)
+		and (
+			@groupID is null or groupID =@groupID 
+		)
+GO
+
+create or alter proc spGetAppBalanceForCheck
+	@appGroupID int
+as
+
+if exists(select 1 
+			from transactions with (nolock)
+			where fromGroupID = @appGroupID  
+				and (
+						(type in (5,6) and confirmStatus in (4,5,6,7,9))
+						or (type in (9) and confirmStatus in (4,5,6,7,8,9))
+					)
+		)
+begin
+	select 'proceed'=0
+	return 0
+end
+
+declare @bbWallet nvarchar(200), @coinCode nvarchar(10)
+select @bbWallet = bbWallet, @coinCode = bankName 
+from customerApp 
+where groupID = @appGroupID 
+
+select 'proceed'=1,
+	'amountCoin' = sum(amountCoin),
+	'amountCoinPending' = sum(amountCoinPending),
+	'toAmountCoinPending' = sum(toAmountCoinPending)
+from customerApp app with (nolock)
+	cross apply dbo.ftAvailableBalanaceV2(app.customerid,app.id,app.bankName,1) b
+where (app.groupID = @appGroupID 
+		or app.bbWallet = @bbWallet and app.bankName = @coinCode)
+and deleteDate is null
 GO
