@@ -36,35 +36,40 @@ Public Class DB
         If IgnoreHackCheck = False Then
             HackSafe(params)
         End If
-
+        Dim retryCount As Integer = 0
         Dim err As Exception = Nothing
-        Try
-            Using CN = New SqlConnection(CNTemplate.ConnectionString)
-                Dim CM As New SqlCommand(text, CN)
-                CM.CommandType = CommandType.StoredProcedure
-                If params IsNot Nothing Then CM.Parameters.AddRange(params)
+        Do
+            Try
+                Using CN = New SqlConnection(CNTemplate.ConnectionString)
+                    Dim CM As New SqlCommand(text, CN)
+                    CM.CommandType = CommandType.StoredProcedure
+                    If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
-                Dim DA As New SqlDataAdapter(CM)
-                Dim DT As New DataTable
-                DA.Fill(DT)
+                    Dim DA As New SqlDataAdapter(CM)
+                    Dim DT As New DataTable
+                    DA.Fill(DT)
 
-                Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
-                logCM.CommandType = CommandType.StoredProcedure
-                logCM.Parameters.Add(New SqlParameter("@sql", text))
-                If params IsNot Nothing AndAlso params.Length > 0 Then
-                    logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
-                End If
-                If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
-                If CN.State = ConnectionState.Closed Then CN.Open()
-                logCM.ExecuteNonQuery()
+                    Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
+                    logCM.CommandType = CommandType.StoredProcedure
+                    logCM.Parameters.Add(New SqlParameter("@sql", text))
+                    If params IsNot Nothing AndAlso params.Length > 0 Then
+                        logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+                    End If
+                    If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                    If CN.State = ConnectionState.Closed Then CN.Open()
+                    logCM.ExecuteNonQuery()
 
-                CN.Close()
+                    CN.Close()
 
-                Return DT
-            End Using
-        Catch ex As Exception
-            err = ex
-        End Try
+                    Return DT
+                End Using
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+                retryCount += 1
+                err = ex
+            Catch ex As Exception
+                err = ex
+            End Try
+        Loop While retryCount > 0 AndAlso retryCount < 3
 
         If err.ToString.Contains(" outdated") Then
             Throw New Exception(err.Message)
@@ -93,40 +98,44 @@ Public Class DB
 
     Public Shared Async Function ExecuteDTAsync(CNTemplate As SqlConnection, text As String, params As SqlParameter(), Optional CommandTimeout As Integer = 30, Optional placeTag As String = Nothing) As Task(Of DataTable)
         Dim err As Exception = Nothing
+        Dim retryCount As Integer = 0
+        Do
+            Try
+                Using CN = New SqlConnection(CNTemplate.ConnectionString)
+                    Dim CM As New SqlCommand(text, CN)
+                    CM.CommandType = CommandType.StoredProcedure
+                    CM.CommandTimeout = CommandTimeout
+                    If params IsNot Nothing Then CM.Parameters.AddRange(params)
+
+                    Dim DA As New SqlDataAdapter(CM)
+                    Dim DT As New DataTable
+                    Await Task.Run(Sub()
+                                       DA.Fill(DT)
+
+                                       Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
+                                       logCM.CommandType = CommandType.StoredProcedure
+                                       logCM.Parameters.Add(New SqlParameter("@sql", text))
+                                       If params IsNot Nothing AndAlso params.Length > 0 Then
+                                           logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+                                       End If
+                                       If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                                       If CN.State = ConnectionState.Closed Then CN.Open()
+                                       logCM.ExecuteNonQuery()
 
 
-        Try
-            Using CN = New SqlConnection(CNTemplate.ConnectionString)
-                Dim CM As New SqlCommand(text, CN)
-                CM.CommandType = CommandType.StoredProcedure
-                CM.CommandTimeout = CommandTimeout
-                If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
-                Dim DA As New SqlDataAdapter(CM)
-                Dim DT As New DataTable
-                Await Task.Run(Sub()
-                                   DA.Fill(DT)
+                                   End Sub).ConfigureAwait(False)
+                    CN.Close()
 
-                                   Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
-                                   logCM.CommandType = CommandType.StoredProcedure
-                                   logCM.Parameters.Add(New SqlParameter("@sql", text))
-                                   If params IsNot Nothing AndAlso params.Length > 0 Then
-                                       logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
-                                   End If
-                                   If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
-                                   If CN.State = ConnectionState.Closed Then CN.Open()
-                                   logCM.ExecuteNonQuery()
-
-
-
-                               End Sub).ConfigureAwait(False)
-                CN.Close()
-
-                Return DT
-            End Using
-        Catch ex As Exception
-            err = ex
-        End Try
+                    Return DT
+                End Using
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+                retryCount += 1
+                err = ex
+            Catch ex As Exception
+                err = ex
+            End Try
+        Loop While retryCount > 0 AndAlso retryCount < 3
 
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
@@ -140,34 +149,39 @@ Public Class DB
         HackSafe(params)
 
         Dim err As Exception = Nothing
-        Try
-            Using CN = New SqlConnection(CNTemplate.ConnectionString)
-                Dim CM As New SqlCommand(text, CN)
-                CM.CommandType = CommandType.StoredProcedure
-                If params IsNot Nothing Then CM.Parameters.AddRange(params)
+        Dim retryCount As Integer = 0
+        Do
+            Try
+                Using CN = New SqlConnection(CNTemplate.ConnectionString)
+                    Dim CM As New SqlCommand(text, CN)
+                    CM.CommandType = CommandType.StoredProcedure
+                    If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
-                Dim DA As New SqlDataAdapter(CM)
-                Dim DS As New DataSet
-                DA.Fill(DS)
+                    Dim DA As New SqlDataAdapter(CM)
+                    Dim DS As New DataSet
+                    DA.Fill(DS)
 
-                Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
-                logCM.CommandType = CommandType.StoredProcedure
-                logCM.Parameters.Add(New SqlParameter("@sql", text))
-                If params IsNot Nothing AndAlso params.Length > 0 Then
-                    logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
-                End If
-                If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
-                If CN.State = ConnectionState.Closed Then CN.Open()
-                logCM.ExecuteNonQuery()
+                    Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
+                    logCM.CommandType = CommandType.StoredProcedure
+                    logCM.Parameters.Add(New SqlParameter("@sql", text))
+                    If params IsNot Nothing AndAlso params.Length > 0 Then
+                        logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+                    End If
+                    If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                    If CN.State = ConnectionState.Closed Then CN.Open()
+                    logCM.ExecuteNonQuery()
 
-                CN.Close()
+                    CN.Close()
 
-                Return DS
-            End Using
-
-        Catch ex As Exception
-            err = ex
+                    Return DS
+                End Using
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+                retryCount += 1
+                err = ex
+            Catch ex As Exception
+                err = ex
         End Try
+        Loop While retryCount > 0 AndAlso retryCount < 3
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
             pText = String.Join(",", params.Select(Function(x) ParamText(x)))
@@ -177,38 +191,44 @@ Public Class DB
 
     Public Shared Async Function ExecuteDSAsync(CNTemplate As SqlConnection, text As String, params As SqlParameter(), Optional placeTag As String = Nothing) As Task(Of DataSet)
         Dim err As Exception = Nothing
-        Try
-            Using CN = New SqlConnection(CNTemplate.ConnectionString)
-                Dim CM As New SqlCommand(text, CN)
-                CM.CommandType = CommandType.StoredProcedure
-                If params IsNot Nothing Then CM.Parameters.AddRange(params)
+        Dim retryCount As Integer = 0
+        Do
+            Try
+                Using CN = New SqlConnection(CNTemplate.ConnectionString)
+                    Dim CM As New SqlCommand(text, CN)
+                    CM.CommandType = CommandType.StoredProcedure
+                    If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
-                Dim DA As New SqlDataAdapter(CM)
-                Dim DS As New DataSet
+                    Dim DA As New SqlDataAdapter(CM)
+                    Dim DS As New DataSet
 
-                Await Task.Run(Sub()
-                                   DA.Fill(DS)
+                    Await Task.Run(Sub()
+                                       DA.Fill(DS)
 
-                                   Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
-                                   logCM.CommandType = CommandType.StoredProcedure
-                                   logCM.Parameters.Add(New SqlParameter("@sql", text))
-                                   If params IsNot Nothing AndAlso params.Length > 0 Then
-                                       logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
-                                   End If
-                                   If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
-                                   If CN.State = ConnectionState.Closed Then CN.Open()
-                                   logCM.ExecuteNonQuery()
+                                       Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
+                                       logCM.CommandType = CommandType.StoredProcedure
+                                       logCM.Parameters.Add(New SqlParameter("@sql", text))
+                                       If params IsNot Nothing AndAlso params.Length > 0 Then
+                                           logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+                                       End If
+                                       If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                                       If CN.State = ConnectionState.Closed Then CN.Open()
+                                       logCM.ExecuteNonQuery()
 
-                               End Sub).ConfigureAwait(False)
+                                   End Sub).ConfigureAwait(False)
 
-                CN.Close()
+                    CN.Close()
 
-                Return DS
-            End Using
+                    Return DS
+                End Using
 
-        Catch ex As Exception
-            err = ex
-        End Try
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+                retryCount += 1
+                err = ex
+            Catch ex As Exception
+                err = ex
+            End Try
+        Loop While retryCount > 0 AndAlso retryCount < 3
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
             pText = String.Join(",", params.Select(Function(x) ParamText(x)))
@@ -230,35 +250,41 @@ Public Class DB
 
     Public Shared Async Function ExecuteTextDTAsync(CNTemplate As SqlConnection, text As String, params As SqlParameter(), Optional writeLog As Boolean = True, Optional placeTag As String = Nothing) As Task(Of DataTable)
         Dim err As Exception = Nothing
-        Try
-            Using CN = New SqlConnection(CNTemplate.ConnectionString)
-                Dim CM As New SqlCommand(text, CN)
-                CM.CommandType = CommandType.Text
-                If params IsNot Nothing Then CM.Parameters.AddRange(params)
+        Dim retryCount As Integer = 0
+        Do
+            Try
+                Using CN = New SqlConnection(CNTemplate.ConnectionString)
+                    Dim CM As New SqlCommand(text, CN)
+                    CM.CommandType = CommandType.Text
+                    If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
-                Dim DA As New SqlDataAdapter(CM)
-                Dim DT As New DataTable
-                Await Task.Run(Sub()
-                                   DA.Fill(DT)
-                                   If writeLog Then
-                                       Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
-                                       logCM.CommandType = CommandType.StoredProcedure
-                                       logCM.Parameters.Add(New SqlParameter("@sql", text))
-                                       If params IsNot Nothing AndAlso params.Length > 0 Then
-                                           logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+                    Dim DA As New SqlDataAdapter(CM)
+                    Dim DT As New DataTable
+                    Await Task.Run(Sub()
+                                       DA.Fill(DT)
+                                       If writeLog Then
+                                           Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
+                                           logCM.CommandType = CommandType.StoredProcedure
+                                           logCM.Parameters.Add(New SqlParameter("@sql", text))
+                                           If params IsNot Nothing AndAlso params.Length > 0 Then
+                                               logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+                                           End If
+                                           If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                                           If CN.State = ConnectionState.Closed Then CN.Open()
+                                           logCM.ExecuteNonQuery()
                                        End If
-                                       If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
-                                       If CN.State = ConnectionState.Closed Then CN.Open()
-                                       logCM.ExecuteNonQuery()
-                                   End If
-                               End Sub).ConfigureAwait(False)
-                CN.Close()
+                                   End Sub).ConfigureAwait(False)
+                    CN.Close()
 
-                Return DT
-            End Using
-        Catch ex As Exception
-            err = ex
+                    Return DT
+                End Using
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+                retryCount += 1
+                err = ex
+            Catch ex As Exception
+                err = ex
         End Try
+        Loop While retryCount > 0 AndAlso retryCount < 3
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
             pText = String.Join(",", params.Select(Function(x) ParamText(x)))
@@ -268,36 +294,42 @@ Public Class DB
 
     Public Shared Async Function ExecuteAsync(CNTemplate As SqlConnection, text As String, params As SqlParameter(), Optional placeTag As String = Nothing) As Task(Of Integer)
         Dim err As Exception = Nothing
-        Try
-            Using CN = New SqlConnection(CNTemplate.ConnectionString)
-                If CN.State <> ConnectionState.Open Then
-                    Await CN.OpenAsync().ConfigureAwait(False)
-                End If
-                Try
-                    Dim CM As New SqlCommand(text, CN)
-                    CM.CommandType = CommandType.StoredProcedure
-                    If params IsNot Nothing Then CM.Parameters.AddRange(params)
-                    Dim ret = Await CM.ExecuteNonQueryAsync().ConfigureAwait(False)
-
-                    Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
-                    logCM.CommandType = CommandType.StoredProcedure
-                    logCM.Parameters.Add(New SqlParameter("@sql", text))
-                    If params IsNot Nothing AndAlso params.Length > 0 Then
-                        logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+        Dim retryCount As Integer = 0
+        Do
+            Try
+                Using CN = New SqlConnection(CNTemplate.ConnectionString)
+                    If CN.State <> ConnectionState.Open Then
+                        Await CN.OpenAsync().ConfigureAwait(False)
                     End If
-                    If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
-                    If CN.State = ConnectionState.Closed Then CN.Open()
-                    logCM.ExecuteNonQuery()
+                    Try
+                        Dim CM As New SqlCommand(text, CN)
+                        CM.CommandType = CommandType.StoredProcedure
+                        If params IsNot Nothing Then CM.Parameters.AddRange(params)
+                        Dim ret = Await CM.ExecuteNonQueryAsync().ConfigureAwait(False)
 
-                    Return ret
-                Finally
-                    CN.Close()
-                End Try
-            End Using
+                        Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
+                        logCM.CommandType = CommandType.StoredProcedure
+                        logCM.Parameters.Add(New SqlParameter("@sql", text))
+                        If params IsNot Nothing AndAlso params.Length > 0 Then
+                            logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+                        End If
+                        If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                        If CN.State = ConnectionState.Closed Then CN.Open()
+                        logCM.ExecuteNonQuery()
 
-        Catch ex As Exception
-            err = ex
-        End Try
+                        Return ret
+                    Finally
+                        CN.Close()
+                    End Try
+                End Using
+
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+                retryCount += 1
+                err = ex
+            Catch ex As Exception
+                err = ex
+            End Try
+        Loop While retryCount > 0 AndAlso retryCount < 3
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
             pText = String.Join(",", params.Select(Function(x) ParamText(x)))
@@ -418,69 +450,84 @@ Public Class DB
     End Sub
 
     Private Shared Async Function ExecuteWithLogAsync(Of T)(CNTemplate As SqlConnection, text As String, params As SqlParameter(), action As Func(Of SqlCommand, Task(Of T)), writeLog As Boolean, Optional placeTag As String = Nothing) As Task(Of T)
-        Try
-            Using CN = New SqlConnection(CNTemplate.ConnectionString)
-                Await EnsureConnectionIsOpenAsync(CN).ConfigureAwait(False)
+        Dim retryCount As Integer = 0
+        Dim err As Exception
+        Do
+            Try
+                Using CN = New SqlConnection(CNTemplate.ConnectionString)
+                    Await EnsureConnectionIsOpenAsync(CN).ConfigureAwait(False)
 
-                Dim cmd = BuildCommand1(CN, text, params)
+                    Dim cmd = BuildCommand1(CN, text, params)
 
-                If writeLog Then
-                    Using logCM = BuildCommand1(CN, "spSaveAuditSQL", {New SqlParameter("@sql", cmd.CommandText)})
-                        If cmd.Parameters.Count > 0 Then logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", cmd.Parameters.OfType(Of SqlParameter).Select(Function(x) ParamText(x)))))
-                        If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
-                        Await logCM.ExecuteNonQueryAsync().ConfigureAwait(False)
-                    End Using
+                    If writeLog Then
+                        Using logCM = BuildCommand1(CN, "spSaveAuditSQL", {New SqlParameter("@sql", cmd.CommandText)})
+                            If cmd.Parameters.Count > 0 Then logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", cmd.Parameters.OfType(Of SqlParameter).Select(Function(x) ParamText(x)))))
+                            If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                            Await logCM.ExecuteNonQueryAsync().ConfigureAwait(False)
+                        End Using
+                    End If
+
+                    Return Await action(cmd).ConfigureAwait(False)
+                End Using
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+                retryCount += 1
+                err = ex
+            Catch ex As SqlException
+                If ex.Number >= 55000 And ex.Number < 60000 Then
+                    Throw New ApplicationException(ex.Message, ex)
+                Else
+                    Dim pText As String = ""
+                    If params IsNot Nothing AndAlso params.Length > 0 Then
+                        pText = String.Join(",", params.Select(Function(x) ParamText(x)))
+                    End If
+                    Throw New Exception("SqlError: " + text + " " + pText, ex)
                 End If
-
-                Return Await action(cmd).ConfigureAwait(False)
-            End Using
-
-        Catch ex As SqlException
-            If ex.Number >= 55000 And ex.Number < 60000 Then
-                Throw New ApplicationException(ex.Message, ex)
-            Else
+            Catch ex As Exception
                 Dim pText As String = ""
                 If params IsNot Nothing AndAlso params.Length > 0 Then
                     pText = String.Join(",", params.Select(Function(x) ParamText(x)))
                 End If
                 Throw New Exception("SqlError: " + text + " " + pText, ex)
-            End If
-        Catch ex As Exception
-            Dim pText As String = ""
-            If params IsNot Nothing AndAlso params.Length > 0 Then
-                pText = String.Join(",", params.Select(Function(x) ParamText(x)))
-            End If
-            Throw New Exception("SqlError: " + text + " " + pText, ex)
-        End Try
+            End Try
+        Loop While retryCount > 0 AndAlso retryCount < 3
+        Throw err
     End Function
 
     Private Shared Function ExecuteWithLog(Of T)(CNTemplate As SqlConnection, text As String, params As SqlParameter(), action As Func(Of SqlCommand, T), writeLog As Boolean, Optional placeTag As String = Nothing) As T
-        Try
-            Using CN = New SqlConnection(CNTemplate.ConnectionString)
-                EnsureConnectionIsOpen(CN)
-                Dim cmd = BuildCommand1(CN, text, params)
-                If writeLog Then SaveAuditLog(CN, cmd, placeTag)
+        Dim retryCount As Integer = 0
+        Dim err As Exception
+        Do
+            Try
+                Using CN = New SqlConnection(CNTemplate.ConnectionString)
+                    EnsureConnectionIsOpen(CN)
+                    Dim cmd = BuildCommand1(CN, text, params)
+                    If writeLog Then SaveAuditLog(CN, cmd, placeTag)
 
-                Return action(cmd)
-            End Using
+                    Return action(cmd)
+                End Using
 
-        Catch ex As SqlException
-            If ex.Number >= 55000 And ex.Number < 60000 Then
-                Throw New ApplicationException(ex.Message, ex)
-            Else
+            Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
+                retryCount += 1
+                err = ex
+            Catch ex As SqlException
+                If ex.Number >= 55000 And ex.Number < 60000 Then
+                    Throw New ApplicationException(ex.Message, ex)
+                Else
+                    Dim pText As String = ""
+                    If params IsNot Nothing AndAlso params.Length > 0 Then
+                        pText = String.Join(",", params.Select(Function(x) ParamText(x)))
+                    End If
+                    Throw New Exception("SqlError: " + text + " " + pText, ex)
+                End If
+            Catch ex As Exception
                 Dim pText As String = ""
                 If params IsNot Nothing AndAlso params.Length > 0 Then
                     pText = String.Join(",", params.Select(Function(x) ParamText(x)))
                 End If
                 Throw New Exception("SqlError: " + text + " " + pText, ex)
-            End If
-        Catch ex As Exception
-            Dim pText As String = ""
-            If params IsNot Nothing AndAlso params.Length > 0 Then
-                pText = String.Join(",", params.Select(Function(x) ParamText(x)))
-            End If
-            Throw New Exception("SqlError: " + text + " " + pText, ex)
-        End Try
+            End Try
+        Loop While retryCount > 0 AndAlso retryCount < 3
+        Throw err
     End Function
 
 

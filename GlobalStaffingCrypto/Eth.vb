@@ -115,11 +115,14 @@ Public Class EthBase
             Debug.Print(incomingAddress & " " & coin.CoinCode)
             Dim block = New BlockParameter()
             If blockNumber > 0 Then block.SetValue(blockNumber)
+            Dim st = ExecutionTimeLogger.Start()
             If String.IsNullOrEmpty(coin.ContractAddress) Then
                 result = (Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.GetBalance.SendRequestAsync(incomingAddress, block), 3).ConfigureAwait(False)).Value
+                Await ExecutionTimeLogger.Stop("Eth.GetBalance", st).ConfigureAwait(False)
             Else
                 Dim service As New StandardTokenService(web3, coin.ContractAddress)
                 result = Await Executor.ExecuteWithRetryAsync(Function() service.BalanceOfQueryAsync(incomingAddress, block), 3).ConfigureAwait(False)
+                Await ExecutionTimeLogger.Stop("Eth.BalanceOfQueryAsync", st).ConfigureAwait(False)
             End If
         Finally
             NodeAccessLimit.Release(1)
@@ -131,7 +134,9 @@ Public Class EthBase
         'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            Dim st = ExecutionTimeLogger.Start()
             Dim T = Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID), 3).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetTransactionByHash", st).ConfigureAwait(False)
             Return T
         Finally
             NodeAccessLimit.Release(1)
@@ -140,11 +145,16 @@ Public Class EthBase
 
     Public Async Function GetTransactionWithLogs(txID As String) As Task(Of TransactionFB)
         Dim ret As TransactionFB = Nothing
+        Dim st = ExecutionTimeLogger.Start()
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            Dim st1 = ExecutionTimeLogger.Start()
             Dim T = Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID), 3).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetTransactionByHash", st1).ConfigureAwait(False)
             If T Is Nothing Then Return Nothing
+            st1 = ExecutionTimeLogger.Start()
             Dim R = Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID), 3).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetTransactionReceipt", st1).ConfigureAwait(False)
             ret = New TransactionFB
             ret.blockHeight = T.BlockNumber.ToUlong
             ret.blockTime = Await GetBlockDateAsync(web3, T.BlockNumber).ConfigureAwait(False)
@@ -169,6 +179,7 @@ Public Class EthBase
         Finally
             NodeAccessLimit.Release(1)
         End Try
+        Await ExecutionTimeLogger.Stop("Eth.GetTransactionWithLogs", st).ConfigureAwait(False)
         Return ret
     End Function
 
@@ -180,11 +191,12 @@ Public Class EthBase
         Dim T As TransactionReceipt
 
         Await Log("GetTransactionStatusAsync").ConfigureAwait(False)
-
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            Dim st = ExecutionTimeLogger.Start()
             web3.Eth.Transactions.SetDefaultBlock(BlockParameter.CreatePending())
             T = Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(TE.TxID), 3).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetTransactionReceipt", st).ConfigureAwait(False)
         Finally
             NodeAccessLimit.Release(1)
         End Try
@@ -209,7 +221,9 @@ Public Class EthBase
         'Await Task.Delay(5000).ConfigureAwait(False)
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            Dim st = ExecutionTimeLogger.Start()
             LastBlockID = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
+            Await ExecutionTimeLogger.Stop("Eth.GetBlockNumber", st).ConfigureAwait(False)
         Finally
             NodeAccessLimit.Release(1)
         End Try
@@ -217,37 +231,11 @@ Public Class EthBase
         Return 4 ' Processing
     End Function
 
-    'Friend Async Function GetEstimateTransactionFeeAsync(toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of BigInteger)
-    '    If coin.CoinCode.ToLower = "btc" Then Return 0
-    '    Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
-    '    Dim gasPrice As BigInteger
-
-    '    Await Log("GetEstimateTransactionFeeAsync").ConfigureAwait(False)
-
-    '    Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-    '    Try
-    '        gasPrice = (Await web3.Eth.GasPrice.SendRequestAsync().ConfigureAwait(False)).Value
-    '    Finally
-    '        NodeAccessLimit.Release(1)
-    '    End Try
-    '    Dim estimate As BigInteger
-    '    Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-    '    Try
-    '        If coin.CoinCode.ToLower = "eth" Then
-    '            estimate = Await web3.Eth.GetEtherTransferService.EstimateGasAsync(toAddress, amount).ConfigureAwait(False)
-    '        Else
-    '            estimate = (Await web3.Eth.GetEtherTransferService.EstimateGasAsync(toAddress, amount).ConfigureAwait(False)) * 10
-    '        End If
-    '        Return gasPrice * estimate
-    '    Finally
-    '        NodeAccessLimit.Release(1)
-    '    End Try
-    'End Function
-
     Public Overridable Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
         Await Log("SendAsync").ConfigureAwait(False)
+        Dim st = ExecutionTimeLogger.Start()
         Dim selectedGasPrice As BigInteger = 1
         If coin.isBBNetwork = False Then
             Dim gasPrices = Await GetGasPrices().ConfigureAwait(False)
@@ -329,6 +317,7 @@ Public Class EthBase
                     res.Amount = amount
                     res.To = toAddress
                 End If
+                Await ExecutionTimeLogger.Stop("Eth.PrepareSendAsync", st).ConfigureAwait(False)
                 Return res
             End If
         Catch ex As LostTransactionException
@@ -350,7 +339,6 @@ Public Class EthBase
             Return Await PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, tryCount - 1, Nonce, gasLimit)
         End If
 
-
         If throwEx IsNot Nothing Then Throw throwEx
         Return Nothing
     End Function
@@ -364,7 +352,9 @@ Public Class EthBase
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             Try
+                Dim st = ExecutionTimeLogger.Start()
                 Dim txID = Await web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(TE.RawTx).ConfigureAwait(False)
+                Await ExecutionTimeLogger.Stop("Eth.SendRawTransaction", st).ConfigureAwait(False)
                 TE.TxID = txID
                 Return TE
             Catch ex As Exception
@@ -392,7 +382,9 @@ Public Class EthBase
         Dim txHash As String = ""
         Try
             If ti.Nonce Is Nothing Then
+                Dim st = ExecutionTimeLogger.Start()
                 Dim oldNonce = Await Web3.Eth.Transactions.GetTransactionCount.SendRequestAsync(ti.From, BlockParameter.CreatePending).ConfigureAwait(False)
+                Await ExecutionTimeLogger.Stop("Eth.GetTransactionCount", st).ConfigureAwait(False)
                 ti.Nonce = oldNonce
                 logNonce = "Nonce calculated"
             End If
@@ -569,14 +561,14 @@ Public Class EthBase
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
-            Return Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
-
+            Dim st = ExecutionTimeLogger.Start()
+            Dim retVal = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetTransactionReceipt", st).ConfigureAwait(False)
+            Return retVal
         Finally
             NodeAccessLimit.Release(1)
         End Try
     End Function
-
-
 
     Private blockDatesLock As New SemaphoreSlim(1, 1)
 
@@ -594,7 +586,9 @@ Public Class EthBase
             If blockDates.TryGetValue(blockNumber, dt) Then
                 blockRemoveDates(blockNumber) = Now.AddDays(3)
             Else
+                Dim st = ExecutionTimeLogger.Start()
                 Dim blk = Await web3.Eth.Blocks.GetBlockWithTransactionsHashesByNumber.SendRequestAsync(New Nethereum.RPC.Eth.DTOs.BlockParameter(New Nethereum.Hex.HexTypes.HexBigInteger(blockNumber))).ConfigureAwait(False)
+                Await ExecutionTimeLogger.Stop("Eth.GetBlockWithTransactionsHashesByNumber", st).ConfigureAwait(False)
                 If blk Is Nothing OrElse blk.Timestamp Is Nothing Then
                     Throw New Exception("ETH GetBlockDate: block " & blockNumber.ToString & " doesn't found or timestamp is not set")
                 End If
@@ -615,7 +609,9 @@ Public Class EthBase
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            Dim st = ExecutionTimeLogger.Start()
             Dim latest = Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetBlockNumber", st).ConfigureAwait(False)
             Dim retVal As Decimal = 0
             Decimal.TryParse(latest.Value.ToString(), retVal)
             Return retVal
@@ -643,7 +639,9 @@ Public Class EthBase
             Dim timestamp = Stopwatch.GetTimestamp()
             Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
+                Dim st = ExecutionTimeLogger.Start()
                 data = Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(NodeURL & "api/ETH/mainnet/block/tip"), 5).ConfigureAwait(False)
+                Await ExecutionTimeLogger.Stop("Eth.GetParityLastBlockAsync", st).ConfigureAwait(False)
             Catch ex As Exception
                 Throw New Exception("Error in GetParityLastBlockAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & " /  payload: none", ex)
             Finally
@@ -688,86 +686,6 @@ Public Class EthBase
         Return GetLastBlockValue
     End Function
 
-    Private Async Function GetIncomingTransactionsEthAsync(incomingAddress As String, startblock As BigInteger, web3 As Web3, blockCount As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of EventDTO)))
-        Dim events As [Event](Of EventDTO)
-
-        Await Log("GetIncomingTransactionsEthAsync").ConfigureAwait(False)
-
-        Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
-            events = web3.Eth.GetEvent(Of EventDTO)()
-        Finally
-            NodeHeavyAccessLimit.Release(1)
-        End Try
-
-
-        Dim fromBlock As New Nethereum.RPC.Eth.DTOs.BlockParameter(startblock)
-        Dim toBlock As Nethereum.RPC.Eth.DTOs.BlockParameter = Nothing
-        If blockCount > 0 Then
-            toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(startblock + blockCount - 1)
-        Else
-            toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(Await GetLastBlock().ConfigureAwait(False))
-            blockCount = toBlock.BlockNumber.Value - fromBlock.BlockNumber.Value + 1
-        End If
-        Dim restart = False
-        If blockCount > 2000 Then
-            restart = True
-        Else
-            Dim filter As NewFilterInput
-
-            Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
-            Try
-                filter = events.CreateFilterInput(Of String, String)(Nothing, incomingAddress, fromBlock, toBlock)
-            Finally
-                NodeHeavyAccessLimit.Release(1)
-            End Try
-            Await Log(incomingAddress & " - " & fromBlock.BlockNumber.Value.ToString & " / " & toBlock?.BlockNumber.Value.ToString & " - " & blockCount.ToString).ConfigureAwait(False)
-            Try
-                Dim changes As List(Of EventLog(Of EventDTO))
-
-                Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
-                Try
-                    changes = Await events.GetAllChangesAsync(filter).ConfigureAwait(False)
-                Finally
-                    NodeHeavyAccessLimit.Release(1)
-                End Try
-                Return changes.Where(Function(x) x.Log.Removed = False).ToList
-            Catch ex As Exception
-                If ex.Message.IndexOf("more than 1000 results") > 0 Then
-                    restart = True
-                End If
-            End Try
-        End If
-        If restart AndAlso blockCount <> 1 Then
-            Dim res As New List(Of Nethereum.Contracts.EventLog(Of EventDTO))
-            Dim latestBlock = toBlock?.BlockNumber.Value ' be Nothing only if blockCount=0 
-
-            If blockCount = 0 Then
-                Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
-                Try
-                    latestBlock = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
-                Finally
-                    NodeHeavyAccessLimit.Release(1)
-                End Try
-                blockCount = latestBlock - startblock + 1
-                toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(latestBlock)
-            End If
-            blockCount /= 2
-            While blockCount > 0 AndAlso startblock < latestBlock
-                If (startblock + blockCount) > latestBlock Then
-                    blockCount = latestBlock - startblock + 1
-                End If
-                Dim changes = Await GetIncomingTransactionsEthAsync(incomingAddress, startblock, web3, blockCount).ConfigureAwait(False)
-                If changes IsNot Nothing Then
-                    res.AddRange(changes)
-                    startblock += blockCount
-                End If
-            End While
-            Return res
-        End If
-        Return Nothing
-    End Function
-
     Public Async Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String))
         If startblock = 0 Then
             startblock = endBlock
@@ -784,7 +702,9 @@ Public Class EthBase
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             wc.Headers(HttpRequestHeader.ContentType) = "application/json"
+            Dim st = ExecutionTimeLogger.Start()
             data = Await wc.UploadStringTaskAsync(url, "POST", json).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetActiveWalletsAsync", st).ConfigureAwait(False)
         Catch ex As Exception
             Throw New Exception("Error in GetActiveWalletsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" / Url: {url}{vbTab}payload: {json}", ex)
         Finally
@@ -851,7 +771,9 @@ Public Class EthBase
         wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            Dim st = ExecutionTimeLogger.Start()
             data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(url, body), 3).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetBlockTransactionsAsync", st).ConfigureAwait(False)
         Catch ex As Exception
             Throw New Exception("Error in GetBlockTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}{vbTab}payload: {body}", ex)
         Finally
@@ -962,7 +884,9 @@ Public Class EthBase
         wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            Dim st = ExecutionTimeLogger.Start()
             data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(url, body), 3).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetAllTransactionsAsync", st).ConfigureAwait(False)
         Catch ex As Exception
             Throw New Exception("Error in GetAllTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}{vbTab}payload: {body}", ex)
         Finally
@@ -1021,8 +945,9 @@ Public Class EthBase
             End If
 
             Await Me.Log("GetAllTransactionsAsync").ConfigureAwait(False)
-
+            Dim st = ExecutionTimeLogger.Start()
             Dim rec = Await web3.Eth.Transactions.GetTransactionReceipt().SendRequestAsync(T.TxID).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetTransactionReceipt", st).ConfigureAwait(False)
             If rec Is Nothing OrElse rec.Status Is Nothing Then
                 Throw New NodeNotReadyException
             End If
@@ -1093,7 +1018,9 @@ Public Class EthBase
         Dim data As String
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            Dim st = ExecutionTimeLogger.Start()
             data = Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(url), 3).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetAllTransactionsAsync", st).ConfigureAwait(False)
         Finally
             NodeHeavyAccessLimit.Release(1)
         End Try
@@ -1115,8 +1042,9 @@ Public Class EthBase
         For Each T In trList
 
             Await Me.Log("GetAllTransactionsAsync").ConfigureAwait(False)
-
+            Dim st = ExecutionTimeLogger.Start()
             Dim rec = Await web3.Eth.Transactions.GetTransactionReceipt().SendRequestAsync(T.TxID).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetTransactionReceipt", st).ConfigureAwait(False)
             If rec.Status.Value.IsZero Then
                 Continue For
             End If
@@ -1186,7 +1114,9 @@ Public Class EthBase
         Dim data As String
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            Dim st = ExecutionTimeLogger.Start()
             data = Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(url), 3).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetIncomingTransactionsAsync", st).ConfigureAwait(False)
         Finally
             NodeHeavyAccessLimit.Release(1)
         End Try
@@ -1212,8 +1142,9 @@ Public Class EthBase
             End If
 
             Await Me.Log("GetIncomingTransactionsAsync").ConfigureAwait(False)
-
+            Dim st = ExecutionTimeLogger.Start()
             Dim rec = Await web3.Eth.Transactions.GetTransactionReceipt().SendRequestAsync(T.TxID).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetTransactionReceipt", st).ConfigureAwait(False)
             If rec Is Nothing OrElse rec.Status Is Nothing Then
                 Throw New Exception("Transaction Receipt is missing. txID: " & T.TxID)
             End If
@@ -1277,7 +1208,9 @@ Public Class EthBase
 
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            Dim st = ExecutionTimeLogger.Start()
             events = web3.Eth.GetEvent(Of TransferEventDTO)(coin.ContractAddress)
+            Await ExecutionTimeLogger.Stop("Eth.GetEvent", st).ConfigureAwait(False)
         Finally
             NodeHeavyAccessLimit.Release(1)
         End Try
@@ -1299,7 +1232,9 @@ Public Class EthBase
 
             Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
+                Dim st = ExecutionTimeLogger.Start()
                 filter = events.CreateFilterInput(Of String, String)(Nothing, incomingAddress, fromBlock, toBlock)
+                Await ExecutionTimeLogger.Stop("Eth.CreateFilterInput", st).ConfigureAwait(False)
             Finally
                 NodeHeavyAccessLimit.Release(1)
             End Try
@@ -1309,7 +1244,9 @@ Public Class EthBase
 
                 Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
+                    Dim st = ExecutionTimeLogger.Start()
                     changes = Await events.GetAllChangesAsync(filter).ConfigureAwait(False)
+                    Await ExecutionTimeLogger.Stop("Eth.GetAllChangesAsync", st).ConfigureAwait(False)
                 Finally
                     NodeHeavyAccessLimit.Release(1)
                 End Try
@@ -1329,7 +1266,9 @@ Public Class EthBase
 
                 Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
+                    Dim st = ExecutionTimeLogger.Start()
                     latestBlock = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
+                    Await ExecutionTimeLogger.Stop("Eth.GetBlockNumber", st).ConfigureAwait(False)
                 Finally
                     NodeHeavyAccessLimit.Release(1)
                 End Try
@@ -1421,7 +1360,9 @@ Public Class EthBase
 
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            Dim st = ExecutionTimeLogger.Start()
             events = web3.Eth.GetEvent(Of TransferEventDTO)(coin.ContractAddress)
+            Await ExecutionTimeLogger.Stop("Eth.GetEvent", st).ConfigureAwait(False)
         Finally
             NodeHeavyAccessLimit.Release(1)
         End Try
@@ -1439,7 +1380,9 @@ Public Class EthBase
             Dim filter As NewFilterInput
             Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
+                Dim st = ExecutionTimeLogger.Start()
                 filter = events.CreateFilterInput(Of String, String)(incomingAddress, Nothing, fromBlock, toBlock)
+                Await ExecutionTimeLogger.Stop("Eth.CreateFilterInput", st).ConfigureAwait(False)
             Finally
                 NodeHeavyAccessLimit.Release(1)
             End Try
@@ -1449,7 +1392,9 @@ Public Class EthBase
                 Dim changes As List(Of EventLog(Of TransferEventDTO))
                 Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
+                    Dim st = ExecutionTimeLogger.Start()
                     changes = Await events.GetAllChangesAsync(filter).ConfigureAwait(False)
+                    Await ExecutionTimeLogger.Stop("Eth.GetAllChangesAsync", st).ConfigureAwait(False)
                 Finally
                     NodeHeavyAccessLimit.Release(1)
                 End Try
@@ -1469,7 +1414,9 @@ Public Class EthBase
 
                 Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
+                    Dim st = ExecutionTimeLogger.Start()
                     latestBlock = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
+                    Await ExecutionTimeLogger.Stop("Eth.GetBlockNumber", st).ConfigureAwait(False)
                 Finally
                     NodeHeavyAccessLimit.Release(1)
                 End Try
@@ -1526,7 +1473,9 @@ Public Class EthBase
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
+            Dim st = ExecutionTimeLogger.Start()
             T = Await web3.Eth.Transactions.GetTransactionByHash().SendRequestAsync(txID).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetTransactionByHash", st).ConfigureAwait(False)
         Finally
             NodeAccessLimit.Release(1)
         End Try
@@ -1539,7 +1488,9 @@ Public Class EthBase
 
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
+                Dim st = ExecutionTimeLogger.Start()
                 tr = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
+                Await ExecutionTimeLogger.Stop("Eth.GetTransactionReceipt", st).ConfigureAwait(False)
             Finally
                 NodeAccessLimit.Release(1)
             End Try
@@ -1649,7 +1600,9 @@ Public Class EthBase
 
                 Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
+                    Dim st = ExecutionTimeLogger.Start()
                     blocks = Await web3.Eth.Blocks.GetBlockNumber().SendRequestAsync().ConfigureAwait(False)
+                    Await ExecutionTimeLogger.Stop("Eth.GetBlockNumber", st).ConfigureAwait(False)
                 Finally
                     NodeAccessLimit.Release(1)
                 End Try
@@ -1767,7 +1720,9 @@ Public Class EthBase
         Await Log("LoadBlock").ConfigureAwait(False)
         Try
             'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            Dim st = ExecutionTimeLogger.Start()
             Return Await web3.Eth.Blocks.GetBlockWithTransactionsByNumber().SendRequestAsync(New BlockParameter(New HexBigInteger(number))).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetBlockNumber", st).ConfigureAwait(False)
         Catch ex As Exception
             Return Nothing
         End Try
@@ -1777,7 +1732,9 @@ Public Class EthBase
         Await Log("GetGasPrices1559").ConfigureAwait(False)
         Dim ret As New FeeSuggestion1559
         Try
+            Dim st = ExecutionTimeLogger.Start()
             Dim sugg1 = Await web3.FeeSuggestion.GetSimpleFeeSuggestionStrategy().SuggestFeeAsync(Nothing).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetSimpleFeeSuggestionStrategy", st).ConfigureAwait(False)
             ret.MaxFeePerGas = CDec(sugg1.BaseFee) * 1.125D * 1.125D
             '-------------------------------------------------------------------------------------------------
             ' safeLow - just 0 if last blocks used less than 80% of capacity
@@ -1806,8 +1763,12 @@ Public Class EthBase
         Await Log("GetGasPrices1559").ConfigureAwait(False)
         Dim ret As New FeeSuggestion1559
         Try
+            Dim st = ExecutionTimeLogger.Start()
             Dim sugg1 = Await web3.FeeSuggestion.GetSimpleFeeSuggestionStrategy().SuggestFeeAsync(Nothing).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetSimpleFeeSuggestionStrategy", st).ConfigureAwait(False)
+            st = ExecutionTimeLogger.Start()
             Dim hist = Await web3.Eth.FeeHistory.SendRequestAsync(New HexBigInteger(10), BlockParameter.CreateLatest()).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.FeeHistory", st).ConfigureAwait(False)
             ret.MaxFeePerGas = CDec(hist.BaseFeePerGas(hist.BaseFeePerGas.Length - 1).Value) * 1.125D * 1.125D
             '-------------------------------------------------------------------------------------------------
             ' safeLow - just 0 if last blocks used less than 80% of capacity
@@ -1829,7 +1790,9 @@ Public Class EthBase
                 ret.MaxPriorityFeePerGas.Add("safeLow", CDec(hist.BaseFeePerGas(hist.BaseFeePerGas.Length - 1).Value) * 0.01)
             End If
             ret.MaxPriorityFeePerGas.Add("fastest", ret.MaxFeePerGas)
+            st = ExecutionTimeLogger.Start()
             Dim lb = Await web3.Eth.Blocks.GetBlockWithTransactionsByNumber().SendRequestAsync(BlockParameter.CreateLatest()).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetBlockWithTransactionsByNumber", st).ConfigureAwait(False)
 
             Dim t = New With {.Sum = 0D, .Avg = 0D, .Cnt = 0}
             Dim lst = {t}.Take(0).ToList
@@ -1882,8 +1845,12 @@ Public Class EthBase
         Dim ret As New Dictionary(Of String, BigInteger)
         Try
             'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+            Dim st = ExecutionTimeLogger.Start()
             Dim lb = Await web3.Eth.Blocks.GetBlockNumber().SendRequestAsync().ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetBlockNumber", st).ConfigureAwait(False)
+            st = ExecutionTimeLogger.Start()
             Dim hist = Await web3.Eth.FeeHistory.SendRequestAsync(New HexBigInteger(1), New BlockParameter(lb)).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.FeeHistory", st).ConfigureAwait(False)
             ' safeLow - current block base fee - 10%
             ' average - next block base fee
             ' fast    - next block base fee +  2 Gwei
@@ -1905,7 +1872,9 @@ Public Class EthBase
     End Function
 
     Public Async Function GetGasPrice() As Task(Of BigInteger)
+        Dim st = ExecutionTimeLogger.Start()
         Dim r = Await web3.Eth.GasPrice.SendRequestAsync().ConfigureAwait(False)
+        Await ExecutionTimeLogger.Stop("Eth.GasPrice", st).ConfigureAwait(False)
         Return r.Value
     End Function
 
@@ -1937,7 +1906,10 @@ Public Class EthBase
             End If
 
             If ti IsNot Nothing Then
-                Return Await web3.Eth.Transactions.EstimateGas.SendRequestAsync(ti).ConfigureAwait(False)
+                Dim st = ExecutionTimeLogger.Start()
+                Dim retVal = Await web3.Eth.Transactions.EstimateGas.SendRequestAsync(ti).ConfigureAwait(False)
+                Await ExecutionTimeLogger.Stop("Eth.EstimateGas", st).ConfigureAwait(False)
+                Return retVal
             End If
         Catch ex As Exception
         End Try
@@ -1958,11 +1930,11 @@ Public Class EthBase
 
     Public Function LogTx(text As String) As Boolean
         'Return
-
+        Dim st = ExecutionTimeLogger.Start()
         SyncLock FileAccessLoc
             IO.File.AppendAllText("c:\log\SendRequest.txt", Now & vbTab & text & vbCrLf)
         End SyncLock
-
+        ExecutionTimeLogger.Stop("Eth.LogTx", st).ConfigureAwait(False).GetAwaiter().GetResult()
         Return True
     End Function
 

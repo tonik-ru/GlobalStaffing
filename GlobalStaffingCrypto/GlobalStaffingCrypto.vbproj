@@ -335,6 +335,7 @@
     <Compile Include="TransactionX.vb" />
     <Compile Include="TransferEvent.vb" />
     <Compile Include="BankSettings.vb" />
+    <Compile Include="Utils\ExecutionTimeLogger.vb" />
     <Compile Include="Utils\TimeHelper.vb" />
     <Compile Include="WalletAccount.vb" />
   </ItemGroup>

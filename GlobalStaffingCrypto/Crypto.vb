@@ -630,8 +630,9 @@ Public Class Crypto
             .TaskDestination = TaskDestination
             }
         'Newtonsoft.Json.JsonConvert.SerializeObject(req)
+        Dim st = ExecutionTimeLogger.Start()
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)
-
+        Await ExecutionTimeLogger.Stop("ExchangeService.CreateExchangeTaskAsync", st).ConfigureAwait(False)
         Dim ret As New ExchangeTaskResult
         ret.TaskID = res.ExchangeTaskId
         ret.EstimatedFinishDate = res.EstimatedFinishDate
@@ -1030,7 +1031,9 @@ Public Class Crypto
             .MaxAmountOverride = MaxAmountOverride
         }
         'Newtonsoft.Json.JsonConvert.SerializeObject(req,Newtonsoft.Json.Formatting.Indented)
+        Dim st = ExecutionTimeLogger.Start()
         Dim res = Await client.CreateExchangeTaskV2Async(req).ConfigureAwait(False)
+        Await ExecutionTimeLogger.Stop("ExchangeService.CreateExchangeTaskV2Async", st).ConfigureAwait(False)
         Dim ret As New ExchangeTaskResult
         ret.TaskID = res.ExchangeTaskId
         ret.EstimatedFinishDate = res.EstimatedFinishDate

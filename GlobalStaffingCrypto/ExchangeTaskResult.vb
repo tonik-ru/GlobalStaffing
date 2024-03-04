@@ -1,4 +1,5 @@
 ﻿Public Class ExchangeTaskResult
+    Public Property ExecutionTime As TimeSpan
     Public Property TaskID As Integer
     Public Property EstimatedFinishDate As Date
     Public Property PercentDone As Double
