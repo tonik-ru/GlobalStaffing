@@ -4207,7 +4207,7 @@ Public Class PendingTransactionHandler
                         Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", T.fromAmount, 0)
                         Dim fromAddress As String = T.fromAddress
                         Dim replCfg = EthReplenishment
-                        If T.exchangeProviderType = eExchangeProviderType.Defi OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzCard Then
+                        If info?.wallet IsNot Nothing AndAlso (T.exchangeProviderType = eExchangeProviderType.Defi OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzCard) Then
                             fromAddress = info.wallet.address
                             replCfg = IntermediateReplenishment
                         ElseIf Not String.IsNullOrEmpty(T.fromWalletBB) Then
