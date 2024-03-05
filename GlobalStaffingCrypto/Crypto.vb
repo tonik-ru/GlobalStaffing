@@ -1219,7 +1219,7 @@ Public Class Crypto
         End If
 
         Select Case coinCode.ToLower
-            Case "usdc", "usdt", "dai"
+            Case "usdc", "usdt", "dai", "wbtc"
                 Return 75000
             Case "eth"
                 Return 21000

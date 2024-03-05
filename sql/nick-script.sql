@@ -13238,6 +13238,7 @@ create or alter proc spGetAppBalanceForCheck
 	@appGroupID int
 as
 
+/*
 if exists(select 1 
 			from transactions with (nolock)
 			where (fromGroupID = @appGroupID or toGroupID = @appGroupID) 
@@ -13250,6 +13251,7 @@ begin
 	select 'proceed'=0
 	return 0
 end
+*/
 
 declare @bbWallet nvarchar(200), @coinCode nvarchar(10)
 select @bbWallet = bbWallet, @coinCode = bankName 

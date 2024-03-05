@@ -873,7 +873,7 @@ Public Class ReserveHandler
             Logger.Info("Consolidation", $"FromMasterWallet. RCRId: {rcr.Id} poolBalanceCoin: {poolBalanceCoin}, realPoolBalance: {realPoolBalance}, totalAmountRequired: {totalAmountRequired}, bbMintedAmountRest: {bbMintedAmountRest}, amountToConvert: {amountToConvert}, freeAmount: {freeAmount}, pws:{Environment.NewLine}{pwsStr}", instanceId)
 
             If masterWallet.Balance < amountRequiredSrcCoin Then
-                Logger.Info("GetAmountToConvertFromDefaultCoin", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}", instanceId)
+                Logger.Info("GetAmountToConvertFromDefaultCoin", $"Not enough reserves (pool:{p.ID }) in Main USDC wallet {masterWallet.address}. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}", instanceId)
                 Await Logger.SendEmailNotificationAsync("Reserves depleted", $"Not enough reserves in Main USDC wallet. Balance: {masterWallet.Balance}, Required: {amountRequiredSrcCoin}").ConfigureAwait(False)
                 Return 0
             End If
