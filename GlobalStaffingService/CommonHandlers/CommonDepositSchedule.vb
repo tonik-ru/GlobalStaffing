@@ -78,7 +78,8 @@ Public Class CommonDepositSchedule
                         Logger.Log("CommonDepositSchedule.CheckProcessing", $"Coin ({GlobalStaffing.Common.ConvertString(S("fromBankName"))}) not found for deposit schedule {S("id")}")
                         Return
                     End If
-                    newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.fromTransactionID), Nothing, coin, 12).ConfigureAwait(False)
+                    Dim tsr = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.fromTransactionID), Nothing, coin, 12).ConfigureAwait(False)
+                    newConfirmStatus = tsr.Status
                 End If
                 pList.Add(New SqlParameter("@id", T.ID))
                 pList.Add(New SqlParameter("@confirmDate", Now))

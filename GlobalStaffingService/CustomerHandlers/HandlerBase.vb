@@ -237,7 +237,7 @@ Public MustInherit Class HandlerBase
 
     End Sub
 
-    Friend Sub Init(R As DataRow)
+    Public Sub Init(R As DataRow)
 
         CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
         IntermediateSegmentID = GlobalStaffing.Common.ConvertInteger(R("IntermediateSegmentID"))

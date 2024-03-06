@@ -414,7 +414,8 @@ Public Class RefundWalletHandler
         Try
             Dim Coin = Coins.FindCoin(tx.toCoinCode, tx.Network)
             Dim txID = If(String.IsNullOrEmpty(tx.refundTxID), tx.txID, tx.refundTxID)
-            Dim status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, txID), Nothing, Coin, 2).ConfigureAwait(False)
+            Dim tsr = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, txID), Nothing, Coin, 2).ConfigureAwait(False)
+            Dim status As eTransactionStatus = tsr.Status
             If status <> eTransactionStatus.Processing Then
                 If status = eTransactionStatus.Complete Then
                     Dim detail = tx.Details.LastOrDefault(Function(x) String.Compare(x.txID, txID, True) = 0)
@@ -467,7 +468,9 @@ Public Class RefundWalletHandler
         Try
             Dim Coin = Coins.FindCoin(tx.toCoinCode, tx.Network)
             Coin = Coins.FindCoin(Coin.bbCoinCode, "BB")
-            Dim status As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, tx.txIDBB), Nothing, Coin, 2).ConfigureAwait(False)
+
+            Dim tsr = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, tx.txIDBB), Nothing, Coin, 2).ConfigureAwait(False)
+            Dim status As eTransactionStatus = tsr.Status
             If status <> eTransactionStatus.Processing Then
                 If status = eTransactionStatus.Complete Then
                     Dim detail = tx.Details.LastOrDefault(Function(x) String.Compare(x.txID, tx.txIDBB, True) = 0)

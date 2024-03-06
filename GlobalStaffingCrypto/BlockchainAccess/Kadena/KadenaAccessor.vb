@@ -187,27 +187,27 @@ Namespace BlockchainAccess.Kadena
             Return New BigInteger(If(res.Balance, 0) * CDec(Math.Pow(10, _nativeCoin.Decimals)))
         End Function
 
-        Public Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
+        Public Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult) Implements IBlockchainAccess.GetTransactionStatusAsync
             Return _timeConstraint.Perform(Function() GetTransactionStatusAsyncImp(TE, pk, coin, ConfirmationsNeeded))
         End Function
 
-        Protected Async Function GetTransactionStatusAsyncImp(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of TransactionStatus)
-            If String.IsNullOrEmpty(TE.TxID) Then Return TransactionStatus.Unknown
+        Protected Async Function GetTransactionStatusAsyncImp(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult)
+            If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, "tx hash is null")
 
             Dim ac = ParseAddressChain(TE.TxID)
 
             If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
             Dim t = Await _client.PollRequestAsync(ac.Chain, ac.Address).ConfigureAwait(False)
 
-            If t?.Result Is Nothing Then Return TransactionStatus.Processing
-            If t.Metadata.BlockHeight <= 0 Then Return TransactionStatus.Processing
-            If t.Result.Status <> "success" Then Return TransactionStatus.Cancelled
+            If t?.Result Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing)
+            If t.Metadata.BlockHeight <= 0 Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing)
+            If t.Result.Status <> "success" Then Return New Crypto.TransactionStatusResult(TransactionStatus.Cancelled)
             Dim txBlockID = t.Metadata.BlockHeight
 
             Dim curBlock = Await GetLastBlockAsync().ConfigureAwait(False)
-
-            If (curBlock - txBlockID) >= ConfirmationsNeeded Then Return TransactionStatus.Completed
-            Return TransactionStatus.Processing
+            Dim conf = CInt(curBlock - txBlockID)
+            If conf >= ConfirmationsNeeded Then Return New Crypto.TransactionStatusResult(TransactionStatus.Completed, conf)
+            Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, conf)
         End Function
 
         Private Function GetGasPriceByKey(feeRate As String) As BigInteger

@@ -21,6 +21,8 @@ Imports FxResources.System
 Imports GlobalStaffing.DbAccess
 Imports System.CodeDom
 Imports GlobalStaffingCrypto.Models
+Imports GlobalStaffingCrypto.Core
+Imports Org.BouncyCastle.Asn1
 
 Public Class Form1
     Private mainThread As Thread
@@ -219,11 +221,12 @@ Public Class Form1
         'Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
         TransactionProcessor.ExitRequested = True
 
+        Await ExecuteSteps(152850).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 60)
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 364)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 364)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 374)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 15)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 2)
@@ -272,6 +275,45 @@ Public Class Form1
         'Await MoveCustomersToReservePool().ConfigureAwait(False)
         Await CreateOKXWallets().ConfigureAwait(False)
     End Sub
+
+    Private Async Function ExecuteSteps(id As Integer) As Task
+        Dim ds = Await GlobalStaffing.DB.ExecuteDSAsyncV2(HandlerBase.CN, "spGetTransactions", {New SqlParameter("@customerID", -1), New SqlParameter("@type", -1), New SqlParameter("@id", id)}).ConfigureAwait(False)
+        ds.Relations.Add(New DataRelation("Details", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("transactionID")))
+        If ds.Tables(0).Rows.Count = 0 Then Return
+        Dim T = New GlobalStaffing.Transaction(HandlerBase.CN, ds.Tables(0).Rows(0))
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@getAll", 0))
+        pList.Add(New SqlParameter("@ids", T.CustomerID.ToString))
+        Dim dsCust = Await GlobalStaffing.DB.ExecuteDSAsync(HandlerBase.CN, "spGetCustomers", pList.ToArray).ConfigureAwait(False)
+        dsCust.Relations.Add(New DataRelation("CustomerCoins", dsCust.Tables(0).Columns("id"), dsCust.Tables(1).Columns("customerID")))
+        dsCust.Relations.Add(New DataRelation("CustomerAccounts", dsCust.Tables(0).Columns("id"), dsCust.Tables(2).Columns("customerID")))
+        dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
+
+        Dim instance As PendingTransactionHandler = Nothing
+        Dim lastError As Exception = Nothing
+        Dim cRow = dsCust.Tables(0).Select($"id={T.CustomerID}").FirstOrDefault()
+        If cRow Is Nothing Then
+            'Logger.Log("CommonPendingTransactionHandler.RunAsync", $"The customer not loaded for transaction {T.id}")
+            Return
+        End If
+        Try
+            instance = Activator.CreateInstance(Of PendingTransactionHandler)()
+            instance.TaskName = $"PendingTransactionHandler customerid: {T.CustomerID} tID: {T.id}"
+            instance.Init(cRow)
+
+            If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
+                instance.CoinList = New List(Of CryptoCoin)(instance.Coins)
+            End If
+
+            Dim it = instance.RunTransactionAsync(T)
+            Await it.ConfigureAwait(False)
+        Catch e As Exception
+            lastError = New Exception($"unexpected error, customer:{T.CustomerID} - {e}")
+        End Try
+        If instance IsNot Nothing Then
+            instance.EndTime = Now
+        End If
+    End Function
 
     Private Async Function CreateOKXWallets() As Task
         Dim DT = Await GlobalStaffing.DB.ExecuteTextDTAsync(HandlerBase.CN, "select * from etherToken where network<>'BB'", {}).ConfigureAwait(False)
@@ -1243,10 +1285,10 @@ Public Class Form1
                 Dim TE = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(HandlerBase.bbWalletAddress, HandlerBase.bbWalletPrivateKey, Nothing, address, coin, amount * CDec(Math.Pow(10, coin.Decimals)), "fast", Nothing).ConfigureAwait(False)
                 If Not String.IsNullOrEmpty(TE?.TxID) Then
                     TE = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, HandlerBase.bbWalletPrivateKey, TE).ConfigureAwait(False)
-                    Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, HandlerBase.bbWalletPrivateKey, coin).ConfigureAwait(False)
+                    Dim status = (Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, HandlerBase.bbWalletPrivateKey, coin).ConfigureAwait(False)).Status
                     While status = eTransactionStatus.Processing
                         Await Task.Delay(2000).ConfigureAwait(False)
-                        status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, HandlerBase.bbWalletPrivateKey, coin).ConfigureAwait(False)
+                        status = (Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, HandlerBase.bbWalletPrivateKey, coin).ConfigureAwait(False)).Status
                     End While
                     If status = eTransactionStatus.Complete Then
                         MsgBox("Success: " & TE.TxID, MsgBoxStyle.Information)

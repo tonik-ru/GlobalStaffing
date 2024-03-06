@@ -114,16 +114,16 @@ Namespace BlockchainAccess.Wyre
             Return New BigInteger(balance * CDec(Math.Pow(10, coin.Decimals)))
         End Function
 
-        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
+        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult) Implements IBlockchainAccess.GetTransactionStatusAsync
             Dim tx As WyreApi.Model.TransferResponse
             If TE.TxID.StartsWith("TF_") Then
                 tx = Await apiClient.GetTransfer(TE.TxID).ConfigureAwait(False)
             Else
                 tx = Await apiClient.GetTransferByCustomId(TE.TxID).ConfigureAwait(False)
             End If
-            If tx Is Nothing Then Return TransactionStatus.Unknown
+            If tx Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, "tx not found")
 
-            Return ParseTransferStatus(tx.Status)
+            Return New Crypto.TransactionStatusResult(ParseTransferStatus(tx.Status))
         End Function
 
         Public Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync

@@ -35,7 +35,9 @@ Public Class CommonAgreementHandler
                 If GlobalStaffing.Common.ConvertInteger(R("status")) = 3 Then
                     If GlobalStaffing.Common.ConvertInteger(R("source")) = 3 Then 'from Wallet
                         Dim TE As New TransferEvent(toCoin, R("entryWalletTxID").ToString)
-                        Dim newConfirmStatus As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, Nothing, toCoin, 12).ConfigureAwait(False)
+
+                        Dim tsr = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, Nothing, toCoin, 12).ConfigureAwait(False)
+                        Dim newConfirmStatus As eTransactionStatus = tsr.Status
                         If newConfirmStatus = eTransactionStatus.Complete Then
                             pList.Clear()
                             pList.Add(New SqlParameter("@id", R("id")))

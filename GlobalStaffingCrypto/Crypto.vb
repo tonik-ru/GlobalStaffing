@@ -15,6 +15,18 @@ Public Class Crypto
     Protected Shared EthMultiSig As New EthMultiSig
     Protected Shared blockchainAccessors As Dictionary(Of String, IBlockchainAccess) = New Dictionary(Of String, IBlockchainAccess)()
     Protected Shared wyreApiKeyService As IWyreApiKeyService
+
+    Public Class TransactionStatusResult
+        Public Sub New(status As Integer, Optional confirm As Integer = 0, Optional msg As String = Nothing)
+            Me.Status = status
+            Me.ConfirmationCount = confirm
+            Me.Message = msg
+        End Sub
+        Public Status As Integer
+        Public ConfirmationCount As Integer
+        Public Message As String
+    End Class
+
     Public Shared ReadOnly Property Eth As EthBase
         Get
             Return _Eth
@@ -503,7 +515,7 @@ Public Class Crypto
         Return Nothing
     End Function
 
-    Public Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1, Optional extData As ExtData = Nothing) As Task(Of Integer)
+    Public Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1, Optional extData As ExtData = Nothing) As Task(Of TransactionStatusResult)
         Dim accessor = ResolveChainAccessor(coin, extData)
         If accessor IsNot Nothing Then
             Return Await accessor.GetTransactionStatusAsync(TE, pk, coin, ConfirmationsNeeded).ConfigureAwait(False)

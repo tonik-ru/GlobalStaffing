@@ -113,10 +113,11 @@ Public Class PendingTransactionHandler
     '    End Get
     'End Property
 
-    Friend Async Function RunTransactionAsync(T As Transaction) As Task
+    Public Async Function RunTransactionAsync(T As Transaction) As Task
         SubTask.Enter("RunTransactionAsync")
         Try
             Dim lastException As Exception = Nothing
+            Dim DeferTask As Task = Nothing
             If Not GasPriceHandler.GasPriceReady Then Return
             If T.type = eTransactionType.Refund Then Return
             Try
@@ -131,15 +132,18 @@ Public Class PendingTransactionHandler
 
                     If ExitRequested Then Return
 
-                    Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
-                    Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
-
                     If Service1.isPaused(CustomerID) Then Return
                     If Service1.isHandlerPaused("GlobalStaffingService.CommonPendingTransactionHandler") Then Return
 
                     Await Task.Delay(500).ConfigureAwait(False)
 
                     'If Service1.isTransactionPaused(T.id) Then Continue While
+
+                    If DeferTask?.IsCompleted = False Then Continue While
+                    DeferTask = Nothing
+
+                    Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
+                    Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
 
                     Dim txs = Await CommonPendingTransactionHandler.GetCustomerTransactions(CustomerID).ConfigureAwait(False)
 
@@ -222,6 +226,9 @@ Public Class PendingTransactionHandler
                             Await SaveErrorInTransaction(T, lastException.Message)
                             lastException = Nothing
                         End If
+                    End If
+                    If T.errorDelaySeconds > 0 Then
+                        DeferTask = Task.Delay(T.errorDelaySeconds * 1000)
                     End If
                 End While
 
@@ -734,8 +741,9 @@ Public Class PendingTransactionHandler
         If detail IsNot Nothing Then
             pk = Await GlobalStaffing.Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
         End If
-        Dim receipt As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
-        While receipt = eTransactionStatus.Processing
+        Dim receipt = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+        While receipt.Status = eTransactionStatus.Processing
+            If ExitRequested Then Throw New Exception("transaction status still 'processing'")
             If (Now - start).TotalMinutes < 2 Then
                 Await Task.Delay(2000).ConfigureAwait(False)
             Else
@@ -747,20 +755,20 @@ Public Class PendingTransactionHandler
             receipt = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
         End While
 
-        If receipt = eTransactionStatus.Cancelled Then
+        If receipt.Status = eTransactionStatus.Cancelled Then
             detail = T.Details.FirstOrDefault(Function(x) String.Compare(x.txID, txID, True) = 0)
             If detail IsNot Nothing AndAlso detail.id > 0 Then
                 Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Pending, detail).ConfigureAwait(False)
                 T.Details.Remove(detail)
             End If
-        ElseIf receipt = eTransactionStatus.Complete Then
+        ElseIf receipt.Status = eTransactionStatus.Complete Then
             detail = T.Details.FirstOrDefault(Function(x) String.Compare(x.txID, txID, True) = 0)
             If detail IsNot Nothing AndAlso detail.id > 0 Then
                 Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, eTransactionStatus.Complete, detail).ConfigureAwait(False)
             End If
         End If
 
-        Return receipt
+        Return receipt.Status
     End Function
 
     Public Shared Async Function SendAsync(CN As SqlConnection, T As Transaction, tiID As Integer, trID As Integer, iID As Integer, fromAddress As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, isGas As Boolean, Optional WaitComplete As Boolean = False, Optional groupID As String = Nothing, Optional gasAmount As BigInteger = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent)
@@ -1008,7 +1016,7 @@ Public Class PendingTransactionHandler
                     For Each D In Details
                         If Not String.IsNullOrEmpty(D.txID) Then
                             te.TxID = D.txID
-                            res = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(te, privateKey, coin, 2, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+                            res = (Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(te, privateKey, coin, 2, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)).Status
                             If res <> GlobalStaffing.eTransactionStatus.Cancelled Then
                                 Exit For
                             End If
@@ -1034,12 +1042,7 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function SaveErrorInTransaction(t As Transaction, errorText As String) As Task
-        Dim pl = ParametersList.Create("id", t.id) _
-           .Add("customerID", CustomerID) _
-           .Add("createBy", DBNull.Value) _
-           .Add("lastError", errorText)
-
-        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(t, pl.ToArray).ConfigureAwait(False)
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(t, errorText).ConfigureAwait(False)
     End Function
 
     Private Async Function CancelPendingTransaction(t As Transaction, p As DestinationProfile, wFrom As CustomerAccount, wTo As CustomerAccount, errorText As String, Optional forceCancel As Boolean = False) As Task
@@ -2238,6 +2241,8 @@ Public Class PendingTransactionHandler
             'check wallet/wallet completion
             Dim pList As New List(Of SqlParameter)
 
+            Dim transactionStatusResult As GlobalStaffingCrypto.Crypto.TransactionStatusResult = Nothing
+
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Processing
             Dim resetCache As Boolean = False
             Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
@@ -2350,7 +2355,8 @@ Public Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(detail?.privateKeyID) Then
                     pk = Await GlobalStaffing.Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
                 End If
-                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, TE.Coin, -1, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                transactionStatusResult = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, TE.Coin, -1, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                newConfirmStatus = transactionStatusResult.Status
             End If
 
             If newConfirmStatus = eTransactionStatus.Unknown OrElse newConfirmStatus = eTransactionStatus.Processing OrElse newConfirmStatus = eTransactionStatus.Cancelled Then
@@ -2433,6 +2439,8 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 If newConfirmStatus = eTransactionStatus.Unknown Then
                     pList.Add(New SqlParameter("@lastError", "Unknown status. Transaction aborted"))
+                ElseIf transactionStatusResult?.Status = eTransactionStatus.Processing Then
+                    pList.Add(New SqlParameter("@lastError", $"Waiting: confirmations ({transactionStatusResult.ConfirmationCount})"))
                 End If
                 'If T.type = eTransactionType.Transfer AndAlso newConfirmStatus = eTransactionStatus.Complete Then
                 '    Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso x.typeID = GlobalStaffing.eAccountType.InterestWalet)
@@ -2569,7 +2577,7 @@ Public Class PendingTransactionHandler
     Protected Friend Async Function ProcessStep5(T As Transaction) As Task(Of Boolean)
         SubTask.Enter("ProcessStep5")
         Try
-
+            Dim transactionStatusResult As GlobalStaffingCrypto.Crypto.TransactionStatusResult = Nothing
             Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
             Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
 
@@ -2589,7 +2597,9 @@ Public Class PendingTransactionHandler
                 pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
             End If
 
-            Dim newConfirmStatus As eTransactionStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+            Dim newConfirmStatus As eTransactionStatus
+            transactionStatusResult = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+            newConfirmStatus = transactionStatusResult.Status
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
 
             If newConfirmStatus = eTransactionStatus.Unknown OrElse newConfirmStatus = eTransactionStatus.Cancelled Then
@@ -2601,7 +2611,8 @@ Public Class PendingTransactionHandler
                     If Not String.IsNullOrEmpty(details?.privateKeyID) Then
                         pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
                     End If
-                    newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                    transactionStatusResult = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                    newConfirmStatus = transactionStatusResult.Status
                 End If
             End If
 
@@ -2613,6 +2624,7 @@ Public Class PendingTransactionHandler
             Dim skipFakeRefund As Boolean = False
 
             If newConfirmStatus = eTransactionStatus.Processing Then
+                Await SaveErrorInTransaction(T, $"Waiting: intermediate confirmations ({transactionStatusResult.ConfirmationCount})").ConfigureAwait(False)
                 newConfirmStatus = eTransactionStatus.ProcessingInt
             ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then
                 'fake refund will be done later
@@ -4096,8 +4108,8 @@ Public Class PendingTransactionHandler
                     If Not String.IsNullOrEmpty(details?.privateKeyID) Then
                         pk = Await GlobalStaffing.Common.GetVaultStringAsync(details.privateKeyID).ConfigureAwait(False)
                     End If
-
-                    newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                    Dim tsr = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                    newConfirmStatus = tsr.Status
                     If newConfirmStatus = eTransactionStatus.Unknown OrElse newConfirmStatus = eTransactionStatus.Processing OrElse newConfirmStatus = eTransactionStatus.Cancelled Then
                         Dim adjuster = New AdjustTransactionHandler
                         adjuster.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False)
@@ -4110,6 +4122,7 @@ Public Class PendingTransactionHandler
                     End If
 
                     If newConfirmStatus = eTransactionStatus.Processing Then
+                        pList.Add(New SqlParameter("@lastError", $"Waiting: exchange confirmations({tsr.ConfirmationCount})"))
                         newConfirmStatus = eTransactionStatus.Step7
                     ElseIf newConfirmStatus = eTransactionStatus.Complete Then
                         Await GlobalStaffingCrypto.Crypto.SetExchangeTaskDepositDetails(T.exchangeTicketID, TE.TxID)

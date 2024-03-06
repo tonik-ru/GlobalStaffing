@@ -206,8 +206,8 @@ Namespace BlockchainAccess.Zil
             End Using
         End Function
 
-        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional confirmationsNeeded As Integer = -1) As Task(Of TransactionStatus) Implements IBlockchainAccess.GetTransactionStatusAsync
-            If String.IsNullOrEmpty(TE.TxID) Then Return TransactionStatus.Unknown
+        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional confirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult) Implements IBlockchainAccess.GetTransactionStatusAsync
+            If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, "tx hash is empty")
             If confirmationsNeeded < 0 Then confirmationsNeeded = GetReliableConfirmationCount()
             'Dim t As TransactionReceipt
 
@@ -215,15 +215,16 @@ Namespace BlockchainAccess.Zil
                 Dim t = Await Executor.ExecuteWithRetryAsync(Function() _apiClient.GetTransaction(TE.TxID), 3).ConfigureAwait(False)
                 't = Await Executor.ExecuteWithRetryAsync(Function() _web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(TE.TxID), 3).ConfigureAwait(False)
 
-                If t?.result Is Nothing Then Return TransactionStatus.Processing
-                If t.result.receipt.success = False Then Return TransactionStatus.Cancelled
-                If t.result.receipt?.epoch_num.IsZero Then Return TransactionStatus.Processing
+                If t?.result Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing)
+                If t.result.receipt.success = False Then Return New Crypto.TransactionStatusResult(TransactionStatus.Cancelled)
+                If t.result.receipt?.epoch_num.IsZero Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing)
                 Dim txBlockID = t.result.receipt.epoch_num
 
                 Dim curBlock = Await GetLastBlockAsync().ConfigureAwait(False)
+                Dim conf = CInt(curBlock - txBlockID)
 
-                If (curBlock - txBlockID) >= confirmationsNeeded Then Return TransactionStatus.Completed
-                Return TransactionStatus.Processing
+                If conf >= confirmationsNeeded Then Return New Crypto.TransactionStatusResult(TransactionStatus.Completed, conf)
+                Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, conf)
             End Using
         End Function
 

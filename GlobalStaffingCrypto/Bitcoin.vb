@@ -326,9 +326,9 @@ Public Class Bitcoin
         Return TE
     End Function
 
-    Friend Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Integer)
-        If coin.CoinCode.ToLower <> "btc" Then Return 0
-        If String.IsNullOrEmpty(TE.TxID) Then Return 0
+    Friend Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult)
+        If coin.CoinCode.ToLower <> "btc" Then Return New Crypto.TransactionStatusResult(0, 0, "wrong coin")
+        If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(0, 0, "tx hash is empty")
         If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
         Try
@@ -340,17 +340,17 @@ Public Class Bitcoin
                 NodeAccessLimit.Release(1)
             End Try
             'If tx.BlockHash Is Nothing OrElse tx.Confirmations =0 Then Return 1 ' To be mined
-            If tx.Confirmations >= ConfirmationsNeeded Then Return 2 ' Completed
-            Return 4 ' Processing
+            If tx.Confirmations >= ConfirmationsNeeded Then Return New Crypto.TransactionStatusResult(2, tx.Confirmations) ' Completed
+            Return New Crypto.TransactionStatusResult(4, tx.Confirmations) ' Processing
         Catch ex As Exception
             ' check if tx was cancelled by spending it's inputs
             If Not String.IsNullOrEmpty(TE.RawTx) Then
                 Dim tx = NBitcoin.Transaction.Parse(TE.RawTx, Network.Main)
                 If areTransactionInputsHaveSpent(tx).GetAwaiter().GetResult() Then
-                    Return 3 ' Cancelled
+                    Return New Crypto.TransactionStatusResult(3, 0, "tx inputs have spent by another tx") ' Cancelled
                 End If
             End If
-            Return 4 ' Cancelled
+            Return New Crypto.TransactionStatusResult(4, 0, ex.Message) ' Cancelled
         End Try
     End Function
 

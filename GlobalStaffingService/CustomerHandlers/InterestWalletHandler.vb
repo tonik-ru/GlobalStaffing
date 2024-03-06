@@ -379,7 +379,8 @@ Public Class InterestWalletHandler
             Dim coin = Coins.FindCoin(T.coinCode, T.network)
             Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
             If T.typeID = eInvestTransactionType.Deposit Then
-                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.txID), Nothing, coin, 2).ConfigureAwait(False)
+                Dim tsr = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.txID), Nothing, coin, 2).ConfigureAwait(False)
+                newConfirmStatus = tsr.Status
                 If newConfirmStatus <> eTransactionStatus.Processing Then
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -1116,7 +1117,8 @@ Public Class InterestWalletHandler
             Dim coin = Coins.FindCoin(T.coinCode, T.network)
             Dim api = New CoinChangeApi.ApiClient(CoinChangeBaseUrl, A.InvestSecretKey)
             If T.typeID = eInvestTransactionType.Deposit Then
-                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.txID), Nothing, coin, 2).ConfigureAwait(False)
+                Dim tsr = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(coin, T.txID), Nothing, coin, 2).ConfigureAwait(False)
+                newConfirmStatus = tsr.Status
                 If newConfirmStatus <> eTransactionStatus.Processing Then
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))

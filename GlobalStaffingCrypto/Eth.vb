@@ -183,9 +183,9 @@ Public Class EthBase
         Return ret
     End Function
 
-    Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Integer)
-        If coin.CoinCode.ToLower = "btc" Then Return 0
-        If String.IsNullOrEmpty(TE.TxID) Then Return 0
+    Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult)
+        If coin.CoinCode.ToLower = "btc" Then Return New Crypto.TransactionStatusResult(0)
+        If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(0)
         If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
         'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Dim T As TransactionReceipt
@@ -204,18 +204,18 @@ Public Class EthBase
         If T Is Nothing AndAlso Not String.IsNullOrEmpty(TE.RawTx) AndAlso Not String.IsNullOrEmpty(pk) Then
             Try
                 Dim teNew = Await SendTransaction(pk, TE).ConfigureAwait(False)
-                If teNew.TxID = TE.TxID Then Return 4
+                If teNew.TxID = TE.TxID Then Return New Crypto.TransactionStatusResult(4)
             Catch ex As Exception
                 If ex.ToString.IndexOf("nonce too low") > -1 Then
-                    Return 0
+                    Return New Crypto.TransactionStatusResult(0, 0, ex.Message)
                 Else
-                    Return 3
+                    Return New Crypto.TransactionStatusResult(3, 0, ex.Message)
                 End If
             End Try
         End If
-        If T Is Nothing Then Return 4 ' Processing
-        If T.Status.Value.IsZero Then Return 3 ' Cancelled
-        If T.BlockNumber.Value.IsZero Then Return 4 ' Processing
+        If T Is Nothing Then Return New Crypto.TransactionStatusResult(4) ' Processing
+        If T.Status.Value.IsZero Then Return New Crypto.TransactionStatusResult(3) ' Cancelled
+        If T.BlockNumber.Value.IsZero Then Return New Crypto.TransactionStatusResult(4) ' Processing
         Dim txBlockID = T.BlockNumber.Value
         Dim LastBlockID As BigInteger
         'Await Task.Delay(5000).ConfigureAwait(False)
@@ -227,8 +227,9 @@ Public Class EthBase
         Finally
             NodeAccessLimit.Release(1)
         End Try
-        If (LastBlockID - txBlockID) >= ConfirmationsNeeded Then Return 2 ' Completed
-        Return 4 ' Processing
+        Dim conf = LastBlockID - txBlockID
+        If conf >= ConfirmationsNeeded Then Return New Crypto.TransactionStatusResult(2, conf) ' Completed
+        Return New Crypto.TransactionStatusResult(2, conf) ' Processing
     End Function
 
     Public Overridable Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)

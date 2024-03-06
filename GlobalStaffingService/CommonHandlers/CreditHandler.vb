@@ -155,7 +155,8 @@ Public Class CreditHandler
             Dim burn As Boolean = False
             Dim Coin = CoinList.FindCoin(T.coinCode, "BB")
             If T.toTxID <> "" Then
-                Dim Status As eTransactionStatus = CType(Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, T.toTxID), Nothing, Coin, 0).ConfigureAwait(False), eTransactionStatus)
+                Dim tsr = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent(Coin, T.toTxID), Nothing, Coin, 0).ConfigureAwait(False)
+                Dim Status As eTransactionStatus = CType(tsr.Status, eTransactionStatus)
                 If Status <> eTransactionStatus.Complete AndAlso Status <> eTransactionStatus.Processing Then
                     burn = True
                 End If

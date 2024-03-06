@@ -51,11 +51,11 @@ Public Class TransactionFinalizerHandler
 
     Private Async Function ProcessStepConfirmation(ftx As FinalizationTransaction) As Task
         Dim c = Await ResolveCoin(ftx)
-        Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent With {.TxID = ftx.FinalizationTxId}, Nothing, c)
-        If status = TransactionStatus.Cancelled Then
+        Dim tsr = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(New TransferEvent With {.TxID = ftx.FinalizationTxId}, Nothing, c)
+        If tsr.Status = TransactionStatus.Cancelled Then
             Logger.Log($"TransactionFinalizerHandler. Id: {ftx.Id}", "TransactionStatus = Cancelled")
             ftx.Status = eFinalizationTrasactionStatus.Failed
-        ElseIf status = TransactionStatus.Completed Then
+        ElseIf tsr.status = TransactionStatus.Completed Then
             Logger.Info($"TransactionFinalizerHandler. Id: {ftx.Id}", "Transaction confimed")
             ftx.Status = eFinalizationTrasactionStatus.Confirmed
         End If
