@@ -193,7 +193,7 @@
     Public Property exchangeProviderType As eExchangeProviderType
     Public Property exchangeProviderAppID As Integer
     Public Property estimateCoinAmount As Decimal
-    Protected Property versionStamp As Long
+    Public Property versionStamp As Long
 
     Public ReadOnly Property isDefi As Boolean
         Get
