@@ -819,7 +819,7 @@ Public Class PendingTransactionHandler
 
                 If te Is Nothing Then
                     te = New TransferEvent(coin, detail.txID) With {
-                            .amount = detail.fromAmount,
+                            .Amount = detail.fromAmount,
                             .From = detail.fromWallet,
                             .GasLimit = detail.gasLimit,
                             .GasPrice = detail.gasPrice,

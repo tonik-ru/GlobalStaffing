@@ -32,8 +32,12 @@ Public Class CommonPendingTransactionHandler
 
                 Await InsertTransactions(DS.Tables(0).Select()).ConfigureAwait(False)
                 Dim customerIDs As String
+                Dim ids As New List(Of GlobalStaffing.Transaction)
 
-                Await tLock.ExecuteLockedAsync(Sub() customerIDs = String.Join(",", Transactions.Values.Select(Function(x) x.CustomerID.ToString()).Distinct())).ConfigureAwait(False)
+                Await tLock.ExecuteLockedAsync(Sub()
+                                                   customerIDs = String.Join(",", Transactions.Values.Select(Function(x) x.CustomerID.ToString()).Distinct())
+                                                   ids = Transactions.Values.Where(Function(x) Handlers.ContainsKey(x.id) = False).ToList
+                                               End Sub).ConfigureAwait(False)
 
                 pList.Clear()
                 pList.Add(New SqlParameter("@getAll", 0))
@@ -43,10 +47,6 @@ Public Class CommonPendingTransactionHandler
                 dsCust.Relations.Add(New DataRelation("CustomerAccounts", dsCust.Tables(0).Columns("id"), dsCust.Tables(2).Columns("customerID")))
                 dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
 
-                Dim ids As New List(Of GlobalStaffing.Transaction)
-                tLock.ExecuteLocked(Sub()
-                                        ids = Transactions.Values.Where(Function(x) Handlers.ContainsKey(x.id) = False).ToList
-                                    End Sub)
                 If ids.Count > 0 Then
                     ids.ForEach(Sub(x)
                                     Task.Run(Async Sub()
