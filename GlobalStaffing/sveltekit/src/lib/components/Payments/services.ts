@@ -30,6 +30,11 @@ const PMO_transactionSettings = {
 	feesConfirmed: false
 };
 
+class CreateTransactionConfig {
+	resetPrefill? = false;
+	confirmedAmountByUser? = 0;
+}
+
 class PaymentMethodsObjects {
 	objects = {
 		transactionSettings: PMO_transactionSettings,
@@ -1588,12 +1593,22 @@ export class Payments {
 		await this.navigate(true);
 	};
 
-	createTransaction = async (authed: boolean) => {
+	createTransaction = async (authed: boolean, config = new CreateTransactionConfig()) => {
+		config = { ...new CreateTransactionConfig(), ...config };
+		debugger;
 		const _PaymentsInterface = get(PaymentsInterface);
 		if (!_PaymentsInterface.ui.allowCreateTransaction) {
 			recurringModals.error({ title: 'Transaction Not Allowed', text: 'The requested transaction route is not supported at this time.' });
 			return;
 		}
+
+		if (config.resetPrefill) {
+			_PaymentsInterface.transactionInput.prefill = undefined;
+		}
+		if (config.confirmedAmountByUser) {
+			_PaymentsInterface.transactionInput.amount = config.confirmedAmountByUser;
+		}
+
 		if (!authed) {
 			_PaymentsInterface.transactionInput.authentication = {};
 		}
@@ -1617,6 +1632,21 @@ export class Payments {
 			let lossAmountServer = _PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat;
 			if (lossAmountServer > 0) lossAmountServer = 0; // only care about negative numbers, positive means gain on cex/dex
 			_PaymentsInterface.transactionInput.allowedFiatLoss = Math.abs(lossAmountServer - _PaymentsInterface.transactionInput._convertedSlippageToAmount);
+
+			// Prevent Dusting if DEFI
+			if (_PaymentsInterface.transactionInput.prefill === 100) {
+				if (_PaymentsInterface.transactionInput.amount) {
+					const suggestDeFiAmount = number(_PaymentsInterface.transactionInput.amount) - _PaymentsInterface.transactionInput.fees * 2;
+
+					return recurringModals.confirmAction({
+						title: 'Dusting Not Allowed on DeFi',
+						text: `Would you like to transfer the auto-filled amount of ${FormatString.Currency(suggestDeFiAmount)} (incl. fees) instead?`,
+						OnSubmitRun: () => this.createTransaction(false, { resetPrefill: true, confirmedAmountByUser: suggestDeFiAmount })
+					});
+				} else {
+					return recurringModals.error({ title: 'Dusting Not Possible', text: 'Dusting is not allowed when using DeFi. Please enter an exact amount to transfer.' });
+				}
+			}
 		}
 
 		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput);

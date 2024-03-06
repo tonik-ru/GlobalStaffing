@@ -536,14 +536,19 @@ export class UserSettings {
 
 	removeInvite = async (user: InviteView & { status?: number; inviteID?: number }) => {
 		const _SettingsInterface = get(SettingsInterface);
-		if (user) {
+		let _user;
+		if (user && user.id) {
 			user.status = 4; // for delete
 			user.inviteID = user.id;
 			user.id = -1;
+			_user = user;
+			_SettingsInterface.data.userData = _user as UserViewPermissions;
+		} else {
+			_user = _SettingsInterface.data.userData;
 		}
 
 		const userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
-		const response = await fetch.POSTJSON('SaveUser', { user: user, authentication: userAuth });
+		const response = await fetch.POSTJSON('SaveUser', { user: _user, authentication: userAuth });
 		if (response.ok) {
 			const res = await response.json();
 			if (!res.authentication.success) {

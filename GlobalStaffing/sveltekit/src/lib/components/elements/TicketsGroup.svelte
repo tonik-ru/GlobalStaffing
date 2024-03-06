@@ -80,6 +80,6 @@
 	};
 </script>
 
-<div {id} class="bbTG {className}" aria-selected={value === undefined ? 'false' : value} data-required={required} bind:this={ref} data-group={group}>
+<div {id} class="bbTG {className}" aria-selected={value === undefined ? 'false' : value} data-value={value} data-required={required} bind:this={ref} data-group={group}>
 	<slot />
 </div>
