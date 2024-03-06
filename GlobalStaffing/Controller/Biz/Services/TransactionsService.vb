@@ -70,6 +70,9 @@ Namespace Biz.Services
                 DB.HackSafe(pList.ToArray())
             End If
             If T IsNot Nothing Then
+                If pList.Any(Function(x) x.ParameterName = "@lastError") Then
+                    T.errorDelaySeconds = errorDelay(T.LastError)
+                End If
                 Dim row As DataRow = T.dt.Select($"id={T.id}").FirstOrDefault()
                 If row IsNot Nothing AndAlso pList.Count < 7 AndAlso
                     pList.ParameterExistsAndEqual("id", T.id) AndAlso
@@ -104,9 +107,6 @@ Namespace Biz.Services
                 Await UpdateTransactionIDAsync(dt).ConfigureAwait(False)
             End If
             If T IsNot Nothing Then
-                If pList.Any(Function(x) x.ParameterName = "@lastError") Then
-                    T.errorDelaySeconds = errorDelay(T.LastError)
-                End If
                 T.Update(dt.Rows(0))
             End If
             Return dt
