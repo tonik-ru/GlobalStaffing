@@ -4045,7 +4045,9 @@ begin
 		from payoutInvoiceItem 
 		where invoiceID = @clonePublicInvoiceID
 	end
-else
+end
+else --update
+begin
 	select  @extfromAmountFiat = isnull(fromAmountFiat,0), 
 			@extfromAmountCoin = isnull(fromAmount,0),
 			@extToAmountFiat = isnull(toAmountFiat,isnull(fromAmountFiat,0)),
