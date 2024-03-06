@@ -28,7 +28,7 @@ export class KeygenClient {
 			decom1Vecs: decom1_vec,
 			bc1Vecs: bc1_vec
 		};
-		// const resStage2 = this.keygenStage2(inputStage2);
+		const resStage2 = this.keygenStage2(inputStage2);
 
 		const party_key_pair: MpcWallet.Model.PartyKeyPair = {} as MpcWallet.Model.PartyKeyPair;
 		return party_key_pair;
@@ -50,6 +50,20 @@ export class KeygenClient {
 		console.log(res);
 
 		debugger;
+
+		return res;
+	};
+
+	keygenStage2 = async (input: MpcWallet.Model.KeyGenStage2Input): Promise<MpcWallet.Model.KeyGenStage2Result> => {
+		const pIservice = new PartyIService();
+
+		const vssResult = await pIservice.phase1_verify_com_phase3_verify_correct_key_verify_dlog_phase2_distribute(input.partyKeys, input.paramsS, input.decom1Vecs, input.bc1Vecs);
+
+		const res: MpcWallet.Model.KeyGenStage2Result = {
+			index: vssResult.PartyIndex,
+			vssScheme: vssResult.VssScheme,
+			secretShares: vssResult.SecretShares
+		};
 
 		return res;
 	};

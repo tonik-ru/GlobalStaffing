@@ -129,4 +129,40 @@ export class PartyIService {
 
 		return r;
 	};
+
+	phase1_verify_com_phase3_verify_correct_key_verify_dlog_phase2_distribute = async (
+		partyKeys: MpcWallet.Model.Keys,
+		paramsS: MpcWallet.Model.GenerateKeyParams,
+		decom1Vecs: MpcWallet.Model.KeyGenDecommitMessage1[],
+		bc1Vecs: MpcWallet.Model.KeyGenBroadcastMessage1[]
+	) => {
+		let badActorsVec: number[] = [];
+		const HT = new HashTools();
+		const NI = new NICorrectKeyProofService();
+		const CDLPS = new CompositDLogProofService();
+
+		if (decom1Vecs.length !== paramsS.shareCount || bc1Vecs.length !== paramsS.shareCount) {
+			throw new Error(`Incorrect number of items. Required: ${paramsS.shareCount}`);
+		}
+
+		for (let i = 0; i < paramsS.shareCount; i++) {
+			// Assuming createCommitmentWithUserDefinedRandomness and verify functions return promises
+			const commitmentMatch = (await HT.createCommitmentWithUserDefinedRandomness(decom1Vecs[i].y_i, decom1Vecs[i].blind_factor)) === bc1Vecs[i].com;
+			const isCorrectKeyProofValid = await NI.verify(bc1Vecs[i].e, bc1Vecs[i].correct_key_proof);
+			const isCompositeDLogProofValid = await CDLPS.verify(bc1Vecs[i].composite_dlog_proof, bc1Vecs[i].dlog_statement);
+
+			const isValidParty = commitmentMatch && isCorrectKeyProofValid && isCompositeDLogProofValid;
+			if (!isValidParty) {
+				badActorsVec.push(i);
+			}
+		}
+
+		/*const res = {
+			/*VssScheme = vssResult.VerifiableSS,
+SecretShares = vssResult.SecretShares,
+PartyIndex = partyKeys.party_index,
+AllCorrect = bad_actors_vec.Count == 0,
+BadActors = bad_actors_vec 
+	}; */
+	};
 }

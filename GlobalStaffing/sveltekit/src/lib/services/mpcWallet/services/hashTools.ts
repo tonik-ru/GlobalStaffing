@@ -39,6 +39,13 @@ export class HashTools {
 		return bigintConversion.hexToBigint(hash);
 	};
 
+	createCommitmentWithUserDefinedRandomness = (message: ECPoint, blindingFactor: bigint): bigint => {
+		// Serialize ECPoint to bigint
+		const messageSerialized = this.serializeECPointToBigInt(message);
+		// Use the existing method for creating a commitment
+		return this.createCommitmentWithUserDefinedRandomnessBigInt(messageSerialized, blindingFactor);
+	};
+
 	// Placeholder for serialization method
 	serializeECPoint = (point: ECPoint): Uint8Array => {
 		// Convert the point's x and y BigInt values to Uint8Array and concatenate
@@ -49,4 +56,10 @@ export class HashTools {
 		combined.set(yBytes, xBytes.length);
 		return combined;
 	};
+
+	// Serialize ECPoint to bigint
+	serializeECPointToBigInt(point: ECPoint): bigint {
+		const serialized = this.serializeECPoint(point); // Assuming this method returns Uint8Array
+		return this.BI.uint8ArrayToBigInt(serialized);
+	}
 }

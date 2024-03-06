@@ -64,6 +64,22 @@ declare namespace MpcWallet {
 			bc1Vecs: KeyGenBroadcastMessage1[];
 		}
 
+		interface KeyGenStage2Result {
+			vssScheme: VerifiableSS;
+			secretShares: bigint[];
+			index: number;
+		}
+
+		interface VerifiableSS {
+			parameters: ShamirSecretSharing;
+			commitments: ECPoint[];
+		}
+
+		export interface ShamirSecretSharing {
+			threshold: number;
+			shareCount: number;
+		}
+
 		interface H1H2NTilde {
 			u_i: bigint;
 			y_i: ECPoint;

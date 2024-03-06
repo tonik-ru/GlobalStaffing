@@ -23,7 +23,7 @@ class SettingsMethods {
 	states = {
 		authenticate: false,
 		deviceInvalidated: false,
-		inlineEditUser: null,
+		inlineEditUser: {} as UserViewPermissions,
 		userRemoved: false,
 		emailInvite: false,
 		userInvite: false,
@@ -46,8 +46,8 @@ class SettingsMethods {
 	data = {
 		devices: [] as any[],
 		users: {
-			users: [],
-			invites: []
+			users: [] as UserViewPermissions[],
+			invites: [] as InviteView[]
 		},
 		userData: {} as UserViewPermissions,
 		loggedUser: {} as UserViewPermissions,
@@ -89,7 +89,7 @@ class SettingsMethods {
 		text: '',
 		type: '',
 		ask: false,
-		onSubmit: undefined as unknown,
+		onSubmit: (() => {}) as Promise<void> | (() => void),
 		changeMaster: false,
 		removePin: false
 	};
@@ -249,7 +249,8 @@ export class Settings {
 		}
 		const response = await fetch.POSTJSON('saveCustomer', { customer: customer });
 		if (response.ok) {
-			_SettingsInterface.states.saveSuccess = true && !history;
+			// _SettingsInterface.states.saveSuccess = true && !history;
+			recurringModals.hellobar_success({ open: true, type: 'success', title: 'Customer Saved Successfully' });
 			await this.getSettingsData(true);
 		}
 	};
@@ -259,7 +260,6 @@ export class Settings {
 		const customer = _SettingsInterface.data.customer;
 		const response = await fetch.POSTJSON('saveCustomer', { customer: customer });
 		if (response.ok) {
-			// _SettingsInterface.states.saveSuccess = true && !history;
 			this.getSettingsData(true);
 		}
 	};
@@ -383,7 +383,7 @@ export class UserSettings {
 		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
-	saveUser = async (modalName: string, userData?: any) => {
+	saveUser = async (modalName: string, userData?: UserViewPermissions) => {
 		const _SettingsInterface = get(SettingsInterface);
 
 		if (modalName == 'EditUserModal' || modalName == 'inviteUserModal') {
@@ -411,9 +411,10 @@ export class UserSettings {
 				} else {
 					_SettingsInterface.data.authentication = {};
 					_SettingsInterface.states.authenticate = false;
-					_SettingsInterface.states.inlineEditUser = null;
+					_SettingsInterface.states.inlineEditUser = {} as UserViewPermissions;
 					_SettingsInterface.modal = new SettingsMethods().modal;
-					_SettingsInterface.states.saveSuccess = true;
+					// _SettingsInterface.states.saveSuccess = true;
+					recurringModals.hellobar_success({ open: true, type: 'success', title: 'User Saved Successfully' });
 					this.getUsers();
 				}
 				storeUpdate(SettingsInterface, _SettingsInterface);
@@ -424,7 +425,8 @@ export class UserSettings {
 			this.reset2FA(_SettingsInterface.data.userData);
 		}
 		if (modalName == 'RemoveInvite') {
-			this.removeInvite();
+			const inviteUser: InviteView = { ...userData } as InviteView;
+			this.removeInvite(inviteUser);
 		}
 		if (modalName == 'RemoveUser') {
 			this.removeUser();
@@ -458,7 +460,8 @@ export class UserSettings {
 				_SettingsInterface.data.authentication = {};
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = new SettingsMethods().modal;
-				_SettingsInterface.states.saveSuccess = true;
+				// _SettingsInterface.states.saveSuccess = true;
+				recurringModals.hellobar_success({ open: true, type: 'success', title: 'Saved Successfully' });
 			}
 			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
@@ -531,33 +534,16 @@ export class UserSettings {
 		}
 	};
 
-	removeInvite = async (user?: any, askModal = false) => {
+	removeInvite = async (user: InviteView & { status?: number; inviteID?: number }) => {
 		const _SettingsInterface = get(SettingsInterface);
-		let _user; // for later use on authentication
-
 		if (user) {
 			user.status = 4; // for delete
 			user.inviteID = user.id;
-			delete user.id;
-			_SettingsInterface.data.userData = user;
-			_user = user;
-		} else {
-			_user = _SettingsInterface.data.userData;
-		}
-
-		if (askModal) {
-			_SettingsInterface.modal.ask = true;
-			_SettingsInterface.modal.title = 'Remove User';
-			_SettingsInterface.modal.text = 'Are you sure you want to remove this user?';
-			_SettingsInterface.modal.onSubmit = () => this.removeInvite();
-			storeUpdate(SettingsInterface, _SettingsInterface);
-			return;
-		} else {
-			_SettingsInterface.modal.ask = false;
+			user.id = -1;
 		}
 
 		const userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
-		const response = await fetch.POSTJSON('SaveUser', { user: _user, authentication: userAuth });
+		const response = await fetch.POSTJSON('SaveUser', { user: user, authentication: userAuth });
 		if (response.ok) {
 			const res = await response.json();
 			if (!res.authentication.success) {
@@ -569,7 +555,7 @@ export class UserSettings {
 				_SettingsInterface.states.authenticate = false;
 				_SettingsInterface.modal = new SettingsMethods().modal;
 				_SettingsInterface.states.userRemoved = true;
-				_SettingsInterface.states.saveSuccess = true;
+				recurringModals.hellobar_success({ open: true, type: 'success', title: 'Invite Removed' });
 				this.getUsers();
 			}
 			storeUpdate(SettingsInterface, _SettingsInterface);
@@ -791,9 +777,10 @@ export class UserSettings {
 
 		const response = await fetch.POSTJSON('saveUserProfiles', { userID, ids });
 		if (response.ok) {
-			_SettingsInterface.modal = new SettingsMethods().modal;
-			_SettingsInterface.states.saveSuccess = true;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			// _SettingsInterface.modal = new SettingsMethods().modal;
+			// _SettingsInterface.states.saveSuccess = true;
+			// storeUpdate(SettingsInterface, _SettingsInterface);
+			recurringModals.hellobar_success({ open: true, type: 'success', title: 'Saved Successfully' });
 		}
 	};
 

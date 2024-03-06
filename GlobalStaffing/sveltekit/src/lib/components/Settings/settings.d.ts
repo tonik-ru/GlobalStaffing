@@ -181,6 +181,27 @@ declare global {
 		mobile?: string;
 	}
 
+	interface InviteView {
+		id: number;
+		inviteData: string;
+		firstName: string;
+		lastName: string;
+		emailAddress: string;
+		createDate: Date;
+		expireDate: Date;
+		allowTransfer: boolean;
+		allowProfiles: boolean;
+		allowRecipient: boolean;
+		allowInvoices: boolean;
+		allowUsers: boolean;
+		allowDepositSchedule: boolean;
+		allowInternalInvoices: boolean;
+		allowNftAssets: boolean;
+		allowNftAssetsEdit: boolean;
+		allowReportPL: boolean;
+		allowReportTransactions: boolean;
+	}
+
 	type tGetSettingsDataResult = {
 		customer: iCustomerView3;
 		user: iUserView1;

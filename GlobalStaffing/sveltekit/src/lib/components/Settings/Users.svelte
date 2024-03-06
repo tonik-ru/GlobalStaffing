@@ -21,7 +21,7 @@
 	});
 
 	const resettingEditState = async () => {
-		$SettingsInterface.states.inlineEditUser = null;
+		$SettingsInterface.states.inlineEditUser = {} as UserViewPermissions;
 		await userSettings.getUsers();
 	};
 </script>
@@ -153,7 +153,7 @@
 								},
 								{
 									text: 'Remove',
-									onClick: () => userSettings.removeInvite(user, true)
+									onClick: () => userSettings.removeInvite(user)
 								}
 							]}
 						/>
@@ -170,7 +170,8 @@
 		contentClass="pb-0"
 		footClass="py-3"
 		title={$SettingsInterface.modal.title}
-		type="Modal"
+		kind="crystal"
+		actionText="Confirm"
 		on:close={() => userSettings.modalClose(false)}
 		open={true}
 		keepOpen
@@ -199,9 +200,9 @@
 {/if}
 
 <!-- this modal only for showing success message -->
-{#if $SettingsInterface.states.saveSuccess}
+<!-- {#if $SettingsInterface.states.saveSuccess}
 	<ModalHandler title="Success" type="success" bind:open={$SettingsInterface.states.saveSuccess} />
-{/if}
+{/if} -->
 
 {#if $SettingsInterface.states.emailInvite}
 	<ModalHandler title="User Invite" type="success" on:close bind:open={$SettingsInterface.states.emailInvite} text="User invite was created and sent" />
@@ -211,7 +212,7 @@
 	<ModalHandler
 		title={$SettingsInterface.modal.title}
 		bind:open={$SettingsInterface.modal.ask}
-		on:submit={() => $SettingsInterface.modal.onSubmit()}
+		on:submit={() => $SettingsInterface.modal.onSubmit}
 		text={$SettingsInterface.modal.text}
 		type="Modal"
 		widget
