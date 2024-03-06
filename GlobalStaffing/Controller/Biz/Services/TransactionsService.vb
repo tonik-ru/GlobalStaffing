@@ -104,6 +104,9 @@ Namespace Biz.Services
                 Await UpdateTransactionIDAsync(dt).ConfigureAwait(False)
             End If
             If T IsNot Nothing Then
+                If pList.Any(Function(x) x.ParameterName = "@lastError") Then
+                    T.errorDelaySeconds = errorDelay(T.LastError)
+                End If
                 T.Update(dt.Rows(0))
             End If
             Return dt
@@ -124,20 +127,49 @@ Namespace Biz.Services
                 UpdateTransactionID(dt)
             End If
             If T IsNot Nothing Then
+                Dim p = pList.FirstOrDefault(Function(x) x.ParameterName = "@lastError")
+                If p IsNot Nothing Then
+                    T.errorDelaySeconds = errorDelay(p.Value.ToString)
+                End If
                 T.Update(dt.Rows(0))
             End If
             Return dt
         End Function
 
-        Public Async Function SaveTransactionLastErrorAsync(customerID As Integer, tID As Integer, createBy As Integer, errText As String) As Task(Of DataTable)
+        Public Async Function SaveTransactionLastErrorAsync(T As Transaction, errText As String) As Task(Of Boolean)
+            If errText <> "" AndAlso T.LastError = errText Then
+                T.errorDelaySeconds = errorDelay(errText) * 2
+                Return False
+            End If
+
             Dim pList As New List(Of SqlParameter) From {
-                New SqlParameter("@id", tID),
-                New SqlParameter("@customerID", customerID),
-                If(createBy > 0, New SqlParameter("@createBy", createBy), New SqlParameter("@createBy", DBNull.Value)),
-                New SqlParameter("@lastError", errText)
+                New SqlParameter("@id", T.id),
+                New SqlParameter("@customerID", T.CustomerID),
+                New SqlParameter("@createBy", DBNull.Value),
+                New SqlParameter("@lastError", errText),
+                New SqlParameter("@saveLevel", 2)
                 }
 
-            Return Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+            Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+            T.LastError = errText
+            T.versionStamp = GlobalStaffing.Common.ConvertLong(DT.Rows(0)("versionStamp"))
+            T.errorDelaySeconds = errorDelay(errText)
+
+            Return True
+        End Function
+
+        Public Function errorDelay(errText As String) As Integer
+            If errText.Contains("above allowed threshold") Then
+                Return 30
+            ElseIf errText.StartsWith("Not enough money to cover the fee") Then
+                Return 60
+            ElseIf errText.IndexOf("Not enough available funds") >= 0 OrElse errText.IndexOf("Insufficient balance") >= 0 Then
+                Return 180
+            ElseIf errText.Contains("Transfer amount exceeds balance") Then
+                Return 180
+            Else
+                Return 60
+            End If
         End Function
 
         Public ReadOnly Property LatestTransactionID As Integer

@@ -460,7 +460,8 @@ Public Class PendingTransactionHandler
     Private Async Function CheckTransactionQueue(R As DataRow) As Task(Of Boolean)
         Dim key As String = (R("fromWallet").ToString & "-" & R("fromNetwork").ToString).ToLower
         If walletsInProgress.ContainsKey(key) Then
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(CustomerID, CInt(R("id")), 0, $"Waiting in queue for transaction {walletsInProgress(key)}").ConfigureAwait(False)
+            Dim T As New Transaction With {.id = CInt(R("id")), .CustomerID = CustomerID}
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Waiting in queue for transaction {walletsInProgress(key)}").ConfigureAwait(False)
             Return False
         Else
             Return True
@@ -469,7 +470,7 @@ Public Class PendingTransactionHandler
     Private Async Function CheckTransactionQueue(T As Transaction) As Task(Of Boolean)
         Dim key As String = (T.fromAddress & "-" & T.fromNetwork).ToLower
         If walletsInProgress.ContainsKey(key) AndAlso walletsInProgress(key) <> T.id Then
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(CustomerID, T.id, 0, $"Waiting in queue for transaction {walletsInProgress(key)}").ConfigureAwait(False)
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Waiting in queue for transaction {walletsInProgress(key)}").ConfigureAwait(False)
             Return False
         Else
             Return True
@@ -602,6 +603,7 @@ Public Class PendingTransactionHandler
     End Function
 
     Friend Async Function SaveLastError(currentTransaction As Transaction, lastException As Exception) As Task(Of Boolean)
+
         Dim pList As New List(Of SqlParameter)
 
         If lastException.ToString.Contains("TES: Validation errors") Then 'crypto.exchange can throw validation error
@@ -1100,13 +1102,7 @@ Public Class PendingTransactionHandler
                 Throw New Exception("Customer: " & CustomerID & ". From Wallet not found - " & T.fromAddress)
             End If
             If Wfrom.appID > 0 AndAlso Await CheckBalanceIssues(Wfrom).ConfigureAwait(False) Then
-                pList.Add(New SqlParameter("@id", T.id))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@lastError", "Balance error"))
-                pList.Add(New SqlParameter("@confirmDate", Now))
-
-                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Balance error").ConfigureAwait(False)
                 Return False
             End If
             If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
@@ -1694,7 +1690,7 @@ Public Class PendingTransactionHandler
                                 Catch ex As ReserveNotReadyException
                                     Return False
                                 Catch ex As Exception
-                                    If ex.Message.IndexOf("Not enough available funds") >= 0 OrElse ex.Message.IndexOf("Insufficient balance") Then
+                                    If ex.Message.IndexOf("Not enough available funds") >= 0 OrElse ex.Message.IndexOf("Insufficient balance") >= 0 Then
                                         pList.Add(New SqlParameter("@id", T.id))
                                         pList.Add(New SqlParameter("@customerID", CustomerID))
                                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
@@ -1854,17 +1850,17 @@ Public Class PendingTransactionHandler
                                     Else
                                         If fromCoin.CoinCode.ToLower = "btc" AndAlso te?.LastError.ToString.IndexOf("Not enough funds to cover") >= 0 AndAlso T.createDate.AddHours(1) > Now Then
                                             Dim match = Text.RegularExpressions.Regex.Match(te.LastError.ToString, "amount (?<amount>[\d\.]+)")
+
                                             pList.Clear()
                                             pList.Add(New SqlParameter("@id", T.id))
                                             pList.Add(New SqlParameter("@customerID", CustomerID))
                                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                             pList.Add(New SqlParameter("@confirmDate", Now))
                                             If match IsNot Nothing AndAlso match.Success Then
-                                                pList.Add(New SqlParameter("@lastError", "Not enough funds. " & match.Value))
+                                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Not enough funds. {match.Value}").ConfigureAwait(False)
                                             Else
-                                                pList.Add(New SqlParameter("@lastError", "Not enough funds."))
+                                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Not enough funds.").ConfigureAwait(False)
                                             End If
-                                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                                             Return True
                                         End If
                                     End If
@@ -2467,32 +2463,14 @@ Public Class PendingTransactionHandler
                         Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                     Else
                         If T.ParentTxID > 0 AndAlso T.type = eTransactionType.ServiceReplenish Then
-                            pList.Clear()
-                            pList.Add(New SqlParameter("@id", T.ParentTxID))
-                            pList.Add(New SqlParameter("@customerID", CustomerID))
-                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                            pList.Add(New SqlParameter("@lastError", "Fee replenishment transaction failed"))
-                            'pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
-                            Try
-                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
-                                'Await FakeRefund(T.ParentTxID).ConfigureAwait(False)
-                            Catch ex As Exception
-                                If ex.ToString.Contains("Completed Transaction cannot be changed") = False Then
-                                    Throw
-                                End If
-                            End Try
+                            Dim tempT As New Transaction With {.id = T.ParentTxID, .CustomerID = T.CustomerID}
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(tempT, "Fee replenishment transaction failed").ConfigureAwait(False)
                         End If
                         Await FakeRefund(T).ConfigureAwait(False)
                     End If
                 End If
             Else
-                pList.Add(New SqlParameter("@id", T.id))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Unknown))
-                pList.Add(New SqlParameter("@confirmDate", Now))
-                pList.Add(New SqlParameter("@lastError", "Unreachable code location"))
-                Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Unreachable code location").ConfigureAwait(False)
             End If
             If newConfirmStatus = eTransactionStatus.Complete Then
                 Await AccountingStep4(T, fromCoin, Wfrom, feeAmount)
@@ -3216,6 +3194,7 @@ Public Class PendingTransactionHandler
                             Dim pk = If(info?.wallet IsNot Nothing, info.wallet.PrivateKey, wFrom.PrivateKey)
                             Dim rcoin As CryptoCoin = fromCoin
                             If fromCoin.isbbEthBlockchain Then
+                                Dim err As Exception = Nothing
                                 Try
                                     Dim bp As New BBTransactionProcessor(Customer, T, reserveID, "", FiatCode, balance, False)
                                     Dim RT = Await bp.GetOrCreateRT().ConfigureAwait(False)
@@ -3225,16 +3204,12 @@ Public Class PendingTransactionHandler
                                     End If
                                     rcoin = bp.rCoin
                                 Catch ex As ReserveNotReadyException
-                                    pList.Clear()
-                                    pList.Add(New SqlParameter("@id", T.id))
-                                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                                    pList.Add(New SqlParameter("@lastError", "Preparing reserves..."))
-
-                                    Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False).GetAwaiter().GetResult()
-
-                                    Return False
+                                    err = ex
                                 End Try
+                                If err IsNot Nothing Then
+                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Preparing reserves...").ConfigureAwait(False)
+                                    Return False
+                                End If
                             End If
                             Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, Nothing, rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
                             If {"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
@@ -3886,7 +3861,6 @@ Public Class PendingTransactionHandler
                                             Await FakeRefund(T).ConfigureAwait(False)
                                             newConfirmStatus = eTransactionStatus.Cancelled
                                             cancelingReason = If(String.IsNullOrWhiteSpace(bp.LastError), "Unexpected error", bp.LastError)
-                                            'pList.Add(New SqlParameter("@lastError", "reserve "))
                                             Try
                                                 Await GlobalStaffingCrypto.Crypto.CancelTask(res.TaskID).ConfigureAwait(False)
                                             Catch ex As Exception

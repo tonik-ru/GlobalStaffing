@@ -179,12 +179,7 @@ Public Class BBTransactionProcessor
                 notEnough = True
             End Try
             If notEnough Then
-                pList.Clear()
-                pList.Add(New SqlParameter("@id", T.id))
-                pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@lastError", "Processing may take up to 1 hour. Preparing " & rCoin.CoinCode & " reserve."))
-                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(Nothing, pList).ConfigureAwait(False) 'do not update T after save to preserve changes to amounts
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Processing may take up to 1 hour. Preparing {rCoin.CoinCode} reserve.").ConfigureAwait(False)
                 Return eTransactionStatus.Pending
             End If
 
@@ -465,12 +460,7 @@ Public Class BBTransactionProcessor
                                 ' wait burn BB sequence step(8)
                                 Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Burn, GetRequestID(T))
                                 If BBCoinProcessor.IsFinished(existingBBCoinBook) AndAlso Not BBCoinProcessor.IsSuccessful(existingBBCoinBook) Then
-                                    pList.Clear()
-                                    pList.Add(New SqlParameter("@lastError", "Burn bb coin failed"))
-                                    pList.Add(New SqlParameter("@id", T.id))
-                                    pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Burn bb coin failed").ConfigureAwait(False)
                                 End If
                                 If BBCoinProcessor.IsFinished(existingBBCoinBook) Then
                                     RT.confirmStatus = eTransactionStatus.Complete

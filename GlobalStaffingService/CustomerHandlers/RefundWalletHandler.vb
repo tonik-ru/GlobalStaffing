@@ -183,12 +183,7 @@ Public Class RefundWalletHandler
             End Try
             If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
                 Try
-                    Dim pList As New List(Of SqlParameter)
-                    pList.Add(New SqlParameter("@id", currentTransaction.id))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
-                    Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
+                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(currentTransaction, "Unexpected error: " & lastException.Message).ConfigureAwait(False)
                 Catch ex As Exception
                     If Not isDisposed Then
                         Logger.Log("RefundWalletHandler.RunAsync.ExceptionHandler. CustomerID:" & CustomerID, ex)
@@ -370,12 +365,7 @@ Public Class RefundWalletHandler
             End Try
             If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
                 Try
-                    Dim pList As New List(Of SqlParameter)
-                    pList.Add(New SqlParameter("@id", currentTransaction.id))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
-                    Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
+                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(currentTransaction, "Unexpected error: " & lastException.Message).ConfigureAwait(False)
                 Catch ex As Exception
                     If Not isDisposed Then
                         Logger.Log("RefundWalletHandler.RunAsync.ExceptionHandler. CustomerID:" & CustomerID, ex)

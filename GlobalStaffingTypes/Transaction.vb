@@ -104,6 +104,7 @@
         exchangeProviderType = CType(Common.ConvertInteger(R("exchangeProviderType")), eExchangeProviderType)
         exchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
         estimateCoinAmount = Common.ConvertDecimal(R("estimateCoinAmount"))
+        versionStamp = GlobalStaffing.Common.ConvertLong(R("versionStamp"))
 
     End Sub
 
@@ -120,6 +121,9 @@
             End If
         End Set
     End Property
+
+    Public Property versionStamp As Int64
+    Public Property errorDelaySeconds As Integer
     Public Property ScheduleID As Integer
     Public Property ParentTxID As Integer
     Public Property profileID As Integer

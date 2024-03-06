@@ -3828,6 +3828,7 @@ select 'id' = @id
 GO
 
 ALTER proc [dbo].[spSaveTransaction]
+@saveLevel tinyint=1, -- 1=full; 2=lasterror and status only
 @id int,
 @customerID int,
 @scheduleID int = null,
@@ -3953,27 +3954,31 @@ begin
 	return
 end
 
-if @id > 0 and (@fromWallet is null or @toWallet is null)
-	select @fromWallet = isnull(@fromWallet,fromwallet),
-		@toWallet = isnull(@towallet,toWallet),
-		@fromCoinCode = isnull(@fromCoinCode,fromCoinCode),
-		@toCoinCode = isnull(@toCoinCode,toCoinCode)  
-	from transactions
-	where id = @id
+--skip for status updates
+if @saveLevel=1
+begin
+	if @id > 0 and (@fromWallet is null or @toWallet is null)
+		select @fromWallet = isnull(@fromWallet,fromwallet),
+			@toWallet = isnull(@towallet,toWallet),
+			@fromCoinCode = isnull(@fromCoinCode,fromCoinCode),
+			@toCoinCode = isnull(@toCoinCode,toCoinCode)  
+		from transactions
+		where id = @id
 	
-if @fromWallet not like 'accID:%'
-	select @fromGroupID = groupID from customerApp where customerID = @customerID and bankID = @fromWallet and bankName = @fromCoinCode
-else
-	select @fromGroupID = appGroupID from customerAccount where customerID = @customerID and id = cast(replace(@fromWallet,'accID:','') as int)
-if @toWallet not like 'accID:%'
-	select @toGroupID = groupID from customerApp where customerID = @customerID and bankID = @toWallet and bankName = @toCoinCode
-else
-	select @toGroupID = appGroupID from customerAccount where customerID = @customerID and id = cast(replace(@toWallet,'accID:','') as int)
+	if @fromWallet not like 'accID:%'
+		select @fromGroupID = groupID from customerApp where customerID = @customerID and bankID = @fromWallet and bankName = @fromCoinCode
+	else
+		select @fromGroupID = appGroupID from customerAccount where customerID = @customerID and id = cast(replace(@fromWallet,'accID:','') as int)
+	if @toWallet not like 'accID:%'
+		select @toGroupID = groupID from customerApp where customerID = @customerID and bankID = @toWallet and bankName = @toCoinCode
+	else
+		select @toGroupID = appGroupID from customerAccount where customerID = @customerID and id = cast(replace(@toWallet,'accID:','') as int)
 
-if @toCoinCode is null and @id > 0
-	select @toCoinCode = toCoinCode from transactions with (nolock) where id = @id
-if @fromCoinCode is null and @id > 0
-	select @fromCoinCode = fromCoinCode from transactions with (nolock) where id = @id
+	if @toCoinCode is null and @id > 0
+		select @toCoinCode = toCoinCode from transactions with (nolock) where id = @id
+	if @fromCoinCode is null and @id > 0
+		select @fromCoinCode = fromCoinCode from transactions with (nolock) where id = @id
+end
 
 
 --PRE begin trans
@@ -4051,20 +4056,13 @@ else
 	from [transactions] where id = @id
 
 	if @extConfirmStatus = 2 and @confirmStatus != 2
-	begin
-		rollback transaction;
 		THROW 50000,'UVE:Completed Transaction cannot be changed',1 
-	end
+
 	if @extConfirmStatus != 3 and @confirmStatus = 3 and @type = 6
-	begin
-		rollback transaction;
 		THROW 50000,'UVE:Vendor Forced Transactions cannot be cancelled',1 
-	end
+
 	if @confirmStatus > 1 and @fromWallet != @extFromWallet
-	begin
-		rollback transaction;
 		THROW 50000,'UVE:Source Wallet cannot be changed once transaction started processing',1 
-	end
 
 	if @confirmStatus=2 and @txID is not null --find possible incoming transactions that insterted before status updated
 	begin
@@ -4275,6 +4273,16 @@ begin
 		from nftIncomeDistribution d with (nolock) inner join nftIncome i with (nolock) on i.id = d.nftIncomeId 
 		where d.id = @nftIncomeDistributionIdForFee
 end
+else if @saveLevel = 2 -- error and status only
+begin 
+	UPDATE [dbo].[transactions]
+		SET 
+      [confirmStatus] = isnull(@confirmStatus,[confirmStatus])
+      ,[confirmDate] = isnull(@confirmDate,[confirmDate])
+	  ,lastError =case when @lastError='' then null else isnull(@lastError,lastError) end
+	  ,lastErrorDate = case when @lastError != '' then null when @lastError is null then lastErrorDate else getdate() end
+	WHERE id = @id
+end
 else
 begin
 	UPDATE [dbo].[transactions]
@@ -4482,95 +4490,100 @@ end
 --END post commint transaction
 
 
-declare @feeTransID int = null
-select @feeTransID = max(id)
-from transactions
-where parentTransactionID = @originalID 
-and type = 10
+if @saveLevel = 1
+begin
+	declare @feeTransID int = null
+	select @feeTransID = max(id)
+	from transactions
+	where parentTransactionID = @originalID 
+	and type = 10
 
-select t.customerID 
-	  ,t.[id]
-      ,t.[scheduleID]
-      ,t.[parentTransactionID]
-      ,'destinationProfileID' = isnull(t.destinationProfileID, (select top 1 id from destinationProfile with (nolock) where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))
-      ,t.[fromWallet]
-      ,t.[toWallet]
-      ,t.[fromCoinCode]
-      ,t.[toCoinCode]
-      ,t.[fromAmount]
-      ,t.[fromAmountFiat]
-      ,t.[toAmount]
-      ,t.[toAmountFiat]
-      ,t.[txID]
-      ,t.[confirmStatus]
-      ,t.[confirmDate]
-      ,t.[type]
-      ,t.[createDate]
-      ,t.[createBy]
-      ,t.[notes]
-      ,t.[externalPrivateInvoiceID] 
-      ,t.[externalPublicInvoiceID] 
-	  ,t.[externalSalesInvoiceID]
-      ,t.[internalInvoiceID]
-	  ,t.[invoice]
-	  ,t.[po]
-	  ,t.transactionSpeeed
-	  ,t.allowedSlippage 
-  	  ,t.allowedFiatLoss
-	  ,t.allowedRetries
-	  ,t.maxAmountOverride
-	  ,t.exchangeTicketID
-	  ,t.exchangeState
-	  ,t.exchangePauseReason 
-	  ,t.exchangeData 
-	  ,t.agreementID
-	  ,t.timeToComplete
-	  ,t.replenishAmountFiat
-	  ,'lastError' = left(t.lastError,300)
-	  ,t.lastErrorDate 
-	  ,t.withdrawInvoiceID   
-	  ,t.refundTxID  
-	  ,t.archiveDate 
-	  ,t.reserveProfileID
-	  ,t.reserveAmount 
-	  ,t.toAmountFixed
-	  ,t.fromAmountFixed  
-	  ,t.estimateFee
-	  ,t.fromNetwork 
-	  ,t.network
-	  ,t.exchangeProviderType
-	  ,t.exchangeProviderAppID 
-	  ,t.cancelBy 
-	  ,t.lostTxID
-	  ,t.sendTxDate
-	  ,t.toGroupID
-	  ,t.fromGroupID 
-	  ,'gasStatus' = 0-- case when dGas.id is null or dGas.status = 2 then 2 else 4 end 
-	  ,'feeStatus' = isnull(case when (tFee.id > 0 and tFee.confirmStatus is null) or tFee.confirmStatus in (2,3) then 2 else tFee.confirmStatus end,0)
-	  ,t.fromWalletBB
-	  ,t.toWalletBB
-	  ,t.txIDBB
-  	  ,t.confirmStatusBB
-	  ,t.lastError
-	  ,t.exchangeStateDate
-	  ,t.notVisible
-	  ,c.themeID
-	  ,t.estimateCoinAmount
-from transactions t with (nolock) 
---left join (select d.transactionID, 'id' = max(d.id)
---			from transactionDetails d
---			where transactionID > 0
---			and isGas = 1
---			group by d.transactionID) as detailIDs2 on t.id = detailIDs2.transactionID 
---left join transactionDetails dGas on dGas.id = detailIDs2.id 
-left join transactions tFee with (nolock) on tFee.id = @feeTransID
-LEFT JOIN dbo.customer c with (nolock) ON c.id = t.customerID
-where t.id = @id
+	select t.customerID 
+		  ,t.[id]
+		  ,t.[scheduleID]
+		  ,t.[parentTransactionID]
+		  ,'destinationProfileID' = isnull(t.destinationProfileID, (select top 1 id from destinationProfile with (nolock) where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))
+		  ,t.[fromWallet]
+		  ,t.[toWallet]
+		  ,t.[fromCoinCode]
+		  ,t.[toCoinCode]
+		  ,t.[fromAmount]
+		  ,t.[fromAmountFiat]
+		  ,t.[toAmount]
+		  ,t.[toAmountFiat]
+		  ,t.[txID]
+		  ,t.[confirmStatus]
+		  ,t.[confirmDate]
+		  ,t.[type]
+		  ,t.[createDate]
+		  ,t.[createBy]
+		  ,t.[notes]
+		  ,t.[externalPrivateInvoiceID] 
+		  ,t.[externalPublicInvoiceID] 
+		  ,t.[externalSalesInvoiceID]
+		  ,t.[internalInvoiceID]
+		  ,t.[invoice]
+		  ,t.[po]
+		  ,t.transactionSpeeed
+		  ,t.allowedSlippage 
+  		  ,t.allowedFiatLoss
+		  ,t.allowedRetries
+		  ,t.maxAmountOverride
+		  ,t.exchangeTicketID
+		  ,t.exchangeState
+		  ,t.exchangePauseReason 
+		  ,t.exchangeData 
+		  ,t.agreementID
+		  ,t.timeToComplete
+		  ,t.replenishAmountFiat
+		  ,'lastError' = left(t.lastError,300)
+		  ,t.lastErrorDate 
+		  ,t.withdrawInvoiceID   
+		  ,t.refundTxID  
+		  ,t.archiveDate 
+		  ,t.reserveProfileID
+		  ,t.reserveAmount 
+		  ,t.toAmountFixed
+		  ,t.fromAmountFixed  
+		  ,t.estimateFee
+		  ,t.fromNetwork 
+		  ,t.network
+		  ,t.exchangeProviderType
+		  ,t.exchangeProviderAppID 
+		  ,t.cancelBy 
+		  ,t.lostTxID
+		  ,t.sendTxDate
+		  ,t.toGroupID
+		  ,t.fromGroupID 
+		  ,'gasStatus' = 0-- case when dGas.id is null or dGas.status = 2 then 2 else 4 end 
+		  ,'feeStatus' = isnull(case when (tFee.id > 0 and tFee.confirmStatus is null) or tFee.confirmStatus in (2,3) then 2 else tFee.confirmStatus end,0)
+		  ,t.fromWalletBB
+		  ,t.toWalletBB
+		  ,t.txIDBB
+  		  ,t.confirmStatusBB
+		  ,t.lastError
+		  ,t.exchangeStateDate
+		  ,t.notVisible
+		  ,c.themeID
+		  ,t.estimateCoinAmount
+		  ,'versionStamp' = convert(bigint,t.versionStamp) 
+	from transactions t with (nolock) 
+	left join transactions tFee with (nolock) on tFee.id = @feeTransID
+	LEFT JOIN dbo.customer c with (nolock) ON c.id = t.customerID
+	where t.id = @id
 
-select d.* 
-from transactionDetails d  with (nolock)
-where d.transactionID = @id
-order by d.id 
+	select d.* 
+	from transactionDetails d  with (nolock)
+	where d.transactionID = @id
+	order by d.id 
+end
+else
+begin
+	select id 
+	,'versionStamp' = convert(bigint,t.versionStamp) 
+	from transactions t
+	where t.id = @id 
+end
 go
 
 ALTER proc [dbo].[spGetTransactionFees]
@@ -5511,6 +5524,7 @@ as
 	  ,t.notVisible
 	  ,c.themeID
 	  ,t.estimateCoinAmount
+	  ,'versionStamp' = convert(bigint,t.versionStamp) 
 	FROM [dbo].[transactions] t WITH(NOLOCK)
 		inner join @idTable ids on t.id = ids.id 
 		inner join dbo.customer c ON c.id = t.customerID
@@ -12877,22 +12891,14 @@ as
 GO
 
 create or ALTER proc [dbo].[spGetTransactionForProcess]
+	@id int = null,
 	@type int = null
 as
 	SET ARITHABORT On
 
 	declare @ids table (id int,themeId int,fiatCode nvarchar(10), primary key (id))
 
-	if @type is null
-		insert into @ids 
-		select t.id, c.themeID, c.fiatCode  
-		FROM [dbo].[transactions] t WITH(NOLOCK) 
-			inner join dbo.customer c ON c.id = t.customerID
-		where t.confirmStatus in(1,4,5,6,7,8,9) 
-			--and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
-			and c.inactiveDate is null and c.deleteDate is null
-			and (t.id in (81701,82227) or t.id>90000)
-	else
+	if @type is not null
 		insert into @ids 
 		select t.id, c.themeID, c.fiatCode 
 		FROM [dbo].[transactions] t WITH(NOLOCK) 
@@ -12901,6 +12907,21 @@ as
 			--and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
 			and c.inactiveDate is null and c.deleteDate is null
 			and t.type = @type 
+	else if @id is not null
+		insert into @ids 
+		select t.id, c.themeID, c.fiatCode 
+		FROM [dbo].[transactions] t WITH(NOLOCK) 
+			inner join dbo.customer c ON c.id = t.customerID
+		where t.id = @id
+	else
+		insert into @ids 
+		select t.id, c.themeID, c.fiatCode  
+		FROM [dbo].[transactions] t WITH(NOLOCK) 
+			inner join dbo.customer c ON c.id = t.customerID
+		where t.confirmStatus in(1,4,5,6,7,8,9) 
+			--and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
+			and c.inactiveDate is null and c.deleteDate is null
+			and (t.id in (81701,82227) or t.id>90000)
 
 
 
@@ -13010,6 +13031,7 @@ as
 	  ,t.notVisible
 	  ,ids.themeID
 	  ,t.estimateCoinAmount
+	  ,'versionStamp' = convert(bigint,t.versionStamp) 
 	FROM [dbo].[transactions] t WITH(NOLOCK)
 		inner join @ids as ids on t.id = ids.id 
 		inner join [destinationProfile] p on p.id = isnull(t.destinationProfileID, (select top 1 id from destinationProfile where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))--profile is missing for manual escrow replenishment, and should be counted as profileType=Wallet
