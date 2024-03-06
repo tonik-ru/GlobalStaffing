@@ -13258,11 +13258,11 @@ as
 		)
 GO
 
-create or alter proc spGetAppBalanceForCheck
+create or ALTER   proc [dbo].[spGetAppBalanceForCheck]
 	@appGroupID int
 as
 
-/*
+declare @doGoodnessCheck int = 1
 if exists(select 1 
 			from transactions with (nolock)
 			where (fromGroupID = @appGroupID or toGroupID = @appGroupID) 
@@ -13271,18 +13271,14 @@ if exists(select 1
 						or (type in (9) and confirmStatus in (4,5,6,7,8,9))
 					)
 		)
-begin
-	select 'proceed'=0
-	return 0
-end
-*/
+	set @doGoodnessCheck = 0
 
 declare @bbWallet nvarchar(200), @coinCode nvarchar(10)
 select @bbWallet = bbWallet, @coinCode = bankName 
 from customerApp 
 where groupID = @appGroupID 
 
-select 'proceed'=1,
+select 'proceed'=@doGoodnessCheck,
 	'amountCoin' = sum(amountCoin),
 	'amountCoinPending' = sum(amountCoinPending),
 	'toAmountCoinPending' = sum(toAmountCoinPending),
@@ -13292,4 +13288,53 @@ from customerApp app with (nolock)
 where (app.groupID = @appGroupID 
 		or app.bbWallet = @bbWallet and app.bankName = @coinCode)
 and deleteDate is null
+GO
+
+ALTER proc [dbo].[spSaveBalanceTracking]
+	@id int,
+	@appID int,
+	@accountID int = null,
+	@blockchainBalance decimal(38,18) = null,
+	@dbBalance decimal(38,18) = null,
+	@dbPending decimal(38,18) = null,
+	@lastTxID int = null,
+	@lastBlockNumber bigint = null,
+	@doGoognessCheck tinyint = null
+as
+	declare @isGood bit = null
+
+
+	if @id<=0
+	begin
+		select @id=a.maxid from (select appID, max(id) maxid from customerWalletBalanceTracking where appID=@appID group by appID) a
+		if @id>0 and not exists(select * from customerWalletBalanceTracking where @id=id and isGood=isnull(@isGood,isGood))
+			select @id=0 -- insert new record if goodness has changed
+	end
+
+	if @doGoognessCheck =1 or @id<=0
+	begin
+		if isnull(@blockchainBalance,0) = isnull(@dbBalance,0) or isnull(@blockchainBalance,0) = (isnull(@dbBalance,0)+isnull(@dbPending,0))
+			select @isGood=1
+		else 
+			select @isGood=0
+	end 
+
+	if @id>0
+	begin
+		update customerWalletBalanceTracking
+		set blockchainBalance = isnull(@blockchainBalance,blockchainBalance),
+			dbBalance = @dbBalance,
+			dbPending = @dbPending,
+			lastTxID = case when isnull(@isGood,isGood)=1 then isnull(@lastTxID,lastTxID) else lastTxID end, -- don't change in update if bad to see very first fail
+			lastBlockNumber = case when isnull(@isGood,isGood)=1 then isnull(@lastBlockNumber,lastBlockNumber) else lastBlockNumber end, -- don't change in update if bad to see very first fail
+			updateDate =  case when isnull(@isGood,isGood)=1 then getdate() else updateDate end
+		where id=@id
+		select id, isnull(@isGood,isGood) as isGood,0 changed from customerWalletBalanceTracking where id=@id
+	end
+	else
+	begin
+		insert customerWalletBalanceTracking(appID,accountID,blockchainBalance,dbBalance,dbPending,lastTxID,lastBlockNumber,isGood,updatedate)
+		select @appID,@accountID,@blockchainBalance,@dbBalance,@dbPending,@lastTxID,@lastBlockNumber,@isGood,getdate()
+		select SCOPE_IDENTITY() id, @isGood isGood, 1 changed
+	end
 GO

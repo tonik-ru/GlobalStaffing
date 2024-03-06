@@ -97,9 +97,8 @@ Public Class BalanceTrackingHandler
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@appGroupID", A.groupID))
         Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetAppBalanceForCheck", pList.ToArray, False).ConfigureAwait(False)
-        If DT.Rows(0)("proceed") = 0 Then
-            Return
-        End If
+        Dim doGoognessCheck As Integer = DT.Rows(0)("proceed")
+
 
         Dim lastTxID As Integer = GlobalStaffing.Common.ConvertInteger(DT.Rows(0)("lastTxID"))
         Dim dbAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("amountCoin"))
@@ -144,18 +143,21 @@ Public Class BalanceTrackingHandler
                 lostGoodnessCache.Remove(A.ID)
             End If
 
+            pList.Clear()
+            pList.Add(New SqlParameter("@id", -1))
+            pList.Add(New SqlParameter("@appID", A.ID))
+            If W IsNot Nothing Then pList.Add(New SqlParameter("@accountID", W.ID))
+            pList.Add(New SqlParameter("@blockchainBalance", bcAmount))
+            pList.Add(New SqlParameter("@dbBalance", dbAmount))
+            pList.Add(New SqlParameter("@dbPending", dbPending))
+            pList.Add(New SqlParameter("@lastTxID", lastTxID))
+            pList.Add(New SqlParameter("@lastBlockNumber", CLng(lastBlockNumber)))
+            pList.Add(New SqlParameter("@doGoognessCheck", doGoognessCheck))
+
+            Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracking", pList.ToArray()).ConfigureAwait(False)
+
             If isGood OrElse lostGoodnessCache(A.ID).AddMinutes(8) < Now Then
-                pList.Clear()
-                pList.Add(New SqlParameter("@id", -1))
-                pList.Add(New SqlParameter("@appID", A.ID))
-                If W IsNot Nothing Then pList.Add(New SqlParameter("@accountID", W.ID))
-                pList.Add(New SqlParameter("@blockchainBalance", bcAmount))
-                pList.Add(New SqlParameter("@dbBalance", dbAmount))
-                pList.Add(New SqlParameter("@dbPending", dbPending))
-                pList.Add(New SqlParameter("@lastTxID", lastTxID))
-                pList.Add(New SqlParameter("@lastBlockNumber", CLng(lastBlockNumber)))
-                Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracking", pList.ToArray()).ConfigureAwait(False)
-                If CInt(dtSave.Rows(0)("changed")) > 0 AndAlso CInt(dtSave.Rows(0)("isGood")) = 0 Then
+                If doGoognessCheck AndAlso CInt(dtSave.Rows(0)("changed")) > 0 AndAlso CInt(dtSave.Rows(0)("isGood")) = 0 Then
                     Dim message As String = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & " - Wallet balance changed to unsync. customerID: " & CustomerID & ", accID: " & If(W Is Nothing, "", W.ID.ToString) & ", appID: " & A.ID & ", address: " & address & ", coin: " & coin.CoinCode
                     If bcAmount < (dbAmount + dbPending) Then
                         message &= ", blockchain amount LESS than db"
