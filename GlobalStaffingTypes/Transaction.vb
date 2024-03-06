@@ -11,6 +11,9 @@
     End Sub
 
     Public Sub Update(R As DataRow)
+        Dim newStamp = GlobalStaffing.Common.ConvertLong(R("versionStamp"))
+        If newStamp <= versionStamp Then Return
+        versionStamp = newStamp
         dt = R.Table
         id = GlobalStaffing.Common.ConvertInteger(R("id"))
         CustomerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
@@ -104,7 +107,6 @@
         exchangeProviderType = CType(Common.ConvertInteger(R("exchangeProviderType")), eExchangeProviderType)
         exchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
         estimateCoinAmount = Common.ConvertDecimal(R("estimateCoinAmount"))
-        versionStamp = GlobalStaffing.Common.ConvertLong(R("versionStamp"))
 
     End Sub
 
@@ -122,7 +124,6 @@
         End Set
     End Property
 
-    Public Property versionStamp As Int64
     Public Property errorDelaySeconds As Integer
     Public Property ScheduleID As Integer
     Public Property ParentTxID As Integer
@@ -192,6 +193,7 @@
     Public Property exchangeProviderType As eExchangeProviderType
     Public Property exchangeProviderAppID As Integer
     Public Property estimateCoinAmount As Decimal
+    Protected Property versionStamp As Long
 
     Public ReadOnly Property isDefi As Boolean
         Get

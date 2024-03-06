@@ -117,7 +117,6 @@ Public Class PendingTransactionHandler
         SubTask.Enter("RunTransactionAsync")
         Try
             Dim lastException As Exception = Nothing
-            If ExitRequested Then Return
             If Not GasPriceHandler.GasPriceReady Then Return
             If T.type = eTransactionType.Refund Then Return
             Try
@@ -155,7 +154,9 @@ Public Class PendingTransactionHandler
                                                             Return x.fromAddress.ToLower = T.fromAddress.ToLower AndAlso
                                                             x.id < T.id AndAlso
                                                             x.fromCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso
-                                                            x.Network.ToLower = T.Network.ToLower
+                                                            x.Network.ToLower = T.Network.ToLower AndAlso
+                                                            x.confirmStatus <> eTransactionStatus.Cancelled AndAlso
+                                                            x.confirmStatus <> eTransactionStatus.Complete
                                                         End Function)
                         If txWait IsNot Nothing Then
                             Await SaveErrorInTransaction(T, $"Waiting in queue for transaction {txWait.id}")
@@ -818,7 +819,7 @@ Public Class PendingTransactionHandler
 
                 If te Is Nothing Then
                     te = New TransferEvent(coin, detail.txID) With {
-                            .Amount = detail.fromAmount,
+                            .amount = detail.fromAmount,
                             .From = detail.fromWallet,
                             .GasLimit = detail.gasLimit,
                             .GasPrice = detail.gasPrice,

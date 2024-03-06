@@ -187,6 +187,13 @@ Public Class CommonPendingTransactionHandler
 
     Protected Shared Handlers As New Dictionary(Of Integer, PendingTransactionHandler)
     Protected Shared HandlerTasks As New Dictionary(Of Integer, Task)
+
+    Protected Shared Async Function isHandlerStarted(tID As Integer) As Task(Of Boolean)
+        Return Await tLock.ExecuteLockedAsync(Function()
+                                                  Return Handlers.ContainsKey(tID)
+                                              End Function).ConfigureAwait(False)
+    End Function
+
     Protected Shared Sub HandlerStarted(tID As Integer, handler As PendingTransactionHandler, task As Task)
         tLock.ExecuteLocked(Sub()
                                 Handlers(tID) = handler
@@ -211,11 +218,17 @@ Public Class CommonPendingTransactionHandler
 
     Protected Shared Async Function InsertTransactions(rows As IEnumerable(Of DataRow)) As Task
         Dim cn = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Await tLock.ExecuteLockedAsync(Sub()
+        Await tLock.ExecuteLockedAsync(Async Sub()
                                            For Each R In rows
-                                               Dim T = New GlobalStaffing.Transaction(cn, R)
-                                               If Transactions.ContainsKey(T.id) = False Then
-                                                   Transactions(T.id) = T
+                                               Dim id = GlobalStaffing.Common.ConvertInteger(R("id"))
+                                               If Transactions.ContainsKey(id) = False Then
+                                                   Transactions(id) = New GlobalStaffing.Transaction(cn, R)
+                                               Else
+                                                   ' don't update if handler was started already
+                                                   If Await isHandlerStarted(id).ConfigureAwait(False) = False Then
+                                                       ' we come here only on first run after CommonPendingTransactionHandler was paused and then ran again
+                                                       Transactions(id).Update(R)
+                                                   End If
                                                End If
                                            Next
                                        End Sub).ConfigureAwait(False)

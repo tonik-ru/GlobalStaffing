@@ -97,7 +97,7 @@ Public Class BalanceTrackingHandler
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@appGroupID", A.groupID))
         Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetAppBalanceForCheck", pList.ToArray, False).ConfigureAwait(False)
-        Dim doGoognessCheck As Integer = DT.Rows(0)("proceed")
+        Dim doGoodnessCheck As Integer = DT.Rows(0)("proceed")
 
 
         Dim lastTxID As Integer = GlobalStaffing.Common.ConvertInteger(DT.Rows(0)("lastTxID"))
@@ -152,12 +152,12 @@ Public Class BalanceTrackingHandler
             pList.Add(New SqlParameter("@dbPending", dbPending))
             pList.Add(New SqlParameter("@lastTxID", lastTxID))
             pList.Add(New SqlParameter("@lastBlockNumber", CLng(lastBlockNumber)))
-            pList.Add(New SqlParameter("@doGoognessCheck", doGoognessCheck))
+            pList.Add(New SqlParameter("@doGoognessCheck", doGoodnessCheck))
 
             Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracking", pList.ToArray()).ConfigureAwait(False)
 
             If isGood OrElse lostGoodnessCache(A.ID).AddMinutes(8) < Now Then
-                If doGoognessCheck AndAlso CInt(dtSave.Rows(0)("changed")) > 0 AndAlso CInt(dtSave.Rows(0)("isGood")) = 0 Then
+                If doGoodnessCheck AndAlso CInt(dtSave.Rows(0)("changed")) > 0 AndAlso CInt(dtSave.Rows(0)("isGood")) = 0 Then
                     Dim message As String = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & " - Wallet balance changed to unsync. customerID: " & CustomerID & ", accID: " & If(W Is Nothing, "", W.ID.ToString) & ", appID: " & A.ID & ", address: " & address & ", coin: " & coin.CoinCode
                     If bcAmount < (dbAmount + dbPending) Then
                         message &= ", blockchain amount LESS than db"

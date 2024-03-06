@@ -151,8 +151,7 @@ Namespace Biz.Services
                 }
 
             Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
-            T.LastError = errText
-            T.versionStamp = GlobalStaffing.Common.ConvertLong(DT.Rows(0)("versionStamp"))
+            T.Update(DT.Rows(0))
             T.errorDelaySeconds = errorDelay(errText)
 
             Return True

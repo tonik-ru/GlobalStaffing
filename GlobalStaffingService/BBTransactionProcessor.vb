@@ -596,7 +596,7 @@ Public Class BBTransactionProcessor
         Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetSpreads", {New SqlParameter("@transactionID", T.id)}).ConfigureAwait(False)
         If DT.Rows.Count > 0 Then
             For Each R As DataRow In DT.Select("coinAmount>0")
-                If DT.Select($"coinAmount={-CDec(R("coinAmount"))} and coinCode={R("coinCode")}").Length = 0 Then
+                If DT.Select($"coinAmount={-CDec(R("coinAmount"))} and coinCode='{R("coinCode")}'").Length = 0 Then
                     Await PendingTransactionHandler.SaveSpreadBook(T.id, T.exchangeTicketID, Customer.themeID, Customer.ReserveID, CN, R("coinCode").ToString(), -CDec(R("coinAmount")), -CDec(R("fiatAmount")), CInt(R("exchangeAccountID"))).ConfigureAwait(False)
                 End If
             Next
