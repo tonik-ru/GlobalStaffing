@@ -1168,6 +1168,24 @@ Public Class restAccounts
         Return res
     End Function
 
+    Public Shared Function getBalanceTimeline(Request As HttpRequestMessage, req As getBalanceTimelineInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        Dim DT As DataTable
+        params.Add(New SqlParameter("@accountID", req.accountID))
+        params.Add(New SqlParameter("@typeID", req.type))
+        DT = DB.ExecuteDT(CN, "spGetCustomerAccountBankBalanceTimeline", params.ToArray)
+
+        Dim output As New getBalanceTimelineResult
+        output.labels = DT.Select.Select(Function(x) x("dt").ToString).ToList
+        output.fiatValues = DT.Select.Select(Function(x) Common.ConvertDecimal(x("amountFiat"))).ToList
+        output.rateValues = DT.Select.Select(Function(x) Common.ConvertDecimal(x("coinRate"))).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     Public Shared Function dustAccounts(Request As HttpRequestMessage, req As dustAccountsInput) As HttpResponseMessage
         If req.authentication Is Nothing Then
             Throw New gsException("Authentication is missing")

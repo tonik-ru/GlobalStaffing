@@ -13384,3 +13384,35 @@ as
 		select SCOPE_IDENTITY() id, @isGood isGood, 1 changed
 	end
 GO
+
+create or alter proc spGetCustomerAccountBankBalanceTimeline
+@accountID int,
+@typeID int
+as
+
+declare @startDate datetime, @endDate datetime, @group varchar(200)
+if @typeID = 1 --hourly
+	select @startDate = DATEADD(day,-2,cast(getdate() as date)), @endDate = getdate(), @group = 'FORMAT(stamp, N''ddd dd HHtt'')'
+else if @typeID = 2 --daily
+	select @startDate = DATEADD(month,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''ddd MMM dd'')'
+else if @typeID = 3 --monthly
+	select @startDate = DATEADD(year,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MM-dd-yy'')'
+else if @typeID = 4 --yearly
+	select @startDate = DATEADD(year,-10,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MMM-yy'')'
+else
+	select @startDate = '1/1/2000', @endDate = cast(getdate() as date), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MMM-yy'')'
+
+
+declare @sql nvarchar(max)
+set @sql = 
+'select ''dt'' =' + @group + ', 
+	''amountFiat'' = avg(amountFiat),  
+	''coinRate'' = avg(coinRate)
+from globalStaffingLookup.dbo.customerAccountBankBalanceTimeline 
+where accountID = ' + cast(@accountID as varchar(20)) +
+'    and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
+    group by ' + @group
+
+print @sql
+exec (@sql)
+GO

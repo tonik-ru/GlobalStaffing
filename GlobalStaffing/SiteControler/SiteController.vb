@@ -444,6 +444,12 @@ Public Class SiteController
     Public Function dustAccounts(<FromBody> req As dustAccountsInput) As HttpResponseMessage
         Return restAccounts.dustAccounts(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getBalanceTimeline(<FromBody> req As getBalanceTimelineInput) As HttpResponseMessage
+        Return restAccounts.getBalanceTimeline(Request, req)
+    End Function
+
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
