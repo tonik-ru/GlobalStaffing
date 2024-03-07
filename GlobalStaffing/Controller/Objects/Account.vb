@@ -45,6 +45,15 @@ Public Class Account
     Public Property coinAmount1month As Decimal
     Public Property fiatAmount1day As Decimal
     Public Property fiatAmount1month As Decimal
+    Public Property startAmountFiat1day As Decimal
+    Public Property startAmountFiat1month As Decimal
+    Public Property startAmountCoin1day As Decimal
+    Public Property startAmountCoin1month As Decimal
+    Public Property endAmountFiat1day As Decimal
+    Public Property endAmountFiat1month As Decimal
+    Public Property endAmountCoin1day As Decimal
+    Public Property endAmountCoin1month As Decimal
+
 
     Public Function CoinCodeDisplayname() As String
         If Type = eAccountType.Exchange Then
@@ -459,6 +468,7 @@ Public Class Account
         Public Property isRemoveAllowed As Boolean
         'Public Property forwardToGroupID As Integer
         Public Property transferRules As List(Of appTransferRule)
+        Public Property autoReplenish As Boolean
         Public Property status As eStatus
 
         Public Property subAccounts As New List(Of AccountView3)
@@ -502,6 +512,7 @@ Public Class Account
                 If rows IsNot Nothing Then
                     transferRules = SessionBasket.TransferRules.Where(Function(x) x.appID = appID).ToList
                 End If
+                autoReplenish = Common.ConvertBoolean(App("autoReplinish"))
                 'forwardToGroupID = Common.ConvertInteger(App("forwardToGroupID"))
             End If
 

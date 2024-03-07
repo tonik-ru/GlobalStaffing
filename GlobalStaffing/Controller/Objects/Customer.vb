@@ -318,8 +318,16 @@ Public Class Customer
                         .Provider = Common.ConvertInteger(rr("providerId")),
                         .coinAmount1day = Common.ConvertDecimal(rr("coinAmount1day")),
                         .fiatAmount1day = Common.ConvertDecimal(rr("fiatAmount1day")),
+                        .startAmountFiat1day = Common.ConvertDecimal(rr("startAmountFiat1day")),
+                        .startAmountCoin1day = Common.ConvertDecimal(rr("startAmountCoin1day")),
+                        .endAmountFiat1day = Common.ConvertDecimal(rr("endAmountFiat1day")),
+                        .endAmountCoin1day = Common.ConvertDecimal(rr("endAmountCoin1day")),
                         .coinAmount1month = Common.ConvertDecimal(rr("coinAmount1month")),
-                        .fiatAmount1month = Common.ConvertDecimal(rr("fiatAmount1month"))
+                        .fiatAmount1month = Common.ConvertDecimal(rr("fiatAmount1month")),
+                        .startAmountFiat1month = Common.ConvertDecimal(rr("startAmountFiat1day")),
+                        .startAmountCoin1month = Common.ConvertDecimal(rr("startAmountCoin1day")),
+                        .endAmountFiat1month = Common.ConvertDecimal(rr("endAmountFiat1day")),
+                        .endAmountCoin1month = Common.ConvertDecimal(rr("endAmountCoin1day"))
                      }
                     If a.BalanceLastError.StartsWith("Balance out of sync") AndAlso Math.Abs(Val(Split(a.BalanceLastError, "Difference:")(1).Trim)) < 2 Then
                         a.BalanceLastError = ""

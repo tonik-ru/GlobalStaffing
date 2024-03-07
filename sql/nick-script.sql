@@ -2807,22 +2807,38 @@ end
 -- fraud score end
 
 --running account balances
-declare @balances table (customerID int, accountID int, balanceType tinyint, amountFiat money, amountCoin decimal(38, 18), primary key (customerID, accountID, balanceType))
+declare @balances table (customerID int, accountID int, balanceType tinyint, 
+						amountFiat money, amountCoin decimal(38, 18), 
+						startAmountFiat money, startAmountCoin decimal(38, 18), 
+						endAmountFiat money, endAmountCoin decimal(38, 18) 
+						primary key (customerID, accountID, balanceType))
 insert into @balances 
-select t.customerID,t.accountID,1,avg(t.amountCoin), avg(t.amountFiat)
-from globalStaffingLookup.dbo.customerAccountBankBalanceTimeline t 
-	inner join customer c on c.id = t.customerid
-	inner join userCustomer uc on c.id = uc.customerID
-where @status=0 and uc.userID = @id and t.stamp > cast(dateadd(hour,-12,getdate()) as date) 
-group by t.customerID,t.accountID
+select grouped.customerID,grouped.accountID,1,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
+from
+(
+	select t.customerID,t.accountID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
+	from globalStaffingLookup.dbo.customerAccountBankBalanceTimeline t 
+		inner join customer c on c.id = t.customerid
+		inner join userCustomer uc on c.id = uc.customerID
+	where @status=0 and uc.userID = @id and t.stamp > cast(dateadd(hour,-12,getdate()) as date) 
+	group by t.customerID,t.accountID
+) as grouped
+	inner join globalStaffingLookup.dbo.customerAccountBankBalanceTimeline tMin on grouped.minID = tMin.id 
+	inner join globalStaffingLookup.dbo.customerAccountBankBalanceTimeline tMax on grouped.maxID = tMax.id 
 
 insert into @balances 
-select t.customerID,t.accountID,2,avg(t.amountCoin), avg(t.amountFiat)
-from globalStaffingLookup.dbo.customerAccountBankBalanceTimeline t 
-	inner join customer c on c.id = t.customerid
-	inner join userCustomer uc on c.id = uc.customerID
-where @status=0 and uc.userID = @id and t.stamp > cast(dateadd(MONTH,-1,getdate()) as date) 
-group by t.customerID,t.accountID
+select grouped.customerID,grouped.accountID,2,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
+from
+(
+	select t.customerID,t.accountID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
+	from globalStaffingLookup.dbo.customerAccountBankBalanceTimeline t 
+		inner join customer c on c.id = t.customerid
+		inner join userCustomer uc on c.id = uc.customerID
+	where @status=0 and uc.userID = @id and t.stamp > cast(dateadd(MONTH,-1,getdate()) as date) 
+	group by t.customerID,t.accountID
+) as grouped
+	inner join globalStaffingLookup.dbo.customerAccountBankBalanceTimeline tMin on grouped.minID = tMin.id 
+	inner join globalStaffingLookup.dbo.customerAccountBankBalanceTimeline tMax on grouped.maxID = tMax.id 
 -- end running account balances
 
 
@@ -2955,8 +2971,16 @@ select
 	,app.providerId
 	,'coinAmount1day' = b1.amountCoin 
 	,'fiatAmount1day' = b1.amountFiat 
+	,'startAmountFiat1day' = b1.startAmountFiat 
+	,'startAmountCoin1day' = b1.startAmountCoin
+	,'endAmountFiat1day' = b1.endAmountFiat
+	,'endAmountCoin1day' = b1.endAmountCoin
 	,'coinAmount1month' = b30.amountCoin 
 	,'fiatAmount1month' = b30.amountFiat 
+	,'startAmountFiat1month' = b30.startAmountFiat 
+	,'startAmountCoin1month' = b30.startAmountCoin
+	,'endAmountFiat1month' = b30.endAmountFiat
+	,'endAmountCoin1month' = b30.endAmountCoin
 from customerAccount w 
 	inner join walletBlocks b on w.customerID = b.customerID and blockchain ='ETH'
 	inner join userCustomer uc on w.customerID = uc.customerID and uc.userID = @id
