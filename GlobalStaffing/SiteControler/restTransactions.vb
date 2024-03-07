@@ -1584,7 +1584,8 @@ Public Class restTransactions
                 Next
             End If
 
-            output.fromFees = fees.FiatSendingFee
+            output.fromFeesFiat = fees.FiatSendingFee
+            output.fromFeesCoin = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(output.CoinFrom.coinCode, ActiveCustomer.fiatCode, fees.FiatSendingFee).GetAwaiter.GetResult())
             output.toFees = fees.FiatReceivingFee
             output.feeType = fees.Type
             output.walletFromID = WalletFrom.ID
@@ -1681,7 +1682,7 @@ Public Class restTransactions
             End If
 
             'confirmations
-            output.feeConfirmations = SessionBasket.CheckFeeFunds(ActiveCustomer, output.fromFees, req.transaction.amount, req.transaction.fromAccountID, req.transaction.toAccountID)
+            output.feeConfirmations = SessionBasket.CheckFeeFunds(ActiveCustomer, output.fromFeesFiat, req.transaction.amount, req.transaction.fromAccountID, req.transaction.toAccountID)
             Dim confirmation As String = ""
             If req.transaction.toProfileID > 0 Then
                 Dim CN As SqlConnection = SessionBasket.CN

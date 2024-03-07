@@ -1,7 +1,8 @@
 ﻿Public Class EstimateTransactionResult
     Public Property errors As List(Of DataItem)
 
-    Public Property fromFees As Decimal
+    Public Property fromFeesFiat As Decimal
+    Public Property fromFeesCoin As Decimal
     Public Property toFees As Decimal
     Public Property feeType As eFeeType
     Public Property walletFromID As Integer

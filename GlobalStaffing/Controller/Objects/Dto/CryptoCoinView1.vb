@@ -7,6 +7,7 @@
     Public Property isCredit As Boolean
     Public Property displayName As String
     Public Property walletSupport As Boolean
+    Public Property isNative As Boolean
 
     Public Sub New()
     End Sub
@@ -22,5 +23,6 @@
 
         displayName = C.displayName
         coinCodeDisplay = C.coinCodeDisplayName
+        isNative = C.IsNative
     End Sub
 End Class
