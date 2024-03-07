@@ -96,7 +96,7 @@ Public Class BalanceTrackingHandler
 
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@appGroupID", A.groupID))
-        Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetAppBalanceForCheck", pList.ToArray, False).ConfigureAwait(False)
+        Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetAppBalanceForCheck", pList.ToArray).ConfigureAwait(False)
         Dim doGoodnessCheck As Integer = DT.Rows(0)("proceed")
 
 

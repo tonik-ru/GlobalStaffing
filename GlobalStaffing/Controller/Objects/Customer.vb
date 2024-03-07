@@ -315,7 +315,11 @@ Public Class Customer
                         .nftStorage = (Val(rr("lockedType").ToString) = eAppLockType.NftStorage),
                         .subAccount = (Val(rr("lockedType").ToString) = eAppLockType.SubApp),
                         .isCreditAccount = Common.ConvertBoolean(rr("isCredit")),
-                        .Provider = Common.ConvertInteger(rr("providerId"))
+                        .Provider = Common.ConvertInteger(rr("providerId")),
+                        .coinAmount1day = Common.ConvertDecimal(rr("coinAmount1day")),
+                        .fiatAmount1day = Common.ConvertDecimal(rr("fiatAmount1day")),
+                        .coinAmount1month = Common.ConvertDecimal(rr("coinAmount1month")),
+                        .fiatAmount1month = Common.ConvertDecimal(rr("fiatAmount1month"))
                      }
                     If a.BalanceLastError.StartsWith("Balance out of sync") AndAlso Math.Abs(Val(Split(a.BalanceLastError, "Difference:")(1).Trim)) < 2 Then
                         a.BalanceLastError = ""

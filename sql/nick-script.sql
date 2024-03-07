@@ -2803,6 +2803,26 @@ begin
 end
 -- fraud score end
 
+--running account balances
+declare @balances table (customerID int, accountID int, balanceType tinyint, amountFiat money, amountCoin decimal(38, 18), primary key (customerID, accountID, balanceType))
+insert into @balances 
+select t.customerID,t.accountID,1,avg(t.amountCoin), avg(t.amountFiat)
+from globalStaffingLookup.dbo.customerAccountBankBalanceTimeline t 
+	inner join customer c on c.id = t.customerid
+	inner join userCustomer uc on c.id = uc.customerID
+where @status=0 and uc.userID = @id and t.stamp > cast(dateadd(hour,-12,getdate()) as date) 
+group by t.customerID,t.accountID
+
+insert into @balances 
+select t.customerID,t.accountID,2,avg(t.amountCoin), avg(t.amountFiat)
+from globalStaffingLookup.dbo.customerAccountBankBalanceTimeline t 
+	inner join customer c on c.id = t.customerid
+	inner join userCustomer uc on c.id = uc.customerID
+where @status=0 and uc.userID = @id and t.stamp > cast(dateadd(MONTH,-1,getdate()) as date) 
+group by t.customerID,t.accountID
+-- end running account balances
+
+
 select @status 'status', @blockLevel 'blockLevel', @newBlockLevel 'newBlockLevel', @attempts 'attempts', @recentAttempts 'recentAttempts', 
 		@deviceStatus 'deviceStatus', @deviceInvalidateDate 'invalidateDate',
 		@locationStatus 'locationStatus', @timeStatus 'timeStatus', @distanceStatus 'distanceStatus', @vpnStatus 'vpnStatus', @torStatus 'torStatus',
@@ -2930,10 +2950,16 @@ select
 	,app.lockedType
 	,app.isCredit
 	,app.providerId
+	,'coinAmount1day' = b1.amountCoin 
+	,'fiatAmount1day' = b1.amountFiat 
+	,'coinAmount1month' = b30.amountCoin 
+	,'fiatAmount1month' = b30.amountFiat 
 from customerAccount w 
 	inner join walletBlocks b on w.customerID = b.customerID and blockchain ='ETH'
 	inner join userCustomer uc on w.customerID = uc.customerID and uc.userID = @id
 	inner join vCustomerApp app on app.groupID = w.appGroupID 
+	left join @balances as b1 on b1.accountID = w.id and b1.balanceType = 1
+	left join @balances as b30 on b30.accountID = w.id and b30.balanceType = 2
 	left join proxyZoneitem zi on app.proxyID = zi.id 
 where @status = 0 and userID = @id
 and w.deletedate is null
@@ -12928,14 +12954,16 @@ as
 
 
 	SELECT 
-		'sortOrder' = case when t.confirmStatus = 1 then dateadd(YEAR,1,t.createDate)
+      t.[confirmStatus]
+      ,t.[type]
+	   ,'sortOrder' = case when t.confirmStatus = 1 then dateadd(YEAR,1,t.createDate)
 						  when t.confirmStatus in (4,5,6,7,8) then dateadd(week,2,t.createDate)
 						  else t.createDate end
 	  ,t.customerID 
 	  ,t.[id]
       ,t.[scheduleID]
       ,t.[parentTransactionID]
-      ,'destinationProfileID' = p.id 
+      ,'destinationProfileID' = p.id
       ,t.[fromWallet]
       ,t.[toWallet]
       ,t.[fromCoinCode]
@@ -12945,9 +12973,7 @@ as
       ,t.[toAmount]
       ,t.[toAmountFiat]
       ,t.[txID]
-      ,t.[confirmStatus]
       ,t.[confirmDate]
-      ,t.[type]
       ,t.[createDate]
       ,t.[createBy]
       ,t.[notes]
@@ -12978,23 +13004,13 @@ as
 	  ,t.replenishAmountFiat
 	  ,'lastError' = left(t.lastError,300)
 	  ,t.lastErrorDate 
-	  ,'publicInvoiceID' = iPublic.id
-	  ,'publicInvoiceStatus' = case when iPublic.accountingError != '' then 'error' when iPublic.accountingSyncDate is not null then 'synced' else 'none' end
-	  ,'privateInvoiceID' = iPrivate.id
-	  ,'privateInvoiceStatus' = iPrivate.status
-	  ,'salesInvoiceID' = iSales.id
-	  ,'salesInvoiceStatus' = case when iSales.accountingError != '' then 'error' when iSales.accountingSyncDate is not null then 'synced' else 'none' end
-	  ,'subTotal' = case when t.type in (1,8,9) then t.toAmountFiat else iPrivate.subTotal end
-	  ,iPrivate.networkFee 
-	  ,iPrivate.exchangeFee
-	  ,iPrivate.groupNameExists
 	  ,t.withdrawInvoiceID   
 	  ,t.refundTxID  
 	  ,'withdrawBankName' = null
 	  ,'publicQBcat' = null
 	  ,'privateQBcat' = null
 	  ,t.archiveDate 
-	  ,'createByName' = u.fname
+	  --,'createByName' = u.fname
 	  ,t.reserveProfileID
 	  ,t.reserveAmount 
 	  ,t.toAmountFixed
@@ -13017,7 +13033,7 @@ as
 											and tt.confirmStatus not in (2,3)
 										)
 							  end*/
-	  ,'agreement' = aat.name
+	  --,'agreement' = aat.name
 	  ,'detailID' = null
 	  ,'detailError' = null
 	  ,t.toGroupID
@@ -13036,26 +13052,26 @@ as
 	  ,'versionStamp' = convert(bigint,t.versionStamp) 
 	FROM [dbo].[transactions] t WITH(NOLOCK)
 		inner join @ids as ids on t.id = ids.id 
-		inner join [destinationProfile] p on p.id = isnull(t.destinationProfileID, (select top 1 id from destinationProfile where customerid = t.customerID and profileType = 1 and locked = 1 and incomingTransfer = 1 and deleteDate is null order by id))--profile is missing for manual escrow replenishment, and should be counted as profileType=Wallet
+		left join [destinationProfile] p on p.id = t.destinationProfileID
 		--inner join customerAddress aPr on aPr.id = p.addressID 
 		--left join customerApp app on app.id = p.withdrawAppID 
 		--left join customerAddress aPu on apu.id = p.publicAddressID 
-		left join payoutInvoice iPublic on t.externalPublicInvoiceID = iPublic.id
-		left join payoutInvoice iSales on t.externalSalesInvoiceID  = iSales.id
-		left join (select i.id, 
-					'status' = case when i.accountingError != '' then 'error' when i.accountingSyncDate is not null then 'synced' else 'none' end,
-					'subTotal' = sum((item.amountFiat * item.qty)  + isnull(shipping,0) + isnull(tax,0) - isnull(discount,0)),
-					i.networkFee,
-					i.exchangeFee,
-					i.groupNameExists  
-				   from payoutInvoice i inner join payoutInvoiceItem item on i.id = item.invoiceID 
-				   group by i.id, i.accountingError, i.accountingSyncDate, i.networkFee,i.exchangeFee,groupNameExists 
-				  ) as iPrivate on t.externalPrivateInvoiceID = iPrivate.id
+		--left join payoutInvoice iPublic on t.externalPublicInvoiceID = iPublic.id
+		--left join payoutInvoice iSales on t.externalSalesInvoiceID  = iSales.id
+		--left join (select i.id, 
+		--			'status' = case when i.accountingError != '' then 'error' when i.accountingSyncDate is not null then 'synced' else 'none' end,
+		--			'subTotal' = sum((item.amountFiat * item.qty)  + isnull(shipping,0) + isnull(tax,0) - isnull(discount,0)),
+		--			i.networkFee,
+		--			i.exchangeFee,
+		--			i.groupNameExists  
+		--		   from payoutInvoice i inner join payoutInvoiceItem item on i.id = item.invoiceID 
+		--		   group by i.id, i.accountingError, i.accountingSyncDate, i.networkFee,i.exchangeFee,groupNameExists 
+		--		  ) as iPrivate on t.externalPrivateInvoiceID = iPrivate.id
 		--left join (select coinCode, 'amount' = sum(amount), 'tID' = parentTransactionID from reserveTransactions where confirmStatus = 2 group by parentTransactionID, coinCode) as reserves on t.id = reserves.tID  and t.fromCoinCode = reserves.coinCode 
-		left join users u on u.id = t.createBy 
-		left join (select transactionID, min(agreementID) 'agreementID' from transactionAgreements group by transactionID)  ta on t.id = ta.transactionID 
-		left join agreement ag on ag.id= ta.agreementID 
-		left join agreementTrigger aat on aat.id = ag.triggerID 
+		--left join users u on u.id = t.createBy 
+		--left join (select transactionID, min(agreementID) 'agreementID' from transactionAgreements group by transactionID)  ta on t.id = ta.transactionID 
+		--left join agreement ag on ag.id= ta.agreementID 
+		--left join agreementTrigger aat on aat.id = ag.triggerID 
 	order by sortOrder desc
 
 	select d.*, ids.fiatCode, ids.themeID 

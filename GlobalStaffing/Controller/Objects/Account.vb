@@ -41,6 +41,10 @@ Public Class Account
     Public Property subAccounts As New List(Of Account)
     Public Property isCreditAccount As Boolean
     Public Property Provider As eNetworkProvider
+    Public Property coinAmount1day As Decimal
+    Public Property coinAmount1month As Decimal
+    Public Property fiatAmount1day As Decimal
+    Public Property fiatAmount1month As Decimal
 
     Public Function CoinCodeDisplayname() As String
         If Type = eAccountType.Exchange Then

@@ -156,7 +156,7 @@
     Public Property allowedFiatLoss As Decimal
     Public Property allowedRetries As Integer
     Public Property maxAmountOverride As Boolean
-    Public Property ProfileType As Integer
+    Public Property ProfileType As eDestinationProfileType
     Public Property replenishAmountFiat As Decimal
     'Public Property inv As InvoiceBase
     Public Property exchangeTicketID As Integer
