@@ -214,9 +214,8 @@
 		bind:open={$SettingsInterface.modal.ask}
 		on:submit={() => $SettingsInterface.modal.onSubmit}
 		text={$SettingsInterface.modal.text}
-		type="Modal"
+		kind="crystal"
 		widget
-		kind=""
 		actionKind="danger"
 		actionText="Remove"
 		componentClass="text-center"
@@ -229,9 +228,8 @@
 		bind:open={$SettingsInterface.modal.changeMaster}
 		on:submit={() => userSettings.changeMasterUser()}
 		text="Are you sure to change your master user?"
-		type="Modal"
+		kind="crystal"
 		widget
-		kind=""
 		actionKind="success"
 		actionText="Confirm"
 		componentClass="text-center"

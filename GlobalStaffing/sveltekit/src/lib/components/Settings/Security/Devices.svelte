@@ -80,7 +80,7 @@
 </div>
 
 {#if openModal && deviceData}
-	<ModalHandler title="" type="Modal" bind:open={openModal} on:submit={() => saveDevices()}>
+	<ModalHandler title="" kind="crystal" bind:open={openModal} on:submit={() => saveDevices()}>
 		<div class="editModuleBody ptopadd">
 			<h3 class="text-center">Device Name</h3>
 			<p class="text-center">Please enter a name for this device.</p>

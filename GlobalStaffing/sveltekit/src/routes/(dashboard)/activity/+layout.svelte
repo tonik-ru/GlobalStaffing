@@ -59,7 +59,7 @@
 	<slot />
 </div>
 
-<ModalHandler title="Edit Note" type="Modal" on:submit={() => core.saveTransaction()} on:close={() => core.closeModal()} bind:open={$TransactionsInterface.modal.open} actionText="Confirm">
+<ModalHandler title="Edit Note" on:submit={() => core.saveTransaction()} on:close={() => core.closeModal()} bind:open={$TransactionsInterface.modal.open} actionText="Confirm">
 	<div class="px-4">
 		<Input type="text" label="Note" bind:value={$TransactionsInterface.modal.notes} />
 	</div>

@@ -159,7 +159,7 @@
 {#if $AccountsInterface.modals.receiptModal.open && data.ID == $AccountsInterface.modals.receiptModal.id}
 	<ModalHandler
 		title="Edit Note"
-		type="Modal"
+		kind="crystal"
 		on:submit={() => core.saveNote()}
 		on:close={() => core.helpClickExit('notes')}
 		bind:open={$AccountsInterface.modals.receiptModal.open}

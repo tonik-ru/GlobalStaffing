@@ -83,7 +83,7 @@
 	</div>
 
 	{#if $DepositInterface.modal.openExchange}
-		<ModalHandler type="Modal" title="Exchange Crypto" bind:open={$DepositInterface.modal.openExchange} width="700" message>
+		<ModalHandler kind="crystal" title="Exchange Crypto" bind:open={$DepositInterface.modal.openExchange} width="700" message>
 			<div>
 				<div class="d-flex gap-0 my-2">
 					<Input placeholder="You send" className="" componentClass="btr0 bbr0" />

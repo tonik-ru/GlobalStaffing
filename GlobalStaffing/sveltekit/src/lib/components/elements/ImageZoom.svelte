@@ -169,7 +169,7 @@
 		{/if}
 	</div>
 
-	<ModalHandler bind:open={mobilePopup} type="modal" message widget footClass="p-1">
+	<ModalHandler bind:open={mobilePopup} kind="crystal" message widget footClass="p-1">
 		<div class="bg-white b-1 ss b-r d-flex ai-c ac-c" bind:this={refMobPopup}>
 			<!-- <div id="image-content-mob" class="d-flex position-relative ai-c"> -->
 			<img {src} {alt} on:load={initZoom} class="b-r" />

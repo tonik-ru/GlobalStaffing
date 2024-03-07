@@ -1641,7 +1641,10 @@ export class Payments {
 					return recurringModals.confirmAction({
 						title: 'Dusting Not Allowed on DeFi',
 						text: `Would you like to transfer the auto-filled amount of ${FormatString.Currency(suggestDeFiAmount)} (incl. fees) instead?`,
-						OnSubmitRun: () => this.createTransaction(false, { resetPrefill: true, confirmedAmountByUser: suggestDeFiAmount })
+						OnSubmitRun: async () => {
+							this.estimateAmount(true);
+							await this.createTransaction(false, { resetPrefill: true, confirmedAmountByUser: suggestDeFiAmount });
+						}
 					});
 				} else {
 					return recurringModals.error({ title: 'Dusting Not Possible', text: 'Dusting is not allowed when using DeFi. Please enter an exact amount to transfer.' });

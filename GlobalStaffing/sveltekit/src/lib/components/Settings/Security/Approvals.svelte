@@ -276,10 +276,9 @@
 				refreshRules();
 			}}
 			keepOpen={false}
-			type="Modal"
+			kind="crystal"
 			title="Are you sure?"
 			text="You are about to remove the approval rule."
-			kind=""
 			actionKind="danger"
 			actionText="Remove"
 			componentClass="text-center"

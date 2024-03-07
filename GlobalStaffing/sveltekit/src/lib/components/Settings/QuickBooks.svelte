@@ -183,7 +183,7 @@
 		</div>
 
 		{#if addCategoryModal}
-			<ModalHandler title="New Income Category" type="Modal" on:submit={() => coreSettings.addQBCategory(categoryName)} bind:open={addCategoryModal}>
+			<ModalHandler title="New Income Category" kind="crystal" on:submit={() => coreSettings.addQBCategory(categoryName)} bind:open={addCategoryModal}>
 				<div class="px-4">
 					<Input type="text" label="Category Name" bind:value={categoryName} />
 				</div>

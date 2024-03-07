@@ -182,7 +182,7 @@
 	{/if}
 
 	{#if $InvoicesInterface.objects.modal && $InvoicesInterface.objects.modal.modalOpen && $InvoicesInterface.objects.paymentMethods}
-		<ModalHandler type="Modal" title="Invoice Status" width="550" bind:open={$InvoicesInterface.objects.modal.modalOpen} kind="noaction">
+		<ModalHandler kind="crystal" title="Invoice Status" width="550" bind:open={$InvoicesInterface.objects.modal.modalOpen}>
 			<Label text="Recipient Information" />
 			<div class="row g-3 mb-4">
 				<div class="col-12 col-lg-6">
@@ -193,7 +193,7 @@
 						{$InvoicesInterface.objects.paymentMethods['recipient'].state}
 						{$InvoicesInterface.objects.paymentMethods['recipient'].zip}</span
 					>
-					<span class="db">{$InvoicesInterface.objects.paymentMethods['recipient'].email}</span>
+					<span class="db">{$InvoicesInterface.objects.paymentMethods['recipient'].emailAddress}</span>
 				</div>
 				<div class="col-12 col-lg-6 text-end">
 					<span class="fs100 t-6 d-flex jc-e mb-1">
@@ -210,7 +210,7 @@
 	{/if}
 
 	{#if $InvoicesInterface.unclaimedTransactions && $InvoicesInterface.unclaimedTransactions.length > 0}
-		<ModalHandler type="Modal" title="Map Transaction to Invoice" validate="mapTransactionsList" width="800" bind:open={$InvoicesInterface.unclaimedModal} on:submit={() => invoices.mapUnclaimer()}>
+		<ModalHandler kind="crystal" title="Map Transaction to Invoice" validate="mapTransactionsList" width="800" bind:open={$InvoicesInterface.unclaimedModal} on:submit={() => invoices.mapUnclaimer()}>
 			{#if $InvoicesInterface.unclaimedCurrentInvoice}
 				<table class="styled wa tiny ss bg-white mb-5">
 					<tr>
@@ -228,8 +228,8 @@
 					<tr>
 						<td>Recipient:</td>
 						<td
-							>{$InvoicesInterface.unclaimedCurrentInvoice.recipient.name}{$InvoicesInterface.unclaimedCurrentInvoice.recipient.email
-								? ` (${$InvoicesInterface.unclaimedCurrentInvoice.recipient.email})`
+							>{$InvoicesInterface.unclaimedCurrentInvoice.recipient.name}{$InvoicesInterface.unclaimedCurrentInvoice.recipient.emailAddress
+								? ` (${$InvoicesInterface.unclaimedCurrentInvoice.recipient.emailAddress})`
 								: ''}</td
 						>
 					</tr>

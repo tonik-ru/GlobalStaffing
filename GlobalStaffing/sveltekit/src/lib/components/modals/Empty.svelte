@@ -6,7 +6,7 @@
 	export let open = false;
 	export let title = '';
 	export let text = '';
-	export let kind: 'noaction' = 'noaction';
+	export let kind: '' | 'success' | 'form' | 'iframe' | 'warning' | 'error' | 'crystal' | 'full' | 'page' | 'message' | 'noaction' | undefined = '';
 	const dispatch = createEventDispatcher();
 </script>
 

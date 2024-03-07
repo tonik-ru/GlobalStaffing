@@ -94,7 +94,7 @@
 </div>
 
 {#if openModal}
-	<ModalHandler title="Add New Card" type="Modal" on:submit={() => console.log($SettingsInterface.data.gateway)} bind:open={openModal} actionText="Confirm">
+	<ModalHandler title="Add New Card" kind="crystal" on:submit={() => console.log($SettingsInterface.data.gateway)} bind:open={openModal} actionText="Confirm">
 		<div class="row mb-3">
 			<div class="col-3 mt-2">
 				<Label text="Credit Card:" className="align-middle" />

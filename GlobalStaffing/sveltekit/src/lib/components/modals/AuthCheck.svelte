@@ -161,7 +161,7 @@
 			bind:open
 			actionText="Agree & Continue"
 			closeButtonText="Reject"
-			type="Modal"
+			kind="crystal"
 			widget
 			icon="/app/2fa-icon.svg"
 			iconSize={45}
@@ -184,7 +184,7 @@
 		<ModalHandler
 			bind:open
 			actionText="Confirm"
-			type="Modal"
+			kind="crystal"
 			widget
 			icon="/app/2fa-icon.svg"
 			iconSize={45}

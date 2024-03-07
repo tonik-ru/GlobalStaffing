@@ -209,7 +209,7 @@
 {#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'fundManual'}
 	<ModalHandler
 		title="Manual Fee Replenishment"
-		type="Modal"
+		kind="crystal"
 		keepOpen
 		on:submit={() => coreSettings.saveReplenishFeeAmount(amount, fromAccountID, fromAccountBalanceFiat)}
 		bind:open={$SettingsInterface.modal.open}
@@ -259,7 +259,7 @@
 {/if}
 
 {#if $SettingsInterface.modal.open && $SettingsInterface.modal.name == 'download'}
-	<ModalHandler title="Download Your Transaction History" type="Modal" on:submit={downloadHistory} bind:open={$SettingsInterface.modal.open} actionText="Download">
+	<ModalHandler title="Download Your Transaction History" kind="crystal" on:submit={downloadHistory} bind:open={$SettingsInterface.modal.open} actionText="Download">
 		<Input label="From Date" type="date" className="mx-auto w-50 mb-4" bind:value={df} />
 		<Input label="To Date" type="date" className="mx-auto w-50" min={df && df} bind:value={de} />
 	</ModalHandler>
@@ -268,7 +268,6 @@
 {#if $SettingsInterface.states.saveReplenish}
 	<ModalHandler
 		title="Transaction was submitted successfully"
-		type="Modal"
 		kind="success"
 		message
 		bind:open={$SettingsInterface.states.saveReplenish}
