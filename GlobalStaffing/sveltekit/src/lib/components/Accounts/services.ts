@@ -98,7 +98,7 @@ class AccountsMethods {
 			open: false,
 			title: '',
 			text: '',
-			type: 'success'
+			kind: 'success' as 'success' | 'error'
 		},
 
 		authentication_atempt: 0,
@@ -157,7 +157,8 @@ class AccountsManagePage {
 			lockedType: '',
 			tag: '',
 			isSecretKeyExists: false,
-			subAccounts: []
+			subAccounts: [],
+			autoReplenish: false
 		},
 		app: {} as AddressBook.app
 	} as iAccountEditMethods;
@@ -254,11 +255,11 @@ export class Accounts {
 				});
 
 				if (retrieveToken.ok) {
-					_AccountsInterface.objects.modal.type = 'success';
+					_AccountsInterface.objects.modal.kind = 'success';
 					_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
 					_AccountsInterface.objects.modal.text = '';
 				} else {
-					_AccountsInterface.objects.modal.type = 'error';
+					_AccountsInterface.objects.modal.kind = 'error';
 					_AccountsInterface.objects.modal.title = `Plaid Error`;
 					_AccountsInterface.objects.modal.text = `A problem occured during retrieving a Plaid token. Please try again or contact our support team for assistance.`;
 				}
@@ -300,10 +301,12 @@ export class Accounts {
 				if (accountRes.ok && _AccountsInterface.objects.modal) {
 					_AccountsInterface.objects.modal.open = true;
 					_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
+					// recurringModals.success({ title: `${_AccountsInterface.ui.wizardTitle} Created` });
 				}
 			} else {
 				_AccountsInterface.objects.modal.open = true;
 				_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
+				// recurringModals.success({ title: `${_AccountsInterface.ui.wizardTitle} Created` });
 			}
 
 			updateStore.store = AccountsInterface;
@@ -727,7 +730,19 @@ export class Accounts {
 				_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.Bank)
 		) {
 			_AccountsManagePageInterface.accountEditInterface.data['status'] = 3;
+			if (
+				_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.IncomeWallet ||
+				_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.StorageWallet
+			) {
+				const app: AddressBook.app | undefined = _AccountsManagePageInterface.accountEditInterface.app[0] ?? undefined;
+				if (app) {
+					app.status = 3;
+					app.autoReplenish = _AccountsManagePageInterface.accountEditInterface.data.autoReplenish;
+					await saveApp(app);
+				}
+			}
 			result = await this.saveAccount(_AccountsManagePageInterface.accountEditInterface.data);
+
 			// result = await this.saveAccountBulk(_AccountsEditInterface.data);
 		} else if (_AccountsManagePageInterface.accountEditInterface.data['multiCoin']) {
 			_AccountsManagePageInterface.accountEditInterface.data['status'] = 3;
@@ -738,9 +753,8 @@ export class Accounts {
 		if (_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.Exchange || _AccountsManagePageInterface.accountEditInterface.data['type'] == eAccountType.DebitCard) {
 			_AccountsManagePageInterface.accountEditInterface.data['status'] = 3;
 			_AccountsManagePageInterface.accountEditInterface.app['status'] = 3;
-			const res = await this.saveAccount(_AccountsManagePageInterface.accountEditInterface.data);
-
-			if (res) result = await saveApp(_AccountsManagePageInterface.accountEditInterface.app);
+			const res = await saveApp(_AccountsManagePageInterface.accountEditInterface.app);
+			if (res) result = await this.saveAccount(_AccountsManagePageInterface.accountEditInterface.data);
 		}
 
 		if (result) {

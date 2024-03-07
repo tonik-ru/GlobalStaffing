@@ -32,7 +32,8 @@ const PMO_transactionSettings = {
 
 class CreateTransactionConfig {
 	resetPrefill? = false;
-	confirmedAmountByUser? = 0;
+	confirmedFiatAmountByUser? = 0;
+	confirmedCoinAmountByUser? = 0;
 }
 
 class PaymentMethodsObjects {
@@ -199,7 +200,14 @@ class PaymentMethods extends PaymentMethodsObjects {
 			modalTitle: 'Large Amount Directive',
 			modalText: '',
 			modalData: transactionDirectiveConfirmationData
-		} as UI.ModalInterface<typeof transactionDirectiveConfirmationData>
+		} as UI.ModalInterface<typeof transactionDirectiveConfirmationData>,
+		defiDustingDirective: {
+			modalOpen: false,
+			modalKind: 'warning',
+			modalTitle: 'Dusting Not Allowed on DeFi',
+			modalText: 'The amount will be adjusted to be as close to zero as possible for sending.',
+			modalData: {} as { newFromAmountCoin: number; newFromAmountFiat: number }
+		} as UI.ModalInterface<{ newFromAmountCoin: number; newFromAmountFiat: number }>
 	};
 }
 
@@ -588,7 +596,7 @@ export class Payments {
 						if (!estimate || !estimate.toAmount) return;
 
 						_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
-						_PaymentsInterface.transactionInput.fees = estimate.fromFees;
+						_PaymentsInterface.transactionInput.fees = estimate.fromFeesFiat;
 
 						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
 							proceed = false;
@@ -1492,7 +1500,7 @@ export class Payments {
 		// }
 
 		_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
-		_PaymentsInterface.transactionInput.fees = estimate.fromFees;
+		_PaymentsInterface.transactionInput.fees = estimate.fromFeesFiat;
 		if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
 			modal.modalKind = 'error';
 			modal.modalOpen = true;
@@ -1564,7 +1572,7 @@ export class Payments {
 			_PaymentsInterface.ui.allowCreateTransaction = true;
 
 			if (updateStore) {
-				_PaymentsInterface.transactionInput.fees = res.fromFees;
+				_PaymentsInterface.transactionInput.fees = res.fromFeesFiat;
 
 				multiUpdateStore.store = PaymentsInterface;
 				multiUpdateStore.set = [
@@ -1605,8 +1613,11 @@ export class Payments {
 		if (config.resetPrefill) {
 			_PaymentsInterface.transactionInput.prefill = undefined;
 		}
-		if (config.confirmedAmountByUser) {
-			_PaymentsInterface.transactionInput.amount = config.confirmedAmountByUser;
+		// if (config.confirmedFiatAmountByUser) {
+		// 	_PaymentsInterface.transactionInput.amount = config.confirmedFiatAmountByUser;
+		// }
+		if (config.confirmedCoinAmountByUser) {
+			_PaymentsInterface.transactionInput.amount = config.confirmedCoinAmountByUser;
 		}
 
 		if (!authed) {
@@ -1634,18 +1645,26 @@ export class Payments {
 			_PaymentsInterface.transactionInput.allowedFiatLoss = Math.abs(lossAmountServer - _PaymentsInterface.transactionInput._convertedSlippageToAmount);
 
 			// Prevent Dusting if DEFI
-			if (_PaymentsInterface.transactionInput.prefill === 100) {
+			if (_PaymentsInterface.transactionInput.prefill === 100 && _PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.isNative) {
 				if (_PaymentsInterface.transactionInput.amount) {
-					const suggestDeFiAmount = number(_PaymentsInterface.transactionInput.amount) - _PaymentsInterface.transactionInput.fees * 2;
+					const rate = _PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiat / _PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount;
+					const suggestDeFiAmount =
+						number(_PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount) - _PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesCoin * 2;
+					const suggestDeFiAmountFiat = suggestDeFiAmount * rate;
 
-					return recurringModals.confirmAction({
-						title: 'Dusting Not Allowed on DeFi',
-						text: `Would you like to transfer the auto-filled amount of ${FormatString.Currency(suggestDeFiAmount)} (incl. fees) instead?`,
-						OnSubmitRun: async () => {
-							this.estimateAmount(true);
-							await this.createTransaction(false, { resetPrefill: true, confirmedAmountByUser: suggestDeFiAmount });
-						}
-					});
+					_PaymentsInterface.modals.defiDustingDirective.modalOpen = true;
+					_PaymentsInterface.modals.defiDustingDirective.modalData = { newFromAmountCoin: suggestDeFiAmount, newFromAmountFiat: suggestDeFiAmountFiat };
+					_PaymentsInterface.modals.defiDustingDirective.modalOnSubmit = async () => {
+						// await this.createTransaction(false, { resetPrefill: true, confirmedCoinAmountByUser: suggestDeFiAmount });
+						await this.prefillAmount(0);
+						const _PaymentsInterface = get(PaymentsInterface);
+						_PaymentsInterface.transactionInput.amount = suggestDeFiAmount;
+						await storeUpdate(PaymentsInterface, _PaymentsInterface);
+						await this.estimateAmount(true);
+						await this.createTransaction(false);
+					};
+					await storeUpdate(PaymentsInterface, _PaymentsInterface);
+					return false;
 				} else {
 					return recurringModals.error({ title: 'Dusting Not Possible', text: 'Dusting is not allowed when using DeFi. Please enter an exact amount to transfer.' });
 				}

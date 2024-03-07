@@ -15,6 +15,7 @@
 	import { route } from '$lib/services/utilities/stores';
 	import Tab from './_Tab.svelte';
 	import { gotoAdvanced, getAllParams } from '$lib/services/utilities/urls';
+	import type { NavigationTarget } from '@sveltejs/kit';
 
 	export let tabs: Array<UI.tabs> = [],
 		sub: boolean = false,
@@ -46,11 +47,15 @@
 		} else {
 			tabsMobilePageActive -= 1;
 		}
-		console.log(tabsMobilePageActive);
 		return mobilePageModal;
 	};
 
-	const handleRoute = async () => {
+	const handleRoute = async (route?: { to: NavigationTarget | null }) => {
+		let currentUrl = $page.url.pathname;
+		if (route && route.to?.url.pathname && route.to.url.pathname === currentUrl) {
+			return;
+		}
+
 		let fragments: string[] = $page.url.pathname ? $page.url.pathname.split('/') : [];
 		// debugger;
 		if (unwrappedTabs.length) {
@@ -317,7 +322,7 @@
 		controlMobilePageModal(false);
 	});
 
-	afterNavigate(() => {
+	afterNavigate(({ from, to, type }) => {
 		if (visibleTabsCount === 0) {
 			if (noAccessRedirect) {
 				gotoAdvanced(noAccessRedirect, {}, { replaceState: true });
@@ -326,7 +331,8 @@
 				dispatch('noVisibleTabs');
 			}
 		}
-		handleRoute();
+		console.log('after navigate', from, to, type);
+		handleRoute({ to: to });
 	});
 </script>
 

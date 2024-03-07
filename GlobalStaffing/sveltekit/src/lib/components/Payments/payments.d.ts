@@ -8,7 +8,8 @@ type tAvailableNetworks = {
 declare global {
 	type tEstimateTransactionResult = {
 		errors: any[];
-		fromFees: number;
+		fromFeesFiat: number;
+		fromFeesCoin: number;
 		toFees: number;
 		feeType: number;
 		walletFromID: number;

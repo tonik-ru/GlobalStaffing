@@ -282,6 +282,6 @@
 
 <style>
 	:global(.badge) {
-		color: #000 !important;
+		color: #000;
 	}
 </style>

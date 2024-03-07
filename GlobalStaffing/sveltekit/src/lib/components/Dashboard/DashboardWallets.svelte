@@ -321,8 +321,17 @@
 													</span>
 												{/if}
 												{#if a.transferRules?.length && !a.subAccounts?.length}
-													<span class="br-100 fs80 text-default t-6 lh-1 p-r" style="top:-2px">
-														<SvgIcon icon="forward" className="text-success me-1" size={12} />{$device.mobile ? '' : 'Auto Transfer'}
+													<span class="br-100 fs80 text-default t-6 lh-1 p-r" style="top:-2px" data-tip="Auto Transfer">
+														<SvgIcon icon="forward" className="text-success me-1" size={12} />
+													</span>
+												{/if}
+												{#if a.autoReplenish}
+													<span
+														class="b-r fs70 text-default t-6 lh-1 p-r px-1"
+														style="background:#7d67cd;top:-2px; color:white !important;height: 12px !important;line-height: 1 !important;justify-content: center;align-items: center;display: inline-flex;"
+														data-tip="DeFi optimized wallet enables immediate DeFi transactions."
+													>
+														DeFi
 													</span>
 												{/if}
 											</span>
@@ -454,6 +463,15 @@
 																			{#if sub.transferRules?.length}
 																				<span class="fs70 t-6" data-tip="Auto Transfer Enabled">
 																					<SvgIcon icon="forward" className="text-success" size={13} />
+																				</span>
+																			{/if}
+																			{#if sub.autoReplenish}
+																				<span
+																					class="b-r fs70 text-default t-6 lh-1 p-r px-1"
+																					style="background:#7d67cd;top:-2px; color:white !important;height: 12px !important;line-height: 1 !important;justify-content: center;align-items: center;display: inline-flex;"
+																					data-tip="DeFi optimized wallet enables immediate DeFi transactions."
+																				>
+																					DeFi
 																				</span>
 																			{/if}
 																			{#if !sub.multiCoin && $AccountsInterface.objects.machinesPendingBalances[sub.coins[0].coinCode]}

@@ -60,7 +60,7 @@
 						})}
 					</span>
 					<span class="fs85 t-i lh-1 mt-1">
-						Fee: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFees)}
+						Fee: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat)}
 					</span>
 				</div>
 			</div>
@@ -382,6 +382,30 @@
 					{/each}
 				{/if}
 			</TicketsGroup>
+		</div>
+	</Modal>
+{/if}
+
+{#if $PaymentsInterface.modals.defiDustingDirective}
+	<Modal
+		bind:open={$PaymentsInterface.modals.defiDustingDirective.modalOpen}
+		kind={$PaymentsInterface.modals.defiDustingDirective.modalKind}
+		title={$PaymentsInterface.modals.defiDustingDirective.modalTitle}
+		text={$PaymentsInterface.modals.defiDustingDirective.modalText}
+		differentiateCloseClick
+		width={450}
+		keepOpen={false}
+		on:submit={$PaymentsInterface.modals.defiDustingDirective.modalOnSubmit}
+	>
+		<div class="d-flex ai-c flex-column">
+			<Label text="Prefilled Amount" />
+			<span class="fs120 t-6"
+				>{FormatString.Currency($PaymentsInterface.modals.defiDustingDirective.modalData?.newFromAmountCoin, {
+					forceCrypto: true,
+					currency: $PaymentsInterface.transactionInput.fromCoin.coinCode
+				})}</span
+			>
+			<span>~{FormatString.Currency($PaymentsInterface.modals.defiDustingDirective.modalData?.newFromAmountFiat)}</span>
 		</div>
 	</Modal>
 {/if}

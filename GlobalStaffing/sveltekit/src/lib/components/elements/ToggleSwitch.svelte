@@ -8,7 +8,7 @@
 <script lang="ts">
 	//import { onDestroy } from "svelte";
 	import { Tip } from '$lib/services/elements';
-	import { createEventDispatcher, onMount } from 'svelte';
+	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 
 	export let label: string = '',
 		subText: string = '',
@@ -20,7 +20,8 @@
 		labelClass = '',
 		labelGap = 2,
 		tip: string | undefined = undefined,
-		size: '' | 'sm' = ''; //sm
+		size: '' | 'sm' = '', //sm
+		onDestroySetCheckedTo: undefined | boolean = undefined;
 
 	let ref: any,
 		randomN = Math.floor(Math.random() * 10000);
@@ -31,6 +32,12 @@
 			checked = true;
 		} else {
 			checked = false;
+		}
+	});
+
+	onDestroy(async () => {
+		if (onDestroySetCheckedTo !== undefined) {
+			checked = onDestroySetCheckedTo;
 		}
 	});
 

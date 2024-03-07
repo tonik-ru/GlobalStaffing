@@ -4,6 +4,7 @@ import { keyToXmlString, powerModBigInt, calculateModularInverse, serializeECPoi
 import { NICorrectKeyProofService } from './niCorrectKeyProofService';
 import { CompositDLogProofService } from './compositDLogProofService';
 import { HashTools } from './hashTools';
+import { FeldmanVssService } from './feldmanVssService';
 import { ec as EC } from 'elliptic';
 import * as bigintConversion from 'bigint-conversion';
 import * as bigintSerializer from 'bigint-serialiser'; //https://github.com/michaelficarra/bigint-serialiser
@@ -140,6 +141,7 @@ export class PartyIService {
 		const HT = new HashTools();
 		const NI = new NICorrectKeyProofService();
 		const CDLPS = new CompositDLogProofService();
+		const vssService = new FeldmanVssService();
 
 		if (decom1Vecs.length !== paramsS.shareCount || bc1Vecs.length !== paramsS.shareCount) {
 			throw new Error(`Incorrect number of items. Required: ${paramsS.shareCount}`);
@@ -157,12 +159,16 @@ export class PartyIService {
 			}
 		}
 
-		/*const res = {
-			/*VssScheme = vssResult.VerifiableSS,
-SecretShares = vssResult.SecretShares,
-PartyIndex = partyKeys.party_index,
-AllCorrect = bad_actors_vec.Count == 0,
-BadActors = bad_actors_vec 
-	}; */
+		const vssResult = vssService.share(paramsS.threshold, paramsS.shareCount, partyKeys.u_i);
+
+		const res: MpcWallet.Model.Phase1VerifyResult = {
+			vssScheme: vssResult.verifiableSS,
+			secretShares: vssResult.secretShares,
+			partyIndex: partyKeys.party_index,
+			allCorrect: badActorsVec.length == 0,
+			badActors: badActorsVec
+		};
+
+		return res;
 	};
 }

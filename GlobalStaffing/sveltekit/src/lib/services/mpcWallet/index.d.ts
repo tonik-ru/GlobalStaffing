@@ -103,9 +103,27 @@ declare namespace MpcWallet {
 			y: bigint;
 		}
 
-		export interface Phase1Result {
+		interface Phase1Result {
 			broadcastMessage: KeyGenBroadcastMessage1;
 			decommitMessage: KeyGenDecommitMessage1;
+		}
+
+		interface Phase1VerifyResult {
+			allCorrect: boolean;
+			badActors: number[];
+			vssScheme: VerifiableSS;
+			secretShares: bigint[];
+			partyIndex: number;
+		}
+
+		interface ShareResult {
+			verifiableSS: VerifiableSS;
+			secretShares: bigint[];
+		}
+
+		interface ShamirSecretSharing {
+			threshold: number;
+			shareCount: number;
 		}
 	}
 

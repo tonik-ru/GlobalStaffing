@@ -1,5 +1,6 @@
 import { BroadcastService } from './broadcastService';
 import { PartyIService } from './partyIService';
+import { ec as EC } from 'elliptic';
 
 export class KeygenClient {
 	generateKeypairs = async (p: MpcWallet.Model.GenerateKeyParams): Promise<MpcWallet.Model.PartyKeyPair> => {
@@ -9,8 +10,6 @@ export class KeygenClient {
 		// stage 1
 		const input: MpcWallet.Model.KeyGenStage1Input = { index: signupData.partyNum - 1 };
 		const resStage1 = await this.keygenStage1(input);
-
-		debugger;
 
 		const round1_ans_vec = await bs.pollForBroadcasts(signupData.partyNum, p.shareCount, 'round1', signupData.uuid);
 		const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec.map((x) => JSON.parse(x));
@@ -28,7 +27,26 @@ export class KeygenClient {
 			decom1Vecs: decom1_vec,
 			bc1Vecs: bc1_vec
 		};
+
 		const resStage2 = this.keygenStage2(inputStage2);
+		debugger;
+		const lstPoint: ECPoint[] = [];
+		const lstEncKeys: Uint8Array[] = [];
+
+		for (let i = 1; i <= p.shareCount; i++) {
+			lstPoint.push(decom1_vec[i - 1].y_i);
+			if (i === signupData.partyNum) continue;
+			debugger;
+			// Assuming decom1_vec[i - 1].y_i is an ECPoint or similar and you have a method to multiply and normalize it
+			const point = EC.keyFromPublic({ x: decom1_vec[i - 1].y_i.x.toString(16), y: decom1_vec[i - 1].y_i.y.toString(16) }, 'hex').getPublic();
+			const keyBN = point.mul(resStage1.party_keys_l.u_i); // Check how you can obtain u_i for multiplication
+
+			// Normalize if necessary and extract X coordinate
+			// Assuming XCoord gets you what you need or you might directly access x here depending on your setup
+			const keyBytes = keyBN.getX().toArrayLike(Buffer, 'be', 32);
+
+			lstEncKeys.push(new Uint8Array(keyBytes));
+		}
 
 		const party_key_pair: MpcWallet.Model.PartyKeyPair = {} as MpcWallet.Model.PartyKeyPair;
 		return party_key_pair;
@@ -59,10 +77,14 @@ export class KeygenClient {
 
 		const vssResult = await pIservice.phase1_verify_com_phase3_verify_correct_key_verify_dlog_phase2_distribute(input.partyKeys, input.paramsS, input.decom1Vecs, input.bc1Vecs);
 
+		if (!vssResult.allCorrect) {
+			throw new Error(`KeygenStage2 failed validation. Bad indexes: ${vssResult.badActors.join(', ')}`);
+		}
+
 		const res: MpcWallet.Model.KeyGenStage2Result = {
-			index: vssResult.PartyIndex,
-			vssScheme: vssResult.VssScheme,
-			secretShares: vssResult.SecretShares
+			index: vssResult.partyIndex,
+			vssScheme: vssResult.vssScheme,
+			secretShares: vssResult.secretShares
 		};
 
 		return res;

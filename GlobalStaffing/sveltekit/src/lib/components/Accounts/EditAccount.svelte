@@ -99,6 +99,16 @@
 						<ToggleSwitch label="Pin on Dashboard" bind:checked={$AccountsManagePageInterface.accountEditInterface.data.favorite} />
 					</div>
 				{/if}
+
+				{#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
+					<div class="col-12 mt-4">
+						<ToggleSwitch
+							label="DeFi Optimize"
+							subText="Gas will auto-replenish to enable immediate transactions"
+							bind:checked={$AccountsManagePageInterface.accountEditInterface.data.autoReplenish}
+						/>
+					</div>
+				{/if}
 			</div>
 		{:else if editType == 'addresses'}
 			<div>

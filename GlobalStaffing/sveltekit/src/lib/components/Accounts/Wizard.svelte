@@ -236,10 +236,7 @@
 				{#if $AccountsInterface.ui.createType != eWalletType.MONITOR_WALLET}
 					<SectionReveal bind:reveal={revealAdvanced}>
 						<div class="row g-3">
-							{#if $AccountsInterface.ui.createType == eWalletType.IMPORT_WALLET}
-								<div class="col-12 mt-4">
-									<ToggleSwitch label="Replenish Gas" bind:checked={$AccountsInterface.account.autoReplenish} />
-								</div>
+							{#if $AccountsInterface.ui.createType === eWalletType.IMPORT_WALLET}
 								<div class="col-12">
 									<ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.useIntermediate} />
 								</div>
@@ -291,6 +288,18 @@
 										<br />
 										Disabling will create a non-BB wallet on coin's original network.
 									</span>
+								</div>
+							{/if}
+
+							{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET && !isBBWallet}
+								<!-- {#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet} -->
+								<div class="col-12 mt-4">
+									<ToggleSwitch
+										label="DeFi Optimize"
+										subText="Gas will auto-replenish to enable immediate transactions"
+										bind:checked={$AccountsInterface.account.autoReplenish}
+										onDestroySetCheckedTo={false}
+									/>
 								</div>
 							{/if}
 						</div>
@@ -388,7 +397,7 @@
 {#if $AccountsInterface.objects.modal.open}
 	<ModalHandler
 		bind:open={$AccountsInterface.objects.modal.open}
-		type={$AccountsInterface.objects.modal.type ? $AccountsInterface.objects.modal.type : 'success'}
+		kind={$AccountsInterface.objects.modal.kind ? $AccountsInterface.objects.modal.kind : 'success'}
 		title={$AccountsInterface.objects.modal.title}
 		text={$AccountsInterface.objects.modal.text}
 		singleAction={false}

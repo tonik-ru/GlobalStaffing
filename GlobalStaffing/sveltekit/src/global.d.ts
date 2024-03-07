@@ -385,6 +385,7 @@ declare global {
 		isCredit: boolean;
 		displayName: string;
 		walletSupport: boolean;
+		isNative: boolean;
 	}
 
 	interface iLookupItem {
@@ -606,6 +607,8 @@ declare global {
 		isSecretKeyExists: boolean;
 
 		subAccounts: Array<iAccountView3>;
+
+		autoReplenish: boolean;
 	}
 
 	interface iAccountEditMethods {
@@ -856,6 +859,8 @@ declare global {
 		bbWallet: string;
 		secretKeyExposed: boolean;
 		isPrivateKeyExists: boolean;
+
+		autoReplenish: boolean;
 
 		typeName: string;
 		displayName: string;

@@ -3098,4 +3098,5 @@ table.pr0 th:last-of-type {
 
 .badge-bba-primary {
 	background: var(--bba-primary);
+	color: var(--bba-primary-text) !important;
 }
