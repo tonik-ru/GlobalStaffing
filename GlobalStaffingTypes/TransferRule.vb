@@ -14,6 +14,7 @@ Public Class appTransferRule
         transferAmountFiat = GlobalStaffing.Common.ConvertDecimal(r("transferAmountFiat"))
         fundAppGroupID = GlobalStaffing.Common.ConvertInteger(r("fundAppGroupID"))
         invoiceLine = GlobalStaffing.Common.ConvertString(r("invoiceLine"))
+        isPause = GlobalStaffing.Common.ConvertBoolean(r("isPause"))
 
         If r.Table.Columns.Contains("lastCheckDate") Then 'called from service handler
             appGroupID = GlobalStaffing.Common.ConvertInteger(r("appGroupID"))
@@ -42,6 +43,7 @@ Public Class appTransferRule
     Public Property transferAmountFiat As Decimal
     Public Property fundAppGroupID As Integer
     Public Property invoiceLine As String
+    Public Property isPause As Boolean
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property isBillPay As Boolean
     Public Property Distributions As List(Of Distribution)
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property lastCheckDate As DateTime

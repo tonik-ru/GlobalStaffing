@@ -25,6 +25,9 @@ Public Class TranferRuleHandler
         Dim rules = DS.Tables("rule").Select().Select(Function(r) New appTransferRule(r)).ToList
 
         For Each rule In rules
+            If rule.isPause Then
+                Continue For
+            End If
             If rule.isBillPay Then
                 If Now.Hour >= 21 OrElse Now.Hour <= 3 Then
                     Continue For 'don't process between 10pm and 3am.. NftFeeHandler is not processing fees because viaBTC stats might not be ready yet. income may land earlier than expected
@@ -94,21 +97,21 @@ Public Class TranferRuleHandler
                     Dim destinationWallet As String = ""
                     Dim amountUSD As Decimal = 0
                     Dim amountCoin As Decimal = 0
-                    If D.Percentage = 100 Then
+                    If D.percentage = 100 Then
                         amountUSD = outAmountUSD
                         amountCoin = outAmountCoin
                     Else
-                        amountUSD = outAmountUSD * D.Percentage / 100
+                        amountUSD = outAmountUSD * D.percentage / 100
                         amountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, Math.Floor(amountUSD * 10000) / 10000)
                     End If
 
-                    If D.AppGroupID > 0 Then
-                        fundApp = SessionBasket.Apps(rule.customerID).Select($"groupID={D.AppGroupID}").Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
+                    If D.appGroupID > 0 Then
+                        fundApp = SessionBasket.Apps(rule.customerID).Select($"groupID={D.appGroupID}").Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
                         destinationWallet = fundApp.bankID
 
                         fundProfile = (Await SessionBasket.ProfilesForCustomerAsync(rule.customerID)).Tables(0).Select("incomingTransfer = 1 and locked = 1").Select(Function(x) New DestinationProfile(x)).FirstOrDefault
-                    ElseIf D.ProfileID > 0 Then
-                        fundProfile = (Await SessionBasket.ProfilesForCustomerAsync(rule.customerID)).Tables(0).Select($"id={D.ProfileID }").Select(Function(x) New DestinationProfile(x)).FirstOrDefault
+                    ElseIf D.profileID > 0 Then
+                        fundProfile = (Await SessionBasket.ProfilesForCustomerAsync(rule.customerID)).Tables(0).Select($"id={D.profileID }").Select(Function(x) New DestinationProfile(x)).FirstOrDefault
                         destinationWallet = fundProfile.toAddress
                     End If
 
@@ -182,8 +185,8 @@ Public Class TranferRuleHandler
                 End If
                 Dim avail As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(coin.isBBNetwork, fundApp.bbWallet, fundApp.bankID), coin)) / CDec(Math.Pow(10, coin.Decimals))
                 Dim availUSD As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.CoinCode, "USD", avail)
-                If availUSD <inAmountUSD Then
-                    inAmountUSD= 0
+                If availUSD < inAmountUSD Then
+                    inAmountUSD = 0
                 End If
             End If
 

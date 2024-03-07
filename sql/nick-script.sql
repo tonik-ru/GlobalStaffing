@@ -10,6 +10,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='allowedFiatLoss')
 	ALTER TABLE dbo.transactions ADD allowedFiatLoss money NULL, allowedRetries int NULL, maxAmountOverride bit NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerTransferRule') and name='isPause')
+	alter table customerTransferRule add isPause bit NULL
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='LastError')
 	ALTER TABLE customerClosing ADD LastError nvarchar(128) null
 GO
@@ -10642,7 +10645,8 @@ create or ALTER proc [dbo].[spSaveCustomerTransferRule]
 @invoiceLine nvarchar(200) = NULL,
 @updateBy int = NULL,
 @lastCheckDate datetime = NULL,
-@versionStamp bigint = null
+@versionStamp bigint = null,
+@isPause bit = null
 as
 
 declare @t table (appGroupID int, profileID int, percentage int)
@@ -10729,6 +10733,7 @@ begin
 			minBalanceFiat = isnull(@minBalanceFiat,minBalanceFiat),
 			transferAmountFiat = isnull(@transferAmountFiat,transferAmountFiat),
 			lastCheckDate = isnull(@lastCheckDate,lastCheckDate),
+			isPause = isnull(@isPause,isPause),
 			updateBy = isnull(@updateBy,updateBy),
 			updateDate = case when @updateBy is not null then getdate() else updateDate end
 		where id = @id
@@ -10817,6 +10822,7 @@ as
 		r.fundAppGroupID,
 		r.invoiceLine,
 		r.lastCheckDate,
+		r.isPause,
 		'billPay' = case when ids.billAccID > 0 then 1 else 0 end,
 		'versionStamp' = convert(bigint,r.versionStamp)
 	from customerTransferRule r 

@@ -669,14 +669,19 @@ Public Class restAccounts
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
         End If
 
-        DT = DB.ExecuteDT(CN, "spSaveCustomerTransferRule", params.ToArray)
-        If Rule.status = eStatus.NewAdded Then
-            Rule.id = DT.Rows(0).Item("id")
-        End If
-        If Rule.status <> eStatus.Deleted Then
-            Rule.status = eStatus.Existing
-        End If
-        SessionBasket.TransferRules = Nothing
+        Try
+            DT = DB.ExecuteDT(CN, "spSaveCustomerTransferRule", params.ToArray)
+            If Rule.status = eStatus.NewAdded Then
+                Rule.id = DT.Rows(0).Item("id")
+            End If
+            If Rule.status <> eStatus.Deleted Then
+                Rule.status = eStatus.Existing
+            End If
+        Catch ex As Exception
+            Throw
+        Finally
+            SessionBasket.TransferRules = Nothing
+        End Try
         SessionBasket.Apps = Nothing
 
         Return Rule

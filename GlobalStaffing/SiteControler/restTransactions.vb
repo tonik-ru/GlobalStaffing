@@ -1585,7 +1585,7 @@ Public Class restTransactions
             End If
 
             output.fromFeesFiat = fees.FiatSendingFee
-            output.fromFeesCoin = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(output.CoinFrom.coinCode, ActiveCustomer.fiatCode, fees.FiatSendingFee).GetAwaiter.GetResult())
+            output.fromFeesCoin = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fees.FiatSendingFee).GetAwaiter.GetResult())
             output.toFees = fees.FiatReceivingFee
             output.feeType = fees.Type
             output.walletFromID = WalletFrom.ID
