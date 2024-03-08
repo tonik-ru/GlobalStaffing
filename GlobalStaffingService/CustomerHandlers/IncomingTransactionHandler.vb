@@ -359,7 +359,12 @@ Public Class IncomingTransactionHandler
             Catch ex As TaskNotReadyException
                 Continue For
             End Try
-            Await ProcessIncomingTxForNft(T, CoinAmount)
+
+            Try
+                Await ProcessIncomingTxForNft(T, CoinAmount)
+            Catch ex As TaskNotReadyException
+                Continue For
+            End Try
 
             If Not isValidTE Then
                 Await RemoveEvent(CN, T).ConfigureAwait(False)
