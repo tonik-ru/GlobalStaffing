@@ -1571,6 +1571,15 @@ export class Payments {
 
 			_PaymentsInterface.ui.allowCreateTransaction = true;
 
+			const _accountsIncludingSub = get(accountsIncludingSub);
+			const fromAccount = _accountsIncludingSub.find((i) => i.id === _PaymentsInterface.transactionInput.fromAccountID);
+			if (fromAccount?.autoReplenish) {
+				// Auto Replenish wallet type will get defaulted to defi, 0.5% fees and immediate speed
+				_PaymentsInterface.transactionInput.allowedSlippage = 0.5;
+				_PaymentsInterface.transactionInput.speed = 10;
+				_PaymentsInterface.transactionInput.exchangeProviderType = eExchangeProviderType.Defi;
+			}
+
 			if (updateStore) {
 				_PaymentsInterface.transactionInput.fees = res.fromFeesFiat;
 

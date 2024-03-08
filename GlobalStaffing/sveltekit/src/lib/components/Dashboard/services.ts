@@ -13,7 +13,7 @@ import { getSessionSettings } from '$lib/main-shared';
 import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '$lib/services/utilities/format';
-import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInterface, appSettingsGetApp } from '../Accounts/services';
+import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInterface, getApp } from '../Accounts/services';
 import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 import { RecurringModals } from '../modals/recurringModals';
 
@@ -797,7 +797,7 @@ export class Accounts {
 		// message if forwarded to wallet doesn't allow transfers, warn a user that they can't set the paying wallet to automatic
 		let message = '';
 		const _AppSettingsInterface = get(AppSettingsInterface);
-		const app = await appSettingsGetApp(account.appID);
+		const app = await getApp(account.appID);
 		const forwardedToWalletID = app ? app.forwardToGroupID : 0;
 		const forwardedToWallet = _accounts.find((i) => i.GroupID === forwardedToWalletID);
 		if (selectedID === 0 && (!forwardedToWallet || (forwardedToWallet && !forwardedToWallet.isTransferAllowed))) {

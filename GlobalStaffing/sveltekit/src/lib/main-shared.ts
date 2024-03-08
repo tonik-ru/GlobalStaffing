@@ -153,6 +153,7 @@ export const handleInit = async () => {
 		if (_latestLoginStatus === 200) {
 			if (document.visibilityState == 'visible') {
 				getSessionSettings();
+
 				startSessionUpdate();
 				clearTimeout(tabTmr);
 			} else {

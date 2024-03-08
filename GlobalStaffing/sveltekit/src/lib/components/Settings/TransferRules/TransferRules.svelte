@@ -1,6 +1,7 @@
 <script lang="ts" context="module">
 	import { TransferRules } from './services';
 	import { eTransferRuleType } from '$lib/services/misc/types';
+	import { protectGenericClickableElements } from '$lib/services/utilities/general';
 
 	export const TransferRulesClass = new TransferRules();
 
@@ -45,7 +46,13 @@
 			<span>No active auto transfer rules.</span>
 		{:else}
 			{#each rules as rule}
-				<Ticket onClick={() => TransferRulesClass.viewRule(rule.id)} selectable>
+				<Ticket
+					onClick={(node) => {
+						if (protectGenericClickableElements(node)) TransferRulesClass.viewRule(rule.id);
+					}}
+					disabled={rule.isPause}
+					selectable
+				>
 					<div class="row ai-s p-r">
 						<div class="col-12 col-xl-4 d-flex flex-column mb-3 mb-xl-0">
 							<!-- <span class="fs80 text-muted lh-1 mb-1">Rule</span> -->
@@ -142,6 +149,7 @@
 							<Context
 								items={[
 									{ text: 'View', value: 0, onClick: () => TransferRulesClass.viewRule(rule.id) },
+									{ text: 'Pause', value: 0, onClick: () => TransferRulesClass.pauseTransferRule(rule) },
 									{ text: 'Delete', value: 1, onClick: () => TransferRulesClass.deleteTransferRule(rule.id) }
 								]}
 								size="xs"

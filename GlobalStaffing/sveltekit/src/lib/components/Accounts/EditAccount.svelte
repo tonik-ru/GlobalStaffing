@@ -86,259 +86,266 @@
 				</div>
 			</div>
 		</div>
-		{#if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.IncomeWallet || $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet || $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.InterestWalet}
-			<div>
-				<div class="fg mb-3 row">
-					<Dropdown label="Wallet" disabled readonly items={$apps} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.data.appID} />
-				</div>
-				<div class="fg mb-3 row">
-					<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.name} label="Name" />
-				</div>
-				{#if $device.mobile && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
+		{#if $AccountsManagePageInterface.accountEditInterface.app}
+			{#if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.IncomeWallet || $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet || $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.InterestWalet}
+				<div>
 					<div class="fg mb-3 row">
-						<ToggleSwitch label="Pin on Dashboard" bind:checked={$AccountsManagePageInterface.accountEditInterface.data.favorite} />
+						<Dropdown label="Wallet" disabled readonly items={$apps} itemsConstructor="text:name,value:id" bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.data.appID} />
 					</div>
-				{/if}
+					<div class="fg mb-3 row">
+						<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.name} label="Name" />
+					</div>
+					{#if $device.mobile && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
+						<div class="fg mb-3 row">
+							<ToggleSwitch label="Pin To Dashboard" bind:checked={$AccountsManagePageInterface.accountEditInterface.data.favorite} />
+						</div>
+					{/if}
 
-				{#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
-					<div class="col-12 mt-4">
-						<ToggleSwitch
-							label="DeFi Optimize"
-							subText="Gas will auto-replenish to enable immediate transactions"
-							bind:checked={$AccountsManagePageInterface.accountEditInterface.data.autoReplenish}
-						/>
-					</div>
-				{/if}
-			</div>
-		{:else if editType == 'addresses'}
-			<div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<ToggleButton
-							label="Coin *"
-							disabled
-							coins
-							required
-							preselectItem={false}
-							items={$publicTokensConsolidated}
-							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
-							bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.data.bankName}
-						/>
-					</div>
-					<!-- <div class="col-6">
+					{#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
+						<div class="col-12 mt-4">
+							<ToggleSwitch
+								label="DeFi Optimize"
+								subText="Gas will auto-replenish to enable immediate transactions"
+								bind:checked={$AccountsManagePageInterface.accountEditInterface.data.autoReplenish}
+							/>
+						</div>
+					{/if}
+				</div>
+			{:else if editType == 'addresses'}
+				<div>
+					<div class="fg mb-3 row">
+						<div class="col-12">
+							<ToggleButton
+								label="Coin *"
+								disabled
+								coins
+								required
+								preselectItem={false}
+								items={$publicTokensConsolidated}
+								itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
+								bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.data.bankName}
+							/>
+						</div>
+						<!-- <div class="col-6">
                     <ToggleButton label="Network" required preserveSelectedValue items={networks} itemsConstructor="text:network,value:network" bind:selectedValue={data.network} />
                 </div> -->
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12 d-flex">
-						<div class="flex-1">
-							<Input
-								actionIcon="eye"
-								actionIconTip="View"
-								actionIconFunction={() =>
-									window.open(
-										$AccountsManagePageInterface.accountEditInterface.data.typeAccount != 'bankconnector' &&
-											$AccountsManagePageInterface.accountEditInterface.data.typeAccount != 'apiconnector' &&
-											$AccountsManagePageInterface.accountEditInterface.data.blockchainInternalURL &&
-											$AccountsManagePageInterface.accountEditInterface.data.isBB &&
-											!$AccountsManagePageInterface.accountEditInterface.data.isCreditAccount
-											? $AccountsManagePageInterface.accountEditInterface.data.blockchainInternalURL
-											: $AccountsManagePageInterface.accountEditInterface.data.blockchainExternalURL,
-										'_blank'
-									)}
-								bind:value={$AccountsManagePageInterface.accountEditInterface.data.bankID}
-								label="Wallet"
-								disabled
-							/>
-						</div>
-						<div class="px-1 mt-4">
-							<Button icon="clipboard" size="lg" iconSize="s" clipboard={$AccountsManagePageInterface.accountEditInterface.data.bankID} kind="default" />
-						</div>
 					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.name} label="Wallet Name *" />
-				</div>
-				{#if !$AccountsManagePageInterface.accountEditInterface.data.isSecretKeyExists}
 					<div class="fg mb-3 row">
-						<div class="col-12">
-							<Dropdown
-								label="Auto-Transfer To"
-								forceDefault={[{ name: 'Off', GroupID: 0 }]}
-								items={accounts_}
-								itemsConstructor="text:name,value:GroupID"
-								bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.app.forwardToGroupID}
-							/>
+						<div class="col-12 d-flex">
+							<div class="flex-1">
+								<Input
+									actionIcon="eye"
+									actionIconTip="View"
+									actionIconFunction={() =>
+										window.open(
+											$AccountsManagePageInterface.accountEditInterface.data.typeAccount != 'bankconnector' &&
+												$AccountsManagePageInterface.accountEditInterface.data.typeAccount != 'apiconnector' &&
+												$AccountsManagePageInterface.accountEditInterface.data.blockchainInternalURL &&
+												$AccountsManagePageInterface.accountEditInterface.data.isBB &&
+												!$AccountsManagePageInterface.accountEditInterface.data.isCreditAccount
+												? $AccountsManagePageInterface.accountEditInterface.data.blockchainInternalURL
+												: $AccountsManagePageInterface.accountEditInterface.data.blockchainExternalURL,
+											'_blank'
+										)}
+									bind:value={$AccountsManagePageInterface.accountEditInterface.data.bankID}
+									label="Wallet"
+									disabled
+								/>
+							</div>
+							<div class="px-1 mt-4">
+								<Button icon="clipboard" size="lg" iconSize="s" clipboard={$AccountsManagePageInterface.accountEditInterface.data.bankID} kind="default" />
+							</div>
 						</div>
 					</div>
 					<div class="fg mb-3 row">
-						<div class="col-12 mt-3">
-							<ToggleSwitch
-								label="Enable BB Wallet"
-								bind:checked={$AccountsManagePageInterface.accountEditInterface.data.forceOriginalBlockchain}
-								disabled={$AccountsManagePageInterface.accountEditInterface.data.coins && $AccountsManagePageInterface.accountEditInterface.data.coins.length > 1}
-							/>
-							<span class="fs70 text-muted db mt-1">
-								BB Wallet is faster and has lower transaction fees.
-								<br />
-								Disabling will create a non-BB wallet on coin's original network.
-							</span>
-						</div>
+						<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.name} label="Wallet Name *" />
 					</div>
-				{/if}
-			</div>
-		{:else if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.Bank}
-			<div>
-				<div class="fg mb-3 row">
-					<Dropdown
-						label="Bank"
-						disabled
-						readonly
-						items={$AccountsManagePageInterface.accounts.plaids}
-						itemsConstructor="text:name,value:id"
-						bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.data.plaidID}
-					/>
+					{#if !$AccountsManagePageInterface.accountEditInterface.data.isSecretKeyExists}
+						<div class="fg mb-3 row">
+							<div class="col-12">
+								<Dropdown
+									label="Auto-Transfer To"
+									forceDefault={[{ name: 'Off', GroupID: 0 }]}
+									items={accounts_}
+									itemsConstructor="text:name,value:GroupID"
+									bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.app.forwardToGroupID}
+								/>
+							</div>
+						</div>
+						<div class="fg mb-3 row">
+							<div class="col-12 mt-3">
+								<ToggleSwitch
+									label="Enable BB Wallet"
+									bind:checked={$AccountsManagePageInterface.accountEditInterface.data.forceOriginalBlockchain}
+									disabled={$AccountsManagePageInterface.accountEditInterface.data.coins && $AccountsManagePageInterface.accountEditInterface.data.coins.length > 1}
+								/>
+								<span class="fs70 text-muted db mt-1">
+									BB Wallet is faster and has lower transaction fees.
+									<br />
+									Disabling will create a non-BB wallet on coin's original network.
+								</span>
+							</div>
+						</div>
+					{/if}
 				</div>
-				<div class="fg mb-3 row">
-					<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.name} label="Name" />
-				</div>
-			</div>
-		{:else if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.Exchange && $AccountsManagePageInterface.accountEditInterface.app}
-			<div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<ToggleButton
+			{:else if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.Bank}
+				<div>
+					<div class="fg mb-3 row">
+						<Dropdown
+							label="Bank"
 							disabled
-							bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.app.exchangeID}
-							className="mt-3"
-							on:select={() => {
-								core.handleType(true);
-							}}
+							readonly
+							items={$AccountsManagePageInterface.accounts.plaids}
 							itemsConstructor="text:name,value:id"
-							items={getItems()}
+							bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.data.plaidID}
 						/>
 					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12 d-flex">
-						<div class="flex-1">
-							<Dropdown
-								label="Proxy"
-								forceDefault={[{ name: 'Default', id: 0 }]}
-								items={proxyList}
-								itemsConstructor="text:name,value:id"
-								bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.app.proxyID}
-							/>
-						</div>
-
-						<div class="px-1 mt-4">
-							<Button
-								disabled={$AccountsManagePageInterface.accountEditInterface.app.proxyID == 0 ? true : false}
-								icon={proxyStateIcon()}
-								text="Test"
-								size="lg"
-								iconSize="s"
-								onClick={() => core.checkProxy($AccountsManagePageInterface.accountEditInterface.app.proxyID)}
-								kind="default"
-							/>
-						</div>
-					</div>
-				</div>
-
-				<div class="fg mb-3 row">
-					<div class="col-12 d-flex">
-						<div class="flex-1">
-							<Input bind:value={$AccountsManagePageInterface.accountEditInterface.app.apiKey} label="API Key" />
-						</div>
-						<div class="px-1 mt-4">
-							<Button
-								disabled={$AccountsManagePageInterface.accountEditInterface.app.apiKey == '' ? true : false}
-								icon={appStateIcon()}
-								text="Test"
-								size="lg"
-								iconSize="s"
-								onClick={() => core.checkApp($AccountsManagePageInterface.accountEditInterface.app)}
-								kind="default"
-							/>
-						</div>
-					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.secretKey} label="Secret Key" />
-					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.name} label="Connector Name" />
-					</div>
-				</div>
-				{#if $accountInformation?.isSuperUser}
 					<div class="fg mb-3 row">
-						<div class="col-12">
-							<Dropdown label="Coin Exchange" items={$AccountsInterface.objects.coinExchanges} bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.data.lockedType} />
-						</div>
-					</div>
-				{/if}
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.tag} label="Tag" />
-					</div>
-				</div>
-			</div>
-		{:else if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.DebitCard && $AccountsManagePageInterface.accountEditInterface.app}
-			<div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Input bind:value={$AccountsManagePageInterface.accountEditInterface.app.bankName} label="Card" disabled />
-					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
 						<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.name} label="Name" />
 					</div>
 				</div>
-				<div class="fg mb-3 row rowSeparatorTitle"><span>Card Auto Replenish Settings</span></div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<Label
-							text="Auto Replenish"
-							tip={`This feature will ensure that your debit card always funded.  System will fund the card with amount of your choice once card's balance falls below choosen threshold. Prinmary Account will be used to fund your card and must have enough funds to settle transaction.  Fees may apply.`}
-						/>
-						<ToggleSwitch
-							bind:checked={$AccountsManagePageInterface.accountEditInterface.app.autoReplenish}
-							on:change={() => {
-								core.toggleAutoReplanish($AccountsManagePageInterface.accountEditInterface.app);
-							}}
-						/>
+			{:else if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.Exchange && $AccountsManagePageInterface.accountEditInterface.app}
+				<div>
+					<div class="fg mb-3 row">
+						<div class="col-12">
+							<ToggleButton
+								disabled
+								bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.app.exchangeID}
+								className="mt-3"
+								on:select={() => {
+									core.handleType(true);
+								}}
+								itemsConstructor="text:name,value:id"
+								items={getItems()}
+							/>
+						</div>
 					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<!-- bind:value={$AccountsEditInterface.app.autoReplinishMinTrigger_} -->
-						<Input
-							format="currency"
-							bind:valueUnmasked={$AccountsManagePageInterface.accountEditInterface.app.autoReplinishMinTrigger}
-							disabled={!$AccountsManagePageInterface.accountEditInterface.app.autoReplenish}
-							label="Minimal Balance"
-						/>
-					</div>
-				</div>
-				<div class="fg mb-3 row">
-					<div class="col-12">
-						<!-- bind:value={$AccountsEditInterface.app.autoReplinishAmount_} -->
-						<Input
-							format="currency"
-							bind:valueUnmasked={$AccountsManagePageInterface.accountEditInterface.app.autoReplinishAmount}
-							disabled={!$AccountsManagePageInterface.accountEditInterface.app.autoReplenish}
-							label="Replenish Amount"
-						/>
-					</div>
-				</div>
-			</div>
-		{/if}
+					<div class="fg mb-3 row">
+						<div class="col-12 d-flex">
+							<div class="flex-1">
+								<Dropdown
+									label="Proxy"
+									forceDefault={[{ name: 'Default', id: 0 }]}
+									items={proxyList}
+									itemsConstructor="text:name,value:id"
+									bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.app.proxyID}
+								/>
+							</div>
 
-		<div
+							<div class="px-1 mt-4">
+								<Button
+									disabled={$AccountsManagePageInterface.accountEditInterface.app.proxyID == 0 ? true : false}
+									icon={proxyStateIcon()}
+									text="Test"
+									size="lg"
+									iconSize="s"
+									onClick={() => core.checkProxy($AccountsManagePageInterface.accountEditInterface.app?.proxyID)}
+									kind="default"
+								/>
+							</div>
+						</div>
+					</div>
+
+					<div class="fg mb-3 row">
+						<div class="col-12 d-flex">
+							<div class="flex-1">
+								<Input bind:value={$AccountsManagePageInterface.accountEditInterface.app.apiKey} label="API Key" />
+							</div>
+							<div class="px-1 mt-4">
+								<Button
+									disabled={$AccountsManagePageInterface.accountEditInterface.app.apiKey == '' ? true : false}
+									icon={appStateIcon()}
+									text="Test"
+									size="lg"
+									iconSize="s"
+									onClick={() => core.checkApp($AccountsManagePageInterface.accountEditInterface.app)}
+									kind="default"
+								/>
+							</div>
+						</div>
+					</div>
+					<div class="fg mb-3 row">
+						<div class="col-12">
+							<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.secretKey} label="Secret Key" />
+						</div>
+					</div>
+					<div class="fg mb-3 row">
+						<div class="col-12">
+							<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.name} label="Connector Name" />
+						</div>
+					</div>
+					{#if $accountInformation?.isSuperUser}
+						<div class="fg mb-3 row">
+							<div class="col-12">
+								<Dropdown label="Coin Exchange" items={$AccountsInterface.objects.coinExchanges} bind:selectedValue={$AccountsManagePageInterface.accountEditInterface.data.lockedType} />
+							</div>
+						</div>
+					{/if}
+					<div class="fg mb-3 row">
+						<div class="col-12">
+							<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.tag} label="Tag" />
+						</div>
+					</div>
+				</div>
+			{:else if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.DebitCard && $AccountsManagePageInterface.accountEditInterface.app}
+				<div>
+					<div class="fg mb-3 row">
+						<div class="col-12">
+							<Input bind:value={$AccountsManagePageInterface.accountEditInterface.app.bankName} label="Card" disabled />
+						</div>
+					</div>
+					<div class="fg mb-3 row">
+						<div class="col-12">
+							<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.name} label="Name" />
+						</div>
+					</div>
+					<div class="fg mb-3 row rowSeparatorTitle"><span>Card Auto Replenish Settings</span></div>
+					<div class="fg mb-3 row">
+						<div class="col-12">
+							<Label
+								text="Auto Replenish"
+								tip={`This feature will ensure that your debit card always funded.  System will fund the card with amount of your choice once card's balance falls below choosen threshold. Prinmary Account will be used to fund your card and must have enough funds to settle transaction.  Fees may apply.`}
+							/>
+							<ToggleSwitch
+								bind:checked={$AccountsManagePageInterface.accountEditInterface.app.autoReplenish}
+								on:change={() => {
+									core.toggleAutoReplanish($AccountsManagePageInterface.accountEditInterface.app);
+								}}
+							/>
+						</div>
+					</div>
+					<div class="fg mb-3 row">
+						<div class="col-12">
+							<!-- bind:value={$AccountsEditInterface.app.autoReplinishMinTrigger_} -->
+							<Input
+								format="currency"
+								bind:valueUnmasked={$AccountsManagePageInterface.accountEditInterface.app.autoReplinishMinTrigger}
+								disabled={!$AccountsManagePageInterface.accountEditInterface.app.autoReplenish}
+								label="Minimal Balance"
+							/>
+						</div>
+					</div>
+					<div class="fg mb-3 row">
+						<div class="col-12">
+							<!-- bind:value={$AccountsEditInterface.app.autoReplinishAmount_} -->
+							<Input
+								format="currency"
+								bind:valueUnmasked={$AccountsManagePageInterface.accountEditInterface.app.autoReplinishAmount}
+								disabled={!$AccountsManagePageInterface.accountEditInterface.app.autoReplenish}
+								label="Replenish Amount"
+							/>
+						</div>
+					</div>
+				</div>
+			{/if}
+
+			{#if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.DebitCard || $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
+				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row mt-2">
+					<ToggleSwitch label="Pin To Dashboard" bind:checked={$AccountsManagePageInterface.accountEditInterface.data.favorite} />
+				</div>
+			{/if}
+		{/if}
+		<!-- <div
 			slot="footSlot"
 			class="w100 {$device.mobile ||
 			($AccountsManagePageInterface.accountEditInterface.data.type !== eAccountType.IncomeWallet &&
@@ -347,19 +354,7 @@
 				? 'd-none'
 				: ''}"
 		>
-			{#if $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.DebitCard || $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
-				<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
-					<div class="d-flex ai-c jc-between gap-1 w100">
-						<div class="d-flex ai-c jc-c gap-4 flex-column flex-md-row w100 p-4 p-md-0">
-							<div class="mw100 gap-1">
-								<div class="fg mb-3 row">
-									<ToggleSwitch label="Pin on Dashboard" bind:checked={$AccountsManagePageInterface.accountEditInterface.data.favorite} />
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			{/if}
-		</div>
+			
+		</div> -->
 	</Modal>
 {/if}

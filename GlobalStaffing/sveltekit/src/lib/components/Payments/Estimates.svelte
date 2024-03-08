@@ -4,6 +4,7 @@
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Note, TicketsGroup, Ticket } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { PaymentsInterface, type Payments, SpritzApp } from './services';
+	import DeFiBadge from '$lib/components/Dashboard/components/DeFiBadge.svelte';
 
 	export let payments: Payments;
 
@@ -50,7 +51,9 @@
 				<span class="d-flex flex-column lh-1">
 					<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.fromAccount?.displayName}</span>
 					<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom?.network}</span>
+					<DeFiBadge style="align-self:start" className="mt-1" />
 				</span>
+
 				<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 					<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiatTotal)}</h6>
 					<span class="fs100 t-6 lh-1">
@@ -292,29 +295,31 @@
 						</td>
 					</tr>
 				{/if}
-				<tr>
-					<td class="wiz_t_etbl_lbl t-6 fs90">Transfer Speed:</td>
-					<td class="ps-3">
-						{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB}
-							<SvgIcon icon="app/pay-bill" size={18} /> Instant
-						{:else}
-							<Dropdown
-								size="sm"
-								items={[
-									{ text: 'Fast', value: 3 },
-									{ text: 'Immediate', value: 10 }
-								]}
-								bind:selectedValue={$PaymentsInterface.transactionInput.speed}
-								on:select={() => payments.estimateAmount(true)}
-							/>
-							<!-- {#if $PaymentsInterface.transactionInput.speed == 3}
+				{#if !$PaymentsInterface.objects.transactionSettings.fromAccount?.isBB || ($PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB)}
+					<tr>
+						<td class="wiz_t_etbl_lbl t-6 fs90">Transfer Speed:</td>
+						<td class="ps-3">
+							{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB}
+								<SvgIcon icon="app/pay-bill" size={18} /> Instant
+							{:else}
+								<Dropdown
+									size="sm"
+									items={[
+										{ text: 'Fast', value: 3 },
+										{ text: 'Immediate', value: 10 }
+									]}
+									bind:selectedValue={$PaymentsInterface.transactionInput.speed}
+									on:select={() => payments.estimateAmount(true)}
+								/>
+								<!-- {#if $PaymentsInterface.transactionInput.speed == 3}
 								Fast
 							{:else if $PaymentsInterface.transactionInput.speed == 10}
 								<SvgIcon icon="fire" size={18} /> Immediate
 							{/if} -->
-						{/if}
-					</td>
-				</tr>
+							{/if}
+						</td>
+					</tr>
+				{/if}
 				{#if $PaymentsInterface.transactionInput.gurantee}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Guarantee Rate:</td>
@@ -336,7 +341,7 @@
 			{/if}
 		</table>
 
-		{#if $PaymentsInterface.transactionInput.speed === 10 && $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
+		{#if $PaymentsInterface.transactionInput.speed === 10 && $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.objects.transactionSettings.fromAccount?.isBB}
 			<div class="mt-3">
 				<Note title="DeFi Address Exposure" text="Note that using the immediate speed setting reveals your actual wallet address on the DeFi network" kind="info" />
 			</div>

@@ -93,7 +93,9 @@
 					on:select={handleTabNav}
 					noAccessRedirect="/noaccess"
 				>
-					<slot />
+					<SettingsContentShell bind:title={$page.data.title} tabs={$page.data.tabs} action={$page.data.action}>
+						<slot />
+					</SettingsContentShell>
 				</Tabs>
 			</div>
 			{#if $device.desktop}

@@ -90,6 +90,7 @@ declare global {
 	type tGetTransferRulesResponse = {
 		status: number;
 		isTranfer: boolean;
+		isPause: boolean;
 		id: number;
 		typeID: eTransferRuleType;
 		appID: number;

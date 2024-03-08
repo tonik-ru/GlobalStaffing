@@ -178,7 +178,7 @@
 {/if}
 
 {#if $VerifyIdentityUI.open && !(typeof $VerifyIdentityUI.method === 'object' ? $VerifyIdentityUI.method.length > 0 : $VerifyIdentityUI.method)}
-	<ModalHandler bind:open={$VerifyIdentityUI.open} title="Verify Identity" kind="empty" actionText="Verify" on:submit={() => core.verifyIdentity($VerifyIdentityUI.user, VerifyIdentityUIMethod)}>
+	<ModalHandler bind:open={$VerifyIdentityUI.open} title="Verify Identity" kind="" actionText="Verify" on:submit={() => core.verifyIdentity($VerifyIdentityUI.user, VerifyIdentityUIMethod)}>
 		<div class="d-flex flex-column gap-2">
 			<label for="r1">
 				<input type="radio" id="r1" value={1} bind:group={VerifyIdentityUIMethod} />
@@ -211,7 +211,7 @@
 		bind:open={$VerifyIdentityUI.open}
 		title="Verify Identity - Code Confirmation"
 		actionText="Verify"
-		kind="empty"
+		kind=""
 		on:close={() => core.VIUIReset()}
 		on:submit={() => core.verifyIdentity($VerifyIdentityUI.user, $VerifyIdentityUI.method, $VerifyIdentityUI.code)}
 	>

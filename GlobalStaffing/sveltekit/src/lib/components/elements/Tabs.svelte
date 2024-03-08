@@ -24,7 +24,7 @@
 		wideLayout: boolean = false,
 		minimal: boolean = false,
 		preselect: boolean = true,
-		mobileKind: string = 'normal', // nav, normal, pages
+		mobileKind: 'nav' | 'normal' | 'pages' = 'normal', // nav, normal, pages
 		activeComponent: any = null,
 		activePath: string = '',
 		className: string = '',
@@ -51,8 +51,9 @@
 	};
 
 	const handleRoute = async (route?: { to: NavigationTarget | null }) => {
+		debugger;
 		let currentUrl = $page.url.pathname;
-		if (route && route.to?.url.pathname && route.to.url.pathname === currentUrl) {
+		if (route && route.to?.url.pathname && route.to.url.pathname === currentUrl && !$device.mobile && mobileKind !== 'pages') {
 			return;
 		}
 

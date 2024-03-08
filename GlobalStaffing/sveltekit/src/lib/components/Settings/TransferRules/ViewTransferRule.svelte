@@ -6,6 +6,7 @@
 	import { eTransferRulesMode } from './services';
 	import { eTransferRuleType } from '$lib/services/misc/types';
 	import { FormatString } from '$lib/services/utilities/format';
+	import ToggleSwitch from '$lib/components/elements/ToggleSwitch.svelte';
 
 	$: rule = $TransferRulesInterface.viewRule;
 
@@ -157,7 +158,11 @@
 				</div>
 			</div>
 
-			<div class="col-12 mt-3">
+			<div class="col-12 mt-3 d-flex gap-1 flex-column">
+				<div class="d-flex flex-column gap-2 ai-s">
+					<ToggleSwitch label="Rule {rule.isPause ? 'Inactive' : 'Active'}" checked={!rule.isPause} on:change={() => TransferRulesClass.pauseTransferRule(rule)} />
+					<!-- <Button icon="trash-o" kind="default" size="sm" iconClass="svg-danger" text="Delete Rule" className="btw-w1" onClick={() => TransferRulesClass.deleteTransferRule(rule.id)} /> -->
+				</div>
 				<div class="d-flex flex-column gap-2 ai-s">
 					<Button icon="trash-o" kind="default" size="sm" iconClass="svg-danger" text="Delete Rule" className="btw-w1" onClick={() => TransferRulesClass.deleteTransferRule(rule.id)} />
 				</div>

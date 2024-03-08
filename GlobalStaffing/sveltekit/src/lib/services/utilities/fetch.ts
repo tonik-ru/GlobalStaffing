@@ -273,6 +273,7 @@ export const startSessionExpireCountdown = () => {
 let fetchCount = 0;
 const runFetch = async (actionName: string, config: any, silent = false, options?: fetchOptions): Promise<any> => {
 	latestFetchStatus.update((n) => -1); // while pending
+	console.log('fetch');
 	if (
 		!isProduction ||
 		(!actionName.toLowerCase().endsWith('sessionsettings') &&

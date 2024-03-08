@@ -47,6 +47,8 @@ class UI {
 	_totalPercentage = 0;
 }
 
+type TransferRule = UI & { status?: eStatus; appGroupID?: number; fundAppGroupID?: number };
+
 class TransferRulesMethods {
 	ui = new UI();
 
@@ -150,33 +152,40 @@ export class TransferRules {
 		return _ui;
 	};
 
-	saveTransferRule = async (authenticated = false, edit = false) => {
+	saveTransferRule = async (authenticated = false, edit = false, passRule?: tGetTransferRulesResponse) => {
 		const _TransferRulesInterface = get(TransferRulesInterface);
 		const _ui = _TransferRulesInterface.ui;
 
-		if (_ui.openAuth && !authenticated) return;
-		if (_ui.sourceGroupID < 1) return;
+		if (_ui.openAuth && !authenticated && !edit && !passRule) return;
 
 		let authentication = _TransferRulesInterface.ui.authentication;
 
-		let rule: UI & { status?: eStatus; appGroupID?: number; fundAppGroupID?: number } = _ui;
+		let rule: TransferRule = _ui;
 
-		if (edit) {
-			_ui.id = _TransferRulesInterface.viewRule.id;
+		if (passRule) {
+			rule = { ...rule, ...passRule };
 			rule.status = eStatus.Updated;
-		}
-
-		if (_ui.mode === eTransferRulesMode.MaintainBalance) {
-			rule = { ...rule, minBalanceFiat: _ui.minBalanceFiat, transferAmountFiat: _ui.transferAmountFiat, fundAppGroupID: _ui.sourceGroupID, appGroupID: _ui.destinationGroupID };
 		} else {
-			rule.appGroupID = _ui.sourceGroupID;
+			if (_ui.sourceGroupID < 1) return;
 
-			if (_ui.mode === eTransferRulesMode.KeepZeroBalance) {
-				_ui.Distributions[0].appGroupID = _ui.destinationGroupID;
-				_ui.Distributions[0].percentage = 100;
+			if (edit) {
+				_ui.id = _TransferRulesInterface.viewRule.id;
+				rule.status = eStatus.Updated;
 			}
-			rule = _ui;
+
+			if (_ui.mode === eTransferRulesMode.MaintainBalance) {
+				rule = { ...rule, minBalanceFiat: _ui.minBalanceFiat, transferAmountFiat: _ui.transferAmountFiat, fundAppGroupID: _ui.sourceGroupID, appGroupID: _ui.destinationGroupID };
+			} else {
+				rule.appGroupID = _ui.sourceGroupID;
+
+				if (_ui.mode === eTransferRulesMode.KeepZeroBalance) {
+					_ui.Distributions[0].appGroupID = _ui.destinationGroupID;
+					_ui.Distributions[0].percentage = 100;
+				}
+				rule = _ui;
+			}
 		}
+
 		const response = await fetch.POSTJSON('saveTransferRule', { rule, authentication });
 		if (response.ok) {
 			let res = await response.json();
@@ -190,6 +199,12 @@ export class TransferRules {
 				await storeUpdate(TransferRulesInterface, { ui: _ui }, { replace: false });
 			}
 		}
+	};
+
+	pauseTransferRule = async (rule: tGetTransferRulesResponse) => {
+		rule.isPause = !rule.isPause;
+		debugger;
+		await this.saveTransferRule(false, true, rule);
 	};
 
 	editTransferRule = async (id: number) => {
@@ -264,7 +279,7 @@ export class TransferRules {
 		const _ui = get(TransferRulesInterface).ui;
 
 		// Add a new distribution with a temporary percentage
-		_ui.Distributions.push({ appGroupID: -1, profileID: -1, percentage: 0 });
+		_ui.Distributions.push({ appGroupID: -1, profileID: -1, percentage: 0, _destinationType: _ui.Distributions[0]._destinationType });
 		const numberOfDistributions = _ui.Distributions.length;
 
 		// Redistribute the percentages evenly across all distributions

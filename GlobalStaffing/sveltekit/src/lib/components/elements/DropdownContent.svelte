@@ -3,6 +3,7 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import { createEventDispatcher } from 'svelte';
+	import DeFiBadge from '../Dashboard/components/DeFiBadge.svelte';
 
 	export let items: Array<any>,
 		id: string,
@@ -20,7 +21,7 @@
 		flags: boolean,
 		coins: boolean,
 		icon: boolean,
-		accounts: Array<any>,
+		accounts: (iAccountView3 & { hidden: boolean; _group_hidden: boolean })[],
 		codes: boolean,
 		addonParentClass: string,
 		itemAddonTextClass: string,
@@ -88,6 +89,9 @@
 									<SvgIcon icon="bolt" size={11} className="bba-primary bbCoinBolt" />BB
 								</span>
 							{/if}
+							{#if accounts[i].autoReplenish}
+								<DeFiBadge className="mt-1" style="top:-1px" />
+							{/if}
 							<span class="dn-i">{item[itemValue2Key]}</span>
 						</span>
 						{#if accounts[i].coins[0] && accounts[i].coins[0].balanceFiat != undefined}
@@ -150,20 +154,23 @@
 			>
 				<div class="d-flex jc-s gap-1">
 					<div class="d-flex flex-column jc-s gap-1">
-						{#if flags}
-							<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
-						{/if}
-						{#if coins}
-							<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
-						{/if}
-						{#if icon && item[itemIconKey]}
-							<span class="wfc nowrap d-flex ai-c"><Image src={item[itemIconKey]} height={25} width={25} /></span>
-						{/if}
+						<div class="d-flex flex-row gap-1 ai-c">
+							{#if flags}
+								<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
+							{/if}
+							{#if coins}
+								<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
+							{/if}
 
-						<!-- GENERAL ITEM DISPLAY -->
-						<span class="wfc text-break" class:nowrap={!$device.mobile}>
-							{item[itemTextKey]}
-						</span>
+							{#if icon && item[itemIconKey]}
+								<span class="wfc nowrap d-flex ai-c"><Image src={item[itemIconKey]} height={25} width={25} /></span>
+							{/if}
+
+							<!-- GENERAL ITEM DISPLAY -->
+							<span class="wfc text-break" class:nowrap={!$device.mobile}>
+								{item[itemTextKey]}
+							</span>
+						</div>
 
 						{#if flags && codes && item['phoneCode']}
 							<span class="muted-light ms-2">+{item['phoneCode']}</span>

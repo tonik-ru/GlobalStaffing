@@ -74,8 +74,8 @@
 	</div>
 {/if}
 
-{#if $PaymentsInterface.profile?.data?.type !== eDestinationTypes.Wire}
-	<!-- 5 = BANK TRANSFER-->
+<!-- {#if $PaymentsInterface.profile?.data?.type !== eDestinationTypes.Wire}
+	
 	<div class="d-flex flex-row gap-3 ai-c">
 		{#if !$PaymentsInterface.transactionInput?.fromCoin?.coinCode.startsWith('USD') || !$PaymentsInterface.transactionInput?.toCoin?.coinCode.startsWith('USD')}
 			<div class="flex-1">
@@ -99,4 +99,4 @@
 			</div>
 		{/if}
 	</div>
-{/if}
+{/if} -->

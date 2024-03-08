@@ -20,7 +20,7 @@
 	});
 </script>
 
-{#if mounted}
+{#if mounted && $AppSettingsInterface.app}
 	<Modal bind:open allowFootSlot={true} kind="crystal" title="Wallet Application Edit" on:submit={appSettingsSave}>
 		<div slot="subtitle" class="w100">
 			{#if !$device.mobile}

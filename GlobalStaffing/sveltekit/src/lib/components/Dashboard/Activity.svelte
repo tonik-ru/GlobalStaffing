@@ -36,17 +36,29 @@
 		isMounted = true;
 	});
 
+	const updateDashboardTransactions = async () => {
+		let transactions = await core.dashboardRecentTransactions({ clearCache: true });
+		if (previousTransactions != undefined && transactions) {
+			/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
+			if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.ID !== previousTransactions.recent[0]?.ID) {
+				await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
+			}
+		}
+		previousTransactions = transactions;
+	};
+
 	const startTransactionsCheckInterval = () => {
 		clearInterval(refreshInterval);
 		refreshInterval = window.setInterval(async function () {
-			let transactions = await core.dashboardRecentTransactions({ clearCache: true });
-			if (previousTransactions != undefined && transactions) {
-				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
-				if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.ID !== previousTransactions.recent[0]?.ID) {
-					await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
-				}
-			}
-			previousTransactions = transactions;
+			// let transactions = await core.dashboardRecentTransactions({ clearCache: true });
+			// if (previousTransactions != undefined && transactions) {
+			// 	/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
+			// 	if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.ID !== previousTransactions.recent[0]?.ID) {
+			// 		await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
+			// 	}
+			// }
+			// previousTransactions = transactions;
+			await updateDashboardTransactions();
 		}, 1000 * 30);
 	};
 
@@ -55,6 +67,7 @@
 	}
 	function handleVisibilityChange() {
 		if (document.visibilityState == 'visible') {
+			updateDashboardTransactions();
 			startTransactionsCheckInterval();
 		} else {
 			clearInterval(refreshInterval);

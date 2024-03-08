@@ -34,6 +34,12 @@ export const getApps = async (forcePull = false) => {
 	return res;
 };
 
+export const getApp = async (appID: number) => {
+	const apps = await getApps();
+	const app: AddressBook.app | undefined = apps.find((e: AddressBook.app) => e.id === appID);
+	return app;
+};
+
 class AccountsMethods {
 	ui = {
 		createType: 1, // used on UI to determine what account type is being created
@@ -135,7 +141,7 @@ class AccountsManagePage {
 		plaids: [] as iPlaid[]
 	};
 
-	accountEditInterface = {
+	accountEditInterface: iAccountEditMethods = {
 		open: false,
 		data: {
 			id: 0,
@@ -161,7 +167,7 @@ class AccountsManagePage {
 			autoReplenish: false
 		},
 		app: {} as AddressBook.app
-	} as iAccountEditMethods;
+	};
 
 	states = {
 		isLoad: false,
@@ -721,7 +727,11 @@ export class Accounts {
 
 	updateAccount = async (fromDashboard = false) => {
 		let result;
+
 		const _AccountsManagePageInterface = get(AccountsManagePageInterface);
+		const app = _AccountsManagePageInterface.accountEditInterface.app.id
+			? _AccountsManagePageInterface.accountEditInterface.app
+			: await getApp(_AccountsManagePageInterface.accountEditInterface.data.appID);
 		if (
 			!_AccountsManagePageInterface.accountEditInterface.data['multiCoin'] &&
 			(_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.IncomeWallet ||
@@ -734,7 +744,7 @@ export class Accounts {
 				_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.IncomeWallet ||
 				_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.StorageWallet
 			) {
-				const app: AddressBook.app | undefined = _AccountsManagePageInterface.accountEditInterface.app[0] ?? undefined;
+				// const app: AddressBook.app | undefined = _AccountsManagePageInterface.accountEditInterface.app[0] ?? undefined;
 				if (app) {
 					app.status = 3;
 					app.autoReplenish = _AccountsManagePageInterface.accountEditInterface.data.autoReplenish;
@@ -752,8 +762,11 @@ export class Accounts {
 		// THIS CODE NEEDS TO BE REPLACED COMPLETELY - THERE MUST NEVER BE ANY LOGIC THAT LOOKS FOR HARDCODED CURRENCY SYMBOL! SERVER MUST BRING STRIPPED UNFORMATTED DATA
 		if (_AccountsManagePageInterface.accountEditInterface.data['type'] === eAccountType.Exchange || _AccountsManagePageInterface.accountEditInterface.data['type'] == eAccountType.DebitCard) {
 			_AccountsManagePageInterface.accountEditInterface.data['status'] = 3;
-			_AccountsManagePageInterface.accountEditInterface.app['status'] = 3;
-			const res = await saveApp(_AccountsManagePageInterface.accountEditInterface.app);
+			let res;
+			if (_AccountsManagePageInterface.accountEditInterface.app) {
+				_AccountsManagePageInterface.accountEditInterface.app.status = 3;
+				res = await saveApp(_AccountsManagePageInterface.accountEditInterface.app);
+			}
 			if (res) result = await this.saveAccount(_AccountsManagePageInterface.accountEditInterface.data);
 		}
 
@@ -958,7 +971,7 @@ export const accountEdit = async (account: iAccountView3 & { app?: AddressBook.a
 	const ac = clone(account);
 	const _AccountsManagePageInterface = new AccountsManagePage();
 
-	const app = account.app && account.app[0] ? clone(account.app[0]) : clone(_AccountsManagePageInterface.accountEditInterface.app);
+	const app = account.app && account.app[0] ? clone(account.app[0]) : ({} as AddressBook.app);
 	multiUpdateStore.store = AccountsManagePageInterface;
 	multiUpdateStore.set = [
 		{ object: 'accountEditInterface.data', value: ac },
@@ -968,17 +981,11 @@ export const accountEdit = async (account: iAccountView3 & { app?: AddressBook.a
 	multiUpdateStore.update();
 };
 
-export const appSettingsGetApp = async (appID: number) => {
-	const apps = await getApps();
-	const app: AddressBook.app | undefined = apps.find((e: AddressBook.app) => e.id === appID);
-	return app;
-};
-
 export const appSettings = async (appID, lockedType?) => {
 	// return false; // TEMP
 	const _AppSettingsInterface = get(AppSettingsInterface);
 	await getForwardToAccounts(appID);
-	const app = await appSettingsGetApp(appID);
+	const app = await getApp(appID);
 	if (app) {
 		console.log(app);
 		_AppSettingsInterface.app = app;

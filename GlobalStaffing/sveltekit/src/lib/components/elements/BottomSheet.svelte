@@ -43,6 +43,7 @@
 		itemValueKey = 'value';
 	let prevSelectedValue = undefined;
 	let destroyed = false;
+	let requestVersion = 1;
 	let body = document.body,
 		htmlTag = document.documentElement;
 
@@ -55,6 +56,7 @@
 	});
 
 	const showPane = async () => {
+		requestVersion += 1;
 		presentedPaneID = `#${idBS}`;
 		destroyed = false;
 		isInitializing = true;
@@ -89,9 +91,9 @@
 			destroyPane();
 			dispatch('close');
 		});
-		pane.getPaneHeight();
-		pane.updateScreenHeights();
-		await pane.calcFitHeight(true);
+		// pane.getPaneHeight();
+		// pane.updateScreenHeights();
+		// await pane.calcFitHeight(true);
 		await pane.present({ animate: true });
 		isInitializing = false;
 		presentedArray.push(presentedPaneID);
@@ -107,24 +109,30 @@
 		}
 	}
 
+	let tmr: any;
 	const destroyPane = async () => {
-		if (destroyed) return;
-		destroyed = true;
-		await tick();
-		if (pane) {
-			await pane.destroy({ animate: true, destroyButton: true, transition: { duration: 100 } });
-			if (!isHandler) {
-				setTimeout(() => {
-					let paneEl = document.querySelector(presentedPaneID);
-					if (paneEl) paneEl.remove();
-				}, 50);
-				pane = undefined;
+		clearTimeout(tmr);
+		tmr = setTimeout(async () => {
+			if (destroyed) return;
+			destroyed = true;
+			// await tick();
+			// alert(1);
+			if (pane) {
+				await pane.destroy({ animate: true, destroyButton: true, transition: { duration: 100 } });
+
+				if (!isHandler) {
+					setTimeout(() => {
+						let paneEl = document.querySelector(presentedPaneID);
+						if (paneEl) paneEl.remove();
+					}, 50);
+					pane = undefined;
+				}
 			}
-		}
-		open = false;
-		presentedArray = presentedArray.filter(function (item) {
-			return item !== presentedPaneID;
-		});
+			open = false;
+			presentedArray = presentedArray.filter(function (item) {
+				return item !== presentedPaneID;
+			});
+		}, 50);
 	};
 
 	const handleItemSelect = (item: any) => {
@@ -161,16 +169,18 @@
 		}
 	};
 
-	const preventScrolling = (event: any) => {
-		console.log('ps');
-		event.preventDefault();
-	};
+	// const preventScrolling = (event: any) => {
+	// 	console.log('ps');
+	// 	event.preventDefault();
+	// };
 </script>
 
 <Portal target={document.body}>
 	<div {id} class="bbBottomSheet {className ? className : ''}">
-		{#if isHandler || (!isHandler && open)}
+		{#key requestVersion}
+			<!-- {#if isHandler || (!isHandler && open)} -->
 			<!--isHandler && pane-->
+			asdasdsadsa
 			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}">
 				<ion-content scroll-y="true">
 					<ion-drawer style="padding: 0 20px;">
@@ -195,7 +205,8 @@
 					</ion-drawer>
 				</ion-content>
 			</div>
-		{/if}
+			<!-- {/if} -->
+		{/key}
 	</div>
 </Portal>
 
