@@ -21,7 +21,9 @@ Public Class CommonPendingTransactionHandler
             Dim pList As New List(Of SqlParameter)
             SessionBasket.IsNewTransactionWaiting = False
             'TODO удалить отсюда вызов GetCollectedDataAsync когда все будет готово
-            Await ExecutionTimeLogger.GetCollectedDataAsync().ConfigureAwait(False)
+            Dim etReport = Await ExecutionTimeLogger.GetCollectedDataAsync().ConfigureAwait(False)
+            Dim rpt As String = String.Join(vbCrLf, etReport.Select(Function(x) $"""{x.Action}""{vbTab}{x.executionTime}{vbTab}""{x.placeTag}"""))
+            If Not String.IsNullOrEmpty(rpt) Then IO.File.AppendAllText("c:\Log\timeReport,txt", rpt)
 
             Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactionForProcess", Nothing).ConfigureAwait(False)
             If DS.Tables.Count > 1 Then
