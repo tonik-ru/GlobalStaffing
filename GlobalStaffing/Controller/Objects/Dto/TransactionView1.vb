@@ -77,7 +77,7 @@
     Public Sub New()
     End Sub
 
-    Public Shared InfoErrors As String() = {"waiting", "in-progress", "cancelled by"}
+    Public Shared InfoErrors As String() = {"waiting", "in-progress", "cancelled by", "Requesting more gas"}
     Public Shared WarnErrors As String() = {"not enough", "Preparing reserves", "Gas Price is", "Transfer amount exceeds", "may take up"}
 
 
@@ -259,8 +259,12 @@
         Else 'processing
             Select Case State
                 Case GlobalStaffingCrypto.ExchangeTaskState.New
-                    processState = 1
-                    processStateText = "Preparing"
+                    processState = 2
+                    If Common.ConvertInteger(R("confirmStatusBB")) = 4 Then
+                        processStateText = "Transfer Started"
+                    Else
+                        processStateText = "Preparing"
+                    End If
                 Case ExchangeTaskState.NewV2, ExchangeTaskState.NewDirect
                     processState = 5
                     processStateText = "Transfer Started"

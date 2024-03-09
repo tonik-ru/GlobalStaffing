@@ -3178,6 +3178,7 @@ where
 	)
 	and (maxGasCost > @gasPrice or app.bbWallet is not null)
 	and (amount * -1) > @gasPrice * 2
+	and isnull(app.autoReplinish,0) = 0 --don't clear wallets that marked for defi trading
 GO
 
 ALTER proc [dbo].[spGetNFTforFee]
@@ -3604,6 +3605,19 @@ SET NOCOUNT ON;
 		,app.iscredit
 		,app.providerId
 		,app.providerData
+		,'coinAmount1day' = 0 
+		,'fiatAmount1day' = 0
+		,'startAmountFiat1day' = 0 
+		,'startAmountCoin1day' = 0
+		,'endAmountFiat1day' = 0
+		,'endAmountCoin1day' = 0
+		,'coinAmount1month' = 0
+		,'fiatAmount1month' = 0
+		,'startAmountFiat1month' = 0
+		,'startAmountCoin1month' = 0
+		,'endAmountFiat1month' = 0
+		,'endAmountCoin1month' = 0
+
 	from customerAccount w 
 		inner join @customerSubject s on ((s.runBatch = 1 and w.typeID = 1) or w.customerID = s.customerID )
 		inner join @apps apps on apps.groupID = w.appGroupID 

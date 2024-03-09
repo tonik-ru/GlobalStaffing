@@ -4192,7 +4192,7 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@exchangePauseReason", 0))
                     End If
                     'If T.toAddress.StartsWith("DebitCard:") AndAlso result.LastError = "Not enough gas" Then
-                    If result.LastError = "Not enough gas" AndAlso fromCoin.Network.ToLower = "eth" Then
+                    If (result.LastError = "Not enough gas" OrElse result.LastError = "Insufficient funds to create allowance") AndAlso fromCoin.Network.ToLower = "eth" Then
                         Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", T.fromAmount, 0)
                         Dim fromAddress As String = T.fromAddress
                         Dim replCfg = EthReplenishment
@@ -4209,6 +4209,9 @@ Public Class PendingTransactionHandler
                         If T.Details.FirstOrDefault(Function(x) x.toWallet.ToLower = fromAddress.ToLower AndAlso x.isGas = 1 AndAlso x.Status.HasValue = False) Is Nothing Then
                             Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(T.type <> eTransactionType.Consolidation, replCfg, ReserveReplenishment), fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), fromCoin, T.toAddress).ConfigureAwait(False)
                         End If
+                        pList.Add(New SqlParameter("@lastError", $"Requesting more gas"))
+                    ElseIf result.LastError <> "" Then
+                        pList.Add(New SqlParameter("@lastError", result.LastError))
                     End If
                 End If
                 If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
