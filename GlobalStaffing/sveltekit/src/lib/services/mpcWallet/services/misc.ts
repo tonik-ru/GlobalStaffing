@@ -87,7 +87,6 @@ export function concatUint8Arrays(arrays: Uint8Array[]): Uint8Array {
 }
 
 export function serializeECPoint(point: ECPoint): Uint8Array {
-	// Convert the x and y bigint components to Uint8Array
 	const xBytes = BI.bigIntToUint8Array(point.x);
 	const yBytes = BI.bigIntToUint8Array(point.y);
 
@@ -97,28 +96,3 @@ export function serializeECPoint(point: ECPoint): Uint8Array {
 
 	return combined;
 }
-
-// export const modInverse = (a: any, m: any): BigInt | null => {
-// 	let [oldR, r] = [m, a];
-// 	let [oldS, s]: any = [BigInt(0), BigInt(1)];
-
-// 	while (r !== BigInt(0)) {
-// 		const quotient = oldR / r;
-// 		[oldR, r] = [r, oldR - quotient * r];
-// 		[oldS, s] = [s, oldS - quotient * s];
-// 	}
-
-// 	if (oldR > BigInt(1)) return null; // a and m are not coprime, no modular inverse exists
-
-// 	return oldS < BigInt(0) ? oldS + m : oldS;
-// };
-
-// function extEuclid(a: any, b: any): [any, any] {
-// 	if (b === 0n) {
-// 		return [1n, 0n]; // Base case: gcd(a, 0) = a
-// 	} else {
-// 		const [q, r] = [a / b, a % b];
-// 		const [s, t] = extEuclid(b, r);
-// 		return [t, s - q * t];
-// 	}
-// }

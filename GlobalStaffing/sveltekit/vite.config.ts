@@ -1,5 +1,6 @@
 import { sveltekit } from '@sveltejs/kit/vite';
-import type { UserConfig, Plugin } from 'vite';
+// import type { UserConfig, Plugin } from 'vite';
+import { defineConfig } from 'vite';
 import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 // import autoprefixer from 'autoprefixer';
 // import cssnano from 'cssnano';
@@ -116,7 +117,7 @@ const viteStaticCopyTargets: any[] = [
 ];
 viteStaticCopyTargets.push(...themeBuildProcess(appVersionND, domains));
 
-const config: UserConfig = {
+const config: defineConfig = {
 	clearScreen: false,
 	server: {
 		port: 5555,

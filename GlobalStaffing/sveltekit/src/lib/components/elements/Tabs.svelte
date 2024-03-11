@@ -51,7 +51,6 @@
 	};
 
 	const handleRoute = async (route?: { to: NavigationTarget | null }) => {
-		debugger;
 		let currentUrl = $page.url.pathname;
 		if (route && route.to?.url.pathname && route.to.url.pathname === currentUrl && !$device.mobile && mobileKind !== 'pages') {
 			return;

@@ -38,6 +38,7 @@ const config = {
 			code.startsWith('css') ||
 			code.startsWith('style') ||
 			code.startsWith('a11y-no-') ||
+			code.startsWith('a11y-') ||
 			code.endsWith('unchanged to be resolved at runtime')
 		)
 			return;

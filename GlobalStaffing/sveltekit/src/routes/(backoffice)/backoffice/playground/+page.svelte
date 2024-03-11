@@ -31,6 +31,6 @@
 	</div>
 {/if}
 
-<Button text="Generate Key" onClick={handleMPCGenerate} />
+<Button text="Generate Key" onClick={handleMPCGenerate} disabled={mpcGenerating} />
 
 <slot />

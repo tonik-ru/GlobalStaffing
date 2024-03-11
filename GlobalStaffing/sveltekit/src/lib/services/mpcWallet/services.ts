@@ -14,7 +14,6 @@ export class MpcWallet {
 	test3_GenKeys = async () => {
 		// this.serviceFactory.registerSingletonService('IBroadcastTransport', () => new LocalBroadcastTransport());
 		// this.serviceFactory.registerSingletonService('ISignupService', () => new LocalSignupService());
-		debugger;
 		const p: MpcWallet.Model.GenerateKeyParams = {
 			shareCount: 3,
 			threshold: 1,

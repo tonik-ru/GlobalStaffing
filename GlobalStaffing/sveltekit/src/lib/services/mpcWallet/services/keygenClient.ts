@@ -10,13 +10,15 @@ export class KeygenClient {
 		// stage 1
 		const input: MpcWallet.Model.KeyGenStage1Input = { index: signupData.partyNum - 1 };
 		const resStage1 = await this.keygenStage1(input);
+		console.log(resStage1);
 
-		const round1_ans_vec = await bs.pollForBroadcasts(signupData.partyNum, p.shareCount, 'round1', signupData.uuid);
-		const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec.map((x) => JSON.parse(x));
+		const round1_ans_vec = await bs.pollForBroadcastsRound1(signupData.partyNum, p.shareCount, 'round1', signupData.uuid);
+		const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec.map((x) => x);
 		bc1_vec.splice(signupData.partyNum - 1, 0, resStage1.bc_com1_l);
 
-		const round2_ans_vec = await bs.pollForBroadcasts(signupData.partyNum, p.shareCount, 'round2', signupData.uuid);
-		const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vec.map((x) => JSON.parse(x));
+		const round2_ans_vec = await bs.pollForBroadcastsRound2(signupData.partyNum, p.shareCount, 'round2', signupData.uuid);
+		debugger;
+		const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vec.map((x) => x);
 		decom1_vec.splice(signupData.partyNum - 1, 0, resStage1.decom1_l);
 
 		// stage 2
@@ -28,7 +30,7 @@ export class KeygenClient {
 			bc1Vecs: bc1_vec
 		};
 
-		const resStage2 = this.keygenStage2(inputStage2);
+		const resStage2 = await this.keygenStage2(inputStage2);
 		debugger;
 		const lstPoint: ECPoint[] = [];
 		const lstEncKeys: Uint8Array[] = [];
@@ -66,9 +68,6 @@ export class KeygenClient {
 			h1_h2_N_tilde_l: phase1Result.broadcastMessage.dlog_statement
 		};
 		console.log(res);
-
-		debugger;
-
 		return res;
 	};
 

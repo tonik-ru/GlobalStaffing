@@ -11,7 +11,6 @@ import * as bigintSerializer from 'bigint-serialiser'; //https://github.com/mich
 
 export class PartyIService {
 	createKeys = async (index: number): Promise<MpcWallet.Model.Keys> => {
-		debugger;
 		var u = new BigInteger().bigIntegerRandom(256); //new BigInteger(256, _secureRandom);
 		const ec = new EC('secp256k1');
 		const G = ec.g;
@@ -26,7 +25,6 @@ export class PartyIService {
 
 		//var pkp = pk.ExportParameters(true);
 		const h1h2 = await this.generate_h1_h2_n_tilde();
-		debugger;
 		const res: MpcWallet.Model.Keys = {
 			u_i: u,
 			y_i: normalizedY,
@@ -90,7 +88,6 @@ export class PartyIService {
 		const BI = new BigInteger();
 		const NI = new NICorrectKeyProofService();
 		const HT = new HashTools();
-		debugger;
 		const blind_factor = BI.bigIntegerRandom(256);
 		const correct_key_proof = await NI.proof(keys.dk);
 
@@ -103,12 +100,13 @@ export class PartyIService {
 		const CDLPS = new CompositDLogProofService();
 
 		const composite_dlog_proof = await CDLPS.prove(dlog_statement, keys.xhi);
+
 		const isValidProof = CDLPS.verify(composite_dlog_proof, dlog_statement);
 
 		if (!isValidProof) {
 			throw new Error('Invalid proof');
 		}
-
+		debugger;
 		const y_i_serialized = serializeECPoint(keys.y_i);
 		const y_i_bigint = BI.uint8ArrayToBigInt(y_i_serialized);
 		const com = await HT.createCommitmentWithUserDefinedRandomnessBigInt(y_i_bigint, blind_factor);
@@ -148,7 +146,7 @@ export class PartyIService {
 		}
 
 		for (let i = 0; i < paramsS.shareCount; i++) {
-			// Assuming createCommitmentWithUserDefinedRandomness and verify functions return promises
+			debugger;
 			const commitmentMatch = (await HT.createCommitmentWithUserDefinedRandomness(decom1Vecs[i].y_i, decom1Vecs[i].blind_factor)) === bc1Vecs[i].com;
 			const isCorrectKeyProofValid = await NI.verify(bc1Vecs[i].e, bc1Vecs[i].correct_key_proof);
 			const isCompositeDLogProofValid = await CDLPS.verify(bc1Vecs[i].composite_dlog_proof, bc1Vecs[i].dlog_statement);

@@ -59,15 +59,25 @@ export class NICorrectKeyProofService {
 
 			return powerModBigInt(base, exponent, modulus);
 		});
+		const rho_vec_r = await Promise.all(rho_vec);
 
 		const alpha_primorial = BigInt(NICorrectKeyProofService.P);
-		const ap_string = bigintConversion.bigintToText(alpha_primorial);
-		const ek_n_string = bigintConversion.bigintToText(ek_n);
-		const gcd_test = calculateModularInverse(ap_string, ek_n_string); // Assuming gcd equivalent
+		const ap_string = String(alpha_primorial); //bigintConversion.bigintToText(alpha_primorial);
+		const ek_n_string = String(ek_n); //bigintConversion.bigintToText(ek_n);
+
+		// const gcd_test = calculateModularInverse(ap_string, ek_n_string); // Assuming gcd equivalent
+		const gcd_test = this.BI.gcd(alpha_primorial, ek_n);
 
 		const derived_rho_vec = proof.sigma_vec.map((sigma, i) => powerModBigInt(sigma, ek_n, ek_n));
 
-		const isValid = gcd_test === BigInt(1) && !rho_vec.some(async (rho, i) => (await rho) !== derived_rho_vec[i]);
+		const resolved_rho_vec = await Promise.all(rho_vec_r);
+
+		// Perform the comparison after all promises have been resolved
+		const isValid =
+			gcd_test === BigInt(1) &&
+			!resolved_rho_vec.some((rho, i) => {
+				rho !== derived_rho_vec[i];
+			});
 		return isValid;
 	};
 
