@@ -31,6 +31,12 @@
 		await TransferRulesClass.createAppsDictionary();
 		rules = await TransferRulesClass.getTransferRules();
 
+		rules.sort((a, b) => {
+			if (a.isPause && !b.isPause) return 1;
+			if (!a.isPause && b.isPause) return -1;
+			return 0;
+		});
+
 		if ($TransferRulesInterface.ui.viewRules) {
 			rules = $TransferRulesInterface.viewRules;
 		}
@@ -50,9 +56,14 @@
 					onClick={(node) => {
 						if (protectGenericClickableElements(node)) TransferRulesClass.viewRule(rule.id);
 					}}
-					disabled={rule.isPause}
 					selectable
 				>
+					{#if rule.isPause}
+						<span class="t-6 text-muted fs80 lh-1 d-flex ai-c gap-1 mb-1">
+							<SvgIcon icon="warning-black" size={12} />
+							INACTIVE
+						</span>
+					{/if}
 					<div class="row ai-s p-r">
 						<div class="col-12 col-xl-4 d-flex flex-column mb-3 mb-xl-0">
 							<!-- <span class="fs80 text-muted lh-1 mb-1">Rule</span> -->
