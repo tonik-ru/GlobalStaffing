@@ -17,14 +17,19 @@ Public Class Crypto
     Protected Shared wyreApiKeyService As IWyreApiKeyService
 
     Public Class TransactionStatusResult
-        Public Sub New(status As Integer, Optional confirm As Integer = 0, Optional msg As String = Nothing)
+        Public Sub New(status As Integer, confirmaions As Integer, neededConfirmations As Integer, Optional msg As String = Nothing)
             Me.Status = status
-            Me.ConfirmationCount = confirm
+            Me.ConfirmationCount = confirmaions
+            Me.neededConfirmations = neededConfirmations
             Me.Message = msg
+        End Sub
+        Public Sub New(status As Integer)
+            Me.Status = status
         End Sub
         Public Status As Integer
         Public ConfirmationCount As Integer
         Public Message As String
+        Public neededConfirmations As Integer
     End Class
 
     Public Shared ReadOnly Property Eth As EthBase

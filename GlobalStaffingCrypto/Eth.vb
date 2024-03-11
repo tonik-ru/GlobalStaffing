@@ -228,8 +228,8 @@ Public Class EthBase
             NodeAccessLimit.Release(1)
         End Try
         Dim conf = LastBlockID - txBlockID
-        If conf >= ConfirmationsNeeded Then Return New Crypto.TransactionStatusResult(2, conf) ' Completed
-        Return New Crypto.TransactionStatusResult(2, conf) ' Processing
+        If conf >= ConfirmationsNeeded Then Return New Crypto.TransactionStatusResult(2, conf, ConfirmationsNeeded) ' Completed
+        Return New Crypto.TransactionStatusResult(2, conf, ConfirmationsNeeded) ' Processing
     End Function
 
     Public Overridable Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)

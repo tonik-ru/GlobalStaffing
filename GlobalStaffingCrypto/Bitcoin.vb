@@ -340,8 +340,8 @@ Public Class Bitcoin
                 NodeAccessLimit.Release(1)
             End Try
             'If tx.BlockHash Is Nothing OrElse tx.Confirmations =0 Then Return 1 ' To be mined
-            If tx.Confirmations >= ConfirmationsNeeded Then Return New Crypto.TransactionStatusResult(2, tx.Confirmations) ' Completed
-            Return New Crypto.TransactionStatusResult(4, tx.Confirmations) ' Processing
+            If tx.Confirmations >= ConfirmationsNeeded Then Return New Crypto.TransactionStatusResult(2, tx.Confirmations, ConfirmationsNeeded) ' Completed
+            Return New Crypto.TransactionStatusResult(4, tx.Confirmations, ConfirmationsNeeded) ' Processing
         Catch ex As Exception
             ' check if tx was cancelled by spending it's inputs
             If Not String.IsNullOrEmpty(TE.RawTx) Then

@@ -192,11 +192,11 @@ Namespace BlockchainAccess.Kadena
         End Function
 
         Protected Async Function GetTransactionStatusAsyncImp(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult)
-            If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, "tx hash is null")
+            If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
+            If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, ConfirmationsNeeded, "tx hash is null")
 
             Dim ac = ParseAddressChain(TE.TxID)
 
-            If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
             Dim t = Await _client.PollRequestAsync(ac.Chain, ac.Address).ConfigureAwait(False)
 
             If t?.Result Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing)
@@ -206,8 +206,8 @@ Namespace BlockchainAccess.Kadena
 
             Dim curBlock = Await GetLastBlockAsync().ConfigureAwait(False)
             Dim conf = CInt(curBlock - txBlockID)
-            If conf >= ConfirmationsNeeded Then Return New Crypto.TransactionStatusResult(TransactionStatus.Completed, conf)
-            Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, conf)
+            If conf >= ConfirmationsNeeded Then Return New Crypto.TransactionStatusResult(TransactionStatus.Completed, conf, ConfirmationsNeeded)
+            Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, conf, ConfirmationsNeeded)
         End Function
 
         Private Function GetGasPriceByKey(feeRate As String) As BigInteger

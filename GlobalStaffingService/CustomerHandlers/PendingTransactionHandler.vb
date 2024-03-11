@@ -2441,7 +2441,7 @@ Public Class PendingTransactionHandler
                 If newConfirmStatus = eTransactionStatus.Unknown Then
                     pList.Add(New SqlParameter("@lastError", "Unknown status. Transaction aborted"))
                 ElseIf transactionStatusResult?.Status = eTransactionStatus.Processing Then
-                    pList.Add(New SqlParameter("@lastError", $"Waiting: confirmations ({transactionStatusResult.ConfirmationCount})"))
+                    pList.Add(New SqlParameter("@lastError", $"Waiting: confirmations ({transactionStatusResult.ConfirmationCount} of {transactionStatusResult.neededConfirmations})"))
                 End If
                 'If T.type = eTransactionType.Transfer AndAlso newConfirmStatus = eTransactionStatus.Complete Then
                 '    Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso x.typeID = GlobalStaffing.eAccountType.InterestWalet)

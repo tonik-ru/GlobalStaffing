@@ -207,7 +207,7 @@ Namespace BlockchainAccess.Zil
         End Function
 
         Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional confirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult) Implements IBlockchainAccess.GetTransactionStatusAsync
-            If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, "tx hash is empty")
+            If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, 0, "tx hash is empty")
             If confirmationsNeeded < 0 Then confirmationsNeeded = GetReliableConfirmationCount()
             'Dim t As TransactionReceipt
 
@@ -223,8 +223,8 @@ Namespace BlockchainAccess.Zil
                 Dim curBlock = Await GetLastBlockAsync().ConfigureAwait(False)
                 Dim conf = CInt(curBlock - txBlockID)
 
-                If conf >= confirmationsNeeded Then Return New Crypto.TransactionStatusResult(TransactionStatus.Completed, conf)
-                Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, conf)
+                If conf >= confirmationsNeeded Then Return New Crypto.TransactionStatusResult(TransactionStatus.Completed, conf, confirmationsNeeded)
+                Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, conf, confirmationsNeeded)
             End Using
         End Function
 

@@ -121,7 +121,7 @@ Namespace BlockchainAccess.Wyre
             Else
                 tx = Await apiClient.GetTransferByCustomId(TE.TxID).ConfigureAwait(False)
             End If
-            If tx Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, "tx not found")
+            If tx Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, 0, "tx not found")
 
             Return New Crypto.TransactionStatusResult(ParseTransferStatus(tx.Status))
         End Function

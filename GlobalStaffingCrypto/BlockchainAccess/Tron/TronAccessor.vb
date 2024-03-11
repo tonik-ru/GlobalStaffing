@@ -131,10 +131,10 @@ Namespace BlockchainAccess
 
         Public Async Function GetTransactionStatusAsync(te As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult) Implements IBlockchainAccess.GetTransactionStatusAsync
             If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
-            If Not IsValidCoin(coin) Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, $"invalid coin {coin.CoinCode}")
+            If Not IsValidCoin(coin) Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, 0, $"invalid coin {coin.CoinCode}")
 
             Dim tx = Await _wallet.GetTransactionById(RemoveHexPrefix(te.TxID)).ConfigureAwait(False)
-            If tx Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, "tx not found")
+            If tx Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, 0, "tx not found")
 
             If tx.ret Is Nothing OrElse tx.ret.Length = 0 Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing)
 

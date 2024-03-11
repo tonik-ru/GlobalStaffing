@@ -255,8 +255,8 @@ Namespace BlockchainAccess.Bitcoin
         End Function
 
         Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional confirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult) Implements IBlockchainAccess.GetTransactionStatusAsync
-            If Not IsValidCoin(coin) Then Return New Crypto.TransactionStatusResult(0, 0, "invalid coin")
-            If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(0, 0, "tx hash is empty")
+            If Not IsValidCoin(coin) Then Return New Crypto.TransactionStatusResult(0, 0, 0, "invalid coin")
+            If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(0, 0, 0, "tx hash is empty")
             If confirmationsNeeded < 0 Then confirmationsNeeded = GetReliableConfirmationCount()
             Dim client = GetRpcClient()
             Try
@@ -268,17 +268,17 @@ Namespace BlockchainAccess.Bitcoin
                     _nodeAccessLimit.Release(1)
                 End Try
                 'If tx.BlockHash Is Nothing OrElse tx.Confirmations =0 Then Return 1 ' To be mined
-                If tx.Confirmations >= confirmationsNeeded Then Return New Crypto.TransactionStatusResult(TransactionStatus.Completed, CInt(tx.Confirmations))
-                Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, CInt(tx.Confirmations))
+                If tx.Confirmations >= confirmationsNeeded Then Return New Crypto.TransactionStatusResult(TransactionStatus.Completed, CInt(tx.Confirmations), confirmationsNeeded)
+                Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, CInt(tx.Confirmations), confirmationsNeeded)
             Catch ex As Exception
                 ' check if tx was cancelled by spending it's inputs
                 If Not String.IsNullOrEmpty(TE.RawTx) Then
                     Dim tx = NBitcoin.Transaction.Parse(TE.RawTx, Network.Main)
                     If areTransactionInputsHaveSpent(tx).GetAwaiter().GetResult() Then
-                        Return New Crypto.TransactionStatusResult(TransactionStatus.Cancelled, 0, "tx inputs have spent by another tx")
+                        Return New Crypto.TransactionStatusResult(TransactionStatus.Cancelled, 0, 0, "tx inputs have spent by another tx")
                     End If
                 End If
-                Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, 0, ex.Message)
+                Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, 0, 0, ex.Message)
             End Try
         End Function
 

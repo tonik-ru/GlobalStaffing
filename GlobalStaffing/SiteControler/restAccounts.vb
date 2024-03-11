@@ -667,6 +667,7 @@ Public Class restAccounts
             If Rule.fundAppGroupID > 0 Then params.Add(New SqlParameter("@fundAppGroupID", Rule.fundAppGroupID))
             params.Add(New SqlParameter("@targets", jsonTargets))
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@isPause", Rule.isPause))
         End If
 
         Try
