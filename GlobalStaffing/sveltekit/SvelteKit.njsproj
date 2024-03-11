@@ -357,7 +357,6 @@
     <Content Include="iconsViewer\build\bundle.js" />
     <Content Include="iconsViewer\index.html" />
     <Content Include="index.html" />
-    <Content Include="package-lock.json" />
     <Content Include="package.json" />
     <Content Include="README.md" />
     <Content Include="src\app.html" />
