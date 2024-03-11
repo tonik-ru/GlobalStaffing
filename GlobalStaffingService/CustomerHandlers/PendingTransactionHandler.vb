@@ -160,7 +160,8 @@ Public Class PendingTransactionHandler
                                                             x.fromCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso
                                                             x.Network.ToLower = T.Network.ToLower AndAlso
                                                             x.confirmStatus <> eTransactionStatus.Cancelled AndAlso
-                                                            x.confirmStatus <> eTransactionStatus.Complete
+                                                            x.confirmStatus <> eTransactionStatus.Complete AndAlso
+                                                            x.confirmStatus <> eTransactionStatus.SentToDestination
                                                         End Function)
                         If txWait IsNot Nothing Then
                             Await SaveErrorInTransaction(T, $"Waiting in queue for transaction {txWait.id}")
@@ -4307,7 +4308,10 @@ Public Class PendingTransactionHandler
                     End If
                 End If
                 pList.Add(New SqlParameter("@exchangeState", result.State))
+            End If
 
+            If newConfirmStatus = eTransactionStatus.Step7 AndAlso T.cancelBy > 0 Then
+                Await GlobalStaffingCrypto.Crypto.CancelTask(T.exchangeTicketID).ConfigureAwait(False)
             End If
 
             If Not String.IsNullOrEmpty(cancelingReason) AndAlso Not pList.Any(Function(x) x.ParameterName = "@lastError") Then
