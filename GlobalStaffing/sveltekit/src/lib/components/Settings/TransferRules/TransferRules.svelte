@@ -31,11 +31,11 @@
 		await TransferRulesClass.createAppsDictionary();
 		rules = await TransferRulesClass.getTransferRules();
 
-		rules.sort((a, b) => {
-			if (a.isPause && !b.isPause) return 1;
-			if (!a.isPause && b.isPause) return -1;
-			return 0;
-		});
+		// rules.sort((a, b) => {
+		// 	if (a.isPause && !b.isPause) return 1;
+		// 	if (!a.isPause && b.isPause) return 0;
+		// 	return 0;
+		// });
 
 		if ($TransferRulesInterface.ui.viewRules) {
 			rules = $TransferRulesInterface.viewRules;
