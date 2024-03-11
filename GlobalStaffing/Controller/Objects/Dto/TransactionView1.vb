@@ -30,6 +30,7 @@
     Public Property allowedRetries As Integer
     Public Property maxAmountOverride As Boolean
     Public Property profileType As Integer
+    Public Property exchangeProviderType As eExchangeProviderType
     Public Property exchangeTicketID As Integer
     Public Property WithdrawInvoiceID As String
     Public Property exchangePauseReason As Integer
@@ -121,6 +122,7 @@
         If R.Table.Columns.Contains("profileType") Then
             profileType = GlobalStaffing.Common.ConvertInteger(R("profileType"))
         End If
+        exchangeProviderType = GlobalStaffing.Common.ConvertInteger(R("exchangeProviderType"))
         exchangeTicketID = GlobalStaffing.Common.ConvertInteger(R("exchangeTicketID"))
         WithdrawInvoiceID = GlobalStaffing.Common.ConvertString(R("withdrawInvoiceID"))
         exchangePauseReason = GlobalStaffing.Common.ConvertInteger(R("exchangePauseReason"))
@@ -210,8 +212,12 @@
             Case eTransactionStatus.SentToDestination, eTransactionStatus.bbBurn, eTransactionStatus.Processing
                 allowCancel = False
             Case eTransactionStatus.Step6, eTransactionStatus.Step7
-                If R("toCoinCode").ToString.ToUpper <> "USDC" Then 'only USDC refunds accepted
-                    allowCancel = False
+                If R("toCoinCode").ToString.ToUpper <> "USDC" Then 'only USDC refunds accepted, or not started DeFi
+                    If exchangeProviderType = eExchangeProviderType.Defi AndAlso lastError <> "" Then
+                        allowCancel = True
+                    Else
+                        allowCancel = False
+                    End If
                 End If
             Case Else
                 allowCancel = cancelBy = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(type) AndAlso reserveCount = 0 And type <> eTransactionType.VendorAutoPay

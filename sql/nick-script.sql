@@ -4349,7 +4349,7 @@ begin
       [confirmStatus] = isnull(@confirmStatus,[confirmStatus])
       ,[confirmDate] = isnull(@confirmDate,[confirmDate])
 	  ,lastError =case when @lastError='' then null else isnull(@lastError,lastError) end
-	  ,lastErrorDate = case when @lastError != '' then null when @lastError is null then lastErrorDate else getdate() end
+	  ,lastErrorDate = case when @lastError = '' then null when @lastError is null then lastErrorDate else getdate() end
 	WHERE id = @id
 end
 else

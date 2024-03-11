@@ -4360,10 +4360,10 @@ Public Class PendingTransactionHandler
                 If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
                     Wfrom = FindWalletFromInvoice(T)
                 End If
-                Dim coin = Coins.FindCoin(T.fromCoinCode, Wfrom.network)
+                Dim fromCoin = Coins.FindCoin(T.fromCoinCode, Wfrom.network)
                 Dim toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
-                If coin.isbbEthBlockchain Then
-                    coin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.Network.ToLower = Wfrom.network.ToLower)
+                If fromCoin.isbbEthBlockchain Then
+                    fromCoin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.Network.ToLower = Wfrom.network.ToLower)
                 End If
                 Dim result As ExchangeTaskResult
                 If T.exchangeTicketID = -2 Then 'must be cancelled due to validation error during submit
@@ -4401,16 +4401,16 @@ Public Class PendingTransactionHandler
                         'check if anton didn't really take coins
                         If String.IsNullOrEmpty(result.txID) Then
                             If info.ip IsNot Nothing Then
-                                If result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) (coin.isBtcBlockchain AndAlso x.FromAddress = info.ip.entryWalletBTC OrElse coin.isEthBlockchain AndAlso x.FromAddress.ToLower = info.ip.entryWallet.ToLower) AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
-                                    Await Refund(T, coin, info.ip).ConfigureAwait(False)
-                                    Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                                If result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) (fromCoin.isBtcBlockchain AndAlso x.FromAddress = info.ip.entryWalletBTC OrElse fromCoin.isEthBlockchain AndAlso x.FromAddress.ToLower = info.ip.entryWallet.ToLower) AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
+                                    Await Refund(T, fromCoin, info.ip).ConfigureAwait(False)
+                                    Await SendChangeToReserve(info.ip, fromCoin).ConfigureAwait(False)
                                 End If
                             ElseIf info.it IsNot Nothing Then
                                 ' refund defi transaction
                                 'check if defi reserve wallet has enough balance 
-                                Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(info.wallet.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                                Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(info.wallet.address, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                                 If bal >= info.it.amount Then
-                                    Await Refund(T, coin, info.wallet).ConfigureAwait(False)
+                                    Await Refund(T, fromCoin, info.wallet).ConfigureAwait(False)
                                 End If
                             End If
                         End If
@@ -4476,7 +4476,7 @@ Public Class PendingTransactionHandler
                             '    Next
                             'End If
                             If info.ip IsNot Nothing Then
-                                Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                                Await SendChangeToReserve(info.ip, fromCoin).ConfigureAwait(False)
                             End If
                             If T.reserveProfileID <> 0 Then
                                 Dim dtip = Await GetIntermediateProfile(T.reserveProfileID).ConfigureAwait(False)
@@ -4487,7 +4487,7 @@ Public Class PendingTransactionHandler
                                 End If
                             End If
                             Dim filedGasAmount = result.Fees.Where(Function(x) x.FeeType = ExchangeService.FeeType.Network).Select(Function(x) x.AmountUSD).DefaultIfEmpty(0).Sum
-                            Await AccountingStep8(T, coin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
+                            Await AccountingStep8(T, fromCoin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
                             Try
                                 If SkipNotification(T) = False Then
                                     GlobalStaffing.Notifications.SendPaymentCompleteNotification(Customer.themeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
@@ -4573,11 +4573,16 @@ Public Class PendingTransactionHandler
 
                         Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
                         Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
+                        Dim filedGasAmount = result.Fees.Where(Function(x) x.FeeType = ExchangeService.FeeType.Network).Select(Function(x) x.AmountUSD).DefaultIfEmpty(0).Sum
+                        If fromCoin.IsNative AndAlso T.exchangeProviderType = eExchangeProviderType.Defi AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
+                            'deduct gas fee for native coins since we didn't pay for it
+                            realFee -= filedGasAmount
+                            filedFee -= filedGasAmount
+                            filedGasAmount = 0
+                        End If
                         Dim feeId As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                         Await InsertTransactionFeeDetailsAsync(feeId, T, Customer.ReserveID, T.fromAmountFiat, result.Fees).ConfigureAwait(False)
-
-                        Dim filedGasAmount = result.Fees.Where(Function(x) x.FeeType = ExchangeService.FeeType.Network).Select(Function(x) x.AmountUSD).DefaultIfEmpty(0).Sum
-                        Await AccountingStep8(T, coin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
+                        Await AccountingStep8(T, fromCoin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
 
                         'Try
                         '    GlobalStaffing.Notifications.SendPaymentCompleteNotification(ThemeURL, CustomerID, P.Name, FormatCurrency(T.fromAmountFiat))
