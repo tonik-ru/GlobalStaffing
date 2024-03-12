@@ -51,6 +51,8 @@
     Public Property SentToDestination As Boolean
     Public Property DepositAddress As String
 
+    Public Property OriginalStatus As ExchangeService.ExchangeTaskStatus
+
     Public Property OutputAmountUSDC As Decimal
     Public Property OutputAmount As Decimal
     Public Property OutputCoin As String

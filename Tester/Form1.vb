@@ -73,6 +73,8 @@ Public Class Form1
         Dim trxCoin = New CryptoCoin With {.CoinCode = "TRX", .ContractAddress = "", .Decimals = 6, .isBBNetwork = False, .Network = "TRX"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+        Dim status = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(33141, False).ConfigureAwait(False)
+        status.ToString()
         'Dim t = Await Bitcoin.GetTransactionDetailsAsync("6d605e6509c360dcb5f66606bd8f1a12ffb2f3817768c87d233aaaebb4fb4c48", btcCoin).ConfigureAwait(False)
         't.ToString()
         'Dim r1 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(8419).ConfigureAwait(False)

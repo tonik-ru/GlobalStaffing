@@ -2702,7 +2702,7 @@ Public Class PendingTransactionHandler
     End Function
 
 
-    Public Async Function Refund(T As Transaction, coin As CryptoCoin, rw As ReserveWallet) As Task
+    Public Async Function Refund(T As Transaction, coin As CryptoCoin, rw As ReserveWallet, Optional refundAmount As Decimal = 0) As Task
         ' this method used for reserves only. So refund to preferred wallet
         SubTask.Enter("Refund")
         Try
@@ -2718,6 +2718,7 @@ Public Class PendingTransactionHandler
                 refundAddress = details.From
             End If
             If String.IsNullOrEmpty(refundAddress) Then Return ' we maybe need manual refund here
+            If refundAmount = 0 Then refundAmount = T.fromAmount
 
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", -1))
@@ -2727,7 +2728,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@fromCoinCode", T.toCoinCode))
             pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
             pList.Add(New SqlParameter("@fromAmount", T.toAmount))
-            pList.Add(New SqlParameter("@toAmount", T.fromAmount))
+            pList.Add(New SqlParameter("@toAmount", refundAmount))
             pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
             pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
             pList.Add(New SqlParameter("@type", eTransactionType.Refund))
@@ -2756,7 +2757,7 @@ Public Class PendingTransactionHandler
                         End If
                     End If
                     Dim rT As New Transaction With {.id = tID, .Details = New List(Of TransactionDetail)}
-                    Dim te = Await SendAsync(CN, rT, 0, 0, 0, rw.address, rw.PrivateKey, Nothing, rw.privateKeyID, Nothing, refundAddress, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
+                    Dim te = Await SendAsync(CN, rT, 0, 0, 0, rw.address, rw.PrivateKey, Nothing, rw.privateKeyID, Nothing, refundAddress, coin, refundAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing, Nothing, False).ConfigureAwait(False)
                     If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on Refund in SendAsync", te?.LastError)
 
                     If Not String.IsNullOrEmpty(te.TxID) Then
@@ -4063,10 +4064,14 @@ Public Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
                     Dim toAddress = Nothing
                     If T.exchangeTicketID > 0 Then
-                        Dim rslt As ExchangeTaskResult = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, Wfrom)).ConfigureAwait(False)
+                        Dim rslt As ExchangeTaskResult = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, Wfrom), 10).ConfigureAwait(False)
                         toAddress = rslt?.DepositAddress
                         If rslt.Status = ExchangeTaskStatus.StatusCancelled Then
-                            cancelingReason = "cancelled by exchange service"
+                            If T.cancelBy > 0 Then
+                                cancelingReason = "cancelled by user"
+                            Else
+                                cancelingReason = "cancelled by exchange service"
+                            End If
                             newConfirmStatus = eTransactionStatus.Cancelled
                         End If
                     End If
@@ -4180,7 +4185,7 @@ Public Class PendingTransactionHandler
                 If T.exchangeTicketID = -2 Then 'must be cancelled due to validation error during submit
                     result = New ExchangeTaskResult With {.State = ExchangeTaskState.Cancelled}
                 Else
-                    result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, Wfrom)).ConfigureAwait(False)
+                    result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, Wfrom), 10).ConfigureAwait(False)
                 End If
                 If result.Status = ExchangeTaskStatus.StatusInProgress Then
                     If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
@@ -4219,7 +4224,11 @@ Public Class PendingTransactionHandler
 
                     If info.ip Is Nothing OrElse result.Status = ExchangeTaskStatus.StatusCancelled Then
                         ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
-                        cancelingReason = "cancelled by exchange service"
+                        If T.cancelBy > 0 Then
+                            cancelingReason = "cancelled by user"
+                        Else
+                            cancelingReason = "cancelled by exchange service"
+                        End If
                         newConfirmStatus = eTransactionStatus.Cancelled
                         'check if anton didn't really take coins
                         If String.IsNullOrEmpty(result.txID) Then
@@ -4245,7 +4254,11 @@ Public Class PendingTransactionHandler
                 Else
                     If result.Status = ExchangeTaskStatus.StatusCancelled Then
                         ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
-                        cancelingReason = "cancelled by exchange service"
+                        If T.cancelBy > 0 Then
+                            cancelingReason = "cancelled by user"
+                        Else
+                            cancelingReason = "cancelled by exchange service"
+                        End If
                         newConfirmStatus = eTransactionStatus.Cancelled
                         ' check if Anton really didn't get coins
                         If String.IsNullOrEmpty(result.txID) Then
@@ -4258,14 +4271,29 @@ Public Class PendingTransactionHandler
                                 Await Refund(T, coin, info.ip).ConfigureAwait(False)
                                 Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
                             ElseIf info.it IsNot Nothing Then
+                                Dim refundAmount = info.it.amount
+                                If fromCoin.IsNative Then
+                                    Dim s = result.OriginalStatus.WalletBalanceSettlements.FirstOrDefault(Function(x) x.Wallet.ToLower = info.wallet.address.ToLower AndAlso x.Coin.ToLower = fromCoin.CoinCode.ToLower AndAlso x.Network.ToLower = fromCoin.Network.ToLower)
+                                    If s IsNot Nothing Then
+                                        refundAmount -= s.Amount
+                                    End If
+                                End If
                                 ' refund defi transaction
                                 'check if defi reserve wallet has enough balance 
                                 Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(info.wallet.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
-                                If bal >= info.it.amount Then
-                                    Await Refund(T, coin, info.wallet).ConfigureAwait(False)
+                                If bal >= refundAmount Then
+                                    Await Refund(T, coin, info.wallet, refundAmount).ConfigureAwait(False)
                                 End If
                             ElseIf String.IsNullOrEmpty(T.txID) Then
                                 Await FakeRefund(T.id).ConfigureAwait(False)
+                                If fromCoin.IsNative Then
+                                    Dim s = result.OriginalStatus.WalletBalanceSettlements.FirstOrDefault(Function(x) x.Wallet.ToLower = Wfrom.address.ToLower AndAlso x.Coin.ToLower = fromCoin.CoinCode.ToLower AndAlso x.Network.ToLower = fromCoin.Network.ToLower)
+                                    If s IsNot Nothing AndAlso s.Amount > 0 Then
+                                        'fake refund will refund original amount and we add spent amount of gas to subtract this amount from the wallet 
+                                        pList.Add(New SqlParameter("@fromAmount", T.fromAmount + s.Amount))
+                                        T.fromAmount += s.Amount
+                                    End If
+                                End If
                             ElseIf Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
                                 Dim bp As New BBTransactionProcessor(Customer, T, reserveID, Nothing, FiatCode, 0, False)
                                 Await bp.CancelRefund().ConfigureAwait(False)
@@ -4373,12 +4401,13 @@ Public Class PendingTransactionHandler
                 If T.exchangeTicketID = -2 Then 'must be cancelled due to validation error during submit
                     result = New ExchangeTaskResult With {.State = ExchangeTaskState.Cancelled}
                 Else
-                    result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, Wfrom)).ConfigureAwait(False)
+                    result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, ChargeNetworkFee(T, Wfrom), 10).ConfigureAwait(False)
                 End If
                 Dim cancelingReason As String = Nothing
                 Dim newConfirmStatus = eTransactionStatus.SentToDestination
                 Dim pList As New List(Of SqlParameter)
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+                Dim fromAmount As Decimal = T.fromAmount
 
                 If result.Status = ExchangeTaskStatus.StatusInProgress Then
                     'If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
@@ -4400,7 +4429,11 @@ Public Class PendingTransactionHandler
 
                     If result.Status = ExchangeTaskStatus.StatusCancelled Then
                         ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
-                        cancelingReason = "cancelled by exchange service"
+                        If T.cancelBy > 0 Then
+                            cancelingReason = "cancelled by user"
+                        Else
+                            cancelingReason = "cancelled by exchange service"
+                        End If
                         newConfirmStatus = eTransactionStatus.Cancelled
                         'check if anton didn't really take coins
                         If String.IsNullOrEmpty(result.txID) Then
@@ -4410,11 +4443,18 @@ Public Class PendingTransactionHandler
                                     Await SendChangeToReserve(info.ip, fromCoin).ConfigureAwait(False)
                                 End If
                             ElseIf info.it IsNot Nothing Then
+                                Dim refundAmount = info.it.amount
+                                If fromCoin.IsNative Then
+                                    Dim s = result.OriginalStatus.WalletBalanceSettlements.FirstOrDefault(Function(x) x.Wallet.ToLower = info.wallet.address.ToLower AndAlso x.Coin.ToLower = fromCoin.CoinCode.ToLower AndAlso x.Network.ToLower = fromCoin.Network.ToLower)
+                                    If s IsNot Nothing Then
+                                        refundAmount -= s.Amount
+                                    End If
+                                End If
                                 ' refund defi transaction
                                 'check if defi reserve wallet has enough balance 
                                 Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(info.wallet.address, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
-                                If bal >= info.it.amount Then
-                                    Await Refund(T, fromCoin, info.wallet).ConfigureAwait(False)
+                                If bal >= refundAmount Then
+                                    Await Refund(T, fromCoin, info.wallet, refundAmount).ConfigureAwait(False)
                                 End If
                             End If
                         End If
@@ -4456,6 +4496,13 @@ Public Class PendingTransactionHandler
                                 End If
                                 pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
                                 T.toAmount = result.ExchangeAmount
+                            End If
+                            If fromCoin.IsNative Then
+                                Dim s = result.OriginalStatus.WalletBalanceSettlements.FirstOrDefault(Function(x) x.Wallet.ToLower = Wfrom.address.ToLower AndAlso x.Coin.ToLower = fromCoin.CoinCode.ToLower AndAlso x.Network.ToLower = fromCoin.Network.ToLower)
+                                If s IsNot Nothing Then
+                                    pList.Add(New SqlParameter("@fromAmount", s.Amount))
+                                    T.fromAmount = s.Amount
+                                End If
                             End If
                             pList.Add(New SqlParameter("@withdrawAmount", result.SentAmount))
                             pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
@@ -4504,15 +4551,26 @@ Public Class PendingTransactionHandler
                 Else
                     If result.Status = ExchangeTaskStatus.StatusCancelled Then
                         ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
-                        cancelingReason = "cancelled by exchange service"
+                        If T.cancelBy > 0 Then
+                            cancelingReason = "cancelled by user"
+                        Else
+                            cancelingReason = "cancelled by exchange service"
+                        End If
                         newConfirmStatus = eTransactionStatus.Cancelled
                         ' check if Anton really didn't get coins
                         If String.IsNullOrEmpty(result.txID) Then
 
                             ' write refund transaction with confirmStatus=2
                             Await FakeRefund(T).ConfigureAwait(False)
-
                             pList.Clear()
+                            If fromCoin.IsNative Then
+                                Dim s = result.OriginalStatus.WalletBalanceSettlements.FirstOrDefault(Function(x) x.Wallet.ToLower = Wfrom.address.ToLower AndAlso x.Coin.ToLower = fromCoin.CoinCode.ToLower AndAlso x.Network.ToLower = fromCoin.Network.ToLower)
+                                If s IsNot Nothing AndAlso s.Amount > 0 Then
+                                    'fake refund will refund original amount and we add spent amount of gas to subtract this amount from the wallet 
+                                    pList.Add(New SqlParameter("@fromAmount", T.fromAmount + s.Amount))
+                                    T.fromAmount += s.Amount
+                                End If
+                            End If
                         End If
 
                     ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso (Wto?.typeID = eAccountType.Exchange OrElse Not String.IsNullOrEmpty(result.txID)) Then
@@ -4551,6 +4609,13 @@ Public Class PendingTransactionHandler
                             End If
                         End If
                         newConfirmStatus = eTransactionStatus.Complete
+                        If fromCoin.IsNative Then
+                            Dim s = result.OriginalStatus.WalletBalanceSettlements.FirstOrDefault(Function(x) x.Wallet.ToLower = Wfrom.address.ToLower AndAlso x.Coin.ToLower = fromCoin.CoinCode.ToLower AndAlso x.Network.ToLower = fromCoin.Network.ToLower)
+                            If s IsNot Nothing Then
+                                pList.Add(New SqlParameter("@fromAmount", s.Amount))
+                                T.fromAmount = s.Amount
+                            End If
+                        End If
                         If result.OutputAmount > 0 Then
                             If toCoin.isStableCoin Then
                                 T.toAmount = Math.Floor(result.OutputAmount * 100) / 100
