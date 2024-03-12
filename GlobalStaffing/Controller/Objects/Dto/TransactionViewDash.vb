@@ -3,7 +3,6 @@
 
     Public Property displayName As String
     Public Property displayAmountFiat As Decimal
-    Public Property displayAmountCoin As String
     Public Property cancelling As Boolean
     Public Property completting As Boolean
 
@@ -23,14 +22,6 @@
             displayAmountFiat = fromAmountFiat * -1
         Else
             displayAmountFiat = toAmountFiat
-        End If
-
-        If outgoing AndAlso fromAmount = -100 Then
-            displayAmountCoin = $"DUST {fromCoinCode}"
-        ElseIf outgoing Then
-            displayAmountCoin = $"-{fromAmount} {fromCoinCode}"
-        Else
-            displayAmountCoin = $"{toAmount} {toCoinCode}"
         End If
 
         Dim finished As Boolean = (confirmStatus = eTransactionStatus.Complete OrElse confirmStatus = eTransactionStatus.Cancelled)
