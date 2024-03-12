@@ -249,7 +249,7 @@ namespace SCE.ViaBtc.Common.Services
 
         private WatcherItem FindExistWatcherItem(SubAccountRequest request, string userId, ViaBtcUser user, AntpoolClient antpool)
         {
-            var logPrefix = $"[{_serviceName}][{nameof(CreateWatcherItem)}]";
+            var logPrefix = $"[{_serviceName}][{nameof(FindExistWatcherItem)}]";
             _logger?.LogTrace($"{logPrefix} UserId: {userId}");
 
             List<WatcherItem> watcherLinks = GetAllWatcherIetms(request.SubAccountName, user, antpool);
@@ -265,7 +265,7 @@ namespace SCE.ViaBtc.Common.Services
             MakeApiCallWithCheck(user, () => antpool.CreateWatcher(new CreateWatcherRequest
             {
                 coinType = "BTC",
-                permissions = "dashboard,recv,worker",
+                permissions = "dashboard,recv,worker,pay",
                 userId = userId,
                 remark = remark
             }));
