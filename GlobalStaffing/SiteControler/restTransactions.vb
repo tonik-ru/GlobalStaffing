@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
 Imports System.Threading.Tasks
+Imports System.Web.Helpers
 Imports System.Web.Script.Serialization
 Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
@@ -646,7 +647,7 @@ Public Class restTransactions
                     ec.CancelTask(Tr.exchangeTicketID)
 
                     params.Clear()
-                    params.Add(New SqlParameter("@id", Tr.ID))
+                    params.Add(New SqlParameter("@id", Tr.id))
                     params.Add(New SqlParameter("@ticketID", Tr.exchangeTicketID))
                     params.Add(New SqlParameter("@cancelBy", SessionBasket.CurrentVisitor.User.ID))
 
@@ -655,13 +656,13 @@ Public Class restTransactions
                     Throw New gsException("Transaction cannot be cancelled at this time")
                 End Try
             ElseIf Tr.createDate > Now OrElse Tr.confirmStatus = eTransactionStatus.AdminConfirmation Then 'future payment schedule
-                DB.ExecuteDT(CN, "spDeleteTransaction", New SqlParameter() {New SqlParameter("id", Tr.ID)})
+                DB.ExecuteDT(CN, "spDeleteTransaction", New SqlParameter() {New SqlParameter("id", Tr.id)})
                 SessionBasket.Schedules = Nothing
             Else
-                SessionBasket.TransactionCancelPending(Tr.ID) = True
+                SessionBasket.TransactionCancelPending(Tr.id) = True
 
                 params.Clear()
-                params.Add(New SqlParameter("@id", Tr.ID))
+                params.Add(New SqlParameter("@id", Tr.id))
                 params.Add(New SqlParameter("@ticketID", Tr.exchangeTicketID))
                 params.Add(New SqlParameter("@cancelBy", SessionBasket.CurrentVisitor.User.ID))
 
@@ -674,7 +675,7 @@ Public Class restTransactions
                         ec.CancelTask(Tr.exchangeTicketID)
 
                         params.Clear()
-                        params.Add(New SqlParameter("@id", Tr.ID))
+                        params.Add(New SqlParameter("@id", Tr.id))
                         params.Add(New SqlParameter("@ticketID", Tr.exchangeTicketID))
                         params.Add(New SqlParameter("@cancelBy", SessionBasket.CurrentVisitor.User.ID))
 
@@ -737,6 +738,16 @@ Public Class restTransactions
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
             Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
+        End If
+
+        If req.ChangeSlippage Then
+            params.Clear()
+            params.Add(New SqlParameter("@id", req.ID))
+            params.Add(New SqlParameter("@allowedSlippage", req.NewSlippage))
+            Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
+
+            Dim ec As New ExchangeService.TokensExchangeServiceClient()
+            ec.SetExchangeTaskSlippage(New ExchangeService.SetExchangeTaskSlippageRequest With {.ExchangeTaskId = Tr.exchangeTicketID, .MaxSlippagePercent = req.NewSlippage})
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -2179,6 +2190,7 @@ Public Class restTransactions
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
         params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
+        params.Add(New SqlParameter("@type", -1))
         params.Add(New SqlParameter("@recentOnly", 1))
 
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)

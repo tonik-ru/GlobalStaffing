@@ -2969,6 +2969,9 @@ Namespace ExchangeService
         Private TransactionsField() As ExchangeService.TransactionInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WalletBalanceSettlementsField() As ExchangeService.WalletBalanceSettlement
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WalletTxIdField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -3207,6 +3210,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.TransactionsField, value) <> true) Then
                     Me.TransactionsField = value
                     Me.RaisePropertyChanged("Transactions")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property WalletBalanceSettlements() As ExchangeService.WalletBalanceSettlement()
+            Get
+                Return Me.WalletBalanceSettlementsField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.WalletBalanceSettlementsField, value) <> true) Then
+                    Me.WalletBalanceSettlementsField = value
+                    Me.RaisePropertyChanged("WalletBalanceSettlements")
                 End If
             End Set
         End Property
@@ -3912,6 +3928,133 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.TxIdField, value) <> true) Then
                     Me.TxIdField = value
                     Me.RaisePropertyChanged("TxId")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="WalletBalanceSettlement", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class WalletBalanceSettlement
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CoinField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IsIncomeField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NetworkField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TagField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WalletField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Amount() As Decimal
+            Get
+                Return Me.AmountField
+            End Get
+            Set
+                If (Me.AmountField.Equals(value) <> true) Then
+                    Me.AmountField = value
+                    Me.RaisePropertyChanged("Amount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Coin() As String
+            Get
+                Return Me.CoinField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.CoinField, value) <> true) Then
+                    Me.CoinField = value
+                    Me.RaisePropertyChanged("Coin")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IsIncome() As Boolean
+            Get
+                Return Me.IsIncomeField
+            End Get
+            Set
+                If (Me.IsIncomeField.Equals(value) <> true) Then
+                    Me.IsIncomeField = value
+                    Me.RaisePropertyChanged("IsIncome")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Network() As String
+            Get
+                Return Me.NetworkField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NetworkField, value) <> true) Then
+                    Me.NetworkField = value
+                    Me.RaisePropertyChanged("Network")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Tag() As String
+            Get
+                Return Me.TagField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.TagField, value) <> true) Then
+                    Me.TagField = value
+                    Me.RaisePropertyChanged("Tag")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Wallet() As String
+            Get
+                Return Me.WalletField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.WalletField, value) <> true) Then
+                    Me.WalletField = value
+                    Me.RaisePropertyChanged("Wallet")
                 End If
             End Set
         End Property
@@ -9742,6 +9885,211 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetTokenAllowanceRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetTokenAllowanceRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ContractAddressField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NetworkField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WalletAddressField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Amount() As Decimal
+            Get
+                Return Me.AmountField
+            End Get
+            Set
+                If (Me.AmountField.Equals(value) <> true) Then
+                    Me.AmountField = value
+                    Me.RaisePropertyChanged("Amount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ContractAddress() As String
+            Get
+                Return Me.ContractAddressField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ContractAddressField, value) <> true) Then
+                    Me.ContractAddressField = value
+                    Me.RaisePropertyChanged("ContractAddress")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Network() As String
+            Get
+                Return Me.NetworkField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NetworkField, value) <> true) Then
+                    Me.NetworkField = value
+                    Me.RaisePropertyChanged("Network")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property WalletAddress() As String
+            Get
+                Return Me.WalletAddressField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.WalletAddressField, value) <> true) Then
+                    Me.WalletAddressField = value
+                    Me.RaisePropertyChanged("WalletAddress")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="TokenAllowance", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class TokenAllowance
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AmountField As Decimal
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Amount() As Decimal
+            Get
+                Return Me.AmountField
+            End Get
+            Set
+                If (Me.AmountField.Equals(value) <> true) Then
+                    Me.AmountField = value
+                    Me.RaisePropertyChanged("Amount")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="SetExchangeTaskSlippageRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class SetExchangeTaskSlippageRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeTaskIdField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private MaxSlippagePercentField As Double
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeTaskId() As Integer
+            Get
+                Return Me.ExchangeTaskIdField
+            End Get
+            Set
+                If (Me.ExchangeTaskIdField.Equals(value) <> true) Then
+                    Me.ExchangeTaskIdField = value
+                    Me.RaisePropertyChanged("ExchangeTaskId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property MaxSlippagePercent() As Double
+            Get
+                Return Me.MaxSlippagePercentField
+            End Get
+            Set
+                If (Me.MaxSlippagePercentField.Equals(value) <> true) Then
+                    Me.MaxSlippagePercentField = value
+                    Me.RaisePropertyChanged("MaxSlippagePercent")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -9999,6 +10347,18 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskStatus", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskStatusResponse")>  _
         Function SetExchangeTaskStatusAsync(ByVal req As ExchangeService.SetExchangeTaskStatusRequest) As System.Threading.Tasks.Task
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetTokenAllowance", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetTokenAllowanceResponse")>  _
+        Function GetTokenAllowance(ByVal req As ExchangeService.GetTokenAllowanceRequest) As ExchangeService.TokenAllowance
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetTokenAllowance", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetTokenAllowanceResponse")>  _
+        Function GetTokenAllowanceAsync(ByVal req As ExchangeService.GetTokenAllowanceRequest) As System.Threading.Tasks.Task(Of ExchangeService.TokenAllowance)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskSlippage", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskSlippageResponse")>  _
+        Sub SetExchangeTaskSlippage(ByVal req As ExchangeService.SetExchangeTaskSlippageRequest)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskSlippage", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetExchangeTaskSlippageResponse")>  _
+        Function SetExchangeTaskSlippageAsync(ByVal req As ExchangeService.SetExchangeTaskSlippageRequest) As System.Threading.Tasks.Task
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -10366,6 +10726,22 @@ Namespace ExchangeService
         
         Public Function SetExchangeTaskStatusAsync(ByVal req As ExchangeService.SetExchangeTaskStatusRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetExchangeTaskStatusAsync
             Return MyBase.Channel.SetExchangeTaskStatusAsync(req)
+        End Function
+        
+        Public Function GetTokenAllowance(ByVal req As ExchangeService.GetTokenAllowanceRequest) As ExchangeService.TokenAllowance Implements ExchangeService.ITokensExchangeService.GetTokenAllowance
+            Return MyBase.Channel.GetTokenAllowance(req)
+        End Function
+        
+        Public Function GetTokenAllowanceAsync(ByVal req As ExchangeService.GetTokenAllowanceRequest) As System.Threading.Tasks.Task(Of ExchangeService.TokenAllowance) Implements ExchangeService.ITokensExchangeService.GetTokenAllowanceAsync
+            Return MyBase.Channel.GetTokenAllowanceAsync(req)
+        End Function
+        
+        Public Sub SetExchangeTaskSlippage(ByVal req As ExchangeService.SetExchangeTaskSlippageRequest) Implements ExchangeService.ITokensExchangeService.SetExchangeTaskSlippage
+            MyBase.Channel.SetExchangeTaskSlippage(req)
+        End Sub
+        
+        Public Function SetExchangeTaskSlippageAsync(ByVal req As ExchangeService.SetExchangeTaskSlippageRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetExchangeTaskSlippageAsync
+            Return MyBase.Channel.SetExchangeTaskSlippageAsync(req)
         End Function
     End Class
 End Namespace

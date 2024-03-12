@@ -487,6 +487,7 @@
       <xs:element minOccurs="0" name="SentAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="State" type="tns:ExchangeTaskState" />
       <xs:element minOccurs="0" name="Transactions" nillable="true" type="tns:ArrayOfTransactionInfo" />
+      <xs:element minOccurs="0" name="WalletBalanceSettlements" nillable="true" type="tns:ArrayOfWalletBalanceSettlement" />
       <xs:element minOccurs="0" name="WalletTxId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Withdrawal" nillable="true" type="tns:WithdrawInfo" />
       <xs:element minOccurs="0" name="WithdrawalToBank" nillable="true" type="tns:WithdrawInfo" />
@@ -761,6 +762,23 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="TransactionInfo" nillable="true" type="tns:TransactionInfo" />
+  <xs:complexType name="ArrayOfWalletBalanceSettlement">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="WalletBalanceSettlement" nillable="true" type="tns:WalletBalanceSettlement" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfWalletBalanceSettlement" nillable="true" type="tns:ArrayOfWalletBalanceSettlement" />
+  <xs:complexType name="WalletBalanceSettlement">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Coin" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="IsIncome" type="xs:boolean" />
+      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Tag" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Wallet" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WalletBalanceSettlement" nillable="true" type="tns:WalletBalanceSettlement" />
   <xs:complexType name="WithdrawInfo">
     <xs:sequence>
       <xs:element minOccurs="0" name="AddressTag" nillable="true" type="xs:string" />
@@ -1416,4 +1434,26 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="SetExchangeTaskStatusRequest" nillable="true" type="tns:SetExchangeTaskStatusRequest" />
+  <xs:complexType name="GetTokenAllowanceRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="ContractAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="WalletAddress" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetTokenAllowanceRequest" nillable="true" type="tns:GetTokenAllowanceRequest" />
+  <xs:complexType name="TokenAllowance">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="TokenAllowance" nillable="true" type="tns:TokenAllowance" />
+  <xs:complexType name="SetExchangeTaskSlippageRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+      <xs:element minOccurs="0" name="MaxSlippagePercent" type="xs:double" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="SetExchangeTaskSlippageRequest" nillable="true" type="tns:SetExchangeTaskSlippageRequest" />
 </xs:schema>

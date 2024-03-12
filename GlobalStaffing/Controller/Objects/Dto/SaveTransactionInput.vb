@@ -11,4 +11,7 @@
 
     Public Property ChangeSource As Boolean
     Public Property NewSourceAccountID As Integer
+
+    Public Property ChangeSlippage As Boolean
+    Public Property NewSlippage As Decimal
 End Class
