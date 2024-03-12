@@ -4143,6 +4143,69 @@ Namespace ExchangeService
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetExchangeTaskStatusRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetExchangeTaskStatusRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeTaskIdField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private MaxWaitSecondsField As Integer
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeTaskId() As Integer
+            Get
+                Return Me.ExchangeTaskIdField
+            End Get
+            Set
+                If (Me.ExchangeTaskIdField.Equals(value) <> true) Then
+                    Me.ExchangeTaskIdField = value
+                    Me.RaisePropertyChanged("ExchangeTaskId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property MaxWaitSeconds() As Integer
+            Get
+                Return Me.MaxWaitSecondsField
+            End Get
+            Set
+                If (Me.MaxWaitSecondsField.Equals(value) <> true) Then
+                    Me.MaxWaitSecondsField = value
+                    Me.RaisePropertyChanged("MaxWaitSeconds")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="ListBankAccountsRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
      System.SerializableAttribute()>  _
     Partial Public Class ListBankAccountsRequest
@@ -10112,6 +10175,12 @@ Namespace ExchangeService
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusResponse")>  _
         Function GetExchangeTaskStatusAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeTaskStatus)
         
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusV2", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusV2Response")>  _
+        Function GetExchangeTaskStatusV2(ByVal req As ExchangeService.GetExchangeTaskStatusRequest) As ExchangeService.ExchangeTaskStatus
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusV2", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusV2Response")>  _
+        Function GetExchangeTaskStatusV2Async(ByVal req As ExchangeService.GetExchangeTaskStatusRequest) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeTaskStatus)
+        
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDate", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDateResponse")>  _
         Function GetEstimatedFinishDate(ByVal amount As Decimal, ByVal urgency As ExchangeService.ExchangeUrgency) As Date
         
@@ -10414,6 +10483,14 @@ Namespace ExchangeService
         
         Public Function GetExchangeTaskStatusAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeTaskStatus) Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatusAsync
             Return MyBase.Channel.GetExchangeTaskStatusAsync(exchangeTaskId)
+        End Function
+        
+        Public Function GetExchangeTaskStatusV2(ByVal req As ExchangeService.GetExchangeTaskStatusRequest) As ExchangeService.ExchangeTaskStatus Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatusV2
+            Return MyBase.Channel.GetExchangeTaskStatusV2(req)
+        End Function
+        
+        Public Function GetExchangeTaskStatusV2Async(ByVal req As ExchangeService.GetExchangeTaskStatusRequest) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeTaskStatus) Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatusV2Async
+            Return MyBase.Channel.GetExchangeTaskStatusV2Async(req)
         End Function
         
         Public Function GetEstimatedFinishDate(ByVal amount As Decimal, ByVal urgency As ExchangeService.ExchangeUrgency) As Date Implements ExchangeService.ITokensExchangeService.GetEstimatedFinishDate

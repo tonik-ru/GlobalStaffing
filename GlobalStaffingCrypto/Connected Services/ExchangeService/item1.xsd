@@ -824,6 +824,13 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ArrayOfWithdrawInfo" nillable="true" type="tns:ArrayOfWithdrawInfo" />
+  <xs:complexType name="GetExchangeTaskStatusRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+      <xs:element minOccurs="0" name="MaxWaitSeconds" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetExchangeTaskStatusRequest" nillable="true" type="tns:GetExchangeTaskStatusRequest" />
   <xs:complexType name="ListBankAccountsRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="AccountId" nillable="true" type="xs:string" />

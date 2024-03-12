@@ -52,6 +52,12 @@
   <wsdl:message name="ITokensExchangeService_GetExchangeTaskStatus_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetExchangeTaskStatusResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetExchangeTaskStatusV2_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetExchangeTaskStatusV2" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetExchangeTaskStatusV2_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetExchangeTaskStatusV2Response" />
+  </wsdl:message>
   <wsdl:message name="ITokensExchangeService_GetEstimatedFinishDate_InputMessage">
     <wsdl:part name="parameters" element="tns:GetEstimatedFinishDate" />
   </wsdl:message>
@@ -311,6 +317,10 @@
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus" message="tns:ITokensExchangeService_GetExchangeTaskStatus_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusResponse" message="tns:ITokensExchangeService_GetExchangeTaskStatus_OutputMessage" />
     </wsdl:operation>
+    <wsdl:operation name="GetExchangeTaskStatusV2">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusV2" message="tns:ITokensExchangeService_GetExchangeTaskStatusV2_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusV2Response" message="tns:ITokensExchangeService_GetExchangeTaskStatusV2_OutputMessage" />
+    </wsdl:operation>
     <wsdl:operation name="GetEstimatedFinishDate">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDate" message="tns:ITokensExchangeService_GetEstimatedFinishDate_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDateResponse" message="tns:ITokensExchangeService_GetEstimatedFinishDate_OutputMessage" />
@@ -499,6 +509,15 @@
     </wsdl:operation>
     <wsdl:operation name="GetExchangeTaskStatus">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExchangeTaskStatusV2">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusV2" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>
