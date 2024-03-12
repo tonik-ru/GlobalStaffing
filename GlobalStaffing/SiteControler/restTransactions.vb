@@ -593,7 +593,9 @@ Public Class restTransactions
             ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         End If
 
-        If req.recentOnly OrElse req.walletAddress <> "" Then
+        If req.recentOnly Then
+            Return GetTransactionRecent(Request, req, ActiveCustomer)
+        ElseIf req.walletAddress <> "" OrElse req.id <> "" Then
             Return GetTransactionBlockchain(Request, req, ActiveCustomer)
         ElseIf req.scheduleOnly Then
             Return GetTransactionSchedule(Request, req, ActiveCustomer)
@@ -2170,6 +2172,57 @@ Public Class restTransactions
         Return Biz.DbConnectionFactory.CreateConnection()
     End Function
 
+    Private Shared Function GetTransactionRecent(Request As HttpRequestMessage, req As GetTransactionsInput, ActiveCustomer As Customer) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim output As New GetTransactionsRecentResult
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
+        params.Add(New SqlParameter("@recentOnly", 1))
+
+        Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
+
+        output.transactions = DS.Tables(0).Select("", "sortOrder desc").Where(Function(r)
+                                                                                  If r("Type") = 9 AndAlso Val(r("fromAmountFiat").ToString) = 0 Then
+                                                                                      'floating wallet archive transaction
+                                                                                      Return False
+                                                                                  ElseIf r("Type") = 8 AndAlso r("txID").ToString = "N/A" Then
+                                                                                      'fake refunds
+                                                                                      Return False
+                                                                                  ElseIf Common.ConvertBoolean(r("notVisible")) Then
+                                                                                      'hidden internal transactions
+                                                                                      Return False
+                                                                                  Else
+                                                                                      Return True
+                                                                                  End If
+                                                                              End Function).Select(Function(r) New TransactionViewDash(r)).Where(Function(x)
+                                                                                                                                                     If x.fromAccountName = "" AndAlso x.toAccountName = "" Then
+                                                                                                                                                         Return False
+                                                                                                                                                     Else
+                                                                                                                                                         Return True
+                                                                                                                                                     End If
+                                                                                                                                                 End Function).ToList
+
+        If output.transactions.Any(Function(x)
+                                       Select Case x.confirmStatus
+                                           Case eTransactionStatus.bbBurn, eTransactionStatus.Pending, eTransactionStatus.ProcessingInt, eTransactionStatus.Step6, eTransactionStatus.Step7
+                                               Return True
+                                           Case Else
+                                               Return False
+                                       End Select
+                                   End Function) Then
+            output.nextUpdate = 10
+        ElseIf output.transactions.Any(Function(x) x.completting) Then
+            output.nextUpdate = 20
+        Else
+            output.nextUpdate = 30
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
     Private Shared Function GetTransactionBlockchain(Request As HttpRequestMessage, req As GetTransactionsInput, ActiveCustomer As Customer) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim output As New GetTransactionsResult
@@ -2194,8 +2247,8 @@ Public Class restTransactions
             If req.profileID > 0 Then params.Add(New SqlParameter("@profileID", req.profileID))
             If req.status > 0 Then params.Add(New SqlParameter("@status", req.status))
             If req.invoice <> "" Then params.Add(New SqlParameter("@invoice", req.invoice))
-            If req.id > 0 Then params.Add(New SqlParameter("@id", req.id))
         End If
+        If req.id > 0 Then params.Add(New SqlParameter("@id", req.id))
 
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
         Try

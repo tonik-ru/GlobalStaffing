@@ -591,6 +591,7 @@
     <Compile Include="Controller\Objects\Dto\GetMonitorAlertsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetMonitorRulesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetMonitorRulesResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetTransactionsRecentResult.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlert.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlertTransaction.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorRule.vb" />
@@ -644,6 +645,8 @@
     <Compile Include="Controller\Objects\Dto\SpritzAccountInfo.vb" />
     <Compile Include="Controller\Objects\Dto\SpritzBillAccountDto.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewCredit.vb" />
+    <Compile Include="Controller\Objects\Dto\TransactionViewBase.vb" />
+    <Compile Include="Controller\Objects\Dto\TransactionViewDash.vb" />
     <Compile Include="Controller\Objects\Dto\UnblockUserInput.vb" />
     <Compile Include="Controller\Objects\Dto\VerifyIdentityInput.vb" />
     <Compile Include="Controller\Objects\Dto\WyreDeposit.vb" />
