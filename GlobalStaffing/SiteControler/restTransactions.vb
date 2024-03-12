@@ -2247,9 +2247,9 @@ Public Class restTransactions
             params.Add(New SqlParameter("@type", -1))
             params.Add(New SqlParameter("@recCount", 30))
 
-        ElseIf req.walletAddress <> "" Then
+        ElseIf req.walletAddress <> "" OrElse req.id > 0 Then
             params.Add(New SqlParameter("@type", If(req.type > 0, req.type, -1)))
-            If req.walletAddress.ToLower <> "all" Then
+            If req.walletAddress.ToLower <> "all" AndAlso req.walletAddress <> "" Then
                 params.Add(New SqlParameter("@walletAddress", req.walletAddress))
                 If req.coinCode <> "" Then params.Add(New SqlParameter("@coinCode", req.coinCode))
             End If
@@ -2259,8 +2259,8 @@ Public Class restTransactions
             If req.profileID > 0 Then params.Add(New SqlParameter("@profileID", req.profileID))
             If req.status > 0 Then params.Add(New SqlParameter("@status", req.status))
             If req.invoice <> "" Then params.Add(New SqlParameter("@invoice", req.invoice))
+            If req.id > 0 Then params.Add(New SqlParameter("@id", req.id))
         End If
-        If req.id > 0 Then params.Add(New SqlParameter("@id", req.id))
 
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
         Try
