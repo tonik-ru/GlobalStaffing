@@ -596,7 +596,7 @@ Public Class restTransactions
 
         If req.recentOnly Then
             Return GetTransactionRecent(Request, req, ActiveCustomer)
-        ElseIf req.walletAddress <> "" OrElse req.id <> "" Then
+        ElseIf req.walletAddress <> "" OrElse req.id > 0 Then
             Return GetTransactionBlockchain(Request, req, ActiveCustomer)
         ElseIf req.scheduleOnly Then
             Return GetTransactionSchedule(Request, req, ActiveCustomer)
