@@ -2249,7 +2249,7 @@ Public Class restTransactions
 
         ElseIf req.walletAddress <> "" OrElse req.id > 0 Then
             params.Add(New SqlParameter("@type", If(req.type > 0, req.type, -1)))
-            If req.walletAddress.ToLower <> "all" AndAlso req.walletAddress <> "" Then
+            If req.walletAddress <> "" AndAlso req.walletAddress.ToString.ToLower <> "all" Then
                 params.Add(New SqlParameter("@walletAddress", req.walletAddress))
                 If req.coinCode <> "" Then params.Add(New SqlParameter("@coinCode", req.coinCode))
             End If
