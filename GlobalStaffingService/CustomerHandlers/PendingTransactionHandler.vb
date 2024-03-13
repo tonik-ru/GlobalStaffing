@@ -4426,8 +4426,8 @@ Public Class PendingTransactionHandler
 
                 Dim Direction As eTransferDirection = IIf(T.toAmountFixed, eTransferDirection.Receiving, eTransferDirection.Sending)
 
+                Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
                 If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
-                    Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
 
                     If result.Status = ExchangeTaskStatus.StatusCancelled Then
                         ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
@@ -4520,6 +4520,13 @@ Public Class PendingTransactionHandler
                             '    filedFee -= realFee
                             '    realFee -= Math.Floor(result.Fees.Sum(Function(x) x.AmountUSD) * 100) / 100
                             'End If
+                            If SystemFee > 0 AndAlso info.it Is Nothing AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
+                                Dim appliedFee = result.Fees.FirstOrDefault(Function(x) x.FeeType = ExchangeService.FeeType.TESSystem)?.AmountUSD
+                                If appliedFee.HasValue = False Then
+                                    appliedFee = T.fromAmount * SystemFee / 100D
+                                End If
+                                filedFee += appliedFee
+                            End If
                             Dim feeID As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                             Await InsertTransactionFeeDetailsAsync(feeID, T, Customer.ReserveID, T.fromAmountFiat, result.Fees).ConfigureAwait(False)
 
@@ -4650,6 +4657,13 @@ Public Class PendingTransactionHandler
                             realFee -= filedGasAmount
                             filedFee -= filedGasAmount
                             filedGasAmount = 0
+                        End If
+                        If SystemFee > 0 AndAlso info.it Is Nothing AndAlso String.IsNullOrEmpty(T.fromWalletBB) Then
+                            Dim appliedFee = result.Fees.FirstOrDefault(Function(x) x.FeeType = ExchangeService.FeeType.TESSystem)?.AmountUSD
+                            If appliedFee.HasValue = False Then
+                                appliedFee = T.fromAmount * SystemFee / 100D
+                            End If
+                            filedFee += appliedFee
                         End If
                         Dim feeId As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                         Await InsertTransactionFeeDetailsAsync(feeId, T, Customer.ReserveID, T.fromAmountFiat, result.Fees).ConfigureAwait(False)
