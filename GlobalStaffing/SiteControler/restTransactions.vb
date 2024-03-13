@@ -1145,7 +1145,11 @@ Public Class restTransactions
                     params.Add(New SqlParameter("@fromAmount", convertedAmount))
                     params.Add(New SqlParameter("@fromAmountFixed", 1))
                     If req.direction = eTransferDirection.Sending OrElse req.feeType = eFeeType.GlossBased Then
-                        params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, If(req.toAmount > 0, req.toAmount, fiatAmount)).GetAwaiter.GetResult))
+                        If req.toAmount > 0 Then
+                            params.Add(New SqlParameter("@toAmount", req.toAmount))
+                        Else
+                            params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+                        End If
 
                         If req.feeType = eFeeType.GlossBased Then
                             params.Add(New SqlParameter("@toAmountFixed", 1))
@@ -1181,7 +1185,11 @@ Public Class restTransactions
                 Else
                     convertedAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult)
                 End If
-                params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, If(req.toAmount > 0, req.toAmount, fiatAmount)).GetAwaiter.GetResult))
+                If req.toAmount > 0 Then
+                    params.Add(New SqlParameter("@toAmount", req.toAmount))
+                Else
+                    params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+                End If
                 If sendWyreWithdraw = False Then
                     params.Add(New SqlParameter("@fromAmount", If(req.prefill < 0, req.prefill, convertedAmount)))
                 ElseIf req.prefill >= 0 Then
