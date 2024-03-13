@@ -13,6 +13,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerTransferRule') and name='isPause')
 	alter table customerTransferRule add isPause bit NULL
 GO
+if not exists(select top 1 1 from globalStaffingAudit.sys.columns where object_id=object_id('AuditSQL') and name='placeTag')
+ALTER TABLE globalStaffingAudit.dbo.AuditSQL ADD placeTag nvarchar(max) NULL
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='LastError')
 	ALTER TABLE customerClosing ADD LastError nvarchar(128) null
 GO
@@ -651,7 +654,7 @@ begin
 	ALTER TABLE dbo.customerNftDepositApps ADD CONSTRAINT FK_customerNftDepositApps_customerNft FOREIGN KEY (nftID) REFERENCES dbo.customerNft (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 	ALTER TABLE dbo.customerNftDepositApps ADD CONSTRAINT FK_customerNftDepositApps_customerApp FOREIGN KEY (depositAppID) REFERENCES dbo.customerApp (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 
-	insert into customerNftDepositApps 
+	insert into customerNftDepositApps (nftID, depositAppID)
 	select id, depositAppID 
 	from customerNft 
 
@@ -12998,9 +13001,6 @@ as
 	end
 GO
 
-
-ALTER TABLE globalStaffingAudit.dbo.AuditSQL ADD placeTag nvarchar(max) NULL
-GO
 ALTER   proc [dbo].[spSaveAuditSQL]
 @sql nvarchar(max),
 @params nvarchar(max)=null,
