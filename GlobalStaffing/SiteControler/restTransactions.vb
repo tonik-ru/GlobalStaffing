@@ -870,29 +870,29 @@ Public Class restTransactions
         Dim fromAmount As Decimal
         Dim fiatAmount As Decimal
 
-        If Profile IsNot Nothing _
-            AndAlso (Profile.Type = eDestinationProfileType.SpritzBill OrElse Profile.Type = eDestinationProfileType.SpritzBank) _
-            AndAlso req.newFromAmount > 0 Then
+        'If Profile IsNot Nothing _
+        '    AndAlso (Profile.Type = eDestinationProfileType.SpritzBill OrElse Profile.Type = eDestinationProfileType.SpritzBank) _
+        '    AndAlso req.newFromAmount > 0 Then
 
-            If req.newFromAmount > req.amount Then
-                req.fees -= req.newFromAmount - req.amount
-            End If
+        '    If req.newFromAmount > req.amount Then
+        '        req.fees -= req.newFromAmount - req.amount
+        '    End If
 
-            req.amount = req.newFromAmount
+        '    req.amount = req.newFromAmount
 
-        End If
+        'End If
 
         If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
-            fromAmount = req.amount
+            fromAmount = req.fromAmount
         Else
-            fromAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, req.amount).GetAwaiter.GetResult)
+            fromAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, req.fromAmount).GetAwaiter.GetResult)
         End If
 
         usdcAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(WalletFrom.CoinCode, "USDC", fromAmount).GetAwaiter.GetResult())
         If CoinCurrency.CoinCode = ActiveCustomer.fiatCode Then
-            fiatAmount = req.amount
+            fiatAmount = req.fromAmount
         Else
-            fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, ActiveCustomer.fiatCode, req.amount).GetAwaiter.GetResult())
+            fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, ActiveCustomer.fiatCode, req.fromAmount).GetAwaiter.GetResult())
         End If
 
         If req.exchangeProviderType = eExchangeProviderType.SystemExchange AndAlso fiatAmount > largeAmountLimit AndAlso
@@ -1047,9 +1047,9 @@ Public Class restTransactions
             If req.frequency > eScheduleFrequency.None Then
                 Dim convertedAmount As Decimal
                 If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
-                    convertedAmount = req.amount
+                    convertedAmount = req.fromAmount
                 Else
-                    convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, req.amount).GetAwaiter.GetResult)
+                    convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, req.fromAmount).GetAwaiter.GetResult)
                 End If
 
                 params = New List(Of SqlParameter)
@@ -1135,9 +1135,9 @@ Public Class restTransactions
                     convertedAmount = -100
                 Else
                     If CoinCurrency.CoinCode = WalletFrom.CoinCode Then
-                        convertedAmount = req.amount
+                        convertedAmount = req.fromAmount
                     Else
-                        convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, req.amount).GetAwaiter.GetResult)
+                        convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, WalletFrom.CoinCode, req.fromAmount).GetAwaiter.GetResult)
                     End If
                 End If
 
@@ -1145,7 +1145,7 @@ Public Class restTransactions
                     params.Add(New SqlParameter("@fromAmount", convertedAmount))
                     params.Add(New SqlParameter("@fromAmountFixed", 1))
                     If req.direction = eTransferDirection.Sending OrElse req.feeType = eFeeType.GlossBased Then
-                        params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+                        params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, If(req.toAmount > 0, req.toAmount, fiatAmount)).GetAwaiter.GetResult))
 
                         If req.feeType = eFeeType.GlossBased Then
                             params.Add(New SqlParameter("@toAmountFixed", 1))
@@ -1160,9 +1160,9 @@ Public Class restTransactions
 
                 Dim convertedAmount As Decimal
                 If CoinCurrency.CoinCode = CoinTo.CoinCode Then
-                    convertedAmount = req.amount
+                    convertedAmount = req.fromAmount
                 Else
-                    convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, CoinTo.CoinCode, req.amount).GetAwaiter.GetResult)
+                    convertedAmount = CDec(CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, CoinTo.CoinCode, req.fromAmount).GetAwaiter.GetResult)
                 End If
                 params.Add(New SqlParameter("@toAmount", convertedAmount))
                 params.Add(New SqlParameter("@toAmountFixed", 1))
@@ -1181,7 +1181,7 @@ Public Class restTransactions
                 Else
                     convertedAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult)
                 End If
-                params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount).GetAwaiter.GetResult))
+                params.Add(New SqlParameter("@toAmount", GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, If(req.toAmount > 0, req.toAmount, fiatAmount)).GetAwaiter.GetResult))
                 If sendWyreWithdraw = False Then
                     params.Add(New SqlParameter("@fromAmount", If(req.prefill < 0, req.prefill, convertedAmount)))
                 ElseIf req.prefill >= 0 Then
@@ -1192,7 +1192,12 @@ Public Class restTransactions
             End If
 
             params.Add(New SqlParameter("@fromAmountFiat", fiatAmount))
-            params.Add(New SqlParameter("@toAmountFiat", fiatAmount))
+            If req.toAmount > 0 Then
+                Dim a = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, req.toAmount).GetAwaiter.GetResult())
+                params.Add(New SqlParameter("@toAmountFiat", a))
+            Else
+                params.Add(New SqlParameter("@toAmountFiat", fiatAmount))
+            End If
 
             params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, eTransactionStatus.Pending, eTransactionStatus.AdminConfirmation)))
             params.Add(New SqlParameter("@confirmDate", Now))
@@ -1516,14 +1521,14 @@ Public Class restTransactions
         Dim fees As FeeInfo = Nothing
         Dim fiatAmount As Decimal
 
-        If req.transaction.amount = 0 Then
+        If req.transaction.fromAmount = 0 Then
             fees = New FeeInfo
         Else
             If CoinCurrency.CoinCode = "USDC" Then
-                usdcAmount = req.transaction.amount
+                usdcAmount = req.transaction.fromAmount
                 fiatAmount = usdcAmount
             Else
-                usdcAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", req.transaction.amount).GetAwaiter.GetResult())
+                usdcAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", req.transaction.fromAmount).GetAwaiter.GetResult())
                 fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync("USDC", ActiveCustomer.fiatCode, usdcAmount).GetAwaiter.GetResult())
             End If
 
@@ -1535,7 +1540,7 @@ Public Class restTransactions
                         req.transaction.toProfileID,
                         req.transaction.toAddress,
                         CoinFrom,
-                        req.transaction.amount,
+                        req.transaction.fromAmount,
                         CoinCurrency,
                         CoinTo,
                         usdcAmount,
@@ -1695,7 +1700,7 @@ Public Class restTransactions
             End If
 
             'confirmations
-            output.feeConfirmations = SessionBasket.CheckFeeFunds(ActiveCustomer, output.fromFeesFiat, req.transaction.amount, req.transaction.fromAccountID, req.transaction.toAccountID)
+            output.feeConfirmations = SessionBasket.CheckFeeFunds(ActiveCustomer, output.fromFeesFiat, req.transaction.fromAmount, req.transaction.fromAccountID, req.transaction.toAccountID)
             Dim confirmation As String = ""
             If req.transaction.toProfileID > 0 Then
                 Dim CN As SqlConnection = SessionBasket.CN
@@ -1706,16 +1711,16 @@ Public Class restTransactions
 
                 If DT.Rows(0)("30Day") = 0 Then
                     Dim P = SessionBasket.Profiles.Select("id = " & req.transaction.toProfileID)(0)
-                    confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmation").Replace("XXX", FormatCurrency(req.transaction.amount)) & " " & P("name").ToString
-                ElseIf DT.Rows(0)("max") * 1.5 < req.transaction.amount Then
+                    confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmation").Replace("XXX", FormatCurrency(req.transaction.fromAmount)) & " " & P("name").ToString
+                ElseIf DT.Rows(0)("max") * 1.5 < req.transaction.fromAmount Then
                     Dim P = SessionBasket.Profiles.Select("id = " & req.transaction.toProfileID)(0)
-                    confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmation").Replace("XXX", FormatCurrency(req.transaction.amount)) & " " & P("name").ToString
+                    confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmation").Replace("XXX", FormatCurrency(req.transaction.fromAmount)) & " " & P("name").ToString
                 End If
             ElseIf req.transaction.toAccountID > 0 Then
                 Dim W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(req.transaction.toAccountID)
                 If W IsNot Nothing Then
                     If W.PrivateKeyID = "" Then
-                        confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmationRO").Replace("XXX", FormatCurrency(req.transaction.amount))
+                        confirmation = LabelMgr.GetText(LabelMgr.eType.Help, "sendConfirmationRO").Replace("XXX", FormatCurrency(req.transaction.fromAmount))
                     End If
                 End If
             End If
@@ -1725,7 +1730,7 @@ Public Class restTransactions
             End If
 
 
-            If req.transaction.amount <= 0 Then
+            If req.transaction.fromAmount <= 0 Then
                 output.fromAmountFiat = 0
                 output.fromAmount = 0
                 output.fromAmountFiatTotal = 0
@@ -1736,7 +1741,7 @@ Public Class restTransactions
             ElseIf req.transaction.direction = eTransferDirection.Sending Then
                 output.fromAmountFiat = fiatAmount
                 If CoinFrom.CoinCode = CoinCurrency.CoinCode Then
-                    output.fromAmount = req.transaction.amount
+                    output.fromAmount = req.transaction.fromAmount
                 Else
                     output.fromAmount = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, fiatAmount + fees.FiatSendingFee).GetAwaiter.GetResult()), CoinFrom.RoundingDigits)
                 End If
@@ -1772,7 +1777,7 @@ Public Class restTransactions
 
                     output.toAmountFiat = fiatAmount
                     If CoinTo.CoinCode = CoinCurrency.CoinCode Then
-                        output.toAmount = req.transaction.amount
+                        output.toAmount = req.transaction.fromAmount
                     Else
                         output.toAmount = Math.Round(CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, fiatAmount - fees.FiatReceivingFee).GetAwaiter.GetResult()), CoinTo.RoundingDigits)
                     End If

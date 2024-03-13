@@ -14,7 +14,8 @@
     Public Property coinCurrency As CryptoCoinView1
     Public Property direction As eTransferDirection
     Public Property gurantee As Boolean
-    Public Property amount As Decimal
+    Public Property fromAmount As Decimal
+    Public Property toAmount As Decimal
     Public Property prefill As Integer
     Public Property speed As eTransferSpeed
     Public Property allowedSlippage As Decimal
@@ -22,7 +23,7 @@
     Public Property allowedRetries As Integer
     Public Property fees As Decimal
     Public Property feeType As eFeeType
-    Public Property newFromAmount As Decimal
+    'Public Property newFromAmount As Decimal
 
     Public Property receipt As List(Of InvoiceV2Item)
     Public Property wireNote As String
