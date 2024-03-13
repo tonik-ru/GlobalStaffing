@@ -168,10 +168,10 @@ Namespace Biz.Services
                 Return 180
             ElseIf errText.Contains("Transfer amount exceeds balance") Then
                 Return 180
-            ElseIf errText.Contains("Estimate loss is over allowed limit") Then
-                Return 0
-            Else
+            ElseIf errText.ToLower.Contains("exception") Then
                 Return 60
+            Else
+                Return 0
             End If
         End Function
 
