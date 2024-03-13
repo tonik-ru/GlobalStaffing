@@ -2414,6 +2414,7 @@ Public Class PendingTransactionHandler
                         feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
                         If T.type = eTransactionType.ServiceReplenish Then
                             Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
+                            SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
                         ElseIf gasUsedFiat <> 0 OrElse feeAmount <> 0 Then
                             Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
                         End If
@@ -4143,6 +4144,7 @@ Public Class PendingTransactionHandler
                             Dim gasUsedFiat As Decimal = Await FeeHelper.GetGasFiat(txdetails, coin, FiatCode)
                             If T.type = eTransactionType.ServiceReplenish Then
                                 Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, TE.TxID, 0).ConfigureAwait(False)
+                                SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
                             End If
                         End If
                         Await AccountingStep7(T, fromCoin, Wfrom, txdetails)
@@ -4694,6 +4696,7 @@ Public Class PendingTransactionHandler
                 If newConfirmStatus = eTransactionStatus.Complete AndAlso T.type = eTransactionType.ServiceReplenish Then
                     Dim amount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, result.SentAmount).ConfigureAwait(False)
                     Await InsertTransactionFeeAsync(T.id, 0, amount, amount, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
+                    SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
                 End If
 
                 pList.Add(New SqlParameter("@id", T.id))
@@ -4778,6 +4781,7 @@ Public Class PendingTransactionHandler
 
                         If T.type = eTransactionType.ServiceReplenish Then
                             Await InsertTransactionFeeAsync(T.id, 0, T.fromAmountFiat, T.fromAmountFiat - gasUsedFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
+                            SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
                         ElseIf gasUsedFiat <> 0 Then
                             feeAmount = Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat).Amount
                             Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, feeAmount * -1, eTransactrionFeeType.Transaction, T.txID, 0).ConfigureAwait(False)
@@ -4786,6 +4790,7 @@ Public Class PendingTransactionHandler
                     Else
                         If T.type = eTransactionType.ServiceReplenish Then
                             Await InsertTransactionFeeAsync(T.id, 0, T.toAmountFiat, T.toAmountFiat, eTransactrionFeeType.Gas, T.txID, 0).ConfigureAwait(False)
+                            SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
                         End If
                     End If
 
@@ -5105,6 +5110,7 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
 
                     Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
+                    SessionBasket.IsNewTransactionWaiting = True
                 End If
             ElseIf fT.confirmStatus = eTransactionStatus.Unknown Then
 
@@ -5116,7 +5122,7 @@ Public Class PendingTransactionHandler
                 'pList.Add(New SqlParameter("@txID", te.TxID))
                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
-
+                SessionBasket.IsNewTransactionWaiting = True
             End If
 
             Return False
