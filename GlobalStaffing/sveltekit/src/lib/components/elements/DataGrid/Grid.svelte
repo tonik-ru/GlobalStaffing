@@ -731,7 +731,7 @@
 	class:isTable={allowHorizontalScroll || (!flex && !col && ($device.desktop || !mobileFlex))}
 	class:mTbl_tgl={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsIndex && mobileColumnsClass}
 	class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
-	class:shadow-ticket={!$device.mobile && kind != 'minimal'}
+	class:shadow-ticket={$device.desktop && kind != 'minimal'}
 	class:bg-none={flex || mobileFlex}
 	class:semiCompact
 	on:click={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass ? handleTableClick : undefined}
@@ -1185,7 +1185,7 @@
 	}
 
 	/* MOBILE ONLY */
-	@media (max-width: 767px) {
+	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 		:global(.isTable .g-h .g-c:first-child) {
 			padding-left: 10px;
 		}

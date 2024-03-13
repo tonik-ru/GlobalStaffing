@@ -1289,8 +1289,4 @@
 		height: 16px;
 		min-width: 24px;
 	}
-
-	/* MOBILE ONLY */
-	@media only screen and (max-width: 767px) {
-	}
 </style>

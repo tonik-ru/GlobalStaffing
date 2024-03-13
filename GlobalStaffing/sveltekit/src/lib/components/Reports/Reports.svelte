@@ -42,7 +42,7 @@
 				<div class="g-2" class:row={$device.desktop}>
 					{#each $ReportsInterface.reports.buildUI.creterias as criteria}
 						{#if criteria.dataType == 1}
-							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
+							<div class="reports_cols col-lg-3 col-12 d-flex flex-1">
 								{#if criteria.name == 'Transaction ID'}
 									<Input placeholder={_.GetLabel('pTranID')} label={criteria.name} required={criteria.required} bind:value={criteria.value} preventPattern={Regex.digitsOnly()} />
 								{:else}
@@ -52,17 +52,17 @@
 						{:else if criteria.dataType == 2}
 							m
 						{:else if criteria.dataType == 3 && criteria.group !== 'range'}
-							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
+							<div class="reports_cols col-lg-3 col-12 d-flex flex-1">
 								<Input label={criteria.name} type="date" required={criteria.required} bind:value={criteria.value} />
 							</div>
 						{:else if criteria.dataType == 3 && criteria.group === 'range'}
 							{#if dataRangeCriteria.length && dataRangeCriteria.findIndex((i) => i.name === criteria.name) === 0}
-								<div class="reports_cols col-md-3 col-12 d-flex flex-1">
+								<div class="reports_cols col-lg-3 col-12 d-flex flex-1">
 									<Daterange label="Date Range" bind:startDate={dataRangeCriteria[0].value} bind:endDate={dataRangeCriteria[1].value} />
 								</div>
 							{/if}
 						{:else if criteria.dataType == 4}
-							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
+							<div class="reports_cols col-lg-3 col-12 d-flex flex-1">
 								<Dropdown
 									search
 									label={criteria.name}
@@ -75,7 +75,7 @@
 								<!-- forceDefault={[{ ID: criteria.dataValues[0].ID, Value: criteria.dataValues[0].Value }]} -->
 							</div>
 						{:else if criteria.dataType == 5}
-							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
+							<div class="reports_cols col-lg-3 col-12 d-flex flex-1">
 								<MutliSelect
 									search
 									label={criteria.name}
@@ -88,7 +88,7 @@
 								<!-- forceDefault={[{ ID: criteria.dataValues[0].ID, Value: criteria.dataValues[0].Value }]} -->
 							</div>
 						{:else if criteria.dataType == 6}
-							<div class="reports_cols col-md-3 col-12 d-flex flex-1">
+							<div class="reports_cols col-lg-3 col-12 d-flex flex-1">
 								<div class="d-flex flex-column">
 									<Label text={criteria.name} />
 									<div class="my-auto">

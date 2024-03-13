@@ -22,11 +22,11 @@
 </script>
 
 {#if isMounted && $BalanceCollection && $BalanceCollection.length > 1}
-	{#if !$device.mobile}
+	{#if $device.desktop}
 		<span class="t-6 mb-2 dt w100">My Portfolio</span>
 	{/if}
 	<div
-		class="bbBW {$device.mobile ? 'mb-3 px-0' : ' gap-3 mb-4_5 pt-0'}"
+		class="bbBW {!$device.desktop ? 'mb-3 px-0' : ' gap-3 mb-4_5 pt-0'}"
 		class:hovered={componentHovered}
 		use:hover
 		on:blur
@@ -36,68 +36,43 @@
 	>
 		<Swiper
 			scrollbarClass=""
-			navigation={!$device.mobile}
-			scrollbar={!$device.mobile && $BalanceCollection.length > 3}
-			pagination={!$device.mobile}
+			navigation={$device.desktop}
+			scrollbar={$device.desktop && $BalanceCollection.length > 3}
+			pagination={$device.desktop}
 			config={{
-				slidesPerView: $device.mobile ? ($BalanceCollection.length > 2 ? 2.2 : 2) : $BalanceCollection.length > 3 ? 3.2 : 3,
+				slidesPerView: !$device.desktop ? ($BalanceCollection.length > 2 ? 2.2 : 2) : $BalanceCollection.length > 3 ? 3.2 : 3,
 				spaceBetween: 12,
 				scrollbar: { hide: true },
-				slidesOffsetBefore: $device.mobile ? 12 : 0,
-				slidesOffsetAfter: $device.mobile ? 12 : 0
+				slidesOffsetBefore: !$device.desktop ? 12 : 0,
+				slidesOffsetAfter: !$device.desktop ? 12 : 0
 			}}
-			className={$device.mobile ? '' : ''}
+			className={!$device.desktop ? '' : ''}
 		>
 			{#each $BalanceCollection as coin}
 				<!-- {#if $device.mobile} -->
 				<div class="swiper-slide">
-					<div class="bbMW_i d-flex flex-column {$device.mobile ? 'bg-panels-text minW40 flex-1 p-3' : 'bg-white'} gap-1 nowrap b-r z2">
+					<div class="bbMW_i d-flex flex-column {!$device.desktop ? 'bg-panels-text minW40 flex-1 p-3' : 'bg-white'} gap-1 nowrap b-r z2">
 						<span class="d-flex flex-row jc-between ai-c">
-							<span class="{$device.mobile ? 'bg-white br-100 p-1 fs75 ' : 'fs85'} d-inline-flex text-default t-6 ai-c lh-1">
-								<SvgIcon coinCode={coin['coin']} size={$device.mobile ? 12 : 18} />
+							<span class="{!$device.desktop ? 'bg-white br-100 p-1 fs75 ' : 'fs85'} d-inline-flex text-default t-6 ai-c lh-1">
+								<SvgIcon coinCode={coin['coin']} size={!$device.desktop ? 12 : 18} />
 							</span>
 							{#if typeof coin['balance']['percentOfTotal'] != undefined}
-								<span class="bbMW_perc t-6 {$device.mobile ? 'fs110 opacity-75' : 'fs100'}">
+								<span class="bbMW_perc t-6 {!$device.desktop ? 'fs110 opacity-75' : 'fs100'}">
 									{coin['balance']['percentOfTotal']} %
 								</span>
 							{/if}
 						</span>
-						<span class="bbMW_fiatA t-6 fs110 mfs120 lh-1 {$device.mobile ? 'mt-2' : 'mt-1'}">{FormatString.Currency(coin['balance']['balanceFiat'])}</span>
+						<span class="bbMW_fiatA t-6 fs110 mfs120 lh-1 {!$device.desktop ? 'mt-2' : 'mt-1'}">{FormatString.Currency(coin['balance']['balanceFiat'])}</span>
 						<span class="bbMW_coinA lh-1 t-6 fs90">{coin['balance']['balanceCoin']} {coin['coin']}</span>
 
 						<span class="p-a bg_coin">
 							<SvgIcon coinCode={coin['coin']} showCoinCode={false} size={150} />
 						</span>
 					</div>
-					<!-- {:else} -->
-					<!-- <div class="bbMW_i c-p pt-2 pb-3" style="width:{$BalanceCollection[coin]['percentOfTotal']}%" data-coin={coin} use:hoverClass>
-					<span class="bbMW_line br-100" />
-					<div>
-						<div class="d-flex flex-row ai-c gap-2">
-							<div class="d-flex flex-row gap-1 ai-c p-r" />
-						</div>
-					</div>
-				</div> -->
-					<!-- {/if} -->
 				</div>
 			{/each}
 		</Swiper>
 	</div>
-
-	<!-- {#if !$device.mobile}
-		<div class="d-flex flex-row gap-1 ai-c mb-4 mt-1">
-			{#each Object.keys($BalanceCollection) as coin}
-				<span class="lh-normal">
-					<SvgIcon coinCode={coin} size={16} showCoinCode />
-				</span>
-				{#if typeof $BalanceCollection[coin]['percentOfTotal'] != undefined}
-					<span class="lh-normal fs90 me-2">
-						{#if $BalanceCollection[coin]['percentOfTotal'] == 0}~{/if}{$BalanceCollection[coin]['percentOfTotal']} %
-					</span>
-				{/if}
-			{/each}
-		</div>
-	{/if} -->
 {/if}
 
 <style>
@@ -119,9 +94,9 @@
 		opacity: 0.75;
 	}
 	/* ==========================================================================
-   DESKTOP AND TABLETS ONLY
+   DESKTOP 
    ========================================================================== */
-	@media (min-width: 768px) {
+	@media (min-width: 992px) {
 		.bbMW_i {
 			/* width: 170px; */
 			/* min-width: 170px; */
@@ -150,9 +125,9 @@
 	}
 
 	/* ==========================================================================
-   MOBILE ONLY
+   MOBILE TABLET
    ========================================================================== */
-	@media (max-width: 767px) {
+	@media (max-width: 991px) {
 		.bbBW {
 			scroll-snap-type: mandatory;
 			/* scroll-snap-points-y: repeat(50px); */

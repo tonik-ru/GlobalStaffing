@@ -36,8 +36,8 @@
 			}
 		}
 
-		await core.dashboardRecentTransactions({ clearCache: true });
-		startTransactionsCheckInterval();
+		// await core.dashboardRecentTransactions({ clearCache: true });
+		// startTransactionsCheckInterval();
 
 		isMounted = true;
 	});
@@ -58,6 +58,11 @@
 		refreshInterval = window.setInterval(async function () {
 			await updateDashboardTransactions();
 		}, 1000 * $FetchInterval);
+	};
+
+	const handleActivityDetailsCloseEvents = () => {
+		updateDashboardTransactions();
+		startTransactionsCheckInterval();
 	};
 
 	if (document.visibilityState) {
@@ -90,7 +95,7 @@
 	// let retryC = 0;
 </script>
 
-<div id="rcTr" class="mb-4_5 px-3 px-md-0">
+<div id="rcTr" class="mb-4_5 px-3 px-lg-0">
 	{#if isMounted}
 		{#if $pendingInvoices}
 			<div class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket msn br-100 p-1 c-p h-default mb-4_5" on:click={() => goto('/request')} on:keyup>
@@ -156,7 +161,7 @@
 	<GasStation />
 </div>
 
-<ActivityDetails on:open={() => clearInterval(refreshInterval)} on:close={startTransactionsCheckInterval} />
+<ActivityDetails on:open={() => clearInterval(refreshInterval)} on:close={handleActivityDetailsCloseEvents} />
 
 <style>
 	/* .trans_p {

@@ -80,7 +80,7 @@
 </div>
 
 <h5 class="my-4">Billing Information</h5>
-<div class="col-md-10">
+<div class="col-lg-10">
 	<Dropdown label="Refunds:" className="mb-3" items={billingInfoList} bind:selectedValue={$SettingsInterface.data.gateway.FeePaySteps} />
 
 	<Dropdown label="Transaction Fees:" className="mb-3" items={billingInfoList} bind:selectedValue={$SettingsInterface.data.gateway.ChargeBackPaySteps} />

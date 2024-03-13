@@ -44,7 +44,7 @@
 					{/if}
 				</div>
 
-				<div class="mt-0 b-r shadow-normal {$device.mobile ? 'p-2' : 'p-4'} mb-4 w100">
+				<div class="mt-0 b-r shadow-normal {!$device.desktop ? 'p-2' : 'p-4'} mb-4 w100">
 					<div class="ai-c jc-c">
 						<div class="col-auto">
 							<span class="db text-center t-6 h6">Deposit USDC only!</span>
@@ -61,7 +61,7 @@
 									address={$DepositInterface.data.selectedAccount.address}
 									coinCode={$DepositInterface.data.selectedAccount.coins[0]?.coinCode}
 									network={$DepositInterface.data.selectedAccount.coins[0]?.network}
-									size={$device.mobile ? '80' : '150'}
+									size={!$device.desktop ? '80' : '150'}
 									title={$DepositInterface.data.selectedAccount.name}
 								/>
 							{/if}
@@ -71,7 +71,7 @@
 
 							{#if $DepositInterface.data.selectedAccount}
 								<span class="bbLink fs90" role="button" tabindex="0" on:click={() => window.open($DepositInterface.data.selectedAccount.blockchainExternalURL, '_blank')}> View Blockchain </span>
-								<span class="db border border-2 border-dark p-2 border-round t-6 mt-2 overflow-h" style="max-width: {$device.mobile ? '310px' : ''};">
+								<span class="db border border-2 border-dark p-2 border-round t-6 mt-2 overflow-h" style="max-width: {!$device.desktop ? '310px' : ''};">
 									{$DepositInterface.data.selectedAccount.address}
 								</span>
 							{/if}

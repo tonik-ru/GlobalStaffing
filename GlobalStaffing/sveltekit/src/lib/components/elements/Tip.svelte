@@ -17,7 +17,7 @@
 		tooltip: string = '';
 
 	if ($$props.size === undefined) {
-		size = $device.mobile ? 20 : 16;
+		size = !$device.desktop ? 20 : 16;
 	}
 
 	if (tooltip && !text) {
@@ -35,7 +35,7 @@
 <div
 	class="bbTip dib c-p {className}"
 	data-tip={$device.desktop && tooltip ? tooltip : undefined}
-	on:click|preventDefault|stopPropagation={hasSlots || text || $device.mobile ? handleClick : undefined}
+	on:click|preventDefault|stopPropagation={hasSlots || text || !$device.desktop ? handleClick : undefined}
 >
 	<SvgIcon icon="help-circled" className="tipsvg text-muted-light" {size} />
 </div>

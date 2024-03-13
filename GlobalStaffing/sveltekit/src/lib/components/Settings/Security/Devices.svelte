@@ -43,7 +43,7 @@
 <div class="row g-4">
 	{#if $SettingsInterface.data.devices}
 		{#each $SettingsInterface.data.devices.sort(compare).reverse() as deviceInfo}
-			<div class="bg-white shadow-ticket msn col-12 col-md-6">
+			<div class="bg-white shadow-ticket msn col-12 col-lg-6">
 				<div class="d-flex jc-between p-4 pb-2">
 					<div>
 						<SvgIcon className="md" icon="app/devices/{deviceInfo.deviceIcon}" />

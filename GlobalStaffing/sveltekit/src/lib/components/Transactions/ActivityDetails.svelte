@@ -42,7 +42,7 @@
 
 	onDestroy(async () => {
 		clearInterval(refreshInterval);
-		dispatch('close');
+		// dispatch('close');
 	});
 
 	$: if ($FetchInterval) {
@@ -73,7 +73,7 @@
 		document.addEventListener('visibilitychange', handleVisibilityChange, false);
 	}
 	function handleVisibilityChange() {
-		if (document.visibilityState == 'visible') {
+		if ($TransactionDetailsInterface.open && document.visibilityState == 'visible') {
 			startTransactionsCheckInterval($TransactionDetailsInterface.transaction.id);
 		} else {
 			clearInterval(refreshInterval);
@@ -136,14 +136,14 @@
 		keepOpen={false}
 		on:submit={() => cancelTransaction()}
 	>
-		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100 mt-3 mt-md-0 pb-2 pb-md-0" style="margin-bottom:2px">
+		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100 mt-3 mt-lg-0 pb-2 pb-lg-0" style="margin-bottom:2px">
 			{#key $TransactionDetailsInterface.timestamp}
-				{#if !$device.mobile}
+				{#if $device.desktop}
 					<h4>Transaction Details</h4>
 				{/if}
 				<TransactionStatus transaction={$TransactionDetailsInterface.transaction} bind:returnStatusType className="mt-2 mb-3" />
 				<Progress
-					className="trans_p_prog mt-4 mt-md-3"
+					className="trans_p_prog mt-4 mt-lg-3"
 					animated
 					confirmStatus={$TransactionDetailsInterface.transaction.confirmStatus}
 					progress={$TransactionDetailsInterface.transaction.processState}
@@ -151,7 +151,7 @@
 			{/key}
 		</div>
 		{#key $TransactionDetailsInterface.timestamp}
-			<div class="d-flex flex-column gap-3 p-2 p-md-0">
+			<div class="d-flex flex-column gap-3 p-2 p-lg-0">
 				<div class="d-flex flex-column">
 					<span class="fs150 t-6 mb-1 lh-1">
 						{#if $TransactionDetailsInterface.transaction.outgoing}

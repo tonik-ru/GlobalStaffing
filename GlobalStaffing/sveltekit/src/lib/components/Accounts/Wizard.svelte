@@ -118,7 +118,7 @@
 					iconPosition="left"
 					iconSize={18}
 					spread
-					hideIcons={$device.mobile}
+					hideIcons={!$device.desktop}
 					bind:selectedValue={$AccountsInterface.account.type}
 					className="w100"
 					on:select={() => {

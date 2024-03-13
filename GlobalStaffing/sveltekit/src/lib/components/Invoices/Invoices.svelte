@@ -60,10 +60,10 @@
 <div class="container mb-5">
 	{#key $InvoicesInterface.timestamp}
 		{#if $InvoicesInterface.objects.incomingInvoices.length && !$InvoicesInterface.states.editInvoice}
-			<h6 class="mb-0 mb-md-3">Received Requests</h6>
+			<h6 class="mb-0 mb-lg-3">Received Requests</h6>
 			<div class="mb-4 dt w100">
 				<Grid search sortable>
-					<Device type="desktop,tablet">
+					<Device type="desktop">
 						<div class="g-h">
 							<div class="g-c">Invoice Date</div>
 							<div class="g-c">ID</div>
@@ -76,7 +76,7 @@
 					{#each $InvoicesInterface.objects.incomingInvoices as invoice}
 						<div class="g-r flex-wrap" on:mouseenter={handleMouseEvent(true)} on:mouseleave={handleMouseEvent(false)}>
 							<div class="g-c mor3 flex-1">
-								<Device type="mobile"><Label text="Invoice Date" className="fs80 my-1" /></Device>
+								<Device type="mobile,tablet"><Label text="Invoice Date" className="fs80 my-1" /></Device>
 								<span class="db lh-1 dmt--1">{FormatString.Date(invoice['invoiceDate'])}</span>
 								<span class="fs80 muted db lh-1">{Dates.DueDays(invoice['invoiceDate'], invoice['dueDate'])}</span>
 							</div>
@@ -94,11 +94,11 @@
 								{/if}
 							</div>
 							<div class="g-c mor4 flex-1">
-								<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1" /></Device>
+								<Device type="mobile,tablet"><Label text="Amount" className="fs80 m0 my-1" /></Device>
 								{FormatString.Currency(invoice['totalValue'])}
 							</div>
 							<div class="g-c mor5 flex-1">
-								<Device type="mobile"><Label text="Status" className="fs80 my-1" /></Device>
+								<Device type="mobile,tablet"><Label text="Status" className="fs80 my-1" /></Device>
 								<Link kind="default" className="db fl cb" onClick={() => invoices.showPaymentMehods(invoice['id'])}><InvoiceStatus status={invoice['invoiceStatus']} /></Link>
 							</div>
 							<div class="g-c action">
@@ -123,7 +123,7 @@
 
 		{#if !$InvoicesInterface.states.editInvoice}
 			{#if $InvoicesInterface.objects.outgoingInvoices.length}
-				<h6 class="mb-0 mb-md-3">Outgoing Requests</h6>
+				<h6 class="mb-0 mb-lg-3">Outgoing Requests</h6>
 				<Grid search sortable mobileFlex={false} mobileColumnsIndex="0,1,2,5">
 					<div class="g-h">
 						<div class="g-c">Invoice Date</div>

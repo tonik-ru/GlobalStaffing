@@ -120,7 +120,7 @@
 	<AccountDetails open={$AccountsDashboard.objects.details} data={$AccountsDashboard.objects.detailsData} on:close={coreDashboard.detailsClose} />
 {/if}
 
-{#if !$device.mobile || !isProduction}
+{#if $device.desktop || !isProduction}
 	{#if isMounted}
 		<div class="d-flex flex-column gap-4">
 			<div class="d-flex flex-row jc-between ai-c w100">
@@ -592,7 +592,7 @@
 		}
 	}
 
-	@media (max-width: 767px) {
+	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 		.mw_wrp {
 			width: 100%;
 		}

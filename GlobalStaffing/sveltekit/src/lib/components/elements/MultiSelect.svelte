@@ -390,7 +390,7 @@
 									</span>
 
 									<!-- GENERAL ITEM DISPLAY -->
-									<span class="wfc text-break" class:nowrap={!$device.mobile}>
+									<span class="wfc text-break" class:nowrap={$device.desktop}>
 										{item[config.itemTextKey]}
 									</span>
 									<!-- 
@@ -460,7 +460,7 @@
 						</span>
 
 						<!-- GENERAL ITEM DISPLAY -->
-						<span class="wfc text-break" class:nowrap={!$device.mobile}>
+						<span class="wfc text-break" class:nowrap={$device.desktop}>
 							{item[config.itemTextKey]}
 						</span>
 						<!-- 

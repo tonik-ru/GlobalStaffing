@@ -17,7 +17,7 @@
 
 <div class="maxW70 mmaxW100">
 	<div class="row">
-		<div class="col col-12 col-md-4 mb-2">
+		<div class="col col-12 col-lg-4 mb-2">
 			<Dropdown
 				label={_.GetLabel('Status')}
 				id="cboQBStatus"

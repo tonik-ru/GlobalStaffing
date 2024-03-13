@@ -44,7 +44,7 @@
 	<div id="bbMinersStatsSearch" class="d-flex {$device.desktop ? 'flex-row gap-1' : 'flex-column gap-2'}  bg-lightgrey p-3 b-r mt-3 mb-4">
 		{#if $DashboardInterface.getNFTLocations.response}
 			<div class="flex-1 row g-3">
-				<div class="col-12 col-md-3">
+				<div class="col-12 col-lg-3">
 					<Dropdown
 						label="Type"
 						items={[
@@ -58,7 +58,7 @@
 					/>
 				</div>
 
-				<div class="col-12 col-md-3">
+				<div class="col-12 col-lg-3">
 					<Dropdown
 						label="Location"
 						items={$DashboardInterface.getNFTLocations.response}
@@ -67,7 +67,7 @@
 					/>
 				</div>
 
-				<div class="col-12 col-md-3">
+				<div class="col-12 col-lg-3">
 					<Daterange
 						label="Date Range"
 						preset="last 30 days"
@@ -84,7 +84,7 @@
 
 	{#if $DashboardInterface.getNFTLocations.selectedLocation}
 		<div class="row g-3 mb-4">
-			<div class="col-md-3 col-12">
+			<div class="col-lg-3 col-12">
 				<div class="d-flex flex-column gap-1 p-3 b-r bg-lightgrey">
 					<h6>Assets</h6>
 					<!-- <PieMinimal
@@ -118,7 +118,7 @@
 				</div>
 			</div>
 
-			<div class="col-12 col-md-3 d-flex {$device.mobile ? 'flex-row' : 'flex-column'} flex-stretch gap-3">
+			<div class="col-12 col-lg-3 d-flex {!$device.desktop ? 'flex-row' : 'flex-column'} flex-stretch gap-3">
 				<div class="d-flex flex-column gap-1 p-3 b-r bg-lightgrey ai-c jc-c flex-1">
 					<span class="text-center t-6" style="font-size:35px;">{$DashboardInterface.getNFTLocations.selectedLocation.repair}</span>
 					<span class="fs110 text-muted text-center">In Repair</span>
@@ -129,7 +129,7 @@
 				</div>
 			</div>
 
-			<div class="col-12 col-md-6 d-flex flex-column">
+			<div class="col-12 col-lg-6 d-flex flex-column">
 				<div class="d-flex flex-column gap-1 p-3 b-r bg-lightgrey flex-1">
 					<h6>Location Information</h6>
 					<span class="db">
@@ -248,7 +248,7 @@
 		width: 50px;
 	}
 
-	@media (max-width: 767px) {
+	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 		:global(.w_dsb_podtbl .g-h > .g-c) {
 			width: 40px;
 		}

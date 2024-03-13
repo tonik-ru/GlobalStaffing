@@ -67,9 +67,9 @@
 		on:submit={() => approveAll(aprovals)}
 	>
 		<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
-			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
+			<div class="d-flex w100 flex-row gap-1 flex-column flex-lg-row">
 				<div class="d-flex ai-c jc-between gap-1 w100">
-					<div class="d-flex ai-c jc-c gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+					<div class="d-flex ai-c jc-c gap-4 flex-column flex-lg-row w100 p-4 p-lg-0">
 						<div class="mw100 gap-1">
 							<h5 class="mb-1">{title}</h5>
 						</div>
@@ -83,7 +83,7 @@
 					{#if $ApprovalsInterface.data.length > 0}
 						<Grid mobileFlex={true} className="mb-0">
 							<!-- mobileColumnsIndex="0,1,4" -->
-							<Device type="desktop,tablet">
+							<Device type="desktop">
 								<div class="g-h">
 									<div class="g-c">ID</div>
 									<div class="g-c">Amount</div>
@@ -101,27 +101,27 @@
 									on:mouseleave={handleMouseLeave}
 								>
 									<div class="g-c mor1 va-middle flex-1 mw100">
-										<Device type="mobile"><Label text="ID" className="fs80 m0 my-1" /></Device>
+										<Device type="mobile,tablet"><Label text="ID" className="fs80 m0 my-1" /></Device>
 										{aproval.transactionID}
 									</div>
 									<div class="g-c mor2 va-middle flex-1 mw100">
-										<Device type="mobile"><Label text="Amount" className="fs80 m0 my-1" /></Device>
+										<Device type="mobile,tablet"><Label text="Amount" className="fs80 m0 my-1" /></Device>
 										{aproval.amountFiat}
 									</div>
 									<div class="g-c mor3 va-middle flex-1 mw100">
-										<Device type="mobile"><Label text="Customer" className="fs80 m0 my-1" /></Device>
+										<Device type="mobile,tablet"><Label text="Customer" className="fs80 m0 my-1" /></Device>
 										{aproval.customer}
 									</div>
 									<div class="g-c mor4 va-middle flex-1 mw100">
-										<Device type="mobile"><Label text="Detail" className="fs80 m0 my-1" /></Device>
+										<Device type="mobile,tablet"><Label text="Detail" className="fs80 m0 my-1" /></Device>
 										{aproval.detail}
 									</div>
 									<div class="g-c mor5 va-middle flex-1 mw100">
-										<Device type="mobile"><Label text="Created By" className="fs80 m0 my-1" /></Device>
+										<Device type="mobile,tablet"><Label text="Created By" className="fs80 m0 my-1" /></Device>
 										{aproval.triggerBy}
 									</div>
 									<div class="g-c mor6 va-middle flex-1 mw100">
-										<Device type="mobile"><Label text="Type" className="fs80 m0 my-1" /></Device>
+										<Device type="mobile,tablet"><Label text="Type" className="fs80 m0 my-1" /></Device>
 										{aproval.type}
 									</div>
 									<div class="g-c va-middle mor7 {$device.mobile ? '' : 'action'}  mw100">

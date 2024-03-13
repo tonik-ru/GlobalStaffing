@@ -117,7 +117,7 @@
 	{#if hasGasPrices && ERC20usdc && BTCusdc}
 		<div class="d-flex flex-row mp0 mb-3">
 			<div
-				class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-2 py-4 p-md-4 me-2 cursor-p h-default"
+				class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-2 py-4 p-lg-4 me-2 cursor-p h-default"
 				role="button"
 				tabindex="0"
 				on:click={() => getGas('ETH')}
@@ -131,7 +131,7 @@
 				<span class="text-center muted fs80">ERC20 Blockchain</span>
 			</div>
 			<div
-				class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-2 py-4 p-md-4 ms-2 cursor-p h-default"
+				class="d-flex flex-fill shadow-ticket msn b-r d-flex flex-column bg-white p-2 py-4 p-lg-4 ms-2 cursor-p h-default"
 				role="button"
 				tabindex="0"
 				on:click={() => getGas('BTC')}

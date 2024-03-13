@@ -215,7 +215,7 @@
 
 				<!-- WIZARD STEPS BAR-->
 				{#if !$PaymentsInterface.ui.isInvoice || ($PaymentsInterface.ui.isInvoice && $PaymentsInterface.ui.wizardStep !== 1)}
-					<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c mt-3 mt-md-0" in:fade={{ duration: 600 }}>
+					<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c mt-3 mt-lg-0" in:fade={{ duration: 600 }}>
 						{#if $PaymentsInterface.ui.wizardStep == 1}
 							<ToggleButton
 								nav

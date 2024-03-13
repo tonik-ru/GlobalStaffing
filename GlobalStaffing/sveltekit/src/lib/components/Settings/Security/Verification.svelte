@@ -13,7 +13,7 @@
 </script>
 
 <div class="bg-white">
-	<div class="col-12 col-md-8">
+	<div class="col-12 col-lg-8">
 		<div class="mb-4 mt-4 bg-white shadow-ticket msn p-3 w100">
 			<h6>KYC Status</h6>
 			{#if $accountInformation.kycApproved}

@@ -49,7 +49,7 @@
 		/>
 	</svelte:fragment>
 	<svelte:fragment slot="afterTabs">
-		{#if $device.mobile}
+		{#if !$device.desktop}
 			<WalletsDropDown bind:dataStore={$TransactionsInterface} />
 		{/if}
 	</svelte:fragment>

@@ -17,7 +17,7 @@
 					</div>
 				</div>
 			</div>
-			{#if !$device.mobile}
+			{#if $device.desktop}
 				<slot name="tabs" />
 				<slot name="afterTabs" />
 			{/if}
@@ -25,7 +25,7 @@
 	</div>
 </Device>
 
-<Device type="mobile">
+<Device type="mobile,tablet">
 	<div class="container">
 		<slot name="tabs" />
 		<slot name="afterTabs" />

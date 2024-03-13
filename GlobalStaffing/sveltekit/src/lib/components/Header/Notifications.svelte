@@ -36,16 +36,16 @@
 			<div class="container">
 				{#if $nt && $nt.length}
 					<Link className="tn_msg d-flex flex-row jc-between ai-c gap-2 td-n c-p b-r" kind="white" onClick={() => showApprovalsPopup()}>
-						<span class="d-flex flex-{$device.mobile ? 'column ai-s' : 'row ai-c'} gap-2 lh-sm mfs80">
+						<span class="d-flex flex-{!$device.desktop ? 'column ai-s' : 'row ai-c'} gap-2 lh-sm mfs80">
 							<span class="t-6 d-flex flex-row ai-c gap-2"><SvgIcon icon="flag" size={14} /> Approval{$nt.length > 1 ? 's' : ''} Pending:</span>
 							<span class="">{$nt.length} pending transaction{$nt.length > 1 ? 's' : ''} require{$nt.length == 1 ? 's' : ''} your approval.</span>
 						</span>
 						<SvgIcon icon="arrow-right" size={13} />
 					</Link>
 				{/if}
-				{#if notifications && notifications.kycNeeded && (($device.mobile && $route.isDashboard) || !$device.mobile)}
+				{#if notifications && notifications.kycNeeded && ((!$device.desktop && $route.isDashboard) || $device.desktop)}
 					<Link className="tn_msg d-flex flex-row jc-between ai-c gap-2 td-n c-p b-r" kind="white" onClick={() => location.replace('/login?getKYC')}>
-						<span class="d-flex flex-{$device.mobile ? 'column ai-s' : 'row ai-c'} gap-2 lh-sm mfs80">
+						<span class="d-flex flex-{!$device.desktop ? 'column ai-s' : 'row ai-c'} gap-2 lh-sm mfs80">
 							<span class="t-6 d-flex flex-row ai-c gap-2">
 								<SvgIcon icon="warning-black" size={14} />
 								<span>Action Required:</span>
@@ -98,7 +98,7 @@
 	}
 
 	/* MOBILE ONLY */
-	@media (max-width: 767px) {
+	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 		:global(.tn_msg) {
 			margin-top: 15px;
 		}

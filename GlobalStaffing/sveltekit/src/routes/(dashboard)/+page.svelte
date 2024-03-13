@@ -52,7 +52,7 @@
 
 <style>
 	/* MOBILE ONLY */
-	@media (max-width: 767px) {
+	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 		.dash_accounts {
 			background: var(--bg-body);
 		}

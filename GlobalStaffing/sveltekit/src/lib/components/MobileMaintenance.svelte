@@ -7,7 +7,7 @@
 	const storage = new Storage();
 
 	onMount(async () => {
-		if ($device.mobile && !storage.getCookie('mobileMaint')) {
+		if (!$device.desktop && !storage.getCookie('mobileMaint')) {
 			tempShowMobileMaintaince();
 		}
 	});

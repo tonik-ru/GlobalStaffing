@@ -258,9 +258,11 @@
 									convertSlippageToAmount;
 								}}
 							/>
-							<span class="fs75 text-muted db text-center lh-sm pt-1"
-								>Each retry incurs an extra ~{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat)} fee</span
-							>
+							{#if $PaymentsInterface.transactionInput.allowedRetries > 1}
+								<span class="fs75 text-muted db text-center lh-sm pt-1"
+									>Each retry incurs an extra ~{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat)} fee</span
+								>
+							{/if}
 						</td>
 					</tr>
 				{/if}
@@ -295,8 +297,8 @@
 				{#if isBankWithdraw}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Wire Note:</td>
-						<td class="text-start text-md-end ps-3">
-							<Input componentClass="line text-start text-md-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
+						<td class="text-start text-lg-end ps-3">
+							<Input componentClass="line text-start text-lg-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
 						</td>
 					</tr>
 				{/if}
@@ -328,7 +330,7 @@
 				{#if $PaymentsInterface.transactionInput.gurantee}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Guarantee Rate:</td>
-						<td class="text-start text-md-start ps-3">
+						<td class="text-start text-lg-start ps-3">
 							<SvgIcon size={18} icon="check-circle-green" />
 						</td>
 					</tr>
@@ -338,7 +340,7 @@
 						<td class="wiz_t_etbl_lbl t-6 fs90" style="vertical-align:middle">
 							<SvgIcon size={14} icon="app/pay-bill" />BB Transfer: <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." />
 						</td>
-						<td class="text-start text-md-start ps-3">
+						<td class="text-start text-lg-start ps-3">
 							<SvgIcon size={18} icon="check-circle-green" />
 						</td>
 					</tr>

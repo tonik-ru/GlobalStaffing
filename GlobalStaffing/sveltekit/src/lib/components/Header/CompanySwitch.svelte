@@ -84,7 +84,7 @@
 	let modalOpen = false;
 	let modalData: any = undefined;
 	onMount(async () => {
-		if (!$device.mobile) {
+		if ($device.desktop) {
 			switchComponent = (await import('./CustomersList.svelte')).default;
 		}
 	});

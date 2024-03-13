@@ -1762,7 +1762,8 @@ declare global {
 		};
 		direction: number | undefined;
 		gurantee: boolean;
-		amount: number | undefined | null;
+		fromAmount: number | undefined | null;
+		toAmount: number | undefined | null;
 		prefill: number | undefined;
 		speed: number;
 		fees: number;

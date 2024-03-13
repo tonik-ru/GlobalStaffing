@@ -107,7 +107,7 @@
 					</span>
 				{:else}
 					<!-- GENERAL ITEM DISPLAY -->
-					<span class="wfc text-break" class:nowrap={!$device.mobile}>
+					<span class="wfc text-break" class:nowrap={$device.desktop}>
 						{item[itemTextKey]}
 					</span>
 				{/if}
@@ -167,7 +167,7 @@
 							{/if}
 
 							<!-- GENERAL ITEM DISPLAY -->
-							<span class="wfc text-break" class:nowrap={!$device.mobile}>
+							<span class="wfc text-break" class:nowrap={$device.desktop}>
 								{item[itemTextKey]}
 							</span>
 						</div>

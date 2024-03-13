@@ -27,7 +27,7 @@
 		<hr class="w100 m0 p0" />
 		<div class="w100 p30">
 			<div class="row g-3">
-				<div class="col-12 col-md-4 text-center">
+				<div class="col-12 col-lg-4 text-center">
 					<Label text="Step 1" className="mb-1 AlignCenter" />
 					<h6 class="db w100 mb-3">Get the Authenticator App</h6>
 
@@ -42,7 +42,7 @@
 						</Link>
 					</div>
 				</div>
-				<div class="col-12 col-md-4 text-center">
+				<div class="col-12 col-lg-4 text-center">
 					<Label text="Step 2" className="mb-1 AlignCenter" />
 					<h6 class="db w100">Scan this QR code</h6>
 					{#if isSafe(() => $LoginInterface.objects.loginObj.data.url)}
@@ -60,7 +60,7 @@
 						<Link text="Can't scan?" className="AlignCenter dib" onClick={() => (showManual2FA = true)} />
 					{/if}
 				</div>
-				<div class="_2faEnterNew col-12 col-md-4 text-center">
+				<div class="_2faEnterNew col-12 col-lg-4 text-center">
 					<Label text="Step 3" className="mb-1 AlignCenter" />
 					<h6 class="db w100">Set up Authenticator</h6>
 					<p class="mb-4 db">Enter the six-digit token that the app generated for you.</p>

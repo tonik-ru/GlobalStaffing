@@ -212,8 +212,8 @@
 
 {#if isMounted}
 	<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
-	<div class="dash_hdr_w d-flex {$device.mobile ? 'flex-column gap-0 jc-c' : 'flex-row mb-4 gap-3'} ai-c w100" class:dashSettings={$AccountsInterface.ui.dashSettings}>
-		<Device type="desktop,tablet">
+	<div class="dash_hdr_w d-flex {!$device.desktop ? 'flex-column gap-0 jc-c' : 'flex-row mb-4 gap-3'} ai-c w100" class:dashSettings={$AccountsInterface.ui.dashSettings}>
+		<Device type="desktop">
 			<div class="d-flex flex-column flex-1">
 				<!-- <h5 class:mb0={anyFilter}>My Accounts</h5> -->
 				<div class="text-start">
@@ -223,28 +223,28 @@
 			</div>
 		</Device>
 
-		<div class={$device.mobile ? 'w100 flex-1' : ''}>
-			<Device type="mobile">
+		<div class={!$device.desktop ? 'w100 flex-1' : ''}>
+			<Device type="mobile,tablet">
 				<div class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3">
 					<span class="db fs120 mfs200 t-bold lh-1 mb-2 bg-panels-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-					<span class="db text-muted fs70 mt-1 w100 lh-1 nowrap text-center text-md-start bg-panels-text">Total Available Balance</span>
+					<span class="db text-muted fs70 mt-1 w100 lh-1 nowrap text-center text-lg-start bg-panels-text">Total Available Balance</span>
 				</div>
 				<BalanceViewer />
 			</Device>
-			<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-md-end px-3 px-md-0 pb-3 pb-md-0">
-				<Device type="desktop,tablet">
+			<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-lg-end px-3 px-lg-0 pb-3 pb-lg-0">
+				<Device type="desktop">
 					<DashboardToolBar bind:core bind:AccountsInterface={$AccountsInterface} bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
 				</Device>
 				<span class="d-flex flex-row gap-2 ai-c" on:click={handleNewAccount} on:keyup>
 					<Button
-						kind={!$device.mobile ? 'primary' : 'none'}
+						kind={$device.desktop ? 'primary' : 'none'}
 						className="p0 br-100 dash_setBtn cnw_btn ss msn"
 						icon="add-plus"
 						size="md"
 						iconSize={$device.desktop ? 14 : 14}
 						data-tip="New Wallet/Connector"
 					/>
-					{#if $device.mobile}
+					{#if !$device.desktop}
 						<span class="fs100 lh-1 bg-panels-text t-6" style="opacity: 0.8">New Wallet</span>
 					{/if}
 				</span>
@@ -253,7 +253,7 @@
 	</div>
 	<!-- LIST OF ACCOUNTS-->
 	{#if $accounts.length > 0}
-		{#if $device.mobile}
+		{#if !$device.desktop}
 			<div class="d-flex flex-row gap-1 jc-between ai-c px-3 mt-2">
 				<span class="text-start fs130 t-6 w100 m0 lh-md px-0 py-3">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</span>
 				<DashboardToolBar bind:core bind:AccountsInterface={$AccountsInterface} bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
@@ -261,7 +261,7 @@
 		{/if}
 		<div
 			id="accountsList"
-			class="d-flex {$device.mobile ? 'gap-2 px-2' : 'gap-3'} flex-column accounts_w mb-4"
+			class="d-flex {!$device.desktop ? 'gap-2 px-2' : 'gap-3'} flex-column accounts_w mb-4"
 			class:gap-0={$AccountsInterface.ui.dashSettings || $AccountsInterface.ui.largeList}
 			class:dashSettings={$AccountsInterface.ui.dashSettings}
 			class:ns={$AccountsInterface.ui.dashSettings}
@@ -273,7 +273,7 @@
 						<div
 							in:animateWallet
 							data-id={a.id}
-							class="account_w shadow-ticket msn d-flex flex-column bg-white b-r type-{a.typeAccount} account-item p-r mb-1 mb-md-0"
+							class="account_w shadow-ticket msn d-flex flex-column bg-white b-r type-{a.typeAccount} account-item p-r mb-1 mb-lg-0"
 							class:type-nft={a.nftStore}
 							class:type-credit={a.isCreditAccount}
 							class:shadow-fly={a.coins && a.coins.length > 1 && !$AccountsInterface.ui.dashSettings}
@@ -282,11 +282,11 @@
 							class:minimal={$AccountsInterface.ui.dashSettings && accountSmallList}
 							class:c-p={a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 						>
-							<div class="account_i d-flex flex-row ai-c w100 gap-2 w100 px-2 px-md-3 jc-between c-p" on:click={(e) => handleClick(e, a)} on:keyup>
+							<div class="account_i d-flex flex-row ai-c w100 gap-2 w100 px-2 px-lg-3 jc-between c-p" on:click={(e) => handleClick(e, a)} on:keyup>
 								<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
 								<div class="d-flex acc_tl flex-row ai-c gap-2 {$AccountsInterface.ui.dashSettings ? (accountSmallList ? 'py-2' : 'py-3') : $AccountsInterface.ui.largeList ? 'py-3' : 'py-4'}">
 									<div class="acc_i">
-										<div class="acc_i_c br-100 d-flex ai-c jc-c ms-1 ms-md-0" style={$device.desktop ? 'width:35px; height:35px;' : 'width:30px; height:30px;'}>
+										<div class="acc_i_c br-100 d-flex ai-c jc-c ms-1 ms-lg-0" style={$device.desktop ? 'width:35px; height:35px;' : 'width:30px; height:30px;'}>
 											{#if a.nftStore || a.typeAccount == 'apiconnector' || a.typeAccount == 'bankconnector' || a.typeAccount == 'debitcard' || a.isCreditAccount}
 												<div class="d-flex ai-c jc-c">
 													<SvgIcon
@@ -389,14 +389,14 @@
 							</div>
 
 							{#if a.typeAccount == 'rewardswallet'}
-								<Device type="desktop,tablet">
+								<Device type="desktop">
 									<hr class="m0 p0" />
 								</Device>
-								<div class="d-flex {$AccountsInterface.ui.largeList ? ($device.mobile ? 'px-3 pb-3' : 'px20 py-2') : $device.mobile ? 'px-3 pb-3' : 'p20'} flex-wrap acc_psec">
+								<div class="d-flex {$AccountsInterface.ui.largeList ? (!$device.desktop ? 'px-3 pb-3' : 'px20 py-2') : !$device.desktop ? 'px-3 pb-3' : 'p20'} flex-wrap acc_psec">
 									{#if a.typeAccount == 'rewardswallet'}
-										<div class="d-flex flex-{$device.mobile ? 'column' : 'row'} jc-around w100 ai-s">
-											<div class="d-flex flex-row jc-s {$device.mobile ? 'w100' : 'flex-2'}">
-												<div class="d-flex flex-row {$device.mobile ? 'gap-x-1 w100 jc-between mt-2' : 'gap-x-5 jc-s'}">
+										<div class="d-flex flex-{!$device.desktop ? 'column' : 'row'} jc-around w100 ai-s">
+											<div class="d-flex flex-row jc-s {!$device.desktop ? 'w100' : 'flex-2'}">
+												<div class="d-flex flex-row {!$device.desktop ? 'gap-x-1 w100 jc-between mt-2' : 'gap-x-5 jc-s'}">
 													<div class="d-flex flex-column jc-s">
 														<span class="{$AccountsInterface.ui.largeList ? 'fs110' : 'fs120'} mfs100">{a.investAPR}%</span>
 														<span class="text-muted fs70 w100">Reward</span>
@@ -448,7 +448,7 @@
 														</div>
 
 														<div class="col-{sub.multiCoin ? 7 : 7} ">
-															<div class="d-flex flex-row ai-stretch jc-e gap-2 gap-md-2">
+															<div class="d-flex flex-row ai-stretch jc-e gap-2 gap-lg-2">
 																<div class="d-flex flex-column ai-e jc-c">
 																	<span class="fs100 mfs80 t-6 lh-1" style="margin-bottom: 2px;">
 																		<span class="d-flex ai-c gap-1">
@@ -656,8 +656,10 @@
 		}
 	}
 
-	/* MOBILE ONLY */
-	@media (max-width: 767px) {
+	/* ==========================================================================
+	MOBILE  AND TABLET ONLY
+	========================================================================== */
+	@media only screen and (max-width: 991px) {
 		.dash_hdr_w {
 			min-height: 130px;
 			background: var(--bg-panels);

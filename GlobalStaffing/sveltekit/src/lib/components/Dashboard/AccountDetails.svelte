@@ -158,9 +158,9 @@
 		}}
 	>
 		<div slot="subtitle" class="">
-			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
+			<div class="d-flex w100 flex-row gap-1 flex-column flex-lg-row">
 				<div class="d-flex ai-c jc-between gap-1 w100">
-					<div class="d-flex ai-c jc-s justify-content-md-start gap-4 flex-column flex-md-row w100 p-4 p-md-0">
+					<div class="d-flex ai-c jc-s justify-content-lg-start gap-4 flex-column flex-lg-row w100 p-4 p-lg-0">
 						{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector' && !account.nftStore && !account.multiCoin}
 							{#if account.isDepositAllowed}
 								<div class="d-flex flex-column ai-c {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
@@ -250,20 +250,20 @@
 						</div>
 					</div>
 				</div>
-				<div class="d-flex jc-c flex-column gap-2 px-4 p-md-0 px-md-0">
+				<div class="d-flex jc-c flex-column gap-2 px-4 p-lg-0 px-lg-0">
 					{#if !account.nftStore && !account.multiCoin}
 						{#if account && account.typeAccount != 'apiconnector'}
-							<Button text="Account Activity" size="sm" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => (account ? accountActivity(account) : undefined)} />
+							<Button text="Account Activity" size="sm" className="btn-lg-sm" icon="graph" kind="default round btn-w1" onClick={() => (account ? accountActivity(account) : undefined)} />
 						{/if}
 						{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 							{#if account.isBB}
-								<Button text="Internal Blockchain" size="sm" className="btn-md-sm" icon="cube" kind="default round btn-w1" onClick={() => window.open(blockchainInternalURL, '_blank')} />
+								<Button text="Internal Blockchain" size="sm" className="btn-lg-sm" icon="cube" kind="default round btn-w1" onClick={() => window.open(blockchainInternalURL, '_blank')} />
 							{/if}
 							{#if blockchainExternalURL}
 								<Button
 									text="{account.isBB ? 'External ' : 'View '}Blockchain"
 									size="sm"
-									className="btn-md-sm"
+									className="btn-lg-sm"
 									kind="default round btn-w1"
 									icon="cube"
 									onClick={() => window.open(blockchainExternalURL, '_blank')}
@@ -271,7 +271,7 @@
 							{/if}
 						{/if}
 						{#if account.typeAccount == 'debitcard'}
-							<Button text="Fund Card" size="sm" className="btn-md-sm" icon="graph" kind="default round btn-w1" onClick={() => gotoAdvanced('/transfer')} />
+							<Button text="Fund Card" size="sm" className="btn-lg-sm" icon="graph" kind="default round btn-w1" onClick={() => gotoAdvanced('/transfer')} />
 						{/if}
 						{#if !account.transferRules || !account.transferRules?.length}
 							<Button text="Set Auto Transfer" icon="forward" size="sm" kind="default" className="round btn-w1" iconClass="text-success" onClick={() => _TransferRules.newTransferRule(account)} />
@@ -295,13 +295,13 @@
 			<!-- NFT COLLECTION -->
 
 			{#if $NFTs.length > 0}
-				<div class="nftCollection mt-4 {$device.mobile ? '' : 'p-4'} p-md-0 mb-4">
-					<div class="d-flex flex-row justify-content-center justify-content-md-between">
+				<div class="nftCollection mt-4 {$device.mobile ? '' : 'p-4'} p-lg-0 mb-4">
+					<div class="d-flex flex-row justify-content-center justify-content-lg-between">
 						<h6 class="m0 p0">Mining Machines</h6>
 					</div>
 
-					<div class="d-flex flex-column flex-md-row jc-between mb-4">
-						<div class="d-flex justify-content-center justify-content-md-start">
+					<div class="d-flex flex-column flex-lg-row jc-between mb-4">
+						<div class="d-flex justify-content-center justify-content-lg-start">
 							{#if account.transferRules?.length}
 								<span class="d-flex gap-2 ai-c c-p">
 									<span class="fs90 text-muted jc-c">Auto Transfer:</span>
@@ -315,7 +315,7 @@
 					</div>
 
 					<Grid kind="minimal" flex={true} className="mb-0" componentClass="tlf">
-						<Device type="desktop,tablet">
+						<Device type="desktop">
 							<div class="g-h">
 								<div class="g-c w15 nowrap">Type</div>
 								<div class="g-c flex-2">Name</div>
@@ -329,7 +329,7 @@
 						{#each $NFTs as nft, i}
 							<InView promise={async () => coreAccounts.loadMachineStats(nft)} keepAliveOnOutView promiseLoader>
 								<div in:fly={{ y: 50, duration: 200 }} class="g-r flex-wrap mp0 nft_machine_row mb-4 mmb-4">
-									{#if !$device.mobile}
+									{#if $device.desktop}
 										<div class="g-c ai-c"><NFTType type={nft.nftType} /></div>
 									{/if}
 									<div class="g-c flex-2 ai-c jc-s fs90 mps-3 mpt-3 mor1 mfs110 mt-6">{nft.name}</div>
@@ -386,10 +386,10 @@
 										{#if !$MachinesData[nft.id]}
 											<div class="bg-white ss b-r p-3 w100 mb-2">
 												<div class="row g-3">
-													<div class="col col-6 col-md-6">
+													<div class="col col-6 col-lg-6">
 														<ActivityLoader height="170" />
 													</div>
-													<div class="col col-6 col-md-6">
+													<div class="col col-6 col-lg-6">
 														<ActivityLoader height="170" />
 													</div>
 												</div>
@@ -397,7 +397,7 @@
 										{/if}
 										{#if $MachinesData && $MachinesData[nft.id]}
 											<div class="ss b-r p-3 w100 mb-2 {$device.mobile ? '' : 'bg-white'}">
-												<div class="d-flex ai-c jc-between gap-3 gap-md-1 mb-3 mt-3 mt-md-0">
+												<div class="d-flex ai-c jc-between gap-3 gap-lg-1 mb-3 mt-3 mt-lg-0">
 													<div class="mdn">
 														<h6>Machines Stats</h6>
 													</div>
@@ -422,11 +422,11 @@
 
 												{#key $MachinesData[nft.id]._typeKey}
 													<div class="row {$device.mobile ? 'g-1' : 'g-3'}" style={$device.mobile ? 'zoom:0.65' : ''}>
-														<div class="col col-6 col-md-6">
+														<div class="col col-6 col-lg-6">
 															<Label text="Active Units" />
 															<Charts categories={$MachinesData[nft.id].categories} series={$MachinesData[nft.id].activeMinerData} height={210} title="" />
 														</div>
-														<div class="col col-6 col-md-6">
+														<div class="col col-6 col-lg-6">
 															<Label text="Hash Rate in {$MachinesData[nft.id].hashratePresentation}H" />
 
 															<Charts categories={$MachinesData[nft.id].categories} series={$MachinesData[nft.id].hashrateData} height={210} title="" />
@@ -442,7 +442,7 @@
 													<InView let:isInView>
 														<div class="nft_asset bg-white b-r p-3">
 															<div class="row g-2">
-																<div class="col-12 col-md-7">
+																<div class="col-12 col-lg-7">
 																	<div class="d-flex flex-row gap-2 ai-c">
 																		<div class="p-r">
 																			{#if asset.images && asset.images.length > 0 && isInView}
@@ -474,8 +474,8 @@
 																	</div>
 																</div>
 
-																<div class="col-12 col-md-5 d-flex ai-c">
-																	<div class="d-flex flex-row gap-2 ai-c jc-between justify-content-md-end ms-auto">
+																<div class="col-12 col-lg-5 d-flex ai-c">
+																	<div class="d-flex flex-row gap-2 ai-c jc-between justify-content-lg-end ms-auto">
 																		<div class="d-flex flex-row gap-4">
 																			<div class="d-flex flex-column">
 																				<Label text="Current Hash Rate" className="mb-0 nowrap" />
@@ -563,7 +563,7 @@
 				<ActivityLoader height="160" />
 			{:then activities}
 				<div class="recent">
-					<div class="row gx-md-5 gy-5 gx-0">
+					<div class="row gx-lg-5 gy-5 gx-0">
 						<div class="col col-12 p-r">
 							<div class="d-flex flex-row ai-c jc-between mb-2">
 								<h6 class="mb0 pb0">Recent Activity</h6>
@@ -625,7 +625,7 @@
 							{:else}
 								<div class="b-r bg-default text-center p-3">
 									<span class="db text-center t-i mb-2">No Recent Activity</span>
-									<Button text="View All Transactions" size="md" className="btn-md-sm" icon="graph" kind="white round btn-w1" onClick={() => gotoAdvanced(`/activity`, { id: accountAddress })} />
+									<Button text="View All Transactions" size="md" className="btn-lg-sm" icon="graph" kind="white round btn-w1" onClick={() => gotoAdvanced(`/activity`, { id: accountAddress })} />
 								</div>
 							{/if}
 						</div>
@@ -742,7 +742,7 @@
 	}
 
 	/* MOBILE ONLY */
-	@media (max-width: 767px) {
+	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 		.m_balanceError > div {
 			max-height: 160px;
 		}

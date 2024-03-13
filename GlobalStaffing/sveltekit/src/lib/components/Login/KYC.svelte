@@ -146,17 +146,17 @@
 					{:else}
 						<h6 class="mb-4">User Information</h6>
 						<div class="row g-3">
-							<div class="col-12 col-md-12">
+							<div class="col-12 col-lg-12">
 								<Input required label={_.GetLabel('First Name')} disabled={$KYCInterface.objects.kycData.firstName} size="lg" bind:value={$KYCInterface.objects.kycDataNew.firstName} />
 							</div>
-							<div class="col-12 col-md-12">
+							<div class="col-12 col-lg-12">
 								<Input required label={_.GetLabel('Last Name')} disabled={$KYCInterface.objects.kycData.lastName} size="lg" bind:value={$KYCInterface.objects.kycDataNew.lastName} />
 							</div>
 
-							<div class="col-12 col-md-12">
+							<div class="col-12 col-lg-12">
 								<Input required label={_.GetLabel('Mobile Phone')} disabled={$KYCInterface.objects.kycData.mobile} size="lg" bind:value={$KYCInterface.objects.kycDataNew.mobile} />
 							</div>
-							<div class="col-12 col-md-12">
+							<div class="col-12 col-lg-12">
 								<Input
 									required
 									type="email"
@@ -168,7 +168,7 @@
 							</div>
 
 							{#if $KYCInterface.objects.kycData.kycMode == 'user'}
-								<div class="col-12 col-md-12">
+								<div class="col-12 col-lg-12">
 									<Input
 										required
 										type="date"
@@ -179,19 +179,6 @@
 										bind:value={$KYCInterface.objects.kycDataNew.dob}
 									/>
 								</div>
-								<!-- <div class="col-12 col-md-12">
-                                    <Input label="Occupation" size="lg" disabled={$KYCInterface.objects.kycData.occupation} bind:value={$KYCInterface.objects.kycDataNew.occupation} />
-                                </div> -->
-
-								<!-- <div class="col-12 col-md-12">
-                                    <Input label={ssnLbl} size="lg" required disabled={$KYCInterface.objects.kycData.ssn} bind:value={$KYCInterface.objects.kycDataNew.ssn} />
-                                </div>
-                                <div class="col-12 col-md-12">
-                                    <Input label="Gross Income" required size="lg" bind:value={$KYCInterface.objects.kycDataNew.grossIncome} />
-                                </div>
-                                <div class="col-12 col-md-12">
-                                    <Dropdown label="Source of Income" size="lg" placeholder="Choose" items={$KYCInterface.objects.kycLookup.incomeSource} itemsConstructor="text:Value,value:ID" />
-                                </div> -->
 							{/if}
 						</div>
 
@@ -400,7 +387,7 @@
 
 							<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
 							<div class="row mb-1">
-								<div class="col-12 col-md-6">
+								<div class="col-12 col-lg-6">
 									<CustomValidator selected={$KYCInterface.objects.businessDocuments && $KYCInterface.objects.businessDocuments.accepted ? true : false} />
 									<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={handleDrop(5)}>
 										<div class="p-2 d-flex gap-2 ai-c ns ni">
@@ -440,7 +427,7 @@
 
 							<!-- <input type="file" id="bankStatements" on:change={handleFile} multiple /> -->
 							<div class="row mb-3">
-								<div class="col-12 col-md-6">
+								<div class="col-12 col-lg-6">
 									<CustomValidator selected={$KYCInterface.objects.EINDocument && $KYCInterface.objects.EINDocument.accepted ? true : false} />
 									<Dropzone containerClasses="b-r-i bg-lightgrey c-p p-4" accept={['image/*', '.pdf']} on:drop={handleDrop(4)}>
 										<div class="p-2 d-flex gap-2 ai-c ns ni">

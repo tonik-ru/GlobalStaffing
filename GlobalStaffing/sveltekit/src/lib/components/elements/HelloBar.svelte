@@ -34,7 +34,7 @@
 				{/if}
 				{#if $helloBar.config.message}
 					<span class="bb_hb_message t-4 lh-1" class:text-white={$helloBar.config.type !== 'info'} class:text-center={$device.mobile}>
-						{#if $helloBar.config.title && !$device.mobile}
+						{#if $helloBar.config.title && $device.desktop}
 							–
 						{/if}
 						{$helloBar.config.message}
@@ -73,7 +73,7 @@
 		font-size: 16px;
 	}
 
-	@media (max-width: 767px) {
+	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 		.bb_hb {
 			height: 70px;
 		}

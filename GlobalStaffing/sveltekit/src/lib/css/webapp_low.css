@@ -628,7 +628,7 @@ html.no_flexgap .gap-y-5 > * + * {
 /* ==========================================================================
    MOBILE ONLY
    ========================================================================== */
-@media (max-width: 767px) {
+@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 	@-webkit-keyframes bg1color {
 		0% {
 			background: #18489a;

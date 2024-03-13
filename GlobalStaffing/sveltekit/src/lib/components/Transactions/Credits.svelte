@@ -40,7 +40,7 @@
 
 <div class="maxW70 mmaxW100">
 	<div class="row">
-		<div class="col col-12 col-md-4 mb-2">
+		<div class="col col-12 col-lg-4 mb-2">
 			<Dropdown
 				label={_.GetLabel('Type')}
 				search
@@ -60,11 +60,11 @@
 				bind:selectedValue={$TransactionsInterface.ui.cboType}
 			/>
 		</div>
-		<div class="col col-12 col-md-4 mb-2">
+		<div class="col col-12 col-lg-4 mb-2">
 			<Daterange label="Date Range" bind:startDate={$TransactionsInterface.ui.minTxtDebitDate} bind:endDate={$TransactionsInterface.ui.maxTxtDebitDate} preset="last 30 days" />
 		</div>
 
-		<div class="col col-12 col-md-4 mb-2">
+		<div class="col col-12 col-lg-4 mb-2">
 			<Input
 				type="text"
 				preventPattern={Regex.digitsOnly()}
@@ -81,7 +81,7 @@
 	</div>
 	<SectionReveal bind:reveal={advanced} preventHide={$device.desktop} text="Additional Filters">
 		<div class="row">
-			<div class="col col-12 col-md-4 mb-2">
+			<div class="col col-12 col-lg-4 mb-2">
 				<Dropdown
 					label={_.GetLabel('Vendor')}
 					id="cboProfile"
@@ -91,7 +91,7 @@
 					bind:selectedValue={$TransactionsInterface.ui.cboProfile}
 				/>
 			</div>
-			<div class="col col-12 col-md-4 mb-2">
+			<div class="col col-12 col-lg-4 mb-2">
 				<Dropdown
 					label={_.GetLabel('Status')}
 					id="cboStatus"
@@ -113,7 +113,7 @@
 					bind:selectedValue={$TransactionsInterface.ui.cboStatus}
 				/>
 			</div>
-			<div class="col col-12 col-md-4 mb-2">
+			<div class="col col-12 col-lg-4 mb-2">
 				<Dropdown
 					label={_.GetLabel('Invoice')}
 					id="cboInvoice"

@@ -159,7 +159,8 @@ class PaymentMethods extends PaymentMethodsObjects {
 		},
 		direction: 1,
 		gurantee: false,
-		amount: null,
+		fromAmount: null,
+		toAmount: null,
 		prefill: undefined,
 		speed: 3,
 		fees: 0,
@@ -401,7 +402,7 @@ export class Payments {
 			const maxInWallet = res['maxCoinCurrency'];
 			const prefilled = Number((maxInWallet * prefill) / 100);
 
-			_PaymentsInterface.transactionInput.amount = round(prefilled, decimals);
+			_PaymentsInterface.transactionInput.fromAmount = round(prefilled, decimals);
 
 			updateStore.store = PaymentsInterface;
 			updateStore.object = 'transactionInput';
@@ -1092,7 +1093,7 @@ export class Payments {
 		if (matchedPaymentMethodCoin) {
 			matchedPaymentMethod = matchedPaymentMethodCoin.currencies.find((i) => i.network === this.invoiceObject.toNetwork);
 			if (matchedPaymentMethod) {
-				_PaymentsInterface.transactionInput.amount = matchedPaymentMethod.amountFormatted;
+				_PaymentsInterface.transactionInput.fromAmount = matchedPaymentMethod.amountFormatted;
 				_PaymentsInterface.transactionInput.direction = 2;
 				_PaymentsInterface = await this.wizardPayAccountsSetup(_PaymentsInterface);
 			}
@@ -1618,11 +1619,11 @@ export class Payments {
 		if (config.resetPrefill) {
 			_PaymentsInterface.transactionInput.prefill = undefined;
 		}
-		// if (config.confirmedFiatAmountByUser) {
-		// 	_PaymentsInterface.transactionInput.amount = config.confirmedFiatAmountByUser;
-		// }
+
+		_PaymentsInterface.transactionInput.toAmount = _PaymentsInterface.objects.transactionSettings.transferEstimate.toAmount;
+
 		if (config.confirmedCoinAmountByUser) {
-			_PaymentsInterface.transactionInput.amount = config.confirmedCoinAmountByUser;
+			_PaymentsInterface.transactionInput.fromAmount = config.confirmedCoinAmountByUser;
 		}
 
 		if (!authed) {
@@ -1651,7 +1652,7 @@ export class Payments {
 
 			// Prevent Dusting if DEFI
 			if (_PaymentsInterface.transactionInput.prefill === 100 && _PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.isNative) {
-				if (_PaymentsInterface.transactionInput.amount) {
+				if (_PaymentsInterface.transactionInput.fromAmount) {
 					const rate = _PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiat / _PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount;
 					const suggestDeFiAmount =
 						number(_PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount) - _PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesCoin * 2;
@@ -1663,7 +1664,7 @@ export class Payments {
 						// await this.createTransaction(false, { resetPrefill: true, confirmedCoinAmountByUser: suggestDeFiAmount });
 						await this.prefillAmount(0);
 						const _PaymentsInterface = get(PaymentsInterface);
-						_PaymentsInterface.transactionInput.amount = suggestDeFiAmount;
+						_PaymentsInterface.transactionInput.fromAmount = suggestDeFiAmount;
 						await storeUpdate(PaymentsInterface, _PaymentsInterface);
 						await this.estimateAmount(true);
 						await this.createTransaction(false);
@@ -1999,7 +2000,7 @@ export class Payments {
 	changeCoinCurrency = async (clearAmount = true) => {
 		const _PaymentsInterface = get(PaymentsInterface);
 		if (clearAmount) {
-			_PaymentsInterface.transactionInput.amount = null;
+			_PaymentsInterface.transactionInput.fromAmount = null;
 		}
 		_PaymentsInterface.ui.amountFormat = `currency-${_PaymentsInterface.transactionInput.coinCurrency.coinCode}`;
 
@@ -2027,7 +2028,7 @@ export class Payments {
 		multiUpdateStore.set = [
 			{ object: 'ui', key: 'amountFormat', value: _PaymentsInterface.ui.amountFormat },
 			{ object: 'ui', key: 'balanceConvertedToWorkingCoin', value: _PaymentsInterface.ui.balanceConvertedToWorkingCoin },
-			{ object: 'transactionInput', key: 'amount', value: _PaymentsInterface.transactionInput.amount },
+			{ object: 'transactionInput', key: 'amount', value: _PaymentsInterface.transactionInput.fromAmount },
 			{ object: 'transactionInput', key: 'coinCurrency', value: _PaymentsInterface.transactionInput.coinCurrency }
 		];
 		multiUpdateStore.update();
@@ -2707,7 +2708,7 @@ export class Payments {
 		_resetTransactionInput.fromCoin = _PaymentsInterface.transactionInput.fromCoin;
 
 		if (preserveAmount) {
-			_resetTransactionInput.amount = _PaymentsInterface.transactionInput.amount;
+			_resetTransactionInput.fromAmount = _PaymentsInterface.transactionInput.fromAmount;
 			_resetTransactionInput.direction = _PaymentsInterface.transactionInput.direction;
 		}
 

@@ -75,7 +75,7 @@
 			core.updateAccount(dashboard);
 		}}
 	>
-		<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
+		<div slot="subtitle" class="w100 {!$device.desktop ? 'd-none' : ''}">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-md-row">
 				<div class="d-flex ai-c jc-between gap-1 w100">
 					<div class="d-flex ai-c jc-c gap-4 flex-column flex-md-row w100 p-4 p-md-0">
@@ -95,7 +95,7 @@
 					<div class="fg mb-3 row">
 						<Input bind:value={$AccountsManagePageInterface.accountEditInterface.data.name} label="Name" />
 					</div>
-					{#if $device.mobile && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
+					{#if !$device.desktop && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
 						<div class="fg mb-3 row">
 							<ToggleSwitch label="Pin To Dashboard" bind:checked={$AccountsManagePageInterface.accountEditInterface.data.favorite} />
 						</div>
@@ -345,16 +345,5 @@
 				</div>
 			{/if}
 		{/if}
-		<!-- <div
-			slot="footSlot"
-			class="w100 {$device.mobile ||
-			($AccountsManagePageInterface.accountEditInterface.data.type !== eAccountType.IncomeWallet &&
-				$AccountsManagePageInterface.accountEditInterface.data.type !== eAccountType.StorageWallet &&
-				$AccountsManagePageInterface.accountEditInterface.data.type !== eAccountType.InterestWalet)
-				? 'd-none'
-				: ''}"
-		>
-			
-		</div> -->
 	</Modal>
 {/if}

@@ -85,7 +85,7 @@ const checkDevice = (resize = false) => {
 			_DeviceMethods.deviceSize = 'xxl';
 		}
 
-		if (WINDOW.matchMedia('only screen and (max-width: 767px)').matches) {
+		if (WINDOW.matchMedia('only screen and (max-width: 767px)').matches || _DeviceMethods?.UAParse?.device?.type?.toLowerCase() === 'mobile') {
 			if (!_DeviceMethods.mobile) {
 				_DeviceMethods.change = true;
 			} else {

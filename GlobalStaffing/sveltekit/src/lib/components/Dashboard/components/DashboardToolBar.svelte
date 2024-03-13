@@ -6,7 +6,7 @@
 	export let core: Accounts, AccountsInterface: iAccountsMethods2, anyFilter: boolean, balanceFilterRef: Input, handleBalanceFilter: any, enableSortable: VoidFunction;
 </script>
 
-<Device type="desktop,tablet">
+<Device type="desktop">
 	<SearchExpand
 		on:complete={() => core.countVisibleAccounts()}
 		bind:searchString={AccountsInterface.ui.searchString}

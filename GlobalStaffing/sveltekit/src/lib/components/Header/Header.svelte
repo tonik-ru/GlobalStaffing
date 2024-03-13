@@ -15,6 +15,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import Announcements from './Announcements.svelte';
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
+	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { reservedURLParameters } from '$lib/services/utilities/urls';
 
 	export let wide = false;
@@ -154,7 +155,9 @@
 	};
 </script>
 
-<div id="bbHeader" class="container-fluid p0 w100 {$route.isDashboard && $device.mobile ? 'bbH_dash' : ''}" bind:this={ref} class:wide>
+<!-- {$device.mobile ? 'mobile' : $device.desktop ? 'desktop' : 'tablet'}
+{$viewportSize.width} -->
+<div id="bbHeader" class="container-fluid p0 w100 {$route.isDashboard && !$device.desktop ? 'bbH_dash' : ''}" bind:this={ref} class:wide>
 	{#if $permissions.isLoggedIn}
 		<Notifications />
 	{/if}
@@ -162,12 +165,12 @@
 		{#if $device.desktop && $scrollY > 90}
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
-		{#if !$device.mobile}
+		{#if $device.desktop}
 			<header class="w100 bg-blur {$mobilesearch.search ? '' : 'd-flex'} ai-c {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}" bind:this={refHeader}>
 				{#if $mobilesearch.search}
 					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
 				{:else}
-					{#if $device.desktop || $device.tablet}
+					{#if $device.desktop}
 						<div class="flex-1 ai-c jc-s d-flex">
 							<img
 								class="bbLogo c-p"
@@ -264,7 +267,7 @@
 										{/if} -->
 								</div>
 							{/if}
-							{#if $device.mobile}
+							{#if !$device.desktop}
 								<div class="flex-1 ai-c jc-c d-flex" on:keyup on:click={() => goto('/')}>
 									<img class="bbLogo" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt="logo" />
 								</div>
@@ -413,7 +416,7 @@
 	/* ==========================================================================
 	MOBILE ONLY
 	========================================================================== */
-	@media (max-width: 767px) {
+	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 	}
 
 	/* ==========================================================================

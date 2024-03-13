@@ -36,7 +36,7 @@
 			disabled={$PaymentsInterface.ui.isInvoice}
 			placeholder="Amount {$PaymentsInterface.transactionInput.coinCurrency.coinCode}"
 			nativeAutocomplete={false}
-			bind:valueUnmasked={$PaymentsInterface.transactionInput.amount}
+			bind:valueUnmasked={$PaymentsInterface.transactionInput.fromAmount}
 			format={$PaymentsInterface.ui.amountFormat}
 			onInput={() => payments.clearPrefill()}
 		/>

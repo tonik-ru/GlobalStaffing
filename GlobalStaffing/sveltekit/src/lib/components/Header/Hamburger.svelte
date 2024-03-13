@@ -94,7 +94,7 @@
 	tabindex="0"
 	on:keyup={handleKeyUp}
 	on:click|preventDefault|stopPropagation={$device.desktop ? handleClick : undefined}
-	on:touchstart|preventDefault|stopPropagation|trusted|nonpassive={!$device.desktop ? handleClick : undefined}
+	on:touchstart|preventDefault|stopPropagation|trusted|nonpassive={$device.mobile ? handleClick : undefined}
 >
 	<svg class="ham hamRotate ham1" viewBox="0 0 100 100" width={hamSize} class:active>
 		<path
@@ -123,7 +123,7 @@
 		className={!$device.desktop ? '' : ''}
 	>
 		<div class="ns">
-			<Device type="mobile">
+			<Device type="mobile,tablet">
 				<!-- <div class="mb-4 d-flex jc-between ai-c gap-2 p-2 flex-row"> -->
 				<div class="d-flex flex-row ai-c gap-2 fl cl ms-1 mt-2">
 					<div class="d-flex flex-column gap-x-2">

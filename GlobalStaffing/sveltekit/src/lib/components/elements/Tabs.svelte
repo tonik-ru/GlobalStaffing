@@ -52,7 +52,7 @@
 
 	const handleRoute = async (route?: { to: NavigationTarget | null }) => {
 		let currentUrl = $page.url.pathname;
-		if (route && route.to?.url.pathname && route.to.url.pathname === currentUrl && !$device.mobile && mobileKind !== 'pages') {
+		if (route && route.to?.url.pathname && route.to.url.pathname === currentUrl && $device.desktop && mobileKind !== 'pages') {
 			return;
 		}
 
@@ -582,9 +582,9 @@
 	}
 
 	/* ==========================================================================
-   MOBILE ONLY
+   MOBILE AND TABLET
    ========================================================================== */
-	@media (max-width: 767px) {
+	@media (max-width: 991px) {
 		:global(.bbTabs:not(.pages) .bbTab) {
 			flex: 1;
 			text-align: center;

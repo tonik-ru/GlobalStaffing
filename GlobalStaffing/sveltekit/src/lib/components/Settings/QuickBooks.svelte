@@ -55,9 +55,9 @@
 			bind:activeComponent
 		/>
 
-		<div class="px-2 px-md-4 pb-4">
+		<div class="px-2 px-lg-4 pb-4">
 			{#if activeComponent == 'Billing'}
-				<div id="billing" class="bg-white" class:col-8={!$device.mobile}>
+				<div id="billing" class="bg-white" class:col-8={$device.desktop}>
 					<h5 class="my-4">{_.GetLabel('Billing Information')}</h5>
 					<p>Invoice bill to block (Name / Address):</p>
 
