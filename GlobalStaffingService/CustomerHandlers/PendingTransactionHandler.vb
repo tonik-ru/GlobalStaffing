@@ -4385,8 +4385,8 @@ Public Class PendingTransactionHandler
 
             'waiting for results from exchange
 
-            If T.confirmDate.AddMinutes(1) < Now Then
-                Dim errText As String = Nothing
+            'If T.confirmDate.AddMinutes(1) < Now Then
+            Dim errText As String = Nothing
                 Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
                 Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
                 If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
@@ -4754,7 +4754,7 @@ Public Class PendingTransactionHandler
                         GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
                     End If
                 End If
-            End If
+            'End If
         Finally
             SubTask.Exit()
         End Try
