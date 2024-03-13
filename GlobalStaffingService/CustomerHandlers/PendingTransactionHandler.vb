@@ -2627,7 +2627,7 @@ Public Class PendingTransactionHandler
             Dim skipFakeRefund As Boolean = False
 
             If newConfirmStatus = eTransactionStatus.Processing Then
-                Await SaveErrorInTransaction(T, $"Waiting: intermediate confirmations ({transactionStatusResult.ConfirmationCount})").ConfigureAwait(False)
+                Await SaveErrorInTransaction(T, $"Waiting: intermediate confirmations ({transactionStatusResult.ConfirmationCount} of {transactionStatusResult.neededConfirmations})").ConfigureAwait(False)
                 newConfirmStatus = eTransactionStatus.ProcessingInt
             ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then
                 'fake refund will be done later
