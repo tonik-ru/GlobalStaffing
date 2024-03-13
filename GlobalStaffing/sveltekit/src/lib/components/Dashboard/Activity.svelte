@@ -110,47 +110,45 @@
 			</div>
 		{/if}
 
-		{#key $AccountsInterface.objects.transactions.timestamp}
-			{#if $AccountsInterface.objects.transactions.processed}
-				{#if $AccountsInterface.objects.transactions.transactionsExist}
-					<!-- PENDING TRANSACTIONS -->
-					{#if $AccountsInterface.objects.transactions.pending.length > 0}
-						<span class="t-6 mb-2 dt w100">Pending Transactions</span>
-						<div class="d-flex flex-column gap-2 mb-4_5">
-							{#each $AccountsInterface.objects.transactions.pending as p}
-								<PendingTransaction data={p} {core} />
-							{/each}
-							{#if $AccountsInterface.objects.transactions.recent.length == 0}
+		{#if $AccountsInterface.objects.transactions.processed}
+			{#if $AccountsInterface.objects.transactions.transactionsExist}
+				<!-- PENDING TRANSACTIONS -->
+				{#if $AccountsInterface.objects.transactions.pending.length > 0}
+					<span class="t-6 mb-2 dt w100">Pending Transactions</span>
+					<div class="d-flex flex-column gap-2 mb-4_5">
+						{#each $AccountsInterface.objects.transactions.pending as p}
+							<PendingTransaction data={p} {core} />
+						{/each}
+						{#if $AccountsInterface.objects.transactions.recent.length == 0}
+							<Button text="See All Transactions" size="md" kind="default round" onClick={openTransactions} />
+						{/if}
+					</div>
+				{/if}
+
+				<!-- RECENT TRANSACTIONS -->
+				{#if $AccountsInterface.objects.transactions.recent.length > 0}
+					<span class="t-6 mb-2 dt w100">Recent Activity</span>
+					<div class="d-flex flex-column gap-2 mb-4_5">
+						{#each $AccountsInterface.objects.transactions.recent as p, i}
+							<RecentTransaction className={i > 4 && !showMoreTransactions ? 'd-none' : 'd-flex'} data={p} {core} />
+						{/each}
+						{#if $AccountsInterface.objects.transactions.recent.length}
+							{#if !showMoreTransactions && $AccountsInterface.objects.transactions.recent.length > 4}
+								<Button text="Show More" size="md" kind="default round" onClick={() => (showMoreTransactions = true)} />
+							{:else}
 								<Button text="See All Transactions" size="md" kind="default round" onClick={openTransactions} />
 							{/if}
-						</div>
-					{/if}
-
-					<!-- RECENT TRANSACTIONS -->
-					{#if $AccountsInterface.objects.transactions.recent.length > 0}
-						<span class="t-6 mb-2 dt w100">Recent Activity</span>
-						<div class="d-flex flex-column gap-2 mb-4_5">
-							{#each $AccountsInterface.objects.transactions.recent as p, i}
-								<RecentTransaction className={i > 4 && !showMoreTransactions ? 'd-none' : 'd-flex'} data={p} {core} />
-							{/each}
-							{#if $AccountsInterface.objects.transactions.recent.length}
-								{#if !showMoreTransactions && $AccountsInterface.objects.transactions.recent.length > 4}
-									<Button text="Show More" size="md" kind="default round" onClick={() => (showMoreTransactions = true)} />
-								{:else}
-									<Button text="See All Transactions" size="md" kind="default round" onClick={openTransactions} />
-								{/if}
-							{/if}
-						</div>
-					{/if}
-				{:else}
-					<span class="t-6 mb-2 dt w100">Recent Activity</span>
-					<span class="bg-white shadow_s br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
-					<Button text="See All Transactions" size="md" kind="default round" className="w100 mb-4_5" onClick={openTransactions} />
+						{/if}
+					</div>
 				{/if}
 			{:else}
-				<ActivityLoader height="160" contentR={25} />
+				<span class="t-6 mb-2 dt w100">Recent Activity</span>
+				<span class="bg-white shadow_s br-100 db w100 p5 text-center fs-90 my-2">No Recent Transactions</span>
+				<Button text="See All Transactions" size="md" kind="default round" className="w100 mb-4_5" onClick={openTransactions} />
 			{/if}
-		{/key}
+		{:else}
+			<ActivityLoader height="160" contentR={25} />
+		{/if}
 
 		{#if miningComponent}
 			<svelte:component this={miningComponent} />

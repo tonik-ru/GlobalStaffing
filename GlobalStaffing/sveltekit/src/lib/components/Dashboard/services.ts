@@ -988,6 +988,7 @@ type tTransactionsPayload = {
 };
 export class Transactions {
 	getTransactions = async (config?: tTransactionsPayload) => {
+		const _AccountsInterface = get(AccountsInterface);
 		let toDate, fromDate;
 		if (!config) config = { walletAddress: '', days: 30, clearCache: false };
 		if (!config.days) config.days = 30;
@@ -996,6 +997,11 @@ export class Transactions {
 			toDate = new Date();
 			fromDate = new Date();
 			fromDate = new Date(fromDate.setDate(toDate.getDate() - config.days));
+		}
+
+		if (_AccountsInterface.objects.transactions.pending.length || _AccountsInterface.objects.transactions.recent.length) {
+			// prevents showing loader skeleton if there are already transactions to avoid flicker
+			tObject.processed = true;
 		}
 
 		const sendObj: Transactions.GetTransactionsInput = config.walletAddress

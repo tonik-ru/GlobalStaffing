@@ -28,81 +28,76 @@
 		on:keyup={() => transactionDetailsInit(data.id)}
 		class:active={expand}
 	>
-		<!--on:mouseenter={() => {
-			hovered = true;
-		}}
-		on:mouseleave={() => {
-			hovered = false;
-		}}-->
-		<div class="d-flex flex-row w100 ai-c justify-content-lg-between gap-1 p-r">
-			<div class="d-flex flex-column w100">
-				<div class="lh-1 mb-1">
-					<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
-					<span class="text-muted fs80 lh-1">
-						<!-- | {data.outgoing ? (data.type == 9 ? 'Transfer from: ' : data.Account ? 'From: ' : 'Outgoing') + ' ' : data.Account ? 'To: ' : 'Incoming'}
+		{#key $AccountsInterface.objects.transactions.timestamp}
+			<div class="d-flex flex-row w100 ai-c justify-content-lg-between gap-1 p-r">
+				<div class="d-flex flex-column w100">
+					<div class="lh-1 mb-1">
+						<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
+						<span class="text-muted fs80 lh-1">
+							<!-- | {data.outgoing ? (data.type == 9 ? 'Transfer from: ' : data.Account ? 'From: ' : 'Outgoing') + ' ' : data.Account ? 'To: ' : 'Incoming'}
 						<span class="t-4 text-color">
 							{#if data.Account}
 								{data.Account.name}
 							{/if}
 						</span> -->
-						<span class="text-muted fs80 lh-1"> | {data.outgoing ? data.fromAccountName : data.toAccountName}</span>
-					</span>
-					{#if data.confirmStatus == 3}
-						<span class="text-muted fs80 lh-1">| Cancelled</span>
-					{/if}
-				</div>
-				<span class="fs90 t-4 lh-1">
-					{data.type == 9 ? data.name + ': ' + data.description : data.name}
-					<!-- {#if data.description}
+							<span class="text-muted fs80 lh-1"> | {data.outgoing ? data.fromAccountName : data.toAccountName}</span>
+						</span>
+						{#if data.confirmStatus == 3}
+							<span class="text-muted fs80 lh-1">| Cancelled</span>
+						{/if}
+					</div>
+					<span class="fs90 t-4 lh-1">
+						{data.type == 9 ? data.name + ': ' + data.description : data.name}
+						<!-- {#if data.description}
 						{data.description}
 					{/if} -->
-				</span>
-			</div>
-			<span
-				class="fs90 t-6 ms-auto flex-1 text-end"
-				data-tip={data.confirmStatus == 3 || (data.lastError && data.confirmStatus != 2)
-					? data.confirmStatus == 3 && !data.lastError
-						? 'Cancelled'
-						: data.lastError
-						? data.lastError
-						: 'Error Occurred'
-					: undefined}
-				class:c-p={data.confirmStatus == 3 || data.lastError}
-			>
-				<span class="d-flex gap-1 ai-c nowrap">
-					<div class="d-flex flex-column ai-e">
-						<span class="nowrap lh-1">
-							{data.outgoing ? '-' + FormatString.Currency(data.fromAmountFiat) : FormatString.Currency(data.toAmountFiat)}
-						</span>
-						<span class="lh-1 mt-1 fs80 t-4 nowrap">
-							{#if data.outgoing}
-								{#if data.fromAmount === -100}
-									DUST ({data.fromCoinCode})
+					</span>
+				</div>
+				<span
+					class="fs90 t-6 ms-auto flex-1 text-end"
+					data-tip={data.confirmStatus == 3 || (data.lastError && data.confirmStatus != 2)
+						? data.confirmStatus == 3 && !data.lastError
+							? 'Cancelled'
+							: data.lastError
+							? data.lastError
+							: 'Error Occurred'
+						: undefined}
+					class:c-p={data.confirmStatus == 3 || data.lastError}
+				>
+					<span class="d-flex gap-1 ai-c nowrap">
+						<div class="d-flex flex-column ai-e">
+							<span class="nowrap lh-1">
+								{data.outgoing ? '-' + FormatString.Currency(data.fromAmountFiat) : FormatString.Currency(data.toAmountFiat)}
+							</span>
+							<span class="lh-1 mt-1 fs80 t-4 nowrap">
+								{#if data.outgoing}
+									{#if data.fromAmount === -100}
+										DUST ({data.fromCoinCode})
+									{:else}
+										-{data.fromAmount + ' ' + data.fromCoinCode}
+									{/if}
 								{:else}
-									-{data.fromAmount + ' ' + data.fromCoinCode}
+									{data.toAmount + ' ' + data.toCoinCode}
 								{/if}
+							</span>
+						</div>
+						{#if data.lastError && data.confirmStatus != 2}
+							<!-- if transaction cancelled-->
+
+							{#if data.lastErrorSeverity === eTransactionErrorSeverity.Info}
+								<SvgIcon icon="info" className="bba-primary" size={14} />
+							{:else if data.lastErrorSeverity === eTransactionErrorSeverity.Warning}
+								<SvgIcon icon="warning-black" className="text-muted text-warning" size={14} />
 							{:else}
-								{data.toAmount + ' ' + data.toCoinCode}
+								<SvgIcon icon="warning-red" size="xxxs" />
 							{/if}
-						</span>
-					</div>
-					{#if data.lastError && data.confirmStatus != 2}
-						<!-- if transaction cancelled-->
-
-						{#if data.lastErrorSeverity === eTransactionErrorSeverity.Info}
-							<SvgIcon icon="info" className="bba-primary" size={14} />
-						{:else if data.lastErrorSeverity === eTransactionErrorSeverity.Warning}
-							<SvgIcon icon="warning-black" className="text-muted text-warning" size={14} />
-						{:else}
-							<SvgIcon icon="warning-red" size="xxxs" />
+						{:else if data.confirmStatus == 3}
+							<SvgIcon icon="warning-black" className="text-warning" size="xxxs" />
 						{/if}
-					{:else if data.confirmStatus == 3}
-						<SvgIcon icon="warning-black" className="text-warning" size="xxxs" />
-					{/if}
+					</span>
 				</span>
-			</span>
 
-			<!-- {#if expand}
+				<!-- {#if expand}
 				<Context
 					size="xs"
 					className="ms-1 hasTitle"
@@ -118,11 +113,11 @@
 					</span>
 				</Context>
 			{/if} -->
-		</div>
-		<span class="p-a l-t50 l-r pe-2 activity_side_arrow">
-			<SvgIcon icon="arrow-right" className="" size={16} />
-		</span>
-		<!-- {#if !expand}
+			</div>
+			<span class="p-a l-t50 l-r pe-2 activity_side_arrow">
+				<SvgIcon icon="arrow-right" className="" size={16} />
+			</span>
+			<!-- {#if !expand}
 			<div class="transactionExtras d-flex jc-between ai-c">
 				<div class="d-flex ai-c">
 					<span class="fs80 text-muted lh-1">
@@ -144,6 +139,7 @@
 				</div>
 			</div>
 		{/if} -->
+		{/key}
 	</div>
 {/if}
 
