@@ -83,6 +83,9 @@
 					<span class="d-flex flex-column lh-1">
 						<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.toAccount?.displayName}</span>
 						<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.network}</span>
+						{#if $PaymentsInterface.objects.transactionSettings.toAccount?.autoReplenish}
+							<DeFiBadge style="align-self:start" className="mt-1" />
+						{/if}
 					</span>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>
@@ -254,7 +257,7 @@
 								required
 								bind:selectedValue={$PaymentsInterface.transactionInput.allowedRetries}
 								on:select={async () => {
-									await payments.estimateAmount(true);
+									// await payments.estimateAmount(true);
 									convertSlippageToAmount;
 								}}
 							/>
@@ -302,7 +305,7 @@
 						</td>
 					</tr>
 				{/if}
-				{#if !$PaymentsInterface.objects.transactionSettings.fromAccount?.isBB || ($PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB)}
+				{#if !$PaymentsInterface.objects.transactionSettings.fromAccount?.autoReplenish && (!$PaymentsInterface.objects.transactionSettings.fromAccount?.isBB || ($PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB))}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Transfer Speed:</td>
 						<td class="ps-3">
@@ -348,7 +351,7 @@
 			{/if}
 		</table>
 
-		{#if $PaymentsInterface.transactionInput.speed === 10 && $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.objects.transactionSettings.fromAccount?.isBB}
+		{#if !$PaymentsInterface.objects.transactionSettings.fromAccount?.autoReplenish && $PaymentsInterface.transactionInput.speed === 10 && $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.objects.transactionSettings.fromAccount?.isBB}
 			<div class="mt-3">
 				<Note title="DeFi Address Exposure" text="Note that using the immediate speed setting reveals your actual wallet address on the DeFi network" kind="info" />
 			</div>

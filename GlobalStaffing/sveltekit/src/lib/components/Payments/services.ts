@@ -393,7 +393,7 @@ export class Payments {
 		} else {
 			_PaymentsInterface.transactionInput.prefill = 0;
 		}
-		// _PaymentsInterface.transactionInput.amount = "";
+		_PaymentsInterface.transactionInput.fromAmount = null;
 		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: _PaymentsInterface.transactionInput });
 		if (response.ok) {
 			const res: tEstimateTransactionResult = await response.json();
@@ -1654,21 +1654,26 @@ export class Payments {
 			if (_PaymentsInterface.transactionInput.prefill === 100 && _PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.isNative) {
 				if (_PaymentsInterface.transactionInput.fromAmount) {
 					const rate = _PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiat / _PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount;
-					const suggestDeFiAmount =
-						number(_PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount) - _PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesCoin * 2;
+					let suggestDeFiAmount = number(_PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount) - _PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesCoin * 2;
+					if (suggestDeFiAmount < 0) suggestDeFiAmount = 0;
 					const suggestDeFiAmountFiat = suggestDeFiAmount * rate;
 
-					_PaymentsInterface.modals.defiDustingDirective.modalOpen = true;
-					_PaymentsInterface.modals.defiDustingDirective.modalData = { newFromAmountCoin: suggestDeFiAmount, newFromAmountFiat: suggestDeFiAmountFiat };
-					_PaymentsInterface.modals.defiDustingDirective.modalOnSubmit = async () => {
-						// await this.createTransaction(false, { resetPrefill: true, confirmedCoinAmountByUser: suggestDeFiAmount });
-						await this.prefillAmount(0);
-						const _PaymentsInterface = get(PaymentsInterface);
-						_PaymentsInterface.transactionInput.fromAmount = suggestDeFiAmount;
-						await storeUpdate(PaymentsInterface, _PaymentsInterface);
-						await this.estimateAmount(true);
-						await this.createTransaction(false);
-					};
+					if (suggestDeFiAmountFiat > 0) {
+						_PaymentsInterface.modals.defiDustingDirective.modalOpen = true;
+						_PaymentsInterface.modals.defiDustingDirective.modalData = { newFromAmountCoin: suggestDeFiAmount, newFromAmountFiat: suggestDeFiAmountFiat };
+						_PaymentsInterface.modals.defiDustingDirective.modalOnSubmit = async () => {
+							// await this.createTransaction(false, { resetPrefill: true, confirmedCoinAmountByUser: suggestDeFiAmount });
+							await this.prefillAmount(0);
+							const _PaymentsInterface = get(PaymentsInterface);
+							_PaymentsInterface.transactionInput.fromAmount = suggestDeFiAmount;
+							await storeUpdate(PaymentsInterface, _PaymentsInterface);
+							await this.estimateAmount(true);
+							await this.createTransaction(false);
+						};
+					} else {
+						recurringModals.error({ title: 'Dusting Not Possible', text: 'The account balance is insufficient to cover the estimated fees.' });
+					}
+
 					await storeUpdate(PaymentsInterface, _PaymentsInterface);
 					return false;
 				} else {

@@ -21,6 +21,8 @@
 		fiatAmountHide: boolean | undefined = undefined, // hide fiat amount and stablecoins
 		fiatHide: boolean | undefined = undefined; // hide element instance completely if fiat
 
+	$: _icon = icon;
+
 	let isFiat = false;
 	if ((fiatAmountHide && coinAmount != undefined) || fiatHide) {
 		let c = coinCode.toLowerCase();
@@ -37,8 +39,8 @@
 		}
 		//made compatible even if icon name passed with/wihtout .svg extension
 		if (typeof coinCode == 'string') {
-			icon = coinCode == '' ? icon.replace(/\.svg+$/g, '') : 'crypto/' + coinCode.replace(/\.svg+$/g, '').toLowerCase();
-			icon = icon.startsWith('/') ? icon.substring(1) : icon;
+			_icon = coinCode == '' ? _icon.replace(/\.svg+$/g, '') : 'crypto/' + coinCode.replace(/\.svg+$/g, '').toLowerCase();
+			_icon = _icon.startsWith('/') ? _icon.substring(1) : _icon;
 		}
 	}
 
@@ -46,40 +48,11 @@
 	let _source = coinCode == '' ? `${assets}/content/icons/` : `${assets}/content/icons/crypto/`;
 </script>
 
-{#if (icon || coinCode) && (!fiatHide || (fiatHide && !isFiat))}
+{#if (_icon || coinCode) && (!fiatHide || (fiatHide && !isFiat))}
 	{#if showCoinCode || text != '' || coinAmount != undefined}
 		<span class="d-flex ai-c nowrap {wrapperClass}" style={wrapperStyle || undefined}>
-			{#key icon}
-				{#if !icon.includes('nopack')}
-					<svg
-						data-cache={'86400'}
-						data-unique-ids="disabled"
-						data-css-scoping="enabled"
-						fill={fill ? fill : 'currentColor'}
-						class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
-						style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
-						{...$$restProps}
-					>
-						<use xlink:href={isProduction ? `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${icon}` : `${assets}/sprites.svg#${icon}`} />
-					</svg>
-				{:else}
-					<svg
-						data-cache={'3600'}
-						data-src={`${_source}${icon}.svg`}
-						data-unique-ids="disabled"
-						data-css-scoping="enabled"
-						fill={fill ? fill : 'currentColor'}
-						class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
-						style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
-						{...$$restProps}
-					/>
-				{/if}
-			{/key}
-			<span class="ms-1 nowrap lh-normal fs90 mfs80">{coinAmount != undefined ? coinAmount + ' ' : ''}{showCoinCode ? coinCode.toUpperCase() : ''}{text}</span>
-		</span>
-	{:else}
-		{#key icon}
-			{#if !icon.includes('nopack')}
+			<!-- {#key icon} -->
+			{#if !_icon.includes('nopack')}
 				<svg
 					data-cache={'86400'}
 					data-unique-ids="disabled"
@@ -89,12 +62,12 @@
 					style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
 					{...$$restProps}
 				>
-					<use xlink:href={isProduction ? `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${icon}` : `${assets}/sprites.svg#${icon}`} />
+					<use xlink:href={isProduction ? `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}` : `${assets}/sprites.svg#${_icon}`} />
 				</svg>
 			{:else}
 				<svg
 					data-cache={'3600'}
-					data-src={`${_source}${icon}.svg`}
+					data-src={`${_source}${_icon}.svg`}
 					data-unique-ids="disabled"
 					data-css-scoping="enabled"
 					fill={fill ? fill : 'currentColor'}
@@ -103,7 +76,36 @@
 					{...$$restProps}
 				/>
 			{/if}
-		{/key}
+			<!-- {/key} -->
+			<span class="ms-1 nowrap lh-normal fs90 mfs80">{coinAmount != undefined ? coinAmount + ' ' : ''}{showCoinCode ? coinCode.toUpperCase() : ''}{text}</span>
+		</span>
+	{:else}
+		<!-- {#key icon} -->
+		{#if !_icon.includes('nopack')}
+			<svg
+				data-cache={'86400'}
+				data-unique-ids="disabled"
+				data-css-scoping="enabled"
+				fill={fill ? fill : 'currentColor'}
+				class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
+				style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
+				{...$$restProps}
+			>
+				<use xlink:href={isProduction ? `${assets}/sprites-${process.env.__ICONSVERSION__}.svg#${_icon}` : `${assets}/sprites.svg#${_icon}`} />
+			</svg>
+		{:else}
+			<svg
+				data-cache={'3600'}
+				data-src={`${_source}${_icon}.svg`}
+				data-unique-ids="disabled"
+				data-css-scoping="enabled"
+				fill={fill ? fill : 'currentColor'}
+				class="flex-shrink-0 {iconAlign} {typeof size == 'string' ? size : ''} {className}"
+				style={typeof size == 'number' ? `width:${size}px;max-height:${sizeH ? sizeH : size}px;` : undefined}
+				{...$$restProps}
+			/>
+		{/if}
+		<!-- {/key} -->
 	{/if}
 {/if}
 
