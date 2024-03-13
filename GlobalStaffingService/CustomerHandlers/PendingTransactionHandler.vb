@@ -141,6 +141,7 @@ Public Class PendingTransactionHandler
 
                     If DeferTask?.IsCompleted = False Then Continue While
                     DeferTask = Nothing
+                    T.errorDelaySeconds = 0
 
                     Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
                     Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
