@@ -10,7 +10,7 @@
 	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
-	import { FetchInterval } from '$lib/components/Dashboard/services';
+	// import { FetchInterval } from '$lib/components/Dashboard/services';
 
 	const dispatch = createEventDispatcher();
 
@@ -25,16 +25,7 @@
 	let isMounted = false;
 
 	onMount(async () => {
-		if ($TransactionDetailsInterface.transaction.lastError) {
-			if ($TransactionDetailsInterface.transaction.lastErrorSeverity === eTransactionErrorSeverity.Error) {
-				transactionNoteTitle = 'Transaction Error';
-				transactionNoteType = 'danger';
-			} else if ($TransactionDetailsInterface.transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning) {
-				transactionNoteTitle = 'Transaction Warning';
-				transactionNoteType = 'warning';
-			}
-		}
-
+		handleWarnings();
 		isMounted = true;
 
 		startTransactionsCheckInterval($TransactionDetailsInterface.transaction.id);
@@ -45,13 +36,24 @@
 		// dispatch('close');
 	});
 
-	$: if ($FetchInterval) {
-		startTransactionsCheckInterval($TransactionDetailsInterface.transaction.id);
-	}
+	const handleWarnings = () => {
+		if ($TransactionDetailsInterface.transaction.lastError) {
+			if ($TransactionDetailsInterface.transaction.lastErrorSeverity === eTransactionErrorSeverity.Error) {
+				transactionNoteTitle = 'Transaction Error';
+				transactionNoteType = 'danger';
+			} else if ($TransactionDetailsInterface.transaction.lastErrorSeverity === eTransactionErrorSeverity.Warning) {
+				transactionNoteTitle = 'Transaction Warning';
+				transactionNoteType = 'warning';
+			}
+		}
+	};
+
+	// $: if ($FetchInterval) {
+	// 	startTransactionsCheckInterval($TransactionDetailsInterface.transaction.id);
+	// }
 
 	$: if (!$TransactionDetailsInterface.open) {
 		clearInterval(refreshInterval);
-		dispatch('close');
 	} else {
 		dispatch('open');
 	}
@@ -59,6 +61,7 @@
 	const handleGetTransactionDetailsRefresh = async (id: number) => {
 		console.log('request transaction details');
 		await activityDetailsRefresh(id);
+		handleWarnings();
 	};
 
 	let refreshInterval: number;
@@ -66,7 +69,7 @@
 		clearInterval(refreshInterval);
 		refreshInterval = window.setInterval(async function () {
 			await handleGetTransactionDetailsRefresh(id);
-		}, 1000 * $FetchInterval);
+		}, 1000 * 30);
 	};
 
 	if (document.visibilityState) {
@@ -135,6 +138,7 @@
 		contentClass="mt-0 dmt-0 mmt-0 tmt-0"
 		keepOpen={false}
 		on:submit={() => cancelTransaction()}
+		on:close={() => dispatch('close')}
 	>
 		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100 mt-3 mt-lg-0 pb-2 pb-lg-0" style="margin-bottom:2px">
 			{#key $TransactionDetailsInterface.timestamp}

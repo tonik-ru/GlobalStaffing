@@ -15,9 +15,6 @@
 	let loaderTimer: NodeJS.Timeout;
 
 	export const bbaLoaderComponent = async (config: tLoaderConfig) => {
-		// const _bbaLoader = get(bbaLoader);
-		// if (config.open && _bbaLoader.config.open) return;
-
 		config = await handleOpen(config);
 		storeUpdate(bbaLoader, { config });
 	};

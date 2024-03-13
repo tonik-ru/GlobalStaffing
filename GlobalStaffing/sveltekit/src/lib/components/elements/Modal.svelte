@@ -732,6 +732,10 @@
 		z-index: 10;
 	}
 
+	:global(.bbModal.kind-error) {
+		z-index: 99 !important;
+	}
+
 	.bbModal.full + .bbModal[data-count='2'] .OBBG,
 	.bbModal.full + .bbModal[data-count='3'] + .bbModal[data-count='3'] .OBBG,
 	.bbModal.full + .bbModal[data-count='4'] + .bbModal[data-count='4'] .OBBG {

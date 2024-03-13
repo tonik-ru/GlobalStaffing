@@ -53,7 +53,8 @@ const AccountsMethods: iAccountsMethods2 = {
 			recent: [],
 			pending: [],
 			transactionsExist: false,
-			timestamp: 0
+			timestamp: 0,
+			nextUpdate: 30
 		},
 		// machinesPendingBalance: {},
 		machinesPendingBalances: {},
@@ -102,7 +103,7 @@ export const NFTContracts: Writable<Record<number, iAccountNFTAttachment[]>> = w
 export const BalanceCollection = writable([]);
 
 export const ForwardToGroupName = writable('');
-export const FetchInterval = writable(30);
+// export const FetchInterval = writable(30);
 
 interface getAccountsOptions {
 	forceRerender: boolean;
@@ -992,14 +993,14 @@ export class Transactions {
 		let toDate, fromDate;
 		if (!config) config = { walletAddress: '', days: 30, clearCache: false };
 		if (!config.days) config.days = 30;
-		const tObject: iDashboardTransactions = { recent: [], pending: [], transactionsExist: false, processed: false, timestamp: new Date().valueOf() };
+		const tObject: iDashboardTransactions = { recent: [], pending: [], transactionsExist: false, processed: false, timestamp: new Date().valueOf(), nextUpdate: 30 };
 		if (config.walletAddress) {
 			toDate = new Date();
 			fromDate = new Date();
 			fromDate = new Date(fromDate.setDate(toDate.getDate() - config.days));
 		}
 
-		if (_AccountsInterface.objects.transactions.pending.length || _AccountsInterface.objects.transactions.recent.length) {
+		if (_AccountsInterface.objects.transactions?.pending.length || _AccountsInterface.objects.transactions?.recent.length) {
 			// prevents showing loader skeleton if there are already transactions to avoid flicker
 			tObject.processed = true;
 		}
@@ -1013,6 +1014,7 @@ export class Transactions {
 			tObject.recent = [];
 			tObject.pending = [];
 			tObject.transactionsExist = false;
+			tObject.nextUpdate = transactions.nextUpdate;
 			for (const transaction of transactions.transactions) {
 				if (transaction.confirmStatus === 2 || transaction.confirmStatus === 3) {
 					tObject.recent.push(transaction);
@@ -1023,7 +1025,7 @@ export class Transactions {
 			tObject.transactionsExist = transactions.transactions.length > 0 ? true : false;
 			tObject.processed = true;
 
-			await storeUpdate(FetchInterval, transactions.nextUpdate, { replace: true });
+			// await storeUpdate(FetchInterval, transactions.nextUpdate, { replace: true });
 
 			return tObject;
 		} else {
@@ -1034,6 +1036,7 @@ export class Transactions {
 	dashboardRecentTransactions = async (config?: tTransactionsPayload) => {
 		const transactions = await this.getTransactions(config);
 		// updateAccounts.objects('transactions', transactions);
+
 		storeUpdate(AccountsInterface, { 'objects.transactions': transactions }, { replace: false });
 		return transactions;
 	};

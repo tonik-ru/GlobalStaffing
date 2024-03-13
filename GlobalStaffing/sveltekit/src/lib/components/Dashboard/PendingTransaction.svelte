@@ -34,7 +34,7 @@
 		on:click={() => transactionDetailsInit(data.id)}
 		on:keyup={() => transactionDetailsInit(data.id)}
 	>
-		{#key $AccountsInterface.objects.transactions.timestamp}
+		{#key $AccountsInterface.objects.transactions?.timestamp}
 			<div class="d-flex flex-row w100 ai-c justify-content-lg-between">
 				<div class="d-flex flex-column w100">
 					<div class="lh-1 mb-1">

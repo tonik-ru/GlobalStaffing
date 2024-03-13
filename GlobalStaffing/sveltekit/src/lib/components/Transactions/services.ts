@@ -21,7 +21,7 @@ const modal = new ModalCreate();
 
 export const getTransactionDetails = async (id: number, config: Fetch.Cache): Promise<Transactions.iGetTransactionsResult> => {
 	const _config = { cache: true, cacheMaxAgeSeconds: 20, forceNewCache: false, ...config };
-	const request = await fetch.POSTJSONSILENT('GetTransactions', { id: id } as Transactions.GetTransactionsInput, _config);
+	const request = await fetch.POSTJSON('GetTransactions', { id: id } as Transactions.GetTransactionsInput, _config);
 	let r: Transactions.iGetTransactionsResult = {} as Transactions.iGetTransactionsResult;
 	if (request.ok) {
 		r = await request.json();
@@ -645,8 +645,9 @@ class TransactionDetails {
 	timestamp: Date = new Date();
 }
 export const transactionDetailsInit = async (id: number) => {
+	// storeUpdate(TransactionDetailsInterface, { open: true, transaction: { id: id } as Transactions.iTransactionView1 });
 	const getTransaction = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 8 });
-	const transaction = getTransaction.transactions[0] ?? {};
+	const transaction = getTransaction.transactions[0] ?? ({} as Transactions.iTransactionView1);
 	storeUpdate(TransactionDetailsInterface, { open: true, transaction: transaction });
 };
 export const TransactionDetailsInterface = writable(new TransactionDetails());

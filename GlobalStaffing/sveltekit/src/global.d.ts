@@ -1647,6 +1647,7 @@ declare global {
 		transactionsExist: boolean;
 		processed: boolean;
 		timestamp: number;
+		nextUpdate: number;
 	}
 
 	interface iAccountsMethods2Objects {

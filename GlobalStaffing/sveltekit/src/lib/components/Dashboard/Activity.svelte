@@ -4,7 +4,7 @@
 	import { Button } from '$lib/services/elements';
 	import Data from '$lib/services/utilities/data';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import { Transactions, AccountsInterface, FetchInterval } from './services';
+	import { Transactions, AccountsInterface } from './services';
 	import GasStation from './GasStation.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
@@ -18,13 +18,14 @@
 	let miningComponent: ComponentType;
 	let isMounted = false;
 
-	let refreshInterval: number;
+	// let refreshInterval: number;
+	let refreshTimer: NodeJS.Timeout;
 	let previousTransactions: iDashboardTransactions | undefined = undefined;
 
-	$: if (isMounted && $FetchInterval) {
-		console.log('FetchInterval', $FetchInterval);
-		startTransactionsCheckInterval();
-	}
+	// $: if (isMounted && $FetchInterval) {
+	// 	console.log('FetchInterval', $FetchInterval);
+	// 	startTransactionsCheckInterval();
+	// }
 
 	onMount(async () => {
 		if (!$accountsIncludingSub.length) {
@@ -36,14 +37,21 @@
 			}
 		}
 
-		// await core.dashboardRecentTransactions({ clearCache: true });
+		const t = await core.dashboardRecentTransactions({ clearCache: true });
 		// startTransactionsCheckInterval();
+		const timer = t?.nextUpdate ?? 0;
+		if (timer) {
+			refreshTimer = setTimeout(async () => {
+				await updateDashboardTransactions();
+			}, 1000 * timer);
+		}
 
 		isMounted = true;
 	});
 
 	const updateDashboardTransactions = async () => {
 		let transactions = await core.dashboardRecentTransactions({ clearCache: true });
+
 		if (previousTransactions != undefined && transactions) {
 			/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
 			if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.id !== previousTransactions.recent[0]?.id) {
@@ -51,18 +59,25 @@
 			}
 		}
 		previousTransactions = transactions;
+
+		const timer = transactions?.nextUpdate ?? 0;
+		if (timer) {
+			refreshTimer = setTimeout(async () => {
+				await updateDashboardTransactions();
+			}, 1000 * timer);
+		}
 	};
 
-	const startTransactionsCheckInterval = () => {
-		clearInterval(refreshInterval);
-		refreshInterval = window.setInterval(async function () {
-			await updateDashboardTransactions();
-		}, 1000 * $FetchInterval);
-	};
+	// const startTransactionsCheckInterval = () => {
+	// 	clearInterval(refreshInterval);
+	// 	refreshInterval = window.setInterval(async function () {
+	// 		await updateDashboardTransactions();
+	// 	}, 1000 * $FetchInterval);
+	// };
 
 	const handleActivityDetailsCloseEvents = () => {
 		updateDashboardTransactions();
-		startTransactionsCheckInterval();
+		// startTransactionsCheckInterval();
 	};
 
 	if (document.visibilityState) {
@@ -71,13 +86,15 @@
 	function handleVisibilityChange() {
 		if (document.visibilityState == 'visible') {
 			updateDashboardTransactions();
-			startTransactionsCheckInterval();
+			// startTransactionsCheckInterval();
 		} else {
-			clearInterval(refreshInterval);
+			// clearInterval(refreshInterval);
+			clearTimeout(refreshTimer);
 		}
 	}
 	onDestroy(() => {
-		clearInterval(refreshInterval);
+		// clearInterval(refreshInterval);
+		clearTimeout(refreshTimer);
 	});
 
 	let showMoreTransactions = false;
@@ -110,7 +127,7 @@
 			</div>
 		{/if}
 
-		{#if $AccountsInterface.objects.transactions.processed}
+		{#if $AccountsInterface.objects.transactions?.processed}
 			{#if $AccountsInterface.objects.transactions.transactionsExist}
 				<!-- PENDING TRANSACTIONS -->
 				{#if $AccountsInterface.objects.transactions.pending.length > 0}
@@ -126,7 +143,7 @@
 				{/if}
 
 				<!-- RECENT TRANSACTIONS -->
-				{#if $AccountsInterface.objects.transactions.recent.length > 0}
+				{#if $AccountsInterface.objects.transactions?.recent.length > 0}
 					<span class="t-6 mb-2 dt w100">Recent Activity</span>
 					<div class="d-flex flex-column gap-2 mb-4_5">
 						{#each $AccountsInterface.objects.transactions.recent as p, i}
@@ -159,7 +176,7 @@
 	<GasStation />
 </div>
 
-<ActivityDetails on:open={() => clearInterval(refreshInterval)} on:close={handleActivityDetailsCloseEvents} />
+<ActivityDetails on:open={() => clearTimeout(refreshTimer)} on:close={handleActivityDetailsCloseEvents} />
 
 <style>
 	/* .trans_p {
