@@ -42,8 +42,8 @@
 </script>
 
 {#if $PaymentsInterface.objects.transactionSettings?.transferEstimate}
-	<div class="wiz_transfer_estimate_ft p0 mx-auto">
-		<div class="d-flex flex-column gap-2 p-4">
+	<div class="wiz_transfer_estimate_ft dmaxW90 p0 mx-auto">
+		<div class="d-flex flex-column gap-2 p-4 mfs90">
 			<!-- SENDING -->
 			<span class="lh-1 fs90 t-6">Sending</span>
 			<div class="d-flex flex-row gap-2 ai-c">
@@ -74,7 +74,7 @@
 		<div class="p-r">
 			<hr class="p0 m0" />
 		</div>
-		<div class="d-flex flex-column gap-2 p-4">
+		<div class="d-flex flex-column gap-2 p-4 mfs90">
 			<!-- RECEIVING -->
 			<span class="lh-1 fs90 t-6">Receiving</span>
 			<div class="d-flex flex-row gap-2 ai-c">
@@ -197,7 +197,7 @@
 	</div>
 
 	{#if $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinTo?.coinCode === 'XRP' && $PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.coinCode === 'XRP'}
-		<div class="wiz_transfer_estimate_ft_nb p0 mx-auto">
+		<div class="wiz_transfer_estimate_ft_nb dmaxW90 p0 mx-auto">
 			<Note title="Incompatible Route" text="Currently, we don't support transfers between XRP wallets. Please choose a different coin for the source of your transfer." kind="danger" />
 		</div>
 	{/if}
@@ -442,12 +442,10 @@
 		border: 1px solid var(--border-color);
 		border-radius: 25px;
 		width: 100%;
-		max-width: 90%;
 	}
 
 	.wiz_transfer_estimate_ft_nb {
 		width: 100%;
-		max-width: 90%;
 	}
 
 	.wiz_t_estimate_tbl td {
