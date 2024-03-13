@@ -199,9 +199,9 @@ Namespace BlockchainAccess.Kadena
 
             Dim t = Await _client.PollRequestAsync(ac.Chain, ac.Address).ConfigureAwait(False)
 
-            If t?.Result Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing)
-            If t.Metadata.BlockHeight <= 0 Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing)
-            If t.Result.Status <> "success" Then Return New Crypto.TransactionStatusResult(TransactionStatus.Cancelled)
+            If t?.Result Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, ConfirmationsNeeded)
+            If t.Metadata.BlockHeight <= 0 Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, ConfirmationsNeeded)
+            If t.Result.Status <> "success" Then Return New Crypto.TransactionStatusResult(TransactionStatus.Cancelled, ConfirmationsNeeded)
             Dim txBlockID = t.Metadata.BlockHeight
 
             Dim curBlock = Await GetLastBlockAsync().ConfigureAwait(False)

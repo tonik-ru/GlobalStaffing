@@ -136,12 +136,12 @@ Namespace BlockchainAccess
             Dim tx = Await _wallet.GetTransactionById(RemoveHexPrefix(te.TxID)).ConfigureAwait(False)
             If tx Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, 0, "tx not found")
 
-            If tx.ret Is Nothing OrElse tx.ret.Length = 0 Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing)
+            If tx.ret Is Nothing OrElse tx.ret.Length = 0 Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, ConfirmationsNeeded)
 
             If tx.ret(0).contractRet = "SUCCESS" Then
-                Return New Crypto.TransactionStatusResult(TransactionStatus.Completed)
+                Return New Crypto.TransactionStatusResult(TransactionStatus.Completed, ConfirmationsNeeded)
             Else
-                Return New Crypto.TransactionStatusResult(TransactionStatus.Cancelled)
+                Return New Crypto.TransactionStatusResult(TransactionStatus.Cancelled, ConfirmationsNeeded)
             End If
         End Function
 

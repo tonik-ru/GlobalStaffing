@@ -23,8 +23,9 @@ Public Class Crypto
             Me.neededConfirmations = neededConfirmations
             Me.Message = msg
         End Sub
-        Public Sub New(status As Integer)
+        Public Sub New(status As Integer, neededConfirmations As Integer)
             Me.Status = status
+            Me.neededConfirmations = neededConfirmations
         End Sub
         Public Status As Integer
         Public ConfirmationCount As Integer

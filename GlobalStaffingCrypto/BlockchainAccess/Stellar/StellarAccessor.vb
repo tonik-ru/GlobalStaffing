@@ -413,16 +413,16 @@ Namespace BlockchainAccess.Stellar
 
         Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult) Implements IBlockchainAccess.GetTransactionStatusAsync
             If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
-            Dim result = New Crypto.TransactionStatusResult(TransactionStatus.Unknown)
+            Dim result = New Crypto.TransactionStatusResult(TransactionStatus.Unknown, ConfirmationsNeeded)
             Try
                 Await semaphore.WaitAsync()
                 Dim account = GetWalletAddress(pk)
                 Dim transactionResponce As TransactionResponse = Await stellarServer.Transactions.Transaction(TE.TxID)
                 If transactionResponce IsNot Nothing Then
                     If transactionResponce.Result.IsSuccess Then
-                        result = New Crypto.TransactionStatusResult(TransactionStatus.Completed)
+                        result = New Crypto.TransactionStatusResult(TransactionStatus.Completed, ConfirmationsNeeded)
                     Else
-                        result = New Crypto.TransactionStatusResult(TransactionStatus.Cancelled)
+                        result = New Crypto.TransactionStatusResult(TransactionStatus.Cancelled, ConfirmationsNeeded)
                     End If
                 End If
             Finally

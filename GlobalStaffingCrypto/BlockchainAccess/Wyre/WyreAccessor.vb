@@ -123,7 +123,7 @@ Namespace BlockchainAccess.Wyre
             End If
             If tx Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, 0, "tx not found")
 
-            Return New Crypto.TransactionStatusResult(ParseTransferStatus(tx.Status))
+            Return New Crypto.TransactionStatusResult(ParseTransferStatus(tx.Status), ConfirmationsNeeded)
         End Function
 
         Public Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync

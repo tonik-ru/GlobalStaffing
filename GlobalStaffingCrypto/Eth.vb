@@ -184,8 +184,8 @@ Public Class EthBase
     End Function
 
     Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult)
-        If coin.CoinCode.ToLower = "btc" Then Return New Crypto.TransactionStatusResult(0)
-        If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(0)
+        If coin.CoinCode.ToLower = "btc" Then Return New Crypto.TransactionStatusResult(0, 0)
+        If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(0, 0)
         If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
         'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Dim T As TransactionReceipt
@@ -204,7 +204,7 @@ Public Class EthBase
         If T Is Nothing AndAlso Not String.IsNullOrEmpty(TE.RawTx) AndAlso Not String.IsNullOrEmpty(pk) Then
             Try
                 Dim teNew = Await SendTransaction(pk, TE).ConfigureAwait(False)
-                If teNew.TxID = TE.TxID Then Return New Crypto.TransactionStatusResult(4)
+                If teNew.TxID = TE.TxID Then Return New Crypto.TransactionStatusResult(4, ConfirmationsNeeded)
             Catch ex As Exception
                 If ex.ToString.IndexOf("nonce too low") > -1 Then
                     Return New Crypto.TransactionStatusResult(0, 0, ex.Message)
@@ -213,9 +213,9 @@ Public Class EthBase
                 End If
             End Try
         End If
-        If T Is Nothing Then Return New Crypto.TransactionStatusResult(4) ' Processing
-        If T.Status.Value.IsZero Then Return New Crypto.TransactionStatusResult(3) ' Cancelled
-        If T.BlockNumber.Value.IsZero Then Return New Crypto.TransactionStatusResult(4) ' Processing
+        If T Is Nothing Then Return New Crypto.TransactionStatusResult(4, ConfirmationsNeeded) ' Processing
+        If T.Status.Value.IsZero Then Return New Crypto.TransactionStatusResult(3, ConfirmationsNeeded) ' Cancelled
+        If T.BlockNumber.Value.IsZero Then Return New Crypto.TransactionStatusResult(4, ConfirmationsNeeded) ' Processing
         Dim txBlockID = T.BlockNumber.Value
         Dim LastBlockID As BigInteger
         'Await Task.Delay(5000).ConfigureAwait(False)
