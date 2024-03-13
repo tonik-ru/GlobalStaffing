@@ -243,7 +243,7 @@ export class Miners {
 	loadAssets = async (refresh = false) => {
 		const _MinersInterface = get(MinersInterface);
 
-		const response = await fetch.POSTJSON('getNFTAsset', { ..._MinersInterface.search.apiParameters, refresh });
+		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._MinersInterface.search.apiParameters, refresh });
 		if (response.ok) {
 			const res: iGetNFTAssetResult = await response.json();
 			await this.spreadAPIData(res);
@@ -649,7 +649,7 @@ export class Miners {
 
 	showHistory = async (asset: iAccountNFTAsset) => {
 		const _MinersInterface: iMinersMethods = get(MinersInterface);
-		const response = await fetch.POSTJSON('GetNFTAssetDetails', { assetID: asset.id });
+		const response = await fetch.POSTJSONSILENT('GetNFTAssetDetails', { assetID: asset.id });
 		if (response.ok) {
 			const res: iAccountNFTAsset = await response.json();
 
@@ -719,7 +719,7 @@ export class Miners {
 
 	viewAsana = async (asset?: iAccountNFTAsset) => {
 		const _MinersInterface = get(MinersInterface);
-		const response = await fetch.POSTJSON('getAsanaProjectData', {});
+		const response = await fetch.POSTJSONSILENT('getAsanaProjectData', {});
 		const projects: { name: string; id: string }[] = [];
 		if (response.ok) {
 			const res: iAsanaTeam[] = await response.json();
@@ -884,7 +884,7 @@ export class Miners {
 
 	changeOwner = async (asset?: iAccountNFTAsset) => {
 		const _MinersInterface = get(MinersInterface);
-		const response = await fetch.POSTJSON('getNFTClients', {});
+		const response = await fetch.POSTJSONSILENT('getNFTClients', {});
 		if (asset) {
 			_MinersInterface.miners.owner.affectedAssets = [asset];
 		} else {
@@ -967,7 +967,7 @@ export class Miners {
 				assetIDs = _MinersInterface.miners.stats.assetIDs;
 			}
 		}
-		const response = await fetch.POSTJSON('getNFTStatsByGroup', { type: _MinersInterface.miners.stats.type, assetIDs });
+		const response = await fetch.POSTJSONSILENT('getNFTStatsByGroup', { type: _MinersInterface.miners.stats.type, assetIDs });
 		if (response.ok) {
 			const res: iGetNFTStatsResult = await response.json();
 			multiUpdateStore.store = MinersInterface;
@@ -1015,7 +1015,7 @@ export class Credits {
 		const creditCoins = _accountsIncludingSub.filter((i: iAccountView3) => i.isCreditAccount);
 		// let accountID = creditCoins.length ? creditCoins[0].id : 0;
 		if (creditCoins.length) {
-			const response = await fetch.POSTJSON('GetTransactions', { ..._CreditsInterface.transactions, credits: true });
+			const response = await fetch.POSTJSONSILENT('GetTransactions', { ..._CreditsInterface.transactions, credits: true });
 			if (response.ok) {
 				const res: iTransactionViewCredit[] = await response.json();
 				updateStore.store = CreditsInterface;
@@ -1088,7 +1088,7 @@ export class Credits {
 	};
 
 	getCustomers = async () => {
-		const response = await fetch.POSTJSON('getCustomersForCredit', {});
+		const response = await fetch.POSTJSONSILENT('getCustomersForCredit', {});
 		if (response.ok) {
 			const res: iAccountNFTAssetTag[] = await response.json();
 			return res;
@@ -1153,7 +1153,7 @@ export class Dashboard {
 
 	getNFTLocations = async () => {
 		const _DashboardInterface: iDashboardMethods = get(DashboardInterface);
-		const response = await fetch.POSTJSON('getNFTLocations', {});
+		const response = await fetch.POSTJSONSILENT('getNFTLocations', {});
 		let res: iAccountNFTLocation[] = [];
 		if (response.ok) {
 			res = await response.json();
@@ -1180,7 +1180,7 @@ export class Dashboard {
 
 	getNFTLocationHeatmap = async () => {
 		const _DashboardInterface: iDashboardMethods = get(DashboardInterface);
-		const response = await fetch.POSTJSON('getNFTLocationHeatmap', _DashboardInterface.getNFTLocationHeatmap.payLoad);
+		const response = await fetch.POSTJSONSILENT('getNFTLocationHeatmap', _DashboardInterface.getNFTLocationHeatmap.payLoad);
 		_DashboardInterface.getNFTLocationHeatmap.response = undefined;
 
 		const resParsed: iHeatmapPod[] = [];

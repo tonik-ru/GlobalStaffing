@@ -9,6 +9,7 @@
 		open: boolean;
 		message?: string;
 		showMessage?: boolean;
+		showReload?: boolean;
 		timeout?: number;
 	};
 
@@ -20,8 +21,10 @@
 	};
 
 	let messageTmr: NodeJS.Timeout;
+	let reloadTmr: NodeJS.Timeout;
 	const handleOpen = async (config: tLoaderConfig) => {
 		config.showMessage = false;
+		config.showReload = false;
 		clearTimeout(messageTmr);
 		if (config.open) {
 			loaderCount += 1;
@@ -35,8 +38,15 @@
 				config.showMessage = true;
 				await storeUpdate(bbaLoader, { config });
 			}, 3000);
+
+			reloadTmr = setTimeout(async () => {
+				config.showReload = true;
+				await storeUpdate(bbaLoader, { config });
+			}, 6000);
 		} else {
 			await new Promise((resolve) => setTimeout(resolve, 100));
+			clearTimeout(messageTmr);
+			clearTimeout(reloadTmr);
 			config.open = false;
 		}
 
@@ -82,6 +92,7 @@
 
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
+	import SvgIcon from '../elements/SvgIcon.svelte';
 
 	const dictHelp: any = window['dictHelp'] ?? "Don't worry, this may take a minute.";
 </script>
@@ -92,6 +103,15 @@
 			<span class="message" in:fade|global={{ delay: 80, duration: 300 }}>
 				{dictHelp.hdontworryminute}
 			</span>
+		{/if}
+
+		{#if $bbaLoader.config.showReload}
+			<span class="p-f transform-x--50" style="left:50%; bottom:20%"
+				><button class="btn btn-sm btn-default" on:click={() => window.location.reload()}>
+					<SvgIcon icon="refresh" size={12} />
+					Reload
+				</button></span
+			>
 		{/if}
 	</div>
 {/if}

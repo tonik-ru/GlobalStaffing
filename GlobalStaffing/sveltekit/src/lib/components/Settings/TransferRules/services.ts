@@ -117,7 +117,7 @@ export class TransferRules {
 	};
 
 	getTransferRules = async (purgeCache = false) => {
-		const response = await fetch.POSTJSON('getTransferRule', {}, { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: purgeCache });
+		const response = await fetch.POSTJSONSILENT('getTransferRule', {}, { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: purgeCache });
 		let res = [] as tGetTransferRulesResponse[];
 		await storeUpdate(TransferRulesInterface, { 'ui.loading': true }, { replace: false });
 

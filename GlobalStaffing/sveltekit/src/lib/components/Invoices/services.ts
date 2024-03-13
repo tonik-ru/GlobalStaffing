@@ -175,7 +175,7 @@ export class Invoices {
 	};
 
 	checkPaidStatus = async (publicID: string) => {
-		const response = await fetch.POSTJSON('transactionsGetInvoices', { publicID: publicID });
+		const response = await fetch.POSTJSONSILENT('transactionsGetInvoices', { publicID: publicID });
 		if (response.ok) {
 			const res = await response.json();
 			const invoice = res.invoices[0];
@@ -204,7 +204,7 @@ export class Invoices {
 
 	loadInvoices = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
-		const response = await fetch.POSTJSON('transactionsGetInvoices', { id: 0 });
+		const response = await fetch.POSTJSONSILENT('transactionsGetInvoices', { id: 0 });
 		if (response.ok) {
 			const invoicesListData: iGetInvoicesResult = await response.json();
 			if (invoicesListData.invoices != undefined && invoicesListData.invoices.length == 0) {
@@ -257,7 +257,7 @@ export class Invoices {
 	};
 
 	loadInvoiceByPublicID = async (url: string) => {
-		const response = await fetch.POSTJSON('transactionsGetInvoices', { publicID: url });
+		const response = await fetch.POSTJSONSILENT('transactionsGetInvoices', { publicID: url });
 		if (response.ok) {
 			const invoice: iGetInvoicesResult = await response.json();
 			multiUpdateStore.store = InvoicesInterface;
@@ -285,7 +285,7 @@ export class Invoices {
 
 	showPaymentMehods = async (id: string | number) => {
 		const _InvoicesInterface = get(InvoicesInterface);
-		const response = await fetch.POSTJSON('transactionsGetInvoices', { id: id });
+		const response = await fetch.POSTJSONSILENT('transactionsGetInvoices', { id: id });
 		if (response.ok) {
 			const r: iGetInvoicesResult = await response.json();
 			_InvoicesInterface.objects.paymentMethods = r.invoices[0];
@@ -301,7 +301,7 @@ export class Invoices {
 	};
 
 	payInvoicePayment = async (invoice: iGetInvoicesResult, deleteAll: boolean) => {
-		const response = await fetch.POSTJSON('RequestInvoicePayment', {
+		const response = await fetch.POSTJSONSILENT('RequestInvoicePayment', {
 			id: invoice.invoices[0].id,
 			publicID: invoice.invoices[0].publicURL,
 			amountFiat: invoice.invoices[0].totalValue,
@@ -316,7 +316,7 @@ export class Invoices {
 
 	loadNewInvoice = async () => {
 		const _InvoicesInterface = get(InvoicesInterface);
-		const response = await fetch.POSTJSON('transactionsGetInvoices', { id: _InvoicesInterface.states.invoiceID, details: 1 });
+		const response = await fetch.POSTJSONSILENT('transactionsGetInvoices', { id: _InvoicesInterface.states.invoiceID, details: 1 });
 		const _RecipientClass = new Recipient();
 
 		if (response.ok) {
@@ -455,7 +455,7 @@ export class Invoices {
 }
 
 export const recipientGet = async (id: number, isClone = false) => {
-	const response = await fetch.POSTJSON('recipientsGet', { id: id, details: 1, status: id == -1 ? 0 : 1 }, { cache: true, cacheMaxAgeSeconds: 3 });
+	const response = await fetch.POSTJSONSILENT('recipientsGet', { id: id, details: 1, status: id == -1 ? 0 : 1 }, { cache: true, cacheMaxAgeSeconds: 3 });
 	let ret = { fullRecipient: {} as iGetRecipientsResult, recipient: {} as iAddress };
 	if (response.ok) {
 		const fullRecipient: iGetRecipientsResult = await response.json();

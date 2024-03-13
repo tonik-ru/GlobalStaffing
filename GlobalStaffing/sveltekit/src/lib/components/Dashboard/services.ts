@@ -727,7 +727,7 @@ export class Accounts {
 			return _NFTContracts[id];
 		}
 
-		const request = await fetch.POSTJSON('getNFTDocument', { id: id, type: 1, anotherOwner: false }, { cache: true, cacheMaxAgeSeconds: 3600 });
+		const request = await fetch.POSTJSONSILENT('getNFTDocument', { id: id, type: 1, anotherOwner: false }, { cache: true, cacheMaxAgeSeconds: 3600 });
 		if (request.ok) {
 			const res: iAccountNFTAttachment[] = await request.json();
 			_NFTContracts[id] = res;
@@ -1089,7 +1089,7 @@ export class Transactions {
 	};
 
 	getReceipt = async (id: number, groupItems = true) => {
-		const request = await fetch.POSTJSON('GetReciept', { invoiceID: id, renderHTML: false, groupItems });
+		const request = await fetch.POSTJSONSILENT('GetReciept', { invoiceID: id, renderHTML: false, groupItems });
 		if (request.ok) {
 			const invoice = await request.text();
 			generatePDFfromBlob(invoice, `Receipt ${id}`);

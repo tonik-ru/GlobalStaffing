@@ -23,7 +23,7 @@ export const getApps = async (forcePull = false) => {
 	if (_apps.length && !forcePull) {
 		return _apps;
 	}
-	const responseApps = await fetch.POSTJSON('getApps', {}, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
+	const responseApps = await fetch.POSTJSONSILENT('getApps', {}, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
 	let res: AddressBook.app[] = [];
 	if (responseApps.ok) {
 		res = await responseApps.json();
@@ -217,7 +217,7 @@ export class Accounts {
 			if (_AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET) {
 				passObj.bankID = '< NEW >';
 			} else if (_AccountsInterface.ui.createType == eWalletType.IMPORT_WALLET) {
-				const getWallet = await fetch.POSTJSON('getWallet', { key: passObj.secretKey });
+				const getWallet = await fetch.POSTJSONSILENT('getWallet', { key: passObj.secretKey });
 				if (getWallet.ok) {
 					const gwRes = await getWallet.json();
 					passObj.bankID = gwRes;
@@ -391,7 +391,7 @@ export class Accounts {
 	getWallet = async (key?: string) => {
 		let passObj = {};
 		if (key) passObj = { key: key };
-		const response = await fetch.POSTJSON('getWallet', passObj);
+		const response = await fetch.POSTJSONSILENT('getWallet', passObj);
 		let res = undefined;
 		if (response.ok) {
 			res = await response.json();
@@ -445,7 +445,7 @@ export class Accounts {
 				proxy: _AccountsInterface.account.proxy
 			};
 
-			const response = await fetch.POSTJSON('getBankAccount', passObj);
+			const response = await fetch.POSTJSONSILENT('getBankAccount', passObj);
 			if (response.ok) {
 				const bankResponse = await response.json();
 				_AccountsInterface.objects.bankAccounts = bankResponse;
@@ -494,7 +494,7 @@ export class Accounts {
 
 		const fetchLinkToken = async () => {
 			// const response = await fetch.fetch(`${LOCATION_API}/api/PlaidToken/CreateLinkToken`, { method: 'POST' });
-			const response = await fetch.POSTJSON(`${LOCATION_API}/api/PlaidToken/CreateLinkToken`, {});
+			const response = await fetch.POSTJSONSILENT(`${LOCATION_API}/api/PlaidToken/CreateLinkToken`, {});
 			const responseJSON = await response.json();
 			return responseJSON.link_token;
 		};
@@ -532,7 +532,7 @@ export class Accounts {
 	};
 
 	getBanks = async () => {
-		const response = await fetch.POSTJSON('getPlaids', { id: 0 });
+		const response = await fetch.POSTJSONSILENT('getPlaids', { id: 0 });
 		let res;
 		if (response.ok) {
 			res = await response.json();
@@ -565,7 +565,7 @@ export class Accounts {
 
 	availableNetworks = async (coinCode: string, defaultOnly = true) => {
 		if (!coinCode) return;
-		const response = await fetch.POSTJSON('availableNetworks', { coinCode }, { cache: true, cacheMaxAgeSeconds: 10 });
+		const response = await fetch.POSTJSONSILENT('availableNetworks', { coinCode }, { cache: true, cacheMaxAgeSeconds: 10 });
 		if (response.ok) {
 			const res: tNetworks = await response.json(),
 				defaultNet = res.filter((i) => i.isDefault);
@@ -574,7 +574,7 @@ export class Accounts {
 		return [];
 	};
 	getProxies = async () => {
-		const response = await fetch.POSTJSON('getProxies', {});
+		const response = await fetch.POSTJSONSILENT('getProxies', {});
 		if (response.ok) {
 			const res = await response.json();
 
@@ -638,7 +638,7 @@ export class Accounts {
 
 	initManagePage = async (forcePull = false) => {
 		const _AccountsManagePageInterface = new AccountsManagePage();
-		const response = await fetch.POSTJSON('getAccounts', { dashboard: true }, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
+		const response = await fetch.POSTJSONSILENT('getAccounts', { dashboard: true }, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
 
 		let res = [];
 		if (response.ok) {

@@ -298,7 +298,7 @@ export const loadState = async (state: StateParams | eLoginStates) => {
 };
 
 export const getCredentials = async () => {
-	const response = await fetch.POSTJSON('getCredentials', {});
+	const response = await fetch.POSTJSONSILENT('getCredentials', {});
 	let r;
 	if (response.ok) {
 		const res = await response.json();

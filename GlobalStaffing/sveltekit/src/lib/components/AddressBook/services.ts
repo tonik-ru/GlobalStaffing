@@ -11,7 +11,7 @@ const modal = new ModalCreate();
 
 export const profilesGet = async () => {
 	let profile = [] as Array<iProfileViewFull>;
-	const response: Response = await fetch.POSTJSON('getProfiles', {});
+	const response: Response = await fetch.POSTJSONSILENT('getProfiles', {});
 	if (response.ok) {
 		const res = await response.json();
 		profile = res.profiles;
@@ -39,7 +39,7 @@ export const profileArchive = async (profile: iProfileViewFull) => {
 };
 
 export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: false } as fetchOptions) => {
-	const response = await fetch.POSTJSON('recipientsGet', {}, configCache);
+	const response = await fetch.POSTJSONSILENT('recipientsGet', {}, configCache);
 	let r;
 	if (response.ok) {
 		const res = await response.json();
@@ -100,7 +100,7 @@ export const AddressBookInterface = writable(new AddressBookMethods());
 export class Customers {
 	loadCustomers = async () => {
 		const _AddressBookInterface = get(AddressBookInterface);
-		const response = await fetch.POSTJSON('getProfiles', { profileType: 'Customer' }, { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: true });
+		const response = await fetch.POSTJSONSILENT('getProfiles', { profileType: 'Customer' }, { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: true });
 		if (response.ok) {
 			const customers = await response.json();
 			if (!customers.profiles.length) {
@@ -120,7 +120,7 @@ export class Customers {
 	};
 
 	loadRecipients = async () => {
-		const response = await fetch.POSTJSON('recipientsGet', { id: 0 });
+		const response = await fetch.POSTJSONSILENT('recipientsGet', { id: 0 });
 		if (response.ok) {
 			const fullRecipient: iGetRecipientsResult = await response.json();
 			storeUpdate(AddressBookInterface, { 'states.qboExists': fullRecipient.qboExists, 'objects.addressCategories': fullRecipient.addressCategories }, { replace: false });
@@ -255,7 +255,7 @@ export const ProfileInterface = writable(new Profile());
 
 export const profileGet = async (id: number | string = -1) => {
 	let profile = [] as Array<iProfileViewFull>;
-	const response: Response = await fetch.POSTJSON('getProfiles', { id: id });
+	const response: Response = await fetch.POSTJSONSILENT('getProfiles', { id: id });
 	if (response.ok) {
 		const res = await response.json();
 		profile = res.profiles;
@@ -422,7 +422,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 export class AddressBook {
 	loadRecipients = async () => {
 		const _AddressBookInterface = get(AddressBookInterface);
-		const response = await fetch.POSTJSON('recipientsGet', { id: 0 });
+		const response = await fetch.POSTJSONSILENT('recipientsGet', { id: 0 });
 
 		if (response.ok) {
 			const recipients: iGetRecipientsResult = await response.json();
@@ -458,7 +458,7 @@ export class AddressBook {
 		}
 	};
 	removeRecipient = async (id: string | number) => {
-		const response = await fetch.POSTJSON('recipientsRemove?id=' + id);
+		const response = await fetch.POSTJSONSILENT('recipientsRemove?id=' + id);
 		if (response.ok) {
 			this.loadRecipients();
 		}

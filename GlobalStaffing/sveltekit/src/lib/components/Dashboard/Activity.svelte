@@ -176,7 +176,12 @@
 	<GasStation />
 </div>
 
-<ActivityDetails on:open={() => clearTimeout(refreshTimer)} on:close={handleActivityDetailsCloseEvents} />
+<ActivityDetails
+	on:open={() => {
+		clearTimeout(refreshTimer);
+	}}
+	on:close={handleActivityDetailsCloseEvents}
+/>
 
 <style>
 	/* .trans_p {

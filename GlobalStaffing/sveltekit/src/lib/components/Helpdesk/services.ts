@@ -193,7 +193,7 @@ export class Helpdesk {
 		];
 		multiUpdateStore.update();
 
-		const response = await fetch.POSTJSON('gettickets', {
+		const response = await fetch.POSTJSONSILENT('gettickets', {
 			liveSearch: true,
 			platformId: _HelpdeskInterface.objects.tickets[e].platform,
 			Id: _HelpdeskInterface.objects.tickets[e].taskID,

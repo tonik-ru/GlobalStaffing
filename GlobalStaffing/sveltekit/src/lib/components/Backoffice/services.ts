@@ -105,7 +105,7 @@ type userDetailsInput = {
 export class Backoffice {
 	getUsers = async () => {
 		const _BackofficeInterface = get(BackofficeInterface);
-		const response = await fetch.POSTJSON('backofficeGetUsers', _BackofficeInterface);
+		const response = await fetch.POSTJSONSILENT('backofficeGetUsers', _BackofficeInterface);
 		let _getUsersResult = new GetUsersResult();
 		if (response.ok) {
 			const res: iBackofficeGetUsersResult = await response.json();
@@ -131,7 +131,7 @@ export class Backoffice {
 		}
 
 		if (config.user && (isVerified || config.skipVerify)) {
-			const response = await fetch.POSTJSON('backofficeGetUserDetails', { userID: config.user.id, kycID: config.user.kycID, includeApplicant: config.includeApplicant });
+			const response = await fetch.POSTJSONSILENT('backofficeGetUserDetails', { userID: config.user.id, kycID: config.user.kycID, includeApplicant: config.includeApplicant });
 			if (response.ok) {
 				const res: iBackofficeGetUserDetailsResult = await response.json();
 				debugger;
@@ -281,7 +281,7 @@ export class Backoffice {
 	};
 
 	getTransactionFees = async (customerID: string | number) => {
-		const response = await fetch.POSTJSON('getTransactionFees', { customerID });
+		const response = await fetch.POSTJSONSILENT('getTransactionFees', { customerID });
 		let res: iGetTransactionFeesResult | undefined = undefined;
 		if (response.ok) {
 			res = await response.json();

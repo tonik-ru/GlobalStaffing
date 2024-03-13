@@ -47,7 +47,7 @@
 				if (!valid) return;
 			}
 
-			const save = await fetch.POSTJSON(POSTURL, POSTJSON);
+			const save = await fetch.POSTJSONSILENT(POSTURL, POSTJSON);
 
 			let resp = await save,
 				respBody = await save.json();

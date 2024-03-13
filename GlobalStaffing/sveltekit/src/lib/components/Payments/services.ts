@@ -379,7 +379,7 @@ export class Payments {
 
 	convertAmount = async (fromAmount: string | number, fromCoinCode: string | number, fromNetwork: string | number, toCoinCode: string | number, toNetwork: string | number) => {
 		let res = undefined;
-		const response = await fetch.POSTJSON('convertAmount', { fromAmount, fromCoinCode, fromNetwork, toCoinCode, toNetwork });
+		const response = await fetch.POSTJSONSILENT('convertAmount', { fromAmount, fromCoinCode, fromNetwork, toCoinCode, toNetwork });
 		if (response.ok) {
 			res = await response.json();
 		}
@@ -2320,7 +2320,7 @@ export class Payments {
 
 	profilesGet = async (passObj?: any) => {
 		const pass = passObj ? passObj : {};
-		const response = await fetch.POSTJSON('getProfiles', pass);
+		const response = await fetch.POSTJSONSILENT('getProfiles', pass);
 		let r = [] as Array<iProfileViewFull>;
 		if (response.ok) {
 			const res = await response.json();
@@ -2331,7 +2331,7 @@ export class Payments {
 
 	profileGet = async (id: number | string = -1) => {
 		let profile = [] as Array<iProfileViewFull>;
-		const response: Response = await fetch.POSTJSON('getProfiles', { id: id });
+		const response: Response = await fetch.POSTJSONSILENT('getProfiles', { id: id });
 		if (response.ok) {
 			const res = await response.json();
 			profile = res.profiles;
@@ -2489,7 +2489,7 @@ export class Payments {
 			}
 		}
 
-		const response = await fetch.POSTJSON('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 10 });
+		const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 10 });
 		let res = {} as tAvailableExchangeProvidersResult;
 		if (response.ok) {
 			res = await response.json();
@@ -2812,7 +2812,7 @@ export class Payments {
 	getDestinationWalletOrigins = async () => {
 		const _PaymentsInterface = get(PaymentsInterface);
 		if (_PaymentsInterface.objects.destinationWalletOrigins.length) return _PaymentsInterface.objects.destinationWalletOrigins;
-		const response = await fetch.POSTJSON('getDestinationWalletOrigins', {}, { cache: true, cacheMaxAgeSeconds: 60 * 30 });
+		const response = await fetch.POSTJSONSILENT('getDestinationWalletOrigins', {}, { cache: true, cacheMaxAgeSeconds: 60 * 30 });
 		let r = [];
 		if (response.ok) {
 			const res = await response.json();
@@ -3038,7 +3038,7 @@ export class Payments {
 		const _SpritzApp = get(SpritzApp);
 		// const _accountInformation = get(accountInformation);
 		// _accountInformation.emailAddress = 'xishnik19+3@yahoo.com';
-		const response = await fetch.POSTJSON('createSpritzUser', { Email: _SpritzApp.spritzConstructor.accountEmail }, { cache: true, cacheMaxAgeSeconds: 30 });
+		const response = await fetch.POSTJSONSILENT('createSpritzUser', { Email: _SpritzApp.spritzConstructor.accountEmail }, { cache: true, cacheMaxAgeSeconds: 30 });
 		let spritzRes = undefined;
 		if (response.ok) {
 			const res = await response.json();
@@ -3083,7 +3083,7 @@ export class Payments {
 	lastKYCCheckDate: Record<number, Date> = {};
 
 	refreshSpritzUser = async (AppId, slientRefresh = false, purgeCache = false) => {
-		const response = await fetch.POSTJSON('RefreshSpritzUser', { AppId: AppId }, { cache: true, cacheMaxAgeSeconds: 15, forceNewCache: purgeCache });
+		const response = await fetch.POSTJSONSILENT('RefreshSpritzUser', { AppId: AppId }, { cache: true, cacheMaxAgeSeconds: 15, forceNewCache: purgeCache });
 		if (response.ok) {
 			const res = await response.json();
 			await this.getSpritzApps(undefined, true, true);
@@ -3112,7 +3112,7 @@ export class Payments {
 	};
 
 	getSpritzBillTypes = async () => {
-		const response = await fetch.POSTJSON('getSpritzBillTypes', {}, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
+		const response = await fetch.POSTJSONSILENT('getSpritzBillTypes', {}, { cache: true, cacheMaxAgeSeconds: 60 * 10 });
 		if (response.ok) {
 			const res = await response.json();
 			return res;
@@ -3143,7 +3143,7 @@ export class Payments {
 			BillType: Number(billTypeID) ?? undefined
 		};
 		let institutions: Array<iDataItem> = [] as Array<iDataItem>;
-		const response = await fetch.POSTJSON('getSpritzInstitutions', payload, { cache: true, cacheMaxAgeSeconds: 10 });
+		const response = await fetch.POSTJSONSILENT('getSpritzInstitutions', payload, { cache: true, cacheMaxAgeSeconds: 10 });
 		if (response.ok) {
 			const res = await response.json();
 			institutions = res;
@@ -3162,7 +3162,7 @@ export class Payments {
 	};
 
 	getSpritzBillAccounts = async (appID) => {
-		const response = await fetch.POSTJSON('getSpritzBillAccounts', { AppId: appID }, { cache: true, cacheMaxAgeSeconds: 60 * 5 });
+		const response = await fetch.POSTJSONSILENT('getSpritzBillAccounts', { AppId: appID }, { cache: true, cacheMaxAgeSeconds: 60 * 5 });
 		let billAccounts = [];
 		if (response.ok) {
 			const res = await response.json();

@@ -52,7 +52,7 @@ export const ReportsInterface = writable(clone(ReportsMethods));
 
 export class Reports {
 	init = async () => {
-		const request = await fetch.POSTJSON('getReports', {});
+		const request = await fetch.POSTJSONSILENT('getReports', {});
 		if (request.ok) {
 			const reports = await request.json();
 			if (reports && reports.length > 0) {
@@ -101,7 +101,7 @@ export class Reports {
 			customerID = passBuildUI.customerID;
 		}
 
-		const request = await fetch.POSTJSON('runReport', { responseType: 1, Report, customerID });
+		const request = await fetch.POSTJSONSILENT('runReport', { responseType: 1, Report, customerID });
 		if (request.ok) {
 			const res = await request.json();
 			let resParsed: string | string[];

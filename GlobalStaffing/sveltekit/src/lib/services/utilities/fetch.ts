@@ -296,6 +296,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 
 	if (!hideAnyLoader) {
 		if (!silent) {
+			console.log('asdas', actionName);
 			loader(true);
 		} else {
 			topPageLoader({ open: true });

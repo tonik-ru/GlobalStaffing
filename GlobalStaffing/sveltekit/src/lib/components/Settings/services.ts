@@ -143,7 +143,7 @@ export const AccessInterface = writable(new AccessMethods());
 export class Settings {
 	getSettingsData = async (newCache?) => {
 		const _SettingsInterface = get(SettingsInterface);
-		const response = await fetch.POSTJSON('getSettingsData', {}, { cache: true, cacheMaxAgeSeconds: 120, forceNewCache: newCache ? true : false });
+		const response = await fetch.POSTJSONSILENT('getSettingsData', {}, { cache: true, cacheMaxAgeSeconds: 120, forceNewCache: newCache ? true : false });
 
 		if (response.ok) {
 			const res = await response.json();
@@ -157,7 +157,7 @@ export class Settings {
 	getEventLog = async (userID?: number, fromDt?: string | Date, toDt?: string | Date) => {
 		const _SettingsInterface = get(SettingsInterface);
 
-		const response = await fetch.POSTJSON('getEventLog', { userID, fromDt, toDt }, { cache: true, cacheMaxAgeSeconds: 60 });
+		const response = await fetch.POSTJSONSILENT('getEventLog', { userID, fromDt, toDt }, { cache: true, cacheMaxAgeSeconds: 60 });
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.activities = res;
@@ -284,7 +284,7 @@ export class Settings {
 		const _SettingsInterface = get(SettingsInterface);
 		const customer = _SettingsInterface.data.customer; // needed for getting QB url
 		const response = await fetch.POST('settingsGetLookupData');
-		const QBresponse = await fetch.POSTJSON('GetQBUrl', customer);
+		const QBresponse = await fetch.POSTJSONSILENT('GetQBUrl', customer);
 
 		if (response.ok) {
 			const res = await response.json();

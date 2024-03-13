@@ -23,16 +23,17 @@
 	let transactionNoteType: 'danger' | 'warning' | 'info' | 'success' | 'primary' = 'info';
 
 	let isMounted = false;
+	let refreshTimer: NodeJS.Timeout;
 
 	onMount(async () => {
+		// handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id);
 		handleWarnings();
 		isMounted = true;
-
-		startTransactionsCheckInterval($TransactionDetailsInterface.transaction.id);
 	});
 
 	onDestroy(async () => {
-		clearInterval(refreshInterval);
+		// clearInterval(refreshInterval);
+		clearTimeout(refreshTimer);
 		// dispatch('close');
 	});
 
@@ -52,34 +53,46 @@
 	// 	startTransactionsCheckInterval($TransactionDetailsInterface.transaction.id);
 	// }
 
-	$: if (!$TransactionDetailsInterface.open) {
-		clearInterval(refreshInterval);
-	} else {
-		dispatch('open');
-	}
+	// $: if (!$TransactionDetailsInterface.open) {
+	// 	clearTimeout(refreshTimer);
+	// } else {
+	// 	dispatch('open');
+	// 	handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id);
+	// }
 
 	const handleGetTransactionDetailsRefresh = async (id: number) => {
 		console.log('request transaction details');
 		await activityDetailsRefresh(id);
+		await startTimer(id);
 		handleWarnings();
 	};
 
-	let refreshInterval: number;
-	const startTransactionsCheckInterval = (id: number) => {
-		clearInterval(refreshInterval);
-		refreshInterval = window.setInterval(async function () {
-			await handleGetTransactionDetailsRefresh(id);
-		}, 1000 * 30);
+	const startTimer = async (id) => {
+		clearTimeout(refreshTimer);
+		if ($TransactionDetailsInterface.transaction.confirmStatus !== eTransactionStatus.Complete && $TransactionDetailsInterface.transaction.confirmStatus !== eTransactionStatus.Cancelled) {
+			refreshTimer = setTimeout(async () => {
+				await handleGetTransactionDetailsRefresh(id);
+			}, 1000 * 2);
+		}
 	};
+
+	// // let refreshInterval: number;
+	// const startTransactionsCheckInterval = (id: number) => {
+	// 	clearTimeout(refreshTimer);
+	// 	await handleGetTransactionDetailsRefresh(id);
+	// 	// refreshInterval = window.setInterval(async function () {
+	// 	// 	await handleGetTransactionDetailsRefresh(id);
+	// 	// }, 1000 * 30);
+	// };
 
 	if (document.visibilityState) {
 		document.addEventListener('visibilitychange', handleVisibilityChange, false);
 	}
 	function handleVisibilityChange() {
 		if ($TransactionDetailsInterface.open && document.visibilityState == 'visible') {
-			startTransactionsCheckInterval($TransactionDetailsInterface.transaction.id);
+			handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id);
 		} else {
-			clearInterval(refreshInterval);
+			clearTimeout(refreshTimer);
 		}
 	}
 
@@ -137,8 +150,16 @@
 		onDestroyURLParameter={{ td: String($TransactionDetailsInterface.transaction.id) }}
 		contentClass="mt-0 dmt-0 mmt-0 tmt-0"
 		keepOpen={false}
+		on:open={async () => {
+			dispatch('open');
+			await startTimer($TransactionDetailsInterface.transaction.id);
+			// handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id);
+		}}
 		on:submit={() => cancelTransaction()}
-		on:close={() => dispatch('close')}
+		on:close={() => {
+			clearTimeout(refreshTimer);
+			dispatch('close');
+		}}
 	>
 		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100 mt-3 mt-lg-0 pb-2 pb-lg-0" style="margin-bottom:2px">
 			{#key $TransactionDetailsInterface.timestamp}
