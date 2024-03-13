@@ -1954,10 +1954,10 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
             pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
         Else
-            coinAmount = Math.Round(T.toAmount * SystemFee / 100D, toCoin.Decimals)
+            coinAmount = Math.Round(Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, toCoin.CoinCode, T.fromAmount - (T.fromAmount * SystemFee / 100D)).ConfigureAwait(False), toCoin.Decimals)
             coinCode = T.toCoinCode
 
-            T.toAmount -= coinAmount
+            T.toAmount = coinAmount
             T.toAmountFiat = Await CoinRates.ConvertAmountAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
             pList.Add(New SqlParameter("@toAmount", T.toAmount))
             pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
