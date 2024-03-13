@@ -6,7 +6,7 @@
 	import { TransactionsInterface, transactionDetailsInit } from '../Transactions/services';
 	import { eTransactionErrorSeverity } from '$lib/services/misc/types';
 
-	export let data: iTransactionView1,
+	export let data: Transactions.TransactionViewDash,
 		core: Transactions,
 		className = '',
 		expand = false;
@@ -31,20 +31,20 @@
 		class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 flex-column c-p p-r {className}"
 		use:hoverClass={{ delay: 0 }}
 		class:active={expand}
-		on:click={() => transactionDetailsInit(data)}
-		on:keyup={() => transactionDetailsInit(data)}
+		on:click={() => transactionDetailsInit(data.id)}
+		on:keyup={() => transactionDetailsInit(data.id)}
 	>
 		<div class="d-flex flex-row w100 ai-c justify-content-lg-between">
 			<div class="d-flex flex-column w100">
 				<div class="lh-1 mb-1">
 					<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
-					<span class="text-muted fs80 lh-1"> | {data.Account.name}</span>
+					<span class="text-muted fs80 lh-1"> | {data.outgoing ? data.fromAccountName : data.toAccountName}</span>
 				</div>
 				<span class="fs90 t-4 lh-1">
-					{data.name}
-					{#if data.description && data.name !== data.desciption && data.outgoing}
+					{data.displayName}
+					<!-- {#if data.description && data.name !== data.desciption && data.outgoing}
 						{data.description}
-					{/if}
+					{/if} -->
 				</span>
 			</div>
 			<span
@@ -115,8 +115,8 @@
 	</div>
 {/if}
 
-{#if $AccountsInterface.modals.HelpDeskModal.open && data.ID == $AccountsInterface.modals.HelpDeskModal.Id}
-	<ModalHandler type="helpdesk" taskID={2} bind:open={$AccountsInterface.modals.HelpDeskModal.open} addonData={{ transactionID: data.ID, lastError: data.lastError }} />
+{#if $AccountsInterface.modals.HelpDeskModal.open && data.id == $AccountsInterface.modals.HelpDeskModal.Id}
+	<ModalHandler type="helpdesk" taskID={2} bind:open={$AccountsInterface.modals.HelpDeskModal.open} addonData={{ transactionID: data.id, lastError: data.lastError }} />
 {/if}
 
 <style>

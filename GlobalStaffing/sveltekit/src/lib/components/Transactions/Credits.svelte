@@ -10,11 +10,11 @@
 	import { cTransactionType, eAccountType } from '$lib/services/misc/types';
 	import { goto } from '$app/navigation';
 	import ActivityDetails from './ActivityDetails.svelte';
-	import VirtualList from 'svelte-tiny-virtual-list';
-	import GridMinimal from '../elements/DataGrid/GridMinimal.svelte';
-	import Cell from '../elements/DataGrid/Cell.svelte';
-	import Row from '../elements/DataGrid/Row.svelte';
-	import ActivityCreditsGrid from './elements/ActivityCreditsGrid.svelte';
+	// import VirtualList from 'svelte-tiny-virtual-list';
+	// import GridMinimal from '../elements/DataGrid/GridMinimal.svelte';
+	// import Cell from '../elements/DataGrid/Cell.svelte';
+	// import Row from '../elements/DataGrid/Row.svelte';
+	// import ActivityCreditsGrid from './elements/ActivityCreditsGrid.svelte';
 
 	const core = new Transactions();
 
@@ -30,7 +30,7 @@
 	const handleActivityDetails = (transaction, node) => {
 		const target = node.target;
 		if (target.classList.contains('bbContext') || target.closest('.bbContext') || target.classList.contains('btn') || target.closest('.btn')) return;
-		transactionDetailsInit(transaction);
+		transactionDetailsInit(transaction.id);
 	};
 
 	const handleVLItemClick = (index) => {
@@ -392,12 +392,12 @@
 						<div class="g-c action text-end">
 							<div class="d-flex ai-c jc-e">
 								{#if item.allowCancel}
-									<Button text="" tip="Cancel" kind="default" size={40} className="btn-w1" icon="close" iconSize={10} onClick={() => core.cancelTransaction(item.ID)} />
+									<Button text="" tip="Cancel" kind="default" size={40} className="btn-w1" icon="close" iconSize={10} onClick={() => core.cancelTransaction(item.id)} />
 								{/if}
 								<Context
 									className="hasTitle"
 									items={[
-										{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.ID, item.notes) },
+										{ text: _.GetLabel('Edit Note'), onClick: () => core.editNote(item.id, item.notes) },
 										item.blockchainURL ? { text: _.GetLabel('Transaction Details'), onClick: () => window.open(item.blockchainURL, '_blank') } : null,
 										item.externalPrivateInvoiceID ? { text: _.GetLabel('Receipt'), onClick: () => core.getReceipt(item.externalPrivateInvoiceID) } : null,
 										item.externalPrivateInvoiceDetails ? { text: 'Details', onClick: () => core.getReceipt(item.externalPrivateInvoiceID, false) } : null,
@@ -405,7 +405,7 @@
 										item.destinationBlockchainURL ? { text: 'Destination Wallet', onClick: () => window.open(item.destinationBlockchainURL, '_blank') } : null
 									]}
 								>
-									<span class="gs_cm_title d-flex ai-c w100">ID: {item.ID}</span>
+									<span class="gs_cm_title d-flex ai-c w100">ID: {item.id}</span>
 								</Context>
 							</div>
 						</div>

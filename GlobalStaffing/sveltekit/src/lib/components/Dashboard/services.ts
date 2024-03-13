@@ -9,7 +9,6 @@ import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiU
 import { generatePDFfromBlob, jumpTo } from '$lib/services/utilities/general';
 import { gotoAdvanced } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
-import { getSessionSettings } from '$lib/main-shared';
 import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '$lib/services/utilities/format';
@@ -103,6 +102,7 @@ export const NFTContracts: Writable<Record<number, iAccountNFTAttachment[]>> = w
 export const BalanceCollection = writable([]);
 
 export const ForwardToGroupName = writable('');
+export const FetchInterval = writable(30);
 
 interface getAccountsOptions {
 	forceRerender: boolean;
@@ -998,10 +998,12 @@ export class Transactions {
 			fromDate = new Date(fromDate.setDate(toDate.getDate() - config.days));
 		}
 
-		const sendObj: object = config.walletAddress ? { walletAddress: config.walletAddress, fromDate: fromDate, toDate: toDate, coinCode: config.coinCode } : { recentOnly: true };
-		const request = await fetch.POSTJSONSILENT('GetTransactions', sendObj, { cache: true, cacheMaxAgeSeconds: 20, forceNewCache: config.clearCache });
+		const sendObj: Transactions.GetTransactionsInput = config.walletAddress
+			? { walletAddress: config.walletAddress, fromDate: fromDate, toDate: toDate, coinCode: config.coinCode }
+			: { recentOnly: true };
+		const request = await fetch.POSTJSONSILENT('GetTransactions', sendObj, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: config.clearCache });
 		if (request.ok) {
-			const transactions: iGetTransactionsResult = await request.json();
+			const transactions: Transactions.GetTransactionsRecentResult = await request.json();
 			tObject.recent = [];
 			tObject.pending = [];
 			tObject.transactionsExist = false;
@@ -1014,6 +1016,9 @@ export class Transactions {
 			}
 			tObject.transactionsExist = transactions.transactions.length > 0 ? true : false;
 			tObject.processed = true;
+
+			await storeUpdate(FetchInterval, transactions.nextUpdate, { replace: true });
+
 			return tObject;
 		} else {
 			return undefined;
@@ -1049,18 +1054,18 @@ export class Transactions {
 		return transactions;
 	};
 
-	goToTransactionDetail = async (data: iTransactionView1) => {
+	goToTransactionDetail = async (data: Transactions.iTransactionView1) => {
 		if (!data) return;
 		if (data.Account) {
 			if (data.Account.address) {
-				gotoAdvanced('/activity', { id: data.Account.address, txtID: data.ID ? data.ID : null });
+				gotoAdvanced('/activity', { id: data.Account.address, txtID: data.id ? data.id : null });
 			} else {
-				gotoAdvanced('/activity', { aid: data.Account.id, txtID: data.ID ? data.ID : null });
+				gotoAdvanced('/activity', { aid: data.Account.id, txtID: data.id ? data.id : null });
 			}
 		}
 	};
 
-	handleGetReceipt = async (data: iTransactionView1) => {
+	handleGetReceipt = async (data: Transactions.iTransactionView1) => {
 		let openModal = false;
 		if (data.externalPrivateInvoiceDetails) {
 			updateStore.store = AccountsInterface;
@@ -1082,15 +1087,15 @@ export class Transactions {
 		}
 	};
 
-	helpClick = async (a: iAccountNFTAsset | iTransactionView1, reason: string, type: string) => {
+	helpClick = async (a: iAccountNFTAsset | Transactions.iTransactionView1, reason: string, type: string) => {
 		// console.log(a);
-		const isITransactionView1 = (a: iAccountNFTAsset | iTransactionView1): a is iTransactionView1 => {
+		const isITransactionView1 = (a: iAccountNFTAsset | Transactions.iTransactionView1): a is Transactions.iTransactionView1 => {
 			return 'fromAddress' in a;
 		};
 
 		if (type == 'view' && isITransactionView1(a)) {
 			const ticket = {
-				id: a.ID,
+				id: a.id,
 				type: 'viewTicket',
 				hideReply: false
 			};
@@ -1110,21 +1115,21 @@ export class Transactions {
 			multiUpdateStore.set = [
 				{ object: 'modals.HelpDeskModal.open', value: true },
 				{ object: 'modals.HelpDeskModal.action', value: type },
-				{ object: 'modals.HelpDeskModal.Id', value: a.ID }
+				{ object: 'modals.HelpDeskModal.Id', value: a.id }
 			];
 			multiUpdateStore.update();
 
 			const transactionDetails = {
 				from: a.fromAddress,
 				to: a.toAddress,
-				id: a.ID,
+				id: a.id,
 				reason: reason
 			};
 			multiUpdateStore.store = HelpdeskInterface;
 			multiUpdateStore.set = [
 				{ object: 'states', key: 'newTicket', value: true },
 				{ object: 'ticket', key: 'taskID', value: 2 },
-				{ object: 'ticket', key: 'minerInformation', value: 'Transaction ID: ' + a.ID + ' (' + reason + ')' },
+				{ object: 'ticket', key: 'minerInformation', value: 'Transaction ID: ' + a.id + ' (' + reason + ')' },
 				{ object: 'objects', key: 'transactionTicketData', value: transactionDetails }
 			];
 			multiUpdateStore.update();
@@ -1223,8 +1228,8 @@ export class Transactions {
 			modal.modalOnClose = () => {
 				this.helpClickExit('notes');
 			};
-			_TransactionsInterface.debitTransactions.forEach((item: iTransactionView1) => {
-				if (item.ID.toString() === transactionID) {
+			_TransactionsInterface.debitTransactions.forEach((item: Transactions.iTransactionView1) => {
+				if (item.id.toString() === transactionID) {
 					item.notes = notes;
 				}
 			});

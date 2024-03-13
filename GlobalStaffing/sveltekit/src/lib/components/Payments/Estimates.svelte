@@ -51,7 +51,9 @@
 				<span class="d-flex flex-column lh-1">
 					<span class="fs110 lh-sm wb-all">{$PaymentsInterface.objects.transactionSettings.fromAccount?.displayName}</span>
 					<span class="fs80">Network: {$PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom?.network}</span>
-					<DeFiBadge style="align-self:start" className="mt-1" />
+					{#if $PaymentsInterface.objects.transactionSettings.fromAccount?.autoReplenish}
+						<DeFiBadge style="align-self:start" className="mt-1" />
+					{/if}
 				</span>
 
 				<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
@@ -63,7 +65,7 @@
 						})}
 					</span>
 					<span class="fs85 t-i lh-1 mt-1">
-						Fee: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat)}
+						Fee: ~{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat)}
 					</span>
 				</div>
 			</div>
@@ -91,7 +93,7 @@
 							})}
 						</span>
 						<span class="fs85 t-i lh-1 mt-1 d-fle ai-c jc-c">
-							Fee: {FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toFees)}
+							Fee: ~{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toFees)}
 							{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
 								<Button
 									icon="refresh"
@@ -244,7 +246,7 @@
 						</td>
 					</tr>
 					<tr>
-						<td class="wiz_t_etbl_lbl t-6 fs90">Allowed Retries:</td>
+						<td class="wiz_t_etbl_lbl t-6 fs90 align-vt pt-25">Allowed Retries:</td>
 						<td class="ps-3">
 							<Dropdown
 								size="sm"
@@ -256,6 +258,9 @@
 									convertSlippageToAmount;
 								}}
 							/>
+							<span class="fs75 text-muted db text-center lh-sm pt-1"
+								>Each retry incurs an extra ~{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat)} fee</span
+							>
 						</td>
 					</tr>
 				{/if}

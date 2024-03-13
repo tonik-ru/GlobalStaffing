@@ -19,6 +19,25 @@ const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
 
+export const getTransactionDetails = async (id: number, config: Fetch.Cache): Promise<Transactions.iGetTransactionsResult> => {
+	const _config = { cache: true, cacheMaxAgeSeconds: 20, forceNewCache: false, ...config };
+	const request = await fetch.POSTJSONSILENT('GetTransactions', { id: id } as Transactions.GetTransactionsInput, _config);
+	let r: Transactions.iGetTransactionsResult = {} as Transactions.iGetTransactionsResult;
+	if (request.ok) {
+		r = await request.json();
+	}
+	return r;
+};
+
+export const activityDetailsRefresh = async (id: number) => {
+	const transactions = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: true });
+	const r = transactions?.transactions[0] ?? ({} as Transactions.iTransactionView1);
+	if (transactions.transactions[0]) {
+		await storeUpdate(TransactionDetailsInterface, { transaction: r, timestamp: new Date() } as TransactionDetails);
+	}
+	return r;
+};
+
 // export const SERVER_TRANSACTIONS: any[] = []; // TODO: ADD REAL SERVER OBJECT TYPE
 
 class TransactionMethods {
@@ -69,7 +88,7 @@ class TransactionMethods {
 		totalDebits: 0
 	};
 	debitGridHeaders: iDataGridDynamicHeader[] = [];
-	debitTransactions: iTransactionView1[] = [];
+	debitTransactions: Transactions.iTransactionView1[] = [];
 
 	quickBooks = {
 		searched: false,
@@ -266,7 +285,7 @@ export class Transactions {
 			let headerRulesInvoice = false;
 			let headerRulesNote = false;
 
-			let transactions: iTransactionView1[] = [];
+			let transactions: Transactions.iTransactionView1[] = [];
 			if (Array.isArray(data)) {
 				transactions = data;
 			} else if (data.transactions && data.transactions.length) {
@@ -622,9 +641,12 @@ export class Transactions {
 
 class TransactionDetails {
 	open: boolean = false;
-	transaction: iTransactionView1 = {} as iTransactionView1;
+	transaction: Transactions.iTransactionView1 = {} as Transactions.iTransactionView1;
+	timestamp: Date = new Date();
 }
-export const transactionDetailsInit = (transaction: iTransactionView1) => {
+export const transactionDetailsInit = async (id: number) => {
+	const getTransaction = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 8 });
+	const transaction = getTransaction.transactions[0] ?? {};
 	storeUpdate(TransactionDetailsInterface, { open: true, transaction: transaction });
 };
 export const TransactionDetailsInterface = writable(new TransactionDetails());

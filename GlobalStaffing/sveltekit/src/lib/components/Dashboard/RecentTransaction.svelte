@@ -7,7 +7,7 @@
 	import _ from '$lib/services/utilities/languages';
 	import { eTransactionErrorSeverity } from '$lib/services/misc/types';
 
-	export let data: iTransactionView1;
+	export let data: Transactions.TransactionViewDash;
 	export let core: Transactions;
 	export let className = '';
 
@@ -21,11 +21,11 @@
 {#if data}
 	<div
 		bind:this={ref}
-		id={'trans_' + data.ID}
+		id={'trans_' + data.id}
 		class="trans_p recent {expand ? 'inDetails b-r' : 'br-100'} bg-default ps-3 pe-4 py-2 p-r flex-column {className} c-p"
 		use:hoverClass={{ delay: 0 }}
-		on:click={() => transactionDetailsInit(data)}
-		on:keyup={() => transactionDetailsInit(data)}
+		on:click={() => transactionDetailsInit(data.id)}
+		on:keyup={() => transactionDetailsInit(data.id)}
 		class:active={expand}
 	>
 		<!--on:mouseenter={() => {
@@ -39,12 +39,13 @@
 				<div class="lh-1 mb-1">
 					<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
 					<span class="text-muted fs80 lh-1">
-						| {data.outgoing ? (data.type == 9 ? 'Transfer from: ' : data.Account ? 'From: ' : 'Outgoing') + ' ' : data.Account ? 'To: ' : 'Incoming'}
+						<!-- | {data.outgoing ? (data.type == 9 ? 'Transfer from: ' : data.Account ? 'From: ' : 'Outgoing') + ' ' : data.Account ? 'To: ' : 'Incoming'}
 						<span class="t-4 text-color">
 							{#if data.Account}
 								{data.Account.name}
 							{/if}
-						</span>
+						</span> -->
+						<span class="text-muted fs80 lh-1"> | {data.outgoing ? data.fromAccountName : data.toAccountName}</span>
 					</span>
 					{#if data.confirmStatus == 3}
 						<span class="text-muted fs80 lh-1">| Cancelled</span>
@@ -146,17 +147,17 @@
 	</div>
 {/if}
 
-{#if $AccountsInterface.modals.HelpDeskModal.open && data.ID == $AccountsInterface.modals.HelpDeskModal.Id}
+{#if $AccountsInterface.modals.HelpDeskModal.open && data.id == $AccountsInterface.modals.HelpDeskModal.Id}
 	<ModalHandler
 		type="helpdesk"
 		taskID={2}
 		on:close={() => core.helpClickExit()}
 		bind:open={$AccountsInterface.modals.HelpDeskModal.open}
-		addonData={{ transactionID: data.ID, lastError: data.lastError }}
+		addonData={{ transactionID: data.id, lastError: data.lastError }}
 	/>
 {/if}
 
-{#if $AccountsInterface.modals.receiptModal.open && data.ID == $AccountsInterface.modals.receiptModal.id}
+{#if $AccountsInterface.modals.receiptModal.open && data.id == $AccountsInterface.modals.receiptModal.id}
 	<ModalHandler
 		title="Edit Note"
 		kind="crystal"

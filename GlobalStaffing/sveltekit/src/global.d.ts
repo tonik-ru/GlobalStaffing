@@ -9,6 +9,7 @@ import {
 	eInvoiceStatus,
 	eExchangeTypes,
 	eTransactionStatuses,
+	eTransactionStatus,
 	cTransactionType,
 	eProfileTypes,
 	eAnnouncementType,
@@ -37,7 +38,8 @@ import {
 	eLoginStatus,
 	eLargeAmountDirective,
 	eExchange,
-	eTransactionErrorSeverity
+	eTransactionErrorSeverity,
+	eApproveStatus
 } from '$lib/services/misc/types';
 
 declare interface Window {
@@ -184,6 +186,237 @@ declare global {
 	namespace Transactions {
 		type returnStatusType = 'pending' | 'complete' | 'cancelled' | 'error';
 		type cTransactionTypeKeys = keyof typeof cTransactionType;
+
+		interface iTransactionDetail {
+			id: number;
+			transactionID: number;
+			intermediateID: number;
+			reserveID: number;
+			investID: number;
+			dt: string;
+			txID: string;
+			rawTx: string;
+			fromWallet: string;
+			toWallet: string;
+			fromCoinCode: string;
+			fromAmount: number;
+			gasLimit: number;
+			gasPrice: number;
+			nonce: number;
+			isGas: boolean;
+			groupID: string;
+			customerID: number;
+			transactionSpeed: number;
+			privateKeyID: string;
+			signerKeyID: string;
+			Status?: boolean;
+			FiatCode: string;
+			GasUsed: number;
+			GasFiat: number;
+			Network: string;
+			BlockNumber: number;
+			ThemeId: number;
+		}
+
+		type tProcessStateText =
+			| 'Scheduled'
+			| 'Cancelling'
+			| 'Transfer Started'
+			| 'Preparing Wallet'
+			| 'Preparing Transfer'
+			| 'Transferring to Wallet'
+			| 'Preparing Reserve'
+			| 'Internal Transfer'
+			| 'Transferring Reserve'
+			| 'Transferring to Exchange'
+			| 'Internal Ledger sync'
+			| 'Confirming Transfer'
+			| 'Transferring to Exchange'
+			| 'Exchanging'
+			| 'Withdrawing from Exchange'
+			| 'Withdrawing from Exchange'
+			| 'Waiting to Withdraw to Bank'
+			| 'Withdrawing to Bank'
+			| 'Completing Transfer'
+			| 'Completing Transfer'
+			| 'Cancelled'
+			| 'unknown'
+			| 'Waiting Admin Confirmation'
+			| 'Waiting for Gas Station'
+			| 'Refilling Escrow Account';
+
+		interface iTransactionView1 extends iTransactionViewBank {
+			id: number;
+			scheduleID: number;
+			profileID: number;
+			fromAddress: string;
+			toAddress: string;
+			fromCoinCode: string;
+			toCoinCode: string;
+			fromAmount: number;
+			fromAmountFiat: number;
+			fromAmountCoinPrice: number;
+			toAmount: number;
+			toAmountFiat: number;
+			txID: string;
+			confirmStatus: eTransactionStatus;
+			confirmDate: string;
+			type: eTransactionType;
+			createDate: string;
+			notes: string;
+			externalPrivateInvoiceID: number;
+			externalPrivateInvoiceDetails: boolean;
+			name: string;
+			description: string;
+			invoice: string;
+			po: string;
+			transactionSpeed: eTransferSpeed;
+			profileType: number;
+			exchangeTicketID: number;
+			WithdrawInvoiceID: string;
+			exchangePauseReason: number;
+			estimateFee: number;
+			network: string;
+			reserveCount: number;
+			cancelBy: number;
+			Details: iTransactionDetail[];
+			fromWalletBB: string;
+			toWalletBB: string;
+			txIDBB: string;
+			confirmStatusBB: eTransactionStatus;
+			lastError: string;
+			lastErrorSeverity: eTransactionErrorSeverity;
+			detailError: string;
+			withdrawBankName: string;
+			exchangeData: string;
+			timeToComplete: number;
+			withdrawExchangeID: number;
+			agreement: string;
+			subTotal: number;
+			runningBalance: number;
+			toGroupID: number;
+			fromGroupID: number;
+
+			feeStatus: eTransactionStatus;
+			gasStatus: eTransactionStatus;
+
+			Account: iAccountView1;
+
+			processState: number;
+			processStateText: tProcessStateText;
+			etaText: string;
+			allowCancel: boolean;
+			allowExpedite: boolean;
+			allowChangeSource: boolean;
+			inputNeeded: boolean;
+			inputResetNeeded: boolean;
+			outgoing: boolean;
+			debit: boolean;
+			blockchainURL: string;
+			sourceBlockchainURL: string;
+			destinationBlockchainURL: string;
+		}
+
+		interface GetTransactionsInput {
+			recentOnly?: boolean;
+			scheduleOnly?: boolean;
+			credits?: boolean;
+			qboSyncStatus?: eApproveStatus;
+			walletAddress?: string;
+			coinCode?: string;
+			multiCoin?: boolean;
+			accountID?: number;
+			type?: number;
+			fromDate?: Date;
+			toDate?: Date;
+			profileID?: number;
+			status?: number;
+			invoice?: string;
+			id?: number;
+			customerID?: number;
+		}
+
+		interface GetTransactionsRecentResult {
+			transactions: TransactionViewDash[];
+			nextUpdate: number;
+		}
+
+		interface iGetTransactionsResult {
+			transactions: Transactions.iTransactionView1[];
+			pendingRefund: number;
+		}
+
+		interface TransactionViewBase {
+			id: number;
+			type: eTransactionType;
+			createDate: Date;
+			name: string;
+			fromAccountName: string;
+			toAccountName: string;
+			description: string;
+			outgoing: boolean;
+			confirmStatus: eTransactionStatus;
+			confirmDate: Date;
+			lastError: string;
+			fromAmountFiat: number;
+			toAmountFiat: number;
+			fromCoinCode: string;
+			toCoinCode: string;
+			toAmount: number;
+			fromAmount: number;
+			lastErrorSeverity: number;
+			processState: number;
+			processStateText: string;
+		}
+
+		interface TransactionViewDash extends TransactionViewBase {
+			displayName: string;
+			displayAmountFiat: number;
+			cancelling: boolean;
+			completting: boolean;
+		}
+
+		interface iTransactionViewSchedule {
+			id: number;
+			payeeName: string;
+			payeeDescription: string;
+			type: string;
+			nextTransactoin: string;
+			amount: number;
+			coinCode: string;
+			lastTransaction: string;
+			nextTransaction: string;
+			active: boolean;
+			startDate: string;
+			endDate: string;
+			interval: eScheduleFrequency;
+			transactionID: number;
+
+			status: eStatus;
+		}
+
+		interface iTransactionViewQBO {
+			id: number;
+			dt: string;
+			type: string;
+			description: string;
+			recipient: string;
+			recipientID: number;
+			vendor: string;
+			category: string;
+			synced: string;
+			amount: number;
+		}
+
+		interface iTransactionViewBank {
+			dt?: string;
+			type?: string;
+			desciption?: string;
+			merchantName?: string;
+			merchantLocation?: string;
+			amount?: number;
+			status?: string;
+		}
 	}
 
 	namespace Settings {}
@@ -353,6 +586,14 @@ declare global {
 			modalID?: number;
 			modalComponent?: any;
 			modalVersion?: string;
+		}
+	}
+
+	namespace Fetch {
+		interface Cache {
+			cache?: boolean;
+			cacheMaxAgeSeconds?: number;
+			forceNewCache?: boolean;
 		}
 	}
 
@@ -1299,183 +1540,6 @@ declare global {
 		totalEntries: number;
 	}
 
-	interface iTransactionDetail {
-		id: number;
-		transactionID: number;
-		intermediateID: number;
-		reserveID: number;
-		investID: number;
-		dt: string;
-		txID: string;
-		rawTx: string;
-		fromWallet: string;
-		toWallet: string;
-		fromCoinCode: string;
-		fromAmount: number;
-		gasLimit: number;
-		gasPrice: number;
-		nonce: number;
-		isGas: boolean;
-		groupID: string;
-		customerID: number;
-		transactionSpeed: number;
-		privateKeyID: string;
-		signerKeyID: string;
-		Status?: boolean;
-		FiatCode: string;
-		GasUsed: number;
-		GasFiat: number;
-		Network: string;
-		BlockNumber: number;
-		ThemeId: number;
-	}
-
-	type tProcessStateText =
-		| 'Scheduled'
-		| 'Cancelling'
-		| 'Transfer Started'
-		| 'Preparing Wallet'
-		| 'Preparing Transfer'
-		| 'Transferring to Wallet'
-		| 'Preparing Reserve'
-		| 'Internal Transfer'
-		| 'Transferring Reserve'
-		| 'Transferring to Exchange'
-		| 'Internal Ledger sync'
-		| 'Confirming Transfer'
-		| 'Transferring to Exchange'
-		| 'Exchanging'
-		| 'Withdrawing from Exchange'
-		| 'Withdrawing from Exchange'
-		| 'Waiting to Withdraw to Bank'
-		| 'Withdrawing to Bank'
-		| 'Completing Transfer'
-		| 'Completing Transfer'
-		| 'Cancelled'
-		| 'unknown'
-		| 'Waiting Admin Confirmation'
-		| 'Waiting for Gas Station'
-		| 'Refilling Escrow Account';
-
-	interface iTransactionView1 extends iTransactionViewBank {
-		ID: number;
-		scheduleID: number;
-		profileID: number;
-		fromAddress: string;
-		toAddress: string;
-		fromCoinCode: string;
-		toCoinCode: string;
-		fromAmount: number;
-		fromAmountFiat: number;
-		fromAmountCoinPrice: number;
-		toAmount: number;
-		toAmountFiat: number;
-		txID: string;
-		confirmStatus: eTransactionStatus;
-		confirmDate: string;
-		type: eTransactionType;
-		createDate: string;
-		notes: string;
-		externalPrivateInvoiceID: number;
-		externalPrivateInvoiceDetails: boolean;
-		name: string;
-		description: string;
-		invoice: string;
-		po: string;
-		transactionSpeed: eTransferSpeed;
-		profileType: number;
-		exchangeTicketID: number;
-		WithdrawInvoiceID: string;
-		exchangePauseReason: number;
-		estimateFee: number;
-		network: string;
-		reserveCount: number;
-		cancelBy: number;
-		Details: iTransactionDetail[];
-		fromWalletBB: string;
-		toWalletBB: string;
-		txIDBB: string;
-		confirmStatusBB: eTransactionStatus;
-		lastError: string;
-		lastErrorSeverity: eTransactionErrorSeverity;
-		detailError: string;
-		withdrawBankName: string;
-		exchangeData: string;
-		timeToComplete: number;
-		withdrawExchangeID: number;
-		agreement: string;
-		subTotal: number;
-		runningBalance: number;
-		toGroupID: number;
-		fromGroupID: number;
-
-		feeStatus: eTransactionStatus;
-		gasStatus: eTransactionStatus;
-
-		Account: iAccountView1;
-
-		processState: number;
-		processStateText: tProcessStateText;
-		etaText: string;
-		allowCancel: boolean;
-		allowExpedite: boolean;
-		allowChangeSource: boolean;
-		inputNeeded: boolean;
-		inputResetNeeded: boolean;
-		outgoing: boolean;
-		debit: boolean;
-		blockchainURL: string;
-		sourceBlockchainURL: string;
-		destinationBlockchainURL: string;
-	}
-
-	interface iGetTransactionsResult {
-		transactions: iTransactionView1[];
-		pendingRefund: number;
-	}
-
-	interface iTransactionViewSchedule {
-		id: number;
-		payeeName: string;
-		payeeDescription: string;
-		type: string;
-		nextTransactoin: string;
-		amount: number;
-		coinCode: string;
-		lastTransaction: string;
-		nextTransaction: string;
-		active: boolean;
-		startDate: string;
-		endDate: string;
-		interval: eScheduleFrequency;
-		transactionID: number;
-
-		status: eStatus;
-	}
-
-	interface iTransactionViewQBO {
-		id: number;
-		dt: string;
-		type: string;
-		description: string;
-		recipient: string;
-		recipientID: number;
-		vendor: string;
-		category: string;
-		synced: string;
-		amount: number;
-	}
-
-	interface iTransactionViewBank {
-		dt?: string;
-		type?: string;
-		desciption?: string;
-		merchantName?: string;
-		merchantLocation?: string;
-		amount?: number;
-		status?: string;
-	}
-
 	interface iAccountNFTLocation {
 		id: number;
 		name: string;
@@ -1578,8 +1642,8 @@ declare global {
 	}
 
 	interface iDashboardTransactions {
-		recent: iTransactionView1[];
-		pending: iTransactionView1[];
+		recent: Transactions.TransactionViewDash[];
+		pending: Transactions.TransactionViewDash[];
 		transactionsExist: boolean;
 		processed: boolean;
 		timestamp: number;
@@ -1802,7 +1866,7 @@ declare global {
 					showNote: boolean;
 				};
 				gridByAccountType: number;
-				transactions: iTransactionView1[];
+				transactions: Transactions.iTransactionView1[];
 				pendingRefund: number;
 				totalTransactions: number;
 				totalCredits: number;

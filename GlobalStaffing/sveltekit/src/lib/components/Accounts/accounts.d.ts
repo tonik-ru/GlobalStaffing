@@ -216,6 +216,20 @@ enum eStateTypes {
 	PROCESSING = 6
 }
 
+enum eTransactionStatus {
+	AdminConfirmation = -1,
+	Unknown = 0,
+	Pending = 1,
+	Complete = 2,
+	Cancelled = 3,
+	Processing = 4,
+	ProcessingInt = 5,
+	Step6 = 6,
+	Step7 = 7,
+	SentToDestination = 8,
+	bbBurn = 9
+}
+
 enum eTransactionStatuses {
 	'-1' = 'Waiting Admin Confirmation',
 	'0' = 'Unknown',
@@ -228,13 +242,6 @@ enum eTransactionStatuses {
 	'7' = 'Processing',
 	'8' = 'Almost Complete',
 	'9' = 'Cleanup'
-}
-
-enum eApproveStatus {
-	None = -1,
-	Pending = 0,
-	Approved = 1,
-	Synced = 2
 }
 
 enum eSwInstallingState {

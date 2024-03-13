@@ -4,7 +4,7 @@
 	import { Button } from '$lib/services/elements';
 	import Data from '$lib/services/utilities/data';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
-	import { Transactions, AccountsInterface } from './services';
+	import { Transactions, AccountsInterface, FetchInterval } from './services';
 	import GasStation from './GasStation.svelte';
 	import PendingTransaction from './PendingTransaction.svelte';
 	import RecentTransaction from './RecentTransaction.svelte';
@@ -20,6 +20,12 @@
 
 	let refreshInterval: number;
 	let previousTransactions: iDashboardTransactions | undefined = undefined;
+
+	$: if (isMounted && $FetchInterval) {
+		console.log('FetchInterval', $FetchInterval);
+		startTransactionsCheckInterval();
+	}
+
 	onMount(async () => {
 		if (!$accountsIncludingSub.length) {
 			$accountsIncludingSub = (await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true })) || [];
@@ -40,7 +46,7 @@
 		let transactions = await core.dashboardRecentTransactions({ clearCache: true });
 		if (previousTransactions != undefined && transactions) {
 			/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
-			if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.ID !== previousTransactions.recent[0]?.ID) {
+			if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.id !== previousTransactions.recent[0]?.id) {
 				await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
 			}
 		}
@@ -50,16 +56,8 @@
 	const startTransactionsCheckInterval = () => {
 		clearInterval(refreshInterval);
 		refreshInterval = window.setInterval(async function () {
-			// let transactions = await core.dashboardRecentTransactions({ clearCache: true });
-			// if (previousTransactions != undefined && transactions) {
-			// 	/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
-			// 	if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.ID !== previousTransactions.recent[0]?.ID) {
-			// 		await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
-			// 	}
-			// }
-			// previousTransactions = transactions;
 			await updateDashboardTransactions();
-		}, 1000 * 30);
+		}, 1000 * $FetchInterval);
 	};
 
 	if (document.visibilityState) {
@@ -158,7 +156,7 @@
 	<GasStation />
 </div>
 
-<ActivityDetails />
+<ActivityDetails on:open={() => clearInterval(refreshInterval)} on:close={startTransactionsCheckInterval} />
 
 <style>
 	/* .trans_p {
