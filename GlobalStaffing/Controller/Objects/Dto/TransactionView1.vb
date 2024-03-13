@@ -52,6 +52,7 @@
     Public Property allowCancel As Boolean
     Public Property allowExpedite As Boolean
     Public Property allowChangeSource As Boolean
+    Public Property allowSlippage As Boolean
     Public Property inputNeeded As Boolean
     Public Property inputResetNeeded As Boolean
     Public Property debit As Boolean
@@ -184,6 +185,8 @@
             Case eTransactionStatus.SentToDestination, eTransactionStatus.bbBurn, eTransactionStatus.AdminConfirmation
                 allowExpedite = False
         End Select
+
+        allowSlippage = (exchangeProviderType = eExchangeProviderType.Defi AndAlso (confirmStatus = eTransactionStatus.Step6 OrElse confirmStatus = eTransactionStatus.Step7))
 
         If confirmStatus <> eTransactionStatus.Cancelled Then 'not cancelled
             inputNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
