@@ -500,7 +500,7 @@ export class Payments {
 			_PaymentsInterface = get(PaymentsInterface);
 			savePaymentsInterfaceStore = true;
 		}
-
+		debugger;
 		if (
 			!_PaymentsInterface.ui.ignoreRecipient &&
 			(_PaymentsInterface.ui.editProfile || _PaymentsInterface.ui.newProfile || _PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient || _PaymentsInterface.ui.editRecipientBank)
@@ -510,7 +510,7 @@ export class Payments {
 			} else {
 				_PaymentsInterface.ui.wizardActionText = 'Save';
 			}
-		} else if (_PaymentsInterface.ui.wizardType == 0 && _PaymentsInterface.ui.wizardStep == 3) {
+		} else if (_PaymentsInterface.ui.wizardType == 0 && _PaymentsInterface.ui.wizardStep == 3 && !_PaymentsInterface.ui.transactionSuccess) {
 			_PaymentsInterface.ui.wizardActionText = 'Transfer Now';
 		} else if (_PaymentsInterface.ui.wizardType == 1 && _PaymentsInterface.ui.wizardStep == 4 && !_PaymentsInterface.ui.transactionSuccess) {
 			_PaymentsInterface.ui.wizardActionText = 'Pay Now';
@@ -1748,7 +1748,7 @@ export class Payments {
 		}
 
 		const _PaymentsInterface_afterUpdate = get(PaymentsInterface);
-		this.wizardHandleWording(_PaymentsInterface_afterUpdate);
+		await this.wizardHandleWording(_PaymentsInterface_afterUpdate);
 
 		return success;
 	};

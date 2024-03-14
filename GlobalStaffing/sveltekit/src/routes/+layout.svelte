@@ -135,6 +135,8 @@
 			pull();
 		}
 	});
+
+	console.log($page.route);
 </script>
 
 <svelte:head>
@@ -177,10 +179,10 @@
 </svelte:head>
 
 {#if appStarted}
+	<ReloadPrompt />
 	<HelloBar />
 	<BBALoader />
 	<div id="bba" class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r" class:z2={$route.modalComponent.fullscreenModals === 0} class:pwa_sa={$device.pwa_standalone}>
-		<!-- <ReloadPrompt /> -->
 		<div class="pull-to-refresh-ios__spinner">
 			<div class="pull-to-refresh-ios__blade" />
 			<div class="pull-to-refresh-ios__blade" />
@@ -205,7 +207,7 @@
 			<BSHandler className="app_BSH" />
 		{/if}
 	</div>
-	<ReloadPrompt />
+
 	<AuthGlobal />
 {:else}
 	<LoginLoader />

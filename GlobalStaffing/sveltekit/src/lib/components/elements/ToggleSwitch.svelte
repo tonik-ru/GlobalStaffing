@@ -18,6 +18,7 @@
 		disabledGrayscale: boolean = true,
 		className = '',
 		labelClass = '',
+		required: boolean = false,
 		labelGap = 2,
 		tip: string | undefined = undefined,
 		size: '' | 'sm' = '', //sm
@@ -44,6 +45,7 @@
 	const handleChange = () => {
 		if (!ref) return;
 		if (ref.checked) {
+			ref.closest('.bbToggleSwitch').classList.remove('error');
 			value = 1;
 			dispatch('check');
 		} else {
@@ -57,7 +59,7 @@
 	// });
 </script>
 
-<div class="bbToggleSwitch checkbox switcher {className} {size}" class:c-p={!disabled} {...$$restProps}>
+<div class="bbToggleSwitch checkbox switcher {className} {size}" class:c-p={!disabled} {...$$restProps} aria-disabled={disabled} aria-checked={checked} data-required={required}>
 	<label
 		for="switch{randomN}"
 		class="d-inline-flex flex-row gap-{labelGap} ai-c {labelClass}"

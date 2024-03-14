@@ -11,6 +11,7 @@ export const Selectors = {
 	bbToggle: '.bbToggle',
 	bbToggleGroup: '.bbToggleGroup',
 	bbToggleButton: '.bbToggleButton',
+	bbToggleSwitch: '.bbToggleSwitch',
 	bbCB: '.bbCB',
 	bbCustomValidator: '.bbCustomValidator',
 	bbTicket: '.bbTicket',

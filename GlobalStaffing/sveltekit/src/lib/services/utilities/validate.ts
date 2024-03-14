@@ -159,6 +159,18 @@ export function Validate(parent: any) {
 							}
 							continue;
 						}
+					} else if (el.classList.contains('bbToggleSwitch')) {
+						// TOGGLE SWITCH
+						debugger;
+						if (!el.getAttribute('aria-disabled') || el.getAttribute('aria-disabled') === 'false') {
+							if (!el.getAttribute('aria-checked') || el.getAttribute('aria-checked') == 'false') {
+								el.classList.add('error');
+								valid = false;
+							} else {
+								el.classList.remove('error');
+							}
+							continue;
+						}
 					} else if (el.classList.contains('bbCB') && !el.getAttribute('aria-disabled')) {
 						// CHECKBOX
 						if (!el.getAttribute('aria-checked') || el.getAttribute('aria-checked') == 'false') {

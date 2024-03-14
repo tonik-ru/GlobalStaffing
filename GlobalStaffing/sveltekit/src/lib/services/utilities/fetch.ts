@@ -266,7 +266,7 @@ export const startSessionExpireCountdown = () => {
 	clearTimeout(expireTmr);
 	expireTmr = setTimeout(() => {
 		userLogoff({ auto: true });
-	}, 1140000);
+	}, 60 * 1000 * 19);
 	//19 minutes // 1140000
 };
 
@@ -282,7 +282,6 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 			!actionName.toLowerCase().endsWith('gettoken') &&
 			!location.pathname.toLowerCase().startsWith('/login'))
 	) {
-		// clearInterval(expireTmr);
 		startSessionExpireCountdown();
 	}
 

@@ -27,6 +27,7 @@
 	import { LoginInterface } from '$lib/components/Login/services';
 	import { eLoginStates } from '$lib/services/misc/types';
 	import Storage from '$lib/services/utilities/storage';
+	import { isProduction } from '$lib/services/utilities/general';
 
 	const storage = new Storage();
 	let invokeTmr: NodeJS.Timeout;
@@ -52,15 +53,18 @@
 	$: showNotification = false;
 
 	onMount(async () => {
-		// if (dev) return;
-		await check();
+		if (isProduction) {
+			await new Promise((resolve) => setTimeout(resolve, 5000));
+			console.log('check for update');
+			appUpdated = storage.getCookie('pwaUpdated') === '1' ? true : false;
+			await check();
 
-		appUpdated = storage.getCookie('pwaUpdated') === '1' ? true : false;
-
-		clearInterval(swTmr);
-		swTmr = setInterval(async () => {
-			await checkUpdate();
-		}, 1000 * 60 * 1);
+			clearInterval(swTmr);
+			swTmr = setInterval(async () => {
+				console.log('check for update');
+				await checkUpdate();
+			}, 1000 * 60 * 3);
+		}
 	});
 
 	onDestroy(() => {
@@ -125,6 +129,7 @@
 					}
 				});
 				if (showNotification && $page.route.id && $page.route.id.endsWith('/login')) {
+					debugger;
 					clearTimeout(checkTmr);
 					checkTmr = setTimeout(async () => {
 						const _LoginInterface = get(LoginInterface);

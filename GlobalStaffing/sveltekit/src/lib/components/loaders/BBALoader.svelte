@@ -30,6 +30,7 @@
 			loaderCount += 1;
 		} else {
 			loaderCount -= 1;
+			clearTimeout(reloadTmr);
 		}
 		if (loaderCount < 0) loaderCount = 0;
 		if (loaderCount > 0) {
@@ -93,6 +94,7 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
 	import SvgIcon from '../elements/SvgIcon.svelte';
+	import { device } from '$lib/services/utilities/general';
 
 	const dictHelp: any = window['dictHelp'] ?? "Don't worry, this may take a minute.";
 </script>
@@ -105,7 +107,7 @@
 			</span>
 		{/if}
 
-		{#if $bbaLoader.config.showReload}
+		{#if $bbaLoader.config.showReload && !$device.desktop}
 			<span class="p-f transform-x--50" style="left:50%; bottom:20%"
 				><button class="btn btn-sm btn-default" on:click={() => window.location.reload()}>
 					<SvgIcon icon="refresh" size={12} />

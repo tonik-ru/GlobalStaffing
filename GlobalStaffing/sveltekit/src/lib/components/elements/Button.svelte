@@ -41,11 +41,15 @@
 	const dispatch = createEventDispatcher();
 
 	onMount(async () => {
+		await handleValidateInit();
+	});
+
+	const handleValidateInit = async () => {
 		// if icon_only is true then no margin issue. also default icon_align is left
 		//$: icon_align = icon_only ? '' : icon_align == '' ? 'left' : icon_align;
 		// VALIDATE
 		if (validate) {
-			import('$lib/services/utilities/validate').then((validator) => {
+			import('$lib/services/utilities/validate').then(async (validator) => {
 				validateFunction = validator.Validate;
 			});
 		}
@@ -169,7 +173,7 @@
 				}
 			};
 		}
-	});
+	};
 
 	const handleValidateOnClick = async () => {
 		if (onClick && validateFunction) {

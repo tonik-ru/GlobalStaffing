@@ -2764,6 +2764,7 @@ textarea.error,
 .bbDropDown.error > span,
 .custom-checkbox.error,
 .bbToggleButton.error,
+.bbToggleSwitch.error,
 .bbTG.error {
 	outline-width: 2px;
 	outline-color: var(--color-danger);
@@ -2773,6 +2774,7 @@ textarea.error,
 	transition: none !important;
 }
 .bbToggleButton.error,
+.bbToggleSwitch.error,
 .bbTG.error {
 	outline-offset: 2px;
 }

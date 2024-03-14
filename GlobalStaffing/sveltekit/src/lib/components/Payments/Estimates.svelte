@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { eDestinationTypes, eProfileSegments, eExchangeProviderType, eLargeAmountDirective } from '$lib/services/misc/types';
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Note, TicketsGroup, Ticket } from '$lib/services/elements';
+	import { SvgIcon, Modal, Link, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Note, TicketsGroup, Ticket } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { PaymentsInterface, type Payments, SpritzApp } from './services';
 	import DeFiBadge from '$lib/components/Dashboard/components/DeFiBadge.svelte';
@@ -14,6 +14,8 @@
 		($PaymentsInterface.profile.data?.type == eDestinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == eProfileSegments.Bank);
 
 	// $: isWalletToWallet = $PaymentsInterface.profile.data?.type == eDestinationTypes.Wallet || $PaymentsInterface.profile.data.id <= 0 || $PaymentsInterface.profile.data.id === undefined;
+
+	let defiTradingWalletInfoModal = false;
 
 	onMount(async () => {
 		convertSlippageToAmount($PaymentsInterface.transactionInput.allowedSlippage, $PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiat);
@@ -353,7 +355,27 @@
 
 		{#if !$PaymentsInterface.objects.transactionSettings.fromAccount?.autoReplenish && $PaymentsInterface.transactionInput.speed === 10 && $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi && !$PaymentsInterface.objects.transactionSettings.fromAccount?.isBB}
 			<div class="mt-3">
-				<Note title="DeFi Address Exposure" text="Note that using the immediate speed setting reveals your actual wallet address on the DeFi network" kind="info" />
+				<div class="bg-lightgrey b-r p-3 d-flex flex-column gap-1">
+					<span class="d-flex ai-s gap-1">
+						<SvgIcon icon="warning-black" className=" text-warning" size={18} />
+						<div class="d-flex flex-column">
+							<span class="fs100 t-6 lh-1 mb-2"
+								>Switching To Trading Wallet <Link
+									className="d-inline-flex float-end fs90 t-4"
+									kind="default"
+									icon="info"
+									size="xs"
+									iconSize={10}
+									text="More"
+									onClick={() => (defiTradingWalletInfoModal = true)}
+								/></span
+							>
+							<span class="fs90 mb-3 lh-sm">Selecting "Immediate" speed on DeFi converts your paying wallet into a DeFi optimized trading wallet. </span>
+
+							<ToggleSwitch required className="fs90" label="I agree and wish to proceed" />
+						</div>
+					</span>
+				</div>
 			</div>
 		{/if}
 	</div>
@@ -422,6 +444,33 @@
 			>
 			<span>~{FormatString.Currency($PaymentsInterface.modals.defiDustingDirective.modalData?.newFromAmountFiat)}</span>
 		</div>
+	</Modal>
+{/if}
+
+{#if defiTradingWalletInfoModal}
+	<Modal bind:open={defiTradingWalletInfoModal} kind="message" title="DeFi Trading Wallets">
+		<p>
+			To facilitate transactions through DeFi smart contracts, authorization to withdraw funds from the wallet must be extended to the DeFi protocol. Once authorized, it's important to note that a
+			compromised DeFi protocol could potentially withdraw funds at any time.
+		</p>
+
+		<p>Withdrawal permissions can be altered at will; however, modifying these permissions involves both time and incurs transaction fees, commonly referred to as gas fees.</p>
+
+		<p>
+			For enhanced security, our system employs a proxy wallet strategy. This involves granting the withdrawal permission to a proxy wallet, which then interacts with the DeFi protocol on your behalf.
+			This method safeguards your primary wallet but may result in slower transaction times and slightly higher costs, due to the necessity of transferring funds to the proxy wallet before any
+			withdrawal by the DeFi protocol can occur.
+		</p>
+
+		<p>
+			The <b>"DeFi Optimized"</b>
+			<DeFiBadge /> wallet option maintains permanent withdrawal permissions until explicitly revoked by the user. This feature facilitates quicker transactions and reduces costs by compromising on security.
+		</p>
+
+		<p class="t-6 fs90">
+			It is advised not to store funds in a "DeFi Optimized" wallet for extended periods. This wallet type is best suited for immediate coin swaps using DeFi protocols, prioritizing speed and
+			cost-efficiency over long-term security.
+		</p>
 	</Modal>
 {/if}
 

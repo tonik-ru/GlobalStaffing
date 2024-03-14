@@ -72,7 +72,7 @@
 		if ($TransactionDetailsInterface.transaction.confirmStatus !== eTransactionStatus.Complete && $TransactionDetailsInterface.transaction.confirmStatus !== eTransactionStatus.Cancelled) {
 			refreshTimer = setTimeout(async () => {
 				await handleGetTransactionDetailsRefresh(id);
-			}, 1000 * 2);
+			}, 1000 * 10);
 		}
 	};
 
