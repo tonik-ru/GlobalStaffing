@@ -748,7 +748,7 @@ Public Class PendingTransactionHandler
         If detail IsNot Nothing Then
             pk = Await GlobalStaffing.Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
         End If
-        Dim receipt = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+        Dim receipt = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 1, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
         While receipt.Status = eTransactionStatus.Processing
             If ExitRequested Then Throw New Exception("transaction status still 'processing'")
             If (Now - start).TotalMinutes < 2 Then
@@ -759,7 +759,7 @@ Public Class PendingTransactionHandler
 
                 Return eTransactionStatus.Processing
             End If
-            receipt = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 2, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
+            receipt = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, 1, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
         End While
 
         If receipt.Status = eTransactionStatus.Cancelled Then
@@ -5113,6 +5113,9 @@ Public Class PendingTransactionHandler
                         If coin.CoinCode.ToLower <> "btc" AndAlso coin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
                             Return False
                         End If
+
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Waiting to refill Escrow Account").ConfigureAwait(False)
+                        T.errorDelaySeconds = 0
 
                         IO.File.AppendAllText("c:\log\sendFees.txt", Now & " - customerID: " & CustomerID & " / fromAmount: " & amount & " / transaction: " & T.id & " / tid: " & tID & " sending" & vbCrLf)
 

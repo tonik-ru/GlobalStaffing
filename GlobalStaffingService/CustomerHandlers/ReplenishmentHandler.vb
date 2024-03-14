@@ -345,6 +345,8 @@ Public Class ReplenishmentHandler
             End If
             'End If
             If String.IsNullOrEmpty(replenishment?.FromAddress) OrElse String.IsNullOrEmpty(replenishment?.PrivateKey) Then Return Nothing
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Waiting for Gas Station").ConfigureAwait(False)
+            T.errorDelaySeconds = 0
             Dim result As TransferEvent = Nothing
             Using Await sendLock.UseWaitAsync().ConfigureAwait(False)
                 result = Await PendingTransactionHandler.SendAsync(CN, T, tiID, trID, iID, replenishment.FromAddress, replenishment.PrivateKey, Nothing, replenishment.PrivateKeyId, Nothing, toAddress, replCoin, amount * CDec(Math.Pow(10, replCoin.Decimals)), If(T Is Nothing, "fast", Nothing), Nothing, True).ConfigureAwait(False)
