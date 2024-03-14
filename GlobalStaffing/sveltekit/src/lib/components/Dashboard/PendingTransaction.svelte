@@ -43,9 +43,6 @@
 					</div>
 					<span class="fs90 t-4 lh-1">
 						{data.displayName}
-						<!-- {#if data.description && data.name !== data.desciption && data.outgoing}
-						{data.description}
-					{/if} -->
 					</span>
 				</div>
 				<span

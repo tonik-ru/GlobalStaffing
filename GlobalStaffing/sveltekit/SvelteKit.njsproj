@@ -1522,6 +1522,7 @@
     <Content Include="src\lib\components\Dashboard\AccountDetails.svelte" />
     <Content Include="src\lib\components\Dashboard\Activity.svelte" />
     <Content Include="src\lib\components\Dashboard\components\BalanceViewer.svelte" />
+    <Content Include="src\lib\components\Dashboard\components\BBBadge.svelte" />
     <Content Include="src\lib\components\Dashboard\components\DashboardToolBar.svelte" />
     <Content Include="src\lib\components\Dashboard\components\DeFiBadge.svelte" />
     <Content Include="src\lib\components\Dashboard\DashboardWallets.svelte" />

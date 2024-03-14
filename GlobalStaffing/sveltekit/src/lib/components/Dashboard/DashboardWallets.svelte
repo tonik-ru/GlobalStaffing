@@ -19,6 +19,7 @@
 	import BalanceViewer from '$lib/components/Dashboard/components/BalanceViewer.svelte';
 	import type Sortable from 'sortablejs';
 	import DeFiBadge from './components/DeFiBadge.svelte';
+	import BBBadge from './components/BBBadge.svelte';
 
 	let core = new Accounts(),
 		_sortable: Sortable,
@@ -317,9 +318,7 @@
 												{a.typeName}
 												{!a.isTransferAllowed && a.typeAccount != 'debitcard' && a.typeAccount != 'bankconnector' && !a.multiCoin && !a.nftStore ? ' | View Only' : ''}
 												{#if a.isBB}
-													<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r" style="top:-1px">
-														<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
-													</span>
+													<BBBadge style="top-1px" />
 												{/if}
 												{#if a.transferRules?.length && !a.subAccounts?.length}
 													<span class="br-100 fs80 text-default t-6 lh-1 p-r" style="top:-2px" data-tip="Auto Transfer">

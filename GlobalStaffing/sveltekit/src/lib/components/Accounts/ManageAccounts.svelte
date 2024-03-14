@@ -14,6 +14,7 @@
 	import { eAccountType, eExchangeTypes } from '$lib/services/misc/types';
 
 	import EditApp from './EditApp.svelte';
+	import BBBadge from '../Dashboard/components/BBBadge.svelte';
 
 	const core = new Accounts();
 
@@ -203,9 +204,7 @@
 															{wallet.typeName}
 															{!wallet.isTransferAllowed && wallet.typeAccount != 'debitcard' && wallet.typeAccount != 'bankconnector' && !wallet.multiCoin && !wallet.nftStore ? ' | View Only' : ''}
 															{#if wallet.isBB}
-																<span class="br-100 fs80 text-default t-6 lh-1 bbCoinBadge p-r bba-h-primary" style="top:-1px">
-																	<SvgIcon icon="bolt" className="bba-primary bbCoinBolt" />BB
-																</span>
+																<BBBadge style="top:-1px;" />
 															{/if}
 															<!-- {#if wallet.forwardToGroupID}
 																			<span class="br-100 fs80 text-default t-6 lh-1 p-r" style="top:-2px">

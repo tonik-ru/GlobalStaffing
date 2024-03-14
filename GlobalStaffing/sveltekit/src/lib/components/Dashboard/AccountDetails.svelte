@@ -33,6 +33,8 @@
 	import { fly } from 'svelte/transition';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
+	import DeFiBadge from './components/DeFiBadge.svelte';
+	import BBBadge from './components/BBBadge.svelte';
 
 	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';
@@ -186,12 +188,24 @@
 								<h5 class="mb-1">{account.displayName}</h5>
 							{/if}
 
-							<div class="d-flex flex-column gap-1 mai-c">
+							<div class="d-flex flex-column mai-c">
 								{#if !account.nftStore && !account.multiCoin}
 									{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
-										<WalletAddress address={account.address} coinCode={account.coins[0]?.coinCode} network={account.coins[0]?.network} className="mb-2" />
+										<WalletAddress address={account.address} coinCode={account.coins[0]?.coinCode} network={account.coins[0]?.network} className="mb-1" />
 									{/if}
-									<span class="d-flex gap-2 ai-c">
+
+									{#if account.autoReplenish || account.isBB}
+										<span class="d-flex gap-1 mb-1">
+											{#if account.autoReplenish}
+												<DeFiBadge className="top-0" />
+											{/if}
+											{#if account.isBB}
+												<BBBadge className="bg-default lh-sm px-1 py-0 fs70 " />
+											{/if}
+										</span>
+									{/if}
+
+									<span class="d-flex gap-2 ai-c mt-1">
 										{#if account.typeAccount == 'apiconnector'}
 											<span class="fs90 text-muted">{coins.join(', ')}</span>
 										{:else if account.coins.length > 1}
@@ -208,7 +222,7 @@
 									</span>
 									<span class="d-flex gap-2 ai-c">
 										<span class="fs90 text-muted jc-c">Network:</span>
-										{networks.join(', ')}
+										{account.coins[0].network}
 									</span>
 									<span class="d-flex gap-2 ai-c">
 										<span class="fs90 text-muted jc-c">Fiat Balance:</span>

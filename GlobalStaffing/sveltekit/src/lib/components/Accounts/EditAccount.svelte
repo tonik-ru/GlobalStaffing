@@ -6,6 +6,8 @@
 	import { device } from '$lib/services/utilities/general';
 	import { accountInformation, publicTokensConsolidated, apps } from '$lib/services/utilities/stores';
 	import { eAccountType, eExchangeTypes } from '$lib/services/misc/types';
+	import DeFiBadge from '$lib/components/Dashboard/components/DeFiBadge.svelte';
+	import DefiTradingWalletInfoModal from '$lib/components/Payments/Components/DefiTradingWalletInfoModal.svelte';
 
 	export let open = false,
 		dashboard = false,
@@ -14,7 +16,8 @@
 
 	let accounts_ = [{}],
 		proxyList: iProxy[] = [],
-		mounted = false;
+		mounted = false,
+		defiTradingWalletInfoModal = false;
 	const core = new Accounts();
 
 	// state key are copied from types.ts
@@ -103,11 +106,26 @@
 
 					{#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
 						<div class="col-12 mt-4">
-							<ToggleSwitch
-								label="DeFi Optimize"
-								subText="Gas will auto-replenish to enable immediate transactions"
-								bind:checked={$AccountsManagePageInterface.accountEditInterface.data.autoReplenish}
-							/>
+							<div class="d-flex gap-1">
+								<ToggleSwitch bind:checked={$AccountsManagePageInterface.accountEditInterface.data.autoReplenish} />
+								<div
+									class="d-flex flex-column gap-1 lh-1 ns c-p"
+									on:click={() => ($AccountsManagePageInterface.accountEditInterface.data.autoReplenish = !$AccountsManagePageInterface.accountEditInterface.data.autoReplenish)}
+								>
+									<span class="d-flex ai-c gap-1">DeFi Optimize <DeFiBadge className="top-0" /></span>
+									<span class="fs80 d-flex gap-2"
+										>Gas will auto-replenish to enable immediate transactions <Link
+											className="d-inline-flex float-end fs90 t-4"
+											kind="default"
+											icon="info"
+											size="xs"
+											iconSize={10}
+											text="More"
+											onClick={() => (defiTradingWalletInfoModal = true)}
+										/>
+									</span>
+								</div>
+							</div>
 						</div>
 					{/if}
 				</div>
@@ -346,4 +364,8 @@
 			{/if}
 		{/if}
 	</Modal>
+{/if}
+
+{#if defiTradingWalletInfoModal}
+	<DefiTradingWalletInfoModal bind:open={defiTradingWalletInfoModal} />
 {/if}
