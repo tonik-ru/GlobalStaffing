@@ -3898,7 +3898,7 @@ select 'id' = @id
 GO
 
 ALTER proc [dbo].[spSaveTransaction]
-@saveLevel tinyint=1, -- 1=full; 2=lasterror and status only
+@saveLevel tinyint=1, -- 1=full; 2=lasterror and status only; 3-exchangeState only
 @id int,
 @customerID int,
 @scheduleID int = null,
@@ -4052,7 +4052,7 @@ end
 
 
 --PRE begin trans
-declare @extfromAmountFiat money, @extToAmountFiat money, @extfromAmountCoin money, @extToAmountCoin money, @extConfirmStatus int, @extFromWallet nvarchar(200)
+declare @extfromAmountFiat money, @extToAmountFiat money, @extfromAmountCoin money, @extToAmountCoin money, @extConfirmStatus int, @extFromWallet nvarchar(200), @extLastError nvarchar(max)
 
 if @originalID <= 0
 begin
@@ -4124,8 +4124,16 @@ begin
 			@extToAmountCoin = isnull(toAmount,isnull(toAmount,0)),
 			@extConfirmStatus = confirmStatus,
 			@type = isnull(type,@type),
-			@parentTransactionID = isnull(parentTransactionID,@parentTransactionID)
+			@parentTransactionID = isnull(parentTransactionID,@parentTransactionID),
+			@extLastError = lastError 
 	from [transactions] where id = @id
+
+	select @lastError = 
+			case when @lastError = '' then null 
+				when isnull(@lastError,'') != '' then @lastError 
+				when isnull(@confirmStatus,@extConfirmStatus) = 2 or @extConfirmStatus = 2 then @lastError 
+				when isnull(@confirmStatus,@extConfirmStatus) != 3 and @extConfirmStatus != 3 and isnull(@confirmStatus,@extConfirmStatus) > @extConfirmStatus then @lastError 
+				else isnull(@lastError,@extLastError) end
 
 	if @extConfirmStatus = 2 and @confirmStatus != 2
 		THROW 50000,'UVE:Completed Transaction cannot be changed',1 
@@ -4351,8 +4359,16 @@ begin
 		SET 
       [confirmStatus] = isnull(@confirmStatus,[confirmStatus])
       ,[confirmDate] = isnull(@confirmDate,[confirmDate])
-	  ,lastError =case when @lastError='' then null else isnull(@lastError,lastError) end
-	  ,lastErrorDate = case when @lastError = '' then null when @lastError is null then lastErrorDate else getdate() end
+	  ,lastError =@lastError
+	  ,lastErrorDate = case when @lastError is null then null else getdate() end
+	WHERE id = @id
+end
+else if @saveLevel = 3 -- exchangeState only
+begin
+	UPDATE [dbo].[transactions]
+		SET 
+		exchangeState = isnull(@exchangeState,exchangeState)
+		,exchangeStateDate = CASE WHEN (exchangeState = ISNULL(@exchangeState, exchangeState) OR ( @exchangeState IS NULL AND exchangeState IS NULL )) THEN exchangeStateDate ELSE GETDATE() END
 	WHERE id = @id
 end
 else
@@ -4398,11 +4414,8 @@ begin
 	  ,updateBy = @createBy
 	  ,updateDate = getdate() 
 	  ,createDate = case when createDate > getdate() and confirmStatus = 1 and @createDate > getdate() then @createDate else createDate end
-	  ,lastError = case when @lastError = '' then null 
-						when @confirmStatus = 2 or @extConfirmStatus = 2 then @lastError 
-						when @confirmStatus != 3 and @extConfirmStatus != 3 and @confirmStatus > @extConfirmStatus then @lastError 
-						else isnull(@lastError,lastError) end
-      ,lastErrorDate = case when isnull(@lastError,'') = '' then null else getdate() end
+	  ,lastError = @lastError
+      ,lastErrorDate = case when @lastError is null then null else getdate() end
 	  ,lostTxID = case when @txID is null then isnull(@lostTxID,lostTxID) else null end
 	  ,sendTxDate = isnull(@sendTxDate,sendTxDate)
 	  ,fromWalletBB = isnull(@fromWalletBB,fromWalletBB)

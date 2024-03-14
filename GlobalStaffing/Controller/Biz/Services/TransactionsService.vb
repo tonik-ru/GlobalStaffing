@@ -159,6 +159,26 @@ Namespace Biz.Services
             Return True
         End Function
 
+        Public Async Function SaveTransactionExchangeStateAsync(T As Transaction, state As ExchangeTaskState) As Task(Of Boolean)
+            If T.ExchangeState = state Then
+                Return False
+            End If
+
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@id", T.id))
+            pList.Add(New SqlParameter("@customerID", T.CustomerID))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            pList.Add(New SqlParameter("@exchangeState", state))
+            pList.Add(New SqlParameter("@saveLevel", 3))
+            Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+
+            T.ExchangeState = state
+            T.ExchangeStateDate = Now
+            T.versionStamp = GlobalStaffing.Common.ConvertLong(DT.Rows(0)("versionStamp"))
+
+            Return True
+        End Function
+
         Public Function errorDelay(errText As String) As Integer
             If errText.Contains("above allowed threshold") Then
                 Return 30

@@ -186,12 +186,14 @@ Public Class BBTransactionProcessor
             Await RT.SaveAsync(CN).ConfigureAwait(False)
             rtList.Add(RT)
 
-            pList.Clear()
-            pList.Add(New SqlParameter("@id", T.id))
-            pList.Add(New SqlParameter("@customerID", T.CustomerID))
-            pList.Add(New SqlParameter("@createBy", DBNull.Value))
-            pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PrepareReserve))
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(Nothing, pList).ConfigureAwait(False) 'do not update T after save to preserve changes to amounts
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.PrepareReserve).ConfigureAwait(False)
+
+            'pList.Clear()
+            'pList.Add(New SqlParameter("@id", T.id))
+            'pList.Add(New SqlParameter("@customerID", T.CustomerID))
+            'pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            'pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PrepareReserve))
+            'Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(Nothing, pList).ConfigureAwait(False) 'do not update T after save to preserve changes to amounts
 
             'Return eTransactionStatus.Pending
         End If
@@ -447,12 +449,13 @@ Public Class BBTransactionProcessor
                                 End If
                                 Await AccountingBurnCoin(existingBBCoinBook.Id).ConfigureAwait(False)
 
-                                pList.Clear()
-                                pList.Add(New SqlParameter("@id", T.id))
-                                pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                                pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                                pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.BurnBB))
-                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.BurnBB).ConfigureAwait(False)
+                                'pList.Clear()
+                                'pList.Add(New SqlParameter("@id", T.id))
+                                'pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                                'pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                'pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.BurnBB))
+                                'Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
                                 'Else
                                 '    Throw New Exception("Burn coins task not started tID: " & T.id)
                                 'End If

@@ -3679,6 +3679,10 @@ Public Class PendingTransactionHandler
                         End If
 
                         If Not balanceEnough Then
+                            If pList.Count = 0 AndAlso T.LastError = "Transfer amount exceeds balance" Then
+                                Return False
+                            End If
+
                             pList.Add(New SqlParameter("@lastError", "Transfer amount exceeds balance"))
                             If T.type = eTransactionType.VendorAutoPay Then
                                 pList.Add(New SqlParameter("@id", T.id))
@@ -3817,7 +3821,7 @@ Public Class PendingTransactionHandler
                                     Case eTransferSpeed.Urgent, eTransferSpeed.Immediate
                                         speed = ExchangeService.ExchangeUrgency.Level4
                                 End Select
-                                Await SaveExchangeState(T, ExchangeTaskState.ExchangeTaskCreate)
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.ExchangeTaskCreate).ConfigureAwait(False)
                                 res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, P.destinationTransactionNote, nominatedCoin, P.Anonymous,
                                     ExchangeInfo1, taskID, P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
                                     speed, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress),
@@ -3835,6 +3839,10 @@ Public Class PendingTransactionHandler
                         End If
 
                         If res Is Nothing Then
+                            If pList.Count = 0 AndAlso T.LastError = cancelingReason Then
+                                Return True
+                            End If
+
                             pList.Add(New SqlParameter("@id", T.id))
                             pList.Add(New SqlParameter("@customerID", CustomerID))
                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
@@ -5882,15 +5890,21 @@ Public Class PendingTransactionHandler
     '    End If
     'End Function
 
-    Protected Async Function SaveExchangeState(T As Transaction, state As ExchangeTaskState) As Task
-        Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@id", T.id))
-        pList.Add(New SqlParameter("@customerID", T.CustomerID))
-        pList.Add(New SqlParameter("@createBy", DBNull.Value))
-        pList.Add(New SqlParameter("@exchangeState", state))
-        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+    'Public Shared Async Function SaveExchangeState(T As Transaction, state As ExchangeTaskState) As Task
+    '    If T.ExchangeState = state Then
+    '        Return
+    '    End If
 
-    End Function
+    '    Dim pList As New List(Of SqlParameter)
+    '    pList.Add(New SqlParameter("@id", T.id))
+    '    pList.Add(New SqlParameter("@customerID", T.CustomerID))
+    '    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+    '    pList.Add(New SqlParameter("@exchangeState", state))
+    '    pList.Add(New SqlParameter("@saveLevel", 3))
+    '    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+
+    '    T.ExchangeState = state
+    'End Function
 
     Private Async Function CreateKdaFinalization(t As Transaction) As Task
         Dim fromCoin = Coins.FindCoin(t.fromCoinCode, t.fromNetwork)
