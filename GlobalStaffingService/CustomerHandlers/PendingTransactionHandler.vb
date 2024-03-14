@@ -204,7 +204,7 @@ Public Class PendingTransactionHandler
                                         result = False
                                     End If
                             End Select
-                            Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step{stp}({T.id})", st)
+                            Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step{CInt(stp)}({T.id})", st)
                             If result = False Then
                                 MarkTransactionForQueue(T)
                             End If
