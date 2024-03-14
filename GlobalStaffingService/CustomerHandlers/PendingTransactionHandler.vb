@@ -3695,6 +3695,7 @@ Public Class PendingTransactionHandler
 
                         If Not balanceEnough Then
                             If pList.Count = 0 AndAlso T.LastError = "Transfer amount exceeds balance" Then
+                                T.errorDelaySeconds = 180
                                 Return False
                             End If
 
@@ -3854,7 +3855,8 @@ Public Class PendingTransactionHandler
                         End If
 
                         If res Is Nothing Then
-                            If pList.Count = 0 AndAlso T.LastError = cancelingReason Then
+                            If pList.FirstOrDefault(Function(x) x.ParameterName = "@lastError")?.Value.ToString = T.LastError Then
+                                T.errorDelaySeconds = 60
                                 Return True
                             End If
 

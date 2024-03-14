@@ -27,7 +27,7 @@
     Public Property network As String
     Public Property reserveCount As Integer
     Public Property cancelBy As Integer
-    Public Property Details As List(Of TransactionDetail)
+    'Public Property Details As List(Of TransactionDetail)
     Public Property fromWalletBB As String
     Public Property toWalletBB As String
     Public Property txIDBB As String
@@ -124,7 +124,7 @@
         fromGroupID = Common.ConvertInteger(R("fromGroupID"))
 
 
-        Details = R.GetChildRows("Details").Select(Function(x) New TransactionDetail(R("customerID"), Me.transactionSpeed, x)).OrderBy(Function(x) x.id).ToList
+        'Details = R.GetChildRows("Details").Select(Function(x) New TransactionDetail(R("customerID"), Me.transactionSpeed, x)).OrderBy(Function(x) x.id).ToList
 
         fromWalletBB = Common.ConvertString(R("fromWalletBB"))
         toWalletBB = Common.ConvertString(R("toWalletBB"))

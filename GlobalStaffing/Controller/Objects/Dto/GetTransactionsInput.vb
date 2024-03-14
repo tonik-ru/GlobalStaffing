@@ -3,6 +3,7 @@
     Public Property scheduleOnly As Boolean
     Public Property credits As Boolean
     Public Property qboSyncStatus As InvoiceBase.eApproveStatus
+    Public Property includePendingRefund As Boolean
 
     Public Property walletAddress As String
     Public Property coinCode As String

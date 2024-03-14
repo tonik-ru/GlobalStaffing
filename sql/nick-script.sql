@@ -5433,7 +5433,7 @@ as
 			insert into @groups select groupID from customerApp WITH(NOLOCK) where customerid = @customerID and bankID = @walletAddress and bankName = isnull(@coinCode,bankName)
 	end
 	
-	if @recentOnly = 1
+	if @recCount is null and @recentOnly = 1
 		select @recCount = 30
 	else if @recCount is null
 		select @recCount = 2000
@@ -5453,6 +5453,9 @@ as
 	if @ids is not null
 		insert @idTable 
 		select convert(int, value) from string_split(@ids,',')
+	else if @id is not null
+		insert @idTable 
+		select @id
 	else if @recentOnly = 1
 		insert into @idTable 
 		select t.id

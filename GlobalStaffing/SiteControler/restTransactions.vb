@@ -2205,6 +2205,7 @@ Public Class restTransactions
         params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
         params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
         params.Add(New SqlParameter("@type", -1))
+        params.Add(New SqlParameter("@recCount", 30))
         params.Add(New SqlParameter("@recentOnly", 1))
 
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
@@ -2256,6 +2257,8 @@ Public Class restTransactions
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+        params.Add(New SqlParameter("@recentOnly", 1))
+
         If req.recentOnly Then
             params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
             params.Add(New SqlParameter("@type", -1))
@@ -2277,11 +2280,11 @@ Public Class restTransactions
         End If
 
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
-        Try
-            DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
-        Catch ex As Exception
-            Throw New Exception("error executing " & DB.ConvertToString("spGetTransactions", params.ToArray), ex)
-        End Try
+        'Try
+        '    DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+        'Catch ex As Exception
+        '    Throw New Exception("error executing " & DB.ConvertToString("spGetTransactions", params.ToArray), ex)
+        'End Try
 
 
         Dim reqAcc As Account = Nothing
@@ -2314,10 +2317,12 @@ Public Class restTransactions
                                                                                                                                                                               Return True
                                                                                                                                                                           End If
                                                                                                                                                                       End Function).ToList
-        Try
-            output.pendingRefund = SessionBasket.PendingRefunds.FirstOrDefault(Function(x) x.Key = ActiveCustomer.RefundWallet).Value
-        Catch
-        End Try
+        If req.includePendingRefund Then
+            Try
+                output.pendingRefund = SessionBasket.PendingRefunds.FirstOrDefault(Function(x) x.Key = ActiveCustomer.RefundWallet).Value
+            Catch
+            End Try
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

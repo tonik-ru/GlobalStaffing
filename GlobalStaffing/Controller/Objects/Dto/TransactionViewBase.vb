@@ -44,6 +44,8 @@
 
         If R.Table.Columns.Contains("name") Then
             name = GlobalStaffing.Common.ConvertString(R("name"))
+        Else
+            name = ""
         End If
         description = R("description").ToString
         If Common.ConvertDate(R("lastErrorDate")) > Common.ConvertDate(R("confirmDate")) AndAlso confirmStatus <> eTransactionStatus.Complete AndAlso confirmStatus <> eTransactionStatus.Cancelled Then
