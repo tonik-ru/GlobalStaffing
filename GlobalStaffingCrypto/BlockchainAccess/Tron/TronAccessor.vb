@@ -2,6 +2,7 @@
 Imports System.Numerics
 Imports System.Threading
 Imports GlobalStaffingCrypto.BlockchainAccess.Model
+Imports NBitcoin
 Imports Tron.Api
 Imports Tron.Api.Model
 
@@ -134,15 +135,19 @@ Namespace BlockchainAccess
             If Not IsValidCoin(coin) Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, 0, $"invalid coin {coin.CoinCode}")
 
             Dim tx = Await _wallet.GetTransactionById(RemoveHexPrefix(te.TxID)).ConfigureAwait(False)
+            Dim txDet = Await _wallet.GetTransactionDetails(RemoveHexPrefix(te.TxID)).ConfigureAwait(False)
+
             If tx Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, 0, "tx not found")
 
             If tx.ret Is Nothing OrElse tx.ret.Length = 0 Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, ConfirmationsNeeded)
 
-            If tx.ret(0).contractRet = "SUCCESS" Then
-                Return New Crypto.TransactionStatusResult(TransactionStatus.Completed, ConfirmationsNeeded)
-            Else
-                Return New Crypto.TransactionStatusResult(TransactionStatus.Cancelled, ConfirmationsNeeded)
-            End If
+            Dim curBlock = Await GetLastBlockAsync().ConfigureAwait(False)
+            Dim conf = CInt(curBlock - txDet.BlockNum)
+
+            If tx.ret(0).contractRet <> "SUCCESS" Then Return New Crypto.TransactionStatusResult(TransactionStatus.Cancelled, conf, ConfirmationsNeeded)
+
+            If conf >= ConfirmationsNeeded Then Return New Crypto.TransactionStatusResult(TransactionStatus.Completed, conf, ConfirmationsNeeded)
+            Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, conf, ConfirmationsNeeded)
         End Function
 
         Public Async Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync
