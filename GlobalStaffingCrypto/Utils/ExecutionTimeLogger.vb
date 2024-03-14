@@ -2,6 +2,7 @@
 Imports System.Threading
 
 Public Class ExecutionTime
+    Public dt As DateTime
     Public placeTag As String
     Public Action As String
     Public executionTime As TimeSpan
@@ -21,9 +22,10 @@ Public Class ExecutionTimeLogger
     End Function
 
     Public Shared Async Function Log(action As String, tm As TimeSpan, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task
+        Dim item = New ExecutionTime() With {.dt = Now, .placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}", .Action = action, .executionTime = tm}
         Await lock.WaitAsync().ConfigureAwait(False)
         Try
-            Data.Add(New ExecutionTime() With {.placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}", .Action = action, .executionTime = tm})
+            Data.Add(item)
         Finally
             lock.Release()
         End Try
@@ -33,9 +35,10 @@ Public Class ExecutionTimeLogger
         Return System.Diagnostics.Stopwatch.GetTimestamp()
     End Function
     Public Shared Async Function [Stop](action As String, st As Long, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task
+        Dim item = New ExecutionTime() With {.dt = Now, .placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}", .Action = action, .executionTime = New TimeSpan(System.Diagnostics.Stopwatch.GetTimestamp() - st)}
         Await lock.WaitAsync().ConfigureAwait(False)
         Try
-            Data.Add(New ExecutionTime() With {.placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}", .Action = action, .executionTime = New TimeSpan(System.Diagnostics.Stopwatch.GetTimestamp() - st)})
+            Data.Add(item)
         Finally
             lock.Release()
         End Try

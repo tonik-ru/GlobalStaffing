@@ -658,6 +658,7 @@ Public Class restTransactions
             ElseIf Tr.createDate > Now OrElse Tr.confirmStatus = eTransactionStatus.AdminConfirmation Then 'future payment schedule
                 DB.ExecuteDT(CN, "spDeleteTransaction", New SqlParameter() {New SqlParameter("id", Tr.id)})
                 SessionBasket.Schedules = Nothing
+                SessionBasket.IsNewTransactionWaiting = True
             Else
                 SessionBasket.TransactionCancelPending(Tr.id) = True
 

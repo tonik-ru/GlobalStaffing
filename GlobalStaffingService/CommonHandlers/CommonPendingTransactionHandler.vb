@@ -20,15 +20,21 @@ Public Class CommonPendingTransactionHandler
         Try
             Dim pList As New List(Of SqlParameter)
             SessionBasket.IsNewTransactionWaiting = False
-            'TODO удалить отсюда вызов GetCollectedDataAsync когда все будет готово
+            Dim st = ExecutionTimeLogger.Start()
             Dim etReport = Await ExecutionTimeLogger.GetCollectedDataAsync().ConfigureAwait(False)
-            Dim rpt As String = String.Join(vbCrLf, etReport.Select(Function(x) $"""{x.Action}""{vbTab}{x.executionTime}{vbTab}""{x.placeTag}"""))
-            If Not String.IsNullOrEmpty(rpt) Then IO.File.AppendAllText("c:\Log\timeReport,txt", rpt)
-
+            Dim rpt As String = String.Join(vbCrLf, etReport.Select(Function(x) $"""{x.dt:yyyy/MM/dd HH:mm:ss.fff}""{vbTab}""{x.Action}""{vbTab}{x.executionTime}{vbTab}""{x.placeTag}"""))
+            If Not String.IsNullOrEmpty(rpt) Then
+                rpt &= vbCrLf
+                IO.File.AppendAllText($"c:\Log\timeReport-{Now:yyyy-MM-dd}.txt", rpt)
+                Await ExecutionTimeLogger.Stop($"WriteTimeLoggerReport({rpt.Length} chars)", st).ConfigureAwait(False)
+            End If
+            st = ExecutionTimeLogger.Start()
             Dim DS As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactionForProcess", Nothing).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("SQL:spGetTransactionForProcess", st).ConfigureAwait(False)
             If DS.Tables.Count > 1 Then
                 'Array.ForEach(DS.Tables(0).Select("id<90000"), Sub(x) DS.Tables(0).Rows.Remove(x))
                 'Array.ForEach(DS.Tables(1).Select("transactionID<90000"), Sub(x) DS.Tables(1).Rows.Remove(x))
+                st = ExecutionTimeLogger.Start()
                 If DS.Tables(0).Rows.Count = 0 Then Return
                 DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
 
@@ -40,7 +46,8 @@ Public Class CommonPendingTransactionHandler
                                                    customerIDs = String.Join(",", Transactions.Values.Select(Function(x) x.CustomerID.ToString()).Distinct())
                                                    ids = Transactions.Values.Where(Function(x) Handlers.ContainsKey(x.id) = False).ToList
                                                End Sub).ConfigureAwait(False)
-
+                Await ExecutionTimeLogger.Stop("InsertTransactions", st).ConfigureAwait(False)
+                st = ExecutionTimeLogger.Start()
                 pList.Clear()
                 pList.Add(New SqlParameter("@getAll", 0))
                 pList.Add(New SqlParameter("@ids", customerIDs))
@@ -48,10 +55,11 @@ Public Class CommonPendingTransactionHandler
                 dsCust.Relations.Add(New DataRelation("CustomerCoins", dsCust.Tables(0).Columns("id"), dsCust.Tables(1).Columns("customerID")))
                 dsCust.Relations.Add(New DataRelation("CustomerAccounts", dsCust.Tables(0).Columns("id"), dsCust.Tables(2).Columns("customerID")))
                 dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
-
+                Await ExecutionTimeLogger.Stop("SQL:GetCustomers", st).ConfigureAwait(False)
                 If ids.Count > 0 Then
                     ids.ForEach(Sub(x)
                                     Task.Run(Async Sub()
+                                                 Dim st1 = ExecutionTimeLogger.Start()
                                                  Dim instance As PendingTransactionHandler = Nothing
                                                  Dim lastError As Exception = Nothing
                                                  Dim cRow = dsCust.Tables(0).Select($"id={x.CustomerID}").FirstOrDefault()
@@ -73,14 +81,18 @@ Public Class CommonPendingTransactionHandler
                                                      If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
                                                          instance.CoinList = New List(Of CryptoCoin)(instance.Coins)
                                                      End If
-
                                                      Dim t = instance.RunTransactionAsync(x)
                                                      HandlerStarted(x.id, instance, t)
+                                                     Await ExecutionTimeLogger.Stop($"TransactionProcessorStarted({x.id})", st1).ConfigureAwait(False)
+                                                     st1 = ExecutionTimeLogger.Start()
                                                      Await t.ConfigureAwait(False)
+                                                     Await ExecutionTimeLogger.Stop($"TransactionProcessorStopped({x.id})", st1).ConfigureAwait(False)
                                                  Catch e As ObjectDisposedException
                                                      lastError = New Exception($"handler hanged and disposed, customer:{x.CustomerID}, working time: {Now - StartTime}")
+                                                     ExecutionTimeLogger.Stop($"TransactionProcessorWasDisposed({x.id})", st1).ConfigureAwait(False).GetAwaiter().GetResult()
                                                  Catch e As Exception
                                                      lastError = New Exception($"unexpected error, customer:{x.CustomerID} - {e.ToString}")
+                                                     ExecutionTimeLogger.Stop($"TransactionProcessorStoppedWithException({x.id})", st1).ConfigureAwait(False).GetAwaiter().GetResult()
                                                  End Try
                                                  If instance IsNot Nothing Then
                                                      instance.EndTime = Now

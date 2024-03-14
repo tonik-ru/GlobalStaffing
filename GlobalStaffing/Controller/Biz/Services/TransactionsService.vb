@@ -190,6 +190,8 @@ Namespace Biz.Services
                 Return 180
             ElseIf errText.ToLower.Contains("exception") Then
                 Return 60
+            ElseIf errText.Contains("Transfer amount exceeds balance") Then
+                Return 60
             Else
                 Return 0
             End If

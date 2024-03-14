@@ -227,7 +227,7 @@ Public Class EthBase
         Finally
             NodeAccessLimit.Release(1)
         End Try
-        Dim conf = LastBlockID - txBlockID
+        Dim conf = LastBlockID - txBlockID + 1
         If conf >= ConfirmationsNeeded Then Return New Crypto.TransactionStatusResult(2, conf, ConfirmationsNeeded) ' Completed
         Return New Crypto.TransactionStatusResult(2, conf, ConfirmationsNeeded) ' Processing
     End Function
