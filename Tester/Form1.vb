@@ -724,7 +724,7 @@ Public Class Form1
                     Dim es = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID, True).ConfigureAwait(False)
                     Dim Direction As eTransferDirection = IIf(T.toAmountFixed, eTransferDirection.Receiving, eTransferDirection.Sending)
                     Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:") OrElse T.toAddress.StartsWith("card:")
-                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, es.Fees, T.fromAmountFiat, 0, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction).Amount
+                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, es.Fees, T.fromAmountFiat, 0, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode, Direction, False).Amount
                     Dim feeT = Await GlobalStaffing.DB.ExecuteTextDTAsync(CN, "select * from transactionFees where typeID=2 and transactionID =" & T.id, New SqlParameter() {}, False)
                     Dim oldFee = feeT.Select.Sum(Function(x) CDec(x("amount")))
                     Dim diff = filedFee + oldFee
