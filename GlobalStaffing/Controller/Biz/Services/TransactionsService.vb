@@ -197,6 +197,11 @@ Namespace Biz.Services
             End If
         End Function
 
+        Public Async Function isIntermediateWalletBusy(address As String) As Task(Of Boolean)
+            Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spCheckIntermediateWalletIsBusy", {New SqlParameter("@wallet", address)}).ConfigureAwait(False)
+            Return CInt(DT.Rows(0)(0)) > 0
+        End Function
+
         Public ReadOnly Property LatestTransactionID As Integer
             Get
                 Dim lID = If(cache.Retrieve(latestTransactionIDKey, False), 0)

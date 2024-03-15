@@ -4,7 +4,7 @@ Imports GlobalStaffing
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 
-<WorkingPeriod(60)>
+<WorkingPeriod(600)>
 Public Class SpreadBookHandler
     Inherits CommonHandlerBase
 
@@ -14,6 +14,7 @@ Public Class SpreadBookHandler
     Private Shared nextRunDate As DateTime = DateTime.MinValue
 
     Protected Overrides Async Function RunAsync() As Task
+        Await CheckDefiWallets().ConfigureAwait(False)
         If DateTime.Now < nextRunDate Then Return
 
         Dim ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetSpreadBook", Nothing)
@@ -54,6 +55,75 @@ Public Class SpreadBookHandler
         If Not incomes.Any() Then
             nextRunDate = DateTime.Now.AddHours(8)
         End If
+    End Function
+
+    Private Async Function CheckDefiWallets() As Task
+        Dim collectLevel = Await Biz.Services.ServiceFactory.GetConfigService().GetDeFiSpreadCollectAmount().ConfigureAwait(False)
+        If collectLevel = 0 Then Return
+        For Each poolID As Integer In {1, 5}
+            Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(poolID).ConfigureAwait(False)
+            For Each W In pool.Wallets.Where(Function(x) x.DeFi)
+                Dim coin = CoinList.FindCoin(W.coinCode, W.network)
+                If coin Is Nothing Then Continue For
+                If Await Biz.Services.ServiceFactory.GetTransactionsService.isIntermediateWalletBusy(W.address).ConfigureAwait(False) Then Continue For
+                Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                Dim fiat = Await CoinRates.ConvertAmountAsync(coin.CoinCode, "USD", bal).ConfigureAwait(False)
+                If fiat < collectLevel Then Continue For
+                Await TransferToReserve(W, bal, pool).ConfigureAwait(False)
+            Next
+        Next
+    End Function
+
+    Private Async Function TransferToReserve(W As ReserveWallet, amount As Decimal, pool As ReservePool) As Task
+        Dim wDest = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = W.coinCode.ToLower AndAlso x.network.ToLower = W.network.ToLower AndAlso x.Preferred > 0 AndAlso Not x.DeFi)
+        If wDest Is Nothing Then Return
+        Dim txs = Await Biz.Services.ServiceFactory.GetConsolidationTransactionService().GetPendingConsolidationTransactions().ConfigureAwait(False)
+        If txs.FirstOrDefault(Function(x) x.FromWallet.ToLower = W.address.ToLower) IsNot Nothing Then Return
+
+        Dim customerId = ReservePoolMgr.GetConsolidationCustomerId(pool.ID)
+        Dim dstProfileId = ReservePoolMgr.GetConsolidationDestinationProfileID(pool.ID)
+        Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(W.coinCode, "USD", amount).ConfigureAwait(False)
+
+
+        Dim pl1 = ParametersList.Create("id", 0) _
+                .Add("customerID", customerId) _
+                .Add("type", eTransactionType.Consolidation) _
+                .Add("destinationProfileID", dstProfileId) _
+                .Add("fromWallet", W.address) _
+                .Add("toWallet", wDest.address) _
+                .Add("fromCoinCode", W.coinCode) _
+                .Add("toCoinCode", W.coinCode) _
+                .Add("fromNetwork", W.network) _
+                .Add("network", W.network) _
+                .Add("transactionSpeeed", eTransferSpeed.Fast) _
+                .Add("fromAmount", amount) _
+                .Add("fromAmountFixed", True) _ 'now we always use fromAmountFixed=true, even for -100
+                .Add("createBy", DBNull.Value) _
+                .Add("confirmStatus", eTransactionStatus.Pending) _
+                .Add("notes", $"defi wallet consolidation for Pool {pool.ID}")
+
+        Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pl1.ToArray).ConfigureAwait(False)
+        Dim txId = dt.Rows(0).Field(Of Integer)("id")
+
+        Dim pl2 = ParametersList.Create("transactionId", txId) _
+                .Add("FromCoinCode", W.coinCode) _
+                .Add("fromWalletId", W.ID) _
+                .Add("FromWallet", W.address) _
+                .Add("ToCoinCode", W.coinCode) _
+                .Add("ToWallet", wDest.address) _
+                .Add("ToWalletId", wDest.ID) _
+                .Add("Network", W.network) _
+                .Add("Amount", amount) _
+                .Add("ReserveId", pool.ID) _
+                .Add("CustomerId", customerId) _
+                .Add("CustomerReserveRuleId", 0) _
+                .Add("TransferReason", eTransferReason.ReserveConsolidation) _
+                .Add("ConfirmStatus", eTransactionStatus.Pending) _
+                .Add("toAmountCoin", amount) _
+                .Add("destinationProfileId", dstProfileId)
+
+        dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveConsolidationTransaction", pl2.ToArray()).ConfigureAwait(False)
+
     End Function
 
     Private Async Function ProcessStep1(I As income) As Task(Of Boolean)

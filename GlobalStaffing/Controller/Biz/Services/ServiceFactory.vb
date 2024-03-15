@@ -13,6 +13,7 @@ Namespace Biz.Services
 
         Shared Sub New()
             services = New Dictionary(Of Type, Object)()
+            RegisterSingletonService(Of ConfigService)()
             RegisterSingletonService(Of CoinService)()
             RegisterSingletonService(Of AccountingPlanService)()
             RegisterSingletonService(Of AccountingRegisterService)()
@@ -77,6 +78,10 @@ Namespace Biz.Services
 
         Public Shared Function GetJsonCache() As NamedCache
             Return jsonCache
+        End Function
+
+        Public Shared Function GetConfigService() As ConfigService
+            Return GetService(Of ConfigService)()
         End Function
 
         Public Shared Function GetCoinService() As CoinService
