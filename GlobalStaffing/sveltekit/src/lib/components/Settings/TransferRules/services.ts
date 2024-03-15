@@ -123,6 +123,14 @@ export class TransferRules {
 
 		if (response.ok) {
 			res = await response.json();
+			res.sort((a, b) => {
+				// If both items have the same isPause value, they are considered equal (return 0)
+				if (a.isPause === b.isPause) return 0;
+				// If a is paused and b is not, a should come after b (return 1)
+				if (a.isPause && !b.isPause) return 1;
+				// If b is paused and a is not, a should come before b (return -1)
+				return -1;
+			});
 			await storeUpdate(TransferRulesInterface, { rules: res, 'ui.loading': false }, { replace: false });
 			const _TransferRulesInterface = get(TransferRulesInterface);
 			console.log(_TransferRulesInterface);
@@ -203,7 +211,7 @@ export class TransferRules {
 
 	pauseTransferRule = async (rule: tGetTransferRulesResponse) => {
 		rule.isPause = !rule.isPause;
-		debugger;
+
 		await this.saveTransferRule(false, true, rule);
 	};
 

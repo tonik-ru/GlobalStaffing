@@ -35,6 +35,7 @@
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import DeFiBadge from './components/DeFiBadge.svelte';
 	import BBBadge from './components/BBBadge.svelte';
+	import { accountEdit } from '$lib/components/Accounts/services';
 
 	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';
@@ -161,7 +162,7 @@
 	>
 		<div slot="subtitle" class="">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-lg-row">
-				<div class="d-flex ai-c jc-between gap-1 w100">
+				<div class="d-flex ai-s jc-between gap-1 w100">
 					<div class="d-flex ai-c jc-s justify-content-lg-start gap-4 flex-column flex-lg-row w100 p-4 p-lg-0">
 						{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector' && !account.nftStore && !account.multiCoin}
 							{#if account.isDepositAllowed}
@@ -266,29 +267,42 @@
 				</div>
 				<div class="d-flex jc-c flex-column gap-2 px-4 p-lg-0 px-lg-0">
 					{#if !account.nftStore && !account.multiCoin}
+						<Button text="Edit Account" size="sm" className="btn-lg-sm jc-between" iconAlign="right" icon="edit-full" kind="default round " onClick={() => accountEdit(account)} />
 						{#if account && account.typeAccount != 'apiconnector'}
-							<Button text="Account Activity" size="sm" className="btn-lg-sm" icon="graph" kind="default round btn-w1" onClick={() => (account ? accountActivity(account) : undefined)} />
-						{/if}
-						{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
-							{#if account.isBB}
-								<Button text="Internal Blockchain" size="sm" className="btn-lg-sm" icon="cube" kind="default round btn-w1" onClick={() => window.open(blockchainInternalURL, '_blank')} />
-							{/if}
-							{#if blockchainExternalURL}
-								<Button
-									text="{account.isBB ? 'External ' : 'View '}Blockchain"
-									size="sm"
-									className="btn-lg-sm"
-									kind="default round btn-w1"
-									icon="cube"
-									onClick={() => window.open(blockchainExternalURL, '_blank')}
-								/>
-							{/if}
+							<Button
+								text="Account Activity"
+								size="sm"
+								className="btn-lg-sm jc-between"
+								iconAlign="right"
+								icon="exchange"
+								kind="default round "
+								onClick={() => (account ? accountActivity(account) : undefined)}
+							/>
 						{/if}
 						{#if account.typeAccount == 'debitcard'}
-							<Button text="Fund Card" size="sm" className="btn-lg-sm" icon="graph" kind="default round btn-w1" onClick={() => gotoAdvanced('/transfer')} />
+							<Button text="Fund Card" size="sm" className="btn-lg-sm jc-between" iconAlign="right" icon="add-plus" kind="default round" onClick={() => gotoAdvanced('/transfer')} />
 						{/if}
 						{#if !account.transferRules || !account.transferRules?.length}
-							<Button text="Set Auto Transfer" icon="forward" size="sm" kind="default" className="round btn-w1" iconClass="text-success" onClick={() => _TransferRules.newTransferRule(account)} />
+							<Button
+								text="Set Auto Transfer"
+								icon="forward"
+								size="sm"
+								kind="default"
+								className="round jc-between"
+								iconAlign="right"
+								iconClass="text-success"
+								onClick={() => _TransferRules.newTransferRule(account)}
+							/>
+						{/if}
+						{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
+							<span class="d-flex flex-row flex-lg-column ai-c gap-2 jc-c gap-lg-0">
+								{#if account.isBB}
+									<Link text="Internal Blockchain" className="fs80" onClick={() => window.open(blockchainInternalURL, '_blank')} />
+								{/if}
+								{#if blockchainExternalURL}
+									<Link text="{account.isBB ? 'External ' : 'View '}Blockchain" className="fs80" onClick={() => window.open(blockchainExternalURL, '_blank')} />
+								{/if}
+							</span>
 						{/if}
 					{/if}
 				</div>
@@ -579,10 +593,10 @@
 				<div class="recent">
 					<div class="row gx-lg-5 gy-5 gx-0">
 						<div class="col col-12 p-r">
-							<div class="d-flex flex-row ai-c jc-between mb-2">
-								<h6 class="mb0 pb0">Recent Activity</h6>
+							<div class="d-flex flex-lg-row flex-column ai-c jc-between mb-2">
+								<h6 class="mb0 pb0 mmb-4">Recent Activity</h6>
 
-								<div class="d-flex ms-auto gap-2">
+								<div class="d-flex mAlignCenter mx-lg-end ms-lg-auto gap-2 mmb-2">
 									{#if $accountsTokens.length}
 										<Dropdown
 											size="md"

@@ -31,12 +31,6 @@
 		await TransferRulesClass.createAppsDictionary();
 		rules = await TransferRulesClass.getTransferRules();
 
-		// rules.sort((a, b) => {
-		// 	if (a.isPause && !b.isPause) return 1;
-		// 	if (!a.isPause && b.isPause) return 0;
-		// 	return 0;
-		// });
-
 		if ($TransferRulesInterface.ui.viewRules) {
 			rules = $TransferRulesInterface.viewRules;
 		}
@@ -160,7 +154,7 @@
 							<Context
 								items={[
 									{ text: 'View', value: 0, onClick: () => TransferRulesClass.viewRule(rule.id) },
-									{ text: 'Pause', value: 0, onClick: () => TransferRulesClass.pauseTransferRule(rule) },
+									{ text: `${rule.isPause ? 'Unpause' : 'Pause'}`, value: 0, onClick: () => TransferRulesClass.pauseTransferRule(rule) },
 									{ text: 'Delete', value: 1, onClick: () => TransferRulesClass.deleteTransferRule(rule.id) }
 								]}
 								size="xs"

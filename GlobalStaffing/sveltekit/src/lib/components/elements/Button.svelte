@@ -4,7 +4,7 @@
 	import { createEventDispatcher, onMount } from 'svelte';
 
 	export let text: string = '',
-		textAlign: string = 'center', // left, center
+		textAlign: 'center' | 'left' | 'right' = 'center', // left, center
 		sub: string = '',
 		disabled: boolean = false,
 		onClick: VoidFunction | any = undefined,
@@ -18,7 +18,7 @@
 		className: string = '',
 		successMessage: string = '',
 		icon: string = '',
-		iconAlign: string = 'left',
+		iconAlign: 'left' | 'right' | 'center' = 'left',
 		iconSize: string | number = 16,
 		iconSizeH: number | undefined = undefined,
 		iconOnly: boolean | undefined = undefined,
@@ -215,7 +215,7 @@
 	style={typeof size === 'number' && size ? 'height:' + size + 'px;min-height:' + size + 'px;max-height:' + size + 'px' : ''}
 	{...$$restProps}
 >
-	{#if (icon != '' || coinCode != '') && (iconAlign == 'left' || iconAlign == 'center' || iconOnly != undefined)}
+	{#if (icon != '' || coinCode != '') && (iconAlign == 'left' || iconAlign === 'center' || iconOnly != undefined)}
 		<SvgIcon
 			{icon}
 			size={iconSize}
