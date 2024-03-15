@@ -16,6 +16,9 @@ GO
 if not exists(select top 1 1 from globalStaffingAudit.sys.columns where object_id=object_id('AuditSQL') and name='placeTag')
 ALTER TABLE globalStaffingAudit.dbo.AuditSQL ADD placeTag nvarchar(max) NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('config') and name='defiSpreadCollectAmount')
+	ALTER TABLE config ADD defiSpreadCollectAmount money null
+go
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='LastError')
 	ALTER TABLE customerClosing ADD LastError nvarchar(128) null
 GO
@@ -13597,4 +13600,11 @@ where accountID = ' + cast(@accountID as varchar(20)) +
 
 print @sql
 exec (@sql)
+GO
+
+create or alter proc spCheckIntermediateWalletIsBusy
+	@wallet nvarchar(50)
+as
+	select count(*) from intermediateTransaction it inner join transactions t on it.parentTransactionID = t.id
+	where it.intermediateWallet = @wallet and t.confirmStatus not in(2,3)
 GO

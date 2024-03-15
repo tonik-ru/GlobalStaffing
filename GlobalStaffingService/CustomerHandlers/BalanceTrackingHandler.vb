@@ -454,7 +454,7 @@ Public Class BalanceTrackingHandler
                                         usdcAmount,
                                         True,
                                         eTransferSpeed.Auto,
-                                        1, False, False, eExchangeProviderType.SystemExchange, 0).FirstOrDefault(Function(x) x.Choosen)
+                                        1, False, False, eExchangeProviderType.SystemExchange, 0, 0, 0).FirstOrDefault(Function(x) x.Choosen)
 
             Dim avail As Decimal = SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Amount, fees.SendingFee)
             If avail < 0 Then
