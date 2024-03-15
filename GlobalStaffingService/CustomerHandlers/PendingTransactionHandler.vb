@@ -1900,7 +1900,7 @@ Public Class PendingTransactionHandler
                                 New SqlParameter("@customerID", CustomerID),
                                 New SqlParameter("@txID", T.txID),
                                 New SqlParameter("@id", info.it.ID),
-                                New SqlParameter("@amount", sendAmount)}
+                                New SqlParameter("@amount", sendAmount / CDec(Math.Pow(10, fromCoin.Decimals)))}
 
                                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", params.ToArray).ConfigureAwait(False)
 
