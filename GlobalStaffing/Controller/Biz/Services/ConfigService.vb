@@ -1,4 +1,5 @@
 ﻿Imports System.Threading.Tasks
+Imports GlobalStaffing.Core.CacheManager
 Imports Soss.Client
 
 Namespace Biz.Services
@@ -17,36 +18,9 @@ Namespace Biz.Services
             Return retDict
         End Function
 
-        Private Shared sharedLock As New Object
         Public Async Function GetConfigAsync(item As String) As Task(Of Object)
-            Dim Config As Dictionary(Of String, Object)
-
-            Dim key As String = "Config"
-            Dim cache As NamedCache = CacheFactory.GetCache(SessionBasket.CacheName)
-            Config = TryCast(cache.Retrieve(key, False), Dictionary(Of String, Object))
-
-            If Config Is Nothing Then
-                Dim doPoll As Boolean = False
-                Try
-                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
-
-                    Try
-                        Config = Await LoadConfig().ConfigureAwait(False)
-                        cache.Insert(key, Config, New CreatePolicy(TimeSpan.FromMinutes(1), True), True, False)
-                    Catch ex As Exception
-                        Throw New Exception("Populate Cache Error", ex)
-                    Finally
-                        cache.Remove("lock-" & key)
-                    End Try
-                Catch ex As Soss.Client.ObjectExistsException
-                    doPoll = True
-                Catch ex As Exception
-                    Throw New Exception("Error getting Config", ex)
-                End Try
-                If doPoll Then Config = TryCast(Await SessionBasket.PollForCachedObjAsync(key), Dictionary(Of String, Object))
-            End If
-
-            Return Config(item)
+            Dim conf = Await Me.cache.GetOrAddWithPollingAsync("Config", Function() LoadConfig(), 1,).ConfigureAwait(False)
+            Return conf(item)
         End Function
 
         Public Async Function GetSystemExchangeID() As Task(Of Integer)
