@@ -17,7 +17,7 @@ Namespace Biz.Services
             Return retDict
         End Function
 
-        Private Shared sharedLock As Object
+        Private Shared sharedLock As New Object
         Public Async Function GetConfigAsync(item As String) As Task(Of Object)
             Dim Config As Dictionary(Of String, Object)
 
