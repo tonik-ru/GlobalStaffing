@@ -1259,11 +1259,11 @@ Public Class PendingTransactionHandler
                         networkFee = GasMgr.NetworkFeeV2(fromCoin, T.transactionSpeed)
                     End If
                     Dim awail = Await CoinRates.GetAmountFromCoinAsync(fromCoin.CoinCode, FiatCode, CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))).ConfigureAwait(False)
-                    If (T.fromAmountFiat + networkFee * 1.5) > awail Then
-                        cancelingReason = $"Not enough balance to complete the transaction with network fee: {networkFee}, available: {awail}"
-                        Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
-                        Return False
-                    End If
+                    'If T.fromAmountFixed = False AndAlso (T.fromAmountFiat + networkFee * 1.5) > awail Then
+                    '    cancelingReason = $"Not enough balance to complete the transaction with network fee: {networkFee}, available: {awail}"
+                    '    Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
+                    '    Return False
+                    'End If
                 End If
                 If newConfirmStatus <> eTransactionStatus.Cancelled Then
                     Dim feeFailed As Boolean = False

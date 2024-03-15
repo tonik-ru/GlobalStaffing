@@ -3326,7 +3326,7 @@ Public Class SessionBasket
                     .SecondExchangeInfo = ExchangeInfo2,
                     .UseSecondExchange = ExchangeInfo2 IsNot Nothing,
                     .NeedSameAssetExchange = NeedSameAssetExchange,
-                    .NeedWalletTransfer = NeedWalletTransfer,
+                    .NeedWalletTransfer = Not fromAppO.autoReplinish,
                     .WithdrawToBankExchangeInfo = BankInfo,
                     .EnoughReserve = ReserveExists AndAlso usdAmount < 10000,
                     .ReserveExists = ReserveExists,
@@ -3338,7 +3338,7 @@ Public Class SessionBasket
                     .InputBlockchain = InputBlockchain,
                     .MaxSlippagePercent = allowedSlippage,
                     .MaxTransferAttempts = allowedRetries,
-                    .NeedAllowance = Not fromAppO.autoReplinish
+                    .NeedAllowance = False' Not fromAppO.autoReplinish
                 }
 
             Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
@@ -3784,9 +3784,9 @@ Public Class SessionBasket
         End If
         Dim spent As Decimal
         If allowChange Then
-            allowChange = tempFees + withdrawFees
+            spent = tempFees + withdrawFees
         Else
-            allowChange = Math.Max(0, tempFees + withdrawFees)
+            spent = Math.Max(0, tempFees + withdrawFees)
         End If
 
 
