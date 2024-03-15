@@ -1585,7 +1585,7 @@ Public Class PendingTransactionHandler
                                     Dim sendAmount = amount
                                     If T.fromAmountFixed AndAlso fromCoin.IsNative Then
                                         Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, T.toAddress, fromCoin, amount, gasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
-                                        sendAmount -= gas
+                                        sendAmount -= gas * 1.2D
                                     End If
                                     If fromCoin.IsNative = False Then
                                         Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(String.IsNullOrEmpty(Wfrom.PrivateKey) AndAlso T.type <> eTransactionType.Consolidation, EthReplenishment, ReserveReplenishment), T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True).ConfigureAwait(False)
@@ -1849,7 +1849,7 @@ Public Class PendingTransactionHandler
                                 Dim sendAmount = amount
                                 If T.fromAmountFixed AndAlso fromCoin.IsNative Then
                                     Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, info.wallet.address, fromCoin, amount, gasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
-                                    sendAmount -= gas
+                                    sendAmount -= gas * 1.2D
                                 End If
                                 If fromCoin.IsNative = False Then
                                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(String.IsNullOrEmpty(Wfrom.PrivateKey) AndAlso T.type <> eTransactionType.Consolidation, EthReplenishment, ReserveReplenishment), T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True).ConfigureAwait(False)
