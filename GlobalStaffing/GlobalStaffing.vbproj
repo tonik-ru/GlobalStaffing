@@ -555,6 +555,7 @@
     <Compile Include="Controller\Biz\Model\RateInfo.vb" />
     <Compile Include="Controller\Biz\Model\SymbolInfo.vb" />
     <Compile Include="Controller\Biz\Services\Auth\AuthnService.vb" />
+    <Compile Include="Controller\Biz\Services\ConfigService.vb" />
     <Compile Include="Controller\Biz\Services\CustomerAppService.vb" />
     <Compile Include="Controller\Biz\Services\CustomerClosingService.vb" />
     <Compile Include="Controller\Biz\Services\FinalizationTransactionService.vb" />
