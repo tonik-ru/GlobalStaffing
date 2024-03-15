@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
 	import { eTransactionStatus } from '$lib/services/misc/types';
+	import { tweened } from 'svelte/motion';
 
 	export let height: number = 3,
 		min = 0,
