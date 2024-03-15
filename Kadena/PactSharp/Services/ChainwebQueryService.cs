@@ -92,7 +92,10 @@ namespace PactSharp.Services
                     if (accountObject.TryGetProperty("balance", out JsonElement _))
                     {
                         ret.Guard = accountObject.GetProperty("guard");
-                        ret.Balance = decimal.Parse(accountObject.GetProperty("balance").GetProperty("decimal").GetString());
+                        if (accountObject.GetProperty("balance").ValueKind == JsonValueKind.Number)
+                            ret.Balance = accountObject.GetProperty("balance").GetDecimal();
+                        else if (accountObject.GetProperty("balance").ValueKind == JsonValueKind.Object)
+                            ret.Balance = decimal.Parse(accountObject.GetProperty("balance").GetProperty("decimal").GetString());
                         ret.Account = accountObject.GetProperty("account").GetString();
                     }
 
