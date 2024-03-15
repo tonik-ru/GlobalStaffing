@@ -426,10 +426,13 @@
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.ServiceState.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.SetTokenAllowanceResult.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.TaskStatusListResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.TokenAllowance.datasource">
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.TokenAllowanceResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.WithdrawFundsResult.datasource">

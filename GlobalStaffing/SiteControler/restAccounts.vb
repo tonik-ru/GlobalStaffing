@@ -1,5 +1,8 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.Runtime.InteropServices
+Imports GlobalStaffingCrypto.ExchangeService
+Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Ocsp
 Imports PlaidApiClient.Models
@@ -286,7 +289,7 @@ Public Class restAccounts
     Public Shared Function saveTransferRule(Request As HttpRequestMessage, req As SaveTransferRuleInput) As HttpResponseMessage
         Dim output As New SaveTransferRuleResult With {.errors = New List(Of DataItem)}
 
-        If req.rule.status = eStatus.NewAdded AndAlso req.rule.Distributions IsNot Nothing AndAlso req.rule.Distributions.Exists(Function(x) x.ProfileID > 0) Then
+        If req.rule.status = eStatus.NewAdded AndAlso req.rule.Distributions IsNot Nothing AndAlso req.rule.Distributions.Exists(Function(x) x.profileID > 0) Then
             Dim auth = restUsers.AuthenticationNeeded(Request, req.authentication, "TranfserRule", 0, "Authentication Needed")
             output.authentication = auth
         Else
@@ -575,7 +578,7 @@ Public Class restAccounts
                     app.reserveWalletNetwork = newWallet.Network 'may be "WYRE" or target net
                     app.secretKey = newWallet.EncodedKey
                     app.ProviderData = newWallet.Wallet.walletData
-                    app.Provider = newWallet.Provider
+                    app.provider = newWallet.Provider
 
                     SaveApp(app, groupID, balanceAdjustment, clearSecretKey, req.createAccount, newAccountName)
                 Next
@@ -595,6 +598,12 @@ Public Class restAccounts
 
             SessionBasket.Apps = Nothing
 
+            If app.status <> eStatus.Deleted Then
+                Dim R As DataRow = SessionBasket.Apps.Select("id = " & app.id)(0)
+                CheckAppAllowance(R)
+            End If
+
+
             'If app.status = eStatus.Deleted AndAlso String.IsNullOrEmpty(extKey) = False Then
             '    Dim vault As New DataManager(Nothing) With {
             '        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
@@ -605,40 +614,40 @@ Public Class restAccounts
             'End If
 
             If app.status = eStatus.NewAdded Then
-                Dim Entity As String = ""
-                Select Case app.type
-                    Case eAppType.Exchange : Entity = "App"
-                    Case eAppType.Wallet : Entity = "Storage Wallet"
-                    Case eAppType.DebitCard : Entity = "Debit Card"
-                    Case Else : Entity = "unknown"
-                End Select
-                Notifications.SendNewEntityNotification(Entity, app.name)
-            ElseIf app.status = eStatus.Updated Then
-                If app.type = eAppType.Wallet Then
-                    For Each A In ActiveCustomer.Accounts.Where(Function(x) x.AppID = app.id)
-                        If String.IsNullOrEmpty(app.secretKey) = False AndAlso A.PrivateKeyID = "" Then
-                            A.PrivateKeyID = app.secretKey
-                            SessionBasket.Visitor.IsDirty = True
-                            SessionBasket.Visitor = SessionBasket.Visitor
-                        End If
-                    Next
+                    Dim Entity As String = ""
+                    Select Case app.type
+                        Case eAppType.Exchange : Entity = "App"
+                        Case eAppType.Wallet : Entity = "Storage Wallet"
+                        Case eAppType.DebitCard : Entity = "Debit Card"
+                        Case Else : Entity = "unknown"
+                    End Select
+                    Notifications.SendNewEntityNotification(Entity, app.name)
+                ElseIf app.status = eStatus.Updated Then
+                    If app.type = eAppType.Wallet Then
+                        For Each A In ActiveCustomer.Accounts.Where(Function(x) x.AppID = app.id)
+                            If String.IsNullOrEmpty(app.secretKey) = False AndAlso A.PrivateKeyID = "" Then
+                                A.PrivateKeyID = app.secretKey
+                                SessionBasket.Visitor.IsDirty = True
+                                SessionBasket.Visitor = SessionBasket.Visitor
+                            End If
+                        Next
+                    End If
+                End If
+
+                If req.createAccount AndAlso createWallet AndAlso app.coins.Count > 1 Then
+                    ActiveCustomer.GroupAccounts()
+
+                    SessionBasket.Visitor.IsDirty = True
+                    SessionBasket.Visitor = SessionBasket.Visitor
+                End If
+
+                If app.status <> eStatus.Deleted Then
+                    app.status = eStatus.Existing
                 End If
             End If
 
-            If req.createAccount AndAlso createWallet AndAlso app.coins.Count > 1 Then
-                ActiveCustomer.GroupAccounts()
 
-                SessionBasket.Visitor.IsDirty = True
-                SessionBasket.Visitor = SessionBasket.Visitor
-            End If
-
-            If app.status <> eStatus.Deleted Then
-                app.status = eStatus.Existing
-            End If
-        End If
-
-
-        output.app = If(app.status <> eStatus.Deleted, app, Nothing)
+            output.app = If(app.status <> eStatus.Deleted, app, Nothing)
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -688,11 +697,11 @@ Public Class restAccounts
         Return Rule
     End Function
 
-    Private Shared Function SaveApp(app As App, groupID As Integer, balanceAdjustment As Boolean, clearSecretKey As Boolean, createAccountType As eAccountType, newAccountName As String) As App
+    Friend Shared Function SaveApp(app As App, groupID As Integer, balanceAdjustment As Boolean, clearSecretKey As Boolean, createAccountType As eAccountType, newAccountName As String) As App
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
-        Dim DT As DataTable
+        Dim DT As DataTable = Nothing
 
         If app.status <> eStatus.Existing OrElse app.id <= 0 Then
             params.Clear()
@@ -714,7 +723,7 @@ Public Class restAccounts
             If app.wyreUserID <> "" Then params.Add(New SqlParameter("@wyreUserID", app.wyreUserID))
             'If Not String.IsNullOrEmpty(app.reserveWalletNetwork) Then params.Add(New SqlParameter("@reserveWalletNetwork", app.reserveWalletNetwork))
             If Not String.IsNullOrEmpty(app.ProviderData) Then params.Add(New SqlParameter("@ProviderData", app.ProviderData))
-            params.Add(New SqlParameter("@providerId", app.Provider))
+            params.Add(New SqlParameter("@providerId", app.provider))
 
             Select Case app.type
                 Case eAppType.DebitCard
@@ -1282,5 +1291,76 @@ Public Class restAccounts
         End If
 
         Return OK(request, New SaveAppResult With {.app = app})
+    End Function
+
+    Friend Shared Function CheckAppAllowance(appRow As DataRow) As Boolean
+        Dim App As New App(appRow)
+
+        If App.type = eAppType.Wallet AndAlso App.bbWallet = "" Then
+            Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+            Dim ec As New ExchangeService.TokensExchangeServiceClient()
+            Dim cCoin As New CryptoCoin With {.CoinCode = App.bankName}
+            Dim r = New ExchangeService.GetTokenAllowanceRequest With {.WalletAddress = App.bankID,
+                                                                       .Coin = App.bankName,
+                                                                       .Network = App.network}
+            Dim res As ExchangeService.TokenAllowanceResponse = ec.GetTokenAllowance(r)
+            Dim ExchangeTaskIds As New List(Of Integer)
+            Dim action As String = ""
+            If res.Allowances.Count > 0 AndAlso App.autoReplenish = False Then
+                Dim secretkey = Common.GetVaultStringAsync(appRow("secretKeyID").ToString).GetAwaiter().GetResult()
+
+                res.Allowances.ForEach(Sub(x)
+                                           Dim rr = New ExchangeService.SetTokenAllowanceRequest With {.Addresses = New ExchangeService.AddressInfo() {New AddressInfo With {.Address = App.bankID, .Tag = "revoke"}},
+                                                                                                       .Spender = x.Spender,
+                                                                                                       .ExternalTaskId = $"{App.bankID}-{Now.ToString("ddMMyyyyhh")}",
+                                                                                                       .Amount = New AssetAmount With {.Asset = New AssetInfo With {.Asset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(cCoin).Asset}, .Amount = 0},
+                                                                                                       .WalletFundsSource = New WalletAccount With {.Address = App.bankID, .Network = App.network, .PrivateKey = secretkey}
+                                                                                                       }
+                                           Dim res2 = ec.CreateAllowanceTask(rr)
+                                           ExchangeTaskIds.Add(res2.ExchangeTaskId)
+                                       End Sub)
+                action = "revoke"
+            ElseIf res.Allowances.Count = 0 AndAlso App.autoReplenish Then
+                Dim secretkey = Common.GetVaultStringAsync(appRow("secretKeyID").ToString).GetAwaiter().GetResult()
+
+                Dim rr = New ExchangeService.SetTokenAllowanceRequest With {.Addresses = New ExchangeService.AddressInfo() {New AddressInfo With {.Address = App.bankID, .Tag = "grant"}},
+                                                                            .Spender = "routerV3Address",
+                                                                            .ExternalTaskId = $"{App.bankID}-{Now.ToString("ddMMyyyyhh")}",
+                                                                            .Amount = New AssetAmount With {.Asset = New AssetInfo With {.Asset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(cCoin).Asset}, .Amount = 100000000},
+                                                                            .WalletFundsSource = New WalletAccount With {.Address = App.bankID, .Network = App.network, .PrivateKey = secretkey}
+                                                                            }
+                Dim res2 = ec.CreateAllowanceTask(rr)
+                ExchangeTaskIds.Add(res2.ExchangeTaskId)
+                action = "grant"
+            End If
+
+            If ExchangeTaskIds.Count > 0 Then
+                Dim Profile = SessionBasket.Profiles.Select("incomingTransfer=1", "id").Select(Function(x) New DestinationProfile(x))(0)
+
+                For Each ExchangeTaskId In ExchangeTaskIds
+                    Dim Params As New List(Of SqlParameter)
+
+                    Params.Add(New SqlParameter("@id", 0))
+                    Params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                    Params.Add(New SqlParameter("@type", 9)) 'transfer
+                    Params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
+                    Params.Add(New SqlParameter("@fromWallet", action))
+                    Params.Add(New SqlParameter("@fromCoinCode", App.bankName))
+                    Params.Add(New SqlParameter("@toWallet", App.bankID))
+                    Params.Add(New SqlParameter("@toCoinCode", App.bankName))
+                    Params.Add(New SqlParameter("@fromAmount", 0))
+                    Params.Add(New SqlParameter("@toAmount", 0))
+                    Params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.SentToDestination))
+                    Params.Add(New SqlParameter("@confirmDate", Now))
+                    Params.Add(New SqlParameter("@notes", "defi contract " & action))
+                    Params.Add(New SqlParameter("@network", App.network))
+                    Params.Add(New SqlParameter("@fromNetwork", App.network))
+                    Params.Add(New SqlParameter("@exchangeTicketID", ExchangeTaskId))
+                    Dim DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(Params, False)
+                Next
+            End If
+        End If
+
+        Return True
     End Function
 End Class

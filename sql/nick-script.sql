@@ -5420,6 +5420,7 @@ ALTER proc [dbo].[spGetTransactions]
 @ids nvarchar(max) = null,
 @recCount int = null,
 @recentOnly bit = null,
+@webCall bit = null,
 @includeRefunds bit = null
 as
 	SET ARITHABORT ON
@@ -5495,7 +5496,7 @@ as
 			and (@ids is null or t.id in (select id from @idTable))
 			and (@walletAddress is null or t.type != 1 or isnull(w2.lockedType,0) !=7 or isnull(t.fromWalletBB,'') != '' )
 
-	if @recentOnly = 1
+	if 1 = 1
 		SELECT top (@recCount) 
 			'sortOrder' = case when t.confirmStatus = 1 then dateadd(YEAR,1,t.createDate)
 							  when t.confirmStatus in (4,5,6,7,8) then dateadd(week,2,t.createDate)
@@ -5824,7 +5825,7 @@ as
 			left join transactions tFee WITH(NOLOCK) on tFee.id = tFeeIDs.id 
 		order by sortOrder desc
 
-	if @recentOnly = 1
+	if @webCall = 1
 		select 'id'=null where 1=0
 	else
 		select d.*, c.fiatCode, c.themeID 

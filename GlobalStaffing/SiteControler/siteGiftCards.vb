@@ -458,7 +458,7 @@ Public Class siteGiftCards
                                         usdAmount,
                                         True,
                                         speed,
-                                        eTransferDirection.Receiving, False, False, eExchangeProviderType.SystemExchange, 0).FirstOrDefault(Function(x) x.Choosen)
+                                        eTransferDirection.Receiving, False, False, eExchangeProviderType.SystemExchange, 0, 0, 0).FirstOrDefault(Function(x) x.Choosen)
 
         If CoinCurrency.CoinCode = "USD" OrElse CoinCurrency.CoinCode = "USDC" Then
             fiatAmount = usdAmount

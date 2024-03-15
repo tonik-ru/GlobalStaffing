@@ -1071,6 +1071,19 @@ Public Class restTransactions
                 SessionBasket.Schedules = Nothing
             End If
 
+            If req.speed = eTransferSpeed.Immediate Then
+                Dim R As DataRow = SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)
+                Dim app = New App(R)
+                If app.autoReplenish = False Then
+                    app.autoReplenish = True
+                    restAccounts.SaveApp(app, 0, False, False, eAccountType.None, "")
+                    SessionBasket.Apps = Nothing
+
+                    If app.status <> eStatus.Deleted Then
+                        restAccounts.CheckAppAllowance(R)
+                    End If
+                End If
+            End If
 
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
@@ -1555,7 +1568,7 @@ Public Class restTransactions
                         usdcAmount,
                         True,
                         req.transaction.speed, req.transaction.direction, req.transaction.gurantee, req.includeNetworks,
-                        req.transaction.exchangeProviderType, req.transaction.exchangeProviderAppID)
+                        req.transaction.exchangeProviderType, req.transaction.exchangeProviderAppID, req.transaction.allowedRetries, req.transaction.allowedSlippage)
 
             fees = allFees.FirstOrDefault(Function(x) x.Choosen)
 
@@ -2223,7 +2236,7 @@ Public Class restTransactions
                                                                                   Else
                                                                                       Return True
                                                                                   End If
-                                                                              End Function).Select(Function(r) New TransactionViewDash(r)).Where(Function(x)
+                                                                              End Function).Select(Function(r) New TransactionViewBase(r)).Where(Function(x)
                                                                                                                                                      If x.fromAccountName = "" AndAlso x.toAccountName = "" Then
                                                                                                                                                          Return False
                                                                                                                                                      Else
@@ -2257,12 +2270,12 @@ Public Class restTransactions
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
-        params.Add(New SqlParameter("@recentOnly", 1))
+        params.Add(New SqlParameter("@webCall", 1))
 
         If req.recentOnly Then
             params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
             params.Add(New SqlParameter("@type", -1))
-            params.Add(New SqlParameter("@recCount", 30))
+            params.Add(New SqlParameter("@recentOnly", 1))
 
         ElseIf req.walletAddress <> "" OrElse req.id > 0 Then
             params.Add(New SqlParameter("@type", If(req.type > 0, req.type, -1)))

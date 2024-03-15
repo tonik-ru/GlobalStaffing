@@ -4758,6 +4758,8 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@lastError", errText))
             ElseIf Not String.IsNullOrEmpty(cancelingReason) AndAlso Not pList.Any(Function(x) x.ParameterName = "@lastError") Then
                 pList.Add(New SqlParameter("@lastError", cancelingReason))
+            ElseIf String.IsNullOrEmpty(errText) AndAlso T.LastError <> "" Then
+                pList.Add(New SqlParameter("@lastError", ""))
             End If
             If Not String.IsNullOrEmpty(result.txID) Then
                 pList.Add(New SqlParameter("@txID", result.txID))

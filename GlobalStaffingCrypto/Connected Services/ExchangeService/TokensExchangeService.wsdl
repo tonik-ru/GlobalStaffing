@@ -292,17 +292,23 @@
   <wsdl:message name="ITokensExchangeService_SetExchangeTaskStatus_OutputMessage">
     <wsdl:part name="parameters" element="tns:SetExchangeTaskStatusResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_SetExchangeTaskSlippage_InputMessage">
+    <wsdl:part name="parameters" element="tns:SetExchangeTaskSlippage" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_SetExchangeTaskSlippage_OutputMessage">
+    <wsdl:part name="parameters" element="tns:SetExchangeTaskSlippageResponse" />
+  </wsdl:message>
   <wsdl:message name="ITokensExchangeService_GetTokenAllowance_InputMessage">
     <wsdl:part name="parameters" element="tns:GetTokenAllowance" />
   </wsdl:message>
   <wsdl:message name="ITokensExchangeService_GetTokenAllowance_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetTokenAllowanceResponse" />
   </wsdl:message>
-  <wsdl:message name="ITokensExchangeService_SetExchangeTaskSlippage_InputMessage">
-    <wsdl:part name="parameters" element="tns:SetExchangeTaskSlippage" />
+  <wsdl:message name="ITokensExchangeService_CreateAllowanceTask_InputMessage">
+    <wsdl:part name="parameters" element="tns:CreateAllowanceTask" />
   </wsdl:message>
-  <wsdl:message name="ITokensExchangeService_SetExchangeTaskSlippage_OutputMessage">
-    <wsdl:part name="parameters" element="tns:SetExchangeTaskSlippageResponse" />
+  <wsdl:message name="ITokensExchangeService_CreateAllowanceTask_OutputMessage">
+    <wsdl:part name="parameters" element="tns:CreateAllowanceTaskResponse" />
   </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
@@ -477,13 +483,17 @@
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskStatus" message="tns:ITokensExchangeService_SetExchangeTaskStatus_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskStatusResponse" message="tns:ITokensExchangeService_SetExchangeTaskStatus_OutputMessage" />
     </wsdl:operation>
+    <wsdl:operation name="SetExchangeTaskSlippage">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskSlippage" message="tns:ITokensExchangeService_SetExchangeTaskSlippage_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskSlippageResponse" message="tns:ITokensExchangeService_SetExchangeTaskSlippage_OutputMessage" />
+    </wsdl:operation>
     <wsdl:operation name="GetTokenAllowance">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetTokenAllowance" message="tns:ITokensExchangeService_GetTokenAllowance_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetTokenAllowanceResponse" message="tns:ITokensExchangeService_GetTokenAllowance_OutputMessage" />
     </wsdl:operation>
-    <wsdl:operation name="SetExchangeTaskSlippage">
-      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskSlippage" message="tns:ITokensExchangeService_SetExchangeTaskSlippage_InputMessage" />
-      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/SetExchangeTaskSlippageResponse" message="tns:ITokensExchangeService_SetExchangeTaskSlippage_OutputMessage" />
+    <wsdl:operation name="CreateAllowanceTask">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateAllowanceTask" message="tns:ITokensExchangeService_CreateAllowanceTask_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateAllowanceTaskResponse" message="tns:ITokensExchangeService_CreateAllowanceTask_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -876,6 +886,15 @@
         <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="SetExchangeTaskSlippage">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/SetExchangeTaskSlippage" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
     <wsdl:operation name="GetTokenAllowance">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetTokenAllowance" style="document" />
       <wsdl:input>
@@ -885,8 +904,8 @@
         <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
-    <wsdl:operation name="SetExchangeTaskSlippage">
-      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/SetExchangeTaskSlippage" style="document" />
+    <wsdl:operation name="CreateAllowanceTask">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/CreateAllowanceTask" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

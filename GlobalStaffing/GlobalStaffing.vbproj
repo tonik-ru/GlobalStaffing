@@ -647,7 +647,6 @@
     <Compile Include="Controller\Objects\Dto\SpritzBillAccountDto.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewCredit.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewBase.vb" />
-    <Compile Include="Controller\Objects\Dto\TransactionViewDash.vb" />
     <Compile Include="Controller\Objects\Dto\UnblockUserInput.vb" />
     <Compile Include="Controller\Objects\Dto\VerifyIdentityInput.vb" />
     <Compile Include="Controller\Objects\Dto\WyreDeposit.vb" />

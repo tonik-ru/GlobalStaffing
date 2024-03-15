@@ -1,4 +1,4 @@
-﻿Imports GlobalStaffingCrypto.Models
+﻿Imports GlobalStaffingCrypto.ExchangeService
 
 Public Class App
     Public Property id As Integer
@@ -86,9 +86,9 @@ Public Class App
 
         Dim displayName As String = name
 
-        If Provider = eNetworkProvider.Spritz Then
+        If provider = eNetworkProvider.Spritz Then
             type = eAppType.Spritz
-            ProviderSpritzData = ObjectMapper.RestoreFromString(Of SpritzAccountData)(R("providerData"))
+            providerSpritzData = ObjectMapper.RestoreFromString(Of SpritzAccountData)(R("providerData"))
         ElseIf exchangeID = ExchangeService.Exchange.None AndAlso plaidID <= 0 AndAlso archiveDate = DateTime.MinValue AndAlso cardExternalID = "" Then
             type = eAppType.Wallet
         ElseIf exchangeID > ExchangeService.Exchange.None AndAlso exchangeID <> ExchangeService.Exchange.SendWyreExternal AndAlso locked = False AndAlso archiveDate = DateTime.MinValue Then
@@ -113,5 +113,4 @@ Public Class App
             displayName = name
         End If
     End Sub
-
 End Class

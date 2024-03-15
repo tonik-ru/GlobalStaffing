@@ -607,6 +607,13 @@
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="DirectBlockchainTx">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">11</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="SendingToExchange">
         <xs:annotation>
           <xs:appinfo>
@@ -1061,6 +1068,8 @@
       <xs:element minOccurs="0" name="InputBlockchain" type="tns:Blockchain" />
       <xs:element minOccurs="0" name="IntermediateWallets" type="xs:int" />
       <xs:element minOccurs="0" name="MaxSlippagePercent" type="xs:double" />
+      <xs:element minOccurs="0" name="MaxTransferAttempts" type="xs:int" />
+      <xs:element minOccurs="0" name="NeedAllowance" type="xs:boolean" />
       <xs:element minOccurs="0" name="NeedSameAssetExchange" type="xs:boolean" />
       <xs:element minOccurs="0" name="NeedWalletTransfer" type="xs:boolean" />
       <xs:element minOccurs="0" name="Output" nillable="true" type="tns:AssetOutput" />
@@ -1441,21 +1450,6 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="SetExchangeTaskStatusRequest" nillable="true" type="tns:SetExchangeTaskStatusRequest" />
-  <xs:complexType name="GetTokenAllowanceRequest">
-    <xs:sequence>
-      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
-      <xs:element minOccurs="0" name="ContractAddress" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="WalletAddress" nillable="true" type="xs:string" />
-    </xs:sequence>
-  </xs:complexType>
-  <xs:element name="GetTokenAllowanceRequest" nillable="true" type="tns:GetTokenAllowanceRequest" />
-  <xs:complexType name="TokenAllowance">
-    <xs:sequence>
-      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
-    </xs:sequence>
-  </xs:complexType>
-  <xs:element name="TokenAllowance" nillable="true" type="tns:TokenAllowance" />
   <xs:complexType name="SetExchangeTaskSlippageRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
@@ -1463,4 +1457,50 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="SetExchangeTaskSlippageRequest" nillable="true" type="tns:SetExchangeTaskSlippageRequest" />
+  <xs:complexType name="GetTokenAllowanceRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Coin" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Network" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="WalletAddress" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetTokenAllowanceRequest" nillable="true" type="tns:GetTokenAllowanceRequest" />
+  <xs:complexType name="TokenAllowanceResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Allowances" nillable="true" type="tns:ArrayOfTokenAllowance" />
+      <xs:element minOccurs="0" name="WalletAddress" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="TokenAllowanceResponse" nillable="true" type="tns:TokenAllowanceResponse" />
+  <xs:complexType name="ArrayOfTokenAllowance">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="TokenAllowance" nillable="true" type="tns:TokenAllowance" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfTokenAllowance" nillable="true" type="tns:ArrayOfTokenAllowance" />
+  <xs:complexType name="TokenAllowance">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Coin" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Description" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Spender" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="TokenAllowance" nillable="true" type="tns:TokenAllowance" />
+  <xs:complexType name="SetTokenAllowanceRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Addresses" nillable="true" type="tns:ArrayOfAddressInfo" />
+      <xs:element minOccurs="0" name="Amount" nillable="true" type="tns:AssetAmount" />
+      <xs:element minOccurs="0" name="ExternalTaskId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Spender" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="WalletFundsSource" nillable="true" type="tns:WalletAccount" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="SetTokenAllowanceRequest" nillable="true" type="tns:SetTokenAllowanceRequest" />
+  <xs:complexType name="SetTokenAllowanceResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="SetTokenAllowanceResult" nillable="true" type="tns:SetTokenAllowanceResult" />
 </xs:schema>

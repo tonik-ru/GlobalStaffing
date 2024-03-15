@@ -585,30 +585,44 @@
       <xs:sequence />
     </xs:complexType>
   </xs:element>
-  <xs:element name="GetTokenAllowance">
-    <xs:complexType>
-      <xs:sequence>
-        <xs:element xmlns:q62="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q62:GetTokenAllowanceRequest" />
-      </xs:sequence>
-    </xs:complexType>
-  </xs:element>
-  <xs:element name="GetTokenAllowanceResponse">
-    <xs:complexType>
-      <xs:sequence>
-        <xs:element xmlns:q63="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetTokenAllowanceResult" nillable="true" type="q63:TokenAllowance" />
-      </xs:sequence>
-    </xs:complexType>
-  </xs:element>
   <xs:element name="SetExchangeTaskSlippage">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q64="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q64:SetExchangeTaskSlippageRequest" />
+        <xs:element xmlns:q62="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q62:SetExchangeTaskSlippageRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="SetExchangeTaskSlippageResponse">
     <xs:complexType>
       <xs:sequence />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetTokenAllowance">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q63="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q63:GetTokenAllowanceRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetTokenAllowanceResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q64="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetTokenAllowanceResult" nillable="true" type="q64:TokenAllowanceResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateAllowanceTask">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q65="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q65:SetTokenAllowanceRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateAllowanceTaskResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q66="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="CreateAllowanceTaskResult" nillable="true" type="q66:SetTokenAllowanceResult" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
 </xs:schema>

@@ -19,6 +19,10 @@
     Public Property lastErrorSeverity As Integer
     Public Property processState As Integer
     Public Property processStateText As String
+    Public Property displayName As String
+    Public Property displayAmountFiat As Decimal
+    Public Property cancelling As Boolean
+    Public Property completting As Boolean
 
 
     Public Shared InfoErrors As String() = {"waiting", "in-progress", "cancelled by", "Requesting more gas"}
@@ -168,5 +172,20 @@
                     processStateText = "unknown"
             End Select
         End If
+
+        If description <> name AndAlso outgoing Then
+            displayName = $"{name} {description}"
+        Else
+            displayName = name
+        End If
+
+        If outgoing Then
+            displayAmountFiat = fromAmountFiat * -1
+        Else
+            displayAmountFiat = toAmountFiat
+        End If
+
+        cancelling = (Common.ConvertInteger(R("cancelBy")) > 0 AndAlso Not finished)
+        completting = (confirmStatus = eTransactionStatus.Processing OrElse confirmStatus = eTransactionStatus.SentToDestination)
     End Sub
 End Class

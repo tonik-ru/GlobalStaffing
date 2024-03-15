@@ -2941,7 +2941,7 @@ Public Class SessionBasket
         Return cards
     End Function
 
-    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, ToWalletAddress As String, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As eTransferDirection, Guarantee As Boolean, RequestAllNetworks As Boolean, exchangeProviderType As eExchangeProviderType, exchangeProviderAppID As Integer) As List(Of FeeInfo)
+    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, ToWalletAddress As String, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdAmount As Decimal, IncludeProfit As Boolean, Speed As eTransferSpeed, Direction As eTransferDirection, Guarantee As Boolean, RequestAllNetworks As Boolean, exchangeProviderType As eExchangeProviderType, exchangeProviderAppID As Integer, allowedRetries As Integer, allowedSlippage As Decimal) As List(Of FeeInfo)
         Dim output As New List(Of FeeInfo)
         Dim RequestRequired As Boolean = False
 
@@ -3335,7 +3335,10 @@ Public Class SessionBasket
                     .TaskDestination = taskDestination,
                     .CardProvider = cardProvider,
                     .SystemCommissionPercent = Customer.feeExchangeSpread,
-                    .InputBlockchain = InputBlockchain
+                    .InputBlockchain = InputBlockchain,
+                    .MaxSlippagePercent = allowedSlippage,
+                    .MaxTransferAttempts = allowedRetries,
+                    .NeedAllowance = Not fromAppO.autoReplinish
                 }
 
             Dim response As ExchangeService.EstimateTransferResponseV2 = client.EstimateTransferV2(req)
