@@ -2035,5 +2035,11 @@ Public Class EthBase
     Public Function GetReliableConfirmationCount() As Integer
         Return 6
     End Function
+
+    Friend Async Function EstimateFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger)
+        Dim gas = Await EstimateGasAsync(privateKey, toAddress, coin, amount).ConfigureAwait(False)
+        Dim price = RecommendedGasPrices(speed)
+        Return New BigInteger(CDec(gas) * price)
+    End Function
 End Class
 

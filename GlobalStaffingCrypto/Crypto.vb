@@ -512,9 +512,9 @@ Public Class Crypto
         If accessor IsNot Nothing Then
             Return Await accessor.GetEstimateTransactionFeeAsync(privateKey, toAddress, coin, amount, speed).ConfigureAwait(False)
         ElseIf coin.isEthBlockchain Then
-            Return Await Eth.EstimateGasAsync(privateKey, toAddress, coin, amount).ConfigureAwait(False)
+            Return Await Eth.EstimateFeeAsync(privateKey, toAddress, coin, amount, speed).ConfigureAwait(False)
         ElseIf coin.isbbEthBlockchain Then
-            Return Await bbEth.EstimateGasAsync(privateKey, toAddress, coin, amount).ConfigureAwait(False)
+            Return Await bbEth.EstimateFeeAsync(privateKey, toAddress, coin, amount, speed).ConfigureAwait(False)
         ElseIf coin.isBtcBlockchain Then
             Return Await Bitcoin.EstimateFeeAsync(privateKey, toAddress, amount, speed).ConfigureAwait(False)
         End If

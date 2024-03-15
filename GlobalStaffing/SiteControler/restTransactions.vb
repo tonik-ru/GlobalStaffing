@@ -1137,8 +1137,7 @@ Public Class restTransactions
                             If Coin.isBtcBlockchain Then
                                 convertedAmount -= gas * 1.1 / CDec(Math.Pow(10, Coin.Decimals))
                             ElseIf Coin.isEthBlockchain Then
-                                Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
-                                convertedAmount -= gas * gasPrice / CDec(Math.Pow(10, Coin.Decimals))
+                                convertedAmount -= gas / CDec(Math.Pow(10, Coin.Decimals))
                             End If
                         End If
                     End If

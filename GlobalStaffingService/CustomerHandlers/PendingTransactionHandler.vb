@@ -1374,7 +1374,7 @@ Public Class PendingTransactionHandler
                                         gasAmount = gas
                                     ElseIf fromCoin.isEthBlockchain() Then
                                         Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
-                                        balance -= 2 * gas * gasPrice / CDec(Math.Pow(10, fromCoin.Decimals))
+                                        balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                         gasSpeed = "Special" & T.id.ToString()
                                         GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
                                         gasAmount = gas
@@ -1584,8 +1584,8 @@ Public Class PendingTransactionHandler
                                     Dim reserve As Decimal = 0
                                     Dim sendAmount = amount
                                     If T.fromAmountFixed AndAlso fromCoin.IsNative Then
-                                        Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), gasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
-                                        sendAmount -= gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                        Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, T.toAddress, fromCoin, amount, gasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
+                                        sendAmount -= gas
                                     End If
                                     If fromCoin.IsNative = False Then
                                         Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(String.IsNullOrEmpty(Wfrom.PrivateKey) AndAlso T.type <> eTransactionType.Consolidation, EthReplenishment, ReserveReplenishment), T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True).ConfigureAwait(False)
@@ -1848,8 +1848,8 @@ Public Class PendingTransactionHandler
                                 Dim reserve As Decimal = 0
                                 Dim sendAmount = amount
                                 If T.fromAmountFixed AndAlso fromCoin.IsNative Then
-                                    Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, info.wallet.address, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), gasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
-                                    sendAmount -= gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                    Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, info.wallet.address, fromCoin, amount, gasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
+                                    sendAmount -= gas
                                 End If
                                 If fromCoin.IsNative = False Then
                                     Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, 0, 0, 0, If(String.IsNullOrEmpty(Wfrom.PrivateKey) AndAlso T.type <> eTransactionType.Consolidation, EthReplenishment, ReserveReplenishment), T.fromAddress, FiatCode, reserve, fromCoin, T.toAddress, True).ConfigureAwait(False)
@@ -3249,7 +3249,7 @@ Public Class PendingTransactionHandler
                                 gasAmount = gas
                             ElseIf rcoin.isEthBlockchain OrElse rcoin.isbbEthBlockchain Then 'bbbtc excluded and all other are from eth blockchain on reserves
                                 gasPrice = GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed)
-                                balance -= 2 * gas * CDec(gasPrice) / CDec(Math.Pow(10, fromCoin.Decimals))
+                                balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
                                 gasSpeed = "Special" & T.id.ToString()
                                 GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
                                 gasAmount = gas
