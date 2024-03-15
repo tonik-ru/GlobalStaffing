@@ -27,6 +27,7 @@ const config = {
 	// }),
 	kit: {
 		adapter: adapterSetting,
+
 		prerender: { entries: [] }
 	},
 	onwarn: (warning, handler) => {

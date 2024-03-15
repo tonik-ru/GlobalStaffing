@@ -271,6 +271,7 @@ declare global {
 			invoice: string;
 			po: string;
 			transactionSpeed: eTransferSpeed;
+			allowedSlippage: boolean;
 			profileType: number;
 			exchangeTicketID: number;
 			WithdrawInvoiceID: string;
@@ -416,6 +417,20 @@ declare global {
 			merchantLocation?: string;
 			amount?: number;
 			status?: string;
+		}
+
+		interface SaveTransactionInput {
+			ID: number;
+			Speed?: eTransferSpeed;
+			Cancel?: boolean;
+			ChangeNote?: boolean;
+			Note?: string;
+			ChangeInvoice?: boolean;
+			ChangeInvoiceID?: string;
+			ChangeSource?: boolean;
+			NewSourceAccountID?: number;
+			ChangeSlippage?: boolean;
+			NewSlippage?: number;
 		}
 	}
 

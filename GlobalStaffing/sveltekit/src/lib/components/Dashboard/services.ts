@@ -1042,7 +1042,7 @@ export class Transactions {
 	};
 
 	cancelTransaction = async (id: string | number) => {
-		const request = await fetch.POSTJSONSILENT('SaveTransaction', { ID: id, Cancel: true });
+		const request = await fetch.POSTJSONSILENT('SaveTransaction', { ID: id, Cancel: true } as Transactions.SaveTransactionInput);
 		if (request.ok) {
 			await this.dashboardRecentTransactions({ clearCache: true });
 			await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
@@ -1050,7 +1050,7 @@ export class Transactions {
 	};
 
 	expediteTransaction = async (id: string | number) => {
-		const request = await fetch.POSTJSONSILENT('SaveTransaction', { ID: id, Speed: 10 });
+		const request = await fetch.POSTJSONSILENT('SaveTransaction', { ID: id, Speed: 10 } as Transactions.SaveTransactionInput);
 		if (request.ok) {
 			this.dashboardRecentTransactions({ clearCache: true });
 		}
@@ -1230,7 +1230,7 @@ export class Transactions {
 			ID: transactionID,
 			Note: notes,
 			ChangeNote: true
-		});
+		} as Transactions.SaveTransactionInput);
 		if (response.ok) {
 			modal.modalKind = 'success';
 			modal.modalTitle = 'Successfully saved!';
@@ -1238,7 +1238,7 @@ export class Transactions {
 				this.helpClickExit('notes');
 			};
 			_TransactionsInterface.debitTransactions.forEach((item: Transactions.iTransactionView1) => {
-				if (item.id.toString() === transactionID) {
+				if (item.id === transactionID) {
 					item.notes = notes;
 				}
 			});

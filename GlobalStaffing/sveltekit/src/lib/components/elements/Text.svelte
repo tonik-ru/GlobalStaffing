@@ -16,7 +16,6 @@
 	});
 
 	const handleTextCut = () => {
-		text = 'Lorem ipsum aasd asd aksdlas kdlasdkasld kasldk';
 		textCut = text;
 		if (truncate) {
 			textCut = trunc(text, cutAt as number);

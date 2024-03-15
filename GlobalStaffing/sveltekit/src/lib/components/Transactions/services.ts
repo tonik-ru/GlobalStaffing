@@ -101,7 +101,7 @@ class TransactionMethods {
 
 	modal = {
 		notes: '',
-		transactionID: '',
+		transactionID: -1,
 		open: false
 	};
 }
@@ -528,7 +528,7 @@ export class Transactions {
 			ID: transactionID,
 			Note: notes,
 			ChangeNote: true
-		});
+		} as Transactions.SaveTransactionInput);
 		if (response.ok) {
 			modal.modalKind = 'success';
 			modal.modalTitle = 'Successfully saved!';
@@ -595,7 +595,7 @@ export class Transactions {
 		const response = await fetch.POSTJSONSILENT('SaveTransaction', {
 			ID: id,
 			Cancel: true
-		});
+		} as Transactions.SaveTransactionInput);
 		let removedSuccessfully = false;
 		if (response.ok) {
 			removedSuccessfully = true;
