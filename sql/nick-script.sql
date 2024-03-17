@@ -1408,7 +1408,10 @@ BEGIN
 			end
 		end
 
-		if (@extConfirmStatus <> 2 and @confirmStatus = 2) and @rowAction = 'update'
+		if (
+			(@extConfirmStatus <> 2 and @confirmStatus = 2) or 
+			(@extConfirmStatus <> 8 and @confirmStatus = 8)
+		   ) and @rowAction = 'update'
 		begin
 			update spreadBook set entryType =1 where entryType =0 and transactionID = @id
 		end

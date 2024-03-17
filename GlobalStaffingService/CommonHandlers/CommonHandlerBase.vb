@@ -28,6 +28,7 @@ Public MustInherit Class CommonHandlerBase
         Return RunAsync(hi)
     End Function
 
+    Private Shared logGsStartFile As New Logger With {.Prefix = "gsstart"}
     Public Shared Async Function RunAsync(hi As HandlerInfo) As Task
         If ExitRequested Then Return
         Dim period = hi.Period
@@ -48,7 +49,7 @@ Public MustInherit Class CommonHandlerBase
             End If
 
             Using Await HandlerBase.runLock.UseWaitAsync().ConfigureAwait(False)
-                IO.File.AppendAllText("c:\log\gs_taskstart.txt", $"{Now} - start {If(UnscheduledRun, "unscheduled ", "")}- {type}{vbCrLf}")
+                logGsStartFile.Info($"start {If(UnscheduledRun, "unscheduled ", "")}", $"{type}")
             End Using
 
             Dim instance As CommonHandlerBase = Activator.CreateInstance(hi.Type)
@@ -73,7 +74,7 @@ Public MustInherit Class CommonHandlerBase
 
             Using Await HandlerBase.runLock.UseWaitAsync().ConfigureAwait(False)
                 Dim elapsed = New TimeSpan(Stopwatch.GetTimestamp() - timestamp)
-                IO.File.AppendAllText("c:\log\gs_taskstart.txt", $"{Now} - stop {If(UnscheduledRun, "unscheduled ", "")}- {type}{If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "")}{vbCrLf}")
+                logGsStartFile.Info($"stop {If(UnscheduledRun, "unscheduled ", "")}", $"{type}{If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "")}")
             End Using
 
             hri.FinishTime = DateTime.Now

@@ -237,7 +237,7 @@ Public Class Logger
     Public Sub clearLogFiles()
         For Each filename In IO.Directory.GetFiles(LogPath, Prefix & "*.log")
             Dim dt = IO.File.GetLastWriteTime(filename)
-            If dt.AddDays(5) < Today Then
+            If dt.AddDays(30) < Today Then
                 IO.File.Delete(filename)
             End If
         Next
