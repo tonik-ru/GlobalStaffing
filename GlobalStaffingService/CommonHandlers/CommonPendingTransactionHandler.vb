@@ -8,6 +8,7 @@ Imports System.Threading
 Imports System.CodeDom
 Imports GlobalStaffingCrypto.Core
 Imports System.Data.Odbc
+Imports System.Text
 
 <WorkingPeriod(15)>
 Public Class CommonPendingTransactionHandler
@@ -238,9 +239,9 @@ Public Class CommonPendingTransactionHandler
     Protected Shared Transactions As New Dictionary(Of Integer, GlobalStaffing.Transaction)
     Protected Shared tLock As New SemaphoreSlim(1, 1)
 
-    Protected Shared Async Function InsertTransactions(rows As IEnumerable(Of DataRow)) As Task
+    Protected Shared Async Function InsertTransactions(rows As IEnumerable(Of DataRow)) As Task(Of String)
         Dim cn = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Await tLock.ExecuteLockedAsync(Async Sub()
+        Await tLock.ExecuteLockedAsync(Async Function()
                                            For Each R In rows
                                                Dim id = GlobalStaffing.Common.ConvertInteger(R("id"))
                                                If Transactions.ContainsKey(id) = False Then
@@ -253,7 +254,7 @@ Public Class CommonPendingTransactionHandler
                                                    End If
                                                End If
                                            Next
-                                       End Sub).ConfigureAwait(False)
+                                       End Function).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function GetCustomerTransactions(cID As Integer) As Task(Of List(Of GlobalStaffing.Transaction))

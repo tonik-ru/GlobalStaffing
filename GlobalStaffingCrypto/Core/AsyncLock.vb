@@ -22,6 +22,26 @@ Namespace Core
         End Function
 
         <Extension()>
+        Async Function ExecuteLockedAsync(Of TResult)(semaphore As SemaphoreSlim, func As Func(Of Task(Of TResult)), Optional cancelToken As CancellationToken = Nothing) As Task(Of TResult)
+            Await semaphore.WaitAsync(cancelToken).ConfigureAwait(False)
+            Try
+                Return Await func().ConfigureAwait(False)
+            Finally
+                semaphore.Release()
+            End Try
+        End Function
+
+        <Extension()>
+        Async Function ExecuteLockedAsync(semaphore As SemaphoreSlim, func As Func(Of Task), Optional cancelToken As CancellationToken = Nothing) As Task
+            Await semaphore.WaitAsync(cancelToken).ConfigureAwait(False)
+            Try
+                Await func().ConfigureAwait(False)
+            Finally
+                semaphore.Release()
+            End Try
+        End Function
+
+        <Extension()>
         Async Function ExecuteLockedAsync(Of TResult)(semaphore As SemaphoreSlim, func As Func(Of TResult), Optional cancelToken As CancellationToken = Nothing) As Task(Of TResult)
             Await semaphore.WaitAsync(cancelToken).ConfigureAwait(False)
             Try
