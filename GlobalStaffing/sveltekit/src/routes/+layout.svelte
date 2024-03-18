@@ -159,7 +159,7 @@
 			<link rel="shortcut icon" href="/ContentTheme/{$themeID}/favicon/favicon.ico?v={process.env.__AppVersion__}" />
 			<link rel="manifest" crossorigin="use-credentials" href="/ContentTheme/{$themeID}/favicon/manifest.json?v={process.env.__AppVersion__}" />
 		{:else}
-			<link rel="stylesheet" href="{assets}/ContentTheme/{$themeID}/webapp-theme.css" />
+			<link rel="preload" as="style" onload="this.rel='stylesheet'" href="{assets}/ContentTheme/{$themeID}/webapp-theme.css" />
 			<link rel="apple-touch-icon" sizes="180x180" href="{assets}/ContentTheme/{$themeID}/favicon/apple-touch-icon.png" />
 			<link rel="icon" type="image/png" sizes="32x32" href="{assets}/ContentTheme/{$themeID}/favicon/favicon-32x32.png" />
 			<link rel="icon" type="image/png" sizes="16x16" href="{assets}/ContentTheme/{$themeID}/favicon/favicon-16x16.png" />

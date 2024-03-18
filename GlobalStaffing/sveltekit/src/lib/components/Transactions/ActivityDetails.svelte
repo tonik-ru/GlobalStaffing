@@ -414,7 +414,7 @@
 							<span class="t-6 fs90">Expedite triggered. Transaction will complete soon.</span>
 						{/if}
 					{/if}
-					<Button
+					<!-- <Button
 						icon="arrow-point-right"
 						text="Expedite Transaction"
 						data-tip="Push this transaction through immediately (higher rates may apply)"
@@ -425,7 +425,7 @@
 					/>
 					{#if $TransactionDetailsInterface.transaction.allowedSlippage}
 						SLIPPAGE
-					{/if}
+					{/if} -->
 				</div>
 			</div>
 		{/key}
