@@ -118,11 +118,11 @@ Public Class EthBase
             Dim st = ExecutionTimeLogger.Start()
             If String.IsNullOrEmpty(coin.ContractAddress) Then
                 result = (Await Executor.ExecuteWithRetryAsync(Function() web3.Eth.GetBalance.SendRequestAsync(incomingAddress, block), 3).ConfigureAwait(False)).Value
-                Await ExecutionTimeLogger.Stop("Eth.GetBalance", st).ConfigureAwait(False)
+                'Await ExecutionTimeLogger.Stop("Eth.GetBalance", st).ConfigureAwait(False)
             Else
                 Dim service As New StandardTokenService(web3, coin.ContractAddress)
                 result = Await Executor.ExecuteWithRetryAsync(Function() service.BalanceOfQueryAsync(incomingAddress, block), 3).ConfigureAwait(False)
-                Await ExecutionTimeLogger.Stop("Eth.BalanceOfQueryAsync", st).ConfigureAwait(False)
+                'Await ExecutionTimeLogger.Stop("Eth.BalanceOfQueryAsync", st).ConfigureAwait(False)
             End If
         Finally
             NodeAccessLimit.Release(1)

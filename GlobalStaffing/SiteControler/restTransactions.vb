@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.Threading
 Imports System.Threading.Tasks
 Imports System.Web.Helpers
 Imports System.Web.Script.Serialization
@@ -1313,7 +1314,15 @@ Public Class restTransactions
                 DT = Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
                 transactionID = DT.Rows(0).Item("id")
             End If
+
+
+            'Dim th = New Threading.Thread(New ThreadStart(Sub()
+            '                                                  Threading.Thread.Sleep(1000)
+            '                                                  SessionBasket.IsNewTransactionWaiting = True
+            '                                              End Sub))
+            'th.Start()
             SessionBasket.IsNewTransactionWaiting = True
+            'IO.File.AppendAllText("c:\log\trantest.txt", Now.ToString("HH:mm:ss.fff"))
 
             output.transactionID = transactionID
             output.sourcewallet = WalletFrom.Address

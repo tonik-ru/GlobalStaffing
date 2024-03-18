@@ -9,6 +9,7 @@ Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.extListOfCryptoCoin
+Imports HtmlAgilityPack
 Imports NBitcoin.Scripting.OutputDescriptor
 
 Public Class PendingTransactionHandlerDataProviderAttribute
@@ -211,6 +212,7 @@ Public Class PendingTransactionHandler
                             If T.confirmStatus = eTransactionStatus.Cancelled Then
                                 Await CleanUpOnCancel(T).ConfigureAwait(False)
                             End If
+
                         Catch ex As WalletLockedException
                             lastException = ex
                         Catch ex As Exception
@@ -1052,10 +1054,10 @@ Public Class PendingTransactionHandler
         Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(t, errorText).ConfigureAwait(False)
     End Function
 
-    Private Async Function CancelPendingTransaction(t As Transaction, p As DestinationProfile, wFrom As CustomerAccount, wTo As CustomerAccount, errorText As String, Optional forceCancel As Boolean = False) As Task
+    Private Async Function CancelPendingTransaction(t As Transaction, p As DestinationProfile, wFrom As CustomerAccount, wTo As CustomerAccount, errorText As String, Optional forceCancel As Boolean = False) As Task(Of eTransactionStatus)
         If t.type = eTransactionType.VendorAutoPay OrElse (Not forceCancel AndAlso IsDeferredCancel(t)) Then
             Await SaveErrorInTransaction(t, errorText)
-            Return
+            Return t.confirmStatus
         Else
             Dim pl = ParametersList.Create("id", t.id) _
                 .Add("customerID", CustomerID) _
@@ -1073,6 +1075,8 @@ Public Class PendingTransactionHandler
             Catch ex As Exception
                 Logger.Log("PendingTransactionHandler.runAsync ProcessStep1 customerID: " & CustomerID & " / tID: " & t.id, ex)
             End Try
+
+            Return t.confirmStatus
         End If
     End Function
 
@@ -1090,7 +1094,6 @@ Public Class PendingTransactionHandler
         Dim cancelingReason As String = Nothing
         Dim themeURL As String = Customer.themeURL
         Try
-
             'starting of transaction through reserves
             Dim pList As New List(Of SqlParameter)
 
@@ -1162,10 +1165,16 @@ Public Class PendingTransactionHandler
             Dim forceExchange = (Wfrom.Provider = eNetworkProvider.Wyre AndAlso Not T.type = eTransactionType.Consolidation _
                 AndAlso (Not isSameCoinTransfer OrElse Not isSameReservePool OrElse wal Is Nothing))
 
+            'If CustomerID = 364 Then
+            '    cancelingReason = "cancelled by testing"
+            '    newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True).ConfigureAwait(False)
+            '    Return False
+            'End If
+
             Dim rtList = Await ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
             If rtList.Where(Function(x) x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Processing).Count = 0 AndAlso T.cancelBy > 0 And T.type <> eTransactionType.VendorAutoPay Then
                 cancelingReason = "cancelled by user"
-                Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True)
+                newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True).ConfigureAwait(False)
                 Return False
             End If
             If fromCoin.isCredit AndAlso (
@@ -1173,7 +1182,7 @@ Public Class PendingTransactionHandler
                 Not Wto?.IsWalletSource OrElse
                 Not Wto?.isCredit) Then
                 cancelingReason = "Credit coin may be transferred to Credit Wallet only"
-                Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True)
+                newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True).ConfigureAwait(False)
                 Return False
             End If
             'Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID).ConfigureAwait(False)
@@ -1221,7 +1230,7 @@ Public Class PendingTransactionHandler
 
                     If amount <= 0 Then
                         cancelingReason = "Zero amount transactions cannot be processed"
-                        Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
+                        newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason).ConfigureAwait(False)
                         Return True
                     End If
 
@@ -1231,7 +1240,7 @@ Public Class PendingTransactionHandler
                         availableBalance = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                         If amount > availableBalance Then
                             cancelingReason = "Not enough balance to complete the transaction"
-                            Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
+                            newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason).ConfigureAwait(False)
                             Return False
                         End If
                     End If
@@ -1323,7 +1332,7 @@ Public Class PendingTransactionHandler
                                             End If
                                         End Try
                                         If needToCancel Then
-                                            Await CancelPendingTransaction(T, P, Wfrom, Wto, "Not enough balance to replenish gas account").ConfigureAwait(False)
+                                            newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, "Not enough balance to replenish gas account").ConfigureAwait(False)
                                             Return False
                                         End If
                                         Throw New Exception("Sending Fees")
@@ -1402,7 +1411,7 @@ Public Class PendingTransactionHandler
                                     Else
                                         cancelingReason = "To few amount for automatic dust"
                                     End If
-                                    Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
+                                    newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason).ConfigureAwait(False)
                                     Return False
                                 End If
                             Else
@@ -1450,19 +1459,19 @@ Public Class PendingTransactionHandler
 
                         If Wfrom?.typeID = eAccountType.InterestWalet AndAlso (Wto Is Nothing OrElse (Wto.typeID <> eAccountType.IncomeWallet AndAlso Wto.typeID <> eAccountType.StorageWallet)) Then
                             cancelingReason = "Transfer Destination must be Checking or Saving Wallet."
-                            Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True)
+                            newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True).ConfigureAwait(False)
                             Return False
                         End If
                         If T.type = eTransactionType.Transfer AndAlso newConfirmStatus <> eTransactionStatus.Cancelled AndAlso (Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet OrElse Wto?.typeID = GlobalStaffing.eAccountType.InterestWalet) Then
                             If Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet Then
                                 If Wto.typeID <> GlobalStaffing.eAccountType.IncomeWallet AndAlso Wto.typeID <> GlobalStaffing.eAccountType.StorageWallet Then
                                     cancelingReason = "Transfer Destination must be Checking or Saving Wallet."
-                                    Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True)
+                                    newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True).ConfigureAwait(False)
                                     Return False
                                 Else
                                     If Wfrom.App.InvestTypeID = eInvestAccountType.Unknown Then
                                         cancelingReason = "Interest account not found."
-                                        Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True)
+                                        newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True).ConfigureAwait(False)
                                         Return False
                                     Else
                                         Dim pl As New List(Of SqlParameter)
@@ -1481,12 +1490,12 @@ Public Class PendingTransactionHandler
                             ElseIf Wto.typeID = GlobalStaffing.eAccountType.InterestWalet Then
                                 If Wfrom.typeID <> GlobalStaffing.eAccountType.IncomeWallet AndAlso Wfrom.typeID <> GlobalStaffing.eAccountType.StorageWallet Then
                                     cancelingReason = "Transfer Source must be Checking or Saving Wallet." ' not sure about skiping and reason TEXT
-                                    Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True)
+                                    newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True).ConfigureAwait(False)
                                     Return False
                                 Else
                                     If Wto.App.InvestTypeID = eInvestAccountType.Unknown Then
                                         cancelingReason = "Interest account not found." ' not sure about skiping and reason TEXT
-                                        Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True)
+                                        newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True).ConfigureAwait(False)
                                         Return False
                                     Else
                                         Dim pl As New List(Of SqlParameter)
@@ -1539,7 +1548,7 @@ Public Class PendingTransactionHandler
                             Dim bal = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                             If bal < amount Then
                                 cancelingReason = "Not enough balance to complete transaction. Required: " & amount
-                                Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
+                                newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason).ConfigureAwait(False)
                                 Return False
                             End If
                             Dim bp As New BBTransactionProcessor(Customer, T, reserveID, T.toAddress, FiatCode, amount)
@@ -1552,7 +1561,7 @@ Public Class PendingTransactionHandler
                             If status = eTransactionStatus.Complete Then
                             ElseIf status = eTransactionStatus.Cancelled Then
                                 cancelingReason = If(String.IsNullOrWhiteSpace(bp.LastError), "Unexpected error", bp.LastError) ' clarify error text
-                                Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
+                                newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason).ConfigureAwait(False)
                                 ' do we have to process cancel refund and also we can force cancelation
                                 'newConfirmStatus = eTransactionStatus.Cancelled ' not clear what is going on at all
                                 If T.confirmStatus = eTransactionStatus.Cancelled Then
@@ -1571,7 +1580,7 @@ Public Class PendingTransactionHandler
                                 Not forceExchange Then
                             If SessionBasket.TransactionCancelPending(T.id) Then
                                 cancelingReason = "cancelled by user"
-                                Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True)
+                                newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True).ConfigureAwait(False)
                                 Return False
                             Else
                                 T.fromAmount = amount
@@ -1601,13 +1610,13 @@ Public Class PendingTransactionHandler
                                     Dim bal = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False))
                                     If bal < amount OrElse (te?.LastError IsNot Nothing AndAlso te.LastError.ToString().IndexOf("Not enough funds") >= 0) Then
                                         cancelingReason = "Not enough balance to complete transaction. Required: " & amount / CDec(Math.Pow(10, fromCoin.Decimals))
-                                        Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
+                                        newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason).ConfigureAwait(False)
                                         Return False
                                     End If
                                     If te?.LastError IsNot Nothing AndAlso te.LastError.Message.IndexOf("toAddress") >= 0 Then
                                         cancelingReason = te.LastError.Message
                                         Dim deferCancel = IsErrorAboutBalance(cancelingReason)
-                                        Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, Not deferCancel)
+                                        newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, Not deferCancel).ConfigureAwait(False)
                                         Return False
                                     End If
                                     Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
@@ -1694,7 +1703,7 @@ Public Class PendingTransactionHandler
                                     If status = eTransactionStatus.Cancelled Then
                                         cancelingReason = If(String.IsNullOrWhiteSpace(bp.LastError), "Unexpected error", bp.LastError)
                                         'cancelingReason = "Process returned cancel status" ' the same logic as above and call bb.cancelrefund
-                                        Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
+                                        newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason).ConfigureAwait(False)
                                         If T.confirmStatus = eTransactionStatus.Cancelled Then
                                             Await bp.CancelRefund().ConfigureAwait(False)
                                         End If
@@ -1796,7 +1805,7 @@ Public Class PendingTransactionHandler
                                 If status = eTransactionStatus.Cancelled Then
                                     cancelingReason = If(String.IsNullOrWhiteSpace(bp.LastError), "Unexpected error", bp.LastError)
                                     'cancelingReason = "Process returned cancel status" ' the same logic as above and call bb.cancelrefund
-                                    Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
+                                    newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason).ConfigureAwait(False)
                                     If T.confirmStatus = eTransactionStatus.Cancelled Then
                                         Await bp.CancelRefund().ConfigureAwait(False)
                                     End If
@@ -1839,7 +1848,7 @@ Public Class PendingTransactionHandler
 
                             If SessionBasket.TransactionCancelPending(T.id) Then
                                 cancelingReason = "cancelled by user" ' probably needs bbprocessor
-                                Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True)
+                                newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason, True).ConfigureAwait(False)
                                 If fromCoin.isbbEthBlockchain Then
                                     Await RefundBB(Me.Customer.themeURL, T, amount, fromCoin, FiatCode).ConfigureAwait(False)
                                 End If
@@ -1865,8 +1874,8 @@ Public Class PendingTransactionHandler
                                     End If
                                     Dim bal = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False))
                                     If bal < amount Then
-                                        cancelingReason = "Balance is not enought"
-                                        Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason)
+                                        cancelingReason = "Balance is not enough"
+                                        newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, cancelingReason).ConfigureAwait(False)
                                         Return False
                                     Else
                                         If fromCoin.CoinCode.ToLower = "btc" AndAlso te?.LastError.ToString.IndexOf("Not enough funds to cover") >= 0 AndAlso T.createDate.AddHours(1) > Now Then
