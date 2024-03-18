@@ -1774,7 +1774,9 @@ Public Class PendingTransactionHandler
                             If info.it Is Nothing Then
                                 If T.exchangeProviderType = eExchangeProviderType.Defi OrElse
                                     P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard Then
-                                    Await ApplySystemFee(T, fromCoin, toCoin).ConfigureAwait(False)
+                                    If T.exchangeProviderType = eExchangeProviderType.Defi Then
+                                        Await ApplySystemFee(T, fromCoin, toCoin).ConfigureAwait(False)
+                                    End If
                                     info = Await PrepareDeFi(T, iCoin, amount).ConfigureAwait(False)
                                     If info Is Nothing Then
                                         Return True
@@ -1968,17 +1970,17 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
             pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
         Else
-            coinAmount = Math.Round(Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, toCoin.CoinCode, T.fromAmount - (T.fromAmount * SystemFee / 100D)).ConfigureAwait(False), toCoin.Decimals)
-            coinCode = T.toCoinCode
+            coinAmount = Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
+            coinCode = T.fromCoinCode
 
-            T.toAmount = coinAmount
+            T.toAmount = Math.Round(Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, toCoin.CoinCode, T.fromAmount - coinAmount).ConfigureAwait(False), toCoin.Decimals)
             T.toAmountFiat = Await CoinRates.ConvertAmountAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
             pList.Add(New SqlParameter("@toAmount", T.toAmount))
             pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-            If T.exchangeProviderType = eExchangeProviderType.Defi AndAlso T.transactionSpeed < eTransferSpeed.Immediate Then
-                coinAmount = Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
-                coinCode = T.fromCoinCode
-            End If
+            'If T.exchangeProviderType = eExchangeProviderType.Defi AndAlso T.transactionSpeed < eTransferSpeed.Immediate Then
+            '    coinAmount = Math.Round(T.fromAmount * SystemFee / 100D, fromCoin.Decimals)
+            '    coinCode = T.fromCoinCode
+            'End If
         End If
 
         pList.Add(New SqlParameter("@confirmDate", Now))

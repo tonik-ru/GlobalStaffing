@@ -547,17 +547,18 @@ Public Class BBTransactionProcessor
             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
             pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
         Else
-            coinAmount = Math.Round(Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, toCoin.CoinCode, T.fromAmount - (T.fromAmount * SystemFee / 100D)).ConfigureAwait(False), toCoin.Decimals)
-            coinCode = T.toCoinCode
+            coinAmount = Math.Round(amountBB * SystemFee / 100D, fromCoin.Decimals)
+            coinCode = T.fromCoinCode
 
-            T.toAmount = coinAmount
+            T.toAmount = Math.Round(Await CoinRates.ConvertAmountAsync(fromCoin.CoinCode, toCoin.CoinCode, amountBB - coinAmount).ConfigureAwait(False), toCoin.Decimals)
             T.toAmountFiat = Await CoinRates.ConvertAmountAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+
             pList.Add(New SqlParameter("@toAmount", T.toAmount))
             pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-            If T.exchangeProviderType = eExchangeProviderType.Defi OrElse Not finalDestination Then
-                coinAmount = Math.Round(amountBB * SystemFee / 100D, fromCoin.Decimals)
-                coinCode = T.fromCoinCode
-            End If
+            'If T.exchangeProviderType = eExchangeProviderType.Defi OrElse Not finalDestination Then
+            '    coinAmount = Math.Round(amountBB * SystemFee / 100D, fromCoin.Decimals)
+            '    coinCode = T.fromCoinCode
+            'End If
             If Not finalDestination Then
                 rtAmount = amountBB - Math.Round(amountBB * SystemFee / 100D, fromCoin.Decimals)
             End If
