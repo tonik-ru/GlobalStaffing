@@ -2732,7 +2732,6 @@ Public Class PendingTransactionHandler
 
 
     Public Async Function Refund(T As Transaction, coin As CryptoCoin, rw As ReserveWallet, Optional refundAmount As Decimal = 0) As Task
-        ' this method used for reserves only. So refund to preferred wallet
         SubTask.Enter("Refund")
         Try
             Dim refundAddress As String
