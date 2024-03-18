@@ -39,12 +39,20 @@ Public Class CommonPendingTransactionHandler
                 DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
 
                 Await InsertTransactions(DS.Tables(0).Select()).ConfigureAwait(False)
+                Await tLock.ExecuteLockedAsync(Sub()
+                                                   Dim txToRemove = Transactions.Where(Function(x)
+                                                                                           Return (x.Value.confirmStatus = eTransactionStatus.Cancelled OrElse
+                                                                                                x.Value.confirmStatus = eTransactionStatus.Complete) AndAlso
+                                                                                                Handlers.ContainsKey(x.Key) = False
+                                                                                       End Function).Select(Function(y) y.Key).ToList
+                                                   txToRemove.ForEach(Sub(x) Transactions.Remove(x))
+                                               End Sub).ConfigureAwait(False)
                 Dim customerIDs As String
                 Dim ids As New List(Of GlobalStaffing.Transaction)
 
                 Await tLock.ExecuteLockedAsync(Sub()
-                                                   customerIDs = String.Join(",", Transactions.Values.Select(Function(x) x.CustomerID.ToString()).Distinct())
-                                                   ids = Transactions.Values.Where(Function(x) Handlers.ContainsKey(x.id) = False).ToList
+                                                   customerIDs = String.Join(",", Transactions.Select(Function(x) x.Value.CustomerID.ToString()).Distinct())
+                                                   ids = Transactions.Where(Function(x) Handlers.ContainsKey(x.Key) = False).Select(Function(x) x.Value).ToList
                                                End Sub).ConfigureAwait(False)
                 Await ExecutionTimeLogger.Stop("InsertTransactions", st).ConfigureAwait(False)
                 st = ExecutionTimeLogger.Start()

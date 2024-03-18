@@ -1065,6 +1065,7 @@ Public Class PendingTransactionHandler
                 .Add("confirmDate", Now)
 
             Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(t, pl.ToArray).ConfigureAwait(False)
+            t.confirmStatus = eTransactionStatus.Cancelled
             Await FakeRefund(t).ConfigureAwait(False)
             GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, t.fromAddress, t.fromCoinCode)
             Try
