@@ -60,7 +60,7 @@ Public Class SpreadBookHandler
     Private Async Function CheckDefiWallets() As Task
         Dim collectLevel = Await Biz.Services.ServiceFactory.GetConfigService().GetDeFiSpreadCollectAmount().ConfigureAwait(False)
         If collectLevel = 0 Then Return
-        For Each poolID As Integer In {1, 5}
+        For Each poolID As Integer In {1, 6}
             Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(poolID).ConfigureAwait(False)
             For Each W In pool.Wallets.Where(Function(x) x.DeFi)
                 Dim coin = CoinList.FindCoin(W.coinCode, W.network)

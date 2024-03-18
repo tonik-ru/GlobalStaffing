@@ -20,6 +20,8 @@ Public MustInherit Class HandlerBase
     Public Shared ExitRequested As Boolean
 
     Friend Shared runLock As New Threading.SemaphoreSlim(1, 1)
+    Friend Shared logGsStartFile As New Logger With {.Prefix = "gsstart"}
+
 
     Private Shared HandlerLockLock As New Threading.SemaphoreSlim(1, 1)
     Private Shared HandlerLock As New Dictionary(Of Integer, Threading.SemaphoreSlim)
@@ -98,7 +100,8 @@ Public MustInherit Class HandlerBase
             End If
 
             Using Await runLock.UseWaitAsync().ConfigureAwait(False)
-                IO.File.AppendAllText("c:\log\gs_taskstart.txt", $"{Now} - start {If(UnscheduledRun, "unscheduled ", "")}- {type}{vbCrLf}")
+                logGsStartFile.Info($"start {If(UnscheduledRun, "unscheduled ", "")}", $"{type}")
+                'IO.File.AppendAllText("c:\log\gs_taskstart.txt", $"{Now} - start {If(UnscheduledRun, "unscheduled ", "")}- {type}{vbCrLf}")
                 'LastRun(type) = Stopwatch.GetTimestamp() 'work started
                 'If startTime.HasValue Then LastDateRun(type) = Now
             End Using
@@ -137,7 +140,8 @@ Public MustInherit Class HandlerBase
 
             Using Await runLock.UseWaitAsync().ConfigureAwait(False)
                 Dim elapsed = New TimeSpan(Stopwatch.GetTimestamp() - timestamp)
-                IO.File.AppendAllText("c:\log\gs_taskstart.txt", $"{Now} - stop {If(UnscheduledRun, "unscheduled ", "")}- {type}{If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "")}{vbCrLf}")
+                logGsStartFile.Info($"stop {If(UnscheduledRun, "unscheduled ", "")}", $"{type}{If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "")}")
+                'IO.File.AppendAllText("c:\log\gs_taskstart.txt", $"{Now} - stop {If(UnscheduledRun, "unscheduled ", "")}- {type}{If(elapsed.TotalSeconds > 1, " " & elapsed.TotalSeconds, "")}{vbCrLf}")
             End Using
 
             LastRun(type) = Stopwatch.GetTimestamp()
