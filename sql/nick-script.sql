@@ -3294,14 +3294,18 @@ as
 		inner join @nfts nfts on t.id = nfts.lastDepositID 
 		left join customerTransferRule r on t.toGroupID = r.appGroupID and r.typeID=1
 
+	declare @stats table (id int)
+	insert into @stats
+		select max(id) 'id'
+		from nftMining.dbo.nftMiningStats ss inner join @nfts nfts on ss.nftID = nfts.nftID 
+		where createDate >= isnull(dateadd(day,-1,lastVendorBillDate),dateadd(month,-6,getdate()))
+		group by ss.nftID, ss.stamp
+	
 	select s.nftID, s.stamp, 'dt'=convert(datetime,Convert(date, s.stamp )), 'hr' = datepart(HOUR,s.stamp), 'active'=activeMiners, 'total'=totalMiners, 'inactive' = s.inactiveWorkers, 'registredWorkers' = w.total, 'hashrate' = isnull(s.hashrate,-1), 'rejectrate' = isnull(s.rejectRate,0)
 	from nftMining.dbo.nftMiningStats s inner join @nfts nfts on s.nftID = nfts.nftID 
-		inner join (select max(id) 'id'
-					from nftMining.dbo.nftMiningStats ss inner join @nfts nfts on ss.nftID = nfts.nftID 
-					where createDate >= isnull(dateadd(day,-1,lastVendorBillDate),dateadd(month,-6,getdate()))
-					group by ss.nftID, ss.stamp) as ids on s.id = ids.id 
+		inner join @stats as ids on s.id = ids.id 
 		left join (select nftID,stamp,count(*) 'total' 
-					from nftMining.dbo.nftMininStatsWorkers 
+					from nftMining.dbo.nftMininStatsWorkers w inner join @stats ids on ids.id = w.statID 
 					where hourHashrate > 0 
 					group by nftID,stamp) as w on w.nftID = s.nftID and w.stamp = s.stamp 
 	order by s.nftID, s.stamp
@@ -6983,8 +6987,8 @@ as
 
 		--update whatever possible
 		update nftMining.dbo.nftMiningStats set 
-			hashrate = j.hashrate ,
-			rejectrate = j.rejectrate
+			hashrate = case when s.hashrate is null then j.hashrate when isnull(s.hashrate,0) > isnull(j.hashrate,0) then s.hashrate else j.hashrate end ,
+			rejectrate = case when s.rejectrate is null then j.rejectrate when isnull(s.rejectrate,0) > isnull(j.rejectrate,0) then s.rejectrate else j.rejectrate end
 		from nftMining.dbo.nftMiningStats s inner join @allstats as j on s.stamp = j.dt
 		where s.nftID = @nftID
 		and (

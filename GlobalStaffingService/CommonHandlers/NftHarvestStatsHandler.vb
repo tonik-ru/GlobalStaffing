@@ -38,7 +38,7 @@ Public Class NftHarvestStatsHandler
             DS.Tables(1).TableName = "coin"
             DS.Relations.Add(New DataRelation("coins", DS.Tables("nft").Columns("id"), DS.Tables("coin").Columns("nftid")))
 
-            For Each rNFT As DataRow In DS.Tables("nft").Select("")
+            For Each rNFT As DataRow In DS.Tables("nft").Select("id=154")
                 Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
                 Dim harvestList As List(Of NFTHarvestData)
                 Using temp = New IO.StringReader(rNFT("harvestData").ToString)
@@ -88,7 +88,7 @@ Public Class NftHarvestStatsHandler
                     newHfd.PendingBalances = data.SelectMany(Function(x) x.PendingBalances).GroupBy(Function(x) x.Key, Function(x, y) New KeyValuePair(Of String, Decimal)(x, y.Sum(Function(z) z.Value))).ToList.ToDictionary(Function(x) x.Key, Function(y) y.Value)
 
                     Dim grp = datapoints.GroupBy(Function(x) x.dt)
-                    For Each g In grp
+                    For Each g In grp.Where(Function(x) x.Count = data.Count)
                         newHfd.Datapoints.Add(New dataPoint With {
                                                             .dt = g.Key,
                                                             .hashrate = g.Sum(Function(x) x.hashrate),
@@ -526,14 +526,19 @@ Public Class NftHarvestStatsHandler
             Dim hrcs = Await client.GetHashrateChart(coin)
 
             Dim multiplier As Decimal = 1
+            Dim presentationUnit = ""
             Select Case hrcs.data(0).unit
                 Case "TH/s"
+                    presentationUnit = "T"
                     multiplier = 1000D
                 Case "MH/s"
+                    presentationUnit = "M"
                     multiplier = 0.001D
                 Case "GH/s"
+                    presentationUnit = "G"
                     multiplier = 1D
                 Case "PH/s"
+                    presentationUnit = "P"
                     multiplier = 1000000D
                 Case Else
                     multiplier = 1D
@@ -544,7 +549,7 @@ Public Class NftHarvestStatsHandler
                                    .dt = epoch.AddMilliseconds(hrc.date).ToLocalTime(),
                                    .hashrate = CDec(hrc.speed) * multiplier,
                                    .rejectrate = 0,
-                                   .unitOfMesure = hrcs.data(0).unit})
+                                   .unitOfMesure = presentationUnit})
             Next
 
             pageNum = 1
@@ -919,6 +924,11 @@ Public Class NftHarvestStatsHandler
         Public Property hashrate As Decimal
         Public Property rejectrate As Decimal
         Public Property unitOfMesure As String
+
+        Public Overrides Function ToString() As String
+            Return $"{dt.ToString} {hashrate}{unitOfMesure}"
+        End Function
+
     End Class
     Public Class viaBTCWorkerResponse
         Public Property code As Integer
@@ -951,6 +961,10 @@ Public Class NftHarvestStatsHandler
         Public Property minHashrate As Long
         Public Property hourHashrate As Long
         Public Property name As String
+
+        Public Overrides Function ToString() As String
+            Return $"{name} {minHashrate}"
+        End Function
     End Class
 
 
