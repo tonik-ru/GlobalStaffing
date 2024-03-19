@@ -1,7 +1,6 @@
 import { eAccountType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
-import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountsIncludingSub, storeUpdate } from '$lib/services/utilities/stores';
 import { round } from '$lib/services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
@@ -14,10 +13,12 @@ import { gotoAdvanced } from '$lib/services/utilities/urls';
 
 import { Reports, ReportsInterface } from '../Reports/services';
 import { URLParams } from '$lib/services/utilities/urls';
+import { RecurringModals } from '../modals/recurringModals';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
+const recurringModals = new RecurringModals();
 
 export const getTransactionDetails = async (id: number, config: Fetch.Cache): Promise<Transactions.iGetTransactionsResult> => {
 	const _config = { cache: true, cacheMaxAgeSeconds: 20, forceNewCache: false, ...config };
@@ -637,12 +638,32 @@ export class Transactions {
 		const dashboardTransactions = new DashboardTransactions();
 		await dashboardTransactions.getReceipt(id, groupItems);
 	};
+
+	changeSlippage = async () => {
+		const _TransactionDetailsInterface = get(TransactionDetailsInterface);
+
+		const response = await fetch.POSTJSON('SaveTransaction', {
+			ID: _TransactionDetailsInterface.transaction.id,
+			ChangeSlippage: true,
+			NewSlippage: _TransactionDetailsInterface.changeSlippage.newSlippage
+		} as Transactions.SaveTransactionInput);
+		if (response.ok) {
+			_TransactionDetailsInterface.changeSlippage.open = false;
+			storeUpdate(TransactionDetailsInterface, _TransactionDetailsInterface);
+			recurringModals.hellobar_success({ open: true, type: 'success', title: 'Slippage Changed' });
+		}
+	};
 }
 
 class TransactionDetails {
 	open: boolean = false;
 	transaction: Transactions.iTransactionView1 = {} as Transactions.iTransactionView1;
 	timestamp: Date = new Date();
+
+	changeSlippage = {
+		open: false,
+		newSlippage: 0
+	};
 }
 export const transactionDetailsInit = async (id: number) => {
 	// storeUpdate(TransactionDetailsInterface, { open: true, transaction: { id: id } as Transactions.iTransactionView1 });

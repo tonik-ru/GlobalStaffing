@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { eProfileTypes, eTransactionType, eTransferSpeed, eTransactionStatus, eTransactionErrorSeverity } from '$lib/services/misc/types';
 	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
-	import { SvgIcon, Button, Context, Table, Note, Grid, Link, Label, Progress, Modal, WalletAddress } from '$lib/services/elements';
+	import { SvgIcon, Button, Context, Table, Note, Input, Link, Label, Progress, Modal, WalletAddress } from '$lib/services/elements';
 	import { FormatString, ticksToTime, cryptoAddressValidator } from '$lib/services/utilities/format';
 	import { TransactionDetailsInterface, Transactions, activityDetailsRefresh } from './services';
 	import { Transactions as DashboardTransactions, Accounts } from '$lib/components/Dashboard/services';
@@ -422,10 +422,18 @@
 						size="sm"
 						className="btn-w1"
 						onClick={expedite}
-					/>
+					/>-->
 					{#if $TransactionDetailsInterface.transaction.allowedSlippage}
-						SLIPPAGE
-					{/if} -->
+						<Button
+							icon="percentage"
+							text="Change Slippage"
+							kind="default round"
+							size="sm"
+							iconSize={14}
+							className="btn-w1"
+							onClick={() => ($TransactionDetailsInterface.changeSlippage.open = true)}
+						/>
+					{/if}
 				</div>
 			</div>
 		{/key}
@@ -434,6 +442,19 @@
 
 {#if detailedAccount}
 	<AccountDetails bind:open={showAccountDetails} data={detailedAccount} />
+{/if}
+
+{#if $TransactionDetailsInterface.changeSlippage.open}
+	<Modal
+		bind:open={$TransactionDetailsInterface.changeSlippage.open}
+		kind="crystal"
+		title="Change Slippage"
+		actionText="Confirm"
+		on:submit={() => _Transactions.changeSlippage()}
+		on:close={() => handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id)}
+	>
+		<Input label="Allowed Slippage" format="%" bind:valueUnmasked={$TransactionDetailsInterface.changeSlippage.newSlippage} />
+	</Modal>
 {/if}
 
 <style>
