@@ -96,6 +96,7 @@
     <TypeScriptCompile Include="src\lib\services\utilities\format.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\general.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\languages.ts" />
+    <TypeScriptCompile Include="src\lib\services\utilities\math.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\permissions.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\regex.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\serialize.ts" />
@@ -138,6 +139,8 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\transferrules\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\users\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\uitest\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28login%29\login\+page.server.ts" />
+    <TypeScriptCompile Include="src\routes\%28login%29\login\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\clear\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\farewell\+page.ts" />
@@ -1449,6 +1452,7 @@
     <Content Include="src\assets\content\icons\payees.svg" />
     <Content Include="src\assets\content\icons\pdf.svg" />
     <Content Include="src\assets\content\icons\pencil-square-o.svg" />
+    <Content Include="src\assets\content\icons\percentage.svg" />
     <Content Include="src\assets\content\icons\phone.svg" />
     <Content Include="src\assets\content\icons\pin-code.svg" />
     <Content Include="src\assets\content\icons\pin-set.svg" />
@@ -1586,6 +1590,7 @@
     <Content Include="src\lib\components\elements\Search.svelte" />
     <Content Include="src\lib\components\elements\SearchExpand.svelte" />
     <Content Include="src\lib\components\elements\SectionReveal.svelte" />
+    <Content Include="src\lib\components\elements\Slider.svelte" />
     <Content Include="src\lib\components\elements\Step.svelte" />
     <Content Include="src\lib\components\elements\Steps.svelte" />
     <Content Include="src\lib\components\elements\StepsBar.svelte" />
@@ -1769,6 +1774,7 @@
     <Content Include="src\lib\services\misc\window-stores\viewport\_screen.js" />
     <Content Include="src\lib\services\misc\window-stores\viewport\_scroll.js" />
     <Content Include="src\lib\services\misc\window-stores\viewport\_size.js" />
+    <Content Include="src\lib\services\mpcWallet.zip" />
     <Content Include="src\lib\services\utilities\fingerprint.js" />
     <Content Include="src\lib\services\utilities\jsonViewer.js" />
     <Content Include="src\lib\services\utilities\submitform.js" />

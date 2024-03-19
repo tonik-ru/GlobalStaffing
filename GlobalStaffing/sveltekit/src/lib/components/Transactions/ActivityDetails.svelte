@@ -1,15 +1,16 @@
 <script lang="ts">
 	import { eProfileTypes, eTransactionType, eTransferSpeed, eTransactionStatus, eTransactionErrorSeverity } from '$lib/services/misc/types';
 	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
-	import { SvgIcon, Button, Context, Table, Note, Input, Link, Label, Progress, Modal, WalletAddress } from '$lib/services/elements';
+	import { SvgIcon, Button, Context, Table, Note, Input, Link, Label, Progress, Modal, WalletAddress, Slider } from '$lib/services/elements';
 	import { FormatString, ticksToTime, cryptoAddressValidator } from '$lib/services/utilities/format';
-	import { TransactionDetailsInterface, Transactions, activityDetailsRefresh } from './services';
+	import { TransactionDetailsInterface, Transactions, activityDetailsRefresh, TransactionDetailsInterfaceUpdater } from './services';
 	import { Transactions as DashboardTransactions, Accounts } from '$lib/components/Dashboard/services';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { accountsIncludingSub } from '$lib/services/utilities/stores';
 	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
+	import { accountLocale } from '$lib/services/utilities/stores';
 	// import { FetchInterval } from '$lib/components/Dashboard/services';
 
 	const dispatch = createEventDispatcher();
@@ -162,7 +163,7 @@
 		}}
 	>
 		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100 mt-3 mt-lg-0 pb-2 pb-lg-0" style="margin-bottom:2px">
-			{#key $TransactionDetailsInterface.timestamp}
+			{#key $TransactionDetailsInterfaceUpdater}
 				{#if $device.desktop}
 					<h4>Transaction Details</h4>
 				{/if}
@@ -175,7 +176,7 @@
 				/>
 			{/key}
 		</div>
-		{#key $TransactionDetailsInterface.timestamp}
+		{#key $TransactionDetailsInterfaceUpdater}
 			<div class="d-flex flex-column gap-3 p-2 p-lg-0">
 				<div class="d-flex flex-column">
 					<span class="fs150 t-6 mb-1 lh-1">
@@ -327,6 +328,14 @@
 								</td>
 							</tr>
 						{/if}
+						<!-- {#if $TransactionDetailsInterface.transaction.estimateCoinAmount}
+							<tr>
+								<td class="text-muted">Estimated Receiving Amount:</td>
+								<td>
+									{$TransactionDetailsInterface.transaction.estimateCoinAmount}
+								</td>
+							</tr>
+						{/if} -->
 						<tr>
 							<td class="text-muted">Network:</td>
 							<td>
@@ -423,16 +432,8 @@
 						className="btn-w1"
 						onClick={expedite}
 					/>-->
-					{#if $TransactionDetailsInterface.transaction.allowedSlippage}
-						<Button
-							icon="percentage"
-							text="Change Slippage"
-							kind="default round"
-							size="sm"
-							iconSize={14}
-							className="btn-w1"
-							onClick={() => ($TransactionDetailsInterface.changeSlippage.open = true)}
-						/>
+					{#if $TransactionDetailsInterface.transaction.allowSlippage}
+						<Button icon="percentage" text="Change Slippage" kind="default round" size="sm" iconSize={14} className="btn-w1" onClick={() => _Transactions.initChangeSlippage()} />
 					{/if}
 				</div>
 			</div>
@@ -447,13 +448,30 @@
 {#if $TransactionDetailsInterface.changeSlippage.open}
 	<Modal
 		bind:open={$TransactionDetailsInterface.changeSlippage.open}
-		kind="crystal"
+		kind=""
 		title="Change Slippage"
+		widget
+		width={400}
 		actionText="Confirm"
 		on:submit={() => _Transactions.changeSlippage()}
 		on:close={() => handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id)}
 	>
-		<Input label="Allowed Slippage" format="%" bind:valueUnmasked={$TransactionDetailsInterface.changeSlippage.newSlippage} />
+		<div class="d-flex flex-column">
+			<span class="t-6 mb-2">Allowed Slippage</span>
+			<Slider
+				bind:minValue={$TransactionDetailsInterface.changeSlippage.newSlippage}
+				min={0}
+				max={20}
+				step={0.1}
+				range={false}
+				showInput
+				on:change={() => _Transactions.changeSlippageCalcEstimate($TransactionDetailsInterface)}
+			/>
+			<span class="t-6 mt-3 mb-1">Estimated Receiving Amount</span>
+			<span class="fs120 t-6"
+				>~{FormatString.Currency($TransactionDetailsInterface.changeSlippage.newSlippageMinAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}</span
+			>
+		</div>
 	</Modal>
 {/if}
 

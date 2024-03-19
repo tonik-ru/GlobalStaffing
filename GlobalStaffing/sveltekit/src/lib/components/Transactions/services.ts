@@ -14,6 +14,7 @@ import { gotoAdvanced } from '$lib/services/utilities/urls';
 import { Reports, ReportsInterface } from '../Reports/services';
 import { URLParams } from '$lib/services/utilities/urls';
 import { RecurringModals } from '../modals/recurringModals';
+import { calculateOriginalNumber } from '$lib/services/utilities/math';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -34,7 +35,8 @@ export const activityDetailsRefresh = async (id: number) => {
 	const transactions = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: true });
 	const r = transactions?.transactions[0] ?? ({} as Transactions.iTransactionView1);
 	if (transactions.transactions[0]) {
-		await storeUpdate(TransactionDetailsInterface, { transaction: r, timestamp: new Date() } as TransactionDetails);
+		await storeUpdate(TransactionDetailsInterface, { transaction: r } as TransactionDetails);
+		await storeUpdate(TransactionDetailsInterfaceUpdater, new Date());
 	}
 	return r;
 };
@@ -639,16 +641,43 @@ export class Transactions {
 		await dashboardTransactions.getReceipt(id, groupItems);
 	};
 
+	initChangeSlippage = async () => {
+		const _TransactionDetailsInterface = get(TransactionDetailsInterface);
+		_TransactionDetailsInterface.changeSlippage.open = true;
+		_TransactionDetailsInterface.changeSlippage.newSlippage = _TransactionDetailsInterface.transaction.allowedSlippage;
+		_TransactionDetailsInterface.changeSlippage.newSlippageMinAmount = _TransactionDetailsInterface.transaction.estimateCoinAmount;
+		_TransactionDetailsInterface.changeSlippage.toAmountWithoutSlippage = calculateOriginalNumber(
+			_TransactionDetailsInterface.transaction.estimateCoinAmount,
+			_TransactionDetailsInterface.transaction.allowedSlippage
+		);
+
+		storeUpdate(TransactionDetailsInterface, _TransactionDetailsInterface);
+	};
+
+	cseTmr;
+	changeSlippageCalcEstimate = ($TransactionDetailsInterface: TransactionDetails) => {
+		clearTimeout(this.cseTmr);
+		this.cseTmr = setTimeout(() => {
+			const a = $TransactionDetailsInterface.changeSlippage.toAmountWithoutSlippage;
+			const pct = $TransactionDetailsInterface.changeSlippage.newSlippage / 100;
+			const b = a - a * pct;
+			$TransactionDetailsInterface.changeSlippage.newSlippageMinAmount = b;
+			storeUpdate(TransactionDetailsInterface, $TransactionDetailsInterface);
+			return b;
+		}, 10);
+	};
+
 	changeSlippage = async () => {
 		const _TransactionDetailsInterface = get(TransactionDetailsInterface);
 
 		const response = await fetch.POSTJSON('SaveTransaction', {
 			ID: _TransactionDetailsInterface.transaction.id,
 			ChangeSlippage: true,
-			NewSlippage: _TransactionDetailsInterface.changeSlippage.newSlippage
+			NewSlippage: _TransactionDetailsInterface.changeSlippage.newSlippage,
+			NewSlippageMinAmount: _TransactionDetailsInterface.changeSlippage.newSlippageMinAmount
 		} as Transactions.SaveTransactionInput);
 		if (response.ok) {
-			_TransactionDetailsInterface.changeSlippage.open = false;
+			_TransactionDetailsInterface.changeSlippage = new TransactionDetails().changeSlippage;
 			storeUpdate(TransactionDetailsInterface, _TransactionDetailsInterface);
 			recurringModals.hellobar_success({ open: true, type: 'success', title: 'Slippage Changed' });
 		}
@@ -658,11 +687,13 @@ export class Transactions {
 class TransactionDetails {
 	open: boolean = false;
 	transaction: Transactions.iTransactionView1 = {} as Transactions.iTransactionView1;
-	timestamp: Date = new Date();
+	// timestamp: Date = new Date();
 
 	changeSlippage = {
 		open: false,
-		newSlippage: 0
+		newSlippage: 0,
+		newSlippageMinAmount: 0,
+		toAmountWithoutSlippage: 0
 	};
 }
 export const transactionDetailsInit = async (id: number) => {
@@ -672,3 +703,4 @@ export const transactionDetailsInit = async (id: number) => {
 	storeUpdate(TransactionDetailsInterface, { open: true, transaction: transaction });
 };
 export const TransactionDetailsInterface = writable(new TransactionDetails());
+export const TransactionDetailsInterfaceUpdater = writable(0);

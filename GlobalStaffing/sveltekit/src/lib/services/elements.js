@@ -28,6 +28,7 @@ import Label from '$lib/components/elements/Label.svelte';
 import Countdown from '$lib/components/elements/Countdown.svelte';
 import Search from '$lib/components/elements/Search.svelte';
 import SearchExpand from '$lib/components/elements/SearchExpand.svelte';
+import Slider from '$lib/components/elements/Slider.svelte';
 import Steps from '$lib/components/elements/Steps.svelte';
 import Step from '$lib/components/elements/Step.svelte';
 import StepsBar from '$lib/components/elements/StepsBar.svelte';
@@ -121,6 +122,7 @@ export {
 	SearchExpand,
 	Steps,
 	Step,
+	Slider,
 	StepsBar,
 	Phone,
 	Wallets,

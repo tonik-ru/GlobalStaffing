@@ -41,6 +41,7 @@ import {
 	eTransactionErrorSeverity,
 	eApproveStatus
 } from '$lib/services/misc/types';
+import type { number } from '$lib/services/utilities/format';
 
 declare interface Window {
 	onSubmit: () => void;
@@ -271,7 +272,9 @@ declare global {
 			invoice: string;
 			po: string;
 			transactionSpeed: eTransferSpeed;
-			allowedSlippage: boolean;
+			allowedSlippage: number;
+			estimateCoinAmount: number;
+			allowSlippage: boolean;
 			profileType: number;
 			exchangeTicketID: number;
 			WithdrawInvoiceID: string;
@@ -431,6 +434,7 @@ declare global {
 			NewSourceAccountID?: number;
 			ChangeSlippage?: boolean;
 			NewSlippage?: number;
+			NewSlippageMinAmount?: number;
 		}
 	}
 
