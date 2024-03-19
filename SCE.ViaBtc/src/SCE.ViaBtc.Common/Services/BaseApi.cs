@@ -89,7 +89,7 @@ namespace SCE.ViaBtc.Common.Services
                 var argumentValue = EvaluateExpression(methodCall.Arguments[i]);
 
                 string json = JsonConvert.SerializeObject(argumentValue);
-                arguments.Append($"{parameterNames[i]}: {json}");
+                arguments.Append($"{parameterNames[i]}: {json} ");
             }
             return arguments.ToString();
         }
@@ -192,6 +192,33 @@ namespace SCE.ViaBtc.Common.Services
             return receivedFrom;
         }
 
+        protected void Retry(Action action, int maxAttempts, TimeSpan interval)
+        {
+            for (int attempt = 1; attempt <= maxAttempts; attempt++)
+            {
+                try
+                {
+                    action();
+                    _logger?.LogTrace($"Retrying completed successfully.");
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    _logger?.LogTrace($"Attempt {attempt} failed: {ex.Message}");
+                    if (attempt < maxAttempts)
+                    {
+                        _logger?.LogTrace($"Retrying in {interval.TotalSeconds} seconds...");
+                        Thread.Sleep(interval);
+                    }
+                    else
+                    {
+                        _logger?.LogTrace($"Max attempts reached. Unable to complete action.");
+                        throw;
+                    }
+                }
+            }
+        }
+
         protected string GetEmailCode(EmailService emailService, ViaBtcUser user, DateTime receievedFrom, string subject, string regex, DateTime? endTimeForLookingEmail = null)
         {
             var logPrefix = $"[{_serviceName}][{nameof(GetEmailCode)}]";
@@ -246,10 +273,10 @@ namespace SCE.ViaBtc.Common.Services
             return emailCode;
         }
 
-        protected abstract EmailConfig EmailConfig(ViaBtcUser user);
+        protected virtual EmailConfig EmailConfig(ViaBtcUser user) { throw new NotImplementedException(); }
         protected abstract ViaBtcTokenInfo TokenInfo(ViaBtcUser user);
         protected abstract RequestTimes RequestTimes(ViaBtcUser user);
-        protected abstract string CheckEmailsFrom(ViaBtcUser user);
+        protected virtual string CheckEmailsFrom(ViaBtcUser user) { throw new NotImplementedException(); }
 
         public string UpdateToken(UpdateTokenRequest request)
         {

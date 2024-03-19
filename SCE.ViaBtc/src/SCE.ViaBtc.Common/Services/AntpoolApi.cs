@@ -203,33 +203,6 @@ namespace SCE.ViaBtc.Common.Services
             return createdApi;
         }
 
-        private void Retry(Action action, int maxAttempts, TimeSpan interval)
-        {
-            for (int attempt = 1; attempt <= maxAttempts; attempt++)
-            {
-                try
-                {
-                    action();
-                    _logger?.LogTrace($"Retrying completed successfully.");
-                    return;
-                }
-                catch (Exception ex)
-                {
-                    _logger?.LogTrace($"Attempt {attempt} failed: {ex.Message}");
-                    if (attempt < maxAttempts)
-                    {
-                        _logger?.LogTrace($"Retrying in {interval.TotalSeconds} seconds...");
-                        Thread.Sleep(interval);
-                    }
-                    else
-                    {
-                        _logger?.LogTrace($"Max attempts reached. Unable to complete action.");
-                        throw;
-                    }
-                }
-            }
-        }
-
         private void CheckAndSwitchIfNeed(string userId, ViaBtcUser user, AntpoolClient antpool)
         {
             var getUserInfo = MakeApiCallWithCheck(user, () => antpool.GetUserInfo());

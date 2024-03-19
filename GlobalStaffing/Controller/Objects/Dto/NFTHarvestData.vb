@@ -49,6 +49,8 @@
                 Return $"https://ezil.me/personal_stats?wallet={accessKey}&coin=etc&selectedPool=etc_zil&path=workers"
             ElseIf type = Models.eNftContractType.Antpool Then
                 Return $"https://www.antpool.com/observer?accessKey={accountName}&coinType={coinCode}&observerUserId={userID}"
+            ElseIf type = Models.eNftContractType.F2Pool Then
+                Return $"https://www.f2pool.com/mining-user/{accessKey}?user_name={userID}"
             Else
                 Throw New Exception("type is not defined")
             End If
@@ -63,4 +65,5 @@ Public Enum eNFTHarvestDataType
     eZil = 2
     Antpool = 3
     niceHash = 4
+    F2Pool = 5
 End Enum

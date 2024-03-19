@@ -22,6 +22,7 @@
         viaBTC = 1
         eZil = 2
         Antpool = 3
+        F2Pool = 5
     End Enum
 
 End Namespace

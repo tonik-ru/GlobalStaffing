@@ -12,10 +12,12 @@ namespace SCE.ViaBtc.Common.Services
     {
         private readonly ViaBtcApiImp _viaBtcAip;
         private readonly AntpoolApi _antpoolAip;
+        private readonly F2PoolApi _f2PoolAip;
         public ViaBtcApi()
         {
             _viaBtcAip = new ViaBtcApiImp();
             _antpoolAip = new AntpoolApi();
+            _f2PoolAip = new F2PoolApi();
         }
 
         private IViaBtcContractService DefineApi(BaseRequest req)
@@ -25,6 +27,8 @@ namespace SCE.ViaBtc.Common.Services
                 return _viaBtcAip;
             else if (poolType == PoolType.Antpool)
                 return _antpoolAip;
+            else if (poolType == PoolType.F2Pool)
+                return _f2PoolAip;
             else
                 throw new ServiceException("Can't define Api Type");
         }

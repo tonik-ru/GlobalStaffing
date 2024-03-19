@@ -5,10 +5,13 @@ Imports System.Net
 Imports System.Net.Http
 Imports System.Security.Policy
 Imports System.Xml.Serialization
+Imports F2Pool.Model.V1
+Imports F2Pool.Model.Web
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffing.GetNFTAssetInput
+Imports GlobalStaffing.GetNFTStatsResult
 Imports HtmlAgilityPack
 Imports NBitcoin
 Imports NBitcoin.Scripting.PubKeyProvider
@@ -69,6 +72,9 @@ Public Class NftHarvestStatsHandler
                         Case eNFTHarvestDataType.niceHash
                             Await CollectNiceHashData(hfd, H)
                             Await ProcessNiceHashBalance(rNFT, hfd, H)
+                        Case eNFTHarvestDataType.F2Pool
+                            Await CollectF2PoolData(rNFT, hfd, H)
+                            Await ProcessF2PoolBalance(rNFT, hfd, H)
                     End Select
                     If hfd.TotalUnits > 0 Then
                         data.Add(hfd)
@@ -345,6 +351,50 @@ Public Class NftHarvestStatsHandler
         Return conf
     End Function
 
+    Private Shared Sub CheckF2PoolResponse(resp As Object)
+        If TypeOf resp Is F2Pool.Model.BaseResponse Then
+            Dim v2response As F2Pool.Model.BaseResponse = DirectCast(resp, F2Pool.Model.BaseResponse)
+            If Not String.IsNullOrEmpty(v2response.msg) Then
+                Throw New Exception(
+                    $"Error in F2Pool response! Code [{v2response.code}]. Message [{v2response.msg}]")
+            End If
+        ElseIf TypeOf resp Is BaseV1Response Then
+            Dim v1response As BaseV1Response = DirectCast(resp, BaseV1Response)
+            If Not String.IsNullOrEmpty(v1response?.error?.message) Then
+                Throw New Exception(
+                    $"Error in F2Pool response! Code [{v1response?.error?.code}]. Message [{v1response.error.message}]")
+            End If
+        ElseIf TypeOf resp Is BaseWebResponse Then
+            Dim webresponse As BaseWebResponse = DirectCast(resp, BaseWebResponse)
+            If Not String.IsNullOrEmpty(webresponse?.ErrorReason) Then
+                Throw New Exception(
+                    $"Error in F2Pool response! Message [{webresponse.ErrorReason}]")
+            End If
+        End If
+    End Sub
+
+    Private Async Function ProcessF2PoolBalance(rNFT As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task
+        Dim client = New F2Pool.ApiClient(h.apiKey)
+        Dim coins = rNFT.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
+
+        Try
+            For Each coin In coins
+                Dim currency As String = Nothing
+                If Not TryGetF2PoolCurrecyV1(coin, currency) Then Continue For
+                Dim b = Await client.GetAssetDetails(h.accountName, currency)
+                CheckF2PoolResponse(b)
+
+                If hfd.PendingBalances.ContainsKey(coin.ToUpper) = False Then
+                    hfd.PendingBalances.Add(coin.ToUpper, 0)
+                End If
+                hfd.PendingBalances(coin.ToUpper) += b.balance_info.balance
+            Next
+        Catch ex As Exception
+            Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve F2Pool balance . nftID: " & rNFT("id").ToString & " res: " & ex.Message)
+            Return
+        End Try
+    End Function
+
     Private Async Function ProcessAntpoolBalance(rNft As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task
         Dim client = New Antpool.AntpoolClient(h.userID, h.apiKey, h.accessKey)
         Dim coins = rNft.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
@@ -501,6 +551,142 @@ Public Class NftHarvestStatsHandler
 
             Await Task.Delay(1000).ConfigureAwait(False)
         Next
+    End Function
+
+    Private Async Function CollectF2PoolData(rNFT As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task
+        Dim coins = rNFT.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
+
+        Try
+            For Each coin In coins
+                Dim currency As String = Nothing
+                If Not TryGetF2PoolCurrecy(coin, currency) Then
+                    If Not TryGetF2PoolCurrecyV1(coin, currency) Then Continue For
+                    Await ProcessCollectF2PoolDataV1(hfd, h, currency)
+                Else
+                    Await ProcessCollectF2PoolDataV2(hfd, h, currency)
+                End If
+            Next
+        Catch ex As Exception
+            Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve F2Pool stat . nftID: " & rNFT("id").ToString & " res: " & ex.Message)
+            Return
+        End Try
+
+        Await Task.Delay(500).ConfigureAwait(False)
+    End Function
+
+    Private Shared Async Function ProcessCollectF2PoolDataV2(hfd As HarvesterFullData, h As NFTHarvestData, currency As String) As Task
+        Dim client = New F2Pool.ApiClient(h.apiKey)
+
+        Dim epoch = New DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+        Dim workersRes = Await client.GetWorkerList(h.accountName, currency)
+        CheckF2PoolResponse(workersRes)
+
+        Dim coinUnits = workersRes?.workers?.Count()
+        hfd.TotalUnits += If(coinUnits, 0)
+        hfd.ActiveUnits += If(workersRes?.workers?.Where(Function(x) x.status = F2Pool.Model.WorkerStatus.Online).Count(), 0)
+
+        If coinUnits.Value > 0 Then hfd.DownUnits.AddRange(workersRes.workers.Where(Function(x) x.status <> F2Pool.Model.WorkerStatus.Online) _
+            .Select(Function(x) x.hash_rate_info.name))
+
+        Dim hrcs = Await client.GetHarshrateHistorical(h.accountName, currency, 60 * 60)
+        CheckF2PoolResponse(hrcs)
+
+        Dim multiplier As Decimal = 0.000000001D
+
+        If hrcs?.history IsNot Nothing Then
+            For Each hrc In hrcs.history
+                hfd.Datapoints.Add(New dataPoint With {
+                                   .dt = epoch.AddMilliseconds(hrc.timestamp).ToLocalTime(),
+                                   .hashrate = CDec(hrc.hash_rate) * multiplier,
+                                   .rejectrate = CDec(hrc.stale_hash_rate) * multiplier,
+                                   .unitOfMesure = "H/s"})
+            Next
+        End If
+
+        ' if it's not necessary to have real data for 10 minutes, so we can avaoid extra api call and use approach bellow
+        'hfd.WorkerData.AddRange(workersRes.workers.Select(Function(x) New viaBTCWorkerDetailshort With {
+        '                                                     .name = x.hash_rate_info.name,
+        '                                                     .minHashrate = CLng(CDec(x.hash_rate_info.hash_rate) * multiplier),
+        '                                                     .hourHashrate = CLng(CDec(x.hash_rate_info.h1_hash_rate) * multiplier)}))
+        If coinUnits.Value > 0 Then
+            For Each wrkr In workersRes.workers
+                Dim worker = Await client.GetWorkersHarshrateHistorical(h.accountName, currency, wrkr.hash_rate_info.name, 10 * 60, 60 * 60)
+                CheckF2PoolResponse(worker)
+                If worker?.history Is Nothing OrElse Not worker.history.Any() Then Continue For
+                hfd.WorkerData.Add(New viaBTCWorkerDetailshort With {
+                                        .name = wrkr.hash_rate_info.name,
+                                        .minHashrate = CLng(worker.history.Last().hash_rate),
+                                        .hourHashrate = CLng(worker.history.Average(Function(x) x.hash_rate))})
+            Next
+        End If
+    End Function
+
+    Private Shared Async Function ProcessCollectF2PoolDataV1(hfd As HarvesterFullData, h As NFTHarvestData, currency As String) As Task
+        Dim client = New F2Pool.ApiV1Client(h.apiKey)
+
+        Dim accInformation = Await client.GetAccountInformation(h.accountName, currency)
+        CheckF2PoolResponse(accInformation)
+
+        hfd.TotalUnits += CInt(accInformation.worker_length)
+        hfd.ActiveUnits += CInt(accInformation.worker_length_online)
+
+        If accInformation.workers IsNot Nothing Then hfd.DownUnits.AddRange(accInformation.workers.Where(Function(x) CInt(x(2)) = 0) _
+            .Select(Function(x) x(1).ToString()))
+
+        Dim stats = accInformation.hashrate_history.Select(Function(x)
+                                                               Dim localTime = x.Key.ToLocalTime
+                                                               Dim dt = localTime.Date.AddHours(localTime.Hour)
+                                                               Return New With {
+                                                                    .Accepted = x.Value,
+                                                                    .Rejected = accInformation.hashrate_history_stale(x.Key),
+                                                                    Key dt,
+                                                                    localTime
+                                                                  }
+                                                           End Function).GroupBy(Function(x) x.dt).OrderBy(Function(x) x.Key).ToList()
+
+        Dim multiplier As Decimal = 0.000000001D
+
+        For Each statGroup In stats
+            Dim startGroupTime = statGroup.First()
+            If startGroupTime.dt < DateTime.Now.Date.AddHours(DateTime.Now.Hour - 2) AndAlso startGroupTime.localTime.Minute <> 0 Then Continue For ' to avoid changing old statistic per hour
+            Dim hr = statGroup.Average(Function(x) x.Accepted) * multiplier
+            Dim hrRej = statGroup.Average(Function(x) x.Rejected) * multiplier
+            hfd.Datapoints.Add(New dataPoint With {
+                                                        .dt = statGroup.Key,
+                                                        .hashrate = hr,
+                                                        .rejectrate = If(hr = 0, 0, hrRej / hr),
+                                                        .unitOfMesure = "H/s"
+                                                    })
+        Next
+
+        If accInformation.workers IsNot Nothing Then
+            For Each worker In accInformation.workers
+                hfd.WorkerData.Add(New viaBTCWorkerDetailshort With {
+                 .name = worker(0).ToString(),
+                 .minHashrate = CLng(worker(1)),
+                 .hourHashrate = CLng(worker(2))})
+            Next
+        End If
+    End Function
+
+    Private Shared Function TryGetF2PoolCurrecy(coin As String, ByRef currency As String) As Boolean
+        currency = F2Pool.CoinsMapper.GetHashRateCurrency(coin)
+        If currency Is Nothing Then
+            Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception($"Unsupported coin on F2Pool: {coin}, supported coins: : {String.Join(",", F2Pool.CoinsMapper.GetHashRateSupportedCoins())}"))
+            Return False
+        End If
+
+        Return True
+    End Function
+
+    Private Shared Function TryGetF2PoolCurrecyV1(coin As String, ByRef currency As String) As Boolean
+        currency = F2Pool.CoinsMapper.GetCurrency(coin)
+        If currency Is Nothing Then
+            Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception($"Unsupported coin on F2Pool: {coin}, supported coins: : {String.Join(",", F2Pool.CoinsMapper.GetSupportedCoins())}"))
+            Return False
+        End If
+
+        Return True
     End Function
 
     Private Async Function CollectAntpoolData(rNft As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task
