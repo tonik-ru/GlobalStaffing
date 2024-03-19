@@ -367,7 +367,7 @@ newTransactionsAwaiter.status = TaskStatus.Canceled OrElse
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", T.CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                    Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                 Catch ex As Exception
                     Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
                 End Try

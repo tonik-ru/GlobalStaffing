@@ -62,10 +62,10 @@ Namespace Biz.Services
 
         Public Async Function SaveTransactionDTAsync(pList As IEnumerable(Of SqlParameter), Optional IgnoreHackCheck As Boolean = True, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataTable)
             Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
-            Return Await SaveTransactionDTAsync(Nothing, pList, IgnoreHackCheck, placeTag).ConfigureAwait(False)
+            Return Await SaveTransactionAsync(Nothing, pList, IgnoreHackCheck, placeTag).ConfigureAwait(False)
         End Function
 
-        Public Async Function SaveTransactionDTAsync(T As Transaction, pList As IEnumerable(Of SqlParameter), Optional IgnoreHackCheck As Boolean = True, Optional placeTag As String = Nothing, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataTable)
+        Public Async Function SaveTransactionAsync(T As Transaction, pList As IEnumerable(Of SqlParameter), Optional IgnoreHackCheck As Boolean = True, Optional placeTag As String = Nothing, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of DataTable)
             If Not IgnoreHackCheck Then
                 DB.HackSafe(pList.ToArray())
             End If
@@ -101,15 +101,16 @@ Namespace Biz.Services
                 placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
             End If
 
-            Dim dt = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray(), placeTag).ConfigureAwait(False)
+            Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spSaveTransaction", pList.ToArray(), placeTag).ConfigureAwait(False)
+            ds.Relations.Add(New DataRelation("Details", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("transactionID")))
             Dim paramID = pList.FirstOrDefault(Function(x) {"id", "@id"}.Contains(x.ParameterName.ToLower()))
-            If dt.Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
-                Await UpdateTransactionIDAsync(dt).ConfigureAwait(False)
+            If ds.Tables(0).Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
+                Await UpdateTransactionIDAsync(ds.Tables(0)).ConfigureAwait(False)
             End If
             If T IsNot Nothing Then
-                T.Update(dt.Rows(0))
+                T.Update(ds.Tables(0).Rows(0))
             End If
-            Return dt
+            Return ds.Tables(0)
         End Function
 
 
@@ -121,19 +122,20 @@ Namespace Biz.Services
             If Not IgnoreHackCheck Then
                 DB.HackSafe(pList.ToArray())
             End If
-            Dim dt = DB.ExecuteDTV2(CN, "spSaveTransaction", pList.ToArray())
+            Dim ds = DB.ExecuteDS(CN, "spSaveTransaction", pList.ToArray())
+            ds.Relations.Add(New DataRelation("Details", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("transactionID")))
             Dim paramID = pList.FirstOrDefault(Function(x) {"id", "@id"}.Contains(x.ParameterName.ToLower()))
-            If dt.Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
-                UpdateTransactionID(dt)
+            If ds.Tables(0).Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
+                UpdateTransactionID(ds.Tables(0))
             End If
             If T IsNot Nothing Then
                 Dim p = pList.FirstOrDefault(Function(x) x.ParameterName = "@lastError")
                 If p IsNot Nothing Then
                     T.errorDelaySeconds = errorDelay(p.Value.ToString)
                 End If
-                T.Update(dt.Rows(0))
+                T.Update(ds.Tables(0).Rows(0))
             End If
-            Return dt
+            Return ds.Tables(0)
         End Function
 
         Public Async Function SaveTransactionLastErrorAsync(T As Transaction, errText As String) As Task(Of Boolean)

@@ -258,7 +258,7 @@ Public Class BBTransactionProcessor
                 pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                 If finalDestination Then pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
 
-                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                 Return eTransactionStatus.Processing
             Else
                 Throw New Exception("Source wallet not found tID: " & T.id)
@@ -277,7 +277,7 @@ Public Class BBTransactionProcessor
                     pList.Add(New SqlParameter("@customerID", T.CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
-                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(Nothing, pList).ConfigureAwait(False)
+                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(Nothing, pList).ConfigureAwait(False)
                 End If
 
                 If bbdetails IsNot Nothing Then bbdetails.Status = True
@@ -312,7 +312,7 @@ Public Class BBTransactionProcessor
                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
                             pList.Add(New SqlParameter("@toAmount", T.toAmount))
                             pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
-                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
 
                         Else
                             mintDone = BBCoinProcessor.IsFinished(rows(0))
@@ -334,7 +334,7 @@ Public Class BBTransactionProcessor
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                 pList.Add(New SqlParameter("@fromAmount", amountBB))
                                 pList.Add(New SqlParameter("@fromAmountFiat", amountBBFiat))
-                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                             End If
 
                             Return eTransactionStatus.Complete
@@ -347,7 +347,7 @@ Public Class BBTransactionProcessor
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
                         pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.TransferingReserve))
                         pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
-                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
 
                         ' send reserve sequence step(5)
 
@@ -386,7 +386,7 @@ Public Class BBTransactionProcessor
                             pList.Add(New SqlParameter("@customerID", T.CustomerID))
                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
                             pList.Add(New SqlParameter("@txID", te.TxID))
-                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
 
                             Return eTransactionStatus.Processing
                         End If
@@ -501,7 +501,7 @@ Public Class BBTransactionProcessor
                 pList.Add(New SqlParameter("@customerID", T.CustomerID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Cancelled))
-                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                 Await PendingTransactionHandler.FakeRefund(T).ConfigureAwait(False)
                 innerLastError = "BB Transaction canceled by blockchain"
                 Return eTransactionStatus.Cancelled
@@ -566,7 +566,7 @@ Public Class BBTransactionProcessor
 
         pList.Add(New SqlParameter("@confirmDate", Now))
 
-        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
 
         Dim coinFiat = Await CoinRates.ConvertAmountAsync(coinCode, FiatCode, coinAmount).ConfigureAwait(False)
         Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, Customer.ReserveID, 0, {New ExchangeService.Fee() With {

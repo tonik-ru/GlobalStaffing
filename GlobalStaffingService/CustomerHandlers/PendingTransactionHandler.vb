@@ -636,7 +636,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@id", currentTransaction.id))
             pList.Add(New SqlParameter("@customerID", CustomerID))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
-            Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(currentTransaction, pList).ConfigureAwait(False)
+            Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(currentTransaction, pList).ConfigureAwait(False)
         Catch ex As Exception
             If Not isDisposed Then
                 Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
@@ -1066,7 +1066,7 @@ Public Class PendingTransactionHandler
                 .Add("confirmStatus", eTransactionStatus.Cancelled) _
                 .Add("confirmDate", Now)
 
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(t, pl.ToArray).ConfigureAwait(False)
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(t, pl.ToArray).ConfigureAwait(False)
             t.confirmStatus = eTransactionStatus.Cancelled
             Await FakeRefund(t).ConfigureAwait(False)
             GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, t.fromAddress, t.fromCoinCode)
@@ -1425,7 +1425,7 @@ Public Class PendingTransactionHandler
                                 pList.Add(New SqlParameter("@toAmount", 0))
                                 pList.Add(New SqlParameter("@toAmountFiat", 0))
 
-                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                                 Return True
                                 'newConfirmStatus = eTransactionStatus.Cancelled
                             End If
@@ -1520,7 +1520,7 @@ Public Class PendingTransactionHandler
                             pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
                             pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
 
-                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
 
                             If newConfirmStatus = eTransactionStatus.Cancelled OrElse newConfirmStatus = eTransactionStatus.Complete Then
                                 Try
@@ -1719,7 +1719,7 @@ Public Class PendingTransactionHandler
                                         pList.Add(New SqlParameter("@customerID", CustomerID))
                                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                         pList.Add(New SqlParameter("@lastError", ex.Message))
-                                        Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False).GetAwaiter().GetResult()
+                                        Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False).GetAwaiter().GetResult()
                                         Return False
                                     Else
                                         Throw New Exception("BBProcessor error", ex)
@@ -1830,7 +1830,7 @@ Public Class PendingTransactionHandler
                                     pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
                                     pList.Add(New SqlParameter("@confirmDate", Now))
 
-                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                                     Return True
                                 Else
                                     If info.it.confirmStatus <> eTransactionStatus.Processing AndAlso bp.RT?.confirmStatus = eTransactionStatus.Processing Then
@@ -1932,7 +1932,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
             pList.Add(New SqlParameter("@confirmDate", Now))
 
-            Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+            Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
 
             If newConfirmStatus = eTransactionStatus.Cancelled Then
                 Await FakeRefund(T).ConfigureAwait(False)
@@ -1995,7 +1995,7 @@ Public Class PendingTransactionHandler
 
         pList.Add(New SqlParameter("@confirmDate", Now))
 
-        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
 
         Dim coinFiat = Await CoinRates.ConvertAmountAsync(coinCode, FiatCode, coinAmount).ConfigureAwait(False)
         Await PendingTransactionHandler.InsertTransactionFeeDetailsAsync(0, T, Customer.ReserveID, 0, {New ExchangeService.Fee() With {
@@ -2071,7 +2071,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@possibleTxID", txID))
 
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
         Finally
             SubTask.Exit()
         End Try
@@ -2200,7 +2200,7 @@ Public Class PendingTransactionHandler
             pLst.Add(New SqlParameter("@createBy", DBNull.Value))
             pLst.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
             pLst.Add(New SqlParameter("@confirmDate", Now))
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pLst).ConfigureAwait(False)
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pLst).ConfigureAwait(False)
             If (fromCoin.isBtcBlockchain AndAlso String.IsNullOrEmpty(ip.entryWalletBTC)) OrElse
             (Not fromCoin.isBtcBlockchain AndAlso String.IsNullOrEmpty(ip.entryWallet)) Then
                 Await CreateWallet(ip, fromCoin)
@@ -2240,7 +2240,7 @@ Public Class PendingTransactionHandler
             pLst.Add(New SqlParameter("@createBy", DBNull.Value))
             pLst.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
             pLst.Add(New SqlParameter("@confirmDate", Now))
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pLst).ConfigureAwait(False)
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pLst).ConfigureAwait(False)
 
             Return New IntermediateInfo With {.ip = ip,
                                         .it = New IntermediateTransaction With {.ID = dtit.Rows(0)("id")}}
@@ -2478,7 +2478,7 @@ Public Class PendingTransactionHandler
                 '        Await InsertInvestTransaction(T, toWallet, eInvestTransactionType.Deposit).ConfigureAwait(False) ' deposit
                 '    End If
                 'End If
-                Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
 
                 If fromCoin.isEthBlockchain AndAlso (newConfirmStatus = eTransactionStatus.Complete OrElse newConfirmStatus = eTransactionStatus.Cancelled) AndAlso T.ActiveTransactions = 1 Then 'clear gas
                     Dim fromWallet = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
@@ -2648,6 +2648,9 @@ Public Class PendingTransactionHandler
 
             If newConfirmStatus <> eTransactionStatus.Processing Then
                 Dim detail = T.Details.LastOrDefault(Function(x) String.Compare(x.txID, TE.TxID, True) = 0)
+                If detail Is Nothing Then
+
+                End If
                 Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, If(newConfirmStatus = eTransactionStatus.Cancelled, eTransactionStatus.Pending, eTransactionStatus.Complete), detail).ConfigureAwait(False)
             End If
 
@@ -2704,7 +2707,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
             pList.Add(New SqlParameter("@confirmDate", Now))
-            Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+            Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
             If newConfirmStatus = eTransactionStatus.Cancelled AndAlso skipFakeRefund = False Then
                 Await FakeRefund(T).ConfigureAwait(False)
                 resetCache = True
@@ -3717,7 +3720,7 @@ Public Class PendingTransactionHandler
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Step6))
                                 pList.Add(New SqlParameter("@confirmDate", Now))
-                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                             End If
                             Return False
                         End If
@@ -3879,7 +3882,7 @@ Public Class PendingTransactionHandler
                             If Not String.IsNullOrWhiteSpace(cancelingReason) AndAlso Not pList.Any(Function(x) x.ParameterName = "@lastError") Then
                                 pList.Add(New SqlParameter("@lastError", cancelingReason))
                             End If
-                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                             Return True
                         Else
                             pList.Add(New SqlParameter("@id", T.id))
@@ -3888,7 +3891,7 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@confirmDate", Now))
                             pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.GotExchangeTask))
                             pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
-                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                             pList.Clear()
                         End If
 
@@ -4045,7 +4048,7 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
                 pList.Add(New SqlParameter("@confirmDate", Now))
-                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
             End If
 
             If newConfirmStatus = eTransactionStatus.Cancelled Then
@@ -4391,7 +4394,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
             pList.Add(New SqlParameter("@confirmDate", Now))
 
-            Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+            Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
 
             If newConfirmStatus = eTransactionStatus.Cancelled OrElse newConfirmStatus = eTransactionStatus.Complete Then
                 Try
@@ -4778,7 +4781,7 @@ Public Class PendingTransactionHandler
             End If
 
 
-            Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+            Dim DT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
 
             If newConfirmStatus = eTransactionStatus.Cancelled OrElse newConfirmStatus = eTransactionStatus.Complete Then
                 Try
@@ -4867,7 +4870,7 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@lastError", "Unknown status. Transaction aborted"))
                 End If
 
-                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(T, pList).ConfigureAwait(False)
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
             End If
             If newConfirmStatus = eTransactionStatus.Cancelled Then
                 Try
