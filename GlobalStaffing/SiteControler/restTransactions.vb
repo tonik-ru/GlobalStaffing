@@ -748,10 +748,11 @@ Public Class restTransactions
             params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@allowedSlippage", req.NewSlippage))
+            params.Add(New SqlParameter("@estimateCoinAmount", req.NewSlippageMinAmount))
             Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
 
             Dim ec As New ExchangeService.TokensExchangeServiceClient()
-            ec.SetExchangeTaskSlippage(New ExchangeService.SetExchangeTaskSlippageRequest With {.ExchangeTaskId = Tr.exchangeTicketID, .MaxSlippagePercent = req.NewSlippage})
+            ec.SetExchangeTaskSlippage(New ExchangeService.SetExchangeTaskSlippageRequest With {.ExchangeTaskId = Tr.exchangeTicketID, .MinOutputAmount = req.NewSlippageMinAmount})
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

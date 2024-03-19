@@ -14,4 +14,5 @@
 
     Public Property ChangeSlippage As Boolean
     Public Property NewSlippage As Decimal
+    Public Property NewSlippageMinAmount As Decimal
 End Class

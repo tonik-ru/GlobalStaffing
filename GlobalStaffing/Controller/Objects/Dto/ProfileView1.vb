@@ -39,6 +39,7 @@
         preferredExchangeProviderType = Common.ConvertInteger(R("exchangeProviderType"))
         preferredExchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
 
+
         Dim incomingWallet = R("incomingWallet").ToString
         Dim withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))
         Dim withdrawBankID = GlobalStaffing.Common.ConvertString(R("withdrawBankID"))

@@ -9998,7 +9998,7 @@ Namespace ExchangeService
         Private ExchangeTaskIdField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private MaxSlippagePercentField As Double
+        Private MinOutputAmountField As Decimal
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -10024,14 +10024,14 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property MaxSlippagePercent() As Double
+        Public Property MinOutputAmount() As Decimal
             Get
-                Return Me.MaxSlippagePercentField
+                Return Me.MinOutputAmountField
             End Get
             Set
-                If (Me.MaxSlippagePercentField.Equals(value) <> true) Then
-                    Me.MaxSlippagePercentField = value
-                    Me.RaisePropertyChanged("MaxSlippagePercent")
+                If (Me.MinOutputAmountField.Equals(value) <> true) Then
+                    Me.MinOutputAmountField = value
+                    Me.RaisePropertyChanged("MinOutputAmount")
                 End If
             End Set
         End Property

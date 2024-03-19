@@ -19,6 +19,7 @@
     Public Property allowedRetries As Integer
     Public Property maxAmountOverride As Boolean
     Public Property profileType As Integer
+    Public Property estimateCoinAmount As Decimal
     Public Property exchangeProviderType As eExchangeProviderType
     Public Property exchangeTicketID As Integer
     Public Property WithdrawInvoiceID As String
@@ -93,6 +94,7 @@
         exchangeProviderType = GlobalStaffing.Common.ConvertInteger(R("exchangeProviderType"))
         exchangeTicketID = GlobalStaffing.Common.ConvertInteger(R("exchangeTicketID"))
         WithdrawInvoiceID = GlobalStaffing.Common.ConvertString(R("withdrawInvoiceID"))
+        estimateCoinAmount = GlobalStaffing.Common.ConvertDecimal(R("estimateCoinAmount"))
         exchangePauseReason = GlobalStaffing.Common.ConvertInteger(R("exchangePauseReason"))
         estimateFee = Common.ConvertDecimal(R("estimateFee"))
         network = Common.ConvertString(R("network"))

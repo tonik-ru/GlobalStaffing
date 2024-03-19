@@ -498,8 +498,8 @@ Public Class Customer
         ViewOnly = 3
     End Enum
 
-    Public Function TotalFee(Fee As eFee, FeeTotalAmount As Decimal, Gloss As Decimal) As FeeAmount
-        FeeTotalAmount = Math.Abs(FeeTotalAmount)
+    Public Function TotalFee(Fee As eFee, OriginalFeeTotalAmount As Decimal, Gloss As Decimal) As FeeAmount
+        Dim FeeTotalAmount = Math.Max(0, OriginalFeeTotalAmount)
 
         Dim output As New FeeAmount
         Dim x As Decimal
@@ -602,7 +602,7 @@ Public Class Customer
                 output.Type = feeWithdrawSWothType
         End Select
 
-        output.Amount = FeeTotalAmount + x
+        output.Amount = OriginalFeeTotalAmount + x
 
         'If output.Amount > 0 AndAlso output.Type <> eFeeType.GlossBased AndAlso output.Type <> eFeeType.Flat Then
         '    output.Amount = output.Amount * 1.15
