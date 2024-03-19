@@ -745,6 +745,7 @@ Public Class restTransactions
         If req.ChangeSlippage Then
             params.Clear()
             params.Add(New SqlParameter("@id", req.ID))
+            params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
             params.Add(New SqlParameter("@allowedSlippage", req.NewSlippage))
             Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
 

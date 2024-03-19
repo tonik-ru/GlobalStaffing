@@ -217,7 +217,7 @@ Public Class restReports
             Dim R = New Report With {.id = 11, .name = "Mining Income By Coin"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, Today.Month, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
-            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Package", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Package", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             Dim creteria = R.creterias.Last
             Dim ids = Join(SessionBasket.NFTLookup.Tables("holder").Select($"customerCustomerID={ActiveCustomer.ID}").Select(Function(x) x("nftID").ToString).Distinct.ToArray, ",")
             For Each row As DataRow In SessionBasket.NFTLookup.Tables("nft").Select($"id in ({ids})", "name asc")
@@ -229,6 +229,7 @@ Public Class restReports
             creteria.dataValues.Add(New LookupItem() With {.ID = "SHA-256", .Value = "SHA-256"})
             creteria.dataValues.Add(New LookupItem() With {.ID = "Etchash", .Value = "Etchash"})
             creteria.dataValues.Add(New LookupItem() With {.ID = "Kadena", .Value = "Kadena"})
+            R.creterias.Add(New ReportCriteria With {.id = 5, .name = "Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -565,14 +566,16 @@ Public Class restReports
             Case 11 'Mining Income By Coin
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
-                Dim nftID = Val(req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value)
+                Dim nftIDs = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
                 Dim algorithm = Common.ConvertString(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
+                Dim breakdown = CBool(req.Report.creterias.FirstOrDefault(Function(x) x.id = 5).value)
 
-                params.Add(New SqlParameter("@nftid", nftID))
+                params.Add(New SqlParameter("@nftids", nftIDs))
                 params.Add(New SqlParameter("@clientCustomerID", ActiveCustomer.ID))
                 params.Add(New SqlParameter("@startDate", fromDt))
                 params.Add(New SqlParameter("@endDate", toDt))
                 params.Add(New SqlParameter("@algorithm", algorithm))
+                If breakdown = "1" Then params.Add(New SqlParameter("@breakPackages", 1))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncomeByCoin", params.ToArray)
                 breakdownList.Add(dt.Select())
             Case 12 'Mining Income By PO
