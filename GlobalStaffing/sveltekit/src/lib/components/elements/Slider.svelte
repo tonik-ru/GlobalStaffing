@@ -4,6 +4,7 @@
 	import 'nouislider/dist/nouislider.css';
 	import { accountLocale } from '$lib/services/utilities/stores';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
+	import { Button } from '$lib/services/elements';
 	const dispatch = createEventDispatcher();
 
 	export let values: number | number[] = 0;
@@ -14,6 +15,7 @@
 	export let step = 1;
 	export let range: boolean;
 	export let showInput: boolean = false;
+	export let shortCuts: number[] = [];
 
 	let slider;
 	let interacted = false;
@@ -92,17 +94,24 @@
 		}, 300);
 	};
 
-	const handleInputInput = () => {
+	const handleInputInput = (minValue?) => {
 		slider.noUiSlider.set([minValue, maxValue]);
 	};
 </script>
 
-<div class="d-flex gap-4 ai-c">
+<div class="d-flex gap-4 ai-s">
 	<div class="flex-1">
 		<div bind:this={slider} id="slider" />
+		{#if shortCuts.length > 0}
+			<div class="d-flex flex-1 gap-1 mt-2 jc-between ai-c">
+				{#each shortCuts as shortcut}
+					<Button kind="default wire" className="flex-1 px-1 py-2 lh-a fs90 ha wa minW5" size="xs" text={String(shortcut)} onClick={() => handleInputInput(shortcut)} />
+				{/each}
+			</div>
+		{/if}
 	</div>
 	{#if !range && showInput}
-		<span class="form-control wfc d-flex ai-c">
+		<span class="form-control wfc d-flex ai-c mt--2-5 p-r">
 			<input class="wfc" bind:this={inputRef} lang={$accountLocale?.locale} bind:value={minValue} {max} {min} type="number" on:click={() => inputRef?.select()} on:change={handleInputInput} />
 			%
 		</span>

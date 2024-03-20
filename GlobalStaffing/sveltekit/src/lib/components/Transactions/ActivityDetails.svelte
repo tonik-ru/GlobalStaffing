@@ -465,8 +465,10 @@
 				step={0.1}
 				range={false}
 				showInput
+				shortCuts={[0.1, 0.3, 0.5, 1, 3, 5]}
 				on:change={() => _Transactions.changeSlippageCalcEstimate($TransactionDetailsInterface)}
 			/>
+
 			<span class="t-6 mt-3 mb-1">Estimated Receiving Amount</span>
 			<span class="fs120 t-6"
 				>~{FormatString.Currency($TransactionDetailsInterface.changeSlippage.newSlippageMinAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}</span
