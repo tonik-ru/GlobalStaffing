@@ -5,7 +5,6 @@ import { MultiUpdateStore, UpdateStore, accountsIncludingSub, storeUpdate } from
 import { round } from '$lib/services/utilities/format';
 import { ModalCreate } from '../modals/modalHandler';
 import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
-// import fullPageLoader from '../loaders/FullpageLoader';
 import _ from '$lib/services/utilities/languages';
 import { Transactions as DashboardTransactions } from '../Dashboard/services';
 import { page } from '$app/stores';

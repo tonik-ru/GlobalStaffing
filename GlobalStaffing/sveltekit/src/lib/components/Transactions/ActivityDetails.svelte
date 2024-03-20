@@ -11,7 +11,6 @@
 	import { device } from '$lib/services/utilities/general';
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
 	import { accountLocale } from '$lib/services/utilities/stores';
-	// import { FetchInterval } from '$lib/components/Dashboard/services';
 
 	const dispatch = createEventDispatcher();
 

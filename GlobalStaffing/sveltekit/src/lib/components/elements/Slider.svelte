@@ -1,10 +1,10 @@
 <script lang="ts">
 	import * as noUiSlider from 'nouislider/dist/nouislider.min.mjs';
-	// import type { API } from 'nouislider/dist/nouislider';
 	import 'nouislider/dist/nouislider.css';
 	import { accountLocale } from '$lib/services/utilities/stores';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import { Button } from '$lib/services/elements';
+
 	const dispatch = createEventDispatcher();
 
 	export let values: number | number[] = 0;

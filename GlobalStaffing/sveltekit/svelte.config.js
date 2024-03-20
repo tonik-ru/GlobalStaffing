@@ -40,7 +40,7 @@ const config = {
 			code.startsWith('style') ||
 			code.startsWith('a11y-no-') ||
 			code.startsWith('a11y-') ||
-			code.endsWith('unchanged to be resolved at runtime')
+			code.indexOf('unchanged to be resolved at runtime') > -1
 		)
 			return;
 		console.log('onwarn', code, frame);

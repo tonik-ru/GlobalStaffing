@@ -21,9 +21,6 @@
 	import pullToRefresh from 'mobile-pull-to-refresh';
 	import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
-	import { assets as svelteassets } from '$app/paths';
-
-	console.log(svelteassets);
 
 	import type { LayoutData } from './$types';
 	export let data: LayoutData;
