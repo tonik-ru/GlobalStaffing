@@ -131,7 +131,7 @@ const config: defineConfig = {
 	// 	}
 	// },
 	optimizeDeps: {
-		include: ['svelte-qrcode/src/lib/qrcode/index.js']
+		include: ['svelte-qrcode/src/lib/qrcode/index.js', 'nouislider/dist/nouislider.min.mjs']
 	},
 	esbuild: {
 		drop: production ? ['console', 'debugger'] : []
