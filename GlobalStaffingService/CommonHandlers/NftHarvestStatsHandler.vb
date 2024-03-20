@@ -599,7 +599,7 @@ Public Class NftHarvestStatsHandler
                                    .dt = epoch.AddMilliseconds(hrc.timestamp).ToLocalTime(),
                                    .hashrate = CDec(hrc.hash_rate) * multiplier,
                                    .rejectrate = CDec(hrc.stale_hash_rate) * multiplier,
-                                   .unitOfMesure = "H/s"})
+                                   .unitOfMesure = "G"})
             Next
         End If
 
@@ -655,7 +655,7 @@ Public Class NftHarvestStatsHandler
                                                         .dt = statGroup.Key,
                                                         .hashrate = hr,
                                                         .rejectrate = If(hr = 0, 0, hrRej / hr),
-                                                        .unitOfMesure = "H/s"
+                                                        .unitOfMesure = "G"
                                                     })
         Next
 
