@@ -138,7 +138,7 @@ Namespace BlockchainAccess
 
             If tx Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Unknown, 0, 0, "tx not found")
 
-            If tx.ret Is Nothing OrElse tx.ret.Length = 0 Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, ConfirmationsNeeded)
+            If tx.ret Is Nothing OrElse tx.ret.Length = 0 OrElse txDet Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, ConfirmationsNeeded)
 
             Dim curBlock = Await GetLastBlockAsync().ConfigureAwait(False)
             Dim conf = CInt(curBlock - txDet.BlockNum)
