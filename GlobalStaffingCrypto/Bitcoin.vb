@@ -327,8 +327,8 @@ Public Class Bitcoin
     End Function
 
     Friend Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult)
-        If coin.CoinCode.ToLower <> "btc" Then Return New Crypto.TransactionStatusResult(0, 0, "wrong coin")
-        If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(0, 0, "tx hash is empty")
+        If coin.CoinCode.ToLower <> "btc" Then Return New Crypto.TransactionStatusResult(0, 0, ConfirmationsNeeded, "wrong coin")
+        If String.IsNullOrEmpty(TE.TxID) Then Return New Crypto.TransactionStatusResult(0, 0, ConfirmationsNeeded, "tx hash is empty")
         If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network)
         Try
@@ -347,10 +347,10 @@ Public Class Bitcoin
             If Not String.IsNullOrEmpty(TE.RawTx) Then
                 Dim tx = NBitcoin.Transaction.Parse(TE.RawTx, Network.Main)
                 If areTransactionInputsHaveSpent(tx).GetAwaiter().GetResult() Then
-                    Return New Crypto.TransactionStatusResult(3, 0, "tx inputs have spent by another tx") ' Cancelled
+                    Return New Crypto.TransactionStatusResult(3, 0, ConfirmationsNeeded, "tx inputs have spent by another tx") ' Cancelled
                 End If
             End If
-            Return New Crypto.TransactionStatusResult(4, 0, ex.Message) ' Cancelled
+            Return New Crypto.TransactionStatusResult(4, 0, ConfirmationsNeeded, ex.Message) ' Cancelled
         End Try
     End Function
 
