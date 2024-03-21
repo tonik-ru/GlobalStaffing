@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as noUiSlider from 'nouislider/dist/nouislider.min.mjs';
-	import 'nouislider/dist/nouislider.css';
+	import 'nouislider/dist/nouislider.min.css';
 	import { accountLocale } from '$lib/services/utilities/stores';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import { Button } from '$lib/services/elements';
@@ -12,10 +12,12 @@
 	export let maxValue = 0;
 	export let min = 0;
 	export let max = 100;
+	export let inputMax: number | undefined = undefined;
 	export let step = 1;
 	export let range: boolean;
 	export let showInput: boolean = false;
 	export let shortCuts: number[] = [];
+	export let className: string = '';
 
 	let slider;
 	let interacted = false;
@@ -49,15 +51,16 @@
 			step: step,
 			format: {
 				from: function (value) {
-					return Number(value.replace(',-', ''));
+					return value;
 				},
 				to: function (value) {
 					return formatter.format(value);
 				}
 			}
 		});
-		slider.noUiSlider.on('set', handleChange);
-		slider.noUiSlider.on('slide', handleSet);
+		slider.noUiSlider.on('set', handleSet);
+		slider.noUiSlider.on('change', handleChange);
+		slider.noUiSlider.on('slide', handleSlide);
 	};
 
 	let t1;
@@ -68,8 +71,8 @@
 			values = values;
 			minValue = values[0] ?? 0;
 			maxValue = values[1] ?? 0;
-			console.log(minValue);
 			dispatch('change', { minValue, maxValue });
+			console.log('change');
 		}, 5);
 		clearTimeout(t3);
 		t3 = setTimeout(() => {
@@ -85,8 +88,8 @@
 			values = values;
 			minValue = values[0] ?? 0;
 			maxValue = values[1] ?? 0;
-			console.log(minValue);
-			dispatch('change', { minValue, maxValue });
+			dispatch('set', { minValue, maxValue });
+			console.log('set');
 		}, 1);
 		clearTimeout(t3);
 		t3 = setTimeout(() => {
@@ -94,25 +97,70 @@
 		}, 300);
 	};
 
-	const handleInputInput = (minValue?) => {
-		slider.noUiSlider.set([minValue, maxValue]);
+	let t4, t5;
+	const handleSlide = (values) => {
+		interacted = true;
+		clearTimeout(t4);
+		t4 = setTimeout(() => {
+			values = values;
+			minValue = values[0] ?? 0;
+			maxValue = values[1] ?? 0;
+			dispatch('slide', { minValue, maxValue });
+		}, 0);
+		clearTimeout(t5);
+		t5 = setTimeout(() => {
+			interacted = false;
+		}, 300);
+	};
+
+	const handleInputInput = (mv?) => {
+		mv = mv ?? minValue;
+		if (!inputMax) {
+			slider.noUiSlider.set([mv, maxValue]);
+		} else {
+			if (mv <= max) {
+				slider.noUiSlider.set([mv, maxValue]);
+			} else {
+				if (mv > inputMax) {
+					mv = inputMax;
+					minValue = mv;
+
+					dispatch('change', { minValue, maxValue });
+					dispatch('set', { minValue, maxValue });
+				} else {
+					dispatch('change', { minValue, maxValue });
+					dispatch('set', { minValue, maxValue });
+				}
+			}
+		}
 	};
 </script>
 
-<div class="d-flex gap-4 ai-s">
-	<div class="flex-1">
+<div class="d-flex gap-3 ai-s pt-2 {className}">
+	<div class="flex-1 ns">
 		<div bind:this={slider} id="slider" />
 		{#if shortCuts.length > 0}
 			<div class="d-flex flex-1 gap-1 mt-2 jc-between ai-c">
 				{#each shortCuts as shortcut}
-					<Button kind="default wire" className="flex-1 px-1 py-2 lh-a fs90 ha wa minW5" size="xs" text={String(shortcut)} onClick={() => handleInputInput(shortcut)} />
+					<Button kind="default " className="flex-1 px-1 py-2 lh-a fs90 ha wa minW5" size="xs" text={String(shortcut)} onClick={() => handleInputInput(shortcut)} />
 				{/each}
 			</div>
 		{/if}
 	</div>
+
 	{#if !range && showInput}
-		<span class="form-control wfc d-flex ai-c mt--2-5 p-r">
-			<input class="wfc" bind:this={inputRef} lang={$accountLocale?.locale} bind:value={minValue} {max} {min} type="number" on:click={() => inputRef?.select()} on:change={handleInputInput} />
+		<span class="form-control wfc d-flex ai-c {!shortCuts.length ? 'mt--3' : 'py-2'} p-r maxW30 px-2">
+			<input
+				class="wfc w100 fs90"
+				bind:this={inputRef}
+				lang={$accountLocale?.locale}
+				bind:value={minValue}
+				max={inputMax ?? max}
+				{min}
+				type="number"
+				on:click={() => inputRef?.select()}
+				on:change={() => handleInputInput()}
+			/>
 			%
 		</span>
 	{/if}
@@ -126,5 +174,25 @@
 		border: 0 !important;
 		height: auto;
 		background: none !important;
+	}
+
+	:global(.noUi-horizontal) {
+		height: 4px !important;
+		background: var(--bg-default) !important;
+		border: none !important;
+		border-radius: 9px !important;
+	}
+	:global(.noUi-horizontal .noUi-handle) {
+		width: 20px !important;
+		height: 20px !important;
+		border-radius: 20px !important;
+		top: -10px !important;
+		right: -13px !important;
+		cursor: grab !important;
+		background: var(--bba-primary) !important;
+		box-shadow: none !important;
+	}
+	:global(.noUi-handle:after, .noUi-handle:before) {
+		display: none !important;
 	}
 </style>

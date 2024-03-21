@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
 	import { SvgIcon, Input, Dropdown } from '$lib/services/elements';
-	import { mobilesearch, runA11yKeyup } from '$lib/services/utilities/general';
+	import { runA11yKeyup } from '$lib/services/utilities/general';
 	import Fetch from '$lib/services/utilities/fetch';
 	import { createEventDispatcher, onMount } from 'svelte';
 
@@ -100,25 +100,6 @@
 		handleSearch();
 	};
 
-	const closeMobileSearch = () => {
-		clearSearch();
-		$mobilesearch.search = false;
-	};
-
-	onMount(() => {
-		if ($mobilesearch.search) {
-			// auto scroll to the search elements functionality
-			var elemSearch = <HTMLElement>getElement('bbSearch'),
-				elem = <HTMLElement>getElement(element),
-				topBar = elem.offsetTop - elemSearch.offsetHeight;
-
-			window.scroll({
-				top: topBar - 30,
-				behavior: 'smooth'
-			});
-		}
-	});
-
 	$: {
 		//will false only for SearchExpand component
 		if (!isExpanded && hasResult.length == 0 && searchString) {
@@ -135,8 +116,6 @@
 	};
 
 	const handleKeyUp = (e: any) => runA11yKeyup(e, clearSearch);
-
-	const handleKeyUp2 = (e: any) => runA11yKeyup(e, closeMobileSearch);
 </script>
 
 <div bind:this={ref} class="bbSearch d-flex {className}" style={maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''}>
@@ -185,22 +164,12 @@
 					<SvgIcon icon="/nopack/animated-fixed-loader" className="svg-16 align-vt" />
 				</span>
 			</span>
-		{:else}
-			{#if searchString != '' && isExpanded}
-				<span class="p-a z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" role="button" tabindex="0" on:click={clearSearch} on:keyup={handleKeyUp}>
-					<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
-						<SvgIcon icon="close" className="svg-10 p0 m0" />
-					</span>
+		{:else if searchString != '' && isExpanded}
+			<span class="p-a z3 top-50 translate-middle-y" style="right: 10px; cursor: pointer;" role="button" tabindex="0" on:click={clearSearch} on:keyup={handleKeyUp}>
+				<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
+					<SvgIcon icon="close" className="svg-10 p0 m0" />
 				</span>
-			{/if}
-
-			{#if searchString == '' && $mobilesearch.search}
-				<span class="p-a z3 top-50 translate-middle-y" style="top:28%; right: 5px; cursor: pointer;" role="button" tabindex="0" on:click={closeMobileSearch} on:keyup={handleKeyUp2}>
-					<span class="bg-default p5 br-100 d-flex jc-c ai-c" style="width:24px; height:24px;">
-						<SvgIcon icon="close" className="svg-13 p0 m0" />
-					</span>
-				</span>
-			{/if}
+			</span>
 		{/if}
 	</div>
 </div>

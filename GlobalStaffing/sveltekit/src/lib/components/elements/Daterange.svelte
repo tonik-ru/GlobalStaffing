@@ -19,8 +19,8 @@
 		tip: string = '',
 		className: string = '',
 		componentClass: string = '',
-		startDate: any = new Date(),
-		endDate: any = '',
+		startDate: any,
+		endDate: any,
 		maxDate: any = '',
 		maxYear: number = 0,
 		size: string = 'lg', // lg, md
@@ -126,7 +126,10 @@
 
 		document.addEventListener('mouseup', function (e: MouseEvent) {
 			const target = e.target as HTMLElement;
-			if (!hLitePicker.contains(target) && sPickerRef != target && ePickerRef != target) setSEDates(true);
+			debugger;
+			if (startDate && endDate) {
+				if (!hLitePicker.contains(target) && sPickerRef != target && ePickerRef != target) setSEDates(true);
+			}
 		});
 
 		document.addEventListener('click', function (e: MouseEvent) {
@@ -157,12 +160,18 @@
 		});
 
 		sPickerRef.addEventListener('click', function (e) {
+			if (!startDate && !endDate) {
+				setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
+			}
 			litePickerType = LitePickerType.start;
 			litePicker.hide();
 			startPickerRef.click();
 		});
 
 		ePickerRef.addEventListener('click', function (e) {
+			if (!startDate && !endDate) {
+				setStartEndDates(presets['last 7 days'][0], presets['last 7 days'][1]);
+			}
 			litePickerType = LitePickerType.end;
 			litePicker.hide();
 			endPickerRef.click();
@@ -170,8 +179,8 @@
 	};
 
 	const handleCells = (immediate = false) => {
-		const startTime = startDate ? new Date(startDate.dateInstance ? startDate.dateInstance : startDate).setHours(0, 0, 0, 0) : undefined;
-		const endTime = endDate ? new Date(endDate.dateInstance ? endDate.dateInstance : endDate).setHours(0, 0, 0, 0) : undefined;
+		let startTime = startDate ? new Date(startDate.dateInstance ? startDate.dateInstance : startDate).setHours(0, 0, 0, 0) : undefined;
+		let endTime = endDate ? new Date(endDate.dateInstance ? endDate.dateInstance : endDate).setHours(0, 0, 0, 0) : undefined;
 
 		if (!endTime || !startTime) return false;
 
@@ -213,8 +222,10 @@
 
 		// if (!handled) return;
 
-		litePicker.setDateRange(date1, date2);
-		litePicker.hide();
+		if (startDate && endDate) {
+			litePicker.setDateRange(date1, date2);
+			litePicker.hide();
+		}
 
 		if (!isChangeNeeded) {
 			sPickerRef.click();
@@ -316,12 +327,12 @@
 		addInputsCallbacks();
 		addMasks();
 
-		if (!startDate) {
-			startDate = new Date();
-		}
-		if (!endDate) {
-			endDate = new Date();
-		}
+		// if (!startDate) {
+		// 	startDate = new Date();
+		// }
+		// if (!endDate) {
+		// 	endDate = new Date();
+		// }
 
 		const ranges = $device.mobile ? '' : 'ranges';
 

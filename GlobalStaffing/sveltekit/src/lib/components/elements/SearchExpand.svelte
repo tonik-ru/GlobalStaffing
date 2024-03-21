@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Search } from '$lib/services/elements';
-	import { device, mobilesearch } from '$lib/services/utilities/general';
+	import { device } from '$lib/services/utilities/general';
 
 	export let className = '',
 		componentClass = '',
@@ -24,7 +24,7 @@
 
 	$: if ($device.change) {
 		open = false;
-		$mobilesearch.search = false;
+
 		if ($device.desktop && expanded) {
 			open = true;
 		}
@@ -35,12 +35,6 @@
 		document.addEventListener('click', documentClick, true);
 		if (ref && ref.querySelector('input')) {
 			ref.querySelector('input').focus();
-			if ($device.mobile && $$props.element && $$props.child) {
-				// setting mobilesearch true only for mobile
-				$mobilesearch.search = true;
-				$mobilesearch.searchParent = $$props.element;
-				$mobilesearch.searchChild = $$props.child;
-			}
 		}
 	} else {
 		document.removeEventListener('click', documentClick, true);
@@ -69,24 +63,22 @@
 	<div
 		bind:this={ref}
 		class="bbSearchMini p-r d-flex jc-c ai-c {className} {side == 'right' ? 'float-end' : ''}"
-		class:active={open && !$mobilesearch.search}
+		class:active={open}
 		style="width:{width}px; height:{width}px;"
 		role="button"
 		tabindex="0"
 		on:click={() => (open = true)}
 		on:keyup={() => (open = true)}
 	>
-		{#if !$mobilesearch.search}
-			<Search
-				on:complete
-				bind:totalVisible
-				isExpanded={open}
-				{maxWidth}
-				bind:searchString
-				className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}"
-				{...$$restProps}
-			/>
-		{/if}
+		<Search
+			on:complete
+			bind:totalVisible
+			isExpanded={open}
+			{maxWidth}
+			bind:searchString
+			className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}"
+			{...$$restProps}
+		/>
 	</div>
 </div>
 

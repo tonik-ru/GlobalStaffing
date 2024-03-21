@@ -41,7 +41,7 @@
 </div>
 
 {#if openModal}
-	<ModalHandler {title} {text} open={true} on:close={() => (openModal = false)}>
+	<ModalHandler {title} {text} kind="" message open={true} on:close={() => (openModal = false)}>
 		<slot />
 	</ModalHandler>
 {/if}

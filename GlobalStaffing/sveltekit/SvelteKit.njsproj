@@ -996,6 +996,7 @@
     <Content Include="src\assets\content\icons\crypto\equa.svg" />
     <Content Include="src\assets\content\icons\crypto\etc.svg" />
     <Content Include="src\assets\content\icons\crypto\eth.svg" />
+    <Content Include="src\assets\content\icons\crypto\ethfi.svg" />
     <Content Include="src\assets\content\icons\crypto\ethos.svg" />
     <Content Include="src\assets\content\icons\crypto\etn.svg" />
     <Content Include="src\assets\content\icons\crypto\etp.svg" />
@@ -1010,6 +1011,7 @@
     <Content Include="src\assets\content\icons\crypto\fjc.svg" />
     <Content Include="src\assets\content\icons\crypto\fldc.svg" />
     <Content Include="src\assets\content\icons\crypto\flo.svg" />
+    <Content Include="src\assets\content\icons\crypto\floki.svg" />
     <Content Include="src\assets\content\icons\crypto\flux.svg" />
     <Content Include="src\assets\content\icons\crypto\fsn.svg" />
     <Content Include="src\assets\content\icons\crypto\ftc.svg" />
@@ -1150,6 +1152,7 @@
     <Content Include="src\assets\content\icons\crypto\paxg.svg" />
     <Content Include="src\assets\content\icons\crypto\pay.svg" />
     <Content Include="src\assets\content\icons\crypto\payx.svg" />
+    <Content Include="src\assets\content\icons\crypto\pepe.svg" />
     <Content Include="src\assets\content\icons\crypto\pink.svg" />
     <Content Include="src\assets\content\icons\crypto\pirl.svg" />
     <Content Include="src\assets\content\icons\crypto\pivx.svg" />
@@ -1233,6 +1236,7 @@
     <Content Include="src\assets\content\icons\crypto\sub.svg" />
     <Content Include="src\assets\content\icons\crypto\sumo.svg" />
     <Content Include="src\assets\content\icons\crypto\sushi.svg" />
+    <Content Include="src\assets\content\icons\crypto\syn.svg" />
     <Content Include="src\assets\content\icons\crypto\sys.svg" />
     <Content Include="src\assets\content\icons\crypto\taas.svg" />
     <Content Include="src\assets\content\icons\crypto\tau.svg" />
@@ -1252,6 +1256,7 @@
     <Content Include="src\assets\content\icons\crypto\tpay.svg" />
     <Content Include="src\assets\content\icons\crypto\trig.svg" />
     <Content Include="src\assets\content\icons\crypto\trtl.svg" />
+    <Content Include="src\assets\content\icons\crypto\tru.svg" />
     <Content Include="src\assets\content\icons\crypto\trx.svg" />
     <Content Include="src\assets\content\icons\crypto\tusd.svg" />
     <Content Include="src\assets\content\icons\crypto\tzc.svg" />
