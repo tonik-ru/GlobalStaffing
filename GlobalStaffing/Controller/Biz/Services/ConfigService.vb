@@ -26,8 +26,12 @@ Namespace Biz.Services
         Public Async Function GetSystemExchangeID() As Task(Of Integer)
             Return Await GetConfigAsync("systemExchangeID").ConfigureAwait(False)
         End Function
-        Public Async Function GetDeFiSpreadCollectAmount() As Task(Of Decimal)
-            Return Await GetConfigAsync("defiSpreadCollectAmount").ConfigureAwait(False)
+        Public Async Function GetDeFiSpreadCollectAmount(coinCode As String) As Task(Of Decimal)
+            Dim retVal = CDec(Await GetConfigAsync($"defiSpreadCollectAmount{coinCode}").ConfigureAwait(False))
+            If retVal = 0 Then
+                retVal = CDec(Await GetConfigAsync($"defiSpreadCollectAmount").ConfigureAwait(False))
+            End If
+            Return retVal
         End Function
     End Class
 End Namespace

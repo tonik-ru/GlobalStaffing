@@ -270,7 +270,7 @@ Public Class EthBase
                     MaxPriorityFeePerGas = feeSuggestion.MaxPriorityFeePerGas("average")
                 End If
 
-                MaxFeePerGas = feeSuggestion.MaxFeePerGas
+                MaxFeePerGas = If(String.Compare(gasKey, "fastest", True), feeSuggestion.MaxFeePerGas * 2, feeSuggestion.MaxFeePerGas)
             End If
 
             If String.IsNullOrEmpty(coin.ContractAddress) Then
@@ -1750,7 +1750,7 @@ Public Class EthBase
             '-------------------------------------------------------------------------------------------------
 
             ret.MaxPriorityFeePerGas.Add("safeLow", 0)
-            ret.MaxPriorityFeePerGas.Add("fastest", ret.MaxFeePerGas)
+            ret.MaxPriorityFeePerGas.Add("fastest", sugg1.MaxPriorityFeePerGas * 2)
             Dim avg = sugg1.MaxPriorityFeePerGas / 2
             ret.MaxPriorityFeePerGas.Add("average", avg)
             ret.MaxPriorityFeePerGas.Add("fast", avg)

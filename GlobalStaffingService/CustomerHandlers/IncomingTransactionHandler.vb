@@ -826,9 +826,9 @@ Public Class IncomingTransactionHandler
             .Add("isGas", 0) _
             .Add("status", eTransactionStatus.Complete) _
             .Add("blockNumber", CLng(t.BlockNumber)) _
-            .Add("gasLimit", 0) _
-            .Add("gasPrice", 0) _
-            .Add("nonce", 0)
+            .Add("gasLimit", CLng(t.GasLimit)) _
+            .Add("gasPrice", CLng(t.GasPrice)) _
+            .Add("nonce", CLng(t.Nonce))
 
 
         If t.From.Contains(","c) Then

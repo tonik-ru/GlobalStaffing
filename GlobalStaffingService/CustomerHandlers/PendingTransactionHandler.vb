@@ -1784,12 +1784,12 @@ Public Class PendingTransactionHandler
                             If info.it Is Nothing Then
                                 If T.exchangeProviderType = eExchangeProviderType.Defi OrElse
                                     P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard Then
-                                    If T.exchangeProviderType = eExchangeProviderType.Defi Then
-                                        Await ApplySystemFee(T, fromCoin, toCoin).ConfigureAwait(False)
-                                    End If
                                     info = Await PrepareDeFi(T, iCoin, amount).ConfigureAwait(False)
                                     If info Is Nothing Then
                                         Return True
+                                    End If
+                                    If T.exchangeProviderType = eExchangeProviderType.Defi Then
+                                        Await ApplySystemFee(T, fromCoin, toCoin, info.wallet.reserveID <> reserveID).ConfigureAwait(False)
                                     End If
                                 Else
                                     info = Await PrepareIntermediate(T, iCoin, P, amount).ConfigureAwait(False)
@@ -1952,7 +1952,7 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
-    Public Async Function ApplySystemFee(T As Transaction, fromCoin As CryptoCoin, toCoin As CryptoCoin) As Task
+    Public Async Function ApplySystemFee(T As Transaction, fromCoin As CryptoCoin, toCoin As CryptoCoin, Optional isDeFiPoolSpread As Boolean = False) As Task
         Dim coinAmount As Decimal
         Dim coinCode As String
         'Check if fee applicable
@@ -2003,7 +2003,7 @@ Public Class PendingTransactionHandler
                                                 .AmountUSD = coinFiat,
                                                 .Coin = coinCode,
                                                 .ExchangeAccountId = 0,
-                                                .FeeType = ExchangeService.FeeType.TESSystem}}).ConfigureAwait(False)
+                                                .FeeType = ExchangeService.FeeType.TESSystem}}, isDeFiPoolSpread:=isDeFiPoolSpread).ConfigureAwait(False)
 
 
     End Function
@@ -2989,7 +2989,7 @@ Public Class PendingTransactionHandler
         Return DT.Rows(0).Item("id")
     End Function
 
-    Friend Shared Async Function InsertTransactionFeeDetailsAsync(feeID As Integer, T As Transaction, ReserveID As Integer, fiatGrossAmount As Decimal, Fees As IEnumerable(Of ExchangeService.Fee)) As Task
+    Friend Shared Async Function InsertTransactionFeeDetailsAsync(feeID As Integer, T As Transaction, ReserveID As Integer, fiatGrossAmount As Decimal, Fees As IEnumerable(Of ExchangeService.Fee), Optional isDeFiPoolSpread As Boolean = False) As Task
         If Fees Is Nothing Then
             Return
         End If
@@ -3011,7 +3011,7 @@ Public Class PendingTransactionHandler
                 Dim amount As Decimal = list.Sum(Function(x) x.AmountUSD)
                 If type = ExchangeService.FeeType.TESSystem Then
                     For Each fee In list
-                        Await SaveSpreadBook(T.id, T.exchangeTicketID, T.ThemeId, ReserveID, CN, fee.Coin, fee.AmountCoin, fee.AmountUSD, fee.ExchangeAccountId).ConfigureAwait(False)
+                        Await SaveSpreadBook(T.id, T.exchangeTicketID, T.ThemeId, ReserveID, CN, fee.Coin, fee.AmountCoin, fee.AmountUSD, fee.ExchangeAccountId, If(isDeFiPoolSpread, eSpreadBookEntryType.DeFiPending, eSpreadBookEntryType.Pending)).ConfigureAwait(False)
                     Next
                 Else
                     If type = ExchangeService.FeeType.ReplenishmentWithdrawal Then
@@ -3040,9 +3040,9 @@ Public Class PendingTransactionHandler
         'End Try
     End Function
 
-    Public Shared Async Function SaveSpreadBook(transactionID As Integer, exchangeTaskID As Integer, themeID As Integer, reserveID As Integer, CN As SqlConnection, coin As String, amountCoin As Decimal, amountUsd As Decimal, ExchangeAccountId As Integer) As Task
+    Public Shared Async Function SaveSpreadBook(transactionID As Integer, exchangeTaskID As Integer, themeID As Integer, reserveID As Integer, CN As SqlConnection, coin As String, amountCoin As Decimal, amountUsd As Decimal, ExchangeAccountId As Integer, Optional entryType As eSpreadBookEntryType = eSpreadBookEntryType.Pending) As Task
         Dim pList As List(Of SqlParameter) = New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@entryType", 0))
+        pList.Add(New SqlParameter("@entryType", entryType))
         pList.Add(New SqlParameter("@transactionID", transactionID))
         pList.Add(New SqlParameter("@coinCode", coin))
         pList.Add(New SqlParameter("@coinAmount", amountCoin))
@@ -3213,7 +3213,6 @@ Public Class PendingTransactionHandler
                     cancelingReason = "Transaction was cancelled by user"
                     newConfirmStatus = eTransactionStatus.Cancelled
                 Else
-                    'TODO All is ready to send coins to Anton 
                     Dim rsrvamnt As Decimal = 0
                     Dim code = If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), wFrom.bbCoinCode, T.fromCoinCode)
                     Dim fromCoin As CryptoCoin = Coins.FindCoin(code, If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), "BB", wFrom.network))
@@ -4327,7 +4326,11 @@ Public Class PendingTransactionHandler
                                 If bal >= refundAmount Then
                                     Await Refund(T, coin, info.wallet, refundAmount).ConfigureAwait(False)
                                 End If
-                            ElseIf String.IsNullOrEmpty(T.txID) Then
+
+                            ElseIf Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
+                                Dim bp As New BBTransactionProcessor(Customer, T, reserveID, Nothing, FiatCode, 0, False)
+                                Await bp.CancelRefund().ConfigureAwait(False)
+                            Else
                                 Await FakeRefund(T.id).ConfigureAwait(False)
                                 If fromCoin.IsNative Then
                                     Dim s = result.OriginalStatus.WalletBalanceSettlements.FirstOrDefault(Function(x) x.Wallet.ToLower = Wfrom.address.ToLower AndAlso x.Coin.ToLower = fromCoin.CoinCode.ToLower AndAlso x.Network.ToLower = fromCoin.Network.ToLower)
@@ -4337,9 +4340,6 @@ Public Class PendingTransactionHandler
                                         T.fromAmount += s.Amount
                                     End If
                                 End If
-                            ElseIf Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
-                                Dim bp As New BBTransactionProcessor(Customer, T, reserveID, Nothing, FiatCode, 0, False)
-                                Await bp.CancelRefund().ConfigureAwait(False)
                             End If
                             If T.reserveProfileID <> 0 Then
                                 Dim dtip = Await GetIntermediateProfile(T.reserveProfileID).ConfigureAwait(False)
@@ -4607,19 +4607,16 @@ Public Class PendingTransactionHandler
                         cancelingReason = "cancelled by exchange service"
                     End If
                     newConfirmStatus = eTransactionStatus.Cancelled
-                    ' check if Anton really didn't get coins
-                    If String.IsNullOrEmpty(result.txID) Then
 
-                        ' write refund transaction with confirmStatus=2
-                        Await FakeRefund(T).ConfigureAwait(False)
-                        pList.Clear()
-                        If fromCoin.IsNative Then
-                            Dim s = result.OriginalStatus.WalletBalanceSettlements.FirstOrDefault(Function(x) x.Wallet.ToLower = Wfrom.address.ToLower AndAlso x.Coin.ToLower = fromCoin.CoinCode.ToLower AndAlso x.Network.ToLower = fromCoin.Network.ToLower)
-                            If s IsNot Nothing AndAlso s.Amount > 0 Then
-                                'fake refund will refund original amount and we add spent amount of gas to subtract this amount from the wallet 
-                                pList.Add(New SqlParameter("@fromAmount", T.fromAmount + s.Amount))
-                                T.fromAmount += s.Amount
-                            End If
+                    ' write refund transaction with confirmStatus=2
+                    Await FakeRefund(T).ConfigureAwait(False)
+                    pList.Clear()
+                    If fromCoin.IsNative Then
+                        Dim s = result.OriginalStatus.WalletBalanceSettlements.FirstOrDefault(Function(x) x.Wallet.ToLower = Wfrom.address.ToLower AndAlso x.Coin.ToLower = fromCoin.CoinCode.ToLower AndAlso x.Network.ToLower = fromCoin.Network.ToLower)
+                        If s IsNot Nothing AndAlso s.Amount > 0 Then
+                            'fake refund will refund original amount and we add spent amount of gas to subtract this amount from the wallet 
+                            pList.Add(New SqlParameter("@fromAmount", T.fromAmount + s.Amount))
+                            T.fromAmount += s.Amount
                         End If
                     End If
 

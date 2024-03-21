@@ -114,6 +114,7 @@
     <Compile Include="BalanceTrackerEntry.vb" />
     <Compile Include="BBCoinBook.vb" />
     <Compile Include="BBwallet.vb" />
+    <Compile Include="eSpreadBookEntryType.vb" />
     <Compile Include="Coin.vb" />
     <Compile Include="Common.vb" />
     <Compile Include="CustClosing\CustomerClosing.vb" />
