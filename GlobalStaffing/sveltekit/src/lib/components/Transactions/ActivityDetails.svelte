@@ -450,7 +450,7 @@
 		kind=""
 		title="Change Slippage"
 		widget
-		width={400}
+		width={450}
 		actionText="Confirm"
 		on:submit={() => _Transactions.changeSlippage()}
 		on:close={() => handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id)}
@@ -460,12 +460,14 @@
 			<Slider
 				bind:minValue={$TransactionDetailsInterface.changeSlippage.newSlippage}
 				min={0}
-				max={20}
-				step={0.1}
+				max={10}
+				inputMax={100}
+				step={0.05}
 				range={false}
 				showInput
 				shortCuts={[0.1, 0.3, 0.5, 1, 3, 5]}
-				on:change={() => _Transactions.changeSlippageCalcEstimate($TransactionDetailsInterface)}
+				on:set={() => _Transactions.changeSlippageCalcEstimate($TransactionDetailsInterface)}
+				on:slide={() => _Transactions.changeSlippageCalcEstimate($TransactionDetailsInterface)}
 			/>
 
 			<span class="t-6 mt-3 mb-1">Estimated Receiving Amount</span>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { eDestinationTypes, eProfileSegments, eExchangeProviderType, eLargeAmountDirective } from '$lib/services/misc/types';
 	import { onDestroy, onMount } from 'svelte';
-	import { SvgIcon, Modal, Link, Input, Dropdown, SectionReveal, Steps, Step, Tip, Button, ToggleSwitch, Label, Note, TicketsGroup, Ticket } from '$lib/services/elements';
+	import { SvgIcon, Modal, Link, Input, Dropdown, SectionReveal, Steps, Slider, Tip, Button, ToggleSwitch, Label, Note, TicketsGroup, Ticket } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { PaymentsInterface, type Payments, SpritzApp } from './services';
 	import DeFiBadge from '$lib/components/Dashboard/components/DeFiBadge.svelte';
@@ -17,6 +17,9 @@
 	// $: isWalletToWallet = $PaymentsInterface.profile.data?.type == eDestinationTypes.Wallet || $PaymentsInterface.profile.data.id <= 0 || $PaymentsInterface.profile.data.id === undefined;
 
 	let defiTradingWalletInfoModal = false;
+	$: dexImpact =
+		(($PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat + $PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat) * 100) /
+		$PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiatTotal;
 
 	onMount(async () => {
 		convertSlippageToAmount($PaymentsInterface.transactionInput.allowedSlippage, $PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiat);
@@ -128,6 +131,11 @@
 									~{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat)}
 								</span>
 							</span>
+							<span class="fs85 t-i lh-1 mt-1">
+								<span class="d-flex ai-c jc-e gap-1"
+									>Impact <span class="ms-1" class:text-danger={dexImpact > 4} class:text-warning={dexImpact > 1 && dexImpact <= 4}>~{Math.abs(dexImpact).toFixed(2)}% </span>
+								</span>
+							</span>
 						{/if}
 					</div>
 				{:else if $PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2}
@@ -213,7 +221,7 @@
 			{#if !$PaymentsInterface.objects.exchangeTypes.directRoute && $PaymentsInterface.objects.exchangeTypes.exchangeTypes.length}
 				<tr>
 					<td class="wiz_t_etbl_lbl t-6 fs90">Exchange Type:</td>
-					<td class="ps-3">
+					<td class="ps-2">
 						<Dropdown
 							size="sm"
 							items={$PaymentsInterface.objects.exchangeTypes.exchangeTypes}
@@ -231,9 +239,9 @@
 				{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Allowed Slippage:</td>
-						<td class="ps-3">
+						<td class="ps-2">
 							<div class="d-flex p-r">
-								<Input
+								<!-- <Input
 									size="sm"
 									className="flex-2"
 									componentClass="btr0 bbr0"
@@ -244,23 +252,36 @@
 									max={100}
 									on:maskUpdated={() => handleSlippageChange()}
 									onBlur={() => handleSlippageChange(true)}
-								/>
-								<div class="px-2 d-flex ai-c jc-c gap-2 bg-default b-1 b-r btl0 bbl0 flex-1 fs90 t-6 bl-0">
+								/> -->
+								<!-- <div class="px-2 d-flex ai-c jc-c gap-2 bg-default b-1 b-r btl0 bbl0 flex-1 fs90 t-6 bl-0">
 									~{FormatString.Currency($PaymentsInterface.transactionInput._convertedSlippageToAmount)}
-								</div>
+								</div> -->
 							</div>
+
+							<Slider
+								bind:minValue={$PaymentsInterface.transactionInput.allowedSlippage}
+								min={0}
+								max={10}
+								inputMax={100}
+								step={0.05}
+								range={false}
+								showInput
+								shortCuts={[0.1, 0.3, 0.5, 1, 3]}
+								className="mb-1"
+								on:set={() => handleSlippageChange(true)}
+							/>
 						</td>
 					</tr>
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90 align-vt pt-25">Allowed Retries:</td>
-						<td class="ps-3">
+						<td class="ps-2">
 							<Dropdown
 								size="sm"
 								items={$PaymentsInterface.ui.transactionSettings.allowedRetries}
 								required
 								bind:selectedValue={$PaymentsInterface.transactionInput.allowedRetries}
 								on:select={async () => {
-									// await payments.estimateAmount(true);
+									await payments.estimateAmount(true);
 									convertSlippageToAmount;
 								}}
 							/>
@@ -275,7 +296,7 @@
 				{#if $PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.UserExchange && $PaymentsInterface.objects.exchangeTypes.exchangeProviders.length}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Exchange User App:</td>
-						<td class="ps-3">
+						<td class="ps-2">
 							<Dropdown
 								size="sm"
 								items={$PaymentsInterface.objects.exchangeTypes.exchangeProviders}
@@ -303,7 +324,7 @@
 				{#if isBankWithdraw}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Wire Note:</td>
-						<td class="text-start text-lg-end ps-3">
+						<td class="text-start text-lg-end ps-2">
 							<Input componentClass="line text-start text-lg-end" placeholder="Add your note..." size="sm" bind:value={$PaymentsInterface.transactionInput.wireNote} />
 						</td>
 					</tr>
@@ -311,7 +332,7 @@
 				{#if !$PaymentsInterface.objects.transactionSettings.fromAccount?.autoReplenish && (!$PaymentsInterface.objects.transactionSettings.fromAccount?.isBB || ($PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB))}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Transfer Speed:</td>
-						<td class="ps-3">
+						<td class="ps-2">
 							{#if $PaymentsInterface.ui.wizardType == 0 && $PaymentsInterface.objects.transactionSettings.fromAccount?.isBB && $PaymentsInterface.objects.transactionSettings.toAccount?.isBB}
 								<SvgIcon icon="app/pay-bill" size={18} /> Instant
 							{:else}
@@ -336,7 +357,7 @@
 				{#if $PaymentsInterface.transactionInput.gurantee}
 					<tr>
 						<td class="wiz_t_etbl_lbl t-6 fs90">Guarantee Rate:</td>
-						<td class="text-start text-lg-start ps-3">
+						<td class="text-start text-lg-start ps-2">
 							<SvgIcon size={18} icon="check-circle-green" />
 						</td>
 					</tr>
@@ -346,7 +367,7 @@
 						<td class="wiz_t_etbl_lbl t-6 fs90" style="vertical-align:middle">
 							<SvgIcon size={14} icon="app/pay-bill" />BB Transfer: <Tip title="BB Transfer" text="Making a transfer between two BB powered wallets is fast and cheap." />
 						</td>
-						<td class="text-start text-lg-start ps-3">
+						<td class="text-start text-lg-start ps-2">
 							<SvgIcon size={18} icon="check-circle-green" />
 						</td>
 					</tr>
@@ -488,7 +509,7 @@
 	@media (min-width: 992px) {
 		.wiz_t_estimate_tbl_wrp {
 			width: 100%;
-			max-width: 410px;
+			max-width: 450px;
 		}
 		.wiz_t_estimate_tbl td + td {
 			max-width: 180px;
@@ -498,7 +519,7 @@
 	@media (max-width: 991px) {
 		.wiz_t_estimate_tbl_wrp {
 			width: 100%;
-			max-width: 90%;
+			max-width: 95%;
 		}
 		.wiz_t_estimate_tbl {
 			display: flex;

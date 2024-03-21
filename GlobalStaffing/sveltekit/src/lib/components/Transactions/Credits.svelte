@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Input, Button, Context, Dropdown, Progress, Grid, TicketsGrid, SectionReveal, Label, Text, Ticket, Daterange } from '$lib/services/elements';
+	import { Input, Button, Context, Dropdown, Progress, Grid, TicketsGrid, SectionReveal, Label, Text, Currency, Daterange } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import _ from '$lib/services/utilities/languages';
@@ -375,7 +375,7 @@
 						<div class="g-c trans_fromFiat">
 							{#if item.fromAmount && item.toAmount}
 								<span class="db fs90 nowrap">
-									{`${item.fromAmount} ${item.fromCoinCode}`}
+									<Currency amount={item.fromAmount} coinCode={item.fromCoinCode} />
 								</span>
 								<span class="db fs80">
 									-{FormatString.Currency(item.fromAmountFiat)}
@@ -387,7 +387,7 @@
 						<div class="g-c trans_toFiat">
 							{#if item.fromAmount && item.toAmount}
 								<span class="db fs90 nowrap">
-									{`${item.toAmount} ${item.toCoinCode}`}
+									<Currency amount={item.toAmount} coinCode={item.toCoinCode} />
 								</span>
 								<span class="db fs80">
 									{FormatString.Currency(item.toAmountFiat)}

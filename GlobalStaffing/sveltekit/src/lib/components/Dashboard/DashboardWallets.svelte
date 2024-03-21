@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Context, Link, SvgIcon, Button, Input, Device } from '$lib/services/elements';
+	import { Context, Link, SvgIcon, Button, Input, Device, Currency } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import { deleteParams, gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
@@ -294,12 +294,12 @@
 														icon={a.typeAccount == 'apiconnector'
 															? 'plug'
 															: a.typeAccount == 'bankconnector'
-															? 'bank'
-															: a.typeAccount == 'debitcard'
-															? 'card'
-															: a.isCreditAccount
-															? 'credit'
-															: 'nftstore'}
+																? 'bank'
+																: a.typeAccount == 'debitcard'
+																	? 'card'
+																	: a.isCreditAccount
+																		? 'credit'
+																		: 'nftstore'}
 														fill="white"
 														size={$device.desktop ? (a.typeAccount == 'debitcard' ? 20 : 22) : a.typeAccount == 'debitcard' ? 16 : 18}
 													/>
@@ -350,7 +350,7 @@
 											{FormatString.Currency(a.balanceFiat)}
 										</span>
 										{#if a.coins && a.coins.length > 0 && a.coins[0].coinCode != 'USDC' && a.coins[0].coinCode != 'USDT' && !a.isCreditAccount && !a.multiCoin}
-											<span class="lh-1">{a.coins[0].balanceCoin + ' ' + a.coins[0].coinCodeDisplay}</span>
+											<span class="lh-1"><Currency amount={a.coins[0].balanceCoin} coinCode={a.coins[0].coinCodeDisplay} /></span>
 										{/if}
 										{#if (a.typeAccount == 'bankconnector' || a.typeAccount == 'debitcard' || a.typeAccount == 'apiconnector') && a.balanceLastCheckDt && !a.balanceLastCheckDt.startsWith('00')}
 											<span class="lh-1 fs70">Updated on {FormatString.Date(a.balanceLastCheckDt)}</span>
@@ -471,7 +471,7 @@
 																			{FormatString.Currency(sub.coins[0].balanceFiat)}
 																		</span>
 																	</span>
-																	<span class="fs75 mfs70 lh-1 mfs80">{sub.coins[0].balanceCoin} {sub.coins[0].coinCodeDisplay}</span>
+																	<span class="fs75 mfs70 lh-1 mfs80"><Currency amount={sub.coins[0].balanceCoin} coinCode={sub.coins[0].coinCodeDisplay} /></span>
 																</div>
 																<Context className="text-start" kind="white" items={core.generateSubAccountContextItems(sub)} />
 															</div>

@@ -644,10 +644,14 @@ export class Transactions {
 		_TransactionDetailsInterface.changeSlippage.open = true;
 		_TransactionDetailsInterface.changeSlippage.newSlippage = _TransactionDetailsInterface.transaction.allowedSlippage;
 		_TransactionDetailsInterface.changeSlippage.newSlippageMinAmount = _TransactionDetailsInterface.transaction.estimateCoinAmount;
-		_TransactionDetailsInterface.changeSlippage.toAmountWithoutSlippage = calculateOriginalNumber(
-			_TransactionDetailsInterface.transaction.estimateCoinAmount,
-			_TransactionDetailsInterface.transaction.allowedSlippage
-		);
+		if (_TransactionDetailsInterface.transaction.allowedSlippage) {
+			_TransactionDetailsInterface.changeSlippage.toAmountWithoutSlippage = calculateOriginalNumber(
+				_TransactionDetailsInterface.transaction.estimateCoinAmount,
+				_TransactionDetailsInterface.transaction.allowedSlippage
+			);
+		} else {
+			_TransactionDetailsInterface.changeSlippage.toAmountWithoutSlippage = _TransactionDetailsInterface.transaction.estimateCoinAmount;
+		}
 
 		storeUpdate(TransactionDetailsInterface, _TransactionDetailsInterface);
 	};

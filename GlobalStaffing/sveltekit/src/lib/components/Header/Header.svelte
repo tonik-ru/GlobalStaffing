@@ -7,7 +7,7 @@
 	import CompanySwitch from './CompanySwitch.svelte';
 	import { scrollY } from '$lib/services/misc/window-stores/viewport';
 	import Hamburger from './Hamburger.svelte';
-	import { device, mobilesearch, src, runA11yKeyup, isProduction, assets, contentTheme } from '$lib/services/utilities/general';
+	import { device, src, runA11yKeyup, isProduction, assets, contentTheme } from '$lib/services/utilities/general';
 	import Notifications from './Notifications.svelte';
 	import Wizard from '../Payments/Wizard.svelte';
 	import { onDestroy, onMount } from 'svelte';
@@ -166,62 +166,59 @@
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
 		{#if $device.desktop}
-			<header class="w100 bg-blur {$mobilesearch.search ? '' : 'd-flex'} ai-c {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}" bind:this={refHeader}>
-				{#if $mobilesearch.search}
-					<Search autoFocus element={$mobilesearch.searchParent} child={$mobilesearch.searchChild} className="mx-3" />
-				{:else}
-					{#if $device.desktop}
-						<div class="flex-1 ai-c jc-s d-flex">
-							<img
-								class="bbLogo c-p"
-								class:flex-shrink-0={wide}
-								class:me-4={wide}
-								on:click={() => goto('/')}
-								on:keyup
-								src={`${contentTheme}/${$themeID}/logo-icon.svg`}
-								alt={$themeData.domain.name}
-								style="margin-left:15px;"
-							/>
-						</div>
-					{/if}
-					<div class={!wide ? 'container' : 'container-fluid'}>
-						<div class="d-flex jc-s gap-2 p-r">
-							<Hamburger className="flex-shrink-0 align-self-center {wide ? 'ms-2' : ''}" bind:hamburgerActive bind:passFunction />
-							{#if $device.desktop}
-								<div class="bbMenu d-flex gap-4 p-r ai-c">
-									<!-- MENUS-->
-									<a href="/" class:active={$page.url.pathname === '/'}>Dashboard</a>
-									{#if $permissions.activity}
-										<a href="/activity" class:active={$page.url.pathname.includes('/activity')}>Activity</a>
-									{/if}
+			<header class="w100 bg-blur d-flex ai-c {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}" bind:this={refHeader}>
+				{#if $device.desktop}
+					<div class="flex-1 ai-c jc-s d-flex">
+						<img
+							class="bbLogo c-p"
+							class:flex-shrink-0={wide}
+							class:me-4={wide}
+							on:click={() => goto('/')}
+							on:keyup
+							src={`${contentTheme}/${$themeID}/logo-icon.svg`}
+							alt={$themeData.domain.name}
+							style="margin-left:15px;"
+						/>
+					</div>
+				{/if}
+				<div class={!wide ? 'container' : 'container-fluid'}>
+					<div class="d-flex jc-s gap-2 p-r">
+						<Hamburger className="flex-shrink-0 align-self-center {wide ? 'ms-2' : ''}" bind:hamburgerActive bind:passFunction />
+						{#if $device.desktop}
+							<div class="bbMenu d-flex gap-4 p-r ai-c">
+								<!-- MENUS-->
+								<a href="/" class:active={$page.url.pathname === '/'}>Dashboard</a>
+								{#if $permissions.activity}
+									<a href="/activity" class:active={$page.url.pathname.includes('/activity')}>Activity</a>
+								{/if}
 
-									{#if $permissions.pay}
-										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp(1)} on:click={() => handleWizardOpen(1)}>Pay</span>
-									{/if}
+								{#if $permissions.pay}
+									<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp(1)} on:click={() => handleWizardOpen(1)}>Pay</span>
+								{/if}
 
-									{#if $permissions.transfer}
-										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp(0)} on:click={() => handleWizardOpen(0)}>Transfer</span>
-									{/if}
+								{#if $permissions.transfer}
+									<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp(0)} on:click={() => handleWizardOpen(0)}>Transfer</span>
+								{/if}
 
-									{#if $permissions.invoices}
-										<a href="/invoices" class:active={$page.url.pathname.includes('/invoices')}>Request Payment</a>
-									{/if}
+								{#if $permissions.invoices}
+									<a href="/invoices" class:active={$page.url.pathname.includes('/invoices')}>Request Payment</a>
+								{/if}
 
-									<!-- {#if $permissions.NFTView || $permissions.NFTEdit}
+								<!-- {#if $permissions.NFTView || $permissions.NFTEdit}
 										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp2('/mining')} on:click={() => goto('/mining')}>Mining</span>
 									{/if} -->
-									{#if $permissions.clients || $permissions.compliance || $permissions.NFTView || $permissions.NFTEdit}
-										<span class="link" class:active={$page.url.pathname.includes('/backoffice')} role="button" tabindex="0" on:keyup={handleKeyUp2('/backoffice')} on:click={() => goto('/backoffice')}>
-											Backoffice
-										</span>
-									{/if}
+								{#if $permissions.clients || $permissions.compliance || $permissions.NFTView || $permissions.NFTEdit}
+									<span class="link" class:active={$page.url.pathname.includes('/backoffice')} role="button" tabindex="0" on:keyup={handleKeyUp2('/backoffice')} on:click={() => goto('/backoffice')}>
+										Backoffice
+									</span>
+								{/if}
 
-									<!-- {#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
+								<!-- {#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
 											<span class="link" use:subMenu class:active={showSubMenu && subID == 'backoffice'} data-id="backoffice">Backoffice</span>
 										{/if} -->
 
-									<!-- SUB MENUS-->
-									<!-- {#if showSubMenu}
+								<!-- SUB MENUS-->
+								<!-- {#if showSubMenu}
 											<div
 												use:subMenuEnter
 												in:fly={{ y: 30, duration: 300, easing: quintOut }}
@@ -265,26 +262,25 @@
 												{/if}
 											</div>
 										{/if} -->
+							</div>
+						{/if}
+						{#if !$device.desktop}
+							<div class="flex-1 ai-c jc-c d-flex" on:keyup on:click={() => goto('/')}>
+								<img class="bbLogo" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt="logo" />
+							</div>
+						{/if}
+						{#if $device.desktop || $device.tablet}
+							<div class="ms-auto d-flex flex-row gap-3 ai-c jc-e">
+								<div>
+									<Announcements />
 								</div>
-							{/if}
-							{#if !$device.desktop}
-								<div class="flex-1 ai-c jc-c d-flex" on:keyup on:click={() => goto('/')}>
-									<img class="bbLogo" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt="logo" />
+								<div>
+									<CompanySwitch deviceType={$device} />
 								</div>
-							{/if}
-							{#if $device.desktop || $device.tablet}
-								<div class="ms-auto d-flex flex-row gap-3 ai-c jc-e">
-									<div>
-										<Announcements />
-									</div>
-									<div>
-										<CompanySwitch deviceType={$device} />
-									</div>
-								</div>
-							{/if}
-						</div>
+							</div>
+						{/if}
 					</div>
-				{/if}
+				</div>
 				<div class="flex-1" />
 			</header>
 		{:else}

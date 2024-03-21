@@ -54,11 +54,6 @@ class DeviceMethods {
 }
 
 export const device = writable(new DeviceMethods());
-export const mobilesearch = writable({
-	search: false,
-	searchParent: '',
-	searchChild: ''
-});
 
 export const debounce = (func: any, time = 100) => {
 	let debounceTmr: NodeJS.Timeout;
@@ -576,7 +571,7 @@ const mutationObserver =
 						}
 					});
 				})
-		  )
+			)
 		: undefined;
 
 export const runInViewObserver = () => {
