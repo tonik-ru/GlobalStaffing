@@ -310,18 +310,20 @@
 			{#each $TransactionsInterface.debitTransactions as item}
 				<div class="g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
-						<div class="g-c trans_date fs80">
-							{FormatString.DateWithTime(item.createDate)}
-						</div>
-
+						
 						<div class="g-c trans_name fs90">
-							{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
-								{getETransactionType(item)}
-								<br />
-								( {item.toWalletBB.slice(-4)} )
-							{:else}
-								{getETransactionType(item)}
-							{/if}
+
+							<div class="fs80">
+								{FormatString.DateWithTime(item.createDate)}
+							</div>
+						
+							<span class="lh-sm db">
+								{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
+									{getETransactionType(item)} ({item.toWalletBB.slice(-4)})
+								{:else}
+									{getETransactionType(item)}
+								{/if}
+							</span>
 						</div>
 						{#if $TransactionsInterface.debit.headerRules.showInvoice}
 							<div class="g-c trans_invoice">{item.invoice}</div>
@@ -329,26 +331,33 @@
 						{#if $TransactionsInterface.debit.headerRules.showPO}
 							<div class="g-c trans_po">{item.po}</div>
 						{/if}
-						<div class="g-c trans_desc">
-							{#if item.description !== ''}
-								{#if item.agreement !== ''}
+						<div class="g-c trans_desc fs90">
+							<div class="d-flex flex-column lh-sm">
+
+								{#if item.description !== ''}
+									{#if item.agreement !== ''}
+										{item.name}
+										
+										<span class="muted smaller">{item.description}</span>
+									
+										<span class="muted smaller">{item.agreement}</span>
+									{:else}
+										{item.name}
+									
+										<span class="muted smaller">{item.description}</span>
+									{/if}
+								{:else if item.agreement !== ''}
 									{item.name}
-									<br />
-									<span class="muted smaller">{item.description}</span>
-									<br />
+							
 									<span class="muted smaller">{item.agreement}</span>
 								{:else}
 									{item.name}
-									<br />
-									<span class="muted smaller">{item.description}</span>
 								{/if}
-							{:else if item.agreement !== ''}
-								{item.name}
-								<br />
-								<span class="muted smaller">{item.agreement}</span>
-							{:else}
-								{item.name}
+
+								{#if item.notes}
+								<div class="trans_note fs90">Note: <Text text={item.notes} cutAt={11} /></div>
 							{/if}
+							</div>
 						</div>
 						<div class="g-c trans_status">
 							<div class="d-flex flex-column wfc">
@@ -358,11 +367,14 @@
 								{#if item.processState != 2 && item.processState != 3}
 									<Progress className="trans_p_prog mb-1" progress={item.processState} confirmStatus={item.confirmStatus} />
 								{/if}
+								{#if item.allowCancel}
+									<Button text="Cancel" kind="default" size={10} className=" d-inline-flex align-self-start mt-1 ha px-1 py-2 fs90 t-4" icon="close" iconSize={8} onClick={() => core.cancelTransaction(item.id)} />
+								{/if}
 							</div>
 						</div>
 						<div class="g-c trans_fromFiat">
 							{#if item.fromAmount && item.toAmount}
-								<span class="db fs90">
+								<span class="db fs90 nowrap">
 									{`${item.fromAmount} ${item.fromCoinCode}`}
 								</span>
 								<span class="db fs80">
@@ -374,7 +386,7 @@
 						</div>
 						<div class="g-c trans_toFiat">
 							{#if item.fromAmount && item.toAmount}
-								<span class="db fs90">
+								<span class="db fs90 nowrap">
 									{`${item.toAmount} ${item.toCoinCode}`}
 								</span>
 								<span class="db fs80">
@@ -386,14 +398,10 @@
 						</div>
 						<!-- <div class="g-c trans_toCoinCode nowrap fs90" /> -->
 						<div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div>
-						{#if $TransactionsInterface.debit.headerRules.showNote}
-							<div class="g-c text-break trans_note fs90"><Text text={item.notes} cutAt={11} /></div>
-						{/if}
+						
 						<div class="g-c action text-end">
 							<div class="d-flex ai-c jc-e">
-								{#if item.allowCancel}
-									<Button text="" tip="Cancel" kind="default" size={40} className="btn-w1" icon="close" iconSize={10} onClick={() => core.cancelTransaction(item.id)} />
-								{/if}
+								
 								<Context
 									className="hasTitle"
 									items={[

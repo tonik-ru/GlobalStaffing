@@ -3,7 +3,7 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { AccountsInterface, Transactions } from './services';
 	import { TransactionsInterface, transactionDetailsInit } from '../Transactions/services';
-	import { SvgIcon, Button, ModalHandler, Context, Input } from '$lib/services/elements';
+	import { SvgIcon, Button, ModalHandler, Currency, Input } from '$lib/services/elements';
 	import _ from '$lib/services/utilities/languages';
 	import { eTransactionErrorSeverity } from '$lib/services/misc/types';
 
@@ -74,10 +74,10 @@
 									{#if data.fromAmount === -100}
 										DUST ({data.fromCoinCode})
 									{:else}
-										-{data.fromAmount + ' ' + data.fromCoinCode}
+										<Currency amount={-data.fromAmount} coinCode={data.fromCoinCode} />
 									{/if}
 								{:else}
-									{data.toAmount + ' ' + data.toCoinCode}
+									<Currency amount={data.toAmount} coinCode={data.toCoinCode} />
 								{/if}
 							</span>
 						</div>

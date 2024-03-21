@@ -105,19 +105,19 @@
 						<Button kind="default" icon="add-plus" size="lg" text={_.GetLabel('add')} onClick={() => addNewRecipient()} />
 					</div>
 				</div>
-				{#if recipient != null}
+				{#if recipient?.id > 0}
 					<Label text="Client Information" />
 					<div class="d-flex ai-c gap-1">
-						{recipient.company}
+						{recipient.company ?? ""}
 						{#if recipient.linkedCustomerID}
 							<SvgIcon icon="link" size={13} className="text-muted" data-tip="Linked Customer" />
 						{/if}
 					</div>
-					<div>{recipient.address1}</div>
+					<div>{recipient.address1 ?? ""}</div>
 					{#if recipient.state}
 						<div>{recipient.city} {recipient.state} {recipient.zip}</div>
 					{/if}
-					<div>{recipient.country}</div>
+					<div>{recipient.country ?? ""}</div>
 					<!-- <div>{recipient.email}</div> -->
 				{/if}
 			</div>

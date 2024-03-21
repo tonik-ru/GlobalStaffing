@@ -376,7 +376,7 @@
 					</table>
 				</div>
 
-				{#if $TransactionDetailsInterface.transaction.externalPrivateInvoiceID && !$TransactionDetailsInterface.transaction.lastError}
+				{#if $TransactionDetailsInterface.transaction.externalPrivateInvoiceID}
 					<div>
 						<Label text={$TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails ? 'Download Receipt' : 'Receipt'} className="mb-2" />
 						<div class="d-flex flex-row gap-2">

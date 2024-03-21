@@ -474,18 +474,17 @@ export class Transactions {
 			_TransactionsInterface.ui.accountType == eAccountType.InterestWalet
 		) {
 			_TransactionsInterface.debitGridHeaders = [
-				{ text: _.GetLabel('Date'), class: 'w8' },
 				{ text: _.GetLabel('Type') },
-				{ text: 'Destination', class: 'w25' },
+				{ text: 'Destination', class: 'w23' },
 				_TransactionsInterface.debit.headerRules.showInvoice ? { text: _.GetLabel('Invoice') } : {},
 				_TransactionsInterface.debit.headerRules.showPO ? { text: _.GetLabel('PO') } : {},
-				{ text: _.GetLabel('Status') },
+				{ text: _.GetLabel('Status'), class: 'w10' },
 				{ text: 'Sent' },
 				{ text: 'Received' },
 
 				{ text: _.GetLabel('Balance') },
-				_TransactionsInterface.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : {},
-				{ text: '', class: 'action w7' }
+				// _TransactionsInterface.debit.headerRules.showNote ? { text: _.GetLabel('Note') } : {},
+				{ text: '', class: 'action w3' }
 			];
 		} else if (_TransactionsInterface.ui.accountType == eAccountType.Bank) {
 			// bank

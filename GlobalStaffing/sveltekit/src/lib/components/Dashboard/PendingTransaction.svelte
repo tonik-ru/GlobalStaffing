@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { hoverClass } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
-	import { Progress, Button, SvgIcon, ModalHandler, InView } from '$lib/services/elements';
+	import { Progress, Button, SvgIcon, ModalHandler, InView, Currency } from '$lib/services/elements';
 	import { AccountsInterface, Transactions } from './services';
 	import { TransactionsInterface, transactionDetailsInit } from '../Transactions/services';
 	import { eTransactionErrorSeverity } from '$lib/services/misc/types';
@@ -66,10 +66,10 @@
 									{#if data.fromAmount === -100}
 										DUST ({data.fromCoinCode})
 									{:else}
-										-{data.fromAmount + ' ' + data.fromCoinCode}
+										<Currency amount={-data.fromAmount} coinCode={data.fromCoinCode} />
 									{/if}
 								{:else}
-									{data.toAmount + ' ' + data.toCoinCode}
+									<Currency amount={data.toAmount} coinCode={data.toCoinCode} />
 								{/if}
 							</span>
 						</div>

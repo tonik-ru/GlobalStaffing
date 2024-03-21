@@ -1551,6 +1551,7 @@
     <Content Include="src\lib\components\elements\ColorSelector.svelte" />
     <Content Include="src\lib\components\elements\Context.svelte" />
     <Content Include="src\lib\components\elements\Countdown.svelte" />
+    <Content Include="src\lib\components\elements\Currency.svelte" />
     <Content Include="src\lib\components\elements\CustomValidator.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\Cell.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\Grid.svelte" />

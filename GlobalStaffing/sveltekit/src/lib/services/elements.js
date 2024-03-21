@@ -5,6 +5,7 @@ import Action from '$lib/components/elements/Action.svelte';
 import Button from '$lib/components/elements/Button.svelte';
 import Input from '$lib/components/elements/Input.svelte';
 import Context from '$lib/components/elements/Context.svelte';
+import Currency from '$lib/components/elements/Currency.svelte';
 import HoverMenu from '$lib/components/elements/HoverMenu.svelte';
 import Dropdown from '$lib/components/elements/Dropdown.svelte';
 import DropdownGroup from '$lib/components/elements/DropdownGroup.svelte';
@@ -91,6 +92,7 @@ export {
 	Button,
 	Input,
 	Context,
+	Currency,
 	HoverMenu,
 	Dropdown,
 	DropdownGroup,
