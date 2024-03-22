@@ -11682,23 +11682,18 @@ BEGIN
 				when @difficulty is null then null
 				else 'K'
 			end,
-			cast(
-			SUBSTRING( 
 			(
 				select 
-					' <a href=''' + 
-					case 
+					'ID' =  n.value('(./type/text())[1]','Varchar(50)'),
+					'Value' = case 
 						when n.value('(./type/text())[1]','Varchar(50)') = 'eZil' then 'https://ezil.me/personal_stats?wallet=' + n.value('(./accessKey/text())[1]','Varchar(50)') + '&coin=etc&selectedPool=etc_zil&path=workers'
 						when n.value('(./type/text())[1]','Varchar(50)') = 'viaBTC' then 'https://www.viabtc.net/observer/worker?access_key=' + n.value('(./accessKey/text())[1]','Varchar(50)') + '&coin=' + case when @coinCode = 'DOGE' then 'LTC' else @coinCode end
 						when n.value('(./type/text())[1]','Varchar(50)') = 'F2Pool' then 'https://www.f2pool.com/mining-user/' + n.value('(./accessKey/text())[1]','Varchar(50)') + '?user_name=' + n.value('(./userID/text())[1]','Varchar(50)')
 						when n.value('(./type/text())[1]','Varchar(50)') = 'Antpool' then 'https://www.antpool.com/observer?accessKey=' + n.value('(./accountName/text())[1]','Varchar(50)') + '&coinType=' + case when @coinCode = 'DOGE' then 'LTC' else @coinCode end + '&observerUserId=' + n.value('(./userID/text())[1]','Varchar(50)')
 					end
-					+ '''>' + n.value('(./type/text())[1]','Varchar(50)') + '</a>'
 				FROM @harvestData.nodes('/ArrayOfNFTHarvestData/NFTHarvestData') as a(n)
-				FOR XML PATH ('')
-			) ,2,4000)
-			as nvarchar(max))
-			
+				FOR XML RAW ('DataItem'), ROOT ('ArrayOfDataItem'), ELEMENTS
+			)
 		
 		select @outputId = SCOPE_IDENTITY()
 
