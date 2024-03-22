@@ -14,6 +14,8 @@ Imports System.Text
 Public Class CommonPendingTransactionHandler
     Inherits CommonHandlerBase
 
+    Private lastException As Exception
+    Private lastExceptionCount As Integer
     Public Shared Function ReadyToRun() As Boolean
         Dim r = SessionBasket.IsNewTransactionWaiting
         'ExecutionTimeLogger.Log($"IsNewTransactionWaiting({r})", TimeSpan.Zero).GetAwaiter.GetResult()
@@ -133,7 +135,17 @@ Public Class CommonPendingTransactionHandler
 
             End If
         Catch ex As Exception
-            Logger.Log("CommonPendingTransactionHandler.RunAsync", ex)
+            If lastException Is Nothing OrElse lastException.Message <> ex.Message Then
+                lastException = ex
+                lastExceptionCount = 0
+            Else
+                lastExceptionCount += 1
+            End If
+            If ex.Message.Contains("This constraint cannot be enabled") AndAlso lastExceptionCount < 5 Then
+                SessionBasket.IsNewTransactionWaiting = True
+            Else
+                Logger.Log("CommonPendingTransactionHandler.RunAsync", ex)
+            End If
         End Try
     End Function
 
