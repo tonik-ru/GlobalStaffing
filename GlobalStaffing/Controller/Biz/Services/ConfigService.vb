@@ -20,7 +20,7 @@ Namespace Biz.Services
 
         Public Async Function GetConfigAsync(item As String) As Task(Of Object)
             Dim conf = Await Me.cache.GetOrAddWithPollingAsync("Config", Function() LoadConfig(), 1,).ConfigureAwait(False)
-            Return conf(item)
+            Return If(conf.ContainsKey(item), conf(item), "")
         End Function
 
         Public Async Function GetSystemExchangeID() As Task(Of Integer)
