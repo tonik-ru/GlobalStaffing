@@ -9998,6 +9998,9 @@ Namespace ExchangeService
         Private ExchangeTaskIdField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private MaxSlippagePercentField As Double
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private MinOutputAmountField As Decimal
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -10019,6 +10022,19 @@ Namespace ExchangeService
                 If (Me.ExchangeTaskIdField.Equals(value) <> true) Then
                     Me.ExchangeTaskIdField = value
                     Me.RaisePropertyChanged("ExchangeTaskId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property MaxSlippagePercent() As Double
+            Get
+                Return Me.MaxSlippagePercentField
+            End Get
+            Set
+                If (Me.MaxSlippagePercentField.Equals(value) <> true) Then
+                    Me.MaxSlippagePercentField = value
+                    Me.RaisePropertyChanged("MaxSlippagePercent")
                 End If
             End Set
         End Property

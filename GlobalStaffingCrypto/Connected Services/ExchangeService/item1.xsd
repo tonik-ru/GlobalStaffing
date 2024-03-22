@@ -1453,6 +1453,7 @@
   <xs:complexType name="SetExchangeTaskSlippageRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+      <xs:element minOccurs="0" name="MaxSlippagePercent" type="xs:double" />
       <xs:element minOccurs="0" name="MinOutputAmount" type="xs:decimal" />
     </xs:sequence>
   </xs:complexType>

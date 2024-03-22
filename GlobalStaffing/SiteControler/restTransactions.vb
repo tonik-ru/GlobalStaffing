@@ -752,7 +752,7 @@ Public Class restTransactions
             Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
 
             Dim ec As New ExchangeService.TokensExchangeServiceClient()
-            ec.SetExchangeTaskSlippage(New ExchangeService.SetExchangeTaskSlippageRequest With {.ExchangeTaskId = Tr.exchangeTicketID, .MinOutputAmount = req.NewSlippageMinAmount})
+            ec.SetExchangeTaskSlippage(New ExchangeService.SetExchangeTaskSlippageRequest With {.ExchangeTaskId = Tr.exchangeTicketID, .MaxSlippagePercent = req.NewSlippage, .MinOutputAmount = req.NewSlippageMinAmount})
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

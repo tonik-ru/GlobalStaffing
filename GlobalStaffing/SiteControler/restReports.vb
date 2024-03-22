@@ -5,6 +5,7 @@ Imports System.Net.Http
 Imports System.ServiceModel.Configuration
 Imports System.Windows.Controls
 Imports System.Windows.Documents
+Imports System.Xml.Serialization
 Imports GlobalStaffingCrypto.BlockchainAccess
 Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml
@@ -934,6 +935,8 @@ Public Class restReports
             Return ""
         End If
 
+        Dim serializer As New XmlSerializer(GetType(List(Of DataItem)))
+
         For Each list In breakdownList
             Dim aggregateValsSum As New Dictionary(Of String, Decimal)
             Dim aggregateValsAvg As New Dictionary(Of String, Decimal)
@@ -948,7 +951,13 @@ Public Class restReports
                 s.Items = list.Select(Function(x)
                                           Dim out As New ExportRow With {.Values = New List(Of ExportValue)}
                                           For Each C As DataColumn In x.Table.Columns
-                                              out.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = x(C).ToString})
+                                              If x(C).ToString.StartsWith("<ArrayOfDataItem") Then
+                                                  Using temp = New IO.StringReader(x(C).ToString)
+                                                      out.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = "Array", .Values = CType(serializer.Deserialize(temp), List(Of DataItem))})
+                                                  End Using
+                                              Else
+                                                  out.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = x(C).ToString})
+                                              End If
                                           Next
                                           Return out
                                       End Function).ToList
@@ -979,7 +988,13 @@ Public Class restReports
                         If groupCols.Contains(C.ColumnName) AndAlso aggregateValsSum.Count > 0 Then
                             row.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = "System.String", .Value = ""})
                         Else
-                            row.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = item(C).ToString})
+                            If item(C).ToString.StartsWith("<ArrayOfDataItem") Then
+                                Using temp = New IO.StringReader(item(C).ToString)
+                                    row.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = "Array", .Values = CType(serializer.Deserialize(temp), List(Of DataItem))})
+                                End Using
+                            Else
+                                row.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = item(C).ToString})
+                            End If
                         End If
                     Next
                     s.Items.Add(row)
@@ -1077,6 +1092,7 @@ Public Class restReports
     Public Class ExportValue
         Public Property ColumnName As String
         Public Property Value As String
+        Public Property Values As List(Of DataItem)
         Public Property DataType As String
     End Class
 
