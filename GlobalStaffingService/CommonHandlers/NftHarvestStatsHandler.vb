@@ -382,7 +382,10 @@ Public Class NftHarvestStatsHandler
         Try
             For Each coin In coins
                 Dim currency As String = Nothing
-                If Not TryGetF2PoolCurrecyV1(coin, currency) Then Continue For
+                If Not TryGetF2PoolCurrecyV1(coin, currency) Then
+                    Logger.Log("NftHarvestStatsHandler.ProcessF2PoolBalance", New Exception($"Unsupported coin on F2Pool: {coin}, supported coins: : {String.Join(",", F2Pool.CoinsMapper.GetSupportedCoins())}"))
+                    Continue For
+                End If
                 Dim b = Await client.GetAssetDetails(h.accountName, currency)
                 CheckF2PoolResponse(b)
 
@@ -562,7 +565,10 @@ Public Class NftHarvestStatsHandler
             For Each coin In coins
                 Dim currency As String = Nothing
                 If Not TryGetF2PoolCurrecy(coin, currency) Then
-                    If Not TryGetF2PoolCurrecyV1(coin, currency) Then Continue For
+                    If Not TryGetF2PoolCurrecyV1(coin, currency) Then
+                        Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception($"Unsupported coin on F2Pool: {coin}, supported coins for hashrate module V2: {String.Join(",", F2Pool.CoinsMapper.GetHashRateSupportedCoins())}; supported coins for V1: {String.Join(",", F2Pool.CoinsMapper.GetSupportedCoins())}"))
+                        Continue For
+                    End If
                     Await ProcessCollectF2PoolDataV1(hfd, h, currency)
                 Else
                     Await ProcessCollectF2PoolDataV2(hfd, h, currency)
@@ -674,7 +680,6 @@ Public Class NftHarvestStatsHandler
     Private Shared Function TryGetF2PoolCurrecy(coin As String, ByRef currency As String) As Boolean
         currency = F2Pool.CoinsMapper.GetHashRateCurrency(coin)
         If currency Is Nothing Then
-            Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception($"Unsupported coin on F2Pool: {coin}, supported coins: : {String.Join(",", F2Pool.CoinsMapper.GetHashRateSupportedCoins())}"))
             Return False
         End If
 
@@ -684,7 +689,6 @@ Public Class NftHarvestStatsHandler
     Private Shared Function TryGetF2PoolCurrecyV1(coin As String, ByRef currency As String) As Boolean
         currency = F2Pool.CoinsMapper.GetCurrency(coin)
         If currency Is Nothing Then
-            Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception($"Unsupported coin on F2Pool: {coin}, supported coins: : {String.Join(",", F2Pool.CoinsMapper.GetSupportedCoins())}"))
             Return False
         End If
 
