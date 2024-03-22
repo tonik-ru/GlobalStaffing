@@ -163,12 +163,27 @@ namespace SCE.ViaBtc.Common.Services
             return receivedFrom;
         }
 
+        private List<WithdrawAddress> FixDoubleCoins(List<WithdrawAddress> addresses)
+        {
+            var res = new List<WithdrawAddress>();
+            foreach (var item in addresses)
+            {
+                var coinIndex = res.FindIndex(x=>x.Coin.ToLower() == item.Coin.ToLower());
+                if (coinIndex < 0)
+                    res.Add(item);
+                else
+                    res[coinIndex] = item;
+            }
+            return res;
+        }
+
         private void SetAllWithdrawAddresses(ViaBtcUser user, SubAccountRequest request, ApiClient f2pool, MiningUserInfo miningUserInfo)
         {
             var logPrefix = $"[{_serviceName}][{nameof(SetAllWithdrawAddresses)}]";
 
             var allAddresses = GetWithdrawAddresses(request);
             FixAllAddresses(allAddresses, request);
+            allAddresses = FixDoubleCoins(allAddresses);
 
             var walletsEditAddress = new List<Wallet>();
 
