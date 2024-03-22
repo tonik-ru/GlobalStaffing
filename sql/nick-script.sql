@@ -11205,15 +11205,15 @@ as
 										when algo.algorithm = 'Etchash' then stat.avg
 										else 1
 									 end),0),'$###,###,##0.00')
-			,'Kadena $/Th' = format(isnull(sum(incoming.KDA)
-									/ sum(case 
+			,'Kadena $/Th' = format(isnull(cast(sum(incoming.KDA) as decimal(15,5)) 
+									/ cast(sum(case 
 										when algo.algorithm = 'Kadena' then stat.avg  / 1000
 										else 1
-									 end),0),'$###,###,##0.00')
+									 end) as decimal(15,5)) ,0),'$###,###,##0.000')
 			,'Scrypt $' = format(isnull(sum(incoming.LTC + incoming.DOGE),0) ,'$###,###,##0')
 			,'SHA-256 $' = format(isnull(sum(incoming.BTC) ,0),'$###,###,##0')
 			,'Etchash $' = format(isnull(sum(incoming.ZIL + incoming.ETC),0) ,'$###,###,##0')
-			,'Kadena $' = format(isnull(sum(incoming.KDA) ,0),'$###,###,##0')
+			,'Kadena $' = format(isnull(cast(sum(incoming.KDA) as money),0),'$###,###,##0')
 			,'daily income' = format(isnull(sum(incoming.toAmountFiat),0) ,'$###,###,##0')
 			,'daily hostingFee' = format(isnull(sum(fees.fromAmountFiat),0) ,'$###,###,##0')
 			,'daily net' = format(isnull(sum(incoming.toAmountFiat) - sum(fees.fromAmountFiat),0) ,'$###,###,##0')
@@ -11228,23 +11228,23 @@ as
 			,'ETC/usd' = format(isnull(max(incoming.ETCusd),0) ,'$###,###,##0.00')
 			,'BTC/usd' = format(isnull(max(incoming.BTCusd),0) ,'$###,###,##0.00')
 			,'ZIL/usd' = format(isnull(max(incoming.ZILusd),0) ,'$###,###,##0.000')
-			,'KDA/usd' = format(isnull(max(incoming.KDAusd),0) ,'$###,###,##0.00')
+			,'KDA/usd' = format(isnull(max(incoming.KDAusd),0) ,'$###,###,##0.000')
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 				inner join customerApp appC on appC.id = appN.appID 
 				inner join (select inc.tokenId, 'createDate' = cast(inc.createDate as date)
 								,'toAmountFiat' = sum(tInc.toAmountFiat)
-								,'LTC' = sum(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat else 0 end) 
-								,'DOGE' = sum(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat else 0 end)
-								,'ETC' = sum(case when tInc.toCoinCode='ETC' then tInc.toAmountFiat else 0 end) 
-								,'BTC' = sum(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat else 0 end)
-								,'ZIL' = sum(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat else 0 end)
-								,'KDA' = sum(case when tInc.toCoinCode='KDA' then tInc.toAmountFiat else 0 end)
-								,'LTCusd' = max(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat / tInc.toAmount else 0 end)
-								,'DOGEusd' = max(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat / tInc.toAmount else 0 end)
-								,'ETCusd' = max(case when tInc.toCoinCode='ETC' then tInc.toAmountFiat / tInc.toAmount else 0 end)
-								,'BTCusd' = max(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat / tInc.toAmount else 0 end)
-								,'ZILusd' = max(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat / tInc.toAmount else 0 end)
-								,'KDAusd' = max(case when tInc.toCoinCode='KDA' then tInc.toAmountFiat / tInc.toAmount else 0 end)
+								,'LTC' = cast(sum(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat else 0 end)  as money)
+								,'DOGE' = cast(sum(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat else 0 end) as money)
+								,'ETC' = cast(sum(case when tInc.toCoinCode='ETC' then tInc.toAmountFiat else 0 end)  as money)
+								,'BTC' = cast(sum(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat else 0 end) as money)
+								,'ZIL' = cast(sum(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat else 0 end) as money)
+								,'KDA' = cast(sum(case when tInc.toCoinCode='KDA' then tInc.toAmountFiat else 0 end) as money)
+								,'LTCusd' = cast(max(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
+								,'DOGEusd' = cast(max(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
+								,'ETCusd' = cast(max(case when tInc.toCoinCode='ETC' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
+								,'BTCusd' = cast(max(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
+								,'ZILusd' = cast(max(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
+								,'KDAusd' = cast(max(case when tInc.toCoinCode='KDA' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
 							from nftIncome inc
 								inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
 								inner join transactions tDist on tDist.id = incDist.transactionId 
@@ -11261,7 +11261,7 @@ as
 								and (isnull(@nftids,'') = '' or nftID in (select id from @ids) )
 								group by nftID
 								having isnull(@algorithm,'')='' or @algorithm = max(algorithm) ) as algo on n.id = algo.nftID 
-				left join (select nftID, cast(stamp as date) 'dt', avg(hashrate) 'avg' 
+				left join (select nftID, cast(stamp as date) 'dt', cast(avg(hashrate) as decimal(15,5))  'avg' 
 								from nftMining.dbo.nftMiningStats 
 								where stamp>= @startDate and stamp < dateadd(day,1,@endDate) 
 								and hashrate is not null
@@ -11311,12 +11311,12 @@ as
 									/ sum(case 
 										when algo.algorithm = 'Etchash' then stat.avg
 										else 1
-									 end),0),'$###,###,##0.00')
+									 end),0),'$###,###,##0.#00')
 			,'Kadena $/Th' = format(isnull(sum(incoming.KDA)
 									/ sum(case 
 										when algo.algorithm = 'Kadena' then stat.avg  / 1000
 										else 1
-									 end),0),'$###,###,##0.00')
+									 end),0),'$###,###,##0.#00')
 			,'Scrypt $' = format(isnull(sum(incoming.LTC + incoming.DOGE),0) ,'$###,###,##0')
 			,'SHA-256 $' = format(isnull(sum(incoming.BTC) ,0),'$###,###,##0')
 			,'Etchash $' = format(isnull(sum(incoming.ZIL + incoming.ETC),0) ,'$###,###,##0')
@@ -11335,7 +11335,7 @@ as
 			,'ETC/usd' = format(isnull(max(incoming.ETCusd),0) ,'$###,###,##0.00')
 			,'BTC/usd' = format(isnull(max(incoming.BTCusd),0) ,'$###,###,##0.00')
 			,'ZIL/usd' = format(isnull(max(incoming.ZILusd),0) ,'$###,###,##0.000')
-			,'KDA/usd' = format(isnull(max(incoming.KDAusd),0) ,'$###,###,##0.00')
+			,'KDA/usd' = format(isnull(max(incoming.KDAusd),0) ,'$###,###,##0.000')
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 				inner join customerApp appC on appC.id = appN.appID 
 				inner join (select inc.tokenId, 'createDate' = cast(inc.createDate as date)

@@ -189,7 +189,7 @@
         End Select
 
         allowSlippage = (exchangeProviderType = eExchangeProviderType.Defi AndAlso (confirmStatus = eTransactionStatus.Step6 OrElse confirmStatus = eTransactionStatus.Step7))
-        allowSlippage = True
+
         If confirmStatus <> eTransactionStatus.Cancelled Then 'not cancelled
             inputNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
             inputResetNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString <> "" AndAlso R("lastError").ToString <> ""
