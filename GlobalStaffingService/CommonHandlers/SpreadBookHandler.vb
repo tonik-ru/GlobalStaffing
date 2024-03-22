@@ -33,7 +33,8 @@ Public Class SpreadBookHandler
 
         For Each i In newIncomes
             i.usdAmount = Await GlobalStaffing.CoinRates.ConvertAmountAsync(i.coinCode, "USD", i.coinAmount)
-            If i.usdAmount > i.Threshold Then
+            Dim threshold = Await Biz.Services.ServiceFactory.GetConfigService().GetSpreadCollectAmount(i.coinCode).ConfigureAwait(False)
+            If i.usdAmount > threshold Then
                 Await ProcessStep1(i)
                 incomes.Add(i)
             End If
@@ -72,7 +73,7 @@ Public Class SpreadBookHandler
                 If Await Biz.Services.ServiceFactory.GetTransactionsService.isIntermediateWalletBusy(W.address).ConfigureAwait(False) Then Continue For
                 Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                 Dim fiat = Await CoinRates.ConvertAmountAsync(coin.CoinCode, "USD", bal).ConfigureAwait(False)
-                Dim collectLevel = Await config.GetDeFiSpreadCollectAmount(coin.CoinCode).ConfigureAwait(False)
+                Dim collectLevel = Await config.GetSpreadCollectAmount(coin.CoinCode).ConfigureAwait(False)
                 If collectLevel = 0 Then Continue For
                 If fiat < collectLevel Then Continue For
                 Await TransferToReserve(W, bal, W.coinCode, poolID, PreferredWallets).ConfigureAwait(False)
@@ -94,7 +95,7 @@ Public Class SpreadBookHandler
             Dim coinCode = parts(2)
             Dim sum = G.Sum(Function(x) CDec(x("coinAmount")))
             Dim fiatAmount = Await CoinRates.ConvertAmountAsync(coinCode, "USD", sum).ConfigureAwait(False)
-            Dim collectLevel = Await config.GetDeFiSpreadCollectAmount(coinCode).ConfigureAwait(False)
+            Dim collectLevel = Await config.GetSpreadCollectAmount(coinCode).ConfigureAwait(False)
             If fiatAmount >= collectLevel Then
                 Dim poolID = CInt(parts(3))
                 Dim network = parts(1).ToLower
@@ -318,24 +319,24 @@ Public Class SpreadBookHandler
         Public Property mintTaskId As Integer
         Public Property currentStatus As eTransactionStatus
 
-        Public ReadOnly Property Threshold As Integer
-            Get
-                Select Case coinCode.ToUpper
-                    Case "USDC"
-                        Return 100
-                    Case "USDT"
-                        Return 500
-                    Case "DOGE"
-                        Return 800
-                    Case "LTC", "ETH", "BTC"
-                        Return 300
-                    Case "ETC", "ZIL"
-                        Return 100
-                    Case Else
-                        Return 500
-                End Select
-            End Get
-        End Property
+        'Public ReadOnly Property Threshold As Integer
+        '    Get
+        '        Select Case coinCode.ToUpper
+        '            Case "USDC"
+        '                Return 100
+        '            Case "USDT"
+        '                Return 500
+        '            Case "DOGE"
+        '                Return 800
+        '            Case "LTC", "ETH", "BTC"
+        '                Return 300
+        '            Case "ETC", "ZIL"
+        '                Return 100
+        '            Case Else
+        '                Return 500
+        '        End Select
+        '    End Get
+        'End Property
     End Class
 End Class
 

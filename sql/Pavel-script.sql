@@ -1,4 +1,4 @@
-alter proc spGetSpreads
+create or alter proc spGetSpreads
 	@transactionID int=-1,
 	@entryType smallint=null 
 as
@@ -69,4 +69,27 @@ BEGIN
 
 	SELECT 'id' = @id 
 END
+GO
+if not exists (select top 1 1 from sys.columns where object_id=object_id('config') and name='SpreadCollectAmount')
+begin
+	EXECUTE sp_rename N'dbo.config.defiSpreadCollectAmount', N'spreadCollectAmount', 'COLUMN' 
+	alter table config ADD spreadCollectAmountUSDC money null ,
+						   spreadCollectAmountUSDT money null,
+						   spreadCollectAmountDOGE money null,
+						   spreadCollectAmountLTC money null,
+						   spreadCollectAmountETH money null,
+						   spreadCollectAmountBTC money null,
+						   spreadCollectAmountETC money null,
+						   spreadCollectAmountZIL money null
+end
+GO
+update config set spreadCollectAmount=500,
+				  spreadCollectAmountUSDC=100,
+				  spreadCollectAmountUSDT=500,
+				  spreadCollectAmountDOGE=800,
+				  spreadCollectAmountLTC=300,
+				  spreadCollectAmountETH=300,
+				  spreadCollectAmountBTC=300,
+				  spreadCollectAmountETC=100,
+				  spreadCollectAmountZIL=100
 GO

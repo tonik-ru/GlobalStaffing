@@ -19,17 +19,17 @@ Namespace Biz.Services
         End Function
 
         Public Async Function GetConfigAsync(item As String) As Task(Of Object)
-            Dim conf = Await Me.cache.GetOrAddWithPollingAsync("Config", Function() LoadConfig(), 1,).ConfigureAwait(False)
+            Dim conf = Await Me.cache.GetOrAddWithPollingAsync("Config", Function() LoadConfig(), 1).ConfigureAwait(False)
             Return If(conf.ContainsKey(item), conf(item), "")
         End Function
 
         Public Async Function GetSystemExchangeID() As Task(Of Integer)
             Return Await GetConfigAsync("systemExchangeID").ConfigureAwait(False)
         End Function
-        Public Async Function GetDeFiSpreadCollectAmount(coinCode As String) As Task(Of Decimal)
-            Dim strVal = Await GetConfigAsync($"defiSpreadCollectAmount{coinCode}").ConfigureAwait(False)
+        Public Async Function GetSpreadCollectAmount(coinCode As String) As Task(Of Decimal)
+            Dim strVal = (Await GetConfigAsync($"spreadCollectAmount{coinCode}").ConfigureAwait(False)).ToString()
             If String.IsNullOrEmpty(strVal) Then
-                strVal = Await GetConfigAsync($"defiSpreadCollectAmount").ConfigureAwait(False)
+                strVal = Await GetConfigAsync($"spreadCollectAmount").ConfigureAwait(False)
             End If
             Return If(String.IsNullOrEmpty(strVal), 0, CDec(strVal))
         End Function
