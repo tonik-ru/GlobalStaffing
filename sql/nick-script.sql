@@ -8560,6 +8560,16 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id, 'BBLTC','BB LTC','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'KDA','KDA','KDA'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBKDA','BB KDA','BB'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'FLOKI','Floki','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBFLOKI','BB Floki','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'ETHFI','EthFi','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBETHFI','BB EthFi','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'PEPE','Pepe','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPEPE','BB Pepe','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'TRU','TruFi','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBTRU','BB TruFi','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'SYN','Synapse','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBSYN','BB Synapse','ETH'
 
 	INSERT INTO dbo.customerCoinCode
 	(

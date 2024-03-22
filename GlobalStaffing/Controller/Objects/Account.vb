@@ -471,6 +471,19 @@ Public Class Account
         Public Property autoReplenish As Boolean
         Public Property status As eStatus
 
+        Public Property coinAmount1day As Decimal
+        Public Property coinAmount1month As Decimal
+        Public Property fiatAmount1day As Decimal
+        Public Property fiatAmount1month As Decimal
+        Public Property startAmountFiat1day As Decimal
+        Public Property startAmountFiat1month As Decimal
+        Public Property startAmountCoin1day As Decimal
+        Public Property startAmountCoin1month As Decimal
+        Public Property endAmountFiat1day As Decimal
+        Public Property endAmountFiat1month As Decimal
+        Public Property endAmountCoin1day As Decimal
+        Public Property endAmountCoin1month As Decimal
+
         Public Property subAccounts As New List(Of AccountView3)
 
         Public Sub New()
@@ -505,6 +518,19 @@ Public Class Account
             isDepositAllowed = Source.IsDepositAllowed
             isBB = Source.IsBB
             isCreditAccount = Source.isCreditAccount
+
+            coinAmount1day = Source.coinAmount1day
+            coinAmount1month = Source.coinAmount1month
+            fiatAmount1day = Source.fiatAmount1day
+            fiatAmount1month = Source.fiatAmount1month
+            startAmountFiat1day = Source.startAmountFiat1day
+            startAmountFiat1month = Source.startAmountFiat1month
+            startAmountCoin1day = Source.startAmountCoin1day
+            startAmountCoin1month = Source.startAmountCoin1month
+            endAmountFiat1day = Source.endAmountFiat1day
+            endAmountFiat1month = Source.endAmountFiat1month
+            endAmountCoin1day = Source.endAmountCoin1day
+            endAmountCoin1month = Source.endAmountCoin1month
 
             If type = eAccountType.IncomeWallet OrElse type = eAccountType.StorageWallet Then
                 Dim App = SessionBasket.Apps.Select("id = " & appID)(0)
