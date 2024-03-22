@@ -56,7 +56,7 @@ namespace SCE.ViaBtc.Common.Services
                 {
                     watcherItem = MakeApiCallWithCheck(user, () => f2pool.CreateReadOnlyPage(newAcc.mining_user_name,
                                                                                              request.SubAccountDescription,
-                                                                                             "1,3"))?.page;
+                                                                                             "1,3,4"))?.page;
                     _logger?.LogTrace($"{logPrefix}[CreatedWatcher] : {watcherItem.key}");
                 }
 

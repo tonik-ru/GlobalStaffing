@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace SCE.ViaBtc.Common.Models
 {
-    public class GetNftResponse
+    public class GetNftResponse: BaseBBAResponse
     {
         public GetNFTsResult GetNFTsResult { get; set; }
     }

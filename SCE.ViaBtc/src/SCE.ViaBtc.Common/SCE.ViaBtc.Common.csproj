@@ -120,6 +120,7 @@
     <Compile Include="Models\Antpool\PagedDataResponse.cs" />
     <Compile Include="Models\Antpool\SetUserIdRequest.cs" />
     <Compile Include="Models\Antpool\WithdrawAddressRequest.cs" />
+    <Compile Include="Models\BaseBBAResponse.cs" />
     <Compile Include="Models\BBASettings.cs" />
     <Compile Include="Models\EmailConfig.cs" />
     <Compile Include="Models\GetNftResponse.cs" />

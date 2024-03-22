@@ -355,31 +355,29 @@ namespace SCE.ViaBtc.Common.Services
 
         protected GetNftResponse GetNftData(BBAClient bbaClient, int nftId)
         {
-            var nftDataString = MakeBBACall(() =>
+            return MakeBBACall<GetNftResponse>(() =>
             {
                 return bbaClient.GetNFT(nftId)
                 .GetAwaiter().GetResult();
             });
+        }
+
+        protected T MakeBBACall<T>(Func<string> func) where T : BaseBBAResponse
+        {
+            string jsonStr = null;
+            T res;
             try
             {
-                return Newtonsoft.Json.JsonConvert.DeserializeObject<GetNftResponse>(nftDataString);
+                jsonStr = func();
+                res = Newtonsoft.Json.JsonConvert.DeserializeObject<T>(jsonStr);
+                if (!string.IsNullOrWhiteSpace(res.ErrorMessage))
+                    throw new ServiceException($"BBA Error! {res.ErrorMessage}");
             }
             catch (Exception ex)
             {
-                throw new ServiceException($"BBA Error! Can't deserialize object. JSON: {nftDataString}; Ex: {ex.Message}");
+                throw new ServiceException($"BBA Error! Can't deserialize object. JSON: {jsonStr}; Ex: {ex.Message}");
             }
-        }
-
-        protected string MakeBBACall(Func<string> func)
-        {
-            try
-            {
-                return func();
-            }
-            catch (Exception e)
-            {
-                throw new ServiceException($"BBA Error! JSON:{e.Message}");
-            }
+            return res;
         }
 
         protected abstract int CurrentPoolInt(ViaBtcUser user);
@@ -406,13 +404,23 @@ namespace SCE.ViaBtc.Common.Services
                 harvestList.Add(harvest);
 
             FixCoinCodes(harvestList, request.MiningCoinCode);
+            FixEzilUserID(harvestList);
 
-            MakeBBACall(() =>
+            MakeBBACall<BaseBBAResponse>(() =>
             {
                 return bbaClient.SaveNFT(request.NftId,
                 harvestList)
                 .GetAwaiter().GetResult();
             });
+        }
+
+        private void FixEzilUserID(List<NFTHarvestData> harvestList)
+        {
+            foreach (var item in harvestList)
+            {
+                if (item.type == 2 && string.IsNullOrWhiteSpace(item.userID))
+                    item.userID = "eZil";
+            }
         }
 
         private void FixCoinCodes(List<NFTHarvestData> harvestList, string currentCoinCode)
