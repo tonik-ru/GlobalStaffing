@@ -20,7 +20,7 @@
 		InView,
 		Context
 	} from '$lib/services/elements';
-	import { device, assets } from '$lib/services/utilities/general';
+	import { device, assets, isProduction } from '$lib/services/utilities/general';
 	import { FormatString, round } from '$lib/services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import QrDeposit from '../Desposit/QRDeposit.svelte';
@@ -33,9 +33,10 @@
 	import { fly } from 'svelte/transition';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
+	import { accountEdit } from '$lib/components/Accounts/services';
 	import DeFiBadge from './components/DeFiBadge.svelte';
 	import BBBadge from './components/BBBadge.svelte';
-	import { accountEdit } from '$lib/components/Accounts/services';
+	import TotalBalance from './TotalBalance.svelte';
 
 	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';
@@ -318,6 +319,10 @@
 						{account.balanceLastError}
 					</div>
 				</div>
+			{/if}
+
+			{#if !isProduction && account.id}
+				<TotalBalance {account} />
 			{/if}
 
 			<!-- NFT COLLECTION -->

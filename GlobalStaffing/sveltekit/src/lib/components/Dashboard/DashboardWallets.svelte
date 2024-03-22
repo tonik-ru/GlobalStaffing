@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { Context, Link, SvgIcon, Button, Input, Device, Currency } from '$lib/services/elements';
+	import { Context, Link, SvgIcon, Button, Input, Device, Currency, Modal } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
-	import { device } from '$lib/services/utilities/general';
+	import { device, isProduction } from '$lib/services/utilities/general';
 	import { deleteParams, gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
 	import { accounts, accountsIncludingSub, route } from '$lib/services/utilities/stores';
 	import WalletGroupLoader from '../loaders/components/WalletMenuLoader.svelte';
 	import { scale, type TransitionConfig } from 'svelte/transition';
-	import { Accounts, getAccounts, AccountsInterface } from './services';
+	import { Accounts, getAccounts, AccountsInterface, BalanceViewInterface } from './services';
 	import { onMount } from 'svelte';
 	import AccountDetails from './AccountDetails.svelte';
 	import { AccountsManagePageInterface, AppSettingsInterface } from '../Accounts/services';
@@ -17,6 +17,7 @@
 	import EditApp from '../Accounts/EditApp.svelte';
 	import DashboardToolBar from '$lib/components/Dashboard/components/DashboardToolBar.svelte';
 	import BalanceViewer from '$lib/components/Dashboard/components/BalanceViewer.svelte';
+	import TotalBalance from '$lib/components/Dashboard/TotalBalance.svelte';
 	import type Sortable from 'sortablejs';
 	import DeFiBadge from './components/DeFiBadge.svelte';
 	import BBBadge from './components/BBBadge.svelte';
@@ -215,11 +216,16 @@
 	<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
 	<div class="dash_hdr_w d-flex {!$device.desktop ? 'flex-column gap-0 jc-c' : 'flex-row mb-4 gap-3'} ai-c w100" class:dashSettings={$AccountsInterface.ui.dashSettings}>
 		<Device type="desktop">
-			<div class="d-flex flex-column flex-1">
-				<!-- <h5 class:mb0={anyFilter}>My Accounts</h5> -->
-				<div class="text-start">
-					<span class="db fs130 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-					<span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Balance</span>
+			<div class="float-start d-flex me-auto ai-s jc-s">
+				<div class="d-flex flex-row flex-1 gap-1 {!isProduction ? 'h-default p-2 b-r c-p' : ''}">
+					<div class="text-start">
+						<span class="db fs130 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+						<span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Balance</span>
+					</div>
+
+					{#if !isProduction}
+						<Button icon="graph" iconSize={11} kind="default wire" className="px-2 py-1 ha align-self-start mt--1" />
+					{/if}
 				</div>
 			</div>
 		</Device>
@@ -523,6 +529,12 @@
 {#if $AppSettingsInterface.ui.open}
 	<EditApp bind:open={$AppSettingsInterface.ui.open} />
 {/if}
+
+<!-- {#if $BalanceViewInterface.open}
+	<Modal bind:open={$BalanceViewInterface.open} kind="crystal">
+		<TotalBalance account={$} />
+	</Modal>
+{/if} -->
 
 <style>
 	.dashSettings .acc_i_c {

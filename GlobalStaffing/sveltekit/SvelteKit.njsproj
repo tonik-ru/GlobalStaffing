@@ -1540,6 +1540,7 @@
     <Content Include="src\lib\components\Dashboard\NFTType.svelte" />
     <Content Include="src\lib\components\Dashboard\PendingTransaction.svelte" />
     <Content Include="src\lib\components\Dashboard\RecentTransaction.svelte" />
+    <Content Include="src\lib\components\Dashboard\TotalBalance.svelte" />
     <Content Include="src\lib\components\Dashboard\Wallets.svelte" />
     <Content Include="src\lib\components\Desposit\CoinbaseDeposit.svelte" />
     <Content Include="src\lib\components\Desposit\QRDeposit.svelte" />

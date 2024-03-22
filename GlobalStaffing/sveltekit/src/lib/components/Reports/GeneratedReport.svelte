@@ -27,6 +27,8 @@
 		}
 	});
 
+	$: console.log($ReportsInterface.generatedReports.Items);
+
 	const handleVLRefresh = () => {
 		vlBind[1].refreshVirtualList();
 	};
@@ -80,10 +82,22 @@
 											{FormatString.Date(column.Value)}
 										{:else if column.Value}
 											{#if column.Value.startsWith('http')}
-												<Link href={column.Value} text="Open" target="_blank" />
+												<Link href={column.Value} text="Link" target="_blank" />
 											{:else}
 												{column.Value}
 											{/if}
+										{:else if column.Values?.length}
+											<div class="d-flex gap-1 flex-wrap" style="max-width:250px; min-width:150px">
+												{#each column.Values as item}
+													{#if item.Value}
+														{#if item.Value.startsWith('http')}
+															<Link href={column.Value} text={item.ID ?? 'Link'} target="_blank" />
+														{:else}
+															{item.Value}
+														{/if}
+													{/if}
+												{/each}
+											</div>
 										{/if}
 									{:else if column.Value}
 										{column.Value}

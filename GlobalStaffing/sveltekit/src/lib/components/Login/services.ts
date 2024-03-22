@@ -549,7 +549,8 @@ export class Register {
 
 class LoginMethods {
 	ui = {
-		pause2FACountDown: false
+		pause2FACountDown: false,
+		loginAttempted: false
 	};
 	screens = {
 		login: false,
@@ -635,6 +636,8 @@ export class Login {
 		let _LoginInterface = get(LoginInterface);
 		let _account = get(accountInformation);
 		const params = getAllParams();
+
+		_LoginInterface.ui.loginAttempted = true;
 
 		topPageLoader({ open: true, lock: true });
 
@@ -1074,6 +1077,10 @@ export class Login {
 	sendPasskey = async (userName?) => {
 		// TODO: Firefox biometrics pass sometimes errors with CredentialContainer request is not allowed
 		try {
+			let _LoginInterface = get(LoginInterface);
+			_LoginInterface.ui.loginAttempted = true; // pwa won't auto update and reload if login is already ongoing
+			await storeUpdate(LoginInterface, _LoginInterface);
+
 			const _checkBiometrics = await checkBiometrics(false);
 			console.log(_checkBiometrics);
 			if (userName) {

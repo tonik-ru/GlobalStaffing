@@ -435,3 +435,12 @@ export enum eLargeAmountDirective {
 	Split = 1,
 	Bulk = 2
 }
+
+export enum eBalanceViewType {
+	None = 0,
+	Hourly = 1,
+	Daily = 2,
+	Monthly = 3,
+	Yearly = 4,
+	AllTheTime = 5
+}

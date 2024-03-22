@@ -60,10 +60,13 @@
 			await check();
 
 			clearInterval(swTmr);
-			swTmr = setInterval(async () => {
-				console.log('check for update');
-				await checkUpdate();
-			}, 1000 * 60 * 3);
+			swTmr = setInterval(
+				async () => {
+					console.log('check for update');
+					await checkUpdate();
+				},
+				1000 * 60 * 3
+			);
 		}
 	});
 
@@ -128,12 +131,12 @@
 						}, 10);
 					}
 				});
+
 				if (showNotification && $page.route.id && $page.route.id.endsWith('/login')) {
-					debugger;
 					clearTimeout(checkTmr);
 					checkTmr = setTimeout(async () => {
 						const _LoginInterface = get(LoginInterface);
-						if (_LoginInterface && _LoginInterface.screens.login && _LoginInterface.state === eLoginStates.Login) {
+						if (_LoginInterface && _LoginInterface.screens.login && _LoginInterface.state === eLoginStates.Login && !_LoginInterface.ui.loginAttempted) {
 							autoUpdate = true;
 						}
 						if (autoUpdate) {

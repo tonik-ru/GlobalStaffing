@@ -1,4 +1,4 @@
-import { eAccountType, eNftContractType, eNFTHarvestDataType } from '$lib/services/misc/types';
+import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType } from '$lib/services/misc/types';
 import { writable, get, type Writable } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import Data from '$lib/services/utilities/data';
@@ -863,14 +863,14 @@ export class Accounts {
 						text: 'Internal Blockchain',
 						value: '5',
 						onClick: () => window.open(a.blockchainInternalURL, '_blank')
-				  }
+					}
 				: null,
 			a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount
 				? {
 						text: a.isBB ? 'External Blockchain' : 'View Blockchain',
 						value: '6',
 						onClick: () => window.open(a.blockchainExternalURL, '_blank')
-				  }
+					}
 				: null,
 			!a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
 			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
@@ -900,14 +900,14 @@ export class Accounts {
 						text: 'Internal Blockchain',
 						value: '5',
 						onClick: () => window.open(sub.blockchainInternalURL, '_blank')
-				  }
+					}
 				: null,
 			sub.typeAccount != 'bankconnector' && sub.typeAccount != 'apiconnector' && sub.blockchainExternalURL
 				? {
 						text: sub.isBB ? 'External Blockchain' : 'View Blockchain',
 						value: '6',
 						onClick: () => window.open(sub.blockchainExternalURL, '_blank')
-				  }
+					}
 				: null,
 			{},
 			(sub.type == eAccountType.IncomeWallet || sub.type == eAccountType.StorageWallet) && !sub.isCreditAccount
@@ -1295,3 +1295,20 @@ export const accountActivity = (object: iAccountView3) => {
 		gotoAdvanced(`/activity`);
 	}
 };
+
+export class BalanceViewMethods {
+	open: boolean = false;
+}
+export const BalanceViewInterface = writable(new BalanceViewMethods());
+
+export class BalanceView {
+	getBalanceTimeline = async (id: number, type: eBalanceViewType) => {
+		const payload: Balance.GetBalanceTimelineInput = {
+			accountId: id,
+			type: type
+		};
+		const response = await fetch.POSTJSON('getBalanceTimeline', payload, { cache: true, cacheMaxAgeSeconds: 60 });
+		if (response.ok) {
+		}
+	};
+}

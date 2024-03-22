@@ -39,7 +39,8 @@ import {
 	eLargeAmountDirective,
 	eExchange,
 	eTransactionErrorSeverity,
-	eApproveStatus
+	eApproveStatus,
+	eBalanceViewType
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
 
@@ -122,6 +123,13 @@ declare global {
 			gasPrices: boolean;
 			notifications: boolean;
 			pendingInvoices: boolean;
+		}
+	}
+
+	namespace Balance {
+		interface GetBalanceTimelineInput {
+			accountId: number;
+			type: eBalanceViewType;
 		}
 	}
 
@@ -1137,6 +1145,19 @@ declare global {
 		status: eStatus;
 
 		transferRules: iAppTransferRule[];
+
+		coinAmount1day: number;
+		coinAmount1month: number;
+		fiatAmount1day: number;
+		fiatAmount1month: number;
+		startAmountFiat1day: number;
+		startAmountFiat1month: number;
+		startAmountCoin1day: number;
+		startAmountCoin1month: number;
+		endAmountFiat1day: number;
+		endAmountFiat1month: number;
+		endAmountCoin1day: number;
+		endAmountCoin1month: number;
 
 		subAccounts: Array<iAccountView3>;
 		isRemoveAllowed: boolean;
