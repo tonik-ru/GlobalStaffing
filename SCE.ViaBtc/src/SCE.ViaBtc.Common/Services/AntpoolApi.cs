@@ -403,7 +403,7 @@ namespace SCE.ViaBtc.Common.Services
                     {
                         coinType = coin,
                         miniPayment = minPaymentAmount,
-                        payMethod = "FPPS",
+                        payMethod = DefinePayMethod(coin),
                         userId = request.SubAccountName,
                         wallet = a.Address,
                     }));
@@ -423,7 +423,7 @@ namespace SCE.ViaBtc.Common.Services
                         {
                             coinType = coin,
                             miniPayment = minPaymentAmount,
-                            payMethod = "FPPS",
+                            payMethod = DefinePayMethod(coin),
                             userId = request.SubAccountName,
                             wallet = a.Address,
                         }));
@@ -437,6 +437,19 @@ namespace SCE.ViaBtc.Common.Services
                 }, 5, TimeSpan.FromSeconds(10));
             }
             emailService.Disconnect();
+        }
+
+        private string DefinePayMethod(string coin)
+        {
+            switch (coin.ToUpper())
+            {
+                case "KDA":
+                case "LTC":
+                    return "PPS";
+                case "BTC":
+                default:
+                    return "FPPS";
+            }
         }
 
         private DateTime ProcessAndValidateEmail(ViaBtcUser user, AntpoolClient antpool, EmailService emailService, DateTime receivedFrom, string coin, string address)
@@ -524,7 +537,7 @@ namespace SCE.ViaBtc.Common.Services
                 {
                     coinType = coin,
                     miniPayment = minPaymentAmount,
-                    payMethod = "FPPS",
+                    payMethod = DefinePayMethod(coin),
                     userId = userId,
                     wallet = curCoinAddress.wallet,
                 }));
