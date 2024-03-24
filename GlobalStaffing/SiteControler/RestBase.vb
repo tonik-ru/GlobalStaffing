@@ -3,9 +3,11 @@ Imports System.Net.Http
 Imports GlobalStaffing.Biz
 
 Public Class RestBase
-    Protected Shared Function OK(request As HttpRequestMessage, output As Object) As HttpResponseMessage
+    Protected Shared Function OK(request As HttpRequestMessage, Optional output As Object = Nothing) As HttpResponseMessage
         Dim res = request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(ObjectMapper.Stringify(output), Encoding.UTF8, "application/json")
+        If output IsNot Nothing Then
+            res.Content = New StringContent(ObjectMapper.Stringify(output), Encoding.UTF8, "application/json")
+        End If
         Return res
     End Function
 

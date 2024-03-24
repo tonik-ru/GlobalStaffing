@@ -2,6 +2,7 @@
 Imports System.Web.Http
 Imports Fido2NetLib
 Imports GlobalStaffing.Controller.Auth
+Imports GlobalStaffing.Objects.Dto.Mpc
 
 Public Class SiteController
     Inherits ApiController
@@ -1154,7 +1155,34 @@ Public Class SiteController
         Return restNFT.SaveNFTAssetTagOrder(Request, req)
     End Function
 
+#End Region
 
+#Region "MPC"
+
+    <HttpPost>
+    Public Function mpcSignup(<FromBody> req As PartySignupRequestDto) As HttpResponseMessage
+        Return RestMPC.Signup(Request, req)
+    End Function
+
+    <HttpPost>
+    Public Function mpcBroadcast(<FromBody> req As SendBroadcastRequestDto) As HttpResponseMessage
+        Return RestMPC.Broadcast(Request, req)
+    End Function
+
+    <HttpPost>
+    Public Function mpcPollForBroadcasts(<FromBody> req As PollForBroadcastsRequestDto) As HttpResponseMessage
+        Return RestMPC.PollForBroadcasts(Request, req)
+    End Function
+
+    <HttpPost>
+    Public Function mpcSendP2P(<FromBody> req As SendP2PRequestDto) As HttpResponseMessage
+        Return RestMPC.SendP2P(Request, req)
+    End Function
+
+    <HttpPost>
+    Public Function mpcPollForP2P(<FromBody> req As PollForP2PRequestDto) As HttpResponseMessage
+        Return RestMPC.PollForP2P(Request, req)
+    End Function
 #End Region
 
 #Region "Reports"

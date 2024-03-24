@@ -596,6 +596,15 @@
     <Compile Include="Controller\Objects\Dto\MonitorAlert.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlertTransaction.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorRule.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\BroadcastGetRequestDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\PartySignupDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\PartySignupRequestDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\PollForBroadcastsRequestDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\PollForP2PRequestDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\PollResultDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\SendBroadcastRequestDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\SendP2PRequestDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\StoredValueDto.vb" />
     <Compile Include="Controller\Objects\Dto\SaveKYCRuleInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveKycStausInput.vb" />
     <Compile Include="Controller\Objects\Dto\coinBalance.vb" />
@@ -895,6 +904,7 @@
     <Compile Include="SiteControler\restDeposit.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionsSaveInvoiceV2Input.vb" />
     <Compile Include="SiteControler\restKYC.vb" />
+    <Compile Include="SiteControler\restMPC.vb" />
     <Compile Include="Transactions - Copy.aspx.designer.vb">
       <DependentUpon>Transactions.old</DependentUpon>
     </Compile>
