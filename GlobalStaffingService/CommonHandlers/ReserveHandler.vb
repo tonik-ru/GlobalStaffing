@@ -559,12 +559,13 @@ Public Class ReserveHandler
         previousTransferRequests.RemoveAll(Function(x) x.FromWallet.ID = tr.FromWallet.ID AndAlso x.ToWallet.ID = tr.ToWallet.ID)
     End Sub
 
-    Private Async Function ProcessTransferRequest(tr As WalletTransferRequest) As Task
+    Private Async Function ProcessTransferRequest(tr As WalletTransferRequest) As Task(Of Boolean)
         Using Await cache.UseLockAsync($"lockReserve-{tr.PoolId}", 100, 100).ConfigureAwait(False)
             'we load wallet from cache once more to make sure, that it was not updated by someone else
             Dim wSrc = Await ReservePoolMgr.GetReserveWalletAsync(tr.FromWallet.ID).ConfigureAwait(False)
             If (wSrc.Balance <= 0 AndAlso tr.SendFullAmount) OrElse (tr.SendFullAmount = False AndAlso wSrc.Balance < tr.AmountCoin) Then
-                Return
+                Logger.Info($"ReserveHandler.ProcessTransferRequest Ignoring transfer", $"{wSrc}, TransferAmount: {tr.AmountCoin}", instanceId)
+                Return False
             End If
             tr.FromWallet = wSrc
             Logger.Info($"ReserveHandler.ProcessTransferRequest", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} SourceBalance: {tr.FromWallet.Balance}, TargetBalance: {tr.ToWallet.Balance}, RRuleId: {tr.ReserveRuleId}, RCRuleId: {tr.ConsolidationRuleId}", instanceId)
@@ -653,6 +654,7 @@ Public Class ReserveHandler
             'Await ServiceFactory.GetAccountingRegisterService().AddMovementAsync(ar)
 
             Logger.Info($"ReserveHandler.ProcessTransferRequest.Done", $"{tr.FromWallet.address} {tr.AmountCoin} {tr.FromWallet.coinCode} -> {tr.ToWallet} {tr.ToWallet.coinCode}@{tr.Network} created CTX: {ctxId}, txid: {txId}", instanceId)
+            Return True
         End Using
     End Function
 
@@ -788,16 +790,17 @@ Public Class ReserveHandler
             ric.WalletId = cWallet.ID
         Next
 
-
+        Dim transferDone = False
         For Each tr In walletTransferRequests
-            Await ProcessTransferRequest(tr).ConfigureAwait(False)
+            Dim td = Await ProcessTransferRequest(tr).ConfigureAwait(False)
+            transferDone = transferDone Or td
         Next
 
         For Each ric In tasksToProcess.Where(Function(x) x.IsFinished)
             ReservePoolMgr.SaveReserveConversionTask(ric)
         Next
 
-        Return walletTransferRequests.Any()
+        Return transferDone
     End Function
 
     Private Async Function GetMinTransferAmount(token As EtherToken, p As ReservePool) As Task(Of Decimal)
