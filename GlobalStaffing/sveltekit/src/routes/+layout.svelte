@@ -76,7 +76,6 @@
 	});
 
 	beforeNavigate(async ({ willUnload, to, type, delta, cancel }) => {
-		debugger;
 		console.log('beforeNavigate');
 		if (location?.search) {
 			// SVELTE BUG! to.url.search decodes .search!!!! report to svelte

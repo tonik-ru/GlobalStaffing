@@ -91,7 +91,7 @@
 												{#each column.Values as item}
 													{#if item.Value}
 														{#if item.Value.startsWith('http')}
-															<Link href={column.Value} text={item.ID ?? 'Link'} target="_blank" />
+															<Link href={item.Value} text={item.ID ?? 'Link'} target="_blank" />
 														{:else}
 															{item.Value}
 														{/if}

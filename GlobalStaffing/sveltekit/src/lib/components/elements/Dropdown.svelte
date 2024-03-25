@@ -241,7 +241,7 @@
 		placeholder = '';
 	}
 
-	$: if (!isInitializing && !items.length && !placeholder && !forceDefault.length) {
+	$: if (!isInitializing && !items?.length && !placeholder && !forceDefault.length) {
 		disabled = true;
 		placeholder = 'Not available';
 	}
@@ -1032,7 +1032,7 @@
 		tabindex="-1"
 		bind:this={ref}
 		class="bbDropDown d-flex flex-row {componentClass != '' ? ' ' + componentClass : ''} {size} {flags ? 'flags' : ''}"
-		class:disabled={disabled != undefined && disabled != false}
+		class:disabled={(disabled != undefined && disabled != false) || !items || items?.length == 0}
 		class:ni={isInitializing}
 		class:active={open}
 		class:bordered={accounts.length > 0 || search}
@@ -1100,7 +1100,15 @@
 				on:keyup
 				on:mousedown|self={handleMouseDown}
 			>
-				{items && items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''}
+				<!-- {items && items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''} -->
+
+				{#if items && items?.length}
+					{#if placeholder}
+						{placeholder}
+					{/if}
+				{:else}
+					Not Available
+				{/if}
 
 				<span class="p-a l-r z10 pe-3 text-default ni">
 					<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
@@ -1108,7 +1116,7 @@
 			</span>
 		{/if}
 		{#if open && $device.desktop}
-			<div class="gs_cmw d-flex flex-column wfc" class:search={search && items.length > 10} in:ddAnimate>
+			<div class="gs_cmw d-flex flex-column wfc" class:search={search && items?.length > 10} in:ddAnimate>
 				{#if loading}
 					<SpinLoader delay={false} className="AlignCenter my-2" />
 				{:else}

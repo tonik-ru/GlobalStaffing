@@ -17,7 +17,7 @@ export class MpcWallet {
 		const p: MpcWallet.Model.GenerateKeyParams = {
 			shareCount: 3,
 			threshold: 1,
-			uuid: crypto.randomUUID() // Using the Web Crypto API to generate UUID
+			uuid: '08095a6d-17ae-45ab-842e-cb274592d707' //crypto.randomUUID() // HARDCODED FOR TESTING TODO: REMOVE
 		};
 
 		const tasks: any[] = [];

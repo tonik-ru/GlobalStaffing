@@ -1,29 +1,32 @@
+import fetch from '$lib/services/utilities/fetch';
 import { BroadcastService } from './broadcastService';
 import { PartyIService } from './partyIService';
 import { ec as EC } from 'elliptic';
 
 export class KeygenClient {
 	generateKeypairs = async (p: MpcWallet.Model.GenerateKeyParams): Promise<MpcWallet.Model.PartyKeyPair> => {
-		const signupData: MpcWallet.Dealer.PartySignupDto = { partyNum: 1, uuid: p.uuid }; //signupService.SignupKeygen(new Dealer.Dto.PartySignupRequestDto { Uuid = gkp.Uuid });
+		const signupService = await fetch.POSTJSON('mpcSignup', { SessionUuid: p.uuid });
+		const signupData: MpcWallet.Dealer.PartySignupDto = await signupService.json();
+		// const signupData: MpcWallet.Dealer.PartySignupDto = { partyNum: 1, uuid: p.uuid }; //signupService.SignupKeygen(new Dealer.Dto.PartySignupRequestDto { Uuid = gkp.Uuid });
 		const bs = new BroadcastService();
 
 		// stage 1
-		const input: MpcWallet.Model.KeyGenStage1Input = { index: signupData.partyNum - 1 };
+		const input: MpcWallet.Model.KeyGenStage1Input = { index: signupData.PartyNum - 1 };
 		const resStage1 = await this.keygenStage1(input);
 		console.log(resStage1);
 
-		const round1_ans_vec = await bs.pollForBroadcastsRound1(signupData.partyNum, p.shareCount, 'round1', signupData.uuid);
+		const round1_ans_vec = await bs.pollForBroadcastsRound1(signupData.PartyNum, p.shareCount, 'round1', signupData.SessionUuid, signupData.PartyUuid);
 		const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec.map((x) => x);
-		bc1_vec.splice(signupData.partyNum - 1, 0, resStage1.bc_com1_l);
+		bc1_vec.splice(signupData.PartyNum - 1, 0, resStage1.bc_com1_l);
 
-		const round2_ans_vec = await bs.pollForBroadcastsRound2(signupData.partyNum, p.shareCount, 'round2', signupData.uuid);
+		const round2_ans_vec = await bs.pollForBroadcastsRound2(signupData.PartyNum, p.shareCount, 'round2', signupData.SessionUuid);
 		debugger;
 		const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vec.map((x) => x);
-		decom1_vec.splice(signupData.partyNum - 1, 0, resStage1.decom1_l);
+		decom1_vec.splice(signupData.PartyNum - 1, 0, resStage1.decom1_l);
 
 		// stage 2
 		const inputStage2: MpcWallet.Model.KeyGenStage2Input = {
-			index: signupData.partyNum - 1,
+			index: signupData.PartyNum - 1,
 			paramsS: p,
 			partyKeys: resStage1.party_keys_l,
 			decom1Vecs: decom1_vec,
@@ -37,7 +40,7 @@ export class KeygenClient {
 
 		for (let i = 1; i <= p.shareCount; i++) {
 			lstPoint.push(decom1_vec[i - 1].y_i);
-			if (i === signupData.partyNum) continue;
+			if (i === signupData.PartyNum) continue;
 			debugger;
 			// Assuming decom1_vec[i - 1].y_i is an ECPoint or similar and you have a method to multiply and normalize it
 			const point = EC.keyFromPublic({ x: decom1_vec[i - 1].y_i.x.toString(16), y: decom1_vec[i - 1].y_i.y.toString(16) }, 'hex').getPublic();

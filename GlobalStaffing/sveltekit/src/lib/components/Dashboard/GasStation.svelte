@@ -151,7 +151,7 @@
 </div>
 
 {#if gasData && gasData.activeModal}
-	<ModalHandler type="PageEmpty" bind:open={gasData.activeModal} width="700" kind="crystal">
+	<ModalHandler type="PageEmpty" bind:open={gasData.activeModal} width="700" kind="crystal" message>
 		<HeatCharts bind:chartData={gasData.gasPrices} title="Average Transaction Price" />
 	</ModalHandler>
 {/if}

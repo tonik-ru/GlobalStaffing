@@ -1,10 +1,15 @@
 declare namespace MpcWallet.Dealer {
 	interface PartySignupDto {
-		partyNum: number;
-		uuid: string;
+		PartyNum: number;
+		PartyUuid: string;
+		SessionUuid: string;
 	}
 
 	interface PartySignupRequestDto {
 		uuid: string;
+	}
+
+	interface mpcPollForBroadcastsResult {
+		Value: string | null;
 	}
 }
