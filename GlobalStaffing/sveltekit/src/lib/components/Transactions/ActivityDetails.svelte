@@ -462,10 +462,11 @@
 				min={0}
 				max={10}
 				inputMax={100}
-				step={0.05}
+				step={0.1}
 				range={false}
 				showInput
-				shortCuts={[0.1, 0.3, 0.5, 1, 3, 5]}
+				shortCuts={[0.1, 0.5, 1, 3, 5]}
+				inputSuffixSymbol="%"
 				on:set={() => _Transactions.changeSlippageCalcEstimate($TransactionDetailsInterface)}
 				on:slide={() => _Transactions.changeSlippageCalcEstimate($TransactionDetailsInterface)}
 			/>

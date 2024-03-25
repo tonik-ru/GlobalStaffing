@@ -14,10 +14,12 @@
 	export let max = 100;
 	export let inputMax: number | undefined = undefined;
 	export let step = 1;
+	export let stepInput = 1;
 	export let range: boolean;
 	export let showInput: boolean = false;
 	export let shortCuts: number[] = [];
 	export let className: string = '';
+	export let inputSuffixSymbol: string = '';
 
 	let slider;
 	let interacted = false;
@@ -116,10 +118,10 @@
 	const handleInputInput = (mv?) => {
 		mv = mv ?? minValue;
 		if (!inputMax) {
-			slider.noUiSlider.set([mv, maxValue]);
+			slider.noUiSlider.set([mv, maxValue], true, true);
 		} else {
 			if (mv <= max) {
-				slider.noUiSlider.set([mv, maxValue]);
+				slider.noUiSlider.set([mv, maxValue], true, true);
 			} else {
 				if (mv > inputMax) {
 					mv = inputMax;
@@ -161,7 +163,7 @@
 				on:click={() => inputRef?.select()}
 				on:change={() => handleInputInput()}
 			/>
-			%
+			{inputSuffixSymbol}
 		</span>
 	{/if}
 </div>

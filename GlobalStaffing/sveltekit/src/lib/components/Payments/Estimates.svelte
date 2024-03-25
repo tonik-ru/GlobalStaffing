@@ -230,7 +230,7 @@
 							required
 							bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderType}
 							on:select={async () => {
-								await payments.estimateAmount(true);
+								await payments.estimateAmount(true, true);
 								convertSlippageToAmount;
 							}}
 						/>
@@ -263,11 +263,12 @@
 								min={0}
 								max={10}
 								inputMax={100}
-								step={0.05}
+								step={0.1}
 								range={false}
 								showInput
-								shortCuts={[0.1, 0.3, 0.5, 1, 3]}
+								shortCuts={[0.1, 0.5, 1, 3, 5]}
 								className="mb-1"
+								inputSuffixSymbol="%"
 								on:set={() => handleSlippageChange(true)}
 							/>
 						</td>

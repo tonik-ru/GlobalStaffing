@@ -589,7 +589,7 @@ export class Payments {
 						};
 
 						_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
-						estimate = await this.estimateAmount();
+						estimate = await this.estimateAmount(false, true);
 						if (!estimate || !estimate.toAmount) return;
 
 						_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
@@ -645,7 +645,7 @@ export class Payments {
 						keepStep = step2.keepStep;
 					} else if (activeStep == 3) {
 						debugger;
-						estimate = await this.estimateAmount();
+						estimate = await this.estimateAmount(false, true);
 						if (!estimate) return;
 						if (!estimate.toAmount) return;
 
@@ -679,7 +679,7 @@ export class Payments {
 						_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
 						debugger;
 						_PaymentsInterface = (await this.WITHDRAW_prepare_step3(_PaymentsInterface))._PaymentsInterface;
-						estimate = await this.estimateAmount(true);
+						estimate = await this.estimateAmount(true, true);
 						if (!estimate) return;
 						if (!estimate.toAmount) return;
 					} else if (activeStep == 4) {
@@ -1558,7 +1558,7 @@ export class Payments {
 		return { _PaymentsInterface };
 	};
 
-	estimateAmount = async (updateStore = false) => {
+	estimateAmount = async (updateStore = false, initial = false) => {
 		const _PaymentsInterface = get(PaymentsInterface);
 		debugger;
 		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: _PaymentsInterface.transactionInput });
@@ -1570,7 +1570,7 @@ export class Payments {
 
 			const _accountsIncludingSub = get(accountsIncludingSub);
 			const fromAccount = _accountsIncludingSub.find((i) => i.id === _PaymentsInterface.transactionInput.fromAccountID);
-			if (fromAccount?.autoReplenish) {
+			if (fromAccount?.autoReplenish && initial) {
 				// Auto Replenish wallet type will get defaulted to defi, 0.5% fees and immediate speed
 				_PaymentsInterface.transactionInput.allowedSlippage = 0.5;
 				_PaymentsInterface.transactionInput.speed = 10;

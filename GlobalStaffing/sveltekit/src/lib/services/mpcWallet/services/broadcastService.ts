@@ -6,7 +6,7 @@ function sleep(ms) {
 }
 
 export class BroadcastService {
-	pollForBroadcastsRound1 = async (partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string): Promise<MpcWallet.Model.KeyGenBroadcastMessage1[]> => {
+	pollForBroadcastsRound = async (partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string): Promise<MpcWallet.Model.KeyGenBroadcastMessage1[]> => {
 		const res: MpcWallet.Model.KeyGenBroadcastMessage1[] = [];
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
@@ -94,24 +94,24 @@ export class BroadcastService {
 		return res;
 	};
 
-	pollForBroadcastsRound2 = async (partyNum: number, n: number, round: string, senderUuid: string): Promise<MpcWallet.Model.KeyGenDecommitMessage1[]> => {
-		const res: MpcWallet.Model.KeyGenDecommitMessage1[] = [];
-		for (let i = 1; i <= n; i++) {
-			if (i === partyNum) continue;
-			const key = `${i}-${round}-${senderUuid}`;
-			const val = {
-				blind_factor: bigintConversion.textToBigint('26569958124973427854966915245772764162721865585838856110671350527382617694223'),
-				y_i: {
-					x: bigintConversion.textToBigint('6ed1a2182efaccab312daae9121fb66534a76f25f29c4e6ff2a23ddcdeb2b0c3'),
-					y: bigintConversion.textToBigint('d405f980e894133cea2f2c96315a07dd4ba83fdc794e74bf5596f59630d2398b')
-				}
-			};
-			if (val) {
-				res.push(val);
-			}
-		}
-		return res;
-	};
+	// pollForBroadcastsRound2 = async (partyNum: number, n: number, round: string, senderUuid: string): Promise<MpcWallet.Model.KeyGenDecommitMessage1[]> => {
+	// 	const res: MpcWallet.Model.KeyGenDecommitMessage1[] = [];
+	// 	for (let i = 1; i <= n; i++) {
+	// 		if (i === partyNum) continue;
+	// 		const key = `${i}-${round}-${senderUuid}`;
+	// 		const val = {
+	// 			blind_factor: bigintConversion.textToBigint('26569958124973427854966915245772764162721865585838856110671350527382617694223'),
+	// 			y_i: {
+	// 				x: bigintConversion.textToBigint('6ed1a2182efaccab312daae9121fb66534a76f25f29c4e6ff2a23ddcdeb2b0c3'),
+	// 				y: bigintConversion.textToBigint('d405f980e894133cea2f2c96315a07dd4ba83fdc794e74bf5596f59630d2398b')
+	// 			}
+	// 		};
+	// 		if (val) {
+	// 			res.push(val);
+	// 		}
+	// 	}
+	// 	return res;
+	// };
 
 	// pollForBroadcasts = async (
 	// 	partyNum: number,

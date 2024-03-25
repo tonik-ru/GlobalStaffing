@@ -15,11 +15,11 @@ export class KeygenClient {
 		const resStage1 = await this.keygenStage1(input);
 		console.log(resStage1);
 
-		const round1_ans_vec = await bs.pollForBroadcastsRound1(signupData.PartyNum, p.shareCount, 'round1', signupData.SessionUuid, signupData.PartyUuid);
+		const round1_ans_vec = await bs.pollForBroadcastsRound(signupData.PartyNum, p.shareCount, 'round1', signupData.SessionUuid, signupData.PartyUuid);
 		const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec.map((x) => x);
 		bc1_vec.splice(signupData.PartyNum - 1, 0, resStage1.bc_com1_l);
 
-		const round2_ans_vec = await bs.pollForBroadcastsRound2(signupData.PartyNum, p.shareCount, 'round2', signupData.SessionUuid);
+		const round2_ans_vec = await bs.pollForBroadcastsRound(signupData.PartyNum, p.shareCount, 'round2', signupData.SessionUuid, signupData.PartyUuid);
 		debugger;
 		const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vec.map((x) => x);
 		decom1_vec.splice(signupData.PartyNum - 1, 0, resStage1.decom1_l);
