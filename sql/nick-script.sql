@@ -7,6 +7,11 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerAddress') and name='tag')
 	alter table customerAddress add tag nvarchar(50) null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customernftasset') and name='poID')
+	ALTER TABle customernftasset add poID nvarchar(50) NULL,
+		soID nvarchar(50) NULL,
+		shipDate datetime NULL
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='allowedFiatLoss')
 	ALTER TABLE dbo.transactions ADD allowedFiatLoss money NULL, allowedRetries int NULL, maxAmountOverride bit NULL
 GO
@@ -2128,7 +2133,7 @@ as
 	group by nftID
 
 	insert into @aids (id,nftID,activeStatus,currentHashrate,avgHashrate,upTimeMinutes) 
-	SELECT distinct a.id, n.id,isnull(w.activeStatus,0), w.hourHashrate, w.hour3Hashrate,w.upTimeMinutes 
+	SELECT a.id, n.id,isnull(w.activeStatus,0), max(w.hourHashrate), max(w.hour3Hashrate),max(w.upTimeMinutes)
 	FROM customerNft n inner join customerNftAsset a on n.id = a.nftID 
 		inner join customerAppNft app on n.id = app.nftID 
 		left join @aIDtags2 as tags on a.id = tags.id 
@@ -2177,9 +2182,12 @@ as
 				or (@taskState = 4 and ticket.id is not null and task.closeDate is null) --open ticket
 				or (@taskState = 5 and ticket.id is not null and task.closeDate is not null) --closed ticket
 			)
-		set @msg = 'c - ' + convert(varchar(20),getdate() - @timeStamp,114)
-		print @msg
-		set @timeStamp=getdate()
+	group by a.id, n.id,isnull(w.activeStatus,0)
+
+	set @msg = 'c - ' + convert(varchar(20),getdate() - @timeStamp,114)
+	print @msg
+	set @timeStamp=getdate()
+
 	if @id is not null --during nft create process assets might not be available yet
 		insert into @nids select @id
 	else
@@ -4025,9 +4033,9 @@ begin
 	return
 end
 --return existing pending-reserve replenish record if exists
-if @id <= 0 and exists(select 1 from transactions t with (readpast)
-								inner join customer c on c.id = t.customerID 
-								inner join theme th on th.id = c.themeID 
+if @id <= 0 and exists(select 1 from transactions t with (nolock)
+								inner join customer c with (nolock) on c.id = t.customerID 
+								inner join theme th with (nolock) on th.id = c.themeID 
 								where confirmStatus not in (2,3,8) 
 								and destinationProfileID = @destinationProfileID 
 								and @destinationProfileID = case when @toCoinCode = 'ETH' then th.reserveReplenishProfileIDETH
@@ -4036,9 +4044,9 @@ if @id <= 0 and exists(select 1 from transactions t with (readpast)
 																 when @toCoinCode = 'BTC' then th.reserveReplenishProfileIDBTC
 															end)
 begin
-	select top 1 t.id,txID,fromAmount from transactions t with (readpast)
-								inner join customer c on c.id = t.customerID 
-								inner join theme th on th.id = c.themeID 
+	select top 1 t.id,txID,fromAmount from transactions t with (nolock)
+								inner join customer c with (nolock) on c.id = t.customerID 
+								inner join theme th with (nolock) on th.id = c.themeID 
 								where confirmStatus not in (2,3,8) 
 								and destinationProfileID = @destinationProfileID 
 								and @destinationProfileID = case when @toCoinCode = 'ETH' then th.reserveReplenishProfileIDETH
@@ -4070,9 +4078,9 @@ begin
 		select @toGroupID = appGroupID from customerAccount where customerID = @customerID and id = cast(replace(@toWallet,'accID:','') as int)
 
 	if @toCoinCode is null and @id > 0
-		select @toCoinCode = toCoinCode from transactions with (readpast) where id = @id
+		select @toCoinCode = toCoinCode from transactions with (nolock) where id = @id
 	if @fromCoinCode is null and @id > 0
-		select @fromCoinCode = fromCoinCode from transactions with (readpast) where id = @id
+		select @fromCoinCode = fromCoinCode from transactions with (nolock) where id = @id
 end
 
 
@@ -4082,13 +4090,13 @@ declare @extfromAmountFiat money, @extToAmountFiat money, @extfromAmountCoin mon
 if @originalID <= 0
 begin
 	if @destinationProfileID is null and @type in  (1,8)
-		select @destinationProfileID = id from destinationProfile with (readpast) where customerID = @customerID  and incomingTransfer =1
+		select @destinationProfileID = id from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =1
 	else if  @destinationProfileID is null and @type in (2,3)
 	begin
-		select @destinationProfileID = id from destinationProfile with (readpast) where customerID = @customerID  and incomingTransfer =2
+		select @destinationProfileID = id from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =2
 		if @destinationProfileID is null
-			select @destinationProfileID = id from destinationProfile with (readpast) where customerID = @customerID  and incomingTransfer =1
-		else if @fromAmountFiat > 500 and exists(select 1 from destinationProfile with (readpast) where id = @destinationProfileID and dateadd(day,1,createDate) > getdate())
+			select @destinationProfileID = id from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =1
+		else if @fromAmountFiat > 500 and exists(select 1 from destinationProfile with (nolock) where id = @destinationProfileID and dateadd(day,1,createDate) > getdate())
 		begin
 			rollback transaction
 			set @mes = 'UVE:Payee was recently added.  Payments may be processed in 24 hours after change took place';
@@ -4200,7 +4208,7 @@ begin
 
 			update transactionDetails set transactionID = @id where transactionid = @extraID
 
-			delete from customerAccountBalance where transactionid in (select id from transactions with (readpast) where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID )
+			delete from customerAccountBalance where transactionid in (select id from transactions with (nolock) where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID )
 			delete from transactions where confirmStatus = 1 and type in (2,3) and parentTransactionID = @extraID 
 
 			delete from customerAccountBalance where transactionID = @extraID 
@@ -4360,7 +4368,7 @@ begin
 	if @approveRuleId is not null
 		insert into transactionsApproval (customerID,transactionID,ruleID,approveBy1aID,approveBy1bID,approveBy1cID,approveBy2aID,approveBy2bID,approveBy2cID,approveBy3ID,approveBy4ID,approveBy5ID)
 		select @customerID,@id,@approveRuleId, isnull(@approveById, approveBy1a),approveBy1b,approveBy1c,approveBy2a,approveBy2b,approveBy2c,approveBy3,approveBy4,approveBy5  
-		from customerApprovalRule with (readpast)
+		from customerApprovalRule with (nolock)
 		where id = @approveRuleId 
 	else if @approveById is not null
 		insert into transactionsApproval (customerID,transactionID,approveBy1aID)
@@ -4375,7 +4383,7 @@ begin
 	if @nftIncomeDistributionIdForFee is not null
 		insert into nftIncomeDistributionFees (nftID,incomeID,distributionID,createDate,feeTypeID,feeTransactionID)
 		select i.tokenId,i.id,d.id,GETDATE(),@nftIncomeDistributionFeeTypeID, @id 
-		from nftIncomeDistribution d with (readpast) inner join nftIncome i with (readpast) on i.id = d.nftIncomeId 
+		from nftIncomeDistribution d with (nolock) inner join nftIncome i with (nolock) on i.id = d.nftIncomeId 
 		where d.id = @nftIncomeDistributionIdForFee
 end
 else if @saveLevel = 2 -- error and status only
@@ -4469,7 +4477,7 @@ begin
 			,txID
 			,fromAmountFiat 
 			,toCoinCode 
-		from [transactions] with (readpast)
+		from [transactions] with (nolock)
 		where id = @id
 	end
 
@@ -4490,14 +4498,14 @@ begin
 			,@themeCommissionTo = t.profitShareCustomerID 
 			,@friendCommission = case when c.referredby is not null then t.profitShareFriendAmount else null end
 			,@friendCommissionTo = c.referredby 
-		from customer c  with (readpast) inner join theme t with (readpast) on t.id = c.themeID 
+		from customer c  with (nolock) inner join theme t with (nolock) on t.id = c.themeID 
 		where c.id = @customerID 
 
 		if @friendCommissionTo = @themeCommissionTo 
 			set @friendCommissionTo = null
 
 		if @friendCommissionTo is not null or @themeCommissionTo is not null
-			select @profit = sum(amount - spent) * -1 from transactionFees  with (readpast) where transactionID = @id and spent < 0
+			select @profit = sum(amount - spent) * -1 from transactionFees  with (nolock) where transactionID = @id and spent < 0
 			 
 		if @friendCommissionTo is not null and @friendCommission > 0 and @profit > 0
 		begin
@@ -4529,9 +4537,9 @@ begin
 	if @extConfirmStatus != 2 and @confirmStatus = 2 and @type=10
 	begin
 		declare @invoiceAddressID int
-		select @invoiceAddressID = addressID from destinationProfile with (readpast) where customerID = @customerID  and incomingTransfer =2
+		select @invoiceAddressID = addressID from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =2
 		if @invoiceAddressID is null
-			select @invoiceAddressID = addressID from destinationProfile with (readpast) where customerID = @customerID  and incomingTransfer =1
+			select @invoiceAddressID = addressID from destinationProfile with (nolock) where customerID = @customerID  and incomingTransfer =1
 
 		insert into payoutInvoice (customerID,exchangeFee,networkFee,discount,shipping,tax,createDate,addressID ) 
 		select @customerID,0,0,0,0,0,getdate(),@invoiceAddressID 
@@ -4539,13 +4547,13 @@ begin
 		select @externalPrivateInvoiceID = SCOPE_IDENTITY()
 
 		insert into payoutInvoiceItem (invoiceID,description,qty,note,amountFiat)
-		select @externalPrivateInvoiceID,'service fee replenishment',1,'',(select fromAmountFiat from transactions with (readpast) where id = @id) 
+		select @externalPrivateInvoiceID,'service fee replenishment',1,'',(select fromAmountFiat from transactions with (nolock) where id = @id) 
 
 		update transactions set externalPrivateInvoiceID = @externalPrivateInvoiceID where id = @id
 	end
 
 	--adjust fromFiatAmount in case fromAmount was different
-	if @fromAmount > 0 and exists(select 1 from transactions with (readpast) where id = @id and fromAmount != fromAmountFiat and fromcoinCode = 'USDC')
+	if @fromAmount > 0 and exists(select 1 from transactions with (nolock) where id = @id and fromAmount != fromAmountFiat and fromcoinCode = 'USDC')
 	begin
 		update payoutInvoiceItem set
 			amountFiat = @fromAmount 
@@ -4563,22 +4571,22 @@ begin
 	begin
 		update customerTransferRule set 
 			lastCheckDate=DATEADD(day,-1,getdate()) 
-		where appGroupID = (select toGroupID from transactions with (readpast) where id = @id and type=9) 
+		where appGroupID = (select toGroupID from transactions with (nolock) where id = @id and type=9) 
 		and deleteDate is null and typeID != 4
 
 		update customerTransferRule set 
 			lastCheckDate=DATEADD(day,-1,getdate()) 
-		where appGroupID = (select fromGroupID from transactions with (readpast) where id = @id and type in (5,6)) 
+		where appGroupID = (select fromGroupID from transactions with (nolock) where id = @id and type in (5,6)) 
 		and deleteDate is null and typeID = 4
 	end
 
 	--record system spending when replenishing system gas wallet
-	if @extConfirmStatus != 2 and @confirmStatus = 2 and exists(select 1 from transactions with (readpast) where id = @id and notes like 'gas replenish:%')
+	if @extConfirmStatus != 2 and @confirmStatus = 2 and exists(select 1 from transactions with (nolock) where id = @id and notes like 'gas replenish:%')
 	begin
 		declare @fees money
 		select @fees = isnull(
-							(select sum(abs(amount)) from transactionFees with (readpast) where transactionid= @id),
-							(select sum(isnull(gasFiat,0)) from transactionDetails with (readpast) where transactionID = @id)
+							(select sum(abs(amount)) from transactionFees with (nolock) where transactionid= @id),
+							(select sum(isnull(gasFiat,0)) from transactionDetails with (nolock) where transactionID = @id)
 							)
 		insert into gasReplenishSpending (dt,coinCode,network,parentTransactionID,amountFiat)
 		select getdate(), 
@@ -4677,15 +4685,15 @@ begin
 		  ,c.themeID
 		  ,t.estimateCoinAmount
 		  ,'versionStamp' = convert(bigint,t.versionStamp) 
-	from transactions t with (readpast) 
-	left join transactions tFee with (readpast) on tFee.id = @feeTransID
-	LEFT JOIN dbo.customer c with (readpast) ON c.id = t.customerID
+	from transactions t with (nolock) 
+	left join transactions tFee with (nolock) on tFee.id = @feeTransID
+	LEFT JOIN dbo.customer c with (nolock) ON c.id = t.customerID
 	where t.id = @id
 
 	select d.* 
 		, isnull(t.customerID,c2.id) 'customerID', t.transactionSpeeed , 'fiatCode' = isnull(c.fiatCode,c2.fiatCode)
-	from transactionDetails d  with (readpast)
-		left join transactions t with (readpast) on d.transactionID = t.id
+	from transactionDetails d  with (nolock)
+		left join transactions t with (nolock) on d.transactionID = t.id
 		left join customer c on t.customerID = c.id
 		left join customer c2 on d.transactionID is null and d.groupID like 'tw-%' and c2.tempWallet = d.fromWallet 
 	where d.transactionID = @id
@@ -5480,6 +5488,8 @@ as
 		group by groupID, bankName,name,bankID,lockedType
 
 	declare @idTable table (id int)
+	declare @invoices table (id int, groupNameExists bit, subTotal money, status varchar(20))
+
 	if @ids is not null
 		insert @idTable 
 		select convert(int, value) from string_split(@ids,',')
@@ -5524,6 +5534,18 @@ as
 			and (@walletAddress is null or t.fromGroupID in (select groupID from @groups) or t.toGroupID in (select groupID from @groups))
 			and (@ids is null or t.id in (select id from @idTable))
 			and (@walletAddress is null or t.type != 1 or isnull(w2.lockedType,0) !=7 or isnull(t.fromWalletBB,'') != '' )
+
+	if @webCall = 1 and @recentOnly is null
+		insert into @invoices 
+		select i.id, 
+			i.groupNameExists,
+			'subTotal' = sum((item.amountFiat * item.qty)  + isnull(shipping,0) + isnull(tax,0) - isnull(discount,0)),
+			'status' = case when i.accountingError != '' then 'error' when i.accountingSyncDate is not null then 'synced' else 'none' end
+		from payoutInvoice i WITH(NOLOCK) 
+			inner join transactions t WITH(NOLOCK) on t.externalPrivateInvoiceID = i.id 
+			inner join @idTable ids on ids.id = t.id 
+			inner join payoutInvoiceItem item WITH(NOLOCK) on i.id = item.invoiceID 
+		group by i.id, i.accountingError, i.accountingSyncDate, i.networkFee,i.exchangeFee,groupNameExists
 
 	if 1 = 1
 		SELECT top (@recCount) 
@@ -5595,16 +5617,16 @@ as
 		  ,t.replenishAmountFiat
 		  ,'lastError' = left(t.lastError,300)
 		  ,t.lastErrorDate 
-		  ,'publicInvoiceID' = null --iPublic.id
+		  ,'publicInvoiceID' = t.externalPublicInvoiceID 
 		  ,'publicInvoiceStatus' = null --case when iPublic.accountingError != '' then 'error' when iPublic.accountingSyncDate is not null then 'synced' else 'none' end
-		  ,'privateInvoiceID' = null --iPrivate.id
-		  ,'privateInvoiceStatus' = null --iPrivate.status
-		  ,'salesInvoiceID' = null --iSales.id
+		  ,'privateInvoiceID' = t.externalPrivateInvoiceID 
+		  ,'privateInvoiceStatus' = i.status
+		  ,'salesInvoiceID' = t.externalSalesInvoiceID 
 		  ,'salesInvoiceStatus' = null --case when iSales.accountingError != '' then 'error' when iSales.accountingSyncDate is not null then 'synced' else 'none' end
-		  ,'subTotal' = null --case when t.type in (1,8,9) then t.toAmountFiat else iPrivate.subTotal end
+		  ,'subTotal' = case when t.type in (1,8,9) then t.toAmountFiat else i.subTotal end
 		  ,'networkFee' = null--iPrivate.networkFee 
 		  ,'exchangeFee' = null --iPrivate.exchangeFee
-		  ,'groupNameExists' = null--iPrivate.groupNameExists
+		  ,'groupNameExists' = i.groupNameExists
 		  ,t.withdrawInvoiceID   
 		  ,t.refundTxID  
 		  ,'withdrawBankName' = app.bankName 
@@ -5657,6 +5679,7 @@ as
 			inner join dbo.customer c ON c.id = t.customerID
 			inner join [destinationProfile] p on p.id = t.destinationProfileID
 			inner join customerAddress aPr on aPr.id = p.addressID 
+			left join @invoices i on t.externalPrivateInvoiceID = i.id 
 			left join customerApp app WITH(NOLOCK) on @fromDt is not null and app.id = p.withdrawAppID 
 			left join customerAddress aPu on apu.id = p.publicAddressID 
 			left join @apps w1 on t.fromGroupID = w1.groupID and t.fromCoinCode = w1.bankName  --and t.fromWallet = @walletAddress 
@@ -13851,4 +13874,33 @@ select 'amount' = sum(amount),
 	'pending' = isnull((select sum(estimateFee) from transactions with (readpast) where customerid = @customerID and confirmStatus not in (0,2,3)),0)
 from transactionFees  with (readpast)
 where customerID = @customerID
+GO
+
+create or alter proc spGetReportNFTAssets
+as
+select a.id
+	,a.serialNumber
+	,a.name
+	,a.output
+	,a.purchaseDate
+	,a.createDate 'serviceDate'
+	,DATEPART(year,a.createDate) 'serviceDateYear'
+	,l.name 'location'
+	,l.state 'state'
+	,c.name 'client'
+	,a.poID
+	,a.soID
+	,a.shipDate
+	,a.purchasePO 'distributionPO'
+	,a.unitCost 
+	,a.unitCostFinal 'allincost'
+	,n.name 'packageName'
+	,n.id 'packageID'
+	,c.id 'clientID'
+from customerNft n
+	inner join customerNftAsset a on n.id = a.nftID 
+	inner join customerNftLocation l on l.id = n.locationID
+	left join customerAppNft app on n.id = app.nftID 
+	left join customer c on c.id = app.customerID 
+where a.deleteDate is null
 GO

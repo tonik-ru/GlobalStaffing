@@ -253,6 +253,13 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If nftHolder AndAlso (superUser OrElse P.AllowNftAssets) Then
+            Dim R = New Report With {.id = 13, .name = "Mining Assets"}
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -589,6 +596,9 @@ Public Class restReports
                 params.Add(New SqlParameter("@endDate", toDt))
                 params.Add(New SqlParameter("@algorithm", algorithm))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncomeByPO", params.ToArray)
+                breakdownList.Add(dt.Select())
+            Case 13 'Mining Assets
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTAssets", params.ToArray)
                 breakdownList.Add(dt.Select())
         End Select
 

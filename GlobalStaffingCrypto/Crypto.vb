@@ -1246,7 +1246,7 @@ Public Class Crypto
             Case "btc"
                 Return 400
             Case Else
-                Return 0
+                Return 75000
         End Select
         Return 0
     End Function
