@@ -125,7 +125,7 @@ Public Class BalanceTrackingHandler
 
             For i = 1 To 5
                 Try
-                    bcAmount = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                    bcAmount = coin.AmountToDecimal(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                     Exit For
                 Catch ex As Exception
                     If i = 5 Then
