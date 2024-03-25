@@ -799,7 +799,7 @@ Public Class EthBase
                     coin = coins.FirstOrDefault(Function(x) x.ContractAddress.ToLower = L.address.ToLower)
                     If coin IsNot Nothing Then
                         Dim ev As New TransferEvent With {
-                            .Amount = CDec(L.data.HexToBigInteger(False)),
+                            .Amount = coin.AmountToDecimal(L.data.HexToBigInteger(False)),
                             .BlockDate = TimeZoneInfo.ConvertTime(T.blockTime, TimeZoneInfo.Utc, TimeZoneInfo.Local),
                             .BlockNumber = T.blockHeight,
                             .Coin = coin,

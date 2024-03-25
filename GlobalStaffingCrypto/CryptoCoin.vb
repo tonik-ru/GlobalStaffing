@@ -1,4 +1,5 @@
-﻿Imports System.Runtime.CompilerServices
+﻿Imports System.Numerics
+Imports System.Runtime.CompilerServices
 Imports GlobalStaffingCrypto
 
 <Serializable>
@@ -195,6 +196,14 @@ Public Class CryptoCoin
             .creditCustomerID = creditCustomerID
         }
         Return r
+    End Function
+
+    Friend Function AmountToDecimal(biAmount As BigInteger) As Decimal
+        If CoinCode.ToUpper = "PEPE" AndAlso Network.ToUpper = "ETH" Then
+            Return biAmount / New BigInteger(1000000000000000000D) ' /1e18
+        Else
+            Return CDec(biAmount)
+        End If
     End Function
 End Class
 
