@@ -477,7 +477,7 @@ Public Class ConsistencyCheckingHandler
                 d.To = A.bankID
             End If
             If Not IsSameAddress(T.toAddress.ToLower, d.To.ToLower) Then Info(T, "Wrong to address in incoming transaction: " & T.toAddress)
-            If T.toAmount <> SatoshiToCurrency(d.amount, coin) AndAlso SatoshiToCurrency(d.btcOutputs.Where(Function(x) x.Address.ToLower = T.toAddress.ToLower).Select(Function(x) CDec(x.Amount)).Sum(), coin) <> T.toAmount Then Info(T, "Wrong amount in incoming transaction: " & T.toAmount.ToString)
+            If T.toAmount <> SatoshiToCurrency(coin.AmountToDecimal(d.amount), coin) AndAlso SatoshiToCurrency(d.btcOutputs.Where(Function(x) x.Address.ToLower = T.toAddress.ToLower).Select(Function(x) CDec(x.Amount)).Sum(), coin) <> T.toAmount Then Info(T, "Wrong amount in incoming transaction: " & T.toAmount.ToString)
             If Not String.IsNullOrEmpty(A.bbWallet) Then
                 Dim bbCoin = CoinList.FindCoin(coin.bbCoinCode, "BB")
                 Dim Rows = DS.Tables("book").Select("opCode=1")
@@ -524,7 +524,7 @@ Public Class ConsistencyCheckingHandler
             Else
                 If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toWallet in blockchain: " & d.To)
                 If d.coinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction on blockchain: " & d.coinCode)
-                If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong amount in transaction: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+                If path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong amount in transaction: " & (path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
             End If
             If Not String.IsNullOrEmpty(T.toWalletBB) Then
                 If DS.Tables("book").Rows.Count <> 1 Then
@@ -567,7 +567,7 @@ Public Class ConsistencyCheckingHandler
                 Info(T, "Invest transaction not found in blockchain: " & it.txID)
             Else
                 If d.coinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction on blockchain: " & d.coinCode)
-                If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+                If path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction: " & (path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
             End If
             If Not String.IsNullOrEmpty(T.fromWalletBB) Then
                 Dim rcoin = CoinList.FindCoin(T.fromCoinCode, path.Wfrom.network)
@@ -591,7 +591,7 @@ Public Class ConsistencyCheckingHandler
                             If detBB.fromCoinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction details: " & detBB.fromCoinCode)
                             If d.coinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction on blockchain: " & d.coinCode)
                             If detBB.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction details: " & (detBB.fromAmount / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
-                            If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+                            If path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount in transaction: " & (path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
                         End If
                     End If
                 End If
@@ -791,7 +791,7 @@ Public Class ConsistencyCheckingHandler
                 If d Is Nothing Then Throw New Exception("Intermediate transaction not found in blockchain: " & it("txID").ToString)
                 If d.To.EnsureHexPrefix.ToLower <> iAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong toAddress of intermediate transaction in blockchain: " & d.To.ToString)
                 If d.coinCode.ToLower <> rcoin.CoinCode.ToLower Then Info(T, "Wrong coin code of intermediate transaction in blockchain: " & d.coinCode)
-                If -CalculateAmountConsiderGas(-CDec(d.amount) / CDec(Math.Pow(10, rcoin.Decimals)), path, d) <> T.fromAmount Then Info(T, "Wrong amount of intermediate transaction in blockchain: " & (CDec(d.amount) / CDec(Math.Pow(10, rcoin.Decimals))).ToString)
+                If -CalculateAmountConsiderGas(-path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, rcoin.Decimals)), path, d) <> T.fromAmount Then Info(T, "Wrong amount of intermediate transaction in blockchain: " & (path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, rcoin.Decimals))).ToString)
                 If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong intermediate transaction status in blockchain: " & d.ConfirmStatus.ToString)
             End If
             'fundbinance
@@ -808,7 +808,7 @@ Public Class ConsistencyCheckingHandler
                     If d Is Nothing Then Throw New Exception("Outgoing intermediate transaction not found in blockchain: " & det.txID.ToString)
                     If d.To.EnsureHexPrefix.ToLower <> det.toWallet.EnsureHexPrefix.ToLower Then Info(T, "Wrong toAddress of outgoing intermediate transaction in blockchain: " & d.To.ToString)
                     If d.coinCode.ToLower <> rcoin.CoinCode.ToLower Then Info(T, "Wrong coin code of outgoing intermediate transaction in blockchain: " & d.coinCode)
-                    If CDec(d.amount) / CDec(Math.Pow(10, rcoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount of outgoing intermediate transaction in blockchain: " & (CDec(d.amount) / CDec(Math.Pow(10, rcoin.Decimals))).ToString)
+                    If rcoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, rcoin.Decimals)) <> T.fromAmount Then Info(T, "Wrong amount of outgoing intermediate transaction in blockchain: " & (rcoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, rcoin.Decimals))).ToString)
                     If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong outgoing intermediate transaction status in blockchain: " & d.ConfirmStatus.ToString)
 
                 End If
@@ -819,7 +819,7 @@ Public Class ConsistencyCheckingHandler
             If d Is Nothing Then Throw New Exception("Withdrawal transaction not found in blockchain: " & T.txID.ToString)
             If If(wCoin.isBtcBlockchain, Not d.To.ToLower.Split(",").Contains(T.toAddress.ToLower), d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower) Then Info(T, "Wrong toAddress of withdrawal transaction in blockchain: " & d.To.ToString)
             If d.coinCode.ToLower <> wCoin.CoinCode.ToLower Then Info(T, "Wrong coin code of withdrawal transaction in blockchain: " & d.coinCode)
-            If CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong amount of withdrawal transaction in blockchain: " & (CDec(d.amount) / CDec(Math.Pow(10, rcoin.Decimals))).ToString)
+            If wCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong amount of withdrawal transaction in blockchain: " & (wCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, rcoin.Decimals))).ToString)
             If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong withdrawal transaction status in blockchain: " & d.ConfirmStatus.ToString)
 
         ElseIf T.confirmStatus = eTransactionStatus.Cancelled Then
@@ -990,7 +990,7 @@ Public Class ConsistencyCheckingHandler
                     'If d.To.EnsureHexPrefix.ToLower <> det.toWallet.EnsureHexPrefix.ToLower Then Info(T, "Wrong deposit address in details: " & det.toWallet)
                     If det.fromCoinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong fromCoinCode in details: " & det.fromCoinCode)
                     If d.coinCode.ToLower <> T.fromCoinCode.ToLower Then Info(T, "Wrong fromCoinCode in blockchain: " & d.coinCode)
-                    If CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> CalculateAmountConsiderGas(T.fromAmount, path, d) Then Info(T, "Wrong amount in blockchain: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+                    If path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals)) <> CalculateAmountConsiderGas(T.fromAmount, path, d) Then Info(T, "Wrong amount in blockchain: " & (path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
                     If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong transaction status: " & d.ConfirmStatus.ToString)
                     ' check withdrawal
                     Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
@@ -1003,7 +1003,7 @@ Public Class ConsistencyCheckingHandler
                             If d Is Nothing Then Throw New Exception("Withdrawal transaction not found in blockchain: " & T.txID)
                             If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong withdrawal address: " & d.To)
                             If d.coinCode.ToLower <> path.toCoin.CoinCode.ToLower Then Info(T, "Wrong withdrawal coin code: " & d.coinCode)
-                            If CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong withdrawal amount: " & (CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
+                            If path.toCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals)) <> T.toAmount Then Info(T, "Wrong withdrawal amount: " & (path.toCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals))).ToString)
                         End If
                     End If
                 Else
@@ -1045,8 +1045,8 @@ Public Class ConsistencyCheckingHandler
                 If rt("txID").ToString.EnsureHexPrefix.ToLower <> T.txID.EnsureHexPrefix.ToLower Then Info(T, "Wrong txID in reserve transaction: " & rt("txID").ToString)
                 If rt("confirmStatus") <> 2 Then Info(T, "Wrong confirmStatus in reserve transaction: " & rt("confirmStatus"))
                 If path.Wfrom.App.Provider = eNetworkProvider.Wyre Then
-                    If rt("amount") <> (CDec(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals))) Then Info(T, "Wrong amount in reserve transaction: " & rt("amount").ToString)
-                    If T.toAmount <> (CDec(d.amount - d.gasUsed) / CDec(Math.Pow(10, path.toCoin.Decimals))) Then Info(T, "Wrong to amount in reserve transaction: " & rt("amount").ToString)
+                    If rt("amount") <> (path.toCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.toCoin.Decimals))) Then Info(T, "Wrong amount in reserve transaction: " & rt("amount").ToString)
+                    If T.toAmount <> (path.toCoin.AmountToDecimal(d.amount - d.gasUsed) / CDec(Math.Pow(10, path.toCoin.Decimals))) Then Info(T, "Wrong to amount in reserve transaction: " & rt("amount").ToString)
                 Else
                     If rt("amount") <> T.toAmount Then Info(T, "Wrong amount in reserve transaction: " & rt("amount").ToString)
                     Dim det = T.Details.FirstOrDefault(Function(x) x.reserveID = CInt(rt("id")) AndAlso x.txID.EnsureHexPrefix.ToLower = rt("txID").ToString.EnsureHexPrefix.ToLower)
@@ -1162,7 +1162,7 @@ Public Class ConsistencyCheckingHandler
                 If d.To.EnsureHexPrefix.ToLower <> T.toAddress.EnsureHexPrefix.ToLower Then Info(T, "Wrong to address in transaction: " & d.To)
             End If
             If d.coinCode.ToLower <> path.fromCoin.CoinCode.ToLower Then Info(T, "Wrong coin code in transaction: " & d.coinCode)
-            If CDec(d.amount) <> det.fromAmount Then Info(T, "Wrong amount in transaction: " & (CDec(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
+            If path.fromCoin.AmountToDecimal(d.amount) <> det.fromAmount Then Info(T, "Wrong amount in transaction: " & (path.fromCoin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, path.fromCoin.Decimals))).ToString)
             If d.ConfirmStatus <> eTransactionStatus.Complete Then Info(T, "Wrong status in transaction: " & d.ConfirmStatus.ToString)
         ElseIf T.confirmStatus = eTransactionStatus.Cancelled Then
             Dim dList = T.Details.Where(Function(x) Not x.isGas).ToList
@@ -1206,7 +1206,7 @@ Public Class ConsistencyCheckingHandler
                 Dim toOut = det.btcOutputs.FirstOrDefault(Function(x) x.Address.ToLower = depositAddress.ToLower)
                 If (CDec(toOut.Amount) / CDec(Math.Pow(10, coin.Decimals))) <> T.fromAmount Then Info(T, "Wrong invest transaction amount : " & T.fromAmount.ToString)
             Else
-                If (CDec(det.amount) / CDec(Math.Pow(10, coin.Decimals))) <> T.fromAmount Then Info(T, "Wrong invest transaction amount : " & T.fromAmount.ToString)
+                If (coin.AmountToDecimal(det.amount) / CDec(Math.Pow(10, coin.Decimals))) <> T.fromAmount Then Info(T, "Wrong invest transaction amount : " & T.fromAmount.ToString)
             End If
         Else ' withdraw
             If det.To.IndexOf(","c) > -1 Then
@@ -1219,7 +1219,7 @@ Public Class ConsistencyCheckingHandler
                 Dim toOut = det.btcOutputs.FirstOrDefault(Function(x) x.Address.ToLower = T.toAddress.ToLower)
                 If (CDec(toOut.Amount) / CDec(Math.Pow(10, coin.Decimals))) <> T.fromAmount Then Info(T, "Wrong invest transaction amount : " & T.fromAmount.ToString)
             Else
-                If (CDec(det.amount) / CDec(Math.Pow(10, coin.Decimals))) <> CDec(row("withdrawAmount")) Then Info(T, "Wrong invest transaction amount : " & T.fromAmount.ToString)
+                If (coin.AmountToDecimal(det.amount) / CDec(Math.Pow(10, coin.Decimals))) <> CDec(row("withdrawAmount")) Then Info(T, "Wrong invest transaction amount : " & T.fromAmount.ToString)
             End If
         End If
     End Function
@@ -1265,7 +1265,7 @@ Public Class ConsistencyCheckingHandler
         End If
         If det IsNot Nothing Then
             If det.From.ToLower <> RT.fromWallet.ToLower Then Info(T, "Wrong reserve transaction from address: " & det.From)
-            If CDec(det.amount) / CDec(Math.Pow(10, coin.Decimals)) <> RT.amount Then Info(T, "Wrong reserve transaction amount : " & RT.amount.ToString)
+            If coin.AmountToDecimal(det.amount) / CDec(Math.Pow(10, coin.Decimals)) <> RT.amount Then Info(T, "Wrong reserve transaction amount : " & RT.amount.ToString)
             If det.To.ToLower <> T.toAddress.ToLower Then
                 Dim flag As Boolean = True
                 If T.exchangeTicketID > 0 Then
@@ -1282,7 +1282,7 @@ Public Class ConsistencyCheckingHandler
             If dt Is Nothing Then Info(T, "Reserve transaction details not found: " & RT.txID)
             If dt.fromWallet.ToLower <> det.From.ToLower Then Info(T, "Reserve transaction details mismatch from address: " & dt.fromWallet)
             If dt.toWallet.ToLower <> det.To.ToLower Then Info(T, "Reserve transaction details mismatch to address: " & dt.fromWallet)
-            If dt.fromAmount <> CDec(det.amount) Then Info(T, "Reserve transaction details mismatch amount: " & dt.fromAmount.ToString)
+            If dt.fromAmount <> coin.AmountToDecimal(det.amount) Then Info(T, "Reserve transaction details mismatch amount: " & dt.fromAmount.ToString)
             If Not dt.Status Then Info(T, "Wrong reserve transaction details status: " & dt.Status.ToString)
             If dt.reserveID <> RT.id Then Info(T, "Reserve record id mismatch : " & dt.reserveID.ToString)
         End If

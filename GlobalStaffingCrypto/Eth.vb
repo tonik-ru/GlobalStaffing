@@ -279,7 +279,7 @@ Public Class EthBase
                     .Gas = If(gasLimit, New HexBigInteger(21000)),
                     .GasPrice = New HexBigInteger(selectedGasPrice),
                     .[To] = toAddress,
-                    .Value = New HexBigInteger(BigInteger.Parse(Math.Floor(amount).ToString()))
+                    .Value = New HexBigInteger(coin.AmountToBigInteger(Math.Floor(amount)))
                 }
 
                 If _supportsEIP1559 Then
@@ -297,7 +297,7 @@ Public Class EthBase
                 Dim func As TransferFunction
                 func = New TransferFunction With {
                     .[To] = toAddress,
-                    .Value = New BigInteger(amount),
+                    .Value = coin.AmountToBigInteger(amount),
                     .GasPrice = selectedGasPrice,
                     .Gas = If(gasLimit, New BigInteger(75000))
                 }
@@ -1900,7 +1900,7 @@ Public Class EthBase
                 svc.SetContractAddress(coin.ContractAddress)
                 Dim func = New TransferFunction With {
                         .[To] = toAddress,
-                        .Value = amount
+                        .Value = coin.AmountToBigInteger(amount)
                     }
                 ti = svc.CreateTransactionInput(func)
                 ti.From = fromAddress

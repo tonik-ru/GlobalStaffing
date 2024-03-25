@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports System.IO
 Imports System.Numerics
 Imports System.Text.RegularExpressions
 Imports GlobalStaffing
@@ -116,6 +117,7 @@ Public Class PendingTransactionHandler
             Dim DeferTask As Task = Nothing
             If Not GasPriceHandler.GasPriceReady Then Return
             If T.type = eTransactionType.Refund Then Return
+            Dim skipDelay As Boolean = True
             Try
                 Dim DeferTaskStart As Long = 0
                 While {eTransactionStatus.AdminConfirmation,
@@ -132,7 +134,8 @@ Public Class PendingTransactionHandler
                     If Service1.isPaused(CustomerID) Then Return
                     If Service1.isHandlerPaused("GlobalStaffingService.CommonPendingTransactionHandler") Then Return
 
-                    Await Task.Delay(500).ConfigureAwait(False)
+                    If Not skipDelay Then Await Task.Delay(500).ConfigureAwait(False)
+                    skipDelay = False
 
                     'If Service1.isTransactionPaused(T.id) Then Continue While
 
@@ -212,7 +215,7 @@ Public Class PendingTransactionHandler
                             If T.confirmStatus = eTransactionStatus.Cancelled Then
                                 Await CleanUpOnCancel(T).ConfigureAwait(False)
                             End If
-
+                            If T.confirmStatus <> stp Then skipDelay = True
                         Catch ex As WalletLockedException
                             lastException = ex
                         Catch ex As Exception
@@ -235,6 +238,7 @@ Public Class PendingTransactionHandler
                         End If
                     End If
                     If T.errorDelaySeconds > 0 Then
+                        skipDelay = False
                         DeferTask = Task.Delay(T.errorDelaySeconds * 1000)
                         Await ExecutionTimeLogger.Log($"TransactionProcessor.DeferTaskStart({T.errorDelaySeconds},{T.id})", TimeSpan.Zero)
                         DeferTaskStart = ExecutionTimeLogger.Start
@@ -2431,7 +2435,7 @@ Public Class PendingTransactionHandler
                 If T.type <> eTransactionType.ServiceFee AndAlso T.type <> eTransactionType.ServiceTax AndAlso newConfirmStatus = eTransactionStatus.Complete Then
                     Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                     If TE.Coin.IsNative Then
-                        T.fromAmount = CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals)) + FeeHelper.GetGasAmount(details, TE.Coin)
+                        T.fromAmount = TE.Coin.AmountToDecimal(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals)) + FeeHelper.GetGasAmount(details, TE.Coin)
                         T.fromAmountFiat = Await CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                         pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
@@ -2449,7 +2453,7 @@ Public Class PendingTransactionHandler
                     End If
                     resetCache = True
                     If pList.FirstOrDefault(Function(x) x.ParameterName = "@toAmount") Is Nothing Then
-                        T.toAmount = CDec(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals))
+                        T.toAmount = TE.Coin.AmountToDecimal(details.amount) / CDec(Math.Pow(10, TE.Coin.Decimals))
                         T.toAmountFiat = Await CoinRates.ConvertAmountAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@toAmount", T.toAmount))
                         pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
@@ -2667,7 +2671,7 @@ Public Class PendingTransactionHandler
                 Dim gasUsedFiat As Decimal = Await FeeHelper.GetGasFiat(txdetails, coin, FiatCode).ConfigureAwait(False)
 
                 If coin.IsNative Then
-                    T.fromAmount = CDec(txdetails.amount) / CDec(Math.Pow(10, coin.Decimals)) + FeeHelper.GetGasAmount(txdetails, coin)
+                    T.fromAmount = coin.AmountToDecimal(txdetails.amount) / CDec(Math.Pow(10, coin.Decimals)) + FeeHelper.GetGasAmount(txdetails, coin)
                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                 Else
                     Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat, eTransactrionFeeType.Transaction, TE.TxID, 0).ConfigureAwait(False)
@@ -4823,7 +4827,7 @@ Public Class PendingTransactionHandler
                         Dim details = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(bb.RT.txID, bb.rCoin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                         Dim gasUsed = FeeHelper.GetGasAmount(details, bb.rCoin)
                         Dim gasUsedFiat = 0D
-                        T.toAmount = CDec(details.amount) / CDec(Math.Pow(10, bb.rCoin.Decimals))
+                        T.toAmount = bb.rCoin.AmountToDecimal(details.amount) / CDec(Math.Pow(10, bb.rCoin.Decimals))
                         T.toAmountFiat = Await CoinRates.ConvertAmountAsync(bb.rCoin.CoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@toAmount", T.toAmount))
                         pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))

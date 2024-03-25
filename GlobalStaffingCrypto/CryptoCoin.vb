@@ -1,6 +1,7 @@
 ﻿Imports System.Numerics
 Imports System.Runtime.CompilerServices
 Imports GlobalStaffingCrypto
+Imports stellar_dotnet_sdk
 
 <Serializable>
 Public Class CryptoCoin
@@ -198,12 +199,21 @@ Public Class CryptoCoin
         Return r
     End Function
 
-    Friend Function AmountToDecimal(biAmount As BigInteger) As Decimal
+    Public Function AmountToDecimal(biAmount As BigInteger) As Decimal
         If CoinCode.ToUpper = "PEPE" AndAlso Network.ToUpper = "ETH" Then
             Return biAmount / New BigInteger(1000000000000000000D) ' /1e18
         Else
             Return CDec(biAmount)
         End If
+    End Function
+
+    Public Function AmountToBigInteger(decAmount As Decimal) As BigInteger
+        If CoinCode.ToUpper = "PEPE" AndAlso Network.ToUpper = "ETH" Then
+            Return New BigInteger(decAmount) * New BigInteger(1000000000000000000D) ' /1e18
+        Else
+            Return New BigInteger(decAmount)
+        End If
+
     End Function
 End Class
 

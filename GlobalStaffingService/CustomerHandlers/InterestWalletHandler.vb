@@ -1,5 +1,6 @@
 ﻿
 Imports System.Data.SqlClient
+Imports System.IO
 Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
@@ -1173,7 +1174,7 @@ Public Class InterestWalletHandler
                 If mtx?.status = CoinChangeApi.Model.eTransactionStatus.SUCCESS Then
                     Dim txID = If(mtx.txhash, T.marketTxID)
                     Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(txID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
-                    Dim bAmount As Decimal = CDec(d.amount) / CDec(Math.Pow(10, coin.Decimals))
+                    Dim bAmount As Decimal = coin.AmountToDecimal(d.amount) / CDec(Math.Pow(10, coin.Decimals))
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     'pList.Add(New SqlParameter("@appID", A.ID))
