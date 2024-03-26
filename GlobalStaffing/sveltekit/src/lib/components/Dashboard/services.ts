@@ -986,6 +986,7 @@ type tTransactionsPayload = {
 	days?: number;
 	clearCache?: boolean;
 	coinCode?: string;
+	onErrorClose?: () => void | Promise<void>;
 };
 export class Transactions {
 	getTransactions = async (config?: tTransactionsPayload) => {
@@ -1008,7 +1009,10 @@ export class Transactions {
 		const sendObj: Transactions.GetTransactionsInput = config.walletAddress
 			? { walletAddress: config.walletAddress, fromDate: fromDate, toDate: toDate, coinCode: config.coinCode }
 			: { recentOnly: true };
-		const request = await fetch.POSTJSONSILENT('GetTransactions', sendObj, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: config.clearCache });
+
+		const errorHandle = config.onErrorClose ? { onErrorClose: config.onErrorClose } : undefined;
+
+		const request = await fetch.POSTJSONSILENT('GetTransactions', sendObj, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: config.clearCache, errorHandler: errorHandle });
 		if (request.ok) {
 			const transactions: Transactions.GetTransactionsRecentResult = await request.json();
 			tObject.recent = [];
@@ -1037,7 +1041,9 @@ export class Transactions {
 		const transactions = await this.getTransactions(config);
 		// updateAccounts.objects('transactions', transactions);
 
-		storeUpdate(AccountsInterface, { 'objects.transactions': transactions }, { replace: false });
+		if (transactions) {
+			storeUpdate(AccountsInterface, { 'objects.transactions': transactions }, { replace: false });
+		}
 		return transactions;
 	};
 

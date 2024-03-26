@@ -38,46 +38,39 @@
 		}
 
 		const t = await core.dashboardRecentTransactions({ clearCache: true });
-		// startTransactionsCheckInterval();
-		const timer = t?.nextUpdate ?? 0;
-		if (timer) {
-			refreshTimer = setTimeout(async () => {
-				await updateDashboardTransactions();
-			}, 1000 * timer);
+
+		if (t) {
+			startTransactionsTimer(t.nextUpdate);
 		}
 
 		isMounted = true;
 	});
 
 	const updateDashboardTransactions = async () => {
-		let transactions = await core.dashboardRecentTransactions({ clearCache: true });
+		let transactions = await core.dashboardRecentTransactions({ clearCache: true, onErrorClose: () => startTransactionsTimer() });
 
-		if (previousTransactions != undefined && transactions) {
-			/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
-			if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.id !== previousTransactions.recent[0]?.id) {
-				await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
+		if (transactions) {
+			if (previousTransactions !== undefined) {
+				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
+				if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.id !== previousTransactions.recent[0]?.id) {
+					await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
+				}
 			}
-		}
-		previousTransactions = transactions;
+			previousTransactions = transactions;
 
-		const timer = transactions?.nextUpdate ?? 0;
-		if (timer) {
-			refreshTimer = setTimeout(async () => {
-				await updateDashboardTransactions();
-			}, 1000 * timer);
+			startTransactionsTimer(transactions.nextUpdate);
 		}
 	};
 
-	// const startTransactionsCheckInterval = () => {
-	// 	clearInterval(refreshInterval);
-	// 	refreshInterval = window.setInterval(async function () {
-	// 		await updateDashboardTransactions();
-	// 	}, 1000 * $FetchInterval);
-	// };
+	const startTransactionsTimer = async (timer?) => {
+		const t = timer ?? 30;
+		refreshTimer = setTimeout(async () => {
+			await updateDashboardTransactions();
+		}, 1000 * t);
+	};
 
 	const handleActivityDetailsCloseEvents = () => {
 		updateDashboardTransactions();
-		// startTransactionsCheckInterval();
 	};
 
 	if (document.visibilityState) {
@@ -86,14 +79,11 @@
 	function handleVisibilityChange() {
 		if (document.visibilityState == 'visible') {
 			updateDashboardTransactions();
-			// startTransactionsCheckInterval();
 		} else {
-			// clearInterval(refreshInterval);
 			clearTimeout(refreshTimer);
 		}
 	}
 	onDestroy(() => {
-		// clearInterval(refreshInterval);
 		clearTimeout(refreshTimer);
 	});
 

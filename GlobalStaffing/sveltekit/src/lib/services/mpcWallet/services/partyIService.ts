@@ -106,7 +106,7 @@ export class PartyIService {
 		if (!isValidProof) {
 			throw new Error('Invalid proof');
 		}
-		debugger;
+
 		const y_i_serialized = serializeECPoint(keys.y_i);
 		const y_i_bigint = BI.uint8ArrayToBigInt(y_i_serialized);
 		const com = await HT.createCommitmentWithUserDefinedRandomnessBigInt(y_i_bigint, blind_factor);

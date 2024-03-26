@@ -11,16 +11,18 @@ export class KeygenClient {
 		const bs = new BroadcastService();
 
 		// stage 1
+		//bs.Broadcast(signupData.PartyNum, "round1", ObjectConverter.Stringify(resStage1.bc_com1_l), signupData.Uuid);
 		const input: MpcWallet.Model.KeyGenStage1Input = { index: signupData.PartyNum - 1 };
 		const resStage1 = await this.keygenStage1(input);
-		console.log(resStage1);
 
-		const round1_ans_vec = await bs.pollForBroadcastsRound(signupData.PartyNum, p.shareCount, 'round1', signupData.SessionUuid, signupData.PartyUuid);
+		await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, { bc_com1_l: resStage1.bc_com1_l });
+		const round1_ans_vec = await bs.pollForBroadcastsRound1(signupData.PartyNum, p.shareCount, 'round1', signupData.SessionUuid, signupData.PartyUuid);
 		const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec.map((x) => x);
 		bc1_vec.splice(signupData.PartyNum - 1, 0, resStage1.bc_com1_l);
 
-		const round2_ans_vec = await bs.pollForBroadcastsRound(signupData.PartyNum, p.shareCount, 'round2', signupData.SessionUuid, signupData.PartyUuid);
-		debugger;
+		await bs.mpcBroadcast(signupData.PartyNum, 'round2', signupData.SessionUuid, signupData.PartyUuid, { decom1_l: resStage1.decom1_l });
+		const round2_ans_vec = await bs.pollForBroadcastsRound2(signupData.PartyNum, p.shareCount, 'round2', signupData.SessionUuid, signupData.PartyUuid);
+
 		const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vec.map((x) => x);
 		decom1_vec.splice(signupData.PartyNum - 1, 0, resStage1.decom1_l);
 
@@ -33,8 +35,10 @@ export class KeygenClient {
 			bc1Vecs: bc1_vec
 		};
 
+		console.log(inputStage2);
+
 		const resStage2 = await this.keygenStage2(inputStage2);
-		debugger;
+
 		const lstPoint: ECPoint[] = [];
 		const lstEncKeys: Uint8Array[] = [];
 
@@ -76,7 +80,7 @@ export class KeygenClient {
 
 	keygenStage2 = async (input: MpcWallet.Model.KeyGenStage2Input): Promise<MpcWallet.Model.KeyGenStage2Result> => {
 		const pIservice = new PartyIService();
-
+		debugger;
 		const vssResult = await pIservice.phase1_verify_com_phase3_verify_correct_key_verify_dlog_phase2_distribute(input.partyKeys, input.paramsS, input.decom1Vecs, input.bc1Vecs);
 
 		if (!vssResult.allCorrect) {

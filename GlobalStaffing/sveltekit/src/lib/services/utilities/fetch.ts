@@ -74,6 +74,9 @@ declare global {
 		cache?: boolean;
 		cacheMaxAgeSeconds?: number;
 		forceNewCache?: boolean;
+		errorHandler?: {
+			onErrorClose?: () => void | Promise<void>;
+		};
 	}
 	interface Window {
 		sid: string | null;
@@ -264,9 +267,12 @@ export const refreshToken = async () => {
 let expireTmr: NodeJS.Timeout;
 export const startSessionExpireCountdown = () => {
 	clearTimeout(expireTmr);
-	expireTmr = setTimeout(() => {
-		userLogoff({ auto: true });
-	}, 60 * 1000 * 19);
+	expireTmr = setTimeout(
+		() => {
+			userLogoff({ auto: true });
+		},
+		60 * 1000 * 19
+	);
 	//19 minutes // 1140000
 };
 
@@ -384,7 +390,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 						run = await runFetch(actionName, config, silent);
 					}
 				} else if (error) {
-					sessionErrorsHandler(error);
+					sessionErrorsHandler(error, options);
 				}
 				latestFetchStatus.update((n) => 300);
 			} else {
@@ -429,7 +435,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	return run;
 };
 
-const sessionErrorsHandler = (error: any) => {
+const sessionErrorsHandler = (error: any, options?: fetchOptions) => {
 	const _route = get(route);
 
 	if (!error) return;
@@ -475,6 +481,9 @@ const sessionErrorsHandler = (error: any) => {
 
 		modal.modalKind = 'error';
 		modal.modalOpen = true;
+		if (options?.errorHandler?.onErrorClose) {
+			modal.modalOnClose = options.errorHandler.onErrorClose;
+		}
 		modal.create();
 	}
 };

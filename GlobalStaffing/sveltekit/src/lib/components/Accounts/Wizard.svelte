@@ -234,33 +234,33 @@
 				</div>
 
 				{#if $AccountsInterface.ui.createType != eWalletType.MONITOR_WALLET}
-					<SectionReveal bind:reveal={revealAdvanced}>
-						<div class="row g-3">
-							{#if $AccountsInterface.ui.createType === eWalletType.IMPORT_WALLET}
-								<div class="col-12">
-									<ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.useIntermediate} />
-								</div>
-								<!-- <div class="col-12">
+					<!-- <SectionReveal bind:reveal={revealAdvanced}> -->
+					<div class="row g-3">
+						{#if $AccountsInterface.ui.createType === eWalletType.IMPORT_WALLET}
+							<div class="col-12">
+								<ToggleSwitch label="Proxy Wallet" bind:checked={$AccountsInterface.account.useIntermediate} />
+							</div>
+							<!-- <div class="col-12">
 									<ToggleSwitch label="Threat Monitor" className="mb-2" bind:checked={$AccountsInterface.account.threatMonitor} />
 								</div> -->
-								<div class="col-12">
-									<Dropdown
-										label="Floating Wallet"
-										items={[
-											{ text: 'Off', value: '0' },
-											{ text: 'Everyday', value: '1' },
-											{ text: 'Every 3 days', value: '3' },
-											{ text: 'Every 7 days', value: '7' },
-											{ text: 'Every 30 days', value: '30' },
-											{ text: 'Every 60 days', value: '60' },
-											{ text: 'Every 90 days', value: '90' }
-										]}
-										bind:selectedValue={$AccountsInterface.account.recreateInterval}
-									/>
-								</div>
-							{/if}
+							<div class="col-12">
+								<Dropdown
+									label="Floating Wallet"
+									items={[
+										{ text: 'Off', value: '0' },
+										{ text: 'Everyday', value: '1' },
+										{ text: 'Every 3 days', value: '3' },
+										{ text: 'Every 7 days', value: '7' },
+										{ text: 'Every 30 days', value: '30' },
+										{ text: 'Every 60 days', value: '60' },
+										{ text: 'Every 90 days', value: '90' }
+									]}
+									bind:selectedValue={$AccountsInterface.account.recreateInterval}
+								/>
+							</div>
+						{/if}
 
-							{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
+						<!-- {#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
 								<div class="col-12">
 									<Dropdown
 										disabled
@@ -272,38 +272,52 @@
 									/>
 									<small>Auto-Forward setup temporarily disabled.</small>
 								</div>
-							{/if}
+							{/if} -->
 
-							{#if $accountInformation?.reserveID != 2 && $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET && allowMC}
-								<div class="col-12 mt-3">
-									<ToggleSwitch label="Enable BB Wallet" bind:checked={isBBWallet} on:check={() => checkBBWalletAllowed()} disabled={$AccountsInterface.account.coins.length > 1} />
-									{#if $AccountsInterface.account.coins.length > 1}
-										<span class="t-6"
-											>Multi-coins wallet requires a BB Wallet.
-											<span class="bbLink" on:click={disableBBWalletAndDeselectCoins}>Disable</span>
-										</span>
-									{/if}
-									<span class="fs70 text-muted db mt-1">
-										BB Wallet is faster and has lower transaction fees.
-										<br />
-										Disabling will create a non-BB wallet on coin's original network.
+						{#if $accountInformation?.reserveID != 2 && $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET && allowMC}
+							<div class="col-12 mt-3">
+								<ToggleSwitch
+									label="Enable BB Wallet"
+									data-tip={$AccountsInterface.account.autoReplenish ? 'BB Wallet cannot use DeFi feature' : ''}
+									bind:checked={isBBWallet}
+									on:check={() => {
+										checkBBWalletAllowed();
+										$AccountsInterface.account.autoReplenish = false;
+									}}
+									disabled={$AccountsInterface.account.coins.length > 1 || $AccountsInterface.account.autoReplenish}
+								/>
+								{#if $AccountsInterface.account.coins.length > 1}
+									<span class="t-6"
+										>Multi-coins wallet requires a BB Wallet.
+										<span class="bbLink" on:click={disableBBWalletAndDeselectCoins}>Disable</span>
 									</span>
-								</div>
-							{/if}
+								{/if}
+								<span class="fs70 text-muted db mt-1">
+									BB Wallet is faster and has lower transaction fees.
+									<br />
+									Disabling will create a non-BB wallet on coin's original network.
+								</span>
+							</div>
+						{/if}
 
-							{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET && !isBBWallet}
-								<!-- {#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet} -->
-								<div class="col-12 mt-4">
-									<ToggleSwitch
-										label="DeFi Optimize"
-										subText="Gas will auto-replenish to enable immediate transactions"
-										bind:checked={$AccountsInterface.account.autoReplenish}
-										onDestroySetCheckedTo={false}
-									/>
-								</div>
-							{/if}
-						</div>
-					</SectionReveal>
+						{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
+							<!-- {#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet} -->
+							<div class="col-12 mt-4">
+								<ToggleSwitch
+									disabled={isBBWallet}
+									data-tip={isBBWallet ? 'BB Wallet cannot use DeFi feature' : ''}
+									label="DeFi Optimize"
+									subText="Gas will auto-replenish to enable immediate transactions"
+									bind:checked={$AccountsInterface.account.autoReplenish}
+									on:check={() => {
+										isBBWallet = false;
+									}}
+									onDestroySetCheckedTo={false}
+								/>
+							</div>
+						{/if}
+					</div>
+					<!-- </SectionReveal> -->
 				{/if}
 			{/if}
 

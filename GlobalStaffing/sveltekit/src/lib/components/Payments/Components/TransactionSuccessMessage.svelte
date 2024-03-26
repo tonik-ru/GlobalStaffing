@@ -9,9 +9,11 @@
 	<SvgIcon icon="/nopack/animated-success" size={90} className="AlignCenter" />
 
 	{#if $PaymentsInterface.ui.wizardType === 0}
-		<h4 class="mt-3 mb-4 AlignCenter">Transfer Successful</h4>
+		<h4 class="mt-3 mb-3 AlignCenter">Transfer Successful</h4>
 
 		{#if $PaymentsInterface.objects.transactionConfirmationData}
+			<span class="AlignCenter fs90 mb-3">Transaction ID: {$PaymentsInterface.objects.transactionConfirmationData.transactionID}</span>
+
 			{#if $PaymentsInterface.objects.transactionConfirmationData.toAccount}
 				<div class="AlignCenter mb-4">
 					<Label text="Destination Wallet" className="AlignCenter mb-0" />

@@ -26,7 +26,7 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 	const set: Session.sessionSettingsResult = await _data.download('sessionSettings', requestObj, {
 		cache: false
 	});
-	if (typeof set != 'object' || set == undefined) return; // could be 520 CF error or similar, ignore
+	if (typeof set != 'object' || set == undefined) return undefined; // could be 520 CF error or similar, ignore
 	if (set && set.headerMenu) {
 		await updatePermissions(set);
 	}
@@ -95,12 +95,6 @@ export const handleInit = async () => {
 		announcements: true,
 		pendingInvoices: true
 	});
-	// if (settings && settings.Message && settings.Message.toLowerCase() == 'session expired') {
-	// 	if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
-	// 		clearSession();
-	// 		location.replace('/login');
-	// 	}
-	// } // yangqs
 
 	// HANDLE ANNOUNCEMENTS
 	if (settings) {
@@ -133,13 +127,16 @@ export const handleInit = async () => {
 	const repeat = (ms: number, func: VoidFunction) => new Promise((r) => ((refreshTmr = setInterval(func, ms)), wait(ms).then(r)));
 
 	const startSessionUpdate = () => {
-		repeat(30 * 1000, () => {
+		repeat(30 * 1000, async () => {
 			autoLogoff = 'expired';
 			if (settings && !settings.isLoggedIn) {
 				clearInterval(refreshTmr);
 				return false;
 			}
-			Promise.all([getSessionSettings()]);
+			const session = await Promise.all([getSessionSettings()]);
+			if (session === undefined) {
+				clearInterval(refreshTmr);
+			}
 		});
 	};
 
@@ -168,9 +165,12 @@ export const handleInit = async () => {
 	let tabTmr: NodeJS.Timeout;
 	const tabBlurStartTimerToLogoff = () => {
 		if (!isProduction) return;
-		tabTmr = setTimeout(() => {
-			userLogoff({ auto: 'expired', refresh: true, force: true });
-		}, 15 * 60 * 1000);
+		tabTmr = setTimeout(
+			() => {
+				userLogoff({ auto: 'expired', refresh: true, force: true });
+			},
+			15 * 60 * 1000
+		);
 	};
 
 	return settings;
