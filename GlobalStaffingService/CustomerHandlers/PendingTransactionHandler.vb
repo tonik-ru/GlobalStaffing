@@ -4307,7 +4307,7 @@ Public Class PendingTransactionHandler
                         End If
                         newConfirmStatus = eTransactionStatus.Cancelled
                         ' check if Anton really didn't get coins
-                        If String.IsNullOrEmpty(result.txID) Then
+                        If String.IsNullOrEmpty(result.txID) OrElse T.exchangeProviderType = eExchangeProviderType.Defi Then
                             If info.ip IsNot Nothing Then
                                 Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(themeURL, T, info?.it?.ID, 0, 0, IntermediateReplenishment, If(coin.isBtcBlockchain, info.ip.entryWalletBTC, info.ip.entryWallet), FiatCode, 0, coin, "").ConfigureAwait(False)
                                 If coin.CoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(id) Then
