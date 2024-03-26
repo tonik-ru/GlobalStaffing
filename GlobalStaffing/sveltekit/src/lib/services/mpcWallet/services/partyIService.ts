@@ -146,7 +146,6 @@ export class PartyIService {
 		}
 
 		for (let i = 0; i < paramsS.shareCount; i++) {
-			debugger;
 			const commitmentMatch = (await HT.createCommitmentWithUserDefinedRandomness(decom1Vecs[i].y_i, decom1Vecs[i].blind_factor)) === bc1Vecs[i].com;
 			const isCorrectKeyProofValid = await NI.verify(bc1Vecs[i].e, bc1Vecs[i].correct_key_proof);
 			const isCompositeDLogProofValid = await CDLPS.verify(bc1Vecs[i].composite_dlog_proof, bc1Vecs[i].dlog_statement);
@@ -156,7 +155,7 @@ export class PartyIService {
 				badActorsVec.push(i);
 			}
 		}
-
+		debugger;
 		const vssResult = vssService.share(paramsS.threshold, paramsS.shareCount, partyKeys.u_i);
 
 		const res: MpcWallet.Model.Phase1VerifyResult = {

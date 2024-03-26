@@ -27,13 +27,13 @@ export class BroadcastService {
 
 			if (val?.Value) {
 				const valParsed: MpcWallet.Model.KeyGenBroadcastMessage1 = JSON.parse(val.Value) as MpcWallet.Model.KeyGenBroadcastMessage1;
-				valParsed.com = bigintConversion.textToBigint(bigintConversion.bigintToText(valParsed.com));
-				valParsed.composite_dlog_proof.x = bigintConversion.textToBigint(bigintConversion.bigintToText(valParsed.composite_dlog_proof.x));
-				valParsed.composite_dlog_proof.y = bigintConversion.textToBigint(bigintConversion.bigintToText(valParsed.composite_dlog_proof.y));
-				valParsed.correct_key_proof.sigma_vec = valParsed.correct_key_proof.sigma_vec.map((x) => bigintConversion.textToBigint(bigintConversion.bigintToText(x)));
-				valParsed.dlog_statement.g = bigintConversion.textToBigint(bigintConversion.bigintToText(valParsed.dlog_statement.g));
-				valParsed.dlog_statement.n = bigintConversion.textToBigint(bigintConversion.bigintToText(valParsed.dlog_statement.n));
-				valParsed.dlog_statement.ni = bigintConversion.textToBigint(bigintConversion.bigintToText(valParsed.dlog_statement.ni));
+				valParsed.com = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.com));
+				valParsed.composite_dlog_proof.x = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.x));
+				valParsed.composite_dlog_proof.y = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.y));
+				valParsed.correct_key_proof.sigma_vec = valParsed.correct_key_proof.sigma_vec.map((x) => bigintConversion.hexToBigint(bigintConversion.bigintToHex(x)));
+				valParsed.dlog_statement.g = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.dlog_statement.g));
+				valParsed.dlog_statement.n = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.dlog_statement.n));
+				valParsed.dlog_statement.ni = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.dlog_statement.ni));
 				res.push(valParsed);
 			}
 		}
@@ -56,9 +56,9 @@ export class BroadcastService {
 
 			if (val?.Value) {
 				const valParsed: MpcWallet.Model.KeyGenDecommitMessage1 = JSON.parse(val.Value) as MpcWallet.Model.KeyGenDecommitMessage1;
-				valParsed.blind_factor = bigintConversion.textToBigint(bigintConversion.bigintToText(valParsed.blind_factor));
-				valParsed.y_i.x = bigintConversion.textToBigint(bigintConversion.bigintToText(valParsed.y_i.x));
-				valParsed.y_i.y = bigintConversion.textToBigint(bigintConversion.bigintToText(valParsed.y_i.y));
+				valParsed.blind_factor = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.blind_factor));
+				valParsed.y_i.x = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.y_i.x));
+				valParsed.y_i.y = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.y_i.y));
 				res.push(valParsed);
 			}
 		}
@@ -189,8 +189,8 @@ export class BroadcastService {
 
 function replacer(key, value) {
 	if (typeof value === 'bigint') {
-		return value.toString();
-		// return bigintConversion.bigintToText(value);
+		// return value.toString();
+		return bigintConversion.bigintToHex(value);
 	} else {
 		return value;
 	}

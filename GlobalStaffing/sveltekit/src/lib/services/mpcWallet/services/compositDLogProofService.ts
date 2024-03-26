@@ -23,6 +23,7 @@ export class CompositDLogProofService {
 	verify = async (res: MpcWallet.Model.CompositeDLogProof, statement: MpcWallet.Model.DLogStatement): Promise<boolean> => {
 		const HI = new HashTools();
 		const BI = new BigInteger();
+
 		this.assert(() => statement.n > BigInt(2) ** BigInt(CompositDLogProofService.K));
 		this.assert(() => BI.gcd(statement.g, statement.n) === BigInt(1)); // Implement gcd accordingly
 		this.assert(() => BI.gcd(statement.ni, statement.n) === BigInt(1));
