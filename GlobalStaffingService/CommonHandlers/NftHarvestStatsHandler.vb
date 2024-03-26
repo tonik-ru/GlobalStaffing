@@ -381,6 +381,7 @@ Public Class NftHarvestStatsHandler
 
         Try
             For Each coin In coins
+                If coin.ToUpper() = "ZIL" Then coin = "ETC"
                 Dim currency As String = Nothing
                 If Not TryGetF2PoolCurrecyV1(coin, currency) Then
                     Logger.Log("NftHarvestStatsHandler.ProcessF2PoolBalance", New Exception($"Unsupported coin on F2Pool: {coin}, supported coins: : {String.Join(",", F2Pool.CoinsMapper.GetSupportedCoins())}"))
@@ -573,6 +574,7 @@ Public Class NftHarvestStatsHandler
 
         Try
             For Each coin In coins
+                If coin.ToUpper() = "ZIL" Then coin = "ETC"
                 Dim currency As String = Nothing
                 If Not TryGetF2PoolCurrecy(coin, currency) Then
                     If Not TryGetF2PoolCurrecyV1(coin, currency) Then
@@ -648,7 +650,7 @@ Public Class NftHarvestStatsHandler
         hfd.TotalUnits += CInt(accInformation.worker_length)
         hfd.ActiveUnits += CInt(accInformation.worker_length_online)
 
-        If accInformation.workers IsNot Nothing Then hfd.DownUnits.AddRange(accInformation.workers.Where(Function(x) CInt(x(2)) = 0) _
+        If accInformation.workers IsNot Nothing Then hfd.DownUnits.AddRange(accInformation.workers.Where(Function(x) CDec(x(2)) = 0) _
             .Select(Function(x) x(1).ToString()))
 
         Dim stats = accInformation.hashrate_history.Select(Function(x)
