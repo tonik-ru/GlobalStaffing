@@ -190,11 +190,23 @@ Public Class ReplenishmentHandler
 
 
             If isIntermediateReplenishmentAvailable(Me.Customer.themeURL) Then
+                Dim pID As Integer = Theme.ethInterReplenishProfileId
                 'check if intermidiate wallet needs to be refilled
                 If CustomerID = cID Then
-                    Dim pID As Integer = Theme.ethInterReplenishProfileId
+
                     Dim intRepl = GetReplenishmentForNetwork(Me.Customer.themeURL, CryptoCoin.NetworkEth, eReplenishmentType.Intermediate)
                     Await CheckGasWallet(intRepl.FromAddress, pID, ethcoin).ConfigureAwait(False)
+                End If
+
+                Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(1, 1).ConfigureAwait(False)
+                If pool.MasterCustomerId = CustomerID Then
+                    pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetDeFiPoolId()).ConfigureAwait(False)
+                    For Each W In pool.Wallets
+                        Dim coin = CoinList.FindCoin(W.coinCode, W.network)
+                        If coin.isEthBlockchain OrElse coin.isTronBlockchain Then
+                            Await CheckGasWallet(W.address, pID, coin)
+                        End If
+                    Next
                 End If
 
                 'Dim reader = New AppSettingsReader()

@@ -9,6 +9,8 @@ Public Class ReservePool
         ID = Common.ConvertInteger(R("id"))
         name = Common.ConvertString(R("name"))
         MasterCustomerId = Common.ConvertInteger(R("MasterCustomerId"))
+        If R.Table.DataSet.Tables.Count = 1 Then Return
+
         Dim rows = R.GetChildRows("Wallets")
         If rows IsNot Nothing AndAlso rows.Length > 0 Then
             Wallets.AddRange(rows.Select(Function(x) New ReserveWallet(x)))

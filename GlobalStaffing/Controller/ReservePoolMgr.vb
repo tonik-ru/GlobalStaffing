@@ -87,11 +87,17 @@ Public Class ReservePoolMgr
         Return r
     End Function
 
-    Public Shared Async Function LoadReservePoolAsync(id As Integer) As Task(Of List(Of ReservePool))
-        Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@poolId", id)}).ConfigureAwait(False)
-        ds.Relations.Add("Wallets", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("reserveID"))
-        ds.Relations.Add("ReserveRules", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("reserveId"))
-        ds.Relations.Add("ConsolidationRules", ds.Tables(2).Columns("id"), ds.Tables(3).Columns("customerReserveRuleId"))
+    Public Shared Async Function LoadReservePoolAsync(id As Integer, Optional readLevel As Integer = 0) As Task(Of List(Of ReservePool))
+        Dim pList As New List(Of SqlParameter) From {
+            New SqlParameter("@poolId", id)
+            }
+        If readLevel > 0 Then pList.Add(New SqlParameter("@readLevel", readLevel))
+        Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", pList.ToArray).ConfigureAwait(False)
+        If ds.Tables.Count > 1 Then
+            ds.Relations.Add("Wallets", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("reserveID"))
+            ds.Relations.Add("ReserveRules", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("reserveId"))
+            ds.Relations.Add("ConsolidationRules", ds.Tables(2).Columns("id"), ds.Tables(3).Columns("customerReserveRuleId"))
+        End If
         Dim output = ds.Tables(0).Select().Select(Function(x) New ReservePool(x)).ToList
 
         Return output
@@ -111,8 +117,8 @@ Public Class ReservePoolMgr
         Return r
     End Function
 
-    Public Shared Async Function LoadReservePoolByIdAsync(id As Integer) As Task(Of ReservePool)
-        Dim r = Await LoadReservePoolAsync(id)
+    Public Shared Async Function LoadReservePoolByIdAsync(id As Integer, Optional readLevel As Integer = 0) As Task(Of ReservePool)
+        Dim r = Await LoadReservePoolAsync(id, readLevel)
         Return r.FirstOrDefault()
     End Function
 
