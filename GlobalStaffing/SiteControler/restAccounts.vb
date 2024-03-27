@@ -1184,7 +1184,7 @@ Public Class restAccounts
         Dim DT As DataTable
         params.Add(New SqlParameter("@accountID", req.accountID))
         params.Add(New SqlParameter("@typeID", req.type))
-        DT = DB.ExecuteDT(CN, "spGetCustomerAccountBankBalanceTimeline", params.ToArray)
+        DT = DB.ExecuteDT(CN, "spGetCustomerAppBalanceTimeline", params.ToArray)
 
         Dim output As New getBalanceTimelineResult
         output.labels = DT.Select.Select(Function(x) x("dt").ToString).ToList
@@ -1299,7 +1299,7 @@ Public Class restAccounts
         If App.type = eAppType.Wallet AndAlso App.bbWallet = "" Then
             Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
             Dim ec As New ExchangeService.TokensExchangeServiceClient()
-            Dim cCoin As New CryptoCoin With {.CoinCode = App.bankName}
+            Dim cCoin = ActiveCustomer.Coin(App.bankName, App.network)
             Dim r = New ExchangeService.GetTokenAllowanceRequest With {.WalletAddress = App.bankID,
                                                                        .Coin = App.bankName,
                                                                        .Network = App.network}
@@ -1313,7 +1313,7 @@ Public Class restAccounts
                                            Dim rr = New ExchangeService.SetTokenAllowanceRequest With {.Addresses = New ExchangeService.AddressInfo() {New AddressInfo With {.Address = App.bankID, .Tag = "revoke"}},
                                                                                                        .Spender = x.Spender,
                                                                                                        .ExternalTaskId = $"{App.bankID}-{Now.ToString("ddMMyyyyhh")}",
-                                                                                                       .Amount = New AssetAmount With {.Asset = New AssetInfo With {.Asset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(cCoin).Asset}, .Amount = 0},
+                                                                                                       .Amount = New AssetAmount With {.Asset = New AssetInfo With {.Asset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(cCoin).Asset, .ContractAddress = cCoin.ContractAddress}, .Amount = 0},
                                                                                                        .WalletFundsSource = New WalletAccount With {.Address = App.bankID, .Network = App.network, .PrivateKey = secretkey}
                                                                                                        }
                                            Dim res2 = ec.CreateAllowanceTask(rr)
@@ -1326,7 +1326,7 @@ Public Class restAccounts
                 Dim rr = New ExchangeService.SetTokenAllowanceRequest With {.Addresses = New ExchangeService.AddressInfo() {New AddressInfo With {.Address = App.bankID, .Tag = "grant"}},
                                                                             .Spender = "routerV3Address",
                                                                             .ExternalTaskId = $"{App.bankID}-{Now.ToString("ddMMyyyyhh")}",
-                                                                            .Amount = New AssetAmount With {.Asset = New AssetInfo With {.Asset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(cCoin).Asset}, .Amount = 100000000},
+                                                                            .Amount = New AssetAmount With {.Asset = New AssetInfo With {.Asset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(cCoin).Asset, .ContractAddress = cCoin.ContractAddress}, .Amount = 100000000},
                                                                             .WalletFundsSource = New WalletAccount With {.Address = App.bankID, .Network = App.network, .PrivateKey = secretkey}
                                                                             }
                 Dim res2 = ec.CreateAllowanceTask(rr)
@@ -1335,6 +1335,7 @@ Public Class restAccounts
             End If
 
             If ExchangeTaskIds.Count > 0 Then
+
                 Dim Profile = SessionBasket.Profiles.Select("incomingTransfer=1", "id").Select(Function(x) New DestinationProfile(x))(0)
 
                 For Each ExchangeTaskId In ExchangeTaskIds
@@ -1344,13 +1345,13 @@ Public Class restAccounts
                     Params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
                     Params.Add(New SqlParameter("@type", 9)) 'transfer
                     Params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
-                    Params.Add(New SqlParameter("@fromWallet", action))
+                    Params.Add(New SqlParameter("@fromWallet", App.bankID))
                     Params.Add(New SqlParameter("@fromCoinCode", App.bankName))
                     Params.Add(New SqlParameter("@toWallet", App.bankID))
                     Params.Add(New SqlParameter("@toCoinCode", App.bankName))
                     Params.Add(New SqlParameter("@fromAmount", 1))
                     Params.Add(New SqlParameter("@toAmount", 1))
-                    Params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.SentToDestination))
+                    Params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Step7))
                     Params.Add(New SqlParameter("@confirmDate", Now))
                     Params.Add(New SqlParameter("@notes", "defi contract " & action))
                     Params.Add(New SqlParameter("@network", App.network))

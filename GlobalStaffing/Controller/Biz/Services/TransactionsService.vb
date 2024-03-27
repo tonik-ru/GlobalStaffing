@@ -161,7 +161,7 @@ Namespace Biz.Services
             Return True
         End Function
 
-        Public Async Function SaveTransactionExchangeStateAsync(T As Transaction, state As ExchangeTaskState) As Task(Of Boolean)
+        Public Async Function SaveTransactionExchangeStateAsync(T As Transaction, state As ExchangeTaskState, exchangeTicketId As Integer) As Task(Of Boolean)
             If T.ExchangeState = state Then
                 Return False
             End If
@@ -171,6 +171,7 @@ Namespace Biz.Services
             pList.Add(New SqlParameter("@customerID", T.CustomerID))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@exchangeState", state))
+            If exchangeTicketId > 0 Then pList.Add(New SqlParameter("@exchangeTicketID", exchangeTicketId))
             pList.Add(New SqlParameter("@saveLevel", 3))
             Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
 

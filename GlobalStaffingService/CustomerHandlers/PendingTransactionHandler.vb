@@ -3971,7 +3971,7 @@ Public Class PendingTransactionHandler
                                         speed = ExchangeService.ExchangeUrgency.Level4
                                 End Select
                                 st = ExecutionTimeLogger.Start()
-                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.ExchangeTaskCreate).ConfigureAwait(False)
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.ExchangeTaskCreate, 0).ConfigureAwait(False)
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP1.SaveTransactionExchangeStateAsync({T.id})", st).ConfigureAwait(False)
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CheckPoint2({T.id})", stStep6).ConfigureAwait(False)
                                 st = ExecutionTimeLogger.Start()
@@ -4009,15 +4009,9 @@ Public Class PendingTransactionHandler
                             Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
                             Return True
                         Else
-                            pList.Add(New SqlParameter("@id", T.id))
-                            pList.Add(New SqlParameter("@customerID", CustomerID))
-                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                            pList.Add(New SqlParameter("@confirmDate", Now))
-                            pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.GotExchangeTask))
-                            pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
                             st = ExecutionTimeLogger.Start()
-                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
-                            Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP2.spSaveTransaction({T.id})", st).ConfigureAwait(False)
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.GotExchangeTask, res.TaskID).ConfigureAwait(False)
+                            Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP2.SaveTransactionExchangeStateAsync({T.id})", st).ConfigureAwait(False)
                             pList.Clear()
                         End If
 

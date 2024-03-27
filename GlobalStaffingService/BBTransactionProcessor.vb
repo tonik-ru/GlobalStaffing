@@ -186,7 +186,7 @@ Public Class BBTransactionProcessor
             Await RT.SaveAsync(CN).ConfigureAwait(False)
             rtList.Add(RT)
 
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.PrepareReserve).ConfigureAwait(False)
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.PrepareReserve, 0).ConfigureAwait(False)
 
             'pList.Clear()
             'pList.Add(New SqlParameter("@id", T.id))
@@ -449,7 +449,7 @@ Public Class BBTransactionProcessor
                                 End If
                                 Await AccountingBurnCoin(existingBBCoinBook.Id).ConfigureAwait(False)
 
-                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.BurnBB).ConfigureAwait(False)
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.BurnBB, 0).ConfigureAwait(False)
                                 'pList.Clear()
                                 'pList.Add(New SqlParameter("@id", T.id))
                                 'pList.Add(New SqlParameter("@customerID", T.CustomerID))

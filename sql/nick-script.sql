@@ -2845,32 +2845,32 @@ declare @balances table (customerID int, accountID int, balanceType tinyint,
 						endAmountFiat money, endAmountCoin decimal(38, 18) 
 						primary key (customerID, accountID, balanceType))
 insert into @balances 
-select grouped.customerID,grouped.accountID,1,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
+select grouped.customerID,grouped.accID,1,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
 from
 (
-	select t.customerID,t.accountID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
-	from globalStaffingLookup.dbo.customerAccountBankBalanceTimeline t 
+	select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
+	from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
 		inner join customer c on c.id = t.customerid
 		inner join userCustomer uc on c.id = uc.customerID
 	where @status=0 and uc.userID = @id and t.stamp > cast(dateadd(hour,-12,getdate()) as date) 
-	group by t.customerID,t.accountID
+	group by t.customerID,t.accID
 ) as grouped
-	inner join globalStaffingLookup.dbo.customerAccountBankBalanceTimeline tMin on grouped.minID = tMin.id 
-	inner join globalStaffingLookup.dbo.customerAccountBankBalanceTimeline tMax on grouped.maxID = tMax.id 
+	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
+	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMax on grouped.maxID = tMax.id 
 
 insert into @balances 
-select grouped.customerID,grouped.accountID,2,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
+select grouped.customerID,grouped.accID,2,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
 from
 (
-	select t.customerID,t.accountID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
-	from globalStaffingLookup.dbo.customerAccountBankBalanceTimeline t 
+	select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
+	from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
 		inner join customer c on c.id = t.customerid
 		inner join userCustomer uc on c.id = uc.customerID
 	where @status=0 and uc.userID = @id and t.stamp > cast(dateadd(MONTH,-1,getdate()) as date) 
-	group by t.customerID,t.accountID
+	group by t.customerID,t.accID
 ) as grouped
-	inner join globalStaffingLookup.dbo.customerAccountBankBalanceTimeline tMin on grouped.minID = tMin.id 
-	inner join globalStaffingLookup.dbo.customerAccountBankBalanceTimeline tMax on grouped.maxID = tMax.id 
+	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
+	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMax on grouped.maxID = tMax.id 
 -- end running account balances
 
 
@@ -4402,6 +4402,7 @@ begin
 		SET 
 		exchangeState = isnull(@exchangeState,exchangeState)
 		,exchangeStateDate = CASE WHEN (exchangeState = ISNULL(@exchangeState, exchangeState) OR ( @exchangeState IS NULL AND exchangeState IS NULL )) THEN exchangeStateDate ELSE GETDATE() END
+		,exchangeTicketID = isnull(@exchangeTicketID,exchangeTicketID)
 	WHERE id = @id
 end
 else
@@ -4531,7 +4532,7 @@ begin
 	insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,transactionID,profileID,details,dangerScore,dangerScoreReason)
 	select getdate(), case when @type = 1 then 2 else 1 end, @createBy, @customerID,@id, @destinationProfileID,'',@dangerScore,@dangerScoreReason  
 end
-else
+else if @saveLevel = 1 or (@saveLevel = 2 and @confirmStatus = 2)
 begin
 	--create invoice for service fee replenishment (gas station)
 	if @extConfirmStatus != 2 and @confirmStatus = 2 and @type=10
@@ -13827,7 +13828,7 @@ as
 	end
 GO
 
-create or alter proc spGetCustomerAccountBankBalanceTimeline
+create or ALTER proc [dbo].[spGetCustomerAppBalanceTimeline]
 @accountID int,
 @typeID int
 as
@@ -13844,14 +13845,13 @@ else if @typeID = 4 --yearly
 else
 	select @startDate = '1/1/2000', @endDate = cast(getdate() as date), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MMM-yy'')'
 
-
 declare @sql nvarchar(max)
 set @sql = 
 'select ''dt'' =' + @group + ', 
 	''amountFiat'' = avg(amountFiat),  
 	''coinRate'' = avg(coinRate)
-from globalStaffingLookup.dbo.customerAccountBankBalanceTimeline 
-where accountID = ' + cast(@accountID as varchar(20)) +
+from globalStaffingLookup.dbo.customerAppBalanceTimeline 
+where accID = ' + cast(@accountID as varchar(20)) +
 '    and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
     group by ' + @group
 

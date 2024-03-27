@@ -154,7 +154,7 @@ Public Class NftHarvestStatsHandler
                                 .Add("@workers", jsonWorkers)
         If hfd.DownUnits.Count > 0 Then pList.Add("@inactiveWorkers", Join(hfd.DownUnits.ToArray, ","))
 
-        Dim DTStat = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFTMiningStat", pList.ToArray, 120).ConfigureAwait(False)
+        Dim DTStat = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNFTMiningStat", pList.ToArray, 360).ConfigureAwait(False)
 
 
         'alert operator about unit down
@@ -187,7 +187,7 @@ Public Class NftHarvestStatsHandler
                 .Add("@coinCode", coinCode) _
                 .Add("@balance", amount)
 
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerNftPendingBalance", pList.ToArray).ConfigureAwait(False)
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerNftPendingBalance", pList.ToArray, 180).ConfigureAwait(False)
         Next
     End Function
 
