@@ -1313,7 +1313,7 @@ export class BalanceView {
 			accountId: id,
 			type: type
 		};
-		const response = await fetch.POSTJSON('getBalanceTimeline', payload, { cache: true, cacheMaxAgeSeconds: 60 });
+		const response = await fetch.POSTJSON('getBalanceTimeline', payload, { cache: true, cacheMaxAgeSeconds: 1 });
 		if (response.ok) {
 		}
 	};

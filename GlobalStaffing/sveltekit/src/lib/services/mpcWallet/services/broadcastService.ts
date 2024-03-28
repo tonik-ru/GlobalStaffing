@@ -1,4 +1,5 @@
 import fetch from '$lib/services/utilities/fetch';
+import { sleep } from '$lib/services/utilities/general';
 import * as bigintConversion from 'bigint-conversion';
 
 type mpcBroadcastData = {
@@ -6,19 +7,15 @@ type mpcBroadcastData = {
 	decom1_l?: MpcWallet.Model.KeyGenDecommitMessage1;
 };
 
-function sleep(ms) {
-	return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export class BroadcastService {
 	pollForBroadcastsRound1 = async (partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string) => {
 		const res: MpcWallet.Model.KeyGenBroadcastMessage1[] = [];
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { Value: null };
-
+			debugger;
 			while (val?.Value === null) {
-				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: partyNum, SessionUuid: senderUuid, Round: round });
+				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
 				if (val?.Value === null) {
 					await sleep(3000);
@@ -45,9 +42,9 @@ export class BroadcastService {
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { Value: null };
-
+			debugger;
 			while (val?.Value === null) {
-				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: partyNum, SessionUuid: senderUuid, Round: round });
+				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
 				if (val?.Value === null) {
 					await sleep(3000);

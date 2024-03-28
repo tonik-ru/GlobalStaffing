@@ -270,7 +270,8 @@ export enum eNFTHarvestDataType {
 	viaBTC = 1,
 	eZil = 2,
 	Antpool = 3,
-	niceHash = 4
+	niceHash = 4,
+	f2Pool = 5
 }
 
 export enum eStatus {

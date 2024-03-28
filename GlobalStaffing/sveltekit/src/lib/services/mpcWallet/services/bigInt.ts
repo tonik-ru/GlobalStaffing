@@ -37,7 +37,7 @@ export class BigInteger {
 		let randBigInt;
 		do {
 			const randBytes = new Uint8Array(maxBytes);
-			window.crypto.getRandomValues(randBytes);
+			await window.crypto.getRandomValues(randBytes);
 			randBigInt = BigInt(
 				'0x' +
 					Array.from(randBytes)

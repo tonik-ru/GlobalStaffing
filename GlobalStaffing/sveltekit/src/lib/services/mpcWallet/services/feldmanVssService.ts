@@ -16,7 +16,12 @@ export class FeldmanVssService {
 
 		const secretShares = this.evaluatePolynomial(poly, indexVec);
 		const g = this.baseCurve.g;
-		const commitments = poly.map((coef) => g.multiply(coef));
+
+		const commitments = poly.map((coef) => {
+			const coefBN = new BN(coef.toString()); // Convert bigint to BN
+			return g.mul(coefBN); // Perform point multiplication
+		});
+		// const commitments = poly.map((coef) => g.multiply(coef));
 
 		const res: MpcWallet.Model.ShareResult = {
 			verifiableSS: {
@@ -52,21 +57,39 @@ export class FeldmanVssService {
 	};
 
 	modEvaluatePolynomial = (coefficients: bigint[], point: bigint): bigint => {
-		const reversedCoefficients = [...coefficients].reverse();
+		const pointBN = new BN(point.toString()); // Convert bigint to BN
+		const order = this.baseCurve.n; // Assuming this.baseCurve is an instance of EC from elliptic
+		const reversedCoefficients = [...coefficients].map((coef) => new BN(coef.toString())); // Convert all coefficients to BN
+
 		const head = reversedCoefficients[0];
 		const tail = reversedCoefficients.slice(1);
 
-		return tail.reduce((partial, coef) => {
-			const c = new BN(partial);
-			// const partialTimesPoint = partial.multiply(point).mod(this.baseCurve.curve.order);
-			const partialTimesPoint = c.mul(point).mod(this.baseCurve.curve.order);
-			return partialTimesPoint.add(coef).mod(this.baseCurve.curve.order);
+		const resultBN = tail.reduce((partial, coef) => {
+			const partialTimesPoint = partial.mul(pointBN).mod(order);
+			return partialTimesPoint.add(coef).mod(order);
 		}, head);
+
+		// Convert the result back to bigint if necessary
+		return BigInt(resultBN.toString(10));
 	};
+
+	// modEvaluatePolynomial = (coefficients: bigint[], point: bigint): bigint => {
+	// 	const reversedCoefficients = [...coefficients].reverse();
+	// 	const head = reversedCoefficients[0];
+	// 	const tail = reversedCoefficients.slice(1);
+
+	// 	return tail.reduce((partial, coef) => {
+	// 		const c = new BN(partial);
+	// 		debugger;
+	// 		// const partialTimesPoint = partial.multiply(point).mod(this.baseCurve.curve.order);
+	// 		const partialTimesPoint = c.mul(point).mod(this.baseCurve.n); //this.baseCurve.curve.order
+	// 		return partialTimesPoint.add(coef).mod(this.baseCurve.n);
+	// 	}, head);
+	// };
 
 	validateShare = (vss: MpcWallet.Model.VerifiableSS, secretShare: bigint, index: number): boolean => {
 		const g = this.baseCurve.g;
-		const ssPoint = g.multiply(secretShare);
+		const ssPoint = g.mul(secretShare);
 		return this.validateSharePublic(vss, ssPoint, index);
 	};
 
@@ -84,8 +107,8 @@ export class FeldmanVssService {
 
 		// return tail.reduce((acc, x) => acc.multiply(indexBi).add(x).normalize(), head);
 		const indexBi = new EC.BN(index);
-
-		const commitments = vss.commitments.map((commitment) => EC.keyFromPublic({ x: commitment.x.toString(16), y: commitment.y.toString(16) }, 'hex').getPublic());
+		debugger;
+		const commitments = vss.commitments.map((commitment) => this.baseCurve.keyFromPublic({ x: commitment.x.toString(16), y: commitment.y.toString(16) }, 'hex').getPublic());
 
 		const comm = commitments.reverse();
 		const head = comm[0];

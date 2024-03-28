@@ -640,6 +640,10 @@ export const windowOpen = (url: string, target?: '_blank' | '_new' | 'iframe', t
 	}
 };
 
+export function sleep(ms) {
+	return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 // function getBrowserType() {
 // 	const test = (regexp) => {
 // 		return regexp.test(navigator.userAgent);
