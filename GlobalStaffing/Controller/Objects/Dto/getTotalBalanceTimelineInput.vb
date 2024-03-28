@@ -1,6 +1,6 @@
-﻿Public Class getBalanceTimelineInput
-    Public Property accountID As Integer
+﻿Public Class getTotalBalanceTimelineInput
     Public Property type As eType
+    Public Property coinCodes As New List(Of String)
 
     Public Enum eType
         None = 0
@@ -8,6 +8,6 @@
         Daily = 2
         Monthly = 3
         Yearly = 4
-        AllTheTime = 5
+        HourlyCandles = 5
     End Enum
 End Class

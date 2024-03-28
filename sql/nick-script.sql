@@ -11330,26 +11330,34 @@ as
 								when algo.algorithm = 'Kadena' then stat.avg / 1000
 								else 0
 							end),0) , '###,###,###,##0') 
-			,'Scrypt $/Gh' = format(isnull(sum(incoming.LTC + incoming.DOGE)
+			,'Scrypt $/Gh' = case when stat.avg = 0 then '$0' else
+							format(isnull(sum(incoming.LTC + incoming.DOGE)
 									/ sum(case 
 										when algo.algorithm = 'Scrypt' then stat.avg
 										else 1
 									 end),0),'$###,###,##0.00')
-			,'SHA-256 $/Th' = format(isnull(sum(incoming.BTC)
+							  end
+			,'SHA-256 $/Th' = case when stat.avg = 0 then '$0' else
+							format(isnull(sum(incoming.BTC)
 									/ sum(case 
 										when algo.algorithm = 'SHA-256' then stat.avg  / 1000
 										else 1
 									 end),0),'$###,###,##0.00')
-			,'Etchash $/Gh' = format(isnull(sum(incoming.ETC + incoming.ZIL)
+							  end
+			,'Etchash $/Gh' = case when stat.avg = 0 then '$0' else
+							format(isnull(sum(incoming.ETC + incoming.ZIL)
 									/ sum(case 
 										when algo.algorithm = 'Etchash' then stat.avg
 										else 1
 									 end),0),'$###,###,##0.#00')
-			,'Kadena $/Th' = format(isnull(sum(incoming.KDA)
+							  end
+			,'Kadena $/Th' = case when stat.avg = 0 then '$0' else
+							format(isnull(sum(incoming.KDA)
 									/ sum(case 
 										when algo.algorithm = 'Kadena' then stat.avg  / 1000
 										else 1
 									 end),0),'$###,###,##0.#00')
+							end
 			,'Scrypt $' = format(isnull(sum(incoming.LTC + incoming.DOGE),0) ,'$###,###,##0')
 			,'SHA-256 $' = format(isnull(sum(incoming.BTC) ,0),'$###,###,##0')
 			,'Etchash $' = format(isnull(sum(incoming.ZIL + incoming.ETC),0) ,'$###,###,##0')
@@ -11415,7 +11423,7 @@ as
 								and tFee.createDate >=dateadd(day,-2,@startDate)
 								and tFee.createDate < dateadd(day,2,@endDate)
 							group by inc.tokenId, cast(inc.createDate as date)) as fees on n.id = fees.tokenId and fees.createDate = incoming.createDate 
-			group by n.name, cast(incoming.createDate as date)
+			group by n.name, cast(incoming.createDate as date),stat.avg 
 
 
 
@@ -13801,6 +13809,10 @@ ALTER proc [dbo].[spSaveBalanceTracking]
 as
 	declare @isGood bit = null
 
+	if isnull(@blockchainBalance,0) = isnull(@dbBalance,0) or isnull(@blockchainBalance,0) = (isnull(@dbBalance,0)+isnull(@dbPending,0))
+		select @isGood=1
+	else 
+		select @isGood=0
 
 	if @id<=0
 	begin
@@ -13809,13 +13821,8 @@ as
 			select @id=0 -- insert new record if goodness has changed
 	end
 
-	if @doGoognessCheck =1 or @id<=0
-	begin
-		if isnull(@blockchainBalance,0) = isnull(@dbBalance,0) or isnull(@blockchainBalance,0) = (isnull(@dbBalance,0)+isnull(@dbPending,0))
-			select @isGood=1
-		else 
-			select @isGood=0
-	end 
+	if @doGoognessCheck =0
+		select @isGood=1
 
 	if @id>0
 	begin
@@ -13851,8 +13858,8 @@ else if @typeID = 3 --monthly
 	select @startDate = DATEADD(year,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MM-dd-yy'')'
 else if @typeID = 4 --yearly
 	select @startDate = DATEADD(year,-10,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MMM-yy'')'
-else
-	select @startDate = '1/1/2000', @endDate = cast(getdate() as date), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MMM-yy'')'
+else if @typeID = 5 --hourly candles
+	select @startDate = DATEADD(month,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''ddd dd HHtt'')'
 
 declare @sql nvarchar(max)
 set @sql = 
@@ -13861,8 +13868,9 @@ set @sql =
 	''coinRate'' = avg(coinRate)
 from globalStaffingLookup.dbo.customerAppBalanceTimeline 
 where accID = ' + cast(@accountID as varchar(20)) +
-'    and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
-    group by ' + @group
+'   and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
+    group by ' + @group +
+'   order by cast(' + @group + ' as date)'
 
 print @sql
 exec (@sql)
@@ -13912,4 +13920,39 @@ from customerNft n
 	left join customerAppNft app on n.id = app.nftID 
 	left join customer c on c.id = app.customerID 
 where a.deleteDate is null
+GO
+
+create or ALTER proc [dbo].[spGetCustomerBalanceTimeline]
+@customerID int,
+@typeID int,
+@coinCodes nvarchar(max) = null
+as
+
+declare @startDate datetime, @endDate datetime, @group varchar(200)
+if @typeID = 1 --hourly
+	select @startDate = DATEADD(day,-2,cast(getdate() as date)), @endDate = getdate(), @group = 'FORMAT(stamp, N''ddd dd HHtt'')'
+else if @typeID = 2 --daily
+	select @startDate = DATEADD(month,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''ddd MMM dd'')'
+else if @typeID = 3 --monthly
+	select @startDate = DATEADD(year,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MM-dd-yy'')'
+else if @typeID = 4 --yearly
+	select @startDate = DATEADD(year,-10,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MMM-yy'')'
+else if @typeID = 5 --hourly candles
+	select @startDate = DATEADD(month,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''ddd dd HHtt'')'
+
+declare @sql nvarchar(max)
+set @sql = 
+'select ''dt'' =' + @group + ', 
+	''amountFiat'' = avg(amountFiat),  
+	''amountCoin'' = avg(amountCoin),
+	''coinCode'' = currency
+from globalStaffingLookup.dbo.customerAppBalanceTimeline 
+where customerID = ' + cast(@customerID as varchar(20)) +
+'   and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
+' + case when @coinCodes is null then '' else '	and currency in (''' + replace(@coinCodes,',',''',''') + ''')' end + '
+    group by ' + @group + ', currency
+    order by cast(' + @group + ' as date), currency'
+
+print @sql
+exec (@sql)
 GO

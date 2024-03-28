@@ -583,8 +583,8 @@
     <Compile Include="Controller\Objects\Dto\BackofficeGetUserDetailsResult.vb" />
     <Compile Include="Controller\Objects\Dto\BackofficeGetUsersInput.vb" />
     <Compile Include="Controller\Objects\Dto\BackofficeGetUsersResult.vb" />
-    <Compile Include="Controller\Objects\Dto\getBalanceTimelineInput.vb" />
-    <Compile Include="Controller\Objects\Dto\getBalanceTimelineResult.vb" />
+    <Compile Include="Controller\Objects\Dto\getAppBalanceTimelineInput.vb" />
+    <Compile Include="Controller\Objects\Dto\getAppBalanceTimelineResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetKYCRejectReasonsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetKYCsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetKYCsResult.vb" />
@@ -592,6 +592,8 @@
     <Compile Include="Controller\Objects\Dto\GetMonitorAlertsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetMonitorRulesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetMonitorRulesResult.vb" />
+    <Compile Include="Controller\Objects\Dto\getTotalBalanceTimelineInput.vb" />
+    <Compile Include="Controller\Objects\Dto\getTotalBalanceTimelineResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionsRecentResult.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlert.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlertTransaction.vb" />

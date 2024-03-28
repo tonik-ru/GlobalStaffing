@@ -497,12 +497,12 @@ Public Class ReplenishmentHandler
                 Dim client = New ExchangeService.TokensExchangeServiceClient
                 Dim res = Await client.GetEstimatedFinishDateAsync(fiatAmountToCharge, ExchangeService.ExchangeUrgency.Level1).ConfigureAwait(False)
 
-                Dim coin = Coins.FindCoin(CheckingWallet.CoinCode, CheckingWallet.network)
-                Dim fromAccount As New GlobalStaffing.Account With {.Type = CheckingWallet.typeID, .AppID = CheckingWallet.appID}
-                Dim estimatedFee = GlobalStaffing.SessionBasket.GetTransferFee(Customer, fromAccount, Nothing, Profile.ID, "", coin, coinBalance, gasCoin, gasCoin, fiatAmountToCharge, False, GlobalStaffing.eTransferSpeed.Auto, eTransferDirection.Sending, False, False, eExchangeProviderType.SystemExchange, 0, 0, 0).FirstOrDefault(Function(x) x.Choosen)
+                'Dim coin = Coins.FindCoin(CheckingWallet.CoinCode, CheckingWallet.network)
+                'Dim fromAccount As New GlobalStaffing.Account With {.Type = CheckingWallet.typeID, .AppID = CheckingWallet.appID}
+                'Dim estimatedFee = GlobalStaffing.SessionBasket.GetTransferFee(Customer, fromAccount, Nothing, Profile.ID, "", coin, coinBalance, gasCoin, gasCoin, fiatAmountToCharge, False, GlobalStaffing.eTransferSpeed.Auto, eTransferDirection.Sending, False, False, eExchangeProviderType.SystemExchange, 0, 0, 0).FirstOrDefault(Function(x) x.Choosen)
 
-                Dim span As New TimeSpan(res.Ticks)
-                span = span.Subtract(New TimeSpan(Now.Ticks))
+                'Dim span As New TimeSpan(res.Ticks)
+                'span = span.Subtract(New TimeSpan(Now.Ticks))
 
 
 
@@ -550,8 +550,8 @@ Public Class ReplenishmentHandler
                 params.Add(New SqlParameter("@createBy", DBNull.Value))
                 params.Add(New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Immediate))
 
-                params.Add(New SqlParameter("@timeToComplete", span.Ticks))
-                params.Add(New SqlParameter("@estimateFee", estimatedFee.SendingFee))
+                'params.Add(New SqlParameter("@timeToComplete", span.Ticks))
+                'params.Add(New SqlParameter("@estimateFee", estimatedFee.SendingFee))
                 params.Add(New SqlParameter("@notes", "gas replenish: " & Profile.toAddress))
                 If CheckingWallet.bbAddress <> "" Then
                     params.Add(New SqlParameter("@fromWalletBB", CheckingWallet.bbAddress))

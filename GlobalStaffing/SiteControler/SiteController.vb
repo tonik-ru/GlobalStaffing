@@ -447,10 +447,14 @@ Public Class SiteController
     End Function
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getBalanceTimeline(<FromBody> req As getBalanceTimelineInput) As HttpResponseMessage
-        Return restAccounts.getBalanceTimeline(Request, req)
+    Public Function getAppBalanceTimeline(<FromBody> req As getAppBalanceTimelineInput) As HttpResponseMessage
+        Return restAccounts.getAppBalanceTimeline(Request, req)
     End Function
-
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getTotalBalanceTimeline(<FromBody> req As getTotalBalanceTimelineInput) As HttpResponseMessage
+        Return restAccounts.getTotalBalanceTimeline(Request, req)
+    End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

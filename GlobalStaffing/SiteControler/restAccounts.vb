@@ -1178,7 +1178,7 @@ Public Class restAccounts
         Return res
     End Function
 
-    Public Shared Function getBalanceTimeline(Request As HttpRequestMessage, req As getBalanceTimelineInput) As HttpResponseMessage
+    Public Shared Function getAppBalanceTimeline(Request As HttpRequestMessage, req As getAppBalanceTimelineInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
         Dim DT As DataTable
@@ -1186,7 +1186,7 @@ Public Class restAccounts
         params.Add(New SqlParameter("@typeID", req.type))
         DT = DB.ExecuteDT(CN, "spGetCustomerAppBalanceTimeline", params.ToArray)
 
-        Dim output As New getBalanceTimelineResult
+        Dim output As New getAppBalanceTimelineResult
         output.labels = DT.Select.Select(Function(x) x("dt").ToString).ToList
         output.fiatValues = DT.Select.Select(Function(x) Common.ConvertDecimal(x("amountFiat"))).ToList
         output.rateValues = DT.Select.Select(Function(x) Common.ConvertDecimal(x("coinRate"))).ToList
@@ -1195,6 +1195,42 @@ Public Class restAccounts
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+    Public Shared Function getTotalBalanceTimeline(Request As HttpRequestMessage, req As getTotalBalanceTimelineInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        Dim DT As DataTable
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        If req.coinCodes?.Count > 0 Then
+            params.Add(New SqlParameter("@coinCodes", Join(req.coinCodes.ToArray, ",")))
+        End If
+        params.Add(New SqlParameter("@typeID", req.type))
+        DT = DB.ExecuteDT(CN, "spGetCustomerBalanceTimeline", params.ToArray)
+
+        Dim output As New getTotalBalanceTimelineResult With {.coins = New List(Of getTotalBalanceTimelineResult.timeLineCoin)}
+        output.labels = DT.Select.Select(Function(x) x("dt").ToString).Distinct.ToList
+
+        For Each gr In DT.Select("").Select(Function(x) New DataItem With {.ID = x("coinCode"), .Value = x("dt").ToString, .Value2 = x("amountFiat").ToString, .Value3 = x("amountCoin").ToString}).GroupBy(Function(x) x.ID)
+            Dim coin = New getTotalBalanceTimelineResult.timeLineCoin With {.coin = gr.Key}
+            Dim temp = gr.ToList.Select(Function(x)
+                                            Return New getTotalBalanceTimelineResult.timeLineCandle With {.label = x.Value, .amountCoin = x.Value3, .amountFiat = x.Value2}
+                                        End Function).ToList
+            coin.candles = temp
+            coin.amountFiat = temp.Last.amountFiat
+            coin.amountCoin = temp.Last.amountCoin
+            output.coins.Add(coin)
+        Next
+
+        Dim grT = output.coins.SelectMany(Function(x) x.candles).ToList.GroupBy(Function(x) x.label)
+        Dim coinT = New getTotalBalanceTimelineResult.timeLineCoin With {.coin = "total"}
+        coinT.candles = grT.ToList.Select(Function(x) New getTotalBalanceTimelineResult.timeLineCandle With {.label = x.Key, .amountFiat = x.Sum(Function(z) z.amountFiat)}).ToList
+        coinT.amountCoin = coinT.candles.Last.amountCoin
+        coinT.amountFiat = coinT.candles.Last.amountFiat
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
 
     Public Shared Function dustAccounts(Request As HttpRequestMessage, req As dustAccountsInput) As HttpResponseMessage
         If req.authentication Is Nothing Then
