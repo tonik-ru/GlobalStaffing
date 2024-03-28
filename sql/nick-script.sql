@@ -4790,7 +4790,8 @@ GO
 ALTER PROCEDURE [dbo].[spGetReservePool]
 	@customerID int=-1,
 	@poolID int = -1,
-	@walletID int = -1
+	@walletID int = -1,
+	@readlevel int = -1
 AS
 	DECLARE @minDate DATETIME
 	SET @minDate = DATEADD(HOUR, -24, GETDATE())
@@ -4798,18 +4799,21 @@ AS
 	IF @poolID > 0
 	begin
 		select * from customerReserve where id = @poolID 
-		SELECT w.*,
-			  'pendingBalance' = (select ISNULL(SUM(amount), 0.0) from reserveTransactions where reserveWalletID = w.id AND confirmStatus<>3 AND ( (ISNULL(confirmStatus,0) not in (2) and confirmDate > @minDate) OR confirmDate > w.balanceLastCheck))  + (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.fromWalletId=w.id AND ct.confirmStatus <> 3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck) AND NOT EXISTS (SELECT * FROM dbo.transactionDetails td WHERE td.transactionID=ct.transactionId AND td.status = 2))
-			  ,'pendingIncome' = (SELECT ISNULL(SUM(ct.toAmountCoin), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
-		  FROM [dbo].[customerReserveWallet] w
-			inner join customerReserve r on r.id = w.reserveID 
-		where r.id = @poolID 
+		if @readLevel<1
+		begin
+			SELECT w.*,
+					'pendingBalance' = (select ISNULL(SUM(amount), 0.0) from reserveTransactions where reserveWalletID = w.id AND confirmStatus<>3 AND ( (ISNULL(confirmStatus,0) not in (2) and confirmDate > @minDate) OR confirmDate > w.balanceLastCheck))  + (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.fromWalletId=w.id AND ct.confirmStatus <> 3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck) AND NOT EXISTS (SELECT * FROM dbo.transactionDetails td WHERE td.transactionID=ct.transactionId AND td.status = 2))
+					,'pendingIncome' = (SELECT ISNULL(SUM(ct.toAmountCoin), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
+				FROM [dbo].[customerReserveWallet] w
+				inner join customerReserve r on r.id = w.reserveID 
+			where r.id = @poolID 
 		
-		SELECT * FROM dbo.customerReserveRule r WHERE r.reserveId = @poolID --and r.coinCode != 'BTC'
+			SELECT * FROM dbo.customerReserveRule r WHERE r.reserveId = @poolID --and r.coinCode != 'BTC'
 		
-		SELECT cr.* FROM dbo.customerReserveRule r 
-		INNER JOIN dbo.customerReserveConsolidationRule cr ON cr.customerReserveRuleId = r.id
-		WHERE r.reserveId = @poolID --and r.coinCode != 'BTC'
+			SELECT cr.* FROM dbo.customerReserveRule r 
+			INNER JOIN dbo.customerReserveConsolidationRule cr ON cr.customerReserveRuleId = r.id
+			WHERE r.reserveId = @poolID --and r.coinCode != 'BTC'
+		end
 	end
 	else if @walletID > 0
 	begin
@@ -4837,26 +4841,28 @@ AS
 		FROM customerReserve r
 			inner join (select min(id) 'id', masterCustomerID from theme th group by masterCustomerID) as t on r.masterCustomerID = t.masterCustomerID 
 			inner join theme th on th.id = t.id 
-
-		SELECT w.*,
-			  'pendingBalance' = (SELECT ISNULL(SUM(amount), 0.0) FROM reserveTransactions WHERE reserveWalletID = w.id AND confirmStatus<>3 AND ( (ISNULL(confirmStatus,0) NOT IN (2) AND confirmDate > @minDate) OR confirmDate > w.balanceLastCheck))  + (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.fromWalletId=w.id AND ct.confirmStatus <> 3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck) AND NOT EXISTS (SELECT * FROM dbo.transactionDetails td WHERE td.transactionID=ct.transactionId AND td.status = 2))
-			  ,'pendingIncome' = (SELECT ISNULL(SUM(ct.toAmountCoin), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
-			  ,'replenishCustomerID' = th.masterCustomerID,
-			  'replenishProfileID' = case when w.coinCode = 'ETH' then th.reserveReplenishProfileIDETH
-																 when w.coinCode = 'USDC' then th.reserveReplenishProfileIDUSDC
-																 when w.coinCode = 'USDT' then th.reserveReplenishProfileIDUSDT
-																 when w.coinCode = 'BTC' then th.reserveReplenishProfileIDBTC
-															end
-		  FROM [dbo].[customerReserveWallet] w
-			inner join customerReserve r on r.id = w.reserveID 
-			inner join (select min(id) 'id', masterCustomerID from theme th group by masterCustomerID) as t on r.masterCustomerID = t.masterCustomerID 
-			inner join theme th on th.id = t.id 
+		if @readLevel<1
+		begin
+			SELECT w.*,
+				  'pendingBalance' = (SELECT ISNULL(SUM(amount), 0.0) FROM reserveTransactions WHERE reserveWalletID = w.id AND confirmStatus<>3 AND ( (ISNULL(confirmStatus,0) NOT IN (2) AND confirmDate > @minDate) OR confirmDate > w.balanceLastCheck))  + (SELECT ISNULL(SUM(ct.amount), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.fromWalletId=w.id AND ct.confirmStatus <> 3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck) AND NOT EXISTS (SELECT * FROM dbo.transactionDetails td WHERE td.transactionID=ct.transactionId AND td.status = 2))
+				  ,'pendingIncome' = (SELECT ISNULL(SUM(ct.toAmountCoin), 0.0) FROM dbo.consolidationTransaction ct WHERE ct.toWalletId=w.id AND ct.amount > 0 AND ct.confirmStatus<>3 AND ((ct.confirmStatus NOT IN (2) AND ct.confirmDate > @minDate) OR ct.confirmDate>w.balanceLastCheck))
+				  ,'replenishCustomerID' = th.masterCustomerID,
+				  'replenishProfileID' = case when w.coinCode = 'ETH' then th.reserveReplenishProfileIDETH
+																	 when w.coinCode = 'USDC' then th.reserveReplenishProfileIDUSDC
+																	 when w.coinCode = 'USDT' then th.reserveReplenishProfileIDUSDT
+																	 when w.coinCode = 'BTC' then th.reserveReplenishProfileIDBTC
+																end
+			  FROM [dbo].[customerReserveWallet] w
+				inner join customerReserve r on r.id = w.reserveID 
+				inner join (select min(id) 'id', masterCustomerID from theme th group by masterCustomerID) as t on r.masterCustomerID = t.masterCustomerID 
+				inner join theme th on th.id = t.id 
 		
-		SELECT * FROM dbo.customerReserveRule r --where r.coinCode != 'BTC'
+			SELECT * FROM dbo.customerReserveRule r --where r.coinCode != 'BTC'
 		
-		SELECT cr.* FROM dbo.customerReserveRule r 
-		INNER JOIN dbo.customerReserveConsolidationRule cr ON cr.customerReserveRuleId = r.id
-		--where r.coinCode != 'BTC'
+			SELECT cr.* FROM dbo.customerReserveRule r 
+			INNER JOIN dbo.customerReserveConsolidationRule cr ON cr.customerReserveRuleId = r.id
+			--where r.coinCode != 'BTC'
+		end
 	end
 	else
 	begin
@@ -4864,21 +4870,24 @@ AS
 		inner join customer c on c.reserveID = cr.id
 		where c.id = @customerID
 
-		select * from customerReserveWallet w
-		inner join  customerReserve r on r.id = w.reserveID
-		inner join customer c on c.reserveID = r.id
-		where c.id = @customerID
+		if @readLevel<1
+		begin
+			select * from customerReserveWallet w
+			inner join  customerReserve r on r.id = w.reserveID
+			inner join customer c on c.reserveID = r.id
+			where c.id = @customerID
 
-		SELECT r.* FROM dbo.customerReserve cr
-		INNER JOIN dbo.customer c ON c.reserveID = cr.id
-		INNER JOIN dbo.customerReserveRule  r ON cr.id = r.reserveId
-		WHERE c.id = @customerID
+			SELECT r.* FROM dbo.customerReserve cr
+			INNER JOIN dbo.customer c ON c.reserveID = cr.id
+			INNER JOIN dbo.customerReserveRule  r ON cr.id = r.reserveId
+			WHERE c.id = @customerID
 
-		SELECT cr.* FROM dbo.customerReserve cr
-		INNER JOIN dbo.customer c ON c.reserveID = cr.id
-		INNER JOIN dbo.customerReserveRule  r ON cr.id = r.reserveId
-		INNER JOIN  dbo.customerReserveConsolidationRule crcr ON crcr.customerReserveRuleId = r.id
-		WHERE c.id = @customerID
+			SELECT cr.* FROM dbo.customerReserve cr
+			INNER JOIN dbo.customer c ON c.reserveID = cr.id
+			INNER JOIN dbo.customerReserveRule  r ON cr.id = r.reserveId
+			INNER JOIN  dbo.customerReserveConsolidationRule crcr ON crcr.customerReserveRuleId = r.id
+			WHERE c.id = @customerID
+		end
 	end
 GO
 
