@@ -132,7 +132,7 @@ Public Class ReplenishmentHandler
                 End If
                 If CustomerID = cID Then ' повторяем условие, чтобы убрать из области видимости переменные
                     Dim p = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
-                    Dim W = p.Wallets.FirstOrDefault(Function(x) x.DeFi AndAlso x.Preferred > 0 AndAlso x.coinCode.ToLower = "eth" AndAlso x.network.ToLower = "eth")
+                    Dim W = p.Wallets.FirstOrDefault(Function(x) x.DeFi AndAlso x.coinCode.ToLower = "eth" AndAlso x.network.ToLower = "eth")
                     If W IsNot Nothing Then
                         Dim gasCoin = CoinList.FindCoin(W.coinCode, W.network)
                         Await CheckGasWallet(W.address, Theme.ethReplenishProfileId, gasCoin).ConfigureAwait(False)
@@ -204,7 +204,8 @@ Public Class ReplenishmentHandler
                     For Each W In pool.Wallets
                         Dim coin = CoinList.FindCoin(W.coinCode, W.network)
                         If coin.isEthBlockchain OrElse coin.isTronBlockchain Then
-                            Await CheckGasWallet(W.address, pID, coin)
+                            Dim gasCoin = CoinList.FindCoin(coin.NativeCoinCode, coin.Network)
+                            Await CheckGasWallet(W.address, pID, gasCoin)
                         End If
                     Next
                 End If
