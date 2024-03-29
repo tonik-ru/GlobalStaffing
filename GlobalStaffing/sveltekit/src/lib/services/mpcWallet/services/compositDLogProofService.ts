@@ -46,7 +46,7 @@ export class CompositDLogProofService {
 				// this.run += 1;
 				// console.log('Phase 1 failed, restarting mpc generation process');
 				// return MW.test3_GenKeys();
-				throw new Error('Phase 1 failed, restarting mpc generation process');
+				throw new Error(`Phase 1 failed, restarting mpc generation process ${note}`);
 			} else {
 				throw new Error('Invalid CompositeDLogProof');
 			}

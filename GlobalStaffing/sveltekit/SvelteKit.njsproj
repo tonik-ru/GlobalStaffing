@@ -1529,6 +1529,7 @@
     <Content Include="src\lib\components\Backoffice\Users.svelte" />
     <Content Include="src\lib\components\Dashboard\AccountDetails.svelte" />
     <Content Include="src\lib\components\Dashboard\Activity.svelte" />
+    <Content Include="src\lib\components\Dashboard\AppBalance.svelte" />
     <Content Include="src\lib\components\Dashboard\components\BalanceViewer.svelte" />
     <Content Include="src\lib\components\Dashboard\components\BBBadge.svelte" />
     <Content Include="src\lib\components\Dashboard\components\DashboardToolBar.svelte" />

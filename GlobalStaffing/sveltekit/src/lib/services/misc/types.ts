@@ -443,5 +443,5 @@ export enum eBalanceViewType {
 	Daily = 2,
 	Monthly = 3,
 	Yearly = 4,
-	AllTheTime = 5
+	HourlyCandles = 5
 }

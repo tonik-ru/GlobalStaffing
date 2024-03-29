@@ -127,9 +127,32 @@ declare global {
 	}
 
 	namespace Balance {
-		interface GetBalanceTimelineInput {
+		interface getAppBalanceTimelineInput {
 			accountId: number;
 			type: eBalanceViewType;
+		}
+
+		interface getTotalBalanceTimelineInput {
+			coinCodes?: string[];
+			type: eBalanceViewType;
+		}
+
+		interface GetTotalBalanceTimelineResult {
+			labels: string[];
+			coins: TimeLineCoin[];
+		}
+
+		interface TimeLineCoin {
+			coin: string;
+			candles: TimeLineCandle[];
+			amountCoin: number;
+			amountFiat: number;
+		}
+
+		interface TimeLineCandle {
+			label: string;
+			amountCoin: number;
+			amountFiat: number;
 		}
 	}
 

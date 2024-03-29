@@ -36,7 +36,7 @@
 	import { accountEdit } from '$lib/components/Accounts/services';
 	import DeFiBadge from './components/DeFiBadge.svelte';
 	import BBBadge from './components/BBBadge.svelte';
-	import TotalBalance from './TotalBalance.svelte';
+	import AppBalance from './AppBalance.svelte';
 
 	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';
@@ -321,8 +321,8 @@
 				</div>
 			{/if}
 
-			{#if !isProduction && account.id}
-				<TotalBalance {account} />
+			{#if account.id}
+				<AppBalance {account} />
 			{/if}
 
 			<!-- NFT COLLECTION -->

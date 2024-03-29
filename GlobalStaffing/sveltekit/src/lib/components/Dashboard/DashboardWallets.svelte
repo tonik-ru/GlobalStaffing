@@ -6,7 +6,7 @@
 	import { accounts, accountsIncludingSub, route } from '$lib/services/utilities/stores';
 	import WalletGroupLoader from '../loaders/components/WalletMenuLoader.svelte';
 	import { scale, type TransitionConfig } from 'svelte/transition';
-	import { Accounts, getAccounts, AccountsInterface, BalanceViewInterface } from './services';
+	import { Accounts, getAccounts, AccountsInterface, TotalBalanceViewInterface } from './services';
 	import { onMount } from 'svelte';
 	import AccountDetails from './AccountDetails.svelte';
 	import { AccountsManagePageInterface, AppSettingsInterface } from '../Accounts/services';
@@ -217,7 +217,7 @@
 	<div class="dash_hdr_w d-flex {!$device.desktop ? 'flex-column gap-0 jc-c' : 'flex-row mb-4 gap-3'} ai-c w100" class:dashSettings={$AccountsInterface.ui.dashSettings}>
 		<Device type="desktop">
 			<div class="float-start d-flex me-auto ai-s jc-s">
-				<div class="d-flex flex-row flex-1 gap-1 {!isProduction ? 'h-default p-2 b-r c-p' : ''}">
+				<div class="d-flex flex-row flex-1 gap-1 {!isProduction ? 'h-default p-2 b-r c-p' : ''}" on:click={() => ($TotalBalanceViewInterface.open = true)}>
 					<div class="text-start">
 						<span class="db fs130 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
 						<span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Balance</span>
@@ -530,11 +530,11 @@
 	<EditApp bind:open={$AppSettingsInterface.ui.open} />
 {/if}
 
-<!-- {#if $BalanceViewInterface.open}
-	<Modal bind:open={$BalanceViewInterface.open} kind="crystal">
-		<TotalBalance account={$} />
+{#if $TotalBalanceViewInterface.open}
+	<Modal bind:open={$TotalBalanceViewInterface.open} kind="crystal" message width={1000}>
+		<TotalBalance />
 	</Modal>
-{/if} -->
+{/if}
 
 <style>
 	.dashSettings .acc_i_c {

@@ -1302,19 +1302,44 @@ export const accountActivity = (object: iAccountView3) => {
 	}
 };
 
-export class BalanceViewMethods {
+export class TotalBalanceViewMethods {
 	open: boolean = false;
 }
-export const BalanceViewInterface = writable(new BalanceViewMethods());
+export const TotalBalanceViewInterface = writable(new TotalBalanceViewMethods());
 
 export class BalanceView {
-	getBalanceTimeline = async (id: number, type: eBalanceViewType) => {
-		const payload: Balance.GetBalanceTimelineInput = {
+	getAppBalanceTimeline = async (id: number, type: eBalanceViewType) => {
+		const payload: Balance.getAppBalanceTimelineInput = {
 			accountId: id,
 			type: type
 		};
-		const response = await fetch.POSTJSON('getBalanceTimeline', payload, { cache: true, cacheMaxAgeSeconds: 1 });
+		const response = await fetch.POSTJSON('getAppBalanceTimeline', payload, { cache: true, cacheMaxAgeSeconds: 1 });
+		let r;
 		if (response.ok) {
+			r = await response.json();
+		}
+	};
+
+	getTotalBalanceTimeline = async (type: eBalanceViewType, coinCodes?: string[]) => {
+		const payload: Balance.getTotalBalanceTimelineInput = {
+			coinCodes: coinCodes ?? undefined,
+			type: type
+		};
+		const response = await fetch.POSTJSON('getTotalBalanceTimeline', payload, { cache: true, cacheMaxAgeSeconds: 1 });
+		let r: Balance.GetTotalBalanceTimelineResult;
+		if (response.ok) {
+			r = await response.json();
+			let fiatBalanceTimeline: number[] = [];
+			if (r.coins && r.coins[0]) {
+				fiatBalanceTimeline = new Array(r.coins[0]?.candles.length).fill(0);
+				for (let coin of r.coins) {
+					for (let i in coin.candles) {
+						const sum = fiatBalanceTimeline[i] ? fiatBalanceTimeline[i] + coin.candles[i].amountFiat : coin.candles[i].amountFiat;
+						fiatBalanceTimeline[i] = sum;
+					}
+				}
+			}
+			console.log(fiatBalanceTimeline);
 		}
 	};
 }
