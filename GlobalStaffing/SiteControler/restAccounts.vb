@@ -1225,6 +1225,7 @@ Public Class restAccounts
         coinT.candles = grT.ToList.Select(Function(x) New getTotalBalanceTimelineResult.timeLineCandle With {.label = x.Key, .amountFiat = x.Sum(Function(z) z.amountFiat)}).ToList
         coinT.amountCoin = coinT.candles.Last.amountCoin
         coinT.amountFiat = coinT.candles.Last.amountFiat
+        output.coins.Add(coinT)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

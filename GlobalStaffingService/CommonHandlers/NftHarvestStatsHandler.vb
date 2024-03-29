@@ -296,6 +296,8 @@ Public Class NftHarvestStatsHandler
         End If
     End Function
     Private Async Function ProcessZilBalance(rNft As DataRow, hfd As HarvesterFullData, harvestData As NFTHarvestData) As Task
+        Return
+
         Dim balances As zilBalances
         Try
             Using client = New Net.WebClient()
@@ -416,6 +418,9 @@ Public Class NftHarvestStatsHandler
     End Function
 
     Private Async Function CollectZilData(rNft As DataRow, hfd As HarvesterFullData, h As NFTHarvestData) As Task
+        Return
+
+
         Dim lines As String()
         Try
             Using client = New Net.WebClient()

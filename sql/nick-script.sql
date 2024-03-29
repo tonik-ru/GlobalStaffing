@@ -13861,16 +13861,42 @@ else if @typeID = 4 --yearly
 else if @typeID = 5 --hourly candles
 	select @startDate = DATEADD(month,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''ddd dd HHtt'')'
 
+declare @rateAmount decimal(38,18)
+declare @walletAddresss nvarchar(300), @coinCode nvarchar(20), @customerId int
+
+select @walletAddresss = app.bankID, @coinCode = app.bankName, @customerId = app.customerID   
+from customerAccount acc inner join vCustomerApp app on app.groupID = acc.appGroupID 
+where acc.id = @accountID 
+
+if @coinCode in ('USDT','USDC')
+	select @rateAmount = 1
+else
+	select top 1 @rateAmount = rate 
+	from globalStaffingLookup.dbo.coinRateHistoryHourly
+	where baseAsset = @coinCode and quoteAsset = 'USDC' 
+	order by dt desc
+
+
 declare @sql nvarchar(max)
 set @sql = 
 'select ''dt'' =' + @group + ', 
 	''amountFiat'' = avg(amountFiat),  
-	''coinRate'' = avg(coinRate)
+	''coinRate'' = avg(coinRate),
+	stamp
 from globalStaffingLookup.dbo.customerAppBalanceTimeline 
 where accID = ' + cast(@accountID as varchar(20)) +
 '   and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
-    group by ' + @group +
-'   order by cast(' + @group + ' as date)'
+    group by stamp, ' + @group +
+'   
+UNION
+
+select ' + replace(@group, 'stamp', 'getdate()') + ',
+	amountCoin * ' + cast(@rateAmount as varchar(50)) + ',
+	' + cast(@rateAmount as varchar(50)) + ',
+	''' + cast(DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0) as varchar(50)) + '''
+from ftAvailableBalanace(' + cast(@customerId as varchar(50)) + ',''' + @walletAddresss + ''',0,''' + @coinCode + ''',0) b
+order by stamp 
+'
 
 print @sql
 exec (@sql)
@@ -13950,8 +13976,8 @@ from globalStaffingLookup.dbo.customerAppBalanceTimeline
 where customerID = ' + cast(@customerID as varchar(20)) +
 '   and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
 ' + case when @coinCodes is null then '' else '	and currency in (''' + replace(@coinCodes,',',''',''') + ''')' end + '
-    group by ' + @group + ', currency
-    order by cast(' + @group + ' as date), currency'
+    group by stamp, ' + @group + ', currency
+    order by stamp, currency'
 
 print @sql
 exec (@sql)
