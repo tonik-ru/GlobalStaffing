@@ -5,5 +5,5 @@
 	export let account: iAccountView1;
 
 	const balanceView = new BalanceView();
-	balanceView.getAppBalanceTimeline(account.id, eBalanceViewType.HourlyCandles);
+	let data = balanceView.getAppBalanceTimeline(account.id, eBalanceViewType.HourlyCandles);
 </script>

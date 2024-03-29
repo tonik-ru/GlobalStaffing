@@ -531,7 +531,7 @@
 {/if}
 
 {#if $TotalBalanceViewInterface.open}
-	<Modal bind:open={$TotalBalanceViewInterface.open} kind="crystal" message width={1000}>
+	<Modal bind:open={$TotalBalanceViewInterface.open} kind="crystal" message width={1000} title="Total Balance">
 		<TotalBalance />
 	</Modal>
 {/if}

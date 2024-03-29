@@ -23,7 +23,7 @@ export class MpcWallet {
 		const tasks: any[] = [];
 
 		for (let i = 0; i < p.shareCount; i++) {
-			tasks.push(this.createKeyGenClientWorker(p));
+			tasks.push(await this.createKeyGenClientWorker(p));
 		}
 
 		Promise.all(tasks).then((task) => {

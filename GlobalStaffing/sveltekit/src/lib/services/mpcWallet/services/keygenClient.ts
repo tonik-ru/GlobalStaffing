@@ -81,10 +81,9 @@ export class KeygenClient {
 
 	keygenStage1 = async (input: MpcWallet.Model.KeyGenStage1Input): Promise<MpcWallet.Model.KeyGenStage1Result> => {
 		const pIservice = new PartyIService();
+		debugger;
 		const party_keys = await pIservice.createKeys(input.index);
 		console.log('party keys created', party_keys);
-
-		await sleep(500);
 
 		const phase1Result = await pIservice.phase1_broadcast_phase3_proof_of_correct_key_proof_of_correct_h1h2(party_keys);
 

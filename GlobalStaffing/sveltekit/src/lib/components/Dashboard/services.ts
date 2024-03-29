@@ -1325,21 +1325,19 @@ export class BalanceView {
 			coinCodes: coinCodes ?? undefined,
 			type: type
 		};
-		const response = await fetch.POSTJSON('getTotalBalanceTimeline', payload, { cache: true, cacheMaxAgeSeconds: 1 });
-		let r: Balance.GetTotalBalanceTimelineResult;
+		const response = await fetch.POSTJSON('getTotalBalanceTimeline', payload, { cache: true, cacheMaxAgeSeconds: 30 });
+		let r: Balance.UITotalBalanceData = {} as Balance.UITotalBalanceData;
 		if (response.ok) {
-			r = await response.json();
-			let fiatBalanceTimeline: number[] = [];
-			if (r.coins && r.coins[0]) {
-				fiatBalanceTimeline = new Array(r.coins[0]?.candles.length).fill(0);
-				for (let coin of r.coins) {
-					for (let i in coin.candles) {
-						const sum = fiatBalanceTimeline[i] ? fiatBalanceTimeline[i] + coin.candles[i].amountFiat : coin.candles[i].amountFiat;
-						fiatBalanceTimeline[i] = sum;
-					}
-				}
-			}
-			console.log(fiatBalanceTimeline);
+			const res: Balance.GetTotalBalanceTimelineResult = await response.json();
+			r.dict = res.coins.reduce((accumulator, coin) => {
+				accumulator[coin.coin] = coin.candles;
+				return accumulator;
+			}, {});
+
+			r.labels = res.labels;
+			r.key = new Date();
+			console.log(r);
 		}
+		return r;
 	};
 }

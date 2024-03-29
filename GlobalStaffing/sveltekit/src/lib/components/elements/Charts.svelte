@@ -10,6 +10,7 @@
 	// export let areaChartOptions: AreaChartOptions | undefined = undefined;
 	// export let width:number = 600;
 	export let height: number = 300;
+	export let aspectRatio: number = 2;
 	// export let showPoint:boolean = false;
 	// export let showLine:boolean = true;
 	// export let showArea:boolean = true;
@@ -94,6 +95,7 @@
 				animation: {
 					duration: 0 // Disable initial animation
 				},
+				aspectRatio: aspectRatio,
 
 				plugins: {
 					legend: {

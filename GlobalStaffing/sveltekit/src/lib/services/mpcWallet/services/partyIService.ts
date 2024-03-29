@@ -9,22 +9,30 @@ import { ec as EC } from 'elliptic';
 import * as bigintConversion from 'bigint-conversion';
 import * as bigintSerializer from 'bigint-serialiser'; //https://github.com/michaelficarra/bigint-serialiser
 
+const BI = new BigInteger();
+const ec = new EC('secp256k1');
+
 export class PartyIService {
 	createKeys = async (index: number): Promise<MpcWallet.Model.Keys> => {
-		var u = new BigInteger().bigIntegerRandom(256); //new BigInteger(256, _secureRandom);
-		const ec = new EC('secp256k1');
+		var u = BI.bigIntegerRandom(256); //new BigInteger(256, _secureRandom);
+
 		const G = ec.g;
 		const pointY = G.mul(u);
 		const normalizedY = {
 			x: bigintConversion.hexToBigint(pointY.getX().toString(16)), // Getting x coordinate in hex
 			y: bigintConversion.hexToBigint(pointY.getY().toString(16)) // Getting y coordinate in hex
 		};
-		// var y = _baseCurve.G.Multiply(u).Normalize();
 		const pk = await paillierBigint.generateRandomKeys(2048); //new Paillier(2048, 2048);
-		// const { publicKey, privateKey } = await paillierBigint.generateRandomKeys(2048);
 
 		//var pkp = pk.ExportParameters(true);
 		const h1h2 = await this.generate_h1_h2_n_tilde();
+
+		const testPositive = BI.gcd(h1h2.h1, h1h2.N_tilde) === BigInt(1);
+		console.log('testPositive', testPositive);
+		if (!testPositive) {
+			return this.createKeys(index);
+		}
+
 		const res: MpcWallet.Model.Keys = {
 			u_i: u,
 			y_i: normalizedY,

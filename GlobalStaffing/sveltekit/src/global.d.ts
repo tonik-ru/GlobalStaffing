@@ -154,6 +154,12 @@ declare global {
 			amountCoin: number;
 			amountFiat: number;
 		}
+
+		interface UITotalBalanceData {
+			dict: Record<string, TimeLineCandle[]>;
+			labels: string[];
+			key: Date;
+		}
 	}
 
 	namespace Payments {

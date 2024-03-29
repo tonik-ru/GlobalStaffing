@@ -474,7 +474,7 @@
 			sendSelect = false;
 		}
 		if (sendSelect) {
-			dispatch('select');
+			dispatch('select', selectedValue);
 		}
 
 		setTimeout(() => {
@@ -819,7 +819,10 @@
 		left: 0;
 		z-index: 1;
 		opacity: 1;
-		transition: left 0.2s ease, width 0.15s ease, opacity 0.2s ease;
+		transition:
+			left 0.2s ease,
+			width 0.15s ease,
+			opacity 0.2s ease;
 	}
 	.nav_active_bg.init {
 		transition: none !important;
