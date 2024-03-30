@@ -13987,9 +13987,9 @@ else if @typeID = 5 --hourly candles
 	select @startDate = DATEADD(month,-2,cast(getdate() as date)), 
 		@endDate = cast(getdate() as date), 
 		@endDate = cast(getdate() as date), 
-		@groupInner = 'stamp, FORMAT(stamp, N''ddd dd HHtt'')', 
+		@groupInner = 'stamp', 
 		@orderBy = 'stamp',
-		@innerCols = 'stamp, ''dt''=FORMAT(stamp, N''ddd dd HHtt'')',
+		@innerCols = 'stamp, ''dt''=stamp',
 		@groupOtter = 'stamp'
 
 declare @sql nvarchar(max)
