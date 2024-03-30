@@ -418,7 +418,7 @@ Public Class siteGiftCards
 
         Dim WalletFrom As Account = Nothing
         If ReqParams("cboFrom") <> "" Then
-            WalletFrom = ActiveCustomer.Accounts.FindAccount(ReqParams("cboFrom"))
+            WalletFrom = ActiveCustomer.Accounts.FindAccount(CInt(ReqParams("cboFrom")))
         Else
             WalletFrom = ActiveCustomer.EntryWallet
         End If

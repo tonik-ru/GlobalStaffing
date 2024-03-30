@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
 Imports System.Runtime.InteropServices
+Imports System.Threading.Tasks
 Imports GlobalStaffingCrypto.ExchangeService
 Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml.LoadFunctions
@@ -614,40 +615,40 @@ Public Class restAccounts
             'End If
 
             If app.status = eStatus.NewAdded Then
-                    Dim Entity As String = ""
-                    Select Case app.type
-                        Case eAppType.Exchange : Entity = "App"
-                        Case eAppType.Wallet : Entity = "Storage Wallet"
-                        Case eAppType.DebitCard : Entity = "Debit Card"
-                        Case Else : Entity = "unknown"
-                    End Select
-                    Notifications.SendNewEntityNotification(Entity, app.name)
-                ElseIf app.status = eStatus.Updated Then
-                    If app.type = eAppType.Wallet Then
-                        For Each A In ActiveCustomer.Accounts.Where(Function(x) x.AppID = app.id)
-                            If String.IsNullOrEmpty(app.secretKey) = False AndAlso A.PrivateKeyID = "" Then
-                                A.PrivateKeyID = app.secretKey
-                                SessionBasket.Visitor.IsDirty = True
-                                SessionBasket.Visitor = SessionBasket.Visitor
-                            End If
-                        Next
-                    End If
-                End If
-
-                If req.createAccount AndAlso createWallet AndAlso app.coins.Count > 1 Then
-                    ActiveCustomer.GroupAccounts()
-
-                    SessionBasket.Visitor.IsDirty = True
-                    SessionBasket.Visitor = SessionBasket.Visitor
-                End If
-
-                If app.status <> eStatus.Deleted Then
-                    app.status = eStatus.Existing
+                Dim Entity As String = ""
+                Select Case app.type
+                    Case eAppType.Exchange : Entity = "App"
+                    Case eAppType.Wallet : Entity = "Storage Wallet"
+                    Case eAppType.DebitCard : Entity = "Debit Card"
+                    Case Else : Entity = "unknown"
+                End Select
+                Notifications.SendNewEntityNotification(Entity, app.name)
+            ElseIf app.status = eStatus.Updated Then
+                If app.type = eAppType.Wallet Then
+                    For Each A In ActiveCustomer.Accounts.Where(Function(x) x.AppID = app.id)
+                        If String.IsNullOrEmpty(app.secretKey) = False AndAlso A.PrivateKeyID = "" Then
+                            A.PrivateKeyID = app.secretKey
+                            SessionBasket.Visitor.IsDirty = True
+                            SessionBasket.Visitor = SessionBasket.Visitor
+                        End If
+                    Next
                 End If
             End If
 
+            If req.createAccount AndAlso createWallet AndAlso app.coins.Count > 1 Then
+                ActiveCustomer.GroupAccounts()
 
-            output.app = If(app.status <> eStatus.Deleted, app, Nothing)
+                SessionBasket.Visitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
+            End If
+
+            If app.status <> eStatus.Deleted Then
+                app.status = eStatus.Existing
+            End If
+        End If
+
+
+        output.app = If(app.status <> eStatus.Deleted, app, Nothing)
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -1196,10 +1197,11 @@ Public Class restAccounts
         Return res
     End Function
     Public Shared Function getTotalBalanceTimeline(Request As HttpRequestMessage, req As getTotalBalanceTimelineInput) As HttpResponseMessage
+        Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim params As New List(Of SqlParameter)
         Dim DT As DataTable
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
         If req.coinCodes?.Count > 0 Then
             params.Add(New SqlParameter("@coinCodes", Join(req.coinCodes.ToArray, ",")))
         End If
@@ -1208,14 +1210,15 @@ Public Class restAccounts
 
         Dim output As New getTotalBalanceTimelineResult With {.coins = New List(Of getTotalBalanceTimelineResult.timeLineCoin)}
         output.labels = DT.Select.Select(Function(x) x("dt").ToString).Distinct.ToList
-
-        For Each gr In DT.Select("").Select(Function(x) New DataItem With {.ID = x("coinCode"), .Value = x("dt").ToString, .Value2 = x("amountFiat").ToString, .Value3 = x("amountCoin").ToString}).GroupBy(Function(x) x.ID)
+        Dim items = DT.Select("").Select(Function(x) New DataItem With {.ID = x("coinCode"), .Value = x("dt").ToString, .Value2 = x("amountFiat").ToString, .Value3 = x("amountCoin").ToString}).ToList
+        For Each gr In items.GroupBy(Function(x) x.ID)
             Dim coin = New getTotalBalanceTimelineResult.timeLineCoin With {.coin = gr.Key}
             Dim temp = gr.ToList.Select(Function(x)
                                             Return New getTotalBalanceTimelineResult.timeLineCandle With {.label = x.Value, .amountCoin = x.Value3, .amountFiat = x.Value2}
                                         End Function).ToList
             coin.candles = temp
-            coin.amountFiat = temp.Last.amountFiat
+
+            coin.amountFiat = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.coin, ActiveCustomer.fiatCode, temp.Last.amountCoin)).GetAwaiter.GetResult())
             coin.amountCoin = temp.Last.amountCoin
             output.coins.Add(coin)
         Next
@@ -1277,7 +1280,7 @@ Public Class restAccounts
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""))
         Dim u = apiClient.CreateUser(req.Email).GetAwaiter().GetResult()
         'here we must create CustomerApp and save u.ApiKey
-        Dim data = New SpritzAccountData With {.Id = u.UserId, .Email = u.Email}
+        Dim data = New SpritzAccountData With {.id = u.UserId, .email = u.Email}
         Dim dataStr = ObjectMapper.Stringify(data)
         Dim app = New App With
         {
@@ -1294,7 +1297,7 @@ Public Class restAccounts
 
         apiClient.SetApiKey(u.ApiKey)
         Dim v = apiClient.GetUserVerification().GetAwaiter().GetResult()
-        data.KycUrl = v.Identity.VerificationUrl
+        data.kycUrl = v.Identity.VerificationUrl
         dataStr = ObjectMapper.Stringify(data)
         app.ProviderData = dataStr
         app.status = eStatus.Updated

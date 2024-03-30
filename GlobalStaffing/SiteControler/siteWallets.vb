@@ -22,7 +22,7 @@ Public Class siteWallets
                     Dim W As Account = list(counter)
                     If W.ID <> idOrder(counter) Then
                         Dim z As Integer = counter
-                        W = .Accounts.FindAccount(idOrder(z))
+                        W = .Accounts.FindAccount(CInt(idOrder(z)))
                         W.DisplayOrder = prevOrder + 1
                         changed = True
 
@@ -71,8 +71,8 @@ Public Class siteWallets
     End Function
 
     Private Shared Function GetProfile() As DestinationProfile
-        Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(Web.HttpContext.Current.Request.Params("cboFrom"))
-        Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(Web.HttpContext.Current.Request.Params("cboTo"))
+        Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(CInt(Web.HttpContext.Current.Request.Params("cboFrom")))
+        Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(CInt(Web.HttpContext.Current.Request.Params("cboTo")))
 
         Dim rows As DataRow()
         Dim defaultProfile As String = "BitPay Debit " & WalletTo.DisplayName
@@ -389,7 +389,7 @@ Public Class siteWallets
         Dim errors As New List(Of DataItem)
         Dim WalletFrom As Account
         If ReqParams("cboFrom") <> "" Then
-            WalletFrom = ActiveCustomer.Accounts.FindAccount(ReqParams("cboFrom"))
+            WalletFrom = ActiveCustomer.Accounts.FindAccount(CInt(ReqParams("cboFrom")))
         Else
             WalletFrom = ActiveCustomer.EntryWallet
         End If
@@ -580,7 +580,7 @@ Public Class siteWallets
             Dim WalletFrom As Account
             Dim WalletTo As Account = Nothing
             If ReqParams("cboTo") <> "" Then 'coming from tranfer funds
-                WalletTo = ActiveCustomer.Accounts.FindAccount(ReqParams("cboTo"))
+                WalletTo = ActiveCustomer.Accounts.FindAccount(CInt(ReqParams("cboTo")))
             ElseIf ReqParams("hProfileID") <> "" Then 'coming from quickpay
                 Dim pR As DataRow = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
                 WalletTo = New Account
@@ -588,7 +588,7 @@ Public Class siteWallets
             End If
 
             If ReqParams("cboFrom") <> "" Then
-                WalletFrom = ActiveCustomer.Accounts.FindAccount(ReqParams("cboFrom"))
+                WalletFrom = ActiveCustomer.Accounts.FindAccount(CInt(ReqParams("cboFrom")))
             Else
                 WalletFrom = ActiveCustomer.EntryWallet
             End If
@@ -1109,8 +1109,8 @@ Public Class siteWallets
         Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
 
         If ReqParams("cboFrom") <> "" AndAlso ReqParams("cboTo") <> "" Then
-            WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ReqParams("cboFrom"))
-            WalletTo = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ReqParams("cboTo"))
+            WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(CInt(ReqParams("cboFrom")))
+            WalletTo = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(CInt(ReqParams("cboTo")))
         Else 'if quickpay transfer,  walletFrom and walletTo is missing
             WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
         End If
@@ -1269,8 +1269,8 @@ Public Class siteWallets
         Dim validateResponse = StartTransferValidate(Request)
         If validateResponse.StatusCode = Net.HttpStatusCode.OK Then
             Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-            Dim WalletFrom As Account = ActiveCustomer.Accounts.FindAccount(ReqParams("cboFrom"))
-            Dim WalletTo As Account = ActiveCustomer.Accounts.FindAccount(ReqParams("cboTo"))
+            Dim WalletFrom As Account = ActiveCustomer.Accounts.FindAccount(CInt(ReqParams("cboFrom")))
+            Dim WalletTo As Account = ActiveCustomer.Accounts.FindAccount(CInt(ReqParams("cboTo")))
             Dim Direction As eTransferDirection = Val(ReqParams("hSendType"))
             Dim feeType As eFeeType = Val(ReqParams("hFeeType"))
             Dim Gurantee As Boolean = (ReqParams("hGuarantee") = "2")

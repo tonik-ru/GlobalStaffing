@@ -898,7 +898,7 @@ Public Class siteAccounts
         End If
 
         If ID <> "-1" AndAlso ID <> "" Then
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ID)
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(CInt(ID))
         Else
             W = New Account
             W.ID = -1
@@ -1146,7 +1146,7 @@ Public Class siteAccounts
         Dim syncWallet As Boolean = False
 
         If ID > 0 Then
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ID)
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(CInt(ID))
         Else
             W = New Account
             W.ID = -1
@@ -1218,7 +1218,7 @@ Public Class siteAccounts
         Dim syncWallet As Boolean = False
 
         If ID > 0 Then
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(ID)
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FindAccount(CInt(ID))
         Else
             W = New Account
             W.ID = -1

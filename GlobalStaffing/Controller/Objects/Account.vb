@@ -617,6 +617,18 @@ Public Module extListOfAccount
     End Function
 
     <Extension()>
+    Public Function FindAccount(L As List(Of Account), coinCode As String) As List(Of Account)
+        Dim output As New List(Of Account)
+        output.AddRange(L.Where(Function(x) x.subAccounts Is Nothing AndAlso x.Coins.Any(Function(z) String.Compare(z.coinCode, coinCode, True) = 0)))
+
+        Dim subs = L.Where(Function(x) x.subAccounts IsNot Nothing).SelectMany(Function(x) x.subAccounts).Where(Function(x) String.Compare(x.CoinCode, coinCode, True) = 0).ToList
+
+        output.AddRange(subs)
+
+        Return output
+    End Function
+
+    <Extension()>
     Public Function FindParentAccount(L As List(Of Account), ID As Integer) As Account
         Dim A = L.FirstOrDefault(Function(x) x.ID = ID OrElse (x.subAccounts IsNot Nothing AndAlso x.subAccounts.Any(Function(z) z.ID = ID)))
         Return A

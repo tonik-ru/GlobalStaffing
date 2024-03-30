@@ -13954,30 +13954,66 @@ create or ALTER proc [dbo].[spGetCustomerBalanceTimeline]
 @coinCodes nvarchar(max) = null
 as
 
-declare @startDate datetime, @endDate datetime, @group varchar(200)
+declare @startDate datetime, @endDate datetime, @groupInner varchar(200), @innerCols varchar(200), @groupOtter varchar(200), @orderBy varchar(200)
 if @typeID = 1 --hourly
-	select @startDate = DATEADD(day,-2,cast(getdate() as date)), @endDate = getdate(), @group = 'FORMAT(stamp, N''ddd dd HHtt'')'
+	select @startDate = DATEADD(day,-2,cast(getdate() as date)), 
+			@endDate = getdate(), 
+			@groupInner = 'stamp, FORMAT(stamp, N''ddd dd HHtt'')', 
+			@orderBy = 'stamp',
+			@innerCols = 'stamp, ''dt''=FORMAT(stamp, N''ddd dd HHtt'')',
+			@groupOtter = 'stamp'
 else if @typeID = 2 --daily
-	select @startDate = DATEADD(month,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''ddd MMM dd'')'
+	select @startDate = DATEADD(month,-2,cast(getdate() as date)), 
+		@endDate = cast(getdate() as date), 
+		@groupInner = 'year(stamp), month(stamp), day(stamp), FORMAT(stamp, N''ddd MMM dd'')', 
+		@orderBy = 'year(stamp), month(stamp), day(stamp)',
+		@innerCols = '''sy'' = year(stamp), ''sm'' = month(stamp), ''sd''=day(stamp), ''dt''=FORMAT(stamp, N''ddd MMM dd'')',
+		@groupOtter = 'sy, sm, sd'
 else if @typeID = 3 --monthly
-	select @startDate = DATEADD(year,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MM-dd-yy'')'
+	select @startDate = DATEADD(year,-2,cast(getdate() as date)), 
+		@endDate = cast(getdate() as date), 
+		@groupInner = 'year(stamp), month(stamp), day(stamp), FORMAT(stamp, N''MM-dd-yy'')', 
+		@orderBy = 'year(stamp), month(stamp), day(stamp)',
+		@innerCols = '''sy'' = year(stamp), ''sm'' = month(stamp), ''sd''=day(stamp), ''dt''=FORMAT(stamp, N''MM-dd-yy'')',
+		@groupOtter = 'sy, sm, sd'
 else if @typeID = 4 --yearly
-	select @startDate = DATEADD(year,-10,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MMM-yy'')'
+	select @startDate = DATEADD(year,-10,cast(getdate() as date)), 
+		@endDate = cast(getdate() as date), 
+		@groupInner = 'year(stamp), month(stamp), FORMAT(stamp, N''MMM-yy'')', 
+		@orderBy = 'year(stamp), month(stamp)',
+		@innerCols = '''sy'' = year(stamp), ''sm''=month(stamp), ''dt''=FORMAT(stamp, N''MMM-yy'')',
+		@groupOtter = 'sy, sm'
 else if @typeID = 5 --hourly candles
-	select @startDate = DATEADD(month,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''ddd dd HHtt'')'
+	select @startDate = DATEADD(month,-2,cast(getdate() as date)), 
+		@endDate = cast(getdate() as date), 
+		@endDate = cast(getdate() as date), 
+		@groupInner = 'stamp, FORMAT(stamp, N''ddd dd HHtt'')', 
+		@orderBy = 'stamp',
+		@innerCols = 'stamp, ''dt''=FORMAT(stamp, N''ddd dd HHtt'')',
+		@groupOtter = 'stamp'
 
 declare @sql nvarchar(max)
 set @sql = 
-'select ''dt'' =' + @group + ', 
-	''amountFiat'' = avg(amountFiat),  
-	''amountCoin'' = avg(amountCoin),
-	''coinCode'' = currency
-from globalStaffingLookup.dbo.customerAppBalanceTimeline 
-where customerID = ' + cast(@customerID as varchar(20)) +
-'   and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
-' + case when @coinCodes is null then '' else '	and currency in (''' + replace(@coinCodes,',',''',''') + ''')' end + '
-    group by stamp, ' + @group + ', currency
-    order by stamp, currency'
+'select dt
+,''amountFiat''= sum(amountFiat)
+,''amountCoin''= sum(amountCoin)
+,coinCode
+from 
+	(
+	select ''amountFiat'' = avg(amountFiat),  
+		''amountCoin'' = avg(amountCoin),
+		''coinCode'' = currency
+		,accid
+		,' + @innerCols + '
+	from globalStaffingLookup.dbo.customerAppBalanceTimeline 
+	where customerID = 32   
+	   and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
+	  ' + case when @coinCodes is null then '' else '	and currency in (''' + replace(@coinCodes,',',''',''') + ''')' end + '	   
+	  group by accid,' + @groupInner + ', currency
+	 ) as t
+group by  dt, ' + @groupOtter + ', coinCode
+order by ' + @groupOtter + ', coinCode
+'
 
 print @sql
 exec (@sql)

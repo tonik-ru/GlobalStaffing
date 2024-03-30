@@ -531,7 +531,7 @@ Public Class siteTransfer
         Dim WalletFrom As Account = Nothing
 
         If String.IsNullOrEmpty(ReqParams("cboFrom")) = False Then
-            WalletFrom = ActiveCustomer.Accounts.FindAccount(ReqParams("cboFrom"))
+            WalletFrom = ActiveCustomer.Accounts.FindAccount(CInt(ReqParams("cboFrom")))
         End If
         If WalletFrom Is Nothing Then
             WalletFrom = ActiveCustomer.EntryWallet
@@ -1094,7 +1094,7 @@ Public Class siteTransfer
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim WalletFrom As Account = Nothing
         If ReqParams("cboFrom") <> "" Then
-            WalletFrom = ActiveCustomer.Accounts.FindAccount(ReqParams("cboFrom"))
+            WalletFrom = ActiveCustomer.Accounts.FindAccount(CInt(ReqParams("cboFrom")))
         Else
             WalletFrom = ActiveCustomer.EntryWallet
         End If
