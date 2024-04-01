@@ -207,9 +207,9 @@ Public Class EthBase
                 If teNew.TxID = TE.TxID Then Return New Crypto.TransactionStatusResult(4, ConfirmationsNeeded)
             Catch ex As Exception
                 If ex.ToString.IndexOf("nonce too low") > -1 Then
-                    Return New Crypto.TransactionStatusResult(0, 0, ex.Message)
+                    Return New Crypto.TransactionStatusResult(0, 0, ConfirmationsNeeded, ex.Message)
                 Else
-                    Return New Crypto.TransactionStatusResult(3, 0, ex.Message)
+                    Return New Crypto.TransactionStatusResult(3, 0, ConfirmationsNeeded, ex.Message)
                 End If
             End Try
         End If
