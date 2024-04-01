@@ -1209,26 +1209,28 @@ Public Class restAccounts
         DT = DB.ExecuteDT(CN, "spGetCustomerBalanceTimeline", params.ToArray)
 
         Dim output As New getTotalBalanceTimelineResult With {.coins = New List(Of getTotalBalanceTimelineResult.timeLineCoin)}
-        output.labels = DT.Select.Select(Function(x) x("dt").ToString).Distinct.ToList
-        Dim items = DT.Select("").Select(Function(x) New DataItem With {.ID = x("coinCode"), .Value = x("dt").ToString, .Value2 = x("amountFiat").ToString, .Value3 = x("amountCoin").ToString}).ToList
-        For Each gr In items.GroupBy(Function(x) x.ID)
-            Dim coin = New getTotalBalanceTimelineResult.timeLineCoin With {.coin = gr.Key}
-            Dim temp = gr.ToList.Select(Function(x)
-                                            Return New getTotalBalanceTimelineResult.timeLineCandle With {.label = x.Value, .amountCoin = x.Value3, .amountFiat = x.Value2}
-                                        End Function).ToList
-            coin.candles = temp
+        If DT.Rows.Count > 0 Then
+            output.labels = DT.Select.Select(Function(x) x("dt").ToString).Distinct.ToList
+            Dim items = DT.Select("").Select(Function(x) New DataItem With {.ID = x("coinCode"), .Value = x("dt").ToString, .Value2 = x("amountFiat").ToString, .Value3 = x("amountCoin").ToString}).ToList
+            For Each gr In items.GroupBy(Function(x) x.ID)
+                Dim coin = New getTotalBalanceTimelineResult.timeLineCoin With {.coin = gr.Key}
+                Dim temp = gr.ToList.Select(Function(x)
+                                                Return New getTotalBalanceTimelineResult.timeLineCandle With {.label = x.Value, .amountCoin = x.Value3, .amountFiat = x.Value2}
+                                            End Function).ToList
+                coin.candles = temp
 
-            coin.amountFiat = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.coin, ActiveCustomer.fiatCode, temp.Last.amountCoin)).GetAwaiter.GetResult())
-            coin.amountCoin = temp.Last.amountCoin
-            output.coins.Add(coin)
-        Next
+                coin.amountFiat = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.ConvertAmountAsync(coin.coin, ActiveCustomer.fiatCode, temp.Last.amountCoin)).GetAwaiter.GetResult())
+                coin.amountCoin = temp.Last.amountCoin
+                output.coins.Add(coin)
+            Next
 
-        Dim grT = output.coins.SelectMany(Function(x) x.candles).ToList.GroupBy(Function(x) x.label)
-        Dim coinT = New getTotalBalanceTimelineResult.timeLineCoin With {.coin = "total"}
-        coinT.candles = grT.ToList.Select(Function(x) New getTotalBalanceTimelineResult.timeLineCandle With {.label = x.Key, .amountFiat = x.Sum(Function(z) z.amountFiat)}).ToList
-        coinT.amountCoin = coinT.candles.Last.amountCoin
-        coinT.amountFiat = coinT.candles.Last.amountFiat
-        output.coins.Add(coinT)
+            Dim grT = output.coins.SelectMany(Function(x) x.candles).ToList.GroupBy(Function(x) x.label)
+            Dim coinT = New getTotalBalanceTimelineResult.timeLineCoin With {.coin = "total"}
+            coinT.candles = grT.ToList.Select(Function(x) New getTotalBalanceTimelineResult.timeLineCandle With {.label = x.Key, .amountFiat = x.Sum(Function(z) z.amountFiat)}).ToList
+            coinT.amountCoin = coinT.candles.Last.amountCoin
+            coinT.amountFiat = coinT.candles.Last.amountFiat
+            output.coins.Add(coinT)
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

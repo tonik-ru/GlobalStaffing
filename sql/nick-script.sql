@@ -4927,7 +4927,7 @@ BEGIN
        ,@fromAmount = nid.amountCoin
        ,@fromAmountFixed = 1
        ,@confirmStatus = 1
-       ,@notes = CONCAT('NFT income distribution. Id: ', nid.id)
+       ,@notes = CONCAT('NFT income distribution. Id: ', nid.id, ' Package: ', n.name)
        ,@fromWalletBB = appFrom.bbWallet
        ,@toWalletBB = appTo.bbWallet 
     FROM dbo.nftIncome ni
