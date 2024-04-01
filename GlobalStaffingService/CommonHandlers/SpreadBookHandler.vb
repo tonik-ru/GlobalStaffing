@@ -70,6 +70,7 @@ Public Class SpreadBookHandler
             For Each W In pool.Wallets.Where(Function(x) x.DeFi)
                 Dim coin = CoinList.FindCoin(W.coinCode, W.network)
                 If coin Is Nothing Then Continue For
+                If coin.IsNative Then Continue For
                 If Await Biz.Services.ServiceFactory.GetTransactionsService.isIntermediateWalletBusy(W.address).ConfigureAwait(False) Then Continue For
                 Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                 Dim fiat = Await CoinRates.ConvertAmountAsync(coin.CoinCode, "USD", bal).ConfigureAwait(False)
@@ -102,6 +103,8 @@ Public Class SpreadBookHandler
                 Dim rwID = CInt(parts(0))
                 Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.ID = rwID)
                 If rw Is Nothing Then Continue For
+                Dim coin = CoinList.FindCoin(coinCode, network)
+                If coin Is Nothing OrElse coin.IsNative Then Continue For
                 If Await TransferToReserve(rw, sum, coinCode, poolID, PreferredWallets) Then
                     For Each R In G
                         Dim pList = ParametersList.Create("@id", R("id")) _
