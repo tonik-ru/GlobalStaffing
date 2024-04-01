@@ -120,8 +120,8 @@ Public Class SpreadBookHandler
         Dim txs = Await Biz.Services.ServiceFactory.GetConsolidationTransactionService().GetPendingConsolidationTransactions().ConfigureAwait(False)
         If txs.FirstOrDefault(Function(x) x.FromWallet.ToLower = W.address.ToLower) IsNot Nothing Then Return False
 
-        Dim customerId = ReservePoolMgr.GetConsolidationCustomerId(pool.ID)
-        Dim dstProfileId = ReservePoolMgr.GetConsolidationDestinationProfileID(pool.ID)
+        Dim customerId = ReservePoolMgr.GetConsolidationCustomerId(poolID)
+        Dim dstProfileId = ReservePoolMgr.GetConsolidationDestinationProfileID(poolID)
         Dim amountFiat = Await CoinRates.GetAmountFromCoinAsync(W.coinCode, "USD", amount).ConfigureAwait(False)
 
 
@@ -140,7 +140,7 @@ Public Class SpreadBookHandler
                 .Add("fromAmountFixed", True) _ 'now we always use fromAmountFixed=true, even for -100
                 .Add("createBy", DBNull.Value) _
                 .Add("confirmStatus", eTransactionStatus.Pending) _
-                .Add("notes", $"defi wallet consolidation for Pool {pool.ID}")
+                .Add("notes", $"defi wallet consolidation for Pool {poolID}")
 
         Dim dt = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pl1.ToArray).ConfigureAwait(False)
         Dim txId = dt.Rows(0).Field(Of Integer)("id")
@@ -154,7 +154,7 @@ Public Class SpreadBookHandler
                 .Add("ToWalletId", wDest.ID) _
                 .Add("Network", W.network) _
                 .Add("Amount", amount) _
-                .Add("ReserveId", pool.ID) _
+                .Add("ReserveId", poolID) _
                 .Add("CustomerId", customerId) _
                 .Add("CustomerReserveRuleId", 0) _
                 .Add("TransferReason", eTransferReason.ReserveConsolidation) _

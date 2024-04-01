@@ -1767,6 +1767,9 @@ Public Class PendingTransactionHandler
                                     Else
                                         newConfirmStatus = eTransactionStatus.bbBurn
                                     End If
+                                Catch ex As WalletLockedException
+                                    ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP3.BBProcess.WalletLocked({T.id})", st).ConfigureAwait(False).GetAwaiter().GetResult()
+                                    Return False
                                 Catch ex As ReserveNotReadyException
                                     Return False
                                 Catch ex As Exception

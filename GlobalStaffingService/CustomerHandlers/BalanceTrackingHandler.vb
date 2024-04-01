@@ -135,7 +135,13 @@ Public Class BalanceTrackingHandler
                 Await Task.Delay(500).ConfigureAwait(False)
             Next
             Dim lastBlockNumber = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin).ConfigureAwait(False)
-            Dim isGood = bcAmount = dbAmount OrElse bcAmount = (dbAmount + dbPending)
+            Dim dbAmountWithPending = dbAmount + dbPending
+            Dim isPepe = String.Compare(coinCode, "PEPE", True) = 0
+            If isPepe Then
+                dbAmount = Decimal.Floor(dbAmount)
+                dbAmountWithPending = Decimal.Floor(dbAmountWithPending)
+            End If
+            Dim isGood = bcAmount = dbAmount OrElse bcAmount = (dbAmountWithPending) OrElse (isPepe AndAlso Math.Abs(bcAmount - dbAmount) <= 1)
 
             If Not isGood AndAlso Not lostGoodnessCache.ContainsKey(A.ID) Then
                 lostGoodnessCache(A.ID) = Now
@@ -159,7 +165,7 @@ Public Class BalanceTrackingHandler
             If isGood OrElse lostGoodnessCache(A.ID).AddMinutes(8) < Now Then
                 If doGoodnessCheck AndAlso CInt(dtSave.Rows(0)("changed")) > 0 AndAlso CInt(dtSave.Rows(0)("isGood")) = 0 Then
                     Dim message As String = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & " - Wallet balance changed to unsync. customerID: " & CustomerID & ", accID: " & If(W Is Nothing, "", W.ID.ToString) & ", appID: " & A.ID & ", address: " & address & ", coin: " & coin.CoinCode
-                    If bcAmount < (dbAmount + dbPending) Then
+                    If bcAmount < (dbAmountWithPending) Then
                         message &= ", blockchain amount LESS than db"
                     Else
                         message &= ", blockchain amount GREATER than db"
