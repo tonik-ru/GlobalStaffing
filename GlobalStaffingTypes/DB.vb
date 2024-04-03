@@ -535,7 +535,8 @@ Public Class DB
         If list Is Nothing Then Exit Sub
 
         For Each p In list
-            If Common.ConvertString(p.Value) = "" Then
+            Dim temp = Common.ConvertString(p.Value)
+            If temp = "" OrElse Len(temp) <= 20 Then
                 Continue For
             End If
 
@@ -543,8 +544,8 @@ Public Class DB
                 Case DbType.AnsiString, DbType.AnsiStringFixedLength, DbType.String, DbType.StringFixedLength
                     For Each pattern As String In HackCodes
                         Dim R As Regex = New Regex(pattern, RegexOptions.IgnoreCase)
-                        If R.IsMatch(p.Value.ToString) Then
-                            Throw New HackException(p.Value.ToString)
+                        If R.IsMatch(temp) Then
+                            Throw New HackException(temp)
                         End If
                     Next
             End Select

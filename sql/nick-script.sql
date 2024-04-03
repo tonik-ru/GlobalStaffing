@@ -11171,6 +11171,7 @@ as
 	select value from string_split(@nftids,',')
 
 	create table #temp (
+		id int,
 		package nvarchar(20),
 		dt datetime,
 		[Scrypt Gh] varchar(50),
@@ -11199,12 +11200,14 @@ as
 		[ETC/usd] varchar(50),
 		[BTC/usd] varchar(50),
 		[ZIL/usd] varchar(50),
-		[KDA/usd] varchar(50)
+		[KDA/usd] varchar(50),
+		[poolURLxml] xml,
+		poolURL varchar(3000)
 	)
 
 	if @breakPackages is null
 		insert into #temp 
-		select --n.id,
+		select null,
 			'package' = 'All'
 			,'dt' = cast(incoming.createDate as date)
 			,'Scrypt Gh' = format(isnull(sum(case 
@@ -11262,6 +11265,8 @@ as
 			,'BTC/usd' = format(isnull(max(incoming.BTCusd),0) ,'$###,###,##0.00')
 			,'ZIL/usd' = format(isnull(max(incoming.ZILusd),0) ,'$###,###,##0.000')
 			,'KDA/usd' = format(isnull(max(incoming.KDAusd),0) ,'$###,###,##0.000')
+			,null
+			,null
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 				inner join customerApp appC on appC.id = appN.appID 
 				inner join (select inc.tokenId, 'createDate' = cast(inc.createDate as date)
@@ -11311,7 +11316,7 @@ as
 			group by cast(incoming.createDate as date)
 	else
 		insert into #temp 
-		select --n.id,
+		select n.id,
 			'package' = n.name 
 			,'dt' = cast(incoming.createDate as date)
 			,'Scrypt Gh' = format(isnull(sum(case 
@@ -11377,6 +11382,11 @@ as
 			,'BTC/usd' = format(isnull(max(incoming.BTCusd),0) ,'$###,###,##0.00')
 			,'ZIL/usd' = format(isnull(max(incoming.ZILusd),0) ,'$###,###,##0.000')
 			,'KDA/usd' = format(isnull(max(incoming.KDAusd),0) ,'$###,###,##0.000')
+			,
+			(
+				select harvestData from customerNFT where id = n.id
+			)
+			,null
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 				inner join customerApp appC on appC.id = appN.appID 
 				inner join (select inc.tokenId, 'createDate' = cast(inc.createDate as date)
@@ -11423,7 +11433,8 @@ as
 								and tFee.createDate >=dateadd(day,-2,@startDate)
 								and tFee.createDate < dateadd(day,2,@endDate)
 							group by inc.tokenId, cast(inc.createDate as date)) as fees on n.id = fees.tokenId and fees.createDate = incoming.createDate 
-			group by n.name, cast(incoming.createDate as date),stat.avg 
+			group by n.id,n.name, cast(incoming.createDate as date),stat.avg 
+
 
 
 
@@ -11457,6 +11468,30 @@ as
 					max(cast(replace([Kadena Th],',','') as int)) 'kda', 
 					max(cast(replace([Etchash Gh],',','') as int)) 'etc' from #temp) as d
 
+		update #temp 
+		set poolURL = 			(
+				select top 1
+				(				
+					select 
+						'ID' =  n.value('(./type/text())[1]','Varchar(50)'),
+						'Value' = case 
+							when n.value('(./type/text())[1]','Varchar(50)') = 'eZil' then 'https://ezil.me/personal_stats?wallet=' + n.value('(./accessKey/text())[1]','Varchar(50)') + '&coin=etc&selectedPool=etc_zil&path=workers'
+							when n.value('(./type/text())[1]','Varchar(50)') = 'viaBTC' then 'https://www.viabtc.net/observer/worker?access_key=' + n.value('(./accessKey/text())[1]','Varchar(50)') + '&coin=' + case when appD.bankName = 'DOGE' then 'LTC' else appD.bankName end
+							when n.value('(./type/text())[1]','Varchar(50)') = 'F2Pool' then 'https://www.f2pool.com/mining-user/' + n.value('(./accessKey/text())[1]','Varchar(50)') + '?user_name=' + n.value('(./userID/text())[1]','Varchar(50)')
+							when n.value('(./type/text())[1]','Varchar(50)') = 'Antpool' then 'https://www.antpool.com/observer?accessKey=' + n.value('(./accountName/text())[1]','Varchar(50)') + '&coinType=' + case when appD.bankName = 'DOGE' then 'LTC' else appD.bankName end + '&observerUserId=' + n.value('(./userID/text())[1]','Varchar(50)')
+						end
+					FROM harvestData.nodes('/ArrayOfNFTHarvestData/NFTHarvestData') as a(n)
+					FOR XML RAW ('DataItem'), ROOT ('ArrayOfDataItem'), ELEMENTS
+				)
+				from customerNFT n2
+					inner join customerNftDepositApps d on n2.id = d.nftID 
+					inner join customerApp appD on appD.id = d.depositAppID 
+				where n2.id = t.id
+			)
+		from #temp t
+		where t.poolURLxml is not null
+		
+
 		select @sql = 'select ' +
 			'dt ' +
 			case when @breakPackages is null then '' else ',package ' end +
@@ -11468,7 +11503,8 @@ as
 			case when @showFullBreakdown = 1 or @showScrypt = 1 then ',[breakdown LTC], [breakdown DOGE], [LTC/usd], [DOGE/usd] ' else ' ' end +
 			case when @showFullBreakdown = 1 or @showSHA = 1 then ',[breakdown BTC], [BTC/usd] ' else ' ' end +
 			case when @showFullBreakdown = 1 or @showEtchash = 1 then ',[breakdown ETC], [breakdown ZIL], [ETC/usd], [ZIL/usd] ' else ' ' end +
-			' from #temp 
+			case when @breakPackages is null then '' else ',poolURL	' end +
+			'from #temp t
 			order by dt' + case when @breakPackages is null then '' else ', package' end
 
 		exec(@sql)

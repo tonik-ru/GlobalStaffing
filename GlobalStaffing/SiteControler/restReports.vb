@@ -218,7 +218,7 @@ Public Class restReports
             Dim R = New Report With {.id = 11, .name = "Mining Income By Coin"}
             R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, Today.Month, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
-            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Package", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "Package", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = True})
             Dim creteria = R.creterias.Last
             Dim ids = Join(SessionBasket.NFTLookup.Tables("holder").Select($"customerCustomerID={ActiveCustomer.ID}").Select(Function(x) x("nftID").ToString).Distinct.ToArray, ",")
             For Each row As DataRow In SessionBasket.NFTLookup.Tables("nft").Select($"id in ({ids})", "name asc")

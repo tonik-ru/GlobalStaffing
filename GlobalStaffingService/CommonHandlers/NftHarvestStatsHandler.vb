@@ -489,9 +489,9 @@ Public Class NftHarvestStatsHandler
                 Using client = New webClientEx
                     Dim url As String
                     If Val(h.userID) > 0 Then
-                        url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={h.accessKey}&coin={rCoin("coin")}&limit=800&page={pageCounter}&user_id={h.userID}"
+                        url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={h.accessKey}&coin={rCoin("coin")}&limit=500&page={pageCounter}&user_id={h.userID}"
                     Else
-                        url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={h.accessKey}&coin={rCoin("coin")}&limit=800&page={pageCounter}"
+                        url = $"https://www.viabtc.net/res/observer/worker?group_id=-1&access_key={h.accessKey}&coin={rCoin("coin")}&limit=500&page={pageCounter}"
                     End If
 
                     Dim res As String = ""
@@ -499,7 +499,7 @@ Public Class NftHarvestStatsHandler
                     Try
                         res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
                     Catch ex As Exception
-                        Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception($"Error getting data from viaBTC {url}", ex))
+                        Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception($"Error getting data (nftID: {rNft("id").ToString}) from viaBTC {url}", ex))
                         Return
                     End Try
                     Try

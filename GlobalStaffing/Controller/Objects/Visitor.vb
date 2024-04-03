@@ -268,6 +268,9 @@ Public Class Visitor
         If String.IsNullOrEmpty(Fingerprint) Then
             Throw New gsException("Browser identification is missing")
         End If
+        If Password.Length > 20 Then
+            Throw New gsException("Password is not valid")
+        End If
 
         Dim matches As MatchCollection = Regex.Matches(Fingerprint, "(?<name>.+?)\=(?<value>.*?)(\Z|\&)")
         Dim data As New Dictionary(Of String, String)
