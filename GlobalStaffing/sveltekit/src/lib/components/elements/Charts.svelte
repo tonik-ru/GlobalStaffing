@@ -1,67 +1,22 @@
 <script lang="ts">
 	import Chart from 'chart.js/auto';
 	import { onDestroy, onMount } from 'svelte';
+	import type { ChartConfiguration, ChartType } from 'chart.js';
 
 	export let categories: string[] = [];
-	export let series: number[] = [];
-	export let title: string = '';
+	export let series: number[] | {} = [];
+	export let title: string | boolean = '';
 	export let size: string = '';
 	export let className: string = '';
-	// export let areaChartOptions: AreaChartOptions | undefined = undefined;
-	// export let width:number = 600;
 	export let height: number = 300;
 	export let aspectRatio: number = 2;
-	// export let showPoint:boolean = false;
-	// export let showLine:boolean = true;
-	// export let showArea:boolean = true;
 	export let showLabel: boolean = true;
-	// export let showGrid:boolean = false;
-	// export let chartPadding:number = 3;
+	// export let lineOptions: ChartConfiguration['options'] | undefined = undefined;
+	export let showLegend = false;
+	export let showXScale = true;
+	export let showYScales = true;
 
 	let refCanvas: HTMLCanvasElement;
-
-	// let options: AreaChartOptions = {
-	// 	chart: { title: '', width: 'auto', height: 'auto' },
-	// 	plot: {
-	// 		bands: []
-	// 	},
-	// 	xAxis: {
-	// 		pointOnColumn: false,
-	// 		title: { text: '' }
-	// 	},
-	// 	yAxis: {
-	// 		title: ''
-	// 		// scale: { min: 0, max: 100 }
-	// 	},
-	// 	legend: {
-	// 		visible: false,
-	// 		showCheckbox: false
-	// 	},
-	// 	exportMenu: {
-	// 		visible: false
-	// 	},
-	// 	responsive: {
-	// 		animation: { duration: 300 }
-	// 		// rules: [
-	// 		// {
-	// 		//     condition: ({ width: w }) => {
-	// 		//     return w <= 800;
-	// 		//     },
-	// 		//     options: {
-	// 		//     xAxis: {
-	// 		//         tick: { interval: 2 },
-	// 		//         label: { interval: 2 }
-	// 		//     },
-	// 		//     legend: {
-	// 		//         align: 'bottom'
-	// 		//     }
-	// 		//     }
-	// 		// }
-	// 		// ]
-	// 	}
-	// };
-
-	// options = { ...options, ...areaChartOptions };
 
 	let chartJS: Chart;
 	onMount(() => {
@@ -84,40 +39,90 @@
 		gradientBelow?.addColorStop(0.5, 'rgba(0, 150, 255, 0.1)');
 		gradientBelow?.addColorStop(1, 'rgba(0, 100, 255, 0.25)');
 
-		chartJS = new Chart(refCanvas, {
-			type: 'line',
-			options: {
-				responsive: true,
-				interaction: {
-					mode: 'index',
-					intersect: false
+		let chartDataset: any = [];
+		if (Array.isArray(series) && typeof series[0] === 'number') {
+			chartDataset.push({
+				label: title,
+				data: series,
+				fill: {
+					target: 'origin',
+					above: gradientAbove, // Use gradient above the origin
+					below: gradientBelow // Use gradient below the origin
 				},
-				animation: {
-					duration: 0 // Disable initial animation
-				},
-				aspectRatio: aspectRatio,
-
-				plugins: {
-					legend: {
-						display: title ? true : false
-					}
-				}
-			},
-			data: {
-				labels: categories,
-				datasets: [
-					{
-						label: title,
-						data: series,
+				tension: 0.4,
+				yAxisID: `y`,
+				pointRadius: 0, // Hide points by default
+				pointHoverRadius: 8 // Show points at this radius on hover
+			});
+		} else if (typeof series === 'object') {
+			const array = Object.keys(series);
+			let i = -1;
+			for (let s of array) {
+				const seriesData = series[s];
+				i += 1;
+				if (data) {
+					chartDataset.push({
+						label: s,
+						data: seriesData,
 						fill: {
 							target: 'origin',
 							above: gradientAbove, // Use gradient above the origin
 							below: gradientBelow // Use gradient below the origin
 						},
+						tension: 0.4,
+						yAxisID: `y${i ?? ''}`,
 						pointRadius: 0, // Hide points by default
 						pointHoverRadius: 8 // Show points at this radius on hover
+					});
+				}
+			}
+		}
+		// console.log(lineOptions);
+		let chartOptions: ChartConfiguration['options'] = {
+			responsive: true,
+			interaction: {
+				mode: 'index',
+				intersect: false
+			},
+			scales: {
+				x: {
+					display: showXScale
+				},
+				y0: {
+					display: showYScales
+				},
+				y1: {
+					type: 'linear',
+					display: showYScales,
+					position: 'right',
+					grid: {
+						drawOnChartArea: false
 					}
-				]
+				}
+			},
+			animation: {
+				duration: 0
+			},
+			aspectRatio: aspectRatio,
+			plugins: {
+				legend: {
+					display: showLabel,
+					labels: {
+						usePointStyle: true,
+						boxWidth: 6,
+						boxHeight: 6
+					}
+				}
+			}
+			// ...lineOptions // Merge lineOptions here
+		};
+
+		chartJS = new Chart(refCanvas, {
+			type: 'line',
+			options: chartOptions,
+			data: {
+				labels: categories,
+				datasets: chartDataset
 			}
 		});
 	});
@@ -127,7 +132,7 @@
 	});
 </script>
 
-<canvas bind:this={refCanvas} id="test" class="bbCharts {size} {className}" />
+<canvas bind:this={refCanvas} id="test" class="bbCharts b-r {size} {className}" />
 
 <style>
 </style>

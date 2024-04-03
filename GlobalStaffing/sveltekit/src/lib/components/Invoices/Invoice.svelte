@@ -93,7 +93,7 @@
 						disabled={$InvoicesInterface.data.workingData.invoices[0].invoiceStatus == 6}
 						required
 						placeholder="Select {_.GetLabel('Recipient')}"
-						label={_.GetLabel('Recipient') + '*'}
+						label="Bill To *"
 						itemsConstructor="text:name,value:id"
 						bind:selectedValue={$InvoicesInterface.data.selectedClient}
 						on:select={() => recipientSelect()}
@@ -108,16 +108,16 @@
 				{#if recipient?.id > 0}
 					<Label text="Client Information" />
 					<div class="d-flex ai-c gap-1">
-						{recipient.company ?? ""}
+						{recipient.company ?? ''}
 						{#if recipient.linkedCustomerID}
 							<SvgIcon icon="link" size={13} className="text-muted" data-tip="Linked Customer" />
 						{/if}
 					</div>
-					<div>{recipient.address1 ?? ""}</div>
+					<div>{recipient.address1 ?? ''}</div>
 					{#if recipient.state}
 						<div>{recipient.city} {recipient.state} {recipient.zip}</div>
 					{/if}
-					<div>{recipient.country ?? ""}</div>
+					<div>{recipient.country ?? ''}</div>
 					<!-- <div>{recipient.email}</div> -->
 				{/if}
 			</div>

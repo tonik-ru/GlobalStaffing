@@ -142,11 +142,12 @@ declare global {
 			coins: TimeLineCoin[];
 		}
 
-		interface TimeLineCoin {
-			coin: string;
-			candles: TimeLineCandle[];
-			amountCoin: number;
-			amountFiat: number;
+		interface GetAppBalanceTimelineResult {
+			labels: string[];
+			fiatValues: number[];
+			rateValues: number[];
+			coinAmounts: number[];
+			key: Date;
 		}
 
 		interface TimeLineCandle {

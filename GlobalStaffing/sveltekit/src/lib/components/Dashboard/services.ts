@@ -1314,10 +1314,18 @@ export class BalanceView {
 			type: type
 		};
 		const response = await fetch.POSTJSON('getAppBalanceTimeline', payload, { cache: true, cacheMaxAgeSeconds: 1 });
-		let r;
+		let r: Balance.GetAppBalanceTimelineResult = {} as Balance.GetAppBalanceTimelineResult;
 		if (response.ok) {
 			r = await response.json();
+			r.key = new Date();
+			const coins: number[] = [];
+			for (let i in r.fiatValues) {
+				coins.push(r.fiatValues[i] / r.rateValues[i]);
+			}
+			r.coinAmounts = coins;
 		}
+
+		return r;
 	};
 
 	getTotalBalanceTimeline = async (type: eBalanceViewType, coinCodes?: string[]) => {
@@ -1336,7 +1344,6 @@ export class BalanceView {
 
 			r.labels = res.labels;
 			r.key = new Date();
-			console.log(r);
 		}
 		return r;
 	};

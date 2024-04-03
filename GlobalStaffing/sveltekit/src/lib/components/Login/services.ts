@@ -763,12 +763,14 @@ export class Login {
 				loginScreen('login');
 				loginStateSwitch(eLoginStates.Questions);
 			}
-
+			debugger;
 			// RESET PASSWORD
 			if (_LoginInterface.objects.loginObj.status == eLoginStatus.passReset) {
 				const query = window ? window.location.search : undefined;
 				if (query && query.indexOf('reset=') > -1) {
 					loginStateSwitch(eLoginStates.Recover);
+				} else {
+					loginStateSwitch(eLoginStates.forceResetPassword);
 				}
 				this.pass = '';
 			}
@@ -954,22 +956,26 @@ export class Login {
 
 	tempPassSubmitNew = async (confirm: boolean) => {
 		const query = window ? window.location.search : undefined;
-		if (!query) return;
-		const tempData = query.split('temp=')[1];
+		const tempData = query?.split('temp=')[1];
 		const passObj: any = {};
-		if (!confirm) {
-			passObj['authentication'] = {};
+		if (tempData) {
+			if (!confirm) {
+				passObj['authentication'] = {};
+			} else {
+				passObj['authentication'] = this.authentication;
+				removeURLQuery('temp');
+			}
+			passObj['tempData'] = tempData;
+			passObj['tempPass'] = this.tempPass;
+			const request = await this.userLogin(passObj);
+			// this.tempPass = ""
+			passObj['tempData'] = undefined;
+			passObj['tempPass'] = undefined;
+			this.authentication.sms = '';
 		} else {
-			passObj['authentication'] = this.authentication;
-			removeURLQuery('temp');
+			passObj['passn'] = this.tempPass;
+			const request = await this.userLogin(passObj);
 		}
-		passObj['tempData'] = tempData;
-		passObj['tempPass'] = this.tempPass;
-		const request = await this.userLogin(passObj);
-		// this.tempPass = ""
-		passObj['tempData'] = undefined;
-		passObj['tempPass'] = undefined;
-		this.authentication.sms = '';
 	};
 
 	cancelLogin = async () => {

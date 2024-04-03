@@ -3,11 +3,12 @@
 	import { eLoginStates } from '$lib/services/misc/types';
 	import { Button, Link, Input } from '$lib/services/elements';
 	import { LoginInterface } from '../services';
+	import type { Login } from '../services';
 	import { scale } from 'svelte/transition';
 	import { circOut } from 'svelte/easing';
 	import { onMount } from 'svelte';
 
-	export let core: any;
+	export let core: Login;
 
 	let isMounted = false;
 

@@ -256,7 +256,8 @@ export enum eLoginStates {
 	PasskeyOffer = 12,
 	PasskeyCreate = 13,
 	PasskeyGet = 14,
-	PasskeyCreateSuccessful = 15
+	PasskeyCreateSuccessful = 15,
+	forceResetPassword = 16
 }
 
 export enum eNftContractType {
