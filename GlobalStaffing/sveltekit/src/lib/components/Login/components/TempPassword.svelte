@@ -26,8 +26,8 @@
 				</div>
 				<hr class="w100 m0 p0" />
 				<div class="w100 p30">
-					<Input required label="New Password" type="password" size="xl" className="mb-4" bind:value={core.tempPass} />
-					<Input required label="Confirm Password" type="password-confirm" size="xl" className="mb-4" on:enterKey={() => core.submitNewPassword()} />
+					<Input required label="New Password" type="password" maxLength="20" size="xl" className="mb-4" bind:value={core.tempPass} />
+					<Input required label="Confirm Password" type="password-confirm" maxLength="20" size="xl" className="mb-4" on:enterKey={() => core.submitNewPassword()} />
 					<Button text="Set New Password" size="lg" className="w100" validate="_resetPass" onClick={() => core.tempPassSubmitNew(false)} />
 				</div>
 			</div>

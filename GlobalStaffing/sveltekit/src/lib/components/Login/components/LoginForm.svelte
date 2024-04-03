@@ -68,6 +68,7 @@
 							bind:value={core.user}
 							size="xl"
 							autoFocus
+							maxLength="20"
 						/>
 						{#if bioPassword}
 							<span

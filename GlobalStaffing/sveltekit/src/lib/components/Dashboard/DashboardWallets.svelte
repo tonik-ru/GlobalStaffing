@@ -530,7 +530,7 @@
 	<EditApp bind:open={$AppSettingsInterface.ui.open} />
 {/if}
 
-{#if $TotalBalanceViewInterface.open}
+{#if $TotalBalanceViewInterface.open && !isProduction}
 	<Modal bind:open={$TotalBalanceViewInterface.open} kind="crystal" message width={1000} title="Total Balance Analysis">
 		<TotalBalance />
 	</Modal>

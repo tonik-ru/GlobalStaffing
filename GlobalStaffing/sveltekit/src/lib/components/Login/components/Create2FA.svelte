@@ -17,7 +17,7 @@
 </script>
 
 {#if isMounted}
-	<div class="_2faCreate d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
+	<div class="_2faCreate d-flex flex-column ac-c ai-c bg-white b-r shadow-normal">
 		<div class="w100 p30 text-center">
 			<h5 class="db text-center mb-3">Two-Factor Authentication</h5>
 			<p class="fs90 mb-0 text-center maxW70 AlignCenter mmaxW100">

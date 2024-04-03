@@ -321,7 +321,7 @@
 				</div>
 			{/if}
 
-			{#if account.id}
+			{#if account.id && !isProduction}
 				<AppBalance {account} />
 			{/if}
 
