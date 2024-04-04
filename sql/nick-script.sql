@@ -2844,35 +2844,72 @@ declare @balances table (customerID int, accountID int, balanceType tinyint,
 						startAmountFiat money, startAmountCoin decimal(38, 18), 
 						endAmountFiat money, endAmountCoin decimal(38, 18) 
 						primary key (customerID, accountID, balanceType))
-insert into @balances 
-select grouped.customerID,grouped.accID,1,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
-from
-(
-	select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
-	from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
-		inner join customer c on c.id = t.customerid
-		inner join userCustomer uc on c.id = uc.customerID
-	where @status=0 and uc.userID = @id and t.stamp > cast(dateadd(hour,-12,getdate()) as date) 
-	group by t.customerID,t.accID
-) as grouped
-	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
-	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMax on grouped.maxID = tMax.id 
+if @status = 0
+begin
+	insert into @balances 
+	select grouped.customerID,grouped.accID,1,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
+	from
+	(
+		select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
+		from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
+			inner join customer c on c.id = t.customerid
+			inner join userCustomer uc on c.id = uc.customerID
+		where uc.userID = @id and t.stamp > cast(dateadd(hour,-12,getdate()) as date) 
+		group by t.customerID,t.accID
+	) as grouped
+		inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
+		inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMax on grouped.maxID = tMax.id 
 
-insert into @balances 
-select grouped.customerID,grouped.accID,2,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
-from
-(
-	select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
-	from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
-		inner join customer c on c.id = t.customerid
-		inner join userCustomer uc on c.id = uc.customerID
-	where @status=0 and uc.userID = @id and t.stamp > cast(dateadd(MONTH,-1,getdate()) as date) 
-	group by t.customerID,t.accID
-) as grouped
-	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
-	inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMax on grouped.maxID = tMax.id 
+	insert into @balances 
+	select grouped.customerID,grouped.accID,2,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
+	from
+	(
+		select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
+		from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
+			inner join customer c on c.id = t.customerid
+			inner join userCustomer uc on c.id = uc.customerID
+		where uc.userID = @id and t.stamp > cast(dateadd(MONTH,-1,getdate()) as date) 
+		group by t.customerID,t.accID
+	) as grouped
+		inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
+		inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMax on grouped.maxID = tMax.id 
+end
 -- end running account balances
 
+declare @accountIDs table (accID int primary key, customerID int, groupID int, typeID int, lastBlock bigint, lastTransDt datetime)
+if @status = 0
+begin
+	insert into @accountIDs
+	select id,w.customerid,appGroupID,typeid,b.storageLastBlock,null 
+	from customerAccount w 
+		inner join walletBlocks b on w.customerID = b.customerID and blockchain ='ETH'
+		inner join userCustomer uc on w.customerID = uc.customerID and uc.userID = @id
+	where userID = @id
+	and w.deletedate is null
+	and typeID != 7 --internal use
+
+	update @accountIDs set 
+		lastTransDt = dd.dt 
+	from @accountIDs ids 
+		inner join 
+		(
+			select id.accID, max(confirmDate) dt
+			from @accountIDs id inner join transactions t on fromGroupID = id.groupID
+			where id.typeID in (1,2)
+			group by id.accID 
+		) as dd on ids.accID = dd.accID 
+
+	update @accountIDs set 
+		lastTransDt = dd.dt 
+	from @accountIDs ids 
+		inner join 
+		(
+			select id.accID, max(confirmDate) dt
+			from @accountIDs id inner join transactions t on toGroupID = id.groupID
+			where id.typeID in (1,2)
+			group by id.accID 
+		) as dd on ids.accID = dd.accID 
+end
 
 select @status 'status', @blockLevel 'blockLevel', @newBlockLevel 'newBlockLevel', @attempts 'attempts', @recentAttempts 'recentAttempts', 
 		@deviceStatus 'deviceStatus', @deviceInvalidateDate 'invalidateDate',
@@ -2974,7 +3011,7 @@ select
 	,w.[investAPR]
 	,w.[autoInvest]
 	,w.[autoInvestStartDate]
-	,b.storageLastBlock lastBlock
+	,ids.lastBlock 
 	,w.[deleteDate]
 	,w.[updateBy]
 	,w.[updateDate]
@@ -3013,16 +3050,13 @@ select
 	,'startAmountCoin1month' = b30.startAmountCoin
 	,'endAmountFiat1month' = b30.endAmountFiat
 	,'endAmountCoin1month' = b30.endAmountCoin
+	,'lastTransDt' = ids.lastTransDt
 from customerAccount w 
-	inner join walletBlocks b on w.customerID = b.customerID and blockchain ='ETH'
-	inner join userCustomer uc on w.customerID = uc.customerID and uc.userID = @id
+	inner join @accountIDs ids on w.id = ids.accID 
 	inner join vCustomerApp app on app.groupID = w.appGroupID 
 	left join @balances as b1 on b1.accountID = w.id and b1.balanceType = 1
 	left join @balances as b30 on b30.accountID = w.id and b30.balanceType = 2
 	left join proxyZoneitem zi on app.proxyID = zi.id 
-where @status = 0 and userID = @id
-and w.deletedate is null
-and typeID != 7 --internal use
 
 select u.* 
 	,'kycApprove' = kyc.approveDate 
@@ -3653,6 +3687,7 @@ SET NOCOUNT ON;
 		,'startAmountCoin1month' = 0
 		,'endAmountFiat1month' = 0
 		,'endAmountCoin1month' = 0
+		,'lastTransDt' = null
 
 	from customerAccount w 
 		inner join @customerSubject s on ((s.runBatch = 1 and w.typeID = 1) or w.customerID = s.customerID )

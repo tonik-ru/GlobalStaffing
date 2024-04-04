@@ -925,7 +925,7 @@ Public Class NftHarvestStatsHandler
         End Using
 
         Dim viaBTCdata = Await GetViaBTCstats(0)
-        If viaBTCdata Is Nothing Then
+        If viaBTCdata Is Nothing OrElse viaBTCdata.Count = 0 Then
             Return
         End If
 

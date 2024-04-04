@@ -53,6 +53,7 @@ Public Class Account
     Public Property endAmountFiat1month As Decimal
     Public Property endAmountCoin1day As Decimal
     Public Property endAmountCoin1month As Decimal
+    Public Property lastTransactionDate As DateTime
 
 
     Public Function CoinCodeDisplayname() As String
@@ -483,6 +484,7 @@ Public Class Account
         Public Property endAmountFiat1month As Decimal
         Public Property endAmountCoin1day As Decimal
         Public Property endAmountCoin1month As Decimal
+        Public Property lastTransactionDate As DateTime
 
         Public Property subAccounts As New List(Of AccountView3)
 
@@ -531,6 +533,7 @@ Public Class Account
             endAmountFiat1month = Source.endAmountFiat1month
             endAmountCoin1day = Source.endAmountCoin1day
             endAmountCoin1month = Source.endAmountCoin1month
+            lastTransactionDate = Source.lastTransactionDate
 
             If type = eAccountType.IncomeWallet OrElse type = eAccountType.StorageWallet Then
                 Dim App = SessionBasket.Apps.Select("id = " & appID)(0)

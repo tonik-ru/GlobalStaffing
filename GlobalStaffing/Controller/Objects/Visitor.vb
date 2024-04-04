@@ -268,7 +268,7 @@ Public Class Visitor
         If String.IsNullOrEmpty(Fingerprint) Then
             Throw New gsException("Browser identification is missing")
         End If
-        If Password.Length > 20 Then
+        If Len(Password) > 20 Then
             Throw New gsException("Password is not valid")
         End If
 
