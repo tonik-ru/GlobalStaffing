@@ -234,7 +234,7 @@ namespace SCE.ViaBtc.Common.Services
             var logPrefix = $"[{_serviceName}][{nameof(CreateWatcherItem)}]";
 
             _logger?.LogTrace($"{logPrefix} UserId: {userId}");
-            string remark = request.SubAccountDescription ?? $"{userId}";
+            string remark = Regex.Replace(request.SubAccountDescription ?? $"{userId}", @"[^a-zA-Z0-9@+#/$*_]", "");
             MakeApiCallWithCheck(user, () => antpool.CreateWatcher(new CreateWatcherRequest
             {
                 coinType = "BTC",
