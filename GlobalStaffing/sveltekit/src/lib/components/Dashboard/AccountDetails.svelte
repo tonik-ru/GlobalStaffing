@@ -162,10 +162,10 @@
 		}}
 	>
 		<div slot="subtitle" class="">
-			<div class="d-flex w100 flex-row gap-1 flex-column flex-lg-row">
+			<div class="d-flex w100 flex-row gap-1 flex-column flex-lg-row mb-4">
 				<div class="d-flex ai-s jc-between gap-1 w100">
 					<div class="d-flex ai-c jc-s justify-content-lg-start gap-4 flex-column flex-lg-row w100 p-4 p-lg-0">
-						{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector' && !account.nftStore && !account.multiCoin}
+						{#if account.type !== eAccountType.DebitCard && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector' && !account.nftStore && !account.multiCoin}
 							{#if account.isDepositAllowed}
 								<div class="d-flex flex-column ai-c {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
 									<QrDeposit
@@ -310,7 +310,7 @@
 			</div>
 
 			{#if account.balanceLastError}
-				<div class="m_balanceError bg-white p-3 shadow-ticket b-r mt-3">
+				<div class="m_balanceError bg-white p-3 shadow-ticket b-r mb-3">
 					<div class="d-flex flex-row jc-between ai-c mb-3">
 						<h6 class="m0 p0"><SvgIcon icon="warning-red" size={14} /> Balance Error</h6>
 						<Button kind="danger round" size="xs" text="Help" icon="helpdesk" onClick={() => ($DashboardAccountsInterface.modals.HelpDeskModal.open = true)} />
@@ -321,8 +321,8 @@
 				</div>
 			{/if}
 
-			{#if account.id && !isProduction}
-				<AppBalance {account} />
+			{#if account.id && !isProduction && (account.type === eAccountType.IncomeWallet || account.type === eAccountType.StorageWallet) && !account.nftStore}
+				<AppBalance {account} showEmpty={false} />
 			{/if}
 
 			<!-- NFT COLLECTION -->
@@ -457,12 +457,12 @@
 													<div class="row {$device.mobile ? 'g-1' : 'g-3'}" style={$device.mobile ? 'zoom:0.65' : ''}>
 														<div class="col col-6 col-lg-6">
 															<Label text="Active Units" />
-															<Charts categories={$MachinesData[nft.id].categories} series={$MachinesData[nft.id].activeMinerData} height={210} title="" />
+															<Charts categories={$MachinesData[nft.id].categories} series={$MachinesData[nft.id].activeMinerData} height={150} title="" />
 														</div>
 														<div class="col col-6 col-lg-6">
 															<Label text="Hash Rate in {$MachinesData[nft.id].hashratePresentation}H" />
 
-															<Charts categories={$MachinesData[nft.id].categories} series={$MachinesData[nft.id].hashrateData} height={210} title="" />
+															<Charts categories={$MachinesData[nft.id].categories} series={$MachinesData[nft.id].hashrateData} height={150} title="" />
 														</div>
 													</div>
 												{/key}

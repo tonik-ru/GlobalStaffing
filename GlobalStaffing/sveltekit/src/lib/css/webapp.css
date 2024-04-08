@@ -624,9 +624,7 @@ body .AlignCenter,
 	block-size: inherit !important;
 	width: -moz-fit-content !important;
 }
-.wa {
-	width: auto !important;
-}
+
 .w100 {
 	width: 100% !important;
 }
@@ -773,6 +771,9 @@ body .AlignCenter,
 }
 .w0 {
 	width: 0% !important;
+}
+.wa {
+	width: auto !important;
 }
 
 .maxW100 {

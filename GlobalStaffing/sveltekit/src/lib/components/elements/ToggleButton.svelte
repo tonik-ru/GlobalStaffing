@@ -24,7 +24,7 @@
 		valueToArray = false,
 		className = '',
 		buttonClass = '',
-		size = '', //xs//sm//md//lg//xl
+		size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '' = '', //xs//sm//md//lg//xl
 		componentClass = '',
 		spread = false,
 		label = '',
@@ -718,9 +718,14 @@
 		padding: 12px 15px;
 	}
 
+	.bbTB_b.xs {
+		height: var(--control-size-xs);
+		padding: 3px 5px;
+	}
+
 	.bbTB_b.sm {
 		height: var(--control-size-sm);
-		padding: 6px 10px;
+		padding: 3px 10px;
 	}
 	.bbTB_b.md {
 		height: var(--control-size-md);
@@ -767,6 +772,12 @@
 	.bbTB_w.nav .bbTB_b {
 		font-weight: 600;
 	}
+
+	.bbTB_w.nav .bbTB_b.xs {
+		height: 23px;
+		padding: 3px 8px;
+	}
+
 	.bbTB_w.nav .bbTB_b.sm {
 		height: 31px;
 		padding: 6px 12px;
@@ -782,6 +793,11 @@
 		padding: 4px;
 		overflow: hidden;
 	}
+
+	.bbToggleButton.nav .bbTB_w.xs {
+		padding: 2px;
+	}
+
 	.bbToggleButton.nav .bbTB_b {
 		background: transparent !important;
 		color: var(--text-muted);

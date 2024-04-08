@@ -59,7 +59,7 @@ export default class Data {
 			response = await fetch.POSTJSONSILENT(...postConfig);
 		}
 
-		if (typeof response !== undefined && response.ok) {
+		if (typeof response !== undefined && response?.ok) {
 			const r = await response.json();
 
 			const store = options && options.store != undefined && options.store == false ? false : true;

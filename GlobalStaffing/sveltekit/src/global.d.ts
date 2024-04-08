@@ -1714,6 +1714,7 @@ declare global {
 	interface iDashboardTransactions {
 		recent: Transactions.TransactionViewDash[];
 		pending: Transactions.TransactionViewDash[];
+		firstItem: Transactions.TransactionViewDash;
 		transactionsExist: boolean;
 		processed: boolean;
 		timestamp: number;

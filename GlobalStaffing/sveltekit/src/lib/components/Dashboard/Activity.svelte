@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { eTransactionStatus } from '$lib/services/misc/types';
 	import { accountsIncludingSub, accountInformation, pendingInvoices } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { Button } from '$lib/services/elements';
@@ -51,8 +52,19 @@
 
 		if (transactions) {
 			if (previousTransactions !== undefined) {
+				let updateAccounts = false;
+				updateAccounts = transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.id !== previousTransactions.recent[0]?.id ? true : false;
+				updateAccounts = transactions.pending.length !== previousTransactions.pending.length || transactions.pending[0]?.id !== previousTransactions.pending[0]?.id ? true : updateAccounts;
+				updateAccounts =
+					transactions.firstItem?.id === previousTransactions.firstItem?.id &&
+					transactions.firstItem?.confirmStatus === eTransactionStatus.Cancelled &&
+					previousTransactions.firstItem?.confirmStatus !== eTransactionStatus.Cancelled
+						? true
+						: updateAccounts;
+
 				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
-				if (transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.id !== previousTransactions.recent[0]?.id) {
+				if (updateAccounts) {
+					console.log('updateAccounts');
 					await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
 				}
 			}

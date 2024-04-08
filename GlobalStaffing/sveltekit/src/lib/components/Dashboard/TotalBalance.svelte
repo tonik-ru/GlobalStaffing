@@ -53,7 +53,7 @@
 					{ text: '1M', value: eBalanceViewType.Monthly },
 					{ text: '1Y', value: eBalanceViewType.Yearly }
 				]}
-				size="sm"
+				size="xs"
 				nav
 				bind:selectedValue={toggleType}
 				on:select={(i) => getData(i.detail)}
@@ -66,6 +66,6 @@
 	</div>
 
 	{#key data.key || toggleCoin}
-		<Charts categories={data.labels} series={handleSeries()} height={100} aspectRatio={3} />
+		<Charts categories={data.labels} series={handleSeries()} height={100} />
 	{/key}
 {/if}

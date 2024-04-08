@@ -446,3 +446,8 @@ export enum eBalanceViewType {
 	Yearly = 4,
 	HourlyCandles = 5
 }
+
+export enum eBalanceViewCoinType {
+	USD = 1,
+	COIN = 2
+}

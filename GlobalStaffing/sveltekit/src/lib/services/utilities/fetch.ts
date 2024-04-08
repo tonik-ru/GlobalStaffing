@@ -7,7 +7,7 @@ import { LOCATION_API } from './urls';
 import { userLogoff } from '$lib/components/Login/services';
 import { isProduction } from './general';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
-import { latestFetchStatus, storeUpdate, route, fetchPendingCount } from './stores';
+import { latestFetchStatus, storeUpdate, route, fetchPendingCount, fetchAPIErrorID } from './stores';
 import { gotoAdvanced } from './urls';
 // import { RecurringModals } from '$lib/components/modals/recurringModals';
 
@@ -279,6 +279,8 @@ export const startSessionExpireCountdown = () => {
 let fetchCount = 0;
 const runFetch = async (actionName: string, config: any, silent = false, options?: fetchOptions): Promise<any> => {
 	latestFetchStatus.update((n) => -1); // while pending
+	const lastErrorID = get(fetchAPIErrorID);
+	if (lastErrorID === actionName) return;
 	// console.log('fetch');
 	if (
 		!isProduction ||
@@ -390,6 +392,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 						run = await runFetch(actionName, config, silent);
 					}
 				} else if (error) {
+					fetchAPIErrorID.update((n) => actionName);
 					sessionErrorsHandler(error, options);
 				}
 				latestFetchStatus.update((n) => 300);
@@ -482,7 +485,11 @@ const sessionErrorsHandler = (error: any, options?: fetchOptions) => {
 		modal.modalKind = 'error';
 		modal.modalOpen = true;
 		if (options?.errorHandler?.onErrorClose) {
-			modal.modalOnClose = options.errorHandler.onErrorClose;
+			modal.modalOnClose = (options.errorHandler.onErrorClose, fetchAPIErrorID.update((n) => '')); //TODO TEST IF THIS WORKS
+		} else {
+			modal.modalOnClose = () => {
+				fetchAPIErrorID.update((n) => '');
+			};
 		}
 		modal.create();
 	}

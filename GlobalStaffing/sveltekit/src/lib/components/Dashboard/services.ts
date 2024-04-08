@@ -52,6 +52,7 @@ const AccountsMethods: iAccountsMethods2 = {
 			processed: false,
 			recent: [],
 			pending: [],
+			firstItem: {} as Transactions.TransactionViewDash,
 			transactionsExist: false,
 			timestamp: 0,
 			nextUpdate: 30
@@ -126,6 +127,7 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 	// Combine provided options with defaults. Provided options will override defaults if present
 	const combinedOptions = { ...defaultOptions, ...options };
 	const request: iAccountView3[] = await data.download('getAccounts', { dashboard: true }, { ...combinedOptions });
+	console.log(request);
 	if (!request) return [];
 	const d = await processAccounts(request);
 	if (!d) return [];
@@ -994,7 +996,15 @@ export class Transactions {
 		let toDate, fromDate;
 		if (!config) config = { walletAddress: '', days: 30, clearCache: false };
 		if (!config.days) config.days = 30;
-		const tObject: iDashboardTransactions = { recent: [], pending: [], transactionsExist: false, processed: false, timestamp: new Date().valueOf(), nextUpdate: 30 };
+		const tObject: iDashboardTransactions = {
+			recent: [],
+			pending: [],
+			firstItem: {} as Transactions.TransactionViewDash,
+			transactionsExist: false,
+			processed: false,
+			timestamp: new Date().valueOf(),
+			nextUpdate: 30
+		};
 		if (config.walletAddress) {
 			toDate = new Date();
 			fromDate = new Date();
@@ -1017,6 +1027,8 @@ export class Transactions {
 			const transactions: Transactions.GetTransactionsRecentResult = await request.json();
 			tObject.recent = [];
 			tObject.pending = [];
+			tObject.firstItem = transactions.transactions[0];
+
 			tObject.transactionsExist = false;
 			tObject.nextUpdate = transactions.nextUpdate;
 			for (const transaction of transactions.transactions) {

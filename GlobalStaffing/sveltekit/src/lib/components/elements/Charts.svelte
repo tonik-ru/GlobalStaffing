@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Chart from 'chart.js/auto';
 	import { onDestroy, onMount } from 'svelte';
-	import type { ChartConfiguration, ChartType } from 'chart.js';
+	import type { ChartConfiguration, ChartType, ChartOptions } from 'chart.js';
 
 	export let categories: string[] = [];
 	export let series: number[] | {} = [];
@@ -9,7 +9,7 @@
 	export let size: string = '';
 	export let className: string = '';
 	export let height: number = 300;
-	export let aspectRatio: number = 2;
+	// export let aspectRatio: number = 2;
 	export let showLabel: boolean = true;
 	// export let lineOptions: ChartConfiguration['options'] | undefined = undefined;
 	export let showLegend = false;
@@ -32,12 +32,12 @@
 
 		const ctx = refCanvas.getContext('2d');
 		const gradientAbove = ctx?.createLinearGradient(0, 0, 0, refCanvas.offsetHeight);
-		gradientAbove?.addColorStop(0.2, 'rgba(0, 100, 255, 0.25)');
-		gradientAbove?.addColorStop(1, 'rgba(0, 150, 255, 0.05)');
+		gradientAbove?.addColorStop(0.2, 'rgba(0, 100, 255, 0.4)');
+		gradientAbove?.addColorStop(1, 'rgba(0, 150, 255, 0.02)');
 
 		const gradientBelow = ctx?.createLinearGradient(0, 0, 0, refCanvas.offsetHeight);
-		gradientBelow?.addColorStop(0.5, 'rgba(0, 150, 255, 0.1)');
-		gradientBelow?.addColorStop(1, 'rgba(0, 100, 255, 0.25)');
+		gradientBelow?.addColorStop(0.5, 'rgba(0, 150, 255, 0.02)');
+		gradientBelow?.addColorStop(1, 'rgba(0, 100, 255, 0.4)');
 
 		let chartDataset: any = [];
 		if (Array.isArray(series) && typeof series[0] === 'number') {
@@ -49,6 +49,7 @@
 					above: gradientAbove, // Use gradient above the origin
 					below: gradientBelow // Use gradient below the origin
 				},
+
 				tension: 0.4,
 				yAxisID: `y`,
 				pointRadius: 0, // Hide points by default
@@ -59,6 +60,7 @@
 			let i = -1;
 			for (let s of array) {
 				const seriesData = series[s];
+
 				i += 1;
 				if (data) {
 					chartDataset.push({
@@ -69,6 +71,7 @@
 							above: gradientAbove, // Use gradient above the origin
 							below: gradientBelow // Use gradient below the origin
 						},
+
 						tension: 0.4,
 						yAxisID: `y${i ?? ''}`,
 						pointRadius: 0, // Hide points by default
@@ -77,6 +80,54 @@
 				}
 			}
 		}
+
+		let setScales: ChartOptions['scales'] = {
+			x: {
+				display: showXScale,
+				ticks: {
+					precision: 0,
+					color: 'rgba(0,0,0,0.5)', // Font color for ticks
+					font: {
+						size: 10 // Font size for ticks
+					}
+				},
+				grid: { color: 'rgba(0,0,0,0.05)' }
+			}
+		};
+
+		if (chartDataset.length > 1) {
+			showLabel = true;
+			setScales.y0 = {
+				display: showYScales,
+				ticks: {
+					precision: 0,
+					color: 'rgba(0,0,0,0.5)', // Font color for ticks
+					font: {
+						size: 10 // Font size for ticks
+					}
+				},
+				grid: { color: 'rgba(0,0,0,0.05)' }
+			};
+			setScales.y1 = {
+				type: 'linear',
+				display: showYScales,
+				position: 'right',
+				ticks: {
+					precision: 0,
+					color: 'rgba(0,0,0,0.5)', // Font color for ticks
+					font: {
+						size: 10 // Font size for ticks
+					}
+				},
+				grid: {
+					drawOnChartArea: false,
+					color: 'rgba(0,0,0,0.05)'
+				}
+			};
+		} else {
+			showLabel = false;
+		}
+
 		// console.log(lineOptions);
 		let chartOptions: ChartConfiguration['options'] = {
 			responsive: true,
@@ -84,26 +135,13 @@
 				mode: 'index',
 				intersect: false
 			},
-			scales: {
-				x: {
-					display: showXScale
-				},
-				y0: {
-					display: showYScales
-				},
-				y1: {
-					type: 'linear',
-					display: showYScales,
-					position: 'right',
-					grid: {
-						drawOnChartArea: false
-					}
-				}
-			},
+			borderWidth: 1,
+
+			scales: setScales,
 			animation: {
 				duration: 0
 			},
-			aspectRatio: aspectRatio,
+
 			plugins: {
 				legend: {
 					display: showLabel,
@@ -132,7 +170,7 @@
 	});
 </script>
 
-<canvas bind:this={refCanvas} id="test" class="bbCharts b-r {size} {className}" />
+<canvas bind:this={refCanvas} id="test" class="bbCharts b-r {size} {className}" {height} />
 
 <style>
 </style>
