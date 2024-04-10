@@ -21,7 +21,7 @@
 
 	let data: Balance.GetAppBalanceTimelineResult;
 	const getData = async () => {
-		data = await balanceView.getAppBalanceTimeline(account.id, eBalanceViewType.HourlyCandles);
+		data = await balanceView.getAppBalanceTimeline(account.id, toggleType);
 		return data;
 	};
 
