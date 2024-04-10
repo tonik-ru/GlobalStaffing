@@ -8629,15 +8629,15 @@ begin
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'KDA','KDA','KDA'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBKDA','BB KDA','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'FLOKI','Floki','ETH'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBFLOKI','BB Floki','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBFLOKI','BB Floki','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'ETHFI','EthFi','ETH'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBETHFI','BB EthFi','ETH'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'PEPE','Pepe','ETH'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPEPE','BB Pepe','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBETHFI','BB EthFi','BB'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'PEPE','Pepe','ETH'
+	--insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBPEPE','BB Pepe','ETH'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'TRU','TruFi','ETH'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBTRU','BB TruFi','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBTRU','BB TruFi','BB'
 	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'SYN','Synapse','ETH'
-	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBSYN','BB Synapse','ETH'
+	insert into customerCoinCode (customerID,coinCode,coinName,network) select @id,'BBSYN','BB Synapse','BB'
 
 	INSERT INTO dbo.customerCoinCode
 	(
@@ -13920,17 +13920,17 @@ create or ALTER proc [dbo].[spGetCustomerAppBalanceTimeline]
 @typeID int
 as
 
-declare @startDate datetime, @endDate datetime, @group varchar(200)
+declare @startDate datetime, @endDate datetime, @group varchar(200), @stamp varchar(200)
 if @typeID = 1 --hourly
-	select @startDate = DATEADD(day,-2,cast(getdate() as date)), @endDate = getdate(), @group = 'FORMAT(stamp, N''ddd dd HHtt'')'
+	select @startDate = DATEADD(day,-2,cast(getdate() as date)), @endDate = getdate(), @group = 'FORMAT(stamp, N''ddd dd HHtt'')', @stamp = 'convert(datetime,FORMAT(stamp, N''MM/dd/yyyy HH:00''))'
 else if @typeID = 2 --daily
-	select @startDate = DATEADD(month,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''ddd MMM dd'')'
+	select @startDate = DATEADD(month,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''ddd MMM dd'')', @stamp = 'convert(datetime,FORMAT(stamp, N''MM/dd/yyyy''))'
 else if @typeID = 3 --monthly
-	select @startDate = DATEADD(year,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MM-dd-yy'')'
+	select @startDate = DATEADD(year,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MM-dd-yy'')', @stamp = 'convert(datetime,FORMAT(stamp, N''MM/dd/yyyy''))'
 else if @typeID = 4 --yearly
-	select @startDate = DATEADD(year,-10,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MMM-yy'')'
+	select @startDate = DATEADD(year,-10,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MMM-yy'')', @stamp = 'convert(datetime,FORMAT(stamp, N''MM/01/yyyy''))'
 else if @typeID = 5 --hourly candles
-	select @startDate = DATEADD(month,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''ddd dd HHtt'')'
+	select @startDate = DATEADD(month,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''ddd dd HHtt'')', @stamp = 'convert(datetime,FORMAT(stamp, N''MM/dd/yyyy HH:00''))'
 
 declare @rateAmount decimal(38,18)
 declare @walletAddresss nvarchar(300), @coinCode nvarchar(20), @customerId int
@@ -13953,11 +13953,11 @@ set @sql =
 'select ''dt'' =' + @group + ', 
 	''amountFiat'' = avg(amountFiat),  
 	''coinRate'' = avg(coinRate),
-	stamp
+	''stamp'' = ' + @stamp + '
 from globalStaffingLookup.dbo.customerAppBalanceTimeline 
 where accID = ' + cast(@accountID as varchar(20)) +
 '   and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
-    group by stamp, ' + @group +
+    group by ' + @stamp + ', ' + @group +
 '   
 UNION
 
@@ -13966,8 +13966,7 @@ select ' + replace(@group, 'stamp', 'getdate()') + ',
 	' + cast(@rateAmount as varchar(50)) + ',
 	''' + cast(DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0) as varchar(50)) + '''
 from ftAvailableBalanace(' + cast(@customerId as varchar(50)) + ',''' + @walletAddresss + ''',0,''' + @coinCode + ''',0) b
-order by stamp 
-'
+order by ' + @stamp 
 
 print @sql
 exec (@sql)
