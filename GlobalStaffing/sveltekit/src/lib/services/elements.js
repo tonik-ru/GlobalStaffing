@@ -63,6 +63,7 @@ import Cell from '$lib/components/elements/DataGrid/Cell.svelte';
 import HelloBar from '$lib/components/elements/HelloBar.svelte';
 
 import Charts from '$lib/components/elements/Charts.svelte';
+import ChartsPie from '$lib/components/elements/ChartsPie.svelte';
 import ChartsMinimal from '$lib/components/elements/ChartsMinimal.svelte';
 import Pie from '$lib/components/elements/Pie.svelte';
 import PieMinimal from '$lib/components/elements/PieMinimal.svelte';
@@ -142,6 +143,7 @@ export {
 	SectionReveal,
 	Charts,
 	ChartsMinimal,
+	ChartsPie,
 	Pie,
 	PieMinimal,
 	ColorCircle,

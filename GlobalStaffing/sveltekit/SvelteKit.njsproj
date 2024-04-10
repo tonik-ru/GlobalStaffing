@@ -1554,6 +1554,7 @@
     <Content Include="src\lib\components\elements\Button.svelte" />
     <Content Include="src\lib\components\elements\Charts.svelte" />
     <Content Include="src\lib\components\elements\ChartsMinimal.svelte" />
+    <Content Include="src\lib\components\elements\ChartsPie.svelte" />
     <Content Include="src\lib\components\elements\Checkbox.svelte" />
     <Content Include="src\lib\components\elements\CheckboxBasic.svelte" />
     <Content Include="src\lib\components\elements\ColorCircle.svelte" />

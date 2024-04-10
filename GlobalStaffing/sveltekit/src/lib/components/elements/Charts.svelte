@@ -18,7 +18,7 @@
 
 	let refCanvas: HTMLCanvasElement;
 
-	let chartJS: Chart;
+	let chartJS: Chart<'line'>;
 	onMount(() => {
 		const data = {
 			categories: categories,

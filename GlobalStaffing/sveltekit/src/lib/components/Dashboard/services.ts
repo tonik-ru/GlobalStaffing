@@ -7,6 +7,7 @@ import { Regex } from '$lib/services/utilities/regex';
 import Storage from '$lib/services/utilities/storage';
 import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets, storeUpdate, accountsTokens } from '$lib/services/utilities/stores';
 import { generatePDFfromBlob, jumpTo } from '$lib/services/utilities/general';
+import { calculatePercentage } from '$lib/services/utilities/math';
 import { gotoAdvanced } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { HelpdeskInterface } from '../Helpdesk/services';
@@ -1353,9 +1354,18 @@ export class BalanceView {
 				accumulator[coin.coin] = coin.candles;
 				return accumulator;
 			}, {});
-
 			r.labels = res.labels;
+
+			const pie: Balance.TimeLinePie[] = [];
+			const totalFiatAmount = res.coins?.find((i) => i.coin === 'total')?.amountFiat ?? 0;
+
+			for (let i of res.coins) {
+				pie.push({ label: i.coin, amount: i.amountFiat, percentage: calculatePercentage(i.amountFiat, totalFiatAmount) });
+			}
+
+			r.pie = pie;
 			r.key = new Date();
+			console.log(r);
 		}
 		return r;
 	};

@@ -156,9 +156,16 @@ declare global {
 			amountFiat: number;
 		}
 
+		interface TimeLinePie {
+			label: string;
+			amount: number;
+			percentage: number;
+		}
+
 		interface UITotalBalanceData {
 			dict: Record<string, TimeLineCandle[]>;
 			labels: string[];
+			pie: TimeLinePie[];
 			key: Date;
 		}
 	}
