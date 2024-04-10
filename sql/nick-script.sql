@@ -13926,7 +13926,7 @@ if @typeID = 1 --hourly
 else if @typeID = 2 --daily
 	select @startDate = DATEADD(month,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''ddd MMM dd'')', @stamp = 'convert(datetime,FORMAT(stamp, N''MM/dd/yyyy''))'
 else if @typeID = 3 --monthly
-	select @startDate = DATEADD(year,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MM-dd-yy'')', @stamp = 'convert(datetime,FORMAT(stamp, N''MM/dd/yyyy''))'
+	select @startDate = DATEADD(year,-2,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MMM-yy'')', @stamp = 'convert(datetime,FORMAT(stamp, N''MM/01/yyyy''))'
 else if @typeID = 4 --yearly
 	select @startDate = DATEADD(year,-10,cast(getdate() as date)), @endDate = cast(getdate() as date), @group = 'FORMAT(stamp, N''MMM-yy'')', @stamp = 'convert(datetime,FORMAT(stamp, N''MM/01/yyyy''))'
 else if @typeID = 5 --hourly candles
@@ -14042,10 +14042,10 @@ else if @typeID = 2 --daily
 else if @typeID = 3 --monthly
 	select @startDate = DATEADD(year,-2,cast(getdate() as date)), 
 		@endDate = cast(getdate() as date), 
-		@groupInner = 'year(stamp), month(stamp), day(stamp), FORMAT(stamp, N''MM-dd-yy'')', 
-		@orderBy = 'year(stamp), month(stamp), day(stamp)',
-		@innerCols = '''sy'' = year(stamp), ''sm'' = month(stamp), ''sd''=day(stamp), ''dt''=FORMAT(stamp, N''MM-dd-yy'')',
-		@groupOtter = 'sy, sm, sd'
+		@groupInner = 'year(stamp), month(stamp), FORMAT(stamp, N''MMM-yy'')', 
+		@orderBy = 'year(stamp), month(stamp)',
+		@innerCols = '''sy'' = year(stamp), ''sm''=month(stamp), ''dt''=FORMAT(stamp, N''MMM-yy'')',
+		@groupOtter = 'sy, sm'
 else if @typeID = 4 --yearly
 	select @startDate = DATEADD(year,-10,cast(getdate() as date)), 
 		@endDate = cast(getdate() as date), 
@@ -14057,9 +14057,9 @@ else if @typeID = 5 --hourly candles
 	select @startDate = DATEADD(month,-2,cast(getdate() as date)), 
 		@endDate = cast(getdate() as date), 
 		@endDate = cast(getdate() as date), 
-		@groupInner = 'stamp', 
+		@groupInner = 'stamp, FORMAT(stamp, N''ddd dd HHtt'')', 
 		@orderBy = 'stamp',
-		@innerCols = 'stamp, ''dt''=stamp',
+		@innerCols = 'stamp, ''dt''=FORMAT(stamp, N''ddd dd HHtt'')',
 		@groupOtter = 'stamp'
 
 declare @sql nvarchar(max)
