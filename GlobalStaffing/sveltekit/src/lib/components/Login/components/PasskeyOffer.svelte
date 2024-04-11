@@ -71,7 +71,7 @@
 
 			<!-- <span class="bbLink fs75 t-6 text-muted dib text-center AlignCenter mt-3" on:click={() => core.checkExistingPasskeys()}>Use Existing Passkeys</span> -->
 
-			<Button text="Add Authenticator" size="xl" className="w100 mt-3" onClick={() => core.createPasskey()} />
+			<Button text="Add New Authenticator" size="xl" className="w100 mt-3" onClick={() => core.createPasskey()} />
 		</div>
 	</div>
 	<Link text="Skip" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.gotoDashboard()} />
