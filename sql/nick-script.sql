@@ -18,9 +18,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerTransferRule') and name='isPause')
 	alter table customerTransferRule add isPause bit NULL
 GO
-if not exists(select top 1 1 from globalStaffingAudit.sys.columns where object_id=object_id('AuditSQL') and name='placeTag')
-ALTER TABLE globalStaffingAudit.dbo.AuditSQL ADD placeTag nvarchar(max) NULL
-GO
+--if not exists(select top 1 1 from globalStaffingAudit.sys.columns where object_id=object_id('AuditSQL') and name='placeTag')
+--ALTER TABLE globalStaffingAudit.dbo.AuditSQL ADD placeTag nvarchar(max) NULL
+--GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('config') and name='defiSpreadCollectAmount')
 	ALTER TABLE config ADD defiSpreadCollectAmount money null
 go
@@ -675,10 +675,6 @@ begin
 	ALTER TABLE dbo.customerNftDepositApps ADD CONSTRAINT PK_customerNftDepositApps PRIMARY KEY CLUSTERED (nftID,depositAppID) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 	ALTER TABLE dbo.customerNftDepositApps ADD CONSTRAINT FK_customerNftDepositApps_customerNft FOREIGN KEY (nftID) REFERENCES dbo.customerNft (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
 	ALTER TABLE dbo.customerNftDepositApps ADD CONSTRAINT FK_customerNftDepositApps_customerApp FOREIGN KEY (depositAppID) REFERENCES dbo.customerApp (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
-
-	insert into customerNftDepositApps (nftID, depositAppID)
-	select id, depositAppID 
-	from customerNft 
 
 	ALTER TABLE dbo.customerNft DROP CONSTRAINT FK_customerNft_customerApp
 end
@@ -2850,7 +2846,7 @@ begin
 	select grouped.customerID,grouped.accID,1,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
 	from
 	(
-		select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
+		select t.customerID,t.accID, 'avgFiat' = avg(t.amountFiat),'avgCoin' = avg(t.amountCoin), 'minID'= min(t.id), 'maxID' = max(t.id) 
 		from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
 			inner join customer c on c.id = t.customerid
 			inner join userCustomer uc on c.id = uc.customerID
@@ -2864,7 +2860,7 @@ begin
 	select grouped.customerID,grouped.accID,2,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
 	from
 	(
-		select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
+		select t.customerID,t.accID, 'avgFiat' = avg(t.amountFiat),'avgCoin' = avg(t.amountCoin), 'minID'= min(t.id), 'maxID' = max(t.id) 
 		from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
 			inner join customer c on c.id = t.customerid
 			inner join userCustomer uc on c.id = uc.customerID
