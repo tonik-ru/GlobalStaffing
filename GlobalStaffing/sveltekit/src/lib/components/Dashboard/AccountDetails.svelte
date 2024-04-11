@@ -321,7 +321,7 @@
 				</div>
 			{/if}
 
-			{#if account.id && !isProduction && (account.type === eAccountType.IncomeWallet || account.type === eAccountType.StorageWallet) && !account.nftStore}
+			{#if account.id && (account.type === eAccountType.IncomeWallet || account.type === eAccountType.StorageWallet) && !account.nftStore && account.startAmountFiat1month !== 0 && account.endAmountFiat1month !== 0}
 				<AppBalance {account} showEmpty={false} />
 			{/if}
 

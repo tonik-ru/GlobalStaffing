@@ -10,8 +10,10 @@
 	export let labels: string[] = [];
 	export let className: string = '';
 	export let height: number = 300;
+	export let width: number = 300;
 	export let selectedLabel: string = '';
 	export let selectedAmount: number = 0;
+	export let cutout: number = 70;
 
 	const dispatch = createEventDispatcher();
 	let refCanvas: HTMLCanvasElement;
@@ -62,7 +64,7 @@
 			options: {
 				borderWidth: 0,
 				circumference: 360,
-				cutout: 70,
+				cutout: cutout,
 				animation: {
 					animateScale: false,
 					animateRotate: false
@@ -117,8 +119,13 @@
 	});
 
 	function selectSliceByLabel(chart, label) {
-		const dataIndex = chart.data.labels.indexOf(label);
-		chart.setActiveElements([
+		const dataIndex = chart?.data?.labels?.indexOf(label);
+		if (dataIndex === -1) {
+			chart?.setActiveElements([]);
+			chart?.update();
+			return;
+		}
+		chart?.setActiveElements([
 			{
 				datasetIndex: 0,
 				index: dataIndex // Index of "Blue" in the data array
@@ -126,11 +133,11 @@
 		]);
 
 		// Update the chart to reflect the change
-		chart.update();
+		chart?.update();
 	}
 </script>
 
-<canvas bind:this={refCanvas} id="bbChartsPie" class="bbChartsPie type-{type} {className}" {height} />
+<canvas bind:this={refCanvas} id="bbChartsPie" class="bbChartsPie type-{type} {className}" {width} {height} />
 
 <style>
 </style>

@@ -136,7 +136,14 @@
 				intersect: false
 			},
 			borderWidth: 1,
-
+			ticks: {
+				precision: 0,
+				color: 'rgba(0,0,0,0.5)', // Font color for ticks
+				font: {
+					size: 10 // Font size for ticks
+				}
+			},
+			grid: { color: 'rgba(0,0,0,0.05)' },
 			scales: setScales,
 			animation: {
 				duration: 0

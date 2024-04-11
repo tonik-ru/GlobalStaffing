@@ -2,7 +2,7 @@
 	import { eBalanceViewType, eBalanceViewCoinType } from '$lib/services/misc/types';
 	import { BalanceView } from './services';
 	import { onMount } from 'svelte';
-	import { ToggleButton, Charts } from '$lib/services/elements';
+	import { ToggleButton, Charts, Checkbox } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 
 	export let account: iAccountView1;
@@ -10,12 +10,16 @@
 	const balanceView = new BalanceView();
 
 	let isMounted = false;
-	let toggleType: eBalanceViewType = eBalanceViewType.Monthly;
+	let toggleType: eBalanceViewType = eBalanceViewType.Daily;
 	let coinType: eBalanceViewCoinType = eBalanceViewCoinType.USD;
+	let fiatChecked = true;
+	let coinChecked = false;
+	let coinCode = account?.coins[0]?.coinCode ?? '';
 
 	onMount(async () => {
-		toggleType = eBalanceViewType.Monthly;
+		toggleType = eBalanceViewType.Daily;
 		await getData();
+		handleSeries();
 		isMounted = true;
 	});
 
@@ -25,16 +29,19 @@
 		return data;
 	};
 
+	let series = {};
 	const handleSeries = () => {
-		let series = {};
-		if (coinType === eBalanceViewCoinType.USD) {
+		if (fiatChecked && !coinChecked) {
 			series = data.fiatValues;
+		} else if (coinChecked && !fiatChecked) {
+			series = data.coinAmounts;
 		} else {
 			series = {
-				Amount: data.coinAmounts.map((i) => parseFloat(i.toFixed(6))),
-				Price: data.rateValues.map((i) => parseFloat(i.toFixed(6)))
+				USD: data.fiatValues.map((i) => parseFloat(i.toFixed(6))),
+				[`${coinCode}`]: data.coinAmounts.map((i) => parseFloat(i.toFixed(6)))
 			};
 		}
+
 		return series;
 	};
 </script>
@@ -45,10 +52,9 @@
 			<span class="t-6 fs90 flex-1 {$device.desktop ? '' : ''}">Balance Analysis</span>
 			<ToggleButton
 				items={[
-					{ text: '1D', value: eBalanceViewType.Hourly },
-					{ text: '7D', value: eBalanceViewType.Daily },
-					{ text: '1M', value: eBalanceViewType.Monthly },
-					{ text: '1Y', value: eBalanceViewType.Yearly }
+					{ text: 'Hourly', value: eBalanceViewType.Hourly },
+					{ text: 'Daily', value: eBalanceViewType.Daily },
+					{ text: 'Monthly', value: eBalanceViewType.Monthly }
 				]}
 				size="xs"
 				nav
@@ -57,23 +63,30 @@
 				on:select={(i) => getData()}
 			/>
 
-			<ToggleButton
+			<span class="flex-1"></span>
+			<!-- <ToggleButton
 				items={[
-					{ text: 'USD', value: eBalanceViewCoinType.USD },
-					{ text: account?.coins[0]?.coinCodeDisplay ?? 'Coin', value: eBalanceViewCoinType.COIN }
+					{ text: 'Fiat', value: eBalanceViewCoinType.USD },
+					{ text: 'Coin', value: eBalanceViewCoinType.COIN }
 				]}
 				size="xs"
 				nav
 				className="d-flex ms-auto wa  flex-1 justify-self-end jc-e"
 				bind:selectedValue={coinType}
 				on:select={(i) => getData()}
-			/>
+			/> -->
 		</div>
 	</div>
 
-	{#key data?.key}
+	{#key data?.key || series}
 		<div class="bg-white p-0 b-r shadow-ticket">
-			<Charts categories={data.labels} series={handleSeries()} title={'false'} showLabel showXScale={false} height={60} />
+			<Charts categories={data.labels} {series} title={'false'} showLabel showXScale={false} height={60} />
+			<div class="AlignRight pe-3 pb-1">
+				<div class="d-flex gap-2">
+					<Checkbox text="USD" size="sm" bind:checked={fiatChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
+					<Checkbox text={coinCode} size="sm" bind:checked={coinChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
+				</div>
+			</div>
 		</div>
 	{/key}
 {/if}

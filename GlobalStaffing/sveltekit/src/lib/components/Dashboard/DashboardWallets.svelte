@@ -232,7 +232,7 @@
 
 		<div class={!$device.desktop ? 'w100 flex-1' : ''}>
 			<Device type="mobile,tablet">
-				<div class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3">
+				<div class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3" on:click={() => ($TotalBalanceViewInterface.open = true)}>
 					<span class="db fs120 mfs200 t-bold lh-1 mb-2 bg-panels-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
 					<span class="db text-muted fs70 mt-1 w100 lh-1 nowrap text-center text-lg-start bg-panels-text">Total Available Balance</span>
 				</div>
@@ -530,7 +530,7 @@
 	<EditApp bind:open={$AppSettingsInterface.ui.open} />
 {/if}
 
-{#if $TotalBalanceViewInterface.open && !isProduction}
+{#if $TotalBalanceViewInterface.open}
 	<Modal bind:open={$TotalBalanceViewInterface.open} kind="crystal" message width={900} title="Total Balance Analysis">
 		<TotalBalance />
 	</Modal>

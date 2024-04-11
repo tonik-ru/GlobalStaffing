@@ -115,6 +115,12 @@
 		display: flex !important;
 	}
 
+	.twfc {
+		width: fit-content !important;
+		block-size: inherit !important;
+		width: -moz-fit-content !important;
+	}
+
 	.tw100 {
 		width: 100% !important;
 	}
