@@ -2428,6 +2428,7 @@ as
 	drop table #workerstats 
 GO
 
+
 ALTER proc [dbo].[spLoginUser]
 
 	@username nvarchar(100)=null,
@@ -2843,10 +2844,10 @@ declare @balances table (customerID int, accountID int, balanceType tinyint,
 if @status = 0
 begin
 	insert into @balances 
-	select grouped.customerID,grouped.accID,1,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
+	select grouped.customerID,grouped.accID,1,avgFiat,avgCoin,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
 	from
 	(
-		select t.customerID,t.accID, 'avgFiat' = avg(t.amountFiat),'avgCoin' = avg(t.amountCoin), 'minID'= min(t.id), 'maxID' = max(t.id) 
+		select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
 		from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
 			inner join customer c on c.id = t.customerid
 			inner join userCustomer uc on c.id = uc.customerID
@@ -2857,10 +2858,10 @@ begin
 		inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMax on grouped.maxID = tMax.id 
 
 	insert into @balances 
-	select grouped.customerID,grouped.accID,2,avgCoin,avgFiat,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
+	select grouped.customerID,grouped.accID,2,avgFiat,avgCoin,tMin.amountFiat,tMin.amountCoin ,tMax.amountFiat,tMax.amountCoin 
 	from
 	(
-		select t.customerID,t.accID, 'avgFiat' = avg(t.amountFiat),'avgCoin' = avg(t.amountCoin), 'minID'= min(t.id), 'maxID' = max(t.id) 
+		select t.customerID,t.accID,'avgCoin' = avg(t.amountCoin), 'avgFiat' = avg(t.amountFiat), 'minID'= min(t.id), 'maxID' = max(t.id) 
 		from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
 			inner join customer c on c.id = t.customerid
 			inner join userCustomer uc on c.id = uc.customerID

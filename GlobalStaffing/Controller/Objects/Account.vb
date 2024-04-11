@@ -472,10 +472,10 @@ Public Class Account
         Public Property autoReplenish As Boolean
         Public Property status As eStatus
 
-        Public Property coinAmount1day As Decimal
-        Public Property coinAmount1month As Decimal
-        Public Property fiatAmount1day As Decimal
-        Public Property fiatAmount1month As Decimal
+        Public Property avgCoinAmount1day As Decimal
+        Public Property avgCoinAmount1month As Decimal
+        Public Property avgFiatAmount1day As Decimal
+        Public Property avgFiatAmount1month As Decimal
         Public Property startAmountFiat1day As Decimal
         Public Property startAmountFiat1month As Decimal
         Public Property startAmountCoin1day As Decimal
@@ -521,10 +521,10 @@ Public Class Account
             isBB = Source.IsBB
             isCreditAccount = Source.isCreditAccount
 
-            coinAmount1day = Source.coinAmount1day
-            coinAmount1month = Source.coinAmount1month
-            fiatAmount1day = Source.fiatAmount1day
-            fiatAmount1month = Source.fiatAmount1month
+            avgCoinAmount1day = Source.coinAmount1day
+            avgCoinAmount1month = Source.coinAmount1month
+            avgFiatAmount1day = Source.fiatAmount1day
+            avgFiatAmount1month = Source.fiatAmount1month
             startAmountFiat1day = Source.startAmountFiat1day
             startAmountFiat1month = Source.startAmountFiat1month
             startAmountCoin1day = Source.startAmountCoin1day
