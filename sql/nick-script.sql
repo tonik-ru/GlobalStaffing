@@ -2850,7 +2850,7 @@ begin
 		from globalStaffingLookup.dbo.customerAppBalanceTimeline t 
 			inner join customer c on c.id = t.customerid
 			inner join userCustomer uc on c.id = uc.customerID
-		where uc.userID = @id and t.stamp > cast(dateadd(hour,-12,getdate()) as date) 
+		where uc.userID = @id and t.stamp > cast(dateadd(hour,-26,getdate()) as date) 
 		group by t.customerID,t.accID
 	) as grouped
 		inner join globalStaffingLookup.dbo.customerAppBalanceTimeline tMin on grouped.minID = tMin.id 
