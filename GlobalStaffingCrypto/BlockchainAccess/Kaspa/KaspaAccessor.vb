@@ -1,0 +1,363 @@
+﻿Imports System.Numerics
+Imports System.Threading
+Imports BitcoreClient.Model
+Imports Google.Protobuf
+Imports Kaspa
+Imports Kaspawalletd
+Imports NBitcoin
+Imports Nethereum.Hex.HexTypes
+Imports Org.BouncyCastle.Crypto
+Imports Org.BouncyCastle.Utilities.Encoders
+Imports Protowire
+
+Namespace BlockchainAccess.Kaspa
+
+    Public Class KaspaAccessor
+        Implements IBlockchainAccess
+
+        Protected Property KaspadUrl As String
+        Protected Property RestUrl As String
+        Protected _nativeCoin As CryptoCoin
+        Private _recommendedFeeRate As Dictionary(Of String, Decimal) = New Dictionary(Of String, Decimal)
+
+
+        Protected Property restClient As KaspaRestClient
+
+        Public Sub New(kaspadUrl As String)
+            Me.KaspadUrl = kaspadUrl
+            Me.RestUrl = "https://api.kaspa.org/"
+            _nativeCoin = New CryptoCoin With {.CoinCode = "KAS", .Decimals = 8, .Network = "KAS"}
+        End Sub
+
+        Public Sub New(kaspadUrl As String, restUrl As String)
+            Me.KaspadUrl = kaspadUrl
+            Me.RestUrl = restUrl
+            _nativeCoin = New CryptoCoin With {.CoinCode = "KAS", .Decimals = 8, .Network = "KAS"}
+        End Sub
+
+        Protected Function GetRestClient() As KaspaRestClient
+            Return New KaspaRestClient(RestUrl, New Net.Http.HttpClient())
+        End Function
+
+        Protected Function GetStream() As Grpc.Core.AsyncDuplexStreamingCall(Of Protowire.KaspadMessage, Protowire.KaspadMessage)
+            Dim client = New KaspadClient(KaspadUrl)
+            Dim stream = client.Client.MessageStream()
+            Return stream
+        End Function
+
+        Public Function HexStringToByteArray(hex As String) As Byte()
+            Dim nChars = hex.Length
+            Dim bytes = New Byte(nChars / 2 - 1) {}
+            For i As Integer = 0 To nChars - 1 Step 2
+                bytes(i / 2) = Convert.ToByte(hex.Substring(i, 2), 16)
+            Next
+            Return bytes
+        End Function
+
+        Public Async Function Test() As Task
+            Dim blkList As New List(Of BlockModel)
+            Dim trList As New List(Of TxModel)
+            Try
+
+                Dim rc = GetRestClient()
+                Dim blk As BlockModel
+                Dim hash = "d971146c33a174623fcc1b218bfcdeea41330107bf5d11fd81df28ffd99460ed"
+                blk = Await rc.GetBlockAsync(hash).ConfigureAwait(False)
+                Do
+                    blkList.Add(blk)
+                    If blk.Transactions IsNot Nothing AndAlso blk.Transactions.Any Then
+                        For Each T In blk.Transactions
+                            Dim txID = T("verboseData")("transactionId").ToString
+                            Await ExecuteWithRetry(Async Function()
+                                                       Dim tx = Await rc.GetTransactionAsync(txID, True, True, Endpoints__get_address_transactions__PreviousOutpointLookupMode.Light).ConfigureAwait(False)
+                                                       trList.Add(tx)
+                                                   End Function, 3).ConfigureAwait(False)
+                        Next
+                    End If
+                    If blk.VerboseData.ChildrenHashes.Any Then
+                        For Each hash In blk.VerboseData.ChildrenHashes
+                            Dim b As BlockModel = Nothing
+                            Await ExecuteWithRetry(Async Function()
+                                                       b = Await rc.GetBlockAsync(hash).ConfigureAwait(False)
+                                                   End Function, 3)
+                            If b.VerboseData.IsChainBlock Then
+                                blk = b
+                                Exit For
+                            End If
+                        Next
+                    End If
+                    Await Task.Delay(200).ConfigureAwait(False)
+                Loop While blk.VerboseData.ChildrenHashes.Count > 0
+            Catch ex As Exception
+                ex.ToString()
+            End Try
+        End Function
+
+        Public Async Function Test2() As Task
+            'Using stream = GetStream()
+            '    Dim msg = New KaspadMessage() With {
+            '        .GetBlockRequest = New GetBlockRequestMessage() With {
+            '            .Hash = "e4666ab9727aafeb1e3ec2b00396048f24b3735854cb2564fb4b39b2ac629d9d",
+            '            .IncludeTransactions = True
+            '        }
+            '    }
+            '    Await stream.RequestStream.WriteAsync(msg).ConfigureAwait(False)
+            '    Await stream.ResponseStream.MoveNext(CancellationToken.None).ConfigureAwait(False)
+            '    Dim resp = stream.ResponseStream.Current
+            '    resp.ToString()
+            'End Using
+        End Function
+
+        Private Async Function ExecuteWithRetry(action As Func(Of Task), tryCount As Integer) As Task
+            While tryCount > 0
+                tryCount -= 1
+                Try
+                    Await action().ConfigureAwait(False)
+                    Return
+                Catch ex As Exception
+                    If tryCount = 0 Then Throw New Exception("Persistent error exist", ex)
+                End Try
+            End While
+        End Function
+
+        Public Async Function GetTransactionByHash(coin As CryptoCoin, txID As String) As Task(Of TransferEvent) Implements IBlockchainAccess.GetTransactionByHash
+            Dim bD = Await GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
+            If bD Is Nothing Then Return Nothing
+            Dim te = New TransferEvent(coin, txID) With
+            {
+                .Amount = CDec(bD.amount),
+                .From = bD.From,
+                .GasLimit = bD.gasLimit,
+                .GasPrice = bD.gasPrice,
+                .Nonce = bD.Nonce,
+                .RawBtcTx = Nothing,
+                .[To] = bD.To,
+                .BlockNumber = bD.blockNum
+            }
+            Return te
+        End Function
+
+        Public Async Function GetBlockTimestamp(blockNumber As BigInteger) As Task(Of Date) Implements IBlockchainAccess.GetBlockTimestamp
+            Dim b As BlockModel = Nothing
+            Await ExecuteWithRetry(Async Function()
+                                       Dim rc = GetRestClient()
+                                       Dim bc = Await rc.GetBlocksAsync(blockNumber, False).ConfigureAwait(False)
+                                       b = bc.FirstOrDefault()
+                                   End Function, 3).ConfigureAwait(False)
+            If b Is Nothing Then Throw New ArgumentException("The block is not found", "blockNumber")
+            Dim ts As ULong
+            ULong.TryParse(b.Header.Timestamp, ts)
+            Return #1/1/1970#.AddMilliseconds(ts)
+        End Function
+
+        Public Async Function GetLastBlockAsync() As Task(Of BigInteger) Implements IBlockchainAccess.GetLastBlockAsync
+            Dim lb As BigInteger = Nothing
+            Await ExecuteWithRetry(Async Function()
+                                       Dim rc = GetRestClient()
+                                       Dim bd = Await rc.GetBlockDAGAsync().ConfigureAwait(False)
+                                       BigInteger.TryParse(bd.VirtualDaaScore, lb)
+                                   End Function, 3).ConfigureAwait(False)
+            Return lb
+        End Function
+
+        Public Function SendTransaction(privateKey As String, TE As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SendTransaction
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger? = Nothing, Optional gasLimit As BigInteger? = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
+            Throw New NotImplementedException()
+        End Function
+
+        Public Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
+            Dim bal As BigInteger = Nothing
+            Await ExecuteWithRetry(Async Function()
+                                       Dim rc = GetRestClient()
+                                       Dim resp = Await rc.GetBalanceAsync(incomingAddress)
+                                       bal = resp.Balance
+                                   End Function, 3).ConfigureAwait(False)
+            Return bal
+        End Function
+
+        Public Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1) As Task(Of Crypto.TransactionStatusResult) Implements IBlockchainAccess.GetTransactionStatusAsync
+            If ConfirmationsNeeded < 0 Then ConfirmationsNeeded = GetReliableConfirmationCount()
+            Dim bd = Await GetTransactionDetailsAsync(TE.TxID, coin).ConfigureAwait(False)
+            If bd.Confirmations >= ConfirmationsNeeded Then Return New Crypto.TransactionStatusResult(2, bd.Confirmations, ConfirmationsNeeded) ' Completed
+            Return New Crypto.TransactionStatusResult(4, bd.Confirmations, ConfirmationsNeeded) ' Processing
+        End Function
+
+        Public Async Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync
+            Return New BigInteger(100000)
+        End Function
+
+        Public Function CreateWallets(coin As CryptoCoin, name As String) As Task(Of List(Of NewWallet)) Implements IBlockchainAccess.CreateWallets
+            Throw New NotImplementedException()
+        End Function
+
+        Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
+            Dim rc = GetRestClient()
+            Dim T As TxModel = Nothing
+            Await ExecuteWithRetry(Async Function()
+                                       T = Await rc.GetTransactionAsync(txID, True, True, Endpoints__get_address_transactions__PreviousOutpointLookupMode.Light).ConfigureAwait(False)
+                                   End Function, 3).ConfigureAwait(False)
+            Dim ret As BlockchainDetail = Nothing
+            If T IsNot Nothing Then
+                Dim from = T.Inputs.Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct.ToList
+                ret = New BlockchainDetail() With {.Network = _nativeCoin.Network}
+                If T.Block_hash.Count = 0 Then
+                    ret.blockNum = 0
+                Else
+                    Dim B As BlockModel = Nothing
+                    Await ExecuteWithRetry(Async Function()
+                                               B = Await rc.GetBlockAsync(T.Block_hash.First()).ConfigureAwait(False)
+                                           End Function, 3).ConfigureAwait(False)
+                    ULong.TryParse(B.Header.DaaScore, ret.blockNum)
+                End If
+                Dim outputs = T.Outputs.Where(Function(x) Not from.Contains(x.Script_public_key_address))
+                Dim ou = outputs.Select(Function(x) New BlockchainDetail.BtcOutput With {.Address = x.Script_public_key_address, .Amount = x.Amount})
+                ret.btcOutputs = ou.ToArray
+                ret.amount = outputs.Sum(Function(x) x.Amount)
+                ret.coinCode = _nativeCoin.CoinCode
+                Dim height As ULong
+                Await ExecuteWithRetry(Async Function()
+                                           Dim bd = Await rc.GetBlockDAGAsync().ConfigureAwait(False)
+                                           ULong.TryParse(bd.VirtualDaaScore, height)
+                                       End Function, 3).ConfigureAwait(False)
+                ret.Confirmations = If(ret.blockNum > 0, height - ret.blockNum, 0)
+                If ret.Confirmations = 0 Then
+                    ret.ConfirmStatus = -1
+                ElseIf ret.Confirmations < GetReliableConfirmationCount() Then
+                    ret.ConfirmStatus = 4
+                Else
+                    ret.ConfirmStatus = 2
+                End If
+                ret.ContractAddress = ""
+                ret.From = String.Join(",", from)
+                ret.gasLimit = 0
+                ret.gasPrice = 1
+                ret.gasUsed = If(T.Inputs.Count > 0, T.Inputs.Sum(Function(x) x.Previous_outpoint_amount) - T.Outputs.Sum(Function(x) x.Amount), 0)
+                ret.Nonce = 0
+                ret.To = String.Join(",", outputs.Select(Function(x) x.Script_public_key_address))
+                ret.txID = T.Transaction_id
+            End If
+            Return ret
+        End Function
+
+        Public Function GetAdjustInterval() As TimeSpan Implements IBlockchainAccess.GetAdjustInterval
+            Return TimeSpan.FromMinutes(10)
+        End Function
+
+        Public Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.AdjustGasPriceAsync
+            Return Task.FromResult(TE)
+        End Function
+
+        Public Function PopulateCoinDecimalsAsync(coin As CryptoCoin) As Task Implements IBlockchainAccess.PopulateCoinDecimalsAsync
+            coin.Decimals = _nativeCoin.Decimals
+            Return Task.CompletedTask
+        End Function
+
+        Public Function GetWalletAddress(pk As String, coin As CryptoCoin) As Task(Of String) Implements IBlockchainAccess.GetWalletAddress
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetNewTransactionsAsync
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function IsValidCoin(coin As CryptoCoin) As Boolean Implements IBlockchainAccess.IsValidCoin
+            Return String.Compare(coin.Network, _nativeCoin.Network, True) = 0
+        End Function
+
+        Public Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetAllTransactionsAsync
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function GetFeeRates() As Task(Of Dictionary(Of String, BigInteger)) Implements IBlockchainAccess.GetFeeRates
+            Dim fee = 1000
+            Dim output = New Dictionary(Of String, BigInteger)
+            output.Add("recommended", New BigInteger(fee))
+            output.Add("safeLow", New BigInteger(fee))
+            output.Add("average", New BigInteger(fee))
+            output.Add("fast", New BigInteger(fee))
+            output.Add("fastest", New BigInteger(fee))
+
+            Return Task.FromResult(output)
+        End Function
+
+        Public Function GetRecommendedFeeRates() As IDictionary(Of String, Decimal) Implements IBlockchainAccess.GetRecommendedFeeRates
+            Return _recommendedFeeRate
+        End Function
+
+        Public Function GetGasMultiplier(coinCode As String) As Decimal Implements IBlockchainAccess.GetGasMultiplier
+            Return 100000
+        End Function
+
+        Public Function FindStartBlock(dt As Date, zero As BigInteger) As Task(Of BigInteger) Implements IBlockchainAccess.FindStartBlock
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function NormalizeToAddress(toAddress As String, toCoin As CryptoCoin) As String Implements IBlockchainAccess.NormalizeToAddress
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function GetDefaultSpeed() As String Implements IBlockchainAccess.GetDefaultSpeed
+            Return "average"
+        End Function
+
+        Public Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
+            Dim ret = New List(Of TransferEvent)
+            Dim blkList As ICollection(Of BlockModel) = Nothing
+            Await ExecuteWithRetry(Async Function()
+                                       Dim rc = GetRestClient()
+                                       blkList = Await rc.GetBlocksAsync(startBlock, False).ConfigureAwait(False)
+                                   End Function, 3).ConfigureAwait(False)
+            If Not blkList.Any Then Return ret
+            For Each Hash In blkList.Select(Function(x) x.VerboseData.Hash)
+                Dim B As BlockModel = Nothing
+                Await ExecuteWithRetry(Async Function()
+                                           Dim rc = GetRestClient()
+                                           B = Await rc.GetBlockAsync(Hash).ConfigureAwait(False)
+                                       End Function, 3).ConfigureAwait(False)
+
+                If Not B.VerboseData.IsChainBlock Then Continue For
+                If B.VerboseData.TransactionIds.Any Then
+                    Dim txList As ICollection(Of TxModel) = Nothing
+                    Await ExecuteWithRetry(Async Function()
+                                               Dim rc = GetRestClient()
+                                               txList = Await rc.SearchTransactionsAsync(Nothing,
+                                                                                 Endpoints__get_transactions__PreviousOutpointLookupMode.Light,
+                                                                                 New TxSearch() With {.TransactionIds = B.VerboseData.TransactionIds}).ConfigureAwait(False)
+                                           End Function, 3).ConfigureAwait(False)
+                    For Each T In txList
+                        Dim from = New List(Of String)
+                        If T.Inputs IsNot Nothing Then
+                            from.AddRange(T.Inputs.Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct)
+                        End If
+                        Dim fromAddress = String.Join(",", from)
+                        If T.Outputs.Any Then
+                            ret.AddRange(T.Outputs.Where(Function(x) Not from.Contains(x.Script_public_key_address.ToLower)).
+                                         Select(Function(x)
+                                                    Return New TransferEvent(_nativeCoin, T.Transaction_id) With {
+                                                        .Amount = CDec(x.Amount),
+                                                        .BlockDate = #1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)),
+                                                        .BlockNumber = CULng(B.Header.BlueScore),
+                                                        .From = fromAddress,
+                                                        .[To] = x.Script_public_key_address,
+                                                        .LogIndex = x.Index
+                                                    }
+                                                End Function))
+                        End If
+                    Next
+                End If
+            Next
+            Return ret
+        End Function
+
+        Public Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String)) Implements IBlockchainAccess.GetActiveWalletsAsync
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function GetReliableConfirmationCount() As Integer Implements IBlockchainAccess.GetReliableConfirmationCount
+            Return 6
+        End Function
+    End Class
+End Namespace

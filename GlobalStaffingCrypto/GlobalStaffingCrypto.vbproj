@@ -267,6 +267,7 @@
     <Compile Include="BlockchainAccess\Ethereum\EthAccessor.vb" />
     <Compile Include="BlockchainAccess\Kadena\AddressChain.vb" />
     <Compile Include="BlockchainAccess\Kadena\KadenaAccessor.vb" />
+    <Compile Include="BlockchainAccess\Kaspa\KaspaAccessor.vb" />
     <Compile Include="BlockchainAccess\Litecoin\LitecoinAccessor.vb" />
     <Compile Include="BlockchainAccess\Model\ConfirmationStatus.vb" />
     <Compile Include="BlockchainAccess\Model\CustomerCryptoWalletInfo.vb" />
@@ -517,6 +518,10 @@
       <Project>{15E3810E-F802-45AC-8DF0-478736ED1A98}</Project>
       <Name>PactSharp</Name>
     </ProjectReference>
+    <ProjectReference Include="..\KaspaClient\KaspaClient.csproj">
+      <Project>{7a85f016-628a-40f2-9a99-2e8a26942b5d}</Project>
+      <Name>KaspaClient</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Tron\Tron.Api\Tron.Api.csproj">
       <Project>{95F74C0B-352A-4756-94E4-A0D1EFF82507}</Project>
       <Name>Tron.Api</Name>
@@ -550,6 +555,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Connected Services\ExchangeService\item.disco" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Grpc.Net.Client" Version="2.44.0" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
   <Import Project="..\packages\Microsoft.Extensions.Logging.Abstractions.6.0.1\build\Microsoft.Extensions.Logging.Abstractions.targets" Condition="Exists('..\packages\Microsoft.Extensions.Logging.Abstractions.6.0.1\build\Microsoft.Extensions.Logging.Abstractions.targets')" />

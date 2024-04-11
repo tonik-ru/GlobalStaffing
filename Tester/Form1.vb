@@ -71,10 +71,23 @@ Public Class Form1
         Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
         Dim usdcRopsten = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0x4a78b6cd5723b4e1ce885d2041896cd6a95796e4", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
         Dim trxCoin = New CryptoCoin With {.CoinCode = "TRX", .ContractAddress = "", .Decimals = 6, .isBBNetwork = False, .Network = "TRX"}
+        Dim kasCoin = New CryptoCoin With {.CoinCode = "KAS", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "KAS"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim status = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(33141, False).ConfigureAwait(False)
-        status.ToString()
+        Dim acc = New GlobalStaffingCrypto.BlockchainAccess.Kaspa.KaspaAccessor("http://66.216.18.210:16110", "https://api.kaspa.org/")
+        Dim startBlock As ULong = 74918845UL
+        Dim list As New List(Of TransferEvent)
+        Try
+            For i As Integer = 0 To 600
+                Dim teList = Await acc.GetBlockTransactionsAsync({kasCoin}.ToList, startBlock, startBlock).ConfigureAwait(False)
+                list.AddRange(teList)
+                startBlock += 1
+            Next
+            list.ToString()
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+
         'Dim t = Await Bitcoin.GetTransactionDetailsAsync("6d605e6509c360dcb5f66606bd8f1a12ffb2f3817768c87d233aaaebb4fb4c48", btcCoin).ConfigureAwait(False)
         't.ToString()
         'Dim r1 = Await GlobalStaffingCrypto.Crypto.GetMintTokensTaskResult(8419).ConfigureAwait(False)
