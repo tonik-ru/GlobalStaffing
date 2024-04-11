@@ -89,7 +89,7 @@ class SettingsMethods {
 		text: '',
 		type: '',
 		ask: false,
-		onSubmit: (() => {}) as Promise<void> | (() => void),
+		onSubmit: () => {},
 		changeMaster: false,
 		removePin: false
 	};

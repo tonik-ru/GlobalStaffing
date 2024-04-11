@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button, SvgIcon, Table, Context, ModalHandler, Input, Dropdown, Grid, Checkbox } from '$lib/services/elements';
+	import { Button, SvgIcon, Table, Context, ModalHandler, Input, Dropdown, Grid, Checkbox, Modal } from '$lib/services/elements';
 	import EditUserModal from './UserModals/EditUserModal.svelte';
 	import RestrictPayeesModal from './UserModals/RestrictPayeesModal.svelte';
 	import PasswordChangeModal from './UserModals/PasswordChangeModal.svelte';
@@ -209,14 +209,14 @@
 {/if}
 
 {#if $SettingsInterface.modal.ask}
-	<ModalHandler
+	<Modal
 		title={$SettingsInterface.modal.title}
 		bind:open={$SettingsInterface.modal.ask}
-		on:submit={() => $SettingsInterface.modal.onSubmit}
+		on:submit={() => $SettingsInterface.modal.onSubmit()}
 		text={$SettingsInterface.modal.text}
-		kind="crystal"
+		kind=""
 		widget
-		actionKind="danger"
+		actionKind="danger round"
 		actionText="Remove"
 		componentClass="text-center"
 	/>
