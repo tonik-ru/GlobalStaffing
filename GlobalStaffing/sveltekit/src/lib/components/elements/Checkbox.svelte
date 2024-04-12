@@ -102,7 +102,10 @@
 	{/if}
 	<div class="d-flex flow-column align-items-{align} gap-2 {componentClass}">
 		{#if !pill}
-			<div class="cb db p-r" />
+			<div class="cb db p-r">
+				<span style={checked ? `background-color:${bgColor}; border-color:${bgColor} ` : ''}></span>
+			</div>
+
 			<div class="cb_c">
 				{text}<slot />
 			</div>
@@ -136,10 +139,10 @@
 		line-height: 21px;
 		font-size: 90%;
 	}
-	.bbCB.error .cb::before {
+	.bbCB.error .cb span {
 		border: 2px solid var(--color-danger);
 	}
-	.bbCB .cb::before {
+	.bbCB .cb span {
 		position: absolute;
 		top: 0;
 		left: 0;
@@ -162,7 +165,7 @@
 		content: '';
 		background: no-repeat 50% / 50% 50%;
 	}
-	.bbCB input:checked + div .cb::before {
+	.bbCB input:checked + div .cb span {
 		background: var(--bba-primary);
 		border-color: var(--bba-primary);
 	}

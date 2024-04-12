@@ -42,7 +42,7 @@
 		let chartDataset: any = [];
 		if (Array.isArray(series) && typeof series[0] === 'number') {
 			chartDataset.push({
-				label: title,
+				label: title && title !== 'false' ? title : '',
 				data: series,
 				fill: {
 					target: 'origin',
@@ -64,7 +64,7 @@
 				i += 1;
 				if (data) {
 					chartDataset.push({
-						label: s,
+						label: s && s !== 'false' ? s : '',
 						data: seriesData,
 						fill: {
 							target: 'origin',
@@ -151,7 +151,7 @@
 
 			plugins: {
 				legend: {
-					display: showLabel,
+					display: showLabel && showLegend,
 					labels: {
 						usePointStyle: true,
 						boxWidth: 6,

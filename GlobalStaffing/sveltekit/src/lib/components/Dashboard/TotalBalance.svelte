@@ -112,23 +112,24 @@
 
 	{#key data.key || pieSelectedLabel}
 		<Charts categories={data.labels} series={handleSeries()} height={$device.desktop ? 100 : 250} className="mb-2" />
-
-		<div class=" d-flex ai-c jc-c gap-2 {$device.desktop ? '' : 'flex-column'}">
-			<div class="p-r">
-				{#if pieSelectedLabel}
-					{#if pieSelectedLabel?.toLowerCase() !== 'total'}
-						<div class="p-a fs90 z2 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
-							<SvgIcon coinCode={pieSelectedLabel} showCoinCode />
-							<span class="fs110 t-6">{FormatString.Currency(pieSelectedAmount)}</span>
-							<span class="t-4">{pieSelectedPercentage}%</span>
-						</div>
-					{:else}
-						<div class="p-a fs90 z2 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
-							<span>Total</span>
-							<span class="fs110 t-6">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
-						</div>
-					{/if}
+	{/key}
+	<div class=" d-flex ai-c jc-c gap-2 {$device.desktop ? '' : 'flex-column'}">
+		<div class="p-r">
+			{#if pieSelectedLabel}
+				{#if pieSelectedLabel?.toLowerCase() !== 'total'}
+					<div class="p-a fs90 z2 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
+						<SvgIcon coinCode={pieSelectedLabel} showCoinCode />
+						<span class="fs110 t-6">{FormatString.Currency(pieSelectedAmount)}</span>
+						<span class="t-4">{pieSelectedPercentage}%</span>
+					</div>
+				{:else}
+					<div class="p-a fs90 z2 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
+						<span>Total</span>
+						<span class="fs110 t-6">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+					</div>
 				{/if}
+			{/if}
+			{#key data.key || pieSelectedLabel}
 				<ChartsPie
 					type="doughnut"
 					labels={pieData.map((i) => i.label)}
@@ -140,17 +141,17 @@
 					on:click={handlePieClick}
 					bind:selectedLabel={pieSelectedLabel}
 				/>
-			</div>
-			<div class="d-flex gap-1 {$device.desktop ? 'maxW50 fs90' : ' fs80'}" style="flex-flow:column wrap; width:100%; max-width:100%; max-height:150px">
-				{#each pieData as piece}
-					<div class="d-flex flex-row gap-2 ai-c jc-s p-2 b-r c-p" class:bg-default={pieSelectedLabel === piece.label} style="max-width:50%" on:click={() => handlePieceClick(piece)}>
-						<SvgIcon coinCode={piece.label} showCoinCode={$device.desktop} />
-						<span class="t-6">{FormatString.Currency(piece.amount)} ({piece.percentage}%)</span>
-					</div>
-				{/each}
-			</div>
+			{/key}
 		</div>
-	{/key}
+		<div class="d-flex gap-1 {$device.desktop ? 'maxW50 fs90' : ' fs80'}" style="flex-flow:column wrap; width:100%; max-width:100%; max-height:150px">
+			{#each pieData as piece}
+				<div class="d-flex flex-row gap-2 ai-c jc-s p-2 b-r c-p" class:bg-default={pieSelectedLabel === piece.label} style="max-width:50%" on:click={() => handlePieceClick(piece)}>
+					<SvgIcon coinCode={piece.label} showCoinCode={$device.desktop} />
+					<span class="t-6">{FormatString.Currency(piece.amount)} ({piece.percentage}%)</span>
+				</div>
+			{/each}
+		</div>
+	</div>
 {:else}
 	<WalletLoader />
 	<WalletLoader />
