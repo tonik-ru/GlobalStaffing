@@ -555,6 +555,13 @@ Public Class Account
                 subAccounts = Source.subAccounts.Select(Function(x) New AccountView3(x, ActiveCustomer)).ToList
                 balanceFiat = subAccounts.Sum(Function(x) x.coins.Sum(Function(z) z.balanceFiat))
 
+                avgFiatAmount1day = subAccounts.Sum(Function(x) x.avgFiatAmount1day)
+                avgFiatAmount1month = subAccounts.Sum(Function(x) x.avgFiatAmount1month)
+                startAmountFiat1day = subAccounts.Sum(Function(x) x.startAmountFiat1day)
+                startAmountFiat1month = subAccounts.Sum(Function(x) x.startAmountFiat1month)
+                endAmountFiat1day = subAccounts.Sum(Function(x) x.endAmountFiat1day)
+                endAmountFiat1month = subAccounts.Sum(Function(x) x.endAmountFiat1month)
+
                 Me.coins.ForEach(Sub(x)
                                      x.balanceFiat = 0
                                      x.balanceCoin = 0
