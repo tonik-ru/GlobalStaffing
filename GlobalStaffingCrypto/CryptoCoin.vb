@@ -1,7 +1,6 @@
 ﻿Imports System.Numerics
 Imports System.Runtime.CompilerServices
 Imports GlobalStaffingCrypto
-Imports stellar_dotnet_sdk
 
 <Serializable>
 Public Class CryptoCoin
