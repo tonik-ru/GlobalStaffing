@@ -157,7 +157,7 @@ Public Class IncomingHandler
                     Dim taskCount = Math.Min(15, lastBlockRead - b)
                     If taskCount > 0 Then
                         For i As Integer = 0 To taskCount - 1
-                            tasks(i) = LookupNewTransactions(blockchain, sameBlockchainCoins, b)
+                            tasks.Add(LookupNewTransactions(blockchain, sameBlockchainCoins, b))
                             b += 1
                         Next
                         b -= 1
