@@ -12,12 +12,12 @@ namespace Kaspa
 
         public WalletClient(string url = "http://localhost:8082")
         {
-            channel = new Channel(url,ChannelCredentials.Insecure);
+            channel = new Channel(url, ChannelCredentials.Insecure);
             Client = new kaspawalletd.kaspawalletdClient(channel);
         }
         public void Dispose()
         {
-            channel.ShutdownAsync().GetAwaiter().GetResult(); 
+            channel.ShutdownAsync().GetAwaiter().GetResult();
         }
     }
 }

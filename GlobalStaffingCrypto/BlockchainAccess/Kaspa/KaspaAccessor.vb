@@ -4,9 +4,11 @@ Imports BitcoreClient.Model
 Imports Google.Protobuf
 Imports Kaspa
 Imports Kaspawalletd
+Imports Kaspawalletd.kaspawalletd
 Imports NBitcoin
 Imports Nethereum.Hex.HexTypes
 Imports Org.BouncyCastle.Crypto
+Imports Org.BouncyCastle.Ocsp
 Imports Org.BouncyCastle.Utilities.Encoders
 Imports Protowire
 
@@ -19,18 +21,19 @@ Namespace BlockchainAccess.Kaspa
         Protected Property RestUrl As String
         Protected _nativeCoin As CryptoCoin
         Private _recommendedFeeRate As Dictionary(Of String, Decimal) = New Dictionary(Of String, Decimal)
+        Protected _walletUrl As String
 
 
         Protected Property restClient As KaspaRestClient
 
+
         Public Sub New(kaspadUrl As String)
-            Me.KaspadUrl = kaspadUrl
-            Me.RestUrl = "https://api.kaspa.org/"
-            _nativeCoin = New CryptoCoin With {.CoinCode = "KAS", .Decimals = 8, .Network = "KAS"}
+            Me.New(kaspadUrl, "https://api.kaspa.org/", "66.216.18.211:8182")
         End Sub
 
-        Public Sub New(kaspadUrl As String, restUrl As String)
+        Public Sub New(kaspadUrl As String, restUrl As String, walletUrl As String)
             Me.KaspadUrl = kaspadUrl
+            _walletUrl = walletUrl
             Me.RestUrl = restUrl
             _nativeCoin = New CryptoCoin With {.CoinCode = "KAS", .Decimals = 8, .Network = "KAS"}
         End Sub
@@ -43,6 +46,10 @@ Namespace BlockchainAccess.Kaspa
             Dim client = New KaspadClient(KaspadUrl)
             Dim stream = client.Client.MessageStream()
             Return stream
+        End Function
+
+        Protected Function GetWalletClient() As WalletClient
+            Return New WalletClient(_walletUrl)
         End Function
 
         Public Function HexStringToByteArray(hex As String) As Byte()
@@ -161,12 +168,32 @@ Namespace BlockchainAccess.Kaspa
             Return lb
         End Function
 
-        Public Function SendTransaction(privateKey As String, TE As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SendTransaction
-            Throw New NotImplementedException()
+        Public Async Function SendTransaction(privateKey As String, TE As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SendTransaction
+            Using client = GetWalletClient()
+                Dim req3 = New BroadcastRequest With {.IsDomain = False}
+                req3.Transactions.Add(ByteString.FromBase64(TE.RawTx))
+                Dim res = Await client.Client.BroadcastAsync(req3)
+                Return TE
+            End Using
         End Function
 
-        Public Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger? = Nothing, Optional gasLimit As BigInteger? = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
-            Throw New NotImplementedException()
+        Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger? = Nothing, Optional gasLimit As BigInteger? = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
+            Using client = GetWalletClient()
+                Dim req1 = New CreateUnsignedTransactionsRequest With
+                    {
+                        .Address = toAddress,
+                        .Amount = CULng(amount),
+                        .Password = privateKey
+                    }
+                req1.From.Add(fromAddress)
+
+                Dim txUnsigned = Await client.Client.CreateUnsignedTransactionsAsync(req1)
+
+                Dim req2 = New SignRequest With {.Password = privateKey}
+                req2.UnsignedTransactions.AddRange(txUnsigned.UnsignedTransactions)
+                Dim rawTx = Await client.Client.SignAsync(req2)
+                Return New TransferEvent(coin, txUnsigned.TxIDs.First()) With {.RawTx = rawTx.SignedTransactions.First().ToBase64()}
+            End Using
         End Function
 
         Public Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
@@ -190,8 +217,11 @@ Namespace BlockchainAccess.Kaspa
             Return New BigInteger(100000)
         End Function
 
-        Public Function CreateWallets(coin As CryptoCoin, name As String) As Task(Of List(Of NewWallet)) Implements IBlockchainAccess.CreateWallets
-            Throw New NotImplementedException()
+        Public Async Function CreateWallets(coin As CryptoCoin, name As String) As Task(Of List(Of NewWallet)) Implements IBlockchainAccess.CreateWallets
+            Using client = GetWalletClient()
+                Dim r = Await client.Client.NewAddressAsync(New NewAddressRequest())
+                Return New List(Of NewWallet) From {New NewWallet With {.address = r.Address, .privateKey = r.Secret, .network = _nativeCoin.Network}}
+            End Using
         End Function
 
         Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
