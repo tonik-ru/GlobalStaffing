@@ -83,12 +83,21 @@
 
 	{#key data?.key || series}
 		<div class="bg-white p-3 p-lg-0 b-r shadow-ticket">
-			<Charts categories={data.labels} {series} title={'false'} showLabel showLegend={false} showXScale={false} height={$device.desktop ? 60 : 150} />
+			<Charts
+				categories={data.labels}
+				{series}
+				title={'false'}
+				borderColors={['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)']}
+				showLabel
+				showLegend={false}
+				showXScale={false}
+				height={$device.desktop ? 60 : 150}
+			/>
 			<div class="AlignRight pe-3 pb-1">
 				<div class="d-flex gap-2">
-					<Checkbox text="USD" size="sm" bind:checked={fiatChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
+					<Checkbox text="USD" bgColor="rgba(0, 100, 255, 1)" size="sm" bind:checked={fiatChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
 					{#if !coinCode.startsWith('USD')}
-						<Checkbox bgColor="#FF7D03" text={coinCode} size="sm" bind:checked={coinChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
+						<Checkbox bgColor="rgba(250, 150, 0, 1)" text={coinCode} size="sm" bind:checked={coinChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
 					{/if}
 				</div>
 			</div>

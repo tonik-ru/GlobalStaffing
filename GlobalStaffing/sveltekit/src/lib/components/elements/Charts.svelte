@@ -9,6 +9,7 @@
 	export let size: string = '';
 	export let className: string = '';
 	export let height: number = 300;
+	export let borderColors: string[] = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(120, 250, 0, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
 	// export let aspectRatio: number = 2;
 	export let showLabel: boolean = true;
 	// export let lineOptions: ChartConfiguration['options'] | undefined = undefined;
@@ -30,14 +31,24 @@
 			]
 		};
 
-		const ctx = refCanvas.getContext('2d');
-		const gradientAbove = ctx?.createLinearGradient(0, 0, 0, refCanvas.offsetHeight);
-		gradientAbove?.addColorStop(0.2, 'rgba(0, 100, 255, 0.4)');
-		gradientAbove?.addColorStop(1, 'rgba(0, 150, 255, 0.02)');
+		const generateGradient = (color: string) => {
+			const ctx = refCanvas.getContext('2d');
+			let rgbColor = color?.replaceAll(' ', '') ?? color;
+			// add a bit of transaparency to the color
+			if (rgbColor.endsWith(',1)')) {
+				rgbColor = rgbColor.replace(',1)', ',0.5)');
+			}
+			console.log(rgbColor);
+			const gradientAbove = ctx?.createLinearGradient(0, 0, 0, refCanvas.offsetHeight);
+			gradientAbove?.addColorStop(0.2, rgbColor);
+			gradientAbove?.addColorStop(1, 'rgba(0, 150, 255, 0.02)');
 
-		const gradientBelow = ctx?.createLinearGradient(0, 0, 0, refCanvas.offsetHeight);
-		gradientBelow?.addColorStop(0.5, 'rgba(0, 150, 255, 0.02)');
-		gradientBelow?.addColorStop(1, 'rgba(0, 100, 255, 0.4)');
+			const gradientBelow = ctx?.createLinearGradient(0, 0, 0, refCanvas.offsetHeight);
+			gradientBelow?.addColorStop(0.5, 'rgba(0, 150, 255, 0.02)');
+			gradientBelow?.addColorStop(1, rgbColor);
+
+			return { gradientAbove, gradientBelow };
+		};
 
 		let chartDataset: any = [];
 		if (Array.isArray(series) && typeof series[0] === 'number') {
@@ -46,10 +57,10 @@
 				data: series,
 				fill: {
 					target: 'origin',
-					above: gradientAbove, // Use gradient above the origin
-					below: gradientBelow // Use gradient below the origin
+					above: generateGradient(borderColors[0]).gradientAbove, // Use gradient above the origin
+					below: generateGradient(borderColors[0]).gradientBelow // Use gradient below the origin
 				},
-
+				borderColor: borderColors[0],
 				tension: 0.4,
 				yAxisID: `y`,
 				pointRadius: 0, // Hide points by default
@@ -68,10 +79,10 @@
 						data: seriesData,
 						fill: {
 							target: 'origin',
-							above: gradientAbove, // Use gradient above the origin
-							below: gradientBelow // Use gradient below the origin
+							above: generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientAbove, // Use gradient above the origin
+							below: generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientBelow // Use gradient below the origin
 						},
-
+						borderColor: borderColors[i] ?? 'rgba(0, 100, 255, 1)',
 						tension: 0.4,
 						yAxisID: `y${i ?? ''}`,
 						pointRadius: 0, // Hide points by default
@@ -85,8 +96,8 @@
 			x: {
 				display: showXScale,
 				ticks: {
-					precision: 0,
-					color: 'rgba(0,0,0,0.5)', // Font color for ticks
+					precision: 1,
+					color: 'rgba(150,150,150,0.5)', // Font color for ticks
 					font: {
 						size: 10 // Font size for ticks
 					}
@@ -100,8 +111,8 @@
 			setScales.y0 = {
 				display: showYScales,
 				ticks: {
-					precision: 0,
-					color: 'rgba(0,0,0,0.5)', // Font color for ticks
+					precision: 1,
+					color: borderColors[0] ?? 'rgba(0,0,0,0.5)', // Font color for ticks
 					font: {
 						size: 10 // Font size for ticks
 					}
@@ -113,8 +124,8 @@
 				display: showYScales,
 				position: 'right',
 				ticks: {
-					precision: 0,
-					color: 'rgba(0,0,0,0.5)', // Font color for ticks
+					precision: 1,
+					color: borderColors[1] ?? 'rgba(0,0,0,0.5)', // Font color for ticks
 					font: {
 						size: 10 // Font size for ticks
 					}
