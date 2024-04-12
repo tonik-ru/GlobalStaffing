@@ -6,7 +6,15 @@ export function calculateOriginalNumber(deductedNumber: number, percentageDeduct
 
 export function calculatePercentage(amount, total, round = 0) {
 	if (total === 0) {
-		throw new Error('Total cannot be 0.'); // Avoid division by zero
+		return 0;
 	}
 	return Number(Math.round((amount / total) * 100).toFixed(round));
+}
+
+export function calculatePercentDifference(previousValue, currentValue, round = 0) {
+	if (previousValue === 0) {
+		// throw new Error("Previous value cannot be zero when calculating percent difference.");
+		return 0;
+	}
+	return Number(Math.round(((currentValue - previousValue) / previousValue) * 100).toFixed(round));
 }

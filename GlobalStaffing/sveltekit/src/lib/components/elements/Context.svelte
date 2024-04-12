@@ -221,7 +221,9 @@
 							{:else}
 								<span class="gs_cm_item px-3 py-2 lh-sm {item.class}" on:click={item.onClick || undefined} on:keyup>
 									<!-- yangqs -->
-									{#if item.icon} <SvgIcon icon={item.icon} size="xs" /> {/if}
+									{#if item.icon}
+										<SvgIcon icon={item.icon} size="xs" />
+									{/if}
 									{item.text}
 								</span>
 							{/if}
@@ -243,7 +245,9 @@
 						{:else}
 							<span class="gs_cm_item px-3 py-3 lh-sm {item.class}" on:click={item.onClick || undefined} on:keyup>
 								<!-- yangqs -->
-								{#if item.icon} <SvgIcon icon={item.icon} size="xs" /> {/if}
+								{#if item.icon}
+									<SvgIcon icon={item.icon} size="xs" />
+								{/if}
 								{item.text}
 							</span>
 						{/if}
@@ -412,6 +416,18 @@
 		background-color: var(--bg-default) !important;
 	}
 
+	:global(.bbContext.sm) {
+		height: 30px;
+		border-radius: var(--border-radius);
+	}
+
+	:global(.bbContext.xs) {
+		height: 28px !important;
+		border-radius: var(--border-radius);
+		width: 28px !important;
+		min-width: 28px !important;
+	}
+
 	/* desktop only */
 	@media only screen and (min-width: 991px) {
 		:global(.bbContext.btn-primary:hover) {
@@ -422,17 +438,6 @@
 			background-color: var(--menu-button-bg-hover);
 		}
 
-		:global(.bbContext.sm) {
-			height: 30px;
-			border-radius: var(--border-radius);
-		}
-
-		:global(.bbContext.xs) {
-			height: 28px !important;
-			border-radius: var(--border-radius);
-			width: 28px !important;
-			min-width: 28px !important;
-		}
 		.bbContext:hover {
 			background-color: var(--menu-button-bg-hover);
 		}

@@ -13,6 +13,7 @@
 	import Wizard from '../Accounts/Wizard.svelte';
 	import { page } from '$app/stores';
 	import { goto, afterNavigate } from '$app/navigation';
+	import { calculatePercentDifference } from '$lib/services/utilities/math';
 	import EditAccount from '../Accounts/EditAccount.svelte';
 	import EditApp from '../Accounts/EditApp.svelte';
 	import DashboardToolBar from '$lib/components/Dashboard/components/DashboardToolBar.svelte';
@@ -206,6 +207,14 @@
 			accountClick(e, sub);
 		}
 	};
+
+	const handleBalanceChangeDisplay = (a: iAccountView3) => {
+		const r = calculatePercentDifference(a.avgFiatAmount1month, a.balanceFiat);
+		if (r > 100) {
+			return '>100%';
+		}
+		return r >= 0 ? '+' + r : r;
+	};
 </script>
 
 {#if openWizard}
@@ -336,7 +345,7 @@
 												{/if}
 											</span>
 										{/if}
-										<span class="t-6 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs90 lh-sm acc_name ai-c">
+										<span class="t-6 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs85 lh-sm acc_name ai-c">
 											{a.displayNameDashboard}
 											{#if $device.desktop}
 												<SvgIcon icon="arrow-right" className="accNameArrow" size={11} />
@@ -348,15 +357,25 @@
 
 								<!-- ACCOUNT RIGHT SECTION | BALANCE AND OPTIONS -->
 								<div class="d-flex acc_tr flex-row {!$AccountsInterface.ui.dashSettings ? 'gap-2' : 'gap-2'} align-self-stretch ai-c">
-									<div class="acc_balance d-flex flex-column ai-e flex-wrap gap-1 ms-auto nowrap text-end">
-										<span class="fs125 mfs100 t-6 p0 m0 lh-1" class:fs100={$AccountsInterface.ui.dashSettings} class:fs110={$AccountsInterface.ui.largeList && !$AccountsInterface.ui.dashSettings}>
+									<div class="acc_balance d-flex jc-c flex-column ai-e flex-wrap gap-1 ms-auto nowrap text-end">
+										<span
+											class="d-flex gap-1 fs125 mfs90 t-6 p0 m0 lh-1"
+											class:fs100={$AccountsInterface.ui.dashSettings}
+											class:fs110={$AccountsInterface.ui.largeList && !$AccountsInterface.ui.dashSettings}
+										>
 											{#if a.balanceLastError}
 												<SvgIcon icon="warning-black" className="text-warning" size={14} data-tip="Balance Error. Click for more information and help." />
 											{/if}
 											{FormatString.Currency(a.balanceFiat)}
+											<span class="d-inline-flex ai-c jc-c" data-tip="Average monthly balance change">
+												<span class="fs70 t-4 text-muted">{handleBalanceChangeDisplay(a)}%</span>
+												{#if calculatePercentDifference(a.avgFiatAmount1month, a.balanceFiat) !== 0}
+													<SvgIcon icon="arrow-full-left" size={9} className={calculatePercentDifference(a.avgFiatAmount1month, a.balanceFiat) > 0 ? 'r135 svg-success' : 'r225 svg-danger'} />
+												{/if}
+											</span>
 										</span>
 										{#if a.coins && a.coins.length > 0 && a.coins[0].coinCode != 'USDC' && a.coins[0].coinCode != 'USDT' && !a.isCreditAccount && !a.multiCoin}
-											<span class="lh-1"><Currency amount={a.coins[0].balanceCoin} coinCode={a.coins[0].coinCodeDisplay} /></span>
+											<span class="lh-1 mfs90"><Currency amount={a.coins[0].balanceCoin} coinCode={a.coins[0].coinCodeDisplay} /></span>
 										{/if}
 										{#if (a.typeAccount == 'bankconnector' || a.typeAccount == 'debitcard' || a.typeAccount == 'apiconnector') && a.balanceLastCheckDt && !a.balanceLastCheckDt.startsWith('00')}
 											<span class="lh-1 fs70">Updated on {FormatString.Date(a.balanceLastCheckDt)}</span>
@@ -379,7 +398,7 @@
 										</div>
 
 										{#if !$AccountsInterface.ui.dashSettings && !a.nftStore}
-											<Context className="ms-auto transparent" items={core.generateAccountContextItems(a)} />
+											<Context className="ms-auto transparent" size="xs" items={core.generateAccountContextItems(a)} />
 										{/if}
 										{#if a.nftStore && !$AccountsInterface.ui.dashSettings}
 											<Button kind="transparent" data-tip="Mining Machines Details" className="btn-circle" icon="invest" iconSize={20} onClick={() => core.details(a)} />
@@ -442,7 +461,7 @@
 																	<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 																</span>
 																<div class="d-flex flex-row ai-c gap-1">
-																	<span class="fs110 lh-1 t-6">
+																	<span class="fs110 mfs90 lh-1 t-6">
 																		{sub.displayNameDashboard}
 																	</span>
 																	{#if $device.desktop}
@@ -475,6 +494,16 @@
 																				</span>
 																			{/if}
 																			{FormatString.Currency(sub.coins[0].balanceFiat)}
+																			<span class="d-inline-flex ai-c jc-c" data-tip="Average monthly balance change">
+																				<span class="fs70 t-4 text-muted">{handleBalanceChangeDisplay(sub)}%</span>
+																				{#if calculatePercentDifference(sub.avgFiatAmount1month, sub.balanceFiat) !== 0}
+																					<SvgIcon
+																						icon="arrow-full-left"
+																						size={9}
+																						className={calculatePercentDifference(sub.avgFiatAmount1month, sub.balanceFiat) > 0 ? 'r135 svg-success' : 'r225 svg-danger'}
+																					/>
+																				{/if}
+																			</span>
 																		</span>
 																	</span>
 																	<span class="fs75 mfs70 lh-1 mfs80"><Currency amount={sub.coins[0].balanceCoin} coinCode={sub.coins[0].coinCodeDisplay} /></span>

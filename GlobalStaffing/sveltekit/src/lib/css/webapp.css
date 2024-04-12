@@ -608,6 +608,11 @@ body .AlignCenter,
 	-webkit-transform: rotate(90deg); /* Safari */
 	transform: rotate(90deg);
 }
+.r135 {
+	-ms-transform: rotate(135deg); /* IE 9 */
+	-webkit-transform: rotate(135deg); /* Safari */
+	transform: rotate(135deg);
+}
 .r180 {
 	-ms-transform: rotate(180deg); /* IE 9 */
 	-webkit-transform: rotate(180deg); /* Safari */

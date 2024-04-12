@@ -4,6 +4,7 @@
 	import { onMount } from 'svelte';
 	import { ToggleButton, Charts, Checkbox } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
+	import WalletLoader from '../loaders/components/WalletLoader.svelte';
 
 	export let account: iAccountView1;
 	export let showEmpty = true;
@@ -31,6 +32,8 @@
 
 	let series = {};
 	const handleSeries = () => {
+		if (!fiatChecked && !coinChecked) fiatChecked = true;
+
 		if (fiatChecked && !coinChecked) {
 			series = data.fiatValues;
 		} else if (coinChecked && !fiatChecked) {
@@ -79,14 +82,18 @@
 	</div>
 
 	{#key data?.key || series}
-		<div class="bg-white p-0 b-r shadow-ticket">
-			<Charts categories={data.labels} {series} title={'false'} showLabel showXScale={false} height={60} />
+		<div class="bg-white p-3 p-lg-0 b-r shadow-ticket">
+			<Charts categories={data.labels} {series} title={'false'} showLabel showXScale={false} height={$device.desktop ? 60 : 150} />
 			<div class="AlignRight pe-3 pb-1">
 				<div class="d-flex gap-2">
 					<Checkbox text="USD" size="sm" bind:checked={fiatChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
-					<Checkbox text={coinCode} size="sm" bind:checked={coinChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
+					{#if !coinCode.startsWith('USD')}
+						<Checkbox text={coinCode} size="sm" bind:checked={coinChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
+					{/if}
 				</div>
 			</div>
 		</div>
 	{/key}
+{:else}
+	<WalletLoader />
 {/if}

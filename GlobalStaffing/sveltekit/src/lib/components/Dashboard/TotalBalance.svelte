@@ -143,7 +143,7 @@
 			</div>
 			<div class="d-flex gap-1 {$device.desktop ? 'maxW50 fs90' : ' fs80'}" style="flex-flow:column wrap; width:100%; max-width:100%; max-height:150px">
 				{#each pieData as piece}
-					<div class="d-flex flex-row gap-2 ai-c jc-between p-2 b-r c-p" class:bg-default={pieSelectedLabel === piece.label} style="max-width:50%" on:click={() => handlePieceClick(piece)}>
+					<div class="d-flex flex-row gap-2 ai-c jc-s p-2 b-r c-p" class:bg-default={pieSelectedLabel === piece.label} style="max-width:50%" on:click={() => handlePieceClick(piece)}>
 						<SvgIcon coinCode={piece.label} showCoinCode={$device.desktop} />
 						<span class="t-6">{FormatString.Currency(piece.amount)} ({piece.percentage}%)</span>
 					</div>

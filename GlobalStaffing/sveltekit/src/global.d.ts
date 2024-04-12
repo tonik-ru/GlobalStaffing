@@ -1183,10 +1183,10 @@ declare global {
 
 		transferRules: iAppTransferRule[];
 
-		coinAmount1day: number;
-		coinAmount1month: number;
-		fiatAmount1day: number;
-		fiatAmount1month: number;
+		avgCoinAmount1day: number;
+		avgCoinAmount1month: number;
+		avgFiatAmount1day: number;
+		avgFiatAmount1month: number;
 		startAmountFiat1day: number;
 		startAmountFiat1month: number;
 		startAmountCoin1day: number;
