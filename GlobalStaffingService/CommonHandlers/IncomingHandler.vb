@@ -152,7 +152,21 @@ Public Class IncomingHandler
         For b = startBlock To Math.Min(startBlock + pageSize, lastBlockRead)
             blockchain.ct.ThrowIfCancellationRequested()
             If b <= lastBlockRead Then
-                ret += Await LookupNewTransactions(blockchain, sameBlockchainCoins, b).ConfigureAwait(False)
+                If blockchain.Network = CryptoCoin.NetworkKas Then
+                    Dim tasks As New List(Of Task(Of Integer))
+                    Dim taskCount = Math.Min(15, lastBlockRead - b)
+                    If taskCount > 0 Then
+                        For i As Integer = 0 To taskCount - 1
+                            tasks(i) = LookupNewTransactions(blockchain, sameBlockchainCoins, b)
+                            b += 1
+                        Next
+                        b -= 1
+                        Dim res = Await Task.WhenAll(tasks).ConfigureAwait(False)
+                        ret += res.Sum()
+                    End If
+                Else
+                    ret += Await LookupNewTransactions(blockchain, sameBlockchainCoins, b).ConfigureAwait(False)
+                End If
             End If
         Next
         Return ret
@@ -196,6 +210,7 @@ Public Class IncomingHandler
         End Select
     End Function
 
+    Private syncObject As SemaphoreSlim = New SemaphoreSlim(1, 1)
     Protected Async Function LookupNewTransactions(blockchain As BlockchainInfo, coins As List(Of GlobalStaffingCrypto.CryptoCoin), nBlock As ULong) As Task(Of Integer)
         Dim trans = Await GlobalStaffingCrypto.Crypto.GetBlockTransactionsAsync(coins, nBlock, If(blockchain.Network = "WYRE", ULong.MaxValue, nBlock), True, True, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
         If trans Is Nothing Then Return 0
@@ -231,9 +246,15 @@ Public Class IncomingHandler
                 nBlock = blockchain.LastBlock
             End If
         End If
-        If blockchain.LastBlock < nBlock Then
-            Await SetLastBlock(blockchain.Network, blockchain.VariantID, nBlock).ConfigureAwait(False)
-        End If
+        Await syncObject.WaitAsync().ConfigureAwait(False)
+        Try
+            If blockchain.LastBlock < nBlock Then
+                Await SetLastBlock(blockchain.Network, blockchain.VariantID, nBlock).ConfigureAwait(False)
+            End If
+        Finally
+            syncObject.Release()
+        End Try
+
         'If trList.Count > 0 Then
         '    'Await IncomingTransactionHandler.ClearEvents().ConfigureAwait(False)
         'End If

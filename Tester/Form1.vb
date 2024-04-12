@@ -23,6 +23,7 @@ Imports System.CodeDom
 Imports GlobalStaffingCrypto.Models
 Imports GlobalStaffingCrypto.Core
 Imports Org.BouncyCastle.Asn1
+Imports Nethereum.Contracts.Standards.ERC1155.ContractDefinition
 
 Public Class Form1
     Private mainThread As Thread
@@ -58,6 +59,7 @@ Public Class Form1
 
     Private Async Sub btnTest2_Click(sender As Object, e As EventArgs) Handles btnTest2.Click
         Dim ass = System.Reflection.Assembly.GetExecutingAssembly()
+        ServicePointManager.DefaultConnectionLimit = 16
         Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
         System.Net.ServicePointManager.ServerCertificateValidationCallback = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors)
                                                                                  If certificate.Issuer = "CN=TokensExchange.Service" Then Return True
@@ -78,10 +80,14 @@ Public Class Form1
         Dim startBlock As ULong = 74918845UL
         Dim list As New List(Of TransferEvent)
         Try
-            For i As Integer = 0 To 600
-                Dim teList = Await acc.GetBlockTransactionsAsync({kasCoin}.ToList, startBlock, startBlock).ConfigureAwait(False)
-                list.AddRange(teList)
-                startBlock += 1
+            For i As Integer = 0 To 600 Step 10
+                Dim tasks(9) As Task(Of List(Of TransferEvent))
+                For j As Integer = 0 To 9
+                    tasks(j) = acc.GetBlockTransactionsAsync({kasCoin}.ToList, startBlock, startBlock)
+                    startBlock += 1
+                Next
+                Dim res = Await Task.WhenAll(tasks).ConfigureAwait(False)
+                res.ToList.ForEach(Sub(x) list.AddRange(x))
             Next
             list.ToString()
         Catch ex As Exception
