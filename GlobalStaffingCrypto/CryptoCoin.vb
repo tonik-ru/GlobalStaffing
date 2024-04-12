@@ -19,6 +19,7 @@ Public Class CryptoCoin
     Public Const NetworkEtc As String = "ETC"
     Public Const NetworkDoge As String = "DOGE"
     Public Const NetworkKda As String = "KDA"
+    Public Const NetworkKas As String = "KAS"
 
     Private _CoinCode As String
     Public Property ContractAddress As String

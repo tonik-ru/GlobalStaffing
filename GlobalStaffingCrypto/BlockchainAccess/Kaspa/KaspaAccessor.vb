@@ -155,7 +155,8 @@ Namespace BlockchainAccess.Kaspa
             Await ExecuteWithRetry(Async Function()
                                        Dim rc = GetRestClient()
                                        Dim bd = Await rc.GetBlockDAGAsync().ConfigureAwait(False)
-                                       BigInteger.TryParse(bd.VirtualDaaScore, lb)
+                                       Dim b = Await rc.GetBlockAsync(bd.TipHashes.First).ConfigureAwait(False)
+                                       BigInteger.TryParse(b.VerboseData.BlueScore, lb)
                                    End Function, 3).ConfigureAwait(False)
             Return lb
         End Function

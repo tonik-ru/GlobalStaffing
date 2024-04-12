@@ -6,6 +6,7 @@ Imports GlobalStaffingCrypto.BlockchainAccess.Zil
 Imports GlobalStaffingCrypto.Services
 Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum
+Imports GlobalStaffingCrypto.BlockchainAccess.Kaspa
 
 Namespace BlockchainAccess
     Public Class BlockchainAccessorFactory
@@ -98,6 +99,13 @@ Namespace BlockchainAccess
 
         Public Shared Function GetKadenaAccessor(chain As String) As Kadena.KadenaAccessor
             Return New Kadena.KadenaAccessor(chain)
+        End Function
+
+        Public Shared Function GetKaspaAccessor() As KaspaAccessor
+            Dim reader = New System.Configuration.AppSettingsReader()
+            Dim nodeUrl = reader.GetValue("KaspaUrl", "http://66.216.18.210:16110")
+            Dim restUrl = reader.GetValue("KaspaRestUrl", "https://api.kaspa.org/")
+            Return New KaspaAccessor(nodeUrl, restUrl)
         End Function
     End Class
 End Namespace
