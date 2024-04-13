@@ -214,7 +214,7 @@ Namespace BlockchainAccess.Kaspa
         End Function
 
         Public Async Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String) As Task(Of BigInteger) Implements IBlockchainAccess.GetEstimateTransactionFeeAsync
-            Return New BigInteger(100000)
+            Return New BigInteger(1000)
         End Function
 
         Public Async Function CreateWallets(coin As CryptoCoin, name As String) As Task(Of List(Of NewWallet)) Implements IBlockchainAccess.CreateWallets
