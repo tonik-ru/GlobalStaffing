@@ -470,6 +470,7 @@ Public Class Account
         'Public Property forwardToGroupID As Integer
         Public Property transferRules As List(Of appTransferRule)
         Public Property autoReplenish As Boolean
+        Public Property isPassThrough As Boolean
         Public Property status As eStatus
 
         Public Property avgCoinAmount1day As Decimal
@@ -540,6 +541,7 @@ Public Class Account
                 Dim rows = App.GetChildRows("TransferRule")
                 If rows IsNot Nothing Then
                     transferRules = SessionBasket.TransferRules.Where(Function(x) x.appID = appID).ToList
+                    isPassThrough = transferRules.Any(Function(x) x.typeID = appTransferRule.eRuleType.AutoForwardDust OrElse x.typeID = appTransferRule.eRuleType.AutoForwardSplit)
                 End If
                 autoReplenish = Common.ConvertBoolean(App("autoReplinish"))
                 'forwardToGroupID = Common.ConvertInteger(App("forwardToGroupID"))

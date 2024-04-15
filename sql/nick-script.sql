@@ -14073,7 +14073,7 @@ from
 		,accid
 		,' + @innerCols + '
 	from globalStaffingLookup.dbo.customerAppBalanceTimeline 
-	where customerID = 32   
+	where customerID = ' + convert(varchar(20),@customerID) + '   
 	   and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
 	  ' + case when @coinCodes is null then '' else '	and currency in (''' + replace(@coinCodes,',',''',''') + ''')' end + '	   
 	  group by accid,' + @groupInner + ', currency
