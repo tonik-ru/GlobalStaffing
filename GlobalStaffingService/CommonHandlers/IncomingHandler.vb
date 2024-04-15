@@ -164,8 +164,7 @@ Public Class IncomingHandler
             If taskLst.Count < taskCount AndAlso qBlk.Count > 0 Then
                 Dim nBlock = qBlk.Dequeue()
                 taskLst.Add(LookupNewTransactions(blockchain, sameBlockchainCoins, nBlock), nBlock)
-            End If
-            If taskLst.Count > 0 Then
+            ElseIf taskLst.Count > 0 Then
                 Dim t As Task(Of Integer)
                 t = Await Task.WhenAny(taskLst.Keys).ConfigureAwait(False)
                 If t.IsCompleted Then
