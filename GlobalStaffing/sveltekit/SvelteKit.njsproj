@@ -1069,6 +1069,7 @@
     <Content Include="src\assets\content\icons\crypto\itc.svg" />
     <Content Include="src\assets\content\icons\crypto\jnt.svg" />
     <Content Include="src\assets\content\icons\crypto\jpy.svg" />
+    <Content Include="src\assets\content\icons\crypto\kas.svg" />
     <Content Include="src\assets\content\icons\crypto\kcs.svg" />
     <Content Include="src\assets\content\icons\crypto\kda.svg" />
     <Content Include="src\assets\content\icons\crypto\kin.svg" />

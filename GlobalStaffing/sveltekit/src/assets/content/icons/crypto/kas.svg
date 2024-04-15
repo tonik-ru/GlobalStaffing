@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="svg1" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:svg="http://www.w3.org/2000/svg" viewBox="0 0 18.13 18.13">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #1a1a1a;
+      }
+
+      .cls-1, .cls-2 {
+        stroke-width: 0px;
+      }
+
+      .cls-2 {
+        fill: #6fc7ba;
+      }
+    </style>
+  </defs>
+  <circle class="cls-2" cx="9.06" cy="9.06" r="9.06"/>
+  <path class="cls-2" d="M11.51,14.06l-1.9-.3.5-3.6-3.9,3-1.1-1.5,3.4-2.6-3.4-2.6,1.1-1.5,3.9,3-.5-3.6,1.9-.3.7,5s-.7,5-.7,5Z"/>
+  <polygon class="cls-1" points="11.51 4.06 9.61 4.36 10.21 7.96 6.31 4.96 5.11 6.46 8.61 9.06 5.11 11.76 6.31 13.26 10.21 10.26 9.61 13.86 11.51 14.06 12.31 9.06 11.51 4.06"/>
+</svg>
