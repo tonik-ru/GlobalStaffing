@@ -6,6 +6,7 @@ Imports GlobalStaffing
 Imports GlobalStaffing.Core.CacheManager
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.Core
+Imports Nethereum.Contracts.Standards.ERC1155.ContractDefinition
 Imports WyreApi.Model
 
 <WorkingPeriod(30, 300)>
@@ -124,7 +125,7 @@ Public Class IncomingHandler
 
         Dim coin = sameBlockchainCoins.First()
 
-        Dim startBlock = blockchain.LastBlock + 1
+        Dim startBlock As ULong = blockchain.LastBlock + 1
         blockchain.Height = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(coin, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
         If blockchain.Height = 0 Then Return 0
         blockchain.Height -= GetDelayedDepth(blockchain)
@@ -146,29 +147,55 @@ Public Class IncomingHandler
         End If
 
         If startBlock < 1 Then startBlock = 1
-        Dim pageSize = If(blockchain.Network = CryptoCoin.NetworkWyre, 0, 2000)
-
+        Dim pageSize = If(blockchain.Network = CryptoCoin.NetworkWyre, 0UL, 2000UL)
         Logger.Info($"IncomingHandler.ProcessBlockchain", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Height: {blockchain.Height}")
-        For b = startBlock To Math.Min(startBlock + pageSize, lastBlockRead)
+        Dim endBlock = Math.Min(startBlock + pageSize, lastBlockRead)
+
+        Dim taskLst = New Dictionary(Of Task(Of Integer), ULong)
+        Dim qBlk = New Queue(Of ULong)
+        Dim taskCount = If(blockchain.Network = CryptoCoin.NetworkKas, 15, 1)
+        For b = startBlock To endBlock
+            qBlk.Enqueue(b)
+        Next
+        Dim faultedBlocks As New Dictionary(Of Task(Of Integer), ULong)
+        Dim lastCompleted As ULong = 0
+        While qBlk.Count > 0 OrElse taskLst.Count > 0
             blockchain.ct.ThrowIfCancellationRequested()
-            If b <= lastBlockRead Then
-                If blockchain.Network = CryptoCoin.NetworkKas Then
-                    Dim tasks As New List(Of Task(Of Integer))
-                    Dim taskCount = Math.Min(15, lastBlockRead - b)
-                    If taskCount > 0 Then
-                        For i As Integer = 0 To taskCount - 1
-                            tasks.Add(LookupNewTransactions(blockchain, sameBlockchainCoins, b))
-                            b += 1
-                        Next
-                        b -= 1
-                        Dim res = Await Task.WhenAll(tasks).ConfigureAwait(False)
-                        ret += res.Sum()
-                    End If
-                Else
-                    ret += Await LookupNewTransactions(blockchain, sameBlockchainCoins, b).ConfigureAwait(False)
+            If taskLst.Count < taskCount AndAlso qBlk.Count > 0 Then
+                Dim nBlock = qBlk.Dequeue()
+                taskLst.Add(LookupNewTransactions(blockchain, sameBlockchainCoins, nBlock), nBlock)
+            End If
+            If taskLst.Count > 0 Then
+                Dim t As Task(Of Integer)
+                t = Await Task.WhenAny(taskLst.Keys).ConfigureAwait(False)
+                If t.IsCompleted Then
+                    ret += t.Result
+                    taskLst.Remove(t)
+                ElseIf t.IsFaulted OrElse t.IsCanceled Then
+                    faultedBlocks.Add(t, taskLst(t))
+                    taskLst.Remove(t)
+                    qBlk.Clear()
                 End If
             End If
-        Next
+            Dim lb = endBlock
+            If qBlk.Count > 0 Then lb = Math.Min(lb, qBlk.Min() - 1)
+            If taskLst.Count > 0 Then lb = Math.Min(lb, taskLst.Values.Min - 1)
+            If faultedBlocks.Count = 0 AndAlso ((qBlk.Count = 0 AndAlso taskLst.Count = 0) OrElse lb >= blockchain.LastBlock + 100UL) Then
+                Await syncObject.WaitAsync().ConfigureAwait(False)
+                Try
+                    Await SetLastBlock(blockchain.Network, blockchain.VariantID, lb).ConfigureAwait(False)
+                Finally
+                    syncObject.Release()
+                End Try
+            End If
+        End While
+        If faultedBlocks.Count > 0 Then
+            If faultedBlocks.Count = 1 Then
+                Throw New Exception("Error in ProcessBlockchain", faultedBlocks.Keys(0).Exception)
+            Else
+                Throw New AggregateException("Errors in ProcessBlockchain", faultedBlocks.Select(Function(x) x.Key.Exception))
+            End If
+        End If
         Return ret
     End Function
 
@@ -205,6 +232,8 @@ Public Class IncomingHandler
                 Return 6
             Case CryptoCoin.NetworkKda
                 Return 6
+            Case CryptoCoin.NetworkKas
+                Return 60
             Case Else
                 Return 0
         End Select
@@ -246,14 +275,7 @@ Public Class IncomingHandler
                 nBlock = blockchain.LastBlock
             End If
         End If
-        Await syncObject.WaitAsync().ConfigureAwait(False)
-        Try
-            If blockchain.LastBlock < nBlock Then
-                Await SetLastBlock(blockchain.Network, blockchain.VariantID, nBlock).ConfigureAwait(False)
-            End If
-        Finally
-            syncObject.Release()
-        End Try
+
 
         'If trList.Count > 0 Then
         '    'Await IncomingTransactionHandler.ClearEvents().ConfigureAwait(False)
