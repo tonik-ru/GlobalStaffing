@@ -209,9 +209,10 @@
 	};
 
 	const handleBalanceChangeDisplay = (a: iAccountView3) => {
+		if (a.avgFiatAmount1month === undefined) return '+0';
 		const r = calculatePercentDifference(a.avgFiatAmount1month, a.balanceFiat);
-		if (r > 100) {
-			return '>100%';
+		if (r > 999) {
+			return '>999';
 		}
 		return r >= 0 ? '+' + r : r;
 	};
@@ -226,15 +227,13 @@
 	<div class="dash_hdr_w d-flex {!$device.desktop ? 'flex-column gap-0 jc-c' : 'flex-row mb-4 gap-3'} ai-c w100" class:dashSettings={$AccountsInterface.ui.dashSettings}>
 		<Device type="desktop">
 			<div class="float-start d-flex me-auto ai-s jc-s">
-				<div class="d-flex flex-row flex-1 gap-1 {!isProduction ? 'h-default p-2 b-r c-p' : ''}" on:click={() => ($TotalBalanceViewInterface.open = true)}>
+				<div class="d-flex flex-row flex-1 gap-1 h-default p-2 b-r c-p" on:click={() => ($TotalBalanceViewInterface.open = true)}>
 					<div class="text-start">
 						<span class="db fs130 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
 						<span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Balance</span>
 					</div>
 
-					{#if !isProduction}
-						<Button icon="graph" iconSize={11} kind="default wire" className="px-2 py-1 ha align-self-start mt--1" />
-					{/if}
+					<Button icon="graph" iconSize={11} kind="default wire" className="px-2 py-1 ha align-self-start mt--1" />
 				</div>
 			</div>
 		</Device>
