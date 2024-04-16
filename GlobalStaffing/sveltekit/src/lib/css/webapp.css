@@ -542,6 +542,19 @@ body .AlignCenter,
 	-webkit-flex: 0.8 !important;
 }
 
+.flex-25 {
+	flex: 25% !important;
+	-webkit-flex: 25% !important;
+}
+.flex-50 {
+	flex: 50% !important;
+	-webkit-flex: 50% !important;
+}
+.flex-33 {
+	flex: 33% !important;
+	-webkit-flex: 33% !important;
+}
+
 .or1 {
 	order: 1 !important;
 }
