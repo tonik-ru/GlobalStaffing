@@ -48,6 +48,7 @@
 		} else {
 			dispatch('uncheck');
 		}
+		dispatch('change', { checked });
 	};
 
 	$: updateChekbox(group);

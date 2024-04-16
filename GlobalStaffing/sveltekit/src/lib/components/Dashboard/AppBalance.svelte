@@ -12,9 +12,7 @@
 
 	let isMounted = false;
 	let toggleType: eBalanceViewType = eBalanceViewType.Daily;
-	let coinType: eBalanceViewCoinType = eBalanceViewCoinType.USD;
-	let fiatChecked = true;
-	let coinChecked = false;
+
 	let coinCode = account?.coins[0]?.coinCode ?? '';
 
 	onMount(async () => {
@@ -32,12 +30,10 @@
 
 	let series = {};
 	const handleSeries = () => {
-		if (!fiatChecked && !coinChecked) fiatChecked = true;
-
-		if (fiatChecked && !coinChecked) {
-			series = data.fiatValues;
-		} else if (coinChecked && !fiatChecked) {
-			series = data.coinAmounts;
+		if (coinCode?.startsWith('USD')) {
+			series = {
+				USD: data.fiatValues.map((i) => parseFloat(i.toFixed(6)))
+			};
 		} else {
 			series = {
 				USD: data.fiatValues.map((i) => parseFloat(i.toFixed(6))),
@@ -91,16 +87,9 @@
 				showLabel
 				showLegend={false}
 				showXScale={false}
+				showCheckboxes
 				height={$device.desktop ? 60 : 150}
 			/>
-			<div class="AlignRight pe-3 pb-1">
-				<div class="d-flex gap-2">
-					<Checkbox text="USD" bgColor="rgba(0, 100, 255, 1)" size="sm" bind:checked={fiatChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
-					{#if !coinCode.startsWith('USD')}
-						<Checkbox bgColor="rgba(250, 150, 0, 1)" text={coinCode} size="sm" bind:checked={coinChecked} on:check={() => handleSeries()} on:uncheck={() => handleSeries()} />
-					{/if}
-				</div>
-			</div>
 		</div>
 	{/key}
 {:else}

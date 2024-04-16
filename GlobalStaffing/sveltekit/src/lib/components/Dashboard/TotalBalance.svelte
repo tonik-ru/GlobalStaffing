@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { BalanceView, AccountsInterface } from './services';
 	import { eBalanceViewType } from '$lib/services/misc/types';
-	import { Charts, ToggleButton, Dropdown, ChartsPie } from '$lib/services/elements';
+	import { Charts, ToggleButton, Dropdown, ChartsPie, Checkbox } from '$lib/services/elements';
+	import { numberSetDecimals } from '$lib/services/utilities/math';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device, sleep } from '$lib/services/utilities/general';
 	import { onMount } from 'svelte';
@@ -14,7 +15,10 @@
 	// let toggleCoin: string;
 	let pieSelectedLabel: string = '';
 	let pieSelectedAmount: number = 0;
+	let pieSelectedCoins: number = 0;
 	let pieSelectedPercentage: number = 0;
+
+	const handleDatasetVisibility = [];
 
 	onMount(async () => {
 		toggleType = eBalanceViewType.Daily;
@@ -33,10 +37,11 @@
 			pieData.push({
 				label: pie.label,
 				amount: pie.amount,
-				percentage: pie.percentage
+				percentage: pie.percentage,
+				coins: pie.coins
 			});
 		}
-
+		pieData.sort((a, b) => b.amount - a.amount);
 		return data;
 	};
 
@@ -63,6 +68,7 @@
 		if (selectedPiePiece) {
 			pieSelectedAmount = selectedPiePiece.amount;
 			pieSelectedPercentage = selectedPiePiece.percentage;
+			pieSelectedCoins = selectedPiePiece.coins;
 		}
 	};
 
@@ -72,11 +78,13 @@
 			pieSelectedLabel = 'total';
 			pieSelectedAmount = 0;
 			pieSelectedPercentage = 0;
+			pieSelectedCoins = 0;
 			return;
 		}
 		pieSelectedLabel = piece.label;
 		pieSelectedAmount = piece.amount;
 		pieSelectedPercentage = piece.percentage;
+		pieSelectedCoins = piece.coins;
 	};
 
 	$: coinDD = data?.dict ? Object.keys(data.dict).map((key) => ({ text: key === 'total' ? 'Total' : key, value: key })) : [];
@@ -111,7 +119,7 @@
 	</div>
 
 	{#key data.key || pieSelectedLabel}
-		<Charts categories={data.labels} series={handleSeries()} height={$device.desktop ? 100 : 250} className="mb-2" />
+		<Charts categories={data.labels} series={handleSeries()} height={$device.desktop ? 100 : 250} className="mb-2" showCheckboxes />
 	{/key}
 
 	<div class=" d-flex ai-c jc-c gap-2 {$device.desktop ? '' : 'flex-column'}">
@@ -121,9 +129,10 @@
 			{:then}
 				{#if pieSelectedLabel}
 					{#if pieSelectedLabel?.toLowerCase() !== 'total'}
-						<div class="p-a fs90 z2 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
-							<SvgIcon coinCode={pieSelectedLabel} showCoinCode />
-							<span class="fs110 t-6">{FormatString.Currency(pieSelectedAmount)}</span>
+						<div class="p-a fs90 z1 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
+							<SvgIcon coinCode={pieSelectedLabel} showCoinCode size={18} />
+							<span class="fs110 t-6 lh-sm">{FormatString.Currency(pieSelectedAmount)}</span>
+							<span class="fs90 t-4 nowrap">{numberSetDecimals(pieSelectedCoins, 6)} {pieSelectedLabel}</span>
 							<span class="t-4">{pieSelectedPercentage}%</span>
 						</div>
 					{:else}
@@ -139,18 +148,20 @@
 						labels={pieData.map((i) => i.label)}
 						data={pieData.map((i) => i.percentage)}
 						dataSuffix="%"
-						width={200}
-						height={200}
-						cutout={60}
+						width={230}
+						height={230}
+						cutout={75}
+						className="z2 p-r"
 						on:click={handlePieClick}
+						on:unselect={() => (pieSelectedLabel = 'total')}
 						bind:selectedLabel={pieSelectedLabel}
 					/>
 				{/key}
 			{/await}
 		</div>
-		<div class="d-flex gap-1 {$device.desktop ? 'maxW50 fs90' : ' fs80'}" style="flex-flow:column wrap; width:100%; max-width:100%; max-height:150px">
+		<div class="d-flex gap-1 {$device.desktop ? 'maxW50 fs90 flex flex-wrap' : ' fs80 flex-column w100 ai-c'}">
 			{#each pieData as piece}
-				<div class="d-flex flex-row gap-2 ai-c jc-s p-2 b-r c-p" class:bg-default={pieSelectedLabel === piece.label} style="max-width:50%" on:click={() => handlePieceClick(piece)}>
+				<div class="d-flex flex-row gap-2 ai-c jc-s p-2 b-r c-p flex-1" class:bg-default={pieSelectedLabel === piece.label} style="max-width:50%" on:click={() => handlePieceClick(piece)}>
 					<SvgIcon coinCode={piece.label} showCoinCode={$device.desktop} />
 					<span class="t-6">{FormatString.Currency(piece.amount)} ({piece.percentage}%)</span>
 				</div>

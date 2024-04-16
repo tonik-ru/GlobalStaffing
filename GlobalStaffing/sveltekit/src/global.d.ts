@@ -159,6 +159,7 @@ declare global {
 		interface TimeLinePie {
 			label: string;
 			amount: number;
+			coins: number;
 			percentage: number;
 		}
 
@@ -1198,6 +1199,7 @@ declare global {
 
 		subAccounts: Array<iAccountView3>;
 		isRemoveAllowed: boolean;
+		isPassThrough: boolean;
 		_ui_hidden?: boolean;
 	}
 

@@ -49,9 +49,15 @@
 				}
 				const value = chartJS.data.datasets[0].data[clickedIndex];
 
-				selectedLabel = label;
-				selectedAmount = value;
-				dispatch('click', { label, value });
+				if (selectedLabel !== label) {
+					selectedLabel = label;
+					selectedAmount = value;
+					dispatch('click', { label, value });
+				} else {
+					selectedLabel = '';
+					selectedAmount = 0;
+					dispatch('unselect');
+				}
 
 				// // Example action: alert the value
 				// alert(`Currency: ${label}, Amount in Wallet: ${value}`);
@@ -105,6 +111,10 @@
 						left: 20
 					}
 				}
+				// onClick: function (e, item) {
+				// 	console.log(item);
+				// 	return 0;
+				// }
 			}
 		});
 	});
@@ -119,10 +129,12 @@
 	});
 
 	function selectSliceByLabel(chart, label) {
+		debugger;
 		const dataIndex = chart?.data?.labels?.indexOf(label);
 		if (dataIndex === -1) {
 			chart?.setActiveElements([]);
 			chart?.update();
+			dispatch('unselect');
 			return;
 		}
 		chart?.setActiveElements([
