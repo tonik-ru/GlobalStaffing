@@ -1580,7 +1580,7 @@ declare global {
 				sortDecending: boolean;
 				itemPerPage: number;
 				pageNumber: undefined;
-				lockState: number; // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
+				lockState: number[]; // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
 			};
 			apiResponse: undefined;
 		};

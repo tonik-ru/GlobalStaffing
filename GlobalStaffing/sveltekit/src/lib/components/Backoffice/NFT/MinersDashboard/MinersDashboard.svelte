@@ -12,6 +12,7 @@
 		ToggleButton,
 		Tags,
 		Dropdown,
+		MutliSelect,
 		Label,
 		Button,
 		ImageGallery,
@@ -326,7 +327,14 @@
 			{/if}
 			<div class="d-flex flex-row gap-2">
 				<div class="flex-1">
-					<Dropdown
+					<MutliSelect
+						label="Brands"
+						items={$MinersInterface.search.tags[0].Tags}
+						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
+						bind:selectedArray={$MinersInterface.search.apiParameters.brands}
+						on:select={() => core.loadAssets()}
+					/>
+					<!-- <Dropdown
 						label="Brands"
 						bind:selectedValueArray={$MinersInterface.search.apiParameters.brands}
 						forceDefault={[{ tag: 'Any', id: null }]}
@@ -334,10 +342,10 @@
 						search
 						itemsConstructor="text:tag,value:id"
 						on:select={() => core.loadAssets()}
-					/>
+					/> -->
 				</div>
 				<div class="flex-1">
-					<Dropdown
+					<!-- <Dropdown
 						label="Models"
 						bind:selectedValueArray={$MinersInterface.search.apiParameters.models}
 						forceDefault={[{ tag: 'Any', id: null }]}
@@ -345,10 +353,17 @@
 						search
 						itemsConstructor="text:tag,value:id"
 						on:select={() => core.loadAssets()}
+					/> -->
+					<MutliSelect
+						label="Models"
+						items={$MinersInterface.search.tags[1].Tags}
+						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
+						bind:selectedArray={$MinersInterface.search.apiParameters.models}
+						on:select={() => core.loadAssets()}
 					/>
 				</div>
 				<div class="flex-1">
-					<Dropdown
+					<!-- <Dropdown
 						label="Locations"
 						bind:selectedValueArray={$MinersInterface.search.apiParameters.locations}
 						forceDefault={[{ tag: 'Any', id: null }]}
@@ -356,10 +371,17 @@
 						search
 						itemsConstructor="text:tag,value:id"
 						on:select={() => core.loadAssets()}
+					/> -->
+					<MutliSelect
+						label="Locations"
+						items={$MinersInterface.search.tags[2].Tags}
+						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
+						bind:selectedArray={$MinersInterface.search.apiParameters.locations}
+						on:select={() => core.loadAssets()}
 					/>
 				</div>
 				<div class="flex-1">
-					<Dropdown
+					<!-- <Dropdown
 						label="Clients"
 						bind:selectedValueArray={$MinersInterface.search.apiParameters.clients}
 						forceDefault={[{ tag: 'Any', id: null }]}
@@ -368,10 +390,17 @@
 						search
 						itemsConstructor="text:tag,value:id"
 						on:select={() => core.loadAssets()}
+					/> -->
+					<MutliSelect
+						label="Clients"
+						items={$MinersInterface.search.tags[3].Tags}
+						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
+						bind:selectedArray={$MinersInterface.search.apiParameters.clients}
+						on:select={() => core.loadAssets()}
 					/>
 				</div>
 				<div class="flex-1">
-					<Dropdown
+					<!-- <Dropdown
 						label="Status"
 						bind:selectedValueArray={$MinersInterface.search.apiParameters.activeStatus}
 						items={[
@@ -382,10 +411,23 @@
 							{ text: 'Not Running', value: 4 }
 						]}
 						on:select={() => core.loadAssets()}
+					/> -->
+
+					<MutliSelect
+						label="Status"
+						items={[
+							{ text: 'Running', value: 1 },
+							{ text: 'Partially Running', value: 2 },
+							{ text: 'Running with Interruptions', value: 3 },
+							{ text: 'Not Running', value: 4 }
+						]}
+						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
+						bind:selectedArray={$MinersInterface.search.apiParameters.activeStatus}
+						on:select={() => core.loadAssets()}
 					/>
 				</div>
 				<div class="flex-1">
-					<Dropdown
+					<!-- <Dropdown
 						label="Locks"
 						bind:selectedValue={$MinersInterface.search.apiParameters.lockState}
 						items={[
@@ -395,6 +437,18 @@
 							{ text: 'Locked by me', value: 2 },
 							{ text: 'Locked by others', value: 4 }
 						]}
+						on:select={() => core.loadAssets()}
+					/> -->
+					<MutliSelect
+						label="Locks"
+						items={[
+							{ text: 'Not Locked', value: 1 },
+							{ text: 'Locked', value: 3 },
+							{ text: 'Locked by me', value: 2 },
+							{ text: 'Locked by others', value: 4 }
+						]}
+						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
+						bind:selectedArray={$MinersInterface.search.apiParameters.lockState}
 						on:select={() => core.loadAssets()}
 					/>
 				</div>

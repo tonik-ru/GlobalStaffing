@@ -3,6 +3,7 @@
 </script>
 
 <script lang="ts">
+	type T = $$Generic;
 	import { fade, fly } from 'svelte/transition';
 	import { expoOut } from 'svelte/easing';
 	import { getContext, onMount, onDestroy, beforeUpdate, afterUpdate, createEventDispatcher } from 'svelte';
@@ -50,7 +51,7 @@
 	export let height: number = 0;
 	export let placeholder: string = '';
 	export let search: boolean = false;
-	export let items: item[] = [];
+	export let items: T[] = [];
 	export let config: Config = new DefaultConfig();
 
 	config = { ...new DefaultConfig(), ...config };
@@ -103,6 +104,7 @@
 		selectedArray = selectedArray;
 		selectedItems = selectedItems;
 		joinSelectedArray();
+		dispatch('select', { selectedArray, selectedItems });
 	};
 	function handleClick(event: any) {
 		ddClickOpen(event.target);
@@ -249,6 +251,8 @@
 			selectedItems = items;
 		}
 		joinSelectedArray();
+
+		dispatch('select', { selectedArray, selectedItems });
 	};
 
 	$: renderSelectedItems = (selectedItems) => {
@@ -340,7 +344,7 @@
 					role="link"
 					tabindex="0"
 				>
-					{items && items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''}
+					{items && items.length > 0 ? (placeholder != '' ? placeholder : `Select ${label}`) : placeholder != '' ? placeholder : `Select ${label}`}
 
 					<span class="p-a l-r z10 pe-3 text-default ni">
 						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />

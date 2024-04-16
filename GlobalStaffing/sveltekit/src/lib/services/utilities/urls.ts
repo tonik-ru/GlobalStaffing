@@ -1,6 +1,6 @@
 import { isProduction, isServerMode } from '$lib/services/utilities/general';
 import { goto } from '$app/navigation';
-import { themeData, themeID, domains } from './stores';
+import { themeData, themeID, domains, route } from './stores';
 import Theme from '../misc/themes';
 import { updateStatusBarColor } from '../misc/statusBarColor';
 import { get } from 'svelte/store';
@@ -132,7 +132,10 @@ const parseQueryString = (queryString) => {
 	return params;
 };
 
-export const getEntries = (params: URLSearchParams, spread = false) => {
+export const getEntries = (params?: URLSearchParams, spread = false) => {
+	if (!params) {
+		params = new URLSearchParams(window.location.search);
+	}
 	const entries: any = spread ? {} : [];
 	const url = params.toString();
 	const rawQueryString = getRawQueryString(url);

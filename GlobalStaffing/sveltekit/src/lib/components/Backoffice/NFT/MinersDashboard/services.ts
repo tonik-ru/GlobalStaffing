@@ -4,7 +4,7 @@ import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountInformation, allTokens, accounts } from '$lib/services/utilities/stores';
 import { removeItemFromArray, generatePDFfromBlob, generateCSVFile, generateExcelFile } from '$lib/services/utilities/general';
-import { URLParams } from '$lib/services/utilities/urls';
+import { URLParams, getAllParams, getEntries } from '$lib/services/utilities/urls';
 import Papa from 'papaparse';
 
 import { ModalCreate } from '../../../modals/modalHandler';
@@ -88,7 +88,7 @@ const MinersMethods: iMinersMethods = {
 			sortDecending: true,
 			itemPerPage: 10000,
 			pageNumber: undefined,
-			lockState: 0 // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
+			lockState: [] // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
 		},
 		apiResponse: undefined
 	},
@@ -143,12 +143,17 @@ export class Miners {
 	getURL = async () => {
 		const _MinersInterface: iMinersMethods = get(MinersInterface);
 
-		const _URLParams: URLParams = new URLParams();
-		const params: Record<number | string, string>[] = _URLParams.entries();
+		// const _URLParams: URLParams = new URLParams();
+		const params: any = getEntries();
+
 		if (params.length) {
 			for (const param of params) {
-				let filters = _MinersInterface.search.apiParameters[Object.keys(param)[0]];
+				let paramKey = Object.keys(param)[0];
+				let filters = _MinersInterface.search.apiParameters[paramKey];
 				let parameters = Array.isArray(param) ? (param.length == 1 && param[0].indexOf(',') > -1 ? param[0].split(',') : param) : typeof param === 'object' ? param[Object.keys(param)[0]] : param;
+				if (typeof parameters === 'string') {
+					parameters = decodeURIComponent(parameters);
+				}
 				if (typeof parameters === 'string' && parameters.indexOf(',') > -1) parameters = parameters.split(','); // converts array's or objects value with commas into array
 				if (Array.isArray(filters)) {
 					if (filters.length) {
@@ -161,6 +166,7 @@ export class Miners {
 				}
 
 				_MinersInterface.search.apiParameters[Object.keys(param)[0]] = filters;
+				console.log(filters);
 			}
 		} else {
 			const _MinersMethods = clone(MinersMethods);
