@@ -1,6 +1,8 @@
 ﻿Imports System.CodeDom
 Imports System.Configuration
 Imports System.Data.SqlClient
+Imports System.Runtime.Versioning
+Imports System.Text
 Imports System.Threading
 Imports GlobalStaffing
 Imports GlobalStaffing.Core.CacheManager
@@ -21,7 +23,7 @@ Public Class IncomingHandler
     Protected _currentAddressList As HashSet(Of String)
     'Protected CurrentWalletInfos As List(Of WalletAppInfo)
     Private Shared BlockchainsSync As New SemaphoreSlim(1, 1)
-
+    Protected Shared incomingTransferLog As New List(Of String)
     Protected Shared LastAppID As Integer = 0
 
     Protected Class BlockchainInfo
@@ -77,6 +79,7 @@ Public Class IncomingHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            FlushIncomingTransferLog()
             Await RefreshBlockchainInfo().ConfigureAwait(False)
             Await GetAddressList().ConfigureAwait(False)
             If _currentAddressList.Count = 0 Then Return
@@ -100,6 +103,17 @@ Public Class IncomingHandler
             Logger.Log("IncomingHandler.RunAsync", ex)
         End Try
     End Function
+
+    Private Sub FlushIncomingTransferLog()
+        If incomingTransferLog.Count = 0 Then Return
+        Dim text As String
+        SyncLock incomingTransferLog
+            text = String.Join(vbCrLf, incomingTransferLog)
+            incomingTransferLog.Clear()
+        End SyncLock
+        text &= vbCrLf
+        IO.File.AppendAllText($"{Logger.LogPath}incomingTransfer-{Today:yyyy-MM-dd}.log", text)
+    End Sub
 
     Private Async Function StartProcessBlockchain(x As BlockchainInfo) As Task
         Try
@@ -239,6 +253,7 @@ Public Class IncomingHandler
     End Function
 
     Private syncObject As SemaphoreSlim = New SemaphoreSlim(1, 1)
+    Private syncObject2 As SemaphoreSlim = New SemaphoreSlim(1, 1)
     Protected Async Function LookupNewTransactions(blockchain As BlockchainInfo, coins As List(Of GlobalStaffingCrypto.CryptoCoin), nBlock As ULong) As Task(Of Integer)
         Dim trans = Await GlobalStaffingCrypto.Crypto.GetBlockTransactionsAsync(coins, nBlock, If(blockchain.Network = "WYRE", ULong.MaxValue, nBlock), True, True, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
         If trans Is Nothing Then Return 0
@@ -247,7 +262,9 @@ Public Class IncomingHandler
         Dim trList = trans.Where(Function(x) x.To IsNot Nothing AndAlso _currentAddressList.Contains(x.To.ToLower)).ToList
         For Each TE In trList
             If IncomingTransactionHandler.SavedEvents.Contains(TE.TxID.ToLower & "-" & TE.To.ToLower & "-" & TE.LogIndex.ToString()) Then Continue For
-
+            SyncLock incomingTransferLog
+                incomingTransferLog.Add($"{Now:yyyy.MM.dd HH:mm:ss.fff} - {blockchain.Network & If(blockchain.VariantID > 0, ":" & blockchain.VariantID.ToString(), "")}, nblk:{nBlock}, txID:{TE.TxID}, blkD:{TE.BlockDate:yyyy-MM-dd-HH:mm:ss}, coin:{TE.Coin.CoinCode}({TE.Coin.Network}), from:""{TE.From}"", to:""{TE.To}, amount:{TE.Amount}""{If(TE.LogIndex > 0, "," & TE.LogIndex.ToString, "")}")
+            End SyncLock
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@amount", TE.Amount))
             pList.Add(New SqlParameter("@blockDate", TE.BlockDate))

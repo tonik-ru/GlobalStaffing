@@ -3591,7 +3591,7 @@ Public Class PendingTransactionHandler
                     If fromCoin.isKasBlockchain OrElse toCoin.isKasBlockchain Then
                         exchangeID = ExchangeService.Exchange.GateIo
                         Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
-                        skipInterWallets = pool.Wallets.Any(Function(x) x.address.ToLower = toAddress.ToLower AndAlso x.Preferred) Then
+                        skipInterWallets = pool.Wallets.Any(Function(x) x.address.ToLower = toAddress.ToLower AndAlso x.Preferred)
                     End If
                     Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
                     If exchangeID = ExchangeService.Exchange.OKX OrElse exchangeID = ExchangeService.Exchange.GateIo Then

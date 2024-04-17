@@ -76,23 +76,23 @@ Public Class Form1
         Dim kasCoin = New CryptoCoin With {.CoinCode = "KAS", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "KAS"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim acc = New GlobalStaffingCrypto.BlockchainAccess.Kaspa.KaspaAccessor("http://66.216.18.210:16110", "https://api.kaspa.org/")
-        Dim startBlock As ULong = 74918845UL
-        Dim list As New List(Of TransferEvent)
-        Try
-            For i As Integer = 0 To 600 Step 10
-                Dim tasks(9) As Task(Of List(Of TransferEvent))
-                For j As Integer = 0 To 9
-                    tasks(j) = acc.GetBlockTransactionsAsync({kasCoin}.ToList, startBlock, startBlock)
-                    startBlock += 1
-                Next
-                Dim res = Await Task.WhenAll(tasks).ConfigureAwait(False)
-                res.ToList.ForEach(Sub(x) list.AddRange(x))
-            Next
-            list.ToString()
-        Catch ex As Exception
-            ex.ToString()
-        End Try
+        'Dim acc = New GlobalStaffingCrypto.BlockchainAccess.Kaspa.KaspaAccessor("http://66.216.18.210:16110", "https://api.kaspa.org/")
+        'Dim startBlock As ULong = 74918845UL
+        'Dim list As New List(Of TransferEvent)
+        'Try
+        '    For i As Integer = 0 To 600 Step 10
+        '        Dim tasks(9) As Task(Of List(Of TransferEvent))
+        '        For j As Integer = 0 To 9
+        '            tasks(j) = acc.GetBlockTransactionsAsync({kasCoin}.ToList, startBlock, startBlock)
+        '            startBlock += 1
+        '        Next
+        '        Dim res = Await Task.WhenAll(tasks).ConfigureAwait(False)
+        '        res.ToList.ForEach(Sub(x) list.AddRange(x))
+        '    Next
+        '    list.ToString()
+        'Catch ex As Exception
+        '    ex.ToString()
+        'End Try
 
         'Dim t = Await Bitcoin.GetTransactionDetailsAsync("6d605e6509c360dcb5f66606bd8f1a12ffb2f3817768c87d233aaaebb4fb4c48", btcCoin).ConfigureAwait(False)
         't.ToString()
