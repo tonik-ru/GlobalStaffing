@@ -328,6 +328,7 @@
 			<div class="d-flex flex-row gap-2">
 				<div class="flex-1">
 					<MutliSelect
+						search
 						label="Brands"
 						items={$MinersInterface.search.tags[0].Tags}
 						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
@@ -355,6 +356,7 @@
 						on:select={() => core.loadAssets()}
 					/> -->
 					<MutliSelect
+						search
 						label="Models"
 						items={$MinersInterface.search.tags[1].Tags}
 						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
@@ -373,6 +375,7 @@
 						on:select={() => core.loadAssets()}
 					/> -->
 					<MutliSelect
+						search
 						label="Locations"
 						items={$MinersInterface.search.tags[2].Tags}
 						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
@@ -392,6 +395,7 @@
 						on:select={() => core.loadAssets()}
 					/> -->
 					<MutliSelect
+						search
 						label="Clients"
 						items={$MinersInterface.search.tags[3].Tags}
 						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
@@ -613,28 +617,28 @@
 				{#if item.ui_active}
 					<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r no-shadow g-r-active-temp" style="">
 						<div class="" style="max-width:0px; overflow:visible;">
-							<div class="g-r-active-temp-content px-4 py-2 bg-white">
+							<div class="g-r-active-temp-content px-4 py-2 bg-whitesmoke">
 								<div class="d-flex flex-row mb-3">
 									{#if $permissions.NFTEdit}
 										<Button
 											icon={!item.lock.LockBy ? 'lock' : 'unlock-alt'}
-											size="sm"
-											kind="white"
+											size="xs"
+											kind="transparent"
 											className={!item.lock.LockBy ? 'text-danger' : 'text-success'}
 											data-tip={!item.lock.LockBy ? 'Lock Worker' : 'Unlock Worker'}
 											onClick={() => core.lockAsset(item.id)}
 										/>
-										<Button icon="edit-full" kind="white" data-tip="Edit Worker" size="sm" onClick={() => core.editMiner(item)} />
-										<Button icon="tag" size="sm" kind="white" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
-										<Button icon="payees" size="sm" kind="white" data-tip="Change Owner" onClick={() => core.changeOwner(item)} />
+										<Button icon="edit-full" kind="transparent" data-tip="Edit Worker" size="xs" onClick={() => core.editMiner(item)} />
+										<Button icon="tag" size="xs" kind="transparent" data-tip="Assign Tags" onClick={() => core.editMinerTags(item)} />
+										<Button icon="payees" size="xs" kind="transparent" data-tip="Change Owner" onClick={() => core.changeOwner(item)} />
 									{/if}
-									<Button icon="nopack/asana" size="sm" kind="white" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
+									<Button icon="nopack/asana" size="xs" kind="transparent" data-tip="Assign Asana Task" onClick={() => core.viewAsana(item)} />
 
 									<div class="d-flex ms-auto">
-										<Button icon="equalizer" size="sm" kind="white" data-tip="Stats" onClick={() => core.showStats(item)} />
-										<Button icon="log" size="sm" kind="white" data-tip="History" onClick={() => core.showHistory(item)} />
+										<Button icon="equalizer" size="xs" kind="transparent" data-tip="Stats" onClick={() => core.showStats(item)} />
+										<Button icon="log" size="xs" kind="transparent" data-tip="History" onClick={() => core.showHistory(item)} />
 										{#if item._poolURLsContext?.length}
-											<Context size="sm" kind="white" items={item._poolURLsContext} />
+											<Context size="xs" kind="transparent" items={item._poolURLsContext} />
 											<!-- <Button text="Pool" size="sm" kind="default" className="px-2 round" data-tip="Pool" onClick={() => window.open(item.poolURL, '_blank')} /> -->
 										{/if}
 									</div>
@@ -1084,4 +1088,7 @@
 <svelte:window on:resize={() => core.handleActiveRowWidth()} on:keydown={(e) => handleKeydown(e)} on:keyup={(e) => handleKeyup(e)} />
 
 <style>
+	.ffff.active > .g-c {
+		background: var(--bg-whitesmoke);
+	}
 </style>

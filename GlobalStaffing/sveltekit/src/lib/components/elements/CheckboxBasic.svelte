@@ -69,7 +69,7 @@
 		left: 0;
 		background-color: var(--bg-white);
 		border: 1px solid var(--border-color);
-		border-radius: var(--border-radius);
+		border-radius: 5px;
 	}
 
 	/* On mouse-over, add a grey background color */

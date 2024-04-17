@@ -33,7 +33,7 @@
 	export let contextClass: string = '';
 	export let icon = 'menu-dots';
 	export let iconSize = 'xxs';
-	export let kind: '' | 'default' | 'white' = ''; // white
+	export let kind: '' | 'default' | 'white' | 'transparent' = ''; // white
 	export let size: '' | 'sm' | 'xs' = ''; //sm
 	export let title = '';
 	/* End element options */

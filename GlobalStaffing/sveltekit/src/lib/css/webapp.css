@@ -2081,6 +2081,9 @@ body .bg-none {
 .bg-white {
 	background: var(--bg-white) !important;
 }
+.bg-whitesmoke {
+	background: var(--bg-whitesmoke) !important;
+}
 .bg-lightgrey {
 	background: #f8f9fa;
 }

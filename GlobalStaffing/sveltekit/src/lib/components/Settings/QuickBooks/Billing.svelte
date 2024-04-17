@@ -40,7 +40,7 @@
 					bind:selectedValue={$SettingsInterface.data.customer.country}
 					placeholder={_.GetLabel('Choose a country')}
 					items={countries}
-					on:select={() => getStates($SettingsInterface.data.customer.country)}
+					on:select={async () => (states = await getStates($SettingsInterface.data.customer.country))}
 					itemsConstructor="text:name,value:code"
 				/>
 			</div>
@@ -55,7 +55,6 @@
 				<Input required type="text" label="City *" bind:value={$SettingsInterface.data.customer.city} />
 			</div>
 			<div class="mb-3">
-				{$SettingsInterface.data.customer.state}
 				<Dropdown required search label="State *" items={states} bind:selectedValue={$SettingsInterface.data.customer.state} placeholder="Choose a state" itemsConstructor="text:Value,value:ID" />
 			</div>
 

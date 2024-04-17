@@ -352,11 +352,11 @@
 				</span>
 			{/if}
 			{#if open && $device.desktop}
-				<div class="gs_cmw d-flex flex-column wfc" class:search={search && items.length > 10}>
+				<div class="gs_cmw d-flex flex-column wfc" class:search={search && items.length > 8}>
 					{#if loading}
 						<SpinLoader delay={false} className="AlignCenter my-2" />
 					{:else}
-						{#if search && items.length > 5}
+						{#if search && items.length > 8}
 							<div class="p-3">
 								<Search element={id} autoFocus={$device.desktop} size="" child="gs_cm_item" className="" />
 							</div>
