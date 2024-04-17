@@ -3587,12 +3587,15 @@ Public Class PendingTransactionHandler
                     If P.Anonymous = eAnonymousType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso Not forceMasterWyre Then
                         exchangeID = eExchangeType.None
                     End If
+                    Dim skipInterWallets As Boolean = False
                     If fromCoin.isKasBlockchain OrElse toCoin.isKasBlockchain Then
                         exchangeID = ExchangeService.Exchange.GateIo
+                        Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
+                        skipInterWallets = pool.Wallets.Any(Function(x) x.address.ToLower = toAddress.ToLower AndAlso x.Preferred) Then
                     End If
                     Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
                     If exchangeID = ExchangeService.Exchange.OKX OrElse exchangeID = ExchangeService.Exchange.GateIo Then
-                        If interWallets Is Nothing Then
+                        If interWallets Is Nothing AndAlso Not skipInterWallets Then
                             interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                             st = ExecutionTimeLogger.Start()
                             Await PrepareIntermediateForOKXAsync(T, interWallets, toCoin).ConfigureAwait(False)
