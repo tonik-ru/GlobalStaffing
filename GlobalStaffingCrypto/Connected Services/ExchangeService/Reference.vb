@@ -1424,6 +1424,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         OKX = 11
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        GateIo = 12
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _

@@ -3588,7 +3588,7 @@ Public Class PendingTransactionHandler
                         exchangeID = eExchangeType.None
                     End If
                     Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
-                    If exchangeID = ExchangeService.Exchange.OKX Then
+                    If exchangeID = ExchangeService.Exchange.OKX OrElse exchangeID = ExchangeService.Exchange.GateIo Then
                         If interWallets Is Nothing Then
                             interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                             st = ExecutionTimeLogger.Start()

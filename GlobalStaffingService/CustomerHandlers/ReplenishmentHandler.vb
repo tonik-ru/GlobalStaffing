@@ -139,7 +139,8 @@ Public Class ReplenishmentHandler
                     End If
                 End If
                 'replenish OKX intermediate wallets if OKX is using instead of Binance
-                If Await PendingTransactionHandler.GetSystemExchangeID().ConfigureAwait(False) = ExchangeService.Exchange.OKX Then
+                Dim sysExchange = Await PendingTransactionHandler.GetSystemExchangeID().ConfigureAwait(False)
+                If sysExchange = ExchangeService.Exchange.OKX OrElse sysExchange = ExchangeService.Exchange.GateIo Then
                     Dim p = Await ReservePoolMgr.LoadReservePoolByIdAsync(ReservePoolMgr.GetOKXPoolID()).ConfigureAwait(False)
                     Dim ReplenishableNetworks = {"eth", "trx"}
                     ' take those wallets for selected

@@ -67,6 +67,7 @@
       <xs:enumeration value="Thorchain" />
       <xs:enumeration value="DeFiAuto" />
       <xs:enumeration value="OKX" />
+      <xs:enumeration value="GateIo" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
