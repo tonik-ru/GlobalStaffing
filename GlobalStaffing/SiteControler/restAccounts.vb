@@ -1336,6 +1336,10 @@ Public Class restAccounts
     End Function
 
     Friend Shared Function CheckAppAllowance(appRow As DataRow) As Boolean
+        If SessionBasket.IsLocalAccess Then
+            Return True
+        End If
+
         Dim App As New App(appRow)
 
         If App.type = eAppType.Wallet AndAlso App.bbWallet = "" Then

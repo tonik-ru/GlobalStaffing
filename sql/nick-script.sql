@@ -2126,7 +2126,12 @@ as
 	select nftID, max(createDate) 'dt' 
 	into #workerstats
 	from nftMining.dbo.nftMininStatsWorkers with (NOLOCK)
+	where createdate > dateadd(week,-1,getdate())
 	group by nftID
+
+		set @msg = 'b1 - ' + convert(varchar(20),getdate() - @timeStamp,114)
+		print @msg
+		set @timeStamp=getdate()
 
 	insert into @aids (id,nftID,activeStatus,currentHashrate,avgHashrate,upTimeMinutes) 
 	SELECT a.id, n.id,isnull(w.activeStatus,0), max(w.hourHashrate), max(w.hour3Hashrate),max(w.upTimeMinutes)
@@ -2156,7 +2161,7 @@ as
 		and (@clientApps is null or n.id in (select nftID from customerNftDepositApps where appID in (select cast(value as int) from string_split(@clientApps,','))))
 		and (@assetID is null or a.id = @assetID)
 		and (@assets is null or a.id in (select cast(value as int) from string_split(@assets,',')))
-		--and (@activeStatus is null or isnull(activeStatus,0) in (select cast(value as int) from string_split(@activeStatus,',')))
+		and (@activeStatus is null or isnull(activeStatus,0) in (select cast(value as int) from string_split(@activeStatus,',')))
 		and (@searchType is null 
 				or (@searchType in(0,1) and (a.name like @searchPhrase + '%' or a.brand like @searchPhrase + '%'))
 				or (@searchType in(0,2) and cast(a.output as nvarchar(20)) like @searchPhrase + '%')
@@ -14015,38 +14020,35 @@ from customerNft n
 where a.deleteDate is null
 GO
 
-create or ALTER proc [dbo].[spGetCustomerBalanceTimeline]
+create or alter proc [dbo].[spGetCustomerBalanceTimeline]
 @customerID int,
 @typeID int,
 @coinCodes nvarchar(max) = null
 as
 
-declare @startDate datetime, @endDate datetime, @groupInner varchar(200), @innerCols varchar(200), @groupOtter varchar(200), @orderBy varchar(200)
+
+declare @startDate datetime, @endDate datetime, @innerCols varchar(200), @groupOtter varchar(200), @orderBy varchar(200)
 if @typeID = 1 --hourly
 	select @startDate = DATEADD(day,-2,cast(getdate() as date)), 
 			@endDate = getdate(), 
-			@groupInner = 'stamp, FORMAT(stamp, N''ddd dd HHtt'')', 
 			@orderBy = 'stamp',
 			@innerCols = 'stamp, ''dt''=FORMAT(stamp, N''ddd dd HHtt'')',
 			@groupOtter = 'stamp'
 else if @typeID = 2 --daily
 	select @startDate = DATEADD(month,-2,cast(getdate() as date)), 
 		@endDate = cast(getdate() as date), 
-		@groupInner = 'year(stamp), month(stamp), day(stamp), FORMAT(stamp, N''ddd MMM dd'')', 
 		@orderBy = 'year(stamp), month(stamp), day(stamp)',
 		@innerCols = '''sy'' = year(stamp), ''sm'' = month(stamp), ''sd''=day(stamp), ''dt''=FORMAT(stamp, N''ddd MMM dd'')',
 		@groupOtter = 'sy, sm, sd'
 else if @typeID = 3 --monthly
 	select @startDate = DATEADD(year,-2,cast(getdate() as date)), 
 		@endDate = cast(getdate() as date), 
-		@groupInner = 'year(stamp), month(stamp), FORMAT(stamp, N''MMM-yy'')', 
 		@orderBy = 'year(stamp), month(stamp)',
 		@innerCols = '''sy'' = year(stamp), ''sm''=month(stamp), ''dt''=FORMAT(stamp, N''MMM-yy'')',
 		@groupOtter = 'sy, sm'
 else if @typeID = 4 --yearly
 	select @startDate = DATEADD(year,-10,cast(getdate() as date)), 
 		@endDate = cast(getdate() as date), 
-		@groupInner = 'year(stamp), month(stamp), FORMAT(stamp, N''MMM-yy'')', 
 		@orderBy = 'year(stamp), month(stamp)',
 		@innerCols = '''sy'' = year(stamp), ''sm''=month(stamp), ''dt''=FORMAT(stamp, N''MMM-yy'')',
 		@groupOtter = 'sy, sm'
@@ -14054,32 +14056,46 @@ else if @typeID = 5 --hourly candles
 	select @startDate = DATEADD(month,-2,cast(getdate() as date)), 
 		@endDate = cast(getdate() as date), 
 		@endDate = cast(getdate() as date), 
-		@groupInner = 'stamp, FORMAT(stamp, N''ddd dd HHtt'')', 
 		@orderBy = 'stamp',
 		@innerCols = 'stamp, ''dt''=FORMAT(stamp, N''ddd dd HHtt'')',
 		@groupOtter = 'stamp'
 
 declare @sql nvarchar(max)
 set @sql = 
-'select dt
-,''amountFiat''= sum(amountFiat)
-,''amountCoin''= sum(amountCoin)
-,coinCode
-from 
-	(
-	select ''amountFiat'' = avg(amountFiat),  
-		''amountCoin'' = avg(amountCoin),
-		''coinCode'' = currency
-		,accid
-		,' + @innerCols + '
+'with cte as (
+select id from (
+	select ''id'' = max(id)
 	from globalStaffingLookup.dbo.customerAppBalanceTimeline 
 	where customerID = ' + convert(varchar(20),@customerID) + '   
-	   and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
-	  ' + case when @coinCodes is null then '' else '	and currency in (''' + replace(@coinCodes,',',''',''') + ''')' end + '	   
-	  group by accid,' + @groupInner + ', currency
-	 ) as t
-group by  dt, ' + @groupOtter + ', coinCode
-order by ' + @groupOtter + ', coinCode
+		   and stamp >= ''' + FORMAT(@startDate, N'yyyy-MM-dd HH:00') + ''' and stamp < ''' + FORMAT(@endDate, N'yyyy-MM-dd HH:00') + '''
+	  	  ' + case when @coinCodes is null then '' else '	and currency in (''' + replace(@coinCodes,',',''',''') + ''')' end + '	   
+	group by accid,' + @orderBy + '
+) as d
+UNION 
+select id from (
+	select ''id'' = max(id)
+	from globalStaffingLookup.dbo.customerAppBalanceTimeline 
+	where customerID = ' + convert(varchar(20),@customerID) + '   
+	  		' + case when @coinCodes is null then '' else '	and currency in (''' + replace(@coinCodes,',',''',''') + ''')' end + '
+			and stamp > cast(getdate() as date)
+	group by accID 
+) as dd
+
+)
+select dt
+	,''amountFiat''= sum(amountFiat)
+	,''amountCoin''= sum(amountCoin)
+	,''coinCode'' = currency
+from 
+(
+select t.amountFiat,
+	t.amountCoin,
+	t.currency,
+	' + @innerCols + '
+from cte inner join globalStaffingLookup.dbo.customerAppBalanceTimeline t on cte.id = t.id 
+) as dd
+group by  dt, ' + @groupOtter + ', currency
+order by ' + @groupOtter + ', currency
 '
 
 print @sql
