@@ -196,27 +196,34 @@
 	};
 
 	let gradientAbove, gradientBelow;
+	let processedColors = {};
 
 	const generateGradient = (color: string) => {
-		if (!gradientAbove && !gradientBelow) {
+		if (processedColors[color] === undefined) {
 			const ctx = refCanvas.getContext('2d');
 			let rgbColor = color?.replaceAll(' ', '') ?? color;
+			let rgbColorBelow = color?.replaceAll(' ', '') ?? color;
 			// add a bit of transaparency to the color
 			if (rgbColor.endsWith(',1)')) {
 				rgbColor = rgbColor.replace(',1)', ',0.5)');
 			}
+			if (rgbColorBelow.endsWith(',1)')) {
+				rgbColorBelow = rgbColorBelow.replace(',1)', ',0.02)');
+			}
 
 			gradientAbove = ctx?.createLinearGradient(0, 0, 0, refCanvas.offsetHeight);
 			gradientAbove?.addColorStop(0.2, rgbColor);
-			gradientAbove?.addColorStop(1, 'rgba(0, 150, 255, 0.02)');
+			gradientAbove?.addColorStop(1, rgbColorBelow);
 
 			gradientBelow = ctx?.createLinearGradient(0, 0, 0, refCanvas.offsetHeight);
-			gradientBelow?.addColorStop(0.5, 'rgba(0, 150, 255, 0.02)');
+			gradientBelow?.addColorStop(0.5, rgbColorBelow);
 			gradientBelow?.addColorStop(1, rgbColor);
+
+			processedColors[color] = { gradientAbove, gradientBelow };
 
 			return { gradientAbove, gradientBelow };
 		} else {
-			return { gradientAbove, gradientBelow };
+			return processedColors[color] ?? { gradientAbove, gradientBelow };
 		}
 	};
 </script>

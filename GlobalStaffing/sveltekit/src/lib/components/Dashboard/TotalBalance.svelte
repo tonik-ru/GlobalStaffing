@@ -162,7 +162,7 @@
 		<div class="d-flex {$device.desktop ? 'maxW50 fs90 flex flex-wrap' : ' fs80 flex-column w100 ai-c'}">
 			{#each pieData as piece}
 				<div class="d-flex b-r c-p flex-50" class:bg-default={pieSelectedLabel === piece.label} on:click={() => handlePieceClick(piece)}>
-					<div class=" d-flex flex-row gap-2 ai-c jc-s p-2">
+					<div class=" d-flex flex-row gap-2 ai-c jc-s p-2 nowrap">
 						<SvgIcon coinCode={piece.label} showCoinCode={$device.desktop} />
 						<span class="t-6">{FormatString.Currency(piece.amount)} ({piece.percentage}%)</span>
 					</div>
