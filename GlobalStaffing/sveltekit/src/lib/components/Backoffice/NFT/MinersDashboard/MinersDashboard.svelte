@@ -325,8 +325,8 @@
 					</div>
 				</div>
 			{/if}
-			<div class="d-flex flex-row gap-2">
-				<div class="flex-1">
+			<div class="row g-2 bg-default p-3 pb-4 b-r">
+				<div class="col-12 col-lg-3">
 					<MutliSelect
 						search
 						label="Brands"
@@ -335,26 +335,8 @@
 						bind:selectedArray={$MinersInterface.search.apiParameters.brands}
 						on:select={() => core.loadAssets()}
 					/>
-					<!-- <Dropdown
-						label="Brands"
-						bind:selectedValueArray={$MinersInterface.search.apiParameters.brands}
-						forceDefault={[{ tag: 'Any', id: null }]}
-						items={$MinersInterface.search.tags[0].Tags}
-						search
-						itemsConstructor="text:tag,value:id"
-						on:select={() => core.loadAssets()}
-					/> -->
 				</div>
-				<div class="flex-1">
-					<!-- <Dropdown
-						label="Models"
-						bind:selectedValueArray={$MinersInterface.search.apiParameters.models}
-						forceDefault={[{ tag: 'Any', id: null }]}
-						items={$MinersInterface.search.tags[1].Tags}
-						search
-						itemsConstructor="text:tag,value:id"
-						on:select={() => core.loadAssets()}
-					/> -->
+				<div class="col-12 col-lg-3">
 					<MutliSelect
 						search
 						label="Models"
@@ -364,16 +346,7 @@
 						on:select={() => core.loadAssets()}
 					/>
 				</div>
-				<div class="flex-1">
-					<!-- <Dropdown
-						label="Locations"
-						bind:selectedValueArray={$MinersInterface.search.apiParameters.locations}
-						forceDefault={[{ tag: 'Any', id: null }]}
-						items={$MinersInterface.search.tags[2].Tags}
-						search
-						itemsConstructor="text:tag,value:id"
-						on:select={() => core.loadAssets()}
-					/> -->
+				<div class="col-12 col-lg-3">
 					<MutliSelect
 						search
 						label="Locations"
@@ -383,17 +356,8 @@
 						on:select={() => core.loadAssets()}
 					/>
 				</div>
-				<div class="flex-1">
-					<!-- <Dropdown
-						label="Clients"
-						bind:selectedValueArray={$MinersInterface.search.apiParameters.clients}
-						forceDefault={[{ tag: 'Any', id: null }]}
-						items={$MinersInterface.search.tags[3].Tags}
-						itemAddonSubText="tag2"
-						search
-						itemsConstructor="text:tag,value:id"
-						on:select={() => core.loadAssets()}
-					/> -->
+
+				<div class="col-12 col-lg-3">
 					<MutliSelect
 						search
 						label="Clients"
@@ -403,20 +367,7 @@
 						on:select={() => core.loadAssets()}
 					/>
 				</div>
-				<div class="flex-1">
-					<!-- <Dropdown
-						label="Status"
-						bind:selectedValueArray={$MinersInterface.search.apiParameters.activeStatus}
-						items={[
-							{ text: 'Any', value: null },
-							{ text: 'Running', value: 1 },
-							{ text: 'Partially Running', value: 2 },
-							{ text: 'Running with Interruptions', value: 3 },
-							{ text: 'Not Running', value: 4 }
-						]}
-						on:select={() => core.loadAssets()}
-					/> -->
-
+				<div class="col-12 col-lg-3">
 					<MutliSelect
 						label="Status"
 						items={[
@@ -430,19 +381,7 @@
 						on:select={() => core.loadAssets()}
 					/>
 				</div>
-				<div class="flex-1">
-					<!-- <Dropdown
-						label="Locks"
-						bind:selectedValue={$MinersInterface.search.apiParameters.lockState}
-						items={[
-							{ text: 'Any', value: 0 },
-							{ text: 'Not Locked', value: 1 },
-							{ text: 'Locked', value: 3 },
-							{ text: 'Locked by me', value: 2 },
-							{ text: 'Locked by others', value: 4 }
-						]}
-						on:select={() => core.loadAssets()}
-					/> -->
+				<div class="col-12 col-lg-3">
 					<MutliSelect
 						label="Locks"
 						items={[
@@ -456,7 +395,7 @@
 						on:select={() => core.loadAssets()}
 					/>
 				</div>
-				<div class="flex-1">
+				<div class="col-12 col-lg-3">
 					<Dropdown
 						label="Tasks"
 						bind:selectedValue={$MinersInterface.search.apiParameters.taskState}
@@ -480,38 +419,38 @@
 		<Link class="fs80 t-6 ms-auto" onClick={() => core.clearFilters()}>Clear Filters</Link>
 	</div>
 
-	<Grid
-		id="workersGrid"
-		kind="minimal"
-		compact
-		dynamicHeaders={[
-			{ text: '', component: 'CheckboxBasic', class: 'w2' },
-			{ text: '', class: 'w1' },
-			{ text: 'Name', class: 'w15', id: '1' },
-			{ text: '', class: 'w10 text-center' },
-			{ text: 'Output', class: 'w5 nowrap text-center', id: '2' },
-			{ text: 'Address', class: '', id: '3' },
-			{ text: 'Internal', class: 'w15', id: '5' },
-			{ text: 'Current', class: 'w5 nowrap text-center', id: '6' },
-			{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },
-			{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
-			{ text: 'Status', class: 'w3' },
-			{ text: '', class: 'w0' }
-		]}
-		sortable
-		bind:sortingID={$MinersInterface.search.apiParameters.sortColumn}
-		bind:sortDecending={$MinersInterface.search.apiParameters.sortDecending}
-		on:sorted={() => core.loadAssets()}
-		on:check={() => {
-			core.checkAllRows(true);
-			lastClickedCheckbox = undefined;
-		}}
-		on:uncheck={() => {
-			core.checkAllRows(false);
-			lastClickedCheckbox = undefined;
-		}}
-	>
-		{#if assets.length > 0}
+	{#if assets.length > 0}
+		<Grid
+			id="workersGrid"
+			kind="minimal"
+			compact
+			dynamicHeaders={[
+				{ text: '', component: 'CheckboxBasic', class: 'w2' },
+				{ text: '', class: 'w1' },
+				{ text: 'Name', class: 'w15', id: '1' },
+				{ text: '', class: 'w10 text-center' },
+				{ text: 'Output', class: 'w5 nowrap text-center', id: '2' },
+				{ text: 'Address', class: '', id: '3' },
+				{ text: 'Internal', class: 'w15', id: '5' },
+				{ text: 'Current', class: 'w5 nowrap text-center', id: '6' },
+				{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },
+				{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
+				{ text: 'Status', class: 'w3' },
+				{ text: '', class: 'w0' }
+			]}
+			sortable
+			bind:sortingID={$MinersInterface.search.apiParameters.sortColumn}
+			bind:sortDecending={$MinersInterface.search.apiParameters.sortDecending}
+			on:sorted={() => core.loadAssets()}
+			on:check={() => {
+				core.checkAllRows(true);
+				lastClickedCheckbox = undefined;
+			}}
+			on:uncheck={() => {
+				core.checkAllRows(false);
+				lastClickedCheckbox = undefined;
+			}}
+		>
 			<VirtualList
 				itemClass="ffff"
 				activeItemClass="ffff2"
@@ -727,8 +666,13 @@
 					</div>
 				{/if}
 			</VirtualList>
-		{/if}
-	</Grid>
+		</Grid>
+	{:else}
+		<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
+			<span class=" t-6">No workers found</span>
+			<Link className="t-4" onClick={() => core.clearFilters()} class="ms-2">Clear Filters</Link>
+		</div>
+	{/if}
 {:else}
 	<ActivityLoader />
 {/if}

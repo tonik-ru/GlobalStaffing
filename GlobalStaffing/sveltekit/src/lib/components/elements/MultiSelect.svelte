@@ -319,7 +319,7 @@
 					role="link"
 					tabindex="0"
 				>
-					<span style="overflow: hidden;white-space: pre-wrap;">
+					<span class=" nowrap" style="overflow: hidden;white-space: pre-wrap;">
 						{#if placeholder && !selectedArray.length}
 							{placeholder}
 						{:else}
