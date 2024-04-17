@@ -109,6 +109,10 @@ Public Class CryptoCoin
         Return String.Compare(Network, NetworkKda, True) = 0
     End Function
 
+    Public Function isKasBlockchain() As Boolean
+        Return String.Compare(Network, NetworkKas, True) = 0
+    End Function
+
     Public Function isStableCoin() As Boolean
         Select Case CoinCode.ToLower
             Case "usdc", "usdt", "tusd", "pax", "dai", "eurs", "usdk", "busd", "paxg", "bitcny", "gusd", "usds", "bbusdc", "bbusdt"

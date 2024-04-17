@@ -3587,6 +3587,9 @@ Public Class PendingTransactionHandler
                     If P.Anonymous = eAnonymousType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso Not forceMasterWyre Then
                         exchangeID = eExchangeType.None
                     End If
+                    If fromCoin.isKasBlockchain OrElse toCoin.isKasBlockchain Then
+                        exchangeID = ExchangeService.Exchange.GateIo
+                    End If
                     Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
                     If exchangeID = ExchangeService.Exchange.OKX OrElse exchangeID = ExchangeService.Exchange.GateIo Then
                         If interWallets Is Nothing Then
