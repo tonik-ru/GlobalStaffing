@@ -363,7 +363,7 @@ Namespace BlockchainAccess.Kaspa
                         Try
                             Dim from = New List(Of String)
                             If T.Inputs IsNot Nothing Then
-                                from.AddRange(T.Inputs.Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct)
+                                from.AddRange(T.Inputs.Where(Function(x) Not String.IsNullOrEmpty(x.Previous_outpoint_address)).Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct)
                             End If
                             Dim fromAddress = String.Join(",", from)
                             If T.Outputs.Any Then

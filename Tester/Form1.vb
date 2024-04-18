@@ -76,9 +76,10 @@ Public Class Form1
         Dim kasCoin = New CryptoCoin With {.CoinCode = "KAS", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "KAS"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        'Dim acc = New GlobalStaffingCrypto.BlockchainAccess.Kaspa.KaspaAccessor("http://66.216.18.210:16110", "https://api.kaspa.org/")
-        'Dim startBlock As ULong = 74918845UL
+        'Dim acc = New GlobalStaffingCrypto.BlockchainAccess.Kaspa.KaspaAccessor("http://66.216.18.210:16110", "https://api.kaspa.org/", "66.216.18.211:8182")
+        'Dim startBlock As ULong = 75329071UL
         'Dim list As New List(Of TransferEvent)
+        'Await acc.GetBlockTransactionsAsync({kasCoin}.ToList, startBlock, startBlock).ConfigureAwait(False)
         'Try
         '    For i As Integer = 0 To 600 Step 10
         '        Dim tasks(9) As Task(Of List(Of TransferEvent))
