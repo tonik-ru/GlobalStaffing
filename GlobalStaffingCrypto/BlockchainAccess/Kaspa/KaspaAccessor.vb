@@ -1,4 +1,5 @@
 ﻿Imports System.Numerics
+Imports System.Runtime.Serialization
 Imports System.Threading
 Imports BitcoreClient.Model
 Imports Google.Protobuf
@@ -359,24 +360,28 @@ Namespace BlockchainAccess.Kaspa
                                                                                  New TxSearch() With {.TransactionIds = B.VerboseData.TransactionIds}).ConfigureAwait(False)
                                            End Function, 3).ConfigureAwait(False)
                     For Each T In txList
-                        Dim from = New List(Of String)
-                        If T.Inputs IsNot Nothing Then
-                            from.AddRange(T.Inputs.Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct)
-                        End If
-                        Dim fromAddress = String.Join(",", from)
-                        If T.Outputs.Any Then
-                            ret.AddRange(T.Outputs.Where(Function(x) Not from.Contains(x.Script_public_key_address.ToLower)).
-                                         Select(Function(x)
-                                                    Return New TransferEvent(_nativeCoin, T.Transaction_id) With {
-                                                        .Amount = CDec(x.Amount),
-                                                        .BlockDate = #1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)),
-                                                        .BlockNumber = CULng(B.Header.BlueScore),
-                                                        .From = fromAddress,
-                                                        .[To] = x.Script_public_key_address,
-                                                        .LogIndex = x.Index
-                                                    }
-                                                End Function))
-                        End If
+                        Try
+                            Dim from = New List(Of String)
+                            If T.Inputs IsNot Nothing Then
+                                from.AddRange(T.Inputs.Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct)
+                            End If
+                            Dim fromAddress = String.Join(",", from)
+                            If T.Outputs.Any Then
+                                ret.AddRange(T.Outputs.Where(Function(x) x.Script_public_key_address Is Nothing OrElse Not from.Contains(x.Script_public_key_address.ToLower)).
+                                             Select(Function(x)
+                                                        Return New TransferEvent(_nativeCoin, T.Transaction_id) With {
+                                                            .Amount = CDec(x.Amount),
+                                                            .BlockDate = #1/1/1970#.AddMilliseconds(CULng(B.Header.Timestamp)),
+                                                            .BlockNumber = CULng(B.Header.BlueScore),
+                                                            .From = fromAddress,
+                                                            .[To] = x.Script_public_key_address,
+                                                            .LogIndex = x.Index
+                                                        }
+                                                    End Function))
+                            End If
+                        Catch ex As Exception
+                            Throw New KaspaException(Hash, T, ex)
+                        End Try
                     Next
                 End If
             Next
@@ -390,5 +395,27 @@ Namespace BlockchainAccess.Kaspa
         Public Function GetReliableConfirmationCount() As Integer Implements IBlockchainAccess.GetReliableConfirmationCount
             Return 6
         End Function
+
+        <Serializable>
+        Private Class KaspaException
+            Inherits Exception
+
+            Private hash As String
+            Private t As TxModel
+            Private ex As Exception
+
+            Public Sub New(hash As String, t As TxModel, ex As Exception)
+                Me.hash = hash
+                Me.t = t
+                Me.ex = ex
+            End Sub
+
+            Public Overrides ReadOnly Property Message As String
+                Get
+                    Return $"Exception thrown while getting Kaspa transaction {t.Transaction_id} from block {hash}"
+                End Get
+            End Property
+
+        End Class
     End Class
 End Namespace
