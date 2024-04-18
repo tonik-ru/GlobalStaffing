@@ -167,7 +167,7 @@ Public Class IncomingHandler
 
         Dim taskLst = New Dictionary(Of Task(Of Integer), ULong)
         Dim qBlk = New Queue(Of ULong)
-        Dim taskCount = If(blockchain.Network = CryptoCoin.NetworkKas, 15, 1)
+        Dim taskCount = If(blockchain.Network = CryptoCoin.NetworkKas, 50, 1)
         For b = startBlock To endBlock
             qBlk.Enqueue(b)
         Next
