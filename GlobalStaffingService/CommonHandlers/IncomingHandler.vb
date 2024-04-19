@@ -263,7 +263,7 @@ Public Class IncomingHandler
         For Each TE In trList
             If IncomingTransactionHandler.SavedEvents.Contains(TE.TxID.ToLower & "-" & TE.To.ToLower & "-" & TE.LogIndex.ToString()) Then Continue For
             SyncLock incomingTransferLog
-                incomingTransferLog.Add($"{Now:yyyy.MM.dd HH:mm:ss.fff} - {blockchain.Network & If(blockchain.VariantID > 0, ":" & blockchain.VariantID.ToString(), "")}, nblk:{nBlock}, txID:{TE.TxID}, blkD:{TE.BlockDate:yyyy-MM-dd-HH:mm:ss}, coin:{TE.Coin.CoinCode}({TE.Coin.Network}), from:""{TE.From}"", to:""{TE.To}, amount:{TE.Amount}""{If(TE.LogIndex > 0, "," & TE.LogIndex.ToString, "")}")
+                incomingTransferLog.Add($"{Now:yyyy.MM.dd HH:mm:ss.fff} - {blockchain.Network & If(blockchain.VariantID > 0, ":" & blockchain.VariantID.ToString(), "")}, nblk:{nBlock}, txID:{TE.TxID}, blkD:{TE.BlockDate:yyyy-MM-dd-HH:mm:ss}, coin:{TE.Coin.CoinCode}({TE.Coin.Network}), from:""{TE.From}"", to:""{TE.To}"", amount:{TE.Amount}{If(TE.LogIndex > 0, ", idx:" & TE.LogIndex.ToString, "")}")
             End SyncLock
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@amount", TE.Amount))
