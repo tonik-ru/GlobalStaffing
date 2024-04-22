@@ -5183,7 +5183,12 @@ Public Class PendingTransactionHandler
             Else
                 bal = CDec(Await GetBalanceAsync(IncomingAddress, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
             End If
-            If amount > bal Then Throw New Exception("Not enough balance to replenish gas account")
+            If amount > bal Then
+                If T.notes.StartsWith("NFT income distribution") Then
+                    Return False
+                End If
+                Throw New Exception("Not enough balance to replenish gas account")
+            End If
 
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", -1))
