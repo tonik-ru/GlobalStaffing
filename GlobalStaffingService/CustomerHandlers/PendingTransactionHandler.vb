@@ -1361,7 +1361,9 @@ Public Class PendingTransactionHandler
                                             newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, "Not enough balance to replenish gas account").ConfigureAwait(False)
                                             Return False
                                         End If
-                                        Throw New Exception("Sending Fees")
+                                        If Not T.notes.StartsWith("NFT income distribution") Then
+                                            Throw New Exception("Sending Fees")
+                                        End If
                                     End If
                             End Select
                         End If
