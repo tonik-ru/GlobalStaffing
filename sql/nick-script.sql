@@ -3845,6 +3845,7 @@ begin
 					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') like 'v1%' then 'Etchash'
 					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('l7') then 'Scrypt'
 					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('KA3') then 'Kadena'
+					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('KS5') then 'KHeavyHash'
 					else 'SHA-256'
 				end
 			FROM  @details.nodes('/ArrayOfNFTAsset/NFTAsset') AS a(assets)
@@ -3877,7 +3878,6 @@ begin
 end
 
 select id, customerID from customerNFT where id  = @id
-
 GO
 
 ALTER proc [dbo].[spSaveNFTmapping]
@@ -4952,7 +4952,7 @@ BEGIN
     SET NOCOUNT ON;
 
     SELECT TOP 1 @customerID = appFrom.customerID
-       ,@type = 5
+       ,@type = 6
        ,@destinationProfileID =  th.id 
        ,@fromWallet = appfrom.bankID
        ,@toWallet = appto.bankID 
@@ -8800,7 +8800,7 @@ begin
 		  ,company = isnull(@company,company)
 		  ,address1 = isnull(@address1,address1)
 		  ,address2 = isnull(@address2,@address2)
-		  ,city = isnull(city,city)
+		  ,city = isnull(@city,city)
 		  ,state = isnull(@state,state)
 		  ,zip = isnull(@zip,zip)
 		  ,country = isnull(@country,country)
@@ -11618,6 +11618,7 @@ begin
 				when @name like 'v1%' then 'Etchash'
 				when @name in ('l7') then 'Scrypt'
 				when @name in ('KA3') then 'Kadena'
+				when @name in ('KS5') then 'KHeavyHash'
 				else 'SHA-256'
 			end,
 			@errorID,

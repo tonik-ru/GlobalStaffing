@@ -336,6 +336,9 @@ Public Class restNFT
             ElseIf req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "KA3") IsNot Nothing Then
                 miningCoins.Add(New MiningCoin With {.coinCode = "KDA", .network = "KDA"})
                 req.name = "KDA"
+            ElseIf req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "KS5") IsNot Nothing Then
+                miningCoins.Add(New MiningCoin With {.coinCode = "KAS", .network = "KAS"})
+                req.name = "KAS"
             Else
                 miningCoins.Add(New MiningCoin With {.coinCode = "BTC", .network = "BTC"})
                 req.name = "BTC"

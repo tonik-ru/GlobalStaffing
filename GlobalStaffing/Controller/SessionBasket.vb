@@ -3706,6 +3706,9 @@ Public Class SessionBasket
                 output.Add("message", "Not Enough Available Funds")
             ElseIf (ToAccountID = 0 OrElse entryWallet.ID <> ToAccountID) AndAlso need > Customer.feeReplenishAmount Then  'alow to move money to primary account without fees
                 output.Add("result", "fail")
+                output.Add("message", "Not Enough Funds to auto replenish Fee Account")
+            ElseIf (ToAccountID = 0 OrElse entryWallet.ID <> ToAccountID) Then
+                output.Add("result", "fail")
                 output.Add("message", "Not Enough Funds to replenish Fee Account")
             Else
                 output.Add("result", "success")

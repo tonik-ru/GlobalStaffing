@@ -1361,9 +1361,7 @@ Public Class PendingTransactionHandler
                                             newConfirmStatus = Await CancelPendingTransaction(T, P, Wfrom, Wto, "Not enough balance to replenish gas account").ConfigureAwait(False)
                                             Return False
                                         End If
-                                        If Not T.notes.StartsWith("NFT income distribution") Then
-                                            Throw New Exception("Sending Fees")
-                                        End If
+                                        Throw New Exception("Sending Fees")
                                     End If
                             End Select
                         End If
@@ -5186,9 +5184,6 @@ Public Class PendingTransactionHandler
                 bal = CDec(Await GetBalanceAsync(IncomingAddress, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
             End If
             If amount > bal Then
-                If T.notes.StartsWith("NFT income distribution") Then
-                    Return False
-                End If
                 Throw New Exception("Not enough balance to replenish gas account")
             End If
 
