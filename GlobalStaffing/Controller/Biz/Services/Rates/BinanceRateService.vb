@@ -146,7 +146,25 @@ Namespace Biz.Services.Rates
 
             Next
 
+            Await AddGateIoRates(ratesList)
+
             Return ratesList
+        End Function
+
+        Private Async Function AddGateIoRates(ratesList As RatesList) As Task
+            Dim url = "https://api.gateio.ws/api/v4/spot/tickers?currency_pair=KAS_USDT"
+            Dim strResp = Await GetHttpClient().GetStringAsync(url).TimeoutAfter(10000).ConfigureAwait(False)
+            Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of KLineGateIoDto)(strResp)
+
+            For Each kl In data
+                ratesList.Rates.Add(New RateInfo With
+                                    {
+                                        .BaseAsset = kl.currency_pair.Split("_"c)(0),
+                                        .QuoteAsset = kl.currency_pair.Split("_"c)(1),
+                                        .Symbol = kl.currency_pair,
+                                        .Rate = Decimal.Parse(kl.last)
+                                    })
+            Next
         End Function
 
         'Private Async Function LoadRatesImpOld() As Task(Of Dictionary(Of String, Decimal))
@@ -198,6 +216,12 @@ Namespace Biz.Services.Rates
             Dim res = New SymbolsList()
             res.Symbols = knownSymbols.Select(Function(x) New SymbolInfo With {.symbol = x.symbol, .baseAsset = x.baseAsset, .quoteAsset = x.quoteAsset}).ToList()
             res.SymbolsByKey = res.Symbols.ToDictionary(Function(x) CreatePairKey(x.baseAsset, x.quoteAsset))
+
+            'here we add GateIo symbols
+            'this is a temp solution, we need a router class for mixing different exchanges
+            res.Symbols.Add(New SymbolInfo With {.baseAsset = "KAS", .quoteAsset = "USDT", .symbol = "KAS_USDT"})
+            res.SymbolsByKey(CreatePairKey("KAS", "USDT")) = New SymbolInfo With {.baseAsset = "KAS", .quoteAsset = "USDT", .symbol = "KAS_USDT"}
+
             Return res
         End Function
 
@@ -255,13 +279,6 @@ Namespace Biz.Services.Rates
             fromCoinCode = NormalizeCoin(fromCoinCode)
             toCoinCode = NormalizeCoin(toCoinCode)
             If fromCoinCode = toCoinCode Then Return amount
-
-            If fromCoinCode.ToLower = "kas" AndAlso (toCoinCode.ToLower = "usdc" OrElse toCoinCode.ToLower = "usdt") Then
-                Return 0.13D * amount
-            ElseIf (fromCoinCode.ToLower = "usdc" OrElse fromCoinCode.ToLower = "usdt") AndAlso toCoinCode.ToLower = "kas" Then
-                Return amount / 0.13D
-            End If
-
 
             Dim route = Await FindExchangeRoute(fromCoinCode, toCoinCode).ConfigureAwait(False)
             Dim allRates As Dictionary(Of String, Decimal) = Nothing
