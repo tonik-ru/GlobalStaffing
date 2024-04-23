@@ -182,6 +182,7 @@ Public Class CryptoCoin
             If isEtcBlockchain() Then Return "ETC"
             If isDogeBlockchain() Then Return "DOGE"
             If isKdaBlockchain() Then Return "KDA"
+            If isKasBlockchain() Then Return "KAS"
             'If isbbEthBlockchain() Then Return "???"
             Return Nothing
         End Get
