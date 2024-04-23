@@ -3282,7 +3282,7 @@ namespace Kaspa
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Previous_outpoint_index { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("previous_outpoint_resolved", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("previous_outpoint_resolved", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public TxOutput Previous_outpoint_resolved { get; set; }
 
         [Newtonsoft.Json.JsonProperty("previous_outpoint_address", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]

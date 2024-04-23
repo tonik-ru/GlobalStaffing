@@ -4261,6 +4261,7 @@ Public Class PendingTransactionHandler
                             Dim status = Await bp.Process().ConfigureAwait(False)
                             If status = eTransactionStatus.Cancelled Then
                                 Await SaveErrorInTransaction(T, If(String.IsNullOrWhiteSpace(bp.LastError), "Unexpected error", bp.LastError))
+                                Return
                             ElseIf status = eTransactionStatus.Complete Then
                                 T.txID = bp.RT.txID
                             Else

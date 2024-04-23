@@ -193,7 +193,7 @@ Namespace BlockchainAccess.Kaspa
                 Dim req2 = New SignRequest With {.Password = privateKey}
                 req2.UnsignedTransactions.AddRange(txUnsigned.UnsignedTransactions)
                 Dim rawTx = Await client.Client.SignAsync(req2)
-                Return New TransferEvent(coin, txUnsigned.TxIDs.First()) With {.RawTx = rawTx.SignedTransactions.First().ToBase64()}
+                Return New TransferEvent(coin, txUnsigned.TxIDs.First()) With {.RawTx = rawTx.SignedTransactions.First().ToBase64(), .Amount = amount}
             End Using
         End Function
 
@@ -228,6 +228,7 @@ Namespace BlockchainAccess.Kaspa
         Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
             Dim rc = GetRestClient()
             Dim T As TxModel = Nothing
+            If txID.StartsWith("0x") Then txID = txID.Substring(2)
             Await ExecuteWithRetry(Async Function()
                                        T = Await rc.GetTransactionAsync(txID, True, True, Endpoints__get_address_transactions__PreviousOutpointLookupMode.Light).ConfigureAwait(False)
                                    End Function, 3).ConfigureAwait(False)
@@ -247,7 +248,7 @@ Namespace BlockchainAccess.Kaspa
                 Dim outputs = T.Outputs.Where(Function(x) Not from.Contains(x.Script_public_key_address))
                 Dim ou = outputs.Select(Function(x) New BlockchainDetail.BtcOutput With {.Address = x.Script_public_key_address, .Amount = x.Amount})
                 ret.btcOutputs = ou.ToArray
-                ret.amount = outputs.Sum(Function(x) x.Amount)
+                ret.amount = New BigInteger(outputs.Sum(Function(x) CDec(x.Amount)))
                 ret.coinCode = _nativeCoin.CoinCode
                 Dim height As ULong
                 Await ExecuteWithRetry(Async Function()
@@ -266,7 +267,7 @@ Namespace BlockchainAccess.Kaspa
                 ret.From = String.Join(",", from)
                 ret.gasLimit = 0
                 ret.gasPrice = 1
-                ret.gasUsed = If(T.Inputs.Count > 0, T.Inputs.Sum(Function(x) x.Previous_outpoint_amount) - T.Outputs.Sum(Function(x) x.Amount), 0)
+                ret.gasUsed = If(T.Inputs.Count > 0, New BigInteger(T.Inputs.Sum(Function(x) CDec(x.Previous_outpoint_amount)) - T.Outputs.Sum(Function(x) CDec(x.Amount))), 0)
                 ret.Nonce = 0
                 ret.To = String.Join(",", outputs.Select(Function(x) x.Script_public_key_address))
                 ret.txID = T.Transaction_id
