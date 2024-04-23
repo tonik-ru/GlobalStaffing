@@ -34,7 +34,6 @@ Public Class NftIncomeHandler
                 Logger.Log("NftIncomeHandler.ProcessIncome", ex)
             End Try
         Next
-
     End Function
 
     Private Async Function ProcessPendingIncome(t As NftIncome) As Task
@@ -44,8 +43,8 @@ Public Class NftIncomeHandler
 
         Dim distribution = Await GlobalStaffingCrypto.Crypto.GetNftDistribution(nft.TokenId.Value).ConfigureAwait(False)
 
-        Dim strDistr = String.Join($"{Environment.NewLine}\t", distribution.Balances.Select(Function(x) $"{x.Address} : {x.Balance}"))
-        Logger.Info($"NftIncomeHandler", $"NftIncome Id: {t.Id}{Environment.NewLine}\t{strDistr}")
+        Dim strDistr = String.Join($"{Environment.NewLine}{vbTab}", distribution.Balances.Select(Function(x) $"{x.Address} : {x.Balance}"))
+        Logger.Info($"NftIncomeHandler", $"NftIncome Id: {t.Id}{Environment.NewLine}{vbTab}{strDistr}")
 
         Dim lstDistr = New List(Of NftIncomeDistribution)()
 
@@ -179,13 +178,13 @@ Public Class NftIncomeHandler
         For Each d In t.Distributions
             If d.Status <> eNftIncomeDistributionStatus.TransactionCreated Then Continue For
 
-            Dim transferTx = Await FindTransactionById(d.TransactionId.Value, -1)
-            If transferTx.confirmStatus = eTransactionStatus.Complete Then
+            'Dim transferTx = Await FindTransactionById(d.TransactionId.Value, -1)
+            If d.TxConfirmStatus = eTransactionStatus.Complete Then
                 Logger.Info("NftIncomeHandler", $"Transfer task confirmed. NftIncome Id: {t.Id}, DistributionId: {d.Id}, TransactionId: {d.TransactionId}")
                 Dim pl = ParametersList.Create("id", d.Id) _
                 .Add("status", eNftIncomeDistributionStatus.Complete)
                 Await DB.ExecuteDTAsync(CN, "spSaveNftIncomeDistribution", pl.ToArray).ConfigureAwait(False)
-            ElseIf transferTx.confirmStatus = eTransactionStatus.Cancelled Then
+            ElseIf d.TxConfirmStatus = eTransactionStatus.Cancelled Then
                 'TODO: add some code here. maybe we should repeat transaction
             End If
         Next

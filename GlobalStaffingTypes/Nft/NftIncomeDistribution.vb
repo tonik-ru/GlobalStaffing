@@ -11,6 +11,7 @@
         Public Property CustomerId As Integer
         Public Property TransactionId As Integer?
         Public Property CustomerAppID As Integer
+        Public Property TxConfirmStatus As Integer?
         Public Sub New(r As DataRow)
             Id = r.Field(Of Integer)("id")
             NftIncomeId = r.Field(Of Integer)("nftIncomeId")
@@ -23,6 +24,7 @@
             CustomerId = r.Field(Of Integer)("customerId")
             TransactionId = r.Field(Of Integer?)("transactionId")
             CustomerAppID = r.Field(Of Integer?)("customerAppID")
+            TxConfirmStatus = r.Field(Of Integer?)("txConfirmStatus")
         End Sub
 
         Public Sub New()
