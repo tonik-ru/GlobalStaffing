@@ -1225,11 +1225,17 @@ Public Class PendingTransactionHandler
                 Dim amount As Decimal = T.fromAmount ' especially if fromAmountFixed is true
 
                 If T.type = eTransactionType.VendorAutoPay Then 'recalcuate coin based on fiat invoice
-                    amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
-                    If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
-                    If T.fromAmount <> amount Then
-                        T.fromAmount = amount
-                        pList.Add(New SqlParameter("@fromAmount", amount))
+                    If T.fromAmountFiat > 0 Then
+                        amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
+                        If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
+                        If T.fromAmount <> amount Then
+                            T.fromAmount = amount
+                            pList.Add(New SqlParameter("@fromAmount", amount))
+                        End If
+                    Else
+                        Dim amountFiat = Await GlobalStaffing.CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
+                        pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
+                        amount = T.fromAmount
                     End If
                 ElseIf amount >= 0 OrElse amount < -100 Then
                     If T.toAmountFixed Then
