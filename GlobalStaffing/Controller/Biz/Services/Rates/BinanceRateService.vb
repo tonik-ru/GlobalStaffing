@@ -7,6 +7,8 @@ Imports GlobalStaffing.Core
 Imports Soss.Client
 Imports GlobalStaffingCrypto.Core
 Imports System.Threading
+Imports GlobalStaffingCrypto.BlockchainAccess.Kaspa
+Imports Microsoft.SqlServer.Server
 
 Namespace Biz.Services.Rates
     Public Class BinanceRateService
@@ -253,6 +255,13 @@ Namespace Biz.Services.Rates
             fromCoinCode = NormalizeCoin(fromCoinCode)
             toCoinCode = NormalizeCoin(toCoinCode)
             If fromCoinCode = toCoinCode Then Return amount
+
+            If fromCoinCode.ToLower = "kas" AndAlso (toCoinCode.ToLower = "usdc" OrElse toCoinCode.ToLower = "usdt") Then
+                Return 0.13D * amount
+            ElseIf (fromCoinCode.ToLower = "usdc" OrElse fromCoinCode.ToLower = "usdt") AndAlso toCoinCode.ToLower = "kas" Then
+                Return amount / 0.13D
+            End If
+
 
             Dim route = Await FindExchangeRoute(fromCoinCode, toCoinCode).ConfigureAwait(False)
             Dim allRates As Dictionary(Of String, Decimal) = Nothing
