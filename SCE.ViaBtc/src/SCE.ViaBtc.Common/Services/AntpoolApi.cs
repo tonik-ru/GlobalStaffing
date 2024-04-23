@@ -447,6 +447,8 @@ namespace SCE.ViaBtc.Common.Services
                 case "LTC":
                     return "PPS";
                 case "BTC":
+                case "KAS":
+                    return "PPLNS";
                 default:
                     return "FPPS";
             }
