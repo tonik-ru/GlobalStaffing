@@ -46,7 +46,8 @@
 		litePickerClass = `litepicker-${randomN}`,
 		litePickerType = LitePickerType.start,
 		selectedMonthIndex = 0,
-		showed = false;
+		showed = false,
+		interacted = false;
 
 	const dateFormat = 'MM`/DD`/YYYY';
 	const options: any = {
@@ -126,8 +127,9 @@
 
 		document.addEventListener('mouseup', function (e: MouseEvent) {
 			const target = e.target as HTMLElement;
-			debugger;
+
 			if (startDate && endDate) {
+				if (!interacted) return false;
 				if (!hLitePicker.contains(target) && sPickerRef != target && ePickerRef != target) setSEDates(true);
 			}
 		});
@@ -466,7 +468,7 @@
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-	<div class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-2" bind:this={pickerContainerRef}>
+	<div class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-2" bind:this={pickerContainerRef} on:click={() => (interacted = true)}>
 		<input tabindex="0" id={startPickerId} class="daterange-input form-control b-0 {componentClass} {size}" bind:this={sPickerRef} bind:value={sDate} />
 		<input class="litepicker-input" bind:this={startPickerRef} bind:value={startDate} />
 		<span class="bg-input">-</span>

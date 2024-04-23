@@ -59,7 +59,7 @@
 </script>
 
 {#if isMounted}
-	<h5 class="mb-2 lh-1 d-flex ai-c gap-1"><SvgIcon icon="biometric" size={20} /> Passkeys</h5>
+	<h5 class="mb-2 mt-3 lh-1 d-flex ai-c gap-1"><SvgIcon icon="biometric" size={20} /> Passkeys</h5>
 	<span class="mb-4 db">When available, a passkey can be utilized instead of your two-factor authentication.</span>
 
 	<div class="row">

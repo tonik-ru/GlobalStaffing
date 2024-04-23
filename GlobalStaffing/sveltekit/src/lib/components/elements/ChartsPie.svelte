@@ -88,6 +88,11 @@
 						text: '' // Chart title
 					},
 					tooltip: {
+						backgroundColor: 'rgba(0,0,0,0.9)',
+						bodySpacing: 5,
+						boxPadding: 5,
+						padding: 12,
+
 						callbacks: {
 							label: function (context) {
 								let label = context.label || '';

@@ -178,6 +178,22 @@
 						boxWidth: 6,
 						boxHeight: 6
 					}
+				},
+				tooltip: {
+					backgroundColor: 'rgba(0,0,0,0.9)',
+					bodySpacing: 5,
+					boxPadding: 5,
+					padding: 12,
+
+					callbacks: {
+						// labelColor: function (context) {
+						// 	return {
+						// 	};
+						// }
+						// // labelTextColor: function (context) {
+						// // 	return '#543453';
+						// // }
+					}
 				}
 			}
 			// ...lineOptions // Merge lineOptions here

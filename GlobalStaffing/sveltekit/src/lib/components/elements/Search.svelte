@@ -15,7 +15,7 @@
 		componentClass = '',
 		element: string = '',
 		child: string = '', // child elements class name
-		size: string = 'md', // child elements class name
+		size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' = 'md', // child elements class name
 		onFocus: any = undefined,
 		onBlur: any = undefined,
 		autoFocus = false,
@@ -148,7 +148,7 @@
 			{autoFocus}
 			{size}
 			id="recSearchA"
-			className="d-flex w100 flex-column"
+			className="d-flex w100 flex-column bg-blur"
 			componentClass="{searchCategories.length == 0 ? 'pl40' : 'bl-0 bbl0 btl0 nofocus'} {componentClass}"
 			bind:value={searchString}
 			onInput={handleSearch}
@@ -176,7 +176,6 @@
 
 <style>
 	:global(.gs_cmw #recSearchA.form-control) {
-		background: var(--bg-default);
 		border-radius: 25px;
 	}
 </style>

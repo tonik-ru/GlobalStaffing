@@ -357,8 +357,8 @@
 						<SpinLoader delay={false} className="AlignCenter my-2" />
 					{:else}
 						{#if search && items.length > 8}
-							<div class="p-3">
-								<Search element={id} autoFocus={$device.desktop} size="" child="gs_cm_item" className="" />
+							<div class="px-3 py-2 bg-blur">
+								<Search element={id} autoFocus={$device.desktop} size="md" child="gs_cm_item" className="" />
 							</div>
 						{/if}
 						<div class="gs_cmw_i w100 h100 c-p py-2 columns-{columns}" use:createScrollBar>
