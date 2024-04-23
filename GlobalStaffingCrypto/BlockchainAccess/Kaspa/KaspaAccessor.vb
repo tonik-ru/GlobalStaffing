@@ -234,6 +234,7 @@ Namespace BlockchainAccess.Kaspa
                                    End Function, 3).ConfigureAwait(False)
             Dim ret As BlockchainDetail = Nothing
             If T IsNot Nothing Then
+                Dim daaScore As ULong = 0
                 Dim from = T.Inputs.Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct.ToList
                 ret = New BlockchainDetail() With {.Network = _nativeCoin.Network}
                 If T.Block_hash.Count = 0 Then
@@ -243,7 +244,8 @@ Namespace BlockchainAccess.Kaspa
                     Await ExecuteWithRetry(Async Function()
                                                B = Await rc.GetBlockAsync(T.Block_hash.First()).ConfigureAwait(False)
                                            End Function, 3).ConfigureAwait(False)
-                    ULong.TryParse(B.Header.DaaScore, ret.blockNum)
+                    ULong.TryParse(B.Header.DaaScore, daaScore)
+                    ULong.TryParse(B.Header.BlueScore, ret.blockNum)
                 End If
                 Dim outputs = T.Outputs.Where(Function(x) Not from.Contains(x.Script_public_key_address))
                 Dim ou = outputs.Select(Function(x) New BlockchainDetail.BtcOutput With {.Address = x.Script_public_key_address, .Amount = x.Amount})
@@ -255,7 +257,7 @@ Namespace BlockchainAccess.Kaspa
                                            Dim bd = Await rc.GetBlockDAGAsync().ConfigureAwait(False)
                                            ULong.TryParse(bd.VirtualDaaScore, height)
                                        End Function, 3).ConfigureAwait(False)
-                ret.Confirmations = If(ret.blockNum > 0, height - ret.blockNum, 0)
+                ret.Confirmations = If(ret.blockNum > 0, height - daaScore, 0)
                 If ret.Confirmations = 0 Then
                     ret.ConfirmStatus = -1
                 ElseIf ret.Confirmations < GetReliableConfirmationCount() Then
