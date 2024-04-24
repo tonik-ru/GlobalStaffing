@@ -230,6 +230,7 @@ Public Class restReports
             creteria.dataValues.Add(New LookupItem() With {.ID = "SHA-256", .Value = "SHA-256"})
             creteria.dataValues.Add(New LookupItem() With {.ID = "Etchash", .Value = "Etchash"})
             creteria.dataValues.Add(New LookupItem() With {.ID = "Kadena", .Value = "Kadena"})
+            creteria.dataValues.Add(New LookupItem() With {.ID = "kHeavyHash", .Value = "kHeavyHash"})
             R.creterias.Add(New ReportCriteria With {.id = 5, .name = "Breakdown", .dataType = ReportCriteria.eCriteriaDataType.Checkbox, .value = 0})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
@@ -247,6 +248,7 @@ Public Class restReports
             creteria.dataValues.Add(New LookupItem() With {.ID = "SHA-256", .Value = "SHA-256"})
             creteria.dataValues.Add(New LookupItem() With {.ID = "Etchash", .Value = "Etchash"})
             creteria.dataValues.Add(New LookupItem() With {.ID = "Kadena", .Value = "Kadena"})
+            creteria.dataValues.Add(New LookupItem() With {.ID = "kHeavyHash", .Value = "kHeavyHash"})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 

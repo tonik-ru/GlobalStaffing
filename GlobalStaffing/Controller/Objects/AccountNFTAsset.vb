@@ -67,6 +67,7 @@
                 Case "Scrypt" : coinCode = "LTC"
                 Case "Etchash" : coinCode = "ETC"
                 Case "Kadena" : coinCode = "KDA"
+                Case "kHeavyHash" : coinCode = "KAS"
                 Case Else : Throw New Exception($"Algorithm [{ .algorithm}] is not supported. assetID: { .id.ToString }")
             End Select
 

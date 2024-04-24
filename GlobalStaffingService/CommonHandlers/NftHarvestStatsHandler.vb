@@ -607,6 +607,9 @@ Public Class NftHarvestStatsHandler
         CheckF2PoolResponse(workersRes)
 
         Dim coinUnits = workersRes?.workers?.Count()
+        If coinUnits Is Nothing OrElse coinUnits = 0 Then
+            Return
+        End If
         hfd.TotalUnits += If(coinUnits, 0)
         hfd.ActiveUnits += If(workersRes?.workers?.Where(Function(x) x.status = F2Pool.Model.WorkerStatus.Online).Count(), 0)
 
@@ -719,6 +722,9 @@ Public Class NftHarvestStatsHandler
 
         For Each coin In coins
             Dim statsRes = Await client.GetMiners(coin)
+            If statsRes.data.totalWorkers = 0 Then
+                Continue For
+            End If
 
             hfd.TotalUnits += statsRes.data.totalWorkers
             hfd.ActiveUnits += statsRes.data.activeWorkers
@@ -768,7 +774,7 @@ Public Class NftHarvestStatsHandler
                 'prepare worker details
                 multiplier = 1000000D 'megahash to hash
                 hfd.WorkerData.AddRange(workers.data.rows.Select(Function(x) New viaBTCWorkerDetailshort With {
-                                                                     .name = x.worker.Replace($"{h.userID}.", ""),
+                                                                     .name = x.worker.ToLower.Replace($"{h.userID.ToLower }.", ""),
                                                                      .minHashrate = CLng(CDec(x.last10m) * multiplier),
                                                                      .hourHashrate = CLng(CDec(x.last1h) * multiplier)}))
                 If pageNum >= workers.data.totalPage Then Exit While

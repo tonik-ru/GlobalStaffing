@@ -11215,14 +11215,17 @@ as
 		[SHA-256 Th] varchar(50),
 		[Etchash Gh] varchar(50),
 		[Kadena Th] varchar(50),
+		[kHeavyHash Th] varchar(50),
 		[Scrypt $/Gh] varchar(50),
 		[SHA-256 $/Th] varchar(50),
 		[Etchash $/Gh] varchar(50),
 		[Kadena $/Th] varchar(50),
+		[kHeavyHash $/Th] varchar(50),
 		[Scrypt $] varchar(50),
 		[SHA-256 $] varchar(50),
 		[Etchash $] varchar(50),
 		[Kadena $] varchar(50),
+		[kHeavyHash $] varchar(50),
 		[daily income] varchar(50),
 		[daily hostingFee] varchar(50),
 		[daily net] varchar(50),
@@ -11232,12 +11235,14 @@ as
 		[breakdown BTC] varchar(50),
 		[breakdown ZIL] varchar(50),
 		[breakdown KDA] varchar(50),
+		[breakdown KAS] varchar(50),
 		[LTC/usd] varchar(50),
 		[DOGE/usd] varchar(50),
 		[ETC/usd] varchar(50),
 		[BTC/usd] varchar(50),
 		[ZIL/usd] varchar(50),
 		[KDA/usd] varchar(50),
+		[KAS/usd] varchar(50),
 		[poolURLxml] xml,
 		poolURL varchar(3000)
 	)
@@ -11263,6 +11268,10 @@ as
 								when algo.algorithm = 'Kadena' then stat.avg / 1000
 								else 0
 							end),0) , '###,###,###,##0') 
+			,'kHeavyHash Th' = format(isnull(sum(case 
+								when algo.algorithm = 'kHeavyHash' then stat.avg / 1000
+								else 0
+							end),0) , '###,###,###,##0') 
 			,'Scrypt $/Gh' = format(isnull(sum(incoming.LTC + incoming.DOGE)
 									/ sum(case 
 										when algo.algorithm = 'Scrypt' then stat.avg
@@ -11283,10 +11292,16 @@ as
 										when algo.algorithm = 'Kadena' then stat.avg  / 1000
 										else 1
 									 end) as decimal(15,5)) ,0),'$###,###,##0.000')
+			,'kHeavyHash $/Th' = format(isnull(cast(sum(incoming.KAS) as decimal(15,5)) 
+									/ cast(sum(case 
+										when algo.algorithm = 'kHeavyHash' then stat.avg  / 1000
+										else 1
+									 end) as decimal(15,5)) ,0),'$###,###,##0.000')
 			,'Scrypt $' = format(isnull(sum(incoming.LTC + incoming.DOGE),0) ,'$###,###,##0')
 			,'SHA-256 $' = format(isnull(sum(incoming.BTC) ,0),'$###,###,##0')
 			,'Etchash $' = format(isnull(sum(incoming.ZIL + incoming.ETC),0) ,'$###,###,##0')
 			,'Kadena $' = format(isnull(cast(sum(incoming.KDA) as money),0),'$###,###,##0')
+			,'kHeavyHash $' = format(isnull(cast(sum(incoming.KAS) as money),0),'$###,###,##0')
 			,'daily income' = format(isnull(sum(incoming.toAmountFiat),0) ,'$###,###,##0')
 			,'daily hostingFee' = format(isnull(sum(fees.fromAmountFiat),0) ,'$###,###,##0')
 			,'daily net' = format(isnull(sum(incoming.toAmountFiat) - sum(fees.fromAmountFiat),0) ,'$###,###,##0')
@@ -11296,12 +11311,14 @@ as
 			,'breakdown BTC' = format(isnull(sum(incoming.BTC),0) ,'$###,###,##0')
 			,'breakdown ZIL' = format(isnull(sum(incoming.ZIL),0) ,'$###,###,##0')
 			,'breakdown KDA' = format(isnull(sum(incoming.KDA),0) ,'$###,###,##0')
+			,'breakdown KAS' = format(isnull(sum(incoming.KAS),0) ,'$###,###,##0')
 			,'LTC/usd' = format(isnull(max(incoming.LTCusd),0) ,'$###,###,##0.00')
 			,'DOGE/usd' = format(isnull(max(incoming.DOGEusd),0) ,'$###,###,##0.000')
 			,'ETC/usd' = format(isnull(max(incoming.ETCusd),0) ,'$###,###,##0.00')
 			,'BTC/usd' = format(isnull(max(incoming.BTCusd),0) ,'$###,###,##0.00')
 			,'ZIL/usd' = format(isnull(max(incoming.ZILusd),0) ,'$###,###,##0.000')
 			,'KDA/usd' = format(isnull(max(incoming.KDAusd),0) ,'$###,###,##0.000')
+			,'KAS/usd' = format(isnull(max(incoming.KASusd),0) ,'$###,###,##0.000')
 			,null
 			,null
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
@@ -11314,12 +11331,14 @@ as
 								,'BTC' = cast(sum(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat else 0 end) as money)
 								,'ZIL' = cast(sum(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat else 0 end) as money)
 								,'KDA' = cast(sum(case when tInc.toCoinCode='KDA' then tInc.toAmountFiat else 0 end) as money)
+								,'KAS' = cast(sum(case when tInc.toCoinCode='KAS' then tInc.toAmountFiat else 0 end) as money)
 								,'LTCusd' = cast(max(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
 								,'DOGEusd' = cast(max(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
 								,'ETCusd' = cast(max(case when tInc.toCoinCode='ETC' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
 								,'BTCusd' = cast(max(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
 								,'ZILusd' = cast(max(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
 								,'KDAusd' = cast(max(case when tInc.toCoinCode='KDA' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
+								,'KASusd' = cast(max(case when tInc.toCoinCode='KAS' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
 							from nftIncome inc
 								inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
 								inner join transactions tDist on tDist.id = incDist.transactionId 
@@ -11351,7 +11370,7 @@ as
 								and tFee.createDate < dateadd(day,2,@endDate)
 							group by inc.tokenId, cast(inc.createDate as date)) as fees on n.id = fees.tokenId and fees.createDate = incoming.createDate 
 			group by cast(incoming.createDate as date)
-	else
+	else 
 		insert into #temp 
 		select n.id,
 			'package' = n.name 
@@ -11370,6 +11389,10 @@ as
 							end),0) , '###,###,###,##0') 
 			,'Kadena Th' = format(isnull(sum(case 
 								when algo.algorithm = 'Kadena' then stat.avg / 1000
+								else 0
+							end),0) , '###,###,###,##0') 
+			,'kHeavyHash Th' = format(isnull(sum(case 
+								when algo.algorithm = 'kHeavyHash' then stat.avg / 1000
 								else 0
 							end),0) , '###,###,###,##0') 
 			,'Scrypt $/Gh' = case when stat.avg = 0 then '$0' else
@@ -11400,10 +11423,18 @@ as
 										else 1
 									 end),0),'$###,###,##0.#00')
 							end
+			,'kHeavyHash $/Th' = case when stat.avg = 0 then '$0' else
+							format(isnull(sum(incoming.KAS)
+									/ sum(case 
+										when algo.algorithm = 'kHeavyHash' then stat.avg  / 1000
+										else 1
+									 end),0),'$###,###,##0.#00')
+							end
 			,'Scrypt $' = format(isnull(sum(incoming.LTC + incoming.DOGE),0) ,'$###,###,##0')
 			,'SHA-256 $' = format(isnull(sum(incoming.BTC) ,0),'$###,###,##0')
 			,'Etchash $' = format(isnull(sum(incoming.ZIL + incoming.ETC),0) ,'$###,###,##0')
 			,'Kadena $' = format(isnull(sum(incoming.KDA) ,0),'$###,###,##0')
+			,'kHeavyHash $' = format(isnull(sum(incoming.KAS) ,0),'$###,###,##0')
 			,'daily income' = format(isnull(sum(incoming.toAmountFiat),0) ,'$###,###,##0')
 			,'daily hostingFee' = format(isnull(sum(fees.fromAmountFiat),0) ,'$###,###,##0')
 			,'daily net' = format(isnull(sum(incoming.toAmountFiat) - sum(fees.fromAmountFiat),0) ,'$###,###,##0')
@@ -11413,12 +11444,14 @@ as
 			,'breakdown BTC' = format(isnull(sum(incoming.BTC),0) ,'$###,###,##0')
 			,'breakdown ZIL' = format(isnull(sum(incoming.ZIL),0) ,'$###,###,##0')
 			,'breakdown KDA' = format(isnull(sum(incoming.KDA),0) ,'$###,###,##0')
+			,'breakdown KAS' = format(isnull(sum(incoming.KAS),0) ,'$###,###,##0')
 			,'LTC/usd' = format(isnull(max(incoming.LTCusd),0) ,'$###,###,##0.00')
 			,'DOGE/usd' = format(isnull(max(incoming.DOGEusd),0) ,'$###,###,##0.000')
 			,'ETC/usd' = format(isnull(max(incoming.ETCusd),0) ,'$###,###,##0.00')
 			,'BTC/usd' = format(isnull(max(incoming.BTCusd),0) ,'$###,###,##0.00')
 			,'ZIL/usd' = format(isnull(max(incoming.ZILusd),0) ,'$###,###,##0.000')
 			,'KDA/usd' = format(isnull(max(incoming.KDAusd),0) ,'$###,###,##0.000')
+			,'KAS/usd' = format(isnull(max(incoming.KASusd),0) ,'$###,###,##0.000')
 			,
 			(
 				select harvestData from customerNFT where id = n.id
@@ -11434,12 +11467,14 @@ as
 								,'BTC' = sum(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat else 0 end)
 								,'ZIL' = sum(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat else 0 end)
 								,'KDA' = sum(case when tInc.toCoinCode='KDA' then tInc.toAmountFiat else 0 end)
+								,'KAS' = sum(case when tInc.toCoinCode='KAS' then tInc.toAmountFiat else 0 end)
 								,'LTCusd' = max(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat / tInc.toAmount else 0 end)
 								,'DOGEusd' = max(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat / tInc.toAmount else 0 end)
 								,'ETCusd' = max(case when tInc.toCoinCode='ETC' then tInc.toAmountFiat / tInc.toAmount else 0 end)
 								,'BTCusd' = max(case when tInc.toCoinCode='BTC' then tInc.toAmountFiat / tInc.toAmount else 0 end)
 								,'ZILusd' = max(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat / tInc.toAmount else 0 end)
 								,'KDAusd' = max(case when tInc.toCoinCode='KDA' then tInc.toAmountFiat / tInc.toAmount else 0 end)
+								,'KASusd' = max(case when tInc.toCoinCode='KAS' then tInc.toAmountFiat / tInc.toAmount else 0 end)
 							from nftIncome inc
 								inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
 								inner join transactions tDist on tDist.id = incDist.transactionId 
@@ -11476,7 +11511,7 @@ as
 
 
 		declare @sql nvarchar(max)
-		declare @showScrypt bit, @showSHA bit, @showEtchash bit, @showFullBreakdown bit, @showKDA bit
+		declare @showScrypt bit, @showSHA bit, @showEtchash bit, @showFullBreakdown bit, @showKDA bit, @showKAS bit
 
 		if isnull(@nftids,'') != '' or isnull(@algorithm,'') != ''
 			select 
@@ -11484,7 +11519,8 @@ as
 				@showScrypt = case when d.algorithm = 'Scrypt' then 1 else 0 end,
 				@showSHA = case when d.algorithm = 'SHA-256' then 1 else 0 end,
 				@showKDA = case when d.algorithm = 'Kadena' then 1 else 0 end,
-				@showEtchash = case when d.algorithm = 'Etchash' then 1 else 0 end
+				@showEtchash = case when d.algorithm = 'Etchash' then 1 else 0 end,
+				@showKAS = case when d.algorithm = 'kHeavyHash' then 1 else 0 end
 			from (
 				select max(algorithm) 'algorithm' 
 				from customerNftAsset 
@@ -11498,11 +11534,14 @@ as
 				@showFullBreakdown = case when d.scrypt = 0 and d.sha = 0 and d.etc = 0 then 1 else 0 end,
 				@showScrypt = case when d.scrypt > 0 then 1 else 0 end,
 				@showSHA = case when d.sha > 0 then 1 else 0 end,
-				@showEtchash = case when d.etc > 0 then 1 else 0 end
+				@showEtchash = case when d.etc > 0 then 1 else 0 end,
+				@showKDA = case when d.kda > 0 then 1 else 0 end,
+				@showKAS = case when d.kas > 0 then 1 else 0 end
 			from (select 
 					max(cast(replace([Scrypt Gh],',','') as int)) 'scrypt', 
 					max(cast(replace([SHA-256 Th],',','') as int)) 'sha', 
 					max(cast(replace([Kadena Th],',','') as int)) 'kda', 
+					max(cast(replace([kHeavyHash Th],',','') as int)) 'kas', 
 					max(cast(replace([Etchash Gh],',','') as int)) 'etc' from #temp) as d
 
 		update #temp 
@@ -11536,6 +11575,7 @@ as
 			case when @showSHA = 1 then ',[SHA-256 Th], [SHA-256 $/Th], [SHA-256 $] ' else ' ' end +
 			case when @showEtchash = 1 then ',[Etchash Gh], [Etchash $/Gh], [Etchash $] ' else ' ' end +
 			case when @showKDA = 1 then ',[Kadena Th], [Kadena $/Th], [Kadena $] ' else ' ' end +
+			case when @showKAS = 1 then ',[kHeavyHash Th], [kHeavyHash $/Th], [kHeavyHash $] ' else ' ' end +
 			',[daily income], [daily hostingFee], [daily net] ' +
 			case when @showFullBreakdown = 1 or @showScrypt = 1 then ',[breakdown LTC], [breakdown DOGE], [LTC/usd], [DOGE/usd] ' else ' ' end +
 			case when @showFullBreakdown = 1 or @showSHA = 1 then ',[breakdown BTC], [BTC/usd] ' else ' ' end +
@@ -11677,7 +11717,7 @@ declare @dt datetime = @startDate
 declare @nftID int, @coinCode nvarchar(10), @unitsBrand nvarchar(50), @algorithm nvarchar(50),@unitsCount int, @outputId int, @nftDate datetime
 
 declare @output table (id int primary key identity(1,1), dt datetime, nftName nvarchar(20), unitType nvarchar(20), onlineUnits int, offlineUnits int, 
-						coins nvarchar(50), poolURL nvarchar(300), fiatValue money, receivedCoin decimal(38,18),
+						coins nvarchar(50), poolURL nvarchar(3000), fiatValue money, receivedCoin decimal(38,18),
 						dailyProfit money, dailyProfitMeasure char(1), production decimal(38,4), productionMeasure char(1), difficulty decimal(38,4), difficultyMeasure char(1),
 						deposits money, hostingFee money, profit money
 					  )
@@ -11735,6 +11775,7 @@ BEGIN
 			(@algorithm = 'Scrypt' and @coinCode in ('LTC','DOGE')) 
 			or ((@algorithm = 'SHA-256' and @coinCode = 'BTC')) 
 			or ((@algorithm = 'Kadena' and @coinCode = 'KDA')) 
+			or ((@algorithm = 'kHeavyHash' and @coinCode = 'KAS')) 
 			)
 
 		select @activeUnits = avg(activeMiners)
@@ -11866,7 +11907,7 @@ else
 	order by dt
 GO
 
-ALTER   proc [dbo].[spGetNFTHarvestData]
+ALTER proc [dbo].[spGetNFTHarvestData]
 as
 select n.id,n.harvestData
 from customerNft n
@@ -11875,12 +11916,12 @@ and n.id in (select distinct nftID from customerNftAsset where deleteDate is nul
 and n.startDate < getdate()
 
 select a.nftid, 
-	'coin' = case when a.algorithm = 'Scrypt' then 'LTC' when a.algorithm = 'Kadena' then 'KDA' else 'BTC' end 
+	'coin' = case when a.algorithm = 'Scrypt' then 'LTC' when a.algorithm = 'Kadena' then 'KDA' when a.algorithm = 'Etchash' then 'ZIL' when a.algorithm = 'kHeavyHash' then 'KAS' else 'BTC' end 
 from customerNft n inner join customerNftAsset a on n.id = a.nftID 
 where n.harvestData is not null 
 and a.deleteDate is null
 and n.startDate < getdate()
-group by  a.nftid, case when a.algorithm = 'Scrypt' then 'LTC' when a.algorithm = 'Kadena' then 'KDA' else 'BTC' end 
+group by  a.nftid, case when a.algorithm = 'Scrypt' then 'LTC' when a.algorithm = 'Kadena' then 'KDA' when a.algorithm = 'Etchash' then 'ZIL' when a.algorithm = 'kHeavyHash' then 'KAS' else 'BTC' end 
 GO
 
 ALTER proc [dbo].[spGetAddresses]
