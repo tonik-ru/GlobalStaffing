@@ -763,7 +763,7 @@ export class Login {
 				loginScreen('login');
 				loginStateSwitch(eLoginStates.Questions);
 			}
-			debugger;
+
 			// RESET PASSWORD
 			if (_LoginInterface.objects.loginObj.status == eLoginStatus.passReset) {
 				const query = window ? window.location.search : undefined;

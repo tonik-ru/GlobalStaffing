@@ -27,9 +27,9 @@ export class CompositDLogProofService {
 		const BI = new BigInteger();
 
 		const test = BI.gcd(statement.g, statement.n) === BigInt(1);
-		if (!test) {
-			debugger;
-		}
+		// if (!test) {
+		// 	debugger;
+		// }
 
 		this.assert(() => statement.n > BigInt(2) ** BigInt(CompositDLogProofService.K), `${note}-v1`);
 		this.assert(() => BI.gcd(statement.g, statement.n) === BigInt(1), `${note}-v2`); // Implement gcd accordingly

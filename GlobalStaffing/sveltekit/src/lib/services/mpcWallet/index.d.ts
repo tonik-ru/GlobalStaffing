@@ -1,6 +1,7 @@
 interface ECPoint {
 	x: bigint;
 	y: bigint;
+	// _ECPoint: any;
 }
 
 declare namespace MpcWallet {
@@ -15,6 +16,8 @@ declare namespace MpcWallet {
 			h1: bigint;
 			h2: bigint;
 			xhi: bigint;
+			// _ec: any;
+			// _ecPoint: any;
 		}
 
 		interface GenerateKeyParams {
@@ -139,6 +142,17 @@ declare namespace MpcWallet {
 	namespace Services.ServiceFactory {
 		// interface GetSignupService {
 		// 	GetService(): GetService<ISignupService>;
+		// }
+	}
+
+	namespace Dealer {
+		// interface SendP2PRequestDto {
+		// 	partyUuid: number;
+		// 	partyFrom: number;
+		// 	partyTo: number;
+		// 	sessionUuid: string;
+		// 	round: string;
+		// 	data: string;
 		// }
 	}
 }

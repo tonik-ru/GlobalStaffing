@@ -107,7 +107,7 @@ export class FeldmanVssService {
 
 		// return tail.reduce((acc, x) => acc.multiply(indexBi).add(x).normalize(), head);
 		const indexBi = new EC.BN(index);
-		debugger;
+
 		const commitments = vss.commitments.map((commitment) => this.baseCurve.keyFromPublic({ x: commitment.x.toString(16), y: commitment.y.toString(16) }, 'hex').getPublic());
 
 		const comm = commitments.reverse();
@@ -121,6 +121,7 @@ export class FeldmanVssService {
 		return {
 			x: BigInt(`0x${resultPoint.getX().toString(16)}`),
 			y: BigInt(`0x${resultPoint.getY().toString(16)}`)
+			// _ECPoint: resultPoint // TODO WRONG!
 		};
 	};
 }

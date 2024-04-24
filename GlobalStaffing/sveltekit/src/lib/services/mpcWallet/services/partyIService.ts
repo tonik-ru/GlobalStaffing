@@ -10,7 +10,7 @@ import * as bigintConversion from 'bigint-conversion';
 import * as bigintSerializer from 'bigint-serialiser'; //https://github.com/michaelficarra/bigint-serialiser
 
 const BI = new BigInteger();
-const ec = new EC('secp256k1');
+const ec: EC = new EC('secp256k1');
 
 export class PartyIService {
 	createKeys = async (index: number): Promise<MpcWallet.Model.Keys> => {
@@ -18,9 +18,11 @@ export class PartyIService {
 
 		const G = ec.g;
 		const pointY = G.mul(u);
+
 		const normalizedY = {
 			x: bigintConversion.hexToBigint(pointY.getX().toString(16)), // Getting x coordinate in hex
-			y: bigintConversion.hexToBigint(pointY.getY().toString(16)) // Getting y coordinate in hex
+			y: bigintConversion.hexToBigint(pointY.getY().toString(16)), // Getting y coordinate in hex
+			_ECPoint: pointY
 		};
 		const pk = await paillierBigint.generateRandomKeys(2048); //new Paillier(2048, 2048);
 
@@ -153,7 +155,6 @@ export class PartyIService {
 			}
 		}
 
-		debugger;
 		const vssResult = vssService.share(paramsS.threshold, paramsS.shareCount, partyKeys.u_i);
 
 		const res: MpcWallet.Model.Phase1VerifyResult = {

@@ -4,7 +4,14 @@
 	import { Button } from '$lib/services/elements';
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 
+	import { AesEncryptor } from '$lib/services/mpcWallet/services/aesEncryptor';
+	import * as bigintConversion from 'bigint-conversion';
+
 	export let data: PageData;
+
+	let testAES = new AesEncryptor();
+	let plaintext = new Uint8Array([188, 242, 149, 218, 134, 174, 241, 9, 212, 225, 131, 147, 97, 74, 12, 117, 36, 57, 53, 159, 165, 81, 149, 106, 58, 30, 68, 135, 201, 149, 136, 33]);
+	let key = new Uint8Array([185, 144, 60, 93, 226, 80, 2, 83, 143, 144, 191, 168, 137, 78, 117, 85, 248, 160, 197, 45, 131, 158, 119, 207, 21, 223, 75, 242, 58, 250, 53, 115]);
 
 	let mpcGenerating = false;
 
@@ -32,5 +39,6 @@
 {/if}
 
 <Button text="Generate Key" onClick={handleMPCGenerate} disabled={mpcGenerating} />
+<Button text="Encrypt" onClick={() => testAES.encrypt(key, plaintext)} />
 
 <slot />

@@ -161,7 +161,6 @@ export function Validate(parent: any) {
 						}
 					} else if (el.classList.contains('bbToggleSwitch')) {
 						// TOGGLE SWITCH
-						debugger;
 						if (!el.getAttribute('aria-disabled') || el.getAttribute('aria-disabled') === 'false') {
 							if (!el.getAttribute('aria-checked') || el.getAttribute('aria-checked') == 'false') {
 								el.classList.add('error');
