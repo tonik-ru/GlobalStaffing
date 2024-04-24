@@ -7,7 +7,7 @@ Imports GlobalStaffingCrypto
 Public Class StorageWalletBalanceHandler
     Inherits CommonHandlerBase
 
-    Dim Coins As List(Of CryptoCoin) = Nothing
+    'Dim Coins As List(Of CryptoCoin) = Nothing
     Dim DS As DataSet = Nothing
     Dim DSretrieved As DateTime = DateTime.MinValue
     Dim StrictNodeAccessLimit As New SemaphoreSlim(1, 1)
@@ -38,7 +38,7 @@ Public Class StorageWalletBalanceHandler
                     DS.Relations.Add(New DataRelation("CustomerCoins", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("customerID")))
                     DS.Relations.Add(New DataRelation("CustomerAccounts", DS.Tables(0).Columns("id"), DS.Tables(2).Columns("customerID")))
 
-                    Coins = DS.Tables(0).Rows(0).GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .Network = Row("network").ToString, .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit")), .creditCustomerID = GlobalStaffing.Common.ConvertInteger(Row("creditCustomerID"))}).ToList()
+                    'Coins = DS.Tables(0).Rows(0).GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals"))), .Network = Row("network").ToString, .isCredit = GlobalStaffing.Common.ConvertBoolean(Row("isCredit")), .creditCustomerID = GlobalStaffing.Common.ConvertInteger(Row("creditCustomerID"))}).ToList()
 
                     refreshNeeded = True
 
@@ -56,7 +56,7 @@ Public Class StorageWalletBalanceHandler
                     .ToList()
                 addresses = wallets.Select(Function(x) x.Address).Distinct.ToList
                 Dim codes = wallets.Select(Function(x) x.CoinCode.ToLower).Distinct.ToList
-                walletCoins = Coins.Where(Function(c) codes.Contains(c.CoinCode.ToLower)).ToList
+                walletCoins = CoinList.Where(Function(c) codes.Contains(c.CoinCode.ToLower)).ToList
                 'balances = DS.Tables(3).Select.ToDictionary(Function(x) CInt(x("accountid")), Function(z) CDec(z("amountCoin")))
 
                 'storageLastBlock = GlobalStaffing.Common.ConvertLong(DS.Tables(0).Rows(0)("storageLastBlock"))
@@ -99,7 +99,7 @@ Public Class StorageWalletBalanceHandler
 
         'update new coin balances
         For Each w In wallets '.Where(Function(x) activeWallets.Contains(x.Address.ToLower))
-            Dim coin = Coins.FindCoin(w.CoinCode, w.Network)
+            Dim coin = CoinList.FindCoin(w.CoinCode, w.Network)
 
             Dim errText As String = Nothing
             Try
@@ -182,7 +182,7 @@ Public Class StorageWalletBalanceHandler
             Return
         End If
 
-        Dim coin = Coins.FindCoin("BTC", "BTC")
+        Dim coin = CoinList.FindCoin("BTC", "BTC")
         Dim pList As New List(Of SqlParameter)
 
         For Each w In wallets.Where(Function(x) x.CoinCode.ToLower = "btc")
@@ -233,7 +233,7 @@ Public Class StorageWalletBalanceHandler
             Return
         End If
 
-        Dim coin = Coins.FindCoin("USDC", "ETH")
+        Dim coin = CoinList.FindCoin("USDC", "ETH")
 
         Parallel.ForEach(DT.Select(),
                         New ParallelOptions() With {.MaxDegreeOfParallelism = 10},
