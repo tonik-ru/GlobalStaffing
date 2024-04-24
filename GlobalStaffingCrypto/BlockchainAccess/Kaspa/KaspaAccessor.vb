@@ -257,7 +257,7 @@ Namespace BlockchainAccess.Kaspa
                                            Dim bd = Await rc.GetBlockDAGAsync().ConfigureAwait(False)
                                            ULong.TryParse(bd.VirtualDaaScore, height)
                                        End Function, 3).ConfigureAwait(False)
-                ret.Confirmations = If(ret.blockNum > 0, height - daaScore, 0)
+                ret.Confirmations = New BigInteger(If(ret.blockNum.IsZero, 0UL, height - daaScore))
                 If ret.Confirmations = 0 Then
                     ret.ConfirmStatus = -1
                 ElseIf ret.Confirmations < GetReliableConfirmationCount() Then
