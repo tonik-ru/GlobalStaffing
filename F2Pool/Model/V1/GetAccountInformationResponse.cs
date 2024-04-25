@@ -18,7 +18,7 @@ namespace F2Pool.Model.V1
         //public Last last { get; set; }
         public decimal local_hash { get; set; }
         public decimal local_hashes_last_day { get; set; }
-        public long ori_hashes_last_day { get; set; }
+        public System.Numerics.BigInteger ori_hashes_last_day { get; set; }
         public decimal ori_hashrate { get; set; }
         public decimal ori_value_last_day { get; set; }
         public decimal paid { get; set; }
