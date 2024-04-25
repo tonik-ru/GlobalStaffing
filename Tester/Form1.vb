@@ -243,7 +243,7 @@ Public Class Form1
         'Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
         TransactionProcessor.ExitRequested = True
 
-        Await ExecuteSteps(152850).ConfigureAwait(False)
+        Await ExecuteSteps(161943).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
@@ -295,7 +295,7 @@ Public Class Form1
         'Await CloseCustomers().ConfigureAwait(False)
         'Await MoveCustomersFromBBToPureBlockchain().ConfigureAwait(False)
         'Await MoveCustomersToReservePool().ConfigureAwait(False)
-        Await CreateOKXWallets().ConfigureAwait(False)
+        'Await CreateOKXWallets().ConfigureAwait(False)
     End Sub
 
     Private Async Function ExecuteSteps(id As Integer) As Task
