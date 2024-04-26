@@ -100,14 +100,15 @@ Public Class StorageWalletBalanceHandler
         'update new coin balances
         For Each w In wallets '.Where(Function(x) activeWallets.Contains(x.Address.ToLower))
             Dim coin = CoinList.FindCoin(w.CoinCode, w.Network)
+            Dim askCoin = coin
             Dim address = w.Address
             If Not String.IsNullOrEmpty(w.BBWallet) Then
-                coin = CoinList.FindCoin(w.bbCoinCode, "BB")
+                askCoin = CoinList.FindCoin(w.bbCoinCode, "BB")
                 address = w.BBWallet
             End If
             Dim errText As String = Nothing
             Try
-                Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, coin).ConfigureAwait(False)
+                Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, askCoin).ConfigureAwait(False)
                 Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
 
 
