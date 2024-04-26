@@ -367,7 +367,7 @@ Public Class BBTransactionProcessor
 
                             Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, rtAmount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False, False, "reserveWithdrawal" & T.id.ToString, Nothing, allowDecreaseAmount AndAlso T.fromAddress.ToLower = rw.address.ToLower).ConfigureAwait(False)
                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                                Await PendingTransactionHandler.RefundBB(Customer.themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
+                                'Await PendingTransactionHandler.RefundBB(Customer.themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
                                 innerLastError = If(te?.LastError?.Message, "Unexpected error")
                                 Return eTransactionStatus.Cancelled
                             End If
@@ -480,13 +480,13 @@ Public Class BBTransactionProcessor
                             End If
                         ElseIf Status = eTransactionStatus.Cancelled Then
                             Dim lastErr = "Reserve transaction was failed"
-                            Try
-                                Await PendingTransactionHandler.RefundBB(Customer.themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
-                            Catch ex As Exception
-                                If ex.ToString.IndexOf("Transaction stuck id") < 0 Then
-                                    lastErr += ": " & ex.Message
-                                End If
-                            End Try
+                            'Try
+                            '    Await PendingTransactionHandler.RefundBB(Customer.themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
+                            'Catch ex As Exception
+                            '    If ex.ToString.IndexOf("Transaction stuck id") < 0 Then
+                            '        lastErr += ": " & ex.Message
+                            '    End If
+                            'End Try
                             innerLastError = lastErr
                             Return eTransactionStatus.Cancelled
                         End If
