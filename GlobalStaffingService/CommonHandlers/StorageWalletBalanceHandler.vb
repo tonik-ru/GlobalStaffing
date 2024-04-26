@@ -100,10 +100,14 @@ Public Class StorageWalletBalanceHandler
         'update new coin balances
         For Each w In wallets '.Where(Function(x) activeWallets.Contains(x.Address.ToLower))
             Dim coin = CoinList.FindCoin(w.CoinCode, w.Network)
-
+            Dim address = w.Address
+            If Not String.IsNullOrEmpty(w.BBWallet) Then
+                coin = CoinList.FindCoin(w.bbCoinCode, "BB")
+                address = w.BBWallet
+            End If
             Dim errText As String = Nothing
             Try
-                Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(w.Address, coin).ConfigureAwait(False)
+                Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, coin).ConfigureAwait(False)
                 Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
 
 
@@ -264,6 +268,7 @@ Public Class StorageWalletBalanceHandler
     Private Class Wallet
         Public Property Address As String
         Public Property CoinCode As String
+        Public Property bbCoinCode As String
         Public Property Network As String
         Public Property CustomerID As Integer
         Public Property ID As Integer
@@ -277,6 +282,7 @@ Public Class StorageWalletBalanceHandler
             CustomerID = walletR("customerID")
             Address = walletR("address").ToString
             CoinCode = walletR("CoinCode").ToString
+            bbCoinCode = walletR("bbCoinCode").ToString
             Network = walletR("network").ToString
             LastCheckError = walletR("balanceLastError").ToString
             DateTime.TryParse(walletR("balanceLastCheckDt").ToString, LastCheck)
