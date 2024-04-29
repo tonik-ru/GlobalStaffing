@@ -399,6 +399,10 @@ Namespace BlockchainAccess.Kaspa
             Return 6
         End Function
 
+        Public Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SignTransaction
+            Throw New NotImplementedException()
+        End Function
+
         <Serializable>
         Private Class KaspaException
             Inherits Exception

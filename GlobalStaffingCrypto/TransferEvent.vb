@@ -22,6 +22,7 @@ Public Class TransferEvent
         Me.BlockNumber = ev.Log.BlockNumber.Value
         Me.TxID = ev.Log.TransactionHash
         Me.BlockDate = Date.MinValue
+        Me.SignStatus = eSignTransactionStatus.FullSigned
     End Sub
 
     Public Sub New(coin As CryptoCoin, ev As EventLog(Of TransferEventDTO), dt As Date)
@@ -32,6 +33,7 @@ Public Class TransferEvent
         Me.BlockNumber = ev.Log.BlockNumber.Value
         Me.TxID = ev.Log.TransactionHash
         Me.BlockDate = dt
+        Me.SignStatus = eSignTransactionStatus.FullSigned
     End Sub
 
     Public Sub New(coin As CryptoCoin, receipt As Nethereum.RPC.Eth.DTOs.TransactionReceipt)
@@ -45,6 +47,7 @@ Public Class TransferEvent
             Me.To = ev.Event.To
             Me.Amount = CDec(ev.Event.Value)
         End If
+        Me.SignStatus = eSignTransactionStatus.FullSigned
     End Sub
     Public Sub New(coin As CryptoCoin, tx As Nethereum.RPC.Eth.DTOs.Transaction)
         Me.Coin = coin
@@ -57,7 +60,7 @@ Public Class TransferEvent
         Me.From = tx.From
         Me.To = tx.To
         Me.Amount = tx.Value?.Value
-
+        Me.SignStatus = eSignTransactionStatus.FullSigned
     End Sub
 
     Public Sub New(coin As CryptoCoin, TxID As String)
@@ -87,6 +90,7 @@ Public Class TransferEvent
     Public Property Nonce As BigInteger
     Public Property Direction As eTransferEventDirection
     Public Property BlockchainTxId As String
+    Public Property SignStatus As eSignTransactionStatus
 End Class
 
 
@@ -94,4 +98,11 @@ Public Enum eTransferEventDirection
     Unknown = 0
     Incoming = 1
     Outgoing = 2
+End Enum
+
+Public Enum eSignTransactionStatus As Byte
+    Unknown = 0
+    NotSigned = 1
+    UserSigned = 2
+    FullSigned = 10
 End Enum

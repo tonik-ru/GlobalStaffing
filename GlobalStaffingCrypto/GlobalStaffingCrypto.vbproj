@@ -327,6 +327,7 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
     <Compile Include="NodeNotReadyException.vb" />
+    <Compile Include="NotSignedYetException.vb" />
     <Compile Include="SendTxLogRecord.vb" />
     <Compile Include="Services\IWyreApiKeyService.vb" />
     <Compile Include="Services\IWyreWalletService.vb" />

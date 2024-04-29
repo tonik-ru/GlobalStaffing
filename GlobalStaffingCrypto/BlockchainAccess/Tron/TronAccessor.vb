@@ -373,5 +373,9 @@ Namespace BlockchainAccess
         Public Function GetReliableConfirmationCount() As Integer Implements IBlockchainAccess.GetReliableConfirmationCount
             Return 20
         End Function
+
+        Public Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SignTransaction
+            Throw New NotImplementedException()
+        End Function
     End Class
 End Namespace

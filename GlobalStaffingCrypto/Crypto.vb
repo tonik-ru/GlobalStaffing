@@ -1332,6 +1332,21 @@ Public Class Crypto
         Dim accessor = DirectCast(ResolveChainAccessor(CryptoCoin.NetworkKda), KadenaAccessor)
         Return accessor.ParseAddressChain(address)
     End Function
+
+    Public Shared Async Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
+        Dim accessor = ResolveChainAccessor(coin, extData)
+        If accessor IsNot Nothing Then
+            Return Await accessor.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
+        ElseIf coin.isBtcBlockchain Then
+            Return Await Bitcoin.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
+        ElseIf coin.isEthBlockchain Then
+            Return Await Eth.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
+        Else
+            Return Await bbEth.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
+        End If
+        Return Nothing
+
+    End Function
 End Class
 
 <Serializable>

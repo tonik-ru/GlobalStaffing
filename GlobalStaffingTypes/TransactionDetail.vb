@@ -1,6 +1,7 @@
 ﻿Imports System.Numerics
 Imports Nethereum.Hex.HexTypes
 Imports Nethereum.Hex.HexConvertors.Extensions
+Imports GlobalStaffingCrypto
 
 Public Class TransactionDetail
     Public Property id As Integer
@@ -32,6 +33,7 @@ Public Class TransactionDetail
     Public Property BlockNumber As ULong
     Public Property ThemeId As Integer
     Public Property AllowDecrease As Boolean
+    Public Property SignStatus As eSignTransactionStatus
     Public Sub New()
     End Sub
     Public Sub New(CustomerID As Integer, transactionSpeed As eTransferSpeed, R As DataRow)
@@ -75,6 +77,7 @@ Public Class TransactionDetail
             ThemeId = Common.ConvertInteger(R("themeId"))
         End If
         AllowDecrease = Common.ConvertBoolean(R("allowDecrease"))
+        SignStatus = Common.ConvertByte(R("signStatus"))
         EnsureHexPrefixes()
     End Sub
 

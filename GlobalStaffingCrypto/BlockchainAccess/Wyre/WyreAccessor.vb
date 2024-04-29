@@ -14,6 +14,7 @@ Namespace BlockchainAccess.Wyre
     Public Class WyreAccessor
         Implements IBlockchainAccess
 
+
         Private walletService As IWyreWalletService
         Private apiClient As ApiClient
         Private rateLimiter As SemaphoreSlim = New SemaphoreSlim(5, 5)
@@ -529,6 +530,10 @@ Namespace BlockchainAccess.Wyre
         End Function
 
         Public Function GetReliableConfirmationCount() As Integer Implements IBlockchainAccess.GetReliableConfirmationCount
+            Throw New NotImplementedException()
+        End Function
+
+        Public Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SignTransaction
             Throw New NotImplementedException()
         End Function
     End Class

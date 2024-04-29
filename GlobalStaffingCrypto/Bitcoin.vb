@@ -1176,4 +1176,8 @@ Public Class Bitcoin
         te2 = Await SendTransaction(te2).ConfigureAwait(False)
         Return te2
     End Function
+
+    Friend Shared Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent)
+        Throw New NotImplementedException()
+    End Function
 End Class

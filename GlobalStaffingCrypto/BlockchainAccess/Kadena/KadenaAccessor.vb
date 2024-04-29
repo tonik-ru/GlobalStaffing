@@ -468,5 +468,9 @@ Namespace BlockchainAccess.Kadena
             Dim r2 = Await _client.SendTransactionAsync(cmdModel)
             Return New TransferEvent(_nativeCoin, $"{cmdModel.Hash}:{targetChain}") With {.RawTx = cmdModel.JsonEncodedForLocal}
         End Function
+
+        Public Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SignTransaction
+            Throw New NotImplementedException()
+        End Function
     End Class
 End Namespace

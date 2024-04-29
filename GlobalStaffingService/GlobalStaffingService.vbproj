@@ -293,6 +293,7 @@
     <Compile Include="CustomerHandlers\ConsistencyCheckingHandler.vb" />
     <Compile Include="CustomerHandlers\CustomerHandlerData.vb" />
     <Compile Include="CustomerHandlers\InterestWalletHandler.vb" />
+    <Compile Include="CustomerHandlers\NotSignedYetException.vb" />
     <Compile Include="CustomerHandlers\RegularCustomerHandlerDataProvider.vb" />
     <Compile Include="CustomerHandlers\ReplenishmentHandler.vb" />
     <Compile Include="CustomerHandlers\BalanceTrackingHandler.vb" />

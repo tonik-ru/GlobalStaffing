@@ -374,6 +374,13 @@ Public Class EthBase
         End Try
     End Function
 
+    Public Async Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent)
+        Dim account As New Account(privateKey)
+        Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
+        Dim ti = Newtonsoft.Json.JsonConvert.DeserializeObject(Of TransactionInput)(te.RawTx)
+        Return Await SignTransaction(web3, ti, coin).ConfigureAwait(False)
+    End Function
+
     Protected Async Function SignTransaction(Web3 As Web3, ti As TransactionInput, Coin As CryptoCoin) As Task(Of TransferEvent)
         Dim txID As String = Nothing
         Dim rawtx As String = Nothing
@@ -432,7 +439,8 @@ Public Class EthBase
                                                         .Nonce = ti.Nonce.Value,
                                                         .From = ti.From,
                                                         .To = ti.To,
-                                                        .Amount = CDec(ti.Value.Value)}
+                                                        .Amount = CDec(ti.Value.Value),
+                                                        .SignStatus = eSignTransactionStatus.FullSigned}
     End Function
 
 

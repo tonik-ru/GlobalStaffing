@@ -24,6 +24,7 @@ Imports GlobalStaffingCrypto.Models
 Imports GlobalStaffingCrypto.Core
 Imports Org.BouncyCastle.Asn1
 Imports Nethereum.Contracts.Standards.ERC1155.ContractDefinition
+Imports GlobalStaffingCrypto.BlockchainAccess.Kaspa
 
 Public Class Form1
     Private mainThread As Thread
@@ -76,7 +77,9 @@ Public Class Form1
         Dim kasCoin = New CryptoCoin With {.CoinCode = "KAS", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "KAS"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        'Dim acc = New GlobalStaffingCrypto.BlockchainAccess.Kaspa.KaspaAccessor("http://66.216.18.210:16110", "https://api.kaspa.org/", "66.216.18.211:8182")
+
+        Dim acc = New GlobalStaffingCrypto.BlockchainAccess.Kaspa.KaspaAccessor("http://66.216.18.210:16110", "https://api.kaspa.org/", "66.216.18.211:8182")
+        Dim bal = Await acc.GetBalanceAsync(Nothing, kasCoin).ConfigureAwait(False)
         'Dim startBlock As ULong = 75329071UL
         'Dim list As New List(Of TransferEvent)
         'Await acc.GetBlockTransactionsAsync({kasCoin}.ToList, startBlock, startBlock).ConfigureAwait(False)

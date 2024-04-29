@@ -138,7 +138,7 @@ Namespace Biz.Services
             Return ds.Tables(0)
         End Function
 
-        Public Async Function SaveTransactionLastErrorAsync(T As Transaction, errText As String) As Task(Of Boolean)
+        Public Async Function SaveTransactionLastErrorAsync(T As Transaction, errText As String, Optional placeTag As String = Nothing, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of Boolean)
             If errText <> "" AndAlso T.LastError = errText Then
                 T.errorDelaySeconds = errorDelay(errText) * 2
                 Return False
@@ -151,8 +151,8 @@ Namespace Biz.Services
                 New SqlParameter("@lastError", errText),
                 New SqlParameter("@saveLevel", 2)
                 }
-
-            Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+            If String.IsNullOrEmpty(placeTag) Then placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
+            Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray(), placeTag).ConfigureAwait(False)
             T.LastError = errText
             T.versionStamp = GlobalStaffing.Common.ConvertLong(DT.Rows(0)("versionStamp"))
 
