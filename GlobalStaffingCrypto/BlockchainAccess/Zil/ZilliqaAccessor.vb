@@ -191,7 +191,7 @@ Namespace BlockchainAccess.Zil
                     End If
 
                     Dim res = Await SignTransaction(web3, ti, coin).ConfigureAwait(False)
-
+                    res.SignStatus = eSignTransactionStatus.FullSigned
                     Return res
                 Catch ex As Exception
                     Throw New Exception("Error in SendAsync", ex)

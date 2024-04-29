@@ -233,7 +233,7 @@ Namespace BlockchainAccess.Bitcoin
                 Throw New Exception("Error while building transaction", ex)
             End Try
             builder.SignTransactionInPlace(t)
-            Return New TransferEvent(_nativeCoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = sentAmount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex()}
+            Return New TransferEvent(_nativeCoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = sentAmount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex(), .SignStatus = eSignTransactionStatus.FullSigned}
         End Function
         Public Function SendTransaction(TE As TransferEvent) As Task(Of TransferEvent)
             Return SendTransaction(Nothing, TE)

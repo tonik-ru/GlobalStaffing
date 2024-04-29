@@ -173,7 +173,7 @@ Namespace BlockchainAccess.Kadena
             cmdModel.UpdateHash()
 
             Dim r1 = _client.ExecuteLocalAsync(cmdModel).Result
-            Return Task.FromResult(New TransferEvent(_nativeCoin, $"{cmdModel.Hash}:{acFrom.Chain}") With {.RawTx = cmdModel.JsonEncodedForLocal, .Amount = amount, .From = fromAddress, .[To] = toAddress})
+            Return Task.FromResult(New TransferEvent(_nativeCoin, $"{cmdModel.Hash}:{acFrom.Chain}") With {.RawTx = cmdModel.JsonEncodedForLocal, .Amount = amount, .From = fromAddress, .[To] = toAddress, .SignStatus = eSignTransactionStatus.FullSigned})
         End Function
 
         Public Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync

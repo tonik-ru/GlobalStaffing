@@ -193,6 +193,7 @@ Namespace BlockchainAccess.Stellar
                 result.From = fromAddress
                 result.RawTx = transaction.ToEnvelopeXdrBase64()
                 result.To = toAddress
+                result.SignStatus = eSignTransactionStatus.FullSigned
             Finally
                 semaphore.Release()
             End Try

@@ -313,11 +313,25 @@ Public Class EthBase
                 ti.From = fromAddress
             End If
             If ti IsNot Nothing Then
-                Dim res = Await SignTransaction(web3, ti, coin).ConfigureAwait(False)
-                If Not String.IsNullOrEmpty(coin.ContractAddress) Then
-                    res.Amount = amount
-                    res.To = toAddress
-                End If
+                Dim res As New TransferEvent(coin, "") With {
+                    .RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(ti),
+                    .GasLimit = ti.Gas.Value,
+                    .GasPrice = ti.GasPrice.Value,
+                    .Nonce = ti.Nonce.Value,
+                    .From = ti.From,
+                    .[To] = toAddress,
+                    .Amount = amount,
+                    .SignStatus = eSignTransactionStatus.NotSigned
+                    }
+
+                'res = Await SignTransaction(web3, ti, coin).ConfigureAwait(False)
+                'If Not String.IsNullOrEmpty(coin.ContractAddress) Then
+                '    res.Amount = amount
+                '    res.To = toAddress
+                'End If
+
+
+
                 Await ExecutionTimeLogger.Stop("Eth.PrepareSendAsync", st).ConfigureAwait(False)
                 Return res
             End If

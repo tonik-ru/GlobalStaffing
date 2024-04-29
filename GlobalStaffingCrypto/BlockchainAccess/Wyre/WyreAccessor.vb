@@ -100,7 +100,8 @@ Namespace BlockchainAccess.Wyre
                 .From = w.WalletData.Srn,
                 .To = toAddress,
                 .RawTx = rawTx,
-                .TxID = tr.Id
+                .TxID = tr.Id,
+                .SignStatus = eSignTransactionStatus.FullSigned
             }
 
             Return te

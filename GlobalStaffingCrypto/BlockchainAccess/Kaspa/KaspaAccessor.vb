@@ -193,7 +193,7 @@ Namespace BlockchainAccess.Kaspa
                 Dim req2 = New SignRequest With {.Password = privateKey}
                 req2.UnsignedTransactions.AddRange(txUnsigned.UnsignedTransactions)
                 Dim rawTx = Await client.Client.SignAsync(req2)
-                Return New TransferEvent(coin, txUnsigned.TxIDs.First()) With {.RawTx = rawTx.SignedTransactions.First().ToBase64(), .Amount = amount}
+                Return New TransferEvent(coin, txUnsigned.TxIDs.First()) With {.RawTx = rawTx.SignedTransactions.First().ToBase64(), .Amount = amount, .SignStatus = eSignTransactionStatus.FullSigned}
             End Using
         End Function
 

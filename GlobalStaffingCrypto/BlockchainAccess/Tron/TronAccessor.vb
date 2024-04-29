@@ -100,7 +100,8 @@ Namespace BlockchainAccess
                     .Amount = amount,
                     .From = fromAddress,
                     .To = toAddress,
-                    .RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(pt)
+                    .RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(pt),
+                    .SignStatus = eSignTransactionStatus.FullSigned
                 }
             Catch ex As Exception
                 Return New TransferEvent(ex)
