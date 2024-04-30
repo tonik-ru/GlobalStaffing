@@ -184,7 +184,8 @@ Namespace BlockchainAccess.Kaspa
                     {
                         .Address = toAddress,
                         .Amount = CULng(amount),
-                        .Password = privateKey
+                        .Password = privateKey,
+                        .IsSendAll = allowDecreaseAmount
                     }
                 req1.From.Add(fromAddress)
 
