@@ -194,6 +194,7 @@
     Public Property exchangeProviderAppID As Integer
     Public Property estimateCoinAmount As Decimal
     Public Property versionStamp As Long
+    Public Property fromWallet As CustomerAccount
 
     Public ReadOnly Property isDefi As Boolean
         Get

@@ -854,8 +854,12 @@ Public Class PendingTransactionHandler
                             .GasPrice = detail.gasPrice,
                             .Nonce = If(detail.nonce > 0, detail.nonce, Nothing),
                             .RawTx = detail.rawTx,
-                            .[To] = detail.toWallet
+                            .[To] = detail.toWallet,
+                            .SignStatus = detail.SignStatus
                         }
+                    detID = detail.id
+
+                    Dim dtDetails As DataTable = Nothing
 
                     If (coin.isBtcBlockchain = False AndAlso String.IsNullOrEmpty(te.RawTx)) OrElse (coin.isBtcBlockchain AndAlso (te.RawBtcTx Is Nothing)) OrElse te.GasPrice > If(coin.isBtcBlockchain, GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed), GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed)) Then
                         te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T), allowDecreaseAmount).ConfigureAwait(False)
@@ -894,34 +898,44 @@ Public Class PendingTransactionHandler
                         pDetail.Add(New SqlParameter("@allowDecrease", allowDecreaseAmount))
                         pDetail.Add(New SqlParameter("@signStatus", te.SignStatus))
                         If String.IsNullOrEmpty(groupID) = False Then pDetail.Add(New SqlParameter("@groupID", groupID))
-                        Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
+                        dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
 
                         Dim det = New TransactionDetail(dtDetails.Rows(0))
-
-                        If te.SignStatus <> eSignTransactionStatus.FullSigned Then
-
-                            Try
-                                te = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
-                                pDetail.Clear()
-                                pDetail.Add(New SqlParameter("@id", det.id))
-                                If String.IsNullOrEmpty(te.RawTx) = False Then
-                                    pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
-                                ElseIf te.RawBtcTx IsNot Nothing Then
-                                    pDetail.Add(New SqlParameter("@rawTx", te.RawBtcTx.ToHex()))
-                                End If
-                                pDetail.Add(New SqlParameter("@signStatus", te.SignStatus))
-                                dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
-
-                            Catch ex As Exception
-
-                            End Try
-                        End If
+                        detID = det.id
 
                         If T.Details Is Nothing Then T.Details = New List(Of TransactionDetail)
-                        det = New TransactionDetail(dtDetails.Rows(0))
                         T.Details.Add(det)
-
                     End If
+                    If te.SignStatus <> eSignTransactionStatus.FullSigned Then
+
+                        Try
+                            If T.fromWallet IsNot Nothing Then
+                                te.IsColdStorage = T.fromWallet.App.ColdStorage
+                            End If
+
+                            te = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
+                            Dim pDetail As New List(Of SqlParameter)
+                            pDetail.Add(New SqlParameter("@id", detID))
+                            If String.IsNullOrEmpty(te.RawTx) = False Then
+                                pDetail.Add(New SqlParameter("@rawTx", te.RawTx))
+                            ElseIf te.RawBtcTx IsNot Nothing Then
+                                pDetail.Add(New SqlParameter("@rawTx", te.RawBtcTx.ToHex()))
+                            End If
+                            pDetail.Add(New SqlParameter("@signStatus", te.SignStatus))
+                            dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
+
+                            If String.IsNullOrEmpty(te.RawTx) = False Then
+                                detail.rawTx = te.RawTx
+                            ElseIf te.RawBtcTx IsNot Nothing Then
+                                detail.rawTx = te.RawBtcTx.ToHex()
+                            End If
+                            detail.SignStatus = te.SignStatus
+                        Catch ex As Exception
+                            Throw
+                        End Try
+                    End If
+
+
                     If te.SignStatus = eSignTransactionStatus.FullSigned Then
                         Try
                             te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
@@ -992,6 +1006,7 @@ Public Class PendingTransactionHandler
                     pDetail.Add(New SqlParameter("@signStatus", te.SignStatus))
                     If String.IsNullOrEmpty(groupID) = False Then pDetail.Add(New SqlParameter("@groupID", groupID))
                     Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
+                    detID = GlobalStaffing.Common.ConvertInteger(dtDetails.Rows(0)("id"))
 
                     If T.Details Is Nothing Then T.Details = New List(Of TransactionDetail)
                     T.Details.Add(New TransactionDetail(dtDetails.Rows(0)))
@@ -1036,6 +1051,8 @@ Public Class PendingTransactionHandler
                         detID = GlobalStaffing.Common.ConvertInteger(dtDetails.Rows(0)("id"))
                         T.Details.Add(New TransactionDetail(dtDetails.Rows(0)))
                     Else
+                        Throw New Exception("sendAsync without detail is not supported")
+
                         T.Details.Add(New TransactionDetail With {.fromWallet = te.From,
                                                           .toWallet = te.To,
                                                           .fromAmount = If(te.Amount > 0, te.Amount, amount),
@@ -1049,9 +1066,13 @@ Public Class PendingTransactionHandler
                     End If
                 End If
 
-                If te.SignStatus <> eSignTransactionStatus.FullSigned And detID > 0 Then
+                If te.SignStatus <> eSignTransactionStatus.FullSigned AndAlso detID > 0 Then
 
                     Try
+                        If T.fromWallet IsNot Nothing Then
+                            te.IsColdStorage = T.fromWallet.App.ColdStorage
+                        End If
+
                         te = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
                         Dim pDetail As New List(Of SqlParameter)
                         pDetail.Add(New SqlParameter("@id", detID))
@@ -1069,7 +1090,7 @@ Public Class PendingTransactionHandler
                         End If
 
                     Catch ex As Exception
-
+                        Throw
                     End Try
                 End If
                 If te.SignStatus = eSignTransactionStatus.FullSigned Then
@@ -1172,6 +1193,10 @@ Public Class PendingTransactionHandler
             Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
             Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+
+            If Wfrom IsNot Nothing Then T.fromWallet = Wfrom
+
+
             Dim fromCoin As CryptoCoin, toCoin As CryptoCoin
             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.SearchWallets({T.id})", st).ConfigureAwait(False)
             'or maybe we should use FindFromWalletAsync for any consolidation wallet?
@@ -2429,6 +2454,8 @@ Public Class PendingTransactionHandler
             Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
             Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
 
+            If Wfrom IsNot Nothing Then T.fromWallet = Wfrom
+
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
                 Wfrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
             End If
@@ -2763,6 +2790,8 @@ Public Class PendingTransactionHandler
             Dim transactionStatusResult As GlobalStaffingCrypto.Crypto.TransactionStatusResult = Nothing
             Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
             Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
+
+            If Wfrom IsNot Nothing Then T.fromWallet = Wfrom
 
             'intermidiate ready.  start collecting reserves
             Dim resetCache As Boolean = False
@@ -3330,6 +3359,8 @@ Public Class PendingTransactionHandler
             pList.Clear()
 
             Dim wFrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
+            If wFrom IsNot Nothing Then T.fromWallet = wFrom
+
             If T.type = eTransactionType.Consolidation Then
                 wFrom = Await FindFromWalletAsync(T).ConfigureAwait(False)
                 If wFrom.customerID <> CustomerID Then
@@ -4285,6 +4316,8 @@ Public Class PendingTransactionHandler
             Dim themeURL As String = Customer.themeURL
             Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
             Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
+            If Wfrom IsNot Nothing Then T.fromWallet = Wfrom
+
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
                 Wfrom = Await FindFromWalletAsync(T)
                 If Wfrom.customerID <> CustomerID Then
@@ -4636,6 +4669,8 @@ Public Class PendingTransactionHandler
             Dim errText As String = Nothing
             Dim Wfrom = FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
             Dim Wto = FindWallet(T.toAddress, T.toCoinCode, T.Network)
+            If Wfrom IsNot Nothing Then T.fromWallet = Wfrom
+
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
                 Wfrom = Await FindFromWalletAsync(T)
             End If

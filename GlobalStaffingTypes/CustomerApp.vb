@@ -143,6 +143,7 @@ Public Class CustomerApp
     Public Property isCredit As Boolean
     Public Property Provider As eNetworkProvider
     Public Property ProviderData As String
+    Public Property ColdStorage As Boolean
 
     Private _SecretKey As String
     Private _SignerKey As String

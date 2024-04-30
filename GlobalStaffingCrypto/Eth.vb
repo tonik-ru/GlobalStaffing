@@ -317,7 +317,7 @@ Public Class EthBase
                     .RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(ti),
                     .GasLimit = ti.Gas.Value,
                     .GasPrice = ti.GasPrice.Value,
-                    .Nonce = ti.Nonce.Value,
+                    .Nonce = If(ti.Nonce IsNot Nothing, ti.Nonce.Value, Nothing),
                     .From = ti.From,
                     .[To] = toAddress,
                     .Amount = amount,

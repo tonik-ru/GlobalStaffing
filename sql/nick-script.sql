@@ -7,6 +7,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerAddress') and name='tag')
 	alter table customerAddress add tag nvarchar(50) null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transactionDetails') and name ='signStatus')
+	ALTER TABLE transactionDetails ADD signStatus tinyint NULL
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customernftasset') and name='poID')
 	ALTER TABle customernftasset add poID nvarchar(50) NULL,
 		soID nvarchar(50) NULL,
@@ -5594,7 +5597,7 @@ as
 			inner join payoutInvoiceItem item WITH(NOLOCK) on i.id = item.invoiceID 
 		group by i.id, i.accountingError, i.accountingSyncDate, i.networkFee,i.exchangeFee,groupNameExists
 
-	if 1 = 1
+	if @webCall is null
 		SELECT top (@recCount) 
 			'sortOrder' = case when t.confirmStatus = 1 then dateadd(YEAR,1,t.createDate)
 							  when t.confirmStatus in (4,5,6,7,8) then dateadd(week,2,t.createDate)
@@ -5804,16 +5807,16 @@ as
 		  ,t.replenishAmountFiat
 		  ,'lastError' = left(t.lastError,300)
 		  ,t.lastErrorDate 
-		  ,'publicInvoiceID' = iPublic.id
-		  ,'publicInvoiceStatus' = case when iPublic.accountingError != '' then 'error' when iPublic.accountingSyncDate is not null then 'synced' else 'none' end
-		  ,'privateInvoiceID' = iPrivate.id
-		  ,'privateInvoiceStatus' = iPrivate.status
-		  ,'salesInvoiceID' = iSales.id
-		  ,'salesInvoiceStatus' = case when iSales.accountingError != '' then 'error' when iSales.accountingSyncDate is not null then 'synced' else 'none' end
-		  ,'subTotal' = case when t.type in (1,8,9) then t.toAmountFiat else iPrivate.subTotal end
-		  ,iPrivate.networkFee 
-		  ,iPrivate.exchangeFee
-		  ,iPrivate.groupNameExists
+		  ,'publicInvoiceID' = t.externalPublicInvoiceID
+		  ,'publicInvoiceStatus' = null--case when iPublic.accountingError != '' then 'error' when iPublic.accountingSyncDate is not null then 'synced' else 'none' end
+		  ,'privateInvoiceID' = t.externalPrivateInvoiceID
+		  ,'privateInvoiceStatus' = null--iPrivate.status
+		  ,'salesInvoiceID' = t.externalSalesInvoiceID
+		  ,'salesInvoiceStatus' = null --case when iSales.accountingError != '' then 'error' when iSales.accountingSyncDate is not null then 'synced' else 'none' end
+		  ,'subTotal' = case when t.type in (1,8,9) then t.toAmountFiat else i.subTotal end
+		  ,'networkFee' = null--iPrivate.networkFee 
+		  ,'exchangeFee' = null --iPrivate.exchangeFee
+		  ,i.groupNameExists
 		  ,t.withdrawInvoiceID   
 		  ,t.refundTxID  
 		  ,'withdrawBankName' = app.bankName 
@@ -5868,6 +5871,7 @@ as
 			inner join customerAddress aPr on aPr.id = p.addressID 
 			left join customerApp app WITH(NOLOCK) on @fromDt is not null and app.id = p.withdrawAppID 
 			left join customerAddress aPu on apu.id = p.publicAddressID 
+			left join @invoices i on t.externalPrivateInvoiceID = i.id 
 			left join @apps w1 on t.fromGroupID = w1.groupID and t.fromCoinCode = w1.bankName  --and t.fromWallet = @walletAddress 
 			left join @apps w2 on t.toGroupID = w2.groupID and (w2.bankName is null or t.toCoinCode = w2.bankName)  --and t.toWallet = @walletAddress 
 			left join customerAccount ca1 WITH(NOLOCK) on w1.groupID = ca1.appGroupID and ca1.deleteDate is null
@@ -5881,18 +5885,18 @@ as
 				or 
 				(t.type = 9 and ca1.id = b.accountID and w1.groupID in (select groupID from @groups) )
 				)
-			left join payoutInvoice iPublic WITH(NOLOCK) on t.externalPublicInvoiceID = iPublic.id
-			left join payoutInvoice iSales WITH(NOLOCK) on t.externalSalesInvoiceID  = iSales.id
-			left join (select i.id, 
-						'status' = case when i.accountingError != '' then 'error' when i.accountingSyncDate is not null then 'synced' else 'none' end,
-						'subTotal' = sum((item.amountFiat * item.qty)  + isnull(shipping,0) + isnull(tax,0) - isnull(discount,0)),
-						i.networkFee,
-						i.exchangeFee,
-						i.groupNameExists  
-					   from payoutInvoice i WITH(NOLOCK) inner join payoutInvoiceItem item WITH(NOLOCK) on i.id = item.invoiceID 
-					   where i.createDate >= dateadd(day,-1,@fromDt)
-					   group by i.id, i.accountingError, i.accountingSyncDate, i.networkFee,i.exchangeFee,groupNameExists 
-					  ) as iPrivate on t.externalPrivateInvoiceID = iPrivate.id
+			--left join payoutInvoice iPublic WITH(NOLOCK) on t.externalPublicInvoiceID = iPublic.id
+			--left join payoutInvoice iSales WITH(NOLOCK) on t.externalSalesInvoiceID  = iSales.id
+			--left join (select i.id, 
+			--			'status' = case when i.accountingError != '' then 'error' when i.accountingSyncDate is not null then 'synced' else 'none' end,
+			--			'subTotal' = sum((item.amountFiat * item.qty)  + isnull(shipping,0) + isnull(tax,0) - isnull(discount,0)),
+			--			i.networkFee,
+			--			i.exchangeFee,
+			--			i.groupNameExists  
+			--		   from payoutInvoice i WITH(NOLOCK) inner join payoutInvoiceItem item WITH(NOLOCK) on i.id = item.invoiceID 
+			--		   where i.createDate >= dateadd(day,-1,@fromDt)
+			--		   group by i.id, i.accountingError, i.accountingSyncDate, i.networkFee,i.exchangeFee,groupNameExists 
+			--		  ) as iPrivate on t.externalPrivateInvoiceID = iPrivate.id
 			--left join (select coinCode, 'amount' = sum(amount), 'tID' = parentTransactionID from reserveTransactions where confirmStatus = 2 group by parentTransactionID, coinCode) as reserves on t.id = reserves.tID  and t.fromCoinCode = reserves.coinCode 
 			left join (select coinCode, 'ct' = count(*), 'tID' = parentTransactionID from reserveTransactions where confirmStatus != 3 group by parentTransactionID, coinCode) as reserve on t.id = reserve.tID  and t.fromCoinCode = reserve.coinCode 
 			left join users u on u.id = t.createBy 
@@ -12392,7 +12396,8 @@ ALTER proc [dbo].[spSaveTransactionDetail]
 @network NVARCHAR(10) = NULL,
 @blockNumber BIGINT = NULL,
 @updateOnly BIT = 0,
-@allowDecrease BIT = 0
+@allowDecrease BIT = 0,
+@signStatus tinyint = 0
 as
 
 BEGIN
@@ -12407,9 +12412,9 @@ END
 if isnull(@id,0) <= 0
 begin
 	if @rawTx is NULL AND NOT @updateOnly = 1
-		THROW 50000,'RawTx must exis',1
+		THROW 50000,'RawTx must exist',1
 
-	insert into transactionDetails (dt,transactionID,intermediateID,reserveID,investID,txID,rawTx,fromWallet,toWallet,fromCoinCode,fromAmount,gasLimit,gasPrice,gasused,gasFiat,nonce,isGas,groupID,pkID,skID,lastError,network,blockNumber, allowDecrease)
+	insert into transactionDetails (dt,transactionID,intermediateID,reserveID,investID,txID,rawTx,fromWallet,toWallet,fromCoinCode,fromAmount,gasLimit,gasPrice,gasused,gasFiat,nonce,isGas,groupID,pkID,skID,lastError,network,blockNumber, allowDecrease, signStatus)
 	select getdate(),
 		@transactionID,
 		@intermediateID,
@@ -12433,8 +12438,8 @@ begin
 		@lastError,
 		@network,
 		@blockNumber,
-		@allowDecrease 
-
+		@allowDecrease,
+		@signStatus
 	set @id = SCOPE_IDENTITY()
 
 	update transactionDetails set
@@ -12478,6 +12483,8 @@ else
 		,gasFiat = isnull(@gasFiat,gasfiat)  
 		,gasLimit = isnull(@gaslimit,gasLimit)
 		,gasprice = isnull(@gasPrice,gasPrice)
+		,rawTx = case when isnull(@signStatus,0)=0 then rawTx else isnull(@rawTx,rawTx) end
+		,signStatus = case when isnull(@signStatus,0)=0 then signStatus else @signStatus end
 	where id = @id
 
 
@@ -12537,7 +12544,6 @@ from transactionDetails d with (nolock)
 left join transactions t with (nolock) on d.transactionID = t.id
 	left join customer c on t.customerID = c.id
 where d.id = @id
-
 END
 GO
 

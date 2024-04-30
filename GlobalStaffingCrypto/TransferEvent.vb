@@ -91,6 +91,7 @@ Public Class TransferEvent
     Public Property Direction As eTransferEventDirection
     Public Property BlockchainTxId As String
     Public Property SignStatus As eSignTransactionStatus
+    Public Property IsColdStorage As Boolean
 End Class
 
 

@@ -87,7 +87,7 @@ Public Class TransactionDetail
 
     Private Sub EnsureHexPrefixes()
         Dim networksWithHexPrefix = {"ETH", "BB"}
-        If networksWithHexPrefix.Any(Function(x) String.Compare(x, Network, True) = 0) Then
+        If networksWithHexPrefix.Any(Function(x) String.Compare(x, Network, True) = 0) AndAlso Len(txID) > 0 Then
             txID = txID.EnsureHexPrefix
             rawTx = rawTx.EnsureHexPrefix
             fromWallet = fromWallet.EnsureHexPrefix

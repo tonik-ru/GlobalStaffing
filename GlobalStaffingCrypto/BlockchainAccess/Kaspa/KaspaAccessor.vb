@@ -218,6 +218,9 @@ Namespace BlockchainAccess.Kaspa
 
         Public Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
             Dim bal As BigInteger = Nothing
+            If String.IsNullOrEmpty(incomingAddress) Then
+                Throw New ArgumentNullException("incomingAddress")
+            End If
             Await ExecuteWithRetry(Async Function()
                                        Dim rc = GetRestClient()
                                        Dim resp = Await rc.GetBalanceAsync(incomingAddress)
