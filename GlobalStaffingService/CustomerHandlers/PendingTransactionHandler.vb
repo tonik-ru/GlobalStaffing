@@ -922,6 +922,7 @@ Public Class PendingTransactionHandler
                                 pDetail.Add(New SqlParameter("@rawTx", te.RawBtcTx.ToHex()))
                             End If
                             pDetail.Add(New SqlParameter("@signStatus", te.SignStatus))
+                            pDetail.Add(New SqlParameter("@txID", te.TxID))
                             dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
 
                             If String.IsNullOrEmpty(te.RawTx) = False Then
@@ -1082,6 +1083,7 @@ Public Class PendingTransactionHandler
                             pDetail.Add(New SqlParameter("@rawTx", te.RawBtcTx.ToHex()))
                         End If
                         pDetail.Add(New SqlParameter("@signStatus", te.SignStatus))
+                        pDetail.Add(New SqlParameter("@txID", te.TxID))
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
                         Dim td = T.Details.FirstOrDefault(Function(x) x.id = detID)
                         If td IsNot Nothing Then
