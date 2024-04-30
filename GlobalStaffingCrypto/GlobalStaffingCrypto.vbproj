@@ -557,9 +557,6 @@
   <ItemGroup>
     <None Include="Connected Services\ExchangeService\item.disco" />
   </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Grpc.Net.Client" Version="2.44.0" />
-  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
   <Import Project="..\packages\Microsoft.Extensions.Logging.Abstractions.6.0.1\build\Microsoft.Extensions.Logging.Abstractions.targets" Condition="Exists('..\packages\Microsoft.Extensions.Logging.Abstractions.6.0.1\build\Microsoft.Extensions.Logging.Abstractions.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
