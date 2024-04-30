@@ -184,13 +184,31 @@ Namespace BlockchainAccess.Kaspa
                     {
                         .Address = toAddress,
                         .Amount = CULng(amount),
-                        .Password = privateKey,
-                        .IsSendAll = allowDecreaseAmount
+                        .Password = privateKey
                     }
                 req1.From.Add(fromAddress)
+                Dim txUnsigned As CreateUnsignedTransactionsResponse = Nothing
+                Dim req1a As CreateUnsignedTransactionsRequest = Nothing
+                Try
+                    txUnsigned = Await client.Client.CreateUnsignedTransactionsAsync(req1)
 
-                Dim txUnsigned = Await client.Client.CreateUnsignedTransactionsAsync(req1)
-
+                Catch ex As Exception
+                    If ex.Message.IndexOf("Insufficient funds for send") >= 0 AndAlso allowDecreaseAmount Then
+                        req1a = New CreateUnsignedTransactionsRequest With
+                        {
+                            .Address = toAddress,
+                            .Amount = CULng(amount),
+                            .Password = privateKey,
+                            .IsSendAll = True
+                        }
+                        req1a.From.Add(fromAddress)
+                    Else
+                        Throw
+                    End If
+                End Try
+                If req1a IsNot Nothing Then
+                    txUnsigned = Await client.Client.CreateUnsignedTransactionsAsync(req1a).ConfigureAwait(False)
+                End If
                 Dim req2 = New SignRequest With {.Password = privateKey}
                 req2.UnsignedTransactions.AddRange(txUnsigned.UnsignedTransactions)
                 Dim rawTx = Await client.Client.SignAsync(req2)
