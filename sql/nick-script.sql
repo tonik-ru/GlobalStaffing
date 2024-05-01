@@ -12484,6 +12484,7 @@ else
 		,gasLimit = isnull(@gaslimit,gasLimit)
 		,gasprice = isnull(@gasPrice,gasPrice)
 		,rawTx = case when isnull(@signStatus,0)=0 then rawTx else isnull(@rawTx,rawTx) end
+		,txID = isnull(@txID,txID) 
 		,signStatus = case when isnull(@signStatus,0)=0 then signStatus else @signStatus end
 	where id = @id
 
@@ -12544,6 +12545,7 @@ from transactionDetails d with (nolock)
 left join transactions t with (nolock) on d.transactionID = t.id
 	left join customer c on t.customerID = c.id
 where d.id = @id
+
 END
 GO
 
