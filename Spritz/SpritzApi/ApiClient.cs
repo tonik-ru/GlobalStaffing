@@ -214,8 +214,7 @@ namespace SpritzApiClient
                         //Provider = AccountProvider.Checkbook,
                         AccountId = accountId,
                         Amount = amount,
-                        Network = network,
-                        TestPayment = isTest
+                        Network = network
                     });
 
             var r1 = await ExecuteMutation(createPRMut).ConfigureAwait(false);
