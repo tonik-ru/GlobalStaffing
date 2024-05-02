@@ -26,7 +26,7 @@ Public Class IncomingHandler
     Protected Shared incomingTransferLog As New List(Of String)
     Protected Shared LastAppID As Integer = 0
 
-    Protected Class BlockchainInfo
+    Public Class BlockchainInfo
         Friend ct As CancellationToken
         Public Property Height As ULong
         Public Property Network As String
@@ -254,7 +254,7 @@ Public Class IncomingHandler
 
     Private syncObject As SemaphoreSlim = New SemaphoreSlim(1, 1)
     Private syncObject2 As SemaphoreSlim = New SemaphoreSlim(1, 1)
-    Protected Async Function LookupNewTransactions(blockchain As BlockchainInfo, coins As List(Of GlobalStaffingCrypto.CryptoCoin), nBlock As ULong) As Task(Of Integer)
+    Public Async Function LookupNewTransactions(blockchain As BlockchainInfo, coins As List(Of GlobalStaffingCrypto.CryptoCoin), nBlock As ULong) As Task(Of Integer)
         Dim trans = Await GlobalStaffingCrypto.Crypto.GetBlockTransactionsAsync(coins, nBlock, If(blockchain.Network = "WYRE", ULong.MaxValue, nBlock), True, True, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
         If trans Is Nothing Then Return 0
 
@@ -315,7 +315,7 @@ Public Class IncomingHandler
 
     Protected Shared AddressListSync As New SemaphoreSlim(1, 1)
 
-    Protected Async Function GetAddressList() As Task
+    Public Async Function GetAddressList() As Task
         Using Await AddressListSync.UseWaitAsync().ConfigureAwait(False)
             'Dim ret As New HashSet(Of String)
             Dim needReload = False

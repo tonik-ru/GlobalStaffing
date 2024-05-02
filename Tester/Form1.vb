@@ -77,9 +77,14 @@ Public Class Form1
         Dim kasCoin = New CryptoCoin With {.CoinCode = "KAS", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "KAS"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-
-        Dim acc = New GlobalStaffingCrypto.BlockchainAccess.Kaspa.KaspaAccessor("http://66.216.18.210:16110", "https://api.kaspa.org/", "66.216.18.211:8182")
-        Dim bal = Await acc.GetBalanceAsync(Nothing, kasCoin).ConfigureAwait(False)
+        'Dim h = New IncomingHandler()
+        'Dim binfo = New IncomingHandler.BlockchainInfo With {.Network = "KAS", .VariantID = 0}
+        'Dim coins = {kasCoin}.ToList
+        'Dim nBlock = 76702883
+        'Await h.GetAddressList().ConfigureAwait(False)
+        'Await h.LookupNewTransactions(binfo, coins, nBlock).ConfigureAwait(False)
+        'Dim acc = New GlobalStaffingCrypto.BlockchainAccess.Kaspa.KaspaAccessor("http://66.216.18.210:16110", "https://api.kaspa.org/", "66.216.18.211:8182")
+        'Dim bal = Await acc.GetBalanceAsync(Nothing, kasCoin).ConfigureAwait(False)
         'Dim startBlock As ULong = 75329071UL
         'Dim list As New List(Of TransferEvent)
         'Await acc.GetBlockTransactionsAsync({kasCoin}.ToList, startBlock, startBlock).ConfigureAwait(False)
@@ -246,7 +251,7 @@ Public Class Form1
         'Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
         TransactionProcessor.ExitRequested = True
 
-        Await ExecuteSteps(161943).ConfigureAwait(False)
+        Await ExecuteSteps(163117).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
@@ -1682,6 +1687,7 @@ END CATCH
                 Dim pk = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
                 Dim fa = GlobalStaffingCrypto.Crypto.GetWalletAddress(pk, coin)
                 Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fa, pk, Nothing, Address, coin, Amount, Nothing, Nothing).ConfigureAwait(False)
+                If te.SignStatus <> eSignTransactionStatus.FullSigned Then te = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, pk, te).ConfigureAwait(False)
                 te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, pk, te).ConfigureAwait(False)
                 If te.LastError IsNot Nothing Then Throw te.LastError
                 MsgBox("Success: " & te.TxID, MsgBoxStyle.Information)

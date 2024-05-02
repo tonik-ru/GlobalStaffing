@@ -4949,6 +4949,7 @@ Public Class PendingTransactionHandler
                         End If
                         filedFee += appliedFee
                     End If
+                    Await InsertBurnTransaction(T, realFee, result.Fees).ConfigureAwait(False)
                     Dim feeId As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                     Await InsertTransactionFeeDetailsAsync(feeId, T, Customer.ReserveID, T.fromAmountFiat, result.Fees).ConfigureAwait(False)
                     Await AccountingStep8(T, fromCoin, toCoin, Wfrom, realFee - filedGasAmount, filedFee - filedGasAmount, Wto).ConfigureAwait(False)
