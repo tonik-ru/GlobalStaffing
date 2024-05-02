@@ -320,7 +320,7 @@ Public Class WalletConsolidationConfirmationHandler
                     End If
                     Dim amountFiat = Await CoinRates.ConvertAmountAsync(coin.CoinCode, C.fiatCode, -amount).ConfigureAwait(False)
 
-                    ' relese burn transaction
+                    ' release burn transaction
 
                     pList.Add(New SqlParameter("@id", -1))
                     pList.Add(New SqlParameter("@customerID", C.ID))

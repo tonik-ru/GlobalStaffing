@@ -241,9 +241,9 @@ Public Class PendingTransactionHandler
                                 errText = lastException.InnerException.Message
                             End If
                             Await SaveErrorInTransaction(T, errText)
-                                lastException = Nothing
-                            End If
+                            lastException = Nothing
                         End If
+                    End If
                     If T.errorDelaySeconds > 0 Then
                         skipDelay = False
                         DeferTask = Task.Delay(T.errorDelaySeconds * 1000)
@@ -4812,6 +4812,7 @@ Public Class PendingTransactionHandler
                             End If
                             filedFee += appliedFee
                         End If
+                        Await InsertBurnTransaction(T, realFee, result.Fees).ConfigureAwait(False)
                         Dim feeID As Integer = Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, eTransactrionFeeType.Exchange, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                         Await InsertTransactionFeeDetailsAsync(feeID, T, Customer.ReserveID, T.fromAmountFiat, result.Fees).ConfigureAwait(False)
 
@@ -5042,6 +5043,40 @@ Public Class PendingTransactionHandler
         Finally
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Async Function InsertBurnTransaction(T As Transaction, realFee As Decimal, fees As List(Of ExchangeService.Fee)) As Task
+        Dim amount = realFee - fees.Where(Function(x) x.FeeType = ExchangeService.FeeType.Network OrElse x.FeeType = ExchangeService.FeeType.TESSystem).Sum(Function(x) x.AmountUSD)
+        If amount <= 0 Then Return
+        Dim coin As CryptoCoin = Coins.FindCoin(CheckingWallet.CoinCode, CheckingWallet.network)
+        If coin Is Nothing Then Return
+        Dim bbW = Await WalletPoolMgr.bbWallet(FeeServiceWallet, coin.CoinCode).ConfigureAwait(False)
+        If bbW Is Nothing Then Return
+        Dim amountFiat = Await CoinRates.ConvertAmountAsync(coin.CoinCode, FiatCode, amount).ConfigureAwait(False)
+        Dim pList As New List(Of SqlParameter) From {
+            New SqlParameter("@id", -1),
+            New SqlParameter("@customerID", CustomerID),
+            New SqlParameter("@fromWallet", FeeServiceWallet),
+            New SqlParameter("@toWallet", "Burn"),
+            New SqlParameter("@fromCoinCode", coin.CoinCode),
+            New SqlParameter("@toCoinCode", coin.CoinCode),
+            New SqlParameter("@fromAmount", amount),
+            New SqlParameter("@toAmount", amount),
+            New SqlParameter("@fromAmountFiat", amountFiat),
+            New SqlParameter("@toAmountFiat", amountFiat),
+            New SqlParameter("@network", coin.Network),
+            New SqlParameter("@fromNetwork", coin.Network),
+            New SqlParameter("@type", eTransactionType.VendorAutoPay),
+            New SqlParameter("@confirmStatus", eTransactionStatus.Complete),
+            New SqlParameter("@confirmDate", Now),
+            New SqlParameter("@createBy", DBNull.Value),
+            New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto)
+        }
+        Dim dtT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
+        Dim pID = GlobalStaffing.Common.ConvertInteger(dtT.Rows(0)("id"))
+        Dim rID = "Fee_" & pID.ToString
+        Await BBCoinProcessor.RequestBurnCoin(rID, bbW.CustomerID, bbW.BBcoinCode, bbW.BBaddress, amount, Nothing, pID).ConfigureAwait(False)
+
     End Function
 
     Private Function SkipNotification(T As Transaction) As Boolean
