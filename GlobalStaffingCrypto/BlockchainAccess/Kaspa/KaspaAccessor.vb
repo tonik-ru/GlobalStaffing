@@ -375,7 +375,7 @@ Namespace BlockchainAccess.Kaspa
                                            B = Await rc.GetBlockAsync(Hash).ConfigureAwait(False)
                                        End Function, 3).ConfigureAwait(False)
 
-                If Not B.VerboseData.IsChainBlock Then Continue For
+                'If Not B.VerboseData.IsChainBlock Then Continue For
                 If B.VerboseData.TransactionIds.Any Then
                     Dim txList As ICollection(Of TxModel) = Nothing
                     Await ExecuteWithRetry(Async Function()
@@ -386,6 +386,7 @@ Namespace BlockchainAccess.Kaspa
                                            End Function, 3).ConfigureAwait(False)
                     For Each T In txList
                         Try
+                            If T.Is_accepted = False Then Continue For
                             Dim from = New List(Of String)
                             If T.Inputs IsNot Nothing Then
                                 from.AddRange(T.Inputs.Where(Function(x) Not String.IsNullOrEmpty(x.Previous_outpoint_address)).Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct)
