@@ -229,7 +229,7 @@ Public Class Bitcoin
         '    x.Sequence = UInteger.MaxValue - 100
         'Next
         builder.SignTransactionInPlace(t)
-        Return New TransferEvent(btccoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = amount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex()}
+        Return New TransferEvent(btccoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = amount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex(), .SignStatus = eSignTransactionStatus.FullSigned}
     End Function
 
     Public Shared Async Function PrepareSend2Async(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, feeRate As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing, Optional fee As HexBigInteger = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent)
@@ -308,7 +308,7 @@ Public Class Bitcoin
             Throw New Exception("Error while building transaction", ex)
         End Try
         builder.SignTransactionInPlace(t)
-        Return New TransferEvent(btccoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = sentAmount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex()}
+        Return New TransferEvent(btccoin, t.GetHash.ToString()) With {.RawBtcTx = t, .Amount = sentAmount, .From = fromAddress, .[To] = toAddress, .RawTx = t.ToHex(), .SignStatus = eSignTransactionStatus.FullSigned}
     End Function
 
     Public Shared Async Function SendTransaction(TE As TransferEvent) As Task(Of TransferEvent)
