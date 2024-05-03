@@ -5053,6 +5053,7 @@ Public Class PendingTransactionHandler
         If coin Is Nothing Then Return
         Dim bbW = Await WalletPoolMgr.bbWallet(FeeServiceWallet, coin.CoinCode).ConfigureAwait(False)
         If bbW Is Nothing Then Return
+        amount = Math.Round(amount, coin.Decimals)
         Dim amountFiat = Await CoinRates.ConvertAmountAsync(coin.CoinCode, FiatCode, amount).ConfigureAwait(False)
         Dim pList As New List(Of SqlParameter) From {
             New SqlParameter("@id", -1),
