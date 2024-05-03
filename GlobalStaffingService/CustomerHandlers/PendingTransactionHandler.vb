@@ -5056,7 +5056,7 @@ Public Class PendingTransactionHandler
         Dim amountFiat = Await CoinRates.ConvertAmountAsync(coin.CoinCode, FiatCode, amount).ConfigureAwait(False)
         Dim pList As New List(Of SqlParameter) From {
             New SqlParameter("@id", -1),
-            New SqlParameter("@customerID", CustomerID),
+            New SqlParameter("@customerID", bbW.CustomerID),
             New SqlParameter("@fromWallet", FeeServiceWallet),
             New SqlParameter("@toWallet", "Burn"),
             New SqlParameter("@fromCoinCode", coin.CoinCode),
