@@ -3,6 +3,7 @@ import { sleep } from '$lib/services/utilities/general';
 import * as bigintConversion from 'bigint-conversion';
 import { ec as EC } from 'elliptic';
 
+
 type mpcBroadcastData = {
 	bc_com1_l?: MpcWallet.Model.KeyGenBroadcastMessage1;
 	decom1_l?: MpcWallet.Model.KeyGenDecommitMessage1;
@@ -81,20 +82,29 @@ export class BroadcastService {
 
 	mpcSendP2P = async (PartyFrom: number, PartyTo: number, Round: string, Data: string, PartyUuid: string) => {
 		const response = await fetch.POSTJSON('mpcSendP2P', { PartyFrom: PartyFrom, PartyTo: PartyTo, Round: Round, Data: Data, PartyUuid: PartyUuid });
-		let r;
+		let r =false;
 		if (response.ok) {
-			r = await response.json();
+			r = true
 		}
 		return r;
 	};
 
 	pollForP2P = async (PartyFrom: number, PartyTo: number, Round: string, PartyUuid: string) => {
 		const response = await fetch.POSTJSON('mpcPollForP2P', { PartyFrom: PartyFrom, PartyTo: PartyTo, Round: Round, PartyUuid: PartyUuid });
-		let r;
+		let ret : ArrayBuffer = new ArrayBuffer(0);
 		if (response.ok) {
-			r = await response.json();
+			let r = await response.json();
+			if (r?.Value) {
+				const json = JSON.parse(r.Value);
+				if (json.Ciphertext) {
+					const values:any[] = Object.values(json.Ciphertext);
+					const byteArray = new Uint8Array(values);
+					
+					ret = byteArray
+				}
+			}
 		}
-		return r;
+		return ret;
 	};
 }
 

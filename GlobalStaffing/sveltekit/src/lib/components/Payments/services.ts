@@ -1682,6 +1682,7 @@ export class Payments {
 			}
 		}
 
+		debugger;
 		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput);
 		let success = false;
 		if (response.ok) {
@@ -1737,8 +1738,13 @@ export class Payments {
 					warningModal.modalText = res.errors[0]?.Value;
 				}
 				storeUpdate(PaymentsInterface, { 'modals.transactionDirectiveConfirmation': warningModal }, { replace: false });
+			} else if (response.status > 200 && response.status <= 300) {
+				if (res.errors?.length) {
+					let title = res.errors[0].Value ?? 'Error';
+					let text = res.errors[0].Value2 ?? 'An error occurred while processing the transaction. Please try again.';
+					recurringModals.error({ title: title, text: text });
+				}
 			}
-
 			if (Array.isArray(res) && res.length) {
 				// SERVER ERRORED (ERRORS LIKE CODE ALREADY USED ETC)
 				multiUpdateStore.store = PaymentsInterface;

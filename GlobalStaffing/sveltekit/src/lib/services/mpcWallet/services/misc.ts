@@ -96,3 +96,17 @@ export function serializeECPoint(point: ECPoint): Uint8Array {
 
 	return combined;
 }
+
+
+export function arrayBufferToBase64(buffer) {
+    // Create a Uint8Array from ArrayBuffer
+    const uint8Array = new Uint8Array(buffer);
+    
+    // Convert the Uint8Array to a string
+    const binaryString = uint8Array.reduce((acc, byte) => acc + String.fromCharCode(byte), '');
+    
+    // Encode the string to Base64
+    const base64String = btoa(binaryString);
+    
+    return base64String;
+}

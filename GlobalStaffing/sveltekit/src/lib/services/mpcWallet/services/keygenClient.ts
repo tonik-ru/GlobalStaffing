@@ -6,6 +6,7 @@ import { AesEncryptor } from './aesEncryptor';
 import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
 import * as bigintConversion from 'bigint-conversion';
+import { arrayBufferToBase64 } from './misc';
 
 const AES = new AesEncryptor();
 
@@ -43,7 +44,7 @@ export class KeygenClient {
 			bc1Vecs: bc1_vec
 		};
 
-		console.log(inputStage2);
+		
 		const resStage2 = await this.keygenStage2(inputStage2);
 
 		const lstPoint: ECPoint[] = [];
@@ -76,7 +77,7 @@ export class KeygenClient {
 		const head = lstPoint[0];
 		const tail = lstPoint.slice(1);
 		const y_sum = tail.reduce((acc: any, currentPoint: ECPoint) => {
-			console.log(acc, currentPoint);
+			// console.log(acc, currentPoint);
 			return acc.add(currentPoint);
 		}, head);
 		// TODO:
@@ -85,26 +86,50 @@ export class KeygenClient {
 		for (let i = 1; i <= p.shareCount; i++) {
 			if (i === signupData.PartyNum) continue;
 
-			const key_i = lstEncKeys[j];
-			// const key_i = new Uint8Array([185, 144, 60, 93, 226, 80, 2, 83, 143, 144, 191, 168, 137, 78, 117, 85, 248, 160, 197, 45, 131, 158, 119, 207, 21, 223, 75, 242, 58, 250, 53, 115]);
+			const key_i = lstEncKeys[1];
 			const plaintext = new Uint8Array(bigintConversion.bigintToBuf(resStage2.secretShares[i - 1]));
-			// const plaintext = new Uint8Array(bigintConversion.bigintToBuf(85463426774988309120400445463934621445635132159863486780855495062093705873441n));
 			const { ciphertext, iv } = await AES.encrypt(key_i, plaintext);
-			debugger;
+			
 
 			const hexCiphertext = bigintConversion.bufToHex(ciphertext); // ciphertext.toString('hex');
+			const base64 = arrayBufferToBase64(ciphertext)
 			const hexKey = bigintConversion.bufToHex(key_i); //key_i.toString('hex');
 			const hexPlaintext = bigintConversion.bufToHex(plaintext); // plaintext.toString('hex');
 
-			await bs.mpcSendP2P(signupData.PartyNum, i, 'round3', JSON.stringify({ Ciphertext: ciphertext }), p.uuid);
+			await bs.mpcSendP2P(signupData.PartyNum, i, 'round3', JSON.stringify({ Ciphertext: base64}), p.uuid);
 			// await bs.sendP2P(signupData.PartyNum, i, "round3", JSON.stringify({ ciphertext: hexCiphertext, iv: iv.toString('hex') }), signupData.Uuid);
 
 			j++;
 		}
 
 		let round3_ans_vec = await bs.pollForP2P(signupData.PartyNum, p.shareCount, 'round3', p.uuid);
+	
+		const party_shares: BigInt[] = [];
+		j = 0;
+		for (let i = 1; i <= p.shareCount; i++) {
+			if (i === signupData.PartyNum) {
+				party_shares.push(resStage2.secretShares[i - 1]);
+				continue;
+			} else {
+				const key_i = lstEncKeys[j];
+				
+				if (round3_ans_vec.byteLength) {
+					// const cipher = bigintConversion.bufToBigint(round3_ans_vec.Ciphertext);
+					
+					const outDecrypted = await AES.decrypt(key_i, round3_ans_vec);
+					const out_bn = outDecrypted ? bigintConversion.bufToBigint(outDecrypted?.plaintext) : undefined;
+					if (out_bn) {
+						party_shares.push(out_bn);
+					}
+				}
+			}
+		}
 
-		debugger;
+
+		
+
+
+
 
 		const party_key_pair: MpcWallet.Model.PartyKeyPair = {} as MpcWallet.Model.PartyKeyPair;
 		return party_key_pair;
@@ -114,7 +139,7 @@ export class KeygenClient {
 		const pIservice = new PartyIService();
 
 		const party_keys = await pIservice.createKeys(input.index);
-		console.log('party keys created', party_keys);
+		// console.log('party keys created', party_keys);
 
 		const phase1Result = await pIservice.phase1_broadcast_phase3_proof_of_correct_key_proof_of_correct_h1h2(party_keys);
 
@@ -124,7 +149,7 @@ export class KeygenClient {
 			decom1_l: phase1Result.decommitMessage,
 			h1_h2_N_tilde_l: phase1Result.broadcastMessage.dlog_statement
 		};
-		console.log('stage1 done', res);
+		// console.log('stage1 done', res);
 		return res;
 	};
 
@@ -142,7 +167,7 @@ export class KeygenClient {
 			vssScheme: vssResult.vssScheme,
 			secretShares: vssResult.secretShares
 		};
-		console.log('stage2 done', res);
+		// console.log('stage2 done', res);
 		return res;
 	};
 }

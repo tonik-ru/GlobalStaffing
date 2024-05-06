@@ -331,7 +331,7 @@
 				dispatch('noVisibleTabs');
 			}
 		}
-		console.log('after navigate', from, to, type);
+		// console.log('after navigate', from, to, type);
 		handleRoute({ to: to });
 	});
 </script>

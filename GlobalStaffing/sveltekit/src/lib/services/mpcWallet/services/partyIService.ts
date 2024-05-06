@@ -30,7 +30,7 @@ export class PartyIService {
 		const h1h2 = await this.generate_h1_h2_n_tilde();
 
 		const testPositive = BI.gcd(h1h2.h1, h1h2.N_tilde) === BigInt(1);
-		console.log('testPositive', testPositive);
+		// console.log('testPositive', testPositive);
 		if (!testPositive) {
 			return this.createKeys(index);
 		}
