@@ -85,10 +85,10 @@ export class KeygenClient {
 		for (let i = 1; i <= p.shareCount; i++) {
 			if (i === signupData.PartyNum) continue;
 
-			// const key_i = lstEncKeys[j];
-			const key_i = new Uint8Array([185, 144, 60, 93, 226, 80, 2, 83, 143, 144, 191, 168, 137, 78, 117, 85, 248, 160, 197, 45, 131, 158, 119, 207, 21, 223, 75, 242, 58, 250, 53, 115]);
-			// const plaintext = new Uint8Array(bigintConversion.bigintToBuf(resStage2.secretShares[i - 1]));
-			const plaintext = new Uint8Array(bigintConversion.bigintToBuf(85463426774988309120400445463934621445635132159863486780855495062093705873441n));
+			const key_i = lstEncKeys[j];
+			// const key_i = new Uint8Array([185, 144, 60, 93, 226, 80, 2, 83, 143, 144, 191, 168, 137, 78, 117, 85, 248, 160, 197, 45, 131, 158, 119, 207, 21, 223, 75, 242, 58, 250, 53, 115]);
+			const plaintext = new Uint8Array(bigintConversion.bigintToBuf(resStage2.secretShares[i - 1]));
+			// const plaintext = new Uint8Array(bigintConversion.bigintToBuf(85463426774988309120400445463934621445635132159863486780855495062093705873441n));
 			const { ciphertext, iv } = await AES.encrypt(key_i, plaintext);
 			debugger;
 
