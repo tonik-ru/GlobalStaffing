@@ -1930,6 +1930,7 @@ Public Class PendingTransactionHandler
                                     pList.RemoveAll(Function(x) x.ParameterName = "@fromAmountFiat")
                                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                 End If
+                                If originalFromAmount < 0 Then T.fromAmount = originalFromAmount
                                 pList.Add(New SqlParameter("@toAmount", T.toAmount))
                                 pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                             End If
