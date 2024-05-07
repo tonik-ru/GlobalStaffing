@@ -43,7 +43,7 @@ Public Class CustomerApp
         Tag = Common.ConvertString(pR("tag"))
         useIntermediate = Common.ConvertInteger(pR("useIntermediate"))
         isMultisig = GlobalStaffing.Common.ConvertBoolean(pR("multisig"))
-        'forwardToGroupID = Common.ConvertInteger(pR("forwardToGroupID"))
+        ColdStorage = GlobalStaffing.Common.ConvertBoolean(pR("coldStorage"))
         isCredit = GlobalStaffing.Common.ConvertBoolean(pR("isCredit"))
 
         InvestTypeID = GlobalStaffing.Common.ConvertInteger(pR("investTypeID"))
@@ -124,7 +124,6 @@ Public Class CustomerApp
     Public Property clearGas As eChoice
     Public Property Tag As String
     Public Property useIntermediate As eChoice
-    'Public Property forwardToGroupID As Integer
 
     Public Property InvestTypeID As eInvestAccountType
     Public Property InvestAccountID As String

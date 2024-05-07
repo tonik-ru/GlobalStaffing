@@ -10,6 +10,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactionDetails') and name ='signStatus')
 	ALTER TABLE transactionDetails ADD signStatus tinyint NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApp') and name ='coldStorage')
+	ALTER TABLE customerApp ADD coldStorage bit NULL
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customernftasset') and name='poID')
 	ALTER TABle customernftasset add poID nvarchar(50) NULL,
 		soID nvarchar(50) NULL,
@@ -1318,7 +1321,7 @@ END
 GO
 
 
-create or ALTER   TRIGGER [dbo].[trTransactionsUpdateBalance]
+create or ALTER TRIGGER [dbo].[trTransactionsUpdateBalance]
    ON  [dbo].[transactions]
    AFTER INSERT,DELETE,UPDATE
 AS 
@@ -1441,7 +1444,24 @@ BEGIN
 	CLOSE cur_trx
 	DEALLOCATE cur_trx
 END
+GO
 
+ALTER VIEW [dbo].[vCustomerApp]
+WITH SCHEMABINDING 
+AS
+SELECT        a.id, a.customerID, a.name, a.exchangeID, a.apiKey, a.secretKeyID, a.signerKeyID, a.bankID, a.bankName, a.plaidID, a.cardExternalID, a.wyreUserID, a.autoReplinish, a.createDate, a.deleteDate, a.updateDate, a.updateBy, 
+                         a.locked, a.lockedType, a.investTypeID, a.investAccountID, a.investAccessKey, a.investSecretKeyID, a.investUsername, a.investPassword, a.proxyID, a.groupID, a.archiveDate, a.archiveScanDate, a.archiveLastTransferDate, 
+                         a.recreateInterval, a.recreateCheckDate, b.storageLastBlock AS lastBlock, a.autoReplinishMinTrigger, a.autoReplinishAmount, a.multisig, a.useIntermediate, a.clearGas, a.tag, a.network, a.secretKeyExposedDate, 
+                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorage 
+FROM            dbo.customerApp AS a WITH (FORCESEEK) INNER JOIN
+                             (SELECT        MAX(id) AS id
+                               FROM            dbo.customerApp AS aa WITH (FORCESEEK)
+                               WHERE        (deleteDate IS NULL)
+                               GROUP BY groupID) AS data ON data.id = a.id LEFT OUTER JOIN
+                         dbo.etherToken AS t ON a.bankName = t.coinCode AND a.network = t.network AND ISNULL(a.bbWallet, N'') <> '' LEFT OUTER JOIN
+                         dbo.etherToken AS t2 ON a.bankName = t2.coinCode AND a.network = t2.network LEFT OUTER JOIN
+                         dbo.walletBlocks AS b ON a.customerID = b.customerID AND b.blockchain = 'ETH' LEFT OUTER JOIN
+                         dbo.walletBlocks AS bb ON a.customerID = bb.customerID AND bb.blockchain = 'BBETH'
 GO
 
 create or alter proc spSaveAnnouncement
@@ -3680,6 +3700,7 @@ SET NOCOUNT ON;
 		,app.iscredit
 		,app.providerId
 		,app.providerData
+		,app.coldStorage 
 		,'coinAmount1day' = 0 
 		,'fiatAmount1day' = 0
 		,'startAmountFiat1day' = 0 
@@ -7567,7 +7588,7 @@ ALTER PROC [dbo].[spSaveCustomerApp]
 @bbSecretKeyID nvarchar(500) = null,
 @secretKeyExposedDate datetime = null,
 @secretKeyExposedBy int = null,
---@forwardToGroupID int = null,
+@coldStorage bit = null,
 
 @createLinkCustomerID int = NULL,
 @createLinkNftID int = null,
@@ -7657,7 +7678,7 @@ begin
 		bbSecretKeyID,
 		secretKeyExposedDate,
 		secretKeyExposedBy,
-		--forwardToGroupID,
+		coldStorage,
 		providerId,
 		providerData
 )
@@ -7699,7 +7720,7 @@ begin
 		@bbSecretKeyID,
 		@secretKeyExposedDate, 
 		@secretKeyExposedBy,
-		--@forwardToGroupID,
+		@coldStorage,
 		@providerId,
 		@providerData
 
@@ -7786,7 +7807,6 @@ begin
 		bbSecretKeyID = isnull(@bbsecretkeyid,bbSecretKeyID),
 		secretKeyExposedDate = isnull(@secretKeyExposedDate,secretKeyExposedDate), 
 		secretKeyExposedBy = isnull(@secretKeyExposedBy,secretKeyExposedBy),
-		--forwardToGroupID = isnull(@forwardToGroupID,forwardToGroupID),
 		providerId = isnull(@providerId,providerId),
 		providerData = isnull(@providerData,providerData),  
 		updateDate = getdate(),
@@ -10897,7 +10917,7 @@ as
 			,a.secretKeyExposedDate
 			,a.secretKeyExposedBy
 			,t.bbCoinCode
-			--,a.forwardToGroupID
+			,a.coldStorage 
 			,isnull(t2.isCredit,0) isCredit
 			,a.providerId
 			,a.providerData

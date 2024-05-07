@@ -467,7 +467,7 @@ Public Class Account
         Public Property isCreditAccount As Boolean
         Public Property isBB As Boolean
         Public Property isRemoveAllowed As Boolean
-        'Public Property forwardToGroupID As Integer
+        Public Property coldStorage As Integer
         Public Property transferRules As List(Of appTransferRule)
         Public Property autoReplenish As Boolean
         Public Property isPassThrough As Boolean
@@ -544,7 +544,7 @@ Public Class Account
                     isPassThrough = transferRules.Any(Function(x) x.typeID = appTransferRule.eRuleType.AutoForwardDust OrElse x.typeID = appTransferRule.eRuleType.AutoForwardSplit)
                 End If
                 autoReplenish = Common.ConvertBoolean(App("autoReplinish"))
-                'forwardToGroupID = Common.ConvertInteger(App("forwardToGroupID"))
+                coldStorage = Common.ConvertBoolean(App("coldStorage"))
             End If
 
             If type = eAccountType.IncomeWallet OrElse isCreditAccount OrElse nftStore OrElse type = eAccountType.InterestWalet Then

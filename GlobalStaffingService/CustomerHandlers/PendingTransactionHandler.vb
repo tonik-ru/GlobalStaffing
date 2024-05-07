@@ -5073,6 +5073,7 @@ Public Class PendingTransactionHandler
             New SqlParameter("@confirmStatus", eTransactionStatus.Complete),
             New SqlParameter("@confirmDate", Now),
             New SqlParameter("@createBy", DBNull.Value),
+            New SqlParameter("@notes", $"reserve used for #{T.id }"),
             New SqlParameter("@transactionSpeeed", GlobalStaffing.eTransferSpeed.Auto)
         }
         Dim dtT = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
