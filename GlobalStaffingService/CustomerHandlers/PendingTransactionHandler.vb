@@ -11,6 +11,7 @@ Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.extListOfCryptoCoin
+Imports GlobalStaffingCrypto.Models
 Imports HtmlAgilityPack
 Imports NBitcoin.Scripting.OutputDescriptor
 
@@ -2567,7 +2568,7 @@ Public Class PendingTransactionHandler
                     pk = Await GlobalStaffing.Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
                 End If
                 Dim confNeeded = If(T.type = eTransactionType.Consolidation, 1, -1)
-                transactionStatusResult = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, TE.Coin, confNeeded, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                transactionStatusResult = Await GetTransactionStatusAsync(T, detail.txID, pk, TE.Coin, confNeeded, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 newConfirmStatus = transactionStatusResult.Status
             End If
 
@@ -2722,6 +2723,19 @@ Public Class PendingTransactionHandler
         Finally
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Async Function GetTransactionStatusAsync(T As Transaction, txID As String, pk As String, coin As CryptoCoin, confNeeded As Integer, extData As ExtData) As Task(Of GlobalStaffingCrypto.Crypto.TransactionStatusResult)
+        Dim detail = T.Details.FirstOrDefault(Function(x) x.txID = txID)
+        Dim TE = New TransferEvent(coin, txID) With {.RawTx = detail?.rawTx, .[To] = detail.toWallet}
+        Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, confNeeded, extData).ConfigureAwait(False)
+        If status.Status <> eTransactionStatus.Cancelled Then Return status
+        For Each D In T.Details.Where(Function(x) x.txID.ToLower <> txID.ToLower AndAlso x.Network.ToLower = detail.Network.ToLower AndAlso x.fromWallet.ToLower = detail.fromWallet.ToLower AndAlso x.toWallet.ToLower = detail.toWallet.ToLower AndAlso x.fromCoinCode = detail.fromCoinCode).ToList
+            TE = New TransferEvent(coin, D.txID) With {.RawTx = D.rawTx, .[To] = D.toWallet}
+            Dim status2 = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, confNeeded, extData).ConfigureAwait(False)
+            If status2.Status <> eTransactionStatus.Cancelled Then Return status2
+        Next
+        Return status
     End Function
 
     Public Shared Async Function SaveTransactionDetailStatus(CN As SqlConnection, newConfirmStatus As eTransactionStatus, detail As TransactionDetail) As Task
