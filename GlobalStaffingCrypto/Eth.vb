@@ -1661,7 +1661,9 @@ Public Class EthBase
                                                     .GasPrice = details.gasPrice,
                                                     .Nonce = details.Nonce,
                                                     .[To] = details.To,
-                                                    .TxID = details.txID}
+                                                    .TxID = details.txID,
+                                                    .SignStatus = eSignTransactionStatus.FullSigned,
+                                                    .IsColdStorage = TE.IsColdStorage}
         ElseIf String.IsNullOrEmpty(TE.From) Then
             Return TE
 
@@ -1681,6 +1683,10 @@ Public Class EthBase
             TE = Await SendMultisigAsync(TE.From, privateKey, signerKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, New HexBigInteger(TE.Nonce)).ConfigureAwait(False)
         End If
 
+        If TE.SignStatus <> eSignTransactionStatus.FullSigned Then
+            TE = Await SignTransaction(TE.Coin, privateKey, TE).ConfigureAwait(False)
+        End If
+
         Return (Await SendTransaction(privateKey, TE).ConfigureAwait(False))
     End Function
     Public Async Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing) As Task(Of TransferEvent)
@@ -1698,7 +1704,9 @@ Public Class EthBase
                                                     .GasPrice = details.gasPrice,
                                                     .Nonce = details.Nonce,
                                                     .[To] = details.To,
-                                                    .TxID = details.txID}
+                                                    .TxID = details.txID,
+                                                    .SignStatus = eSignTransactionStatus.FullSigned,
+                                                    .IsColdStorage = TE.IsColdStorage}
         ElseIf String.IsNullOrEmpty(TE.From) Then
             Return TE
 
@@ -1734,6 +1742,10 @@ Public Class EthBase
             TE = Await PrepareSendAsync(TE.From, privateKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, New HexBigInteger(TE.Nonce)).ConfigureAwait(False)
         Else
             TE = Await SendMultisigAsync(TE.From, privateKey, signerKey, TE.To, TE.Coin, TE.Amount, newGasSpeed, 3, New HexBigInteger(TE.Nonce)).ConfigureAwait(False)
+        End If
+
+        If TE.SignStatus <> eSignTransactionStatus.FullSigned Then
+            TE = Await SignTransaction(TE.Coin, privateKey, TE).ConfigureAwait(False)
         End If
 
         Return (Await SendTransaction(privateKey, TE).ConfigureAwait(False))

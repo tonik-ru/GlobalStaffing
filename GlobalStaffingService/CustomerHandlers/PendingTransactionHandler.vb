@@ -1736,7 +1736,7 @@ Public Class PendingTransactionHandler
                                         st = ExecutionTimeLogger.Start()
                                         Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(Wfrom.PrivateKey, T.toAddress, fromCoin, amount, gasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP2.EstimateFee({T.id})", st).ConfigureAwait(False)
-                                        sendAmount -= gas * 1.2D
+                                        sendAmount -= Math.Round(gas * 1.2D)
                                     End If
                                     If fromCoin.IsNative = False Then
                                         st = ExecutionTimeLogger.Start()

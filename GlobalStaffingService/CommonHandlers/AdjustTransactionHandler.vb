@@ -191,6 +191,8 @@ Public Class AdjustTransactionHandler
                             pList.Add(New SqlParameter("@skID", D.signerKeyID))
                             pList.Add(New SqlParameter("@network", D.Network))
                             pList.Add(New SqlParameter("@allowDecrease", D.AllowDecrease))
+                            pList.Add(New SqlParameter("@signStatus", teNew.SignStatus))
+
                             If String.IsNullOrEmpty(D.groupID) = False Then pList.Add(New SqlParameter("@groupID", D.groupID))
 
                             Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)
