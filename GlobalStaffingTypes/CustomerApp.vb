@@ -52,7 +52,7 @@ Public Class CustomerApp
         InvestUsername = GlobalStaffing.Common.ConvertString(pR("investUsername"))
         InvestPassword = GlobalStaffing.Common.ConvertString(pR("investPassword"))
 
-        ColdStorage = GlobalStaffing.Common.ConvertBoolean(R("coldStorage"))
+        ColdStorage = GlobalStaffing.Common.ConvertBoolean(pR("coldStorage"))
         bbWallet = GlobalStaffing.Common.ConvertString(R("bbWallet"))
         bbSecretKeyID = GlobalStaffing.Common.ConvertString(R("bbSecretKeyID"))
         bbCoinCode = GlobalStaffing.Common.ConvertString(R("bbCoinCode"))
