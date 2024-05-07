@@ -879,13 +879,15 @@ Namespace BlockchainAccess.Bitcoin
             End While
 
             Dim tx1 = builder.BuildTransaction(True)
+            builder.SignTransactionInPlace(tx1)
             Dim te1 = New TransferEvent(te.Coin, tx1.GetHash().ToString()) With
             {
                 .Amount = te.Amount,
                 .From = te.From,
                 .[To] = te.To,
                 .RawBtcTx = tx1,
-                .RawTx = tx1.ToHex()
+                .RawTx = tx1.ToHex(),
+                .SignStatus = eSignTransactionStatus.FullSigned
             }
 
             Return Await SendTransaction(te1).ConfigureAwait(False)
