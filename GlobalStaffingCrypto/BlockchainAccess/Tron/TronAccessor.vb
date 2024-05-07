@@ -175,6 +175,9 @@ Namespace BlockchainAccess
 
         Public Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of BlockchainDetail) Implements IBlockchainAccess.GetTransactionDetailsAsync
             Dim tx = Await _wallet.GetTransactionDetails(RemoveHexPrefix(txID)).ConfigureAwait(False)
+            If tx Is Nothing Then
+                Return Nothing
+            End If
             Dim curBlock = Await GetLastBlockAsync().ConfigureAwait(False)
             Dim res = New BlockchainDetail With
             {
