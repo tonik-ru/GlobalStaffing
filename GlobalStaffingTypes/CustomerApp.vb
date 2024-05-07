@@ -43,7 +43,6 @@ Public Class CustomerApp
         Tag = Common.ConvertString(pR("tag"))
         useIntermediate = Common.ConvertInteger(pR("useIntermediate"))
         isMultisig = GlobalStaffing.Common.ConvertBoolean(pR("multisig"))
-        ColdStorage = GlobalStaffing.Common.ConvertBoolean(pR("coldStorage"))
         isCredit = GlobalStaffing.Common.ConvertBoolean(pR("isCredit"))
 
         InvestTypeID = GlobalStaffing.Common.ConvertInteger(pR("investTypeID"))
@@ -53,6 +52,7 @@ Public Class CustomerApp
         InvestUsername = GlobalStaffing.Common.ConvertString(pR("investUsername"))
         InvestPassword = GlobalStaffing.Common.ConvertString(pR("investPassword"))
 
+        ColdStorage = GlobalStaffing.Common.ConvertBoolean(R("coldStorage"))
         bbWallet = GlobalStaffing.Common.ConvertString(R("bbWallet"))
         bbSecretKeyID = GlobalStaffing.Common.ConvertString(R("bbSecretKeyID"))
         bbCoinCode = GlobalStaffing.Common.ConvertString(R("bbCoinCode"))
