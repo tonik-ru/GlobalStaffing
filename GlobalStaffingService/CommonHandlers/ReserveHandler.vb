@@ -407,7 +407,10 @@ Public Class ReserveHandler
         If masterWallet.coinCode = r.CoinCode AndAlso masterWallet.network = r.Network Then Return transferReq
 
 
-        Dim bbRest = (Await GetBBMintedAmountRest(r.CoinCode, r.Network, p.ID).ConfigureAwait(False)).BalanceRest
+        Dim bbRestR = (Await GetBBMintedAmountRest(r.CoinCode, r.Network, p.ID).ConfigureAwait(False))
+        'we actually want blockchainBalance here, because we dont know if it was updated before or after we took coins
+        'this is maximum amount we can have
+        Dim bbRest = bbRestR.BalanceRest + bbRestR.SumPending
         Dim rules = r.ConsolidationRules.Where(Function(x) x.ConditionType = eConsolidationConditionType.SendToMain).ToList()
 
         Dim poolWallets = GetPoolWallets(p, r)
