@@ -96,6 +96,13 @@ Public Class AdjustTransactionHandler
             'Dim coin = CoinList.FindCoin(D.fromCoinCode, Nothing)
 
             Dim T = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(D.txID, coin, CryptoExtDataHelper.CreateExtData(D)).ConfigureAwait(False)
+            For Each det In details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce AndAlso x.transactionID = D.transactionID AndAlso x.fromAmount = D.fromAmount AndAlso x.id <> D.id).OrderByDescending(Function(o) o.id)
+                T = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(det.txID, coin, CryptoExtDataHelper.CreateExtData(D)).ConfigureAwait(False)
+                If T IsNot Nothing Then
+                    D = det
+                    Exit For
+                End If
+            Next
             If T IsNot Nothing Then
                 If T.blockNum > 0 Then
                     If T.ConfirmStatus = eTransactionStatus.Cancelled Then
@@ -122,7 +129,7 @@ Public Class AdjustTransactionHandler
                     Return True
 
                     'ElseIf checkAllDetails OrElse D Is details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce).OrderBy(Function(z) z.gasPrice).Last() Then
-                ElseIf D Is details.Where(Function(x) x.transactionID = D.transactionID).OrderByDescending(Function(x) x.id).First() Then
+                Else 'If D Is details.Where(Function(x) x.transactionID = D.transactionID).OrderByDescending(Function(x) x.id).First() Then
                     Dim pk As String = Nothing, sk As String = Nothing
                     If Not String.IsNullOrEmpty(D.privateKeyID) Then pk = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
                     If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
