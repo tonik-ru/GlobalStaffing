@@ -243,14 +243,17 @@ Namespace BlockchainAccess.Bitcoin
             If TE.RawBtcTx Is Nothing AndAlso Not String.IsNullOrEmpty(TE.RawTx) Then
                 TE.RawBtcTx = Transaction.Parse(TE.RawTx, Network)
             End If
-            Dim uri As New Uri(_nodeUrl)
-            Dim ep As New IPEndPoint(IPAddress.Parse(uri.Host), uri.Port)
-            Using n = Await Node.ConnectAsync(Network, ep).ConfigureAwait(False)
-                n.VersionHandshake()
-                Await n.SendMessageAsync(New InvPayload(InventoryType.MSG_TX, TE.RawBtcTx.GetHash())).ConfigureAwait(False)
-                Await n.SendMessageAsync(New TxPayload(TE.RawBtcTx)).ConfigureAwait(False)
-                Await Task.Delay(2000).ConfigureAwait(False)
-            End Using
+
+            Dim client = GetRpcClient()
+            Dim r1 = Await client.SendRawTransactionAsync(TE.RawBtcTx)
+            'Dim uri As New Uri(_nodeUrl)
+            'Dim ep As New IPEndPoint(IPAddress.Parse(uri.Host), uri.Port)
+            'Using n = Await Node.ConnectAsync(Network, ep).ConfigureAwait(False)
+            '    n.VersionHandshake()
+            '    Await n.SendMessageAsync(New InvPayload(InventoryType.MSG_TX, TE.RawBtcTx.GetHash())).ConfigureAwait(False)
+            '    Await n.SendMessageAsync(New TxPayload(TE.RawBtcTx)).ConfigureAwait(False)
+            '    Await Task.Delay(2000).ConfigureAwait(False)
+            'End Using
             Return TE
         End Function
 
