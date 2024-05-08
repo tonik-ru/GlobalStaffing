@@ -92,7 +92,7 @@ namespace Tron.Net.Crypto
             }
             if (recid < 0) throw new Exception("Did not find proper recid");
             var v = (byte)((27 + recid) % 27);
-            var r = $"{res2[0].ToByteArrayUnsigned().ToHexString()}{res2[1].ToByteArrayUnsigned().ToHexString()}{v:x2}";
+            var r = $"{PrependToLength(res2[0].ToByteArrayUnsigned(), 32).ToHexString()}{PrependToLength(res2[1].ToByteArrayUnsigned(), 32).ToHexString()}{v:x2}";
             return r;
         }
 
@@ -130,6 +130,16 @@ namespace Tron.Net.Crypto
             ECPoint Q = ecParams.G.Multiply(eor).Add(R.Multiply(sor));
 
             return Q;
+        }
+
+        private byte[] PrependToLength(byte[] data, int length)
+        {
+            if (data.Length >= length)
+                return data;
+
+            var res = new byte[length];
+            Array.Copy(data, 0, res, length - data.Length, data.Length);
+            return res;
         }
     }
 }
