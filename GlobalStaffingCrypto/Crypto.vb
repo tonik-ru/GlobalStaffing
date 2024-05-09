@@ -13,7 +13,7 @@ Public Class Crypto
     Protected Shared _Eth As New EthBase
     Protected Shared _bbEth As New bbEth
     Protected Shared EthMultiSig As New EthMultiSig
-    Protected Shared blockchainAccessors As Dictionary(Of String, IBlockchainAccess) = New Dictionary(Of String, IBlockchainAccess)()
+    Public Shared blockchainAccessors As Dictionary(Of String, IBlockchainAccess) = New Dictionary(Of String, IBlockchainAccess)()
     Protected Shared wyreApiKeyService As IWyreApiKeyService
 
     Public Class TransactionStatusResult
