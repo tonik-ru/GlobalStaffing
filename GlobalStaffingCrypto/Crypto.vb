@@ -1355,7 +1355,7 @@ Public Class Crypto
 End Class
 
 <Serializable>
-Friend Class ChainAccessorNotFoundException
+Public Class ChainAccessorNotFoundException
     Inherits Exception
 
     Public Sub New()
