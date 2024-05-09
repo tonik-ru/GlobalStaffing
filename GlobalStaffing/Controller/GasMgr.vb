@@ -435,7 +435,7 @@ Public Class GasMgr
 
     Public Shared Function IsGasPriceReady(network As String) As Boolean
         Dim gi As GasInfo = Nothing
-        gasLoadState.TryGetValue(network, gi)
+        gasLoadState.TryGetValue(network.ToUpper(), gi)
         Return gi IsNot Nothing AndAlso gi.IsLoaded
     End Function
 End Class
