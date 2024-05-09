@@ -970,7 +970,7 @@ Public Class PendingTransactionHandler
                     Return te
                 End If
                 'TODO ask Nick about acceptable window when alowed to decrease amount for fee
-                If (Not allowDecreaseAmount AndAlso amount <> te.Amount) OrElse (allowDecreaseAmount AndAlso (amount < te.Amount OrElse amount * 0.95D > te.Amount)) Then
+                If (Not allowDecreaseAmount AndAlso amount <> te.Amount) Then 'OrElse (allowDecreaseAmount AndAlso (amount < te.Amount OrElse amount * 0.95D > te.Amount)) Then
                     Throw New Exception("SendAsync - Amount: " & amount & " is not equal " & te.Amount)
                 End If
 

@@ -176,15 +176,14 @@ Namespace BlockchainAccess.Bitcoin
             Dim toA = BitcoinAddress.Create(toAddress, Network)
             Dim sentAmount As Decimal = 0
             Try
+                builder.AddKeys(key)
                 If fee Is Nothing Then
-                    builder.AddKeys(key).Send(toA, New Money(amount, MoneyUnit.Satoshi)) _
-                    .SendEstimatedFees(New FeeRate(GetFeeRateByKey(feeRate)))
+                    builder.SendEstimatedFees(New FeeRate(GetFeeRateByKey(feeRate)))
                 Else
-                    builder.AddKeys(key).Send(toA, New Money(amount, MoneyUnit.Satoshi)) _
-                    .SendFees(New Money(fee.ToUlong))
+                    builder.SendFees(New Money(fee.ToUlong))
                 End If
                 If allowDecreaseAmount Then ' means we have to send dust transaction
-                    builder.AddCoins(listCoins)
+                    builder.AddCoins(listCoins).SendAllRemaining(toA)
                     Try
                         t = builder.BuildTransaction(True)
                     Catch ex As NBitcoin.NotEnoughFundsException
@@ -195,7 +194,8 @@ Namespace BlockchainAccess.Bitcoin
                         sentAmount = CDec(out?.Value.Satoshi)
                     End If
                 Else
-                    builder.SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey)
+                    builder.Send(toA, New Money(amount, MoneyUnit.Satoshi)) _
+                        .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey)
                     While (Coins.Count > 0)
                         Dim C = Coins.Dequeue()
                         builder.AddCoin(C)
