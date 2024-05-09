@@ -33,7 +33,6 @@ Public Class IncomingTransactionHandler
         SubTask.Enter("RunAsync")
         Try
             If StartDate > Now Then Return
-            If Not GasPriceHandler.GasPriceReady Then Return
             Await LoadEvents().ConfigureAwait(False)
             'Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spAllowIncomingTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
             'skipWallets = New HashSet(Of String)

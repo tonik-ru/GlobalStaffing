@@ -56,7 +56,7 @@ Public Class ArchiveAppHandler
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
         Try
-            If Not GasPriceHandler.GasPriceReady OrElse Customer.ActiveStatus <> Customer.eActiveStatus.Active Then Return
+            If Customer.ActiveStatus <> Customer.eActiveStatus.Active Then Return
 
             checkAllDic.AddOrUpdate(CustomerID, Function(key) Now, Function(key, oldDate)
                                                                        checkAll = oldDate.AddDays(1) < Now

@@ -119,7 +119,6 @@ Public Class ReplenishmentHandler
     Protected Overrides Async Function RunAsync() As Task
         SubTask.Enter("RunAsync")
         Try
-            If Not GasPriceHandler.GasPriceReady Then Return
 
             Dim Theme = SessionBasket.CurrentTheme(Me.Customer.themeURL)
 

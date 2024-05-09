@@ -22,7 +22,6 @@ Public Class InterestWalletHandler
         Try
 
             Dim currentTransaction As InvestTransaction = Nothing
-            If Not GasPriceHandler.GasPriceReady Then Return
             Try
                 If StartDate > Now Then Return
 

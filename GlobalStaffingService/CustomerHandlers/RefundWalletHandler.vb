@@ -18,7 +18,7 @@ Public Class RefundWalletHandler
 
             Dim currentTransaction As Transaction = Nothing
             Dim lastException As Exception = Nothing
-            If Not GasPriceHandler.GasPriceReady Then Return
+            'If Not GasPriceHandler.GasPriceReady Then Return
             Try
                 If StartDate > Now Then Return
                 If String.IsNullOrEmpty(RefundWallet) Then Return
@@ -201,7 +201,6 @@ Public Class RefundWalletHandler
 
             Dim currentTransaction As Transaction = Nothing
             Dim lastException As Exception = Nothing
-            If Not GasPriceHandler.GasPriceReady Then Return
             Try
                 If StartDate > Now Then Return
                 If String.IsNullOrEmpty(RefundWallet) Then Return
@@ -380,7 +379,7 @@ Public Class RefundWalletHandler
     Private Async Function RefundStep1(tx As Transaction) As Task
         SubTask.Enter("RefundStep1")
         Try
-
+            If Not GasMgr.IsGasPriceReady(tx.fromNetwork) Then Return
             Dim Coin = Coins.FindCoin(tx.fromCoinCode, tx.fromNetwork)
             If ReplenishmentHandler.IsReplenishmentAvailable(Me.Customer.themeURL, Coin) Then
                 'If Not Coin.isBtcBlockchain AndAlso PendingTransactionHandler.IsEthReplenishmentAvailable Then

@@ -3,6 +3,7 @@ Imports System.Data.SqlClient
 Imports System.Net
 Imports System.Threading
 Imports System.Web.Script.Serialization
+Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 
 <WorkingPeriod(30.0)>
@@ -15,7 +16,7 @@ Public Class TempWalletHandler
         SubTask.Enter("RunAsync")
         Try
 
-            If Not GasPriceHandler.GasPriceReady Then Return
+            If Not GasMgr.IsGasPriceReady(CheckingWallet.network) Then Return
             Dim lock = Await GetHandlerLock(CustomerID).ConfigureAwait(False)
             If Await lock.WaitAsync(0).ConfigureAwait(False) Then
                 Try
