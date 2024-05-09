@@ -881,7 +881,7 @@ Namespace BlockchainAccess.Bitcoin
                     If curIdx >= unusedInputs.Count AndAlso allowDecreaseAmount Then
                         builder = CreateTransactionBuilder()
                         builder.OptInRBF = True
-                        builder.AddCoins(unusedInputs.Select(Function(x) CreateCoinFromBitcoreUtxo(x))) _
+                        builder.AddCoins(utxos.Select(Function(x) CreateCoinFromBitcoreUtxo(x))) _
                             .AddKeys(bitcoinPrivateKey) _
                             .SendAllRemaining(outputs.First().ScriptPubKey) _
                             .SendEstimatedFees(New FeeRate(newFeeRate)) _
