@@ -565,7 +565,7 @@ Namespace BlockchainAccess.Bitcoin
                 ret.Confirmations = tx.Confirmations
                 If ret.Confirmations = 0 Then
                     ret.ConfirmStatus = -1
-                ElseIf ret.Confirmations < GetReliableConfirmationCount Then
+                ElseIf ret.Confirmations < GetReliableConfirmationCount() Then
                     ret.ConfirmStatus = 4
                 Else
                     ret.ConfirmStatus = 2

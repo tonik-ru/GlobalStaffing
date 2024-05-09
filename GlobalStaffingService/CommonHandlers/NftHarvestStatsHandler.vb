@@ -524,6 +524,8 @@ Public Class NftHarvestStatsHandler
                                                                                                   .minHashrate = CLng(x.hashrate_10min),
                                                                                                   .hourHashrate = CLng(x.hashrate_1hour)}).ToList)
 
+                Await Task.Delay(1000).ConfigureAwait(False)
+
                 If viaBTCWorkerRes.data.has_next = False Then
                     Exit Do
                 Else
@@ -531,8 +533,6 @@ Public Class NftHarvestStatsHandler
                 End If
             Loop
 
-
-            Await Task.Delay(1000).ConfigureAwait(False)
 
             'get hashrate stats
             Dim viaBTCChartRes As viaBTCChartResponse
