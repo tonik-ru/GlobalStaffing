@@ -136,7 +136,6 @@ Public Class IncomingHandler
     Protected Async Function ProcessBlockchain(blockchain As BlockchainInfo, isInitialRun As Boolean) As Task(Of Integer)
         Dim sameBlockchainCoins = CoinList.Where(Function(x) x.Network.ToLower = blockchain.Network.ToLower).ToList()
         If Not sameBlockchainCoins.Any() Then Return 0
-        If GlobalStaffingCrypto.Crypto.blockchainAccessors.ContainsKey(blockchain.Network) = False Then Return 0
 
         Dim coin = sameBlockchainCoins.First()
 

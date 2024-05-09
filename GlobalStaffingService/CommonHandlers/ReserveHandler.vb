@@ -6,6 +6,7 @@ Imports GlobalStaffingCrypto
 Imports GlobalStaffingService.Dto
 Imports GlobalStaffing.Core.CacheManager
 Imports GlobalStaffing.Biz.Services
+Imports GlobalStaffingCrypto.ExchangeService
 
 <WorkingPeriod(15)>
 Public Class ReserveHandler
