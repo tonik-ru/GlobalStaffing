@@ -4,10 +4,17 @@ Imports System.Threading.Tasks
 Imports GlobalStaffing.Core
 Imports Soss.Client
 
+Public Class GasInfo
+    Public Property Network As String
+    Public Property LoadDate As DateTime
+    Public Property IsLoaded As Boolean
+End Class
+
 Public Class GasMgr
     Friend Shared sharedLock As New Object
 
     Private Shared loadedGas As Dictionary(Of String, Boolean) = New Dictionary(Of String, Boolean)()
+    Private Shared gasLoadState As Dictionary(Of String, GasInfo) = New Dictionary(Of String, GasInfo)()
 
     Public Shared Function GetGasMultiplier(coinCode As String, network As String) As Integer
         Return GlobalStaffingCrypto.Crypto.GetGasMultiplier(coinCode, network)
@@ -287,6 +294,22 @@ Public Class GasMgr
             Throw New gsException("Error getting RefreshGasPriceAsync")
         End Try
 
+        For Each kvp In loadedGas
+            Dim gi As GasInfo = Nothing
+            If Not gasLoadState.TryGetValue(kvp.Key, gi) Then
+                gi = New GasInfo With {.Network = kvp.Key}
+                gasLoadState(gi.Network) = gi
+            End If
+
+            'reset to false only if gas was loaded 5+ minutes ago
+            If kvp.Value = False AndAlso gi.LoadDate.AddMinutes(5) < DateTime.Now Then
+                gi.IsLoaded = False
+            ElseIf kvp.Value = True Then
+                gi.IsLoaded = True
+                gi.LoadDate = DateTime.Now
+            End If
+        Next
+
         If loadedGas.Any(Function(x) x.Value = False) Then
             Dim loadedCoinsStr = String.Join(" ", loadedGas.Select(Function(x) $"{x.Key}:{x.Value}"))
             'Throw New gsException($"Cannot get Gas Price. {loadedCoinsStr}")
@@ -408,5 +431,11 @@ Public Class GasMgr
 
         'loadedGas(coin.CoinCode) = True
         Return New CoinFeeRate With {.Coin = coin, .FeeRates = output}
+    End Function
+
+    Public Shared Function IsGasPriceReady(network As String) As Boolean
+        Dim gi As GasInfo = Nothing
+        gasLoadState.TryGetValue(network, gi)
+        Return gi IsNot Nothing AndAlso gi.IsLoaded
     End Function
 End Class
