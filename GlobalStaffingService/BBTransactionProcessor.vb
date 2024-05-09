@@ -365,7 +365,7 @@ Public Class BBTransactionProcessor
                                 End If
                             End If
 
-                            Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, rtAmount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False, False, "reserveWithdrawal" & T.id.ToString, Nothing, allowDecreaseAmount AndAlso T.fromAddress.ToLower = rw.address.ToLower).ConfigureAwait(False)
+                            Dim te = Await PendingTransactionHandler.SendAsync(CN, T, 0, RT.id, 0, rw.address, rw.PrivateKey, rw.SignerKey, rw.privateKeyID, rw.signerKeyID, RT.toWallet, rCoin, rtAmount * CDec(Math.Pow(10, rCoin.Decimals)), gasSpeed, Nothing, False, False, "reserveWithdrawal" & T.id.ToString, Nothing, False).ConfigureAwait(False)
                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                                 'Await PendingTransactionHandler.RefundBB(Customer.themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
                                 innerLastError = If(te?.LastError?.Message, "Unexpected error")
