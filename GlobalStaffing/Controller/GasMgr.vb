@@ -289,7 +289,7 @@ Public Class GasMgr
 
         If loadedGas.Any(Function(x) x.Value = False) Then
             Dim loadedCoinsStr = String.Join(" ", loadedGas.Select(Function(x) $"{x.Key}:{x.Value}"))
-            Throw New gsException($"Cannot get Gas Price. {loadedCoinsStr}")
+            'Throw New gsException($"Cannot get Gas Price. {loadedCoinsStr}")
         End If
 
         Return output

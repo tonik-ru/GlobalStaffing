@@ -1039,7 +1039,7 @@ Public Class ReserveHandler
             .DefaultIfEmpty() _
             .Sum()
 
-        Logger.Info("ReserveHandler", $"{coinCode}@{network} Pool: {poolId} MintedAmount: {bbRest}, PendingSpread: {spreadPending}")
+        Logger.Info("ReserveHandler", $"{coinCode}@{network} Pool: {poolId} MintedAmount: {bbRest.BalanceRest} SumPending: {bbRest.SumPending}, PendingSpread: {spreadPending}")
         Return New BBRest With {.BalanceRest = bbRest.BalanceRest + spreadPending}
     End Function
 End Class
