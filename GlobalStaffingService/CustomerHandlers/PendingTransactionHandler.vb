@@ -117,7 +117,7 @@ Public Class PendingTransactionHandler
         Try
             Dim lastException As Exception = Nothing
             Dim DeferTask As Task = Nothing
-            If Not GasPriceHandler.GasPriceReady Then Return
+            'If Not GasPriceHandler.GasPriceReady Then Return
             If T.type = eTransactionType.Refund Then Return
             Dim skipDelay As Boolean = True
             Try
@@ -273,219 +273,6 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
-    Friend Async Function Run3Async() As Task
-        SubTask.Enter("Run3Async")
-        Try
-            Dim currentTransaction As Transaction = Nothing
-            Dim lastException As Exception = Nothing
-            If Not GasPriceHandler.GasPriceReady Then Return
-
-            Try
-                walletsInProgress.Clear()
-
-                Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
-                Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
-
-                Dim txs = Await CommonPendingTransactionHandler.GetCustomerTransactions(CustomerID).ConfigureAwait(False)
-
-                For CurrentStep As Integer = 9 To 1 Step -1
-                    Dim Stp = CurrentStep
-                    If Stp = 2 OrElse Stp = 3 Then Continue For
-                    Dim tl = txs.Where(Function(x) x.confirmStatus = Stp).OrderBy(Function(x) x.id)
-                    If tl.Any() AndAlso (Stp > 1 OrElse AllowToProceed(txs)) Then
-                        For Each T In tl
-                            If Service1.isPaused(CustomerID) Then Return
-                            If Stp <= 6 AndAlso Not Await CheckTransactionQueue(T).ConfigureAwait(False) Then Continue For
-                            currentTransaction = T
-                            ' check if we have any other transactions besides dust on this wallet
-                            If currentTransaction.fromAmount = -100 Then
-                                Dim txWait = txs.FirstOrDefault(Function(x)
-                                                                    Return x.fromAddress.ToLower = currentTransaction.fromAddress.ToLower AndAlso
-                                                  x.id < currentTransaction.id AndAlso
-                                                  x.fromCoinCode.ToLower = currentTransaction.fromCoinCode.ToLower AndAlso
-                                                  x.Network.ToLower = currentTransaction.Network.ToLower
-                                                                End Function)
-                                If txWait IsNot Nothing Then
-                                    Await SaveErrorInTransaction(currentTransaction, $"Waiting in queue for transaction {txWait.id}")
-                                    Continue For
-                                End If
-                            End If
-                            If Await AllowProceed(currentTransaction, txs).ConfigureAwait(False) Then
-                                If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
-                                    lastException = Nothing
-                                    Try
-                                        If currentTransaction.type <> eTransactionType.Refund Then
-                                            Dim result As Boolean = True
-                                            Select Case Stp
-                                                Case 9
-                                                    Await ProcessStep9(currentTransaction).ConfigureAwait(False)
-                                                Case 8
-                                                    Await ProcessStep8(currentTransaction).ConfigureAwait(False)
-                                                Case 7
-                                                    Await ProcessStep7(currentTransaction).ConfigureAwait(False)
-                                                Case 6
-                                                    result = Await ProcessStep6(currentTransaction).ConfigureAwait(False)
-                                                Case 5
-                                                    result = Await ProcessStep5(currentTransaction).ConfigureAwait(False)
-                                                Case 4
-                                                    result = Await ProcessStep4(currentTransaction).ConfigureAwait(False)
-                                                Case 1
-                                                    Await ProcessStep1(currentTransaction).ConfigureAwait(False)
-                                                    If currentTransaction.confirmStatus = eTransactionStatus.Pending Then
-                                                        result = False
-                                                    End If
-                                            End Select
-                                            If result = False Then
-                                                MarkTransactionForQueue(currentTransaction)
-                                            End If
-                                        End If
-                                    Catch ex As WalletLockedException
-                                        lastException = ex
-                                    Catch ex As Exception
-                                        If ex.Message.Contains("Sending Fees") Then
-                                            Return
-                                        ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
-                                            Logger.Log("PendingTransactionHandler.RunAsync", ex)
-                                        Else
-                                            If Not isDisposed Then
-                                                Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
-                                            End If
-                                        End If
-                                        lastException = ex
-                                    Finally
-                                        ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
-                                    End Try
-
-                                End If
-                            ElseIf Stp = 1 Then
-                                lastException = New Exception("UVE: Current Account Status or other in-progress transactions is restricting transaction to complete")
-                            End If
-                            If lastException IsNot Nothing Then
-                                Await SaveErrorInTransaction(currentTransaction, lastException.Message)
-                                lastException = Nothing
-                            End If
-                            CommonPendingTransactionHandler.RemoveTransaction(currentTransaction.id)
-                        Next
-                        currentTransaction = Nothing
-                    End If
-                Next CurrentStep
-            Catch ex As Exception
-                If Not isDisposed Then
-                    Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
-                End If
-                lastException = ex
-            End Try
-            If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
-                Await SaveLastError(currentTransaction, lastException)
-            End If
-
-        Finally
-            SubTask.Exit()
-        End Try
-    End Function
-
-    Friend Async Function Run2Async(DS As DataSet) As Task
-        SubTask.Enter("Run2Async")
-        Try
-            Dim currentTransaction As Transaction = Nothing
-            Dim lastException As Exception = Nothing
-            If Not GasPriceHandler.GasPriceReady Then Return
-
-            Try
-                walletsInProgress.Clear()
-
-                Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
-                Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
-
-                For Stp As Integer = 9 To 1 Step -1
-                    If Stp = 2 OrElse Stp = 3 Then Continue For
-                    Dim Rows = DS.Tables(0).Select($"customerID={CustomerID} and confirmStatus={Stp}", "id")
-                    If Rows.Length > 0 AndAlso (Stp > 1 OrElse Await AllowToProceed(CN, CustomerID, DS).ConfigureAwait(False)) Then
-                        For Each R As DataRow In Rows
-                            If Service1.isPaused(CustomerID) Then Return
-                            If Stp <= 6 AndAlso Not Await CheckTransactionQueue(R).ConfigureAwait(False) Then Continue For
-                            currentTransaction = New Transaction(CN, R)
-                            ' check if we have any other transactions besides dust on this wallet
-                            If currentTransaction.fromAmount = -100 Then
-                                Dim existTheSameFromWalletT As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", -1), New SqlParameter("@walletAddress", currentTransaction.fromAddress)}).ConfigureAwait(False)
-                                Dim rows2 = existTheSameFromWalletT.Tables(0).Select($"fromWallet='{currentTransaction.fromAddress}' and id < {currentTransaction.id} and fromCoinCode='{currentTransaction.fromCoinCode}' and fromNetwork = '{currentTransaction.fromNetwork}' and confirmStatus <> 8")
-                                If rows2.Length > 0 Then
-                                    Await SaveErrorInTransaction(currentTransaction, $"Waiting in queue for transaction {Rows(0)("id")}")
-                                    Continue For
-                                End If
-                            End If
-                            If Await AllowProceed(currentTransaction, DS).ConfigureAwait(False) Then
-                                If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
-                                    lastException = Nothing
-                                    Try
-                                        If currentTransaction.type <> eTransactionType.Refund Then
-                                            Dim result As Boolean = True
-                                            Select Case Stp
-                                                Case 9
-                                                    Await ProcessStep9(currentTransaction).ConfigureAwait(False)
-                                                Case 8
-                                                    Await ProcessStep8(currentTransaction).ConfigureAwait(False)
-                                                Case 7
-                                                    Await ProcessStep7(currentTransaction).ConfigureAwait(False)
-                                                Case 6
-                                                    result = Await ProcessStep6(currentTransaction).ConfigureAwait(False)
-                                                Case 5
-                                                    result = Await ProcessStep5(currentTransaction).ConfigureAwait(False)
-                                                Case 4
-                                                    result = Await ProcessStep4(currentTransaction).ConfigureAwait(False)
-                                                Case 1
-                                                    Await ProcessStep1(currentTransaction).ConfigureAwait(False)
-                                                    If currentTransaction.confirmStatus = eTransactionStatus.Pending Then
-                                                        result = False
-                                                    End If
-                                            End Select
-                                            If result = False Then
-                                                MarkTransactionForQueue(currentTransaction)
-                                            End If
-                                        End If
-                                    Catch ex As WalletLockedException
-                                        lastException = ex
-                                    Catch ex As Exception
-                                        If ex.Message.Contains("Sending Fees") Then
-                                            Return
-                                        ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
-                                            Logger.Log("PendingTransactionHandler.RunAsync", ex)
-                                        Else
-                                            If Not isDisposed Then
-                                                Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
-                                            End If
-                                        End If
-                                        lastException = ex
-                                    Finally
-                                        ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
-                                    End Try
-
-                                End If
-                            ElseIf Stp = 1 Then
-                                lastException = New Exception("UVE: Current Account Status or other in-progress transactions is restricting transaction to complete")
-                            End If
-                            If lastException IsNot Nothing Then
-                                Await SaveErrorInTransaction(currentTransaction, lastException.Message)
-                                lastException = Nothing
-                            End If
-                        Next
-                        currentTransaction = Nothing
-                    End If
-                Next Stp
-            Catch ex As Exception
-                If Not isDisposed Then
-                    Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
-                End If
-                lastException = ex
-            End Try
-            If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
-                Await SaveLastError(currentTransaction, lastException)
-            End If
-        Finally
-            SubTask.Exit()
-        End Try
-    End Function
-
     Private Async Function CheckTransactionQueue(R As DataRow) As Task(Of Boolean)
         Dim key As String = (R("fromWallet").ToString & "-" & R("fromNetwork").ToString).ToLower
         If walletsInProgress.ContainsKey(key) Then
@@ -512,122 +299,6 @@ Public Class PendingTransactionHandler
     End Sub
 
     Protected Overrides Function RunAsync() As Task
-        'Return Task.Delay(300000)
-        If handlerInitData IsNot Nothing Then
-            Return Run2Async(handlerInitData)
-        Else
-            Return RunAsyncImp()
-        End If
-    End Function
-
-    Protected Async Function RunAsyncImp() As Task
-        SubTask.Enter("RunAsync")
-        Try
-            Dim currentTransaction As Transaction = Nothing
-            Dim lastException As Exception = Nothing
-            Dim DS As DataSet
-            If Not GasPriceHandler.GasPriceReady Then Return
-
-            Try
-                Dim walletsInProgress As New HashSet(Of String)
-
-                Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
-                Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
-
-                For Stp As Integer = 9 To 1 Step -1
-                    If Stp = 2 OrElse Stp = 3 Then Continue For
-                    If Stp = 1 AndAlso Not Await AllowToProceed(CN, CustomerID).ConfigureAwait(False) Then Continue For
-                    Try
-                        DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", Stp)}).ConfigureAwait(False)
-                        DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
-                    Catch ex As Exception
-                        Throw New Exception("customerID " & CustomerID, ex)
-                    End Try
-                    If DS.Tables(0).Rows.Count > 0 Then
-                        For Each R As DataRow In DS.Tables(0).Select(If(Stp = 1, "type<>8 and createDate < '" & Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & "'", ""), "id")
-                            If Service1.isPaused(CustomerID) Then Return
-                            If Stp <= 6 AndAlso Not Await CheckTransactionQueue(R).ConfigureAwait(False) Then Continue For
-                            currentTransaction = New Transaction(CN, R)
-                            If Stp = 1 AndAlso currentTransaction.fromAmount = -100 Then
-                                Dim existTheSameFromWalletT As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", -1), New SqlParameter("@walletAddress", currentTransaction.fromAddress)}).ConfigureAwait(False)
-                                Dim rows2 = existTheSameFromWalletT.Tables(0).Select($"id < {currentTransaction.id} And fromCoinCode='{currentTransaction.fromCoinCode}' and fromNetwork = '{currentTransaction.fromNetwork}' and confirmStatus <> 8")
-                                If rows2.Length > 0 Then
-                                    Await SaveErrorInTransaction(currentTransaction, $"Waiting in queue for transaction {rows2(0)("id")}")
-                                    Continue For
-                                End If
-                            End If
-                            If Await AllowProceed(currentTransaction).ConfigureAwait(False) Then
-                                If Await LockTransaction(currentTransaction).ConfigureAwait(False) Then
-                                    lastException = Nothing
-                                    Try
-                                        If currentTransaction.type <> eTransactionType.Refund Then
-                                            Dim result As Boolean = True
-                                            Select Case Stp
-                                                Case 9
-                                                    Await ProcessStep9(currentTransaction).ConfigureAwait(False)
-                                                Case 8
-                                                    Await ProcessStep8(currentTransaction).ConfigureAwait(False)
-                                                Case 7
-                                                    Await ProcessStep7(currentTransaction).ConfigureAwait(False)
-                                                Case 6
-                                                    result = Await ProcessStep6(currentTransaction).ConfigureAwait(False)
-                                                Case 5
-                                                    result = Await ProcessStep5(currentTransaction).ConfigureAwait(False)
-                                                Case 4
-                                                    result = Await ProcessStep4(currentTransaction).ConfigureAwait(False)
-                                                Case 1
-                                                    Await ProcessStep1(currentTransaction).ConfigureAwait(False)
-                                                    If currentTransaction.confirmStatus = eTransactionStatus.Pending Then
-                                                        result = False
-                                                    End If
-                                            End Select
-                                            If result = False Then
-                                                MarkTransactionForQueue(currentTransaction)
-                                            End If
-                                        End If
-                                    Catch ex As WalletLockedException
-                                        lastException = ex
-                                    Catch ex As Exception
-                                        If ex.Message.Contains("Sending Fees") Then
-                                            Return
-                                        ElseIf ex.ToString.Contains("There was no endpoint listening at") Then
-                                            Logger.Log("PendingTransactionHandler.RunAsync", ex)
-                                        Else
-                                            If Not isDisposed Then
-                                                Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
-                                            End If
-                                        End If
-                                        lastException = ex
-                                    Finally
-                                        ReleaseTransaction(currentTransaction).GetAwaiter().GetResult()
-                                    End Try
-
-                                End If
-                            ElseIf Stp = 1 Then
-                                lastException = New Exception("UVE: Current Account Status or other in-progress transactions is restricting transaction to complete")
-                            End If
-                            If lastException IsNot Nothing Then
-                                Await SaveErrorInTransaction(currentTransaction, lastException.Message)
-                                lastException = Nothing
-                            End If
-                        Next
-                        currentTransaction = Nothing
-                    End If
-
-                Next Stp
-
-            Catch ex As Exception
-                If Not isDisposed Then
-                    Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
-                End If
-                lastException = ex
-            End Try
-            If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
-                Await SaveLastError(currentTransaction, lastException)
-            End If
-        Finally
-            SubTask.Exit()
-        End Try
 
     End Function
 
@@ -1243,6 +914,11 @@ Public Class PendingTransactionHandler
                 fromCoin = Coins.FindCoin("USDC", "ETH")
             ElseIf fromCoin Is Nothing Then
                 Throw New Exception("Customer: " & CustomerID & ". From Coin was not found")
+            End If
+            If fromCoin.isbbEthBlockchain = False AndAlso GasMgr.IsGasPriceReady(fromCoin.Network) = False Then
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Gas price not ready").ConfigureAwait(False)
+                Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.GasPriceNotReady({T.id})", st).ConfigureAwait(False)
+                Return True
             End If
             Dim isSameReservePool = True
             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.SearchCoins({T.id})", st).ConfigureAwait(False)
@@ -3423,6 +3099,11 @@ Public Class PendingTransactionHandler
                     Dim fromCoin As CryptoCoin = Coins.FindCoin(code, If(Not String.IsNullOrEmpty(wFrom.bbCoinCode), "BB", wFrom.network))
                     Dim originalFromAmount As Decimal = T.fromAmount
                     Dim balance As Decimal
+                    If fromCoin.isbbEthBlockchain = False AndAlso GasMgr.IsGasPriceReady(fromCoin.Network) = False Then
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Gas price not ready").ConfigureAwait(False)
+                        Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.GasPriceNotReady({T.id})", st).ConfigureAwait(False)
+                        Return True
+                    End If
 
                     If (T.fromAmount = -100 OrElse info?.wallet IsNot Nothing) Then
                         st = ExecutionTimeLogger.Start()
@@ -4373,6 +4054,12 @@ Public Class PendingTransactionHandler
                     End If
 
                     Dim bp As New BBTransactionProcessor(Customer, T, reserveID, toAddress, FiatCode, 0, False)
+                    If GasMgr.IsGasPriceReady(bp.rCoin.Network) = False Then
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Gas price not ready").ConfigureAwait(False)
+                        'Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step7.GasPriceNotReady({T.id})", st).ConfigureAwait(False)
+                        Return
+                    End If
+
                     If newConfirmStatus = eTransactionStatus.Cancelled Then
                         Await bp.CancelRefund().ConfigureAwait(False)
                     Else
