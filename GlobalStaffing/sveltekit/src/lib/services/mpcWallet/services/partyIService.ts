@@ -199,10 +199,12 @@ export class PartyIService {
 		const ec = new EC('secp256k1');
 
 		const head = ys[0];
-		const y = ys.slice(1).reduce((acc:any, x) => acc.add(x), head);
+		const yEC = ys.slice(1).reduce((acc:any, x) => acc.add(x), head);
+		const yECComp = yEC.encodeCompressed();
+		const y = bigintConversion.bufToHex(yECComp);
 		
 		const x_ipre:BN = secretShares.reduce((acc, x) => {const acc_bn = new BN(acc); const x_bn = new BN(x);  return acc_bn.add(x_bn).mod(ec.curve.n)}, new BN(0));
-		const x_i:bigint = x_ipre.mod(ec.curve.n).toString(10);// TEST OK !!!
+		const x_i:bigint = BigInt(x_ipre.mod(ec.curve.n).toString(10));// TEST OK !!!
 
 		const dlog_proof_ = await DLog.prove(x_i);
 

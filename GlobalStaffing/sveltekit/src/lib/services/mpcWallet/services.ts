@@ -1,10 +1,13 @@
 import { writable, get } from 'svelte/store';
 import { KeygenClient } from './services/keygenClient';
 import { sleep } from '../utilities/general';
+import * as bigintConversion from 'bigint-conversion';
+import Storage from '../utilities/storage';
 
 export const sharesList: Writable<any[]> = writable([]);
 export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
 
+const storage = new Storage();
 
 export class MpcWallet {
 	serviceFactory = {
@@ -46,6 +49,8 @@ export class MpcWallet {
 			k = get(keysList);
 		}
 
+		this.storeKeys(k, p);
+
 		return k;
 
 	};
@@ -62,4 +67,22 @@ export class MpcWallet {
 
 		return partyKeys;
 	};
+
+	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams) => {
+		for (let key of keys) {
+			const name = `partyKeys-${key.PartyNum}-${p.uuid}`;
+			const value = JSON.stringify(key, replacer);
+		
+			storage.set(name, value);
+		}
+	}
+}
+
+
+function replacer(key, value) {
+	if (typeof value === 'bigint') {
+		return bigintConversion.bigintToHex(value);
+	} else {
+		return value;
+	}
 }

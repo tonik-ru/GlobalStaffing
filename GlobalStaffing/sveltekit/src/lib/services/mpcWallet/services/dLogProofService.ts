@@ -23,14 +23,14 @@ export class DLogProofService {
 		const pk_t_rand_commitment:EC = ec.g.mul(bigintConversion.bigintToHex(sk_t_rand_commitment));
 
 		const ec_point = ec.g;
-		const pk = ec_point.mul(bigintConversion.bigintToHex(BigInt(x_i)));
+		const pk = ec_point.mul(bigintConversion.bigintToHex(x_i));
 
 		const challenge: bigint = await HT.createCommitmentWithUserDefinedRandomnessDataBuffer([bigintConversion.bufToBigint(new Uint8Array(pk_t_rand_commitment.encodeCompressed())), generator_x, bigintConversion.bufToBigint(new Uint8Array(pk.encodeCompressed()))]);
 		const challenge_fe = challenge;
 		
 		
 		const fe_bn = new BN(challenge_fe);
-		const challenge_mul_sk = fe_bn.mul(new BN(BigInt(x_i))).mod(ec.curve.n); 
+		const challenge_mul_sk = fe_bn.mul(new BN(x_i)).mod(ec.curve.n); 
 		const skt_bn = new BN(sk_t_rand_commitment);
 		const sub = skt_bn.sub(challenge_mul_sk);
 

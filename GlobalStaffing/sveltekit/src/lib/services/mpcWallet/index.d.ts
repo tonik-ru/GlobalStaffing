@@ -10,7 +10,7 @@ declare namespace MpcWallet {
 	namespace Model {
 
 		export interface SharedKeys {
-			y: EC;
+			y: string;
 			x_i: bigint;
 		}
 
@@ -40,7 +40,7 @@ declare namespace MpcWallet {
 			PartyNum: number;
 			VssSchemes: VerifiableSS[];
 			PaillierKeys: string[];
-			YSum: ECPoint;
+			YSum: string;
 			H1H2NTildes: DLogStatement[];
 			KeyParameters: KeyParameters;
 		}

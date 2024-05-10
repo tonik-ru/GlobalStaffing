@@ -67,9 +67,11 @@ export class KeygenClient {
 
 		const head = lstPoint[0];
 		const tail = lstPoint.slice(1);
-		const y_sum = tail.reduce((acc: any, currentPoint: ECPoint) => {
+		const y_sumEC = tail.reduce((acc: any, currentPoint: ECPoint) => {
 			return acc.add(currentPoint);
 		}, head);
+		const y_sumComp = y_sumEC.encodeCompressed();
+		const y_sum = bigintConversion.bufToHex(y_sumComp);
 
 		let j = 0;
 		
@@ -178,6 +180,9 @@ export class KeygenClient {
 			H1H2NTildes: h1_h2_N_tilde,
 			KeyParameters: inputStage4.keyParameters
 		};
+
+		
+
 		return party_key_pair;
 	};
 
