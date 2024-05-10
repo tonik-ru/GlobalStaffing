@@ -32,6 +32,15 @@
 			mpcGenerating = false;
 		});
 	};
+
+	const handleMPCSign = async () => {
+		mpcGenerating = true;
+		import('$lib/services/mpcWallet/services').then(async (module) => {
+			const mpcWallet = new module.MpcWallet();
+			await mpcWallet.test4_Sign();
+			mpcGenerating = false;
+		});
+	};
 </script>
 
 {#if mpcGenerating}
@@ -48,6 +57,7 @@
 {/if}
 
 <Button text="Generate Key" onClick={handleMPCGenerate} disabled={mpcGenerating} />
+<Button text="Sign Key" onClick={handleMPCSign} disabled={mpcGenerating} />
 <!-- <Button text="Add ECs" onClick={() => FS.getPointCommitment(vss,1)} /> -->
 
 <slot />

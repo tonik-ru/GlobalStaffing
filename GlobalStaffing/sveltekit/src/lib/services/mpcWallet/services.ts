@@ -1,8 +1,9 @@
+import Storage from '../utilities/storage';
 import { writable, get } from 'svelte/store';
 import { KeygenClient } from './services/keygenClient';
 import { sleep } from '../utilities/general';
 import * as bigintConversion from 'bigint-conversion';
-import Storage from '../utilities/storage';
+import BN from 'bn.js';
 
 export const sharesList: Writable<any[]> = writable([]);
 export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
@@ -39,10 +40,6 @@ export class MpcWallet {
 			}, 1 + i * 1000);
 		}
 
-		// Promise.all(tasks).then((task) => {
-		// 	console.log('All key generation tasks completed.', task);
-		// });
-
 		let k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
 		while (k.length < 3) {
 			await sleep(1000);
@@ -54,6 +51,24 @@ export class MpcWallet {
 		return k;
 
 	};
+
+	test4_Sign = async () => {
+		const p: MpcWallet.Model.GenerateKeyParams = {
+			shareCount: 3,
+			threshold: 1,
+			uuid: crypto.randomUUID()
+		};
+		const partyNums = [1, 3];
+
+		for (let i = 0; i <= p.threshold; i++) {
+			const k = partyNums[i];
+			setTimeout(() => {
+				const message = bigintConversion.textToBuf("12345678901234567890123456789012");
+				this.signMessageWorker(p.uuid, k, "395460ec-981f-4f0c-aca9-d3787012be8c", new Uint8Array(message) );
+			}, 1 + i * 1000);
+		}
+
+	}
 
 	createKeyGenClientWorker = async (p: MpcWallet.Model.GenerateKeyParams, i) => {
 		const kgs = new KeygenClient();
@@ -67,6 +82,20 @@ export class MpcWallet {
 
 		return partyKeys;
 	};
+
+	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array) => {
+		const key = `partyKeys-${partyNum}-${keyID}`;
+		const storedKey = storage.get(key);
+		if (storedKey) {
+			const partyKeys = JSON.parse(storedKey);
+			const smInput = {
+				Uuid: uuid,
+				Message: message,
+				PartyKeyPair: partyKeys
+			} 
+		}
+		debugger
+	}
 
 	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams) => {
 		for (let key of keys) {
