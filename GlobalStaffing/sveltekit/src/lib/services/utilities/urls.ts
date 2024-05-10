@@ -90,14 +90,6 @@ export const gotoAdvanced = async (
 			makePath = window.location.pathname;
 		}
 
-		// const paramsKeys = Object.keys(params);
-		// const _route = get(route);
-		// const _routeParams = _route.params;
-		// await storeUpdate(route, [{ params: { ..._routeParams, ...params } }]);
-		// const _route2 = get(route);
-		// console.log(params);
-		// console.log(_route2);
-
 		if (makePath.indexOf('?') < 0 && Object.keys(params).length) {
 			makePath += '?';
 		}

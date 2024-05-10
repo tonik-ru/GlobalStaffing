@@ -441,6 +441,8 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 const sessionErrorsHandler = (error: any, options?: fetchOptions) => {
 	const _route = get(route);
 
+	if (_route?.params?.ignoreErrors !== undefined) return;
+
 	if (!error) return;
 	if (error.Message) {
 		if (error.Message.toLowerCase() === 'session expired') {
@@ -465,6 +467,7 @@ const sessionErrorsHandler = (error: any, options?: fetchOptions) => {
 			modal.create();
 		}
 	} else {
+
 		if (Array.isArray(error) && error[0]?.ID === 'confirmation') {
 			return false;
 		} else if (error?.errors && Array.isArray(error.errors) && error.errors[0]?.ID === 'confirmation') {

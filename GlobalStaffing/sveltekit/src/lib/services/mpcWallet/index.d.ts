@@ -1,3 +1,5 @@
+
+
 interface ECPoint {
 	x: bigint;
 	y: bigint;
@@ -6,9 +8,15 @@ interface ECPoint {
 
 declare namespace MpcWallet {
 	namespace Model {
+
+		export interface SharedKeys {
+			y: EC;
+			x_i: bigint;
+		}
+
 		interface Keys {
 			u_i: bigint;
-			y_i: ECPoint;
+			y_i: string;
 			dk: string;
 			ek: string;
 			party_index: number;
@@ -27,14 +35,14 @@ declare namespace MpcWallet {
 		}
 
 		interface PartyKeyPair {
-			partyKeys: Keys;
-			sharedKeys: SharedKeys;
-			partyNum: number;
-			vssSchemes: VerifiableSS[];
-			paillierKeys: string[];
-			ySum: ECPoint;
-			h1H2NTildes: DLogStatement[];
-			keyParameters: KeyParameters;
+			PartyKeys: Keys;
+			SharedKeys: SharedKeys;
+			PartyNum: number;
+			VssSchemes: VerifiableSS[];
+			PaillierKeys: string[];
+			YSum: ECPoint;
+			H1H2NTildes: DLogStatement[];
+			KeyParameters: KeyParameters;
 		}
 
 		interface KeyGenStage1Input {
@@ -56,7 +64,7 @@ declare namespace MpcWallet {
 		}
 		interface KeyGenDecommitMessage1 {
 			blind_factor: bigint;
-			y_i: ECPoint;
+			y_i: string;
 		}
 
 		interface KeyGenStage2Input {
@@ -67,6 +75,15 @@ declare namespace MpcWallet {
 			bc1Vecs: KeyGenBroadcastMessage1[];
 		}
 
+		export interface KeyGenStage3Input {
+			partyKeys: Keys;
+			vssSchemes: VerifiableSS[];
+			secretShares: bigint[];
+			ys: ECPoint[];
+			keyParameters: GenerateKeyParams;
+			index: number;
+		}
+
 		interface KeyGenStage2Result {
 			vssScheme: VerifiableSS;
 			secretShares: bigint[];
@@ -74,13 +91,18 @@ declare namespace MpcWallet {
 		}
 
 		interface VerifiableSS {
-			parameters: ShamirSecretSharing;
-			commitments: ECPoint[];
+			Parameters: ShamirSecretSharing;
+			Commitments: string[];
 		}
 
 		export interface ShamirSecretSharing {
-			threshold: number;
-			shareCount: number;
+			Threshold: number;
+			ShareCount: number;
+		}
+
+		export interface KeyParameters {
+			Threshold: number;
+			ShareCount: number;
 		}
 
 		interface H1H2NTilde {
@@ -124,9 +146,28 @@ declare namespace MpcWallet {
 			secretShares: bigint[];
 		}
 
-		interface ShamirSecretSharing {
-			threshold: number;
-			shareCount: number;
+		interface DLogProof {
+			PK: EC;
+			PKtRandCommitment: EC;
+			ChallengeResponse: BN;
+		}
+
+		export interface Phase2VerifyResult {
+			allCorrect: boolean;
+			badActors: number[];
+			sharedKeys: SharedKeys;
+			dLogProof: DLogProof;
+		}
+
+		export interface KeyGenStage3Result {
+			sharedKeys: SharedKeys;
+			dLogProof: DLogProof;
+		}
+
+		export interface KeyGenStage4Input {
+			keyParameters: KeyParameters;
+			dLogProofs: DLogProof[];
+			ys: EC[];
 		}
 	}
 

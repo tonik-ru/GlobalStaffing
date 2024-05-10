@@ -24,10 +24,9 @@ export class AesEncryptor {
 		const cryptoKey = await window.crypto.subtle.importKey('raw', aesKey, { name: 'AES-CBC' }, false, ['decrypt']);
 		// Decrypt the ciphertext
 		
-		console.log("CCCCCCC", ciphertext)
+		// console.log("decrypt-cipher", ciphertext)
 		const decryptedData = await window.crypto.subtle.decrypt({ name: 'AES-CBC', iv }, cryptoKey, ciphertext);
-		console.log("decryptedData", new Uint8Array(decryptedData))
-		debugger
+		// console.log("decryptedData", new Uint8Array(decryptedData))
 		return { plaintext: new Uint8Array(decryptedData) };
 
 		

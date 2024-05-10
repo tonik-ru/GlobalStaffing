@@ -1,4 +1,10 @@
+import { writable } from 'svelte/store';
 import { KeygenClient } from './services/keygenClient';
+
+export const sharesList: Writable<any[]> = writable([]);
+export const vssList: Writable<any[]> = writable([]);
+export const dProofList: Writable<any[]> = writable([]);
+
 
 export class MpcWallet {
 	serviceFactory = {
@@ -21,33 +27,28 @@ export class MpcWallet {
 		};
 
 		const tasks: any[] = [];
+		sharesList.set([]);
+		vssList.set([]);
+		dProofList.set([]);
 
 		for (let i = 0; i < p.shareCount; i++) {
 			// tasks.push(await this.createKeyGenClientWorker(p));
-			tasks.push(this.createKeyGenClientWorker(p));
+			setTimeout(() => {
+				tasks.push(this.createKeyGenClientWorker(p));
+			}, 1 + i * 1000);
 		}
 
-		Promise.all(tasks).then((task) => {
-			console.log('All key generation tasks completed.', task);
-		});
+		// Promise.all(tasks).then((task) => {
+		// 	console.log('All key generation tasks completed.', task);
+		// });
 	};
 
 	createKeyGenClientWorker = async (p: MpcWallet.Model.GenerateKeyParams) => {
 		const kgs = new KeygenClient();
 		const partyKeys = await kgs.generateKeypairs(p);
 
-		// Simulating storage retrieval and save using localStorage
-		// let storage = localStorage.getItem("partyKeys");
-		// let partyKeysData = storage ? JSON.parse(storage) : [];
-
-		// partyKeysData.push({
-		//   id: `partyKeys-${partyKeys.partyNum}-${p.uuid}`,
-		//   value: objectConverterStringify(partyKeys),
-		// });
-
-		// localStorage.setItem("partyKeys", JSON.stringify(partyKeysData));
-
-		console.log('Key generation and storage complete for party:', partyKeys.partyNum);
+		// console.log('Key generation and storage complete for party:', partyKeys.PartyNum);
+		console.log(`🗝️ Party Key ${p}`, partyKeys);
 
 		return partyKeys;
 	};

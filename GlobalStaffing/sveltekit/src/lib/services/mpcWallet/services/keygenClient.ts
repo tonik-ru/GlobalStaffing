@@ -52,86 +52,132 @@ export class KeygenClient {
 
 		for (let i = 1; i <= p.shareCount; i++) {
 			const y_i = decom1_vec[i - 1].y_i;
-
+		
 			const ec = new EC('secp256k1');
-			const decomPoint = ec.keyFromPublic({ x: y_i.x.toString(16), y: y_i.y.toString(16) }, 'hex').getPublic();
+			const decomPoint = ec.keyFromPublic(y_i, 'hex').getPublic();
 			lstPoint.push(decomPoint); // Assuming y_i is an appropriate format
 
 			if (i === signupData.PartyNum) continue;
-			// const ec = new EC('secp256k1');
-			// Convert to an elliptic curve point and multiply
 
-			const u_iBN = new BN(resStage1.party_keys_l.u_i.toString(16), 16);
-			const keyPoint = decomPoint.mul(u_iBN);
+			const keyBN = decomPoint.mul(bigintConversion.bigintToHex(resStage1.party_keys_l.u_i)).x;
+			const x = keyBN.toArray();
 
-			// Get encoded X coordinate
-			const keyBytes = keyPoint.getX().toArray('be', 32);
-
-			// Create a template and copy keyBytes into it, ensuring it's 32 bytes long
-			const template = new Uint8Array(32);
-			template.set(keyBytes, 32 - keyBytes.length);
-
-			lstEncKeys.push(template);
+			lstEncKeys.push(x); // TEST OK!!!
 		}
 
 		const head = lstPoint[0];
 		const tail = lstPoint.slice(1);
 		const y_sum = tail.reduce((acc: any, currentPoint: ECPoint) => {
-			// console.log(acc, currentPoint);
 			return acc.add(currentPoint);
 		}, head);
-		// TODO:
 
 		let j = 0;
+		
 		for (let i = 1; i <= p.shareCount; i++) {
-			if (i === signupData.PartyNum) continue;
-
-			const key_i = lstEncKeys[1];
-			const plaintext = new Uint8Array(bigintConversion.bigintToBuf(resStage2.secretShares[i - 1]));
-			const { ciphertext, iv } = await AES.encrypt(key_i, plaintext);
-			
-
-			const hexCiphertext = bigintConversion.bufToHex(ciphertext); // ciphertext.toString('hex');
-			const base64 = arrayBufferToBase64(ciphertext)
-			const hexKey = bigintConversion.bufToHex(key_i); //key_i.toString('hex');
-			const hexPlaintext = bigintConversion.bufToHex(plaintext); // plaintext.toString('hex');
-
-			await bs.mpcSendP2P(signupData.PartyNum, i, 'round3', JSON.stringify({ Ciphertext: base64}), p.uuid);
-			// await bs.sendP2P(signupData.PartyNum, i, "round3", JSON.stringify({ ciphertext: hexCiphertext, iv: iv.toString('hex') }), signupData.Uuid);
+			if (i === signupData.PartyNum) {
+				continue
+			} else {
+				const key_i = new Uint8Array(lstEncKeys[j])
+				const plaintext = bigintConversion.bigintToBuf(resStage2.secretShares[i - 1])
+				const { ciphertext, iv } = await AES.encrypt(key_i, plaintext);
+				const base64 = arrayBufferToBase64(ciphertext);
+				await bs.mpcSendP2P(signupData.PartyNum, i, 'round3', JSON.stringify({ Ciphertext: base64}), p.uuid);
+				
+				// console.log("encrypt", resStage2.secretShares[i - 1])
+				// TEST OK !!!
+			}
 
 			j++;
 		}
 
+		
 		let round3_ans_vec = await bs.pollForP2P(signupData.PartyNum, p.shareCount, 'round3', p.uuid);
-	
-		const party_shares: BigInt[] = [];
+		// console.log("round3_ans_vec", round3_ans_vec)
+		const party_shares: bigint[] = [];
 		j = 0;
 		for (let i = 1; i <= p.shareCount; i++) {
 			if (i === signupData.PartyNum) {
 				party_shares.push(resStage2.secretShares[i - 1]);
+				// console.log("not passed share", resStage2.secretShares[i - 1])
 				continue;
 			} else {
-				const key_i = lstEncKeys[j];
+				const key_i = new Uint8Array(lstEncKeys[j])
 				
-				if (round3_ans_vec.byteLength) {
-					// const cipher = bigintConversion.bufToBigint(round3_ans_vec.Ciphertext);
-					
-					const outDecrypted = await AES.decrypt(key_i, round3_ans_vec);
-					const out_bn = outDecrypted ? bigintConversion.bufToBigint(outDecrypted?.plaintext) : undefined;
-					if (out_bn) {
-						party_shares.push(out_bn);
-					}
+				if (round3_ans_vec) {
+					const b: bigint = bigintConversion.base64ToBigint(round3_ans_vec[j].Ciphertext)
+					const c: ArrayBuffer = bigintConversion.bigintToBuf(b)
+					const outDecrypted = await AES.decrypt(key_i, c);
+					const out_bn = bigintConversion.bufToBigint(outDecrypted.plaintext)
+					party_shares.push(out_bn);
+					j++;
 				}
+			}
+			// TEST OK !!!
+		}
+
+		let bsr4 = await bs.mpcBroadcast(signupData.PartyNum, 'round4', signupData.SessionUuid, signupData.PartyUuid, resStage2.vssScheme);
+		const round4_ans_vec = await bs.pollForBroadcastsRound4(signupData.PartyNum, p.shareCount, 'round4', signupData.SessionUuid, signupData.PartyUuid);
+
+		j = 0;
+		const vss_scheme_vec: MpcWallet.Model.VerifiableSS[] = []
+		for (let i = 1; i <= p.shareCount; i++) {
+			if (i === signupData.PartyNum) {
+				vss_scheme_vec.push(resStage2.vssScheme);
+			} else {
+				const vss_scheme_j = round4_ans_vec[j];
+				vss_scheme_vec.push(vss_scheme_j);
+				j++;
 			}
 		}
 
+		const inputStage3: MpcWallet.Model.KeyGenStage3Input = {
+			partyKeys: resStage1.party_keys_l,
+			vssSchemes: vss_scheme_vec,
+			secretShares: party_shares,
+			ys: lstPoint,
+			index: signupData.PartyNum - 1,
+			keyParameters: {shareCount: p.shareCount, threshold: p.threshold, uuid: p.uuid} 
+		}
+		const resStage3 = await this.keygenStage3(inputStage3);
+	
 
+		let bsr5 = await bs.mpcBroadcast(signupData.PartyNum, 'round5', signupData.SessionUuid, signupData.PartyUuid, resStage3.dLogProof);
+		const round5_ans_vec = await bs.pollForBroadcastsRound5(signupData.PartyNum, p.shareCount, 'round5', signupData.SessionUuid, signupData.PartyUuid);
 		
+		j = 0;
+		const dlog_proof_vec:MpcWallet.Model.DLogProof[] = [];
+		
+		for (let i = 1; i <= p.shareCount; i++) {
+			if (i === signupData.PartyNum) {
+				dlog_proof_vec.push(resStage3.dLogProof);
+			} else {
+				const dlog_proof_j = round5_ans_vec[j];
+				dlog_proof_vec.push(dlog_proof_j);
+				j++;
+			}
+		}
 
+		const inputStage4: MpcWallet.Model.KeyGenStage4Input = {
+			keyParameters: {ShareCount: p.shareCount, Threshold: p.threshold},
+			dLogProofs: dlog_proof_vec,
+			ys: lstPoint
+		}
+		
+		const resStage4 = await this.keygenStage4(inputStage4);
 
+		const paillier_keys = bc1_vec.map((x)=> x.e);
+		const h1_h2_N_tilde = bc1_vec.map((x)=> x.dlog_statement); 
 
-
-		const party_key_pair: MpcWallet.Model.PartyKeyPair = {} as MpcWallet.Model.PartyKeyPair;
+		const party_key_pair: MpcWallet.Model.PartyKeyPair = {
+			PartyKeys: resStage1.party_keys_l,
+			SharedKeys: resStage3.sharedKeys,
+			PartyNum: signupData.PartyNum,
+			VssSchemes: vss_scheme_vec,
+			PaillierKeys: paillier_keys,
+			YSum: y_sum,
+			H1H2NTildes: h1_h2_N_tilde,
+			KeyParameters: inputStage4.keyParameters
+		};
 		return party_key_pair;
 	};
 
@@ -170,4 +216,27 @@ export class KeygenClient {
 		// console.log('stage2 done', res);
 		return res;
 	};
+	
+	keygenStage3 = async (input: MpcWallet.Model.KeyGenStage3Input) => {
+		const pIservice = new PartyIService();
+		const res = await pIservice.phase2_verify_vss_construct_keypair_phase3_pok_dlog(input.keyParameters, input.ys, input.secretShares, input.vssSchemes, input.index + 1);
+		if (!res.allCorrect) {
+			throw new Error(`KeygenStage3 failed validation. Bad indexes: ${res.badActors.join(', ')}`);
+		}
+		let ret: MpcWallet.Model.KeyGenStage3Result = {
+			sharedKeys: res.sharedKeys,
+			dLogProof: res.dLogProof
+		}
+
+		return ret;
+	}
+
+	keygenStage4 = async (input: MpcWallet.Model.KeyGenStage4Input) => {
+		const pIservice = new PartyIService();
+		const res = await pIservice.verify_dlog_proofs(input.keyParameters, input.dLogProofs, input.ys);
+		if (!res.AllCorrect) {
+			throw new Error(`KeygenStage4 failed validation. Bad indexes: ${res.BadActors.join(', ')}`);
+		}
+		return res;
+	}
 }

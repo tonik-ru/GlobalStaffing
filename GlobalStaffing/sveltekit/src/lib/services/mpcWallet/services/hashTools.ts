@@ -2,6 +2,7 @@ import * as bigintConversion from 'bigint-conversion';
 import { BigInteger } from './bigInt';
 import { sha3_256 } from 'js-sha3';
 import { concatUint8Arrays, serializeECPoint } from './misc';
+import BN from 'bn.js';
 
 // TODO: TEST THIS CLASS COMPLETELY to function exactly like C:\DEV\MpcWalletV3\MpcWallet\Services\HashTools.cs
 export class HashTools {
@@ -39,16 +40,32 @@ export class HashTools {
 		return bigintConversion.hexToBigint(hash);
 	};
 
-	createCommitmentWithUserDefinedRandomness = (message: ECPoint, blindingFactor: bigint): bigint => {
+	createCommitmentWithUserDefinedRandomness = (message: string, blindingFactor: bigint): bigint => {
 		// Serialize ECPoint to bigint
 		const messageSerialized = this.serializeECPointToBigInt(message);
 		// Use the existing method for creating a commitment
 		return this.createCommitmentWithUserDefinedRandomnessBigInt(messageSerialized, blindingFactor);
 	};
 
+	async createCommitmentWithUserDefinedRandomnessDataBuffer(...data: any[]) {
+		let concatenatedData = new Uint8Array(0);
+		let cList:any[] = [];
+		for (let i in data[0]) {
+			const bnBytes = new BN(data[0][i]).toArray();
+			cList.push(...bnBytes);
+		}
+
+		concatenatedData = new Uint8Array(cList); 
+		const hashBuffer = sha3_256(concatenatedData);
+		const commitment = bigintConversion.hexToBigint(hashBuffer);
+
+		return commitment; // TEST OK
+	}
+
 	// Serialize ECPoint to bigint
-	serializeECPointToBigInt(point: ECPoint): bigint {
-		const serialized = serializeECPoint(point); // Assuming this method returns Uint8Array
-		return this.BI.uint8ArrayToBigInt(serialized);
+	serializeECPointToBigInt(point: string): bigint {
+		// const serialized = serializeECPoint(point); // Assuming this method returns Uint8Array
+		// return this.BI.uint8ArrayToBigInt(serialized);
+		return bigintConversion.hexToBigint(point);
 	}
 }

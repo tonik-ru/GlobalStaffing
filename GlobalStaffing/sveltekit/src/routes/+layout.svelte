@@ -88,7 +88,6 @@
 	});
 
 	afterNavigate(async ({ to, type }) => {
-		console.log('afterNavigate');
 		await updateRouteParams({ params: '', navigation: { to: to, type: type } as AfterNavigate });
 		themeSettings = themeSettings ? themeSettings : new Theme($themeID);
 		webName = themeSettings.themeName;
@@ -136,7 +135,6 @@
 		}
 	});
 
-	console.log($page.route);
 </script>
 
 <svelte:head>

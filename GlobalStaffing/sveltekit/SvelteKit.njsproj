@@ -85,6 +85,7 @@
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\bigInt.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\broadcastService.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\compositDLogProofService.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\dLogProofService.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\feldmanVssService.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\hashTools.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\keygenClient.ts" />

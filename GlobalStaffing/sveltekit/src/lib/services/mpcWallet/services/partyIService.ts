@@ -5,25 +5,28 @@ import { NICorrectKeyProofService } from './niCorrectKeyProofService';
 import { CompositDLogProofService } from './compositDLogProofService';
 import { HashTools } from './hashTools';
 import { FeldmanVssService } from './feldmanVssService';
+import { DLogProofService } from './dLogProofService';
 import { ec as EC } from 'elliptic';
 import * as bigintConversion from 'bigint-conversion';
 import * as bigintSerializer from 'bigint-serialiser'; //https://github.com/michaelficarra/bigint-serialiser
+import { get } from 'svelte/store';
+import { sharesList, dProofList } from '../services';
+import { sleep } from '$lib/services/utilities/general';
+import BN from 'bn.js';
 
 const BI = new BigInteger();
-const ec: EC = new EC('secp256k1');
+const DLog = new DLogProofService();
+
 
 export class PartyIService {
 	createKeys = async (index: number): Promise<MpcWallet.Model.Keys> => {
 		var u = BI.bigIntegerRandom(256); //new BigInteger(256, _secureRandom);
-
+		const ec: EC = new EC('secp256k1');
 		const G = ec.g;
 		const pointY = G.mul(u);
 
-		const normalizedY = {
-			x: bigintConversion.hexToBigint(pointY.getX().toString(16)), // Getting x coordinate in hex
-			y: bigintConversion.hexToBigint(pointY.getY().toString(16)), // Getting y coordinate in hex
-			_ECPoint: pointY
-		};
+		const normalizedY = bigintConversion.bufToHex(pointY.encodeCompressed());
+
 		const pk = await paillierBigint.generateRandomKeys(2048); //new Paillier(2048, 2048);
 
 		//var pkp = pk.ExportParameters(true);
@@ -32,7 +35,7 @@ export class PartyIService {
 		const testPositive = BI.gcd(h1h2.h1, h1h2.N_tilde) === BigInt(1);
 		// console.log('testPositive', testPositive);
 		if (!testPositive) {
-			return this.createKeys(index);
+			return await this.createKeys(index);
 		}
 
 		const res: MpcWallet.Model.Keys = {
@@ -106,8 +109,9 @@ export class PartyIService {
 			throw new Error('Invalid proof');
 		}
 
-		const y_i_serialized = serializeECPoint(keys.y_i);
-		const y_i_bigint = BI.uint8ArrayToBigInt(y_i_serialized);
+		// const y_i_serialized = serializeECPoint(keys.y_i);
+		// const y_i_bigint = BI.uint8ArrayToBigInt(y_i_serialized);
+		const y_i_bigint = bigintConversion.hexToBigint(keys.y_i)
 		const com = HT.createCommitmentWithUserDefinedRandomnessBigInt(y_i_bigint, blind_factor);
 
 		const bcm1: MpcWallet.Model.KeyGenBroadcastMessage1 = {
@@ -167,4 +171,96 @@ export class PartyIService {
 
 		return res;
 	};
+
+	phase2_verify_vss_construct_keypair_phase3_pok_dlog = async (keyParameters:MpcWallet.Model.GenerateKeyParams, ys:ECPoint[], secretShares: bigint[], vssSchemes:MpcWallet.Model.VerifiableSS[], index:number) => {
+		if (ys.length !== keyParameters.shareCount || secretShares.length !== keyParameters.shareCount || vssSchemes.length !== keyParameters.shareCount) {
+			throw new Error("Invalid number of Ys, SecretShares, or VssSchemes");
+		}
+
+		const vssService = new FeldmanVssService();
+		const badIndexes: number[] = [];
+		
+		let existingSharesList:any[] = get(sharesList)
+		const mergedList:any[] = mergeUniqueItems(existingSharesList, secretShares);
+		sharesList.set(mergedList);
+
+		// THIS IS IMPORTANT TO KEEP IN A WHILE STATE. MULTIPLE ITERATIONS OF SHARE COUNT ARE NOT IN AWAIT STATE AND RUN INDENDENTLY
+		// WAIT FOR THE SHARES TO BE BROADCASTED AND CONTINUE ONCE ALL (shareCount * 3) SHARES ARE AVAILABLE  
+		while (existingSharesList.length < keyParameters.shareCount * 3) {
+			await sleep(500);
+			existingSharesList = get(sharesList);
+		}
+
+		ys.forEach(async (y, i) => {
+			const isValid = await vssService.validateShare(vssSchemes[i], secretShares[i], index, existingSharesList);
+			if (!isValid) {
+				badIndexes.push(i);
+			}
+		});
+
+		const ec = new EC('secp256k1');
+
+		const head = ys[0];
+		const y = ys.slice(1).reduce((acc:any, x) => acc.add(x), head);
+		
+		const x_ipre:BN = secretShares.reduce((acc, x) => {const acc_bn = new BN(acc); const x_bn = new BN(x);  return acc_bn.add(x_bn).mod(ec.curve.n)}, new BN(0));
+		const x_i:bigint = x_ipre.mod(ec.curve.n).toString(10);// TEST OK !!!
+
+		const dlog_proof_ = await DLog.prove(x_i);
+
+		const res: MpcWallet.Model.Phase2VerifyResult = {
+			sharedKeys: {y:y, x_i:x_i},
+			dLogProof: dlog_proof_,
+			allCorrect: badIndexes.length === 0,
+			badActors: badIndexes
+		};
+
+		return res;
+	}
+
+	verify_dlog_proofs = async (keyParameters:MpcWallet.Model.KeyParameters, dLogProofs:MpcWallet.Model.DLogProof[], ys:EC[] ) => {
+		const bad_actors_vec: number[] = [];
+		if (ys.length !== keyParameters.ShareCount || dLogProofs.length !== keyParameters.ShareCount) {
+			throw new Error("Invalid number of Ys or DLogProofs");
+		}
+
+		for (let i = 0; i < keyParameters.ShareCount; i++) {
+			if (!await DLog.verify(dLogProofs[i])) {
+				bad_actors_vec.push(i);
+			}
+		}
+
+		const r = {
+			AllCorrect: bad_actors_vec.length === 0,
+			BadActors: bad_actors_vec
+		}	
+		
+		return r;
+	}
+}
+
+function mergeUniqueItems(target, itemsToAdd) {
+    const uniqueItems = new Set(target);
+    itemsToAdd.forEach(item => uniqueItems.add(item));
+    return Array.from(uniqueItems);
+}
+function mergeUniqueVssItems(target:MpcWallet.Model.VerifiableSS[], itemsToAdd:MpcWallet.Model.VerifiableSS[]) {
+	const list:MpcWallet.Model.VerifiableSS[] = target;
+	const targetMap = target.map((item) => item.Commitments[0]);
+	for (let item of itemsToAdd) {
+		if (!targetMap.includes(item.Commitments[0]) ) {
+			list.push(item);
+		}
+	}
+	return list;
+}
+function mergeUniqueDProofItems(target:MpcWallet.Model.DLogProof[], itemsToAdd:MpcWallet.Model.DLogProof[]) {
+	const list:MpcWallet.Model.DLogProof[] = target;
+	const targetMap = target.map((item) => item.PK[0]);
+	for (let item of itemsToAdd) {
+		list.push(item);
+		if (!targetMap.includes(item.PK[0]) ) {
+		}
+	}
+	return list;
 }

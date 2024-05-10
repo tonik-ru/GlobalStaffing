@@ -25,9 +25,11 @@ import { getAllParams } from '$lib/services/utilities/urls';
 export const ssr = false;
 export const prerender = false;
 
-const updateRouteParams = async (params?) => {
+const updateRouteParams = async (params?, store=true) => {
 	let p = getAllParams(true, params ? params : undefined);
-	await storeUpdate(route, { params: p }, { replace: false });
+	if (store) {
+		await storeUpdate(route, { params: p }, { replace: false });
+	}
 	return p;
 };
 
@@ -45,6 +47,7 @@ type mobileView = 'page' | 'modal';
 export const load = async ({ params }) => {
 	storage.setCookie('appV', version, 60 * 60 * 24);
 	const _route = get(route);
+	_route.params = await updateRouteParams(location.search,false);
 	_route.isPublic = false;
 	route.set(_route);
 
