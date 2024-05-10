@@ -34,7 +34,7 @@ export class MpcWallet {
 		for (let i = 0; i < p.shareCount; i++) {
 			// tasks.push(await this.createKeyGenClientWorker(p));
 			setTimeout(() => {
-				tasks.push(this.createKeyGenClientWorker(p));
+				tasks.push(this.createKeyGenClientWorker(p, i));
 			}, 1 + i * 1000);
 		}
 
@@ -43,12 +43,12 @@ export class MpcWallet {
 		// });
 	};
 
-	createKeyGenClientWorker = async (p: MpcWallet.Model.GenerateKeyParams) => {
+	createKeyGenClientWorker = async (p: MpcWallet.Model.GenerateKeyParams, i) => {
 		const kgs = new KeygenClient();
 		const partyKeys = await kgs.generateKeypairs(p);
 
 		// console.log('Key generation and storage complete for party:', partyKeys.PartyNum);
-		console.log(`🗝️ Party Key ${p}`, partyKeys);
+		console.log(`🗝️ Party Key ${i+1}`, partyKeys);
 
 		return partyKeys;
 	};

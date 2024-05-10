@@ -29,7 +29,7 @@
 		import('$lib/services/mpcWallet/services').then(async (module) => {
 			const mpcWallet = new module.MpcWallet();
 			await mpcWallet.test3_GenKeys();
-			mpcGenerating = false;
+			// mpcGenerating = false;
 		});
 	};
 </script>
