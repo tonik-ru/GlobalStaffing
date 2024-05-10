@@ -10,7 +10,7 @@ import { ec as EC } from 'elliptic';
 import * as bigintConversion from 'bigint-conversion';
 import * as bigintSerializer from 'bigint-serialiser'; //https://github.com/michaelficarra/bigint-serialiser
 import { get } from 'svelte/store';
-import { sharesList, dProofList } from '../services';
+import { sharesList } from '../services';
 import { sleep } from '$lib/services/utilities/general';
 import BN from 'bn.js';
 
@@ -109,8 +109,6 @@ export class PartyIService {
 			throw new Error('Invalid proof');
 		}
 
-		// const y_i_serialized = serializeECPoint(keys.y_i);
-		// const y_i_bigint = BI.uint8ArrayToBigInt(y_i_serialized);
 		const y_i_bigint = bigintConversion.hexToBigint(keys.y_i)
 		const com = HT.createCommitmentWithUserDefinedRandomnessBigInt(y_i_bigint, blind_factor);
 
@@ -124,7 +122,7 @@ export class PartyIService {
 
 		const decom1: MpcWallet.Model.KeyGenDecommitMessage1 = {
 			blind_factor: blind_factor,
-			y_i: keys.y_i // Assuming y_i is directly usable in TypeScript context
+			y_i: keys.y_i
 		};
 
 		const r: MpcWallet.Model.Phase1Result = { broadcastMessage: bcm1, decommitMessage: decom1 };
@@ -244,23 +242,14 @@ function mergeUniqueItems(target, itemsToAdd) {
     itemsToAdd.forEach(item => uniqueItems.add(item));
     return Array.from(uniqueItems);
 }
-function mergeUniqueVssItems(target:MpcWallet.Model.VerifiableSS[], itemsToAdd:MpcWallet.Model.VerifiableSS[]) {
-	const list:MpcWallet.Model.VerifiableSS[] = target;
-	const targetMap = target.map((item) => item.Commitments[0]);
-	for (let item of itemsToAdd) {
-		if (!targetMap.includes(item.Commitments[0]) ) {
-			list.push(item);
-		}
-	}
-	return list;
-}
-function mergeUniqueDProofItems(target:MpcWallet.Model.DLogProof[], itemsToAdd:MpcWallet.Model.DLogProof[]) {
-	const list:MpcWallet.Model.DLogProof[] = target;
-	const targetMap = target.map((item) => item.PK[0]);
-	for (let item of itemsToAdd) {
-		list.push(item);
-		if (!targetMap.includes(item.PK[0]) ) {
-		}
-	}
-	return list;
-}
+
+// function mergeUniqueDProofItems(target:MpcWallet.Model.DLogProof[], itemsToAdd:MpcWallet.Model.DLogProof[]) {
+// 	const list:MpcWallet.Model.DLogProof[] = target;
+// 	const targetMap = target.map((item) => item.PK[0]);
+// 	for (let item of itemsToAdd) {
+// 		list.push(item);
+// 		if (!targetMap.includes(item.PK[0]) ) {
+// 		}
+// 	}
+// 	return list;
+// }

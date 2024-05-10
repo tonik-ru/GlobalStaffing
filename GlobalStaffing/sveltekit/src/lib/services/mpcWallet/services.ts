@@ -1,9 +1,9 @@
-import { writable } from 'svelte/store';
+import { writable, get } from 'svelte/store';
 import { KeygenClient } from './services/keygenClient';
+import { sleep } from '../utilities/general';
 
 export const sharesList: Writable<any[]> = writable([]);
-export const vssList: Writable<any[]> = writable([]);
-export const dProofList: Writable<any[]> = writable([]);
+export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
 
 
 export class MpcWallet {
@@ -28,8 +28,6 @@ export class MpcWallet {
 
 		const tasks: any[] = [];
 		sharesList.set([]);
-		vssList.set([]);
-		dProofList.set([]);
 
 		for (let i = 0; i < p.shareCount; i++) {
 			// tasks.push(await this.createKeyGenClientWorker(p));
@@ -41,6 +39,15 @@ export class MpcWallet {
 		// Promise.all(tasks).then((task) => {
 		// 	console.log('All key generation tasks completed.', task);
 		// });
+
+		let k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
+		while (k.length < 3) {
+			await sleep(1000);
+			k = get(keysList);
+		}
+
+		return k;
+
 	};
 
 	createKeyGenClientWorker = async (p: MpcWallet.Model.GenerateKeyParams, i) => {
@@ -49,6 +56,9 @@ export class MpcWallet {
 
 		// console.log('Key generation and storage complete for party:', partyKeys.PartyNum);
 		console.log(`🗝️ Party Key ${i+1}`, partyKeys);
+
+		const k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
+		k.push(partyKeys);
 
 		return partyKeys;
 	};
