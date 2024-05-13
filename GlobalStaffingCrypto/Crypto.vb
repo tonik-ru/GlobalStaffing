@@ -1337,8 +1337,13 @@ Public Class Crypto
     End Function
 
     Public Shared Function AccessorExists(coin As CryptoCoin, extData As ExtData) As Boolean
-        Dim accessor = ResolveChainAccessor(coin, extData)
-        Return accessor IsNot Nothing
+        Try
+            Dim accessor = ResolveChainAccessor(coin, extData)
+            Return accessor IsNot Nothing
+        Catch ex As Exception
+
+        End Try
+        Return False
     End Function
 
     Public Shared Function CreateExchangeService() As TokensExchangeServiceClient
