@@ -1,4 +1,5 @@
-﻿Imports System.Numerics
+﻿Imports System.CodeDom
+Imports System.Numerics
 Imports System.Runtime.Serialization
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.BlockchainAccess
@@ -53,10 +54,12 @@ Public Class Crypto
     End Sub
 
     Shared Sub New()
+        SafeRegisterAccessor(CryptoCoin.NetworkBB, Function() BlockchainAccessorFactory.GetBBAccessor())
+        SafeRegisterAccessor(CryptoCoin.NetworkEth, Function() BlockchainAccessorFactory.GetEthAccessor())
+        SafeRegisterAccessor(CryptoCoin.NetworkBtc, Function() BlockchainAccessorFactory.GetBitcoinAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkTron, Function() BlockchainAccessorFactory.GetTronAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkStellar, Function() BlockchainAccessorFactory.GetStellarAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkLtc, Function() BlockchainAccessorFactory.GetLitecoinAccessor())
-        'SafeRegisterAccessor(CryptoCoin.NetworkBtc, Function() BlockchainAccessorFactory.GetBitcoinAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkZil, Function() BlockchainAccessorFactory.GetZillliqaAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkEtc, Function() BlockchainAccessorFactory.GetEtcAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkDoge, Function() BlockchainAccessorFactory.GetDogeAccessor())
@@ -138,11 +141,13 @@ Public Class Crypto
 
     Protected Shared Function ResolveChainAccessor(network As String, Optional extData As ExtData = Nothing) As IBlockchainAccess
         Dim accessor As IBlockchainAccess = Nothing
-        If String.IsNullOrEmpty(network) Then Return Nothing
+        If String.IsNullOrEmpty(network) Then Throw New ArgumentNullException("network")
 
         Dim chainKey = GetChainVariantKey(network, extData)
-
         blockchainAccessors.TryGetValue(chainKey, accessor)
+
+        If accessor Is Nothing Then Throw New ChainAccessorNotFoundException(network)
+
         Return accessor
     End Function
 
@@ -333,6 +338,14 @@ Public Class Crypto
             End Try
         Next
         Return Nothing
+    End Function
+
+    Public Shared Function GetWaitAdjustCancelled(coin As CryptoCoin, Optional extData As ExtData = Nothing) As Boolean
+        Dim accessor = ResolveChainAccessor(coin, extData)
+        If accessor IsNot Nothing Then
+            Return accessor.GetWaitAdjustCancelled()
+        End If
+        Return True
     End Function
 
     Private Shared Function GetAccessorsForCoins(coins As List(Of CryptoCoin), Optional extData As ExtData = Nothing) As List(Of IBlockchainAccess)
@@ -1358,12 +1371,8 @@ End Class
 Public Class ChainAccessorNotFoundException
     Inherits Exception
 
-    Public Sub New()
-        MyBase.New("Chain accessor not found")
-    End Sub
-
-    Public Sub New(message As String)
-        MyBase.New(message)
+    Public Sub New(Optional network As String = Nothing)
+        MyBase.New($"Chain accessor not found{If(String.IsNullOrEmpty(network), "", $" for network {network})")}")
     End Sub
 
     Public Sub New(message As String, innerException As Exception)

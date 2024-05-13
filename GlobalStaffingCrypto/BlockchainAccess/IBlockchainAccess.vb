@@ -31,6 +31,7 @@ Namespace BlockchainAccess
         Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String))
         Function GetReliableConfirmationCount() As Integer
         Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent)
+        Function GetWaitAdjustCancelled() As Boolean
     End Interface
 
     Public Interface IAddressVariants

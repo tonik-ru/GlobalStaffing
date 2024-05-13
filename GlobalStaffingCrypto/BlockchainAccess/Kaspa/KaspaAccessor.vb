@@ -426,6 +426,10 @@ Namespace BlockchainAccess.Kaspa
             Throw New NotImplementedException()
         End Function
 
+        Public Function GetWaitAdjustCancelled() As Boolean Implements IBlockchainAccess.GetWaitAdjustCancelled
+            Return True
+        End Function
+
         <Serializable>
         Private Class KaspaException
             Inherits Exception

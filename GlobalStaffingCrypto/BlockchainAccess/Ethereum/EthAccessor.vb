@@ -170,5 +170,9 @@ Namespace BlockchainAccess.Ethereum
         Public Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SignTransaction
             Return _eth.SignTransaction(coin, privateKey, te)
         End Function
+
+        Public Function GetWaitAdjustCancelled() As Boolean Implements IBlockchainAccess.GetWaitAdjustCancelled
+            Return False
+        End Function
     End Class
 End Namespace

@@ -108,5 +108,13 @@ Namespace BlockchainAccess
             Dim walletUrl = reader.GetValue("KaspaWalletUrl", "66.216.18.211:8182")
             Return New KaspaAccessor(nodeUrl, restUrl, walletUrl)
         End Function
+
+        Public Shared Function GetBBAccessor() As BBAccessor
+            Return New BBAccessor(New bbEth())
+        End Function
+
+        Public Shared Function GetEthAccessor() As EthAccessor
+            Return New EthAccessor()
+        End Function
     End Class
 End Namespace

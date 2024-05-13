@@ -472,5 +472,9 @@ Namespace BlockchainAccess.Kadena
         Public Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SignTransaction
             Throw New NotImplementedException()
         End Function
+
+        Public Function GetWaitAdjustCancelled() As Boolean Implements IBlockchainAccess.GetWaitAdjustCancelled
+            Return True
+        End Function
     End Class
 End Namespace

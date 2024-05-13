@@ -2254,7 +2254,8 @@ Public Class PendingTransactionHandler
                 detail = Await adjuster.FindExecutedTransaction(detail, T.Details).ConfigureAwait(False)
                 If detail IsNot Nothing Then
                     pList.Add(New SqlParameter("@txID", detail.txID))
-                    If newConfirmStatus = eTransactionStatus.Cancelled Then newConfirmStatus = eTransactionStatus.Processing
+                    ' next line checks if we need to wait till adjuster issue next transaction when we see cancelled previous transaction or just cancel our transaction
+                    If GlobalStaffingCrypto.Crypto.GetWaitAdjustCancelled(TE.Coin, CryptoExtDataHelper.CreateExtData(Customer)) AndAlso newConfirmStatus = eTransactionStatus.Cancelled Then newConfirmStatus = eTransactionStatus.Processing
                 End If
                 If newConfirmStatus <> eTransactionStatus.Cancelled Then newConfirmStatus = eTransactionStatus.Processing
             End If
