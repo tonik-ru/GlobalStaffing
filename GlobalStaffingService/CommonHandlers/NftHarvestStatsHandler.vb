@@ -596,7 +596,7 @@ Public Class NftHarvestStatsHandler
             Return
         End Try
 
-        Await Task.Delay(500).ConfigureAwait(False)
+        Await Task.Delay(1000).ConfigureAwait(False)
     End Function
 
     Private Shared Async Function ProcessCollectF2PoolDataV2(hfd As HarvesterFullData, h As NFTHarvestData, currency As String) As Task

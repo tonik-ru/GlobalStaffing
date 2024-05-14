@@ -35,6 +35,11 @@
             Case "KDA"
                 hashrateDividePower = 12
                 hashratePresentation = "T"
+            Case "KAS"
+                hashrateDividePower = 12
+                hashratePresentation = "T"
+            Case Else
+                Throw New Exception("Presentation not defined")
         End Select
     End Sub
 
