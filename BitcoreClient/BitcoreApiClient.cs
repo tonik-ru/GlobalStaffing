@@ -85,7 +85,7 @@ namespace BitcoreClient
             var err = client.Deserialize<ErrorResponse>(res);
             if (err.Data != null)
                 throw new ApplicationException($"Message: {err.Data.message}");
-            throw new ApplicationException(res.Content);
+            throw new ApplicationException($"Http code: {res.StatusCode}, Error: {res.ErrorMessage}, Content: {res.Content}");
         }
     }
 }
