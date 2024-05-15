@@ -174,5 +174,9 @@ Namespace BlockchainAccess.Ethereum
         Public Function GetWaitAdjustCancelled() As Boolean Implements IBlockchainAccess.GetWaitAdjustCancelled
             Return False
         End Function
+
+        Public Function GetEth() As EthBase
+            Return _eth
+        End Function
     End Class
 End Namespace

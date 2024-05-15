@@ -1163,22 +1163,27 @@ Public Class Crypto
     End Function
     Public Shared Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
-            Return Eth.RecommendedGasPrice(gasSpeed)
+            Dim accessor As BlockchainAccess.Ethereum.EthAccessor = ResolveChainAccessor("ETH")
+            Return accessor.GetEth.RecommendedGasPrice(gasSpeed)
         End Get
         Set(value As BigInteger)
-            Eth.RecommendedGasPrice(gasSpeed) = value
+            Dim accessor As BlockchainAccess.Ethereum.EthAccessor = ResolveChainAccessor("ETH")
+            accessor.GetEth.RecommendedGasPrice(gasSpeed) = value
         End Set
     End Property
     Public Shared Property RecommendedFeeRate(gasSpeed As String) As BigInteger
         Get
-            Return Bitcoin.RecommendedFeeRate(gasSpeed)
+            Dim accessor As BlockchainAccess.Bitcoin.BitcoinAccessor = ResolveChainAccessor("BTC")
+            Return accessor.GetRecommendedFeeRates(gasSpeed)
         End Get
         Set(value As BigInteger)
-            Bitcoin.RecommendedFeeRate(gasSpeed) = value
+            Dim accessor As BlockchainAccess.Bitcoin.BitcoinAccessor = ResolveChainAccessor("BTC")
+            accessor.GetRecommendedFeeRates(gasSpeed) = value
         End Set
     End Property
     Public Shared Async Function GetGasPrices() As Task(Of Dictionary(Of String, BigInteger))
-        Return Await Eth.GetGasPrices().ConfigureAwait(False)
+        Dim accessor As BlockchainAccess.Ethereum.EthAccessor = ResolveChainAccessor("ETH")
+        Return Await accessor.GetEth.GetGasPrices().ConfigureAwait(False)
     End Function
 
     Public Shared Async Function MintCoin(coin As CryptoCoin, address As String, amount As Decimal, id As String) As Task(Of Integer)
