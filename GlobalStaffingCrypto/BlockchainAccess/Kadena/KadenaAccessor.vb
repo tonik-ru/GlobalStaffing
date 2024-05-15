@@ -198,9 +198,9 @@ Namespace BlockchainAccess.Kadena
             Dim ac = ParseAddressChain(TE.TxID)
 
             Dim t = Await _client.PollRequestAsync(ac.Chain, ac.Address).ConfigureAwait(False)
-
             If t?.Result Is Nothing Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, ConfirmationsNeeded)
             If t.Metadata.BlockHeight <= 0 Then Return New Crypto.TransactionStatusResult(TransactionStatus.Processing, ConfirmationsNeeded)
+            If t.Result.Status = "failure" AndAlso t.Result.Error?.Message.StartsWith("resumePact: pact completed: ") Then Return New Crypto.TransactionStatusResult(TransactionStatus.Completed, ConfirmationsNeeded)
             If t.Result.Status <> "success" Then Return New Crypto.TransactionStatusResult(TransactionStatus.Cancelled, ConfirmationsNeeded)
             Dim txBlockID = t.Metadata.BlockHeight
 
