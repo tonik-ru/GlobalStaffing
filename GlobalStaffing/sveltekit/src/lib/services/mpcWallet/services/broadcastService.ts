@@ -7,6 +7,24 @@ import { ec as EC } from 'elliptic';
 
 
 export class BroadcastService {
+
+	pollForBroadcasts = async <T>(partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string) => {
+		const res: Array<T> = [];
+		for (let i = 1; i <= n; i++) {
+			if (i === partyNum) continue;
+			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { Value: null };
+
+			while (val?.Value === null) {
+				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
+				val = await response.json();
+				if (val?.Value === null) {
+					await sleep(3000);
+				}
+			}
+		}
+		return res;
+	}
+
 	pollForBroadcastsRound1 = async (partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string) => {
 		const res: MpcWallet.Model.KeyGenBroadcastMessage1[] = [];
 		for (let i = 1; i <= n; i++) {
@@ -135,23 +153,7 @@ export class BroadcastService {
 				}
 				dataSend.Commitments = cList
 			} 
-			// else if (dataSend?.ChallengeResponse) {
-			// 	debugger
-			// 	const ChallengeResponseHex = dataSend.ChallengeResponse.toString(16);
-			// 	const PKComp = dataSend.PK.encodeCompressed();
-			// 	const PKHex = bigintConversion.bufToHex(PKComp);
-			// 	const PKtRandCommitmentComp = dataSend.PKtRandCommitment.encodeCompressed();
-			// 	const PKtRandCommitmentHex = bigintConversion.bufToHex(PKtRandCommitmentComp);
-
-			// 	dataSend = {
-			// 		ChallengeResponse: ChallengeResponseHex,
-			// 		PK: PKHex,
-			// 		PKtRandCommitment: PKtRandCommitmentHex
-			// 	}
-			// }
 		}
-
-		// console.log("mpcBroadcast-payload", { PartyUuid: partyUuid, PartyFrom: partyNum, SessionUuid: senderUuid, Round: round, Data: dataSend })
 
 		const response = await fetch.POSTJSON('mpcBroadcast', { PartyUuid: partyUuid, PartyFrom: partyNum, SessionUuid: senderUuid, Round: round, Data: JSON.stringify(dataSend, replacer) });
 		let r = false;

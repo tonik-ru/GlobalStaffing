@@ -9,7 +9,6 @@ import { isProduction } from './general';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
 import { latestFetchStatus, storeUpdate, route, fetchPendingCount, fetchAPIErrorID } from './stores';
 import { gotoAdvanced } from './urls';
-// import { RecurringModals } from '$lib/components/modals/recurringModals';
 
 const storage = new Storage();
 const modal = new ModalCreate();
@@ -124,11 +123,6 @@ class Fetch extends abortFetch {
 			headers['sid'] = sid;
 			headers['lin'] = lin;
 		}
-
-		// if (options && options.cache) {
-		// 	headers['Cache-Control'] = `public, max-age=${options.cacheMaxAgeSeconds}`;
-		// 	headers['Pragma'] = `public, max-age=${options.cacheMaxAgeSeconds}`;
-		// }
 
 		const _config: RequestInit = {
 			// setting default values here

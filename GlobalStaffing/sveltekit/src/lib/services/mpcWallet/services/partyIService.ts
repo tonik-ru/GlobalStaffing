@@ -1,24 +1,28 @@
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './bigInt';
-import { keyToXmlString, powerModBigInt, calculateModularInverse, serializeECPoint } from './misc';
+import { keyToXmlString, powerModBigInt, calculateModularInverse, ECtoHex, ECtoBigInt } from './misc';
 import { NICorrectKeyProofService } from './niCorrectKeyProofService';
 import { CompositDLogProofService } from './compositDLogProofService';
 import { HashTools } from './hashTools';
 import { FeldmanVssService } from './feldmanVssService';
 import { DLogProofService } from './dLogProofService';
+import {PaillierParameters} from './paillierParameters';
 import { ec as EC } from 'elliptic';
 import * as bigintConversion from 'bigint-conversion';
 import * as bigintSerializer from 'bigint-serialiser'; //https://github.com/michaelficarra/bigint-serialiser
 import { get } from 'svelte/store';
-import { sharesList } from '../services';
+import { sharesList, MpcWallet } from '../services';
 import { sleep } from '$lib/services/utilities/general';
 import BN from 'bn.js';
 
 const BI = new BigInteger();
 const DLog = new DLogProofService();
-
+const HT = new HashTools();
+const PaillierParams = new PaillierParameters();
 
 export class PartyIService {
+	baseCurve = new EC('secp256k1');
+
 	createKeys = async (index: number): Promise<MpcWallet.Model.Keys> => {
 		var u = BI.bigIntegerRandom(256); //new BigInteger(256, _secureRandom);
 		const ec: EC = new EC('secp256k1');
@@ -53,16 +57,15 @@ export class PartyIService {
 	};
 
 	generate_h1_h2_n_tilde = async () => {
-		const bi = new BigInteger();
 
 		const pk = await paillierBigint.generateRandomKeys(2048);
 		const bitSizeOfN = pk.publicKey.n.toString(2).length;
-		const N = bi.bigIntegerRandom(bitSizeOfN, bigintSerializer.encode(pk.publicKey.n));
+		const N = BI.bigIntegerRandom(bitSizeOfN, bigintSerializer.encode(pk.publicKey.n));
 		const bitSizeOflambda = pk.privateKey.lambda.toString(2).length;
-		const phi = bi.bigIntegerRandom(bitSizeOflambda, bigintSerializer.encode(pk.privateKey.lambda));
-		const h1 = await bi.genRandomBigIntInRange(BigInt(1), phi); //BigInteger.One.GenRandomBits(BigInteger.One, phi, _rng);
+		const phi = BI.bigIntegerRandom(bitSizeOflambda, bigintSerializer.encode(pk.privateKey.lambda));
+		const h1 = await BI.genRandomBigIntInRange(BigInt(1), phi); //BigInteger.One.GenRandomBits(BigInteger.One, phi, _rng);
 		const s = BigInt(2) ** BigInt(256); // var s = BigInteger.Two.Pow(256);
-		const xhi = await bi.genRandomBigIntInRange(BigInt(1), s); //BigInteger.One.GenRandomBits(BigInteger.One, s, _rng);
+		const xhi = await BI.genRandomBigIntInRange(BigInt(1), s); //BigInteger.One.GenRandomBits(BigInteger.One, s, _rng);
 		const h1_inv = calculateModularInverse(String(h1), String(N)); //h1.ModInverse(N);
 		const h2 = powerModBigInt(h1_inv, xhi, N); //h1_inv.ModPow(xhi, N);
 
@@ -88,7 +91,6 @@ export class PartyIService {
 	};
 
 	phase1_broadcast_phase3_proof_of_correct_key_proof_of_correct_h1h2 = async (keys: MpcWallet.Model.Keys) => {
-		const BI = new BigInteger();
 		const NI = new NICorrectKeyProofService();
 		const HT = new HashTools();
 		const blind_factor = BI.bigIntegerRandom(256);
@@ -236,6 +238,130 @@ export class PartyIService {
 		}	
 		
 		return r;
+	}
+
+	createSignKeys = async (privateKeys:MpcWallet.Model.PartyPrivate, vssScheme:MpcWallet.Model.VerifiableSS, index:number, s:number[]): Promise<MpcWallet.Model.SignKeys> => {
+	
+		const li = this.map_share_to_new_params(vssScheme.Parameters, index, s);
+        const w_i = li.mul(privateKeys.x_i).mod(this.baseCurve.curve.n.toString(10));
+        const g = this.baseCurve.g;
+        const g_w_i = g.mul(w_i);
+
+        const gamma_i = new BN(this.baseCurve.genKeyPair().getPrivate('hex'), 16);
+        const g_gamma_i = g.mul(gamma_i).normalize();
+
+        const k_i = new BN(this.baseCurve.genKeyPair().getPrivate('hex'), 16);
+
+        return {
+            w_i: w_i,
+            g_w_i: g_w_i,
+            k_i: k_i,
+            gamma_i: gamma_i,
+            g_gamma_i: g_gamma_i
+        };
+	
+	}
+
+	map_share_to_new_params(p: MpcWallet.Model.ShamirSecretSharing, index: number, s: number[]): BN {
+        const s_len = s.length;
+        const points = Array.from({ length: p.ShareCount }, (_, i) => new BN(i + 1));
+        const xi = points[index];
+
+        let num = BN.ONE;
+        let denum = BN.ONE;
+
+        num = s.reduce((acc, current, i) => {
+            if (s[i] !== index) {
+                const r1 = acc.mul(points[s[i]]).mod(this.baseCurve.curve.n.toString(10));
+                return r1;
+            }
+            return acc;
+        }, num);
+
+        denum = s.reduce((acc, current, i) => {
+            if (s[i] !== index) {
+                const xj_sub_xi = points[s[i]].sub(xi).mod(this.baseCurve.curve.n.toString(10));
+                const r1 = acc.mul(xj_sub_xi).mod(this.baseCurve.curve.n.toString(10));
+                return r1;
+            }
+            return acc;
+        }, denum);
+
+        const denumInv = denum.invm(this.baseCurve.curve.n.toString(10));
+        const res = num.mul(denumInv).mod(this.baseCurve.curve.n.toString(10));
+        return res;
+    }
+
+	phase1_broadcast = async (keys:MpcWallet.Model.SignKeys) => {
+		const blind_factor = BI.bigIntegerRandom(256);
+		const g = this.baseCurve.g;
+		const g_gamma_i:EC = g.mul(ECtoHex(keys.g_gamma_i));
+		const com = HT.createCommitmentWithUserDefinedRandomnessEC(g_gamma_i, blind_factor);
+
+		const res:MpcWallet.Model.SignPhase1BroadcastResult = {
+			com: {com:com},
+			decom: {blindFactor:blind_factor, gGammaI:g_gamma_i}
+		};
+		return res;
+	}
+
+	createMessageA = async (a:bigint, str_alice_ek:string) => {
+		// const alice_ek = await PaillierParams.fromXml(str_alice_ek);
+		// const n = new BN(alice_ek.N);
+		// const randomness = await BI.genRandomBigIntInRange(BigInt(1), n);
+		// const paillier: paillierBigint.PublicKey = new paillierBigint.PublicKey(n,g)
+
+		const publicKey = await PaillierParams.fromXml(str_alice_ek);
+        const n = publicKey.N;
+        const g = publicKey.G;
+		const publicKeyPaillier = new paillierBigint.PublicKey(n,g);
+        const randomness = await BI.bigIntegerRandomFromBigInt(n);
+    
+        const c_a = publicKeyPaillier.encrypt(a, randomness);
+
+		const res: MpcWallet.Model.MessageAResult = {
+            a: { c: c_a },
+            randomness: randomness
+        }
+
+        return res;
+	}
+
+	createMessageB = async (b:bigint, str_alice_ek:string, c_a:MpcWallet.Model.MessageA) => {
+		const aliceEk = await PaillierParams.fromXml(str_alice_ek);
+		const aliceEkPublicKey = new paillierBigint.PublicKey(aliceEk.N, aliceEk.G);
+
+        const betaTag = await BI.bigIntegerRandomFromBigInt(aliceEk.N);
+		const betaTagBN = new BN(betaTag.toString(10));
+        const betaTagFe = betaTagBN.mod(this.baseCurve.curve.order.toString(10));
+        const randomness = await BI.bigIntegerRandomFromBigInt(aliceEk.N);
+
+        const cBetaTag = aliceEkPublicKey.encrypt(betaTag, randomness);
+        const bCA = aliceEkPublicKey.multiply(c_a.c, b);
+        const cB = aliceEkPublicKey.plaintextAddition(bCA, cBetaTag);
+
+		const zeroBN = new BN(0);
+        const beta = zeroBN.sub(betaTagFe).add(this.baseCurve.curve.order).mod(this.baseCurve.curve.order);
+		const dlps = new DLogProofService();
+
+        // Stub for proof generation and verification
+        const dlogProofB = dlps.prove(b);
+        const dlogProofBetaTag = this.generateProof(betaTagFe);
+
+        if (!this.verifyProof(dlogProofB) || !this.verifyProof(dlogProofBetaTag)) {
+            throw new Error("Invalid proof");
+        }
+
+        return {
+            MessageB: {
+                c: cB,
+                BProof: dlogProofB,
+                BetaTagProof: dlogProofBetaTag
+            },
+            Beta: beta,
+            Randomness: randomness,
+            BetaTag: betaTagFe
+        };
 	}
 }
 

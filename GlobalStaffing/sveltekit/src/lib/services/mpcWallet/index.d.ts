@@ -169,6 +169,97 @@ declare namespace MpcWallet {
 			dLogProofs: DLogProof[];
 			ys: EC[];
 		}
+
+
+		export interface SignMessageInput {
+			uuid: string;
+			message: Uint8Array;
+			partyKeyPair: PartyKeyPair;
+		}
+
+		export interface SignStage1Input {
+			VssScheme: VerifiableSS;
+			Index: number;
+			Sl: number[];
+			PartyKeys: Keys;
+			SharedKeys: SharedKeys;
+		}
+
+		export interface PartyPrivate {
+			u_i: bigint;
+			x_i: bigint;
+			Dk: string;
+		}
+
+		export interface ShamirSecretSharing {
+			Threshold: number;
+			ShareCount: number;
+		}
+
+		export interface SignKeys {
+			w_i: bigint;
+			g_w_i: EC;
+			k_i: bigint;
+			gamma_i: bigint;
+			g_gamma_i: EC;
+		}
+
+		export interface SignPhase1BroadcastResult {
+			com: SignBroadcastPhase1;
+			decom: SignDecommitPhase1;
+		}
+
+		export interface SignBroadcastPhase1 {
+			com: bigint;
+		}
+
+		export interface SignDecommitPhase1 {
+			blindFactor: bigint;
+			gGammaI: EC;
+		}
+
+		export interface MessageAResult {
+			a: MessageA;
+			randomness: bigint;
+		}
+
+		export interface MessageA {
+			c: bigint;
+		}
+
+		export interface SignStage1Result {
+			signKeys: SignKeys;
+			partyPrivate: PartyPrivate;
+			bc1: SignBroadcastPhase1;
+			decom1: SignDecommitPhase1;
+			ma: MessageAResult;
+		}
+		export interface SignStage1BCData {
+			bc1: SignBroadcastPhase1;
+			ma: MessageAResult;
+			g_w_i: EC;
+		}
+
+		export interface SignStage2Input {
+			mAs: MessageA[];
+			gammaI: bigint;
+			wi: bigint;
+			eKs: string[];
+			index: number;
+			lTtag: number;
+			ls: number[];
+		}
+
+		export interface MessageBSecret {
+			msgB: MessageB;
+			secret: bigint;
+		}
+
+		export interface MessageB {
+			c: bigint; // paillier encryption
+			bProof: DLogProof;
+			betaTagProof: DLogProof;
+		}
 	}
 
 	namespace Services {
@@ -178,6 +269,17 @@ declare namespace MpcWallet {
 		// interface ISignupService {
 		// 	SignupKeygen(req: MpcWallet.Dealer.PartySignupRequestDto): MpcWallet.Dealer.PartySignupDto;
 		// }
+
+		interface PaillierParameters {
+			N: bigint;
+			G: bigint;
+			PlaintextDecPlace: number;
+			MaxPlaintextBits: number;
+			Lambda?: bigint;
+			Mu?: bigint;
+			P?: bigint;
+			Q?: bigint;
+		}
 	}
 
 	namespace Services.ServiceFactory {

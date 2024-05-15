@@ -24,11 +24,15 @@
 
 	let mpcGenerating = false;
 
-	const handleMPCGenerate = async () => {
+	const handleMPCGenerate = async (type:0|1) => {
 		mpcGenerating = true;
 		import('$lib/services/mpcWallet/services').then(async (module) => {
 			const mpcWallet = new module.MpcWallet();
-			await mpcWallet.test3_GenKeys();
+			if (type === 0)
+				await mpcWallet.test3_GenKeys();
+			else {
+				await mpcWallet.test3_GenKeys_workers();
+			}
 			mpcGenerating = false;
 		});
 	};
@@ -56,7 +60,8 @@
 	</div>
 {/if}
 
-<Button text="Generate Key" onClick={handleMPCGenerate} disabled={mpcGenerating} />
+<Button text="Generate Key" onClick={()=> handleMPCGenerate(0)} disabled={mpcGenerating} />
+<Button text="Generate Key Workers" onClick={()=> handleMPCGenerate(1)} disabled={mpcGenerating} />
 <Button text="Sign Key" onClick={handleMPCSign} disabled={mpcGenerating} />
 <!-- <Button text="Add ECs" onClick={() => FS.getPointCommitment(vss,1)} /> -->
 

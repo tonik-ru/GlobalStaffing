@@ -80,6 +80,7 @@
     <TypeScriptCompile Include="src\lib\services\misc\window-stores\viewport\_size.d.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\dealer.d.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\index.d.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\keygenWorker.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\aesEncryptor.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\bigInt.ts" />
@@ -91,7 +92,9 @@
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\keygenClient.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\misc.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\niCorrectKeyProofService.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\paillierParameters.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\partyIService.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\signingClient.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\browsersupport.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\data.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\dates.ts" />

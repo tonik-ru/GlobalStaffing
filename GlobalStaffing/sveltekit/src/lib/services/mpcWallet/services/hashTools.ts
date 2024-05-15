@@ -1,8 +1,9 @@
 import * as bigintConversion from 'bigint-conversion';
 import { BigInteger } from './bigInt';
 import { sha3_256 } from 'js-sha3';
-import { concatUint8Arrays, serializeECPoint } from './misc';
+import { concatUint8Arrays, serializeECPoint, ECtoBigInt } from './misc';
 import BN from 'bn.js';
+import { ec as EC } from 'elliptic';
 
 // TODO: TEST THIS CLASS COMPLETELY to function exactly like C:\DEV\MpcWalletV3\MpcWallet\Services\HashTools.cs
 export class HashTools {
@@ -43,6 +44,13 @@ export class HashTools {
 	createCommitmentWithUserDefinedRandomness = (message: string, blindingFactor: bigint): bigint => {
 		// Serialize ECPoint to bigint
 		const messageSerialized = this.serializeECPointToBigInt(message);
+		// Use the existing method for creating a commitment
+		return this.createCommitmentWithUserDefinedRandomnessBigInt(messageSerialized, blindingFactor);
+	};
+
+	createCommitmentWithUserDefinedRandomnessEC = (message: EC, blindingFactor: bigint): bigint => {
+		// Serialize ECPoint to bigint
+		const messageSerialized = ECtoBigInt(message);
 		// Use the existing method for creating a commitment
 		return this.createCommitmentWithUserDefinedRandomnessBigInt(messageSerialized, blindingFactor);
 	};
