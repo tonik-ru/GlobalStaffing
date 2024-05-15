@@ -133,6 +133,11 @@ Public Class PendingTransactionHandler
                     Dim StepSt = ExecutionTimeLogger.Start()
                     If ExitRequested Then Return
 
+                    If CommonPendingTransactionHandler.NeedRefresh(T.id) Then
+                        CommonPendingTransactionHandler.NeedRefresh(T.id) = False
+                        CommonPendingTransactionHandler.RemoveTransaction(T.id)
+                        Return
+                    End If
                     If Service1.isPaused(CustomerID) Then Return
                     If Service1.isHandlerPaused("GlobalStaffingService.CommonPendingTransactionHandler") Then Return
 

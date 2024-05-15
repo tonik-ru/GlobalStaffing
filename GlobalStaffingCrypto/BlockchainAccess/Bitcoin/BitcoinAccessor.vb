@@ -953,17 +953,17 @@ Namespace BlockchainAccess.Bitcoin
         Public Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
             Dim url = New Uri(New Uri(_insightUrl), $"tx/all?fromBlock={startBlock}&toBlock={endBlock}").ToString()
             Dim data As String
-            Dim wc As New WebClient
-            Dim timestamp = Stopwatch.GetTimestamp()
-            wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
-            Using Await _nodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
-                Try
-                    data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(New Uri(url), "{}"), 3).ConfigureAwait(False)
-                Catch ex As Exception
-                    Throw New Exception("Error in GetBlockTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}", ex)
-                End Try
+            Using wc As New WebClient
+                Dim timestamp = Stopwatch.GetTimestamp()
+                wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
+                Using Await _nodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
+                    Try
+                        data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(New Uri(url), "{}"), 3).ConfigureAwait(False)
+                    Catch ex As Exception
+                        Throw New Exception("Error in GetBlockTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}", ex)
+                    End Try
+                End Using
             End Using
-
             Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionBTCFB))()
             'If trList?.Count > 0 Then
             '    Await Me.Log("GetBlockTransactionsAsync").ConfigureAwait(False)

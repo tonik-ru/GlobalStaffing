@@ -173,12 +173,27 @@ Public Class CommonPendingTransactionHandler
                                 If HandlerTasks.ContainsKey(tID) Then
                                     HandlerTasks.Remove(tID)
                                 End If
+                                If dicNeedRefresh.ContainsKey(tID) Then
+                                    dicNeedRefresh.Remove(tID)
+                                End If
                             End Sub)
     End Sub
 
 
     Protected Shared Transactions As New Dictionary(Of Integer, GlobalStaffing.Transaction)
     Protected Shared tLock As New SemaphoreSlim(1, 1)
+    Protected Shared dicNeedRefresh As New Dictionary(Of Integer, Boolean)
+
+    Friend Shared Property NeedRefresh(transactionID As Integer) As Boolean
+        Get
+            Dim retV As Boolean = False
+            dicNeedRefresh.TryGetValue(transactionID, retV)
+            Return retV
+        End Get
+        Set(value As Boolean)
+            dicNeedRefresh(transactionID) = value
+        End Set
+    End Property
 
     Protected Shared Async Function InsertTransactions(rows As IEnumerable(Of DataRow)) As Task(Of List(Of String))
         Dim cn = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

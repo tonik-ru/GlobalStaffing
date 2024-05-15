@@ -528,17 +528,18 @@ Public Class Bitcoin
     Public Shared Async Function GetBlockTransactionsAsync(startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
         Dim url = "http://66.216.18.211:3003/" & $"api/BTC/mainnet/tx/all?fromBlock={startBlock.ToString}&toBlock={endBlock.ToString}"
         Dim data As String
-        Dim wc As New WebClient
-        Dim timestamp = Stopwatch.GetTimestamp()
-        wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
-            data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(New Uri(url), "{}"), 3).ConfigureAwait(False)
-        Catch ex As Exception
-            Throw New Exception("Error in GetBlockTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}", ex)
-        Finally
-            NodeAccessLimit.Release(1)
-        End Try
+        Using wc As New WebClient
+            Dim timestamp = Stopwatch.GetTimestamp()
+            wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
+            Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+            Try
+                data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(New Uri(url), "{}"), 3).ConfigureAwait(False)
+            Catch ex As Exception
+                Throw New Exception("Error in GetBlockTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}", ex)
+            Finally
+                NodeAccessLimit.Release(1)
+            End Try
+        End Using
         Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionBTCFB))()
         'If trList?.Count > 0 Then
         '    Await Me.Log("GetBlockTransactionsAsync").ConfigureAwait(False)

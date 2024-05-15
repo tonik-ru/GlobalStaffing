@@ -789,19 +789,20 @@ Public Class EthBase
         Dim body = Newtonsoft.Json.JsonConvert.SerializeObject(coins.Where(Function(w) Not String.IsNullOrEmpty(w.ContractAddress)).Select(Function(x) x.ContractAddress))
         Dim url = NodeURL & $"api/ETH/mainnet/tx/all?fromBlock={startBlock.ToString}&toBlock={endBlock.ToString}"
         Dim data As String
-        Dim wc As New WebClient
-        Dim timestamp = Stopwatch.GetTimestamp()
-        wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
-        Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
-            Dim st = ExecutionTimeLogger.Start()
-            data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(url, body), 3).ConfigureAwait(False)
-            Await ExecutionTimeLogger.Stop("Eth.GetBlockTransactionsAsync", st).ConfigureAwait(False)
-        Catch ex As Exception
-            Throw New Exception("Error in GetBlockTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}{vbTab}payload: {body}", ex)
-        Finally
-            NodeHeavyAccessLimit.Release(1)
-        End Try
+        Using wc As New WebClient
+            Dim timestamp = Stopwatch.GetTimestamp()
+            wc.Headers.Add(HttpRequestHeader.ContentType, "application/json")
+            Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
+            Try
+                Dim st = ExecutionTimeLogger.Start()
+                data = Await Executor.ExecuteWithRetryAsync(Function() wc.UploadStringTaskAsync(url, body), 3).ConfigureAwait(False)
+                Await ExecutionTimeLogger.Stop("Eth.GetBlockTransactionsAsync", st).ConfigureAwait(False)
+            Catch ex As Exception
+                Throw New Exception("Error in GetBlockTransactionsAsync elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}{vbTab}payload: {body}", ex)
+            Finally
+                NodeHeavyAccessLimit.Release(1)
+            End Try
+        End Using
         Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionFB))()
         If trList?.Count > 0 Then
             Await Me.Log("GetBlockTransactionsAsync").ConfigureAwait(False)

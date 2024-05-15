@@ -203,6 +203,7 @@ Public Class AdjustTransactionHandler
                             If String.IsNullOrEmpty(D.groupID) = False Then pList.Add(New SqlParameter("@groupID", D.groupID))
 
                             Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)
+                            CommonPendingTransactionHandler.NeedRefresh(D.transactionID) = True
                         Else
                             Await SetError(D.id, "Gas not adjusted. Possibly max allowed gas reached").ConfigureAwait(False)
                         End If
@@ -288,6 +289,7 @@ Public Class AdjustTransactionHandler
                         If String.IsNullOrEmpty(D.groupID) = False Then pList.Add(New SqlParameter("@groupID", D.groupID))
 
                         Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)
+                        CommonPendingTransactionHandler.NeedRefresh(D.transactionID) = True
                     Else
                         Await SetError(D.id, "Gas not adjusted. Possibly max allowed gas reached").ConfigureAwait(False)
                     End If
