@@ -66,15 +66,15 @@ Public Class TransactionFinalizerHandler
         Dim accessor = Await ResolveAccessor(ftx)
 
         If String.IsNullOrEmpty(ftx.FinalizationTxId) Then
-            Dim parentTx = Await _txService.GetTransactionById(ftx.ParentTransactionId, -1)
-            Dim det = parentTx.Details.FirstOrDefault(Function(x) x.fromCoinCode = ftx.CoinCode AndAlso x.Network = ftx.Network AndAlso x.Status.HasValue AndAlso x.Status.Value = True)
-            If det Is Nothing Then
-                Logger.Log($"TransactionFinalizerHandler. Id: {ftx.Id}", "TransactionDetails not found")
-                Return
-            End If
+            'Dim parentTx = Await _txService.GetTransactionById(ftx.ParentTransactionId, -1)
+            'Dim det = parentTx.Details.FirstOrDefault(Function(x) x.fromCoinCode = ftx.CoinCode AndAlso x.Network = ftx.Network AndAlso x.Status.HasValue AndAlso x.Status.Value = True)
+            'If det Is Nothing Then
+            '    Logger.Log($"TransactionFinalizerHandler. Id: {ftx.Id}", "TransactionDetails not found")
+            '    Return
+            'End If
 
-            Dim te = Await accessor.GenerateContinuation(det.txID)
-            ftx.TxId = det.txID
+            Dim te = Await accessor.GenerateContinuation(ftx.TxId)
+            'ftx.TxId = det.txID
             ftx.FinalizationTxId = te.TxID
             ftx.FinalizationRawTx = te.RawTx
             Logger.Info($"TransactionFinalizerHandler. Id: {ftx.Id}", $"Created finalization txid {ftx.FinalizationTxId}")
