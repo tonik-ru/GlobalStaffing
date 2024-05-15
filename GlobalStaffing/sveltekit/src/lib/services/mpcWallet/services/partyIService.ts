@@ -345,8 +345,8 @@ export class PartyIService {
 		const dlps = new DLogProofService();
 
         // Stub for proof generation and verification
-        const dlogProofB = dlps.prove(b);
-        const dlogProofBetaTag = this.generateProof(betaTagFe);
+        const dlogProofB = await dlps.prove(b);
+        const dlogProofBetaTag = await dlps.prove(betaTagFe);
 
         if (!this.verifyProof(dlogProofB) || !this.verifyProof(dlogProofBetaTag)) {
             throw new Error("Invalid proof");

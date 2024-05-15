@@ -87,11 +87,11 @@ class AccountsMethods {
 			{ text: 'Coin Exchange', value: 1 },
 			{ text: 'Anonymous Exchange', value: 2 }
 		],
-		monitorWallet: {
-			coinCode: '',
-			network: '',
-			availableNetworks: []
-		},
+		// monitorWallet: {
+		// 	coinCode: '',
+		// 	network: '',
+		// 	availableNetworks: []
+		// },
 		forwardToWallets: [] as iAccountView3[],
 		proxyList: [] as iProxy[],
 		plaid: {
@@ -211,7 +211,7 @@ export class Accounts {
 	create = async (advancedMode = false) => {
 		const _AccountsInterface = get(AccountsInterface);
 		const passObj = { ..._AccountsInterface.account };
-
+debugger
 		// WALLET
 		if (passObj.type == eAccountType.IncomeWallet) {
 			if (_AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET) {
@@ -224,9 +224,10 @@ export class Accounts {
 				} else {
 					return;
 				}
-			} else if (_AccountsInterface.ui.createType == eWalletType.MONITOR_WALLET) {
-				_AccountsInterface.account.coins = [{ coinCode: _AccountsInterface.objects.monitorWallet.coinCode, network: _AccountsInterface.objects.monitorWallet.network }];
-			}
+			} 
+			// else if (_AccountsInterface.ui.createType == eWalletType.MONITOR_WALLET) {
+			// 	_AccountsInterface.account.coins = [{ coinCode: _AccountsInterface.objects.monitorWallet.coinCode, network: _AccountsInterface.objects.monitorWallet.network }];
+			// }
 		}
 
 		// BANK
