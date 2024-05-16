@@ -178,5 +178,12 @@ Namespace BlockchainAccess.Ethereum
         Public Function GetEth() As EthBase
             Return _eth
         End Function
+        Public Function PeriodicMaintenance() As Task
+            Return _eth.PeriodicMaintenance()
+        End Function
+
+        Friend Function GetEthMultiSig() As Object
+            Return _ethMultiSig
+        End Function
     End Class
 End Namespace

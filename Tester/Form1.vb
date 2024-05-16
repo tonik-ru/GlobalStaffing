@@ -25,6 +25,8 @@ Imports GlobalStaffingCrypto.Core
 Imports Org.BouncyCastle.Asn1
 Imports Nethereum.Contracts.Standards.ERC1155.ContractDefinition
 Imports GlobalStaffingCrypto.BlockchainAccess.Kaspa
+Imports GlobalStaffingCrypto.BlockchainAccess.Bitcoin
+Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum
 
 Public Class Form1
     Private mainThread As Thread
@@ -75,7 +77,9 @@ Public Class Form1
         Dim usdcRopsten = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0x4a78b6cd5723b4e1ce885d2041896cd6a95796e4", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
         Dim trxCoin = New CryptoCoin With {.CoinCode = "TRX", .ContractAddress = "", .Decimals = 6, .isBBNetwork = False, .Network = "TRX"}
         Dim kasCoin = New CryptoCoin With {.CoinCode = "KAS", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "KAS"}
+        Dim ltcCoin = New CryptoCoin With {.CoinCode = "LTC", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "LTC"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
 
         'Dim h = New IncomingHandler()
         'Dim binfo = New IncomingHandler.BlockchainInfo With {.Network = "KAS", .VariantID = 0}
@@ -251,7 +255,7 @@ Public Class Form1
         'Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
         TransactionProcessor.ExitRequested = True
 
-        Await ExecuteSteps(163117).ConfigureAwait(False)
+        'Await ExecuteSteps(163117).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
@@ -815,7 +819,7 @@ Public Class Form1
 
             Dim toAddress = "0x2Fd8a0c8AA42A9b3C110AaD1eaeB232b24D36F4D"
             Dim amount As Decimal = 0.055506852791032769
-            Dim rates = GlobalStaffingCrypto.Crypto.Eth.RecommendedGasPrices
+            Dim rates = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(coin)
 
             Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, coin.Decimals))
             coinAmount -= rates("fastest") * 21000
@@ -833,8 +837,8 @@ Public Class Form1
         End Try
     End Sub
 
-    Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
-        Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet("usdc")
+    Private Async Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
+        Dim wallet = Await GlobalStaffingCrypto.Crypto.CreateWallet(New CryptoCoin() With {.Network = CryptoCoin.NetworkEth})
         txtWallet.Text = wallet.address
         txtPrivateKey.Text = wallet.privateKey
     End Sub
@@ -1296,7 +1300,8 @@ Public Class Form1
                 address = frm.Address
                 amount = frm.Amount
             Else
-                Dim tx = Await GlobalStaffingCrypto.Crypto.bbEth.GetTransactionWithLogs(frm.TxID)
+                Dim acc As BBAccessor = GlobalStaffingCrypto.Crypto.ResolveChainAccessor(New CryptoCoin() With {.Network = CryptoCoin.NetworkBB})
+                Dim tx = Await acc.GetEth.GetTransactionWithLogs(frm.TxID)
                 If tx Is Nothing Then
                     MsgBox("Failed to find requested transaction with hash " & frm.TxID, MsgBoxStyle.Critical)
                     Return

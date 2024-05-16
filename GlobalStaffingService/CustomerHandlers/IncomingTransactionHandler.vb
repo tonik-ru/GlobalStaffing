@@ -430,25 +430,8 @@ Public Class IncomingTransactionHandler
                         SelectMany(Function(x) x.Archives.Select(Function(y) y.bankID.ToLower())).Contains(T.To.ToLower()) Then
                         pList.Add(New SqlParameter("@toWallet", T.To))
                     Else
-                        w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso Not String.IsNullOrEmpty(x.bbAddress))
-                        If w IsNot Nothing Then
-                            Dim newWallet = Await CreateWalletForCoin(T.Coin, w.bbAddress, T.To).ConfigureAwait(False)
-                            pList.Add(New SqlParameter("@toWallet", newWallet))
-                        Else
-                            w = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.To.ToLower AndAlso x.network.ToLower = T.Coin.Network.ToLower)
-                            If w IsNot Nothing Then
-                                Dim newWallet = Await CreateWalletForCoin(T.Coin, Nothing, T.To).ConfigureAwait(False)
-                                If T.Coin.IsNative AndAlso Not T.Coin.isBtcBlockchain Then
-                                    ' convert existing gas into coin amount and add it to a wallet balance selling it from gas account
-                                    Await ConvertGas(T).ConfigureAwait(False)
-                                End If
-
-                                pList.Add(New SqlParameter("@toWallet", newWallet))
-                            Else
-                                pList.Clear()
-                                Continue For
-                            End If
-                        End If
+                        pList.Clear()
+                        Continue For
                     End If
                 End If
             End If

@@ -3,6 +3,7 @@ Imports System.Numerics
 Imports System.Runtime.Serialization
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.BlockchainAccess
+Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum
 Imports GlobalStaffingCrypto.BlockchainAccess.Kadena
 Imports GlobalStaffingCrypto.ExchangeService
 Imports GlobalStaffingCrypto.Models
@@ -12,9 +13,9 @@ Imports Nethereum.Hex.HexTypes
 Public Class Crypto
     Public Const DefaultKDAChain = 2
 
-    Protected Shared _Eth As New EthBase
-    Protected Shared _bbEth As New bbEth
-    Protected Shared EthMultiSig As New EthMultiSig
+    'Protected Shared _Eth As New EthBase
+    'Protected Shared _bbEth As New bbEth
+    'Protected Shared EthMultiSig As New EthMultiSig
     Protected Shared blockchainAccessors As Dictionary(Of String, IBlockchainAccess) = New Dictionary(Of String, IBlockchainAccess)()
     Protected Shared wyreApiKeyService As IWyreApiKeyService
 
@@ -35,16 +36,16 @@ Public Class Crypto
         Public neededConfirmations As Integer
     End Class
 
-    Public Shared ReadOnly Property Eth As EthBase
-        Get
-            Return _Eth
-        End Get
-    End Property
-    Public Shared ReadOnly Property bbEth As EthBase
-        Get
-            Return _bbEth
-        End Get
-    End Property
+    'Public Shared ReadOnly Property Eth As EthBase
+    '    Get
+    '        Return _Eth
+    '    End Get
+    'End Property
+    'Public Shared ReadOnly Property bbEth As EthBase
+    '    Get
+    '        Return _bbEth
+    '    End Get
+    'End Property
     Private Shared Sub Log(text As String)
         Try
             IO.File.AppendAllText($"c:\log\Crypto-{DateTime.Now:yyyy-MM-dd}.txt", Now & vbTab & text & vbCrLf)
@@ -153,91 +154,22 @@ Public Class Crypto
 
     Public Shared Async Function GetTransactionHistoryAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, endDate As Date) As Task(Of List(Of TransferEvent))
         Dim teList As New List(Of TransferEvent)
-        Dim cList As List(Of CryptoCoin)
-        cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.CoinCode.ToLower = "btc"))
-        If cList.Count > 0 Then
-            'TODO add Bitcoin code if need
-        End If
-        cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isbbEthBlockchain))
-        If cList.Count > 0 Then
-            Dim lst = Await bbEth.GetTransactionHistoryAsync({incomingAddress}.ToList, cList, startDate, endDate).ConfigureAwait(False)
+        Dim acc = ResolveChainAccessor(coins.First.Network)
+        If acc.GetType.IsSubclassOf(GetType(EthAccessor)) Then
+            Dim lst = Await DirectCast(acc, EthAccessor).GetEth.GetTransactionHistoryAsync({incomingAddress}.ToList, coins, startDate, endDate).ConfigureAwait(False)
             If lst?.Count > 0 Then
                 teList.AddRange(lst)
             End If
         End If
-        cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isEthBlockchain))
-        If cList.Count > 0 Then
-            Dim lst = Await Eth.GetTransactionHistoryAsync({incomingAddress}.ToList, cList, startDate, endDate).ConfigureAwait(False)
-            If lst?.Count > 0 Then
-                teList.AddRange(lst)
-            End If
-        End If
-
         Return teList
     End Function
     Public Shared Async Function GetTransactionByHash(coin As CryptoCoin, txID As String, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return Await accessor.GetTransactionByHash(coin, txID).ConfigureAwait(False)
-        ElseIf coin.isBtcBlockchain Then
-            Dim bD = Await Bitcoin.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
-            If bD IsNot Nothing Then
-                Dim te = New TransferEvent(coin, txID) With {
-                                                .Amount = bD.amount,
-                                                .From = bD.From,
-                                                .GasLimit = bD.gasLimit,
-                                                .GasPrice = bD.gasPrice,
-                                                .Nonce = bD.Nonce,
-                                                .RawBtcTx = Nothing,
-                                                .[To] = bD.To,
-                                                .BlockNumber = bD.blockNum
-                }
-                Return te
-            Else
-                Return Nothing
-            End If
-        ElseIf coin.isbbEthBlockchain Then
-            Dim T = Await bbEth.GetTransactionByHash(txID).ConfigureAwait(False)
-            If T IsNot Nothing Then
-                Return New TransferEvent(coin, T)
-            Else
-                Return Nothing
-            End If
-        ElseIf coin.isEthBlockchain Then
-            Dim T = Await Eth.GetTransactionByHash(txID).ConfigureAwait(False)
-            If T IsNot Nothing Then
-                Return New TransferEvent(coin, T)
-            Else
-                Return Nothing
-            End If
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Return Await accessor.GetTransactionByHash(coin, txID).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
         Dim teList As New List(Of TransferEvent)
-        Dim cList As List(Of CryptoCoin)
-        cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isBtcBlockchain))
-        If cList.Count > 0 Then
-            Dim lst = Await Bitcoin.GetNewTransactionsAsync(incomingAddress, cList, startDate, startBlock).ConfigureAwait(False)
-            If lst?.Count > 0 Then
-                teList.AddRange(lst)
-            End If
-        End If
-        cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isbbEthBlockchain))
-        If cList.Count > 0 Then
-            Dim lst = Await bbEth.GetNewTransactionsAsync(incomingAddress, cList, startDate, startBlock).ConfigureAwait(False)
-            If lst?.Count > 0 Then
-                teList.AddRange(lst)
-            End If
-        End If
-        cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isEthBlockchain))
-        If cList.Count > 0 Then
-            Dim lst = Await Eth.GetNewTransactionsAsync(incomingAddress, cList, startDate, startBlock).ConfigureAwait(False)
-            If lst?.Count > 0 Then
-                teList.AddRange(lst)
-            End If
-        End If
 
         For Each ba In blockchainAccessors.Values
             Dim baCoins = coins.Where(Function(x) ba.IsValidCoin(x)).ToList()
@@ -253,16 +185,7 @@ Public Class Crypto
 
     Public Shared Async Function GetBlockByDate(coin As CryptoCoin, dt As Date, Optional extData As ExtData = Nothing) As Task(Of BigInteger)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return Await accessor.FindStartBlock(dt, BigInteger.Zero).ConfigureAwait(False)
-        ElseIf coin.isBtcBlockchain Then
-            Return Await Bitcoin.FindStartBlock(dt, BigInteger.Zero).ConfigureAwait(False)
-        ElseIf coin.isbbEthBlockchain Then
-            Return Await bbEth.FindStartBlock(dt, BigInteger.Zero).ConfigureAwait(False)
-        ElseIf coin.isEthBlockchain Then
-            Return Await Eth.FindStartBlock(dt, BigInteger.Zero).ConfigureAwait(False)
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Return Await accessor.FindStartBlock(dt, BigInteger.Zero).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function GetMintTokensTaskResult(task As Integer) As Task(Of MintTokensResult)
@@ -285,67 +208,27 @@ Public Class Crypto
         If coins.Count = 0 Then Throw New ArgumentException("Should contain at list one coin", "coins")
         Dim fCoin = coins.First
         Dim accessor = ResolveChainAccessor(fCoin, extData)
-        If accessor IsNot Nothing Then
-            Return Await accessor.GetBlockTransactionsAsync(coins, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
-        ElseIf fCoin.isBtcBlockchain Then
-            Return Await Bitcoin.GetBlockTransactionsAsync(startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
-        ElseIf fCoin.isbbEthBlockchain Then
-            Return Await bbEth.GetBlockTransactionsAsync(coins, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
-        ElseIf fCoin.isEthBlockchain Then
-            Return Await Eth.GetBlockTransactionsAsync(coins, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Return Await accessor.GetBlockTransactionsAsync(coins, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function GetAllTransactionsAsync(AddressList As IEnumerable(Of String), coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True, Optional extData As ExtData = Nothing) As Task(Of List(Of TransferEvent))
-        For i As Integer = 1 To 3
-            Try
-                Dim teList As New List(Of TransferEvent)
-                Dim cList As List(Of CryptoCoin)
-                cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isBtcBlockchain))
-                If cList.Count > 0 Then
-                    Dim lst = Await Bitcoin.GetAllTransactionsAsync(AddressList, coins, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
-                    If lst?.Count > 0 Then
-                        teList.AddRange(lst)
-                    End If
-                End If
-                cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isbbEthBlockchain))
-                If cList.Count > 0 Then
-                    Dim lst = Await bbEth.GetAllTransactionsAsync(AddressList, cList, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False) ' TODO: add GetAllTransactionsAsync code for bbEth to get bb specific transactions
-                    If lst?.Count > 0 Then
-                        teList.AddRange(lst)
-                    End If
-                End If
-                cList = New List(Of CryptoCoin)(coins.Where(Function(x) x.isEthBlockchain))
-                If cList.Count > 0 Then
-                    Dim lst = Await Eth.GetAllTransactionsAsync(AddressList, cList, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
-                    If lst?.Count > 0 Then
-                        teList.AddRange(lst)
-                    End If
-                End If
+        Dim teList As New List(Of TransferEvent)
 
-                For Each ba In GetAccessorsForCoins(coins, extData)
-                    Dim baCoins = coins.Where(Function(x) ba.IsValidCoin(x)).ToList()
-                    If Not baCoins.Any() Then
-                        Continue For
-                    End If
-                    Dim lst = Await ba.GetAllTransactionsAsync(AddressList, baCoins, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
-                    teList.AddRange(lst)
-                Next
-
-                Return teList
-            Catch ex As Net.WebException When (i < 3 AndAlso ex.ToString.Contains("Unable to connect to the remote server"))
-            End Try
+        For Each ba In GetAccessorsForCoins(coins, extData)
+            Dim baCoins = coins.Where(Function(x) ba.IsValidCoin(x)).ToList()
+            If Not baCoins.Any() Then
+                Continue For
+            End If
+            Dim lst = Await ba.GetAllTransactionsAsync(AddressList, baCoins, startDate, startBlock, endBlock, getIncoming, getOutgoing).ConfigureAwait(False)
+            teList.AddRange(lst)
         Next
-        Return Nothing
+
+        Return teList
     End Function
 
     Public Shared Function GetWaitAdjustCancelled(coin As CryptoCoin, Optional extData As ExtData = Nothing) As Boolean
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return accessor.GetWaitAdjustCancelled()
-        End If
-        Return True
+        Return accessor.GetWaitAdjustCancelled()
     End Function
 
     Private Shared Function GetAccessorsForCoins(coins As List(Of CryptoCoin), Optional extData As ExtData = Nothing) As List(Of IBlockchainAccess)
@@ -358,130 +241,44 @@ Public Class Crypto
     End Function
 
     Public Shared Async Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startBlock As ULong, endBlock As ULong) As Task(Of List(Of String))
-        Return Await Eth.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
+        Dim acc As EthAccessor = ResolveChainAccessor(CryptoCoin.NetworkEth)
+        Return Await acc.GetEth.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function GetActiveWalletsAsync(coin As CryptoCoin, incomingAddresses As List(Of String), startBlock As ULong, endBlock As ULong) As Task(Of List(Of String))
         Dim accessor = ResolveChainAccessor(coin)
-        If accessor IsNot Nothing Then
-            Return Await accessor.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
-        ElseIf coin.isEthBlockchain Then
-            Return Await Eth.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
-        ElseIf coin.isBtcBlockchain Then
-            Return Await Bitcoin.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Return Await accessor.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function SendTransaction(coin As CryptoCoin, privateKey As String, TE As TransferEvent, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return Await accessor.SendTransaction(privateKey, TE).ConfigureAwait(False)
-        ElseIf coin.isBtcBlockchain Then
-            Return Await Bitcoin.SendTransaction(TE).ConfigureAwait(False)
-        ElseIf coin.isbbEthBlockchain Then
-            Return Await bbEth.SendTransaction(privateKey, TE).ConfigureAwait(False)
-        Else
-            Return Await Eth.SendTransaction(privateKey, TE).ConfigureAwait(False)
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Return Await accessor.SendTransaction(privateKey, TE).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing, Optional extData As ExtData = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Try
-                Dim te = Await accessor.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nonce?.Value, gasLimit?.Value, allowDecreaseAmount).ConfigureAwait(False)
-                Return te
-            Catch ex As Exception
-                If ex.Message = "Error while building transaction" Then
-                    Return New TransferEvent(ex.InnerException)
-                End If
-                Return New TransferEvent(ex)
-            End Try
-        ElseIf coin.isBtcBlockchain Then
-            Try
-                Dim te = Await Bitcoin.PrepareSend2Async(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, fee:=gasLimit, allowDecreaseAmount:=allowDecreaseAmount).ConfigureAwait(False)
-                Return te
-            Catch ex As Exception
-                If ex.Message = "Error while building transaction" Then
-                    Return New TransferEvent(ex.InnerException)
-                End If
-                Return New TransferEvent(ex)
-            End Try
-        ElseIf coin.isEthBlockchain Then
-            Try
-                If Not String.IsNullOrEmpty(possibleTxID) Then
-                    Dim details = Await Eth.GetTransactionDetailsAsync(possibleTxID, coin).ConfigureAwait(False)
-                    If details IsNot Nothing Then
-                        Dim te1 = New TransferEvent(coin, possibleTxID)
-                        te1.From = fromAddress
-                        te1.To = toAddress
-                        te1.Amount = amount
-                        Return te1
-                    End If
-                End If
-                Dim te As TransferEvent
-                If Not String.IsNullOrEmpty(signerKey) Then
-                    te = Await EthMultiSig.SendMultisigAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, Nonce:=Nonce, gasLimit:=gasLimit).ConfigureAwait(False)
-                Else
-                    te = Await Eth.PrepareSendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, Nonce:=Nonce, gasLimit:=gasLimit).ConfigureAwait(False)
-                End If
-                Return te
-            Catch ex As Exception
-                If ex.Message = "Error while building transaction" Then
-                    Return New TransferEvent(ex.InnerException)
-                End If
-                Return New TransferEvent(ex)
-            End Try
-        ElseIf coin.isbbEthBlockchain Then
-            Try
-                Dim bbcoin = coin
-                'If bbcoin.CoinCode.ToLower = "bbeth" Then
-                '    bbcoin = bbEth.bbethcoin
-                'End If
-                If Not String.IsNullOrEmpty(possibleTxID) Then
-                    Dim details = Await bbEth.GetTransactionDetailsAsync(possibleTxID, bbcoin).ConfigureAwait(False)
-                    If details IsNot Nothing Then
-                        Dim te1 = New TransferEvent(bbcoin, possibleTxID)
-                        te1.From = fromAddress
-                        te1.To = toAddress
-                        te1.Amount = amount
-                        Return te1
-                    End If
-                End If
-                Return Await bbEth.PrepareSendAsync(fromAddress, privateKey, toAddress, bbcoin, amount, gasSpeed, Nonce:=Nonce, gasLimit:=gasLimit).ConfigureAwait(False)
-            Catch ex As Exception
-                If ex.Message = "Error while building transaction" Then
-                    Return New TransferEvent(ex.InnerException)
-                End If
-                Return New TransferEvent(ex)
-            End Try
-        End If
-
-        Throw New ChainAccessorNotFoundException()
+        Try
+            Dim te = Await accessor.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nonce?.Value, gasLimit?.Value, allowDecreaseAmount).ConfigureAwait(False)
+            Return te
+        Catch ex As Exception
+            If ex.Message = "Error while building transaction" Then
+                Return New TransferEvent(ex.InnerException)
+            End If
+            Return New TransferEvent(ex)
+        End Try
     End Function
 
     Public Shared Async Function PeriodicMaintenance() As Task
-        Await Eth.PeriodicMaintenance
-        Await bbEth.PeriodicMaintenance
+        Dim ethAcc As EthAccessor = ResolveChainAccessor(CryptoCoin.NetworkEth)
+        Dim t1 = ethAcc.PeriodicMaintenance()
+        Dim bbAcc As EthAccessor = ResolveChainAccessor(CryptoCoin.NetworkBB)
+        Dim t2 = bbAcc.PeriodicMaintenance()
+        Await Task.WhenAll(t1, t2).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0, Optional extData As ExtData = Nothing) As Task(Of BigInteger)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return Await accessor.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
-        ElseIf coin.isBtcBlockchain Then
-            Return Await Bitcoin.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
-        ElseIf coin.isEthBlockchain Then
-            Return Await Eth.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
-        Else
-            'If coin.CoinCode.ToLower = "bbeth" Then
-            '    Return Await bbEth.GetBalanceAsync(incomingAddress, bbEth.bbethcoin).ConfigureAwait(False)
-            'End If
-            Return Await bbEth.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Return Await accessor.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function GetBalancesAsync(exchangeID As Exchange, apiKey As String, secret As String, tag As String, proxy As String, coin As CryptoCoin) As Task(Of Decimal)
@@ -511,42 +308,17 @@ Public Class Crypto
 
     Public Shared Async Function GetCoinDecimalsAsync(coin As CryptoCoin) As Task
         Dim accessor = ResolveChainAccessor(coin)
-        If accessor IsNot Nothing Then
-            Await accessor.PopulateCoinDecimalsAsync(coin).ConfigureAwait(False)
-        ElseIf coin.isEthBlockchain Then
-            Await Eth.GetDecimalsAsync(coin).ConfigureAwait(False)
-        ElseIf coin.isbbEthBlockchain Then
-            Await bbEth.GetDecimalsAsync(coin).ConfigureAwait(False)
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Await accessor.PopulateCoinDecimalsAsync(coin).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function GetEstimateTransactionFeeAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, speed As String, Optional extData As ExtData = Nothing) As Task(Of BigInteger)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return Await accessor.GetEstimateTransactionFeeAsync(privateKey, toAddress, coin, amount, speed).ConfigureAwait(False)
-        ElseIf coin.isEthBlockchain Then
-            Return Await Eth.EstimateFeeAsync(privateKey, toAddress, coin, amount, speed).ConfigureAwait(False)
-        ElseIf coin.isbbEthBlockchain Then
-            Return Await bbEth.EstimateFeeAsync(privateKey, toAddress, coin, amount, speed).ConfigureAwait(False)
-        ElseIf coin.isBtcBlockchain Then
-            Return Await Bitcoin.EstimateFeeAsync(privateKey, toAddress, amount, speed).ConfigureAwait(False)
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Return Await accessor.GetEstimateTransactionFeeAsync(privateKey, toAddress, coin, amount, speed).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function GetTransactionStatusAsync(TE As TransferEvent, pk As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = -1, Optional extData As ExtData = Nothing) As Task(Of TransactionStatusResult)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return Await accessor.GetTransactionStatusAsync(TE, pk, coin, ConfirmationsNeeded).ConfigureAwait(False)
-        ElseIf coin.isBtcBlockchain Then
-            Return Await Bitcoin.GetTransactionStatusAsync(TE, pk, coin, ConfirmationsNeeded).ConfigureAwait(False)
-        ElseIf coin.isbbEthBlockchain Then
-            Return Await bbEth.GetTransactionStatusAsync(TE, pk, coin, 0).ConfigureAwait(False)
-        Else
-            Return Await Eth.GetTransactionStatusAsync(TE, pk, coin, ConfirmationsNeeded).ConfigureAwait(False)
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Return Await accessor.GetTransactionStatusAsync(TE, pk, coin, ConfirmationsNeeded).ConfigureAwait(False)
     End Function
 
     'Public Shared Async Function Transfer(toAddress As String, tocoin As CryptoCoin, amountFiat As Decimal, amount As Decimal, exchange As ExchangeService.Exchange, apiKey As String, apiSecretKey As String, urgency As ExchangeService.ExchangeUrgency, proxy As String) As Task(Of ExchangeTaskResult)
@@ -617,7 +389,7 @@ Public Class Crypto
             For Each W In interWallets
                 Dim acc As New ExchangeService.WalletAccount
                 acc.PrivateKey = W.privateKey
-                acc.Address = Eth.GetWalletAddress(W.privateKey)
+                acc.Address = EthBase.GetWalletAddress(W.privateKey)
                 acc.AddressTag = W.Tag
                 intermediateWallets.Add(acc)
             Next
@@ -673,12 +445,9 @@ Public Class Crypto
     End Function
 
     Public Shared Async Function GetTransactionReceiptAsync(coin As CryptoCoin, txID As String) As Task(Of Boolean?)
-        If coin.isEthBlockchain Then
-            Dim receipt = Await Eth.GetTransactionReceiptAsync(coin, txID).ConfigureAwait(False)
-            If receipt Is Nothing Then Return Nothing
-            Return receipt.Status.Value.IsOne
-        ElseIf coin.isbbEthBlockchain Then
-            Dim receipt = Await bbEth.GetTransactionReceiptAsync(coin, txID).ConfigureAwait(False)
+        Dim accessor = ResolveChainAccessor(coin)
+        If accessor.GetType().IsSubclassOf(GetType(EthAccessor)) Then
+            Dim receipt = Await DirectCast(accessor, EthAccessor).GetEth.GetTransactionReceiptAsync(coin, txID).ConfigureAwait(False)
             If receipt Is Nothing Then Return Nothing
             Return receipt.Status.Value.IsOne
         End If
@@ -778,24 +547,13 @@ Public Class Crypto
 
     Public Shared Async Function GetLastBlockAsync(coin As CryptoCoin, Optional extData As ExtData = Nothing) As Task(Of ULong)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return Await accessor.GetLastBlockAsync().ConfigureAwait(False)
-        ElseIf coin.isEthBlockchain Then
-            Return Await Eth.GetParityLastBlockAsync().ConfigureAwait(False)
-        ElseIf coin.isbbEthBlockchain Then
-            Return Await bbEth.GetParityLastBlockAsync().ConfigureAwait(False)
-        ElseIf coin.isBtcBlockchain Then
-            Return Await Bitcoin.GetBitcoreLastBlockAsync().ConfigureAwait(False)
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Return Await accessor.GetLastBlockAsync().ConfigureAwait(False)
     End Function
 
     Public Shared Async Function FindTransactionAsync(blockAfter As Decimal, fromAddress As String, destAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of String)
-        If coin.isEthBlockchain Then
-            Dim T = Await Eth.FindTransactionAsync(blockAfter, fromAddress, destAddress, coin, amount).ConfigureAwait(False)
-            Return T?.TxID
-        ElseIf coin.isbbEthBlockchain Then
-            Dim T = Await bbEth.FindTransactionAsync(blockAfter, fromAddress, destAddress, coin, amount).ConfigureAwait(False)
+        Dim accessor = ResolveChainAccessor(coin)
+        If accessor.GetType().IsSubclassOf(GetType(EthAccessor)) Then
+            Dim T = Await DirectCast(accessor, EthAccessor).GetEth.FindTransactionAsync(blockAfter, fromAddress, destAddress, coin, amount).ConfigureAwait(False)
             Return T?.TxID
         End If
         Return Nothing
@@ -811,49 +569,42 @@ Public Class Crypto
     End Function
 
     'CryptoCoin should be here?
-    Public Shared Function CreateWallet(coinCode As String) As NewWallet
-        Dim wallet As NewWallet
-        If coinCode.ToLower = "btc" Then
-            wallet = Bitcoin.CreateWallet()
-        ElseIf coinCode.ToLower.StartsWith("bb") Then
-            wallet = bbEth.CreateWallet()
-        ElseIf coinCode.ToLower() = CryptoCoin.NetworkEth.ToLower() Then
-            wallet = Eth.CreateWallet()
-        Else
-            Throw New ApplicationException($"Not supported coin: {coinCode}")
-        End If
-        Return wallet
-    End Function
+    'Public Shared Function CreateWallet(network As String) As NewWallet
+    '    Dim wallet As NewWallet
+    '    If network.ToLower = "btc" Then
+    '        wallet = Bitcoin.CreateWallet()
+    '    ElseIf network.ToLower = "bb" Then
+    '        wallet = bbEth.CreateWallet()
+    '    ElseIf network.ToLower() = CryptoCoin.NetworkEth.ToLower() Then
+    '        wallet = Eth.CreateWallet()
+    '    Else
+    '        Throw New ApplicationException($"Not supported network: {network}")
+    '    End If
+    '    Return wallet
+    'End Function
 
     'we have createWalletS, because Wyre creates addresses for all available networks
     'and we take FirstOrDefault()
     Public Shared Async Function CreateWallet(coin As CryptoCoin, Optional name As String = Nothing, Optional extData As ExtData = Nothing) As Task(Of NewWallet)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Dim res = Await CreateWallets(coin, name).ConfigureAwait(False)
-            If res Is Nothing Then Return Nothing
-            Return res.FirstOrDefault()
-        Else
-            Return CreateWallet(coin.Network)
-        End If
+        Dim res = Await CreateWallets(coin, name).ConfigureAwait(False)
+        If res Is Nothing Then Return Nothing
+        Return res.FirstOrDefault()
     End Function
 
     'we have createWalletS, because Wyre creates addresses for all available networks
     'so we use it for Wyre, but it can work with any accessor
     Public Shared Async Function CreateWallets(coin As CryptoCoin, Optional name As String = Nothing, Optional extData As ExtData = Nothing) As Task(Of List(Of NewWallet))
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return Await accessor.CreateWallets(coin, name).ConfigureAwait(False)
-        Else
-            Throw New ChainAccessorNotFoundException()
-        End If
+        Return Await accessor.CreateWallets(coin, name).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function CreateMultisigWalletAsync(privateKey As String, signer2 As String, coinCode As String, Optional gasSpeed As String = Nothing) As Task(Of String)
         If coinCode.ToLower = "btc" OrElse coinCode.ToLower.StartsWith("bb") Then
             Return Nothing
         Else
-            Return Await EthMultiSig.CreateMultisigWalletAsync(privateKey, signer2, gasSpeed).ConfigureAwait(False)
+            Dim acc = ResolveChainAccessor(CryptoCoin.NetworkEth)
+            Return Await DirectCast(acc, EthAccessor).GetEthMultiSig.CreateMultisigWalletAsync(privateKey, signer2, gasSpeed).ConfigureAwait(False)
         End If
     End Function
 
@@ -904,48 +655,21 @@ Public Class Crypto
 
     Public Shared Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin, Optional extData As ExtData = Nothing) As Task(Of BlockchainDetail)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return Await accessor.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
-        ElseIf coin.isBtcBlockchain Then
-            Return Await Bitcoin.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
-        ElseIf coin.isbbEthBlockchain Then
-            Dim retval = Await bbEth.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
-            If retval IsNot Nothing AndAlso retval.ConfirmStatus = 4 AndAlso Not retval.blockNum.IsZero Then
-                retval.ConfirmStatus = 2
-            End If
-            Return retval
-        ElseIf coin.isEthBlockchain Then
-            Return Await Eth.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
+        Dim retval = Await accessor.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
+        If coin.isbbEthBlockchain AndAlso retval IsNot Nothing AndAlso retval.ConfirmStatus = 4 AndAlso Not retval.blockNum.IsZero Then
+            retval.ConfirmStatus = 2
         End If
-        Throw New ChainAccessorNotFoundException()
+        Return retval
     End Function
 
     Public Shared Function GetAdjustInterval(coin As CryptoCoin, Optional extData As ExtData = Nothing) As TimeSpan
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return accessor.GetAdjustInterval()
-        ElseIf coin.isBtcBlockchain Then
-            Return Bitcoin.GetAdjustInterval()
-        ElseIf coin.isbbEthBlockchain Then
-            Return bbEth.GetAdjustInterval()
-        ElseIf coin.isEthBlockchain Then
-            Return Eth.GetAdjustInterval()
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Return accessor.GetAdjustInterval()
     End Function
 
     Public Shared Async Function AdjustGasPriceAsync(TE As TransferEvent, privateKey As String, signerKey As String, coin As CryptoCoin, Optional maxGasSpeed As String = Nothing, Optional extData As ExtData = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return Await accessor.AdjustGasPriceAsync(TE, privateKey, signerKey, coin, maxGasSpeed, allowDecreaseAmount).ConfigureAwait(False)
-        ElseIf coin.isBtcBlockchain Then
-            Return Await Bitcoin.AdjustGasPriceAsync(TE, privateKey, maxGasSpeed, allowDecreaseAmount).ConfigureAwait(False)
-        ElseIf coin.isbbEthBlockchain Then
-            Return Await bbEth.AdjustGasPriceAsync(TE, privateKey, signerKey, coin, maxGasSpeed).ConfigureAwait(False)
-        ElseIf coin.isEthBlockchain Then
-            Return Await Eth.AdjustGasPriceAsync(TE, privateKey, signerKey, coin, maxGasSpeed).ConfigureAwait(False)
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Return Await accessor.AdjustGasPriceAsync(TE, privateKey, signerKey, coin, maxGasSpeed, allowDecreaseAmount).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function ExchangeV2(fromWallet As WalletAccount, toWallet As String, amount As Decimal, outputAmount As Decimal, ClientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, outputMemo As String, nominatedCoin As CryptoCoin, Anonymous As Integer, ExchangeInfo As ExchangeService.ExchangeAccountAuth, taskID As String, splitCount As Integer, interWallets As IEnumerable(Of WalletAccount), reservesAddress As String, reserveWallets As IEnumerable(Of WalletAccount), taskDestination As TaskDestination, urgency As ExchangeUrgency, withdrawToBank As Boolean, useSecondExchange As Boolean, withdrawDelay As TimeSpan, secondExchange As ExchangeAccountAuth, withdrawToBankExchangeInfo As WithdrawToBankInfo, replenishmentWallet As WalletAccount, AnonymousExchangeInfo As ExchangeService.ExchangeAccountAuth, RefundAddress As String, RefundAmount As Decimal, BlockchainNetwork As String, cardProvider As ExchangeService.CardProvider, iwa As IntermediateWyreAccount, systemFee As Decimal, MaxSlippagePercent As Decimal, DeFiAllowedRetries As Integer, MaxAmountOverride As Boolean, minAmountCoin As Decimal) As Task(Of ExchangeTaskResult)
@@ -1150,39 +874,30 @@ Public Class Crypto
 
     Public Shared Function GetWalletAddress(pk As String, coin As CryptoCoin, Optional extData As ExtData = Nothing) As String
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return accessor.GetWalletAddress(pk, coin).GetAwaiter().GetResult()
-        ElseIf coin.isEthBlockchain Then
-            Return Eth.GetWalletAddress(pk)
-        ElseIf coin.isbbEthBlockchain Then
-            Return bbEth.GetWalletAddress(pk)
-        ElseIf coin.isBtcBlockchain Then
-            Return Bitcoin.GetWalletAddress(pk)
-        End If
-        Throw New ChainAccessorNotFoundException()
+        Return accessor.GetWalletAddress(pk, coin).GetAwaiter().GetResult()
     End Function
     Public Shared Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
-            Dim accessor As BlockchainAccess.Ethereum.EthAccessor = ResolveChainAccessor("ETH")
+            Dim accessor As EthAccessor = ResolveChainAccessor(CryptoCoin.NetworkEth)
             Return accessor.GetEth.RecommendedGasPrice(gasSpeed)
         End Get
         Set(value As BigInteger)
-            Dim accessor As BlockchainAccess.Ethereum.EthAccessor = ResolveChainAccessor("ETH")
+            Dim accessor As EthAccessor = ResolveChainAccessor(CryptoCoin.NetworkEth)
             accessor.GetEth.RecommendedGasPrice(gasSpeed) = value
         End Set
     End Property
     Public Shared Property RecommendedFeeRate(gasSpeed As String) As BigInteger
         Get
-            Dim accessor As BlockchainAccess.Bitcoin.BitcoinAccessor = ResolveChainAccessor("BTC")
+            Dim accessor As BlockchainAccess.Bitcoin.BitcoinAccessor = ResolveChainAccessor(CryptoCoin.NetworkBtc)
             Return accessor.GetRecommendedFeeRates(gasSpeed)
         End Get
         Set(value As BigInteger)
-            Dim accessor As BlockchainAccess.Bitcoin.BitcoinAccessor = ResolveChainAccessor("BTC")
+            Dim accessor As BlockchainAccess.Bitcoin.BitcoinAccessor = ResolveChainAccessor(CryptoCoin.NetworkBtc)
             accessor.GetRecommendedFeeRates(gasSpeed) = value
         End Set
     End Property
     Public Shared Async Function GetGasPrices() As Task(Of Dictionary(Of String, BigInteger))
-        Dim accessor As BlockchainAccess.Ethereum.EthAccessor = ResolveChainAccessor("ETH")
+        Dim accessor As EthAccessor = ResolveChainAccessor(CryptoCoin.NetworkEth)
         Return Await accessor.GetEth.GetGasPrices().ConfigureAwait(False)
     End Function
 
@@ -1247,33 +962,29 @@ Public Class Crypto
 
     Public Shared Function GetFeeRates(coin As CryptoCoin, Optional extData As ExtData = Nothing) As Task(Of Dictionary(Of String, BigInteger))
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor Is Nothing Then Throw New ChainAccessorNotFoundException()
         Return accessor.GetFeeRates()
     End Function
 
     Public Shared Function GetRecommendedFeeRates(coin As CryptoCoin, Optional extData As ExtData = Nothing) As IDictionary(Of String, Decimal)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor Is Nothing Then Throw New ChainAccessorNotFoundException()
         Return accessor.GetRecommendedFeeRates()
     End Function
 
     Public Shared Function GetGasMultiplier(coinCode As String, network As String, Optional extData As ExtData = Nothing) As Decimal
         Dim accessor = ResolveChainAccessor(network, extData)
-        If accessor IsNot Nothing Then
-            Return accessor.GetGasMultiplier(coinCode)
-        End If
+        Return accessor.GetGasMultiplier(coinCode)
 
-        Select Case coinCode.ToLower
-            Case "usdc", "usdt", "dai", "wbtc"
-                Return 75000
-            Case "eth"
-                Return 21000
-            Case "btc"
-                Return 400
-            Case Else
-                Return 75000
-        End Select
-        Return 0
+        'Select Case coinCode.ToLower
+        '    Case "usdc", "usdt", "dai", "wbtc"
+        '        Return 75000
+        '    Case "eth"
+        '        Return 21000
+        '    Case "btc"
+        '        Return 400
+        '    Case Else
+        '        Return 75000
+        'End Select
+        'Return 0
     End Function
 
     Public Shared Function MintNft(req As MintNftRequestData) As Task(Of NftService.MintTaskResult)
@@ -1306,8 +1017,6 @@ Public Class Crypto
 
     Public Shared Function NormalizeDestinationAddress(toAddress As String, toCoin As CryptoCoin, providerNetwork As String, Optional extData As ExtData = Nothing) As String
         Dim accessor = ResolveChainAccessor(providerNetwork, extData)
-        If accessor Is Nothing Then Return toAddress
-
         Return accessor.NormalizeToAddress(toAddress, toCoin)
     End Function
 
@@ -1319,10 +1028,6 @@ Public Class Crypto
 
     Public Shared Function GetWyreMasterAcc(extData As ExtData) As Task(Of WyreApi.Model.AccountInfo)
         Dim accessor = DirectCast(ResolveChainAccessor(CryptoCoin.NetworkWyre, extData), Wyre.WyreAccessor)
-        If accessor Is Nothing Then
-            Throw New ApplicationException("WYRE accessor not resolved")
-        End If
-
         Return accessor.GetMasterAcc()
     End Function
 
@@ -1363,17 +1068,7 @@ Public Class Crypto
 
     Public Shared Async Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent, Optional extData As ExtData = Nothing) As Task(Of TransferEvent)
         Dim accessor = ResolveChainAccessor(coin, extData)
-        If accessor IsNot Nothing Then
-            Return Await accessor.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
-        ElseIf coin.isBtcBlockchain Then
-            Return Await Bitcoin.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
-        ElseIf coin.isEthBlockchain Then
-            Return Await Eth.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
-        ElseIf coin.isbbEthBlockchain Then
-            Return Await bbEth.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
-        End If
-        Return Nothing
-
+        Return Await accessor.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
     End Function
 End Class
 

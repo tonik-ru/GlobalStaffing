@@ -2,6 +2,7 @@
 Imports System.Numerics
 Imports System.Threading
 Imports GlobalStaffingCrypto
+Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum
 Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingCrypto.EthDTO
 Imports Nethereum.ABI.FunctionEncoding.Attributes
@@ -2017,7 +2018,7 @@ Public Class EthBase
         Dim sugg3 = Await web3.FeeSuggestion.GetTimePreferenceFeeSuggestionStrategy().SuggestFeeAsync(Nothing).ConfigureAwait(False)
         Dim sugg4 = Await web3.FeeSuggestion.GetTimePreferenceFeeSuggestionStrategy().SuggestFeesAsync().ConfigureAwait(False)
         Dim sugg5 = Await web3.TransactionManager.Fee1559SuggestionStrategy.SuggestFeeAsync().ConfigureAwait(False)
-        Dim sugg6 = Await GlobalStaffingCrypto.Crypto.Eth.GetGasPrices1559().ConfigureAwait(False)
+        Dim sugg6 = Await DirectCast(Crypto.ResolveChainAccessor(New CryptoCoin() With {.Network = CryptoCoin.NetworkEth}), EthAccessor).GetEth.GetGasPrices1559().ConfigureAwait(False)
         sugg1.ToString()
         Dim lb = Await web3.Eth.Blocks.GetBlockNumber().SendRequestAsync().ConfigureAwait(False)
         Dim hist = Await web3.Eth.FeeHistory.SendRequestAsync(New HexBigInteger(1), New BlockParameter(lb)).ConfigureAwait(False)
