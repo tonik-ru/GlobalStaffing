@@ -1,6 +1,6 @@
 
 import BN from 'bn.js';
-import * as xmljs from 'xml-js';
+// import * as xmljs from 'xml-js';
 import * as bigintConversion from 'bigint-conversion';
 import {base64ToUint8Array, bigintToUint8Array, uint8ArrayToBigint} from '$lib/services/utilities/converter';
 
