@@ -7,6 +7,9 @@ import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
 import * as bigintConversion from 'bigint-conversion';
 import { arrayBufferToBase64, ECtoHex } from './misc';
+import { BNtoBigInt } from '$lib/services/utilities/converter';
+import { signVerifyList } from '../services';
+import { get } from 'svelte/store';
 
 const AES = new AesEncryptor();
 
@@ -16,6 +19,7 @@ export class SigningClient {
 	signMessage = async (smInput:MpcWallet.Model.SignMessageInput) => {
 		const signupService = await fetch.POSTJSON('mpcSignup', { SessionUuid: smInput.uuid });
 		const signupData: MpcWallet.Dealer.PartySignupDto = await signupService.json();
+		if (signupData.PartyNum > 2) return;
 		const bs = new BroadcastService();
 
 		const keypair = smInput.partyKeyPair;
@@ -35,7 +39,7 @@ export class SigningClient {
 				j++;
 			}
 		}
-		
+
 		const input_stage1:MpcWallet.Model.SignStage1Input = {
 			VssScheme: keypair.VssSchemes[signers_vec[signupData.PartyNum - 1]],
 			Index: signers_vec[signupData.PartyNum - 1],
@@ -45,6 +49,8 @@ export class SigningClient {
 		}
 
 		const resStage1 = await this.signStage1(input_stage1);
+
+console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:53 resStage1.', 'color: #007acc;', resStage1);
 
 		const bcd:MpcWallet.Model.SignStage1BCData = {
 			bc1: resStage1.bc1,
@@ -61,16 +67,18 @@ export class SigningClient {
 		const bc1_vec:MpcWallet.Model.SignBroadcastPhase1[] = [];
 		const m_a_vec:MpcWallet.Model.MessageA[] = [];
 		const g_w_i_vec:EC[] = [];
+		
 		for (let i = 1; i < keypair.KeyParameters.Threshold + 2; i++) {
 			if (i === signupData.PartyNum) {
 				bc1_vec.push(resStage1.bc1);
 				g_w_i_vec.push(resStage1.signKeys.g_w_i);
-				m_a_vec.push(resStage1.ma.a);
+				m_a_vec.push(resStage1.ma.A);
 			} else {
 				const pbcd:MpcWallet.Model.SignStage1BCData = round1_ans_vec[j];
 				bc1_vec.push(pbcd.bc1);
-				g_w_i_vec.push(EC.fromHex(pbcd.g_w_i));
-				m_a_vec.push(pbcd.ma.a);
+				const pk = this.baseCurve.keyFromPublic(pbcd.g_w_i, 'hex').getPublic();
+				g_w_i_vec.push(pk);
+				m_a_vec.push(pbcd.ma.A);
 				j++;
 			}
 		}
@@ -92,6 +100,53 @@ export class SigningClient {
 		const beta_vec: bigint[] = [];
 		const ni_vec: bigint[] = [];
 		const resStage2 = await this.signStage2(inputStage2);
+
+		j = 0;
+		for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
+			if (i === signupData.PartyNum) {
+				continue;
+			}
+			// Private values that should never be sent out
+			beta_vec.push(resStage2.gammaIs[j].secret);
+			ni_vec.push(resStage2.wIs[j].secret);
+		
+			// Paillier encrypted values that are safe to send as is
+			const c_b_messageb_gammai = resStage2.gammaIs[j].msgB;
+			const c_b_messageb_wi = resStage2.wIs[j].msgB;
+		
+			// Create message data object
+			const msgData = {
+				GammaI: c_b_messageb_gammai,
+				Wi: c_b_messageb_wi
+			};
+			// Send the message via P2P
+			await bs.mpcSendP2P(signupData.PartyNum, i, "round2", msgData, signupData.PartyUuid);
+			j++;
+		}
+
+		
+		const round2_ans_vec:any[] = await bs.pollForP2P(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', signupData.SessionUuid);
+		const m_b_gamma_rec_vec:MpcWallet.Model.MessageB[] = [];
+		const m_b_w_rec_vec:MpcWallet.Model.MessageB[] = [];
+
+		for (let i = 0; i < smInput.partyKeyPair.KeyParameters.Threshold; i++) {
+			const l_mb = round2_ans_vec[i];
+			m_b_gamma_rec_vec.push(l_mb.GammaI);
+			m_b_w_rec_vec.push(l_mb.Wi);
+		}
+
+		const SignStage3Input: MpcWallet.Model.SignStage3Input = {
+			dk_s: keypair.PartyKeys.dk,
+			k_i_s: resStage1.signKeys.k_i,
+			m_b_gamma_s: m_b_gamma_rec_vec,
+			m_b_w_s: m_b_w_rec_vec,
+			index_s: signupData.PartyNum - 1,
+			ttag_s: signers_vec.length,
+			g_w_i_s: g_w_i_vec
+		}
+
+		const resStage3 = await this.signStage3(SignStage3Input, keypair);
+
 	} 
 
 
@@ -103,7 +158,8 @@ export class SigningClient {
 			Dk: input.PartyKeys.dk,
 		}
 
-		const l_sign_keys = await pIservice.createSignKeys(l_party_private, input.VssScheme, input.Index, input.Sl);
+
+		const l_sign_keys = await pIservice.createSignKeys(l_party_private, input.VssScheme, input.Index, input.Sl); // TEST OK
 		const phase1Result = await pIservice.phase1_broadcast(l_sign_keys);
 		const ek = input.PartyKeys.ek;
 		const l_m_a = await pIservice.createMessageA(l_sign_keys.k_i, ek);
@@ -114,7 +170,6 @@ export class SigningClient {
 			decom1: phase1Result.decom,
 			ma: l_m_a
 		}
-
 		return res;
 	}
 
@@ -123,10 +178,67 @@ export class SigningClient {
 		const res_gamma_i: MpcWallet.Model.MessageBSecret[] = [];
 		const res_w_i: MpcWallet.Model.MessageBSecret[] = [];
 
-		for (let i = 1; i < input.lTtag - 1; i++) {
+		
+		for (let i = 0; i < input.lTtag - 1; i++) {
 			const ind:number = i < input.index ? i : i + 1;
 			const messageB_bg = await pIservice.createMessageB(input.gammaI, input.eKs[input.ls[ind]], input.mAs[ind]);
+			let secret: MpcWallet.Model.MessageBSecret = {
+				msgB: messageB_bg.messageB,
+				secret: messageB_bg.beta
+			}
+			res_gamma_i.push(secret);
+
+			const messageB_wi = await pIservice.createMessageB(BNtoBigInt(input.wi), input.eKs[input.ls[ind]], input.mAs[ind]);
+			let secret2: MpcWallet.Model.MessageBSecret = {
+				msgB: messageB_wi.messageB,
+				secret: messageB_wi.beta
+			}
+			res_w_i.push(secret2);
 		}
+
+		let res: MpcWallet.Model.SignStage2Result = {
+			gammaIs: res_gamma_i,
+			wIs: res_w_i
+		}
+		return res;
+	}
+
+	signStage3 = async (input:MpcWallet.Model.SignStage3Input, keypair: MpcWallet.Model.PartyKeyPair) => {
+		const pIservice = new PartyIService();
+		const res_alpha_vec_gamma: bigint[] = [];
+		const res_alpha_vec_w: bigint[] = [];
+
+		
+
+		for (let i = 0; i < input.ttag_s - 1; i++) {
+			debugger
+			const ind:number = i < input.index_s ? i : i + 1;
+			const res = await pIservice.verify_proofs_get_alpha(input.m_b_gamma_s[i], input.dk_s, input.k_i_s);
+
+			// let existingVerifyList:any[] = get(signVerifyList)
+			// const mergedList:any[] = mergeUniqueVerifyLI(existingVerifyList, res);
+			// signVerifyList.set(mergedList);
+
+			// // THIS IS IMPORTANT TO KEEP IN A WHILE STATE. MULTIPLE ITERATIONS OF SHARE COUNT ARE NOT IN AWAIT STATE AND RUN INDENDENTLY
+			// // WAIT FOR THE SHARES TO BE BROADCASTED AND CONTINUE ONCE ALL (shareCount * 3) SHARES ARE AVAILABLE  
+			// while (existingVerifyList.length < keypair.KeyParameters.Threshold + 1) {
+			// 	await sleep(500);
+			// 	existingVerifyList = get(signVerifyList);
+			// }
+			
+			// debugger
+		}
+
 	}
 	
+}
+
+
+function mergeUniqueVerifyLI(target:any[], itemsToAdd:any) {
+	const list:MpcWallet.Model.DLogProof[] = target;
+	const targetMap = target.map((item) => item.baBtag.x.toString(16));
+	if (!targetMap.includes(itemsToAdd.baBtag.x.toString(16)) ) {
+		list.push(itemsToAdd);
+	}
+	return list;
 }

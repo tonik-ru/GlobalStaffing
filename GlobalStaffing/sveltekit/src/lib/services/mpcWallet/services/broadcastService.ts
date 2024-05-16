@@ -20,6 +20,11 @@ export class BroadcastService {
 				if (val?.Value === null) {
 					await sleep(3000);
 				}
+				
+			}
+
+			if (val.Value) {
+				res.push(JSON.parse(val.Value));
 			}
 		}
 		return res;
@@ -45,9 +50,9 @@ export class BroadcastService {
 				valParsed.composite_dlog_proof.x = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.x));
 				valParsed.composite_dlog_proof.y = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.y));
 				valParsed.correct_key_proof.sigma_vec = valParsed.correct_key_proof.sigma_vec.map((x) => bigintConversion.hexToBigint(bigintConversion.bigintToHex(x)));
-				valParsed.dlog_statement.g = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.dlog_statement.g));
-				valParsed.dlog_statement.n = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.dlog_statement.n));
-				valParsed.dlog_statement.ni = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.dlog_statement.ni));
+				valParsed.dlog_statement.g = valParsed.dlog_statement.g;
+				valParsed.dlog_statement.n = valParsed.dlog_statement.n;
+				valParsed.dlog_statement.ni = valParsed.dlog_statement.ni;
 				res.push(valParsed);
 			}
 		}
@@ -165,8 +170,9 @@ export class BroadcastService {
 		return r;
 	};
 
-	mpcSendP2P = async (PartyFrom: number, PartyTo: number, Round: string, Data: string, PartyUuid: string) => {
-		const response = await fetch.POSTJSON('mpcSendP2P', { PartyFrom: PartyFrom, PartyTo: PartyTo, Round: Round, Data: Data, PartyUuid: PartyUuid });
+	mpcSendP2P = async (PartyFrom: number, PartyTo: number, Round: string, Data: any, PartyUuid: string) => {
+		const DataString = JSON.stringify(Data, replacer);
+		const response = await fetch.POSTJSON('mpcSendP2P', { PartyFrom: PartyFrom, PartyTo: PartyTo, Round: Round, Data: DataString, PartyUuid: PartyUuid });
 		let r =false;
 		if (response.ok) {
 			r = true

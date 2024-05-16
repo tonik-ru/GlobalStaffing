@@ -1,7 +1,8 @@
 import { powerModBigInt } from './misc';
 import { HashTools } from './hashTools';
 import { BigInteger } from './bigInt';
-import { MpcWallet } from '../services';
+
+import * as bigintConversion from 'bigint-conversion';
 
 export class CompositDLogProofService {
 	static readonly K = 128;
@@ -9,15 +10,19 @@ export class CompositDLogProofService {
 	static readonly SAMPLE_S = 256;
 	run = 0;
 
-	prove = async (statement: MpcWallet.Model.DLogStatement, secret: bigint): Promise<MpcWallet.Model.CompositeDLogProof> => {
+	prove = async (statement: MpcWallet.Model.DLogStatement, secret: string): Promise<MpcWallet.Model.CompositeDLogProof> => {
 		const HI = new HashTools();
 		const BI = new BigInteger();
 
+		const secretBigInt = bigintConversion.hexToBigint(secret);
+
 		const R = BigInt(2) ** BigInt(CompositDLogProofService.K + CompositDLogProofService.K_PRIME + CompositDLogProofService.SAMPLE_S);
 		const r = await BI.bigIntegerRandomFromBigInt(R);
-		const x = powerModBigInt(statement.g, r, statement.n); // modPow(statement.g, r, statement.N); // Implement modPow accordingly
-		const e = await HI.computeDigestBigInt(x, statement.g, statement.n); // Adjust based on actual hashing function
-		const y = r + e * secret;
+		const g_bigint = bigintConversion.hexToBigint(statement.g);
+		const n_bigint = bigintConversion.hexToBigint(statement.n);
+		const x = powerModBigInt(g_bigint, r, n_bigint); // modPow(statement.g, r, statement.N); // Implement modPow accordingly
+		const e = await HI.computeDigestBigInt(x, g_bigint, n_bigint); // Adjust based on actual hashing function
+		const y = r + e * secretBigInt;
 
 		return { x, y };
 	};
@@ -26,19 +31,23 @@ export class CompositDLogProofService {
 		const HI = new HashTools();
 		const BI = new BigInteger();
 
-		const test = BI.gcd(statement.g, statement.n) === BigInt(1);
+		const g_bigint = bigintConversion.hexToBigint(statement.g);
+		const n_bigint = bigintConversion.hexToBigint(statement.n);
+		const ni_bigint = bigintConversion.hexToBigint(statement.ni);
+
+		const test = BI.gcd(g_bigint, n_bigint) === BigInt(1);
 		// if (!test) {
 		// 	debugger;
 		// }
 
-		this.assert(() => statement.n > BigInt(2) ** BigInt(CompositDLogProofService.K), `${note}-v1`);
-		this.assert(() => BI.gcd(statement.g, statement.n) === BigInt(1), `${note}-v2`); // Implement gcd accordingly
-		this.assert(() => BI.gcd(statement.ni, statement.n) === BigInt(1), `${note}-v3`);
+		this.assert(() => n_bigint > BigInt(2) ** BigInt(CompositDLogProofService.K), `${note}-v1`);
+		this.assert(() => BI.gcd(g_bigint, n_bigint) === BigInt(1), `${note}-v2`); // Implement gcd accordingly
+		this.assert(() => BI.gcd(ni_bigint, n_bigint) === BigInt(1), `${note}-v3`);
 
-		const e = await HI.computeDigestBigInt(res.x, statement.g, statement.n);
-		const ni_e = powerModBigInt(statement.ni, e, statement.n);
-		const g_y = powerModBigInt(statement.g, res.y, statement.n);
-		const g_y_ni_e = (g_y * ni_e) % statement.n;
+		const e = await HI.computeDigestBigInt(res.x, g_bigint, n_bigint);
+		const ni_e = powerModBigInt(ni_bigint, e, n_bigint);
+		const g_y = powerModBigInt(g_bigint, res.y, n_bigint);
+		const g_y_ni_e = (g_y * ni_e) % n_bigint;
 
 		this.assert(() => res.x === g_y_ni_e, `${note}-v3`);
 		return res.x === g_y_ni_e;

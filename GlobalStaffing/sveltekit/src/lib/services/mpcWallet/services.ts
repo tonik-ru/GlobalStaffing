@@ -4,12 +4,13 @@ import { KeygenClient } from './services/keygenClient';
 import { sleep } from '../utilities/general';
 import * as bigintConversion from 'bigint-conversion';
 import BN from 'bn.js';
-import Worker from "$lib/services/mpcWallet/keygenWorker?worker";
+// import Worker from "$lib/services/mpcWallet/keygenWorker?worker";
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './services/bigInt';
 import { SigningClient } from './services/signingClient';
 
 export const sharesList: Writable<any[]> = writable([]);
+export const signVerifyList: Writable<any[]> = writable([]);
 export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
 
 const storage = new Storage();
@@ -37,26 +38,26 @@ export class MpcWallet {
         keysList.set([]);
 
         // const worker = new Worker('../src/lib/services/mpcWallet/keygenWorker.js');
-		const worker = new Worker();
+		// const worker = new Worker();
 
 debugger
-        worker.onmessage = (event) => {
-            const { result, index } = event.data;
-            console.log(`Received from worker ${index}:`, result);
+        // worker.onmessage = (event) => {
+        //     const { result, index } = event.data;
+        //     console.log(`Received from worker ${index}:`, result);
 
-            let k: MpcWallet.Model.PartyKeyPair[] = get(keysList);
-            k.push(result);  // Assuming result is the key pair
-            keysList.set(k);  // Update Svelte store
-        };
+        //     let k: MpcWallet.Model.PartyKeyPair[] = get(keysList);
+        //     k.push(result);  // Assuming result is the key pair
+        //     keysList.set(k);  // Update Svelte store
+        // };
 
-        worker.onerror = (error) => {
-            console.error('Worker error:', error);
-        };
+        // worker.onerror = (error) => {
+        //     console.error('Worker error:', error);
+        // };
 
-        for (let i = 0; i < p.shareCount; i++) {
-            worker.postMessage({ p, index: i});
-            await sleep(100); // To stagger the requests slightly
-        }
+        // for (let i = 0; i < p.shareCount; i++) {
+        //     worker.postMessage({ p, index: i});
+        //     await sleep(100); // To stagger the requests slightly
+        // }
 
         let k: MpcWallet.Model.PartyKeyPair[] = get(keysList);
         while (k.length < p.shareCount) {
@@ -66,7 +67,7 @@ debugger
 
         // Assume storeKeys is defined elsewhere
         this.storeKeys(k, p);
-        worker.terminate();  // Clean up the worker
+        // worker.terminate();  // Clean up the worker
 
         return k;
     }
@@ -80,6 +81,7 @@ debugger
 
 		// const tasks: any[] = [];
 		sharesList.set([]);
+		signVerifyList.set([]);
 
 		for (let i = 0; i < p.shareCount; i++) {
 			// tasks.push(await this.createKeyGenClientWorker(p));
@@ -103,16 +105,16 @@ debugger
 	test4_Sign = async () => {
 		const p: MpcWallet.Model.GenerateKeyParams = {
 			shareCount: 3,
-			threshold: 1,
+			threshold: 1, // set back to 1!
 			uuid: crypto.randomUUID()
 		};
-		const partyNums = [1, 3];
+		const partyNums = [1, 2]; // change back to [1, 2]
 
 		for (let i = 0; i <= p.threshold; i++) {
 			const k = partyNums[i];
 			setTimeout(() => {
 				const message = bigintConversion.textToBuf("12345678901234567890123456789012");
-				this.signMessageWorker(p.uuid, k, "4dcd03f6-e9ce-4aac-8c28-7811d61f6cd6", new Uint8Array(message) );
+				this.signMessageWorker(p.uuid, k, "ead0c53f-4c16-4b92-9d7c-e9458374e2c0", new Uint8Array(message) );
 			}, 1 + i * 1000);
 		}
 
@@ -134,13 +136,17 @@ debugger
 		const key = `partyKeys-${partyNum}-${keyID}`;
 		const storedKey = storage.get(key);
 		if (storedKey) {
-			const partyKey:MpcWallet.Model.PartyKeyPair = JSON.parse(storedKey);
+			let partyKey:MpcWallet.Model.PartyKeyPair = JSON.parse(storedKey);
 			const smInput:MpcWallet.Model.SignMessageInput = {
 				uuid: uuid,
 				message: message,
 				partyKeyPair: partyKey
 			}
 			
+			if (typeof partyKey === "string") {
+				partyKey = JSON.parse(partyKey);
+			}
+
 			const string = partyKey.PartyKeys.dk;
 
 			const lambda = bigintConversion.base64ToBigint(string.split("<Lambda>")[1].split("</Lambda>")[0]);
@@ -161,10 +167,7 @@ debugger
 			const sign = new SigningClient();
 			await sign.signMessage(smInput);
 
-			debugger
-
 		}
-		debugger
 	}
 
 	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams) => {

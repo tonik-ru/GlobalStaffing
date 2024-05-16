@@ -462,33 +462,40 @@ const sessionErrorsHandler = (error: any, options?: fetchOptions) => {
 		}
 	} else {
 
+		let processError = true;
+
 		if (Array.isArray(error) && error[0]?.ID === 'confirmation') {
-			return false;
+			processError = false;
 		} else if (error?.errors && Array.isArray(error.errors) && error.errors[0]?.ID === 'confirmation') {
-			return false;
+			processError = false;
 		}
 
-		if (error.errors && error.errors.length > 0) {
-			modal.modalData = error.errors;
-		} else if (!Array.isArray(error) && error.Value) {
-			modal.modalText = error.Value;
-		} else if (Array.isArray(error)) {
-			modal.modalData = error;
-		} else {
-			modal.modalTitle = 'Error Occurred';
-			modal.modalText = JSON.stringify(error);
-		}
+		if (processError) {
 
-		modal.modalKind = 'error';
-		modal.modalOpen = true;
-		if (options?.errorHandler?.onErrorClose) {
-			modal.modalOnClose = (options.errorHandler.onErrorClose, fetchAPIErrorID.update((n) => '')); //TODO TEST IF THIS WORKS
+			if (error.errors && error.errors.length > 0) {
+				modal.modalData = error.errors;
+			} else if (!Array.isArray(error) && error.Value) {
+				modal.modalText = error.Value;
+			} else if (Array.isArray(error)) {
+				modal.modalData = error;
+			} else {
+				modal.modalTitle = 'Error Occurred';
+				modal.modalText = JSON.stringify(error);
+			}
+	
+			modal.modalKind = 'error';
+			modal.modalOpen = true;
+			if (options?.errorHandler?.onErrorClose) {
+				modal.modalOnClose = (options.errorHandler.onErrorClose, fetchAPIErrorID.update((n) => '')); //TODO TEST IF THIS WORKS
+			} else {
+				modal.modalOnClose = () => {
+					fetchAPIErrorID.update((n) => '');
+				};
+			}
+			modal.create();
 		} else {
-			modal.modalOnClose = () => {
-				fetchAPIErrorID.update((n) => '');
-			};
+			fetchAPIErrorID.update((n) => '');
 		}
-		modal.create();
 	}
 };
 

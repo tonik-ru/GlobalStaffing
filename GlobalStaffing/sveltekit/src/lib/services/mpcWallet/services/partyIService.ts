@@ -1,6 +1,6 @@
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './bigInt';
-import { keyToXmlString, powerModBigInt, calculateModularInverse, ECtoHex, ECtoBigInt } from './misc';
+import { keyToXmlString, powerModBigInt, calculateModularInverse, ECtoHex, plaintextAdd } from './misc';
 import { NICorrectKeyProofService } from './niCorrectKeyProofService';
 import { CompositDLogProofService } from './compositDLogProofService';
 import { HashTools } from './hashTools';
@@ -14,6 +14,7 @@ import { get } from 'svelte/store';
 import { sharesList, MpcWallet } from '../services';
 import { sleep } from '$lib/services/utilities/general';
 import BN from 'bn.js';
+import { uint8ArrayToBigint, hexToBN, BNtoBigInt } from '$lib/services/utilities/converter';
 
 const BI = new BigInteger();
 const DLog = new DLogProofService();
@@ -27,7 +28,7 @@ export class PartyIService {
 		var u = BI.bigIntegerRandom(256); //new BigInteger(256, _secureRandom);
 		const ec: EC = new EC('secp256k1');
 		const G = ec.g;
-		const pointY = G.mul(u);
+		const pointY = G.mul(bigintConversion.bigintToHex(u));
 
 		const normalizedY = bigintConversion.bufToHex(pointY.encodeCompressed());
 
@@ -43,15 +44,15 @@ export class PartyIService {
 		}
 
 		const res: MpcWallet.Model.Keys = {
-			u_i: u,
+			u_i: bigintConversion.bigintToHex(u),
 			y_i: normalizedY,
 			dk: keyToXmlString(pk, true), //pk.ToXmlString(true)
 			ek: keyToXmlString(pk, false),
 			party_index: index,
-			n_tilde: h1h2.N_tilde,
-			h1: h1h2.h1,
-			h2: h1h2.h2,
-			xhi: h1h2.xhi
+			n_tilde: bigintConversion.bigintToHex(h1h2.N_tilde),
+			h1: bigintConversion.bigintToHex(h1h2.h1),
+			h2: bigintConversion.bigintToHex(h1h2.h2),
+			xhi: bigintConversion.bigintToHex(h1h2.xhi)
 		};
 		return res;
 	};
@@ -207,11 +208,12 @@ export class PartyIService {
 		
 		const x_ipre:BN = secretShares.reduce((acc, x) => {const acc_bn = new BN(acc); const x_bn = new BN(x);  return acc_bn.add(x_bn).mod(ec.curve.n)}, new BN(0));
 		const x_i:bigint = BigInt(x_ipre.mod(ec.curve.n).toString(10));// TEST OK !!!
+		const x_i_hex:string = bigintConversion.bigintToHex(x_i);
 
 		const dlog_proof_ = await DLog.prove(x_i);
 
 		const res: MpcWallet.Model.Phase2VerifyResult = {
-			sharedKeys: {y:y, x_i:x_i},
+			sharedKeys: {y:y, x_i:x_i_hex},
 			dLogProof: dlog_proof_,
 			allCorrect: badIndexes.length === 0,
 			badActors: badIndexes
@@ -240,17 +242,61 @@ export class PartyIService {
 		return r;
 	}
 
+	verify_proofs_get_alpha = async (messageB: MpcWallet.Model.MessageB, dkStr:string, a:bigint) => {
+		// dkStr = "<PaillierKeyValue><N>AICZP1iIIYnoMq+/vL/VZ7DIJ91UVZUJDiYVofrSMzzMd+adAoIGfKEQv4TQB5XWkIk/9YdgDsN6rYEISc/KIo3nVfkG+4rrW07Yi1JEeBvA7vl6tFCIQDcToA9wpb8WGZ3do02m3e69te6ZgXWjmuJAqQpnsFkFBCQHSKjLUVFk9/hfwPtfLcpCKF7mxC9mGR46KpxDuMxcYJFekh1Sexn2XcqJSQno9Alw8YD0cqTbhSCqYl15vZ/WFt54PRmENR+ECMdmo85Q4dQKAC3bksOMrBNmPArm3qWpSyehZGPW6eMCONE1S75d7YvQCJnaX0pzyFPGLEROLRYrVybBpgs=</N><G>AICZP1iIIYnoMq+/vL/VZ7DIJ91UVZUJDiYVofrSMzzMd+adAoIGfKEQv4TQB5XWkIk/9YdgDsN6rYEISc/KIo3nVfkG+4rrW07Yi1JEeBvA7vl6tFCIQDcToA9wpb8WGZ3do02m3e69te6ZgXWjmuJAqQpnsFkFBCQHSKjLUVFk9/hfwPtfLcpCKF7mxC9mGR46KpxDuMxcYJFekh1Sexn2XcqJSQno9Alw8YD0cqTbhSCqYl15vZ/WFt54PRmENR+ECMdmo85Q4dQKAC3bksOMrBNmPArm3qWpSyehZGPW6eMCONE1S75d7YvQCJnaX0pzyFPGLEROLRYrVybBpgw=</G><MaxPlaintextBits>2048</MaxPlaintextBits><PlaintextDecPlace>0</PlaintextDecPlace><Lambda>AICZP1iIIYnoMq+/vL/VZ7DIJ91UVZUJDiYVofrSMzzMd+adAoIGfKEQv4TQB5XWkIk/9YdgDsN6rYEISc/KIo3nVfkG+4rrW07Yi1JEeBvA7vl6tFCIQDcToA9wpb8WGZ3do02m3e69te6ZgXWjmuJAqQpnsFkFBCQHSKjLUVFjjRXCKm85CN13T4OF+aGSHZyMbex90VkwUxhGPUgLMzOYMB5jScwXGAVJ+/6qcP6SXJ67QIjL7wsbDyTn0XZAI9tEXXZrB0pcDL3N44beWh9gp2hdtFafD17kD7x4wcyiFJeoKC6hCmE5d1J66a6dD892iVZSMgUKCu0zW6Clw8g=</Lambda><Mu>QceDIfKVveg/kWSzdpclAAbVdHMD5b7LCKVMleVAo7aWBy+8GNLydkbwJOcCDnsjQxFi3QNNUFf5D1SHJxzkg0kFPYPYNtn2T5myrDXwtuv9urhB/YvC7CfJT9Ew7yhYwoW3lwmesyL4wGc8usVmevKzgbdDxiewsxCwH7+sn6iKVkDSSytW3zrWf8jHrAg1LA88XF90oNkljB7lYTDytQzkiGXKBRwqulSxkEdd7gIumZlFLaVKCNtJx0Rp6yH5XjQaimbWPSAP1faLcWEeJjTT1oKkf77L5DQ1Ks3QZ09G6SCAs6Tf19zPhpDvHFqdO1uhnoJ3OnRvKlCKUo4/Aw==</Mu><P>ALUG56qGxJBMnEi2KUqwnjdWS+WM2gl6x/0wsWa8qJa5tSZxmyweyjt6iFIF8tw+0xnHFWHq2hwtiM6LrIBI0QwoTCGK6sW26DPlzuCh1MIKXNIqcnF8mi7A22aqX3WjN7K3jdiYdOrPLRSqz87nj2nnl9w4ndhohnK7Jr+ltL4X</P><Q>ALXbtewFYZSgLpAlN3/dNcQrYdci6934ZBBIZu4YnrEsqQc6itMfB6CJnqN8VyVndg662b/p07JnMjkt4+tacwUb84nGENbNDKEwbTwFKHaZzzKAlhY3raCF6dTAySzz/SKTzDgKH1aN92GOhVADreWTZWLE1iHWva9t0TvgZyQt</Q></PaillierKeyValue>"
+		const xmlToObj = await PaillierParams.fromXml(dkStr);
+		// //TEST
+		// messageB.c = bigintConversion.bigintToHex(165900143708140210061914164210000795162049377485088525793532019476970813903864914084002527912532027409105876128583071408122454937749378835026979934603543064152120235072849970946434683359716846139725130236168860174066085885676548725525904137747979343756251638927501619254931197997274498719458053360115612826013486814765137799773470714162103974718288544595631078918874496678332736261714501002335867887516394419529751255977217027503619948999107781751731068437363916927186720285462410879820943214350858103928276360820949521411034737950598139976392981493626310039212570608948182068562142444387275690573670142546805279106015487732883276459645636942434095819320178252706171250880574365265255441744140314549755177620810905219080223088034620831545026404604264306927985288045211744108016362915520372889419309307966245752196944952717564577417074430091096325707778743993250506164998747438732607417189938919460851007415682972381371565965363997205454903091467793209202906771078802317018172673256336220841056762524894182562386684344082140428453071991413596064750465618477673652692529505216558072218103401630656789570036287008448071236242455965970747441511703457683172910041756144196894689210697499336623486911600042965284355336028137634375489007591n)
+		// const byteArray = new Uint8Array([2, 232, 80, 195, 136, 212, 184, 197, 198, 174, 164, 89, 174, 127, 127, 59,113, 192, 116, 188, 47, 4, 28, 20, 221, 69, 198, 242, 224, 30, 66, 211, 47]);
+		// messageB.BProof.PK = bigintConversion.bufToHex(byteArray);
+		// const byteArray2 = new Uint8Array([3, 100, 79, 146, 131, 71, 148, 220, 127, 220, 95, 106, 85, 199, 75, 21,162, 4, 25, 46, 64, 100, 225, 132, 212, 219, 109, 90, 249, 234, 180, 178, 36]);
+		
+		// messageB.BetaTagProof.PK = bigintConversion.bufToHex(byteArray2);
+		// a = 82849196714039459139796987023000473491167198920479387129440616934356727402206n;
+		
+		
+		const publicKey: paillierBigint.PublicKey = new paillierBigint.PublicKey(uint8ArrayToBigint(xmlToObj.N), uint8ArrayToBigint(xmlToObj.G));
+		const paillier = new paillierBigint.PrivateKey(uint8ArrayToBigint(xmlToObj.Lambda), uint8ArrayToBigint(xmlToObj.Mu), publicKey, uint8ArrayToBigint(xmlToObj.Q));
+        const aliceShare = new BN(paillier.decrypt(bigintConversion.hexToBigint(messageB.c)));
+		
+        const g = this.baseCurve.g;
+		
+        const alpha = aliceShare.mod(this.baseCurve.curve.n);
+        const gAlpha = g.mul(alpha);
+		
+		debugger
+		const pkBN = this.baseCurve.keyFromPublic(messageB.BProof.PK, 'hex').getPublic();
+		const addBN = this.baseCurve.keyFromPublic(messageB.BetaTagProof.PK, 'hex').getPublic();
+		const aBN = new BN(a);
+        const baBtag = pkBN.mul(aBN).add(addBN); // TEST OK !!!!!!
+		
+		// return {baBtag, gAlpha}
+
+        const dlps = new DLogProofService();
+		const test = await dlps.verify(messageB.BProof);
+		const test2 = await dlps.verify(messageB.BetaTagProof);
+		debugger
+        const proofsValid = await dlps.verify(messageB.BProof) &&
+            await dlps.verify(messageB.BetaTagProof) &&
+            baBtag.eq(gAlpha);
+
+        if (!proofsValid) {
+			throw new Error('Failed verify_proofs_get_alpha');
+        }
+
+		return { Alpha: alpha, Share: aliceShare };
+	}
+
 	createSignKeys = async (privateKeys:MpcWallet.Model.PartyPrivate, vssScheme:MpcWallet.Model.VerifiableSS, index:number, s:number[]): Promise<MpcWallet.Model.SignKeys> => {
-	
 		const li = this.map_share_to_new_params(vssScheme.Parameters, index, s);
-        const w_i = li.mul(privateKeys.x_i).mod(this.baseCurve.curve.n.toString(10));
+        const w_i = li.mul(new BN(bigintConversion.hexToBigint(privateKeys.x_i))).mod(this.baseCurve.curve.n);
         const g = this.baseCurve.g;
         const g_w_i = g.mul(w_i);
 
-        const gamma_i = new BN(this.baseCurve.genKeyPair().getPrivate('hex'), 16);
-        const g_gamma_i = g.mul(gamma_i).normalize();
+        const gamma_i = BI.bigIntegerRandom(256); 
+        const g_gamma_i = g.mul(bigintConversion.bigintToHex(gamma_i))
 
-        const k_i = new BN(this.baseCurve.genKeyPair().getPrivate('hex'), 16);
+        const k_i = BI.bigIntegerRandom(256);  // TEST OK !!!
 
         return {
             w_i: w_i,
@@ -263,16 +309,17 @@ export class PartyIService {
 	}
 
 	map_share_to_new_params(p: MpcWallet.Model.ShamirSecretSharing, index: number, s: number[]): BN {
-        const s_len = s.length;
+		const s_len = s.length;
         const points = Array.from({ length: p.ShareCount }, (_, i) => new BN(i + 1));
         const xi = points[index];
-
-        let num = BN.ONE;
-        let denum = BN.ONE;
-
+		
+        let num = new BN(1);
+        let denum = new BN(1);
+		
+		
         num = s.reduce((acc, current, i) => {
             if (s[i] !== index) {
-                const r1 = acc.mul(points[s[i]]).mod(this.baseCurve.curve.n.toString(10));
+                const r1 = acc.mul(points[s[i]]).mod(this.baseCurve.curve.n);
                 return r1;
             }
             return acc;
@@ -280,16 +327,16 @@ export class PartyIService {
 
         denum = s.reduce((acc, current, i) => {
             if (s[i] !== index) {
-                const xj_sub_xi = points[s[i]].sub(xi).mod(this.baseCurve.curve.n.toString(10));
-                const r1 = acc.mul(xj_sub_xi).mod(this.baseCurve.curve.n.toString(10));
+                const xj_sub_xi = points[s[i]].sub(xi).mod(this.baseCurve.curve.n);
+                const r1 = acc.mul(xj_sub_xi).mod(this.baseCurve.curve.n);
                 return r1;
             }
             return acc;
         }, denum);
-
-        const denumInv = denum.invm(this.baseCurve.curve.n.toString(10));
-        const res = num.mul(denumInv).mod(this.baseCurve.curve.n.toString(10));
-        return res;
+		
+        const denumInv = denum.invm(this.baseCurve.curve.n);
+        const res = num.mul(denumInv).mod(this.baseCurve.curve.n);
+        return res; // TEST OK !!!
     }
 
 	phase1_broadcast = async (keys:MpcWallet.Model.SignKeys) => {
@@ -297,7 +344,6 @@ export class PartyIService {
 		const g = this.baseCurve.g;
 		const g_gamma_i:EC = g.mul(ECtoHex(keys.g_gamma_i));
 		const com = HT.createCommitmentWithUserDefinedRandomnessEC(g_gamma_i, blind_factor);
-
 		const res:MpcWallet.Model.SignPhase1BroadcastResult = {
 			com: {com:com},
 			decom: {blindFactor:blind_factor, gGammaI:g_gamma_i}
@@ -306,62 +352,69 @@ export class PartyIService {
 	}
 
 	createMessageA = async (a:bigint, str_alice_ek:string) => {
-		// const alice_ek = await PaillierParams.fromXml(str_alice_ek);
-		// const n = new BN(alice_ek.N);
-		// const randomness = await BI.genRandomBigIntInRange(BigInt(1), n);
-		// const paillier: paillierBigint.PublicKey = new paillierBigint.PublicKey(n,g)
-
 		const publicKey = await PaillierParams.fromXml(str_alice_ek);
-        const n = publicKey.N;
-        const g = publicKey.G;
+        const n = uint8ArrayToBigint(publicKey.N);
+        const g = uint8ArrayToBigint(publicKey.G);
 		const publicKeyPaillier = new paillierBigint.PublicKey(n,g);
-        const randomness = await BI.bigIntegerRandomFromBigInt(n);
+        const randomness = BI.genRandomBits(1n,n);
     
         const c_a = publicKeyPaillier.encrypt(a, randomness);
+		const c_a_hex = bigintConversion.bigintToHex(c_a);
 
 		const res: MpcWallet.Model.MessageAResult = {
-            a: { c: c_a },
-            randomness: randomness
+            A: { C: c_a_hex },
+            Randomness: randomness
         }
 
-        return res;
+        return res; // TEST OK !!!
 	}
 
 	createMessageB = async (b:bigint, str_alice_ek:string, c_a:MpcWallet.Model.MessageA) => {
+		// b = 103955771589631485358788362494845304412039805407543645438269701149090587929848n;
+		// str_alice_ek = "<PaillierKeyValue><N>AICZP1iIIYnoMq+/vL/VZ7DIJ91UVZUJDiYVofrSMzzMd+adAoIGfKEQv4TQB5XWkIk/9YdgDsN6rYEISc/KIo3nVfkG+4rrW07Yi1JEeBvA7vl6tFCIQDcToA9wpb8WGZ3do02m3e69te6ZgXWjmuJAqQpnsFkFBCQHSKjLUVFk9/hfwPtfLcpCKF7mxC9mGR46KpxDuMxcYJFekh1Sexn2XcqJSQno9Alw8YD0cqTbhSCqYl15vZ/WFt54PRmENR+ECMdmo85Q4dQKAC3bksOMrBNmPArm3qWpSyehZGPW6eMCONE1S75d7YvQCJnaX0pzyFPGLEROLRYrVybBpgs=</N><G>AICZP1iIIYnoMq+/vL/VZ7DIJ91UVZUJDiYVofrSMzzMd+adAoIGfKEQv4TQB5XWkIk/9YdgDsN6rYEISc/KIo3nVfkG+4rrW07Yi1JEeBvA7vl6tFCIQDcToA9wpb8WGZ3do02m3e69te6ZgXWjmuJAqQpnsFkFBCQHSKjLUVFk9/hfwPtfLcpCKF7mxC9mGR46KpxDuMxcYJFekh1Sexn2XcqJSQno9Alw8YD0cqTbhSCqYl15vZ/WFt54PRmENR+ECMdmo85Q4dQKAC3bksOMrBNmPArm3qWpSyehZGPW6eMCONE1S75d7YvQCJnaX0pzyFPGLEROLRYrVybBpgw=</G><MaxPlaintextBits>2048</MaxPlaintextBits><PlaintextDecPlace>0</PlaintextDecPlace></PaillierKeyValue>";
+		// c_a.c = bigintConversion.bigintToHex(119815821210495160534592566972702369877159490225873412456292137814708587684879157431154079956524870849702191250213213005555339661147623697384738823527815210011962632153713972460403955478451115208216638554736027375477112664880619834795389984364588056636400733504498486642459671934707764423492122047841193810995430674614858348382089882840163095636112136413475528279433843559087691154657434448289993959348980703302051714991777330983355998526965204511750829646853323533552590253037939553093346382800532686936350145821220320350640903695339430831005850452072855358312930213399940912469384965097399451893343781562475609560447510703978291337945756109904699942618531215187770759130010631417046033620112150399770159549423524612080919154894254539714795174381619127467864286716399169640462942584911887059015527658623620148310502856743450208193370356682517941793274736599021449939875496844990012170471925519739161798448848720164900286353750414869204457706369209489590834990540436987924474695693157605283444657999134009603111285227493377460088121959574887643948245927051914589954854565714978440575755374943389736627936382385538025082237923784430882813341674901240365369108681774135853784031374342366008644457668872186740966382055490852763111746609n);
+		
 		const aliceEk = await PaillierParams.fromXml(str_alice_ek);
-		const aliceEkPublicKey = new paillierBigint.PublicKey(aliceEk.N, aliceEk.G);
+		const Nbi = uint8ArrayToBigint(aliceEk.N); 
+		const aliceEkPublicKey = new paillierBigint.PublicKey(Nbi, uint8ArrayToBigint(aliceEk.G));
 
-        const betaTag = await BI.bigIntegerRandomFromBigInt(aliceEk.N);
-		const betaTagBN = new BN(betaTag.toString(10));
-        const betaTagFe = betaTagBN.mod(this.baseCurve.curve.order.toString(10));
-        const randomness = await BI.bigIntegerRandomFromBigInt(aliceEk.N);
-
-        const cBetaTag = aliceEkPublicKey.encrypt(betaTag, randomness);
-        const bCA = aliceEkPublicKey.multiply(c_a.c, b);
-        const cB = aliceEkPublicKey.plaintextAddition(bCA, cBetaTag);
+        const betaTag = BI.genRandomBits(1n,Nbi);
+		const betaTagBN = new BN(betaTag);
+        const betaTagFe = betaTagBN.mod(this.baseCurve.curve.n); 
+        const randomness = await BI.bigIntegerRandomFromBigInt(Nbi);
+        const cBetaTag = aliceEkPublicKey.encrypt(betaTag, randomness); 
+		const cBi = bigintConversion.hexToBigint(c_a.C);
+        const bCA = aliceEkPublicKey.multiply(cBi, b); 
+        const cB = plaintextAdd(bCA, cBetaTag, aliceEkPublicKey._n2);
 
 		const zeroBN = new BN(0);
-        const beta = zeroBN.sub(betaTagFe).add(this.baseCurve.curve.order).mod(this.baseCurve.curve.order);
+        const beta = zeroBN.sub(betaTagFe).add(this.baseCurve.curve.n).mod(this.baseCurve.curve.n); // TEST OK
 		const dlps = new DLogProofService();
 
         // Stub for proof generation and verification
         const dlogProofB = await dlps.prove(b);
-        const dlogProofBetaTag = await dlps.prove(betaTagFe);
+        const dlogProofBetaTag = await dlps.prove(BNtoBigInt(betaTagFe));
+		
 
-        if (!this.verifyProof(dlogProofB) || !this.verifyProof(dlogProofBetaTag)) {
+		const dlogProofBVerify = await dlps.verify(dlogProofB);
+		const dlogProofBetaTagVerify = await dlps.verify(dlogProofBetaTag);
+
+        if (!dlogProofBVerify || !dlogProofBetaTagVerify) {
             throw new Error("Invalid proof");
         }
-
-        return {
-            MessageB: {
-                c: cB,
+		
+		const res:MpcWallet.Model.MessageBResult = {
+			messageB: {
+                c: bigintConversion.bigintToHex(cB),
                 BProof: dlogProofB,
                 BetaTagProof: dlogProofBetaTag
             },
-            Beta: beta,
-            Randomness: randomness,
-            BetaTag: betaTagFe
-        };
+            beta: beta,
+            randomness: randomness,
+            betaTag: betaTagFe
+		}
+
+        return res;
 	}
 }
 

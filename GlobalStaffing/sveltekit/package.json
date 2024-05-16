@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "4.60",
+	"version": "4.61",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -92,7 +92,7 @@
 		"tippy.js": "6.3.7",
 		"ua-parser-js": "1.0.37",
 		"vanilla-js-wheel-zoom": "6.24.0",
-		"xml2js": "^0.6.2"
+		"xml-js": "^1.6.11"
 	},
 	"type": "module"
 }

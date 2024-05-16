@@ -116,4 +116,33 @@ export class BigInteger {
 
 		return u;
 	};
+
+	genRandomBits(minValue: bigint, maxValue: bigint): bigint {
+		if (minValue > maxValue) {
+			throw new Error('minValue must be less than or equal to maxValue');
+		}
+	
+		if (minValue === maxValue) {
+			return minValue;
+		}
+	
+		const range = maxValue - minValue;
+		const rangeBytes = range.toString(16).length;
+		let randomBigInt: bigint;
+	
+		do {
+			const randomBytes = new Uint8Array(Math.ceil(rangeBytes / 2));
+			window.crypto.getRandomValues(randomBytes); // Securely generate random bytes
+	
+			randomBigInt = BigInt(0);
+			for (const byte of randomBytes) {
+				randomBigInt = (randomBigInt << BigInt(8)) + BigInt(byte);
+			}
+	
+			// Ensure the random bigint is within the range
+			randomBigInt = randomBigInt & range;
+		} while (randomBigInt > range);
+	
+		return randomBigInt + minValue;
+	}
 }

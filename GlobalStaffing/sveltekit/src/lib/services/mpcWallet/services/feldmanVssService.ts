@@ -15,8 +15,9 @@ export class FeldmanVssService {
 	// 	this.baseCurve = ECNamedCurveTable.getByName('secp256k1');
 	// }
 
-	share = (t: number, n: number, secret: bigint): MpcWallet.Model.ShareResult => {
-		const poly = this.samplePolynomial(t, secret);
+	share = (t: number, n: number, secret: string): MpcWallet.Model.ShareResult => {
+		const secretBigInt = bigintConversion.hexToBigint(secret);
+		const poly = this.samplePolynomial(t, secretBigInt);
 		const indexVec = Array.from({ length: n }, (_, i) => i + 1);
 		
 		const secretShares = this.evaluatePolynomial(poly, indexVec);
@@ -77,7 +78,6 @@ export class FeldmanVssService {
 	};
 
 	validateShare = async (vss: MpcWallet.Model.VerifiableSS, secretShare: bigint, index: number, secretShares:bigint[]): Promise<boolean> => {
-		// const ssPoint = g.mul(bigintConversion.bigintToHex(secretShare)); // TEST OK
 		const r = await this.validateSharePublic(vss, index, secretShares); 
 		return r
 	};
@@ -109,10 +109,7 @@ export class FeldmanVssService {
 		for (let commit of vss.Commitments) {
 		
 			const ec = new EC('secp256k1');
-			// const g = ec.g;
-			// const rawPoint = g.mul(commit); 
 			const rawPoint = ec.keyFromPublic(commit, 'hex').getPublic();
-			// const rawPoint = ec.keyFromPublic({ x: commit[0] ?? commit.x, y: commit[1] ?? commit.y }, 'hex').getPublic();
 			commitments.push(rawPoint)
 		}
 		const comm = commitments.reverse();
@@ -126,61 +123,6 @@ export class FeldmanVssService {
 			return a
 		}, head); // TEST OK!!!!!
 		
-		
-		
-		// console.log("resultPoint", bigintConversion.bufToHex(new Uint8Array(resultPoint.encodeCompressed())))
-		// let equalsLen = 0;
-
-		// await sleep(100); // shares seems to come in late, timing issues so sleeping a bit seems to resolve the issue
-		// // TEST EQ between all points
-		// for (let i in this.shares) {
-		// 	const ec = new EC('secp256k1');
-		// 	const g = ec.g;
-		// 	const ssPoint = g.mul(bigintConversion.bigintToHex(this.shares[i]));
-		// 	if (resultPoint.eq(ssPoint)) {
-		// 		console.log(resultPoint.eq(ssPoint), index, this.shares[i], resultPoint.x.toString(16))
-		// 		equalsLen += 1;
-		// 		// delete this.shares[i];
-			
-		// 	} else {
-		// 		// console.log(resultPoint.eq(ssPoint), index, this.shares[i])
-		// 	}
-
-		// }
-		// return {resultPoint, equalsLen}; // TEST OK
 		return resultPoint
 	};
 }
-
-
-// function addEllipticCurvePoints(P, Q) {
-// 	const ec = new EC('secp256k1');
-//     // Handle points at infinity
-//     if (P.isInfinity()) return Q;
-//     if (Q.isInfinity()) return P;
-
-//     // Extract coordinates
-//     const x1 = P.x, y1 = P.y;
-//     const x2 = Q.x, y2 = Q.y;
-
-//     // Check if points are the same or inverse
-//     if (x1.eq(x2)) {
-//         if (y1.eq(y2)) {
-//             // Point doubling
-//             return P.dbl();
-//         } else {
-//             // Result is point at infinity (P + (-P))
-//             return ec.pointAtInfinity;
-//         }
-//     }
-
-//     // Standard case: P != Q and P != -Q
-//     const dx = x2.sub(x1);
-//     const dy = y2.sub(y1);
-//     const slope = dy.mul(dx.invm(ec.curve.n)).mod(ec.curve.n);
-//     const x3 = slope.sqr().sub(x1).sub(x2).mod(ec.curve.n);
-//     const y3 = slope.mul(x1.sub(x3)).sub(y1).mod(ec.curve.n);
-
-//     return ec.curve.point(x3, y3);
-// }
-

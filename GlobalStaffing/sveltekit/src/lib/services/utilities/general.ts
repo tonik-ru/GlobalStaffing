@@ -484,71 +484,9 @@ function base64toBlob(base64Data: string, contentType: string) {
 	return blobi;
 }
 
-export function arrayBufferToBase64(buffer) {
-	if (!buffer) return '';
-	// Array or ArrayBuffer to Uint8Array
-	if (Array.isArray(buffer)) {
-		buffer = Uint8Array.from(buffer);
-	}
 
-	if (buffer instanceof ArrayBuffer) {
-		buffer = new Uint8Array(buffer);
-	}
 
-	// Uint8Array to base64
-	if (buffer instanceof Uint8Array) {
-		var str = '';
-		var len = buffer.byteLength;
 
-		for (var i = 0; i < len; i++) {
-			str += String.fromCharCode(buffer[i]);
-		}
-		buffer = window.btoa(str);
-	}
-
-	if (typeof buffer !== 'string') {
-		throw new Error('could not coerce to string');
-	}
-
-	// base64 to base64url
-	// NOTE: "=" at the end of challenge is optional, strip it off here
-	buffer = buffer.replace(/\+/g, '-').replace(/\//g, '_').replace(/=*$/g, '');
-
-	return buffer;
-}
-
-export function base64StringToArrayBuffer(base64) {
-	if (!base64) return new ArrayBuffer(0);
-	if (typeof base64 === 'string') {
-		// base64url to base64
-		base64 = base64.replace(/-/g, '+').replace(/_/g, '/');
-
-		// base64 to Uint8Array
-		var str = window.atob(base64);
-		var bytes = new Uint8Array(str.length);
-		for (var i = 0; i < str.length; i++) {
-			bytes[i] = str.charCodeAt(i);
-		}
-		base64 = bytes;
-	}
-
-	// Array to Uint8Array
-	if (Array.isArray(base64)) {
-		base64 = new Uint8Array(base64);
-	}
-
-	// Uint8Array to ArrayBuffer
-	if (base64 instanceof Uint8Array) {
-		base64 = base64.buffer;
-	}
-
-	// error if none of the above worked
-	if (!(base64 instanceof ArrayBuffer)) {
-		throw new TypeError('could not coerce to ArrayBuffer');
-	}
-
-	return base64;
-}
 
 // $$ method checks if syntax is safe (not undefined and undefined of xx)
 // with this you can skip optional parameters checks in if statements, example:
@@ -643,29 +581,3 @@ export const windowOpen = (url: string, target?: '_blank' | '_new' | 'iframe', t
 export function sleep(ms) {
 	return new Promise((resolve) => setTimeout(resolve, ms));
 }
-
-// function getBrowserType() {
-// 	const test = (regexp) => {
-// 		return regexp.test(navigator.userAgent);
-// 	};
-
-// 	if (test(/opr\//i) || !!window.opr) {
-// 		return 'Opera';
-// 	} else if (test(/edg/i)) {
-// 		return 'Microsoft Edge';
-// 	} else if (test(/chrome|chromium|crios/i)) {
-// 		return 'Google Chrome';
-// 	} else if (test(/firefox|fxios/i)) {
-// 		return 'Mozilla Firefox';
-// 	} else if (test(/safari/i)) {
-// 		return 'Apple Safari';
-// 	} else if (test(/trident/i)) {
-// 		return 'Microsoft Internet Explorer';
-// 	} else if (test(/ucbrowser/i)) {
-// 		return 'UC Browser';
-// 	} else if (test(/samsungbrowser/i)) {
-// 		return 'Samsung Browser';
-// 	} else {
-// 		return 'Unknown browser';
-// 	}
-// }

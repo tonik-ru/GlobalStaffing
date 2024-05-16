@@ -138,6 +138,16 @@ export const handleInit = async () => {
 				clearInterval(refreshTmr);
 			}
 		});
+
+		// if (!isProduction) {
+		// 	repeat(30 * 1000, async () => {
+		// 		if (settings && !settings.isLoggedIn) {
+		// 			clearInterval(refreshTmr);
+		// 			return false;
+		// 		}
+		// 		const session = await Promise.all([getSessionSettings()]);
+		// 	});
+		// }
 	};
 
 	startSessionUpdate();

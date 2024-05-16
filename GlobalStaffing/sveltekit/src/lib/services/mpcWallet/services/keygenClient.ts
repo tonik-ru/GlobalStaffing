@@ -58,8 +58,8 @@ export class KeygenClient {
 			lstPoint.push(decomPoint); // Assuming y_i is an appropriate format
 
 			if (i === signupData.PartyNum) continue;
-
-			const keyBN = decomPoint.mul(bigintConversion.bigintToHex(resStage1.party_keys_l.u_i)).x;
+			debugger
+			const keyBN = decomPoint.mul(resStage1.party_keys_l.u_i).x;
 			const x = keyBN.toArray();
 
 			lstEncKeys.push(x); // TEST OK!!!

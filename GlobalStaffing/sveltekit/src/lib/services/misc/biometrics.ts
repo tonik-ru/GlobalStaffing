@@ -2,7 +2,8 @@
 import { themeID, accountInformation, domains } from '$lib/services/utilities/stores';
 import fetch from '../utilities/fetch';
 import { get } from 'svelte/store';
-import { arrayBufferToBase64, base64StringToArrayBuffer, device } from '../utilities/general';
+import { device } from '../utilities/general';
+import { base64StringToArrayBuffer, arrayBufferToBase64 } from '$lib/services/utilities/converter';
 
 type MakeCredentialOptionsInput = {
 	attType: 'none' | 'direct' | 'indirect';

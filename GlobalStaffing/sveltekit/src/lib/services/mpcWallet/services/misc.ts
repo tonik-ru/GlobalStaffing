@@ -2,6 +2,7 @@ import * as bigintConversion from 'bigint-conversion';
 import { ec as EC } from 'elliptic';
 import BN from 'bn.js'; // https://github.com/indutny/bn.js
 import { BigInteger } from './bigInt';
+import { BNtoBigInt } from '$lib/services/utilities/converter';
 
 const BI = new BigInteger();
 // export function bigIntToBase64(bigint: BigInt) {
@@ -112,6 +113,8 @@ export function arrayBufferToBase64(buffer) {
     return base64String;
 }
 
+
+
 export function ECtoHex (ec: EC): string {
 	const compress = ec.encodeCompressed();
 	const hex = bigintConversion.bufToHex(compress);
@@ -124,3 +127,11 @@ export function ECtoBigInt (ec: EC): bigint {
 	return bint;
 }
 
+
+export function plaintextAdd(first: bigint, second: bigint, n2: bigint): bigint {
+	const fBN = new BN(first);
+	const sBN = new BN(second);
+	const n2BN = new BN(n2);
+	const result = fBN.mul(sBN).mod(n2BN);
+	return BNtoBigInt(result);
+}

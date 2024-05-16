@@ -11,19 +11,19 @@ declare namespace MpcWallet {
 
 		export interface SharedKeys {
 			y: string;
-			x_i: bigint;
+			x_i: string;
 		}
 
 		interface Keys {
-			u_i: bigint;
+			u_i: string;
 			y_i: string;
 			dk: string;
 			ek: string;
 			party_index: number;
-			n_tilde: bigint;
-			h1: bigint;
-			h2: bigint;
-			xhi: bigint;
+			n_tilde: string;
+			h1: string;
+			h2: string;
+			xhi: string;
 			// _ec: any;
 			// _ecPoint: any;
 		}
@@ -118,9 +118,9 @@ declare namespace MpcWallet {
 		}
 
 		interface DLogStatement {
-			n: bigint;
-			g: bigint;
-			ni: bigint;
+			n: string;
+			g: string;
+			ni: string;
 		}
 
 		interface CompositeDLogProof {
@@ -186,8 +186,8 @@ declare namespace MpcWallet {
 		}
 
 		export interface PartyPrivate {
-			u_i: bigint;
-			x_i: bigint;
+			u_i: string;
+			x_i: string;
 			Dk: string;
 		}
 
@@ -219,12 +219,12 @@ declare namespace MpcWallet {
 		}
 
 		export interface MessageAResult {
-			a: MessageA;
-			randomness: bigint;
+			A: MessageA;
+			Randomness: bigint;
 		}
 
 		export interface MessageA {
-			c: bigint;
+			C: string;
 		}
 
 		export interface SignStage1Result {
@@ -256,10 +256,33 @@ declare namespace MpcWallet {
 		}
 
 		export interface MessageB {
-			c: bigint; // paillier encryption
-			bProof: DLogProof;
-			betaTagProof: DLogProof;
+			c: string; // paillier encryption
+			BProof: DLogProof;
+			BetaTagProof: DLogProof;
 		}
+
+		export interface MessageBResult {
+			messageB: MessageB;
+			beta: bigint;
+			randomness: bigint;
+			betaTag: bigint;
+		}
+
+		export interface SignStage2Result {
+			gammaIs: MessageBSecret[];
+			wIs: MessageBSecret[];
+		}
+
+		export interface SignStage3Input {
+			dk_s: string;
+			k_i_s: bigint;
+			m_b_gamma_s: MessageB[];
+			m_b_w_s: MessageB[];
+			g_w_i_s: EC[];
+			index_s: number;
+			ttag_s: number;
+		}
+
 	}
 
 	namespace Services {
@@ -271,14 +294,14 @@ declare namespace MpcWallet {
 		// }
 
 		interface PaillierParameters {
-			N: bigint;
-			G: bigint;
+			N: Uint8Array;
+			G: Uint8Array;
 			PlaintextDecPlace: number;
 			MaxPlaintextBits: number;
-			Lambda?: bigint;
-			Mu?: bigint;
-			P?: bigint;
-			Q?: bigint;
+			Lambda?: Uint8Array;
+			Mu?: Uint8Array;
+			P?: Uint8Array;
+			Q?: Uint8Array;
 		}
 	}
 

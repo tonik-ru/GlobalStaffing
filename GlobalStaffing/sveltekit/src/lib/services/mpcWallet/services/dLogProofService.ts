@@ -47,14 +47,14 @@ export class DLogProofService {
 		const pk_t_rand_commitmentComp = pk_t_rand_commitment.encodeCompressed();
 		const pk_t_rand_commitmentHex = bigintConversion.bufToHex(pk_t_rand_commitmentComp);
 		const pk_t_rand_commitmentBi = bigintConversion.bufToBigint(pk_t_rand_commitmentComp);
-
+		
 		let res: MpcWallet.Model.DLogProof = {
 			PK: pkHex,
 			PKtRandCommitment: pk_t_rand_commitmentHex,
 			ChallengeResponse: challenge_responseHex,
 		}
 
-		return res;
+		return res;  //TEST OK !!!!!!
 	};
 
 	verify = async (proof:MpcWallet.Model.DLogProof): Promise<boolean> => {
