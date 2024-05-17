@@ -38,7 +38,7 @@ Public Class ReserveHandler
     Private pendingConsolidations As List(Of ConsolidationTransaction) = New List(Of ConsolidationTransaction)()
     Private masterWallet As ReserveWallet
     Private needRefreshAllWallets As Boolean
-    Private spreadBook As List(Of SpreadBookItem)
+    Private spreadBookPack As SpreadBookPack
 
     Protected Overrides Async Function RunAsync() As Task
         Await ProcessConsolidation().ConfigureAwait(False)
@@ -141,7 +141,7 @@ Public Class ReserveHandler
             .ToList()
 
         Dim sbs = ServiceFactory.GetSpreadBookService()
-        spreadBook = (Await sbs.GetSpreadBook()).Item1
+        spreadBookPack = Await sbs.GetSpreadBook()
 
         Dim networksToProcess = New List(Of String)()
         walletBlocks = Await GetWalletsBlocks().ConfigureAwait(False)
@@ -1035,12 +1035,14 @@ Public Class ReserveHandler
         If network = CryptoCoin.NetworkTron Then Return bbRest
 
         'if we have something in spreadBook that is not minted yet, suppose it to be part of reserve (minted)
-        Dim spreadPending = spreadBook.Where(Function(x) x.coinCode = coinCode AndAlso x.exchangeAccountID = 0 AndAlso x.reserveId = poolId) _
+        Dim spreadPending = spreadBookPack.Pending.Where(Function(x) x.coinCode = coinCode AndAlso x.exchangeAccountID = 0 AndAlso x.reserveId = poolId) _
             .Select(Function(x) x.coinAmount) _
-            .DefaultIfEmpty() _
+            .Sum()
+        Dim spreadNotProcessed = spreadBookPack.NotProcessed.Where(Function(x) x.coinCode = coinCode AndAlso x.exchangeAccountID = 0 AndAlso x.reserveId = poolId) _
+            .Select(Function(x) x.coinAmount) _
             .Sum()
 
-        Logger.Info("ReserveHandler", $"{coinCode}@{network} Pool: {poolId} MintedAmount: {bbRest.BalanceRest} SumPending: {bbRest.SumPending}, PendingSpread: {spreadPending}")
-        Return New BBRest With {.BalanceRest = bbRest.BalanceRest + spreadPending}
+        Logger.Info("ReserveHandler", $"{coinCode}@{network} Pool: {poolId} MintedAmount: {bbRest.BalanceRest} SumPending: {bbRest.SumPending}, SpreadPending: {spreadPending}, SpreadNotProcessed: {spreadNotProcessed}")
+        Return New BBRest With {.BalanceRest = bbRest.BalanceRest + spreadPending + spreadNotProcessed}
     End Function
 End Class

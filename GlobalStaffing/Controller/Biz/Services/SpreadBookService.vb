@@ -8,11 +8,13 @@ Namespace Biz.Services
     Public Class SpreadBookService
         Inherits BaseService
 
-        Public Async Function GetSpreadBook() As Task(Of Tuple(Of List(Of SpreadBookItem), List(Of SpreadBookItem)))
+        Public Async Function GetSpreadBook() As Task(Of SpreadBookPack)
             Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spGetSpreadBook", Nothing).ConfigureAwait(False)
             Dim totals = ds.Tables(0).Select().Select(Function(x) SpreadBookItem.FromTotals(x)).ToList()
-            Dim items = ds.Tables(1).Select().Select(Function(x) New SpreadBookItem(x)).ToList()
-            Return New Tuple(Of List(Of SpreadBookItem), List(Of SpreadBookItem))(totals, items)
+            Dim inProgress = ds.Tables(1).Select().Select(Function(x) New SpreadBookItem(x)).ToList()
+            'we need this for reserves, but do not need for liability handler
+            Dim notProcessedItems = ds.Tables(2).Select().Select(Function(x) SpreadBookItem.FromTotals(x)).ToList()
+            Return New SpreadBookPack With {.Pending = totals, .InProgress = inProgress, .NotProcessed = notProcessedItems}
         End Function
     End Class
 End Namespace

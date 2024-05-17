@@ -40,3 +40,9 @@ Public Class SpreadBookItem
     Public Property currentStatus As eTransactionStatus
     Public Property reserveId As Integer
 End Class
+
+Public Class SpreadBookPack
+    Public Property Pending As List(Of SpreadBookItem)
+    Public Property InProgress As List(Of SpreadBookItem)
+    Public Property NotProcessed As List(Of SpreadBookItem)
+End Class

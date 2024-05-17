@@ -1,23 +1,23 @@
-ALTER   PROCEDURE [dbo].[spFindNftIncome] @id AS INTEGER = NULL
-   ,@status AS INTEGER = NULL
-   ,@transactionId AS INTEGER = NULL
+ALTER   proc [dbo].[spGetSpreadBook]
 AS
 BEGIN
-    DECLARE @ids TABLE (id INT);
+	--new income
+	select b.coinCode,b.exchangeAccountID,'themeID' = min(b.themeID), 'coinAmount' = sum(b.coinAmount), reserveID
+	from spreadBook b inner join etherToken t on 'bb' + b.coinCode = t.coinCode  
+	where b.entryType >0
+	group by b.coinCode, b.exchangeAccountID, reserveID
 
-    INSERT INTO @ids (id)
-    SELECT n.id
-    FROM dbo.nftIncome n
-    WHERE (@id IS NOT NULL AND n.id = @id)
-          OR
-           (   @id IS NULL
-               AND ((@status IS NULL OR n.status = @status) AND (@transactionId IS NULL OR n.transactionId = @transactionId)));
+	--in progress
+	select s.*, b.taskID AS mintTaskId
+	from spreadBook s 
+	LEFT JOIN dbo.bbCoinBook b ON b.id = s.bbBookId
+	where s.entryType = 2 and s.currentStatus not in (2,3)
 
-    SELECT n.* FROM dbo.nftIncome n INNER JOIN @ids i ON i.id = n.id;
-
-    SELECT d.*, t.confirmStatus txConfirmStatus FROM dbo.nftIncomeDistribution d INNER JOIN @ids i ON i.id = d.nftIncomeId
-	LEFT JOIN dbo.transactions t ON t.id = d.transactionId
-	;
-END;
+	--pending spread that is not taken yet and only needed for reserve handler
+	select b.coinCode,b.exchangeAccountID,'themeID' = min(b.themeID), 'coinAmount' = sum(b.coinAmount), reserveID
+	from spreadBook b inner join etherToken t on 'bb' + b.coinCode = t.coinCode  
+	INNER JOIN dbo.transactions tr ON tr.id = b.transactionID
+	where b.entryType = 0 AND tr.confirmStatus <> 3
+	group by b.coinCode, b.exchangeAccountID, reserveID
+END
 GO
-

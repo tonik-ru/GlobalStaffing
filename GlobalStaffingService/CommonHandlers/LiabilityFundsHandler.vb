@@ -33,7 +33,7 @@ Public Class LiabilityFundsHandler
 
         _pendingConsolidations = Await _ctService.GetPendingConsolidationTransactions()
         Dim sbs = ServiceFactory.GetSpreadBookService()
-        _spreadBook = (Await sbs.GetSpreadBook()).Item1
+        _spreadBook = (Await sbs.GetSpreadBook()).Pending
 
 
         Dim pools = Await ReservePoolMgr.LoadAsync().ConfigureAwait(False)
