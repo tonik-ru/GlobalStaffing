@@ -24,22 +24,22 @@ Public Class GasMgr
         Return GetGasMultiplier(coin.CoinCode, coin.Network)
     End Function
 
-    Public Shared ReadOnly Property GasMultipier(CoinCode As String) As Integer
-        Get
-            Return GetGasMultiplier(CoinCode, Nothing)
+    'Public Shared ReadOnly Property GasMultipier(CoinCode As String) As Integer
+    '    Get
+    '        Return GetGasMultiplier(CoinCode, Nothing)
 
-            'Select Case CoinCode.ToLower
-            '    Case "usdc", "usdt", "dai"
-            '        Return 75000
-            '    Case "eth"
-            '        Return 21000
-            '    Case "btc"
-            '        Return 400
-            '    Case Else
-            '        Return 0
-            'End Select
-        End Get
-    End Property
+    '        'Select Case CoinCode.ToLower
+    '        '    Case "usdc", "usdt", "dai"
+    '        '        Return 75000
+    '        '    Case "eth"
+    '        '        Return 21000
+    '        '    Case "btc"
+    '        '        Return 400
+    '        '    Case Else
+    '        '        Return 0
+    '        'End Select
+    '    End Get
+    'End Property
 
     Public Shared Function ConvertTransferSpeedToKey(speed As eTransferSpeed) As String
         Dim key As String = ""
@@ -85,30 +85,30 @@ Public Class GasMgr
         End Select
     End Function
 
-    Public Shared Function NetworkFee(CoinCode As String, Speed As eTransferSpeed) As Decimal
-        Select Case CoinCode.ToLower
-            Case "usdc", "usdt", "dai", "eth", "btc"
-                Dim list = Task.Run(Async Function() Await GasPriceAsync()).GetAwaiter.GetResult
+    'Public Shared Function NetworkFee(CoinCode As String, Speed As eTransferSpeed) As Decimal
+    '    Select Case CoinCode.ToLower
+    '        Case "usdc", "usdt", "dai", "eth", "btc"
+    '            Dim list = Task.Run(Async Function() Await GasPriceAsync()).GetAwaiter.GetResult
 
-                Dim key = ConvertTransferSpeedToKey(Speed)
+    '            Dim key = ConvertTransferSpeedToKey(Speed)
 
-                If CoinCode.ToLower = "btc" Then
-                    key &= "BTCUSDC"
-                Else
-                    key &= "ETHUSDC"
-                End If
+    '            If CoinCode.ToLower = "btc" Then
+    '                key &= "BTCUSDC"
+    '            Else
+    '                key &= "ETHUSDC"
+    '            End If
 
-                Dim cents As Decimal = list(key) * GasMultipier(CoinCode)
-                If CoinCode.ToLower = "btc" Then
-                    cents = cents / CDec(100000000)
-                Else
-                    cents = cents / CDec(Math.Pow(10, 18))
-                End If
-                Return Math.Ceiling(cents * 100) / 100
-            Case Else
-                Return 0
-        End Select
-    End Function
+    '            Dim cents As Decimal = list(key) * GasMultipier(CoinCode)
+    '            If CoinCode.ToLower = "btc" Then
+    '                cents = cents / CDec(100000000)
+    '            Else
+    '                cents = cents / CDec(Math.Pow(10, 18))
+    '            End If
+    '            Return Math.Ceiling(cents * 100) / 100
+    '        Case Else
+    '            Return 0
+    '    End Select
+    'End Function
 
     Public Shared Function NetworkFeeV2(coinCode As String, network As String, speed As eTransferSpeed) As Decimal
         Dim coin = CryptoCoinService.Instance.ResolveCoin(coinCode, network)

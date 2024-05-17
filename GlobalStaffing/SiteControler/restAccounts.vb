@@ -2,6 +2,7 @@
 Imports System.Net.Http
 Imports System.Runtime.InteropServices
 Imports System.Threading.Tasks
+Imports System.Web.Mvc
 Imports GlobalStaffingCrypto.ExchangeService
 Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml.LoadFunctions
@@ -552,8 +553,9 @@ Public Class restAccounts
                 For Each coinView In app.coins
                     Dim coin = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) String.Compare(coinView.coinCode, x.Value.CoinCode, True) = 0 AndAlso
                                                                               String.Compare(coinView.network, x.Value.Network, True) = 0).Value
-                    'or we should crash here?
-                    If coin Is Nothing Then Continue For
+                    If coin Is Nothing Then
+                        output.errors.Add(New DataItem With {.ID = "critial", .Value = $"{coinView.coinCode} is not defined"})
+                    End If
 
                     Dim newWallet As WalletBasket = Nothing
                     createdWallets.TryGetValue(coin.Network, newWallet)
@@ -1346,6 +1348,9 @@ Public Class restAccounts
             Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
             Dim ec As New ExchangeService.TokensExchangeServiceClient()
             Dim cCoin = ActiveCustomer.Coin(App.bankName, App.network)
+            If cCoin.IsNative Then
+                Return True 'allowance not needed for native coins
+            End If
             Dim r = New ExchangeService.GetTokenAllowanceRequest With {.WalletAddress = App.bankID,
                                                                        .Coin = App.bankName,
                                                                        .Network = App.network}

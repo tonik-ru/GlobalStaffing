@@ -53,12 +53,12 @@ Public Class siteCommon
             End If
             output.Add("escrowBalanceHTML", formattedBalance)
         End If
-        If gasPrices OrElse ReqParams("gas") = "1" Then
-            output.Add("gasPriceERC20usdc", FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)))
-            output.Add("gasPriceERC20unit", GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei")
-            output.Add("gasPriceBTCusdc", FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast)))
-            output.Add("gasPriceBTCunit", GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat")
-        End If
+        'If gasPrices OrElse ReqParams("gas") = "1" Then
+        '    output.Add("gasPriceERC20usdc", FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast)))
+        '    output.Add("gasPriceERC20unit", GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei")
+        '    output.Add("gasPriceBTCusdc", FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast)))
+        '    output.Add("gasPriceBTCunit", GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat")
+        'End If
 
         output.Add("transactionApprovals", siteUsers.GetTransactionApprovals)
 

@@ -136,10 +136,12 @@ Public Class restCommon
             End If
             If req.gasPrices Then
                 Try
+                    Dim coin As New CryptoCoin With {.CoinCode = "USDC", .Network = "ETH"}
+                    Dim coin2 As New CryptoCoin With {.CoinCode = "BTC", .Network = "BTC"}
                     Dim list As New List(Of LookupItem)
-                    list.Add(New LookupItem() With {.ID = "gasPriceERC20usdc", .Value = FormatCurrency(GasMgr.NetworkFee("USDC", eTransferSpeed.Fast))})
+                    list.Add(New LookupItem() With {.ID = "gasPriceERC20usdc", .Value = FormatCurrency(GasMgr.NetworkFeeV2(coin, eTransferSpeed.Fast))})
                     list.Add(New LookupItem() With {.ID = "gasPriceERC20unit", .Value = GasMgr.NetworkFeeUnits("USDC", eTransferSpeed.Fast) & " gwei"})
-                    list.Add(New LookupItem() With {.ID = "gasPriceBTCusdc", .Value = FormatCurrency(GasMgr.NetworkFee("BTC", eTransferSpeed.Fast))})
+                    list.Add(New LookupItem() With {.ID = "gasPriceBTCusdc", .Value = FormatCurrency(GasMgr.NetworkFeeV2(coin2, eTransferSpeed.Fast))})
                     list.Add(New LookupItem() With {.ID = "gasPriceBTCunit", .Value = GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat"})
                     output.gasPrices = list
                 Catch ex As Exception

@@ -106,9 +106,9 @@ Public Class IntermediateBalanceHandler
 
         Dim transferCoins As Decimal = Amount
         If Coin.CoinCode = "ETH" Then
-            transferCoins -= CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) * GasMgr.GasMultipier(Coin.CoinCode) / CDec(Math.Pow(10, Coin.Decimals))
+            transferCoins -= CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(Nothing)) * GasMgr.GetGasMultiplier(Coin) / CDec(Math.Pow(10, Coin.Decimals))
         ElseIf Coin.CoinCode.ToLower = "btc" Then
-            transferCoins -= Bitcoin.RecommendedFeeRate("fast") * GasMgr.GasMultipier(Coin.CoinCode)
+            transferCoins -= Bitcoin.RecommendedFeeRate("fast") * GasMgr.GetGasMultiplier(Coin)
         Else
             Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(P.themeURL, Nothing, 0, 0, 0, IntermediateReplenishment, P.entryWallet, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Coin, "", True).ConfigureAwait(False)
             If String.IsNullOrEmpty(id) Then
