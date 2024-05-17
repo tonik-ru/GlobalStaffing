@@ -65,7 +65,7 @@ Public Class frmMassiveMove
         ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
         ds.Relations.Add(New DataRelation("LastBlocks", ds.Tables(0).Columns("id"), ds.Tables(4).Columns("customerID")))
 
-        Dim needGas = GlobalStaffingCrypto.Crypto.Eth.RecommendedGasPrice("fast") * 201000
+        Dim needGas = GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fast") * 201000
         Dim gasCost = Math.Ceiling(Await CoinRates.GetAmountFromCoinAsync("ETH", "USDC", needGas).ConfigureAwait(False) * 100D) / 100D
         For Each T In tasks
             Dim R = ds.Tables(0).Select($"name='{T.name}'").FirstOrDefault()

@@ -2249,8 +2249,15 @@ Public Class PendingTransactionHandler
                     pk = Await GlobalStaffing.Common.GetVaultStringAsync(detail.privateKeyID).ConfigureAwait(False)
                 End If
                 Dim confNeeded = If(T.type = eTransactionType.Consolidation, 1, -1)
-                transactionStatusResult = Await GetTransactionStatusAsync(T, detail.txID, pk, TE.Coin, confNeeded, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                transactionStatusResult = Await GetTransactionStatusAsync(T, TE.TxID, pk, TE.Coin, confNeeded, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 newConfirmStatus = transactionStatusResult.Status
+                If T.type = eTransactionType.VendorAutoPay AndAlso newConfirmStatus = eTransactionStatus.Cancelled Then
+                    Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
+                    If d.blockNum > 0 AndAlso d.ConfirmStatus = eTransactionStatus.Cancelled Then
+                        newConfirmStatus = eTransactionStatus.Processing
+                        pList.Add(New SqlParameter("@lastError", "Cannot cancel this transaction. Need manual restart"))
+                    End If
+                End If
             End If
 
             If newConfirmStatus = eTransactionStatus.Unknown OrElse newConfirmStatus = eTransactionStatus.Processing OrElse newConfirmStatus = eTransactionStatus.Cancelled Then
