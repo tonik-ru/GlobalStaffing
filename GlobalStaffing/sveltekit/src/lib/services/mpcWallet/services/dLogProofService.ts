@@ -29,7 +29,6 @@ export class DLogProofService {
 		const ec_point = ec.g;
 		const x_iBN = new BN(x_i)
 		const pk = ec_point.mul(x_iBN);
-		console.log('%csrc\lib\services\mpcWallet\services\dLogProofService.ts:32 pkgenerate', 'color: #007acc;', pk);
 		const pkComp = new Uint8Array(pk.encodeCompressed());
 
 		const challenge: bigint = await HT.createCommitmentWithUserDefinedRandomnessDataBuffer([uint8ArrayToBigint(pk_t_rand_commitmentComp), generator_x, uint8ArrayToBigint(pkComp)]);

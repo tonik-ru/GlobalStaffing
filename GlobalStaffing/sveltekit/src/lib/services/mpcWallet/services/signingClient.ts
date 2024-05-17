@@ -13,7 +13,7 @@ import { get } from 'svelte/store';
 
 const AES = new AesEncryptor();
 
-window["converter"] = bigintConversion;
+window["converter"] = bigintConversion; // for debugging, remove later
 
 export class SigningClient {
 	baseCurve = new EC('secp256k1');
@@ -21,7 +21,7 @@ export class SigningClient {
 	signMessage = async (smInput:MpcWallet.Model.SignMessageInput) => {
 		const signupService = await fetch.POSTJSON('mpcSignup', { SessionUuid: smInput.uuid });
 		const signupData: MpcWallet.Dealer.PartySignupDto = await signupService.json();
-debugger
+
 		const bs = new BroadcastService();
 
 		const keypair = smInput.partyKeyPair;
@@ -50,11 +50,9 @@ debugger
 			SharedKeys: keypair.SharedKeys
 		}
 
-		if (keypair.PartyNum === 3) {
-			debugger
-		}
+		debugger
+		
 		const resStage1 = await this.signStage1(input_stage1);
-
 		const bcd:MpcWallet.Model.SignStage1BCData = {
 			bc1: resStage1.bc1,
 			ma: resStage1.ma,
@@ -63,18 +61,16 @@ debugger
 
 		bcd.g_w_i = ECtoHex(bcd.g_w_i);
 		await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, bcd);
-
 		const round1_ans_vec:MpcWallet.Model.SignStage1BCData[] = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round1', signupData.SessionUuid, signupData.PartyUuid);
-		if (keypair.PartyNum === 3) {
-			debugger
-		}
-// TEST OK !!! line by line
+
+		debugger
+		// TEST OK
 		j = 0;
 		const bc1_vec:MpcWallet.Model.SignBroadcastPhase1[] = [];
 		const m_a_vec:MpcWallet.Model.MessageA[] = [];
 		const g_w_i_vec:EC[] = [];
 		
-		for (let i = 1; i < keypair.KeyParameters.Threshold + 2; i++) {
+		for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
 			if (i === signupData.PartyNum) {
 				bc1_vec.push(resStage1.bc1);
 				g_w_i_vec.push(resStage1.signKeys.g_w_i);
@@ -112,15 +108,13 @@ debugger
 			if (i === signupData.PartyNum) {
 				continue;
 			}
-			// Private values that should never be sent out
-			beta_vec.push(resStage2.gammaIs[j].secret);
-			ni_vec.push(resStage2.wIs[j].secret);
+
+			beta_vec.push(resStage2.GammaIs[j].Secret);
+			ni_vec.push(resStage2.WIs[j].Secret);
 		
-			// Paillier encrypted values that are safe to send as is
-			const c_b_messageb_gammai = resStage2.gammaIs[j].msgB;
-			const c_b_messageb_wi = resStage2.wIs[j].msgB;
-		
-			// Create message data object
+			const c_b_messageb_gammai = resStage2.GammaIs[j].MsgB;
+			const c_b_messageb_wi = resStage2.WIs[j].MsgB;
+
 			const msgData = {
 				GammaI: c_b_messageb_gammai,
 				Wi: c_b_messageb_wi
@@ -131,9 +125,8 @@ debugger
 		}
 		
 		const round2_ans_vec:any[] = await bs.pollForP2P(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', signupData.SessionUuid);
-		if (keypair.PartyNum === 3) {
-			debugger
-		}
+		console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:128 round2_ans_vec', 'color: #007acc;', round2_ans_vec);
+		debugger
 		const m_b_gamma_rec_vec:MpcWallet.Model.MessageB[] = [];
 		const m_b_w_rec_vec:MpcWallet.Model.MessageB[] = [];
 
@@ -152,9 +145,7 @@ debugger
 			ttag_s: signers_vec.length,
 			g_w_i_s: g_w_i_vec
 		}
-		if (keypair.PartyNum === 3) {
-			debugger
-		}
+		debugger
 		const resStage3 = await this.signStage3(SignStage3Input, keypair);
 
 	} 
@@ -193,22 +184,22 @@ debugger
 			const ind:number = i < input.index ? i : i + 1;
 			const messageB_bg = await pIservice.createMessageB(input.gammaI, input.eKs[input.ls[ind]], input.mAs[ind]);
 			let secret: MpcWallet.Model.MessageBSecret = {
-				msgB: messageB_bg.MessageB,
-				secret: messageB_bg.Beta
+				MsgB: messageB_bg.MessageB,
+				Secret: messageB_bg.Beta
 			}
 			res_gamma_i.push(secret);
 
 			const messageB_wi = await pIservice.createMessageB(input.wi, input.eKs[input.ls[ind]], input.mAs[ind]);
 			let secret2: MpcWallet.Model.MessageBSecret = {
-				msgB: messageB_wi.MessageB,
-				secret: messageB_wi.Beta
+				MsgB: messageB_wi.MessageB,
+				Secret: messageB_wi.Beta
 			}
 			res_w_i.push(secret2);
 		}
 
 		let res: MpcWallet.Model.SignStage2Result = {
-			gammaIs: res_gamma_i,
-			wIs: res_w_i
+			GammaIs: res_gamma_i,
+			WIs: res_w_i
 		}
 		return res;
 	}
@@ -218,10 +209,12 @@ debugger
 		const res_alpha_vec_gamma: bigint[] = [];
 		const res_alpha_vec_w: bigint[] = [];
 
+		let res;
 		for (let i = 0; i < input.ttag_s - 1; i++) {
 			// debugger
+			// console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:220 1', 'color: #007acc;', 1);
 			const ind:number = i < input.index_s ? i : i + 1;
-			const res = await pIservice.verify_proofs_get_alpha(input.m_b_gamma_s[i], input.dk_s, input.k_i_s);
+			res = await pIservice.verify_proofs_get_alpha(input.m_b_gamma_s[i], input.dk_s, input.k_i_s);
 
 			// let existingVerifyList:any[] = get(signVerifyList)
 			// const mergedList:any[] = mergeUniqueVerifyLI(existingVerifyList, res);

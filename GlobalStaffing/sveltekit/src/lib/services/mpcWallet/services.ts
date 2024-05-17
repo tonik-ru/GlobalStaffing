@@ -104,12 +104,12 @@ debugger
 
 	test4_Sign = async () => {
 		const p: MpcWallet.Model.GenerateKeyParams = {
-			shareCount: 3,
+			shareCount: 3, // set back to 3!
 			threshold: 1, // set back to 1!
 			uuid: crypto.randomUUID()
 		};
-		const partyNums = [1, 3]; // change back to [1, 2]
-debugger
+		const partyNums = [1, 3]; // change back to [1, 3]
+
 		for (let i = 0; i <= p.threshold; i++) {
 			const k = partyNums[i];
 			setTimeout(() => {

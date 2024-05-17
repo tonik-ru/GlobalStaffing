@@ -251,8 +251,8 @@ declare namespace MpcWallet {
 		}
 
 		export interface MessageBSecret {
-			msgB: MessageB;
-			secret: string;
+			MsgB: MessageB;
+			Secret: string;
 		}
 
 		export interface MessageB {
@@ -269,8 +269,8 @@ declare namespace MpcWallet {
 		}
 
 		export interface SignStage2Result {
-			gammaIs: MessageBSecret[];
-			wIs: MessageBSecret[];
+			GammaIs: MessageBSecret[];
+			WIs: MessageBSecret[];
 		}
 
 		export interface SignStage3Input {

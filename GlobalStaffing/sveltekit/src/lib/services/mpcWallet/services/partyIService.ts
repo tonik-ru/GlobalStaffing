@@ -275,7 +275,6 @@ export class PartyIService {
         const baBtag = pkBN.mul(aBN).add(addBN); // TEST OK !!!!!!
 		
 		console.log(baBtag.eq(gAlpha))
-		debugger
 		// return {baBtag, gAlpha}
 
         const dlps = new DLogProofService();
@@ -410,8 +409,6 @@ export class PartyIService {
         // Stub for proof generation and verification
         const dlogProofB = await dlps.prove(b);
         const dlogProofBetaTag = await dlps.prove(BNtoBigInt(betaTagFe));
-		console.log('%csrc\lib\services\mpcWallet\services\partyIService.ts:407 dlogProofB', 'color: #007acc;', dlogProofB);
-		console.log('%csrc\lib\services\mpcWallet\services\partyIService.ts:408 dlogProofBetaTag', 'color: #007acc;', dlogProofBetaTag);
 
 		const dlogProofBVerify = await dlps.verify(dlogProofB);
 		const dlogProofBetaTagVerify = await dlps.verify(dlogProofBetaTag);
@@ -430,7 +427,6 @@ export class PartyIService {
             Randomness: randomness,
             BetaTag: bigintConversion.bigintToHex(betaTagFeBigInt)
 		}
-console.log('%csrc\lib\services\mpcWallet\services\partyIService.ts:427 on messageb create res', 'color: #007acc;', res);
         return res;
 	}
 }
