@@ -135,3 +135,23 @@ export function plaintextAdd(first: bigint, second: bigint, n2: bigint): bigint 
 	const result = fBN.mul(sBN).mod(n2BN);
 	return BNtoBigInt(result);
 }
+
+
+export function processByteBlock(block: bigint, lambda:bigint, n2:bigint, n: bigint, mu:bigint): BN {
+	const blockBN = new BN(block);
+    const lambdaBN = new BN(lambda);
+    const n2BN = new BN(n2);
+    const nBN = new BN(n);
+    const muBN = new BN(mu);
+    const oneBN = new BN(1);
+
+    // Modular exponentiation and other operations
+    const calc = blockBN.toRed(BN.red(n2BN)).redPow(lambdaBN).fromRed().sub(oneBN).div(nBN);
+    const res = calc.mul(muBN).mod(nBN);
+	const resBigInt = BNtoBigInt(res);
+	return res;
+
+
+	// const bigInteger2 = (bigInteger ** this.keyStruct.Lambda % this.keyStruct.NSquare - BigInt(1)) / this.keyStruct.N;
+	// return bigInteger2 * this.keyStruct.Mu % this.keyStruct.N;
+}

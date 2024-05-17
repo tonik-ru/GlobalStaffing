@@ -4,6 +4,7 @@ import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
 const { keccak256 } = require('js-sha3');
 import * as bigintConversion from 'bigint-conversion';
+import { uint8ArrayToBigint } from '$lib/services/utilities/converter';
 
 export class DLogProofService {
 	static readonly K = 128;
@@ -18,19 +19,24 @@ export class DLogProofService {
 		const secureRandom = BI.bigIntToUint8Array(BI.bigIntegerRandom(256));
 
 		//REAL
-		const generator_x:bigint = BigInt(new BN(ec.g.encodeCompressed()).toString(10));
+		const ecGComp = new Uint8Array(ec.g.encodeCompressed());
+		const generator_x:bigint = uint8ArrayToBigint(ecGComp); //BigInt(new BN(ec.g.encodeCompressed()).toString(10));
 		const sk_t_rand_commitment = BI.bigIntegerRandom(256, secureRandom);
-		const pk_t_rand_commitment:EC = ec.g.mul(bigintConversion.bigintToHex(sk_t_rand_commitment));
+		const sktBN = new BN(sk_t_rand_commitment);
+		const pk_t_rand_commitment:EC = ec.g.mul(sktBN);
+		const pk_t_rand_commitmentComp = new Uint8Array(pk_t_rand_commitment.encodeCompressed());
 
 		const ec_point = ec.g;
-		const pk = ec_point.mul(bigintConversion.bigintToHex(x_i));
+		const x_iBN = new BN(x_i)
+		const pk = ec_point.mul(x_iBN);
+		console.log('%csrc\lib\services\mpcWallet\services\dLogProofService.ts:32 pkgenerate', 'color: #007acc;', pk);
+		const pkComp = new Uint8Array(pk.encodeCompressed());
 
-		const challenge: bigint = await HT.createCommitmentWithUserDefinedRandomnessDataBuffer([bigintConversion.bufToBigint(new Uint8Array(pk_t_rand_commitment.encodeCompressed())), generator_x, bigintConversion.bufToBigint(new Uint8Array(pk.encodeCompressed()))]);
+		const challenge: bigint = await HT.createCommitmentWithUserDefinedRandomnessDataBuffer([uint8ArrayToBigint(pk_t_rand_commitmentComp), generator_x, uint8ArrayToBigint(pkComp)]);
 		const challenge_fe = challenge;
 		
-		
 		const fe_bn = new BN(challenge_fe);
-		const challenge_mul_sk = fe_bn.mul(new BN(x_i)).mod(ec.curve.n); 
+		const challenge_mul_sk = fe_bn.mul(x_iBN).mod(ec.curve.n); 
 		const skt_bn = new BN(sk_t_rand_commitment);
 		const sub = skt_bn.sub(challenge_mul_sk);
 
@@ -41,12 +47,12 @@ export class DLogProofService {
 
 		const challenge_responseHex = challenge_response.toString(16);
 		const challenge_responseBi =  BigInt(challenge_response.toString(10));
-		const pkComp = pk.encodeCompressed();
+		// const pkComp = pk.encodeCompressed();
 		const pkHex = bigintConversion.bufToHex(pkComp);
-		const pkBi = bigintConversion.bufToBigint(pkComp);
-		const pk_t_rand_commitmentComp = pk_t_rand_commitment.encodeCompressed();
+		// const pkBi = bigintConversion.bufToBigint(pkComp);
+		// const pk_t_rand_commitmentComp = pk_t_rand_commitment.encodeCompressed();
 		const pk_t_rand_commitmentHex = bigintConversion.bufToHex(pk_t_rand_commitmentComp);
-		const pk_t_rand_commitmentBi = bigintConversion.bufToBigint(pk_t_rand_commitmentComp);
+		// const pk_t_rand_commitmentBi = bigintConversion.bufToBigint(pk_t_rand_commitmentComp);
 		
 		let res: MpcWallet.Model.DLogProof = {
 			PK: pkHex,

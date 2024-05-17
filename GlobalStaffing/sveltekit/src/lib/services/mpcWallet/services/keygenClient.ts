@@ -104,9 +104,9 @@ export class KeygenClient {
 				continue;
 			} else {
 				const key_i = new Uint8Array(lstEncKeys[j])
-				
 				if (round3_ans_vec) {
-					const b: bigint = bigintConversion.base64ToBigint(round3_ans_vec[j].Ciphertext)
+					const obj = typeof round3_ans_vec[j] === "string" ? JSON.parse(round3_ans_vec[j]): round3_ans_vec[j]
+					const b: bigint = bigintConversion.base64ToBigint(obj.Ciphertext)
 					const c: ArrayBuffer = bigintConversion.bigintToBuf(b)
 					const outDecrypted = await AES.decrypt(key_i, c);
 					const out_bn = bigintConversion.bufToBigint(outDecrypted.plaintext)

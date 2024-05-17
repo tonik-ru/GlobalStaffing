@@ -6,10 +6,10 @@ import {base64ToUint8Array, bigintToUint8Array, uint8ArrayToBigint} from '$lib/s
 
 export class PaillierParameters {
     async fromXml(xml: string): Promise<MpcWallet.Services.PaillierParameters> {
-        // const xml2js = (await import('xml2js')).default;
+        const xml2js = await import('xml-js');
         // const parser = new xml2js.Parser();
         // const result: any = await parser.parseStringPromise(xml);
-        const result:any = xmljs.xml2js(xml, {compact:true});
+        const result:any = xml2js.xml2js(xml, {compact:true});
         const keyValue = result.PaillierKeyValue;
        
 
@@ -29,24 +29,24 @@ export class PaillierParameters {
         };
     }
 
-    async toXml(params: MpcWallet.Services.PaillierParameters, includePrivateParameters: boolean): Promise<string> {
-        // const xml2js = await import('xml2js');
-        // const builder = new xml2js.Builder();
-        const obj = {
-            PaillierKeyValue: {
-                N: [bigintConversion.bigintToBase64(params.N)],
-                G: [bigintConversion.bigintToBase64(params.G)],
-                PlaintextDecPlace: [params.PlaintextDecPlace.toString()],
-                MaxPlaintextBits: [params.MaxPlaintextBits.toString()],
-                ...(includePrivateParameters && {
-                    Lambda: [bigintConversion.bigintToBase64(params.Lambda!)],
-                    Mu: [bigintConversion.bigintToBase64(params.Mu!)],
-                    P: [bigintConversion.bigintToBase64(params.P!)],
-                    Q: [bigintConversion.bigintToBase64(params.Q!)],
-                })
-            }
-        };
-        // return builder.buildObject(obj);
-    }
+    // async toXml(params: MpcWallet.Services.PaillierParameters, includePrivateParameters: boolean): Promise<string> {
+    //     // const xml2js = await import('xml2js');
+    //     // const builder = new xml2js.Builder();
+    //     const obj = {
+    //         PaillierKeyValue: {
+    //             N: [bigintConversion.bigintToBase64(params.N)],
+    //             G: [bigintConversion.bigintToBase64(params.G)],
+    //             PlaintextDecPlace: [params.PlaintextDecPlace.toString()],
+    //             MaxPlaintextBits: [params.MaxPlaintextBits.toString()],
+    //             ...(includePrivateParameters && {
+    //                 Lambda: [bigintConversion.bigintToBase64(params.Lambda!)],
+    //                 Mu: [bigintConversion.bigintToBase64(params.Mu!)],
+    //                 P: [bigintConversion.bigintToBase64(params.P!)],
+    //                 Q: [bigintConversion.bigintToBase64(params.Q!)],
+    //             })
+    //         }
+    //     };
+    //     // return builder.buildObject(obj);
+    // }
 }
 

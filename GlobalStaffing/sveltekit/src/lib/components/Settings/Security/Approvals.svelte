@@ -114,7 +114,7 @@
 					bind:selectedValue={$SettingsInterface.objects.approval.TriggerBy}
 					itemsConstructor="text:firstName,value:id"
 				/>
-				<Input id="AmountFiat" type="text" bind:value={$SettingsInterface.objects.approval.AmountFiat} label="Minimum Trigger Amount" format="currency" />
+				<Input id="AmountFiat" type="text" bind:valueUnmasked={$SettingsInterface.objects.approval.AmountFiat} label="Minimum Trigger Amount" format="currency" />
 				<Input id="DayInterval" name="DayInterval" type="number" bind:value={$SettingsInterface.objects.approval.DayInterval} label="Day Interval" />
 				<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
 
@@ -223,10 +223,10 @@
 						<Context
 							items={[
 								{
-									text: 'Edit',
+									text: 'Edit (Temporarily Disabled)',
 									value: rule['ID'],
 									onClick: () => {
-										coreApprovals.editApproval(rule);
+										// coreApprovals.editApproval(rule);
 									}
 								},
 								{
@@ -306,7 +306,7 @@
 			$SettingsInterface.states.approvalEdit = false;
 			refreshRules();
 		}}
-		type="success"
+		kind="success"
 		text="Approval rule saved."
 	/>
 {/if}

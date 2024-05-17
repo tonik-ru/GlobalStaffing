@@ -252,7 +252,7 @@ declare namespace MpcWallet {
 
 		export interface MessageBSecret {
 			msgB: MessageB;
-			secret: bigint;
+			secret: string;
 		}
 
 		export interface MessageB {
@@ -262,10 +262,10 @@ declare namespace MpcWallet {
 		}
 
 		export interface MessageBResult {
-			messageB: MessageB;
-			beta: bigint;
-			randomness: bigint;
-			betaTag: bigint;
+			MessageB: MessageB;
+			Beta: string;
+			Randomness: bigint;
+			BetaTag: string;
 		}
 
 		export interface SignStage2Result {

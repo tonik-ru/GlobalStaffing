@@ -13,13 +13,15 @@ import { get } from 'svelte/store';
 
 const AES = new AesEncryptor();
 
+window["converter"] = bigintConversion;
+
 export class SigningClient {
 	baseCurve = new EC('secp256k1');
 
 	signMessage = async (smInput:MpcWallet.Model.SignMessageInput) => {
 		const signupService = await fetch.POSTJSON('mpcSignup', { SessionUuid: smInput.uuid });
 		const signupData: MpcWallet.Dealer.PartySignupDto = await signupService.json();
-		if (signupData.PartyNum > 2) return;
+debugger
 		const bs = new BroadcastService();
 
 		const keypair = smInput.partyKeyPair;
@@ -48,9 +50,10 @@ export class SigningClient {
 			SharedKeys: keypair.SharedKeys
 		}
 
+		if (keypair.PartyNum === 3) {
+			debugger
+		}
 		const resStage1 = await this.signStage1(input_stage1);
-
-console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:53 resStage1.', 'color: #007acc;', resStage1);
 
 		const bcd:MpcWallet.Model.SignStage1BCData = {
 			bc1: resStage1.bc1,
@@ -62,7 +65,10 @@ console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:53 resStage1
 		await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, bcd);
 
 		const round1_ans_vec:MpcWallet.Model.SignStage1BCData[] = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round1', signupData.SessionUuid, signupData.PartyUuid);
-
+		if (keypair.PartyNum === 3) {
+			debugger
+		}
+// TEST OK !!! line by line
 		j = 0;
 		const bc1_vec:MpcWallet.Model.SignBroadcastPhase1[] = [];
 		const m_a_vec:MpcWallet.Model.MessageA[] = [];
@@ -97,8 +103,8 @@ console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:53 resStage1
 			ls: signers_vec
 		}
 
-		const beta_vec: bigint[] = [];
-		const ni_vec: bigint[] = [];
+		const beta_vec: string[] = [];
+		const ni_vec: string[] = [];
 		const resStage2 = await this.signStage2(inputStage2);
 
 		j = 0;
@@ -123,9 +129,11 @@ console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:53 resStage1
 			await bs.mpcSendP2P(signupData.PartyNum, i, "round2", msgData, signupData.PartyUuid);
 			j++;
 		}
-
 		
 		const round2_ans_vec:any[] = await bs.pollForP2P(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', signupData.SessionUuid);
+		if (keypair.PartyNum === 3) {
+			debugger
+		}
 		const m_b_gamma_rec_vec:MpcWallet.Model.MessageB[] = [];
 		const m_b_w_rec_vec:MpcWallet.Model.MessageB[] = [];
 
@@ -144,7 +152,9 @@ console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:53 resStage1
 			ttag_s: signers_vec.length,
 			g_w_i_s: g_w_i_vec
 		}
-
+		if (keypair.PartyNum === 3) {
+			debugger
+		}
 		const resStage3 = await this.signStage3(SignStage3Input, keypair);
 
 	} 
@@ -183,15 +193,15 @@ console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:53 resStage1
 			const ind:number = i < input.index ? i : i + 1;
 			const messageB_bg = await pIservice.createMessageB(input.gammaI, input.eKs[input.ls[ind]], input.mAs[ind]);
 			let secret: MpcWallet.Model.MessageBSecret = {
-				msgB: messageB_bg.messageB,
-				secret: messageB_bg.beta
+				msgB: messageB_bg.MessageB,
+				secret: messageB_bg.Beta
 			}
 			res_gamma_i.push(secret);
 
-			const messageB_wi = await pIservice.createMessageB(BNtoBigInt(input.wi), input.eKs[input.ls[ind]], input.mAs[ind]);
+			const messageB_wi = await pIservice.createMessageB(input.wi, input.eKs[input.ls[ind]], input.mAs[ind]);
 			let secret2: MpcWallet.Model.MessageBSecret = {
-				msgB: messageB_wi.messageB,
-				secret: messageB_wi.beta
+				msgB: messageB_wi.MessageB,
+				secret: messageB_wi.Beta
 			}
 			res_w_i.push(secret2);
 		}
@@ -208,10 +218,8 @@ console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:53 resStage1
 		const res_alpha_vec_gamma: bigint[] = [];
 		const res_alpha_vec_w: bigint[] = [];
 
-		
-
 		for (let i = 0; i < input.ttag_s - 1; i++) {
-			debugger
+			// debugger
 			const ind:number = i < input.index_s ? i : i + 1;
 			const res = await pIservice.verify_proofs_get_alpha(input.m_b_gamma_s[i], input.dk_s, input.k_i_s);
 

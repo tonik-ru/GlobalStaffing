@@ -344,8 +344,10 @@ export const round = (number: number, decimal: number) => {
 	return Number(fixRounding(number, decimal));
 };
 
-export const number = (value: string | number) => {
+export const number = (value: string | number):number => {
+	debugger
 	const accLocale = get(accountLocale);
+	if (!accLocale) return Number(value);
 
 	if (typeof value === 'number') {
 		return value;
@@ -365,7 +367,11 @@ export const number = (value: string | number) => {
 	} else if (valueFormatted) {
 		normalizedString = value.replace(/[, ]+/g, '');
 	} else {
-		normalizedString = value.replaceAll(',', '.');
+		if (!valueFormatted && value.includes(accLocale.thousands) && Number(value) > 999) {
+			normalizedString = value.replaceAll(accLocale.thousands, '');
+		} else {
+			normalizedString = value.replaceAll(',', '.');
+		}
 	}
 
 	// Replace other decimal separators with a dot
@@ -377,6 +383,16 @@ export const number = (value: string | number) => {
 	// Check if the conversion result is a valid number
 	return isNaN(num) ? 0 : num;
 };
+
+export const numberPrepForUI = (value: number):string => {
+	const accLocale = get(accountLocale);
+	let valString = String(value);
+	if (!accLocale) return valString;
+	if (valString.includes('.')) {
+		valString = valString.replace('.', accLocale.decimals);
+	}
+	return valString;
+}
 
 export const msToTime = (ms) => {
 	ms = Math.abs(ms);

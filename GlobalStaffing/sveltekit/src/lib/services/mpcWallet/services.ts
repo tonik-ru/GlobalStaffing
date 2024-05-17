@@ -108,8 +108,8 @@ debugger
 			threshold: 1, // set back to 1!
 			uuid: crypto.randomUUID()
 		};
-		const partyNums = [1, 2]; // change back to [1, 2]
-
+		const partyNums = [1, 3]; // change back to [1, 2]
+debugger
 		for (let i = 0; i <= p.threshold; i++) {
 			const k = partyNums[i];
 			setTimeout(() => {

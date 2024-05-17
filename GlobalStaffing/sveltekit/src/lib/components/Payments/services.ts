@@ -4,7 +4,7 @@ import fetch, { refreshToken } from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountsIncludingSub, publicTokens, accountLocale, storeUpdate } from '$lib/services/utilities/stores';
 import { isSafe, removeItemFromArray, windowOpen } from '$lib/services/utilities/general';
-import { FormatString, round, number } from '$lib/services/utilities/format';
+import { FormatString, round, number, numberPrepForUI } from '$lib/services/utilities/format';
 import { Validate } from '$lib/services/utilities/validate';
 import { Accounts, getApps } from '../Accounts/services';
 import { ModalCreate } from '../modals/modalHandler';
@@ -399,7 +399,8 @@ export class Payments {
 			const res: tEstimateTransactionResult = await response.json();
 			const decimals = res && res['CoinCurrency'] && res['CoinCurrency']['decimals'] ? res['CoinCurrency']['decimals'] : 2;
 
-			const maxInWallet = res['maxCoinCurrency'];
+			debugger
+			const maxInWallet = res['maxCoinCurrency']
 			const prefilled = Number((maxInWallet * prefill) / 100);
 
 			_PaymentsInterface.transactionInput.fromAmount = round(prefilled, decimals);
@@ -1654,6 +1655,7 @@ export class Payments {
 			if (_PaymentsInterface.transactionInput.prefill === 100 && _PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.isNative) {
 				if (_PaymentsInterface.transactionInput.fromAmount) {
 					const rate = _PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiat / _PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount;
+					debugger
 					let suggestDeFiAmount = number(_PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount) - _PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesCoin * 2;
 					if (suggestDeFiAmount < 0) suggestDeFiAmount = 0;
 					const suggestDeFiAmountFiat = suggestDeFiAmount * rate;
