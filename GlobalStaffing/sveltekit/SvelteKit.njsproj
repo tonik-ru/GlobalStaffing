@@ -96,10 +96,12 @@
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\partyIService.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\signingClient.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\browsersupport.ts" />
+    <TypeScriptCompile Include="src\lib\services\utilities\converter.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\data.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\dates.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\execute.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\fetch.ts" />
+    <TypeScriptCompile Include="src\lib\services\utilities\fetchMini.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\format.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\general.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\languages.ts" />
