@@ -262,8 +262,6 @@ export const loadState = async (state: StateParams | eLoginStates) => {
 			}
 			proceed = false;
 		} else if (_state.params.getKYC !== undefined) {
-			//TODO: TEST!
-			// KYC BY GETKYC PARAM
 			if (account.isLoggedIn) {
 				const kyc = new KYC();
 				const get = await kyc.getKYC();

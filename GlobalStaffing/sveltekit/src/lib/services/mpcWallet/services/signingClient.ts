@@ -28,7 +28,7 @@ export class SigningClient {
 
 		await bs.mpcBroadcast(signupData.PartyNum, 'round0', signupData.SessionUuid, signupData.PartyUuid, keypair.PartyNum);
 		const round0_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round0', signupData.SessionUuid, signupData.PartyUuid);
-
+		
 		let j = 0;
 		const signers_vec:number[] = [];
 
@@ -49,21 +49,20 @@ export class SigningClient {
 			PartyKeys: keypair.PartyKeys,
 			SharedKeys: keypair.SharedKeys
 		}
-
-		debugger
 		
 		const resStage1 = await this.signStage1(input_stage1);
+		
 		const bcd:MpcWallet.Model.SignStage1BCData = {
-			bc1: resStage1.bc1,
-			ma: resStage1.ma,
+			Bc1: resStage1.bc1,
+			MA: resStage1.ma,
 			g_w_i: resStage1.signKeys.g_w_i,
 		}
 
 		bcd.g_w_i = ECtoHex(bcd.g_w_i);
+		
 		await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, bcd);
 		const round1_ans_vec:MpcWallet.Model.SignStage1BCData[] = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round1', signupData.SessionUuid, signupData.PartyUuid);
-
-		debugger
+		
 		// TEST OK
 		j = 0;
 		const bc1_vec:MpcWallet.Model.SignBroadcastPhase1[] = [];
@@ -77,10 +76,10 @@ export class SigningClient {
 				m_a_vec.push(resStage1.ma.A);
 			} else {
 				const pbcd:MpcWallet.Model.SignStage1BCData = round1_ans_vec[j];
-				bc1_vec.push(pbcd.bc1);
+				bc1_vec.push(pbcd.Bc1);
 				const pk = this.baseCurve.keyFromPublic(pbcd.g_w_i, 'hex').getPublic();
 				g_w_i_vec.push(pk);
-				m_a_vec.push(pbcd.ma.A);
+				m_a_vec.push(pbcd.MA.A);
 				j++;
 			}
 		}
@@ -101,6 +100,7 @@ export class SigningClient {
 
 		const beta_vec: string[] = [];
 		const ni_vec: string[] = [];
+		
 		const resStage2 = await this.signStage2(inputStage2);
 
 		j = 0;
@@ -124,14 +124,29 @@ export class SigningClient {
 			j++;
 		}
 		
+		
 		const round2_ans_vec:any[] = await bs.pollForP2P(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', signupData.SessionUuid);
-		console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:128 round2_ans_vec', 'color: #007acc;', round2_ans_vec);
-		debugger
+		
+		// DO WHILE HERE
+		let round2_ans_vecComb:any = get(signVerifyList)
+		const mergedList:any[] = mergeUniqueVerifyLI(round2_ans_vecComb, round2_ans_vec, signupData.PartyNum);
+		signVerifyList.set(mergedList);
+
+		// THIS IS IMPORTANT TO KEEP IN A WHILE STATE. MULTIPLE ITERATIONS OF SHARE COUNT ARE NOT IN AWAIT STATE AND RUN INDENDENTLY
+		// WAIT FOR THE SHARES TO BE BROADCASTED AND CONTINUE ONCE ALL (shareCount * 3) SHARES ARE AVAILABLE  
+		while (Object.keys(round2_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+			await sleep(500);
+			round2_ans_vecComb = get(signVerifyList);
+		}
+
+
 		const m_b_gamma_rec_vec:MpcWallet.Model.MessageB[] = [];
 		const m_b_w_rec_vec:MpcWallet.Model.MessageB[] = [];
-
+		// TEST OK LINE BY LINE, SAME RANDOMS
+		
 		for (let i = 0; i < smInput.partyKeyPair.KeyParameters.Threshold; i++) {
-			const l_mb = round2_ans_vec[i];
+			debugger
+			const l_mb = round2_ans_vecComb[signupData.PartyNum][i]; // !!!!!!!!!!!!!!!!!!!!!!!!!! FIGURE OUT HOW TO SELECT A NON-PARTYNUM OBJECT WHICH IS CORRECT AND WORKS!
 			m_b_gamma_rec_vec.push(l_mb.GammaI);
 			m_b_w_rec_vec.push(l_mb.Wi);
 		}
@@ -145,8 +160,18 @@ export class SigningClient {
 			ttag_s: signers_vec.length,
 			g_w_i_s: g_w_i_vec
 		}
-		debugger
-		const resStage3 = await this.signStage3(SignStage3Input, keypair);
+
+		// let existingVerifyList:any[] = get(signVerifyList)
+		// const mergedList:any[] = mergeUniqueVerifyLI(existingVerifyList, SignStage3Input);
+		// signVerifyList.set(mergedList);
+
+		// while (existingVerifyList.length < keypair.KeyParameters.Threshold + 1) {
+		// 	await sleep(500);
+		// 	existingVerifyList = get(signVerifyList);
+		// 	console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:154 existingVerifyList', 'color: #007acc;', existingVerifyList);
+		// }
+		
+		const resStage3 = await this.signStage3(SignStage3Input);
 
 	} 
 
@@ -204,7 +229,7 @@ export class SigningClient {
 		return res;
 	}
 
-	signStage3 = async (input:MpcWallet.Model.SignStage3Input, keypair: MpcWallet.Model.PartyKeyPair) => {
+	signStage3 = async (input:MpcWallet.Model.SignStage3Input) => {
 		const pIservice = new PartyIService();
 		const res_alpha_vec_gamma: bigint[] = [];
 		const res_alpha_vec_w: bigint[] = [];
@@ -234,12 +259,20 @@ export class SigningClient {
 	
 }
 
+// function mergeUniqueItems(target, itemsToAdd) {
+//     if (!target.includes(itemsToAdd)) {
+// 		target.push(itemsToAdd);
+// 	}
+// 	return target;
+// }
 
-function mergeUniqueVerifyLI(target:any[], itemsToAdd:any) {
-	const list:MpcWallet.Model.DLogProof[] = target;
-	const targetMap = target.map((item) => item.baBtag.x.toString(16));
-	if (!targetMap.includes(itemsToAdd.baBtag.x.toString(16)) ) {
-		list.push(itemsToAdd);
+
+
+function mergeUniqueVerifyLI(target:any, itemsToAdd:any[], partyNum) {
+	const list:any = target;
+	debugger
+	if (!list[partyNum]) {
+		list[partyNum] = itemsToAdd;
 	}
 	return list;
 }

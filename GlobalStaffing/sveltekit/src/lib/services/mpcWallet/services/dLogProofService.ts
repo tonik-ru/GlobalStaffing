@@ -21,6 +21,7 @@ export class DLogProofService {
 		//REAL
 		const ecGComp = new Uint8Array(ec.g.encodeCompressed());
 		const generator_x:bigint = uint8ArrayToBigint(ecGComp); //BigInt(new BN(ec.g.encodeCompressed()).toString(10));
+		// TODO: UNCOMMENT
 		const sk_t_rand_commitment = BI.bigIntegerRandom(256, secureRandom);
 		const sktBN = new BN(sk_t_rand_commitment);
 		const pk_t_rand_commitment:EC = ec.g.mul(sktBN);

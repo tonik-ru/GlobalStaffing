@@ -235,8 +235,8 @@ declare namespace MpcWallet {
 			ma: MessageAResult;
 		}
 		export interface SignStage1BCData {
-			bc1: SignBroadcastPhase1;
-			ma: MessageAResult;
+			Bc1: SignBroadcastPhase1;
+			MA: MessageAResult;
 			g_w_i: EC;
 		}
 

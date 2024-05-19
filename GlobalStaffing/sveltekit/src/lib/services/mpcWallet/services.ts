@@ -10,8 +10,9 @@ import { BigInteger } from './services/bigInt';
 import { SigningClient } from './services/signingClient';
 
 export const sharesList: Writable<any[]> = writable([]);
-export const signVerifyList: Writable<any[]> = writable([]);
 export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
+export const signVerifyList: Writable<object> = writable({});
+export const signVerify2List: Writable<any[]> = writable([]);
 
 const storage = new Storage();
 
@@ -82,6 +83,7 @@ debugger
 		// const tasks: any[] = [];
 		sharesList.set([]);
 		signVerifyList.set([]);
+		signVerify2List.set([]);
 
 		for (let i = 0; i < p.shareCount; i++) {
 			// tasks.push(await this.createKeyGenClientWorker(p));
