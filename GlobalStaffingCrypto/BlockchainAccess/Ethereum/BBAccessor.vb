@@ -6,11 +6,8 @@ Namespace BlockchainAccess.Ethereum
         Inherits EthAccessor
         Implements IBlockchainAccess
 
-        Shared Sub New()
-            _nativeCoin = New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .isBBNetwork = True, .Network = "BB", .isCredit = False}
-        End Sub
-
         Public Sub New(bb As bbEth)
+            _nativeCoin = New CryptoCoin() With {.CoinCode = "ETH", .Decimals = 18, .isBBNetwork = True, .Network = "BB", .isCredit = False}
             _eth = bb
         End Sub
 

@@ -12,19 +12,16 @@ Namespace BlockchainAccess.Ethereum
         Protected _eth As EthBase
         Protected _ethMultiSig As EthMultiSig
 
-        Protected Shared _nativeCoin As CryptoCoin
+        Protected _nativeCoin As CryptoCoin
 
-        Shared Sub New()
-            _nativeCoin = New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH"}
-        End Sub
-
-        Public Shared ReadOnly Property NativeCoin As CryptoCoin
+        Public ReadOnly Property NativeCoin As CryptoCoin
             Get
                 Return _nativeCoin
             End Get
         End Property
 
         Public Sub New()
+            _nativeCoin = New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .Network = "ETH"}
             _eth = New EthBase()
             _ethMultiSig = New EthMultiSig()
         End Sub
