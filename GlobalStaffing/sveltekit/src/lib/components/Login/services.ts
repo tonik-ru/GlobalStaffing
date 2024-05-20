@@ -4,7 +4,7 @@ import Storage from '$lib/services/utilities/storage';
 import { UpdateStore, themeID, storeUpdate, userAccounts, captchaKey } from '$lib/services/utilities/stores';
 import { device } from '$lib/services/utilities/general';
 import { collectFingerprint } from '$lib/services/utilities/fingerprint';
-import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
+import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 import topPageLoader from '../loaders/topPageLoader';
 import clone from 'just-clone';
 import { LOCATION_ORIGIN } from '$lib/services/utilities/urls';

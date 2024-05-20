@@ -43,8 +43,8 @@ export function uint8ArrayToBigint(uint8Array) {
 
 export function base64ToUint8Array(base64) {
     const binaryString = window.atob(base64); // Decode base64 to a binary string
-    const len = binaryString.length;
-    const bytes = new Uint8Array(len); // Create a typed array of the same length
+    let len = binaryString.length;
+    let bytes = new Uint8Array(len); // Create a typed array of the same length
     for (let i = 0; i < len; i++) {
         bytes[i] = binaryString.charCodeAt(i); // Populate the array with byte values
     }
@@ -58,9 +58,9 @@ export function base64StringToArrayBuffer(base64) {
 		base64 = base64.replace(/-/g, '+').replace(/_/g, '/');
 
 		// base64 to Uint8Array
-		var str = window.atob(base64);
-		var bytes = new Uint8Array(str.length);
-		for (var i = 0; i < str.length; i++) {
+		let str = window.atob(base64);
+		let bytes = new Uint8Array(str.length);
+		for (let i = 0; i < str.length; i++) {
 			bytes[i] = str.charCodeAt(i);
 		}
 		base64 = bytes;
@@ -97,10 +97,10 @@ export function arrayBufferToBase64(buffer) {
 
 	// Uint8Array to base64
 	if (buffer instanceof Uint8Array) {
-		var str = '';
-		var len = buffer.byteLength;
+		let str = '';
+		let len = buffer.byteLength;
 
-		for (var i = 0; i < len; i++) {
+		for (let i = 0; i < len; i++) {
 			str += String.fromCharCode(buffer[i]);
 		}
 		buffer = window.btoa(str);
