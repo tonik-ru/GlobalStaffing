@@ -246,7 +246,7 @@ Public Class EthBase
             End If
         End If
         If gasLimit Is Nothing OrElse gasLimit.Value > 500000 Then
-            gasLimit = New HexBigInteger(Await EstimateGasAsync(privateKey, toAddress, coin, amount).ConfigureAwait(False))
+            gasLimit = New HexBigInteger(Await EstimateGasAsync(privateKey, toAddress, coin, amount, fromAddress).ConfigureAwait(False))
             If String.IsNullOrEmpty(coin.ContractAddress) Then
                 If gasLimit.Value < 21000 Then gasLimit = New HexBigInteger(21000)
             Else
@@ -314,11 +314,19 @@ Public Class EthBase
                 ti.From = fromAddress
             End If
             If ti IsNot Nothing Then
+                If ti.Nonce Is Nothing Then
+                    ti.Nonce = Await web3.Eth.Transactions.GetTransactionCount.SendRequestAsync(ti.From, BlockParameter.CreatePending).ConfigureAwait(False)
+                End If
+                If ti.Gas Is Nothing Then
+                    Dim estGas = Await web3.TransactionManager.EstimateGasAsync(ti).ConfigureAwait(False)
+                    ti.Gas = estGas
+                End If
+
                 Dim res As New TransferEvent(coin, "") With {
                     .RawTx = Newtonsoft.Json.JsonConvert.SerializeObject(ti),
                     .GasLimit = ti.Gas.Value,
                     .GasPrice = ti.GasPrice.Value,
-                    .Nonce = If(ti.Nonce IsNot Nothing, ti.Nonce.Value, Nothing),
+                    .Nonce = ti.Nonce.Value,
                     .From = ti.From,
                     .[To] = toAddress,
                     .Amount = amount,
@@ -399,24 +407,12 @@ Public Class EthBase
     Protected Async Function SignTransaction(Web3 As Web3, ti As TransactionInput, Coin As CryptoCoin) As Task(Of TransferEvent)
         Dim txID As String = Nothing
         Dim rawtx As String = Nothing
-        Dim logNonce As String = "Nonce included: " & ti.Nonce?.ToString
+        Dim logNonce As String = "Nonce: " & ti.Nonce?.ToString
         Dim lastException As Exception = Nothing
-        Dim logGas As String = ""
+        Dim logGas As String = "Gas: " & ti.Gas?.ToString()
         Dim txHash As String = ""
         Try
-            If ti.Nonce Is Nothing Then
-                Dim st = ExecutionTimeLogger.Start()
-                Dim oldNonce = Await Web3.Eth.Transactions.GetTransactionCount.SendRequestAsync(ti.From, BlockParameter.CreatePending).ConfigureAwait(False)
-                Await ExecutionTimeLogger.Stop("Eth.GetTransactionCount", st).ConfigureAwait(False)
-                ti.Nonce = oldNonce
-                logNonce = "Nonce calculated"
-            End If
-            logGas = "Gas limit included: " & ti.Gas?.ToString
-            If ti.Gas Is Nothing Then
-                Dim estGas = Await Web3.TransactionManager.EstimateGasAsync(ti).ConfigureAwait(False)
-                ti.Gas = estGas
-                logGas = "Gas limit estimated"
-            End If
+
             rawtx = Await Web3.TransactionManager.SignTransactionAsync(ti).ConfigureAwait(False)
 
             txHash = Nethereum.Util.Sha3Keccack.Current.CalculateHash(rawtx.HexToByteArray()).ToHex(True)
@@ -1915,10 +1911,10 @@ Public Class EthBase
         Return r.Value
     End Function
 
-    Public Async Function EstimateGasAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of BigInteger)
+    Public Async Function EstimateGasAsync(privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, Optional fromAddress As String = Nothing) As Task(Of BigInteger)
         Await Log("EstimateGasAsync").ConfigureAwait(False)
         Try
-            Dim fromAddress As String = GetWalletAddress(privateKey)
+            If String.IsNullOrEmpty(fromAddress) Then fromAddress = GetWalletAddress(privateKey)
             'Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
             If String.IsNullOrEmpty(toAddress) Then
                 toAddress = "0xAB62cB8F53D16D7077EAf96Bb19dcc66784c9253" 'got random address from explorer just for calculation
