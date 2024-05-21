@@ -1324,12 +1324,13 @@ Public Class IncomingTransactionHandler
                 W = Wallets.FirstOrDefault(Function(x) x.bbAddress.ToLower = toWalletBB.ToLower AndAlso x.App.lockedType = eAppLockType.SubApp)
 
                 If W IsNot Nothing Then
-                    Dim A = W.App.Clone(basket)
+                    Dim A = W.App.Clone()
                     A.bankID = W.App.bankID
                     A.name = "Mining Assets " & coin.CoinCode & " (auto)"
                     A.bankName = coin.CoinCode
                     A.Network = coin.Network
                     A.lockedType = eAppLockType.SubApp
+                    A.Tag = "asset"
                     Await SaveWallet(A, W).ConfigureAwait(False)
                     Return A.bankID
                 End If
@@ -1388,6 +1389,7 @@ Public Class IncomingTransactionHandler
         'If A.forwardToGroupID > 0 Then pl.Add(New SqlParameter("@forwardToGroupID", A.forwardToGroupID))
         pl.Add(New SqlParameter("@providerId", A.Provider))
         pl.Add(New SqlParameter("@providerData", A.ProviderData))
+        pl.Add(New SqlParameter("@tag", A.Tag))
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pl.ToArray).ConfigureAwait(False)
         A.groupID = CInt(DT.Rows(0)("groupID"))
         A.ID = CInt(DT.Rows(0)("ID"))

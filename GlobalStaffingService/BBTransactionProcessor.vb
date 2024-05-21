@@ -197,7 +197,7 @@ Public Class BBTransactionProcessor
 
             'Return eTransactionStatus.Pending
         End If
-        If (rtList.Count = 1 OrElse bbCoinTo IsNot Nothing) AndAlso String.IsNullOrEmpty(T.txIDBB) Then
+        If (rtList.Count > 0 OrElse bbCoinTo IsNot Nothing) AndAlso String.IsNullOrEmpty(T.txIDBB) Then
             ' send BB sequеnce step (3)
             Dim wList = SessionBasket.Apps(T.CustomerID).Select("bankID='" & T.fromAddress & "' and bankName='" & T.fromCoinCode & "' and network = '" & T.fromNetwork & "'").Select(Function(x) New CustomerApp(x, "")).ToList
             If wList.Count = 0 Then
@@ -263,7 +263,7 @@ Public Class BBTransactionProcessor
             Else
                 Throw New Exception("Source wallet not found tID: " & T.id)
             End If
-        ElseIf rtList.Count = 1 OrElse bbCoinTo IsNot Nothing Then
+        ElseIf rtList.Count > 0 OrElse bbCoinTo IsNot Nothing Then
             ' wait BB sequеnce step (4)
             Dim bbdetails = T.Details.LastOrDefault(Function(x) x.txID = T.txIDBB)
 
@@ -341,13 +341,17 @@ Public Class BBTransactionProcessor
                         End If
                     ElseIf RT?.confirmStatus = eTransactionStatus.Pending Then
 
-                        pList.Clear()
-                        pList.Add(New SqlParameter("@id", T.id))
-                        pList.Add(New SqlParameter("@customerID", T.CustomerID))
-                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                        pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.TransferingReserve))
-                        pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
-                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
+                        'pList.Clear()
+                        'pList.Add(New SqlParameter("@id", T.id))
+                        'pList.Add(New SqlParameter("@customerID", T.CustomerID))
+                        'pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                        'pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.TransferingReserve))
+                        'pList.Add(New SqlParameter("@confirmStatusBB", eTransactionStatus.Complete))
+                        'Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(
+                            T,
+                            ExchangeTaskState.TransferingReserve,
+                            T.exchangeTicketID).ConfigureAwait(False)
 
                         ' send reserve sequence step(5)
 
@@ -421,6 +425,11 @@ Public Class BBTransactionProcessor
                                     TE.TxID = details.txID
                                     ts = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, rCoin, 2, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                                     Status = ts.Status
+                                End If
+                                If Status = eTransactionStatus.Cancelled Then
+                                    RT.confirmStatus = eTransactionStatus.Cancelled
+                                    Await RT.SaveAsync(CN).ConfigureAwait(False)
+                                    Status = eTransactionStatus.Processing
                                 End If
                             End If
                         ElseIf RT.confirmStatus = eTransactionStatus.Processing AndAlso String.IsNullOrEmpty(RT.txID) = False Then
