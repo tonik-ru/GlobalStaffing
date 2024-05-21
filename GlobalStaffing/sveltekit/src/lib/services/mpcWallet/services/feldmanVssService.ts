@@ -5,6 +5,7 @@ import * as bigintConversion from 'bigint-conversion';
 import { sleep } from '$lib/services/utilities/general';
 import { get } from 'svelte/store';
 import { sharesList } from '../services';
+import { BNtoBigInt } from '$lib/services/utilities/converter';
 
 
 export class FeldmanVssService {
@@ -19,8 +20,8 @@ export class FeldmanVssService {
 		const secretBigInt = bigintConversion.hexToBigint(secret);
 		const poly = this.samplePolynomial(t, secretBigInt);
 		const indexVec = Array.from({ length: n }, (_, i) => i + 1);
-		
 		const secretShares = this.evaluatePolynomial(poly, indexVec);
+		
 		const g = this.baseCurve.g;
 
 		const commitments = poly.map((coef) => {
@@ -48,7 +49,9 @@ export class FeldmanVssService {
 		const secureRandom = BI.bigIntToUint8Array(BI.bigIntegerRandom(256));
 
 		for (let i = 0; i < t; i++) {
+			// TODO: UNCOMMENT
 			coefficients.push(BI.bigIntegerRandom(256, secureRandom));
+			// coefficients.push(30524677531719013012744646982040614009243302755324499860227452397395914154645n);
 		}
 
 		return coefficients; //TEST OK
@@ -77,48 +80,52 @@ export class FeldmanVssService {
 		return BigInt(resultBN.toString(10)); // TEST OK!!!
 	};
 
-	validateShare = async (vss: MpcWallet.Model.VerifiableSS, secretShare: bigint, index: number, secretShares:bigint[]): Promise<boolean> => {
-		const r = await this.validateSharePublic(vss, index, secretShares); 
+	validateShare = async (vss: MpcWallet.Model.VerifiableSS, secretShare: bigint, index: number): Promise<boolean> => {
+		const g = this.baseCurve.g;
+		const ss_point = g.mul(new BN(secretShare));
+		const r = await this.validateSharePublic(vss, ss_point, index); 
 		return r
 	};
 
-	validateSharePublic = async (vss: MpcWallet.Model.VerifiableSS, index: number, secretShares: bigint[]): Promise<boolean> => {
-		const commToPoint = await this.getPointCommitment(vss, index, secretShares);
-		const ec = new EC('secp256k1');
-		const g = ec.g;
-
-		let equals = false;
-		for (let i in secretShares) {
-			const ssPoint = g.mul(bigintConversion.bigintToHex(secretShares[i]));
-			const eq = commToPoint.eq(ssPoint);
-			if (eq) {
-				delete secretShares[i];
-				sharesList.set(secretShares);
-				equals = true;
-				break;
-			}
-		}
-
+	validateSharePublic = async (vss: MpcWallet.Model.VerifiableSS, ss_point: EC, index: number,): Promise<boolean> => {
+		const comm_to_point = await this.getPointCommitment(vss, index);
+		const equals = comm_to_point.eq(ss_point);
+		console.log('%csrc\lib\services\mpcWallet\services\feldmanVssService.ts:93 equals', 'color: #007acc;', equals);
 		return equals;
+		// const commToPoint = await this.getPointCommitment(vss, index);
+		// const ec = new EC('secp256k1');
+		// const g = ec.g;
+
+		// let equals = false;
+		// for (let i in secretShares) {
+		// 	const ssPoint = g.mul(bigintConversion.bigintToHex(secretShares[i]));
+		// 	const eq = commToPoint.eq(ssPoint);
+		// 	if (eq) {
+		// 		delete secretShares[i];
+		// 		sharesList.set(secretShares);
+		// 		equals = true;
+		// 		break;
+		// 	}
+		// }
+
+		// return equals;
 	};
 
-	getPointCommitment = async (vss: MpcWallet.Model.VerifiableSS, index: number, secretShares:bigint[]) => {
-		const indexBi = BigInt(index);
+	getPointCommitment = async (vss: MpcWallet.Model.VerifiableSS, index: number) => {
+		const indexBi = new BN(index);
+		const commitments:any[] = [];
 
-		const commitments:any[] = []
 		for (let commit of vss.Commitments) {
-		
 			const ec = new EC('secp256k1');
 			const rawPoint = ec.keyFromPublic(commit, 'hex').getPublic();
 			commitments.push(rawPoint)
 		}
 		const comm = commitments.reverse();
-		// const comm = commitments;
 		const head = comm[0];
 		const tail = comm.slice(1);
 
 		const resultPoint: EC = tail.reduce((acc, x) => {
-			let m = acc.mul(bigintConversion.bigintToHex(indexBi));
+			let m = acc.mul(indexBi);
 			let a = m.add(x);
 			return a
 		}, head); // TEST OK!!!!!

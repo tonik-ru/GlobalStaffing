@@ -17,16 +17,20 @@ export class PaillierParameters {
             throw new Error("Provided XML does not have a public key value N");
         }
 
-        return {
+        const obj = {
             N: base64ToUint8Array(keyValue.N._text),
             G: base64ToUint8Array(keyValue.G._text),
             PlaintextDecPlace: keyValue.PlaintextDecPlace ? parseInt(keyValue.PlaintextDecPlace._text) : 12,
             MaxPlaintextBits: keyValue.MaxPlaintextBits ? parseInt(keyValue.MaxPlaintextBits._text) : 128,
-            Lambda: keyValue.Lambda ? base64ToUint8Array(keyValue.Lambda._text) : undefined,
-            Mu: keyValue.Mu ? base64ToUint8Array(keyValue.Mu._text) : undefined,
-            P: keyValue.P ? base64ToUint8Array(keyValue.P._text) : undefined,
-            Q: keyValue.Q ? base64ToUint8Array(keyValue.Q._text) : undefined,
-        };
+            Lambda: keyValue.Lambda ? base64ToUint8Array(keyValue.Lambda._text) : new Uint8Array(new BN(0).toArray()),
+            Mu: keyValue.Mu ? base64ToUint8Array(keyValue.Mu._text) : new Uint8Array(new BN(0).toArray()),
+            P: keyValue.P ? base64ToUint8Array(keyValue.P._text) : new Uint8Array(new BN(0).toArray()),
+            Q: keyValue.Q ? base64ToUint8Array(keyValue.Q._text) : new Uint8Array(new BN(0).toArray()),
+        }
+
+        
+        const fullfill = PaillierKeyStruct(obj.MaxPlaintextBits, obj.PlaintextDecPlace, new BN(uint8ArrayToBigint(obj.P)), new BN(uint8ArrayToBigint(obj.Q)),new BN(uint8ArrayToBigint(obj.N)));
+        return obj;
     }
 
     // async toXml(params: MpcWallet.Services.PaillierParameters, includePrivateParameters: boolean): Promise<string> {
@@ -50,3 +54,12 @@ export class PaillierParameters {
     // }
 }
 
+const PaillierKeyStruct = (maxptbits:number, ptdecplaces:number, p:BN, q: BN, N: BN) => {
+    const g = N.add(new BN(1));
+    const bigInteger = p.sub(new BN(1)).mul(q.sub(new BN(1)));
+    if(new BN(0).eq(N)) {
+        N = p.mul(q);
+    }
+    const mu = bigInteger.invm(N);
+    return {N,g,bigInteger,mu,maxptbits,ptdecplaces,p,q};
+}

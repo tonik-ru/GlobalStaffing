@@ -1,10 +1,15 @@
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './bigInt';
 import { ec as EC } from 'elliptic';
-import { keyToXmlString, powerModBigInt, calculateModularInverse } from './misc';
+import { powerModBigInt } from './misc';
 import * as bigintConversion from 'bigint-conversion';
 import * as bigintSerializer from 'bigint-serialiser';
 import { HashTools } from './hashTools';
+import { PaillierParameters } from './paillierParameters';
+import BN from 'bn.js';
+import { BNtoBigInt, uint8ArrayToBigint } from '$lib/services/utilities/converter';
+
+const PaillierParams = new PaillierParameters();
 
 export class NICorrectKeyProofService {
 	static readonly SALT_STRING: Uint8Array = new Uint8Array([75, 90, 101, 110]);
@@ -16,85 +21,119 @@ export class NICorrectKeyProofService {
 	BI = new BigInteger(); // Instance of BigInteger
 
 	proof = async (dkStr: string, saltStr: Uint8Array = NICorrectKeyProofService.SALT_STRING): Promise<NICorrectKeyProof> => {
-		// Assuming Paillier is initialized similarly in paillier-bigint
-		const { publicKey, privateKey } = await paillierBigint.generateRandomKeys(2048);
-		const dk_n = privateKey.n;
-		const key_length = dk_n.toString(2).length; // Bit length
+		const xmlToObj = await PaillierParams.fromXml(dkStr);
+		const dk_n = bigintConversion.bufToBigint(xmlToObj.N);
+		const dk_nBN = new BN(dk_n)
+		const key_length = dk_nBN.bitLength();
 
-		const salt_bn = await this.HT.computeDigestBigInt(bigintConversion.bufToBigint(saltStr));
+		const salt_bn = await this.HT.computeDigestBigInt(bigintConversion.bufToBigint(saltStr)); // TEST OK !!!
 
 		const rho_vec = Array.from({ length: NICorrectKeyProofService.M2 }, async (a, i) => {
 			const seed_bn = await this.HT.computeDigestBigInt(dk_n, salt_bn, BigInt(i));
 			const l = await this.mask_generation(key_length, seed_bn);
-			return powerModBigInt(l, BigInt(1), dk_n);
+			const r = l.mod(dk_nBN)
+			return BNtoBigInt(r);
 		});
+		
+		const return_rho_vec = await Promise.all(rho_vec);
+		const publicKey: paillierBigint.PublicKey = new paillierBigint.PublicKey(uint8ArrayToBigint(xmlToObj.N),uint8ArrayToBigint(xmlToObj.G))
+		const privateKey: paillierBigint.PrivateKey = new paillierBigint.PrivateKey(uint8ArrayToBigint(xmlToObj.Lambda), uint8ArrayToBigint(xmlToObj.Mu), publicKey,uint8ArrayToBigint(xmlToObj.P), uint8ArrayToBigint(xmlToObj.Q));
 
-		const sigma_vec = await Promise.all(
-			rho_vec.map(async (x) => {
-				// Convert x from BigInt to Uint8Array before decrypting
-				// This step depends on how you've implemented bigIntToUint8Array or similar functionality
-				// const xUint8Array = this.BI.bigIntToUint8Array(await x);
-				const xx: bigint = (await x) as bigint;
-				return privateKey.decrypt(xx); // Now passing Uint8Array to decrypt
-			})
-		);
-
-		return { sigma_vec };
+		const sigma_vec = return_rho_vec.map((x) => {
+			// return privateKey.decrypt(x);
+			return extractNthRoot(new BN(x), new BN(privateKey.n), new BN(privateKey._p), new BN(privateKey._q));
+		});
+		
+		return { sigma_vec }; // TEST OK !!!!!
 	};
 
 	verify = async (ekStr: string, proof: NICorrectKeyProof, saltStr: Uint8Array = NICorrectKeyProofService.SALT_STRING): Promise<boolean> => {
-		// Assuming Paillier is initialized similarly in paillier-bigint for the encryption key
-		const { publicKey } = await paillierBigint.generateRandomKeys(2048); // This should be replaced with actual ekStr usage
-		const ek_n = publicKey.n;
-		const key_length = ek_n.toString(2).length; // Bit length
+		// const { publicKey } = await paillierBigint.generateRandomKeys(2048);
+		const xmlToObj = await PaillierParams.fromXml(ekStr);
+		const publicKey: paillierBigint.PublicKey = new paillierBigint.PublicKey(uint8ArrayToBigint(xmlToObj.N),uint8ArrayToBigint(xmlToObj.G))
+		const privateKey: paillierBigint.PrivateKey = new paillierBigint.PrivateKey(uint8ArrayToBigint(xmlToObj.Lambda), uint8ArrayToBigint(xmlToObj.Mu), publicKey,uint8ArrayToBigint(xmlToObj.P), uint8ArrayToBigint(xmlToObj.Q));
 
-		const salt_bn = await this.HT.computeDigestBigInt(bigintConversion.bufToBigint(saltStr));
+		const ek_n = new BN(publicKey.n); 
+		const key_length = ek_n.bitLength();
+
+		const salt_bn = await this.HT.computeDigestBigInt(uint8ArrayToBigint(saltStr));
 
 		const rho_vec = Array.from({ length: NICorrectKeyProofService.M2 }, async (a, i) => {
 			const seed_bn = await this.HT.computeDigestBigInt(ek_n, salt_bn, BigInt(i));
-			// return powerModBigInt(this.mask_generation(key_length, seed_bn), ek_n);
 			const base = await this.mask_generation(key_length, seed_bn);
-			const exponent = BigInt(1);
-			const modulus = ek_n;
-
-			return powerModBigInt(base, exponent, modulus);
+			return base.mod(ek_n);
 		});
 		const rho_vec_r = await Promise.all(rho_vec);
 
 		const alpha_primorial = BigInt(NICorrectKeyProofService.P);
-		const ap_string = String(alpha_primorial); //bigintConversion.bigintToText(alpha_primorial);
-		const ek_n_string = String(ek_n); //bigintConversion.bigintToText(ek_n);
+		const ap_string = String(alpha_primorial);
+		const ek_n_string = String(ek_n);
 
-		// const gcd_test = calculateModularInverse(ap_string, ek_n_string); // Assuming gcd equivalent
-		const gcd_test = this.BI.gcd(alpha_primorial, ek_n);
+ 	const gcd_test = this.BI.gcd(alpha_primorial, BNtoBigInt(ek_n));
 
 		const derived_rho_vec = proof.sigma_vec.map((sigma, i) => powerModBigInt(sigma, ek_n, ek_n));
 
 		const resolved_rho_vec = await Promise.all(rho_vec_r);
 
-		// Perform the comparison after all promises have been resolved
 		const isValid =
 			gcd_test === BigInt(1) &&
 			!resolved_rho_vec.some((rho, i) => {
 				rho !== derived_rho_vec[i];
 			});
-		return isValid;
-	};
+		return isValid;  // TEST OK !!!!
+	}; 
 
-	private mask_generation = async (out_length: number, seed: bigint): Promise<bigint> => {
-		const msklen = Math.ceil(out_length / NICorrectKeyProofService.DIGEST_SIZE);
+	private mask_generation = async (out_length: number, seed: bigint): BN => {
+		const msklen = out_length / NICorrectKeyProofService.DIGEST_SIZE + 1;
 		let acc: bigint = BigInt(0);
 
-		for (let j = 0; j < msklen; j++) {
-			const x = await this.HT.computeDigestBigInt(seed, BigInt(j));
-			// Correcting the shift operation to ensure proper BigInt typing
-			acc += ((x as bigint) << BigInt(j * NICorrectKeyProofService.DIGEST_SIZE)) as bigint;
-		}
+		const rangeArray = Array.from({ length: msklen }, (_, j) => j);	
+		const msklen_hash_vec = rangeArray.map(async (j) => await this.HT.computeDigestBigInt(seed, BigInt(j)));
+		const msklen_hash_vec_r = await Promise.all(msklen_hash_vec);
 
-		return acc;
+		const map = msklen_hash_vec_r.map((x, i) => ({ First: x, Second: rangeArray[i] }));
+		const r: BN = map.reduce((acc, x) => new BN(acc).add(new BN(x.First)).shln(x.Second * NICorrectKeyProofService.DIGEST_SIZE), BigInt(0));
+		return r; // TEST OK !!!!!
 	};
 }
 
 interface NICorrectKeyProof {
 	sigma_vec: bigint[];
+}
+
+
+function extractNthRoot(z: BN, n: BN, p: BN, q: BN): BN {
+    const m1inv = p.invm(q);
+    const bigInteger = q.sub(new BN(1));
+    const bigInteger2 = p.sub(new BN(1));
+    const m = bigInteger2.mul(bigInteger);
+    const x = n.invm(m);
+
+    const [item, item2] = crtDecompose(x, bigInteger2, bigInteger);
+    const [item3, item4] = crtDecompose(z, p, q);
+
+    const pRed = BN.red(p);
+    const qRed = BN.red(q);
+
+    const x2 = item3.toRed(pRed).redPow(item).fromRed();
+    const x3 = item4.toRed(qRed).redPow(item2).fromRed();
+
+    return crtRecombine(x2, x3, p, q, m1inv);
+}
+
+function crtDecompose(x: BN, m1: BN, m2: BN): [BN, BN] {
+    return [x.mod(m1), x.mod(m2)];
+}
+
+function crtRecombine(x1: BN, x2: BN, m1: BN, m2: BN, m1inv: BN): bigint {
+    let bigInteger = x2.sub(x1).mod(m2);
+    if (bigInteger.isNeg()) {
+        bigInteger = bigInteger.add(m2);
+    }
+    const bigInteger2 = bigInteger.mul(m1inv).mod(m2);
+    let result = x1.add(bigInteger2.mul(m1));
+    if (result.isNeg()) {
+        result = result.add(m1.mul(m2));
+    }
+    return BNtoBigInt(result);
 }

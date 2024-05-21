@@ -33,7 +33,7 @@ export class BroadcastService {
 	}
 
 	pollForBroadcastsRound1 = async (partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string) => {
-		const res: MpcWallet.Model.KeyGenBroadcastMessage1[] = [];
+		const res: any[] = [];
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { Value: null };
@@ -47,22 +47,23 @@ export class BroadcastService {
 			}
 
 			if (val?.Value) {
-				const valParsed: MpcWallet.Model.KeyGenBroadcastMessage1 = JSON.parse(val.Value) as MpcWallet.Model.KeyGenBroadcastMessage1;
-				valParsed.com = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.com));
-				valParsed.composite_dlog_proof.x = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.x));
-				valParsed.composite_dlog_proof.y = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.y));
-				valParsed.correct_key_proof.sigma_vec = valParsed.correct_key_proof.sigma_vec.map((x) => bigintConversion.hexToBigint(bigintConversion.bigintToHex(x)));
-				valParsed.dlog_statement.g = valParsed.dlog_statement.g;
-				valParsed.dlog_statement.N = valParsed.dlog_statement.N;
-				valParsed.dlog_statement.ni = valParsed.dlog_statement.ni;
-				res.push(valParsed);
+				// const valParsed: MpcWallet.Model.KeyGenBroadcastMessage1 = JSON.parse(val.Value) as MpcWallet.Model.KeyGenBroadcastMessage1;
+				// valParsed.com = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.com));
+				// valParsed.composite_dlog_proof.x = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.x));
+				// valParsed.composite_dlog_proof.y = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.y));
+				// valParsed.correct_key_proof.sigma_vec = valParsed.correct_key_proof.sigma_vec.map((x) => bigintConversion.hexToBigint(bigintConversion.bigintToHex(x)));
+				// valParsed.dlog_statement.g = valParsed.dlog_statement.g;
+				// valParsed.dlog_statement.N = valParsed.dlog_statement.N;
+				// valParsed.dlog_statement.ni = valParsed.dlog_statement.ni;
+				// res.push(valParsed);
+				res.push({[i]: JSON.parse(val.Value)});
 			}
 		}
 		return res;
 	};
 
 	pollForBroadcastsRound2 = async (partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string) => {
-		const res: MpcWallet.Model.KeyGenDecommitMessage1[] = [];
+		const res: any = [];
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { Value: null };
@@ -76,15 +77,10 @@ export class BroadcastService {
 			}
 
 			if (val?.Value) {
-				// const ec = new EC('secp256k1');
-				const valParsed: MpcWallet.Model.KeyGenDecommitMessage1 = JSON.parse(val.Value) as MpcWallet.Model.KeyGenDecommitMessage1;
-				valParsed.blind_factor = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.blind_factor));
-
-				// const decomPoint = ec.keyFromPublic({ x: valParsed.y_i.x.toString(16), y: valParsed.y_i.y.toString(16) }, 'hex').getPublic();
-				// valParsed.y_i._ECPoint = decomPoint;
-				// valParsed.y_i.x = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.y_i.x));
-				// valParsed.y_i.y = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.y_i.y));
-				res.push(valParsed);
+				// const valParsed: MpcWallet.Model.KeyGenDecommitMessage1 = JSON.parse(val.Value) as MpcWallet.Model.KeyGenDecommitMessage1;
+				// valParsed.blind_factor = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.blind_factor));
+				// res.push(valParsed);
+				res.push({[i]: JSON.parse(val.Value)});
 			}
 		}
 		return res;
@@ -189,20 +185,20 @@ export class BroadcastService {
 	
 			let val = { Value: null };
 	
-			while (val?.Value === null) {
+			while (true) {
 				try {
 					const response = await fetch.POSTJSON('mpcPollForP2P', { PartyFrom, PartyTo: i, Round, PartyUuid });
 					val = await response.json();
-	
+					
 					if (val?.Value === null) {
-						await sleep(3000);
+						await sleep(1000);
 					} else {
 						res.push(JSON.parse(val.Value));
 						break;
 					}
 				} catch (error) {
 					console.error(`Error fetching data for PartyTo ${i}:`, error);
-					await sleep(3000);
+					await sleep(1000);
 				}
 			}
 		}

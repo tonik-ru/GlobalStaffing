@@ -15,6 +15,7 @@ import { sharesList, MpcWallet, signVerify2List } from '../services';
 import { sleep } from '$lib/services/utilities/general';
 import BN from 'bn.js';
 import { uint8ArrayToBigint, hexToBN, BNtoBigInt, BNtoHex } from '$lib/services/utilities/converter';
+import { modPow } from './PDLwSlackProofService';
 
 const BI = new BigInteger();
 const DLog = new DLogProofService();
@@ -25,17 +26,18 @@ export class PartyIService {
 	baseCurve = new EC('secp256k1');
 
 	createKeys = async (index: number): Promise<MpcWallet.Model.Keys> => {
-		var u = BI.bigIntegerRandom(256); //new BigInteger(256, _secureRandom);
+		
+		// TODO: UNCOMMENT
+		var u = BI.bigIntegerRandom(256);
+		// var u = 96262112685273794741845386776640107606941397279126271147921952525246205689068n;
 		const ec: EC = new EC('secp256k1');
 		const G = ec.g;
 		const uBN = new BN(u)
 		const pointY = G.mul(uBN);
 
-		const normalizedY = bigintConversion.bufToHex(pointY.encodeCompressed());
-
+		// TODO: UNCOMMENT
+		// const pk = await PaillierParams.fromXml("<PaillierKeyValue><N>AKVlqSN9Ls3Ywar3mnkvftxm3s9tWQngTVSMt8JNt0Jied7+k3XWFuKPv2u09orkNsuO/J567QEB1oL1U7zS5M5gR8xF+RihBG3/ZGNivh5m2IEca1cA74cKAOEdpUdKpJ1bScm1D9QD+TKRw1lI1G2UDaB6wBqbkj6rRXq7BKrPxF7Z9XGJO9cYL9QLvh/T+LoWOEFY/bBGXX5XdEog7B6s3jJ01wZlAtnbmGT+1lC1Db2E4CMcnz5WMOOyFjG2t13ZcbfM7K5Kmgf4XUA6Cmhadqp7PYmM41Hk1oFgC545bkkjlFxfCusRBXoSsARPnccjszaNrj5ug03gGDbdmec=</N><G>AKVlqSN9Ls3Ywar3mnkvftxm3s9tWQngTVSMt8JNt0Jied7+k3XWFuKPv2u09orkNsuO/J567QEB1oL1U7zS5M5gR8xF+RihBG3/ZGNivh5m2IEca1cA74cKAOEdpUdKpJ1bScm1D9QD+TKRw1lI1G2UDaB6wBqbkj6rRXq7BKrPxF7Z9XGJO9cYL9QLvh/T+LoWOEFY/bBGXX5XdEog7B6s3jJ01wZlAtnbmGT+1lC1Db2E4CMcnz5WMOOyFjG2t13ZcbfM7K5Kmgf4XUA6Cmhadqp7PYmM41Hk1oFgC545bkkjlFxfCusRBXoSsARPnccjszaNrj5ug03gGDbdmeg=</G><MaxPlaintextBits>2048</MaxPlaintextBits><PlaintextDecPlace>0</PlaintextDecPlace><Lambda>AKVlqSN9Ls3Ywar3mnkvftxm3s9tWQngTVSMt8JNt0Jied7+k3XWFuKPv2u09orkNsuO/J567QEB1oL1U7zS5M5gR8xF+RihBG3/ZGNivh5m2IEca1cA74cKAOEdpUdKpJ1bScm1D9QD+TKRw1lI1G2UDaB6wBqbkj6rRXq7BKrOIacJHeZD1eBKVfOQgWftOKXz91PL7Lcab97Q0rJwGlJP1KcyeaxUCKfldgOnnNJmS41Ea2jXo8X9Wb8pVUUdsUWXb3TFCPBPMyqCtx1kYhsdSHTC4Ebiv4WmUyY9LT0vflP9gUkRUBBQY9xDCj98PLpP9dZTmkKBz7TQKvcFWdg=</Lambda><Mu>M095NFHC/hZQ1fo8vpiLQsn4WMFa1HJqSzZ+Fa/6XG7FRN7Sftf6HeHv7tiNqe/EM+bPzujotOaFs6F/zXTMEm4T6la+AFgNHkjslpvHyxiuoe8DMArNbJTMWD46Ygvx2A10MJ5FAD84j54NrGrANCnK3QUZ12l361NAPN6szY1zabkyERq+Vb5QUvKm0FnlUBOGoukFx9s64j3TzyQrZdoM8gE+o4zEyO1so0G++n/CGZhCJStrZyUc44lRlXrTNZipVnzySHBrteqgVpsdrASSOutDCFea2oz9NIGJ4byV+DfEdEaTffpkV9pjkh6r7ZCUmDjo5A6WAhH04h6LsA==</Mu><P>AKrDtlDOpfWqbG08b4fvHLHjAdsgpYFxX21ROaFu0IyxpNFTHl2gDY/9U2i28x1HmeXdanV7JFT1qHCOm/7qqqQ9W0DoDIL1CDnFu8+qaCqjNp6cxF8d/u2xZly7yVUbGPtiTjHWn1eCOaodZe49q11wba1PpBFA2xzNUVdHvcat</P><Q>APf0Goa8n3BMYWykC7TIyg4xIGXM54+HzIBOTQAo4EUauDg4I/+6A2o0ormqZBw2tNxS1f8/IKaCsGaV7MIB7mHa5sFa+2DI8y0XudZ4bX2qBo+Y8/4kqzYa2CafWYlF8PSS1+E8rmNYhveAabeHKAOcZhAQlgK7EZbLvpX4Gnlj</Q></PaillierKeyValue>");
 		const pk = await paillierBigint.generateRandomKeys(2048); //new Paillier(2048, 2048);
-
-		//var pkp = pk.ExportParameters(true);
 		const h1h2 = await this.generate_h1_h2_n_tilde();
 
 		const testPositive = BI.gcd(h1h2.h1, h1h2.N_tilde) === BigInt(1);
@@ -43,63 +45,57 @@ export class PartyIService {
 		if (!testPositive) {
 			return await this.createKeys(index);
 		}
-
+		
 		const res: MpcWallet.Model.Keys = {
 			u_i: bigintConversion.bigintToHex(u),
-			y_i: normalizedY,
+			y_i: ECtoHex(pointY),
 			dk: keyToXmlString(pk, true), //pk.ToXmlString(true)
 			ek: keyToXmlString(pk, false),
 			party_index: index,
-			n_tilde: bigintConversion.bigintToHex(h1h2.N_tilde),
+			N_tilde: bigintConversion.bigintToHex(h1h2.N_tilde),
 			h1: bigintConversion.bigintToHex(h1h2.h1),
 			h2: bigintConversion.bigintToHex(h1h2.h2),
 			xhi: bigintConversion.bigintToHex(h1h2.xhi)
 		};
+		
 		return res;
 	};
 
 	generate_h1_h2_n_tilde = async () => {
-
+		// TODO: UNCOMMENT
 		const pk = await paillierBigint.generateRandomKeys(2048);
-		const bitSizeOfN = pk.publicKey.n.toString(2).length;
-		const N = BI.bigIntegerRandom(bitSizeOfN, bigintSerializer.encode(pk.publicKey.n));
-		const bitSizeOflambda = pk.privateKey.lambda.toString(2).length;
-		const phi = BI.bigIntegerRandom(bitSizeOflambda, bigintSerializer.encode(pk.privateKey.lambda));
-		const h1 = await BI.genRandomBigIntInRange(BigInt(1), phi); //BigInteger.One.GenRandomBits(BigInteger.One, phi, _rng);
-		const s = BigInt(2) ** BigInt(256); // var s = BigInteger.Two.Pow(256);
-		const xhi = await BI.genRandomBigIntInRange(BigInt(1), s); //BigInteger.One.GenRandomBits(BigInteger.One, s, _rng);
-		const h1_inv = calculateModularInverse(String(h1), String(N)); //h1.ModInverse(N);
-		const h2 = powerModBigInt(h1_inv, xhi, N); //h1_inv.ModPow(xhi, N);
+		const N = new BN(pk.privateKey.n);
+		const h1 = await BI.genRandomBigIntInRange(BigInt(1), pk.privateKey.lambda);
+		
+		// // TEST
+		// const pk = await PaillierParams.fromXml("<PaillierKeyValue><N>AI64M65dxOl3h7LPKYYv7yw6mAodJqbZGUWgPcBls+fA6I3HcrFV/7lrXcF3hyr/a+4zvaSSIO1aBCjMSaHvMgTtXq4kMSnrPDwo3KmXYdxIcCk5EpycOndFoQb5JDmECXCttjgfYBJVUYyaHlptr3y9/PNETwT9bENZaTRi4555QNQXo94Kaeduf5a4Bo9gacN5UzMlt8pLzU3Dxu1A5339D5NBkErlbDLYOPsuMtH5sq5G/vj94mIH1OCBShWvy5WT5Sx1sXWzD+e8AonYdN1OHVhivNN09zjDILONSxL2z6RPUTHf3X3VnNl0y85qBG7R5NCDraumXmcoLii2ess=</N><G>AI64M65dxOl3h7LPKYYv7yw6mAodJqbZGUWgPcBls+fA6I3HcrFV/7lrXcF3hyr/a+4zvaSSIO1aBCjMSaHvMgTtXq4kMSnrPDwo3KmXYdxIcCk5EpycOndFoQb5JDmECXCttjgfYBJVUYyaHlptr3y9/PNETwT9bENZaTRi4555QNQXo94Kaeduf5a4Bo9gacN5UzMlt8pLzU3Dxu1A5339D5NBkErlbDLYOPsuMtH5sq5G/vj94mIH1OCBShWvy5WT5Sx1sXWzD+e8AonYdN1OHVhivNN09zjDILONSxL2z6RPUTHf3X3VnNl0y85qBG7R5NCDraumXmcoLii2esw=</G><MaxPlaintextBits>2048</MaxPlaintextBits><PlaintextDecPlace>0</PlaintextDecPlace><Lambda>AI64M65dxOl3h7LPKYYv7yw6mAodJqbZGUWgPcBls+fA6I3HcrFV/7lrXcF3hyr/a+4zvaSSIO1aBCjMSaHvMgTtXq4kMSnrPDwo3KmXYdxIcCk5EpycOndFoQb5JDmECXCttjgfYBJVUYyaHlptr3y9/PNETwT9bENZaTRi4553tGAvXtmnJPgSny0ok7YMeoUx8lP2X+0ZTFYSWixYuzigwHAtWvVWef9hG2qzfL3O7UqCP/sLShGG2e/4Q1jNzBgSIDMQjxTyFMwDlHkfEDL8oorHYNI7cIvm2oKh4vvVsId5OpNC+IU9VwMFupSsYKtrqPqkWw+070rGusR5/6g=</Lambda><Mu>Khs/OMLpusf5DxGCk9kE4+S+Hy1CxUNcfpYSQU4AvFgSY8l5VCuMlJ0UGm6+boSbIBIoTLPSJbXNw6dDsKO59DB99fWudCfcLg9gFeK7T8IBeqboczWaPlDni++Iv0b9zqGNKvukIsfoXMgAOf36LzJ24As00HTvnvAvS92CeIj4GE8tI3wVg0U5DEnu3AzI69CuVgxNEXTZliMPWfc9SOLER2bAv76kSTk6MLhGkHLrnpQJdDuH+e4NPjxYTUgg3CsUAwTemVbRUSB1+My3RF5FjIwQWeinv/MXJBX+1faUil9GjvN/AXZmLewmkaIRHQzYRoq4q0QaYEvPQP0PoA==</Mu><P>APq8/gFeILe0aj0J94rK0zwzyjogZfbVKy9bCYR+uH+3hVxJioTbjvJuQ1OSCxtkdSYB0HHrklYHeH8o2j+5KE+qkT/5338X3Mfsvugt/ok5KH6j4KfFBprRlv7siOrckopVToWoV09XqaPw4srGAdpDS3vtu5+xkwBvWnAwt9uH</P><Q>AJG26kOmQo068aNfl+gOgLMKfSa+yWEIB1Gcp+hCL6yN1vLZibB5///FM8n+b5qvtZ9h9E0SYEJJCHvHrscDua/S8IT/haNI5DMu+YXiuttxKPwpurQ8MuvbRUdEYn06jpTHh5D2RZWg7qHljEZzu8mAGr/oI7LqXm6tBwMzhJ+d</Q></PaillierKeyValue>");
+		// const NARRAY = uint8ArrayToBigint(pk.N);
+		// const N = new BN(NARRAY);
+		// const h1 = 6443058637253167266494726497946918598353847245542255265243460448638174372715938435563634516332674400895688447406670218453914040740031182903987116461844536020640072365993890770643201658941857989352257891534611540981780360485819285912917638001978395303860071626064809063719158394658345592589660010007595958409664788469639433079084933473739234417225264464202849362001901328538520777854120130188426115269215672855328348979950736858139718071372839052147003104544461463404370787837081337104619888086504953361212072736879866111123478171528616699800473445289234774466313892834200870503208966032118200429483583452362034559505n;
+		// // TEST
 
-		return { h1: h1, h2: h2, N_tilde: N, xhi: xhi };
+		const h1BN = new BN(h1);
+		const s = new BN(2).pow(new BN(256));
+		// TODO: UNCOMMENT
+		const xhi = await BI.genRandomBigIntInRange(BigInt(1), BNtoBigInt(s));
+		// const xhi = 23481773710920424178035711447076292884084348720262571106632134399434626641481n;
+		const xhiBN = new BN(xhi);
+		const h1_inv = h1BN.invm(N); //calculateModularInverse(String(h1), String(N));
+		const h2 = modPow(h1_inv, xhiBN, N); //powerModBigInt(h1_inv, xhi, N);
 
-		/* REFERENCE OF PALIILIER KEY VALUE WHAT'S PRIVATE AND WHAT'S PUBLIC
-         StringBuilder stringBuilder = new StringBuilder();
- stringBuilder.Append("<PaillierKeyValue>");
- stringBuilder.Append("<N>" + Convert.ToBase64String(N) + "</N>");
- stringBuilder.Append("<G>" + Convert.ToBase64String(G) + "</G>");
- stringBuilder.Append("<MaxPlaintextBits>" + MaxPlaintextBits + "</MaxPlaintextBits>");
- stringBuilder.Append("<PlaintextDecPlace>" + PlaintextDecPlace + "</PlaintextDecPlace>");
- if (includePrivateParameters)
- {
-     stringBuilder.Append("<Lambda>" + Convert.ToBase64String(Lambda) + "</Lambda>");
-     stringBuilder.Append("<Mu>" + Convert.ToBase64String(Mu) + "</Mu>");
-     stringBuilder.Append("<P>" + Convert.ToBase64String(P) + "</P>");
-     stringBuilder.Append("<Q>" + Convert.ToBase64String(Q) + "</Q>");
- }
-
- stringBuilder.Append("</PaillierKeyValue>");
- return stringBuilder.ToString(); */
+		return { h1: BNtoBigInt(h1), h2: BNtoBigInt(h2), N_tilde: BNtoBigInt(N), xhi: xhi }; // TEST OK !!!!!
 	};
 
 	phase1_broadcast_phase3_proof_of_correct_key_proof_of_correct_h1h2 = async (keys: MpcWallet.Model.Keys) => {
 		const NI = new NICorrectKeyProofService();
 		const HT = new HashTools();
+		// TODO: UNCOMMENT
+		// const blind_factor = 63417891987059251582298155347042468155470499924877238861036348909213598706268n;
 		const blind_factor = BI.bigIntegerRandom(256);
 		const correct_key_proof = await NI.proof(keys.dk);
 
 		const dlog_statement: MpcWallet.Model.DLogStatement = {
-			N: keys.n_tilde,
+			N: keys.N_tilde,
 			g: keys.h1,
 			ni: keys.h2
 		};
@@ -108,7 +104,7 @@ export class PartyIService {
 
 		const composite_dlog_proof = await CDLPS.prove(dlog_statement, keys.xhi);
 		const isValidProof = await CDLPS.verify(composite_dlog_proof, dlog_statement, 'phase1');
-
+		
 		if (!isValidProof) {
 			throw new Error('Invalid proof');
 		}
@@ -130,8 +126,7 @@ export class PartyIService {
 		};
 
 		const r: MpcWallet.Model.Phase1Result = { broadcastMessage: bcm1, decommitMessage: decom1 };
-
-		return r;
+		return r; // TEST OK !!!!!!
 	};
 
 	phase1_verify_com_phase3_verify_correct_key_verify_dlog_phase2_distribute = async (
@@ -175,6 +170,7 @@ export class PartyIService {
 	};
 
 	phase2_verify_vss_construct_keypair_phase3_pok_dlog = async (keyParameters:MpcWallet.Model.GenerateKeyParams, ys:ECPoint[], secretShares: bigint[], vssSchemes:MpcWallet.Model.VerifiableSS[], index:number) => {
+		
 		if (ys.length !== keyParameters.shareCount || secretShares.length !== keyParameters.shareCount || vssSchemes.length !== keyParameters.shareCount) {
 			throw new Error("Invalid number of Ys, SecretShares, or VssSchemes");
 		}
@@ -182,21 +178,23 @@ export class PartyIService {
 		const vssService = new FeldmanVssService();
 		const badIndexes: number[] = [];
 		
-		let existingSharesList:any[] = get(sharesList)
-		const mergedList:any[] = mergeUniqueItems(existingSharesList, secretShares);
-		sharesList.set(mergedList);
-
-		// THIS IS IMPORTANT TO KEEP IN A WHILE STATE. MULTIPLE ITERATIONS OF SHARE COUNT ARE NOT IN AWAIT STATE AND RUN INDENDENTLY
-		// WAIT FOR THE SHARES TO BE BROADCASTED AND CONTINUE ONCE ALL (shareCount * 3) SHARES ARE AVAILABLE  
-		while (existingSharesList.length < keyParameters.shareCount * 3) {
-			await sleep(500);
-			existingSharesList = get(sharesList);
-		}
+		// let existingSharesList:any[] = get(sharesList)
+		// const mergedList:any[] = mergeUniqueItems(existingSharesList, secretShares);
+		// sharesList.set(mergedList);
+		
+		// // THIS IS IMPORTANT TO KEEP IN A WHILE STATE. MULTIPLE ITERATIONS OF SHARE COUNT ARE NOT IN AWAIT STATE AND RUN INDENDENTLY
+		// // WAIT FOR THE SHARES TO BE BROADCASTED AND CONTINUE ONCE ALL (shareCount * 3) SHARES ARE AVAILABLE  
+		// while (existingSharesList.length < keyParameters.shareCount * 3) {
+		// 	await sleep(500);
+		// 	existingSharesList = get(sharesList);
+		// }
 
 		ys.forEach(async (y, i) => {
-			const isValid = await vssService.validateShare(vssSchemes[i], secretShares[i], index, existingSharesList);
+			debugger
+			const isValid = await vssService.validateShare(vssSchemes[i], secretShares[i], index);
 			if (!isValid) {
 				badIndexes.push(i);
+				debugger
 			}
 		});
 

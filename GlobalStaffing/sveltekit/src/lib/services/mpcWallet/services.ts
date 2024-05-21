@@ -16,6 +16,7 @@ export const signVerifyList: Writable<object> = writable({});
 export const signVerify2List: Writable<any[]> = writable([]);
 export const signVerify1List: Writable<any[]> = writable([]);
 export const signVerify0List: Writable<any[]> = writable([]);
+export const signVerify3List: Writable<any[]> = writable([]);
 
 const storage = new Storage();
 
@@ -80,7 +81,7 @@ debugger
 		const p: MpcWallet.Model.GenerateKeyParams = {
 			shareCount: 3,
 			threshold: 1,
-			uuid: crypto.randomUUID() //'08095a6d-17ae-45ab-842e-cb274592d716' //crypto.randomUUID() // HARDCODED FOR TESTING TODO: REMOVE
+			uuid: crypto.randomUUID()
 		};
 
 		// const tasks: any[] = [];
@@ -89,6 +90,7 @@ debugger
 		signVerifyList.set([]);
 		signVerify1List.set([]);
 		signVerify2List.set([]);
+		signVerify3List.set([]);
 
 		for (let i = 0; i < p.shareCount; i++) {
 			// tasks.push(await this.createKeyGenClientWorker(p));
@@ -110,6 +112,13 @@ debugger
 	};
 
 	test4_Sign = async () => {
+		sharesList.set([]);
+		signVerify0List.set([]);
+		signVerifyList.set([]);
+		signVerify1List.set([]);
+		signVerify2List.set([]);
+		signVerify3List.set([]);
+
 		const p: MpcWallet.Model.GenerateKeyParams = {
 			shareCount: 3, // set back to 3!
 			threshold: 1, // set back to 1!
@@ -121,7 +130,7 @@ debugger
 			const k = partyNums[i];
 			setTimeout(() => {
 				const message = bigintConversion.textToBuf("12345678901234567890123456789012");
-				this.signMessageWorker(p.uuid, k, "179e4c46-14b2-4437-9030-9d3ec826819a", new Uint8Array(message) );
+				this.signMessageWorker(p.uuid, k, "357cc06a-c500-47f8-a6c1-dafa1b9396a6", new Uint8Array(message) );
 			}, 1 + i * 1000);
 		}
 
@@ -195,6 +204,7 @@ debugger
 	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams) => {
 		for (let key of keys) {
 			const name = `partyKeys-${key.PartyNum}-${p.uuid}`;
+			debugger
 			const value = JSON.stringify(key, replacer);
 		
 			storage.set(name, value);

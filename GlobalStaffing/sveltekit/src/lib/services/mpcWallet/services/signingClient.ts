@@ -23,7 +23,7 @@ export const hexToEC = (hex:string) => {
 	return ec.keyFromPublic(hex, 'hex').getPublic();
 }
 
-window["converter"] = bigintConversion; // for debugging, remove later
+// window["converter"] = bigintConversion; // for debugging, remove later
 
 export class SigningClient {
 	baseCurve = new EC('secp256k1');

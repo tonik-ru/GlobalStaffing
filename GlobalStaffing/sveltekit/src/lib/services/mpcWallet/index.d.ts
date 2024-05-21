@@ -20,7 +20,7 @@ declare namespace MpcWallet {
 			dk: string;
 			ek: string;
 			party_index: number;
-			n_tilde: string;
+			N_tilde: string;
 			h1: string;
 			h2: string;
 			xhi: string;
@@ -111,7 +111,7 @@ declare namespace MpcWallet {
 			dk: string;
 			ek: string;
 			index: number;
-			n_tilde: bigint;
+			N_tilde: bigint;
 			h1: bigint;
 			h2: bigint;
 			xhi: bigint;

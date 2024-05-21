@@ -17,14 +17,15 @@ export class CompositDLogProofService {
 		const secretBigInt = bigintConversion.hexToBigint(secret);
 
 		const R = BigInt(2) ** BigInt(CompositDLogProofService.K + CompositDLogProofService.K_PRIME + CompositDLogProofService.SAMPLE_S);
+		// TODO: UNCOMMENT
 		const r = await BI.bigIntegerRandomFromBigInt(R);
+		// const r = 6389852914816225928302826577325638513777864756206114066355779601573850882356990650038712649899364937579345307228224248415648384213516935329117556017884972n;
 		const g_bigint = bigintConversion.hexToBigint(statement.g);
 		const n_bigint = bigintConversion.hexToBigint(statement.N);
 		const x = powerModBigInt(g_bigint, r, n_bigint); // modPow(statement.g, r, statement.N); // Implement modPow accordingly
 		const e = await HI.computeDigestBigInt(x, g_bigint, n_bigint); // Adjust based on actual hashing function
 		const y = r + e * secretBigInt;
-
-		return { x, y };
+		return { x, y }; // TEST OK !!!!
 	};
 
 	verify = async (res: MpcWallet.Model.CompositeDLogProof, statement: MpcWallet.Model.DLogStatement, note?: string): Promise<boolean> => {
