@@ -2,7 +2,9 @@ import fetch from '$lib/services/utilities/fetch';
 import { sleep } from '$lib/services/utilities/general';
 import * as bigintConversion from 'bigint-conversion';
 import { ec as EC } from 'elliptic';
-
+import BN from 'bn.js';
+import { BNtoBigInt, BNtoHex } from '$lib/services/utilities/converter';
+import { ECtoHex } from './misc';
 
 
 
@@ -51,7 +53,7 @@ export class BroadcastService {
 				valParsed.composite_dlog_proof.y = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.y));
 				valParsed.correct_key_proof.sigma_vec = valParsed.correct_key_proof.sigma_vec.map((x) => bigintConversion.hexToBigint(bigintConversion.bigintToHex(x)));
 				valParsed.dlog_statement.g = valParsed.dlog_statement.g;
-				valParsed.dlog_statement.n = valParsed.dlog_statement.n;
+				valParsed.dlog_statement.N = valParsed.dlog_statement.N;
 				valParsed.dlog_statement.ni = valParsed.dlog_statement.ni;
 				res.push(valParsed);
 			}
@@ -163,14 +165,13 @@ export class BroadcastService {
 		const response = await fetch.POSTJSON('mpcBroadcast', { PartyUuid: partyUuid, PartyFrom: partyNum, SessionUuid: senderUuid, Round: round, Data: JSON.stringify(dataSend, replacer) });
 		let r = false;
 		if (response.ok) {
-			// r = await response.text();
-			// debugger;
 			r = true;
 		}
 		return r;
 	};
 
 	mpcSendP2P = async (PartyFrom: number, PartyTo: number, Round: string, Data: any, PartyUuid: string) => {
+		
 		const DataString = JSON.stringify(Data, replacer);
 		const response = await fetch.POSTJSON('mpcSendP2P', { PartyFrom: PartyFrom, PartyTo: PartyTo, Round: Round, Data: DataString, PartyUuid: PartyUuid });
 		let r =false;
@@ -217,4 +218,24 @@ function replacer(key, value) {
 	} else {
 		return value;
 	}
+}
+
+// function replacer(key: string, value: any): any {
+//     if (typeof value === 'bigint') {
+//         return bigintConversion.bigintToHex(value);
+//     } else if (typeof value.constructor.BN !== "undefined") {
+//         return BNtoHex(value);
+//     } else if (Array.isArray(value)) {
+//         return value.map(item => replacer(key, item));
+// 	} else if (value !== null && typeof value === 'object') {
+// 		return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, replacer(k, v)]));
+//     } else if (isECPoint(value)) {
+//         return ECtoHex(value);
+//     } else {
+//         return value;
+//     }
+// }
+
+function isECPoint(value: any): boolean {
+	return value?.constructor?.name === 'ECPoint';
 }

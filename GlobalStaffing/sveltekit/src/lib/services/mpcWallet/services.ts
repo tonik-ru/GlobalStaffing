@@ -11,8 +11,11 @@ import { SigningClient } from './services/signingClient';
 
 export const sharesList: Writable<any[]> = writable([]);
 export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
+export const localSigs: Writable<MpcWallet.Model.SignatureRecid[]> = writable([]);
 export const signVerifyList: Writable<object> = writable({});
 export const signVerify2List: Writable<any[]> = writable([]);
+export const signVerify1List: Writable<any[]> = writable([]);
+export const signVerify0List: Writable<any[]> = writable([]);
 
 const storage = new Storage();
 
@@ -82,7 +85,9 @@ debugger
 
 		// const tasks: any[] = [];
 		sharesList.set([]);
+		signVerify0List.set([]);
 		signVerifyList.set([]);
+		signVerify1List.set([]);
 		signVerify2List.set([]);
 
 		for (let i = 0; i < p.shareCount; i++) {
@@ -116,9 +121,19 @@ debugger
 			const k = partyNums[i];
 			setTimeout(() => {
 				const message = bigintConversion.textToBuf("12345678901234567890123456789012");
-				this.signMessageWorker(p.uuid, k, "ead0c53f-4c16-4b92-9d7c-e9458374e2c0", new Uint8Array(message) );
+				this.signMessageWorker(p.uuid, k, "179e4c46-14b2-4437-9030-9d3ec826819a", new Uint8Array(message) );
 			}, 1 + i * 1000);
 		}
+
+		let ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
+		while (ls.length < 2) {
+			await sleep(1000);
+			ls = get(localSigs);
+		}
+
+		console.log(`🗝️ Signed`, ls);
+
+		return ls;
 
 	}
 
@@ -167,7 +182,12 @@ debugger
 			const decMsg2 = privateKey.decrypt(msg2);
 
 			const sign = new SigningClient();
-			await sign.signMessage(smInput);
+			const signed = await sign.signMessage(smInput);
+
+			const ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
+			ls.push(signed);
+
+			return signed;
 
 		}
 	}

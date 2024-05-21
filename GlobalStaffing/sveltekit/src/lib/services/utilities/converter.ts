@@ -118,11 +118,15 @@ export function arrayBufferToBase64(buffer) {
 }
 
 // BN
-export function BNtoBigInt(bn) {
+export function BNtoBigInt(bn:BN):bigint {
     if (typeof bn === 'bigint') return bn;
     return BigInt(bn.toString(10));
 }
-export function hexToBN(hex:string) {
+export function BNtoHex(bn:BN):string {
+	return bn.toString(16);
+}
+export function hexToBN(hex:string):BN {
     const bigint = bigintConversion.hexToBigint(hex);
     return new BN(bigint);   
 }
+

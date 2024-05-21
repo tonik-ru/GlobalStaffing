@@ -118,7 +118,7 @@ declare namespace MpcWallet {
 		}
 
 		interface DLogStatement {
-			n: string;
+			N: string;
 			g: string;
 			ni: string;
 		}
@@ -214,7 +214,7 @@ declare namespace MpcWallet {
 		}
 
 		export interface SignDecommitPhase1 {
-			blindFactor: bigint;
+			blindFactor: string;
 			gGammaI: EC;
 		}
 
@@ -282,6 +282,123 @@ declare namespace MpcWallet {
 			index_s: number;
 			ttag_s: number;
 		}
+
+		export interface VerifyAlphaResult {
+			Alpha: BN;
+			Share: BN;
+		}
+
+		export interface SignStage3Result {
+			AlphaGammas: bigint[];
+			AlphaWs: bigint[];
+		}
+
+		export interface SignStage4Input {
+			Alphas: bigint[];
+			Betas: string[];
+			Mius: bigint[];
+			Nis: string[];
+			SignKeys: SignKeys;
+		}
+
+		export interface SignStage4Result {
+			DeltaI: BN;
+			SigmaI: BN;
+		}
+
+		export interface SignStage4BCData {
+			Decom1: SignDecommitPhase1;
+			DeltaI: string;
+		}
+
+		export interface SignStage5Input {
+			MBGammas: MessageB[];
+			DeltaInv: BN;
+			Decoms: SignDecommitPhase1[];
+			Bc1s: SignBroadcastPhase1[];
+			Index: number;
+			SignKeys: SignKeys;
+			SSTag: number;
+		}
+
+		export interface SignStage5Result {
+			R: EC;
+			RDash: EC;
+		}
+
+		export interface SignStage6Input {
+			RDashs: EC[];
+			R: EC;
+			MA: MessageA;
+			Randomness: bigint;
+			EK: string;
+			KI: bigint;
+			PartyKeys: Keys;
+			H1H2NTildes: DLogStatement[];
+			Index: number;
+			S: number[];
+			Sigma: bigint;
+			YSum: EC;
+			SignKey: SignKeys;
+			Message: bigint;
+		}
+
+		export interface PDLwSlackProof {
+			z: BN;
+			u1: EC;
+			u2: BN;
+			u3: BN;
+			s1: BN;
+			s2: BN;
+			s3: BN;
+		}
+		export interface PDLwSlackStatement {
+			ciphertext: bigint;
+			ek: string;
+			Q: EC;
+			G: EC;
+			h1: bigint;
+			h2: bigint;
+			N_tilde: bigint;
+		}
+		export interface PDLwSlackWitness {
+			x: bigint;
+			r: bigint;
+			dk: string;
+		}
+
+		export interface Phase5Result {
+			AllCorrect: boolean;
+			BadActors: number[];
+		}
+
+		export interface LocalSignature {
+			r: BN;
+			R: EC;
+			s_i: BN;
+			m: BN;
+			y: EC;
+		}
+
+		export interface SignStage6Result {
+			LocalSig: LocalSignature;
+		}
+
+		export interface SignStage7Input {
+			LocalSignatures: LocalSignature[];
+			ysum: EC;
+		}
+
+		export interface SignatureRecid {
+			r: BN;
+			s: BN;
+			recid: number;
+		}
+
+		export interface SignStage7Result {
+			LocalSig: SignatureRecid;
+		}
+
 
 	}
 

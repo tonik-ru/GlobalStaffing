@@ -19,7 +19,7 @@ export class CompositDLogProofService {
 		const R = BigInt(2) ** BigInt(CompositDLogProofService.K + CompositDLogProofService.K_PRIME + CompositDLogProofService.SAMPLE_S);
 		const r = await BI.bigIntegerRandomFromBigInt(R);
 		const g_bigint = bigintConversion.hexToBigint(statement.g);
-		const n_bigint = bigintConversion.hexToBigint(statement.n);
+		const n_bigint = bigintConversion.hexToBigint(statement.N);
 		const x = powerModBigInt(g_bigint, r, n_bigint); // modPow(statement.g, r, statement.N); // Implement modPow accordingly
 		const e = await HI.computeDigestBigInt(x, g_bigint, n_bigint); // Adjust based on actual hashing function
 		const y = r + e * secretBigInt;
@@ -32,7 +32,7 @@ export class CompositDLogProofService {
 		const BI = new BigInteger();
 
 		const g_bigint = bigintConversion.hexToBigint(statement.g);
-		const n_bigint = bigintConversion.hexToBigint(statement.n);
+		const n_bigint = bigintConversion.hexToBigint(statement.N);
 		const ni_bigint = bigintConversion.hexToBigint(statement.ni);
 
 		const test = BI.gcd(g_bigint, n_bigint) === BigInt(1);

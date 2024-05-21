@@ -1,12 +1,18 @@
 import * as bigintConversion from 'bigint-conversion';
 import { BigInteger } from './bigInt';
 import { sha3_256 } from 'js-sha3';
-import { concatUint8Arrays, serializeECPoint, ECtoBigInt } from './misc';
+import { concatUint8Arrays, serializeECPoint, ECtoBigInt, ECtoHex } from './misc';
 import BN from 'bn.js';
 import { ec as EC } from 'elliptic';
+// EC
+// export function hexToEC (hex:string): EC {
+// 	const PKEC:EC = ecPoint.keyFromPublic(hex, 'hex').getPublic();
+// 	return PKEC;
+// }
 
 export class HashTools {
 	BI = new BigInteger();
+	baseCurve = new EC('secp256k1');
 
 	computeDigestBigInt = async (...values: bigint[]): Promise<bigint> => {
 		const buffer = values.map((value) => new Uint8Array(bigintConversion.bigintToBuf(value))).flat();
@@ -44,6 +50,15 @@ export class HashTools {
 		const messageSerialized = ECtoBigInt(message);
 		return this.createCommitmentWithUserDefinedRandomnessBigInt(messageSerialized, blindingFactor);
 	};
+	
+	createCommitmentWithUserDefinedRandomnessECtoEC = (message: EC, blindingFactor: bigint): EC => {
+		debugger
+		const messageSerialized = ECtoBigInt(message);
+		const big = this.createCommitmentWithUserDefinedRandomnessBigInt(messageSerialized, blindingFactor);
+		const hex = bigintConversion.bigintToHex(big);
+		const PKEC:EC = this.baseCurve.keyFromPublic(hex, 'hex').getPublic();
+		return PKEC
+	};
 
 	async createCommitmentWithUserDefinedRandomnessDataBuffer(...data: any[]) {
 		let concatenatedData = new Uint8Array(0);
@@ -63,4 +78,5 @@ export class HashTools {
 	serializeHexToBigInt(point: string): bigint {
 		return bigintConversion.hexToBigint(point);
 	}
+
 }

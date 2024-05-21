@@ -14,7 +14,7 @@ import { get } from 'svelte/store';
 import { sharesList, MpcWallet, signVerify2List } from '../services';
 import { sleep } from '$lib/services/utilities/general';
 import BN from 'bn.js';
-import { uint8ArrayToBigint, hexToBN, BNtoBigInt } from '$lib/services/utilities/converter';
+import { uint8ArrayToBigint, hexToBN, BNtoBigInt, BNtoHex } from '$lib/services/utilities/converter';
 
 const BI = new BigInteger();
 const DLog = new DLogProofService();
@@ -99,7 +99,7 @@ export class PartyIService {
 		const correct_key_proof = await NI.proof(keys.dk);
 
 		const dlog_statement: MpcWallet.Model.DLogStatement = {
-			n: keys.n_tilde,
+			N: keys.n_tilde,
 			g: keys.h1,
 			ni: keys.h2
 		};
@@ -249,9 +249,9 @@ export class PartyIService {
 		const Nbi = uint8ArrayToBigint(xmlToObj.N); 
 		const Gbi = uint8ArrayToBigint(xmlToObj.G); 
 		const publicKey = new paillierBigint.PublicKey(Nbi, Gbi);
-		const aliceShare = processByteBlock(bigintConversion.hexToBigint(messageB.c), uint8ArrayToBigint(xmlToObj.Lambda), publicKey._n2, publicKey.n, uint8ArrayToBigint(xmlToObj.Mu)); // TEST OK
+		const aliceShare:BN = processByteBlock(bigintConversion.hexToBigint(messageB.c), uint8ArrayToBigint(xmlToObj.Lambda), publicKey._n2, publicKey.n, uint8ArrayToBigint(xmlToObj.Mu)); // TEST OK
         const g = this.baseCurve.g;
-        const alpha = aliceShare.mod(this.baseCurve.curve.n);
+        const alpha:BN = aliceShare.mod(this.baseCurve.curve.n);
         const gAlpha = g.mul(alpha);
 
 		const pkBN = this.baseCurve.keyFromPublic(messageB.BProof.PK, 'hex').getPublic();
@@ -259,16 +259,8 @@ export class PartyIService {
 		const aBN = new BN(a);
         const baBtag = pkBN.mul(aBN).add(addBN); // TEST OK !!!!!!
 
-		console.log(baBtag.eq(gAlpha))
-
-
-		
-		return
-		// return {baBtag, gAlpha}
 
         const dlps = new DLogProofService();
-		const test = await dlps.verify(messageB.BProof);
-		const test2 = await dlps.verify(messageB.BetaTagProof);
 		
         const proofsValid = await dlps.verify(messageB.BProof) &&
             await dlps.verify(messageB.BetaTagProof) &&
@@ -278,7 +270,7 @@ export class PartyIService {
 			throw new Error('Failed verify_proofs_get_alpha');
         }
 
-		return { Alpha: alpha, Share: aliceShare };
+		return { Alpha: alpha, Share: aliceShare } satisfies MpcWallet.Model.VerifyAlphaResult;
 	}
 
 	createSignKeys = async (privateKeys:MpcWallet.Model.PartyPrivate, vssScheme:MpcWallet.Model.VerifiableSS, index:number, s:number[]): Promise<MpcWallet.Model.SignKeys> => {
@@ -288,11 +280,14 @@ export class PartyIService {
         const g = this.baseCurve.g;
         const g_w_i = g.mul(w_i); 
 
+		// TODO: UNCOMMENT
+        // const gamma_i = 44942039345545627878511306924316648900983372540005673587668771126101584422822n //BI.bigIntegerRandom(256); 
         const gamma_i = BI.bigIntegerRandom(256); 
 		const gamma_iBN = new BN(gamma_i);
         const g_gamma_i = g.mul(gamma_iBN) // TEST OK !!!! line by line
 
 		// TODO: UNCOMMENT
+        // const k_i = 59159587736802710046025682645854212630821802544991329817584262926269173177151n //BI.bigIntegerRandom(256);  // TEST OK !!!
         const k_i = BI.bigIntegerRandom(256);  // TEST OK !!!
 
         return {
@@ -339,7 +334,9 @@ export class PartyIService {
     }
 
 	phase1_broadcast = async (keys:MpcWallet.Model.SignKeys) => {
-		const blind_factor = 34513591614978902515199252923774864774091488099712721183214364564308374394535n//BI.bigIntegerRandom(256);
+		// TODO: UNCOMMENT
+		// const blind_factor = 34513591614978902515199252923774864774091488099712721183214364564308374394535n//BI.bigIntegerRandom(256);
+		const blind_factor = BI.bigIntegerRandom(256);
 		const g = this.baseCurve.g;
 	
 		const gBN = new BN(keys.gamma_i);
@@ -347,7 +344,7 @@ export class PartyIService {
 		const com = HT.createCommitmentWithUserDefinedRandomnessEC(g_gamma_i, blind_factor);
 		const res:MpcWallet.Model.SignPhase1BroadcastResult = {
 			com: {com:com},
-			decom: {blindFactor:blind_factor, gGammaI:g_gamma_i}
+			decom: {blindFactor:bigintConversion.bigintToHex(blind_factor), gGammaI:g_gamma_i}
 		};
 		return res;
 	}
@@ -358,6 +355,7 @@ export class PartyIService {
         const g = uint8ArrayToBigint(publicKey.G);
 		const publicKeyPaillier = new paillierBigint.PublicKey(n,g);
 		// TODO: UNCOMMENT
+        // const randomness = 2285845371298597820998150529673922935306499787939358055549559217905313614781084108271304495492667577656727715003221123265211774884171700204144731062283883804069054826332076663403044195025865854365206523399240970179708839463534694371499369588593325427380779317985792231075712468279703891868910963620724399906158215061624584104236496567566321224915451858931396632537600529884551585784022111265609960594307173752612934441820670276638823466668202505498893722435981623504849438630067575010880119846073496728377148137081419259441733414285710763887888253595531139140573907919780454014288657944191473360801077302012875684362n //BI.genRandomBits(1n,n);
         const randomness = BI.genRandomBits(1n,n);
     
         const c_a = publicKeyPaillier.encrypt(a, randomness);
@@ -377,11 +375,15 @@ export class PartyIService {
 		const Gbi = uint8ArrayToBigint(aliceEk.G); 
 		const aliceEkPublicKey = new paillierBigint.PublicKey(Nbi, Gbi);
 
-        const betaTag = 4415478995662817121143838590798865795909226001404657701377921868459485402275738538977004614592632715492739254141591201293599146523658990545256151233197915143614848908857425749087308662219214588764815934522275010533744669812000720303273850003576347756475113841570695463634767202856930286311796154548659289505538810431780454414111987807786904802604780938656459117751190331382833909506917513739085033748415908867822700187104878272944115077450856486296489282929318524461678862323563919440824649828394741847658833694263675088920873301984844932205227401718103051981878655294769865712643156999342500296508720021709869160749n// BI.genRandomBits(1n,Nbi);
+		// TODO: UNCOMMENT
+        // const betaTag = 4415478995662817121143838590798865795909226001404657701377921868459485402275738538977004614592632715492739254141591201293599146523658990545256151233197915143614848908857425749087308662219214588764815934522275010533744669812000720303273850003576347756475113841570695463634767202856930286311796154548659289505538810431780454414111987807786904802604780938656459117751190331382833909506917513739085033748415908867822700187104878272944115077450856486296489282929318524461678862323563919440824649828394741847658833694263675088920873301984844932205227401718103051981878655294769865712643156999342500296508720021709869160749n// BI.genRandomBits(1n,Nbi);
+        const betaTag = BI.genRandomBits(1n,Nbi);
 		const betaTagBN = new BN(betaTag);
         const betaTagFe = betaTagBN.mod(this.baseCurve.curve.n); 
 		const betaTagFeBigInt = BNtoBigInt(betaTagFe);
-        const randomness = 3649624102262747270004235832750702862081813727189983879169462736471332609891173159474334100759661222738915175978002368140591556236657148658734212473227637455052187961219112366259388468592230230591451091825179077469395408252822437217046066993412408191931397789542831282627269600580181628185153627097280490044664121953409796724569475317845091963399278171256389296294240853073812748059698387454954416369987138997575413474278841865279020129665468947835767924982642376248233672486840059142894345320879340216673874304303645442541734942075072549636886178489105170091086673727221287622426849962365916831618285977094329153150n//await BI.bigIntegerRandomFromBigInt(Nbi);
+		// TODO: UNCOMMENT
+        // const randomness = 3649624102262747270004235832750702862081813727189983879169462736471332609891173159474334100759661222738915175978002368140591556236657148658734212473227637455052187961219112366259388468592230230591451091825179077469395408252822437217046066993412408191931397789542831282627269600580181628185153627097280490044664121953409796724569475317845091963399278171256389296294240853073812748059698387454954416369987138997575413474278841865279020129665468947835767924982642376248233672486840059142894345320879340216673874304303645442541734942075072549636886178489105170091086673727221287622426849962365916831618285977094329153150n//await BI.bigIntegerRandomFromBigInt(Nbi);
+        const randomness = await BI.bigIntegerRandomFromBigInt(Nbi);
         const cBetaTag = aliceEkPublicKey.encrypt(betaTag, randomness);
 
 		const cBi = bigintConversion.hexToBigint(c_a.C);
@@ -415,6 +417,46 @@ export class PartyIService {
             BetaTag: bigintConversion.bigintToHex(betaTagFeBigInt)
 		}
         return res;
+	}
+
+	phase2_delta_i = (signKeys:MpcWallet.Model.SignKeys, alphas:BN[], betas:string[]): BN => {
+		const len = alphas.length;
+		if (alphas.length !== betas.length) {
+			throw new Error('phase2_delta_i. alphas.length != betas.length');
+		}
+		
+		const kIBN = new BN(signKeys.k_i);
+		
+		const ki_w_i = kIBN.mul(new BN(signKeys.gamma_i)).mod(this.baseCurve.curve.n);
+
+		const indices = Array.from({ length: len }, (_, i) => i);
+		const selected = indices.map(i => {
+			const betaBN = hexToBN(betas[i]);
+			return alphas[i].add(betaBN).mod(this.baseCurve.curve.n)
+		});
+
+		const res = selected.reduce((acc, x) => acc.add(x).mod(this.baseCurve.curve.n), ki_w_i);
+		return res;
+	}
+
+	phase2_sigma_i = (signKeys:MpcWallet.Model.SignKeys, mius:BN[], nis:string[]): BN => {
+		const len = mius.length;
+		if (mius.length !== nis.length) {
+			throw new Error('phase2_sigma_i. mius.length != nis.length');
+		}
+		
+		const kIBN = new BN(signKeys.k_i);
+		
+		const ki_w_i = kIBN.mul(new BN(signKeys.w_i)).mod(this.baseCurve.curve.n);
+
+		const indices = Array.from({ length: len }, (_, i) => i);
+		const selected = indices.map(i => {
+			const nisBN = hexToBN(nis[i]);
+			return mius[i].add(nisBN).mod(this.baseCurve.curve.n)
+		});
+
+		const res = selected.reduce((acc, x) => acc.add(x).mod(this.baseCurve.curve.n), ki_w_i);
+		return res;
 	}
 }
 

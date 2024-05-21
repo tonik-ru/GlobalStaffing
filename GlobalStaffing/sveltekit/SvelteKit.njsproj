@@ -90,11 +90,14 @@
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\feldmanVssService.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\hashTools.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\keygenClient.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\localSignatureService.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\misc.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\niCorrectKeyProofService.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\paillierParameters.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\partyIService.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\PDLwSlackProofService.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\signingClient.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\signKeysService.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\browsersupport.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\converter.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\data.ts" />
