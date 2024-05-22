@@ -113,8 +113,8 @@ export class BroadcastService {
 		return res;
 	};
 
-	pollForBroadcastsRound5 = async (partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string) => {
-		let res: any[] = [];
+	keyGenPollForBroadcastsRound5 = async (partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string) => {
+		let res: any = [];
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { Value: null };
@@ -130,6 +130,8 @@ export class BroadcastService {
 
 			if (val.Value) {
 				res.push(JSON.parse(val.Value));
+				// if (!res[i]) res[i] = [];
+				// res[i].push({[n]: JSON.parse(val.Value)});
 			}
 		}
 		// console.log("mpcPollForBroadcasts-response", res)
@@ -181,8 +183,8 @@ export class BroadcastService {
 		return r;
 	};
 
-	pollForP2P = async (PartyFrom:number, PartyTo:number, Round, PartyUuid, speciality:undefined|"cypher") => {
-		let res:any = undefined;
+	pollForP2P = async (PartyFrom:number, PartyTo:number, Round, PartyUuid, speciality:undefined|"keygen-cypher") => {
+		let res:any = speciality === "keygen-cypher" ? {} : [];
 	
 		for (let i = 1; i <= PartyTo; i++) {
 			if (i === PartyFrom) continue;
@@ -197,11 +199,11 @@ export class BroadcastService {
 					if (val?.Value === null) {
 						await sleep(3000);
 					} else {
-
-						if(speciality === "cypher") {
-						// res.push({[i +"-"+ (PartyFrom-1)]:JSON.parse(val.Value)});
-						if (!res[i]) res[i] = [];
-						res[i].push({[PartyFrom]: JSON.parse(val.Value)});
+						if(speciality === "keygen-cypher") {
+							
+							if (!res[i]) res[i] = [];
+							res[i].push({[PartyFrom]: JSON.parse(val.Value)});
+							
 						} else {
 							res = JSON.parse(val.Value);
 						}

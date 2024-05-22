@@ -18,6 +18,7 @@ export const signVerify1List: Writable<any[]> = writable([]);
 export const signVerify0List: Writable<any[]> = writable([]);
 
 export const keygenDict1: Writable<object> = writable({});
+export const keygenDict2: Writable<object> = writable({});
 
 const storage = new Storage();
 
@@ -92,6 +93,7 @@ debugger
 		signVerify1List.set([]);
 		signVerify2List.set([]);
 		keygenDict1.set({});
+		keygenDict2.set({});
 
 		for (let i = 0; i < p.shareCount; i++) {
 			// tasks.push(await this.createKeyGenClientWorker(p));
@@ -130,7 +132,7 @@ debugger
 			const k = partyNums[i];
 			setTimeout(() => {
 				const message = bigintConversion.textToBuf("12345678901234567890123456789012");
-				this.signMessageWorker(p.uuid, k, "c3c26b41-d5e1-4e7a-b541-ebe5e659b322", new Uint8Array(message) );
+				this.signMessageWorker(p.uuid, k, "e0317acd-024c-4127-b181-6640c086e9b5", new Uint8Array(message) );
 			}, 1 + i * 1000);
 		}
 

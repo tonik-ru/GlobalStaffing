@@ -43,7 +43,6 @@ export class PartyIService {
 
 		// TODO: UNCOMMENT
 		// const pk = await paillierBigint.generateRandomKeys(2048); //new Paillier(2048, 2048);
-		// const pk = await PaillierParams.fromXml("<PaillierKeyValue><N>AKVlqSN9Ls3Ywar3mnkvftxm3s9tWQngTVSMt8JNt0Jied7+k3XWFuKPv2u09orkNsuO/J567QEB1oL1U7zS5M5gR8xF+RihBG3/ZGNivh5m2IEca1cA74cKAOEdpUdKpJ1bScm1D9QD+TKRw1lI1G2UDaB6wBqbkj6rRXq7BKrPxF7Z9XGJO9cYL9QLvh/T+LoWOEFY/bBGXX5XdEog7B6s3jJ01wZlAtnbmGT+1lC1Db2E4CMcnz5WMOOyFjG2t13ZcbfM7K5Kmgf4XUA6Cmhadqp7PYmM41Hk1oFgC545bkkjlFxfCusRBXoSsARPnccjszaNrj5ug03gGDbdmec=</N><G>AKVlqSN9Ls3Ywar3mnkvftxm3s9tWQngTVSMt8JNt0Jied7+k3XWFuKPv2u09orkNsuO/J567QEB1oL1U7zS5M5gR8xF+RihBG3/ZGNivh5m2IEca1cA74cKAOEdpUdKpJ1bScm1D9QD+TKRw1lI1G2UDaB6wBqbkj6rRXq7BKrPxF7Z9XGJO9cYL9QLvh/T+LoWOEFY/bBGXX5XdEog7B6s3jJ01wZlAtnbmGT+1lC1Db2E4CMcnz5WMOOyFjG2t13ZcbfM7K5Kmgf4XUA6Cmhadqp7PYmM41Hk1oFgC545bkkjlFxfCusRBXoSsARPnccjszaNrj5ug03gGDbdmeg=</G><MaxPlaintextBits>2048</MaxPlaintextBits><PlaintextDecPlace>0</PlaintextDecPlace><Lambda>AKVlqSN9Ls3Ywar3mnkvftxm3s9tWQngTVSMt8JNt0Jied7+k3XWFuKPv2u09orkNsuO/J567QEB1oL1U7zS5M5gR8xF+RihBG3/ZGNivh5m2IEca1cA74cKAOEdpUdKpJ1bScm1D9QD+TKRw1lI1G2UDaB6wBqbkj6rRXq7BKrOIacJHeZD1eBKVfOQgWftOKXz91PL7Lcab97Q0rJwGlJP1KcyeaxUCKfldgOnnNJmS41Ea2jXo8X9Wb8pVUUdsUWXb3TFCPBPMyqCtx1kYhsdSHTC4Ebiv4WmUyY9LT0vflP9gUkRUBBQY9xDCj98PLpP9dZTmkKBz7TQKvcFWdg=</Lambda><Mu>M095NFHC/hZQ1fo8vpiLQsn4WMFa1HJqSzZ+Fa/6XG7FRN7Sftf6HeHv7tiNqe/EM+bPzujotOaFs6F/zXTMEm4T6la+AFgNHkjslpvHyxiuoe8DMArNbJTMWD46Ygvx2A10MJ5FAD84j54NrGrANCnK3QUZ12l361NAPN6szY1zabkyERq+Vb5QUvKm0FnlUBOGoukFx9s64j3TzyQrZdoM8gE+o4zEyO1so0G++n/CGZhCJStrZyUc44lRlXrTNZipVnzySHBrteqgVpsdrASSOutDCFea2oz9NIGJ4byV+DfEdEaTffpkV9pjkh6r7ZCUmDjo5A6WAhH04h6LsA==</Mu><P>AKrDtlDOpfWqbG08b4fvHLHjAdsgpYFxX21ROaFu0IyxpNFTHl2gDY/9U2i28x1HmeXdanV7JFT1qHCOm/7qqqQ9W0DoDIL1CDnFu8+qaCqjNp6cxF8d/u2xZly7yVUbGPtiTjHWn1eCOaodZe49q11wba1PpBFA2xzNUVdHvcat</P><Q>APf0Goa8n3BMYWykC7TIyg4xIGXM54+HzIBOTQAo4EUauDg4I/+6A2o0ormqZBw2tNxS1f8/IKaCsGaV7MIB7mHa5sFa+2DI8y0XudZ4bX2qBo+Y8/4kqzYa2CafWYlF8PSS1+E8rmNYhveAabeHKAOcZhAQlgK7EZbLvpX4Gnlj</Q></PaillierKeyValue>");
 		let pk;
 		if (index == 0)
 			pk = await PaillierParams.fromXml("<PaillierKeyValue><N>AI64M65dxOl3h7LPKYYv7yw6mAodJqbZGUWgPcBls+fA6I3HcrFV/7lrXcF3hyr/a+4zvaSSIO1aBCjMSaHvMgTtXq4kMSnrPDwo3KmXYdxIcCk5EpycOndFoQb5JDmECXCttjgfYBJVUYyaHlptr3y9/PNETwT9bENZaTRi4555QNQXo94Kaeduf5a4Bo9gacN5UzMlt8pLzU3Dxu1A5339D5NBkErlbDLYOPsuMtH5sq5G/vj94mIH1OCBShWvy5WT5Sx1sXWzD+e8AonYdN1OHVhivNN09zjDILONSxL2z6RPUTHf3X3VnNl0y85qBG7R5NCDraumXmcoLii2ess=</N><G>AI64M65dxOl3h7LPKYYv7yw6mAodJqbZGUWgPcBls+fA6I3HcrFV/7lrXcF3hyr/a+4zvaSSIO1aBCjMSaHvMgTtXq4kMSnrPDwo3KmXYdxIcCk5EpycOndFoQb5JDmECXCttjgfYBJVUYyaHlptr3y9/PNETwT9bENZaTRi4555QNQXo94Kaeduf5a4Bo9gacN5UzMlt8pLzU3Dxu1A5339D5NBkErlbDLYOPsuMtH5sq5G/vj94mIH1OCBShWvy5WT5Sx1sXWzD+e8AonYdN1OHVhivNN09zjDILONSxL2z6RPUTHf3X3VnNl0y85qBG7R5NCDraumXmcoLii2esw=</G><MaxPlaintextBits>2048</MaxPlaintextBits><PlaintextDecPlace>0</PlaintextDecPlace><Lambda>AI64M65dxOl3h7LPKYYv7yw6mAodJqbZGUWgPcBls+fA6I3HcrFV/7lrXcF3hyr/a+4zvaSSIO1aBCjMSaHvMgTtXq4kMSnrPDwo3KmXYdxIcCk5EpycOndFoQb5JDmECXCttjgfYBJVUYyaHlptr3y9/PNETwT9bENZaTRi4553tGAvXtmnJPgSny0ok7YMeoUx8lP2X+0ZTFYSWixYuzigwHAtWvVWef9hG2qzfL3O7UqCP/sLShGG2e/4Q1jNzBgSIDMQjxTyFMwDlHkfEDL8oorHYNI7cIvm2oKh4vvVsId5OpNC+IU9VwMFupSsYKtrqPqkWw+070rGusR5/6g=</Lambda><Mu>Khs/OMLpusf5DxGCk9kE4+S+Hy1CxUNcfpYSQU4AvFgSY8l5VCuMlJ0UGm6+boSbIBIoTLPSJbXNw6dDsKO59DB99fWudCfcLg9gFeK7T8IBeqboczWaPlDni++Iv0b9zqGNKvukIsfoXMgAOf36LzJ24As00HTvnvAvS92CeIj4GE8tI3wVg0U5DEnu3AzI69CuVgxNEXTZliMPWfc9SOLER2bAv76kSTk6MLhGkHLrnpQJdDuH+e4NPjxYTUgg3CsUAwTemVbRUSB1+My3RF5FjIwQWeinv/MXJBX+1faUil9GjvN/AXZmLewmkaIRHQzYRoq4q0QaYEvPQP0PoA==</Mu><P>APq8/gFeILe0aj0J94rK0zwzyjogZfbVKy9bCYR+uH+3hVxJioTbjvJuQ1OSCxtkdSYB0HHrklYHeH8o2j+5KE+qkT/5338X3Mfsvugt/ok5KH6j4KfFBprRlv7siOrckopVToWoV09XqaPw4srGAdpDS3vtu5+xkwBvWnAwt9uH</P><Q>AJG26kOmQo068aNfl+gOgLMKfSa+yWEIB1Gcp+hCL6yN1vLZibB5///FM8n+b5qvtZ9h9E0SYEJJCHvHrscDua/S8IT/haNI5DMu+YXiuttxKPwpurQ8MuvbRUdEYn06jpTHh5D2RZWg7qHljEZzu8mAGr/oI7LqXm6tBwMzhJ+d</Q></PaillierKeyValue>");
@@ -80,6 +79,8 @@ export class PartyIService {
 		// const pk = await paillierBigint.generateRandomKeys(2048);
 		// const h1 = await BI.genRandomBigIntInRange(BigInt(1), pk.privateKey.lambda);
 		// const xhi = await BI.genRandomBigIntInRange(BigInt(1), BNtoBigInt(s));
+		// const N = new BN(pk.publicKey.n);
+
 		let pk, h1, xhi;
 		if (index == 0) {
 			pk = await PaillierParams.fromXml("<PaillierKeyValue><N>ALDzhbnwcr0i9Zl2Iyan972OLxLMTTUCWBQJCqHtiXJR4O/PhF5HcpEQaMHPlGC89jpjB7MxigirWZGA+FN7aJnt8N0BOriuVq+lCu9GFsXcI2qwy42XG5bhxTwH6X7Efz88qK0Oc/WqfztbXHTRd4Sq9F29INX/DrCMPmuCaUD6SJ/v3/fjYfkYfBB12hOzYCLZAv64HSIJphWWWDBScRVUOuTDGjOepT+10li7VaEKaG0FdoUawMYshQyXiV6wAp0FM5/1rF3ECm/V66Ct0CvgsCmo2+h6ob3GwCnepazcw94p+ovbZAmm/zR3cNV6Pc5gOSvKVKjZRBpDs1Sw6gM=</N><G>ALDzhbnwcr0i9Zl2Iyan972OLxLMTTUCWBQJCqHtiXJR4O/PhF5HcpEQaMHPlGC89jpjB7MxigirWZGA+FN7aJnt8N0BOriuVq+lCu9GFsXcI2qwy42XG5bhxTwH6X7Efz88qK0Oc/WqfztbXHTRd4Sq9F29INX/DrCMPmuCaUD6SJ/v3/fjYfkYfBB12hOzYCLZAv64HSIJphWWWDBScRVUOuTDGjOepT+10li7VaEKaG0FdoUawMYshQyXiV6wAp0FM5/1rF3ECm/V66Ct0CvgsCmo2+h6ob3GwCnepazcw94p+ovbZAmm/zR3cNV6Pc5gOSvKVKjZRBpDs1Sw6gQ=</G><MaxPlaintextBits>2048</MaxPlaintextBits><PlaintextDecPlace>0</PlaintextDecPlace><Lambda>ALDzhbnwcr0i9Zl2Iyan972OLxLMTTUCWBQJCqHtiXJR4O/PhF5HcpEQaMHPlGC89jpjB7MxigirWZGA+FN7aJnt8N0BOriuVq+lCu9GFsXcI2qwy42XG5bhxTwH6X7Efz88qK0Oc/WqfztbXHTRd4Sq9F29INX/DrCMPmuCaUD4nLPbxzp0KV5xg8bjc8e4x4J3C8WyutulZwvG3x45a+wC9OUN4WvzGn+eFHrdsq/qbZqaofG0i/6CjBKsdGNSGhhbSjA7py2cHHql61tNYQV2pVY4v3ATkoU5GuESMw0uO+RLEyb6LLNUcZxiVNTr1b82Or7dgKtgJzDrsYz6PXg=</Lambda><Mu>bvavEC2Stph6U7Pc+bhfeVemTPn2WdUa482QKUydOlIlaIyfS4Ooc+iRF+zDItvA45Nof+1XvSo87I7a+zg2IUXhSEn44A+ryMS/AG8yxjbUvGPRSfgWvvv5zfnCMVUf75yzKfr3ISgDnvFfA6YCABbucS8BJ2NdzarxiQM9hj8WNDSyWBHNsntvwDOoFjqku4+lc8SVuwFUw4fmzZlPECcU10KxSXSyVDmZlPk/AWXxGG2L0clSavPKeWIdxP68h1wK9b4kfmPI0I9gULwrgm5K4ZYmrVU0+7A18HPCvVu9s4Gg4UHw8kURNKSeLp9RefmYLH1nmIJ1QiRoUATPzg==</Mu><P>AMAOYHcvYdtxgUXKRxVHhq+71UAC2qNTlDsOqCpbqQq1AY/jJCGXJ0tp98NejtZluntjnwwYKQA91mU7CSQ3KQRdyT5uIek5rXxRluG/PifTrV42GmUs3CdPuVFqMifWdeJZ98h2tZxfBCLuA+0vLhpJJpxFkWCSN5UWG82NNO5X</P><Q>AOvds6GODV0pJbJ/S1EEc+jkjLc2Kr7y0AP7J062b/p0T7YckRcwhD9WH/p/TsyLZX9uy8h7PTSJ05O+4fDENOQm4KsBmBv2enGjmR6GIkdSvKydVbdLiufo1FPemkrJOKWf5x7uK5r3TmqqES7RYE3GA2InW3NrQYfTPDQ6gb41</Q></PaillierKeyValue>");
@@ -94,11 +95,13 @@ export class PartyIService {
 			h1 = 4020875762189117656669470053562078510124033705969170698375921845356792589537584260096100097952780082143457279439708774188583076383825708067403431273701783946670431165698500543545286384287510619705362986654369068788612806303924738126161797613964043625281215206318497569770392867696576301008599513021282516733419699796316292077153444736480120624957265616434441233767300055011004512498729949592997221332362976495908667407012302764427584489753618642168170484437146148795566147838355928081732227372172790288764840863815029742860354898342086541367464280955161966737545942587523266398367160886146467875815470134137489532657n;
 			xhi = 70696902651311083791618208885075582789697261456125066507972861241285581024736n;
 		}
-
 		const N = new BN(pk.N);
+
+		
 		
 		const h1BN = new BN(h1);
 		const s = new BN(2).pow(new BN(256));
+		
 		const xhiBN = new BN(xhi);
 		const h1_inv = h1BN.invm(N);
 		const h2 = modPow(h1_inv, xhiBN, N);
@@ -111,7 +114,6 @@ export class PartyIService {
 		const HT = new HashTools();
 		// TODO: UNCOMMENT
 		// const blind_factor = BI.bigIntegerRandom(256);
-		
 		let blind_factor;
 		if (keys.party_index == 0) {
 			blind_factor = 29321512708677600369850608244569416936429119533222303384878357964883818524396n;
@@ -219,11 +221,9 @@ export class PartyIService {
 		// }
 
 		ys.forEach(async (y, i) => {
-			debugger
 			const isValid = await vssService.validateShare(vssSchemes[i], secretShares[i], index);
 			if (!isValid) {
 				badIndexes.push(i);
-				debugger
 			}
 		});
 
@@ -238,7 +238,7 @@ export class PartyIService {
 		const x_i:bigint = BigInt(x_ipre.mod(ec.curve.n).toString(10));// TEST OK !!!
 		const x_i_hex:string = bigintConversion.bigintToHex(x_i);
 
-		const dlog_proof_ = await DLog.prove(x_i);
+		const dlog_proof_ = await DLog.prove(x_i, index);
 
 		const res: MpcWallet.Model.Phase2VerifyResult = {
 			sharedKeys: {y:y, x_i:x_i_hex},
@@ -247,7 +247,7 @@ export class PartyIService {
 			badActors: badIndexes
 		};
 
-		return res;
+		return res; // TEST OK !!!!
 	}
 
 	verify_dlog_proofs = async (keyParameters:MpcWallet.Model.KeyParameters, dLogProofs:MpcWallet.Model.DLogProof[], ys:EC[] ) => {
@@ -289,9 +289,12 @@ export class PartyIService {
 
         const dlps = new DLogProofService();
 		
+		debugger
         const proofsValid = await dlps.verify(messageB.BProof) &&
             await dlps.verify(messageB.BetaTagProof) &&
             baBtag.eq(gAlpha);
+
+		console.log('%csrc\lib\services\mpcWallet\services\partyIService.ts:296 object', 'color: #007acc;', proofsValid);
 
         if (!proofsValid) {
 			throw new Error('Failed verify_proofs_get_alpha');
@@ -423,8 +426,8 @@ export class PartyIService {
 		const dlps = new DLogProofService();
 
         // Stub for proof generation and verification
-        const dlogProofB = await dlps.prove(b);
-        const dlogProofBetaTag = await dlps.prove(BNtoBigInt(betaTagFe));
+        const dlogProofB = await dlps.prove(b, 666);
+        const dlogProofBetaTag = await dlps.prove(BNtoBigInt(betaTagFe), 666);
 
 		const dlogProofBVerify = await dlps.verify(dlogProofB);
 		const dlogProofBetaTagVerify = await dlps.verify(dlogProofBetaTag);

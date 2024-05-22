@@ -4,7 +4,8 @@ import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
 const { keccak256 } = require('js-sha3');
 import * as bigintConversion from 'bigint-conversion';
-import { uint8ArrayToBigint } from '$lib/services/utilities/converter';
+import { BNtoBigInt, uint8ArrayToBigint } from '$lib/services/utilities/converter';
+import { ECtoBigInt, ECtoHex } from './misc';
 
 export class DLogProofService {
 	static readonly K = 128;
@@ -12,7 +13,7 @@ export class DLogProofService {
 	static readonly SAMPLE_S = 256;
 	run = 0;
 
-	prove = async (x_i: bigint): Promise<MpcWallet.Model.DLogProof> => {
+	prove = async (x_i: bigint, index:number): Promise<MpcWallet.Model.DLogProof> => {
 		const ec = new EC('secp256k1');
 		const BI = new BigInteger();
 		const HT = new HashTools();
@@ -22,18 +23,26 @@ export class DLogProofService {
 		const ecGComp = new Uint8Array(ec.g.encodeCompressed());
 		const generator_x:bigint = uint8ArrayToBigint(ecGComp); //BigInt(new BN(ec.g.encodeCompressed()).toString(10));
 		// TODO: UNCOMMENT
-		// const sk_t_rand_commitment = 1536403284831819628333939757395032708562938152766162145757576569148680440344n //BI.bigIntegerRandom(256, secureRandom);
-		const sk_t_rand_commitment = BI.bigIntegerRandom(256, secureRandom);
+		let sk_t_rand_commitment = BI.bigIntegerRandom(256, secureRandom);
+		if (index < 10) {
+			if (index == 1) {
+				sk_t_rand_commitment = 69820135668952074610947756650411200287967895664838033925594741114458441279832n;
+			} else if(index == 2) {
+				sk_t_rand_commitment = 79147873384746287468453948637558384124721217363115309208197689248514854431122n;
+			} else {
+				sk_t_rand_commitment = 4425621110354668588488189016386009299415946317171918092088039957026061912366n;
+			}
+		}
+
 		const sktBN = new BN(sk_t_rand_commitment);
 		const pk_t_rand_commitment:EC = ec.g.mul(sktBN);
-		const pk_t_rand_commitmentComp = new Uint8Array(pk_t_rand_commitment.encodeCompressed());
 
 		const ec_point = ec.g;
 		const x_iBN = new BN(x_i)
 		const pk = ec_point.mul(x_iBN);
-		const pkComp = new Uint8Array(pk.encodeCompressed());
 
-		const challenge: bigint = await HT.createCommitmentWithUserDefinedRandomnessDataBuffer([uint8ArrayToBigint(pk_t_rand_commitmentComp), generator_x, uint8ArrayToBigint(pkComp)]);
+		
+		const challenge: bigint = await HT.createCommitmentWithUserDefinedRandomnessDataBuffer([ECtoBigInt(pk_t_rand_commitment), generator_x, ECtoBigInt(pk)]);
 		const challenge_fe = challenge;
 		
 		const fe_bn = new BN(challenge_fe);
@@ -45,20 +54,11 @@ export class DLogProofService {
 		if (challenge_response.isNeg()) {
 			challenge_response = challenge_response.add(ec.curve.n); // TEST OK
 		}
-
-		const challenge_responseHex = challenge_response.toString(16);
-		const challenge_responseBi =  BigInt(challenge_response.toString(10));
-		// const pkComp = pk.encodeCompressed();
-		const pkHex = bigintConversion.bufToHex(pkComp);
-		// const pkBi = bigintConversion.bufToBigint(pkComp);
-		// const pk_t_rand_commitmentComp = pk_t_rand_commitment.encodeCompressed();
-		const pk_t_rand_commitmentHex = bigintConversion.bufToHex(pk_t_rand_commitmentComp);
-		// const pk_t_rand_commitmentBi = bigintConversion.bufToBigint(pk_t_rand_commitmentComp);
 		
 		let res: MpcWallet.Model.DLogProof = {
-			PK: pkHex,
-			PKtRandCommitment: pk_t_rand_commitmentHex,
-			ChallengeResponse: challenge_responseHex,
+			PK: ECtoHex(pk),
+			PKtRandCommitment: ECtoHex(pk_t_rand_commitment),
+			ChallengeResponse: BNtoBigInt(challenge_response),
 		}
 
 		return res;  //TEST OK !!!!!!
@@ -77,7 +77,9 @@ export class DLogProofService {
 		const PKEC = ec.keyFromPublic(proof.PK, 'hex').getPublic();
 		const pk_challenge = PKEC.mul(bigintConversion.bigintToHex(challenge));
 		
-		let pk_verifier = ec.g.mul(proof.ChallengeResponse);
+		let proofChallenge_ = typeof proof.ChallengeResponse === "string" ? bigintConversion.hexToBigint(proof.ChallengeResponse) : proof.ChallengeResponse;
+		let proofChallengeBN = new BN(proofChallenge_);
+		let pk_verifier = ec.g.mul(proofChallengeBN);
 		pk_verifier = pk_verifier.add(pk_challenge);
 
 		const PKtRandCommitmentEC = ec.keyFromPublic(proof.PKtRandCommitment, 'hex').getPublic();

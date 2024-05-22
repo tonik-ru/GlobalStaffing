@@ -7,7 +7,7 @@ import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
 import * as bigintConversion from 'bigint-conversion';
 import { arrayBufferToBase64 } from './misc';
-import { signVerify0List, signVerify1List, signVerify2List, keygenDict1 } from '../services';
+import { signVerify0List, signVerify1List, signVerify2List, keygenDict1, keygenDict2 } from '../services';
 import { get } from 'svelte/store';
 
 const AES = new AesEncryptor();
@@ -111,13 +111,11 @@ export class KeygenClient {
 			j++;
 		}
 
-		let round3_ans_vec = await bs.pollForP2P(signupData.PartyNum, p.shareCount, 'round3', p.uuid);
 		
+		let round3_ans_vec = await bs.pollForP2P(signupData.PartyNum, p.shareCount, 'round3', p.uuid, "keygen-cypher");
 		let round3_ans_vecComb:any = get(keygenDict1)
 		const merged2List:any = mergeDictionaries(round3_ans_vecComb, round3_ans_vec);
 		keygenDict1.set(merged2List);
-		//let c = Number(Object.values(round3_ans_vecComb).reduce((sum, list:any) => sum + list.length, 0));
-		//c < (p.shareCount*2)
 		let keys = round3_ans_vecComb[signupData.PartyNum] ? Object.keys(round3_ans_vecComb[signupData.PartyNum]) ?? [] : [];
 		while (keys.length < 2 ) {
 			await sleep(500);
@@ -134,15 +132,6 @@ export class KeygenClient {
 				continue;
 			} else {
 				const key_i = new Uint8Array(lstEncKeys[j])
-
-				// let d:any = get(keygenDict1);
-				// let ca:any = Number(Object.values(d).reduce((sum, list:any) => sum + list.length, 0));
-				// while (ca.length < 6 ) {
-				// 	await sleep(500);
-				// 	d = get(keygenDict1);
-				// }
-				// const round3_ans_vecCombFindNonIndex = Object.keys(round3_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
-				// const objF = round3_ans_vecComb[round3_ans_vecCombFindNonIndex[0]][j];
 				const objF = round3_ans_vecComb[signupData.PartyNum][j];
 				const obj = typeof objF === "string" ? JSON.parse(objF): objF;
 				// const obj = typeof round3_ans_vec[j] === "string" ? JSON.parse(round3_ans_vec[j]): round3_ans_vec[j]
@@ -155,17 +144,10 @@ export class KeygenClient {
 			}
 			// TEST OK !!!
 		}
-		debugger
-		let bsr4 = await bs.mpcBroadcast(signupData.PartyNum, 'round4', signupData.SessionUuid, signupData.PartyUuid, resStage2.vssScheme);
+		
+		let bsr4 = await bs.mpcBroadcast(signupData.PartyNum, 'round4', signupData.SessionUuid, signupData.PartyUuid, resStage2.vssScheme );
 		const round4_ans_vec = await bs.pollForBroadcastsRound4(signupData.PartyNum, p.shareCount, 'round4', signupData.SessionUuid, signupData.PartyUuid);
-		// let round4_ans_vecComb:any = get(signVerify3List)
-		// const merged3List:any[] = mergeUniqueVerifyLI(round4_ans_vecComb, round4_ans_vec);
-		// signVerify3List.set(merged3List);
-		// while (Object.keys(round4_ans_vecComb).length < p.shareCount && round3_ans_vecComb) {
-		// 	await sleep(500);
-		// 	round4_ans_vecComb = get(signVerify3List);
-		// }
-
+		
 		j = 0;
 		const vss_scheme_vec: MpcWallet.Model.VerifiableSS[] = []
 		for (let i = 1; i <= p.shareCount; i++) {
@@ -188,10 +170,25 @@ export class KeygenClient {
 			index: signupData.PartyNum - 1,
 			keyParameters: {shareCount: p.shareCount, threshold: p.threshold, uuid: p.uuid} 
 		}
+
+		// TEST OK !!!!!!!!
 		const resStage3 = await this.keygenStage3(inputStage3);
 
+		
 		let bsr5 = await bs.mpcBroadcast(signupData.PartyNum, 'round5', signupData.SessionUuid, signupData.PartyUuid, resStage3.dLogProof);
-		const round5_ans_vec = await bs.pollForBroadcastsRound5(signupData.PartyNum, p.shareCount, 'round5', signupData.SessionUuid, signupData.PartyUuid);
+		const round5_ans_vec = await bs.keyGenPollForBroadcastsRound5(signupData.PartyNum, p.shareCount, 'round5', signupData.SessionUuid, signupData.PartyUuid);
+		
+		// let round5_ans_vecComb:any = get(keygenDict2)
+		// const merged3List:any = mergeDictionaries(round5_ans_vecComb, round5_ans_vec);
+		// keygenDict2.set(merged3List);
+		// let pksobj= round5_ans_vecComb[signupData.PartyNum] ? Object.keys(round5_ans_vecComb[signupData.PartyNum]) ?? [] : [];
+
+		// while (pksobj.length < 2) {
+		// 	await sleep(500);
+		// 	round5_ans_vecComb = get(keygenDict2);
+		// 	pksobj = round5_ans_vecComb[signupData.PartyNum] ? Object.keys(round5_ans_vecComb[signupData.PartyNum]) ?? [] : [];
+		// }
+		
 		
 		j = 0;
 		const dlog_proof_vec:MpcWallet.Model.DLogProof[] = [];
@@ -201,6 +198,7 @@ export class KeygenClient {
 				dlog_proof_vec.push(resStage3.dLogProof);
 			} else {
 				const dlog_proof_j = round5_ans_vec[j];
+				// const dlog_proof_j = round5_ans_vecComb[signupData.PartyNum][j];
 				dlog_proof_vec.push(dlog_proof_j);
 				j++;
 			}
@@ -216,19 +214,17 @@ export class KeygenClient {
 
 		const paillier_keys = bc1_vec.map((x)=> x.e);
 		const h1_h2_N_tilde = bc1_vec.map((x)=> x.dlog_statement); 
-
+		
 		const party_key_pair: MpcWallet.Model.PartyKeyPair = {
 			PartyKeys: resStage1.party_keys_l,
 			SharedKeys: resStage3.sharedKeys,
 			PartyNum: signupData.PartyNum,
-			VssSchemes: vss_scheme_vec,
+			VssSchemes: vss_scheme_vec, // not normalized on server?
 			PaillierKeys: paillier_keys,
 			YSum: y_sum,
 			H1H2NTildes: h1_h2_N_tilde,
 			KeyParameters: inputStage4.keyParameters
 		};
-
-		
 
 		return party_key_pair;
 	};
