@@ -7,10 +7,12 @@ import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
 import * as bigintConversion from 'bigint-conversion';
 import { arrayBufferToBase64 } from './misc';
-import { signVerify0List, signVerify1List, signVerify2List, signVerify3List } from '../services';
+import { signVerify0List, signVerify1List, signVerify2List, keygenDict1 } from '../services';
 import { get } from 'svelte/store';
 
 const AES = new AesEncryptor();
+window["converter"] = bigintConversion; // for debugging, remove later
+window["baseCurve"] = new EC('secp256k1');; // for debugging, remove later
 
 export class KeygenClient {
 	baseCurve = new EC('secp256k1');
@@ -29,32 +31,30 @@ export class KeygenClient {
 		await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, { bc_com1_l: resStage1.bc_com1_l });
 		const round1_ans_vec = await bs.pollForBroadcastsRound1(signupData.PartyNum, p.shareCount, 'round1', signupData.SessionUuid, signupData.PartyUuid);
 
-		let round1_ans_vecComb:any = get(signVerify0List)
-		const merged0List:any[] = mergeUniqueVerifyLI(round1_ans_vecComb, round1_ans_vec, signupData.PartyNum);
-		signVerify0List.set(merged0List);
-		while (Object.keys(round1_ans_vecComb).length < p.shareCount) {
-			await sleep(500);
-			round1_ans_vecComb = get(signVerify0List);
-		}
+		// let round1_ans_vecComb:any = get(signVerify0List)
+		// const merged0List:any[] = mergeUniqueVerifyLI(round1_ans_vecComb, round1_ans_vec);
+		// signVerify0List.set(merged0List);
+		// while (Object.keys(round1_ans_vecComb).length < p.shareCount) {
+		// 	await sleep(500);
+		// 	round1_ans_vecComb = get(signVerify0List);
+		// }
 
-		debugger
-		// const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec.map((x) => x);
-		const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vecComb[signupData.PartyNum].map((x) => x);
+		const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec.map((x) => x);
 		bc1_vec.splice(signupData.PartyNum - 1, 0, resStage1.bc_com1_l);
 
 		await bs.mpcBroadcast(signupData.PartyNum, 'round2', signupData.SessionUuid, signupData.PartyUuid, { decom1_l: resStage1.decom1_l });
 		const round2_ans_vec = await bs.pollForBroadcastsRound2(signupData.PartyNum, p.shareCount, 'round2', signupData.SessionUuid, signupData.PartyUuid);
 
-		let round2_ans_vecComb:any = get(signVerify1List)
-		const merged1List:any[] = mergeUniqueVerifyLI(round2_ans_vecComb, round2_ans_vec, signupData.PartyNum);
-		signVerify1List.set(merged1List);
-		while (Object.keys(round2_ans_vecComb).length < p.shareCount) {
-			await sleep(500);
-			round2_ans_vecComb = get(signVerify1List);
-		}
+		// let round2_ans_vecComb:any = get(signVerify1List)
+		// const merged1List:any[] = mergeUniqueVerifyLI(round2_ans_vecComb, round2_ans_vec);
+		// signVerify1List.set(merged1List);
+		// while (Object.keys(round2_ans_vecComb).length < p.shareCount) {
+		// 	await sleep(500);
+		// 	round2_ans_vecComb = get(signVerify1List);
+		// }
 
-		// const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vec.map((x) => x);
-		const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vecComb[signupData.PartyNum].map((x) => x);
+		const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vec.map((x) => x);
+		// const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vecComb[signupData.PartyNum].map((x) => x);
 		decom1_vec.splice(signupData.PartyNum - 1, 0, resStage1.decom1_l);
 
 		// stage 2
@@ -113,12 +113,17 @@ export class KeygenClient {
 
 		let round3_ans_vec = await bs.pollForP2P(signupData.PartyNum, p.shareCount, 'round3', p.uuid);
 		
-		let round3_ans_vecComb:any = get(signVerify2List)
-		const merged2List:any[] = mergeUniqueVerifyLI(round3_ans_vecComb, round3_ans_vec, signupData.PartyNum);
-		signVerify2List.set(merged2List);
-		while (Object.keys(round3_ans_vecComb).length < p.shareCount) {
+		let round3_ans_vecComb:any = get(keygenDict1)
+		const merged2List:any = mergeDictionaries(round3_ans_vecComb, round3_ans_vec);
+		keygenDict1.set(merged2List);
+		//let c = Number(Object.values(round3_ans_vecComb).reduce((sum, list:any) => sum + list.length, 0));
+		//c < (p.shareCount*2)
+		let keys = round3_ans_vecComb[signupData.PartyNum] ? Object.keys(round3_ans_vecComb[signupData.PartyNum]) ?? [] : [];
+		while (keys.length < 2 ) {
 			await sleep(500);
-			round3_ans_vecComb = get(signVerify2List);
+			round3_ans_vecComb = get(keygenDict1);
+			keys = round3_ans_vecComb[signupData.PartyNum] ? Object.keys(round3_ans_vecComb[signupData.PartyNum]) ?? [] : [];
+			console.log('%csrc\lib\services\mpcWallet\services\keygenClient.ts:125 ', 'color: #007acc;', round3_ans_vecComb);
 		}
 
 		const party_shares: bigint[] = [];
@@ -130,32 +135,37 @@ export class KeygenClient {
 				continue;
 			} else {
 				const key_i = new Uint8Array(lstEncKeys[j])
-				if (round3_ans_vec) {
-					const round3_ans_vecCombFindNonIndex = Object.keys(round3_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
-					const objF = round3_ans_vecComb[round3_ans_vecCombFindNonIndex[0]][j];
-					const obj = typeof objF === "string" ? JSON.parse(objF): objF;
-					// const obj = typeof round3_ans_vec[j] === "string" ? JSON.parse(round3_ans_vec[j]): round3_ans_vec[j]
-					const b: bigint = bigintConversion.base64ToBigint(obj.Ciphertext)
-					const c: ArrayBuffer = bigintConversion.bigintToBuf(b)
-					const outDecrypted = await AES.decrypt(key_i, c);
-					const out_bn = bigintConversion.bufToBigint(outDecrypted.plaintext)
-					party_shares.push(out_bn);
-					j++;
-				}
+
+				// let d:any = get(keygenDict1);
+				// let ca:any = Number(Object.values(d).reduce((sum, list:any) => sum + list.length, 0));
+				// while (ca.length < 6 ) {
+				// 	await sleep(500);
+				// 	d = get(keygenDict1);
+				// }
+				// const round3_ans_vecCombFindNonIndex = Object.keys(round3_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
+				// const objF = round3_ans_vecComb[round3_ans_vecCombFindNonIndex[0]][j];
+				const objF = round3_ans_vecComb[signupData.PartyNum][j];
+				const obj = typeof objF === "string" ? JSON.parse(objF): objF;
+				// const obj = typeof round3_ans_vec[j] === "string" ? JSON.parse(round3_ans_vec[j]): round3_ans_vec[j]
+				const b: bigint = bigintConversion.base64ToBigint(obj.Ciphertext)
+				const c: ArrayBuffer = bigintConversion.bigintToBuf(b)
+				const outDecrypted = await AES.decrypt(key_i, c);
+				const out_bn = bigintConversion.bufToBigint(outDecrypted.plaintext)
+				party_shares.push(out_bn);
+				j++;
 			}
 			// TEST OK !!!
 		}
-
+		debugger
 		let bsr4 = await bs.mpcBroadcast(signupData.PartyNum, 'round4', signupData.SessionUuid, signupData.PartyUuid, resStage2.vssScheme);
 		const round4_ans_vec = await bs.pollForBroadcastsRound4(signupData.PartyNum, p.shareCount, 'round4', signupData.SessionUuid, signupData.PartyUuid);
-
-		let round4_ans_vecComb:any = get(signVerify3List)
-		const merged3List:any[] = mergeUniqueVerifyLI(round4_ans_vecComb, round4_ans_vec, signupData.PartyNum);
-		signVerify3List.set(merged3List);
-		while (Object.keys(round4_ans_vecComb).length < p.shareCount) {
-			await sleep(500);
-			round4_ans_vecComb = get(signVerify3List);
-		}
+		// let round4_ans_vecComb:any = get(signVerify3List)
+		// const merged3List:any[] = mergeUniqueVerifyLI(round4_ans_vecComb, round4_ans_vec);
+		// signVerify3List.set(merged3List);
+		// while (Object.keys(round4_ans_vecComb).length < p.shareCount && round3_ans_vecComb) {
+		// 	await sleep(500);
+		// 	round4_ans_vecComb = get(signVerify3List);
+		// }
 
 		j = 0;
 		const vss_scheme_vec: MpcWallet.Model.VerifiableSS[] = []
@@ -163,9 +173,9 @@ export class KeygenClient {
 			if (i === signupData.PartyNum) {
 				vss_scheme_vec.push(resStage2.vssScheme);
 			} else {
-				const round4_ans_vecCombFindNonIndex = Object.keys(round4_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
-				const vss_scheme_j = round4_ans_vecComb[round4_ans_vecCombFindNonIndex[0]][j];
-				// const vss_scheme_j = round4_ans_vec[j];
+				// const round4_ans_vecCombFindNonIndex = Object.keys(round4_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
+				// const vss_scheme_j = round4_ans_vecComb[round4_ans_vecCombFindNonIndex[0]][j];
+				const vss_scheme_j = round4_ans_vec[j];
 				vss_scheme_vec.push(vss_scheme_j);
 				j++;
 			}
@@ -243,7 +253,6 @@ export class KeygenClient {
 
 	keygenStage2 = async (input: MpcWallet.Model.KeyGenStage2Input): Promise<MpcWallet.Model.KeyGenStage2Result> => {
 		const pIservice = new PartyIService();
-		debugger
 		const vssResult = await pIservice.phase1_verify_com_phase3_verify_correct_key_verify_dlog_phase2_distribute(input.partyKeys, input.paramsS, input.decom1Vecs, input.bc1Vecs);
 
 		if (!vssResult.allCorrect) {
@@ -255,6 +264,7 @@ export class KeygenClient {
 			vssScheme: vssResult.vssScheme,
 			secretShares: vssResult.secretShares
 		};
+		
 		return res; // TEST OK !!!!
 	};
 	
@@ -282,11 +292,62 @@ export class KeygenClient {
 	}
 }
 
+/*
+my object is now like this. Add a logic to mergeDictionaries to look at inner dictionaries  and make array out of it and sort by disctionary keys. Example "3": x1, "2": x2 would turn into [x2,x1]
+[
+    [
+        {
+            "2": "{\"Ciphertext\":\"KqN41HlzWnIWMcL1tApD+spf1/vN1mhwhkWqkpMteJRr9Y7ZOORDiXelsTXVtryC\"}"
+        },
+        {
+            "3": "{\"Ciphertext\":\"5yiheqmvgZf3mX8Ll23OqYJkomVM1Y+PX9uwufwddTP4/K8AEe5Q6mm9xsp5ngyS\"}"
+        }
+    ],
+    [
+        {
+            "3": "{\"Ciphertext\":\"nGY4KnKNGSmlTWOyXtpsUr8slAo3L7z1eSW/W6wvSQXZvPKb8vsl4RuJ3FFx6gBZ\"}"
+        },
+        {
+            "1": "{\"Ciphertext\":\"lO6AifVn0kXqWV2/qSS0aqSS7mvSeWidP3UQZTT8dm/vSo6VoKx6b/3ac0xGXQAi\"}"
+        }
+    ],
+    [
+        {
+            "2": "{\"Ciphertext\":\"agmLTRVXdfDlTGX6iMpSgmfjTBqol5LboXjO1qEr15vPm8B577qSsArz1OjjYndy\"}"
+        },
+        {
+            "1": "{\"Ciphertext\":\"FSmTbYr/w+qy/5LX0rds2kgMa6F74xczhL+maewHaSAi+wwYWUqj8PGPDNxhFuaI\"}"
+        }
+    ]
+] */
 
-function mergeUniqueVerifyLI(target:any, itemsToAdd:any[], partyNum) {
-	const list:any = target;
-	if (!list[partyNum]) {
-		list[partyNum] = itemsToAdd;
-	}
-	return list;
+
+function mergeDictionaries(target, ...sources) {
+    sources.forEach(source => {
+        if (typeof source === 'object' && source !== null) {
+            Object.keys(source).forEach(key => {
+                if (!target.hasOwnProperty(key)) {
+                    target[key] = source[key];
+                } else {
+                    if (Array.isArray(target[key]) && Array.isArray(source[key])) {
+                        target[key] = target[key].concat(source[key]);
+						target[key].sort(function(a, b) {
+							var keyA = Object.keys(a),
+							  keyB = Object.keys(b)
+							// compare partyfrom and sort the list by it
+							if (keyA < keyB) return -1;
+							if (keyA > keyB) return 1;
+							return 0;
+						  });
+						  for (let i in target[key]) {
+							target[key][i] = Object.values(target[key][i])[0];
+						  }
+                    } else {
+                        target[key] = source[key]; // in case it's not a list, overwrite
+                    }
+                }
+            });
+        }
+    });
+    return target;
 }

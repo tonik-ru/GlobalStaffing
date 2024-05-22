@@ -10,7 +10,7 @@ export class CompositDLogProofService {
 	static readonly SAMPLE_S = 256;
 	run = 0;
 
-	prove = async (statement: MpcWallet.Model.DLogStatement, secret: string): Promise<MpcWallet.Model.CompositeDLogProof> => {
+	prove = async (statement: MpcWallet.Model.DLogStatement, secret: string, party_index:number): Promise<MpcWallet.Model.CompositeDLogProof> => {
 		const HI = new HashTools();
 		const BI = new BigInteger();
 
@@ -18,8 +18,16 @@ export class CompositDLogProofService {
 
 		const R = BigInt(2) ** BigInt(CompositDLogProofService.K + CompositDLogProofService.K_PRIME + CompositDLogProofService.SAMPLE_S);
 		// TODO: UNCOMMENT
-		const r = await BI.bigIntegerRandomFromBigInt(R);
-		// const r = 6389852914816225928302826577325638513777864756206114066355779601573850882356990650038712649899364937579345307228224248415648384213516935329117556017884972n;
+		// const r = await BI.bigIntegerRandomFromBigInt(R);
+		let r;
+		if (party_index == 0) {
+			r = 166391657685398061672610321853388431576933740972790619588246839494901044910594596234188464672006983897974135314243222604522536463987367985300523121977896n;
+		} else if (party_index == 1) {
+			r = 12453171300762868213051372938422173768058170219083326808464108040327801819874995650363917629822226925812488568942068263703219320309551421962033308019686179n;
+		} else {
+			r = 6949524635289169886030800039767675242873052321570675373895450231550660077269617191406815695993466659069519782425793502155906110505445371978454572366969751n;
+		}
+
 		const g_bigint = bigintConversion.hexToBigint(statement.g);
 		const n_bigint = bigintConversion.hexToBigint(statement.N);
 		const x = powerModBigInt(g_bigint, r, n_bigint); // modPow(statement.g, r, statement.N); // Implement modPow accordingly

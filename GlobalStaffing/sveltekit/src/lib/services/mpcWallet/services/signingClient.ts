@@ -162,7 +162,7 @@ export class SigningClient {
 		
 		for (let i = 0; i < smInput.partyKeyPair.KeyParameters.Threshold; i++) {
 			const round2_ans_vecCombFindNonIndex = Object.keys(round2_ans_vecComb).filter((key) => key !== signupData.PartyNum.toString());
-			const l_mb = round2_ans_vecComb[round2_ans_vecCombFindNonIndex[0]][0];
+			const l_mb = round2_ans_vecComb[round2_ans_vecCombFindNonIndex[0]];
 			if (!l_mb) {
 				throw new Error("round2_ans_vecCombFindNonIndex missing");
 			}

@@ -16,7 +16,8 @@ export const signVerifyList: Writable<object> = writable({});
 export const signVerify2List: Writable<any[]> = writable([]);
 export const signVerify1List: Writable<any[]> = writable([]);
 export const signVerify0List: Writable<any[]> = writable([]);
-export const signVerify3List: Writable<any[]> = writable([]);
+
+export const keygenDict1: Writable<object> = writable({});
 
 const storage = new Storage();
 
@@ -90,7 +91,7 @@ debugger
 		signVerifyList.set([]);
 		signVerify1List.set([]);
 		signVerify2List.set([]);
-		signVerify3List.set([]);
+		keygenDict1.set({});
 
 		for (let i = 0; i < p.shareCount; i++) {
 			// tasks.push(await this.createKeyGenClientWorker(p));
@@ -117,7 +118,6 @@ debugger
 		signVerifyList.set([]);
 		signVerify1List.set([]);
 		signVerify2List.set([]);
-		signVerify3List.set([]);
 
 		const p: MpcWallet.Model.GenerateKeyParams = {
 			shareCount: 3, // set back to 3!
@@ -130,7 +130,7 @@ debugger
 			const k = partyNums[i];
 			setTimeout(() => {
 				const message = bigintConversion.textToBuf("12345678901234567890123456789012");
-				this.signMessageWorker(p.uuid, k, "357cc06a-c500-47f8-a6c1-dafa1b9396a6", new Uint8Array(message) );
+				this.signMessageWorker(p.uuid, k, "9015a0e4-e6c7-47d3-9fdb-3819aa68a3ef", new Uint8Array(message) );
 			}, 1 + i * 1000);
 		}
 
@@ -150,7 +150,7 @@ debugger
 		const kgs = new KeygenClient();
 		const partyKeys = await kgs.generateKeypairs(p);
 
-		console.log(`🗝️ Party Key ${i+1}`, partyKeys);
+		console.log(`🗝️ Party Key ${i+1}`, partyKeys, p.uuid);
 
 		const k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
 		k.push(partyKeys);

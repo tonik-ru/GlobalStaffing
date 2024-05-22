@@ -17,18 +17,15 @@ export class FeldmanVssService {
 	// }
 
 	share = (t: number, n: number, secret: string): MpcWallet.Model.ShareResult => {
+		
 		const secretBigInt = bigintConversion.hexToBigint(secret);
 		const poly = this.samplePolynomial(t, secretBigInt);
 		const indexVec = Array.from({ length: n }, (_, i) => i + 1);
 		const secretShares = this.evaluatePolynomial(poly, indexVec);
 		
 		const g = this.baseCurve.g;
-
-		const commitments = poly.map((coef) => {
-			const coefBN = new BN(coef.toString());
-			return g.mul(coefBN); 
-		});
-
+		const commitments = Array.from({ length: poly.length }, (_, i) => g.mul(new BN(poly[i])));
+		
 		const res: MpcWallet.Model.ShareResult = {
 			verifiableSS: {
 				Parameters: {
@@ -50,8 +47,8 @@ export class FeldmanVssService {
 
 		for (let i = 0; i < t; i++) {
 			// TODO: UNCOMMENT
-			coefficients.push(BI.bigIntegerRandom(256, secureRandom));
-			// coefficients.push(30524677531719013012744646982040614009243302755324499860227452397395914154645n);
+			// coefficients.push(BI.bigIntegerRandom(256, secureRandom));
+			coefficients.push(30524677531719013012744646982040614009243302755324499860227452397395914154645n);
 		}
 
 		return coefficients; //TEST OK
