@@ -289,8 +289,8 @@ Namespace BlockchainAccess.Bitcoin
             Catch ex As Exception
                 ' check if tx was cancelled by spending it's inputs
                 If Not String.IsNullOrEmpty(TE.RawTx) Then
-                    Dim tx = NBitcoin.Transaction.Parse(TE.RawTx, Network.Main)
-                    If areTransactionInputsHaveSpent(tx).GetAwaiter().GetResult() Then
+                    Dim tx = NBitcoin.Transaction.Parse(TE.RawTx, Network)
+                    If areTransactionInputsHaveSpent(tx, GetWalletAddress(pk)).GetAwaiter().GetResult() Then
                         Return New Crypto.TransactionStatusResult(TransactionStatus.Cancelled, 0, 0, "tx inputs have spent by another tx")
                     End If
                 End If
@@ -298,17 +298,31 @@ Namespace BlockchainAccess.Bitcoin
             End Try
         End Function
 
-        Private Async Function areTransactionInputsHaveSpent(tx As NBitcoin.Transaction) As Task(Of Boolean)
-            Dim client = GetRpcClient()
+        Private Async Function areTransactionInputsHaveSpent(tx As NBitcoin.Transaction, fromAddress As String) As Task(Of Boolean)
+            'Dim client = GetRpcClient()
+            'Dim addresses As New HashSet(Of String)
+            'Try
+            '    Using Await _nodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
+            '        Dim cTasks = tx.Inputs.Select(Function(x) FindCoin(client, x.PrevOut)).ToArray()
+            '        Dim coins = Await Task.WhenAll(cTasks).ConfigureAwait(False)
+            '        addresses.UnionWith(coins.Select(Function(x) x.TxOut.ScriptPubKey.GetDestinationAddress(Network).ToString()))
+            '    End Using
+            'Catch ex As Exception
+            '    Return False
+            'End Try
+            'Dim addresses = tx.Inputs.Select(Function(x) x.ScriptSig.GetDestinationAddress(Network)).Distinct()
+            Dim txos As New List(Of BitcoreClient.Model.Coin)
+            Using Await _nodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
+                'For Each address In addresses
+                txos.AddRange(Await _bitcoreClient.GetAddressTxos(fromAddress.ToString(), 1000).ConfigureAwait(False))
+                'Next
+            End Using
             For Each txIn In tx.Inputs
                 Dim t = txIn.ToRPCInputs()
-                Await _nodeAccessLimit.WaitAsync().ConfigureAwait(False)
-                Try
-                    Dim info = Await client.GetTxOutAsync(t.TxId, CInt(t.vout)).ConfigureAwait(False)
-                    If info Is Nothing Then Return True
-                Finally
-                    _nodeAccessLimit.Release(1)
-                End Try
+                Dim coin = txos.FirstOrDefault(Function(x) x.MintTxid.ToLower() = t.TxId.ToString().ToLower())
+                If coin IsNot Nothing AndAlso Not String.IsNullOrEmpty(coin.SpentTxid) AndAlso coin.SpentTxid.ToLower <> tx.GetHash().ToString().ToLower() Then
+                    Return True
+                End If
             Next
             Return False
         End Function

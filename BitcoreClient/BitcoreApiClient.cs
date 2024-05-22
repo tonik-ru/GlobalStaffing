@@ -35,6 +35,13 @@ namespace BitcoreClient
             req.AddQueryParameter("unspent", "true");
             return ExecuteRequest<List<Coin>>(req);
         }
+        public Task<List<Coin>> GetAddressTxos(string address, int limit = 100000)
+        {
+            var req = new RestRequest($"/api/{chain}/{network}/address/{address}", Method.GET, DataFormat.Json);
+            req.AddQueryParameter("limit", $"{limit}");
+            //req.AddQueryParameter("unspent", "true");
+            return ExecuteRequest<List<Coin>>(req);
+        }
 
         public Task<AddressBalance> GetAddressBalance(string address, ulong blockNumber = 0)
         {
