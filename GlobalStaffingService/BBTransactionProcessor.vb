@@ -428,7 +428,8 @@ Public Class BBTransactionProcessor
                                 End If
                                 If Status = eTransactionStatus.Cancelled Then
                                     RT.confirmStatus = eTransactionStatus.Cancelled
-                                    Await RT.SaveAsync(CN).ConfigureAwait(False)
+                                    'Await RT.SaveAsync(CN).ConfigureAwait(False)
+                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Reserve transaction was failed")
                                     Status = eTransactionStatus.Processing
                                 End If
                             End If

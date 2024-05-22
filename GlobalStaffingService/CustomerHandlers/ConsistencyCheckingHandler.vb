@@ -1,4 +1,5 @@
-﻿Imports System.Collections.Concurrent
+﻿Imports System.CodeDom
+Imports System.Collections.Concurrent
 Imports System.Configuration
 Imports System.Data.SqlClient
 Imports System.IO
@@ -38,110 +39,126 @@ Public Class ConsistencyCheckingHandler
     End Function
 
     Public Async Function CheckCustomer(CustomerID As Integer, Optional fromDt As Date = #1/1/2000#) As Task
-        Debug.WriteLine("CustomerID=" & CustomerID.ToString)
-        Dim localLock As SemaphoreSlim = Nothing
-        SyncLock CustomerLocks
-            If Not CustomerLocks.TryGetValue(CustomerID, localLock) OrElse localLock Is Nothing Then
-                localLock = New SemaphoreSlim(1, 1)
-                CustomerLocks(CustomerID) = localLock
+        SubTask.Enter("CheckCustomer " & CustomerID)
+        Try
+            Debug.WriteLine("CustomerID=" & CustomerID.ToString)
+            Dim localLock As SemaphoreSlim = Nothing
+            SyncLock CustomerLocks
+                If Not CustomerLocks.TryGetValue(CustomerID, localLock) OrElse localLock Is Nothing Then
+                    localLock = New SemaphoreSlim(1, 1)
+                    CustomerLocks(CustomerID) = localLock
+                End If
+            End SyncLock
+            If localLock Is Nothing Then Return
+
+            Dim connectionStr As String = ConfigurationManager.ConnectionStrings("db").ConnectionString
+            Dim CN As New SqlConnection(connectionStr)
+            If Await localLock.WaitAsync(2000) Then
+                Try
+                    Dim appList = SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).Where(Function(y) String.IsNullOrEmpty(y.bankID) = False AndAlso y.exchangeID = GlobalStaffingCrypto.ExchangeService.Exchange.None AndAlso y.plaidID = 0 AndAlso String.IsNullOrEmpty(y.apiKey)).ToList
+                    SubTask.Enter("spGetTransactions")
+                    Dim DS As DataSet
+                    Try
+                        DS = Await DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@fromDt", fromDt), New SqlParameter("@includeRefunds", 1), New SqlParameter("@recCount", 1000000)}).ConfigureAwait(False)
+                        DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
+                    Finally
+                        SubTask.Exit()
+                    End Try
+                    Dim trList = DS.Tables(0).Select.Select(Function(x) New Transaction(CN, x)).ToList
+                    Dim dicDS As New ConcurrentDictionary(Of Integer, DataSet)
+                    SubTask.Enter("spGetSubTransactions")
+                    Try
+                        Dim tsk = trList.Select(Async Function(x)
+                                                    Dim conn As New SqlConnection(connectionStr)
+                                                    Dim D = Await DB.ExecuteDSAsync(conn, "spGetSubTransactions", {New SqlParameter("@id", x.id)}).ConfigureAwait(False)
+                                                    D.Tables(0).TableName = "reserve"
+                                                    D.Tables(1).TableName = "inter"
+                                                    D.Tables(2).TableName = "interProfile"
+                                                    D.Tables(3).TableName = "invest"
+                                                    D.Tables(4).TableName = "book"
+                                                    D.Tables(5).TableName = "details"
+
+                                                    If x.Details.Count = 0 Then
+                                                        x.Details = D.Tables("details").Select.Select(Function(y) New TransactionDetail(x.CustomerID, x.transactionSpeed, y)).OrderBy(Function(y) y.id).ToList
+                                                    End If
+                                                    dicDS(x.id) = D
+                                                    Return D
+                                                End Function
+                          )
+                        'For Each task In tsk
+                        '    Await task.ConfigureAwait(False)
+                        'Next
+                        Await Task.WhenAll(tsk).ConfigureAwait(False)
+                    Finally
+                        SubTask.Exit()
+                    End Try
+
+                    Dim checkedTr = New HashSet(Of Integer)
+
+                        For Each App In appList
+                            Dim lst = trList.Where(Function(x) x.confirmDate >= fromDt AndAlso (x.fromAddress.ToLower = App.bankID.ToLower OrElse x.toAddress.ToLower = App.bankID.ToLower)).OrderByDescending(Function(x) x.id).ToList
+                            For Each T In lst
+                                If (T.type = eTransactionType.Incoming AndAlso T.fromAddress = "n/a" AndAlso T.txID = "n/a" AndAlso T.ParentTxID = 0 AndAlso T.createDate = #2019-01-01#) OrElse (T.type = eTransactionType.Incoming AndAlso T.createDate.AddYears(1) < Now) Then
+                                    Exit For
+                                End If
+                                If dicDS.ContainsKey(T.id) Then
+                                    If checkedTr.Contains(T.id) Then Continue For
+                                    Await CheckTransaction(T, trList, appList, dicDS(T.id)).ConfigureAwait(False)
+                                    checkedTr.Add(T.id)
+                                Else
+                                    T.id.ToString()
+                                End If
+                            Next
+
+                            'Dim teListETH = If(App.Network = "ETH", Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({App.bankID}, shCoinList.Where(Function(x) x.Network = "ETH" AndAlso x.CoinCode.ToLower = App.bankName.ToLower).ToList, fromDt).ConfigureAwait(False), Nothing)
+                            'Dim teListBTC = If(App.Network = "BTC", Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({App.bankID}, shCoinList.Where(Function(x) x.Network = "BTC").ToList, fromDt).ConfigureAwait(False), Nothing)
+                            'Dim teListBB = If(Not String.IsNullOrEmpty(App.bbWallet), Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({App.bbWallet}, shCoinList.Where(Function(x) x.Network = "BB").ToList, fromDt).ConfigureAwait(False), Nothing)
+                            'Dim TE As TransferEvent
+                            'If teListETH IsNot Nothing Then
+                            '    For Each TE In teListETH
+                            '        Dim T = Await FindTransaction(TE, trList).ConfigureAwait(False)
+                            '        If T Is Nothing Then
+                            '            Logger.Log("Customer : " & CustomerID, "ETH Blockchain transaction not found in DB : " & TE.TxID)
+                            '        ElseIf T.Details?.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = TE.TxID.EnsureHexPrefix.ToLower AndAlso x.Status.HasValue AndAlso x.Status = False) IsNot Nothing Then
+                            '            Logger.Log("Customer : " & CustomerID, "Executed ETH blockchain transaction marked as cancelled was found in DB: " & TE.TxID)
+                            '        End If
+                            '    Next
+                            'End If
+                            'TE = Nothing
+                            'If teListBTC IsNot Nothing Then
+                            '    For Each TE In teListBTC
+                            '        Dim T = Await FindTransaction(TE, trList).ConfigureAwait(False)
+                            '        If T Is Nothing Then Logger.Log("Customer : " & CustomerID, "BTC Blockchain transaction not found in DB : " & TE.TxID)
+                            '    Next
+                            'End If
+                            'TE = Nothing
+                            'If teListBB IsNot Nothing Then
+                            '    For Each TE In teListBB
+                            '        Dim T = Await FindTransaction(TE, trList).ConfigureAwait(False)
+                            '        If T IsNot Nothing Then
+                            '            TE.GasPrice = T.id
+                            '        End If
+                            '        If T Is Nothing Then
+                            '            Logger.Log("Customer : " & CustomerID, "BB Blockchain transaction not found in DB : " & TE.TxID)
+                            '        ElseIf T.Details?.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = TE.TxID.EnsureHexPrefix.ToLower AndAlso x.Status.HasValue AndAlso x.Status = False) IsNot Nothing Then
+                            '            Logger.Log("Customer : " & CustomerID, "Executed BB blockchain transaction marked as cancelled was found in DB: " & TE.TxID)
+                            '        End If
+                            '    Next
+                            'End If
+                            'If teListBB.Count > 0 Then
+                            '    Dim strOut = String.Join(vbCrLf, teListBB.OrderByDescending(Function(o) o.BlockDate).Select(Function(x) String.Join(",", {"""" & x.BlockDate.ToString & """", x.BlockNumber.ToString, """" & x.TxID & """", """" & x.From & """", """" & x.To & """", """" & x.Coin.CoinCode & """", x.Amount, x.GasPrice})))
+                            '    IO.File.WriteAllText("c:\Log\bbTxList.csv", strOut)
+                            'End If
+                        Next
+                    Finally
+                        localLock.Release()
+                End Try
+            Else
+                Logger.Log("Consistency customerID:" & CustomerID, "Consistency checker is locked")
             End If
-        End SyncLock
-        If localLock Is Nothing Then Return
-
-        Dim connectionStr As String = ConfigurationManager.ConnectionStrings("db").ConnectionString
-        Dim CN As New SqlConnection(connectionStr)
-        If Await localLock.WaitAsync(2000) Then
-            Try
-                Dim appList = SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).Where(Function(y) String.IsNullOrEmpty(y.bankID) = False AndAlso y.exchangeID = GlobalStaffingCrypto.ExchangeService.Exchange.None AndAlso y.plaidID = 0 AndAlso String.IsNullOrEmpty(y.apiKey)).ToList
-                Dim DS = Await DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@fromDt", fromDt), New SqlParameter("@includeRefunds", 1), New SqlParameter("@recCount", 1000000)}).ConfigureAwait(False)
-                DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
-                Dim trList = DS.Tables(0).Select.Select(Function(x) New Transaction(CN, x)).ToList
-                Dim dicDS As New ConcurrentDictionary(Of Integer, DataSet)
-                Dim tsk = trList.Select(Async Function(x)
-                                            Dim conn As New SqlConnection(connectionStr)
-                                            Dim D = Await DB.ExecuteDSAsync(conn, "spGetSubTransactions", {New SqlParameter("@id", x.id)}).ConfigureAwait(False)
-                                            D.Tables(0).TableName = "reserve"
-                                            D.Tables(1).TableName = "inter"
-                                            D.Tables(2).TableName = "interProfile"
-                                            D.Tables(3).TableName = "invest"
-                                            D.Tables(4).TableName = "book"
-                                            D.Tables(5).TableName = "details"
-
-                                            If x.Details.Count = 0 Then
-                                                x.Details = D.Tables("details").Select.Select(Function(y) New TransactionDetail(x.CustomerID, x.transactionSpeed, y)).OrderBy(Function(y) y.id).ToList
-                                            End If
-                                            dicDS(x.id) = D
-                                            Return D
-                                        End Function
-                              )
-                'For Each task In tsk
-                '    Await task.ConfigureAwait(False)
-                'Next
-                Await Task.WhenAll(tsk).ConfigureAwait(False)
-
-                Dim checkedTr = New HashSet(Of Integer)
-
-                For Each App In appList
-                    Dim lst = trList.Where(Function(x) x.confirmDate >= fromDt AndAlso (x.fromAddress.ToLower = App.bankID.ToLower OrElse x.toAddress.ToLower = App.bankID.ToLower)).OrderByDescending(Function(x) x.id).ToList
-                    For Each T In lst
-                        If (T.type = eTransactionType.Incoming AndAlso T.fromAddress = "n/a" AndAlso T.txID = "n/a" AndAlso T.ParentTxID = 0 AndAlso T.createDate = #2019-01-01#) OrElse (T.type = eTransactionType.Incoming AndAlso T.createDate.AddYears(1) < Now) Then
-                            Exit For
-                        End If
-                        If dicDS.ContainsKey(T.id) Then
-                            If checkedTr.Contains(T.id) Then Continue For
-                            Await CheckTransaction(T, trList, appList, dicDS(T.id)).ConfigureAwait(False)
-                            checkedTr.Add(T.id)
-                        Else
-                            T.id.ToString()
-                        End If
-                    Next
-
-                    'Dim teListETH = If(App.Network = "ETH", Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({App.bankID}, shCoinList.Where(Function(x) x.Network = "ETH" AndAlso x.CoinCode.ToLower = App.bankName.ToLower).ToList, fromDt).ConfigureAwait(False), Nothing)
-                    'Dim teListBTC = If(App.Network = "BTC", Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({App.bankID}, shCoinList.Where(Function(x) x.Network = "BTC").ToList, fromDt).ConfigureAwait(False), Nothing)
-                    'Dim teListBB = If(Not String.IsNullOrEmpty(App.bbWallet), Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync({App.bbWallet}, shCoinList.Where(Function(x) x.Network = "BB").ToList, fromDt).ConfigureAwait(False), Nothing)
-                    'Dim TE As TransferEvent
-                    'If teListETH IsNot Nothing Then
-                    '    For Each TE In teListETH
-                    '        Dim T = Await FindTransaction(TE, trList).ConfigureAwait(False)
-                    '        If T Is Nothing Then
-                    '            Logger.Log("Customer : " & CustomerID, "ETH Blockchain transaction not found in DB : " & TE.TxID)
-                    '        ElseIf T.Details?.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = TE.TxID.EnsureHexPrefix.ToLower AndAlso x.Status.HasValue AndAlso x.Status = False) IsNot Nothing Then
-                    '            Logger.Log("Customer : " & CustomerID, "Executed ETH blockchain transaction marked as cancelled was found in DB: " & TE.TxID)
-                    '        End If
-                    '    Next
-                    'End If
-                    'TE = Nothing
-                    'If teListBTC IsNot Nothing Then
-                    '    For Each TE In teListBTC
-                    '        Dim T = Await FindTransaction(TE, trList).ConfigureAwait(False)
-                    '        If T Is Nothing Then Logger.Log("Customer : " & CustomerID, "BTC Blockchain transaction not found in DB : " & TE.TxID)
-                    '    Next
-                    'End If
-                    'TE = Nothing
-                    'If teListBB IsNot Nothing Then
-                    '    For Each TE In teListBB
-                    '        Dim T = Await FindTransaction(TE, trList).ConfigureAwait(False)
-                    '        If T IsNot Nothing Then
-                    '            TE.GasPrice = T.id
-                    '        End If
-                    '        If T Is Nothing Then
-                    '            Logger.Log("Customer : " & CustomerID, "BB Blockchain transaction not found in DB : " & TE.TxID)
-                    '        ElseIf T.Details?.FirstOrDefault(Function(x) x.txID.EnsureHexPrefix.ToLower = TE.TxID.EnsureHexPrefix.ToLower AndAlso x.Status.HasValue AndAlso x.Status = False) IsNot Nothing Then
-                    '            Logger.Log("Customer : " & CustomerID, "Executed BB blockchain transaction marked as cancelled was found in DB: " & TE.TxID)
-                    '        End If
-                    '    Next
-                    'End If
-                    'If teListBB.Count > 0 Then
-                    '    Dim strOut = String.Join(vbCrLf, teListBB.OrderByDescending(Function(o) o.BlockDate).Select(Function(x) String.Join(",", {"""" & x.BlockDate.ToString & """", x.BlockNumber.ToString, """" & x.TxID & """", """" & x.From & """", """" & x.To & """", """" & x.Coin.CoinCode & """", x.Amount, x.GasPrice})))
-                    '    IO.File.WriteAllText("c:\Log\bbTxList.csv", strOut)
-                    'End If
-                Next
-            Finally
-                localLock.Release()
-            End Try
-        Else
-            Logger.Log("Consistency customerID:" & CustomerID, "Consistency checker is locked")
-        End If
+        Finally
+            SubTask.Exit()
+        End Try
     End Function
 
     Public Shared Async Function CheckTransaction(CustomerID As Integer, transactionID As Integer) As Task
@@ -199,6 +216,7 @@ Public Class ConsistencyCheckingHandler
     End Function
 
     Public Async Function CheckTransaction(T As Transaction, trList As List(Of Transaction), appList As List(Of CustomerApp), Optional DS As DataSet = Nothing) As Task
+        SubTask.Enter("CheckTransaction " & T.id.ToString)
         Try
             If T.type = eTransactionType.Incoming Then
                 Dim App = appList.FirstOrDefault(Function(x) x.bankID.EnsureHexPrefix.ToLower = T.toAddress.EnsureHexPrefix.ToLower AndAlso x.bankName = T.toCoinCode)
@@ -407,6 +425,8 @@ Public Class ConsistencyCheckingHandler
             If Not isDisposed Then
                 Logger.Log("Check transaction id:" & T.id.ToString, ex)
             End If
+        Finally
+            SubTask.Exit()
         End Try
     End Function
 
