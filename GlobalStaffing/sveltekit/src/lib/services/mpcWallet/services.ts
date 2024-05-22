@@ -132,7 +132,7 @@ debugger
 			const k = partyNums[i];
 			setTimeout(() => {
 				const message = bigintConversion.textToBuf("12345678901234567890123456789012");
-				this.signMessageWorker(p.uuid, k, "78685887-100f-48a7-a3ec-19bf786ce7ca", new Uint8Array(message) );
+				this.signMessageWorker(p.uuid, k, "c4b08bf3-d9b7-49ed-ab97-2f9c7e894d2e", new Uint8Array(message) );
 			}, 1 + i * 1000);
 		}
 
