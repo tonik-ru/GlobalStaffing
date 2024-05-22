@@ -24,15 +24,15 @@ export class DLogProofService {
 		const generator_x:bigint = uint8ArrayToBigint(ecGComp); //BigInt(new BN(ec.g.encodeCompressed()).toString(10));
 		// TODO: UNCOMMENT
 		let sk_t_rand_commitment = BI.bigIntegerRandom(256, secureRandom);
-		if (index < 10) {
-			if (index == 1) {
-				sk_t_rand_commitment = 69820135668952074610947756650411200287967895664838033925594741114458441279832n;
-			} else if(index == 2) {
-				sk_t_rand_commitment = 79147873384746287468453948637558384124721217363115309208197689248514854431122n;
-			} else {
-				sk_t_rand_commitment = 4425621110354668588488189016386009299415946317171918092088039957026061912366n;
-			}
-		}
+		// if (index < 10) {
+		// 	if (index == 1) {
+		// 		sk_t_rand_commitment = 69820135668952074610947756650411200287967895664838033925594741114458441279832n;
+		// 	} else if(index == 2) {
+		// 		sk_t_rand_commitment = 79147873384746287468453948637558384124721217363115309208197689248514854431122n;
+		// 	} else {
+		// 		sk_t_rand_commitment = 4425621110354668588488189016386009299415946317171918092088039957026061912366n;
+		// 	}
+		// }
 
 		const sktBN = new BN(sk_t_rand_commitment);
 		const pk_t_rand_commitment:EC = ec.g.mul(sktBN);

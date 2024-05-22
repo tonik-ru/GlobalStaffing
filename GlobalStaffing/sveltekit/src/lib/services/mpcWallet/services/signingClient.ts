@@ -146,7 +146,7 @@ export class SigningClient {
 		
 		
 		const round2_ans_vec:any[] = await bs.pollForP2P(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', signupData.SessionUuid);
-		
+	
 		let round2_ans_vecComb:any = get(signVerifyList)
 		const mergedList:any[] = mergeUniqueVerifyLI(round2_ans_vecComb, round2_ans_vec, signupData.PartyNum);
 		signVerifyList.set(mergedList);
@@ -163,6 +163,8 @@ export class SigningClient {
 		for (let i = 0; i < smInput.partyKeyPair.KeyParameters.Threshold; i++) {
 			const round2_ans_vecCombFindNonIndex = Object.keys(round2_ans_vecComb).filter((key) => key !== signupData.PartyNum.toString());
 			const l_mb = round2_ans_vecComb[round2_ans_vecCombFindNonIndex[0]];
+			// const l_mb:any = round2_ans_vec;
+
 			if (!l_mb) {
 				throw new Error("round2_ans_vecCombFindNonIndex missing");
 			}

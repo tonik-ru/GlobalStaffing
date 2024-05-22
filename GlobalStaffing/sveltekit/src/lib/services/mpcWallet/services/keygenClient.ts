@@ -112,7 +112,7 @@ export class KeygenClient {
 		}
 
 		
-		let round3_ans_vec = await bs.pollForP2P(signupData.PartyNum, p.shareCount, 'round3', p.uuid, "keygen-cypher");
+		let round3_ans_vec = await bs.pollForP2P(signupData.PartyNum, p.shareCount, 'round3', p.uuid, 'keygen-cypher');
 		let round3_ans_vecComb:any = get(keygenDict1)
 		const merged2List:any = mergeDictionaries(round3_ans_vecComb, round3_ans_vec);
 		keygenDict1.set(merged2List);
@@ -132,11 +132,13 @@ export class KeygenClient {
 				continue;
 			} else {
 				const key_i = new Uint8Array(lstEncKeys[j])
+				
 				const objF = round3_ans_vecComb[signupData.PartyNum][j];
 				const obj = typeof objF === "string" ? JSON.parse(objF): objF;
-				// const obj = typeof round3_ans_vec[j] === "string" ? JSON.parse(round3_ans_vec[j]): round3_ans_vec[j]
+				// const obj = typeof round3_ans_vec === "string" ? JSON.parse(round3_ans_vec): round3_ans_vec
 				const b: bigint = bigintConversion.base64ToBigint(obj.Ciphertext)
 				const c: ArrayBuffer = bigintConversion.bigintToBuf(b)
+
 				const outDecrypted = await AES.decrypt(key_i, c);
 				const out_bn = bigintConversion.bufToBigint(outDecrypted.plaintext)
 				party_shares.push(out_bn);

@@ -47,8 +47,8 @@ export class FeldmanVssService {
 
 		for (let i = 0; i < t; i++) {
 			// TODO: UNCOMMENT
-			// coefficients.push(BI.bigIntegerRandom(256, secureRandom));
-			coefficients.push(30524677531719013012744646982040614009243302755324499860227452397395914154645n);
+			coefficients.push(BI.bigIntegerRandom(256, secureRandom));
+			// coefficients.push(30524677531719013012744646982040614009243302755324499860227452397395914154645n);
 		}
 
 		return coefficients; //TEST OK
