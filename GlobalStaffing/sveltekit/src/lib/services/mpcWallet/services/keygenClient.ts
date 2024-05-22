@@ -123,7 +123,6 @@ export class KeygenClient {
 			await sleep(500);
 			round3_ans_vecComb = get(keygenDict1);
 			keys = round3_ans_vecComb[signupData.PartyNum] ? Object.keys(round3_ans_vecComb[signupData.PartyNum]) ?? [] : [];
-			console.log('%csrc\lib\services\mpcWallet\services\keygenClient.ts:125 ', 'color: #007acc;', round3_ans_vecComb);
 		}
 
 		const party_shares: bigint[] = [];
