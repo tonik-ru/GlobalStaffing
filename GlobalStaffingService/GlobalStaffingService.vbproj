@@ -423,6 +423,10 @@
       <Project>{e92eba7a-bd45-4f44-becd-0589178922d5}</Project>
       <Name>PlaidApiClient</Name>
     </ProjectReference>
+    <ProjectReference Include="..\PoolWithdrawal\PoolWithdrawal.csproj">
+      <Project>{7a27b051-a37d-4e2a-8e44-9141f7fd3712}</Project>
+      <Name>PoolWithdrawal</Name>
+    </ProjectReference>
     <ProjectReference Include="..\QbOnline\QbOnline.csproj">
       <Project>{eb22393c-e8a7-4cac-9586-882f918271d1}</Project>
       <Name>QbOnline</Name>

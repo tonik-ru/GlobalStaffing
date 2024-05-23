@@ -17,11 +17,11 @@ namespace PoolWithdrawal.Model
 
     public class PoolWithdrawalItem 
     {
-        public string Coin { get; set; }
-        public DateTime Date { get; set; }
+        public string Coin { get; set; } = "";
+        public DateTime Date { get; set; } 
         public decimal Amount { get; set; }
-        public string ToAddress { get; set; }
-        public string FromAddress { get; set; }
-        public string TxId { get; set; }
+        public string ToAddress { get; set; } = "";
+        public string FromAddress { get; set; } = "";
+        public string TxId { get; set; } = "";
     }
 }

@@ -14238,3 +14238,42 @@ BEGIN
 	;
 END;
 GO
+
+
+create or alter proc spGetLatestPoolDeposits
+as
+select nftID, max(createDate) 'createDate' from nftMining..poolDeposits group by nftID 
+GO
+
+create proc spSavePoolDeposit
+@nftID int,
+@poolTypeID int,
+@createDate datetime,
+@coinCode nvarchar(10),
+@coinAmount decimal(38,18),
+@fromAddress nvarchar(100),
+@toAddress nvarchar(100),
+@txID nvarchar(300)
+as
+
+if exists(select 1 from nftMining..poolDeposits where txId = @txID)
+	return
+
+INSERT INTO nftMining.[dbo].[poolDeposits]
+           ([nftID]
+           ,[poolTypeID]
+           ,[createDate]
+           ,[coinCode]
+           ,[coinAmount]
+           ,[fromAddress]
+           ,[toAddress]
+           ,[txID])
+select @nftID,
+	@poolTypeID,
+	@createDate,
+	@coinCode,
+	@coinAmount,
+	@fromAddress,
+	@toAddress,
+	@txID
+GO
