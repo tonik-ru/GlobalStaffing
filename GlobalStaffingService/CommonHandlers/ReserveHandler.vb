@@ -91,7 +91,7 @@ Public Class ReserveHandler
 
         Dim collectedAmount = 0D
 
-        Dim bbRest = (Await GetBBMintedAmountRest(r.CoinCode, r.Network, p.ID).ConfigureAwait(False)).BalanceRest
+        Dim bbRest = (Await GetBBMintedAmountRest(r.CoinCode, r.Network, p.ID, False).ConfigureAwait(False)).BalanceRest
 
         For Each w In ruleWallets
             For Each rcr In r.ConsolidationRules
@@ -343,7 +343,7 @@ Public Class ReserveHandler
 
         Dim gasFeePercent = Await GetGasFeePercent(r.Network).ConfigureAwait(False)
 
-        Dim bbRest = (Await GetBBMintedAmountRest(r.CoinCode, r.Network, p.ID).ConfigureAwait(False)).BalanceRest
+        Dim bbRest = (Await GetBBMintedAmountRest(r.CoinCode, r.Network, p.ID, False).ConfigureAwait(False)).BalanceRest
         bbRest = Math.Max(0, bbRest)
         'If r.Network = CryptoCoin.NetworkTron Then
         '    bbRest = 0
@@ -408,7 +408,7 @@ Public Class ReserveHandler
         If masterWallet.coinCode = r.CoinCode AndAlso masterWallet.network = r.Network Then Return transferReq
 
 
-        Dim bbRestR = (Await GetBBMintedAmountRest(r.CoinCode, r.Network, p.ID).ConfigureAwait(False))
+        Dim bbRestR = (Await GetBBMintedAmountRest(r.CoinCode, r.Network, p.ID, True).ConfigureAwait(False))
         'we actually want blockchainBalance here, because we dont know if it was updated before or after we took coins
         'this is maximum amount we can have
         Dim bbRest = bbRestR.BalanceRest + bbRestR.SumPending
@@ -1029,7 +1029,7 @@ Public Class ReserveHandler
         End If
     End Sub
 
-    Private Async Function GetBBMintedAmountRest(coinCode As String, network As String, poolId As Integer) As Task(Of BBRest)
+    Private Async Function GetBBMintedAmountRest(coinCode As String, network As String, poolId As Integer, addNotProcessedSpread As Boolean) As Task(Of BBRest)
         Dim bbRest = (Await ReservePoolMgr.GetBBMintedAmountRest(coinCode, network, poolId).ConfigureAwait(False))
         'SpreadBook doesn't have network. the only coin in multiple networks is USDT. we assume that spread balance belongs to default network
         If network = CryptoCoin.NetworkTron Then Return bbRest
@@ -1038,9 +1038,12 @@ Public Class ReserveHandler
         Dim spreadPending = spreadBookPack.Pending.Where(Function(x) x.coinCode = coinCode AndAlso x.exchangeAccountID = 0 AndAlso x.reserveId = poolId) _
             .Select(Function(x) x.coinAmount) _
             .Sum()
-        Dim spreadNotProcessed = spreadBookPack.NotProcessed.Where(Function(x) x.coinCode = coinCode AndAlso x.exchangeAccountID = 0 AndAlso x.reserveId = poolId) _
+        Dim spreadNotProcessed = 0D
+        If addNotProcessedSpread Then
+            spreadNotProcessed = spreadBookPack.NotProcessed.Where(Function(x) x.coinCode = coinCode AndAlso x.exchangeAccountID = 0 AndAlso x.reserveId = poolId) _
             .Select(Function(x) x.coinAmount) _
             .Sum()
+        End If
 
         Logger.Info("ReserveHandler", $"{coinCode}@{network} Pool: {poolId} MintedAmount: {bbRest.BalanceRest} SumPending: {bbRest.SumPending}, SpreadPending: {spreadPending}, SpreadNotProcessed: {spreadNotProcessed}")
         Return New BBRest With {.BalanceRest = bbRest.BalanceRest + spreadPending + spreadNotProcessed}
