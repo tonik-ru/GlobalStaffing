@@ -14,76 +14,71 @@ namespace PoolWithdrawal.Services
 {
     internal class PoolWithdrawalF2Pool : PoolWithdrawalBase
     {
-        private static Dictionary<string, List<CoinCurrency>> coinMatch = new Dictionary<string, List<CoinCurrency>>(StringComparer.OrdinalIgnoreCase)
+        private static readonly Dictionary<string, List<string>> _coinToCurrencies = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase)
         {
-            { "btc",new List<CoinCurrency> { "btc", "htr", "ela", "nmc" } },
-            { "ltc",new List<CoinCurrency> { "ltc", "doge" } },
-            { "etc",new List<CoinCurrency> { new CoinCurrency("etc-zil", "zil") } },
-            { "bch",new List<CoinCurrency> { "bch" } },
-            { "ckb",new List<CoinCurrency> { "ckb" } },
-            { "rvn",new List<CoinCurrency> { "rvn" } },
-            { "zec",new List<CoinCurrency> { "zec" } },
-            { "zen",new List<CoinCurrency> { "zen" } },
-            { "kda",new List<CoinCurrency> { "kda" } },
-            { "hns",new List<CoinCurrency> { "hns" } },
-            { "dash",new List<CoinCurrency> { "dash" } },
-            { "cfx",new List<CoinCurrency> { "cfx" } },
-            { "ethw",new List<CoinCurrency> { "ethw" } },
-            { "aleo",new List<CoinCurrency> { new CoinCurrency("aleo-test3", "aleo") } },
-            { "kas",new List<CoinCurrency> { "kas" } },
-            { "iron",new List<CoinCurrency> { "iron" } },
-            { "bel",new List<CoinCurrency> { "bel" } },
-            { "space",new List<CoinCurrency> { "space" } },
-            { "zeph",new List<CoinCurrency> { "zeph" } },
-            { "nexa",new List<CoinCurrency> { "nexa" } },
+            { "btc",new List<string> { "btc", "htr", "ela", "nmc" } },
+            { "ltc",new List<string> { "ltc", "doge" } },
+            { "etc",new List<string> { "etc" } },
+            { "zil",new List<string> { "etc-zil" } },
+            { "bch",new List<string> { "bch" } },
+            { "ckb",new List<string> { "ckb" } },
+            { "rvn",new List<string> { "rvn" } },
+            { "zec",new List<string> { "zec" } },
+            { "zen",new List<string> { "zen" } },
+            { "kda",new List<string> { "kda" } },
+            { "hns",new List<string> { "hns" } },
+            { "dash",new List<string> { "dash" } },
+            { "cfx",new List<string> { "cfx" } },
+            { "ethw",new List<string> { "ethw" } },
+            { "aleo",new List<string> { "aleo-test3" } },
+            { "kas",new List<string> { "kas" } },
+            { "iron",new List<string> { "iron" } },
+            { "bel",new List<string> { "bel" } },
+            { "space",new List<string> { "space" } },
+            { "zeph",new List<string> { "zeph" } },
+            { "nexa",new List<string> { "nexa" } },
         };
 
-        private class CoinCurrency
+        private static readonly Dictionary<string, string> _currencyToCoin = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            public string Coin { get; set; }
-            public string Currency { get; set; }
-            public CoinCurrency(string currency, string coin)
-            {
-                Coin = coin.ToUpper();
-                Currency = currency;
-            }
-            public CoinCurrency(string currency)
-            {
-                Coin = currency.ToUpper();
-                Currency = currency;
-            }
-            public static implicit operator CoinCurrency(string currency)
-            {
-                return new CoinCurrency(currency);
-            }
-        }
+            { "zilliqa-etc", "ETC" },
+            { "zilliqa-etc-zil", "ZIL" },
+        };
 
         public PoolWithdrawalF2Pool() : base("https://www.f2pool.com/")
         {
             _webClient.Headers.Add("X-Requested-With", "XMLHttpRequest");
         }
 
+        private string CurrencyToCoin(string currency)
+        {
+            if (_currencyToCoin.TryGetValue(currency, out var code))
+                return code;
+            return currency.ToUpper();
+        }
+
         public override PoolWithdrawalData GetPoolWithdrawal(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null)
         {
-            if (!coinMatch.TryGetValue(harvestData.coinCode, out var coinCurrency))
-                throw new Exception($"Not allowed coin code, allowed codes: {string.Join(",", coinMatch.Keys)}");
+            if (!_coinToCurrencies.TryGetValue(harvestData.coinCode, out var coinCurrencies))
+                throw new Exception($"Not allowed coin code, allowed codes: {string.Join(",", _coinToCurrencies.Keys)}");
 
-            var res = new Dictionary<string, List<PoolWithdrawalItem>>();
-            foreach (var item in coinCurrency)
+            var totalResult = new List<PoolWithdrawalItem>();
+            foreach (var item in coinCurrencies)
             {
-                var f2poolObjResp = GetWithdrawHistory(item.Currency, harvestData.accessKey, harvestData.userID);
+                var f2poolObjResp = GetWithdrawHistory(item, harvestData.accessKey, harvestData.userID);
                 if (f2poolObjResp.data == null)
                     continue;
-                var totalResult = f2poolObjResp.data.Select(x => new PoolWithdrawalItem
+                totalResult.AddRange(f2poolObjResp.data.Select(x => new PoolWithdrawalItem
                 {
                     Address = x.address,
                     Amount = decimal.Parse(x.amount),
                     Date = DateTimeOffset.FromUnixTimeSeconds(x.created_at).LocalDateTime,
                     TxId = x.txid,
-                    Coin = item.Coin
-                }).ToList();
-                res[item.Coin] = GetSortedAndRanged(totalResult, from, to).ToList();
+                    Coin = CurrencyToCoin(x.currency_code)
+                }));
             }
+
+            var res = TotalResToDic(totalResult, from, to);
             return new PoolWithdrawalData { PoolType = harvestData.type, WithdrawalItems = res };
         }
 

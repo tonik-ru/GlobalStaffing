@@ -66,5 +66,19 @@ namespace PoolWithdrawal.Services
         {
             return $"Error in response!\r\nRequest url: {reqUrl}\r\nRespose JSON: {respJson}";
         }
+
+        protected Dictionary<string, List<PoolWithdrawalItem>> TotalResToDic(List<PoolWithdrawalItem> totalResult, DateTime? from, DateTime? to)
+        {
+            var res = new Dictionary<string, List<PoolWithdrawalItem>>();
+            foreach (var item in GetSortedAndRanged(totalResult, from, to))
+            {
+                if (res.ContainsKey(item.Coin))
+                    res[item.Coin].Add(item);
+                else
+                    res[item.Coin] = new List<PoolWithdrawalItem> { item };
+            }
+
+            return res;
+        }
     }
 }

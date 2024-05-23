@@ -38,14 +38,7 @@ namespace PoolWithdrawal.Services
                 page++;
             } while (viaBtcObjResp.data.has_next);
 
-            var res = new Dictionary<string, List<PoolWithdrawalItem>>();
-            foreach (var item in GetSortedAndRanged(totalResult, from, to))
-            {
-                if (res.ContainsKey(item.Coin))
-                    res[item.Coin].Add(item);
-                else
-                    res[item.Coin] = new List<PoolWithdrawalItem> { item };
-            }
+            var res = TotalResToDic(totalResult, from, to);
             return new PoolWithdrawalData { PoolType = harvestData.type, WithdrawalItems = res };
         }
 
