@@ -24,6 +24,8 @@ namespace PoolWithdrawal
             {
                 foreach (var item in harvestDatas)
                 {
+                    if (item.type == eNFTHarvestDataType.eZil)
+                        continue;
                     var pool = PoolWithdrawalFactory.Create(item.type);
                     var poolRes = await pool.GetPoolWithdrawalAsync(item, from, to);
                     result.Add(poolRes);
