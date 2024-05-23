@@ -10832,6 +10832,13 @@ BEGIN
 	from spreadBook s 
 	LEFT JOIN dbo.bbCoinBook b ON b.id = s.bbBookId
 	where s.entryType = 2 and s.currentStatus not in (2,3)
+
+	--pending spread that is not taken yet and only needed for reserve handler
+	select b.coinCode,b.exchangeAccountID,'themeID' = min(b.themeID), 'coinAmount' = sum(b.coinAmount), reserveID
+	from spreadBook b inner join etherToken t on 'bb' + b.coinCode = t.coinCode  
+	INNER JOIN dbo.transactions tr ON tr.id = b.transactionID
+	where b.entryType = 0 AND tr.confirmStatus <> 3
+	group by b.coinCode, b.exchangeAccountID, reserveID
 END
 GO
 
@@ -11267,6 +11274,13 @@ as
 		[ZIL/usd] varchar(50),
 		[KDA/usd] varchar(50),
 		[KAS/usd] varchar(50),
+		[LTC coin] varchar(50),
+		[DOGE coin] varchar(50),
+		[ETC coin] varchar(50),
+		[BTC coin] varchar(50),
+		[ZIL coin] varchar(50),
+		[KDA coin] varchar(50),
+		[KAS coin] varchar(50),
 		[poolURLxml] xml,
 		poolURL varchar(3000)
 	)
@@ -11343,6 +11357,13 @@ as
 			,'ZIL/usd' = format(isnull(max(incoming.ZILusd),0) ,'$###,###,##0.000')
 			,'KDA/usd' = format(isnull(max(incoming.KDAusd),0) ,'$###,###,##0.000')
 			,'KAS/usd' = format(isnull(max(incoming.KASusd),0) ,'$###,###,##0.000')
+			,'LTC coin' = format(isnull(max(incoming.LTCcoin),0) ,'###,###,###,##0.00')
+			,'DOGE coin' = format(isnull(max(incoming.DOGEcoin),0) ,'###,###,###,##0.00')
+			,'ETC coin' = format(isnull(max(incoming.ETCcoin),0) ,'###,###,###,##0.00')
+			,'BTC coin' = format(isnull(max(incoming.BTCcoin),0) ,'###,###,###,##0.00')
+			,'ZIL coin' = format(isnull(max(incoming.ZILcoin),0) ,'###,###,###,##0.00')
+			,'KDA coin' = format(isnull(max(incoming.KDAcoin),0) ,'###,###,###,##0.00')
+			,'KAS coin' = format(isnull(max(incoming.KAScoin),0) ,'###,###,###,##0.00')
 			,null
 			,null
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
@@ -11363,6 +11384,13 @@ as
 								,'ZILusd' = cast(max(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
 								,'KDAusd' = cast(max(case when tInc.toCoinCode='KDA' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
 								,'KASusd' = cast(max(case when tInc.toCoinCode='KAS' then tInc.toAmountFiat / tInc.toAmount else 0 end) as money)
+								,'LTCcoin' = cast(sum(case when tInc.toCoinCode='LTC' then tInc.toAmount else 0 end)  as decimal(38,18))
+								,'DOGEcoin' = cast(sum(case when tInc.toCoinCode='DOGE' then tInc.toAmount else 0 end) as decimal(38,18))
+								,'ETCcoin' = cast(sum(case when tInc.toCoinCode='ETC' then tInc.toAmount else 0 end)  as decimal(38,18))
+								,'BTCcoin' = cast(sum(case when tInc.toCoinCode='BTC' then tInc.toAmount else 0 end) as decimal(38,18))
+								,'ZILcoin' = cast(sum(case when tInc.toCoinCode='ZIL' then tInc.toAmount else 0 end) as decimal(38,18))
+								,'KDAcoin' = cast(sum(case when tInc.toCoinCode='KDA' then tInc.toAmount else 0 end) as decimal(38,18))
+								,'KAScoin' = cast(sum(case when tInc.toCoinCode='KAS' then tInc.toAmount else 0 end) as decimal(38,18))
 							from nftIncome inc
 								inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
 								inner join transactions tDist on tDist.id = incDist.transactionId 
@@ -11476,6 +11504,13 @@ as
 			,'ZIL/usd' = format(isnull(max(incoming.ZILusd),0) ,'$###,###,##0.000')
 			,'KDA/usd' = format(isnull(max(incoming.KDAusd),0) ,'$###,###,##0.000')
 			,'KAS/usd' = format(isnull(max(incoming.KASusd),0) ,'$###,###,##0.000')
+			,'LTC coin' = format(isnull(max(incoming.LTCcoin),0) ,'###,###,###,##0.00')
+			,'DOGE coin' = format(isnull(max(incoming.DOGEcoin),0) ,'###,###,###,##0.00')
+			,'ETC coin' = format(isnull(max(incoming.ETCcoin),0) ,'###,###,###,##0.00')
+			,'BTC coin' = format(isnull(max(incoming.BTCcoin),0) ,'###,###,###,##0.00')
+			,'ZIL coin' = format(isnull(max(incoming.ZILcoin),0) ,'###,###,###,##0.00')
+			,'KDA coin' = format(isnull(max(incoming.KDAcoin),0) ,'###,###,###,##0.00')
+			,'KAS coin' = format(isnull(max(incoming.KAScoin),0) ,'###,###,###,##0.00')
 			,
 			(
 				select harvestData from customerNFT where id = n.id
@@ -11499,6 +11534,13 @@ as
 								,'ZILusd' = max(case when tInc.toCoinCode='ZIL' then tInc.toAmountFiat / tInc.toAmount else 0 end)
 								,'KDAusd' = max(case when tInc.toCoinCode='KDA' then tInc.toAmountFiat / tInc.toAmount else 0 end)
 								,'KASusd' = max(case when tInc.toCoinCode='KAS' then tInc.toAmountFiat / tInc.toAmount else 0 end)
+								,'LTCcoin' = cast(sum(case when tInc.toCoinCode='LTC' then tInc.toAmount else 0 end)  as decimal(38,18))
+								,'DOGEcoin' = cast(sum(case when tInc.toCoinCode='DOGE' then tInc.toAmount else 0 end) as decimal(38,18))
+								,'ETCcoin' = cast(sum(case when tInc.toCoinCode='ETC' then tInc.toAmount else 0 end)  as decimal(38,18))
+								,'BTCcoin' = cast(sum(case when tInc.toCoinCode='BTC' then tInc.toAmount else 0 end) as decimal(38,18))
+								,'ZILcoin' = cast(sum(case when tInc.toCoinCode='ZIL' then tInc.toAmount else 0 end) as decimal(38,18))
+								,'KDAcoin' = cast(sum(case when tInc.toCoinCode='KDA' then tInc.toAmount else 0 end) as decimal(38,18))
+								,'KAScoin' = cast(sum(case when tInc.toCoinCode='KAS' then tInc.toAmount else 0 end) as decimal(38,18))
 							from nftIncome inc
 								inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
 								inner join transactions tDist on tDist.id = incDist.transactionId 
@@ -11576,9 +11618,9 @@ as
 						'ID' =  n.value('(./type/text())[1]','Varchar(50)'),
 						'Value' = case 
 							when n.value('(./type/text())[1]','Varchar(50)') = 'eZil' then 'https://ezil.me/personal_stats?wallet=' + n.value('(./accessKey/text())[1]','Varchar(50)') + '&coin=etc&selectedPool=etc_zil&path=workers'
-							when n.value('(./type/text())[1]','Varchar(50)') = 'viaBTC' then 'https://www.viabtc.net/observer/worker?access_key=' + n.value('(./accessKey/text())[1]','Varchar(50)') + '&coin=' + case when appD.bankName = 'DOGE' then 'LTC' else appD.bankName end
+							when n.value('(./type/text())[1]','Varchar(50)') = 'viaBTC' then 'https://www.viabtc.net/observer/worker?access_key=' + n.value('(./accessKey/text())[1]','Varchar(50)') + '&coin=' + n.value('(./coinCode/text())[1]','Varchar(50)')
 							when n.value('(./type/text())[1]','Varchar(50)') = 'F2Pool' then 'https://www.f2pool.com/mining-user/' + n.value('(./accessKey/text())[1]','Varchar(50)') + '?user_name=' + n.value('(./userID/text())[1]','Varchar(50)')
-							when n.value('(./type/text())[1]','Varchar(50)') = 'Antpool' then 'https://www.antpool.com/observer?accessKey=' + n.value('(./accountName/text())[1]','Varchar(50)') + '&coinType=' + case when appD.bankName = 'DOGE' then 'LTC' else appD.bankName end + '&observerUserId=' + n.value('(./userID/text())[1]','Varchar(50)')
+							when n.value('(./type/text())[1]','Varchar(50)') = 'Antpool' then 'https://www.antpool.com/observer?accessKey=' + n.value('(./accountName/text())[1]','Varchar(50)') + '&coinType=' + n.value('(./coinCode/text())[1]','Varchar(50)') + '&observerUserId=' + n.value('(./userID/text())[1]','Varchar(50)')
 						end
 					FROM harvestData.nodes('/ArrayOfNFTHarvestData/NFTHarvestData') as a(n)
 					FOR XML RAW ('DataItem'), ROOT ('ArrayOfDataItem'), ELEMENTS
@@ -11601,9 +11643,11 @@ as
 			case when @showKDA = 1 then ',[Kadena Th], [Kadena $/Th], [Kadena $] ' else ' ' end +
 			case when @showKAS = 1 then ',[kHeavyHash Th], [kHeavyHash $/Th], [kHeavyHash $] ' else ' ' end +
 			',[daily income], [daily hostingFee], [daily net] ' +
-			case when @showFullBreakdown = 1 or @showScrypt = 1 then ',[breakdown LTC], [breakdown DOGE], [LTC/usd], [DOGE/usd] ' else ' ' end +
-			case when @showFullBreakdown = 1 or @showSHA = 1 then ',[breakdown BTC], [BTC/usd] ' else ' ' end +
-			case when @showFullBreakdown = 1 or @showEtchash = 1 then ',[breakdown ETC], [breakdown ZIL], [ETC/usd], [ZIL/usd] ' else ' ' end +
+			case when @showFullBreakdown = 1 or @showScrypt = 1 then ',[breakdown LTC], [breakdown DOGE], [LTC/usd], [DOGE/usd], [LTC coin], [DOGE coin] ' else ' ' end +
+			case when @showFullBreakdown = 1 or @showSHA = 1 then ',[breakdown BTC], [BTC/usd], [BTC coin] ' else ' ' end +
+			case when @showFullBreakdown = 1 or @showEtchash = 1 then ',[breakdown ETC], [breakdown ZIL], [ETC/usd], [ZIL/usd], [ETC coin], [ZIL coin] ' else ' ' end +
+			case when @showFullBreakdown = 1 or @showKDA = 1 then ',[breakdown KDA], [KDA/usd], [KDA coin] ' else ' ' end +
+			case when @showFullBreakdown = 1 or @showKAS = 1 then ',[breakdown KAS], [KAS/usd], [KAS coin] ' else ' ' end +
 			case when @breakPackages is null then '' else ',poolURL	' end +
 			'from #temp t
 			order by dt' + case when @breakPackages is null then '' else ', package' end
@@ -11901,22 +11945,22 @@ END
 if isnull(@breakdown,0) = 1
 	select dt,'package' = nftName
 	,'unitMining' = coins
-	,'deposits USD' = cast(deposits as numeric(9,2))
-	,'hostingFee' = cast(hostingFee as numeric(9,2))
-	,'profit USD' = cast(profit as numeric(9,2))
-	,'grossPerUnit' = case when onlineUnits > 0 then cast(deposits / onlineUnits as numeric(9,2)) else 0 end
-	,'profitPerUnit' = case when onlineUnits > 0 then cast(profit / onlineUnits as numeric(9,2)) else 0 end
+	,'deposits USD' = format(deposits,'$###,###,##0.00')
+	,'hostingFee' = format(hostingFee,'$###,###,##0.000')
+	,'profit USD' = format(profit,'$###,###,##0.00')
+	,'grossPerUnit' = format(case when onlineUnits > 0 then cast(deposits / onlineUnits as numeric(9,2)) else 0 end,'$###,###,##0.000')
+	,'profitPerUnit' = format(case when onlineUnits > 0 then cast(profit / onlineUnits as numeric(9,2)) else 0 end,'$###,###,##0.000')
 	,unitType
 	,'unitsOnline' = onlineUnits
 	,'unitsOffline' = offlineUnits
-	,'totalHashrate' = production
+	,'totalHashrate' = format(production,'###,###,##0.0000')
 	,'totalHashrateMeasure' = productionMeasure
 	,'hashrateInsightUSD' = dailyProfit
 	,'hashrateInsightMeasure' = dailyProfitMeasure
 	,'hashrateDifficulty' = difficulty
 	,'hashrateDifficultyMeasure' = difficultyMeasure
-	,'coin USD Value'=cast(fiatValue as numeric(9,2))
-	,'coin deposit'=receivedCoin
+	,'coin USD Value'=format(fiatValue, '$###,###,##0.000')
+	,'coin deposit'=format(receivedCoin ,'###,###,###,##0.00000')
 	,poolURL
 	from @output 
 	where deposits is not null or production is not null

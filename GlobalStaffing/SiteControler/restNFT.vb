@@ -1154,6 +1154,7 @@ Public Class restNFT
         Dim colManufWarrantyDate As Integer = -1
         Dim colErrorID As Integer = -1
         Dim colStageID As Integer = -1
+        Dim colPower As Integer = -1
 
         For i = 0 To req.columns.Count - 1
             Select Case req.columns(i).ToLower.Replace(" ", "")
@@ -1181,6 +1182,8 @@ Public Class restNFT
                     colErrorID = i
                 Case "stageid"
                     colStageID = i
+                Case "power"
+                    colPower = i
                 Case "id"
                     Continue For
                 Case Else
@@ -1232,6 +1235,7 @@ Public Class restNFT
                     If colManufWarrantyDate > 0 Then asset.manufWarrantyDate = CDate(data(colManufWarrantyDate))
                     If colErrorID > 0 Then asset.errorID = data(colErrorID)
                     If colStageID > 0 Then asset.stageID = data(colStageID)
+                    If colPower > 0 Then asset.power = data(colPower)
 
                     asset.id = row("assetID")
                     asset.status = eStatus.Updated
@@ -1429,6 +1433,7 @@ Public Class restNFT
         DT.Columns.Add(New DataColumn("Hosting Type", GetType(Integer)))
         DT.Columns.Add(New DataColumn("Seller Warranty Date", GetType(DateTime)))
         DT.Columns.Add(New DataColumn("Manufaturer Warranty Date", GetType(DateTime)))
+        DT.Columns.Add(New DataColumn("Power", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("Error ID", GetType(Integer)))
         DT.Columns.Add(New DataColumn("Stage ID", GetType(Integer)))
 
@@ -1444,6 +1449,7 @@ Public Class restNFT
             If Common.ConvertInteger(sourceR("hostingType")) > 0 Then R("Hosting Type") = Common.ConvertInteger(sourceR("hostingType"))
             If Common.ConvertDate(sourceR("sellerWarrantyDate")) > #1/1/2000# Then R("Seller Warranty Date") = Common.ConvertDate(sourceR("sellerWarrantyDate"))
             If Common.ConvertDate(sourceR("manufWarrantyDate")) > #1/1/2000# Then R("Manufaturer Warranty Date") = Common.ConvertDate(sourceR("manufWarrantyDate"))
+            R("Power") = sourceR("minerPower").ToString
             R("Error ID") = Val(sourceR("errorID").ToString)
             R("Stage ID") = Val(sourceR("stageID").ToString)
 

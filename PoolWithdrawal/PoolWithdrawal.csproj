@@ -7,8 +7,8 @@
     <ProjectGuid>{7A27B051-A37D-4E2A-8E44-9141F7FD3712}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>PoolWithdrawal</RootNamespace>
-    <AssemblyName>PoolWithdrawal</AssemblyName>
+    <RootNamespace>PoolDeposits</RootNamespace>
+    <AssemblyName>PoolDeposits</AssemblyName>
     <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
