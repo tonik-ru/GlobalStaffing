@@ -485,11 +485,6 @@
 		right: 0;
 	}
 
-	:global(.wiz_cc_dd) {
-		top: 0;
-		right: 0;
-	}
-
 	.wiz_transfer_estimate_ft {
 		border: 1px solid var(--border-color);
 		border-radius: 25px;

@@ -59,7 +59,7 @@
 </script>
 
 {#if isMounted}
-	<h5 class="mb-2 mt-3 lh-1 d-flex ai-c gap-1"><SvgIcon icon="biometric" size={20} /> Passkeys</h5>
+	<h5 class="mb-2 lh-1 d-flex ai-c gap-1"><SvgIcon icon="biometric" size={20} /> Passkeys</h5>
 	<span class="mb-4 db">When available, a passkey can be utilized instead of your two-factor authentication.</span>
 
 	<div class="row">
@@ -110,102 +110,108 @@
 	<h5 class="mt-5 mb-4">Extra Security</h5>
 
 	{#if $SettingsInterface.data.loggedUser}
-		<div class="mb-4 ns">
-			<div class="d-flex flex-row gap-2 ai-c">
-				<span class="lh-1 t-6 d-flex flex-column">
-					{_.GetLabel('Two-Factor Authentication')}
-					<span class="t-4 fs85 lh-sm">
+
+		<div class="db dmaxW60">
+
+		
+			<div class="mb-4 ns">
+				<div class="d-flex flex-row gap-2 ai-c">
+					<span class="lh-1 t-6 d-flex flex-column">
+						{_.GetLabel('Two-Factor Authentication')}
+						<span class="t-4 fs85 lh-sm">
+							{#if ui_twoFAExists}
+								Your account is protected by a two-factor authentication.
+							{:else}
+								It is highly recommended you protect your account with a two-factor authentication.
+							{/if}
+						</span>
 						{#if ui_twoFAExists}
-							Your account is protected by a two-factor authentication.
-						{:else}
-							It is highly recommended you protect your account with a two-factor authentication.
+							<span class="bbLink fs90 mt-1" role="button" tabindex="0" on:keyup={handleKeyUp} on:click={() => coreSettings.reset2FA()}> Request Reset </span>
 						{/if}
 					</span>
-					{#if ui_twoFAExists}
-						<span class="bbLink fs90 mt-1" role="button" tabindex="0" on:keyup={handleKeyUp} on:click={() => coreSettings.reset2FA()}> Request Reset </span>
-					{/if}
-				</span>
-				<ToggleSwitch
-					className="ms-auto"
-					disabled={ui_twoFAExists}
-					data-tip={ui_twoFAExists ? "Two-Factor Authentication can't be disabled" : undefined}
-					disabledGrayscale={false}
-					bind:checked={ui_twoFAExists}
-					on:check={() => coreSettings.reset2FA()}
-				/>
-			</div>
-		</div>
-		<!-- {#if allowBiometric}
-						<div class="mb-4 ns">
-							<div class="d-flex flex-row gap-2 ai-c">
-								<span class="lh-1 t-6 d-flex flex-column">
-									Biometrics
-									<span class="t-4 fs85 lh-sm">Switch from two-factor authentication to biometric verification</span>
-								</span>
-								<ToggleSwitch className="ms-auto" disabledGrayscale={false} on:check={() => coreSettings.toggleBiometrics()} />
-								<Button text="Get Biometric" size="xs" onClick={() => coreSettings.checkBiometrics()} />
-							</div>
-						</div>
-					{/if} -->
-		<div class="mb-4 ns">
-			<div class="d-flex flex-row gap-2 ai-c">
-				<span class="lh-1 t-6 d-flex flex-column">
-					Pin Code
-					<span class="t-4 fs85 lh-sm">
-						{#if $SettingsInterface.data.loggedUser.pinExists}
-							Your account is protected with PIN code.
-						{:else}
-							Add a PIN code as an extra security layer of your account.
-						{/if}
-					</span>
-					{#if $SettingsInterface.data.loggedUser.pinExists}
-						<span class="bbLink fs90 mt-1" role="button" tabindex="0" on:keyup={handleKeyUp2} on:click={() => coreSettings.changePin(true)}> Change PIN </span>
-					{/if}
-				</span>
-				<ToggleSwitch className="ms-auto" bind:checked={ui_pinExists} on:change={() => coreSettings.changePin(true, true)} />
-			</div>
-		</div>
-		<div class="mb-4 ns">
-			<div class="d-flex flex-row gap-2 ai-s">
-				<div class="flex-1 d-flex flex-column gap-1 pe-4">
-					<span class="lh-1 t-6">{_.GetLabel('Email Secret Code')}</span>
-					<p class="fs11 db mb-2 flex-break">
-						Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.
-					</p>
-					<div class="d-flex flex-row ai-e gap-1 w70 mw100">
-						<Input type="text" size="sm m-md" disabled={!ui_emailCodeExists} placeholder={ui_emailCodeExists ? '***' : ''} bind:value={$SettingsInterface.data.loggedUser.emailCode} />
-						<Button
-							disabled={!ui_emailCodeExists}
-							text="Change"
-							className="btn-w2"
-							size="sm m-md"
-							onClick={() => {
-								coreSettings.saveEmailSecret();
-								ui_emailCodeExists = $SettingsInterface.data.loggedUser.emailSecretCodeExists ? true : false;
-							}}
-						/>
-					</div>
+					<ToggleSwitch
+						className="ms-auto"
+						disabled={ui_twoFAExists}
+						data-tip={ui_twoFAExists ? "Two-Factor Authentication can't be disabled" : undefined}
+						disabledGrayscale={false}
+						bind:checked={ui_twoFAExists}
+						on:check={() => coreSettings.reset2FA()}
+					/>
 				</div>
-				<ToggleSwitch className="ms-auto mt-3" bind:checked={ui_emailCodeExists} on:uncheck={() => $SettingsInterface.data.loggedUser.emailSecretCodeExists && coreSettings.saveEmailSecret()} />
 			</div>
-		</div>
+			<!-- {#if allowBiometric}
+							<div class="mb-4 ns">
+								<div class="d-flex flex-row gap-2 ai-c">
+									<span class="lh-1 t-6 d-flex flex-column">
+										Biometrics
+										<span class="t-4 fs85 lh-sm">Switch from two-factor authentication to biometric verification</span>
+									</span>
+									<ToggleSwitch className="ms-auto" disabledGrayscale={false} on:check={() => coreSettings.toggleBiometrics()} />
+									<Button text="Get Biometric" size="xs" onClick={() => coreSettings.checkBiometrics()} />
+								</div>
+							</div>
+						{/if} -->
+			<div class="mb-4 ns">
+				<div class="d-flex flex-row gap-2 ai-c">
+					<span class="lh-1 t-6 d-flex flex-column">
+						Pin Code
+						<span class="t-4 fs85 lh-sm">
+							{#if $SettingsInterface.data.loggedUser.pinExists}
+								Your account is protected with PIN code.
+							{:else}
+								Add a PIN code as an extra security layer of your account.
+							{/if}
+						</span>
+						{#if $SettingsInterface.data.loggedUser.pinExists}
+							<span class="bbLink fs90 mt-1" role="button" tabindex="0" on:keyup={handleKeyUp2} on:click={() => coreSettings.changePin(true)}> Change PIN </span>
+						{/if}
+					</span>
+					<ToggleSwitch className="ms-auto" bind:checked={ui_pinExists} on:change={() => coreSettings.changePin(true, true)} />
+				</div>
+			</div>
+			<div class="mb-4 ns">
+				<div class="d-flex flex-row gap-2 ai-s">
+					<div class="flex-1 d-flex flex-column gap-1 pe-4">
+						<span class="lh-1 t-6">{_.GetLabel('Email Secret Code')}</span>
+						<p class="fs90 db mb-2 flex-break">
+							Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.
+						</p>
+						<div class="d-flex flex-row ai-e gap-1 w70 mw100">
+							<Input type="text" size="sm" disabled={!ui_emailCodeExists} placeholder={ui_emailCodeExists ? '***' : ''} bind:value={$SettingsInterface.data.loggedUser.emailCode} />
+							<Button
+								disabled={!ui_emailCodeExists}
+								text="Change"
+								className="btn-w2"
+								size="sm"
+								onClick={() => {
+									coreSettings.saveEmailSecret();
+									ui_emailCodeExists = $SettingsInterface.data.loggedUser.emailSecretCodeExists ? true : false;
+								}}
+							/>
+						</div>
+					</div>
+					<ToggleSwitch className="ms-auto mt-3" bind:checked={ui_emailCodeExists} on:uncheck={() => $SettingsInterface.data.loggedUser.emailSecretCodeExists && coreSettings.saveEmailSecret()} />
+				</div>
+			</div>
 
-		<div class="mb-4 ns">
-			<div class="d-flex flex-row gap-2 ai-c">
-				<span class="lh-1 t-6 d-flex flex-column">
-					Password
-					<span class="t-4 fs85 lh-sm"> To change your password, go to <a href="/settings/personal/user" class="t-6">User Settings</a>. </span>
-				</span>
+			<div class="mb-4 ns">
+				<div class="d-flex flex-row gap-2 ai-c">
+					<span class="lh-1 t-6 d-flex flex-column">
+						Password
+						<span class="t-4 fs85 lh-sm"> To change your password, go to <a href="/settings/personal/user" class="t-6">User Settings</a>. </span>
+					</span>
+				</div>
 			</div>
-		</div>
 
-		<div class="mb-4 ns">
-			<div class="d-flex flex-row gap-2 ai-c">
-				<span class="lh-1 t-6 d-flex flex-column">
-					Phone Number
-					<span class="t-4 fs85 lh-sm"> To change your phone number, go to <a href="/settings/personal/user" class="t-6">User Settings</a>. </span>
-				</span>
+			<div class="mb-4 ns">
+				<div class="d-flex flex-row gap-2 ai-c">
+					<span class="lh-1 t-6 d-flex flex-column">
+						Phone Number
+						<span class="t-4 fs85 lh-sm"> To change your phone number, go to <a href="/settings/personal/user" class="t-6">User Settings</a>. </span>
+					</span>
+				</div>
 			</div>
+
 		</div>
 
 		<hr class="mt-5 mb-5" />

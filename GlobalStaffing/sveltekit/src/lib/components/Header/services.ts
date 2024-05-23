@@ -20,7 +20,8 @@ const ApprovalMethods: any = {
 	data: [],
 	states: {
 		modalOpen: false,
-		modalSuccessOpen: false
+		modalSuccessOpen: false,
+		key: new Date().getTime()
 	}
 };
 export const ApprovalsInterface = writable(clone(ApprovalMethods));
@@ -82,32 +83,33 @@ export class Notifications {
 }
 
 export class Approvals {
-	getApprovals = async () => {
-		const response = await fetch.POSTJSON('usersTransactionApproval', {});
+	getApprovals = async (purgeCache=false) => {
+		let res = [];
+		const response = await fetch.POSTJSON('usersTransactionApproval', {}, {cache:true, cacheMaxAgeSeconds:5, forceNewCache:purgeCache});
 		if (response.ok) {
-			const aprovals = await response.json();
+			const a = await response.json();
 
 			updateStore.store = ApprovalsInterface;
 			updateStore.object = 'data';
-			updateStore.value = aprovals;
-			updateStore.update();
+			updateStore.value = a;
+			await updateStore.update();
 
 			updateStore.store = ApprovalsInterface;
 			updateStore.object = 'states';
 			updateStore.key = 'modalOpen';
 			updateStore.value = true;
-			updateStore.update();
-
-			return aprovals;
+			await updateStore.update();
+			res = a;
 		}
-		return undefined;
+
+		return res;
 	};
 
 	handleCloseModal = async () => {
 		updateStore.store = ApprovalsInterface;
 		updateStore.object = 'data';
 		updateStore.value = [];
-		updateStore.update();
+		await updateStore.update();
 
 		updateStore.store = ApprovalsInterface;
 		updateStore.object = 'states';
@@ -115,29 +117,27 @@ export class Approvals {
 		updateStore.value = false;
 		await updateStore.update();
 
-		await tx.dashboardRecentTransactions();
+		// await tx.dashboardRecentTransactions();
 	};
 	approveTmr: NodeJS.Timeout | undefined = undefined;
 	approve = async (e: any, id: string, batch = false) => {
 		const postData = { transactionID: id, confirmed: e };
+		
 		const response = await fetch.POST('usersSaveTransactionApproval', postData, false);
 		if (response.ok) {
+
+			let checkApprovals = await this.getApprovals(true);
+
 			if (batch) {
 				await _HelloBar.open({ open: true, title: 'Transactions Approved', message: '', type: 'success' });
-				clearTimeout(this.approveTmr);
-				this.approveTmr = setTimeout(async () => {
-					await getSessionSettings({ notifications: true });
-					await tx.dashboardRecentTransactions({ clearCache: true });
-					await storeUpdate(ApprovalsInterface, { states: { modalOpen: false }, data: [] }, { replace: false });
-				}, 100);
+				await getSessionSettings({ notifications: true });
+				await tx.dashboardRecentTransactions({ clearCache: true });
+				await storeUpdate(ApprovalsInterface, { states: { modalOpen: response.waiting === "0" ? false : true, key: new Date().getTime() }, data: checkApprovals }, { replace: false });
 			} else {
 				await _HelloBar.open({ open: true, title: 'Transaction Approved', message: '', type: 'success' });
-				clearTimeout(this.approveTmr);
-				this.approveTmr = setTimeout(async () => {
-					await getSessionSettings({ notifications: true });
-					await tx.dashboardRecentTransactions({ clearCache: true });
-					await storeUpdate(ApprovalsInterface, { states: { modalOpen: false }, data: [] }, { replace: false });
-				}, 100);
+				await getSessionSettings({ notifications: true });
+				await tx.dashboardRecentTransactions({ clearCache: true });
+				await storeUpdate(ApprovalsInterface, { states: { modalOpen: response.waiting === "0" ? false : true, key: new Date().getTime() }, data: checkApprovals }, { replace: false });
 				// const _HelpdeskInterface = get(ApprovalsInterface);
 
 				// const data = await this.getApprovals();

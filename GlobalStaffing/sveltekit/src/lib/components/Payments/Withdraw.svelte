@@ -85,8 +85,4 @@
 		right: 0;
 	}
 
-	:global(.wiz_cc_dd) {
-		top: 0;
-		right: 0;
-	}
 </style>

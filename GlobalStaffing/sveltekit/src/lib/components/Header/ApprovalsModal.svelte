@@ -5,20 +5,19 @@
 	import { Approvals, ApprovalsInterface } from './services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '$lib/services/utilities/general';
+	import { FormatString } from '$lib/services/utilities/format';
 
 	export let open = false;
 	export let title = 'Transactions Approval';
 	export let data = undefined;
 	export let text = '';
 
-	let aprovals: any;
 	let core = new Approvals();
 
 	onDestroy(async () => {});
 
 	onMount(async () => {
-		aprovals = await core.getApprovals();
-		console.log(aprovals);
+		$ApprovalsInterface.data = await core.getApprovals();
 	});
 
 	const rowActions = (event: any, show: boolean) => {
@@ -32,7 +31,6 @@
 	};
 
 	const approve = async (e: any, id: string) => {
-		console.log(e);
 		await core.approve(e, id);
 	};
 
@@ -42,21 +40,14 @@
 		}
 	};
 
-	const handleMouseEnter = (event: any) => {
-		rowActions(event, true);
-	};
-
-	const handleMouseLeave = (event: any) => {
-		rowActions(event, false);
-	};
 </script>
 
-{#if $ApprovalsInterface.states.modalOpen && aprovals != undefined}
+{#if $ApprovalsInterface.states.modalOpen && $ApprovalsInterface.data.length}
 	<svelte:component
 		this={Modal}
 		kind="crystal"
-		actionText="Approve All ({aprovals.length})"
-		hidePrimaryButton={aprovals.length <= 1 ? true : false}
+		actionText="Approve All ({$ApprovalsInterface.data.length})"
+		hidePrimaryButton={$ApprovalsInterface.data.length <= 1 ? true : false}
 		titleClass={'jc-c'}
 		open={$ApprovalsInterface.states.modalOpen}
 		width={950}
@@ -64,7 +55,7 @@
 		{title}
 		{text}
 		on:close={() => core.handleCloseModal()}
-		on:submit={() => approveAll(aprovals)}
+		on:submit={() => approveAll($ApprovalsInterface.data)}
 	>
 		<div slot="subtitle" class="w100 {$device.mobile ? 'd-none' : ''}">
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-lg-row">
@@ -77,87 +68,52 @@
 				</div>
 			</div>
 		</div>
-		<div id="Approvals">
-			<div class="container">
-				<div class="dt w100">
-					{#if $ApprovalsInterface.data.length > 0}
-						<Grid mobileFlex={true} className="mb-0">
-							<!-- mobileColumnsIndex="0,1,4" -->
-							<Device type="desktop">
-								<div class="g-h">
-									<div class="g-c">ID</div>
-									<div class="g-c">Amount</div>
-									<div class="g-c">Customer</div>
-									<div class="g-c">Detail</div>
-									<div class="g-c">Created by</div>
-									<div class="g-c">Type</div>
-									<div class="g-c action" />
-								</div>
-							</Device>
-							{#each $ApprovalsInterface.data as aproval}
-								<div
-									class="g-r ai-c flex-wrap {$device.mobile ? 'flex-column' : ''} {$device.mobile && $ApprovalsInterface.data.length > 1 ? 'mb-2' : ''}"
-									on:mouseenter={handleMouseEnter}
-									on:mouseleave={handleMouseLeave}
-								>
-									<div class="g-c mor1 va-middle flex-1 mw100">
-										<Device type="mobile,tablet"><Label text="ID" className="fs80 m0 my-1" /></Device>
-										{aproval.transactionID}
+		<div id="Approvals" class="db dmaxW50 W100 mx-auto">
+				<div class="d-flex gap-2 flex-column flex-1 ">
+					{#key $ApprovalsInterface.states.key}
+						{#each $ApprovalsInterface.data as approval}
+							<div class="d-flex flex-column bg-white shadow_m p-4 b-r">
+
+								<div class="d-flex flex-row">
+									<div class="d-flex flex-column"> 
+
+										<div class="d-flex flex-column mb-2">
+											<span class="fs110 t-6">{approval.customer}</span>
+											<span>{approval.detail}</span>
+										</div>
+				
+										<div class="fs90">
+											<span>{approval.type}</span>
+										</div>
+										<div class="fs80 d-flex gap-2 ai-c jc-s">
+											<span>ID: {approval.transactionID}</span>
+											<span>By: {approval.triggerBy}</span>
+										</div>
+			
 									</div>
-									<div class="g-c mor2 va-middle flex-1 mw100">
-										<Device type="mobile,tablet"><Label text="Amount" className="fs80 m0 my-1" /></Device>
-										{aproval.amountFiat}
-									</div>
-									<div class="g-c mor3 va-middle flex-1 mw100">
-										<Device type="mobile,tablet"><Label text="Customer" className="fs80 m0 my-1" /></Device>
-										{aproval.customer}
-									</div>
-									<div class="g-c mor4 va-middle flex-1 mw100">
-										<Device type="mobile,tablet"><Label text="Detail" className="fs80 m0 my-1" /></Device>
-										{aproval.detail}
-									</div>
-									<div class="g-c mor5 va-middle flex-1 mw100">
-										<Device type="mobile,tablet"><Label text="Created By" className="fs80 m0 my-1" /></Device>
-										{aproval.triggerBy}
-									</div>
-									<div class="g-c mor6 va-middle flex-1 mw100">
-										<Device type="mobile,tablet"><Label text="Type" className="fs80 m0 my-1" /></Device>
-										{aproval.type}
-									</div>
-									<div class="g-c va-middle mor7 {$device.mobile ? '' : 'action'}  mw100">
-										{#if $device.desktop && $ApprovalsInterface.data.length > 1}
-											<Context
-												items={[
-													{ text: 'Approve', onClick: () => approve(1, aproval.transactionID) },
-													{ text: 'Reject', onClick: () => approve(0, aproval.transactionID), class: 'text-danger' }
-												]}
-											/>
-										{:else}
-											<div class="d-flex gap-1 {$device.mobile ? '' : 'jc-e'}  mw100">
-												<div class="d-flex gap-1 opacity1 ai-c mw100 flex-row">
-													<Button
-														text={$device.desktop ? '' : 'Approve'}
-														icon="check-black"
-														size="sm"
-														kind="success"
-														className="w100"
-														data-tip="Approve"
-														onClick={() => approve(1, aproval.transactionID)}
-													/>
-													<Button text={$device.desktop ? '' : 'Reject'} icon="close" size="sm" kind="danger" className="w100" data-tip="Reject" onClick={() => approve(0, aproval.transactionID)} />
-												</div>
-											</div>
-										{/if}
+			
+			
+									<div class="fs130 t-6 mt-1 ms-auto">
+										{FormatString.Currency(approval.amountFiat, { forceCrypto:false})}
 									</div>
 								</div>
-							{/each}
-						</Grid>
-					{:else}
-						<ActivityLoader />
-					{/if}
+
+
+								<div class="d-flex gap-0 ai-c mw100 flex-row mt-3">
+									<Button
+										text="Approve"
+										icon="check-black"
+										size="sm"
+										className="w100 btr0 bbr0"
+										onClick={() => approve(1, approval.transactionID)}
+									/>
+									<Button text="Reject" iconSize={14} iconClass="text-danger" icon="close" size="sm" kind="default" className="w100 btl0 bbl0" onClick={() => approve(0, approval.transactionID)} />
+								</div>
+						</div>
+					{/each}
+					{/key}
 				</div>
 			</div>
-		</div>
 	</svelte:component>
 {/if}
 

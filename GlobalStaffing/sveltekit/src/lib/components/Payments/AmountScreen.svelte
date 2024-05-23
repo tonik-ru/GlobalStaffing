@@ -50,8 +50,8 @@
 				coins
 				minimal={$device.mobile}
 				disabled={$PaymentsInterface.ui.isInvoice}
-				className="p-a wa wiz_cc_dd ghost"
-				height={58}
+				className="p-a wa wiz_cc_dd"
+				height={52}
 				items={$PaymentsInterface.objects.availableAssets}
 				bind:selectedValue={$PaymentsInterface.transactionInput.coinCurrency.coinCode}
 				bind:selectedValue2={$PaymentsInterface.transactionInput.coinCurrency.network}

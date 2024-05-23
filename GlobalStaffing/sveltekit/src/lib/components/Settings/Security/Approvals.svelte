@@ -10,6 +10,7 @@
 	import { assets } from '$lib/services/utilities/general';
 	import AuthCheckModal from '../../modals/AuthCheck.svelte';
 	import { get } from 'svelte/store';
+	import { device } from '$lib/services/utilities/general';
 
 	let coreApprovals = new Approvals(),
 		coreSettings = new Settings(),
@@ -53,17 +54,16 @@
 	<ApprovalsLoader width="900" height="120" />
 {:else if isMounted}
 	{#if $accountInformation.isMasterUser}
-		<h5 class="mt-5">Admin SMS Verifications</h5>
+		<h5 class="">Admin SMS Verifications</h5>
 		<p>All outgoing payments will require selected admins to confirm via SMS</p>
 		{#if $SettingsInterface.data.notifications}
 			<span class="fl me-2 fw-bold">SMS Verifications:</span>
 			<ToggleSwitch on:change={() => setTimeout(() => coreSettings.saveNotifications(), 50)} bind:checked={$SettingsInterface.data.notifications.ConfirmOutgoing} />
 		{/if}
-		<hr class="mt-5 mb-5" />
 
-		<h5>Custom Outgoing Rules</h5>
+		<h5 class="mt-5">Custom Outgoing Rules</h5>
 		<p>All outgoing payments will require Admin to confirm via SMS</p>
-		<Button kind="primary" size="sm" icon="add-plus" text="Add New Rule" onClick={() => coreApprovals.editApproval()} />
+		<Button kind="primary" size="md" icon="add-plus" text="Add New Rule" onClick={() => coreApprovals.editApproval()} />
 	{/if}
 
 	{#if $SettingsInterface.objects.approval && $SettingsInterface.states.approvalForm}
@@ -123,7 +123,7 @@
 				<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
 
 				<!-- <DropdownGroup ID="approvalUsers" className="df flex-wrap w100 gap-1" sequential="sidApps" sharedItems={$SettingsInterface.data.approvalRules.users} itemsConstructor="text:firstName,value:id"> -->
-					<div class="d-flex flex-row gap-1">
+					<div class="d-flex flex-{$device.desktop ? "row" : "column"} gap-1">
 						<div class="d-flex flex-column flex-1">
 							<div class="d-flex flex-row ai-c jc-between mb-1">
 								<Label text="Approval #1" className="m0 px-0 py-1" />
@@ -255,40 +255,50 @@
 
 	<!-- Check for exisint approvals rules and show them on screen -->
 	{#if $SettingsInterface.data.approvalRules.rules.length > 0 && !$SettingsInterface.states.approvalForm}
-		<h6 class="t-6 mt-5 mb-3">Approval Rules</h6>
+		<div class="bg-default p-3 b-r mt-4">
+		<h7 class="t-6 mb-3 mt-0 db p0">Existing Custom Outgoing Rules</h7>
 		{#each $SettingsInterface.data.approvalRules.rules as rule, index}
 			<div
 				in:scale={{
 					duration: 150 + (index > 10 ? 400 : index * 100),
 					start: 0.95
 				}}
-				class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 shadow_m"
+				class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 p-r "
 				data-id={rule['id']}
 			>
-				<div class="flex-1 w100">
+				<div class="flex-1 w100 flex-1">
 					<label for="" class="t-6 db mb-0 fs80">Triggered by:</label>
 					<span class="fs90">{rule['TriggerByName'] || 'Any'}</span>
 				</div>
-				<div class="flex-1 w100">
+				<div class="flex-1 w100 flex-1">
 					<label for="" class="t-6 db mb-0 fs80">From:</label>
 					<span class="fs90">{rule['FromAccountName'] || 'Any'}</span>
 				</div>
-				<div class="flex-1 w100">
+				
+				<div class="flex-1 w100 flex-1">
 					<label for="" class="t-6 db mb-0 fs80">To:</label>
 					<span class="fs90">{rule['ToName'] || 'Any'}</span>
 				</div>
-				<div class="flex-1 w100">
+				{#if $device.mobile}
+					<div class="flex-break mb-4"></div>
+				{/if}
+				<div class="flex-1 w100 flex-1">
 					<label for="" class="t-6 db mb-0 fs80">Amount:</label>
 					<span class="fs90">{FormatString.Currency(rule['AmountFiat'])}</span>
 				</div>
-				<div class="flex-1 w100">
+				<div class="flex-1 w100 flex-1">
 					<label for="" class="t-6 db mb-0 fs80">Day Interval::</label>
 					<span class="fs90">{rule['DayInterval']}</span>
 				</div>
+				{#if $device.mobile}
+					<div class="flex-1"> </div>
+				{/if}
 
 				{#if $accountInformation.isMasterUser}
-					<div class="wa">
+					<div class="wa {$device.mobile ? "p-a l-r me-2" : ""}">
 						<Context
+						 	size="xs"
+							kind="white"
 							items={[
 								{
 									text: 'Edit',
@@ -311,28 +321,31 @@
 				{/if}
 
 				<div class="flex-break" />
-				<div class="flex-1 df w100 mt-1">
-					<span class="flex-1 w100">
-						<span class="apprule-prei"><svg class="icon-payees"><use xlink:href="{assets}/content/icons/icons.svg#icon-payees" /></svg></span>
-						{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
-							<span class="apprule-usern">{rule['ApproveBy1aName']}</span>
-						{/if}
-						{#if typeof rule['ApproveBy2a'] != 'undefined' && rule['ApproveBy2aName'] != ''}
-							<span class="apprule-usern">{rule['ApproveBy2aName']}</span>
-						{/if}
-						{#if typeof rule['ApproveBy3'] != 'undefined' && rule['ApproveBy3Name'] != ''}
-							<span class="apprule-usern">{rule['ApproveBy3Name']}</span>
-						{/if}
-						{#if typeof rule['ApproveBy4'] != 'undefined' && rule['ApproveBy4Name'] != ''}
-							<span class="apprule-usern">{rule['ApproveBy4Name']}</span>
-						{/if}
-						{#if typeof rule['ApproveBy5'] != 'undefined' && rule['ApproveBy5Name'] != ''}
-							<span class="apprule-usern">{rule['ApproveBy5Name']}</span>
-						{/if}
+				<div class="flex-1 df w100 mt-1 mmt-3">
+					<span class="flex-1 w100 fs80 ai-c gap-0">
+						<span>Approvals by </span>
+						<span>
+							{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
+								{rule['ApproveBy1aName']}
+							{/if}
+							{#if typeof rule['ApproveBy2a'] != 'undefined' && rule['ApproveBy2aName'] != ''}
+								& {rule['ApproveBy2aName']}
+							{/if}
+							{#if typeof rule['ApproveBy3'] != 'undefined' && rule['ApproveBy3Name'] != ''}
+								& {rule['ApproveBy3Name']}
+							{/if}
+							{#if typeof rule['ApproveBy4'] != 'undefined' && rule['ApproveBy4Name'] != ''}
+								& {rule['ApproveBy4Name']}
+							{/if}
+							{#if typeof rule['ApproveBy5'] != 'undefined' && rule['ApproveBy5Name'] != ''}
+								& {rule['ApproveBy5Name']}
+							{/if}
+						</span>
 					</span>
 				</div>
 			</div>
 		{/each}
+		</div>
 	{/if}
 
 	
@@ -344,16 +357,12 @@
 			bind:open={AskRemoveRule}
 			on:submit={async () => {
 				await coreApprovals.getRulesData();
-				// cVisRules = document.querySelectorAll('.appRule:not(.dn-i)').length;
-				// refreshRules();
 			}}
 			keepOpen={false}
-			kind="crystal"
 			title="Are you sure?"
 			text="You are about to remove the approval rule."
-			actionKind="danger"
+			actionKind="danger round"
 			actionText="Remove"
-			componentClass="text-center"
 			widget
 			postURL="saveApprovalRules"
 			postJSON={{ ID, status: 4 }}

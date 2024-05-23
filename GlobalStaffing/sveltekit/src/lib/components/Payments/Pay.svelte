@@ -282,7 +282,7 @@
 	}
 
 	:global(.wiz_cc_dd) {
-		top: 0;
+		top: 0px;
 		right: 0;
 	}
 </style>

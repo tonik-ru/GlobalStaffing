@@ -36,7 +36,7 @@
 			<Tabs sub full={false} {tabs} bind:activePath on:select={handleTabNav} />
 		</div>
 	{/key}
-	<div class="p-3">
+	<div class="p-3 mt-3">
 		<slot />
 	</div>
 </div>

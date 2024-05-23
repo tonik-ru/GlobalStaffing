@@ -281,6 +281,9 @@ export class FormatString {
 			string = '*****';
 		}
 
+		//if decimal are all 0, remove them regex
+		string = string.replace(/\.0+$/, '.00');
+
 		return string;
 	}
 	static Date(string: Date | string | undefined, withTime = false) {
