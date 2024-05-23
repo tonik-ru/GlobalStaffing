@@ -12,7 +12,7 @@ namespace PoolWithdrawal.Model
     public class PoolWithdrawalData
     {
         public eNFTHarvestDataType PoolType { get; set; }
-        public Dictionary<string, List<PoolWithdrawalItem>> WithdrawalItems { get; set; }
+        public List<PoolWithdrawalItem> WithdrawalItems { get; set; }
     }
 
     public class PoolWithdrawalItem 
@@ -20,7 +20,8 @@ namespace PoolWithdrawal.Model
         public string Coin { get; set; }
         public DateTime Date { get; set; }
         public decimal Amount { get; set; }
-        public string Address { get; set; }
+        public string ToAddress { get; set; }
+        public string FromAddress { get; set; }
         public string TxId { get; set; }
     }
 }

@@ -10,6 +10,6 @@ namespace PoolWithdrawal.Services
 {
     internal interface IPoolWithdrawal
     {
-        PoolWithdrawalData GetPoolWithdrawal(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null);
+        Task<PoolWithdrawalData> GetPoolWithdrawalAsync(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null);
     }
 }

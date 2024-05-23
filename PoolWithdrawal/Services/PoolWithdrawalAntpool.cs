@@ -16,26 +16,25 @@ namespace PoolWithdrawal.Services
         {
         }
 
-        public override PoolWithdrawalData GetPoolWithdrawal(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null)
+        public async override Task<PoolWithdrawalData> GetPoolWithdrawalAsync(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null)
         {
-            var res = new Dictionary<string, List<PoolWithdrawalItem>>();
             var curCoin = harvestData.coinCode;
             var processedCoins = new HashSet<string>();
             IEnumerable<string> coinList = null;
+            var totalResult = new List<PoolWithdrawalItem>();
 
             do
             {
-                var totalResult = new List<PoolWithdrawalItem>();
                 var page = 1;
                 AntpoolDto antpoolObjResp;
                 do
                 {
-                    antpoolObjResp = GetWithdrawHistory(page, harvestData.accountName, curCoin, harvestData.userID);
+                    antpoolObjResp = await GetWithdrawHistory(page, harvestData.accountName, curCoin, harvestData.userID);
                     if (coinList == null) coinList = antpoolObjResp.data?.auxCoinList;
                     if (antpoolObjResp.data != null)
                         totalResult.AddRange(antpoolObjResp.data.items.Select(x => new PoolWithdrawalItem
                         {
-                            Address = x.walletAddress,
+                            ToAddress = x.walletAddress,
                             Amount = decimal.Parse(x.amount),
                             Date = DateTimeOffset.FromUnixTimeMilliseconds(x.creatDate).LocalDateTime,
                             TxId = x.transactionHash,
@@ -46,7 +45,6 @@ namespace PoolWithdrawal.Services
                     page++;
                 } while (antpoolObjResp.data.totalPage > antpoolObjResp.data.pageNum);
 
-                res[curCoin] = GetSortedAndRanged(totalResult).ToList();
                 processedCoins.Add(curCoin);
                 curCoin = null;
 
@@ -61,15 +59,16 @@ namespace PoolWithdrawal.Services
 
             } while (!string.IsNullOrWhiteSpace(curCoin));
 
+            var res = GetSortedAndRanged(totalResult, from, to).ToList();
             return new PoolWithdrawalData { PoolType = harvestData.type, WithdrawalItems = res };
         }
 
-        private AntpoolDto GetWithdrawHistory(int page, string accessKey, string coinCode, string userId)
+        private async Task<AntpoolDto> GetWithdrawHistory(int page, string accessKey, string coinCode, string userId)
         {
-            return Retry(() =>
+            return await Retry(async () =>
             {
                 var url = $"auth/v3/observer/api/pay?accessKey={accessKey}&coinType={coinCode}&observerUserId={userId}&pageNum={page}&pageSize=80";
-                var clientResp = ClientCall(url);
+                var clientResp = await ClientCall(url);
                 var viaBtcObjResp = JsonConvert.DeserializeObject<AntpoolDto>(clientResp);
                 if (!string.IsNullOrWhiteSpace(viaBtcObjResp.msg))
                     throw new Exception(GenerateRequestErrorMsg(url, clientResp));

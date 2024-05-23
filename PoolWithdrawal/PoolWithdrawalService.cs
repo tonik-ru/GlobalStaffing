@@ -13,6 +13,11 @@ namespace PoolWithdrawal
     {
         public static GetPoolWithdrawalResponse GetPoolWithdrawal(IEnumerable<NFTHarvestData> harvestDatas, DateTime? from = null, DateTime? to = null)
         {
+            return GetPoolWithdrawalAsync(harvestDatas, from, to).GetAwaiter().GetResult();
+        }
+
+        public async static Task<GetPoolWithdrawalResponse> GetPoolWithdrawalAsync(IEnumerable<NFTHarvestData> harvestDatas, DateTime? from = null, DateTime? to = null)
+        {
             var result = new List<PoolWithdrawalData>();
 
             if (harvestDatas != null)
@@ -20,8 +25,9 @@ namespace PoolWithdrawal
                 foreach (var item in harvestDatas)
                 {
                     var pool = PoolWithdrawalFactory.Create(item.type);
-                    var poolRes = pool.GetPoolWithdrawal(item, from, to);
+                    var poolRes = await pool.GetPoolWithdrawalAsync(item, from, to);
                     result.Add(poolRes);
+                    (pool as PoolWithdrawalBase)?.Dispose();
                 }
             }
 

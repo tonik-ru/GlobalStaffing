@@ -29,20 +29,20 @@ namespace PoolWithdrawal.Services
             _webClient?.Dispose();
         }
 
-        public abstract PoolWithdrawalData GetPoolWithdrawal(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null);
+        public abstract Task<PoolWithdrawalData> GetPoolWithdrawalAsync(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null);
 
-        protected string ClientCall(string url)
+        protected async Task<string> ClientCall(string url)
         {
-            return Retry(() => _webClient.DownloadString(url));
+            return await Retry(async () => await _webClient.DownloadStringTaskAsync(url));
         }
 
-        protected T Retry<T>(Func<T> func)
+        protected async Task<T> Retry<T>(Func<Task<T>> func)
         {
             for (int attempt = 1; attempt <= _maxAttempts; attempt++)
             {
                 try
                 {
-                    return func();
+                    return await func();
                 }
                 catch (Exception)
                 {
@@ -65,20 +65,6 @@ namespace PoolWithdrawal.Services
         protected string GenerateRequestErrorMsg(string reqUrl, string respJson)
         {
             return $"Error in response!\r\nRequest url: {reqUrl}\r\nRespose JSON: {respJson}";
-        }
-
-        protected Dictionary<string, List<PoolWithdrawalItem>> TotalResToDic(List<PoolWithdrawalItem> totalResult, DateTime? from, DateTime? to)
-        {
-            var res = new Dictionary<string, List<PoolWithdrawalItem>>();
-            foreach (var item in GetSortedAndRanged(totalResult, from, to))
-            {
-                if (res.ContainsKey(item.Coin))
-                    res[item.Coin].Add(item);
-                else
-                    res[item.Coin] = new List<PoolWithdrawalItem> { item };
-            }
-
-            return res;
         }
     }
 }

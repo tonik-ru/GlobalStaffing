@@ -57,7 +57,7 @@ namespace PoolWithdrawal.Services
             return currency.ToUpper();
         }
 
-        public override PoolWithdrawalData GetPoolWithdrawal(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null)
+        public async override Task<PoolWithdrawalData> GetPoolWithdrawalAsync(NFTHarvestData harvestData, DateTime? from = null, DateTime? to = null)
         {
             if (!_coinToCurrencies.TryGetValue(harvestData.coinCode, out var coinCurrencies))
                 throw new Exception($"Not allowed coin code, allowed codes: {string.Join(",", _coinToCurrencies.Keys)}");
@@ -65,12 +65,12 @@ namespace PoolWithdrawal.Services
             var totalResult = new List<PoolWithdrawalItem>();
             foreach (var item in coinCurrencies)
             {
-                var f2poolObjResp = GetWithdrawHistory(item, harvestData.accessKey, harvestData.userID);
+                var f2poolObjResp = await GetWithdrawHistory(item, harvestData.accessKey, harvestData.userID);
                 if (f2poolObjResp.data == null)
                     continue;
                 totalResult.AddRange(f2poolObjResp.data.Select(x => new PoolWithdrawalItem
                 {
-                    Address = x.address,
+                    ToAddress = x.address,
                     Amount = decimal.Parse(x.amount),
                     Date = DateTimeOffset.FromUnixTimeSeconds(x.created_at).LocalDateTime,
                     TxId = x.txid,
@@ -78,16 +78,16 @@ namespace PoolWithdrawal.Services
                 }));
             }
 
-            var res = TotalResToDic(totalResult, from, to);
+            var res = GetSortedAndRanged(totalResult, from, to).ToList();
             return new PoolWithdrawalData { PoolType = harvestData.type, WithdrawalItems = res };
         }
 
-        private F2PoolDto GetWithdrawHistory(string currency,string accessKey, string userId)
+        private async Task<F2PoolDto> GetWithdrawHistory(string currency,string accessKey, string userId)
         {
-            return Retry(() =>
+            return await Retry(async () =>
             {
                 var url = $"mining-user-{currency}/{accessKey}?user_name={userId}&params=user_name={userId}&currency_code={currency}&account={userId}&action=load_payout_history_outcome";
-                var clientResp = ClientCall(url);
+                var clientResp = await ClientCall(url);
                 var viaBtcObjResp = JsonConvert.DeserializeObject<F2PoolDto>(clientResp);
                 if (viaBtcObjResp.status.ToLower() != "ok")
                     throw new Exception(GenerateRequestErrorMsg(url, clientResp));
