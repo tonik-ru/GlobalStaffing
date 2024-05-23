@@ -345,7 +345,6 @@ export const round = (number: number, decimal: number) => {
 };
 
 export const number = (value: string | number):number => {
-	debugger
 	const accLocale = get(accountLocale);
 	if (!accLocale) return Number(value);
 

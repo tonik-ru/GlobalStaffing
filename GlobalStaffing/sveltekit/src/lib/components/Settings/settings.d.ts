@@ -208,21 +208,21 @@ declare global {
 		user: iUserView1;
 	};
 
-	type tApprovalInterface = {
-		ToType: number;
-		DayInterval: number;
-		AmountFiat: number;
-		ApproveBy1a?: number;
-		ApproveBy2a?: number;
-		ApproveBy3?: number;
-		ApproveBy4?: number;
-		ApproveBy5?: number;
-		TriggerBy?: string;
-		ID: number;
-		status: eStatus;
-		ToID: number;
-		FromAccountID: number;
-	};
+	// type tApprovalInterface = {
+	// 	ToType: number;
+	// 	DayInterval: number;
+	// 	AmountFiat: number;
+	// 	ApproveBy1a?: number;
+	// 	ApproveBy2a?: number;
+	// 	ApproveBy3?: number;
+	// 	ApproveBy4?: number;
+	// 	ApproveBy5?: number;
+	// 	TriggerBy?: string;
+	// 	ID: number;
+	// 	status: eStatus;
+	// 	ToID: number;
+	// 	FromAccountID: number;
+	// };
 
 	type tGetCredentials = {
 		id: string;

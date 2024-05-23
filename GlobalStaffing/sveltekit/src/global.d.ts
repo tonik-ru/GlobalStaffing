@@ -40,6 +40,7 @@ import {
 	eExchange,
 	eTransactionErrorSeverity,
 	eApproveStatus,
+	eRuleType,
 	eBalanceViewType
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
@@ -484,7 +485,80 @@ declare global {
 		}
 	}
 
-	namespace Settings {}
+	namespace Settings {
+
+		namespace User {
+			interface userLookup {
+				id: number;
+				firstName: string;
+				lastName: string;
+				emailAddress: string;
+			}
+		}
+
+		namespace Security {
+
+			interface getApprovalRulesResult {
+				accounts:iAccountView1[],
+				profiles:iProfileView1[],
+				rules:Settings.Security.approvalRule[],
+				users: Settings.User.userLookup[];
+			}
+			interface approvalRule {
+				ID: number;
+				CreateDate: Date;
+				CreateBy: number;
+				TriggerBy: number;
+				TriggerByName: string;
+				ApproveBy1a: number;
+				ApproveBy1aName: string;
+				ApproveBy1aMobile: string;
+				ApproveBy1aEmail: string;
+				ApproveBy1b: number;
+				ApproveBy1bName: string;
+				ApproveBy1bMobile: string;
+				ApproveBy1bEmail: string;
+				ApproveBy1c: number;
+				ApproveBy1cName: string;
+				ApproveBy1cMobile: string;
+				ApproveBy1cEmail: string;
+				ApproveBy2a: number;
+				ApproveBy2aName: string;
+				ApproveBy2aMobile: string;
+				ApproveBy2aEmail: string;
+				ApproveBy2b: number;
+				ApproveBy2bName: string;
+				ApproveBy2bMobile: string;
+				ApproveBy2bEmail: string;
+				ApproveBy2c: number;
+				ApproveBy2cName: string;
+				ApproveBy2cMobile: string;
+				ApproveBy2cEmail: string;
+				ApproveBy3: number;
+				ApproveBy3Name: string;
+				ApproveBy3Mobile: string;
+				ApproveBy3Email: string;
+				ApproveBy4: number;
+				ApproveBy4Name: string;
+				ApproveBy4Mobile: string;
+				ApproveBy4Email: string;
+				ApproveBy5: number;
+				ApproveBy5Name: string;
+				ApproveBy5Mobile: string;
+				ApproveBy5Email: string;
+				FromAccountID: number;
+				FromAccountName: string;
+				ToType: eRuleType;
+				ToID: number;
+				ToName: string;
+				AmountFiat: number;
+				DayInterval: number;
+				status: eStatus;
+			}
+			
+		}
+
+	}
 
 	namespace Backoffice {}
 

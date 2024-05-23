@@ -15,19 +15,22 @@
   <Dropdown id="appFrom" name="appFrom" label="From Account" items={data.accounts} forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
   <Dropdown id="appTriggerUser" name="appTriggerUser" label="Trigger By" items={data.users} placeholder="Select User" forceDefault={[{name: "Any", id: "0"}]} itemsConstructor="text:name,value:id"/>
 -->
+
+<!-- <svelte:options immutable={false} accessors={false} /> -->
+
+
 <script context="module" lang="ts">
 	import { writable } from 'svelte/store';
-	let sharedItemsGroup: any = undefined;
-	let sharedItemsObj: any = [];
+	// let sharedItemsObj: any = [];
 	let interacted = false;
 	// let groupSelectedItems: Record<string, string | number | undefined> = {};
-	export const groupSelectedItems = writable(new Set());
+	// export const groupSelectedItems = writable(new Set());
 </script>
 
 <script lang="ts">
 	import { fade, fly } from 'svelte/transition';
 	import { expoOut } from 'svelte/easing';
-	import { getContext, onMount, onDestroy, beforeUpdate, afterUpdate, createEventDispatcher } from 'svelte';
+	import { onMount, onDestroy, beforeUpdate, afterUpdate, createEventDispatcher } from 'svelte';
 	import { device, arraysEqual, assets } from '$lib/services/utilities/general';
 	import { Search, SvgIcon, Label, Image } from '$lib/services/elements';
 	import { FormatString, capitalize } from '$lib/services/utilities/format';
@@ -56,7 +59,7 @@
 		elementClass: string = '',
 		disabled: boolean | undefined = undefined,
 		hideSelectedFromList = false,
-		sequential = '',
+		// sequential = '',
 		size: string = '', //lg, xl
 		style: string = '', // inline css style attribute applied to bbDD parent element
 		/* End element options */
@@ -113,8 +116,8 @@
 		itemIconKey = 'icon',
 		prevItems: Array<[]> = [],
 		prevSelectedValue: number | string | null | undefined = undefined,
-		sharedItems: Array<[]> | undefined = undefined,
-		parentItemsConstructor: string = '';
+		sharedItems: {ID: string, sharedItems:Array<[]>} | undefined = undefined,
+		parentItemsConstructor: {ID:string, itemsConstructor: string} | undefined = undefined;
 	/* items data constructor if server object has different keys that don't match Dropdown element */
 
 	let selectedItem: any = undefined,
@@ -143,17 +146,21 @@
 	if (disabled) required = false;
 
 	/* code specific for DropdownGroup parent wrapper */
-	sharedItems = getContext('DDGroup-sharedItems');
-	parentItemsConstructor = getContext('DDGroup-itemsConstructor') || '';
+	// sharedItems = getContext('DDGroup-sharedItems');
+	// if (sharedItems?.ID !== groupID) {
+	// 	sharedItems = undefined
+	// } 
+	// // if (sharedItems?.ID === groupID && items.length === 0) {
+	// 	debugger
+	// 	items = sharedItems.sharedItems;
+	// } else {
+	// 	sharedItems = undefined;
+	// }
+	// parentItemsConstructor = getContext('DDGroup-itemsConstructor') || undefined;
 
-	if (parentItemsConstructor != '' && itemsConstructor == '') {
-		itemsConstructor = parentItemsConstructor;
-	}
-	sequential = getContext('DDGroup-sequential') || '';
+	// sequential = getContext('DDGroup-sequential') || '';
 
-	if (sequential != '') {
-		sharedItemsGroup = sequential;
-	}
+	
 
 	/* ///////// START ADDITIONAL GOOGLE PLACES LOGIC ///////// */
 	export let addressAutocomplete = {
@@ -185,57 +192,57 @@
 	const setSelectedValue = (value: string | number | undefined) => {
 		selectedValue = value;
 
-		if (group) {
-			if (group.indexOf(id) < 0) {
-				group = group + '***' + id;
-			}
-			if (value !== undefined && !groupSelectedItems[group]) {
-				$groupSelectedItems[group] = value;
-			} else if (value !== undefined && groupSelectedItems[group]) {
-				$groupSelectedItems[group] = value;
-			} else {
-				delete $groupSelectedItems[group];
-			}
-		}
+		// if (group) {
+		// 	if (group.indexOf(id) < 0) {
+		// 		group = group + '***' + id;
+		// 	}
+		// 	if (value !== undefined && !groupSelectedItems[group]) {
+		// 		$groupSelectedItems[group] = value;
+		// 	} else if (value !== undefined && groupSelectedItems[group]) {
+		// 		$groupSelectedItems[group] = value;
+		// 	} else {
+		// 		delete $groupSelectedItems[group];
+		// 	}
+		// }
 	};
-	const removeGroupFromSelectedItems = async () => {
-		if (group && $groupSelectedItems[group]) {
-			delete $groupSelectedItems[group];
+	// const removeGroupFromSelectedItems = async () => {
+	// 	if (group && $groupSelectedItems[group]) {
+	// 		delete $groupSelectedItems[group];
 
-			cleanupGroupHiddenItems();
-		}
-	};
+	// 		cleanupGroupHiddenItems();
+	// 	}
+	// };
 
-	const cleanupGroupHiddenItems = () => {
-		if (accounts.length) {
-			let accountItems = accounts.filter((a) => a['_group_hidden']);
-			for (let account of accountItems) {
-				delete account['_group_hidden'];
-			}
-		}
-	};
+	// const cleanupGroupHiddenItems = () => {
+	// 	if (accounts.length) {
+	// 		let accountItems = accounts.filter((a) => a['_group_hidden']);
+	// 		for (let account of accountItems) {
+	// 			delete account['_group_hidden'];
+	// 		}
+	// 	}
+	// };
 
-	const groupSelectChanged = async () => {
-		const _groupSelectedItems = $groupSelectedItems;
-		if (group) {
-			if (group.indexOf(id) < 0) {
-				group = group + '***' + id;
-			}
-			let groupSelectedItemsArray = Object.keys(_groupSelectedItems);
-			cleanupGroupHiddenItems();
-			for (let key of groupSelectedItemsArray) {
-				if (accounts.length) {
-					let accountItem = accounts.find((a) => a[itemValueKey] === _groupSelectedItems[key]);
+	// const groupSelectChanged = async () => {
+	// 	const _groupSelectedItems = $groupSelectedItems;
+	// 	if (group) {
+	// 		if (group.indexOf(id) < 0) {
+	// 			group = group + '***' + id;
+	// 		}
+	// 		let groupSelectedItemsArray = Object.keys(_groupSelectedItems);
+	// 		cleanupGroupHiddenItems();
+	// 		for (let key of groupSelectedItemsArray) {
+	// 			if (accounts.length) {
+	// 				let accountItem = accounts.find((a) => a[itemValueKey] === _groupSelectedItems[key]);
 
-					if (accountItem) {
-						accountItem['_group_hidden'] = true;
-					}
-				}
-			}
-		}
-	};
+	// 				if (accountItem) {
+	// 					accountItem['_group_hidden'] = true;
+	// 				}
+	// 			}
+	// 		}
+	// 	}
+	// };
 
-	$: group && $groupSelectedItems, groupSelectChanged();
+	// $: group && $groupSelectedItems, groupSelectChanged();
 
 	$: if (placeholder && placeholderRemoveIfSingleItem && items.length === 1) {
 		placeholder = '';
@@ -302,25 +309,28 @@
 	};
 
 	const processForceDefault = () => {
+		let _items = clone(items);
 		if (forceDefault.length == 1) {
-			if (!Object.values(items).find((r) => r[itemValueKey] == forceDefault[0][itemValueKey])) {
-				items.unshift(forceDefault[0]);
+			if (!Object.values(_items).find((r) => r[itemValueKey] == forceDefault[0][itemValueKey])) {
+				_items.unshift(forceDefault[0]);
 				if (selectedValue == undefined && placeholder == '') setSelectedValue(forceDefault[0][itemValueKey]);
-			} else if (items.length > 0 && items[0][itemValueKey] != 0 && (forceDefault[0][itemValueKey] === 0 || forceDefault[0][itemValueKey] === '0')) {
+			} else if (_items.length > 0 && items[0][itemValueKey] != 0 && (forceDefault[0][itemValueKey] === 0 || forceDefault[0][itemValueKey] === '0')) {
 				//prevents value 0 problem if one of items carries value 0 and is not in first place (assuming that's a bug for now)
-				items.unshift(forceDefault[0]);
+				_items.unshift(forceDefault[0]);
 				if (selectedValue == undefined && placeholder == '') setSelectedValue(forceDefault[0][itemValueKey]);
 			}
 		} else if (forceDefault.length > 1) {
 			let forcedItems: string[] = [];
 			for (let f of forceDefault) {
-				if (!Object.values(items).find((r) => r[itemValueKey] == f[itemValueKey])) {
+				if (!Object.values(_items).find((r) => r[itemValueKey] == f[itemValueKey])) {
 					forcedItems.push(f);
 					if (selectedValue == undefined && placeholder == '') setSelectedValue(f[itemValueKey]);
 				}
 			}
-			items.unshift(forcedItems);
+			_items.unshift(forcedItems);
 		}
+
+		items = _items;
 	};
 
 	const handleItemClick = async (selValue: any) => {
@@ -340,6 +350,9 @@
 	};
 
 	const handleSelection = async () => {
+
+		
+
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
 			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
@@ -351,7 +364,7 @@
 			// console.log('dd-accountsparse');
 		}
 
-		if (!items?.length && !accounts?.length && selectedValue) {
+		if (!items?.length && !accounts?.length && selectedValue ) {
 			return;
 		}
 
@@ -382,10 +395,10 @@
 			setSelectedItem(undefined);
 		}
 
-		if (sharedItems != undefined && sharedItems != undefined && sharedItems !== items) {
-			// console.log('dd-261');
-			items = sharedItems;
-		}
+		// if (sharedItems != undefined && sharedItems?.sharedItems !== items && sharedItems?.ID === groupID) {
+		// 	// console.log('dd-261');
+		// 	items = sharedItems.sharedItems;
+		// }
 
 		// console.log(`dd-init`);
 		if (selectedValue !== undefined) {
@@ -462,9 +475,6 @@
 			}
 		}
 
-		// if (!interacted && !process && prevItems.length && items.length && prevItems.length != items.length) {
-		// 	debugger;
-		// }
 		// IF NOT PLACEHOLDER SELECT FIRST ITEM IF SELECTION IS NULL
 		if (preselectItem !== false && typeof preselectItem == 'number' && !selectedValue && !selectedItem && placeholder == '' && items.length > 0) {
 			setSelectedValue(preselectItem > 0 && items[preselectItem] ? items[preselectItem][itemValueKey] : items[0][itemValueKey]);
@@ -513,15 +523,15 @@
 			}
 		}
 
-		if (deselectedItem != undefined && sharedItemsObj[deselectedItem[itemValueKey]] != undefined) {
-			delete sharedItemsObj[deselectedItem[itemValueKey]];
-		}
+		// if (deselectedItem != undefined && sharedItemsObj[deselectedItem[itemValueKey]] != undefined) {
+		// 	delete sharedItemsObj[deselectedItem[itemValueKey]];
+		// }
 
-		if (pass && sequential == sharedItemsGroup && selectedValue !== undefined && selectedValue !== null && sharedItemsObj[selectedValue] == undefined) {
-			if (sharedItems != undefined && selectedValue !== undefined) {
-				sharedItemsObj[selectedValue] = selectedValue;
-			}
-		}
+		// if (pass && groupID === sharedItems?.ID && selectedValue !== undefined && selectedValue !== null && sharedItemsObj[selectedValue] == undefined) {
+		// 	if (sharedItems != undefined && selectedValue !== undefined) {
+		// 		sharedItemsObj[selectedValue] = selectedValue;
+		// 	}
+		// }
 
 		/* TIMEOUT TO PREVENT TIMING ISSUE WHEN DATA BINDED FROM A FUNCTION DEPENDED ON ANOTHER DROPDOWN SELECTED VALUE (example getting states from country dd) */
 		if (selectedValue == undefined && !selectedItem) dispatchSelect = false;
@@ -534,7 +544,6 @@
 		// if (ddReset) dispatchSelect = true;
 		if (dispatchSelect && (selectedValue !== undefined || currentValue != undefined || selectedItem)) {
 			// console.log(selectedValue, selectedItem);
-
 			// CONFIRM A SELECTION
 			if (selectedItem && selectedItem[itemValueKey] === selectedValue) {
 				// console.log('dd_select');
@@ -547,6 +556,10 @@
 				handleAutocomplete(null);
 				initPlaces(addressAutocomplete.addressInputID, handleAutocomplete, selectedValue as string);
 			}
+		}
+
+		if (prevSelectedValue && prevSelectedValue !== selectedValue && !selectedValue && !selectedItem) {
+			dispatch('unselect');
 		}
 
 		prevSelectedValue = selectedValue;
@@ -681,6 +694,9 @@
 	};
 
 	const itemsConstructorPrepare = () => {
+		// if (parentItemsConstructor && itemsConstructor === '' && parentItemsConstructor.ID === groupID) {
+		// 	itemsConstructor = parentItemsConstructor.itemsConstructor;
+		// }
 		/* Read custom items contructor string and change variable/keys to match the items object */
 		if (itemsConstructor != '') {
 			let icArr = itemsConstructor.split(',');
@@ -874,7 +890,7 @@
 	};
 
 	const createScrollBar = (node: any) => {
-		if (items.length > 5 || (sharedItems != undefined && sharedItems.length > 5)) {
+		if (items.length > 5 ) {
 			if ($device.desktop || $device.tablet) {
 				import('smooth-scrollbar').then((module) => {
 					module.default.attachStyle();
@@ -908,16 +924,16 @@
 		itemsValuesToArray();
 		await handleSelection();
 
-		if (group) {
-			ref.addEventListener('groupSelectChanged', async () => {
-				await groupSelectChanged();
-			});
-		}
+		// if (group) {
+		// 	ref.addEventListener('groupSelectChanged', async () => {
+		// 		await groupSelectChanged();
+		// 	});
+		// }
 	});
 
 	onDestroy(async () => {
 		// RESEARCH IF THIS SHOULD EXIST OR NOT?
-		sharedItemsObj = [];
+		// sharedItemsObj = [];
 		if (destroyCleanupValue !== -999) {
 			setSelectedValue(destroyCleanupValue);
 			selectedValue2 = destroyCleanupValue;
@@ -933,9 +949,9 @@
 			});
 		}
 
-		if (group) {
-			await removeGroupFromSelectedItems();
-		}
+		// if (group) {
+		// 	await removeGroupFromSelectedItems();
+		// }
 	});
 
 	// checks on cycle update if component was in error state (cases where binded to data object updates it runs a new cycle on all binded components)
@@ -1040,14 +1056,14 @@
 		data-required={required}
 		aria-selected={pass ? true : false}
 		data-selected={selectedValue}
-		data-sequential={sequential != '' ? sequential : undefined}
 		aria-disabled={disabled || undefined}
 		on:click|self={handleClick}
 		on:keyup
 		on:focus={onFocus}
 		on:mousedown|self={handleMouseDown}
 		{...$$restProps}
-	>
+		>
+		<!-- data-sequential={sequential != '' ? sequential : undefined} -->
 		{#if selectedItem}
 			<span class="d-flex gap-2 flex-row jc-s ai-c ps-3 pe-5 c-p {elementClass}" style={height ? 'height:' + height + 'px' : undefined} on:click={handleClick} on:keyup on:mousedown={handleMouseDown}>
 				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex]}
@@ -1138,7 +1154,6 @@
 							{itemValue2Key}
 							{itemIconKey}
 							{hideSelectedFromList}
-							{sharedItemsObj}
 							{hoverItem}
 							{flags}
 							{coins}
@@ -1183,7 +1198,6 @@
 				{itemValue2Key}
 				{itemIconKey}
 				{hideSelectedFromList}
-				{sharedItemsObj}
 				{hoverItem}
 				{flags}
 				{coins}

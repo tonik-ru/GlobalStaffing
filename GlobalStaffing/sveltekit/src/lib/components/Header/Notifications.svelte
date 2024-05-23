@@ -53,7 +53,7 @@
 							{#if notifications.kycRejectReasons}
 								<span class="fs90">KYC Rejected. Reasons: {notifications.kycRejectReasons}. Please resubmit.</span>
 							{:else}
-								<span class="fs90">Please submit your KYC until September 30th 2022. Your transfers are limited to $250.00/day ($500.00 annual)</span>
+								<span class="fs90">Please submit your KYC. Transactions are limited to $250.00/day ($500.00 annual).</span>
 							{/if}
 						</span>
 						<SvgIcon icon="arrow-right" size={13} />

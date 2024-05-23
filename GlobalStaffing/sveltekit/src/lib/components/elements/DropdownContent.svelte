@@ -16,7 +16,6 @@
 		itemValue2Key: string,
 		itemIconKey: string,
 		hideSelectedFromList: boolean,
-		sharedItemsObj: Array<any>,
 		hoverItem: object,
 		flags: boolean,
 		coins: boolean,
@@ -63,7 +62,7 @@
 			<span
 				class="gs_cm_item minW100 maxW100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3'}"
 				class:active={selectedValue == item[itemValueKey]}
-				class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || item._group_hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
+				class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || item._group_hidden}
 				class:hover={hoverItem == item}
 				data-value={item[itemValueKey]}
 				on:click={() => handleItemClick(item[itemValueKey])}
@@ -145,7 +144,7 @@
 			<span
 				class="gs_cm_item minW100 maxW100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3'}"
 				class:active={selectedValue == item[itemValueKey]}
-				class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || item._group_hidden || (sharedItemsObj && sharedItemsObj[item[itemValueKey]] != undefined)}
+				class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || item._group_hidden}
 				class:hover={hoverItem == item}
 				data-value={item[itemValueKey]}
 				on:click={() => handleItemClick(item[itemValueKey])}

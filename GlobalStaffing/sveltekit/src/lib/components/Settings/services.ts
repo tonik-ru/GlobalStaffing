@@ -31,7 +31,6 @@ class SettingsMethods {
 		resetQbCache: false,
 		saveSuccess: false,
 		payeesRestrict: false,
-		approvalSaved: false,
 		approvalForm: false,
 		approvalEdit: false,
 		saveMerchantSettings: false,
@@ -40,7 +39,7 @@ class SettingsMethods {
 
 	objects = {
 		qburl: {} as tGetQBUrlResult,
-		approval: {} as tApprovalInterface
+		approval: {} as Settings.Security.approvalRule
 	};
 
 	data = {
@@ -74,7 +73,8 @@ class SettingsMethods {
 			pinConfirm: null,
 			authentication: {}
 		},
-		approvalRules: {},
+		approvalRules: {} as Settings.Security.getApprovalRulesResult,
+		approvalsTriggerBy: [] as any[],
 		gateway: undefined as any,
 		singleTransaction: null as any,
 		transactionID: null,
@@ -823,11 +823,12 @@ export class Approvals {
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.approvalRules = res;
+			_SettingsInterface.data.approvalsTriggerBy = res.users;
 			storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
-	editApproval = (approval = {} as tApprovalInterface) => {
+	editApproval = (approval = {} as Settings.Security.approvalRule) => {
 		const _SettingsInterface = get(SettingsInterface);
 		if (Object.keys(approval).length !== 0) {
 			_SettingsInterface.states.approvalEdit = true;
@@ -841,7 +842,7 @@ export class Approvals {
 				status: eStatus.Existing,
 				FromAccountID: 0,
 				ToID: 0
-			};
+			} as Settings.Security.approvalRule;
 		}
 
 		_SettingsInterface.states.approvalForm = true;
@@ -851,23 +852,21 @@ export class Approvals {
 
 	resetUsers = () => {
 		const _SettingsInterface = get(SettingsInterface);
-		if (_SettingsInterface.objects.approval) {
-			if (_SettingsInterface.objects.approval.ApproveBy1a == undefined || _SettingsInterface.objects.approval.ApproveBy1a == 0) {
-				_SettingsInterface.objects.approval.ApproveBy2a = 0;
-				_SettingsInterface.objects.approval.ApproveBy3 = 0;
-				_SettingsInterface.objects.approval.ApproveBy4 = 0;
-				_SettingsInterface.objects.approval.ApproveBy5 = 0;
-			} else if (_SettingsInterface.objects.approval.ApproveBy2a == 0) {
-				_SettingsInterface.objects.approval.ApproveBy3 = 0;
-				_SettingsInterface.objects.approval.ApproveBy4 = 0;
-				_SettingsInterface.objects.approval.ApproveBy5 = 0;
-			} else if (_SettingsInterface.objects.approval.ApproveBy3 == 0) {
-				_SettingsInterface.objects.approval.ApproveBy4 = 0;
-				_SettingsInterface.objects.approval.ApproveBy5 = 0;
-			} else if (_SettingsInterface.objects.approval.ApproveBy4 == 0) {
-				_SettingsInterface.objects.approval.ApproveBy5 = 0;
-			}
-		}
+		// if (_SettingsInterface.objects.approval) {
+		// 	if (_SettingsInterface.objects.approval.ApproveBy1a == undefined || _SettingsInterface.objects.approval.ApproveBy1a == 0) {
+		// 		_SettingsInterface.objects.approval.ApproveBy2a = 0;
+		// 		_SettingsInterface.objects.approval.ApproveBy3 = 0;
+		// 		_SettingsInterface.objects.approval.ApproveBy4 = 0;
+		// 		_SettingsInterface.objects.approval.ApproveBy5 = 0;
+		// 	} else if (_SettingsInterface.objects.approval.ApproveBy2a == 0) {
+		// 		_SettingsInterface.objects.approval.ApproveBy3 = 0;
+		// 		_SettingsInterface.objects.approval.ApproveBy4 = 0;
+		// 		_SettingsInterface.objects.approval.ApproveBy5 = 0;
+		// 	} else if (_SettingsInterface.objects.approval.ApproveBy3 == 0) {
+		// 		_SettingsInterface.objects.approval.ApproveBy4 = 0;
+		// 		_SettingsInterface.objects.approval.ApproveBy5 = 0;
+		// 	} 
+		// }
 		storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
@@ -879,7 +878,6 @@ export class Approvals {
 			_SettingsInterface.objects.approval.ID = 0;
 			_SettingsInterface.objects.approval.status = 2; // new added status
 		}
-		debugger
 		// required to parse due to text type
 		if (typeof _SettingsInterface.objects.approval.AmountFiat == 'string') {
 			_SettingsInterface.objects.approval.AmountFiat = number(_SettingsInterface.objects.approval.AmountFiat);
@@ -889,9 +887,11 @@ export class Approvals {
 		const response = await fetch.POST('saveApprovalRules', _SettingsInterface.objects.approval, false);
 		if (response.ok) {
 			const res = await response.json();
-			_SettingsInterface.states.approvalSaved = true;
-			//   _SettingsInterface.data.approvalRules = res;
+			_SettingsInterface.states.approvalForm = false;
+			_SettingsInterface.states.approvalEdit = false;
+			// refreshRules();
 			storeUpdate(SettingsInterface, _SettingsInterface);
+			recurringModals.hellobar_success({open:true, type:'success', title:'Approval Rule Saved'});
 			this.getRulesData();
 		}
 	};

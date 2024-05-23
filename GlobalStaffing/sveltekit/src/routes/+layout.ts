@@ -74,6 +74,7 @@ export const load = async ({ params }) => {
 
 	return {
 		wide: false,
+		permissions: _permissions,
 		title: '',
 		mobileView: 'page' as mobileView,
 		slug: '',

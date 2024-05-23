@@ -283,6 +283,13 @@ export enum eStatus {
 	Deleted = 4
 }
 
+enum eRuleType {
+    None = 0,
+    GiftCard = 1,
+    Account = 2,
+    Profile = 3
+}
+
 export enum eTicketPlatform {
 	None = 0,
 	Asana = 1,

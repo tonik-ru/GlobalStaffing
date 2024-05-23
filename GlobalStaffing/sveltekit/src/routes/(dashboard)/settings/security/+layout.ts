@@ -1,10 +1,7 @@
 import type { LayoutLoad } from './$types';
-import { permissions } from '$lib/services/utilities/permissions';
-import { get } from 'svelte/store';
 
-const $permissions = get(permissions);
-
-export const load = (async () => {
+export const load = (async (a) => {
+	const parent = await a.parent();
 	return {
 		mobileView: 'modal',
 		title: 'Security',
@@ -14,7 +11,7 @@ export const load = (async () => {
 				route: '/settings/security/approval',
 				routeName: 'approval',
 				title: 'Approval',
-				visibility: $permissions.isMasterUser
+				visibility:parent?.permissions?.isMasterUser
 			},
 			{ route: '/settings/security/devices', routeName: 'devices', title: 'Devices' },
 			{ route: '/settings/security/activity', routeName: 'activity', title: 'Activity' }

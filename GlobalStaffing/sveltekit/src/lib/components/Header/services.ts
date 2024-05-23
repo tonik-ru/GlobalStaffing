@@ -123,7 +123,7 @@ export class Approvals {
 		const response = await fetch.POST('usersSaveTransactionApproval', postData, false);
 		if (response.ok) {
 			if (batch) {
-				await _HelloBar.open({ open: true, title: 'Transactions Approved Successfully', message: '', type: 'success' });
+				await _HelloBar.open({ open: true, title: 'Transactions Approved', message: '', type: 'success' });
 				clearTimeout(this.approveTmr);
 				this.approveTmr = setTimeout(async () => {
 					await getSessionSettings({ notifications: true });
@@ -131,39 +131,46 @@ export class Approvals {
 					await storeUpdate(ApprovalsInterface, { states: { modalOpen: false }, data: [] }, { replace: false });
 				}, 100);
 			} else {
-				const _HelpdeskInterface = get(ApprovalsInterface);
-
-				const data = await this.getApprovals();
-				if (_HelpdeskInterface.data.length > 0) {
-					// success modal with on cancel modal
+				await _HelloBar.open({ open: true, title: 'Transaction Approved', message: '', type: 'success' });
+				clearTimeout(this.approveTmr);
+				this.approveTmr = setTimeout(async () => {
 					await getSessionSettings({ notifications: true });
-					modal.modalKind = `${e == 0 ? 'error' : 'success'}`;
-					modal.modalOpen = true;
-					modal.modalTitle = `${e == 0 ? 'Approval Rejected' : 'Approval Successful'}`;
-					modal.modalText = `Transaction ID: ${id}`;
-					modal.create();
-				} else {
-					// success modal with on cancel -> cancel all modals
-					modal.modalKind = `${e == 0 ? 'error' : 'success'}`;
-					modal.modalOpen = true;
-					modal.modalTitle = `${e == 0 ? 'Approval Rejected' : 'Approval Successful'}`;
-					modal.modalText = `Transaction ID: ${id}`;
-					modal.modalOnClose = async () => {
-						await getSessionSettings({ notifications: true });
-						await tx.dashboardRecentTransactions({ clearCache: true });
-						updateStore.store = ApprovalsInterface;
-						updateStore.object = 'data';
-						updateStore.value = [];
-						updateStore.update();
+					await tx.dashboardRecentTransactions({ clearCache: true });
+					await storeUpdate(ApprovalsInterface, { states: { modalOpen: false }, data: [] }, { replace: false });
+				}, 100);
+				// const _HelpdeskInterface = get(ApprovalsInterface);
 
-						updateStore.store = ApprovalsInterface;
-						updateStore.object = 'states';
-						updateStore.key = 'modalOpen';
-						updateStore.value = false;
-						updateStore.update();
-					};
-					modal.create();
-				}
+				// const data = await this.getApprovals();
+				// if (_HelpdeskInterface.data.length > 0) {
+				// 	// success modal with on cancel modal
+				// 	await getSessionSettings({ notifications: true });
+				// 	modal.modalKind = `${e == 0 ? 'error' : 'success'}`;
+				// 	modal.modalOpen = true;
+				// 	modal.modalTitle = `${e == 0 ? 'Approval Rejected' : 'Approval Successful'}`;
+				// 	modal.modalText = `Transaction ID: ${id}`;
+				// 	modal.create();
+				// } else {
+				// 	// success modal with on cancel -> cancel all modals
+				// 	modal.modalKind = `${e == 0 ? 'error' : 'success'}`;
+				// 	modal.modalOpen = true;
+				// 	modal.modalTitle = `${e == 0 ? 'Approval Rejected' : 'Approval Successful'}`;
+				// 	modal.modalText = `Transaction ID: ${id}`;
+				// 	modal.modalOnClose = async () => {
+				// 		await getSessionSettings({ notifications: true });
+				// 		await tx.dashboardRecentTransactions({ clearCache: true });
+				// 		updateStore.store = ApprovalsInterface;
+				// 		updateStore.object = 'data';
+				// 		updateStore.value = [];
+				// 		updateStore.update();
+
+				// 		updateStore.store = ApprovalsInterface;
+				// 		updateStore.object = 'states';
+				// 		updateStore.key = 'modalOpen';
+				// 		updateStore.value = false;
+				// 		updateStore.update();
+				// 	};
+				// 	modal.create();
+				// }
 			}
 		}
 	};
