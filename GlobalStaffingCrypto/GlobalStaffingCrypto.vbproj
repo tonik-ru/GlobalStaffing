@@ -72,6 +72,9 @@
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="ADRaffy.ENSNormalize, Version=0.1.5.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\ADRaffy.ENSNormalize.0.1.5\lib\net461\ADRaffy.ENSNormalize.dll</HintPath>
+    </Reference>
     <Reference Include="BouncyCastle.Crypto, Version=1.8.9.0, Culture=neutral, PublicKeyToken=0e99375e54769942">
       <HintPath>..\packages\BouncyCastle.1.8.9\lib\BouncyCastle.Crypto.dll</HintPath>
     </Reference>
@@ -124,53 +127,56 @@
     <Reference Include="NBitcoin.Altcoins, Version=3.0.8.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\NBitcoin.Altcoins.3.0.8\lib\net452\NBitcoin.Altcoins.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.ABI, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.ABI.4.12.0\lib\net461\Nethereum.ABI.dll</HintPath>
+    <Reference Include="Nethereum.ABI, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.ABI.4.20.0\lib\net461\Nethereum.ABI.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.Accounts, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.Accounts.4.12.0\lib\net461\Nethereum.Accounts.dll</HintPath>
+    <Reference Include="Nethereum.Accounts, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.Accounts.4.20.0\lib\net461\Nethereum.Accounts.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.BlockchainProcessing, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.BlockchainProcessing.4.12.0\lib\net461\Nethereum.BlockchainProcessing.dll</HintPath>
+    <Reference Include="Nethereum.BlockchainProcessing, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.BlockchainProcessing.4.20.0\lib\net461\Nethereum.BlockchainProcessing.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.Contracts, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.Contracts.4.12.0\lib\net461\Nethereum.Contracts.dll</HintPath>
+    <Reference Include="Nethereum.Contracts, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.Contracts.4.20.0\lib\net461\Nethereum.Contracts.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.Hex, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.Hex.4.12.0\lib\net461\Nethereum.Hex.dll</HintPath>
+    <Reference Include="Nethereum.Hex, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.Hex.4.20.0\lib\net461\Nethereum.Hex.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.JsonRpc.Client, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.JsonRpc.Client.4.12.0\lib\net461\Nethereum.JsonRpc.Client.dll</HintPath>
+    <Reference Include="Nethereum.JsonRpc.Client, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.JsonRpc.Client.4.20.0\lib\net461\Nethereum.JsonRpc.Client.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.JsonRpc.RpcClient, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.JsonRpc.RpcClient.4.12.0\lib\net461\Nethereum.JsonRpc.RpcClient.dll</HintPath>
+    <Reference Include="Nethereum.JsonRpc.RpcClient, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.JsonRpc.RpcClient.4.20.0\lib\net461\Nethereum.JsonRpc.RpcClient.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.KeyStore, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.KeyStore.4.12.0\lib\net461\Nethereum.KeyStore.dll</HintPath>
+    <Reference Include="Nethereum.KeyStore, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.KeyStore.4.20.0\lib\net461\Nethereum.KeyStore.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.Model, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.Model.4.12.0\lib\net461\Nethereum.Model.dll</HintPath>
+    <Reference Include="Nethereum.Merkle.Patricia, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.Merkle.Patricia.4.20.0\lib\net461\Nethereum.Merkle.Patricia.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.RLP, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.RLP.4.12.0\lib\net461\Nethereum.RLP.dll</HintPath>
+    <Reference Include="Nethereum.Model, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.Model.4.20.0\lib\net461\Nethereum.Model.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.RPC, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.RPC.4.12.0\lib\net461\Nethereum.RPC.dll</HintPath>
+    <Reference Include="Nethereum.RLP, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.RLP.4.20.0\lib\net461\Nethereum.RLP.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.Signer, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.Signer.4.12.0\lib\net461\Nethereum.Signer.dll</HintPath>
+    <Reference Include="Nethereum.RPC, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.RPC.4.20.0\lib\net461\Nethereum.RPC.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.Signer.EIP712, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.Signer.EIP712.4.12.0\lib\net461\Nethereum.Signer.EIP712.dll</HintPath>
+    <Reference Include="Nethereum.Signer, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.Signer.4.20.0\lib\net461\Nethereum.Signer.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.StandardTokenEIP20, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.StandardTokenEIP20.4.12.0\lib\net461\Nethereum.StandardTokenEIP20.dll</HintPath>
+    <Reference Include="Nethereum.Signer.EIP712, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.Signer.EIP712.4.20.0\lib\net461\Nethereum.Signer.EIP712.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.Util, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.Util.4.12.0\lib\net461\Nethereum.Util.dll</HintPath>
+    <Reference Include="Nethereum.StandardTokenEIP20, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.StandardTokenEIP20.4.20.0\lib\net461\Nethereum.StandardTokenEIP20.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.Web3, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.Web3.4.12.0\lib\net461\Nethereum.Web3.dll</HintPath>
+    <Reference Include="Nethereum.Util, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.Util.4.20.0\lib\net461\Nethereum.Util.dll</HintPath>
+    </Reference>
+    <Reference Include="Nethereum.Web3, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.Web3.4.20.0\lib\net461\Nethereum.Web3.dll</HintPath>
     </Reference>
     <Reference Include="Nett, Version=0.10.0.0, Culture=neutral, PublicKeyToken=605dcfe7a1d3365b, processorArchitecture=MSIL">
       <HintPath>..\packages\Nett.0.10.0\lib\Net40\Nett.dll</HintPath>

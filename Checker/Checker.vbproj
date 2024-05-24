@@ -67,8 +67,8 @@
     <Reference Include="NBitcoin, Version=6.0.18.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\NBitcoin.6.0.18\lib\netstandard2.0\NBitcoin.dll</HintPath>
     </Reference>
-    <Reference Include="Nethereum.Hex, Version=4.12.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nethereum.Hex.4.12.0\lib\net461\Nethereum.Hex.dll</HintPath>
+    <Reference Include="Nethereum.Hex, Version=4.20.0.0, Culture=neutral, PublicKeyToken=8768a594786aba4e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Nethereum.Hex.4.20.0\lib\net461\Nethereum.Hex.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>

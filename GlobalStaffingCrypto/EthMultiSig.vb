@@ -12,6 +12,7 @@ Imports Nethereum.Web3
 Imports Nethereum.Web3.Accounts
 Imports Newtonsoft.Json.Linq
 Imports System.Numerics
+Imports Nethereum.Model
 
 Public Class EthMultiSig
     Inherits EthBase
@@ -27,7 +28,7 @@ Public Class EthMultiSig
 
     Public Async Function CreateMultisigWalletAsync(privateKey As String, signer2 As String, Optional gasSpeed As String = Nothing) As Task(Of String)
         Await Log("CreateMultisigWallet").ConfigureAwait(False)
-        Dim acc = New Account(privateKey)
+        Dim acc = New Accounts.Account(privateKey)
         Dim web3 As New Web3(acc, Url, Nothing, AuthenticationHeader)
         Nethereum.JsonRpc.Client.ClientBase.ConnectionTimeout = TimeSpan.FromSeconds(300)
         Dim txID As String
@@ -80,7 +81,7 @@ Public Class EthMultiSig
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             If coin.CoinCode.ToLower = "btc" Then Return Nothing
-            Dim account As New Account(privateKey)
+            Dim account As New Accounts.Account(privateKey)
             Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
 
             Dim balance As BigInteger
