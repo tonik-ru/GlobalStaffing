@@ -30,6 +30,8 @@ namespace PoolWithdrawal.Services
                 do
                 {
                     antpoolObjResp = await GetWithdrawHistory(page, harvestData.accountName, curCoin, harvestData.userID);
+                    if (antpoolObjResp == null)
+                        break;
                     if (coinList == null) coinList = antpoolObjResp.data?.auxCoinList;
                     if (antpoolObjResp.data != null)
                         totalResult.AddRange(antpoolObjResp.data.items.Select(x => new PoolWithdrawalItem
