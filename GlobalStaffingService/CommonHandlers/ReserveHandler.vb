@@ -1046,6 +1046,6 @@ Public Class ReserveHandler
         End If
 
         Logger.Info("ReserveHandler", $"{coinCode}@{network} Pool: {poolId} MintedAmount: {bbRest.BalanceRest} SumPending: {bbRest.SumPending}, SpreadPending: {spreadPending}, SpreadNotProcessed: {spreadNotProcessed}")
-        Return New BBRest With {.BalanceRest = bbRest.BalanceRest + spreadPending + spreadNotProcessed}
+        Return New BBRest With {.BalanceRest = bbRest.BalanceRest + spreadPending + spreadNotProcessed, .SumPending = bbRest.SumPending}
     End Function
 End Class
