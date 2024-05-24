@@ -38,6 +38,9 @@ Public Class MessageDispatcherHandler
 
         msg.SendAttemptsCount += 1
         Dim botInfo = GetBotInfo(msg.Destination)
+        If Not String.IsNullOrEmpty(msg.UserChatID) Then
+            botInfo.ChatId = msg.UserChatID
+        End If
 
         Dim Bot = New Telegram.Bot.TelegramBotClient(botInfo.Key)
         Await Telegram.Bot.TelegramBotClientExtensions.SendTextMessageAsync(Bot, New Telegram.Bot.Types.ChatId(botInfo.ChatId), msg.Message, Telegram.Bot.Types.Enums.ParseMode.Html).ConfigureAwait(False)

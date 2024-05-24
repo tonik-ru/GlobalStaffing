@@ -4,6 +4,7 @@
     Public Property CreateDate As DateTime
     Public Property Destination As eTelegramDestination
     Public Property SendAttemptsCount As Integer
+    Public Property UserChatID As String
 End Class
 
 Public Enum eTelegramDestination

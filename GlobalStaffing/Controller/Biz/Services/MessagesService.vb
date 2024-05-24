@@ -45,7 +45,17 @@ Namespace Biz.Services
             }
             EnqueueToEndMessage(msg)
         End Sub
-
+        Public Sub EnqueueMessage(UserChatID As String, message As String)
+            Dim msg = New TelegramMessage With
+            {
+                .Destination = eTelegramDestination.BbaAlerts,
+                .Message = message,
+                .CreateDate = DateTime.Now,
+                .Id = Guid.NewGuid(),
+                .UserChatID = UserChatID
+            }
+            EnqueueToEndMessage(msg)
+        End Sub
         'Public Function GetPendingMessages() As List(Of TelegramMessage)
         '    Dim querySpec = New FilterCollection()
         '    querySpec(0) = New IndexValue("TG_message")

@@ -115,16 +115,17 @@ Public Class TransactionDurationCheckHandler
             End If
 
             'we double 10min interval each time
-            If notificationsCount >= 9 Then
-                notificationsCount = 9
-            End If
-            Dim ts = TimeSpan.FromMinutes(10 * Math.Pow(2, notificationsCount - 1))
-            If ts.TotalHours > 24 OrElse maxDuration.TotalHours >= 24 OrElse stateDur.TotalHours >= 24 Then
-                ts = TimeSpan.FromHours(24)
-            End If
-            If maxDuration.TotalHours < 24 AndAlso ts.TotalSeconds > 3 * stateDur.TotalSeconds AndAlso stateDur.TotalHours < 24 Then
-                ts = TimeSpan.FromSeconds(ts.TotalSeconds * 3)
-            End If
+            'If notificationsCount >= 9 Then
+            '    notificationsCount = 9
+            'End If
+            'Dim ts = TimeSpan.FromMinutes(10 * Math.Pow(2, notificationsCount - 1))
+            'If ts.TotalHours > 24 OrElse maxDuration.TotalHours >= 24 OrElse stateDur.TotalHours >= 24 Then
+            '    ts = TimeSpan.FromHours(24)
+            'End If
+            'If maxDuration.TotalHours < 24 AndAlso ts.TotalSeconds > 3 * stateDur.TotalSeconds AndAlso stateDur.TotalHours < 24 Then
+            '    ts = TimeSpan.FromSeconds(ts.TotalSeconds * 3)
+            'End If
+            Dim ts = TimeSpan.FromHours(24)
 
             Dim nextMinDate = lastNotificationDate.Add(ts)
 
@@ -146,7 +147,12 @@ Public Class TransactionDurationCheckHandler
 
             AddNotificationV2(lastNotification)
 
-            _msgService.EnqueueMessage(eTelegramDestination.Test, msg)
+            '_msgService.EnqueueMessage(eTelegramDestination.Test, msg)
+
+            If Not String.IsNullOrEmpty(tx.notificationChatID) Then
+                msg = $"Transaction {tx.id} delayed. Processing for {stateDur:c}. Amount: {tx.fromAmount} {FormatCoinNetwork(tx.fromCoinCode, tx.fromNetwork)}->{FormatCoinNetwork(tx.toCoinCode, tx.Network)} {If(tx.notes <> "", vbCrLf & "Detail: " & tx.notes, "")} {vbCrLf}Account: {tx.CustomerName} / {tx.CustomerID}"
+                _msgService.EnqueueMessage(tx.notificationChatID, msg)
+            End If
 
             Return
         Next
@@ -229,7 +235,8 @@ Public Class TransactionDurationCheckHandler
     Private Async Function LoadTransactions() As Task(Of List(Of Transaction))
         Dim pl = ParametersList.Create("customerID", -1) _
             .Add("type", -1) _
-            .Add("status", -1)
+            .Add("status", -1) _
+            .Add("fromDt", Today.AddDays(-5))
 
         Dim ds = Await DB.ExecuteDSAsync(CN, "spGetTransactions", pl).ConfigureAwait(False)
         Dim txs = ds.Tables(0).Select().Select(Function(x) New Transaction(Nothing, x)) _

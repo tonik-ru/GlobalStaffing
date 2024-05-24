@@ -17,6 +17,8 @@
         dt = R.Table
         id = GlobalStaffing.Common.ConvertInteger(R("id"))
         CustomerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
+        notificationChatID = R("notificationChatID").ToString
+        CustomerName = R("CustomerName").ToString
         ScheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
         ParentTxID = GlobalStaffing.Common.ConvertInteger(R("parentTransactionID"))
         profileID = GlobalStaffing.Common.ConvertInteger(R("destinationProfileID"))
@@ -111,6 +113,9 @@
     End Sub
 
     Public Property CustomerID As Integer
+    Public Property notificationChatID As String
+    Public Property CustomerName As String
+
     Public Property id As Integer
         Get
             Return _id

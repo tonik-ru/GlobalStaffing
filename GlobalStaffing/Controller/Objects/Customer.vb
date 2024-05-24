@@ -112,6 +112,7 @@ Public Class Customer
     Public Property themeID As Integer
     Public Property themeURL As String
     Public Property allowSystemExchange As Boolean
+    Public Property notificationChatID As String
 
     Public Property kycBlockReason As String
     Public Property kycBlockLevel As Integer
@@ -231,6 +232,7 @@ Public Class Customer
             .BackupWalletBTC = R("backupWalletBTC").ToString
             .MaxEthGasPrice = Common.ConvertDecimal(R("maxEthGasPrice"))
             .allowSystemExchange = Common.ConvertBoolean(R("allowSystemExchange"))
+            .notificationChatID = R("notificationChatID").ToString
             .DefaultLanguage = If(R("language").ToString = "", "en", R("language").ToString)
             .BusinessAccountType = Common.ConvertInteger(R("businessAccountType"))
             .MerchantApiKey = Common.ConvertString(R("MerchantApiKey"))
@@ -771,6 +773,7 @@ Public Class Customer
         Public Property feeWithdrawSWothMin As Decimal
         Public Property feeWithdrawSWothMax As Decimal
         Public Property allowSystemExchange As Boolean
+        Public Property notificationChatID As String
 
         Public Property tempWalletPrivateKey As String 'writeonly
         Public Property refundWalletPrivateKey As String 'writeonly
@@ -853,6 +856,7 @@ Public Class Customer
             Me.feeWithdrawSWothMin = C.feeWithdrawSWothMin
             Me.feeWithdrawSWothMax = C.feeWithdrawSWothMax
             Me.allowSystemExchange = C.allowSystemExchange
+            Me.notificationChatID = C.notificationChatID
         End Sub
     End Class
 End Class

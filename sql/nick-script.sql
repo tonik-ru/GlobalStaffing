@@ -4,6 +4,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='reason')
 	alter table customerClosing add reason nvarchar(MAX) NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='notificationChatID')
+	alter table customer add notificationChatID nvarchar(100) null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerAddress') and name='tag')
 	alter table customerAddress add tag nvarchar(50) null
 GO
@@ -5743,6 +5746,8 @@ as
 		  ,t.exchangeStateDate
 		  ,t.notVisible
 		  ,c.themeID
+		  ,c.notificationChatID 
+		  ,'customerName' = c.name
 		  ,t.estimateCoinAmount
 		  ,'versionStamp' = convert(bigint,t.versionStamp) 
 		FROM [dbo].[transactions] t WITH(NOLOCK)
@@ -5883,6 +5888,8 @@ as
 		  ,t.exchangeStateDate
 		  ,t.notVisible
 		  ,c.themeID
+		  ,c.notificationChatID
+		  ,c.name
 		  ,t.estimateCoinAmount
 		  ,'versionStamp' = convert(bigint,t.versionStamp) 
 		FROM [dbo].[transactions] t WITH(NOLOCK)

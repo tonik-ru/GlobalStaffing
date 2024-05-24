@@ -266,17 +266,19 @@ Public Class NftIncomeHandler
                 Dim poolData = (Await PoolWithdrawal.PoolWithdrawalService.GetPoolWithdrawalAsync(N.harvestList, startDt).ConfigureAwait(False)).Pools
                 For Each P In poolData
                     For Each W In P.WithdrawalItems
-                        Dim pList As New List(Of SqlParameter)
-                        pList.Add(New SqlParameter("@nftID", N.id))
-                        pList.Add(New SqlParameter("@poolTypeID", P.PoolType))
-                        pList.Add(New SqlParameter("@createDate", W.Date))
-                        pList.Add(New SqlParameter("@coinCode", W.Coin))
-                        pList.Add(New SqlParameter("@coinAmount", W.Amount))
-                        pList.Add(New SqlParameter("@fromAddress", W.FromAddress))
-                        pList.Add(New SqlParameter("@toAddress", W.ToAddress))
-                        pList.Add(New SqlParameter("@txID", W.TxId))
+                        If W.Confirmations > 0 Then
+                            Dim pList As New List(Of SqlParameter)
+                            pList.Add(New SqlParameter("@nftID", N.id))
+                            pList.Add(New SqlParameter("@poolTypeID", P.PoolType))
+                            pList.Add(New SqlParameter("@createDate", W.Date))
+                            pList.Add(New SqlParameter("@coinCode", W.Coin))
+                            pList.Add(New SqlParameter("@coinAmount", W.Amount))
+                            pList.Add(New SqlParameter("@fromAddress", W.FromAddress))
+                            pList.Add(New SqlParameter("@toAddress", W.ToAddress))
+                            pList.Add(New SqlParameter("@txID", W.TxId))
 
-                        Await DB.ExecuteNonQueryAsync(CN, "spSavePoolDeposit", pList.ToArray()).ConfigureAwait(False)
+                            Await DB.ExecuteNonQueryAsync(CN, "spSavePoolDeposit", pList.ToArray()).ConfigureAwait(False)
+                        End If
                     Next
                 Next
                 Await Task.Delay(1000).ConfigureAwait(False)
