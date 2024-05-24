@@ -38,8 +38,7 @@ namespace PoolWithdrawal.Services
                 page++;
             } while (viaBtcObjResp.data.has_next);
 
-            var res = GetSortedAndRanged(totalResult, from, to).ToList();
-            return new PoolWithdrawalData { PoolType = harvestData.type, WithdrawalItems = res };
+            return await ComposeResult(harvestData, from, to, totalResult);
         }
 
         private async Task<ViaBtcDto> GetWithdrawHistory(int page, string accessKey)

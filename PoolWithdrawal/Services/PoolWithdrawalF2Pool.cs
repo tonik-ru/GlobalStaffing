@@ -78,8 +78,7 @@ namespace PoolWithdrawal.Services
                 }));
             }
 
-            var res = GetSortedAndRanged(totalResult, from, to).ToList();
-            return new PoolWithdrawalData { PoolType = harvestData.type, WithdrawalItems = res };
+            return await ComposeResult(harvestData, from, to, totalResult);
         }
 
         private async Task<F2PoolDto> GetWithdrawHistory(string currency,string accessKey, string userId)

@@ -59,15 +59,22 @@ namespace PoolWithdrawal.Services
 
             } while (!string.IsNullOrWhiteSpace(curCoin));
 
-            var res = GetSortedAndRanged(totalResult, from, to).ToList();
-            return new PoolWithdrawalData { PoolType = harvestData.type, WithdrawalItems = res };
+            return await ComposeResult(harvestData, from, to, totalResult);
         }
 
         private async Task<AntpoolDto> GetWithdrawHistory(int page, string accessKey, string coinCode, string userId)
         {
             return await Retry(async () =>
             {
+                var mergeCoinType = string.Empty;
+                if (string.Equals(coinCode, "DOGE", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    coinCode = "LTC";
+                    mergeCoinType = "DOC";
+                }
                 var url = $"auth/v3/observer/api/pay?accessKey={accessKey}&coinType={coinCode}&observerUserId={userId}&pageNum={page}&pageSize=80";
+                if (!string.IsNullOrWhiteSpace(mergeCoinType))
+                    url += $"&mergeCoinType={mergeCoinType}";
                 var clientResp = await ClientCall(url);
                 var viaBtcObjResp = JsonConvert.DeserializeObject<AntpoolDto>(clientResp);
                 if (!string.IsNullOrWhiteSpace(viaBtcObjResp.msg))

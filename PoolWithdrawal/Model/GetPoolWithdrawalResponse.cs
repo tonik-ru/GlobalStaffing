@@ -23,5 +23,6 @@ namespace PoolWithdrawal.Model
         public string ToAddress { get; set; } = "";
         public string FromAddress { get; set; } = "";
         public string TxId { get; set; } = "";
+        public long Confirmations { get; set; }
     }
 }
