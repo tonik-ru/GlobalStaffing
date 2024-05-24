@@ -607,6 +607,7 @@ Public Class PendingTransactionHandler
                             ElseIf te.RawBtcTx IsNot Nothing Then
                                 detail.rawTx = te.RawBtcTx.ToHex()
                             End If
+                            detail.txID = te.TxID
                             detail.SignStatus = te.SignStatus
                         Catch ex As Exception
                             Throw
