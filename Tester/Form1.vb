@@ -71,6 +71,7 @@ Public Class Form1
 
                                                                              End Function
         Dim usdcCoin = New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
+        Dim usdtCoin = New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7", .Decimals = 6, .isBBNetwork = False, .Network = "ETH"}
         Dim btcCoin = New CryptoCoin With {.CoinCode = "BTC", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "BTC"}
         Dim bbUsdcCoin = New CryptoCoin With {.CoinCode = "BBUSDC", .ContractAddress = "0x80550395B8bD32D1B34dc1Bdf3429D28Fe8c645d", .Decimals = 6, .isBBNetwork = True, .Network = "BB"}
         Dim bbBtcCoin = New CryptoCoin With {.CoinCode = "BBBTC", .ContractAddress = "0x53ffddb1b319A90e14b791d18f4CFfFB3AAdCd39", .Decimals = 8, .isBBNetwork = True, .Network = "BB"}
@@ -80,15 +81,23 @@ Public Class Form1
         Dim ltcCoin = New CryptoCoin With {.CoinCode = "LTC", .ContractAddress = "", .Decimals = 8, .isBBNetwork = False, .Network = "LTC"}
         HandlerBase.CN = New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim te = New TransferEvent() With {.TxID = "5fbfc09d0570ce2d1571dd73b20646ac90ddf9cbc560fea029694c468ee9f56b", .RawTx = "010000000243a02c70c993e28ec6df8aab74f0a1b36e97e2b6712567b14c436f9624df2d2e010000006a47304402204858b5937214cfaf4dcff09bb10ba0df550498c15c00ef1b390cd22bff2607c8022071c3641b0e4777ffc1550c77e7e0ae5bceecb1f30e92d1e736ddf03d98216109012102b9a66107f119b467cb166333d1a5c6b7291d653996856ed73c7fba5091c423fafdffffff585fad1daf5a70d544964001d7b4869145d687000b7d6782f3ffa4b19227fef5000000006a473044022027923b19cc6a8b3f82106141e12d940ed1ed5b184887d84f7438a28416befd830220452e71177fc2366ef30c4ae3c1ec61aaea46d5101ae08f4e1569aca66cb78472012102b9a66107f119b467cb166333d1a5c6b7291d653996856ed73c7fba5091c423fafdffffff0230f79600000000001976a91443cc2003352ae09bdbfa0ca1f59a4d4a21209ee088ace48a3000000000001976a9146937bf4cbbc600f8e210d226cd116a5e7651b1c388ac00000000"}
-        Dim pk = Await GlobalStaffing.Common.GetVaultStringAsync("/pWW2Swvsn83+TY7VjJF/gNd8TU+ZZuSgI8K5LyZ0dbM6HleqAofPt5QKVSucXB66po2RLUWcl4bypIcJjeDibMDlHCfmXsKLo/wkc+L84pivrk0TL0kEJj4r0WG0G1UWs9QXxH2+ao9kCDOp3gaK0MVga5or9ab7flnVoyA3bA=").ConfigureAwait(False)
-        Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(te, pk, btcCoin).ConfigureAwait(False)
-        status.ToString()
+        'Dim te = New TransferEvent() With {.TxID = "5fbfc09d0570ce2d1571dd73b20646ac90ddf9cbc560fea029694c468ee9f56b", .RawTx = "010000000243a02c70c993e28ec6df8aab74f0a1b36e97e2b6712567b14c436f9624df2d2e010000006a47304402204858b5937214cfaf4dcff09bb10ba0df550498c15c00ef1b390cd22bff2607c8022071c3641b0e4777ffc1550c77e7e0ae5bceecb1f30e92d1e736ddf03d98216109012102b9a66107f119b467cb166333d1a5c6b7291d653996856ed73c7fba5091c423fafdffffff585fad1daf5a70d544964001d7b4869145d687000b7d6782f3ffa4b19227fef5000000006a473044022027923b19cc6a8b3f82106141e12d940ed1ed5b184887d84f7438a28416befd830220452e71177fc2366ef30c4ae3c1ec61aaea46d5101ae08f4e1569aca66cb78472012102b9a66107f119b467cb166333d1a5c6b7291d653996856ed73c7fba5091c423fafdffffff0230f79600000000001976a91443cc2003352ae09bdbfa0ca1f59a4d4a21209ee088ace48a3000000000001976a9146937bf4cbbc600f8e210d226cd116a5e7651b1c388ac00000000"}
+        'Dim pk = Await GlobalStaffing.Common.GetVaultStringAsync("/pWW2Swvsn83+TY7VjJF/gNd8TU+ZZuSgI8K5LyZ0dbM6HleqAofPt5QKVSucXB66po2RLUWcl4bypIcJjeDibMDlHCfmXsKLo/wkc+L84pivrk0TL0kEJj4r0WG0G1UWs9QXxH2+ao9kCDOp3gaK0MVga5or9ab7flnVoyA3bA=").ConfigureAwait(False)
+        'Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(te, pk, btcCoin).ConfigureAwait(False)
+        'status.ToString()
 
+        'Dim pk = Await GlobalStaffing.Common.GetVaultStringAsync("POYMuIg3c4geLP5BDpCdYoYGhKIAt9Y8BQMdFd01P6fQUkjB+W3cD52fj+JhqdO4fUnQn54+wVFXOc2ST1OrlSLAaXN1yTYy8m75xnyvfiH20W7M/PrzKR0I29mxJ8BoScpP7nqEVosIzxEaOHAA1g==").ConfigureAwait(False)
+        'Dim te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync("Le2vtcbUKP9HdP1Gu65w3pv6Nnhn5j7FKW", pk, Nothing, "LUBTkJ2zq2MZj9NF3kqsH7rGRZNgKWzaoS", ltcCoin, 166480000, "fastest", Nothing).ConfigureAwait(False)
+
+        'Dim t = GetType(IncomingTransactionHandler)
+        'Dim hi = HandlerInfoFactory.CreateHandlerInfo(t)
+        'hi.InstanceStarter = Function(x) HandlerBase.RunAsync(x)
+        'hi.ReadyToRun = Function(x) HandlerBase.ReadyToRun(x)
+        'Await Task.Run(Function() hi.InstanceStarter(hi)).ConfigureAwait(False)
         'Dim h = New IncomingHandler()
-        'Dim binfo = New IncomingHandler.BlockchainInfo With {.Network = "KAS", .VariantID = 0}
-        'Dim coins = {kasCoin}.ToList
-        'Dim nBlock = 76702883
+        'Dim binfo = New IncomingHandler.BlockchainInfo With {.Network = "ETH", .VariantID = 0}
+        'Dim coins = {usdtCoin}.ToList
+        'Dim nBlock = 19790473
         'Await h.GetAddressList().ConfigureAwait(False)
         'Await h.LookupNewTransactions(binfo, coins, nBlock).ConfigureAwait(False)
         'Dim acc = New GlobalStaffingCrypto.BlockchainAccess.Kaspa.KaspaAccessor("http://66.216.18.210:16110", "https://api.kaspa.org/", "66.216.18.211:8182")
@@ -259,7 +268,7 @@ Public Class Form1
         'Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
         TransactionProcessor.ExitRequested = True
 
-        'Await ExecuteSteps(163117).ConfigureAwait(False)
+        Await ExecuteSteps(168169).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonPendingTransactionHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
@@ -272,7 +281,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 55)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 344)
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 380)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 377)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler), 163)
 
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.WalletConsolidationConfirmationHandler))
@@ -296,7 +305,7 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 346)
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
-        'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 322).ConfigureAwait(False)
+        Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 66).ConfigureAwait(False)
         'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler)).ConfigureAwait(False)
         'Await ConsistencyCheckingHandler.CheckTransaction(383, 147065).ConfigureAwait(False)
         'Await ConsistencyCheckingHandler.CheckCustomer(27).ConfigureAwait(False)

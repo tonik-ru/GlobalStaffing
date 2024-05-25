@@ -139,7 +139,10 @@ Public Class PendingTransactionHandler
                         Return
                     End If
                     If Service1.isPaused(CustomerID) Then Return
-                    If Service1.isHandlerPaused("GlobalStaffingService.CommonPendingTransactionHandler") Then Return
+                    If Service1.isHandlerPaused("GlobalStaffingService.CommonPendingTransactionHandler") Then
+                        CommonPendingTransactionHandler.RemoveTransaction(T.id)
+                        Return
+                    End If
 
                     If Not skipDelay Then Await Task.Delay(500).ConfigureAwait(False)
                     skipDelay = False
@@ -430,8 +433,9 @@ Public Class PendingTransactionHandler
                                                                           (x.isGas = isGas OrElse x.fromAmount = amount)
                                                                    End Function)
 
-
-        txID = If(detail IsNot Nothing, detail.txID, txID)
+        If String.IsNullOrEmpty(txID) Then
+            txID = If(detail IsNot Nothing, detail.txID, txID)
+        End If
         Dim TE As New TransferEvent(coin, txID) With {.RawTx = detail?.rawTx}
         Dim start = Now
         Dim pk As String = Nothing
