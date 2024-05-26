@@ -182,7 +182,7 @@ namespace PactSharp
             }
             catch (Exception e)
             {
-                return e.Message + "\n" + respString;
+                throw new ApplicationException(e.Message + "\n" + respString);
             }
         }
 
