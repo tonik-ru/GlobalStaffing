@@ -96,7 +96,7 @@ Public MustInherit Class CommonHandlerBase
             '    End If
             'Catch
             'End Try
-        Catch ex As Exception
+       Catch ex As Exception
             Logger.Log(hi.Type.Name, ex)
             LastRun(type) = Stopwatch.GetTimestamp() - period / 2
             hi.LastRunDate = DateTime.Now - New TimeSpan(period / 2)

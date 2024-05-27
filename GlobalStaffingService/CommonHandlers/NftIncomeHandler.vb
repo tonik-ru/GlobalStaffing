@@ -10,7 +10,7 @@ Imports GlobalStaffingCrypto
 Imports Org.BouncyCastle.Asn1
 Imports Org.BouncyCastle.Ocsp
 
-<WorkingPeriod(60)>
+<WorkingPeriod(60, 360)>
 Public Class NftIncomeHandler
     Inherits CommonHandlerBase
 
@@ -251,7 +251,7 @@ Public Class NftIncomeHandler
     Private Async Function GetPoolDeposits() As Task
         Dim DS = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
 
-        Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, "USD", False))
+        Dim nfts = DS.Tables("nft").Select("").Select(Function(x) New AccountNFT(x, "USD", False)).ToList
 
         Dim DT = Await DB.ExecuteDTAsync(CN, "spGetLatestPoolDeposits", Nothing)
 
@@ -260,28 +260,35 @@ Public Class NftIncomeHandler
                 Dim row = DT.Select($"nftid={N.id}").FirstOrDefault
                 Dim startDt As DateTime = #1/1/2024#
                 If row IsNot Nothing Then
-                    startDt = GlobalStaffing.Common.ConvertDate(row("createDate")).AddDays(-1)
+                    Dim dt1 = GlobalStaffing.Common.ConvertDate(row("confirmDate"))
+                    Dim dt2 = GlobalStaffing.Common.ConvertDate(row("notConfirmDate"))
+                    If dt1 > dt2 Then
+                        startDt = dt1.AddSeconds(30)
+                    ElseIf dt2 > startDt Then
+                        startDt = dt2.AddHours(-1)
+                    End If
                 End If
 
                 Dim poolData = (Await PoolWithdrawal.PoolWithdrawalService.GetPoolWithdrawalAsync(N.harvestList, startDt).ConfigureAwait(False)).Pools
                 For Each P In poolData
                     For Each W In P.WithdrawalItems
-                        If W.Confirmations > 0 Then
-                            Dim pList As New List(Of SqlParameter)
-                            pList.Add(New SqlParameter("@nftID", N.id))
-                            pList.Add(New SqlParameter("@poolTypeID", P.PoolType))
-                            pList.Add(New SqlParameter("@createDate", W.Date))
-                            pList.Add(New SqlParameter("@coinCode", W.Coin))
-                            pList.Add(New SqlParameter("@coinAmount", W.Amount))
+                        Dim pList As New List(Of SqlParameter)
+                        pList.Add(New SqlParameter("@nftID", N.id))
+                        pList.Add(New SqlParameter("@poolTypeID", P.PoolType))
+                        pList.Add(New SqlParameter("@createDate", W.Date))
+                        pList.Add(New SqlParameter("@coinCode", W.Coin))
+                        pList.Add(New SqlParameter("@coinAmount", W.Amount))
+                        pList.Add(New SqlParameter("@toAddress", W.ToAddress))
+                        pList.Add(New SqlParameter("@txID", W.TxId))
+                        If Not String.IsNullOrEmpty(W.FromAddress) Then
                             pList.Add(New SqlParameter("@fromAddress", W.FromAddress))
-                            pList.Add(New SqlParameter("@toAddress", W.ToAddress))
-                            pList.Add(New SqlParameter("@txID", W.TxId))
-
-                            Await DB.ExecuteNonQueryAsync(CN, "spSavePoolDeposit", pList.ToArray()).ConfigureAwait(False)
+                            pList.Add(New SqlParameter("@confirmations", W.Confirmations))
                         End If
+
+                        Await DB.ExecuteNonQueryAsync(CN, "spSavePoolDeposit", pList.ToArray()).ConfigureAwait(False)
                     Next
                 Next
-                Await Task.Delay(1000).ConfigureAwait(False)
+                Await Task.Delay(500).ConfigureAwait(False)
             Catch ex As Exception
                 Logger.Log("NftIncomeHandler", $"Error saving pool deposit: {N.id} -  {ex.ToString }")
             End Try

@@ -4748,6 +4748,8 @@ begin
 		  ,t.exchangeStateDate
 		  ,t.notVisible
 		  ,c.themeID
+		  ,c.notificationChatID
+		  ,c.name
 		  ,t.estimateCoinAmount
 		  ,'versionStamp' = convert(bigint,t.versionStamp) 
 	from transactions t with (nolock) 
@@ -14247,40 +14249,59 @@ END;
 GO
 
 
-create or alter proc spGetLatestPoolDeposits
+create or ALTER proc [dbo].[spGetLatestPoolDeposits]
 as
-select nftID, max(createDate) 'createDate' from nftMining..poolDeposits group by nftID 
+
+select 
+	o.nftID,
+	'confirmDate' = (select max(transactionDate) 'createDate' from nftMining..poolDeposits where nftID = o.nftID and confirmations > 0),
+	'notConfirmDate' = (select max(transactionDate) 'createDate' from nftMining..poolDeposits where nftID = o.nftID and isnull(confirmations,0) = 0)
+from 
+	(select nftID from nftMining..poolDeposits group by nftID) as o
 GO
 
-create proc spSavePoolDeposit
+create or ALTER proc [dbo].[spSavePoolDeposit]
 @nftID int,
 @poolTypeID int,
 @createDate datetime,
 @coinCode nvarchar(10),
 @coinAmount decimal(38,18),
-@fromAddress nvarchar(100),
+@fromAddress nvarchar(100) = null,
 @toAddress nvarchar(100),
-@txID nvarchar(300)
+@txID nvarchar(300),
+@confirmations int = null
 as
 
-if exists(select 1 from nftMining..poolDeposits where txId = @txID)
-	return
+if exists(select 1 from nftMining..poolDeposits where nftID = @nftID and txId = @txID)
+begin
+	update nftMining..poolDeposits set
+		confirmations = @confirmations 
+	where nftID = @nftID and txId = @txID and isnull(confirmations,0) < isnull(@confirmations,0)
+
+	return 0
+end
 
 INSERT INTO nftMining.[dbo].[poolDeposits]
            ([nftID]
            ,[poolTypeID]
            ,[createDate]
+		   ,[transactionDate] 
            ,[coinCode]
            ,[coinAmount]
            ,[fromAddress]
            ,[toAddress]
-           ,[txID])
+           ,[txID]
+		   ,[confirmations])
 select @nftID,
 	@poolTypeID,
+	getdate(),
 	@createDate,
 	@coinCode,
 	@coinAmount,
 	@fromAddress,
 	@toAddress,
-	@txID
+	@txID,
+	@confirmations 
+
+return 1
 GO
