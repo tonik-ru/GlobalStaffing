@@ -11,8 +11,8 @@ import { signVerify0List, signVerify1List, signVerify2List, keygenDict1, keygenD
 import { get } from 'svelte/store';
 
 const AES = new AesEncryptor();
-window["converter"] = bigintConversion; // for debugging, remove later
-window["baseCurve"] = new EC('secp256k1');; // for debugging, remove later
+// window["converter"] = bigintConversion; // for debugging, remove later
+// window["baseCurve"] = new EC('secp256k1');; // for debugging, remove later
 
 export class KeygenClient {
 	baseCurve = new EC('secp256k1');

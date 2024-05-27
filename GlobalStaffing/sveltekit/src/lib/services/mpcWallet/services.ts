@@ -8,6 +8,11 @@ import BN from 'bn.js';
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './services/bigInt';
 import { SigningClient } from './services/signingClient';
+import LZString from 'lz-string';
+import { arrayBufferToBase64, base64ToUint8Array, bigintToUint8Array } from '../utilities/converter';
+import lzma from 'lzma/src/lzma_worker';
+
+
 
 export const sharesList: Writable<any[]> = writable([]);
 export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
@@ -35,49 +40,49 @@ export class MpcWallet {
 		}
 	};
 
-	async test3_GenKeys_workers() {
-        const p: MpcWallet.Model.GenerateKeyParams = {
-            shareCount: 3,
-            threshold: 1,
-            uuid: crypto.randomUUID()
-        };
+// 	async test3_GenKeys_workers() {
+//         const p: MpcWallet.Model.GenerateKeyParams = {
+//             shareCount: 3,
+//             threshold: 1,
+//             uuid: crypto.randomUUID()
+//         };
 
-        keysList.set([]);
+//         keysList.set([]);
 
-        // const worker = new Worker('../src/lib/services/mpcWallet/keygenWorker.js');
-		// const worker = new Worker();
+//         // const worker = new Worker('../src/lib/services/mpcWallet/keygenWorker.js');
+// 		// const worker = new Worker();
 
-debugger
-        // worker.onmessage = (event) => {
-        //     const { result, index } = event.data;
-        //     console.log(`Received from worker ${index}:`, result);
+// debugger
+//         // worker.onmessage = (event) => {
+//         //     const { result, index } = event.data;
+//         //     console.log(`Received from worker ${index}:`, result);
 
-        //     let k: MpcWallet.Model.PartyKeyPair[] = get(keysList);
-        //     k.push(result);  // Assuming result is the key pair
-        //     keysList.set(k);  // Update Svelte store
-        // };
+//         //     let k: MpcWallet.Model.PartyKeyPair[] = get(keysList);
+//         //     k.push(result);  // Assuming result is the key pair
+//         //     keysList.set(k);  // Update Svelte store
+//         // };
 
-        // worker.onerror = (error) => {
-        //     console.error('Worker error:', error);
-        // };
+//         // worker.onerror = (error) => {
+//         //     console.error('Worker error:', error);
+//         // };
 
-        // for (let i = 0; i < p.shareCount; i++) {
-        //     worker.postMessage({ p, index: i});
-        //     await sleep(100); // To stagger the requests slightly
-        // }
+//         // for (let i = 0; i < p.shareCount; i++) {
+//         //     worker.postMessage({ p, index: i});
+//         //     await sleep(100); // To stagger the requests slightly
+//         // }
 
-        let k: MpcWallet.Model.PartyKeyPair[] = get(keysList);
-        while (k.length < p.shareCount) {
-            await sleep(1000);
-            k = get(keysList);
-        }
+//         let k: MpcWallet.Model.PartyKeyPair[] = get(keysList);
+//         while (k.length < p.shareCount) {
+//             await sleep(1000);
+//             k = get(keysList);
+//         }
 
-        // Assume storeKeys is defined elsewhere
-        this.storeKeys(k, p);
-        // worker.terminate();  // Clean up the worker
+//         // Assume storeKeys is defined elsewhere
+//         this.storeKeys(k, p);
+//         // worker.terminate();  // Clean up the worker
 
-        return k;
-    }
+//         return k;
+//     }
 
 	test3_GenKeys = async () => {
 		const p: MpcWallet.Model.GenerateKeyParams = {
@@ -108,7 +113,7 @@ debugger
 			k = get(keysList);
 		}
 
-		this.storeKeys(k, p);
+		this.storeKeys(k, p, true);
 
 		return k;
 
@@ -132,7 +137,7 @@ debugger
 			const k = partyNums[i];
 			setTimeout(() => {
 				const message = bigintConversion.textToBuf("12345678901234567890123456789012");
-				this.signMessageWorker(p.uuid, k, "c4b08bf3-d9b7-49ed-ab97-2f9c7e894d2e", new Uint8Array(message) );
+				this.signMessageWorker(p.uuid, k, "e85eb127-a32f-43d6-b697-1f2878d008ba", new Uint8Array(message) );
 			}, 1 + i * 1000);
 		}
 
@@ -162,20 +167,25 @@ debugger
 
 	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array) => {
 		const key = `partyKeys-${partyNum}-${keyID}`;
-		const storedKey = storage.get(key);
-		if (storedKey) {
-			let partyKey:MpcWallet.Model.PartyKeyPair = JSON.parse(storedKey);
+		let storedKey = this.grabKeys(partyNum, keyID);
+		if (typeof storedKey === "string") {
+			var base64regex = /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;
+			const isBase64 = base64regex.test(storedKey);
+			if (isBase64) {
+				storedKey = await this.decompressKey_LZMA(storedKey);
+			}
+			storedKey = JSON.parse(storedKey);
+		}
+
+		// const storedKey = storage.get(key);
+		if (storedKey && typeof storedKey !== "string") {
 			const smInput:MpcWallet.Model.SignMessageInput = {
 				uuid: uuid,
 				message: message,
-				partyKeyPair: partyKey
+				partyKeyPair: storedKey
 			}
 			
-			if (typeof partyKey === "string") {
-				partyKey = JSON.parse(partyKey);
-			}
-
-			const string = partyKey.PartyKeys.dk;
+			const string = storedKey.PartyKeys.dk;
 
 			const lambda = bigintConversion.base64ToBigint(string.split("<Lambda>")[1].split("</Lambda>")[0]);
 			const mu = bigintConversion.base64ToBigint(string.split("<Mu>")[1].split("</Mu>")[0]);
@@ -205,14 +215,96 @@ debugger
 		}
 	}
 
-	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams) => {
+	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams, compress:boolean) => {
 		for (let key of keys) {
 			const name = `partyKeys-${key.PartyNum}-${p.uuid}`;
-			debugger
-			const value = JSON.stringify(key, replacer);
-		
+			let value = JSON.stringify(key, replacer);
+			if (compress) {
+				value = await this.compressKey_LZMA(value);
+			}
+			// const test = await this.compressKey(value);
 			storage.set(name, value);
 		}
+	}
+
+	grabKeys = (partyNum:number, keyID: string, parse=true) => {
+		const key = `partyKeys-${partyNum}-${keyID}`;
+		const storedKey:string|null = storage.get(key);
+		let partyKey:MpcWallet.Model.PartyKeyPair | string = "";
+		if (storedKey) {
+			partyKey = parse ? JSON.parse(storedKey) as MpcWallet.Model.PartyKeyPair : storedKey as string;
+			return partyKey;
+		} else {
+			throw new Error(`Key not found: ${key}`);
+		}
+	}
+
+	testCompressKey = async () => {
+		const key = this.grabKeys(1, "c4b08bf3-d9b7-49ed-ab97-2f9c7e894d2e", false);
+		const compressLZMA = await this.compressKey_LZMA(key as string);
+		// console.log('%csrc\lib\services\mpcWallet\services.ts:239 compressLZMA', 'color: #007acc;', compressLZMA);
+		// const compressLZMABase64 = bigintConversion.bigintToBase64(bigintConversion.bufToBigint(compressLZMA));
+		// localStorage.setItem("compressLZMA", compressLZMABase64);
+		// const compressKeyLZString = this.compressKey_LZString(key as string);
+		// console.log(`🗝️ Compressed Key LZMA`, compressLZMA);
+		// console.log(`🗝️ Compressed Key LZString`, compressKeyLZString);
+		// console.log(`🗝️ NonCompressed Key`, key);
+		// // const uncompressKey = await this.uncompressKey(compress);
+		// // console.log(`🗝️ uncompressKey`, uncompressKey);
+	
+		return compressLZMA;
+	}
+
+	testDecompressKey  = async (compressedKey:string) => {
+		const base64ToUint = bigintToUint8Array(bigintConversion.base64ToBigint(compressedKey));
+		console.log('%csrc\lib\services\mpcWallet\services.ts:261 base64ToUint', 'color: #007acc;', base64ToUint);
+		const decompressedLZMA = await this.decompressKey_LZMA(base64ToUint);
+		console.log(`🗝️ decompressedLZMA`, decompressedLZMA);
+		// localStorage.setItem("compressLZMA", compressLZMABase64);
+		// const compressKeyLZString = this.compressKey_LZString(key as string);
+		// console.log(`🗝️ Compressed Key LZMA`, compressLZMA);
+		// console.log(`🗝️ Compressed Key LZString`, compressKeyLZString);
+		// console.log(`🗝️ NonCompressed Key`, key);
+		// // const uncompressKey = await this.uncompressKey(compress);
+		// // console.log(`🗝️ uncompressKey`, uncompressKey);
+	
+		return decompressedLZMA;
+	}
+
+	compressKey_LZMA = async (key:string): Promise<string> => {
+		return new Promise((resolve, reject) => {
+			lzma.LZMA_WORKER.compress(key, 1, (result, error) => {
+				if (error) {
+					reject(error);
+				} else {
+					resolve( bigintConversion.bigintToBase64(bigintConversion.bufToBigint(new Uint8Array(result))));
+				}
+			});
+		});
+	}
+	decompressKey_LZMA = async (key:Uint8Array|string): Promise<string> => {
+		if (typeof key === "string") {
+			key = base64ToUint8Array(key)
+		}
+		return new Promise((resolve, reject) => {
+			lzma.LZMA_WORKER.decompress(key, (result, error) => {
+				if (error) {
+					reject(error);
+				} else {
+					resolve(result);
+				}
+			});
+		});
+	}
+
+	compressKey_LZString = (key:string) => {
+		const compressedString = LZString.compressToUint8Array(key);
+		// return toHexString(compressedString);
+	}
+
+	uncompressKey = (key:Uint8Array) => {
+		const decompressedString = LZString.decompressFromUint8Array(key);
+		return decompressedString;
 	}
 }
 
@@ -223,3 +315,9 @@ function replacer(key, value) {
 		return value;
 	}
 }
+
+// function toHexString(byteArray) {
+//     return Array.from(byteArray, byte => {
+//         return ('0' + (byte & 0xFF).toString(16)).slice(-2);
+//     }).join(' ');
+// }

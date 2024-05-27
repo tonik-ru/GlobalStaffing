@@ -28,10 +28,8 @@
 		mpcGenerating = true;
 		import('$lib/services/mpcWallet/services').then(async (module) => {
 			const mpcWallet = new module.MpcWallet();
-			if (type === 0)
+			if (type === 0) {
 				await mpcWallet.test3_GenKeys();
-			else {
-				await mpcWallet.test3_GenKeys_workers();
 			}
 			mpcGenerating = false;
 		});
@@ -42,6 +40,26 @@
 		import('$lib/services/mpcWallet/services').then(async (module) => {
 			const mpcWallet = new module.MpcWallet();
 			await mpcWallet.test4_Sign();
+			mpcGenerating = false;
+		});
+	};
+
+	$: compressed = "";
+	$: decompressed = "";
+	const compressKey = async () => {
+		mpcGenerating = true;
+		import('$lib/services/mpcWallet/services').then(async (module) => {
+			const mpcWallet = new module.MpcWallet();
+			compressed = await mpcWallet.testCompressKey()
+			mpcGenerating = false;
+		});
+	};
+
+	const decompressKey = async () => {
+		mpcGenerating = true;
+		import('$lib/services/mpcWallet/services').then(async (module) => {
+			const mpcWallet = new module.MpcWallet();
+			decompressed = await mpcWallet.testDecompressKey(compressed);
 			mpcGenerating = false;
 		});
 	};
@@ -60,9 +78,21 @@
 	</div>
 {/if}
 
-<Button text="Generate Key" onClick={()=> handleMPCGenerate(0)} disabled={mpcGenerating} />
-<Button text="Generate Key Workers" onClick={()=> handleMPCGenerate(1)} disabled={mpcGenerating} />
-<Button text="Sign Key" onClick={handleMPCSign} disabled={mpcGenerating} />
+<div class="d-flex gap-1 mb-4">
+	<Button text="Generate Key" onClick={()=> handleMPCGenerate(0)} disabled={mpcGenerating} />
+	<!-- <Button text="Generate Key Workers" onClick={()=> handleMPCGenerate(1)} disabled={mpcGenerating} /> -->
+	<Button text="Sign Key" onClick={handleMPCSign} disabled={mpcGenerating} />
+	<Button text="Compress Key" onClick={compressKey} disabled={mpcGenerating} />
+	<Button text="Decompress Key" onClick={decompressKey} disabled={mpcGenerating} />
+
+</div>
+
+
 <!-- <Button text="Add ECs" onClick={() => FS.getPointCommitment(vss,1)} /> -->
 
 <slot />
+
+compressed:
+<textarea class="db d-flex w50 mb-4" style="height:300px; font-size:12px; line-height:1.2">{compressed}</textarea>
+decompressed:
+<textarea class="db d-flex w50" style="height:300px; font-size:12px; line-height:1.2">{decompressed}</textarea>

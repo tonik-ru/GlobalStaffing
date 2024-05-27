@@ -74,6 +74,8 @@
 		"ionic-svelte": "0.5.83",
 		"just-clone": "6.2.0",
 		"litepicker": "2.0.12",
+		"lz-string": "^1.5.0",
+		"lzma": "^2.3.2",
 		"mobile-pull-to-refresh": "0.2.2",
 		"nouislider": "15.7.2",
 		"papaparse": "5.4.1",
