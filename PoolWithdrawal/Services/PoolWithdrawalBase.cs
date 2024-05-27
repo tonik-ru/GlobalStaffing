@@ -70,7 +70,7 @@ namespace PoolWithdrawal.Services
         protected IEnumerable<PoolWithdrawalItem> GetSortedAndRanged(IEnumerable<PoolWithdrawalItem> items, DateTime? from = null, DateTime? to = null)
         {
             if (from != null || to != null)
-                items = items.Where(x => (from == null || x.Date >= from) && (to == null || x.Date <= to));
+                items = items.Where(x => (from == null || x.Date.Date >= from.Value.Date) && (to == null || x.Date.Date <= to.Value.Date));
             return items.OrderByDescending(x => x.Date);
         }
 
