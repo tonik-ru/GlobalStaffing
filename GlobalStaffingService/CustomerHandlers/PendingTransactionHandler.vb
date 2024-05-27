@@ -736,16 +736,16 @@ Public Class PendingTransactionHandler
                     Else
                         Throw New Exception("sendAsync without detail is not supported")
 
-                        T.Details.Add(New TransactionDetail With {.fromWallet = te.From,
-                                                          .toWallet = te.To,
-                                                          .fromAmount = If(te.Amount > 0, te.Amount, amount),
-                                                          .gasLimit = te.GasLimit,
-                                                          .gasPrice = te.GasPrice,
-                                                          .nonce = te.Nonce,
-                                                          .rawTx = te.RawTx,
-                                                          .txID = te.TxID,
-                                                          .Network = coin.Network,
-                                                          .ThemeId = T.ThemeId})
+                        'T.Details.Add(New TransactionDetail With {.fromWallet = te.From,
+                        '                                  .toWallet = te.To,
+                        '                                  .fromAmount = If(te.Amount > 0, te.Amount, amount),
+                        '                                  .gasLimit = te.GasLimit,
+                        '                                  .gasPrice = te.GasPrice,
+                        '                                  .nonce = te.Nonce,
+                        '                                  .rawTx = te.RawTx,
+                        '                                  .txID = te.TxID,
+                        '                                  .Network = coin.Network,
+                        '                                  .ThemeId = T.ThemeId})
                     End If
                 End If
 
@@ -4415,6 +4415,9 @@ Public Class PendingTransactionHandler
             Dim pList As New List(Of SqlParameter)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             Dim fromAmount As Decimal = T.fromAmount
+            If Not String.IsNullOrEmpty(result.LastError) Then
+                errText = result.LastError
+            End If
 
             If result.Status = ExchangeTaskStatus.StatusInProgress Then
                 'If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
