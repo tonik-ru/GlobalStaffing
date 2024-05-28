@@ -262,6 +262,27 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If nftHolder AndAlso (superUser OrElse P.AllowNftAssets) Then
+            Dim R = New Report With {.id = 14, .name = "Mining Pool Deposits"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Package", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = True})
+            Dim creteria = R.creterias.Last
+            Dim ids = Join(SessionBasket.NFTLookup.Tables("holder").Select($"customerCustomerID={ActiveCustomer.ID}").Select(Function(x) x("nftID").ToString).Distinct.ToArray, ",")
+            For Each row As DataRow In SessionBasket.NFTLookup.Tables("nft").Select($"id in ({ids})", "name asc")
+                creteria.dataValues.Add(New LookupItem() With {.ID = row("id"), .Value = row("name")})
+            Next
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+            R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Pool", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
+            creteria = R.creterias.Last
+            For Each value In [Enum].GetValues(GetType(eNFTHarvestDataType))
+                creteria.dataValues.Add(New LookupItem() With {.ID = value, .Value = [Enum].GetName(GetType(eNFTHarvestDataType), value)})
+            Next
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -599,8 +620,22 @@ Public Class restReports
                 params.Add(New SqlParameter("@algorithm", algorithm))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncomeByPO", params.ToArray)
                 breakdownList.Add(dt.Select())
-            Case 13 'Mining Assets
+            Case 13 'Mining Pool Deposits
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTAssets", params.ToArray)
+                breakdownList.Add(dt.Select())
+            Case 14 'Mining Pool Deposits
+                Dim nftIDs = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+                Dim pool = Common.ConvertString(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
+
+                params.Add(New SqlParameter("@ownerCustomerId", ActiveCustomer.ID))
+                If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
+                If toDt <> "" Then params.Add(New SqlParameter("@toDt", toDt))
+                If nftIDs <> "" Then params.Add(New SqlParameter("@nftIDs", nftIDs))
+                If pool <> "" Then params.Add(New SqlParameter("@poolTypeIDs", pool))
+
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetNftPoolDeposits", params.ToArray)
                 breakdownList.Add(dt.Select())
         End Select
 

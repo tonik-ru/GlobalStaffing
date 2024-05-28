@@ -1,12 +1,14 @@
 ﻿Option Strict On
 
 Imports System.Data.SqlClient
+Imports System.Web.Compilation
 Imports GlobalStaffing
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.Biz.Services.Accounting
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffing.Nft
 Imports GlobalStaffingCrypto
+Imports GlobalStaffingService.Dto
 Imports Org.BouncyCastle.Asn1
 Imports Org.BouncyCastle.Ocsp
 
@@ -16,9 +18,13 @@ Public Class NftIncomeHandler
 
     Private nftService As Biz.Services.Nft.NftTokenService = ServiceFactory.GetNftTokenService()
     Protected accountingService As AccountingService
+    Private _msgService As MessagesService
+    Private _cache As NamedCache
 
     Public Sub New()
         accountingService = New AccountingService()
+        _msgService = ServiceFactory.GetMessagesService()
+        _cache = ServiceFactory.GetJsonCache()
     End Sub
 
     Protected Overrides Async Function RunAsync() As Task
@@ -255,6 +261,7 @@ Public Class NftIncomeHandler
 
         Dim DT = Await DB.ExecuteDTAsync(CN, "spGetLatestPoolDeposits", Nothing)
 
+        'recordd new deposits
         For Each N In nfts
             Try
                 Dim row = DT.Select($"nftid={N.id}").FirstOrDefault
@@ -272,6 +279,11 @@ Public Class NftIncomeHandler
                 Dim poolData = (Await PoolWithdrawal.PoolWithdrawalService.GetPoolWithdrawalAsync(N.harvestList, startDt).ConfigureAwait(False)).Pools
                 For Each P In poolData
                     For Each W In P.WithdrawalItems
+                        Select Case W.Coin.ToUpper
+                            Case "KDA" : W.TxId &= ":0"
+                            Case "ZIL", "ETC" : W.TxId = "0x" & W.TxId
+                        End Select
+
                         Dim pList As New List(Of SqlParameter)
                         pList.Add(New SqlParameter("@nftID", N.id))
                         pList.Add(New SqlParameter("@poolTypeID", P.PoolType))
@@ -293,5 +305,57 @@ Public Class NftIncomeHandler
                 Logger.Log("NftIncomeHandler", $"Error saving pool deposit: {N.id} -  {ex.ToString }")
             End Try
         Next
+
+        'check if pool didn't delay deposit
+        For Each R As DataRow In DT.Rows
+            Dim lastDeposit = GlobalStaffing.Common.ConvertDate(R("confirmDate"))
+            Dim avgDelay = GlobalStaffing.Common.ConvertInteger(R("avgDeposit"))
+            Dim nftID = GlobalStaffing.Common.ConvertInteger(R("nftID"))
+            Dim notificationChatID = R("notificationChatID").ToString
+
+            If lastDeposit < Today.AddDays(-5) OrElse avgDelay < 240 OrElse notificationChatID = "" Then
+                Continue For
+            End If
+
+            If lastDeposit.AddMinutes(avgDelay * 1.4) < Now Then
+                Dim lastNotification = GetLastNotification(nftID)
+
+                Dim notificationsCount = 0
+                Dim lastNotificationDate = DateTime.MinValue
+                If lastNotification IsNot Nothing Then
+                    notificationsCount = lastNotification.Count
+                    lastNotificationDate = lastNotification.LastDt
+                End If
+
+                Dim ts = TimeSpan.FromHours(24)
+                Dim nextMinDate = lastNotificationDate.Add(ts)
+
+                If DateTime.Now <= nextMinDate Then Continue For
+
+                If lastNotification Is Nothing Then
+                    lastNotification = New DurationNotification With
+                    {
+                        .TransactionId = nftID
+                    }
+                End If
+
+                AddNotification(lastNotification)
+
+                Dim msg = $"Pool deposit is delayed or missing - Last successful deposit: {lastDeposit}.  Package: {nftID}"
+                _msgService.EnqueueMessage(notificationChatID, msg)
+            End If
+        Next
+    End Function
+
+    Private Sub AddNotification(dn As DurationNotification)
+        Dim key = $"nih_{dn.TransactionId}"
+        dn.Count += 1
+        dn.LastDt = DateTime.Now
+        _cache.Insert(key, dn, New CreatePolicy(TimeSpan.FromHours(72), True), True, False)
+    End Sub
+
+    Private Function GetLastNotification(id As Integer) As DurationNotification
+        Dim key = $"nih_{id}"
+        Return DirectCast(_cache.Get(key), DurationNotification)
     End Function
 End Class

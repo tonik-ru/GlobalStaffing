@@ -14255,9 +14255,24 @@ as
 select 
 	o.nftID,
 	'confirmDate' = (select max(transactionDate) 'createDate' from nftMining..poolDeposits where nftID = o.nftID and confirmations > 0),
-	'notConfirmDate' = (select max(transactionDate) 'createDate' from nftMining..poolDeposits where nftID = o.nftID and isnull(confirmations,0) = 0)
+	'notConfirmDate' = (select max(transactionDate) 'createDate' from nftMining..poolDeposits where nftID = o.nftID and isnull(confirmations,0) = 0 and transactionDate > dateadd(day,-7,getdate())),
+	'avgDeposit' = (
+					SELECT AVG(DATEDIFF(minute, tran_end_time_lag, transactionDate)) AS diff_avg
+					FROM (
+						    SELECT transactionDate ,
+								LAG(transactionDate) OVER (ORDER BY transactionDate) AS tran_end_time_lag
+							FROM nftMining..poolDeposits
+							where nftID = o.nftID
+							and confirmations > 0
+							and coinCode = (select top 1 n.value('(./coinCode/text())[1]','Varchar(50)') FROM n.harvestData.nodes('/ArrayOfNFTHarvestData/NFTHarvestData') as a(n) )
+						) as rawdata
+					WHERE tran_end_time_lag IS NOT NULL
+					),
+	c.notificationChatID 
 from 
 	(select nftID from nftMining..poolDeposits group by nftID) as o
+	inner join customerNft n on n.id = o.nftID 
+	inner join customer c on c.id = n.customerID 
 GO
 
 create or ALTER proc [dbo].[spSavePoolDeposit]
@@ -14304,4 +14319,47 @@ select @nftID,
 	@confirmations 
 
 return 1
+GO
+
+create or alter proc spGetNftPoolDeposits
+@ownerCustomerId int,
+@fromDt datetime = null,
+@toDt datetime = null,
+@nftIDs varchar(max) = null,
+@poolTypeIDs varchar(max) = null
+as
+select 
+	n.id,
+	n.name,
+	'pool' = case when poolTypeID = 1 then 'viaBTC' when poolTypeID = 2 then 'eZil' when poolTypeID = 3 then 'Antpool' when poolTypeID = 4 then 'niceHash' when poolTypeID = 5 then 'F2Pool' else 'unknown' end,
+	pd.transactionDate,
+	pd.coinCode, 
+	coinAmount,
+	'fiatValue' = isnull((select top 1 pd.coinAmount * rate from globalStaffingLookup.dbo.coinRateHistoryHourly with(nolock) where quoteAsset in ('USDC','USDT') and baseAsset = pd.coinCode and dt < pd.transactionDate order by dt desc),0),
+	'received' = t.createDate,
+	'receivedID' = t.id,
+	'poolURL' = 
+			(
+				select 
+					'ID' =  n.value('(./type/text())[1]','Varchar(50)'),
+					'Value' = case 
+						when n.value('(./type/text())[1]','Varchar(50)') = 'eZil' then 'https://ezil.me/personal_stats?wallet=' + n.value('(./accessKey/text())[1]','Varchar(50)') + '&coin=etc&selectedPool=etc_zil&path=workers'
+						when n.value('(./type/text())[1]','Varchar(50)') = 'viaBTC' then 'https://www.viabtc.net/observer/worker?access_key=' + n.value('(./accessKey/text())[1]','Varchar(50)') + '&coin=' + n.value('(./coinCode/text())[1]','Varchar(50)')
+						when n.value('(./type/text())[1]','Varchar(50)') = 'F2Pool' then 'https://www.f2pool.com/mining-user/' + n.value('(./accessKey/text())[1]','Varchar(50)') + '?user_name=' + n.value('(./userID/text())[1]','Varchar(50)')
+						when n.value('(./type/text())[1]','Varchar(50)') = 'Antpool' then 'https://www.antpool.com/observer?accessKey=' + n.value('(./accountName/text())[1]','Varchar(50)') + '&coinType=' + n.value('(./coinCode/text())[1]','Varchar(50)') + '&observerUserId=' + n.value('(./userID/text())[1]','Varchar(50)')
+					end
+				FROM n.harvestData.nodes('/ArrayOfNFTHarvestData/NFTHarvestData') as a(n)
+				FOR XML RAW ('DataItem'), ROOT ('ArrayOfDataItem'), ELEMENTS
+			),
+	pd.id
+from nftMining.dbo.poolDeposits pd
+	inner join customerNft n on n.id = pd.nftID 
+	inner join customerAppNft app on n.id = app.nftID 
+	left join transactions t on t.txID = pd.txID and t.type = 1 and toCoinCode = pd.coinCode and toAmount >= pd.coinAmount and toAmount < pd.coinAmount + 0.1
+where app.customerID = @ownerCustomerID
+	and (@fromDt is null or pd.transactionDate >= @fromDt)
+	and (@toDt is null or pd.transactionDate < dateadd(day,1,@toDt)) 
+	and (@nftIDs is null or n.id in (select value from string_split(@nftIDs,',')))
+	and (@poolTypeIDs is null or pd.poolTypeID in (select value from string_split(@poolTypeIDs,',')))
+order by pd.transactionDate desc
 GO

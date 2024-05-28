@@ -125,7 +125,12 @@ Public Class TransactionDurationCheckHandler
             'If maxDuration.TotalHours < 24 AndAlso ts.TotalSeconds > 3 * stateDur.TotalSeconds AndAlso stateDur.TotalHours < 24 Then
             '    ts = TimeSpan.FromSeconds(ts.TotalSeconds * 3)
             'End If
-            Dim ts = TimeSpan.FromHours(24)
+            Dim ts As TimeSpan
+            If lastNotificationDate = DateTime.MinValue Then
+                ts = TimeSpan.FromHours(2)
+            Else
+                ts = TimeSpan.FromHours(24)
+            End If
 
             Dim nextMinDate = lastNotificationDate.Add(ts)
 
