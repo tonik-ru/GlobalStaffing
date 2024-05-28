@@ -1192,23 +1192,13 @@ Public Class PendingTransactionHandler
                                     st = ExecutionTimeLogger.Start()
                                     Dim gas = CDec(Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(pk, Nothing, rcoin, balance * CDec(Math.Pow(10, rcoin.Decimals)), maxGasSpeed, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False))
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.EstimateFee3({T.id})", st).ConfigureAwait(False)
-                                    If {"btc"}.Contains(fromCoin.CoinCode.ToLower) Then
-                                        balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
-                                        gasAmount = gas
-                                    ElseIf fromCoin.isEthBlockchain() Then
-                                        Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice(maxGasSpeed))
-                                        balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
-                                        gasSpeed = "Special" & T.id.ToString()
-                                        GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
-                                        gasAmount = gas
-                                    Else
-                                        Dim netFromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
-                                        Dim gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))("fastest")
-                                        gasSpeed = $"Special{T.id}"
-                                        GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))(gasSpeed) = gasPrice
-                                        balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
-                                        gasAmount = gas
-                                    End If
+                                    Dim netFromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
+                                    Dim feeRates = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))
+                                    Dim gasPrice = feeRates(If(T.transactionSpeed < eTransferSpeed.Urgent, "fast", "fastest"))
+                                    gasSpeed = $"Special{T.id}"
+                                    feeRates(gasSpeed) = gasPrice
+                                    balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                    gasAmount = gas
                                 End If
                                 amount = balance * amount / -100D
                                 T.fromAmount = amount
@@ -1246,31 +1236,11 @@ Public Class PendingTransactionHandler
                             End If
                         End If
                         If T.transactionSpeed = eTransferSpeed.Immediate Then
-                            If fromCoin.isEthBlockchain OrElse (fromCoin.isbbEthBlockchain AndAlso fromCoin.CoinCode.ToLower <> "bbbtc") Then
-                                Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest"))
-                                gasSpeed = "Special" & T.id.ToString()
-                                GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed) = gasPrice
-                            ElseIf {"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower) Then
-                                Dim gasPrice = CDec(GlobalStaffingCrypto.Crypto.RecommendedFeeRate("fastestBTC"))
-                                gasSpeed = "Special" & T.id.ToString()
-                                GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed) = gasPrice
-                            Else
-                                Dim netFromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
-                                Dim gasPrice = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))("fastest")
-                                gasSpeed = $"Special{T.id}"
-                                GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))(gasSpeed) = gasPrice
-                            End If
+                            Dim netFromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
+                            Dim feeRates = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))
+                            gasSpeed = $"Special{T.id}"
+                            feeRates(gasSpeed) = feeRates(If({"btc", "bbbtc"}.Contains(fromCoin.CoinCode.ToLower), "fastestBTC", "fastest"))
                         End If
-
-                        ''Replenish source wallet with eth for gas if needed before sending coins
-                        'If Wfrom.typeID <> eAccountType.Exchange AndAlso (fromCoin.isEthBlockchain OrElse fromCoin.isbbEthBlockchain) AndAlso isEthReplenishmentAvailable Then
-                        '    Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
-                        '    Dim fromAddress As String = GlobalStaffingCrypto.Crypto.GetWalletAddress(If(fromCoin.isbbEthBlockchain, Wfrom.App.bbSecretKey, Wfrom.PrivateKey), fromCoin)
-                        '    Dim id = Await ReplenishmentHandler.ReplenishGasIfNeeded(T, 0, 0, 0, EthReplenishment, fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin, T.toAddress).ConfigureAwait(False)
-                        '    If fromCoin.CoinCode.ToLower <> "btc" AndAlso fromCoin.CoinCode.ToLower <> "eth" AndAlso String.IsNullOrEmpty(id) Then
-                        '        Return True
-                        '    End If
-                        'End If
 
                         If Wfrom?.typeID = eAccountType.InterestWalet AndAlso (Wto Is Nothing OrElse (Wto.typeID <> eAccountType.IncomeWallet AndAlso Wto.typeID <> eAccountType.StorageWallet)) Then
                             cancelingReason = "Transfer Destination must be Checking or Saving Wallet."

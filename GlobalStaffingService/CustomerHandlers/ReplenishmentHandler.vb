@@ -295,7 +295,9 @@ Public Class ReplenishmentHandler
         Else
             If T IsNot Nothing AndAlso T.Details IsNot Nothing Then
                 Dim detail = T.Details?.LastOrDefault(Function(x) x.transactionID = T.id AndAlso x.intermediateID = tiID AndAlso x.reserveID = trID AndAlso x.investID = iID AndAlso x.isGas)
-                Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Complete, detail).ConfigureAwait(False)
+                If detail IsNot Nothing AndAlso Not String.IsNullOrEmpty(detail.txID) Then
+                    Await PendingTransactionHandler.SaveTransactionDetailStatus(CN, GlobalStaffing.eTransactionStatus.Complete, detail).ConfigureAwait(False)
+                End If
             End If
             Return "skip"
         End If
