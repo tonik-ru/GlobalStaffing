@@ -4416,9 +4416,12 @@ Public Class PendingTransactionHandler
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             Dim fromAmount As Decimal = T.fromAmount
             If Not String.IsNullOrEmpty(result.LastError) Then
-                errText = result.LastError
+                If result.LastError.IndexOf("temporarily locked") >= 0 Then
+                    errText = "Waiting confirmation from exchange service"
+                Else
+                    errText = result.LastError
+                End If
             End If
-
             If result.Status = ExchangeTaskStatus.StatusInProgress Then
                 'If T.cancelBy > 0 OrElse SessionBasket.TransactionCancelPending(T.id) Then
                 '    Await GlobalStaffingCrypto.Crypto.CancelTask(T.exchangeTicketID).ConfigureAwait(False)
