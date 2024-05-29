@@ -157,6 +157,27 @@ Public Class WalletPoolMgr
         End If
     End Function
 
+    Public Shared Async Function GetColdWalletAsync(sessionId As String, network As String) As Threading.Tasks.Task(Of List(Of WalletBasket))
+        Dim client = New BlockchainAccess.Signer.SignerService()
+
+        Dim w = Await client.GetCreatedWallet(sessionId)
+        Dim basket As New WalletBasket With {.CreateDate = Now}
+        basket.Wallet = w
+        w.network = network
+        basket.Network = network
+
+        ''save PrivateKey to vault and cleanup plaintext data
+        Dim key = Await Common.SaveVaultStringAsync(w.privateKey).ConfigureAwait(False)
+        basket.EncodedKey = key.EncodedKey
+        w.privateKey = Nothing
+
+        Dim res = New List(Of WalletBasket)()
+        res.Add(basket)
+
+        Return res
+    End Function
+
+
     Public Shared Async Function GetWalletsV2Async(coin As CryptoCoin, customer As Customer) As Threading.Tasks.Task(Of List(Of WalletBasket))
         Dim res = New List(Of WalletBasket)()
         If ReservePoolMgr.GetReserveProvider(customer) = eNetworkProvider.Wyre Then

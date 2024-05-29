@@ -1168,21 +1168,25 @@ Public Class SiteController
     End Function
 
     <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function mpcStartWalletCreation(<FromBody> req As CreateWalletRequestDto) As HttpResponseMessage
         Return RestMPC.StartWalletCreation(Request, req)
     End Function
 
     <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function mpcGetTransactionSigningDetails(<FromBody> req As GetTransactionSigningDetailsRequestDto) As HttpResponseMessage
         Return RestMPC.GetTransactionSigningDetails(Request, req)
     End Function
 
     <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function mpcStartTransactionSigning(<FromBody> req As SignTransactionRequestDto) As HttpResponseMessage
         Return RestMPC.StartTransactionSigning(Request, req)
     End Function
 
     <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function mpcFinishTransactionSigning(<FromBody> req As FinishTransactionSigningRequestDto) As HttpResponseMessage
         Return RestMPC.FinishTransactionSigning(Request, req)
     End Function

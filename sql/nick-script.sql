@@ -14355,7 +14355,7 @@ select
 from nftMining.dbo.poolDeposits pd
 	inner join customerNft n on n.id = pd.nftID 
 	inner join customerAppNft app on n.id = app.nftID 
-	left join transactions t on t.txID = pd.txID and t.type = 1 and toCoinCode = pd.coinCode and toAmount >= pd.coinAmount and toAmount < pd.coinAmount + 0.1
+	left join transactions t on t.txID = pd.txID and t.type = 1 and t.toCoinCode = pd.coinCode and t.toAmount >= pd.coinAmount - 0.1 and t.toAmount < pd.coinAmount + 0.1
 where app.customerID = @ownerCustomerID
 	and (@fromDt is null or pd.transactionDate >= @fromDt)
 	and (@toDt is null or pd.transactionDate < dateadd(day,1,@toDt)) 

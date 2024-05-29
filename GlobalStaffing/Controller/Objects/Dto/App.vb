@@ -48,6 +48,7 @@ Public Class App
     Public Property providerSpritzData As SpritzAccountData
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property ProviderData As String
     Public Property coins As List(Of CryptoCoinView1) 'write only
+    Public Property mpcSessionID As String 'write only
 
     Public Sub New()
     End Sub

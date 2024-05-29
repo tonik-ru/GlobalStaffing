@@ -21,7 +21,8 @@ Namespace Controller.Auth
             If String.IsNullOrEmpty(errText) Then
                 methodName = DirectCast(actionContext.ActionDescriptor, System.Web.Http.Controllers.ReflectedHttpActionDescriptor).ActionName
                 Select Case methodName.ToLower
-                    Case "estimatetransaction", "createtransaction", "saveaccount", "saveaccountbulk", "saveapp", "savetransferrule", "saveapprovalrules", "savetransaction", "saveschedule", "createcredit", "getcustomersforcredit", "availableexchangeproviders"
+                    Case "estimatetransaction", "createtransaction", "saveaccount", "saveaccountbulk", "saveapp", "savetransferrule", "saveapprovalrules", "savetransaction", "saveschedule", "createcredit", "getcustomersforcredit", "availableexchangeproviders",
+                         "mpcstartwalletcreation", "mpcgettransactionsigningdetails", "mpcstarttransactionsigning", "mpcfinishtransactionsigning"
                         'strict access
                         If p.IsInRole("customer") AndAlso p.IsInRole("kycCustomer") Then
                             goodToGo = True
@@ -87,7 +88,8 @@ Namespace Controller.Auth
                         'accounts new - open permission
                         Return True
                     Case "saveaccount", "saveaccountbulk", "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp", "wyrebankpaymentmethod", "walletexport", "saveaccountsortorder",
-                         "savetransferrule", "gettransferrule", "createspritzuser", "refreshspritzuser"
+                         "savetransferrule", "gettransferrule", "createspritzuser", "refreshspritzuser",
+                         "mpcstartwalletcreation", "mpcgettransactionsigningdetails", "mpcstarttransactionsigning", "mpcfinishtransactionsigning"
                         'accounts new
                         If p.IsInRole("AllowTransfer") Then
                             Return True

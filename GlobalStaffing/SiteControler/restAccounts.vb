@@ -560,7 +560,13 @@ Public Class restAccounts
                     Dim newWallet As WalletBasket = Nothing
                     createdWallets.TryGetValue(coin.Network, newWallet)
                     If newWallet Is Nothing Then
-                        Dim newWallets = WalletPoolMgr.GetWalletsV2Async(coin, ActiveCustomer).GetAwaiter.GetResult()
+                        Dim newWallets As List(Of WalletBasket) = Nothing
+                        If app.coldStorage Then
+                            newWallets = WalletPoolMgr.GetColdWalletAsync(app.mpcSessionID, app.network).GetAwaiter.GetResult()
+                        Else
+                            newWallets = WalletPoolMgr.GetWalletsV2Async(coin, ActiveCustomer).GetAwaiter.GetResult()
+                        End If
+
                         newWallet = newWallets.First(Function(x) String.Compare(x.Wallet.network, coin.Network) = 0)
 
                         'we will get:
@@ -727,6 +733,7 @@ Public Class restAccounts
             'If Not String.IsNullOrEmpty(app.reserveWalletNetwork) Then params.Add(New SqlParameter("@reserveWalletNetwork", app.reserveWalletNetwork))
             If Not String.IsNullOrEmpty(app.ProviderData) Then params.Add(New SqlParameter("@ProviderData", app.ProviderData))
             params.Add(New SqlParameter("@providerId", app.provider))
+            params.Add(New SqlParameter("@coldStorage", app.coldStorage))
 
             Select Case app.type
                 Case eAppType.DebitCard
