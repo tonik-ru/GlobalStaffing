@@ -84,7 +84,6 @@ Public Class RestMPC
             Await client.StartCreateWallet(sessionId, network, shareCount, threshold).ConfigureAwait(False)
 
             'Await Task.Delay(TimeSpan.FromSeconds(5))
-            Dim _t = Task.Run(Function() WaitForWallet(sessionId))
             'Dim w = Await client.GetCreatedWallet(sessionId)
             'Dim basket As New WalletBasket With {.CreateDate = Now}
             'basket.Wallet = w
