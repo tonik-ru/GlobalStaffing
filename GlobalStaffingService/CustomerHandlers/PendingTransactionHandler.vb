@@ -1005,7 +1005,7 @@ Public Class PendingTransactionHandler
                 'Calculate amount
                 Dim amount As Decimal = T.fromAmount ' especially if fromAmountFixed is true
 
-                If T.type = eTransactionType.VendorAutoPay AndAlso T.fromAmountFiat > 0 Then 'recalcuate coin based on fiat invoice
+                If T.type = eTransactionType.VendorAutoPay AndAlso T.fromAmountFiat > 0 AndAlso (T.fromCoinCode.ToLower <> T.toCoinCode.ToLower OrElse T.fromNetwork.ToLower <> T.Network.ToLower) Then 'recalcuate coin based on fiat invoice
                     amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
                     If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
                     If T.fromAmount <> amount Then
