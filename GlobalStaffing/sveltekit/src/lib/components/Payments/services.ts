@@ -399,8 +399,8 @@ export class Payments {
 			const res: tEstimateTransactionResult = await response.json();
 			const decimals = res && res['CoinCurrency'] && res['CoinCurrency']['decimals'] ? res['CoinCurrency']['decimals'] : 2;
 
-			debugger
-			const maxInWallet = res['maxCoinCurrency']
+			debugger;
+			const maxInWallet = res['maxCoinCurrency'];
 			const prefilled = Number((maxInWallet * prefill) / 100);
 
 			_PaymentsInterface.transactionInput.fromAmount = round(prefilled, decimals);
@@ -501,7 +501,6 @@ export class Payments {
 			_PaymentsInterface = get(PaymentsInterface);
 			savePaymentsInterfaceStore = true;
 		}
-		debugger;
 		if (
 			!_PaymentsInterface.ui.ignoreRecipient &&
 			(_PaymentsInterface.ui.editProfile || _PaymentsInterface.ui.newProfile || _PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient || _PaymentsInterface.ui.editRecipientBank)
@@ -645,7 +644,6 @@ export class Payments {
 						proceed = step2.proceed;
 						keepStep = step2.keepStep;
 					} else if (activeStep == 3) {
-						debugger;
 						estimate = await this.estimateAmount(false, true);
 						if (!estimate) return;
 						if (!estimate.toAmount) return;
@@ -1655,7 +1653,7 @@ export class Payments {
 			if (_PaymentsInterface.transactionInput.prefill === 100 && _PaymentsInterface.objects.transactionSettings.transferEstimate.CoinFrom.isNative) {
 				if (_PaymentsInterface.transactionInput.fromAmount) {
 					const rate = _PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiat / _PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount;
-					debugger
+					debugger;
 					let suggestDeFiAmount = number(_PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmount) - _PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesCoin * 2;
 					if (suggestDeFiAmount < 0) suggestDeFiAmount = 0;
 					const suggestDeFiAmountFiat = suggestDeFiAmount * rate;
@@ -1708,6 +1706,10 @@ export class Payments {
 					});
 					await _Invoices.loadInvoiceByPublicID(this.invoiceObject.publicURL);
 				}
+				getSessionSettings({ notifications: true });
+				setTimeout(() => {
+					getSessionSettings({ notifications: true });
+				}, 3000);
 			} else {
 				success = false;
 				_ui.transactionSuccess = false;

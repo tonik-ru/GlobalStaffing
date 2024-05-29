@@ -33,7 +33,6 @@
 
 	const handleTicketCommunication = async (event: any) => {
 		if (event) {
-			debugger;
 			value = event['detail'] ? event['detail'] : undefined;
 		}
 	};

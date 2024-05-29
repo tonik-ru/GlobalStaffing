@@ -3,6 +3,7 @@
 	import { PaymentsInterface, SpritzApp } from '../services';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
+
 </script>
 
 <div class="col-12 d-flex flex-column">
@@ -52,6 +53,7 @@
 			</div>
 		{/if}
 	{:else}
+		<!-- wizard successful message-->
 		<h4 class="mt-3 mb-4 AlignCenter">Payment Successful</h4>
 
 		<div class="AlignCenter mb-4">

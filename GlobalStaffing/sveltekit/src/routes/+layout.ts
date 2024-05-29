@@ -25,7 +25,7 @@ import { getAllParams } from '$lib/services/utilities/urls';
 export const ssr = false;
 export const prerender = false;
 
-const updateRouteParams = async (params?, store=true) => {
+const updateRouteParams = async (params?, store = true) => {
 	let p = getAllParams(true, params ? params : undefined);
 	if (store) {
 		await storeUpdate(route, { params: p }, { replace: false });
@@ -47,7 +47,7 @@ type mobileView = 'page' | 'modal';
 export const load = async ({ params }) => {
 	storage.setCookie('appV', version, 60 * 60 * 24);
 	const _route = get(route);
-	_route.params = await updateRouteParams(location.search,false);
+	_route.params = await updateRouteParams(location.search, false);
 	_route.isPublic = false;
 	route.set(_route);
 
@@ -56,7 +56,6 @@ export const load = async ({ params }) => {
 	}
 	// await readColorScheme(); // yangqs
 	await handleInit();
-	_permissions = get(permissions);
 
 	if (_permissions.isLoggedIn) {
 		let _accountsIncludingSub = get(accountsIncludingSub);
@@ -71,6 +70,8 @@ export const load = async ({ params }) => {
 	}
 
 	await updateRouteParams(location.search);
+
+	_permissions = get(permissions);
 
 	return {
 		wide: false,

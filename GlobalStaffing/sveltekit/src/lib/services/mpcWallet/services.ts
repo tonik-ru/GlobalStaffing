@@ -4,14 +4,14 @@ import { KeygenClient } from './services/keygenClient';
 import { sleep } from '../utilities/general';
 import * as bigintConversion from 'bigint-conversion';
 import BN from 'bn.js';
-// import Worker from "$lib/services/mpcWallet/keygenWorker?worker";
+import { accountInformation } from '../utilities/stores';
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './services/bigInt';
 import { SigningClient } from './services/signingClient';
 import LZString from 'lz-string';
 import { arrayBufferToBase64, base64ToUint8Array, bigintToUint8Array } from '../utilities/converter';
+import { AesEncryptor } from './services/aesEncryptor';
 import lzma from 'lzma/src/lzma_worker';
-
 
 
 export const sharesList: Writable<any[]> = writable([]);
@@ -26,8 +26,8 @@ export const keygenDict1: Writable<object> = writable({});
 export const keygenDict2: Writable<object> = writable({});
 
 const storage = new Storage();
-
 const BI = new BigInteger();
+const AES = new AesEncryptor();
 
 export class MpcWallet {
 	serviceFactory = {
@@ -113,7 +113,7 @@ export class MpcWallet {
 			k = get(keysList);
 		}
 
-		this.storeKeys(k, p, true);
+		this.storeKeys(k, p, true, true);
 
 		return k;
 
@@ -215,11 +215,12 @@ export class MpcWallet {
 		}
 	}
 
-	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams, compress:boolean) => {
+	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams, compress:boolean, encode:boolean) => {
 		for (let key of keys) {
 			const name = `partyKeys-${key.PartyNum}-${p.uuid}`;
 			let value = JSON.stringify(key, replacer);
 			if (compress) {
+
 				value = await this.compressKey_LZMA(value);
 			}
 			// const test = await this.compressKey(value);
@@ -305,6 +306,27 @@ export class MpcWallet {
 	uncompressKey = (key:Uint8Array) => {
 		const decompressedString = LZString.decompressFromUint8Array(key);
 		return decompressedString;
+	}
+
+	encryptKeyLocal = async (message:string) => {
+		if (!message) {
+			throw new Error("Key is required");
+		}
+		const _accountInformation = get(accountInformation);
+		const encoded = await AES.encryptKey(message, String(_accountInformation.cid))
+		console.log('%csrc\lib\services\mpcWallet\services.ts:314 encoded', 'color: #007acc;', encoded);
+		const encodedString = arrayBufferToBase64(encoded);
+		return encodedString;
+	}
+
+	decryptKeyLocal = async (message:string) => {
+		if (!message) {
+			throw new Error("Key is required");
+		}
+		const _accountInformation = get(accountInformation);
+		const decoded = await AES.decryptKey(message, String(_accountInformation.cid))
+		console.log('%csrc\lib\services\mpcWallet\services.ts:314 decoded', 'color: #007acc;', decoded);
+		return decoded;
 	}
 }
 

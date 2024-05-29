@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Swiper } from 'swiper';
 	import { Navigation, Pagination, Scrollbar, Mousewheel } from 'swiper/modules';
-	import type { SwiperModule } from 'swiper/types';
+	import type { SwiperModule, SwiperOptions  } from 'swiper/types';
 	import 'swiper/css';
 	import 'swiper/css/navigation';
 	import 'swiper/css/pagination';
@@ -18,7 +18,7 @@
 	export let pagination: boolean = false;
 	export let scrollbar: boolean = false;
 	export let disabled = false;
-	export let config: any = undefined;
+	export let config: SwiperOptions = {};
 
 	// let Swiper;
 	let isMounted = false;
@@ -34,6 +34,9 @@
 	});
 
 	const mountSwiper = async () => {
+		if (!config) {
+			config = {}
+		}
 		// if (disabled) return;
 		// Swiper = (await import('swiper')).default;
 		// let Navigation = navigation ? (await import('swiper')).Navigation : undefined;
