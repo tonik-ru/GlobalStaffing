@@ -80,6 +80,8 @@ Public Class TransactionDurationCheckHandler
         If tx.type = eTransactionType.VendorAutoPay AndAlso skipErrors.Any(Function(x) If(tx.LastError, "").ToLower().Contains(x.ToLower())) Then
             _skipCustomers.Add(tx.CustomerID)
             Return
+        ElseIf tx.confirmStatus = eTransactionStatus.AdminConfirmation Then
+            Return
         End If
 
         If _skipCustomers.Contains(tx.CustomerID) Then Return

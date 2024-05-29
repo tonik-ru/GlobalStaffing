@@ -270,7 +270,7 @@ Public Class restReports
             For Each row As DataRow In SessionBasket.NFTLookup.Tables("nft").Select($"id in ({ids})", "name asc")
                 creteria.dataValues.Add(New LookupItem() With {.ID = row("id"), .Value = row("name")})
             Next
-            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, Today.Month, 1)})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
             R.creterias.Add(New ReportCriteria With {.id = 4, .name = "Pool", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             creteria = R.creterias.Last
@@ -627,13 +627,13 @@ Public Class restReports
                 Dim nftIDs = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
                 Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
                 Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
-                Dim pool = Common.ConvertString(req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value)
+                Dim pool = req.Report.creterias.FirstOrDefault(Function(x) x.id = 4).value
 
                 params.Add(New SqlParameter("@ownerCustomerId", ActiveCustomer.ID))
                 If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
                 If toDt <> "" Then params.Add(New SqlParameter("@toDt", toDt))
                 If nftIDs <> "" Then params.Add(New SqlParameter("@nftIDs", nftIDs))
-                If pool <> "" Then params.Add(New SqlParameter("@poolTypeIDs", pool))
+                If pool <> "" AndAlso pool <> "0" Then params.Add(New SqlParameter("@poolTypeIDs", pool))
 
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetNftPoolDeposits", params.ToArray)
                 breakdownList.Add(dt.Select())

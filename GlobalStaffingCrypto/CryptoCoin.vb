@@ -143,7 +143,7 @@ Public Class CryptoCoin
 
     Public Shared Function RoundingDigits(CoinCode As String) As Integer
         Select Case CoinCode.ToLower
-            Case "btc"
+            Case "btc", "wbtc"
                 Return 8
             Case "eth"
                 Return 6
