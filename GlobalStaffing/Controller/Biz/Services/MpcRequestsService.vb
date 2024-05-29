@@ -1,0 +1,37 @@
+﻿Option Strict On
+Imports GlobalStaffing.Core.CacheManager
+Imports Org.BouncyCastle.Ocsp
+Imports Soss.Client
+
+Namespace Biz.Services
+    Public Class MpcRequestsService
+        Inherits BaseService
+
+        Public Sub New()
+            cache = ServiceFactory.GetJsonCache()
+        End Sub
+
+        Public Sub RegisterWallet(sessionId As String, ewr As ExternalWalletResult)
+            Dim cKey = $"MPC-Wallet-{sessionId}"
+            cache.Insert(cKey, ewr, New CreatePolicy(5, True), True, False)
+        End Sub
+
+        Public Function GetCreatedWallet(sessionId As String) As ExternalWalletResult
+            Dim cKey = $"MPC-Wallet-{sessionId}"
+            Dim res = cache.Get(Of ExternalWalletResult)(cKey)
+            If res IsNot Nothing Then Return res
+            Return cache.PollForCachedObj(Of ExternalWalletResult)(cKey)
+        End Function
+
+        Public Sub RegisterTxSigningRequest(sr As MpcSignatureData)
+            Dim cKey = $"MPC-Sign-Request-{sr.TransactionId}"
+            cache.Insert(cKey, sr, New CreatePolicy(50, True), True, False)
+        End Sub
+
+        Public Function GetTxSigningRequest(transactionId As Integer) As MpcSignatureData
+            Dim cKey = $"MPC-Sign-Request-{transactionId}"
+            Dim r = cache.Get(Of MpcSignatureData)(cKey)
+            Return r
+        End Function
+    End Class
+End Namespace

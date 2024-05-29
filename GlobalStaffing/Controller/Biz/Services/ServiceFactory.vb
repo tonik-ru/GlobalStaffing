@@ -39,6 +39,8 @@ Namespace Biz.Services
             RegisterSingletonService(Of ReserveWalletService)()
             RegisterSingletonService(Of FinalizationTransactionService)()
             RegisterSingletonService(Of SpreadBookService)()
+            RegisterSingletonService(Of SignerDealerService)()
+            RegisterSingletonService(Of MpcRequestsService)()
 
             RegisterSingletonService(Of AuthnService)()
 
@@ -170,6 +172,14 @@ Namespace Biz.Services
 
         Public Shared Function GetSpreadBookService() As SpreadBookService
             Return GetService(Of SpreadBookService)()
+        End Function
+
+        Public Shared Function GetSignerDealerService() As SignerDealerService
+            Return GetService(Of SignerDealerService)()
+        End Function
+
+        Public Shared Function GetMpcRequestsService() As MpcRequestsService
+            Return GetService(Of MpcRequestsService)()
         End Function
     End Class
 End Namespace

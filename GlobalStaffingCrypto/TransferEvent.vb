@@ -92,8 +92,21 @@ Public Class TransferEvent
     Public Property BlockchainTxId As String
     Public Property SignStatus As eSignTransactionStatus
     Public Property IsColdStorage As Boolean
+    Public Property TransactionId As Integer?
+    Public Property MpcSignatureData As MpcSignatureData
 End Class
 
+Public Class MpcSignatureData
+    Public Property TransactionId As Integer
+    Public Property SessionUuid As String
+    Public Property MessageToSign As String
+    Public Property Details As String
+    Public Property ClientStartedSigning As Boolean
+    Public Property ServerStartedSigning As Boolean
+    Public Property ClientFinishedSigning As Boolean
+    Public Property ExtSignature As String
+    Public Property ErrorMessage As String
+End Class
 
 Public Enum eTransferEventDirection
     Unknown = 0

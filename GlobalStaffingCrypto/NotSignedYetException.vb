@@ -1,8 +1,14 @@
 ﻿Imports System.Runtime.Serialization
 
-<Serializable>
-Friend Class NotSignedYetException
+Public Class NotSignedYetException
     Inherits Exception
+
+    Protected _mpcSignatureData As MpcSignatureData
+    Public ReadOnly Property MpcSignatureData As MpcSignatureData
+        Get
+            Return _mpcSignatureData
+        End Get
+    End Property
 
     Public Sub New()
     End Sub
@@ -15,7 +21,7 @@ Friend Class NotSignedYetException
         MyBase.New(message, innerException)
     End Sub
 
-    Protected Sub New(info As SerializationInfo, context As StreamingContext)
-        MyBase.New(info, context)
+    Public Sub New(data As MpcSignatureData)
+        _mpcSignatureData = data
     End Sub
 End Class

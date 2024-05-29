@@ -160,6 +160,7 @@
     <Compile Include="eTransferReason.vb" />
     <Compile Include="eTransferSpeed.vb" />
     <Compile Include="eWalletType.vb" />
+    <Compile Include="ExternalWalletResult.vb" />
     <Compile Include="FeeAmount.vb" />
     <Compile Include="FeeInfo.vb" />
     <Compile Include="ExchangeFeeAmount.vb" />

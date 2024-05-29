@@ -14,5 +14,6 @@
         Public Property Symbol As SymbolInfo
         Public Property FromCoinCode As String
         Public Property ToCoinCode As String
+        Public Property Provider As RateProviderType
     End Class
 End Namespace

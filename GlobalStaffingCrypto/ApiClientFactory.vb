@@ -41,7 +41,7 @@ Public Class ApiClientFactory
         Throw New ApplicationException($"Invalid bitcore url: {bitcoreUrl}")
     End Function
 
-    'Public Shared Function GetMasterWyreApiClient() As WyreApi.ApiClient
+    'Public Shared Function GetMasterWyreApiClient() As WyreApi.ApiClientusing System.Text;
     '    Dim reader = New Configuration.AppSettingsReader()
     '    Dim apiKey = CStr(reader.GetValue("MasterWyreApiKey", GetType(String)))
     '    Dim apiSecret = CStr(reader.GetValue("MasterWyreApiSecret", GetType(String)))
@@ -62,5 +62,13 @@ Public Class ApiClientFactory
         Dim reader = New System.Configuration.AppSettingsReader()
         Dim apiEvmEndpoint = reader.GetValue("ZilApiEndpoint", "")
         Return New Zilliqa.ApiClient(apiEvmEndpoint)
+    End Function
+
+    Public Shared Function GetSignerApiClient() As SignerApi.SignerApiClient
+        Dim reader = New System.Configuration.AppSettingsReader()
+        Dim url = reader.GetValue("SignerServiceUrl", "https://66.216.18.211:7090")
+
+        Dim client = New SignerApi.SignerApiClient(url, New Net.Http.HttpClient())
+        Return client
     End Function
 End Class

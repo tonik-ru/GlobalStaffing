@@ -3,6 +3,7 @@ Imports System.Numerics
 Imports System.Threading
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum
+Imports GlobalStaffingCrypto.BlockchainAccess.Signer
 Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingCrypto.EthDTO
 Imports Nethereum.ABI.FunctionEncoding.Attributes
@@ -246,7 +247,7 @@ Public Class EthBase
             End If
         End If
         If gasLimit Is Nothing OrElse gasLimit.Value > 500000 Then
-            gasLimit = New HexBigInteger(Await EstimateGasAsync(privateKey, toAddress, coin, amount, fromAddress).ConfigureAwait(False))
+            gasLimit = New HexBigInteger(Await EstimateGasAsync(Nothing, toAddress, coin, amount, fromAddress).ConfigureAwait(False))
             If String.IsNullOrEmpty(coin.ContractAddress) Then
                 If gasLimit.Value < 21000 Then gasLimit = New HexBigInteger(21000)
             Else
@@ -256,8 +257,8 @@ Public Class EthBase
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             If coin.CoinCode.ToLower = "btc" Then Return Nothing
-            Dim account As New Account(privateKey)
-            Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
+            'Dim account As New Account(privateKey)
+            Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
             Dim ti As TransactionInput = Nothing
             Dim gasKey = If(String.IsNullOrEmpty(gasSpeed), "average", gasSpeed)
             Dim MaxPriorityFeePerGas As BigInteger = 0
@@ -368,8 +369,7 @@ Public Class EthBase
     End Function
 
     Public Async Function SendTransaction(privateKey As String, TE As TransferEvent) As Task(Of TransferEvent)
-        Dim account As New Account(privateKey)
-        Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
+        Dim web3 = New Web3(Url, Nothing, AuthenticationHeader)
         Await Log("SendTransaction").ConfigureAwait(False)
         Dim lastException As Exception = Nothing
 
@@ -398,7 +398,17 @@ Public Class EthBase
     End Function
 
     Public Async Function SignTransaction(coin As CryptoCoin, privateKey As String, te As TransferEvent) As Task(Of TransferEvent)
-        Dim account As New Account(privateKey)
+        Dim account As Nethereum.RPC.Accounts.IAccount
+
+        If te.IsColdStorage Then
+            Dim extAcc = New ExternalAccount(New EthExternalServiceSigner(ApiClientFactory.GetSignerApiClient(), privateKey, te))
+            Await extAcc.InitialiseAsync()
+            extAcc.InitialiseDefaultTransactionManager(New RpcClient(New Uri(Url)))
+            account = extAcc
+        Else
+            account = New Account(privateKey)
+        End If
+
         Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
         Dim ti = Newtonsoft.Json.JsonConvert.DeserializeObject(Of TransactionInput)(te.RawTx)
         Return Await SignTransaction(web3, ti, coin).ConfigureAwait(False)
@@ -1323,8 +1333,13 @@ Public Class EthBase
     End Function
 
     Public Shared Function GetWalletAddress(pK As String) As String
-        Dim acc As New Account(pK)
-        Return acc.Address
+        If pK.Length > 2000 Then
+            Dim mpcKey = Models.ObjectMapper.RestoreFromString(Of MpcKeyDataDto)(pK)
+            Return mpcKey.Address
+        Else
+            Dim acc As New Account(pK)
+            Return acc.Address
+        End If
     End Function
 
     Public Async Function PeriodicMaintenance() As Task

@@ -282,6 +282,7 @@
     <Compile Include="BlockchainAccess\Ethereum\BBAccessor.vb" />
     <Compile Include="BlockchainAccess\Ethereum\EtcAccessor.vb" />
     <Compile Include="BlockchainAccess\Ethereum\EthAccessor.vb" />
+    <Compile Include="BlockchainAccess\Ethereum\EthExternalServiceSigner.vb" />
     <Compile Include="BlockchainAccess\Kadena\AddressChain.vb" />
     <Compile Include="BlockchainAccess\Kadena\KadenaAccessor.vb" />
     <Compile Include="BlockchainAccess\Kaspa\KaspaAccessor.vb" />
@@ -289,6 +290,8 @@
     <Compile Include="BlockchainAccess\Model\ConfirmationStatus.vb" />
     <Compile Include="BlockchainAccess\Model\CustomerCryptoWalletInfo.vb" />
     <Compile Include="BlockchainAccess\Model\TransactionStatus.vb" />
+    <Compile Include="BlockchainAccess\Signer\MpcKeyDataDto.vb" />
+    <Compile Include="BlockchainAccess\Signer\SignerService.vb" />
     <Compile Include="BlockchainAccess\Stellar\ServerType.vb" />
     <Compile Include="BlockchainAccess\Stellar\StellarAccessor.vb" />
     <Compile Include="BlockchainAccess\Tron\CachedItem.vb" />
@@ -539,6 +542,10 @@
     <ProjectReference Include="..\KaspaClient\KaspaClient.csproj">
       <Project>{7a85f016-628a-40f2-9a99-2e8a26942b5d}</Project>
       <Name>KaspaClient</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\SignerServiceClient\SignerServiceClient.csproj">
+      <Project>{498e0575-e814-4c57-b882-a7bcf49306b5}</Project>
+      <Name>SignerServiceClient</Name>
     </ProjectReference>
     <ProjectReference Include="..\Tron\Tron.Api\Tron.Api.csproj">
       <Project>{95F74C0B-352A-4756-94E4-A0D1EFF82507}</Project>

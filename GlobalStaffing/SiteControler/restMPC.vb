@@ -1,43 +1,175 @@
 ﻿Option Strict On
 Imports System.Net.Http
 Imports System.Threading
+Imports System.Threading.Tasks
 Imports System.Windows.Documents
+Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.Objects.Dto.Mpc
 Imports GlobalStaffingCrypto.Core
+Imports Org.BouncyCastle.Ocsp
+Imports Soss.Client
 
 Public Class RestMPC
     Inherits RestBase
 
-    Protected Shared _ds As DealerService = New DealerService()
+    Protected Shared _ds As SignerDealerService = ServiceFactory.GetSignerDealerService()
+
+    Public Shared Function StartWalletCreation(request As HttpRequestMessage, req As CreateWalletRequestDto) As HttpResponseMessage
+        If req.Network <> CryptoCoin.NetworkBtc AndAlso
+                req.Network <> CryptoCoin.NetworkEth Then
+            Throw New ApplicationException("Not supported network")
+        End If
+        Dim uuid = Guid.NewGuid().ToString()
+        Dim r = New CreateWalletResponseDto With {.SessionUuid = uuid, .ShareCount = 3, .Threshold = 1}
+
+        'we start this task and do not wait for result
+        'use Cache to retrieve result later
+        Task.Run(Function() CreateMpcWalletWorker(req.Network, uuid, r.ShareCount, r.Threshold)).GetAwaiter().GetResult()
+
+        Return OK(request, r)
+    End Function
+
+    Public Shared Function GetTransactionSigningDetails(request As HttpRequestMessage, req As GetTransactionSigningDetailsRequestDto) As HttpResponseMessage
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        Dim sr = mrs.GetTxSigningRequest(req.TransactionId)
+        Dim r = New TransactionSigningDetailsResponseDto()
+        If sr Is Nothing Then
+            r.IsTxDetailsReady = False
+        Else
+            r.SessionUuid = sr.SessionUuid
+            r.MessageToSign = sr.MessageToSign
+            r.TxDetails = sr.Details
+            r.IsTxDetailsReady = True
+        End If
+
+        Return OK(request, r)
+    End Function
+
+    Public Shared Function StartTransactionSigning(request As HttpRequestMessage, req As SignTransactionRequestDto) As HttpResponseMessage
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        Dim sr = mrs.GetTxSigningRequest(req.TransactionId)
+        If sr Is Nothing OrElse sr.SessionUuid <> req.SessionUuid Then
+            Throw New ApplicationException("Invalid SessionUuid")
+        End If
+
+        sr.ClientStartedSigning = True
+        mrs.RegisterTxSigningRequest(sr)
+
+        'Task.Run(Async Function()
+        '             Dim client = New BlockchainAccess.Signer.SignerService()
+        '             'Await client.)
+        '         End Function)
+
+        Return OK(request)
+    End Function
+
+    Public Shared Function FinishTransactionSigning(request As HttpRequestMessage, req As FinishTransactionSigningRequestDto) As HttpResponseMessage
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        Dim sr = mrs.GetTxSigningRequest(req.TransactionId)
+        If sr Is Nothing OrElse req.SessionUuid <> sr.SessionUuid Then
+            Throw New gsException("Invalid SessionUuid")
+        End If
+
+        sr.ClientFinishedSigning = True
+        sr.ExtSignature = req.ExtSignature
+        sr.ErrorMessage = req.ErrorMessage
+        mrs.RegisterTxSigningRequest(sr)
+        Return OK(request)
+    End Function
+
+    Private Shared Async Function CreateMpcWalletWorker(network As String, sessionId As String, shareCount As Integer, threshold As Integer) As Task
+        Dim ewr = New ExternalWalletResult()
+        Try
+            Dim client = New BlockchainAccess.Signer.SignerService()
+            Await client.StartCreateWallet(sessionId, network, shareCount, threshold).ConfigureAwait(False)
+
+            'Await Task.Delay(TimeSpan.FromSeconds(5))
+            Dim _t = Task.Run(Function() WaitForWallet(sessionId))
+            'Dim w = Await client.GetCreatedWallet(sessionId)
+            'Dim basket As New WalletBasket With {.CreateDate = Now}
+            'basket.Wallet = w
+            'w.network = network
+            'basket.Network = network
+            ''save PrivateKey to vault and cleanup plaintext data
+            'Dim key = Await Common.SaveVaultStringAsync(w.privateKey).ConfigureAwait(False)
+            'basket.EncodedKey = key.EncodedKey
+            'w.privateKey = Nothing
+
+            'ewr.WalletBasket = basket
+        Catch ex As Exception
+            ewr.ErrorMessage = ex.ToString()
+            Dim mrs = ServiceFactory.GetMpcRequestsService()
+            mrs.RegisterWallet(sessionId, ewr)
+        End Try
+    End Function
+
+    Private Shared Async Function WaitForWallet(sessionUuid As String) As Task
+        Dim client = New BlockchainAccess.Signer.SignerService()
+        Dim r = Await client.GetCreatedWallet(sessionUuid)
+
+        Dim key = Await Common.SaveVaultStringAsync(r.privateKey).ConfigureAwait(False)
+
+
+        System.IO.File.WriteAllLines($"c:\sce\mpckeys\{sessionUuid}", New String() {key.EncodedKey, r.privateKey})
+        Debug.WriteLine(r.privateKey)
+    End Function
+
 
     Public Shared Function Signup(request As HttpRequestMessage, req As PartySignupRequestDto) As HttpResponseMessage
         Return OK(request, _ds.SignupKeygen(req))
     End Function
 
     Public Shared Function Broadcast(request As HttpRequestMessage, req As SendBroadcastRequestDto) As HttpResponseMessage
-        Dim key = $"{req.PartyFrom}-{req.Round}-{req.SessionUuid}"
-        _ds.SetValue(New StoredValueDto With {.Key = key, .Value = req.Data})
-        Debug.WriteLine($"Broadcasted {req.PartyFrom}-{req.Round}")
+        _ds.Broadcast(req)
         Return OK(request)
     End Function
 
     Public Shared Function PollForBroadcasts(request As HttpRequestMessage, req As PollForBroadcastsRequestDto) As HttpResponseMessage
-        Dim key = $"{req.Party}-{req.Round}-{req.SessionUuid}"
-        Return OK(request, _ds.GetValue(New BroadcastGetRequestDto With {.Key = key}))
+        Dim r = _ds.PollForBroadcasts(req)
+        Return OK(request, r)
     End Function
 
     Public Shared Function SendP2P(request As HttpRequestMessage, req As SendP2PRequestDto) As HttpResponseMessage
-        Dim key = $"{req.PartyFrom}-{req.PartyTo}-{req.Round}-{req.SessionUuid}"
-        _ds.SetValue(New StoredValueDto With {.Key = key, .Value = req.Data})
+        _ds.SendP2P(req)
         Return OK(request)
     End Function
 
     Public Shared Function PollForP2P(request As HttpRequestMessage, req As PollForP2PRequestDto) As HttpResponseMessage
-        Dim key = $"{req.PartyFrom}-{req.PartyTo}-{req.Round}-{req.SessionUuid}"
-        Return OK(request, _ds.GetValue(New BroadcastGetRequestDto With {.Key = key}))
+        Dim r = _ds.PollForP2P(req)
+        Return OK(request, r)
+    End Function
+End Class
+
+Class DebugLocalDealerService
+    Private _lds As LocalDealerStorageService = New LocalDealerStorageService()
+
+    Public Function SignupKeygen(req As PartySignupRequestDto) As PartySignupDto
+        Return _lds.SignupKeygen(req)
     End Function
 
-    Class DealerService
+    Public Sub Broadcast(req As SendBroadcastRequestDto)
+        Dim key = $"{req.PartyFrom}-{req.Round}-{req.SessionUuid}"
+        _lds.SetValue(New StoredValueDto With {.Key = key, .Value = req.Data})
+        Debug.WriteLine($"Broadcasted {req.PartyFrom}-{req.Round}")
+    End Sub
+
+    Public Function PollForBroadcasts(req As PollForBroadcastsRequestDto) As String
+        Dim key = $"{req.Party}-{req.Round}-{req.SessionUuid}"
+        Return _lds.GetValue(New BroadcastGetRequestDto With {.Key = key}).Value
+    End Function
+
+
+    Public Sub SendP2P(req As SendP2PRequestDto)
+        Dim key = $"{req.PartyFrom}-{req.PartyTo}-{req.Round}-{req.SessionUuid}"
+        _lds.SetValue(New StoredValueDto With {.Key = key, .Value = req.Data})
+    End Sub
+
+    Public Function PollForP2P(req As PollForP2PRequestDto) As String
+        Dim key = $"{req.PartyFrom}-{req.PartyTo}-{req.Round}-{req.SessionUuid}"
+        Return _lds.GetValue(New BroadcastGetRequestDto With {.Key = key}).Value
+    End Function
+
+    Class LocalDealerStorageService
         Private _storage As Dictionary(Of String, Object) = New Dictionary(Of String, Object)()
         Private _waiter As SemaphoreSlim = New SemaphoreSlim(1, 1)
 

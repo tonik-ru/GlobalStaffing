@@ -473,6 +473,8 @@ Public Class PendingTransactionHandler
     End Function
 
     Public Shared Async Function SendAsync(CN As SqlConnection, T As Transaction, tiID As Integer, trID As Integer, iID As Integer, fromAddress As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, isGas As Boolean, Optional WaitComplete As Boolean = False, Optional groupID As String = Nothing, Optional gasAmount As BigInteger = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent)
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+
         If String.IsNullOrEmpty(toAddress) Then
             Return New TransferEvent(New Exception("Error in SendAsync: toAddress is empty"))
         End If
@@ -536,7 +538,8 @@ Public Class PendingTransactionHandler
                             .Nonce = If(detail.nonce > 0, detail.nonce, Nothing),
                             .RawTx = detail.rawTx,
                             .[To] = detail.toWallet,
-                            .SignStatus = detail.SignStatus
+                            .SignStatus = detail.SignStatus,
+                            .TransactionId = T.id
                         }
                     detID = detail.id
 
@@ -594,6 +597,11 @@ Public Class PendingTransactionHandler
                                 te.IsColdStorage = T.fromWallet.App.ColdStorage
                             End If
 
+                            If te.IsColdStorage Then
+                                Dim sr = mrs.GetTxSigningRequest(T.id)
+                                te.MpcSignatureData = sr
+                            End If
+
                             te = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
                             Dim pDetail As New List(Of SqlParameter)
                             pDetail.Add(New SqlParameter("@id", detID))
@@ -613,6 +621,11 @@ Public Class PendingTransactionHandler
                             End If
                             detail.txID = te.TxID
                             detail.SignStatus = te.SignStatus
+                        Catch ex As NotSignedYetException
+                            If ex.MpcSignatureData IsNot Nothing Then
+                                mrs.RegisterTxSigningRequest(ex.MpcSignatureData)
+                            End If
+                            Throw
                         Catch ex As Exception
                             Throw
                         End Try
@@ -756,6 +769,11 @@ Public Class PendingTransactionHandler
                             te.IsColdStorage = T.fromWallet.App.ColdStorage
                         End If
 
+                        If te.IsColdStorage Then
+                            Dim sr = mrs.GetTxSigningRequest(T.id)
+                            te.MpcSignatureData = sr
+                        End If
+
                         te = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
                         Dim pDetail As New List(Of SqlParameter)
                         pDetail.Add(New SqlParameter("@id", detID))
@@ -772,7 +790,11 @@ Public Class PendingTransactionHandler
                             td.SignStatus = te.SignStatus
                             td.rawTx = If(te.RawTx, If(te.RawBtcTx?.ToHex(), td.rawTx))
                         End If
-
+                    Catch ex As NotSignedYetException
+                        If ex.MpcSignatureData IsNot Nothing Then
+                            mrs.RegisterTxSigningRequest(ex.MpcSignatureData)
+                        End If
+                        Throw
                     Catch ex As Exception
                         Throw
                     End Try

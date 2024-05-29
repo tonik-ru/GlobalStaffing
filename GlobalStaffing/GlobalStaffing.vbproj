@@ -552,6 +552,7 @@
     <Compile Include="Controller\Biz\ApiClientFactory.vb" />
     <Compile Include="Controller\Biz\Model\BinanceExchangeInfoDto.vb" />
     <Compile Include="Controller\Biz\Model\BinanceRateDto.vb" />
+    <Compile Include="Controller\Biz\Model\GateIoDto.vb" />
     <Compile Include="Controller\Biz\Model\RateInfo.vb" />
     <Compile Include="Controller\Biz\Model\SymbolInfo.vb" />
     <Compile Include="Controller\Biz\Services\Auth\AuthnService.vb" />
@@ -559,6 +560,12 @@
     <Compile Include="Controller\Biz\Services\CustomerAppService.vb" />
     <Compile Include="Controller\Biz\Services\CustomerClosingService.vb" />
     <Compile Include="Controller\Biz\Services\FinalizationTransactionService.vb" />
+    <Compile Include="Controller\Biz\Services\MpcRequestsService.vb" />
+    <Compile Include="Controller\Biz\Services\Rates\BinanceRateDataProvider.vb" />
+    <Compile Include="Controller\Biz\Services\Rates\GateIoRateDataProvider.vb" />
+    <Compile Include="Controller\Biz\Services\Rates\HttpHelper.vb" />
+    <Compile Include="Controller\Biz\Services\Rates\IRateDataProvider.vb" />
+    <Compile Include="Controller\Biz\Services\Rates\UniversalRateService.vb" />
     <Compile Include="Controller\Biz\Services\ReserveWalletService.vb" />
     <Compile Include="Controller\Biz\Services\CustomerService.vb" />
     <Compile Include="Controller\Biz\Services\EtherTokenService.vb" />
@@ -566,6 +573,7 @@
     <Compile Include="Controller\Biz\Services\MessagesService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\BinanceRateService.vb" />
     <Compile Include="Controller\Biz\Services\Rates\IRatesService.vb" />
+    <Compile Include="Controller\Biz\Services\SignerDealerService.vb" />
     <Compile Include="Controller\Biz\Services\SpreadBookService.vb" />
     <Compile Include="Controller\Biz\Services\StateDurationRulesService.vb" />
     <Compile Include="Controller\Biz\Services\TransactionsService.vb" />
@@ -599,6 +607,8 @@
     <Compile Include="Controller\Objects\Dto\MonitorAlertTransaction.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorRule.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\BroadcastGetRequestDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\CreateWalletRequestDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\FinishTransactionSigningRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\PartySignupDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\PartySignupRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\PollForBroadcastsRequestDto.vb" />
@@ -606,6 +616,7 @@
     <Compile Include="Controller\Objects\Dto\Mpc\PollResultDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\SendBroadcastRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\SendP2PRequestDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\SignTransactionRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\StoredValueDto.vb" />
     <Compile Include="Controller\Objects\Dto\SaveKYCRuleInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveKycStausInput.vb" />
@@ -1259,6 +1270,10 @@
     <ProjectReference Include="..\RightSignatureApi\RightsignatureApi.csproj">
       <Project>{debb5ae5-46f3-425a-a3e6-4ea8be8fb0ca}</Project>
       <Name>RightsignatureApi</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\SignerServiceClient\SignerServiceClient.csproj">
+      <Project>{498e0575-e814-4c57-b882-a7bcf49306b5}</Project>
+      <Name>SignerServiceClient</Name>
     </ProjectReference>
     <ProjectReference Include="..\Spritz\SpritzApi\SpritzApi.csproj">
       <Project>{c65c3198-778a-4242-9e0f-bf44b8d5cd7f}</Project>

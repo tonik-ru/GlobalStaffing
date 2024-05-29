@@ -183,7 +183,7 @@ Public Class CryptoCoin
             If isDogeBlockchain() Then Return "DOGE"
             If isKdaBlockchain() Then Return "KDA"
             If isKasBlockchain() Then Return "KAS"
-            'If isbbEthBlockchain() Then Return "???"
+            If isbbEthBlockchain() Then Return "BB"
             Return Nothing
         End Get
     End Property

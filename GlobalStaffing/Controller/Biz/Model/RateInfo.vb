@@ -11,4 +11,9 @@ Namespace Biz.Model
     Public Class RatesList
         Public Property Rates As List(Of RateInfo)
     End Class
+
+    Public Enum RateProviderType
+        Binance
+        GateIo
+    End Enum
 End Namespace
