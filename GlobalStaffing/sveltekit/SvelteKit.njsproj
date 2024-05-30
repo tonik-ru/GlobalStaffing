@@ -1796,6 +1796,7 @@
     <Content Include="src\lib\services\misc\window-stores\viewport\_screen.js" />
     <Content Include="src\lib\services\misc\window-stores\viewport\_scroll.js" />
     <Content Include="src\lib\services\misc\window-stores\viewport\_size.js" />
+    <Content Include="src\lib\services\mpcWallet\MPCGeneratingLoader.svelte" />
     <Content Include="src\lib\services\utilities\fingerprint.js" />
     <Content Include="src\lib\services\utilities\jsonViewer.js" />
     <Content Include="src\lib\services\utilities\submitform.js" />

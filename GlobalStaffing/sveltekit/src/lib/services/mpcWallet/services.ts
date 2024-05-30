@@ -53,6 +53,27 @@ export class MpcWallet {
 		return k;
 	}
 
+	sign = async (p: MpcWallet.Model.GenerateKeyParams, r:any) => {
+		const partyNums = [3]; // change back to [1, 3]
+
+		for (let i = 0; i <= 1; i++) {
+			const k = partyNums[i];
+			setTimeout(() => {
+				this.signMessageWorker(p.uuid, k, "ad119a1a-33c5-4d2a-a77e-a1342c3caf30", new Uint8Array(r.MessageToSign) );
+			}, 1 + i * 1000);
+		}
+
+		let ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
+		while (ls.length < 2) {
+			await sleep(1000);
+			ls = get(localSigs);
+		}
+
+		console.log(`🗝️ Signed`, ls);
+
+		return ls;
+	}
+
 	test3_GenKeys = async () => {
 		const p: MpcWallet.Model.GenerateKeyParams = {
 			shareCount: 3,
@@ -82,11 +103,7 @@ export class MpcWallet {
 	};
 
 	test4_Sign = async () => {
-		sharesList.set([]);
-		signVerify0List.set([]);
-		signVerifyList.set([]);
-		signVerify1List.set([]);
-		signVerify2List.set([]);
+		this.resetLists();
 
 		const p: MpcWallet.Model.GenerateKeyParams = {
 			shareCount: 3, // set back to 3!
