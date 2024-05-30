@@ -420,6 +420,11 @@ declare namespace MpcWallet {
 			P?: Uint8Array;
 			Q?: Uint8Array;
 		}
+
+		export interface EncryptionResult {
+			Key: string;
+			Value: string;
+		}
 	}
 
 	namespace Services.ServiceFactory {
