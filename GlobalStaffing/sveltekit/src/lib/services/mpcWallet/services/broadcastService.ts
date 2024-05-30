@@ -17,7 +17,7 @@ export class BroadcastService {
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
 			while (val?.value === null) {
-				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
+				const response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
 				if (val?.value === null) {
 					await sleep(3000);
@@ -39,7 +39,7 @@ export class BroadcastService {
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
 			while (val?.value === null) {
-				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
+				const response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
 				if (val?.value === null) {
 					await sleep(3000);
@@ -68,7 +68,7 @@ export class BroadcastService {
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
 			while (val?.value === null) {
-				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
+				const response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
 				if (val?.value === null) {
 					await sleep(3000);
@@ -99,7 +99,7 @@ export class BroadcastService {
 			let returned = false;
 			while (!returned) {
 				await sleep(300);
-				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
+				const response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
 				if (val.value === null || Object.keys(val).length === 0) {
 					await sleep(3000);
@@ -124,7 +124,7 @@ export class BroadcastService {
 
 			while (val.value === null) {
 				await sleep(300);
-				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
+				const response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
 				if (val.value === null || Object.keys(val).length === 0) {
 					await sleep(3000);
@@ -167,7 +167,7 @@ export class BroadcastService {
 			} 
 		}
 
-		const response = await fetch.POSTJSON('mpcBroadcast', { PartyUuid: partyUuid, PartyFrom: partyNum, SessionUuid: senderUuid, Round: round, Data: JSON.stringify(dataSend, replacer) });
+		const response = await fetch.POSTJSONSILENT('mpcBroadcast', { PartyUuid: partyUuid, PartyFrom: partyNum, SessionUuid: senderUuid, Round: round, Data: JSON.stringify(dataSend, replacer) });
 		let r = false;
 		if (response.ok) {
 			r = true;
@@ -176,9 +176,8 @@ export class BroadcastService {
 	};
 
 	mpcSendP2P = async (PartyFrom: number, PartyTo: number, Round: string, Data: any, PartyUuid: string, SessionUuid: string) => {
-		
 		const DataString = JSON.stringify(Data, replacer);
-		const response = await fetch.POSTJSON('mpcSendP2P', { PartyFrom: PartyFrom, PartyTo: PartyTo, Round: Round, Data: DataString, PartyUuid: PartyUuid, SessionUuid:SessionUuid});
+		const response = await fetch.POSTJSONSILENT('mpcSendP2P', { PartyFrom: PartyFrom, PartyTo: PartyTo, Round: Round, Data: DataString, PartyUuid: PartyUuid, SessionUuid:SessionUuid});
 		let r =false;
 		if (response.ok) {
 			r = true
@@ -196,7 +195,7 @@ export class BroadcastService {
 			
 			while (true) {
 				try {
-					const response = await fetch.POSTJSON('mpcPollForP2P', { PartyFrom, PartyTo: i, Round, PartyUuid, SessionUuid });
+					const response = await fetch.POSTJSONSILENT('mpcPollForP2P', { PartyFrom, PartyTo: i, Round, PartyUuid, SessionUuid });
 					val = await response.json();
 	
 					if (val?.value === null) {

@@ -460,6 +460,33 @@ export class Accounts {
 		return r;
 	}
 
+	signTransactionTest = async (txid:number) => {
+		const r1 = await fetch.POSTJSON('mpcGetTransactionSigningDetails', {TransactionId:txid});
+		if (r1.ok) {
+			const r:any = await r1.json();
+			const startSign = await fetch.POSTJSON('mpcStartTransactionSigning', {TransactionId:txid, SessionUuid: r.SessionUuid});
+			if (startSign.ok) {
+				const p: MpcWallet.Model.GenerateKeyParams = {
+					shareCount: 3,
+					threshold: 1,
+					uuid: r.SessionUuid
+				};
+				import('$lib/services/mpcWallet/services').then(async (module) => {
+					const mpcWallet = new module.MpcWallet();
+					const mpc = await mpcWallet.sign(p, r);
+					// storeUpdate(MPCWalletCreateInterface, { generating: false });
+				});
+			}
+		}
+
+		// import('$lib/services/mpcWallet/services').then(async (module) => {
+		// 	const mpcWallet = new module.MpcWallet();
+		// 	const mpc = await mpcWallet.sign(p);
+		// 	storeUpdate(MPCWalletCreateInterface, { generating: false });
+		// });
+
+	}
+
 	handleAPIInput = async () => {
 		if (handleAPIInput_tmr) clearTimeout(handleAPIInput_tmr);
 		handleAPIInput_tmr = setTimeout(async () => {

@@ -105,7 +105,7 @@ export class KeygenClient {
 				const plaintext = new Uint8Array(bigintConversion.bigintToBuf(resStage2.secretShares[i - 1]));
 				const { ciphertext, iv } = await AES.encrypt(key_i, plaintext);
 				const base64 = arrayBufferToBase64(ciphertext);
-				await bs.mpcSendP2P(signupData.PartyNum, i, 'round3', JSON.stringify({ Ciphertext: base64}), p.uuid, signupData.SessionUuid);
+				await bs.mpcSendP2P(signupData.PartyNum, i, 'round3', { Ciphertext: base64}, p.uuid, signupData.SessionUuid);
 				// TEST OK !!!
 			}
 
@@ -124,7 +124,8 @@ export class KeygenClient {
 			// keys = round3_ans_vecComb[signupData.PartyNum] ? Object.keys(round3_ans_vecComb[signupData.PartyNum]) ?? [] : [];
 		}
 
-		const round3_ans_vec_list = Object.values(round3_ans_vecComb).map((i:any)=>i[0]).map(i=>Object.values(i)[0]);
+		debugger
+		const round3_ans_vec_list = Object.values(round3_ans_vecComb).map((i:any)=>i[0]).map((i:any)=>Object.values(i)[0]);
 
 		const party_shares: bigint[] = [];
 		j = 0;
@@ -150,7 +151,7 @@ export class KeygenClient {
 			// TEST OK !!!
 		}
 
-		debugger
+		
 		
 		let bsr4 = await bs.mpcBroadcast(signupData.PartyNum, 'round4', signupData.SessionUuid, signupData.PartyUuid, resStage2.vssScheme );
 		const round4_ans_vec = await bs.pollForBroadcastsRound4(signupData.PartyNum, p.shareCount, 'round4', signupData.SessionUuid, signupData.PartyUuid);
@@ -164,7 +165,8 @@ export class KeygenClient {
 			console.log('%csrc\lib\services\mpcWallet\services\keygenClient.ts:162 object', 'round4_ans_vecComb: #007acc;', round4_ans_vecComb);
 		}
 
-		const round4_ans_vec_list = Object.values(round4_ans_vecComb).map((i:any)=>i[0]).map(i=>Object.values(i)[0]);
+		// console.log('%csrc\lib\services\mpcWallet\services\keygenClient.ts:168 round4_ans_vecComb', 'color: #007acc;', round4_ans_vecComb);
+		// const round4_ans_vec_list = Object.values(round4_ans_vecComb).map((i:any)=>i[0]).map(i=>Object.values(i)[0]);
 
 		j = 0;
 		const vss_scheme_vec: MpcWallet.Model.VerifiableSS[] = []
@@ -172,10 +174,11 @@ export class KeygenClient {
 			if (i === signupData.PartyNum) {
 				vss_scheme_vec.push(resStage2.vssScheme);
 			} else {
+				
 				// const round4_ans_vecCombFindNonIndex = Object.keys(round4_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
 				// const vss_scheme_j = round4_ans_vecComb[round4_ans_vecCombFindNonIndex[0]][j];
-				// const vss_scheme_j = round4_ans_vec[j];
-				const vss_scheme_j:MpcWallet.Model.VerifiableSS = round4_ans_vec_list[j] as MpcWallet.Model.VerifiableSS;
+				const vss_scheme_j = round4_ans_vec[j];
+				// const vss_scheme_j:MpcWallet.Model.VerifiableSS = round4_ans_vecComb[j] as MpcWallet.Model.VerifiableSS;
 				vss_scheme_vec.push(vss_scheme_j);
 				j++;
 			}
@@ -246,7 +249,7 @@ export class KeygenClient {
 			H1H2NTildes: h1_h2_N_tilde,
 			KeyParameters: inputStage4.keyParameters
 		};
-
+		console.log('%csrc\lib\services\mpcWallet\services\keygenClient.ts:252 party_key_pair DONE', 'color: #007acc;', party_key_pair);
 		return party_key_pair;
 	};
 

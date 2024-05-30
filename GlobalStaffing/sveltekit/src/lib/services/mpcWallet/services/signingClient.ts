@@ -140,12 +140,12 @@ export class SigningClient {
 				Wi: c_b_messageb_wi
 			};
 			// Send the message via P2P
-			await bs.mpcSendP2P(signupData.PartyNum, i, "round2", msgData, signupData.PartyUuid);
+			await bs.mpcSendP2P(signupData.PartyNum, i, "round2", msgData, signupData.PartyUuid, signupData.SessionUuid);
 			j++;
 		}
 		
 		
-		const round2_ans_vec:any[] = await bs.pollForP2P(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', signupData.SessionUuid);
+		const round2_ans_vec:any[] = await bs.pollForP2P(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', signupData.PartyUuid, signupData.SessionUuid, undefined);
 	
 		let round2_ans_vecComb:any = get(signVerifyList)
 		const mergedList:any[] = mergeUniqueVerifyLI(round2_ans_vecComb, round2_ans_vec, signupData.PartyNum);
