@@ -30,6 +30,7 @@ declare global {
 		fromAmountFiatTotal: number;
 		toAmountFiat: number;
 		toAmount: number;
+		newFromAmount: number;
 		toAmountFiatTotal: number;
 		gasThreshold: number;
 		exchangeProviderType: eExchangeProviderType;

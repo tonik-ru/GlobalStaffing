@@ -224,7 +224,9 @@ export class PartyIService {
 		// 	existingSharesList = get(sharesList);
 		// }
 
+		debugger
 		ys.forEach(async (y, i) => {
+			debugger
 			const isValid = await vssService.validateShare(vssSchemes[i], secretShares[i], index);
 			if (!isValid) {
 				badIndexes.push(i);

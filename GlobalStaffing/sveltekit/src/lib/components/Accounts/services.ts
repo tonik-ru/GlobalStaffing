@@ -14,6 +14,12 @@ const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const recurringModals = new RecurringModals();
 
+class MPC {
+	generating: boolean = false;
+}
+
+export const MPCWalletCreateInterface = writable(new MPC);
+
 // 1: if you forward to isTransferallowed = false, then you can't can't have automatic NFT payment
 // 2: if you forward to isTransferallowed = true than recieveing wallet will pay for the fees
 
@@ -211,7 +217,6 @@ export class Accounts {
 	create = async (advancedMode = false) => {
 		const _AccountsInterface = get(AccountsInterface);
 		const passObj = { ..._AccountsInterface.account };
-debugger
 		// WALLET
 		if (passObj.type == eAccountType.IncomeWallet) {
 			if (_AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET) {
@@ -430,6 +435,30 @@ debugger
 			await this.init();
 		}
 	};
+
+	createColdWallet = async (network:"ETH") => {
+		const mpcStartWalletCreation = await fetch.POSTJSON('mpcStartWalletCreation', {network:network});
+		let r;
+		storeUpdate(MPCWalletCreateInterface, { generating: true });
+		if (mpcStartWalletCreation.ok) {
+			const res = await mpcStartWalletCreation.json();
+			r = res;
+			if (r?.SessionUuid) {
+				const p: MpcWallet.Model.GenerateKeyParams = {
+					shareCount: r.ShareCount,
+					threshold: r.Threshold,
+					uuid: r.SessionUuid
+				};
+				import('$lib/services/mpcWallet/services').then(async (module) => {
+					const mpcWallet = new module.MpcWallet();
+					const mpc = await mpcWallet.createMPCWallet(p);
+					storeUpdate(MPCWalletCreateInterface, { generating: false });
+				});
+				
+			}
+		}
+		return r;
+	}
 
 	handleAPIInput = async () => {
 		if (handleAPIInput_tmr) clearTimeout(handleAPIInput_tmr);

@@ -1,8 +1,9 @@
 <script lang="ts">
+	import MPCGeneratingLoader from '$lib/services/mpcWallet/MPCGeneratingLoader.svelte';
 	import { onDestroy, createEventDispatcher, onMount } from 'svelte';
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, ToggleSwitch, Tip, Button, ModalHandler } from '$lib/services/elements';
 	import { accountInformation, publicTokens } from '$lib/services/utilities/stores';
-	import { Accounts, AccountsInterface } from './services';
+	import { Accounts, AccountsInterface, MPCWalletCreateInterface } from './services';
 	import { Accounts as GlobalAccounts, getAccounts } from '../Dashboard/services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '$lib/services/utilities/general';
@@ -149,7 +150,8 @@
 							$AccountsInterface.account.coins = [];
 						}}
 						items={[
-							{ text: 'Create Wallet', value: eWalletType.DEFAULT_WALLET },
+							{ text: 'New Wallet', value: eWalletType.DEFAULT_WALLET },
+							{ text: 'New Cold Wallet', value: eWalletType.COLD_WALLET },
 							{ text: 'Monitor Wallet', value: eWalletType.MONITOR_WALLET }
 							// { text: 'Import Wallet', value: walletType.IMPORT_WALLET, disabled: true },
 						]}
@@ -227,6 +229,13 @@
 								bind:selectedValue={$AccountsInterface.objects.monitorWallet.network} />
 						</div>
 					{/if} -->
+				{/if}
+
+				{#if $AccountsInterface.ui.createType === eWalletType.COLD_WALLET}
+					<Button text="Generate Cold Wallet" onClick={()=> accounts.createColdWallet("ETH")} />
+					{#if $MPCWalletCreateInterface.generating}
+						<MPCGeneratingLoader/>
+					{/if}
 				{/if}
 
 				<div class="col-12">

@@ -40,49 +40,18 @@ export class MpcWallet {
 		}
 	};
 
-// 	async test3_GenKeys_workers() {
-//         const p: MpcWallet.Model.GenerateKeyParams = {
-//             shareCount: 3,
-//             threshold: 1,
-//             uuid: crypto.randomUUID()
-//         };
+	createMPCWallet = async (p: MpcWallet.Model.GenerateKeyParams) => {
+		this.resetLists();
+		const partyKey = this.createKeyGenClientWorker(p);
 
-//         keysList.set([]);
-
-//         // const worker = new Worker('../src/lib/services/mpcWallet/keygenWorker.js');
-// 		// const worker = new Worker();
-
-// debugger
-//         // worker.onmessage = (event) => {
-//         //     const { result, index } = event.data;
-//         //     console.log(`Received from worker ${index}:`, result);
-
-//         //     let k: MpcWallet.Model.PartyKeyPair[] = get(keysList);
-//         //     k.push(result);  // Assuming result is the key pair
-//         //     keysList.set(k);  // Update Svelte store
-//         // };
-
-//         // worker.onerror = (error) => {
-//         //     console.error('Worker error:', error);
-//         // };
-
-//         // for (let i = 0; i < p.shareCount; i++) {
-//         //     worker.postMessage({ p, index: i});
-//         //     await sleep(100); // To stagger the requests slightly
-//         // }
-
-//         let k: MpcWallet.Model.PartyKeyPair[] = get(keysList);
-//         while (k.length < p.shareCount) {
-//             await sleep(1000);
-//             k = get(keysList);
-//         }
-
-//         // Assume storeKeys is defined elsewhere
-//         this.storeKeys(k, p);
-//         // worker.terminate();  // Clean up the worker
-
-//         return k;
-//     }
+		let k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
+		while (k.length < 1) {
+			await sleep(1000);
+			k = get(keysList);
+		}
+		this.storeKeys(k, p, true, true);
+		return k;
+	}
 
 	test3_GenKeys = async () => {
 		const p: MpcWallet.Model.GenerateKeyParams = {
@@ -91,14 +60,7 @@ export class MpcWallet {
 			uuid: crypto.randomUUID()
 		};
 
-		// const tasks: any[] = [];
-		sharesList.set([]);
-		signVerify0List.set([]);
-		signVerifyList.set([]);
-		signVerify1List.set([]);
-		signVerify2List.set([]);
-		keygenDict1.set({});
-		keygenDict2.set({});
+		this.resetLists();
 
 		for (let i = 0; i < p.shareCount; i++) {
 			// tasks.push(await this.createKeyGenClientWorker(p));
@@ -153,11 +115,13 @@ export class MpcWallet {
 
 	}
 
-	createKeyGenClientWorker = async (p: MpcWallet.Model.GenerateKeyParams, i) => {
+	createKeyGenClientWorker = async (p: MpcWallet.Model.GenerateKeyParams, i?) => {
 		const kgs = new KeygenClient();
 		const partyKeys = await kgs.generateKeypairs(p);
 
-		console.log(`🗝️ Party Key ${i+1}`, partyKeys, p.uuid);
+		if (i !== undefined) {
+			console.log(`🗝️ Party Key ${i+1}`, partyKeys, p.uuid);
+		}
 
 		const k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
 		k.push(partyKeys);
@@ -327,6 +291,16 @@ export class MpcWallet {
 		const decoded = await AES.decryptKey(message, String(_accountInformation.cid))
 		console.log('%csrc\lib\services\mpcWallet\services.ts:314 decoded', 'color: #007acc;', decoded);
 		return decoded;
+	}
+
+	resetLists = () => {
+		sharesList.set([]);
+		signVerify0List.set([]);
+		signVerifyList.set([]);
+		signVerify1List.set([]);
+		signVerify2List.set([]);
+		keygenDict1.set({});
+		keygenDict2.set({});
 	}
 }
 

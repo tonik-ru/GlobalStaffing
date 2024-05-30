@@ -83,7 +83,8 @@ export enum eAppTypes {
 export enum eWalletType {
 	DEFAULT_WALLET = 1,
 	MONITOR_WALLET = 3,
-	IMPORT_WALLET = 2
+	IMPORT_WALLET = 2,
+	COLD_WALLET = 4
 }
 
 export enum eDestinationTypes {

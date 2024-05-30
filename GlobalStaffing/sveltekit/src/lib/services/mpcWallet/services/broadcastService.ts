@@ -14,19 +14,19 @@ export class BroadcastService {
 		const res: Array<T> = [];
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
-			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { Value: null };
+			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
-			while (val?.Value === null) {
+			while (val?.value === null) {
 				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
-				if (val?.Value === null) {
+				if (val?.value === null) {
 					await sleep(3000);
 				}
 				
 			}
 
-			if (val.Value) {
-				res.push(JSON.parse(val.Value));
+			if (val.value) {
+				res.push(JSON.parse(val.value));
 			}
 		}
 		return res;
@@ -36,18 +36,18 @@ export class BroadcastService {
 		const res: MpcWallet.Model.KeyGenBroadcastMessage1[] = [];
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
-			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { Value: null };
+			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
-			while (val?.Value === null) {
+			while (val?.value === null) {
 				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
-				if (val?.Value === null) {
+				if (val?.value === null) {
 					await sleep(3000);
 				}
 			}
 
-			if (val?.Value) {
-				const valParsed: MpcWallet.Model.KeyGenBroadcastMessage1 = JSON.parse(val.Value) as MpcWallet.Model.KeyGenBroadcastMessage1;
+			if (val?.value) {
+				const valParsed: MpcWallet.Model.KeyGenBroadcastMessage1 = JSON.parse(val.value) as MpcWallet.Model.KeyGenBroadcastMessage1;
 				valParsed.com = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.com));
 				valParsed.composite_dlog_proof.x = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.x));
 				valParsed.composite_dlog_proof.y = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.y));
@@ -65,19 +65,19 @@ export class BroadcastService {
 		const res: MpcWallet.Model.KeyGenDecommitMessage1[] = [];
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
-			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { Value: null };
+			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
-			while (val?.Value === null) {
+			while (val?.value === null) {
 				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
-				if (val?.Value === null) {
+				if (val?.value === null) {
 					await sleep(3000);
 				}
 			}
 
-			if (val?.Value) {
+			if (val?.value) {
 				// const ec = new EC('secp256k1');
-				const valParsed: MpcWallet.Model.KeyGenDecommitMessage1 = JSON.parse(val.Value) as MpcWallet.Model.KeyGenDecommitMessage1;
+				const valParsed: MpcWallet.Model.KeyGenDecommitMessage1 = JSON.parse(val.value) as MpcWallet.Model.KeyGenDecommitMessage1;
 				valParsed.blind_factor = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.blind_factor));
 
 				// const decomPoint = ec.keyFromPublic({ x: valParsed.y_i.x.toString(16), y: valParsed.y_i.y.toString(16) }, 'hex').getPublic();
@@ -94,19 +94,22 @@ export class BroadcastService {
 		let res: MpcWallet.Model.VerifiableSS[] = [];
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
-			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { Value: null };
+			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
-			while (val.Value === null) {
+			let returned = false;
+			while (!returned) {
 				await sleep(300);
 				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
-				if (val.Value === null) {
+				if (val.value === null || Object.keys(val).length === 0) {
 					await sleep(3000);
+				} else {
+					returned = true;
 				}
 			}
 
-			if (val.Value) {
-				res.push(JSON.parse(val.Value));
+			if (val.value) {
+				res.push(JSON.parse(val.value));
 			}
 		}
 		// console.log("mpcPollForBroadcasts-response", res)
@@ -117,19 +120,19 @@ export class BroadcastService {
 		let res: any = [];
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
-			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { Value: null };
+			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
-			while (val.Value === null) {
+			while (val.value === null) {
 				await sleep(300);
 				const response = await fetch.POSTJSON('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
-				if (val.Value === null) {
+				if (val.value === null || Object.keys(val).length === 0) {
 					await sleep(3000);
 				}
 			}
 
-			if (val.Value) {
-				res.push(JSON.parse(val.Value));
+			if (val.value) {
+				res.push(JSON.parse(val.value));
 				// if (!res[i]) res[i] = [];
 				// res[i].push({[n]: JSON.parse(val.Value)});
 			}
@@ -172,10 +175,10 @@ export class BroadcastService {
 		return r;
 	};
 
-	mpcSendP2P = async (PartyFrom: number, PartyTo: number, Round: string, Data: any, PartyUuid: string) => {
+	mpcSendP2P = async (PartyFrom: number, PartyTo: number, Round: string, Data: any, PartyUuid: string, SessionUuid: string) => {
 		
 		const DataString = JSON.stringify(Data, replacer);
-		const response = await fetch.POSTJSON('mpcSendP2P', { PartyFrom: PartyFrom, PartyTo: PartyTo, Round: Round, Data: DataString, PartyUuid: PartyUuid });
+		const response = await fetch.POSTJSON('mpcSendP2P', { PartyFrom: PartyFrom, PartyTo: PartyTo, Round: Round, Data: DataString, PartyUuid: PartyUuid, SessionUuid:SessionUuid});
 		let r =false;
 		if (response.ok) {
 			r = true
@@ -183,29 +186,29 @@ export class BroadcastService {
 		return r;
 	};
 
-	pollForP2P = async (PartyFrom:number, PartyTo:number, Round, PartyUuid, speciality:undefined|"keygen-cypher") => {
+	pollForP2P = async (PartyFrom:number, PartyTo:number, Round, PartyUuid, SessionUuid, speciality:undefined|"keygen-cypher") => {
 		let res:any = speciality === "keygen-cypher" ? {} : [];
 	
 		for (let i = 1; i <= PartyTo; i++) {
 			if (i === PartyFrom) continue;
 	
-			let val = { Value: null };
+			let val = { value: null };
 			
 			while (true) {
 				try {
-					const response = await fetch.POSTJSON('mpcPollForP2P', { PartyFrom, PartyTo: i, Round, PartyUuid });
+					const response = await fetch.POSTJSON('mpcPollForP2P', { PartyFrom, PartyTo: i, Round, PartyUuid, SessionUuid });
 					val = await response.json();
 	
-					if (val?.Value === null) {
+					if (val?.value === null) {
 						await sleep(3000);
 					} else {
 						if(speciality === "keygen-cypher") {
 							
 							if (!res[i]) res[i] = [];
-							res[i].push({[PartyFrom]: JSON.parse(val.Value)});
+							res[i].push({[PartyFrom]: JSON.parse(val.value)});
 							
 						} else {
-							res = JSON.parse(val.Value);
+							res = JSON.parse(val.value);
 						}
 						break;
 					}

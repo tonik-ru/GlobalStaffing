@@ -399,7 +399,6 @@ export class Payments {
 			const res: tEstimateTransactionResult = await response.json();
 			const decimals = res && res['CoinCurrency'] && res['CoinCurrency']['decimals'] ? res['CoinCurrency']['decimals'] : 2;
 
-			debugger;
 			const maxInWallet = res['maxCoinCurrency'];
 			const prefilled = Number((maxInWallet * prefill) / 100);
 
@@ -653,7 +652,6 @@ export class Payments {
 						estimate = step3.estimate;
 						proceed = step3.proceed;
 					} else if (activeStep == 4) {
-						debugger;
 						_PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None;
 						const step4 = await this.PAY_process_step4(_PaymentsInterface, estimate, proceed);
 						_PaymentsInterface = step4._PaymentsInterface;
@@ -676,7 +674,6 @@ export class Payments {
 							profileID: _PaymentsInterface.profile.id
 						};
 						_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
-						debugger;
 						_PaymentsInterface = (await this.WITHDRAW_prepare_step3(_PaymentsInterface))._PaymentsInterface;
 						estimate = await this.estimateAmount(true, true);
 						if (!estimate) return;
@@ -1389,7 +1386,6 @@ export class Payments {
 				proceed = true;
 				keepStep = true;
 			} else {
-				debugger;
 				const institutionObject = _SpritzApp.spritzConstructor.institutions.find((i) => i.ID == _SpritzApp.spritzConstructor.institutiontID) ?? ({} as iDataItem);
 				_SpritzApp.spritzConstructor.institutionSelected = institutionObject;
 				_SpritzApp.ui.step = eSpritzUI.SpritzEnterAccount;
@@ -1478,7 +1474,6 @@ export class Payments {
 		return { _PaymentsInterface, proceed, keepStep };
 	};
 	PAY_process_step3 = async (_PaymentsInterface: PaymentMethods, estimate: tEstimateTransactionResult, proceed: boolean) => {
-		debugger;
 		const availableExchangeProvidersInput = {
 			fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
 			fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
@@ -1559,7 +1554,6 @@ export class Payments {
 
 	estimateAmount = async (updateStore = false, initial = false) => {
 		const _PaymentsInterface = get(PaymentsInterface);
-		debugger;
 		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: _PaymentsInterface.transactionInput });
 		let res = {} as tEstimateTransactionResult;
 		if (response.ok) {
@@ -1574,6 +1568,10 @@ export class Payments {
 				_PaymentsInterface.transactionInput.allowedSlippage = 0.5;
 				_PaymentsInterface.transactionInput.speed = 10;
 				_PaymentsInterface.transactionInput.exchangeProviderType = eExchangeProviderType.Defi;
+			}
+		
+			if (_PaymentsInterface.transactionInput.fromAmount && res.newFromAmount && res.newFromAmount > _PaymentsInterface.transactionInput.fromAmount) {
+				_PaymentsInterface.transactionInput.fromAmount = res.newFromAmount;
 			}
 
 			if (updateStore) {
@@ -1608,7 +1606,6 @@ export class Payments {
 
 	createTransaction = async (authed: boolean, config = new CreateTransactionConfig()) => {
 		config = { ...new CreateTransactionConfig(), ...config };
-		debugger;
 		const _PaymentsInterface = get(PaymentsInterface);
 		if (!_PaymentsInterface.ui.allowCreateTransaction) {
 			recurringModals.error({ title: 'Transaction Not Allowed', text: 'The requested transaction route is not supported at this time.' });
@@ -2609,7 +2606,6 @@ export class Payments {
 			}
 
 			const _PaymentsInterface = get(PaymentsInterface);
-			debugger;
 			await this.availableExchangeProviders({
 				fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
 				fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,

@@ -10,6 +10,6 @@ declare namespace MpcWallet.Dealer {
 	}
 
 	interface mpcPollForBroadcastsResult {
-		Value: string | null;
+		value: string | null;
 	}
 }
