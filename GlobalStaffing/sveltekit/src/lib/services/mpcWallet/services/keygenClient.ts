@@ -6,9 +6,9 @@ import { AesEncryptor } from './aesEncryptor';
 import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
 import * as bigintConversion from 'bigint-conversion';
-import { arrayBufferToBase64 } from './misc';
 import { signVerify0List, signVerify1List, signVerify2List, keygenDict1, keygenDict2 } from '../services';
 import { get } from 'svelte/store';
+import { arrayBufferToBase64 } from '$lib/services/utilities/converter';
 
 const AES = new AesEncryptor();
 // window["converter"] = bigintConversion; // for debugging, remove later
@@ -191,7 +191,7 @@ export class KeygenClient {
 			}
 		}
 
-		debugger
+		
 		const inputStage3: MpcWallet.Model.KeyGenStage3Input = {
 			partyKeys: resStage1.party_keys_l,
 			vssSchemes: vss_scheme_vec,
@@ -202,6 +202,7 @@ export class KeygenClient {
 		}
 
 		// TEST OK !!!!!!!!
+		debugger
 		const resStage3 = await this.keygenStage3(inputStage3);
 
 		

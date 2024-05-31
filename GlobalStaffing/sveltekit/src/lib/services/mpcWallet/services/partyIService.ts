@@ -1,4 +1,6 @@
 import * as paillierBigint from 'paillier-bigint';
+// import paillier from 'paillier-js';
+
 import { BigInteger } from './bigInt';
 import { keyToXmlString, powerModBigInt, calculateModularInverse, ECtoHex, plaintextAdd, processByteBlock } from './misc';
 import { NICorrectKeyProofService } from './niCorrectKeyProofService';
@@ -14,7 +16,7 @@ import { get } from 'svelte/store';
 import { sharesList, MpcWallet, signVerify2List } from '../services';
 import { sleep } from '$lib/services/utilities/general';
 import BN from 'bn.js';
-import { uint8ArrayToBigint, hexToBN, BNtoBigInt, BNtoHex } from '$lib/services/utilities/converter';
+import { uint8ArrayToBigint, hexToBN, BNtoBigInt, BNtoHex, arrayBufferToBase64, bigintToUint8Array } from '$lib/services/utilities/converter';
 import { modPow } from './PDLwSlackProofService';
 
 const BI = new BigInteger();
@@ -43,7 +45,9 @@ export class PartyIService {
 
 		// TODO: UNCOMMENT
 		const pk = await paillierBigint.generateRandomKeys(2048, true); //new Paillier(2048, 2048);
-		
+		// const pk = await Paillier.create(2048);
+		// const pk = await PaillierParams.fromXml("<PaillierKeyValue><N>AI64M65dxOl3h7LPKYYv7yw6mAodJqbZGUWgPcBls+fA6I3HcrFV/7lrXcF3hyr/a+4zvaSSIO1aBCjMSaHvMgTtXq4kMSnrPDwo3KmXYdxIcCk5EpycOndFoQb5JDmECXCttjgfYBJVUYyaHlptr3y9/PNETwT9bENZaTRi4555QNQXo94Kaeduf5a4Bo9gacN5UzMlt8pLzU3Dxu1A5339D5NBkErlbDLYOPsuMtH5sq5G/vj94mIH1OCBShWvy5WT5Sx1sXWzD+e8AonYdN1OHVhivNN09zjDILONSxL2z6RPUTHf3X3VnNl0y85qBG7R5NCDraumXmcoLii2ess=</N><G>AI64M65dxOl3h7LPKYYv7yw6mAodJqbZGUWgPcBls+fA6I3HcrFV/7lrXcF3hyr/a+4zvaSSIO1aBCjMSaHvMgTtXq4kMSnrPDwo3KmXYdxIcCk5EpycOndFoQb5JDmECXCttjgfYBJVUYyaHlptr3y9/PNETwT9bENZaTRi4555QNQXo94Kaeduf5a4Bo9gacN5UzMlt8pLzU3Dxu1A5339D5NBkErlbDLYOPsuMtH5sq5G/vj94mIH1OCBShWvy5WT5Sx1sXWzD+e8AonYdN1OHVhivNN09zjDILONSxL2z6RPUTHf3X3VnNl0y85qBG7R5NCDraumXmcoLii2esw=</G><MaxPlaintextBits>2048</MaxPlaintextBits><PlaintextDecPlace>0</PlaintextDecPlace><Lambda>AI64M65dxOl3h7LPKYYv7yw6mAodJqbZGUWgPcBls+fA6I3HcrFV/7lrXcF3hyr/a+4zvaSSIO1aBCjMSaHvMgTtXq4kMSnrPDwo3KmXYdxIcCk5EpycOndFoQb5JDmECXCttjgfYBJVUYyaHlptr3y9/PNETwT9bENZaTRi4553tGAvXtmnJPgSny0ok7YMeoUx8lP2X+0ZTFYSWixYuzigwHAtWvVWef9hG2qzfL3O7UqCP/sLShGG2e/4Q1jNzBgSIDMQjxTyFMwDlHkfEDL8oorHYNI7cIvm2oKh4vvVsId5OpNC+IU9VwMFupSsYKtrqPqkWw+070rGusR5/6g=</Lambda><Mu>Khs/OMLpusf5DxGCk9kE4+S+Hy1CxUNcfpYSQU4AvFgSY8l5VCuMlJ0UGm6+boSbIBIoTLPSJbXNw6dDsKO59DB99fWudCfcLg9gFeK7T8IBeqboczWaPlDni++Iv0b9zqGNKvukIsfoXMgAOf36LzJ24As00HTvnvAvS92CeIj4GE8tI3wVg0U5DEnu3AzI69CuVgxNEXTZliMPWfc9SOLER2bAv76kSTk6MLhGkHLrnpQJdDuH+e4NPjxYTUgg3CsUAwTemVbRUSB1+My3RF5FjIwQWeinv/MXJBX+1faUil9GjvN/AXZmLewmkaIRHQzYRoq4q0QaYEvPQP0PoA==</Mu><P>APq8/gFeILe0aj0J94rK0zwzyjogZfbVKy9bCYR+uH+3hVxJioTbjvJuQ1OSCxtkdSYB0HHrklYHeH8o2j+5KE+qkT/5338X3Mfsvugt/ok5KH6j4KfFBprRlv7siOrckopVToWoV09XqaPw4srGAdpDS3vtu5+xkwBvWnAwt9uH</P><Q>AJG26kOmQo068aNfl+gOgLMKfSa+yWEIB1Gcp+hCL6yN1vLZibB5///FM8n+b5qvtZ9h9E0SYEJJCHvHrscDua/S8IT/haNI5DMu+YXiuttxKPwpurQ8MuvbRUdEYn06jpTHh5D2RZWg7qHljEZzu8mAGr/oI7LqXm6tBwMzhJ+d</Q></PaillierKeyValue>");
+		// const pk = await generateKeyPair(2048);
 		// let pk;
 		// if (index == 0)
 		// 	pk = await PaillierParams.fromXml("<PaillierKeyValue><N>AI64M65dxOl3h7LPKYYv7yw6mAodJqbZGUWgPcBls+fA6I3HcrFV/7lrXcF3hyr/a+4zvaSSIO1aBCjMSaHvMgTtXq4kMSnrPDwo3KmXYdxIcCk5EpycOndFoQb5JDmECXCttjgfYBJVUYyaHlptr3y9/PNETwT9bENZaTRi4555QNQXo94Kaeduf5a4Bo9gacN5UzMlt8pLzU3Dxu1A5339D5NBkErlbDLYOPsuMtH5sq5G/vj94mIH1OCBShWvy5WT5Sx1sXWzD+e8AonYdN1OHVhivNN09zjDILONSxL2z6RPUTHf3X3VnNl0y85qBG7R5NCDraumXmcoLii2ess=</N><G>AI64M65dxOl3h7LPKYYv7yw6mAodJqbZGUWgPcBls+fA6I3HcrFV/7lrXcF3hyr/a+4zvaSSIO1aBCjMSaHvMgTtXq4kMSnrPDwo3KmXYdxIcCk5EpycOndFoQb5JDmECXCttjgfYBJVUYyaHlptr3y9/PNETwT9bENZaTRi4555QNQXo94Kaeduf5a4Bo9gacN5UzMlt8pLzU3Dxu1A5339D5NBkErlbDLYOPsuMtH5sq5G/vj94mIH1OCBShWvy5WT5Sx1sXWzD+e8AonYdN1OHVhivNN09zjDILONSxL2z6RPUTHf3X3VnNl0y85qBG7R5NCDraumXmcoLii2esw=</G><MaxPlaintextBits>2048</MaxPlaintextBits><PlaintextDecPlace>0</PlaintextDecPlace><Lambda>AI64M65dxOl3h7LPKYYv7yw6mAodJqbZGUWgPcBls+fA6I3HcrFV/7lrXcF3hyr/a+4zvaSSIO1aBCjMSaHvMgTtXq4kMSnrPDwo3KmXYdxIcCk5EpycOndFoQb5JDmECXCttjgfYBJVUYyaHlptr3y9/PNETwT9bENZaTRi4553tGAvXtmnJPgSny0ok7YMeoUx8lP2X+0ZTFYSWixYuzigwHAtWvVWef9hG2qzfL3O7UqCP/sLShGG2e/4Q1jNzBgSIDMQjxTyFMwDlHkfEDL8oorHYNI7cIvm2oKh4vvVsId5OpNC+IU9VwMFupSsYKtrqPqkWw+070rGusR5/6g=</Lambda><Mu>Khs/OMLpusf5DxGCk9kE4+S+Hy1CxUNcfpYSQU4AvFgSY8l5VCuMlJ0UGm6+boSbIBIoTLPSJbXNw6dDsKO59DB99fWudCfcLg9gFeK7T8IBeqboczWaPlDni++Iv0b9zqGNKvukIsfoXMgAOf36LzJ24As00HTvnvAvS92CeIj4GE8tI3wVg0U5DEnu3AzI69CuVgxNEXTZliMPWfc9SOLER2bAv76kSTk6MLhGkHLrnpQJdDuH+e4NPjxYTUgg3CsUAwTemVbRUSB1+My3RF5FjIwQWeinv/MXJBX+1faUil9GjvN/AXZmLewmkaIRHQzYRoq4q0QaYEvPQP0PoA==</Mu><P>APq8/gFeILe0aj0J94rK0zwzyjogZfbVKy9bCYR+uH+3hVxJioTbjvJuQ1OSCxtkdSYB0HHrklYHeH8o2j+5KE+qkT/5338X3Mfsvugt/ok5KH6j4KfFBprRlv7siOrckopVToWoV09XqaPw4srGAdpDS3vtu5+xkwBvWnAwt9uH</P><Q>AJG26kOmQo068aNfl+gOgLMKfSa+yWEIB1Gcp+hCL6yN1vLZibB5///FM8n+b5qvtZ9h9E0SYEJJCHvHrscDua/S8IT/haNI5DMu+YXiuttxKPwpurQ8MuvbRUdEYn06jpTHh5D2RZWg7qHljEZzu8mAGr/oI7LqXm6tBwMzhJ+d</Q></PaillierKeyValue>");
@@ -79,6 +83,7 @@ export class PartyIService {
 	generate_h1_h2_n_tilde = async (index:number) => {
 		// TODO: UNCOMMENT
 		const pk = await paillierBigint.generateRandomKeys(2048, true);
+		// const pk = await generateRandomKeys(2048, true);
 		const h1 = await BI.genRandomBigIntInRange(BigInt(1), pk.privateKey.lambda);
 		
 		const N = new BN(pk.publicKey.n);

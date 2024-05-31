@@ -112,7 +112,7 @@ export function arrayBufferToBase64(buffer) {
 
 	// base64 to base64url
 	// NOTE: "=" at the end of challenge is optional, strip it off here
-	buffer = buffer.replace(/\+/g, '-').replace(/\//g, '_').replace(/=*$/g, '');
+	// buffer = buffer.replace(/\+/g, '-').replace(/\//g, '_').replace(/=*$/g, '');
 
 	return buffer;
 }

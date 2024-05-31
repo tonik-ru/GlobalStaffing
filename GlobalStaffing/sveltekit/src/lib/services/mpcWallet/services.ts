@@ -200,6 +200,7 @@ export class MpcWallet {
 		for (let key of keys) {
 			const name = `partyKeys-${key.PartyNum}-${p.uuid}`;
 			let value = JSON.stringify(key, replacer);
+			debugger
 			if (compress) {
 
 				value = await this.compressKey_LZMA(value);

@@ -136,6 +136,7 @@ export class FeldmanVssService {
 		const indexBi = new BN(index);
 		const commitments:any[] = [];
 
+		debugger
 		for (let commit of vss.Commitments) {
 			const ec = new EC('secp256k1');
 			const rawPoint = ec.keyFromPublic(commit, 'hex').getPublic();
