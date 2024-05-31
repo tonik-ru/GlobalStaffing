@@ -79,6 +79,7 @@ Public Class restReports
             creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "No Breakdown"})
             creteria.dataValues.Add(New LookupItem() With {.ID = "1", .Value = "Monthly"})
             creteria.dataValues.Add(New LookupItem() With {.ID = "2", .Value = "Quartly"})
+            creteria.dataValues.Add(New LookupItem() With {.ID = "3", .Value = "Daily"})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -363,7 +364,15 @@ Public Class restReports
                 params.Add(New SqlParameter("@fromDt", fromDt))
                 params.Add(New SqlParameter("@toDt", toDt))
                 If req.responseType = RunReportInput.eResponseType.RawData Then
-                    If breakdown > 0 Then params.Add(New SqlParameter("@breakdown", breakdown))
+                    If breakdown > 0 Then
+                        params.Add(New SqlParameter("@breakdown", breakdown))
+
+                        If breakdown = 3 Then 'daily
+                            If Common.ConvertDate(toDt).Subtract(Common.ConvertDate(toDt)).TotalDays > 14 Then
+                                Throw New gsException("Date Range cannot exceed 14 days")
+                            End If
+                        End If
+                    End If
                 Else
                     params.Add(New SqlParameter("@breakdown", 100))
                 End If
@@ -1134,7 +1143,7 @@ Public Class restReports
         Public Property dataName1 As String
         Public Property dataID2 As Integer
         Public Property dataName2 As String
-
+        Public Property chartLegendName As String
     End Class
     Public Class ExportValue
         Public Property ColumnName As String
@@ -1190,7 +1199,11 @@ Public Class restReports
                     End If
                     dt = DateAdd(DateInterval.Month, 1, dt)
                 Loop
-
+            ElseIf breakdown = 3 Then 'daily
+                Do While dt < dtTo
+                    output.columns.Add(New ExportColumn With {.Name = Month(dt) & "-" & Day(dt), .DataType = GetType(Decimal).ToString})
+                    dt = DateAdd(DateInterval.Day, 1, dt)
+                Loop
             End If
 
             output.columns.Add(New ExportColumn With {.Name = "Total", .DataType = GetType(Decimal).ToString})
@@ -1286,7 +1299,7 @@ Public Class restReports
 
             Next
 
-            Dim iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue)}
+            Dim iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .chartLegendName = "Income"}
             output.incomeRows.Add(iRow)
             iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Total Income")})
 
@@ -1405,7 +1418,7 @@ Public Class restReports
                 End If
             Next
 
-            iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue)}
+            iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .chartLegendName = "Expense"}
             output.expenseRows.Add(iRow)
             iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = "Total Expense"})
 
@@ -1419,7 +1432,7 @@ Public Class restReports
                 End If
             Next
 
-            iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue)}
+            iRow = New ExportRowEx With {.Type = eExportRowType.Footer, .Values = New List(Of ExportValue), .chartLegendName = "Profit"}
             output.netRows.Add(iRow)
             iRow.Values.Add(New ExportValue With {.ColumnName = "", .DataType = GetType(String).ToString, .Value = "Gross Profit"})
 
