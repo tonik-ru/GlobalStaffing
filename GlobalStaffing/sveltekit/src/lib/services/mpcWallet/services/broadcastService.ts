@@ -201,7 +201,7 @@ export class BroadcastService {
 			
 			while (true) {
 				try {
-					const response = await fetch.POSTJSONSILENT('mpcPollForP2P', { PartyFrom, PartyTo: i, Round, PartyUuid, SessionUuid });
+					const response = await fetch.POSTJSONSILENT('mpcPollForP2P', { PartyFrom:i, PartyTo: PartyFrom, Round, PartyUuid, SessionUuid });
 					val = await response.json();
 	
 					if (val?.value === null) {
