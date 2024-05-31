@@ -231,6 +231,10 @@
 					{/if} -->
 				{/if}
 
+				<div class="col-12">
+					<Input label="Wallet Name *" bind:value={$AccountsInterface.account.name} required />
+				</div>
+
 				{#if $AccountsInterface.ui.createType === eWalletType.COLD_WALLET}
 					<Button text="Generate Cold Wallet" onClick={()=> accounts.createColdWallet("ETH")} />
 					{#if $MPCWalletCreateInterface.generating}
@@ -239,9 +243,6 @@
 					<Button text="Sign" onClick={()=> accounts.signTransactionTest(167407)} />
 				{/if}
 
-				<div class="col-12">
-					<Input label="Wallet Name *" bind:value={$AccountsInterface.account.name} required />
-				</div>
 
 				{#if $AccountsInterface.ui.createType != eWalletType.MONITOR_WALLET}
 					<!-- <SectionReveal bind:reveal={revealAdvanced}> -->

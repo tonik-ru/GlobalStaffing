@@ -18,6 +18,7 @@ export class FeldmanVssService {
 
 	share = (t: number, n: number, secret: string): MpcWallet.Model.ShareResult => {
 		
+		debugger
 		const secretBigInt = bigintConversion.hexToBigint(secret);
 		const poly = this.samplePolynomial(t, secretBigInt);
 		const indexVec = Array.from({ length: n }, (_, i) => i + 1);
@@ -77,17 +78,40 @@ export class FeldmanVssService {
 		return BigInt(resultBN.toString(10)); // TEST OK!!!
 	};
 
-	validateShare = async (vss: MpcWallet.Model.VerifiableSS, secretShare: bigint, index: number): Promise<boolean> => {
+	validateShare = async (vss: MpcWallet.Model.VerifiableSS, secretShare: bigint, index: number, secretShares?, vssSchemes?): Promise<boolean> => {
 		const g = this.baseCurve.g;
 		const ss_point = g.mul(new BN(secretShare));
-		const r = await this.validateSharePublic(vss, ss_point, index); 
+		const r = await this.validateSharePublic(vss, ss_point, index, secretShares, vssSchemes); 
 		return r
 	};
 
-	validateSharePublic = async (vss: MpcWallet.Model.VerifiableSS, ss_point: EC, index: number,): Promise<boolean> => {
+	validateSharePublic = async (vss: MpcWallet.Model.VerifiableSS, ss_point: EC, index: number, secretShares?, vssSchemes?): Promise<boolean> => {
 		const comm_to_point = await this.getPointCommitment(vss, index);
 		const equals = comm_to_point.eq(ss_point);
 		console.log('%csrc\lib\services\mpcWallet\services\feldmanVssService.ts:93 equals', 'color: #007acc;', equals);
+
+		
+		// if (!equals && secretShares && secretShares.length) {
+		// 	const ec = new EC('secp256k1');
+		// 	const g = ec.g;
+			
+		// 	const getAllVss:any[] = [];
+		// 	for (let vs of vssSchemes) {
+		// 		const comm_to_point = await this.getPointCommitment(vs, index);
+		// 		getAllVss.push(comm_to_point)
+		// 	}
+		// 	debugger
+		// 	let equals = false;
+		// 	for (let i in secretShares) {
+		// 		debugger
+		// 		const ssPoint = g.mul(new BN(secretShares[i]));
+		// 		const eq = comm_to_point.eq(ssPoint);
+		// 		if (eq) {
+		// 			console.log('%csrc\lib\services\mpcWallet\services\feldmanVssService.ts:101 eq', 'color: #007acc;', eq);
+		// 		}
+		// 	}
+		// }
+
 		return equals;
 		// const commToPoint = await this.getPointCommitment(vss, index);
 		// const ec = new EC('secp256k1');

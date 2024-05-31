@@ -56,8 +56,8 @@ export class PartyIService {
 		const h1h2 = await this.generate_h1_h2_n_tilde(index);
 
 		const testPositive = BI.gcd(h1h2.h1, h1h2.N_tilde) === BigInt(1);
-		// console.log('testPositive', testPositive);
 		if (!testPositive) {
+			console.log('testPositive', testPositive);
 			return await this.createKeys(index);
 		}
 		
@@ -226,8 +226,7 @@ export class PartyIService {
 
 		debugger
 		ys.forEach(async (y, i) => {
-			debugger
-			const isValid = await vssService.validateShare(vssSchemes[i], secretShares[i], index);
+			const isValid = await vssService.validateShare(vssSchemes[i], secretShares[i], index, secretShares, vssSchemes);
 			if (!isValid) {
 				badIndexes.push(i);
 			}

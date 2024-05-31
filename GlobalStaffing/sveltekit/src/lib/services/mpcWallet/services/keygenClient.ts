@@ -29,7 +29,7 @@ export class KeygenClient {
 		const resStage1 = await this.keygenStage1(input);
 
 		await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, { bc_com1_l: resStage1.bc_com1_l });
-		const round1_ans_vec = await bs.pollForBroadcastsRound1(signupData.PartyNum, p.shareCount, 'round1', signupData.SessionUuid, signupData.PartyUuid);
+		const round1_ans_vec = await bs.pollForBroadcastsRound1(signupData.PartyNum, p.shareCount, 'round1', signupData.SessionUuid, signupData.PartyUuid, "keygen-round1");
 
 		let round1_ans_vecComb:any = get(signVerify0List)
 		
@@ -39,11 +39,14 @@ export class KeygenClient {
 			await sleep(1000);
 			round1_ans_vecComb = get(signVerify0List);
 		}
-		const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec.map((x) => x);
+
+		const round1_ans_vec_list: MpcWallet.Model.KeyGenBroadcastMessage1[] = Object.values(round1_ans_vecComb).map((i:any)=>i[0]).map((i:any)=>Object.values(i)[0]) as MpcWallet.Model.KeyGenBroadcastMessage1[];
+		const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec_list.map((x) => x);
+		// const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec.map((x) => x);
 		bc1_vec.splice(signupData.PartyNum - 1, 0, resStage1.bc_com1_l);
 
 		await bs.mpcBroadcast(signupData.PartyNum, 'round2', signupData.SessionUuid, signupData.PartyUuid, { decom1_l: resStage1.decom1_l });
-		const round2_ans_vec = await bs.pollForBroadcastsRound2(signupData.PartyNum, p.shareCount, 'round2', signupData.SessionUuid, signupData.PartyUuid);
+		const round2_ans_vec = await bs.pollForBroadcastsRound2(signupData.PartyNum, p.shareCount, 'round2', signupData.SessionUuid, signupData.PartyUuid, "keygen-round2");
 		
 		let round2_ans_vecComb:any = get(signVerify1List)
 		const merged1List:any[] = mergeDictionaries(round2_ans_vecComb, round2_ans_vec);
@@ -54,7 +57,9 @@ export class KeygenClient {
 			round2_ans_vecComb = get(signVerify1List);
 		}
 
-		const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vec.map((x) => x);
+		const round2_ans_vec_list: MpcWallet.Model.KeyGenDecommitMessage1[] = Object.values(round2_ans_vecComb).map((i:any)=>i[0]).map((i:any)=>Object.values(i)[0]) as MpcWallet.Model.KeyGenDecommitMessage1[];
+		const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vec_list.map((x) => x);
+		// const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vec.map((x) => x);
 		// const decom1_vec: MpcWallet.Model.KeyGenDecommitMessage1[] = round2_ans_vecComb[signupData.PartyNum].map((x) => x);
 		decom1_vec.splice(signupData.PartyNum - 1, 0, resStage1.decom1_l);
 
@@ -67,6 +72,7 @@ export class KeygenClient {
 			bc1Vecs: bc1_vec
 		};
 
+		debugger
 		const resStage2 = await this.keygenStage2(inputStage2);
 
 		const lstPoint: ECPoint[] = [];
@@ -135,7 +141,8 @@ export class KeygenClient {
 				// console.log("not passed share", resStage2.secretShares[i - 1])
 				continue;
 			} else {
-				const key_i = new Uint8Array(lstEncKeys[j])
+				const key_i = new Uint8Array(lstEncKeys[j]);
+				const test = round3_ans_vecComb;
 				// const objF = round3_ans_vecComb[signupData.PartyNum][j];
 				const objF = round3_ans_vec_list[j];
 				const obj = typeof objF === "string" ? JSON.parse(objF): objF;

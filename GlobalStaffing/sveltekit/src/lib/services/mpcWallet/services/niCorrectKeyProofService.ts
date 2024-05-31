@@ -48,7 +48,6 @@ export class NICorrectKeyProofService {
 	};
 
 	verify = async (ekStr: string, proof: NICorrectKeyProof, saltStr: Uint8Array = NICorrectKeyProofService.SALT_STRING): Promise<boolean> => {
-		// const { publicKey } = await paillierBigint.generateRandomKeys(2048);
 		const xmlToObj = await PaillierParams.fromXml(ekStr);
 		const publicKey: paillierBigint.PublicKey = new paillierBigint.PublicKey(uint8ArrayToBigint(xmlToObj.N),uint8ArrayToBigint(xmlToObj.G))
 		const privateKey: paillierBigint.PrivateKey = new paillierBigint.PrivateKey(uint8ArrayToBigint(xmlToObj.Lambda), uint8ArrayToBigint(xmlToObj.Mu), publicKey,uint8ArrayToBigint(xmlToObj.P), uint8ArrayToBigint(xmlToObj.Q));

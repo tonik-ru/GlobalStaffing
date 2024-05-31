@@ -32,8 +32,8 @@ export class BroadcastService {
 		return res;
 	}
 
-	pollForBroadcastsRound1 = async (partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string) => {
-		const res: MpcWallet.Model.KeyGenBroadcastMessage1[] = [];
+	pollForBroadcastsRound1 = async (partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string, speciality:undefined|"keygen-round1") => {
+		let res:any = speciality === "keygen-round1" ? {} : [];
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
@@ -47,22 +47,26 @@ export class BroadcastService {
 			}
 
 			if (val?.value) {
-				const valParsed: MpcWallet.Model.KeyGenBroadcastMessage1 = JSON.parse(val.value) as MpcWallet.Model.KeyGenBroadcastMessage1;
-				valParsed.com = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.com));
-				valParsed.composite_dlog_proof.x = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.x));
-				valParsed.composite_dlog_proof.y = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.composite_dlog_proof.y));
-				valParsed.correct_key_proof.sigma_vec = valParsed.correct_key_proof.sigma_vec.map((x) => bigintConversion.hexToBigint(bigintConversion.bigintToHex(x)));
-				valParsed.dlog_statement.g = valParsed.dlog_statement.g;
-				valParsed.dlog_statement.N = valParsed.dlog_statement.N;
-				valParsed.dlog_statement.ni = valParsed.dlog_statement.ni;
-				res.push(valParsed);
+				const valParsed = JSON.parse(val.value); //: MpcWallet.Model.KeyGenBroadcastMessage1
+				valParsed.com = bigintConversion.hexToBigint(valParsed.com);
+				valParsed.composite_dlog_proof.x = bigintConversion.hexToBigint(valParsed.composite_dlog_proof.x);
+				valParsed.composite_dlog_proof.y = bigintConversion.hexToBigint(valParsed.composite_dlog_proof.y);
+				valParsed.correct_key_proof.sigma_vec = valParsed.correct_key_proof.sigma_vec.map((x) => bigintConversion.hexToBigint(x));
+
+				if(speciality === "keygen-round1") {
+					if (!res[i]) res[i] = [];
+					res[i].push({[partyNum]: valParsed});
+					
+				} else {
+					res.push(valParsed);
+				}
 			}
 		}
 		return res;
 	};
 
-	pollForBroadcastsRound2 = async (partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string) => {
-		const res: MpcWallet.Model.KeyGenDecommitMessage1[] = [];
+	pollForBroadcastsRound2 = async (partyNum: number, n: number, round: string, senderUuid: string, partyUuid: string, speciality:undefined|"keygen-round2") => {
+		let res:any = speciality === "keygen-round2" ? {} : [];
 		for (let i = 1; i <= n; i++) {
 			if (i === partyNum) continue;
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
@@ -76,15 +80,17 @@ export class BroadcastService {
 			}
 
 			if (val?.value) {
-				// const ec = new EC('secp256k1');
-				const valParsed: MpcWallet.Model.KeyGenDecommitMessage1 = JSON.parse(val.value) as MpcWallet.Model.KeyGenDecommitMessage1;
-				valParsed.blind_factor = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.blind_factor));
+				const valParsed = JSON.parse(val.value);
+				valParsed.blind_factor = bigintConversion.hexToBigint(valParsed.blind_factor);
+				
+				if(speciality === "keygen-round2") {
+					if (!res[i]) res[i] = [];
+					res[i].push({[partyNum]:valParsed});
+					
+				} else {
+					res.push(valParsed);
+				}
 
-				// const decomPoint = ec.keyFromPublic({ x: valParsed.y_i.x.toString(16), y: valParsed.y_i.y.toString(16) }, 'hex').getPublic();
-				// valParsed.y_i._ECPoint = decomPoint;
-				// valParsed.y_i.x = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.y_i.x));
-				// valParsed.y_i.y = bigintConversion.hexToBigint(bigintConversion.bigintToHex(valParsed.y_i.y));
-				res.push(valParsed);
 			}
 		}
 		return res;

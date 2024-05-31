@@ -16,6 +16,7 @@ const recurringModals = new RecurringModals();
 
 class MPC {
 	generating: boolean = false;
+	SessionUuid: string = '';
 }
 
 export const MPCWalletCreateInterface = writable(new MPC);
@@ -48,7 +49,7 @@ export const getApp = async (appID: number) => {
 
 class AccountsMethods {
 	ui = {
-		createType: 1, // used on UI to determine what account type is being created
+		createType: eWalletType.DEFAULT_WALLET, // used on UI to determine what account type is being created
 		wizardTitle: 'New Wallet',
 		newMultiCoinWallet: false,
 		apiConnectors: [
@@ -83,7 +84,10 @@ class AccountsMethods {
 		threatMonitor: false,
 		clearGas: 2, // 2 is NO
 		forwardToGroupID: 0,
-		forceOriginalBlockchain: false
+		forceOriginalBlockchain: false,
+		coldStorage:false,
+		mpcSessionID: ""
+
 	};
 
 	objects = {
@@ -207,8 +211,9 @@ class AppSettingsMethod {
 export const AppSettingsInterface = writable(new AppSettingsMethod());
 
 const modal = new ModalCreate();
-
 let handleAPIInput_tmr: NodeJS.Timeout;
+
+
 export class Accounts {
 	init = async () => {
 		await getForwardToAccounts();
@@ -219,7 +224,7 @@ export class Accounts {
 		const passObj = { ..._AccountsInterface.account };
 		// WALLET
 		if (passObj.type == eAccountType.IncomeWallet) {
-			if (_AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET) {
+			if (_AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET || _AccountsInterface.ui.createType == eWalletType.COLD_WALLET) {
 				passObj.bankID = '< NEW >';
 			} else if (_AccountsInterface.ui.createType == eWalletType.IMPORT_WALLET) {
 				const getWallet = await fetch.POSTJSONSILENT('getWallet', { key: passObj.secretKey });
@@ -230,9 +235,6 @@ export class Accounts {
 					return;
 				}
 			} 
-			// else if (_AccountsInterface.ui.createType == eWalletType.MONITOR_WALLET) {
-			// 	_AccountsInterface.account.coins = [{ coinCode: _AccountsInterface.objects.monitorWallet.coinCode, network: _AccountsInterface.objects.monitorWallet.network }];
-			// }
 		}
 
 		// BANK
@@ -286,8 +288,16 @@ export class Accounts {
 		}
 
 		let createAccount = {};
-		if (passObj.type == eAccountType.IncomeWallet && _AccountsInterface.ui.createType == 1) {
-			createAccount = { createAccount: 2 }; // storagewallet
+		if (passObj.type == eAccountType.IncomeWallet && _AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET) {
+			createAccount = { createAccount: eAccountType.StorageWallet };
+		}
+
+		// COLD WALLET
+		if (_AccountsInterface.ui.createType == eWalletType.COLD_WALLET) {
+			passObj.coldStorage = true;
+			const _mpc = get(MPCWalletCreateInterface);
+			passObj.mpcSessionID = _mpc.SessionUuid;
+
 		}
 
 		const response = await fetch.POSTJSON('saveApp', { data: passObj, ...createAccount });
@@ -452,7 +462,11 @@ export class Accounts {
 				import('$lib/services/mpcWallet/services').then(async (module) => {
 					const mpcWallet = new module.MpcWallet();
 					const mpc = await mpcWallet.createMPCWallet(p);
-					storeUpdate(MPCWalletCreateInterface, { generating: false });
+					let pass:MPC = {
+						generating: false,
+						SessionUuid: r.SessionUuid
+					}
+					storeUpdate(MPCWalletCreateInterface, pass);
 				});
 				
 			}
