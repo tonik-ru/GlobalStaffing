@@ -17,8 +17,6 @@ export class FeldmanVssService {
 	// }
 
 	share = (t: number, n: number, secret: string): MpcWallet.Model.ShareResult => {
-		
-		debugger
 		const secretBigInt = bigintConversion.hexToBigint(secret);
 		const poly = this.samplePolynomial(t, secretBigInt);
 		const indexVec = Array.from({ length: n }, (_, i) => i + 1);

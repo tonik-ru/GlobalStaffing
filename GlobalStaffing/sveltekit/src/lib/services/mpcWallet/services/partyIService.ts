@@ -210,7 +210,7 @@ export class PartyIService {
 	};
 
 	phase2_verify_vss_construct_keypair_phase3_pok_dlog = async (keyParameters:MpcWallet.Model.GenerateKeyParams, ys:ECPoint[], secretShares: bigint[], vssSchemes:MpcWallet.Model.VerifiableSS[], index:number) => {
-		
+		debugger
 		if (ys.length !== keyParameters.shareCount || secretShares.length !== keyParameters.shareCount || vssSchemes.length !== keyParameters.shareCount) {
 			throw new Error("Invalid number of Ys, SecretShares, or VssSchemes");
 		}
@@ -229,7 +229,6 @@ export class PartyIService {
 		// 	existingSharesList = get(sharesList);
 		// }
 
-		debugger
 		ys.forEach(async (y, i) => {
 			const isValid = await vssService.validateShare(vssSchemes[i], secretShares[i], index, secretShares, vssSchemes);
 			if (!isValid) {

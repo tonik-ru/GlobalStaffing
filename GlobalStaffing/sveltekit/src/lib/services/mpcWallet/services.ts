@@ -200,7 +200,7 @@ export class MpcWallet {
 		for (let key of keys) {
 			const name = `partyKeys-${key.PartyNum}-${p.uuid}`;
 			let value = JSON.stringify(key, replacer);
-			debugger
+			console.log(`%csrc\lib\services\mpcWallet\services.ts:203 ${name}`, 'color: #007acc;', value);
 			if (compress) {
 
 				value = await this.compressKey_LZMA(value);

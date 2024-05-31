@@ -149,7 +149,7 @@ export class KeygenClient {
 				// const obj = typeof round3_ans_vec === "string" ? JSON.parse(round3_ans_vec): round3_ans_vec
 				const b: bigint = bigintConversion.base64ToBigint(obj.Ciphertext)
 				const c: ArrayBuffer = bigintConversion.bigintToBuf(b)
-
+				debugger
 				const outDecrypted = await AES.decrypt(key_i, c);
 				const out_bn = bigintConversion.bufToBigint(outDecrypted.plaintext)
 				party_shares.push(out_bn);

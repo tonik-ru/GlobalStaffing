@@ -94,6 +94,7 @@
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\localSignatureService.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\misc.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\niCorrectKeyProofService.ts" />
+    <TypeScriptCompile Include="src\lib\services\mpcWallet\services\paillier.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\paillierParameters.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\partyIService.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\PDLwSlackProofService.ts" />
