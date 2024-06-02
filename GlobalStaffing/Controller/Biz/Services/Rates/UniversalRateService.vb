@@ -14,18 +14,16 @@ Namespace Biz.Services.Rates
 
         Implements IRatesService
 
-        Private _client As Http.HttpClient
-        Private _cs As CoinService
         Private _ratesMaxAge As TimeSpan = TimeSpan.FromMinutes(5)
         Private _intermediateAssets As String() = {"USDT", "ETH", "BTC"}
-        Private _enUsCulture As Globalization.CultureInfo = Globalization.CultureInfo.GetCultureInfo("en-US")
-        Private _syncObj As SemaphoreSlim = New SemaphoreSlim(1, 1)
+        Private _providers As List(Of RateProviderType) = New List(Of RateProviderType)()
 
         Public Sub New()
             cache = ServiceFactory.GetJsonCache()
             Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
 
-            _cs = ServiceFactory.GetCoinService()
+            _providers.Add(RateProviderType.Binance)
+            _providers.Add(RateProviderType.GateIo)
         End Sub
 
         Private Function ParseProxyRawString(rawProxy As String) As WebProxy
@@ -131,15 +129,13 @@ Namespace Biz.Services.Rates
         End Function
 
         Private Async Function FindExchangeRoute(fromCoin As String, toCoin As String) As Task(Of List(Of RouteItem))
-            Dim route = Await FindExchangeRouteByProvider(fromCoin, toCoin, RateProviderType.Binance).ConfigureAwait(False)
-            If route Is Nothing Then
-                route = Await FindExchangeRouteByProvider(fromCoin, toCoin, RateProviderType.GateIo).ConfigureAwait(False)
-            End If
-            If route IsNot Nothing Then
-                Return route
-            Else
-                Throw New ApplicationException($"Route {fromCoin}->{toCoin} not found")
-            End If
+            Dim route As List(Of RouteItem)
+            For Each p In _providers
+                route = Await FindExchangeRouteByProvider(fromCoin, toCoin, p).ConfigureAwait(False)
+                If route IsNot Nothing Then Return route
+            Next
+
+            Throw New ApplicationException($"Route {fromCoin}->{toCoin} not found")
         End Function
 
         Private Async Function FindExchangeRouteByProvider(fromCoin As String, toCoin As String, prov As RateProviderType) As Task(Of List(Of RouteItem))
@@ -204,9 +200,8 @@ Namespace Biz.Services.Rates
         End Function
 
         Public Function RefreshRates() As Task Implements IRatesService.RefreshRates
-            Dim t1 = GetRatesDict(RateProviderType.Binance, True)
-            Dim t2 = GetRatesDict(RateProviderType.GateIo, True)
-            Return Task.WhenAll(t1, t2)
+            Dim tasks = _providers.Select(Function(p) GetRatesDict(p, True)).ToArray()
+            Return Task.WhenAll(tasks)
         End Function
 
         Private Function GetHistorySymbolRate(prov As RateProviderType, symbol As String, dt As Date) As Task(Of Decimal)
