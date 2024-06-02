@@ -114,7 +114,7 @@ Namespace BlockchainAccess.Kadena
             Return TE
         End Function
 
-        Public Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger? = Nothing, Optional gasLimit As BigInteger? = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
+        Public Async Function PrepareSendAsync(fromAddress As String, privateKey As String, signerKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, Optional Nonce As BigInteger? = Nothing, Optional gasLimit As BigInteger? = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent) Implements IBlockchainAccess.PrepareSendAsync
             'if we send 1 KDA, in strCmd we need 1 (not 1*10^12)
             'also 1 is not a valid value, should be 1.0
             Dim normAmount = amount / CDec(Math.Pow(10, _nativeCoin.Decimals))
@@ -172,8 +172,8 @@ Namespace BlockchainAccess.Kadena
             cmdModel.Signatures = New PactSignature() {New PactSignature(kp.Sign(cmdModel).ToHexString())}
             cmdModel.UpdateHash()
 
-            Dim r1 = _client.ExecuteLocalAsync(cmdModel).Result
-            Return Task.FromResult(New TransferEvent(_nativeCoin, $"{cmdModel.Hash}:{acFrom.Chain}") With {.RawTx = cmdModel.JsonEncodedForLocal, .Amount = amount, .From = fromAddress, .[To] = toAddress, .SignStatus = eSignTransactionStatus.FullSigned})
+            Dim r1 = Await _client.ExecuteLocalAsync(cmdModel).ConfigureAwait(False)
+            Return New TransferEvent(_nativeCoin, $"{cmdModel.Hash}:{acFrom.Chain}") With {.RawTx = cmdModel.JsonEncodedForLocal, .Amount = amount, .From = fromAddress, .[To] = toAddress, .SignStatus = eSignTransactionStatus.FullSigned}
         End Function
 
         Public Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger) Implements IBlockchainAccess.GetBalanceAsync
@@ -253,7 +253,16 @@ Namespace BlockchainAccess.Kadena
 
             Dim curBlock = Await GetLastBlockImp(ac.Chain).ConfigureAwait(False)
             Dim txBlock = Await _client.GetBlockHeaderAsync(ac.Chain, t.Metadata.BlockHash).ConfigureAwait(False)
-            Dim command = Await _cqs.FetchTransactionAsync(ac.Chain, ac.Address).ConfigureAwait(False)
+            Dim command As PactCommand = Nothing
+            'sometimes FetchTransactionAsync returns null for subsequent requests
+            For i = 1 To 3
+                command = Await _cqs.FetchTransactionAsync(ac.Chain, ac.Address).ConfigureAwait(False)
+                If command IsNot Nothing Then Exit For
+            Next
+
+            If command Is Nothing Then
+                Return Nothing
+            End If
 
             Dim events = t.Events.Where(Function(x) x.Name = "TRANSFER" OrElse x.Name = "TRANSFER_XCHAIN").ToList()
             Dim toEvent = events.OrderByDescending(Function(x) CDec(x.Parameters(2))).First()
