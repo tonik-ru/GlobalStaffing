@@ -67,7 +67,7 @@ namespace Zilliqa
             //var err = _client.Deserialize<ErrorResponse>(res);
             //if (err.Data?.Message != null)
             //    throw new ApplicationException($"Message: {err.Data.Message}");
-            throw new ApplicationException(res.Content);
+            throw new ApplicationException($"Http code: {res.StatusCode}, Error: {res.ErrorMessage}, Content: {res.Content}");
         }
     }
 }
