@@ -180,6 +180,10 @@ namespace PactSharp
                 var parsedResponse = JsonDocument.Parse(respString);
                 return parsedResponse.RootElement.GetProperty("requestKeys")[0].GetString();
             }
+            catch(JsonException)
+            {
+                throw new ApplicationException(respString);
+            }
             catch (Exception e)
             {
                 throw new ApplicationException(e.Message + "\n" + respString);
