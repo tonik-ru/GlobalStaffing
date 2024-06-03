@@ -270,7 +270,11 @@ Public Class NftIncomeHandler
                     Dim dt1 = GlobalStaffing.Common.ConvertDate(row("confirmDate"))
                     Dim dt2 = GlobalStaffing.Common.ConvertDate(row("notConfirmDate"))
                     If dt1 > dt2 Then
-                        startDt = dt1.AddSeconds(30)
+                        If N.harvestList.Count > 1 Then
+                            startDt = dt1.AddHours(-6) 'in case one pool is later then another
+                        Else
+                            startDt = dt1.AddSeconds(30)
+                        End If
                     ElseIf dt2 > startDt Then
                         startDt = dt2.AddHours(-1)
                     End If

@@ -274,7 +274,8 @@ Public Class Customer
                                 .isBBNetwork = rr("coinCode").ToString().ToLower().StartsWith("bb"),
                                 .Network = rr("network").ToString,
                                 .isCredit = GlobalStaffing.Common.ConvertBoolean(rr("isCredit")),
-                                .walletSupport = rr("bbContractAddress").ToString <> ""}))
+                                .walletSupport = rr("bbContractAddress").ToString <> "",
+                                .isColdStorage = GlobalStaffing.Common.ConvertBoolean(rr("coldStorage"))}))
                 Next
             End If
 

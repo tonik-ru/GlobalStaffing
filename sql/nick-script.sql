@@ -10,6 +10,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerAddress') and name='tag')
 	alter table customerAddress add tag nvarchar(50) null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('ethertoken') and name='coldStorage')
+	alter table ethertoken add coldStorage bit null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactionDetails') and name ='signStatus')
 	ALTER TABLE transactionDetails ADD signStatus tinyint NULL
 GO
@@ -3024,7 +3027,7 @@ from customer c
 where @status=0 and uc.userID = @id
 order by c.name 
 
-select distinct cc.*, et.decimals ,et.contractAddress,  uc.customerID, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID 
+select distinct cc.*, et.decimals ,et.contractAddress,  uc.customerID, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.coldStorage 
 from customerCoinCode cc 
 	inner join userCustomer uc on cc.customerID = uc.customerID and uc.userID = @id
 	left outer join etherToken et on cc.coinCode = et.coinCode and et.network = cc.network 
@@ -3339,7 +3342,7 @@ as
 		inner join users u on u.id = c.masterUserID 
 		inner join theme t on t.id = c.themeID 
 
-	select distinct cc.*, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID 
+	select distinct cc.*, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.coldStorage 
 	from dbo.customerCoinCode cc inner join @nfts nfts on cc.customerID = nfts.customerID 
 	inner join etherToken et on cc.coinCode = et.coinCode and cc.network = et.network  
 
@@ -3653,7 +3656,7 @@ SET NOCOUNT ON;
 						left join proxyZoneItem zi on customerApp.proxyID = zi.id 
 					where customerApp.id in (select min(id) id from customerApp where exchangeID = 2 and deleteDate is null group by customerID)) as coinbaseApps on c.id = coinbaseApps.customerID 
 
-	select cc.*, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.preserveWallet
+	select cc.*, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.coldStorage, et.preserveWallet
 	from dbo.customerCoinCode cc
 	inner join @customerSubject s on cc.customerID = s.customerID
 	inner join etherToken et on cc.coinCode = et.coinCode and cc.network = et.network  
@@ -9673,11 +9676,11 @@ GO
 
 ALTER proc [dbo].[spGetCustomerCoinCode]
 as
-	select cc.coinCode, cc.network , et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.preserveWallet
+	select cc.coinCode, cc.network , et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.coldStorage, et.preserveWallet
 	from dbo.customerCoinCode cc
 	left outer join etherToken et on cc.coinCode = et.coinCode and cc.network = et.network 
 	where isnull(exclude,0)=0
-	group by cc.coinCode, cc.network, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.preserveWallet
+	group by cc.coinCode, cc.network, et.contractAddress, et.decimals, et.bbCoinCode, et.bbContractAddress, et.isCredit, et.creditCustomerID, et.coldStorage, et.preserveWallet
 GO
 
 create or alter proc spGetUnusedApplicant

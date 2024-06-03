@@ -33,6 +33,7 @@ Public Class CryptoCoin
     Public Property creditCustomerID As Integer
     Public Property preserveWallet As String
     Public Property walletSupport As Boolean
+    Public Property isColdStorage As Boolean
 
     Public Property CoinCode As String
         Get
@@ -199,7 +200,8 @@ Public Class CryptoCoin
             .isBBNetwork = isBBNetwork,
             .Network = Network,
             .isCredit = isCredit,
-            .creditCustomerID = creditCustomerID
+            .creditCustomerID = creditCustomerID,
+            .isColdStorage = isColdStorage
         }
         Return r
     End Function
