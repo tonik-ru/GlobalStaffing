@@ -225,7 +225,7 @@
 {#if isMounted}
 	<!-- WALLETS TOP BAR WITH BALANCE AND FILTERS-->
 	<div class="dash_hdr_w d-flex {!$device.desktop ? 'flex-column gap-0 jc-c' : 'flex-row mb-4 gap-3'} ai-c w100" class:dashSettings={$AccountsInterface.ui.dashSettings}>
-		<Device type="desktop">
+		{#if $device.desktop}
 			<div class="float-start d-flex me-auto ai-s jc-s">
 				<div class="d-flex flex-row flex-1 gap-1 h-default p-2 b-r c-p" on:click={() => ($TotalBalanceViewInterface.open = true)}>
 					<div class="text-start">
@@ -236,20 +236,20 @@
 					<Button icon="graph" iconSize={11} kind="default wire" className="px-2 py-1 ha align-self-start mt--1" />
 				</div>
 			</div>
-		</Device>
+		{/if}
 
 		<div class={!$device.desktop ? 'w100 flex-1' : ''}>
-			<Device type="mobile,tablet">
+			{#if !$device.desktop}
 				<div class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3" on:click={() => ($TotalBalanceViewInterface.open = true)}>
 					<span class="db fs120 mfs200 t-bold lh-1 mb-2 bg-panels-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
 					<span class="db text-muted fs70 mt-1 w100 lh-1 nowrap text-center text-lg-start bg-panels-text">Total Available Balance</span>
 				</div>
 				<BalanceViewer />
-			</Device>
+			{/if}
 			<div class="dash_toolbar d-flex flex-row gap-2 dash_settings_tb jc-between justify-content-lg-end px-3 px-lg-0 pb-3 pb-lg-0">
-				<Device type="desktop">
+				{#if $device.desktop}
 					<DashboardToolBar bind:core bind:AccountsInterface={$AccountsInterface} bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
-				</Device>
+				{/if}
 				<span class="d-flex flex-row gap-2 ai-c" on:click={handleNewAccount} on:keyup>
 					<Button
 						kind={$device.desktop ? 'primary' : 'none'}

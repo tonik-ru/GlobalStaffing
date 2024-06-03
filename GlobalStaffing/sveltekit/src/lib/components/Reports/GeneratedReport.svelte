@@ -30,8 +30,10 @@
 	// PNL REPORT SPECIFICS
 	$: reportPNL_expenses = $ReportsInterface.generatedReports.expenseRows ?? [];
 	$: reportPNL_income = $ReportsInterface.generatedReports.incomeRows ?? [];
+	$: reportPNL_net = $ReportsInterface.generatedReports.netRows ?? [];
 	$: reportPNL_expenses_chart = reportPNL_expenses.length ? reportPNL_expenses.find(i => i.chartLegendName) : undefined;
 	$: reportPNL_income_chart = reportPNL_income.length ? reportPNL_income.find(i => i.chartLegendName) : undefined;
+	$: reportPNL_net_chart = reportPNL_net.length ? reportPNL_net.find(i => i.chartLegendName) : undefined;
 	
 
 	$: console.log($ReportsInterface.generatedReports.Items);
@@ -529,6 +531,12 @@
 					<div class="col-12 col-md-6">
 						<span class="fs90 t-6 mb-2 db">Expenses</span>
 						<Charts height={$device.desktop ? 80: 120} series={reportPNL_expenses_chart.Values.slice(1,-1).map(i=>Number(i.Value))} categories={reportPNL_expenses_chart.Values.slice(1,-1).map(i=>i.ColumnName)} />
+					</div>
+				{/if}
+				{#if reportPNL_net_chart}
+					<div class="col-12 col-md-6 dmt-4">
+						<span class="fs90 t-6 mb-2 db">Profit</span>
+						<Charts height={$device.desktop ? 80: 120} series={reportPNL_net_chart.Values.slice(1,-1).map(i=>Number(i.Value))} categories={reportPNL_net_chart.Values.slice(1,-1).map(i=>i.ColumnName)} />
 					</div>
 				{/if}
 				

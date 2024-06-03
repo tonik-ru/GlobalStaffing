@@ -93,7 +93,7 @@
 	role="button"
 	tabindex="0"
 	on:keyup={handleKeyUp}
-	on:click|preventDefault|stopPropagation={$device.desktop ? handleClick : undefined}
+	on:click|preventDefault|stopPropagation={$device.desktop || $device.browserSupport.touch === false ? handleClick : undefined}
 	on:touchstart|preventDefault|stopPropagation|trusted|nonpassive={$device.mobile ? handleClick : undefined}
 >
 	<svg class="ham hamRotate ham1" viewBox="0 0 100 100" width={hamSize} class:active>

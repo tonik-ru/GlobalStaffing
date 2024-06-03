@@ -49,7 +49,8 @@ class DeviceMethods {
 	pwa_standalone = false;
 	UAParse = {} as IResult;
 	browserSupport = {
-		biometrics: false
+		biometrics: false,
+		touch:false,
 	};
 }
 
@@ -118,6 +119,7 @@ const checkDevice = (resize = false) => {
 			const uaParser = new UAParser();
 			_DeviceMethods.UAParse = uaParser.getResult();
 			_DeviceMethods.browserSupport.biometrics = typeof window !== 'undefined' && window.PublicKeyCredential ? true : false;
+			_DeviceMethods.browserSupport.touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 		}
 
 		device.update((value) => (value = _DeviceMethods));
