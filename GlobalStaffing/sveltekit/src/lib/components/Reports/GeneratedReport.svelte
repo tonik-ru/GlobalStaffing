@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, Link, Row, Grid, RowGroup, VirtualList } from '$lib/services/elements';
+	import { SvgIcon, Dropdown, Dropzone, Input, ToggleSwitch, Tags, Step, Label, Button, Link, Row, Grid, RowGroup, VirtualList, Charts } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { onMount } from 'svelte';
@@ -26,6 +26,13 @@
 			await core.generate(passGenerateData);
 		}
 	});
+
+	// PNL REPORT SPECIFICS
+	$: reportPNL_expenses = $ReportsInterface.generatedReports.expenseRows ?? [];
+	$: reportPNL_income = $ReportsInterface.generatedReports.incomeRows ?? [];
+	$: reportPNL_expenses_chart = reportPNL_expenses.length ? reportPNL_expenses.find(i => i.chartLegendName) : undefined;
+	$: reportPNL_income_chart = reportPNL_income.length ? reportPNL_income.find(i => i.chartLegendName) : undefined;
+	
 
 	$: console.log($ReportsInterface.generatedReports.Items);
 
@@ -114,33 +121,19 @@
 				fixColWidths
 				allowHorizontalScroll
 				dynamicHeaders={$ReportsInterface.generatedReports.columns}
-				headerConfiguration={{ cellIndex: { 0: { width: 250, unit: 'px' } } }}
+				headerConfiguration={{ cellIndex: { 0: { width: $device.desktop ? 250: 120, unit: 'px' } } }}
 				pinColumnIndex={[0]}
 				pinnedLeftValues={[0]}
 				minTHWidth={100}
 				pinLast
 				semiCompact
 				headerConstructor="text:Name,type:DataType"
-				className="fs90 "
+				componentClass=""
+				className="fs90"
 			>
-				<!-- <VirtualList
-					parentElement={parent ? parent : window}
-					itemClass="g-r-vr"
-					activeItemClass="g-r-temp"
-					className="g-r"
-					topElementClass="g-r"
-					bottomElementClass="g-r"
-					items={$ReportsInterface.generatedReports.expenseRows}
-					extraLoadOffset={700}
-					bind:this={vlBind[1]}
-					let:item
-					let:index
-				>
-					{#if item && item.Values} -->
-
 				<!-- INCOME -->
 				<RowGroup name=" Income" pin toggle cellCount={$ReportsInterface.generatedReports.columns.length} height={35}>
-					{#each $ReportsInterface.generatedReports.incomeRows as row, index}
+					{#each reportPNL_income as row, index}
 						{#if row.Rows && row.Rows.length}
 							{#if row.Category === '' && row.Type === 3}
 								{#each row.Rows as innerRow, index}
@@ -280,7 +273,7 @@
 					{/each}
 				</RowGroup>
 				<!--INCOME TOTAL-->
-				{#if $ReportsInterface.generatedReports.incomeRows[$ReportsInterface.generatedReports.incomeRows.length - 1]}
+				{#if reportPNL_income[reportPNL_income.length - 1]}
 					<Row
 						className="g-r-vr"
 						pinCellIndexes={[0]}
@@ -289,10 +282,10 @@
 							!$device.desktop ? handleVLRefresh() : '';
 						}}
 					>
-						{#each $ReportsInterface.generatedReports.incomeRows[$ReportsInterface.generatedReports.incomeRows.length - 1].Values as column, index}
+						{#each reportPNL_income[reportPNL_income.length - 1].Values as column, index}
 							<div
 								class="g-c bg-white t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 ===
-								$ReportsInterface.generatedReports.incomeRows[$ReportsInterface.generatedReports.incomeRows.length - 1].Values.length
+								reportPNL_income[reportPNL_income.length - 1].Values.length
 									? 'p-s l-r text-end t-6'
 									: ''}"
 							>
@@ -315,7 +308,7 @@
 				{/if}
 
 				<RowGroup name="Expense" pin toggle cellCount={$ReportsInterface.generatedReports.columns.length} height={35}>
-					{#each $ReportsInterface.generatedReports.expenseRows as row, index}
+					{#each reportPNL_expenses as row, index}
 						{#if row.Rows && row.Rows.length}
 							{#if row.Category === '' && row.Type === 3}
 								{#each row.Rows as innerRow, index}
@@ -455,7 +448,7 @@
 					{/each}
 				</RowGroup>
 				<!--EXPENSES TOTAL-->
-				{#if $ReportsInterface.generatedReports.expenseRows[$ReportsInterface.generatedReports.expenseRows.length - 1]}
+				{#if reportPNL_expenses[reportPNL_expenses.length - 1]}
 					<Row
 						className="g-r-vr"
 						pinCellIndexes={[0]}
@@ -464,10 +457,10 @@
 							!$device.desktop ? handleVLRefresh() : '';
 						}}
 					>
-						{#each $ReportsInterface.generatedReports.expenseRows[$ReportsInterface.generatedReports.expenseRows.length - 1].Values as column, index}
+						{#each reportPNL_expenses[reportPNL_expenses.length - 1].Values as column, index}
 							<div
 								class="g-c bg-white t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 ===
-								$ReportsInterface.generatedReports.expenseRows[$ReportsInterface.generatedReports.expenseRows.length - 1].Values.length
+								reportPNL_expenses[reportPNL_expenses.length - 1].Values.length
 									? 'p-s l-r text-end t-6'
 									: ''}"
 							>
@@ -524,6 +517,22 @@
 				<!-- {/if}
 				</VirtualList> -->
 			</Grid>
+
+			<div class="row mt-4">
+				{#if reportPNL_income_chart}
+					<div class="col-12 col-md-6">
+						<span class="fs90 t-6 mb-2 db">Income</span>
+						<Charts height={$device.desktop ? 80: 120} series={reportPNL_income_chart.Values.slice(1,-1).map(i=>Number(i.Value))} categories={reportPNL_income_chart.Values.slice(1,-1).map(i=>i.ColumnName)} />
+					</div>
+				{/if}
+				{#if reportPNL_expenses_chart}
+					<div class="col-12 col-md-6">
+						<span class="fs90 t-6 mb-2 db">Expenses</span>
+						<Charts height={$device.desktop ? 80: 120} series={reportPNL_expenses_chart.Values.slice(1,-1).map(i=>Number(i.Value))} categories={reportPNL_expenses_chart.Values.slice(1,-1).map(i=>i.ColumnName)} />
+					</div>
+				{/if}
+				
+			</div>
 		{/if}
 	{:else if passGenerateData}
 		<h4 class="w100 db p-4 text-center">No Results</h4>
