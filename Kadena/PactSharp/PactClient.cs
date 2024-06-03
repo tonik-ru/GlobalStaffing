@@ -326,11 +326,13 @@ namespace PactSharp
             req.Headers.Remove("Accept");
             req.Headers.TryAddWithoutValidation("Accept", "application/json;blockheader-encoding=object");
             var resp = await _http.SendAsync(req);
+            var respString = await resp.Content.ReadAsStringAsync();
 
             try
             {
-                return JsonSerializer.Deserialize<ChainwebBlockHeader>(await resp.Content.ReadAsStreamAsync(), PactJsonOptions);
+                return JsonSerializer.Deserialize<ChainwebBlockHeader>(respString, PactJsonOptions);
             }
+            catch (JsonException) { throw new ApplicationException(respString); }
             catch
             {
                 throw;
@@ -360,9 +362,14 @@ namespace PactSharp
         {
             var resp = await _http.GetAsync(GetApiUrl($"/payload/{payloadHash}/outputs", chain));
 
+            var respString = await resp.Content.ReadAsStringAsync();
             try
             {
-                return JsonSerializer.Deserialize<ChainwebBlockPayload>(await resp.Content.ReadAsStreamAsync(), PactJsonOptions);
+                return JsonSerializer.Deserialize<ChainwebBlockPayload>(respString, PactJsonOptions);
+            }
+            catch (JsonException)
+            {
+                throw new ApplicationException(respString);
             }
             catch
             {
