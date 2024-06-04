@@ -2,7 +2,6 @@ import { BigInteger } from './bigInt';
 import { HashTools } from './hashTools';
 import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
-const { keccak256 } = require('js-sha3');
 import * as bigintConversion from 'bigint-conversion';
 import { BNtoBigInt, uint8ArrayToBigint } from '$lib/services/utilities/converter';
 import {PaillierParameters} from './paillierParameters';

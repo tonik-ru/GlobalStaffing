@@ -276,7 +276,7 @@ export class MpcWallet {
 	}
 
 	grabKeyTest = async () => {
-		const key = this.grabKeys(3, "5bde67d6-4dae-427b-8567-e2ecccbac2b8", false) as string;
+		const key = this.grabKeys(3, "8b3670ad-6926-41ef-8fd8-f3dfe07fb155", false) as string;
 		
 		debugger
 		let reconstructed = await this.decryptKeyLocal(key);
