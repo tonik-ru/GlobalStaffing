@@ -206,7 +206,7 @@
 					<div class="col-12">
 						<ToggleButton
 							label="Coins *"
-							multiple={isBBWallet && allowMC}
+							multiple={isBBWallet && allowMC && $AccountsInterface.ui.createType !== eWalletType.COLD_WALLET}
 							coins
 							required
 							allowDeselect

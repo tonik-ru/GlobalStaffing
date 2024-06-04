@@ -1,7 +1,25 @@
 <script lang="ts">
     import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
+	import { onMount, onDestroy } from 'svelte';
     import {fly, fade} from 'svelte/transition'
     export let floating = false;
+
+    // let operationInProgress = true;
+
+    // const handleBeforeUnload = (e) => {
+    //     if (operationInProgress) {
+    //         e.preventDefault();
+    //         e.returnValue = 'There is an operation still in progress. Are you sure you want to leave?';
+    //     }
+    // };
+    // onMount(() => {
+    //     window.addEventListener('beforeunload', handleBeforeUnload);
+    // });
+
+    // onDestroy(() => {
+    //     window.removeEventListener('beforeunload', handleBeforeUnload);
+    // });
+
 </script>
 
     <div transition:fade={{duration:100}} class="d-flex ai-c jc-c flex-column gap-1 p-r ns" class:floating={floating} class:bg-blur={floating}>

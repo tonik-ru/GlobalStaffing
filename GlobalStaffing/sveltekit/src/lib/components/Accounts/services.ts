@@ -297,6 +297,7 @@ export class Accounts {
 			const generateColdWallet = await this.createColdWallet("ETH");
 			if (generateColdWallet) {
 				passObj.coldStorage = true;
+				passObj.forceOriginalBlockchain = true;
 				// const _mpc = get(MPCWalletCreateInterface);
 				passObj.mpcSessionID = generateColdWallet.SessionUuid;
 			}
