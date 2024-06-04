@@ -259,10 +259,10 @@ namespace SpritzApiClient
             return r1.Data.TransactionPrice ?? 0;
         }
 
-        public async Task<decimal> EstimateTransactionInput(decimal amount, string accountId)
+        public async Task<decimal> EstimateTransactionInput(decimal amount, string accountId, string network = null)
         {
             var builder = new QueryQueryBuilder()
-                .WithEstimateTransactionInput(amount, accountId);
+                .WithEstimateTransactionInput(amount, accountId, null, network);
 
             var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
             return r1.Data.EstimateTransactionInput ?? 0;
