@@ -2,7 +2,7 @@
 	export let size = 0.22;
 </script>
 
-<div class="cubeLoader" {...$$restProps}>
+<div class="cubeLoader ns ni" {...$$restProps}>
 	<div class="cubeLoaderCont" style="transform: scale({size});">
 		<div class="h1Container">
 			<div class="cl_cube _h1 _w1 _l1">
@@ -222,7 +222,7 @@
 		z-index: -1;
 		animation-name: h1w1l1;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -256,7 +256,7 @@
 		z-index: -1;
 		animation-name: h1w1l2;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -290,7 +290,7 @@
 		z-index: -1;
 		animation-name: h1w1l3;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -324,7 +324,7 @@
 		z-index: -1;
 		animation-name: h1w2l1;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -358,7 +358,7 @@
 		z-index: -1;
 		animation-name: h1w2l2;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -392,7 +392,7 @@
 		z-index: -1;
 		animation-name: h1w2l3;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -426,7 +426,7 @@
 		z-index: -1;
 		animation-name: h1w3l1;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -460,7 +460,7 @@
 		z-index: -1;
 		animation-name: h1w3l2;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -494,7 +494,7 @@
 		z-index: -1;
 		animation-name: h1w3l3;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -528,7 +528,7 @@
 		z-index: -2;
 		animation-name: h2w1l1;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -562,7 +562,7 @@
 		z-index: -2;
 		animation-name: h2w1l2;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -596,7 +596,7 @@
 		z-index: -2;
 		animation-name: h2w1l3;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -630,7 +630,7 @@
 		z-index: -2;
 		animation-name: h2w2l1;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -664,7 +664,7 @@
 		z-index: -2;
 		animation-name: h2w2l2;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -698,7 +698,7 @@
 		z-index: -2;
 		animation-name: h2w2l3;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -732,7 +732,7 @@
 		z-index: -2;
 		animation-name: h2w3l1;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -766,7 +766,7 @@
 		z-index: -2;
 		animation-name: h2w3l2;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -800,7 +800,7 @@
 		z-index: -2;
 		animation-name: h2w3l3;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -834,7 +834,7 @@
 		z-index: -3;
 		animation-name: h3w1l1;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -868,7 +868,7 @@
 		z-index: -3;
 		animation-name: h3w1l2;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -902,7 +902,7 @@
 		z-index: -3;
 		animation-name: h3w1l3;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -936,7 +936,7 @@
 		z-index: -3;
 		animation-name: h3w2l1;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -970,7 +970,7 @@
 		z-index: -3;
 		animation-name: h3w2l2;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -1004,7 +1004,7 @@
 		z-index: -3;
 		animation-name: h3w2l3;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -1038,7 +1038,7 @@
 		z-index: -3;
 		animation-name: h3w3l1;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -1072,7 +1072,7 @@
 		z-index: -3;
 		animation-name: h3w3l2;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 
@@ -1107,7 +1107,7 @@
 		z-index: -3;
 		animation-name: h3w3l3;
 		animation-timing-function: ease;
-		animation-duration: 3s;
+		animation-duration: 4s;
 		animation-iteration-count: infinite;
 	}
 

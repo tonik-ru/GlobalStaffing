@@ -8,6 +8,7 @@
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import { eAccountType, eWalletType } from '$lib/services/misc/types';
+	import Portal from 'svelte-portal';
 
 	export let open = false,
 		// data: any = {},
@@ -35,6 +36,11 @@
 		if (startingType !== 1) {
 			await accounts.handleType(true);
 		}
+
+		// setTimeout(() => {
+		// 	$MPCWalletCreateInterface.generating = true;
+		// 	// $MPCWalletCreateInterface.generating = false;
+		// }, 5000);
 	});
 
 	onDestroy(async () => {
@@ -185,7 +191,7 @@
 				{/if}
 
 				<!-- ONLY IF NEW WALLET -->
-				{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
+				{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET || $AccountsInterface.ui.createType === eWalletType.COLD_WALLET}
 					<!-- <div class="col-12">
 						<ToggleButton
 							label="Wallet Type"
@@ -205,7 +211,7 @@
 							required
 							allowDeselect
 							preselectItem={false}
-							items={$publicTokens?.filter((i) => i.walletSupport)}
+							items={$publicTokens?.filter((i) => i.walletSupport && ($AccountsInterface.ui.createType === eWalletType.COLD_WALLET ? i.isColdStorage : true))}
 							itemsConstructor="text:coinCode,value:coinCode,value2:network,sub:network"
 							bind:selectedValueArray={$AccountsInterface.account.coins}
 							on:select={() => {
@@ -236,11 +242,13 @@
 				</div>
 
 				{#if $AccountsInterface.ui.createType === eWalletType.COLD_WALLET}
-					<Button text="Generate Cold Wallet" onClick={()=> accounts.createColdWallet("ETH")} />
+					<!-- <Button text="Generate Cold Wallet" onClick={()=> accounts.createColdWallet("ETH")} /> -->
 					{#if $MPCWalletCreateInterface.generating}
-						<MPCGeneratingLoader/>
+					<MPCGeneratingLoader floating />
+						<!-- <Portal target="body">
+						</Portal> -->
 					{/if}
-					<Button text="Sign" onClick={()=> accounts.signTransactionTest(167407)} />
+					<!-- <Button text="Sign" onClick={()=> accounts.signTransactionTest(167407)} /> -->
 				{/if}
 
 

@@ -736,6 +736,16 @@ declare global {
 		}
 	}
 
+	namespace ServerAPI {
+		namespace MPC {
+			interface CreateWalletResponseDto {
+				SessionUuid:string;
+				ShareCount: number;
+				Threshold: number;
+			}
+		}
+	}
+
 	type tProfileTypeKeys = keyof typeof eProfileTypes;
 
 	type tLookupItems = Array<iLookupItem>;
@@ -766,6 +776,7 @@ declare global {
 		displayName: string;
 		walletSupport: boolean;
 		isNative: boolean;
+		isColdStorage: boolean;
 	}
 
 	interface iLookupItem {

@@ -294,9 +294,12 @@ export class Accounts {
 
 		// COLD WALLET
 		if (_AccountsInterface.ui.createType == eWalletType.COLD_WALLET) {
-			passObj.coldStorage = true;
-			const _mpc = get(MPCWalletCreateInterface);
-			passObj.mpcSessionID = _mpc.SessionUuid;
+			const generateColdWallet = await this.createColdWallet("ETH");
+			if (generateColdWallet) {
+				passObj.coldStorage = true;
+				// const _mpc = get(MPCWalletCreateInterface);
+				passObj.mpcSessionID = generateColdWallet.SessionUuid;
+			}
 
 		}
 
@@ -448,10 +451,10 @@ export class Accounts {
 
 	createColdWallet = async (network:"ETH") => {
 		const mpcStartWalletCreation = await fetch.POSTJSON('mpcStartWalletCreation', {network:network});
-		let r;
 		storeUpdate(MPCWalletCreateInterface, { generating: true });
+		let r: ServerAPI.MPC.CreateWalletResponseDto|undefined;
 		if (mpcStartWalletCreation.ok) {
-			const res = await mpcStartWalletCreation.json();
+			const res:ServerAPI.MPC.CreateWalletResponseDto = await mpcStartWalletCreation.json();
 			r = res;
 			if (r?.SessionUuid) {
 				const p: MpcWallet.Model.GenerateKeyParams = {
@@ -459,18 +462,18 @@ export class Accounts {
 					threshold: r.Threshold,
 					uuid: r.SessionUuid
 				};
-				import('$lib/services/mpcWallet/services').then(async (module) => {
-					const mpcWallet = new module.MpcWallet();
-					const mpc = await mpcWallet.createMPCWallet(p);
-					let pass:MPC = {
-						generating: false,
-						SessionUuid: r.SessionUuid
-					}
-					storeUpdate(MPCWalletCreateInterface, pass);
-				});
-				
+
+				const module = await import('$lib/services/mpcWallet/services');
+				const mpcWallet = new module.MpcWallet();
+				const mpc = await mpcWallet.createMPCWallet(p);
+
 			}
 		}
+		let pass: MPC = {
+			generating: false,
+			SessionUuid: r?.SessionUuid ?? ""
+		};
+		storeUpdate(MPCWalletCreateInterface, pass);
 		return r;
 	}
 

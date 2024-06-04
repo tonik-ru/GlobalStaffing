@@ -186,8 +186,10 @@
 
 			
 			{#if $PaymentsInterface.ui.transactionSuccess && $notifications?.length}
-				<div class="d-flex w100 flex-row tn_msg b-r c-p ai-c jc-c mt-4" on:click={()=>$ApprovalsInterface.states.modalOpen = true}>
-					<span class="d-flex gap-2 t-6">Approve Pending Transactions <span class="d-flex bg-warning bg-warning-text p-2 br-100 fs80 lh-1 ai-c jc-c" style="width:20px; height:20px;">{$notifications.length}</span></span>
+				<div class="d-flex px-3 px-md-0 w100">
+					<div class="d-flex w100 flex-row tn_msg b-r c-p ai-c jc-c mt-4" on:click={()=>$ApprovalsInterface.states.modalOpen = true}>
+						<span class="d-flex gap-2 t-6">Approve Pending Transactions <span class="d-flex bg-warning bg-warning-text p-2 br-100 fs80 lh-1 ai-c jc-c" style="width:20px; height:20px;">{$notifications.length}</span></span>
+					</div>
 				</div>
 			{/if}
 
