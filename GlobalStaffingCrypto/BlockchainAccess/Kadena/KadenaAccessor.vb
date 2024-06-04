@@ -256,7 +256,7 @@ Namespace BlockchainAccess.Kadena
             Dim command As PactCommand = Nothing
             'sometimes FetchTransactionAsync returns null for subsequent requests
             For i = 1 To 3
-                command = Await _cqs.FetchTransactionAsync(ac.Chain, ac.Address).ConfigureAwait(False)
+                command = Await Executor.ExecuteWithRetryAsync(Function() _cqs.FetchTransactionAsync(ac.Chain, ac.Address), 3).ConfigureAwait(False)
                 If command IsNot Nothing Then Exit For
             Next
 
