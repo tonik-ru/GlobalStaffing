@@ -157,7 +157,7 @@
 						}}
 						items={[
 							{ text: 'New Wallet', value: eWalletType.DEFAULT_WALLET },
-							{ text: 'New Cold Wallet', value: eWalletType.COLD_WALLET, disabled:$accountInformation.uid === 14 ? false:true },
+							{ text: 'New Cold Wallet', value: eWalletType.COLD_WALLET, disabled:$accountInformation.uid === 14 || $accountInformation.uid === 37 ? false:true },
 							{ text: 'Monitor Wallet', value: eWalletType.MONITOR_WALLET }
 							// { text: 'Import Wallet', value: walletType.IMPORT_WALLET, disabled: true },
 						]}
