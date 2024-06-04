@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "4.69",
+	"version": "4.71",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -35,6 +35,7 @@
 		"eslint-plugin-svelte": "2.35.1",
 		"js-sha3": "^0.9.3",
 		"lightgallery": "2.7.2",
+		"lzma-web": "github:bghub1/lzma-web#build",
 		"paillier-bigint": "3.4.3",
 		"prettier": "^3.2.5",
 		"prettier-plugin-svelte": "^3.2.3",
@@ -76,7 +77,6 @@
 		"just-clone": "6.2.0",
 		"litepicker": "2.0.12",
 		"lz-string": "^1.5.0",
-		"lzma": "^2.3.2",
 		"mobile-pull-to-refresh": "0.2.2",
 		"nouislider": "15.7.2",
 		"papaparse": "5.4.1",

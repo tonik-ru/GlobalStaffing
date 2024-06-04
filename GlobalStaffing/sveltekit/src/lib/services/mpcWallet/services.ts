@@ -8,10 +8,8 @@ import { accountInformation } from '../utilities/stores';
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './services/bigInt';
 import { SigningClient } from './services/signingClient';
-import LZString from 'lz-string';
 import { arrayBufferToBase64, base64ToUint8Array, bigintToUint8Array } from '../utilities/converter';
 import { AesEncryptor } from './services/aesEncryptor';
-import lzma from 'lzma/src/lzma_worker';
 
 
 export const sharesList: Writable<any[]> = writable([]);
@@ -201,11 +199,13 @@ export class MpcWallet {
 			const name = `partyKeys-${key.PartyNum}-${p.uuid}`;
 			let value = JSON.stringify(key, replacer);
 			console.log(`%csrc\lib\services\mpcWallet\services.ts:203 ${name}`, 'color: #007acc;', value);
+			// ORDER IS IMPORTANT! Compress first, then encode
 			if (compress) {
-
 				value = await this.compressKey_LZMA(value);
 			}
-			// const test = await this.compressKey(value);
+			if (encode) {
+				value = await this.encryptKeyLocal(value);
+			}
 			storage.set(name, value);
 		}
 	}
@@ -222,72 +222,26 @@ export class MpcWallet {
 		}
 	}
 
-	testCompressKey = async () => {
-		const key = this.grabKeys(1, "c4b08bf3-d9b7-49ed-ab97-2f9c7e894d2e", false);
-		const compressLZMA = await this.compressKey_LZMA(key as string);
-		// console.log('%csrc\lib\services\mpcWallet\services.ts:239 compressLZMA', 'color: #007acc;', compressLZMA);
-		// const compressLZMABase64 = bigintConversion.bigintToBase64(bigintConversion.bufToBigint(compressLZMA));
-		// localStorage.setItem("compressLZMA", compressLZMABase64);
-		// const compressKeyLZString = this.compressKey_LZString(key as string);
-		// console.log(`🗝️ Compressed Key LZMA`, compressLZMA);
-		// console.log(`🗝️ Compressed Key LZString`, compressKeyLZString);
-		// console.log(`🗝️ NonCompressed Key`, key);
-		// // const uncompressKey = await this.uncompressKey(compress);
-		// // console.log(`🗝️ uncompressKey`, uncompressKey);
-	
-		return compressLZMA;
-	}
-
-	testDecompressKey  = async (compressedKey:string) => {
-		const base64ToUint = bigintToUint8Array(bigintConversion.base64ToBigint(compressedKey));
-		console.log('%csrc\lib\services\mpcWallet\services.ts:261 base64ToUint', 'color: #007acc;', base64ToUint);
-		const decompressedLZMA = await this.decompressKey_LZMA(base64ToUint);
-		console.log(`🗝️ decompressedLZMA`, decompressedLZMA);
-		// localStorage.setItem("compressLZMA", compressLZMABase64);
-		// const compressKeyLZString = this.compressKey_LZString(key as string);
-		// console.log(`🗝️ Compressed Key LZMA`, compressLZMA);
-		// console.log(`🗝️ Compressed Key LZString`, compressKeyLZString);
-		// console.log(`🗝️ NonCompressed Key`, key);
-		// // const uncompressKey = await this.uncompressKey(compress);
-		// // console.log(`🗝️ uncompressKey`, uncompressKey);
-	
-		return decompressedLZMA;
-	}
-
 	compressKey_LZMA = async (key:string): Promise<string> => {
-		return new Promise((resolve, reject) => {
-			lzma.LZMA_WORKER.compress(key, 1, (result, error) => {
-				if (error) {
-					reject(error);
-				} else {
-					resolve( bigintConversion.bigintToBase64(bigintConversion.bufToBigint(new Uint8Array(result))));
-				}
-			});
-		});
+		try {
+			const lzma_module:any = (await import('lzma-web/dist/lzma_worker'));
+			const LZMA = typeof Worker ? lzma_module.LZMA_WORKER : lzma_module.LZMA;
+			const compressed = await lzma_module.compress(key, 9);
+			const compressedString = bigintConversion.bigintToBase64(bigintConversion.bufToBigint(new Uint8Array(compressed)));
+			return compressedString;
+		} catch (error) {
+			return key
+		}
 	}
+
 	decompressKey_LZMA = async (key:Uint8Array|string): Promise<string> => {
 		if (typeof key === "string") {
 			key = base64ToUint8Array(key)
 		}
-		return new Promise((resolve, reject) => {
-			lzma.LZMA_WORKER.decompress(key, (result, error) => {
-				if (error) {
-					reject(error);
-				} else {
-					resolve(result);
-				}
-			});
-		});
-	}
-
-	compressKey_LZString = (key:string) => {
-		const compressedString = LZString.compressToUint8Array(key);
-		// return toHexString(compressedString);
-	}
-
-	uncompressKey = (key:Uint8Array) => {
-		const decompressedString = LZString.decompressFromUint8Array(key);
-		return decompressedString;
+		const lzma_module = (await import('lzma-web/dist/lzma_worker'));
+		const LZMA = typeof Worker ? lzma_module.LZMA_WORKER : lzma_module.LZMA ;
+		const decompressed = await LZMA.decompress(key) as string;
+		return decompressed
 	}
 
 	encryptKeyLocal = async (message:string) => {
@@ -296,7 +250,6 @@ export class MpcWallet {
 		}
 		const _accountInformation = get(accountInformation);
 		const encoded = await AES.encryptKey(message, String(_accountInformation.cid))
-		console.log('%csrc\lib\services\mpcWallet\services.ts:314 encoded', 'color: #007acc;', encoded);
 		const encodedString = arrayBufferToBase64(encoded);
 		return encodedString;
 	}
@@ -306,8 +259,9 @@ export class MpcWallet {
 			throw new Error("Key is required");
 		}
 		const _accountInformation = get(accountInformation);
+		// const keyPart = message.split("<N>")[1].split("</N>")[0];
 		const decoded = await AES.decryptKey(message, String(_accountInformation.cid))
-		console.log('%csrc\lib\services\mpcWallet\services.ts:314 decoded', 'color: #007acc;', decoded);
+		// const fixedKey = message.replace(keyPart, decoded);
 		return decoded;
 	}
 
@@ -319,6 +273,25 @@ export class MpcWallet {
 		signVerify2List.set([]);
 		keygenDict1.set({});
 		keygenDict2.set({});
+	}
+
+	grabKeyTest = async () => {
+		const key = this.grabKeys(3, "5bde67d6-4dae-427b-8567-e2ecccbac2b8", false) as string;
+		
+		debugger
+		let reconstructed = await this.decryptKeyLocal(key);
+		reconstructed = await this.decompressKey_LZMA(reconstructed);
+		console.log('%csrc\lib\services\mpcWallet\services.ts:293 reconstructed', 'color: #007acc;', reconstructed);
+
+		// console.log('%csrc\lib\services\mpcWallet\services.ts:279 key', 'color: #007acc;', key);
+		// const uncompressed = await this.decompressKey_LZMA(key);
+		// console.log('%csrc\lib\services\mpcWallet\services.ts:282 uncompressed', 'color: #007acc;', uncompressed);
+		// const decoded = await this.decryptKeyLocal(uncompressed);
+		// console.log('%csrc\lib\services\mpcWallet\services.ts:279 decoded', 'color: #007acc;', decoded);
+
+		// let repackTest = await this.encryptKeyLocal(decoded);
+		// repackTest= await this.compressKey_LZMA(repackTest);
+		// console.log('%csrc\lib\services\mpcWallet\services.ts:279 repackTest', 'color: #007acc;', repackTest);
 	}
 }
 
