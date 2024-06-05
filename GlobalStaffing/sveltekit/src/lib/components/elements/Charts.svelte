@@ -164,7 +164,7 @@
 			};
 			setScales.bar = {
 				type: 'linear',
-				display: showYScales && (Object.keys(seriesKeys).length <= 0 || Boolean(Object.values(seriesKeys)[1])),
+				display: showYScales && (Object.keys(seriesKeys).length <= 0 || Boolean(Object.values(seriesKeys)[2])), // TODO instead of 2 look for _bar
 				position: 'right',
 				ticks: {
 					precision: 1,
@@ -173,7 +173,7 @@
 						size: 10 // Font size for ticks
 					}
 				},
-				max: barMax ? barMax * 4 : undefined,
+				max: barMax ? barMax * 3 : undefined,
 				grid: {
 					drawOnChartArea: false,
 					color: 'rgba(0,0,0,0.05)'

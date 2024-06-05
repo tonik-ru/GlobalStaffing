@@ -1382,23 +1382,25 @@ export class BalanceView {
 }
 
 
-export const getNFTPerformance = async (coinCode: string, fromDate?:Date, toDate?:Date) => {
-	if (!fromDate) {
-		//fromDate now - 90 days
-		let now = new Date();
-		fromDate = new Date(now);
-		fromDate.setDate(now.getDate() - 90);
+export const getNFTPerformance = async (coinCode: string, selectedDateRange:string) => {
+	let range = 90;
+	if (selectedDateRange === '1M') {
+		range = 30;
+	} else if (selectedDateRange === '6M') {
+		range = 180;
 	}
-	if (!toDate) {
-		toDate = new Date();
-	}
-	storeUpdate(NFTPerformance, {generating:true}, { replace: false });
+	let now = new Date();
+	let fromDate = new Date(now);
+	fromDate.setDate(now.getDate() - range);
+	let toDate = new Date();
+
+	await storeUpdate(NFTPerformance, {generating:true}, { replace: false });
 	const response = await fetch.POSTJSONSILENT('GetNFTPerfornace', { coinCode:coinCode, fromDate:fromDate, toDate:toDate }, { cache: true, cacheMaxAgeSeconds: 10000 });
 	if (response.ok) {
 		const data = await response.json();
-		data.key = new Date();
+		data.key = coinCode + fromDate + toDate;
 		data.generating = false;
-		storeUpdate(NFTPerformance, data, { replace: true });
+		await storeUpdate(NFTPerformance, data, { replace: true });
 		return data;
 	}
 }
