@@ -467,7 +467,7 @@ Public Class Account
         Public Property isCreditAccount As Boolean
         Public Property isBB As Boolean
         Public Property isRemoveAllowed As Boolean
-        Public Property coldStorage As Integer
+        Public Property coldStorage As Boolean
         Public Property transferRules As List(Of appTransferRule)
         Public Property autoReplenish As Boolean
         Public Property isPassThrough As Boolean
