@@ -11838,31 +11838,41 @@ BEGIN
 			@pooluserID = n.value('(./userID/text())[1]','Varchar(50)')
 		FROM @harvestData.nodes('/ArrayOfNFTHarvestData/NFTHarvestData') as a(n)
 	
-		select @dailyProfit = avg(dailyProfit),
-			@difficulty = avg(difficulty)
-		from globalStaffingLookup.dbo.blockchainStats
-		where code = @coinCode
-		and createDate >= @dt 
-		and createDate < dateadd(day,1,@dt)
-		group by code
+		if isnull(@breakdown,0) = 1
+		begin
+			select @dailyProfit = avg(dailyProfit),
+				@difficulty = avg(difficulty)
+			from globalStaffingLookup.dbo.blockchainStats
+			where code = @coinCode
+			and createDate >= @dt 
+			and createDate < dateadd(day,1,@dt)
+			group by code
 
-		select @production = avg(hashrate)
-		from nftMining.dbo.nftMiningStats 
-		where nftID = @nftID 
-		and stamp = @dt 
-		and hashrate is not null
-		and ( 
-			(@algorithm = 'Scrypt' and @coinCode in ('LTC','DOGE')) 
-			or ((@algorithm = 'SHA-256' and @coinCode = 'BTC')) 
-			or ((@algorithm = 'Kadena' and @coinCode = 'KDA')) 
-			or ((@algorithm = 'kHeavyHash' and @coinCode = 'KAS')) 
-			)
+			select @production = avg(hashrate)
+			from nftMining.dbo.nftMiningStats 
+			where nftID = @nftID 
+			and stamp = @dt 
+			and hashrate is not null
+			and ( 
+				(@algorithm = 'Scrypt' and @coinCode in ('LTC','DOGE')) 
+				or ((@algorithm = 'SHA-256' and @coinCode = 'BTC')) 
+				or ((@algorithm = 'Kadena' and @coinCode = 'KDA')) 
+				or ((@algorithm = 'kHeavyHash' and @coinCode = 'KAS')) 
+				)
 
-		select @activeUnits = avg(activeMiners)
-		from nftMining.dbo.nftMiningStats 
-		where nftID = @nftID 
-		and stamp = @dt 
-		and hashrate is not null
+			select @activeUnits = avg(activeMiners)
+			from nftMining.dbo.nftMiningStats 
+			where nftID = @nftID 
+			and stamp = @dt 
+			and hashrate is not null
+		end
+		else
+		begin
+			select @dailyProfit = null, @difficulty = null
+			select @production = null
+			select @activeUnits = null
+		end
+
 
 		declare @invoiced numeric(9,2) = null,  @received numeric(9,2)=null, @receivedCoin decimal(38,18)=null
 
@@ -13272,7 +13282,7 @@ BEGIN
 		(@parentTransactionId IS NULL OR (@parentTransactionId IS NOT NULL AND ft.parentTransactionId = @parentTransactionId))
 END
 GO
-CREATE OR ALTER PROCEDURE spSaveFinalizationTransaction
+CREATE OR PROCEDURE [dbo].[spSaveFinalizationTransaction]
 	@id INT,
 	@parentTransactionId INT = NULL,
 	@status TINYINT = NULL,
@@ -13280,7 +13290,7 @@ CREATE OR ALTER PROCEDURE spSaveFinalizationTransaction
 	@coinCode NVARCHAR(10) = NULL,
 	@network NVARCHAR(20) = NULL,
 	@finalizationTxId NVARCHAR(128) = NULL,
-	@finalizationRawTx NVARCHAR(1024) = NULL
+	@finalizationRawTx NVARCHAR(2048) = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -14381,6 +14391,7 @@ create or alter proc spGetMiningPerformance
 @coinCode varchar(max) = null
 as
 
+
 if isnull(@toDt, getdate()) > cast(getdate() as date)
 	set @toDt = DATEADD (day,-1,cast(getdate() as date))
 if isnull(@fromDt, '1/1/2000') < dateadd(MONTH,-2,@toDt)  and @coinCode is null
@@ -14390,6 +14401,7 @@ if isnull(@fromDt, '1/1/2000') < dateadd(MONTH,-6,@toDt)  and @coinCode is not n
 
 declare @nfts table (id int, coinCode varchar(10), name nvarchar(100))
 declare @activeUnits table (nftID int, dt datetime, amount int, primary key (nftID, dt))
+declare @profits table (nftID int, coinCode varchar(10), dt datetime, amount numeric(9,2), primary key (coinCode,dt,nftid))
 declare @output table (coinCode varchar(10), dt datetime, activeUnits int, profit money, coinPrice money, primary key (coinCode, dt))
 
 insert into @nfts 
@@ -14420,6 +14432,20 @@ where stamp >= @fromDt and stamp <= @toDt
 	and hashrate is not null
 group by n.id,stamp 
 
+insert into @profits (nftID, coinCode, dt, amount)
+select n.id, n.coinCode, cast(dateadd(hour,-8, inc.createDate) as date), 
+cast(sum(isnull(tInc.toAmountFiat,0)) as numeric(9,2)) - cast(sum(isnull(tFee.fromAmountFiat,0)) as numeric(9,2))
+					from @nfts n 
+						inner join nftIncome inc on inc.tokenId = n.id
+						inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
+						inner join transactions tDist on tDist.id = incDist.transactionId and tDist.fromCoinCode = n.coinCode 
+						inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
+						left join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
+						left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
+					where dateadd(hour,-8, inc.createDate) >= @fromDt
+						and dateadd(hour,-8, inc.createDate) < dateadd(day,1,@toDt)
+group by n.id, n.coinCode, cast(dateadd(hour,-8, inc.createDate) as date)
+
 insert into @output (coincode,dt) 
 select n.coinCode, dates.Date 
 from 
@@ -14443,16 +14469,10 @@ BEGIN
 					where nftID in (select distinct id from @nfts where coinCode = @c)
 					and dt = @d)
 		,coinPrice = isnull((select avg(rate) from globalStaffingLookup.dbo.coinRateHistoryHourly with(nolock) where quoteAsset in ('USDC','USDT') and baseAsset = @c and dt < @d),0)
-		,profit = (select cast(sum(isnull(tInc.toAmountFiat,0)) as numeric(9,2)) - cast(sum(isnull(tFee.fromAmountFiat,0)) as numeric(9,2))
-					from (select distinct id from @nfts where coinCode = @c) n 
-						inner join nftIncome inc on inc.tokenId = n.id
-						inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
-						inner join transactions tDist on tDist.id = incDist.transactionId and tDist.fromCoinCode = @c 
-						inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
-						left join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
-						left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
-					where dateadd(hour,-8, inc.createDate) >= @d
-						and dateadd(hour,-8, inc.createDate) < dateadd(day,1,@d))
+		,profit = (select sum(amount)
+					from @profits
+					where coinCode = @c and dt = @d)
+						
 	where coinCode = @c and dt = @d
 
 	FETCH NEXT FROM cur into @c, @d

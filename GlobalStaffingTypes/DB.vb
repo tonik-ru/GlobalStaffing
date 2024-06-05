@@ -32,7 +32,7 @@ Public Class DB
         Return r
     End Function
 
-    Public Shared Function ExecuteDT(CNTemplate As SqlConnection, text As String, params As SqlParameter(), Optional IgnoreHackCheck As Boolean = False, Optional placeTag As String = Nothing) As DataTable
+    Public Shared Function ExecuteDT(CNTemplate As SqlConnection, text As String, params As SqlParameter(), Optional IgnoreHackCheck As Boolean = False, Optional placeTag As String = Nothing, Optional CommandTimeout As Integer = 30) As DataTable
         If IgnoreHackCheck = False Then
             HackSafe(params)
         End If
@@ -43,6 +43,7 @@ Public Class DB
                 Using CN = New SqlConnection(CNTemplate.ConnectionString)
                     Dim CM As New SqlCommand(text, CN)
                     CM.CommandType = CommandType.StoredProcedure
+                    CM.CommandTimeout = CommandTimeout
                     If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
                     Dim DA As New SqlDataAdapter(CM)

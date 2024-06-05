@@ -322,7 +322,15 @@ Public Class NftIncomeHandler
                 Continue For
             End If
 
+            Dim msg = ""
+
             If lastDeposit.AddMinutes(avgDelay * 1.4) < Now Then
+                msg = $"Pool deposit is delayed or missing - Last successful deposit: {lastDeposit}.  Package: {nftID}"
+            ElseIf lastDeposit.AddMinutes(60) < now AndAlso lastDepositProcessed < #1/1/2024# Then
+                msg = $"Pool deposit detected but not processed.  Package: {nftID}"
+            End If
+
+            If msg <> "" Then
                 Dim lastNotification = GetLastNotification(nftID)
 
                 Dim notificationsCount = 0
@@ -346,10 +354,6 @@ Public Class NftIncomeHandler
 
                 AddNotification(lastNotification)
 
-                Dim msg = $"Pool deposit is delayed or missing - Last successful deposit: {lastDeposit}.  Package: {nftID}"
-                _msgService.EnqueueMessage(notificationChatID, msg)
-            ElseIf lastDeposit.AddMinutes(60) < now AndAlso lastDepositProcessed < #1/1/2024# Then
-                Dim msg = $"Pool deposit detected but not processed.  Package: {nftID}"
                 _msgService.EnqueueMessage(notificationChatID, msg)
             End If
 

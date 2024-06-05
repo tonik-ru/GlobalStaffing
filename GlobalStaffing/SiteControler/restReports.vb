@@ -573,7 +573,7 @@ Public Class restReports
                 If fromDt <> "" Then params.Add(New SqlParameter("@startDate", fromDt))
                 If toDt <> "" Then params.Add(New SqlParameter("@endDate", toDt))
                 If breakdown = "1" Then params.Add(New SqlParameter("@breakdown", 1))
-                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncome2", params.ToArray)
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncome2", params.ToArray, False, Nothing, 80)
                 breakdownList.Add(dt.Select())
 
                 groupCols.AddRange(New String() {""})
