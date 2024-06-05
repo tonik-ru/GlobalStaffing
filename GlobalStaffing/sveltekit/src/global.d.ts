@@ -1251,6 +1251,7 @@ declare global {
 		secretKeyExposed: boolean;
 		isPrivateKeyExists: boolean;
 
+		
 		autoReplenish: boolean;
 
 		typeName: string;
@@ -1265,6 +1266,7 @@ declare global {
 		isDepositAllowed: boolean;
 		isCreditAccount: boolean;
 		isBB: boolean;
+		coldStorage:boolean;
 		status: eStatus;
 
 		transferRules: iAppTransferRule[];
@@ -1286,6 +1288,7 @@ declare global {
 		isRemoveAllowed: boolean;
 		isPassThrough: boolean;
 		_ui_hidden?: boolean;
+		_coins?: string[],
 	}
 
 	type tSpritzAccountData = {

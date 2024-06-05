@@ -47,6 +47,14 @@ export const getApp = async (appID: number) => {
 	return app;
 };
 
+export const MPCTransactionSign = async (TransactionId:number) => {
+	const mpcStartWalletCreation = await fetch.POSTJSON('mpcGetTransactionSigningDetails', { TransactionId: TransactionId });
+	if (mpcStartWalletCreation.ok) {
+		const res = await mpcStartWalletCreation.json();
+		console.log('%csrc\lib\components\Accounts\services.ts:54 res', 'color: #007acc;', res);
+	}
+}
+
 class AccountsMethods {
 	ui = {
 		createType: eWalletType.DEFAULT_WALLET, // used on UI to determine what account type is being created

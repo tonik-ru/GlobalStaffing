@@ -11,18 +11,22 @@
 	export let size: string = '';
 	export let className: string = '';
 	export let height: number = 300;
-	export let borderColors: string[] = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(120, 250, 0, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
+	export let borderColors: string[] = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(0, 201, 40, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
+	export let borderDash: string[] = [[0, 0]];
 	// export let aspectRatio: number = 2;
 	export let showLabel: boolean = true;
 	// export let lineOptions: ChartConfiguration['options'] | undefined = undefined;
 	export let showLegend = false;
 	export let showXScale = true;
 	export let showYScales = true;
+	export let fillLines = true;
 
 	let refCanvas: HTMLCanvasElement;
 	let seriesKeys: any = {};
-
 	let chartJS: Chart<'line'>;
+	let _baritem = Object.values(series)[Object.keys(series).findIndex((i) => i.indexOf('_bar') > -1)];
+	let barMax = typeof series === 'object' && _baritem ? Math.max(..._baritem) : undefined;
+	console.log('%csrclibcomponentselementsCharts.svelte:29 barMax', 'color: #007acc;', barMax);
 	onMount(() => {
 		init();
 	});
@@ -61,11 +65,13 @@
 			chartDataset.push({
 				label: title && title !== 'false' ? title : '',
 				data: series,
-				fill: {
-					target: 'origin',
-					above: generateGradient(borderColors[0]).gradientAbove, // Use gradient above the origin
-					below: generateGradient(borderColors[0]).gradientBelow // Use gradient below the origin
-				},
+				fill: fillLines
+					? {
+							target: 'origin',
+							above: generateGradient(borderColors[0]).gradientAbove, // Use gradient above the origin
+							below: generateGradient(borderColors[0]).gradientBelow // Use gradient below the origin
+						}
+					: false,
 				borderColor: borderColors[0],
 				tension: 0.4,
 				yAxisID: `y`,
@@ -77,26 +83,37 @@
 
 			let i = -1;
 			for (let s of array) {
+				let type = 'line';
+				if (s.indexOf('_') > -1) {
+					type = s.split('_')[1];
+				}
+
 				const seriesData = series[s];
 				i += 1;
-				debugger;
 				seriesKeys[s] = seriesKeys[s] ?? true;
 
 				if (data) {
 					chartDataset.push({
-						label: s && s !== 'false' ? s : '',
+						label: s && s !== 'false' ? s.split('_')[0] : '',
 						data: seriesData,
+						type: type,
+						order: type === 'line' ? 1 : 2,
 						hidden: !seriesKeys[s],
-						fill: {
-							target: 'origin',
-							above: generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientAbove, // Use gradient above the origin
-							below: generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientBelow // Use gradient below the origin
-						},
+						fill: fillLines
+							? {
+									target: 'origin',
+									above: generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientAbove, // Use gradient above the origin
+									below: generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientBelow // Use gradient below the origin
+								}
+							: false,
 						borderColor: borderColors[i] ?? 'rgba(0, 100, 255, 1)',
-						tension: 0.4,
-						yAxisID: `y${i ?? ''}`,
+						borderDash: borderDash[i] ?? [0, 0],
+						tension: 0.3,
+						max: 10000,
+						backgroundColor: type === 'bar' ? borderColors[i] : undefined,
+						yAxisID: type === 'bar' ? 'bar' : `y${i ?? ''}`,
 						pointRadius: 0, // Hide points by default
-						pointHoverRadius: 8 // Show points at this radius on hover
+						pointHoverRadius: 6 // Show points at this radius on hover
 					});
 				}
 			}
@@ -117,7 +134,7 @@
 		};
 
 		if (chartDataset.length > 1) {
-			showLabel = true;
+			showLabel = showLabel;
 			setScales.y0 = {
 				display: showYScales && (Object.keys(seriesKeys).length <= 0 || Boolean(Object.values(seriesKeys)[0])),
 				ticks: {
@@ -140,6 +157,23 @@
 						size: 10 // Font size for ticks
 					}
 				},
+				grid: {
+					drawOnChartArea: false,
+					color: 'rgba(0,0,0,0.05)'
+				}
+			};
+			setScales.bar = {
+				type: 'linear',
+				display: showYScales && (Object.keys(seriesKeys).length <= 0 || Boolean(Object.values(seriesKeys)[1])),
+				position: 'right',
+				ticks: {
+					precision: 1,
+					color: borderColors[1] ?? 'rgba(0,0,0,0.5)', // Font color for ticks
+					font: {
+						size: 10 // Font size for ticks
+					}
+				},
+				max: barMax ? barMax * 4 : undefined,
 				grid: {
 					drawOnChartArea: false,
 					color: 'rgba(0,0,0,0.05)'
@@ -172,7 +206,7 @@
 
 			plugins: {
 				legend: {
-					display: showLabel && showLegend,
+					display: showLegend,
 					labels: {
 						usePointStyle: true,
 						boxWidth: 6,

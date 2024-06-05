@@ -31,10 +31,9 @@
 	$: reportPNL_expenses = $ReportsInterface.generatedReports.expenseRows ?? [];
 	$: reportPNL_income = $ReportsInterface.generatedReports.incomeRows ?? [];
 	$: reportPNL_net = $ReportsInterface.generatedReports.netRows ?? [];
-	$: reportPNL_expenses_chart = reportPNL_expenses.length ? reportPNL_expenses.find(i => i.chartLegendName) : undefined;
-	$: reportPNL_income_chart = reportPNL_income.length ? reportPNL_income.find(i => i.chartLegendName) : undefined;
-	$: reportPNL_net_chart = reportPNL_net.length ? reportPNL_net.find(i => i.chartLegendName) : undefined;
-	
+	$: reportPNL_expenses_chart = reportPNL_expenses.length ? reportPNL_expenses.find((i) => i.chartLegendName) : undefined;
+	$: reportPNL_income_chart = reportPNL_income.length ? reportPNL_income.find((i) => i.chartLegendName) : undefined;
+	$: reportPNL_net_chart = reportPNL_net.length ? reportPNL_net.find((i) => i.chartLegendName) : undefined;
 
 	$: console.log($ReportsInterface.generatedReports.Items);
 
@@ -45,11 +44,11 @@
 
 {#if isMounted}
 	{#if $ReportsInterface.generatedReports}
-		<div class=" d-flex jc-between ai-c gap-1 mt-5 bg-lightgrey p-3">
+		<div class=" d-flex jc-between ai-c gap-1 mt-3 bg-lightgrey p-3 b-r">
 			{#if !passGenerateData}
 				<div>
-					<h5 class="mb-0 lh-1">Generated Report</h5>
-					<span class="t-6 lh-1 fs90">{$ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']}</span>
+					<h6 class="mb-0 lh-1">{$ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']} Report</h6>
+					<!-- <span class="t-6 lh-1 fs90">{$ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']}</span> -->
 				</div>
 			{/if}
 
@@ -123,7 +122,7 @@
 				fixColWidths
 				allowHorizontalScroll
 				dynamicHeaders={$ReportsInterface.generatedReports.columns}
-				headerConfiguration={{ cellIndex: { 0: { width: $device.desktop ? 250: 120, unit: 'px' } } }}
+				headerConfiguration={{ cellIndex: { 0: { width: $device.desktop ? 250 : 120, unit: 'px' } } }}
 				pinColumnIndex={[0]}
 				pinnedLeftValues={[0]}
 				minTHWidth={100}
@@ -285,12 +284,7 @@
 						}}
 					>
 						{#each reportPNL_income[reportPNL_income.length - 1].Values as column, index}
-							<div
-								class="g-c bg-white t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 ===
-								reportPNL_income[reportPNL_income.length - 1].Values.length
-									? 'p-s l-r text-end t-6'
-									: ''}"
-							>
+							<div class="g-c bg-white t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 === reportPNL_income[reportPNL_income.length - 1].Values.length ? 'p-s l-r text-end t-6' : ''}">
 								{#if column.DataType}
 									{#if column.Value && column.DataType == 'System.DateTime'}
 										{FormatString.Date(column.Value)}
@@ -460,12 +454,7 @@
 						}}
 					>
 						{#each reportPNL_expenses[reportPNL_expenses.length - 1].Values as column, index}
-							<div
-								class="g-c bg-white t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 ===
-								reportPNL_expenses[reportPNL_expenses.length - 1].Values.length
-									? 'p-s l-r text-end t-6'
-									: ''}"
-							>
+							<div class="g-c bg-white t-6 {column.Value == '' ? 'emptyVal' : ''} {index + 1 === reportPNL_expenses[reportPNL_expenses.length - 1].Values.length ? 'p-s l-r text-end t-6' : ''}">
 								{#if column.DataType}
 									{#if column.Value && column.DataType == 'System.DateTime'}
 										{FormatString.Date(column.Value)}
@@ -524,22 +513,33 @@
 				{#if reportPNL_income_chart}
 					<div class="col-12 col-md-6">
 						<span class="fs90 t-6 mb-2 db">Income</span>
-						<Charts height={$device.desktop ? 80: 120} series={reportPNL_income_chart.Values.slice(1,-1).map(i=>Number(i.Value))} categories={reportPNL_income_chart.Values.slice(1,-1).map(i=>i.ColumnName)} />
+						<Charts
+							height={$device.desktop ? 80 : 120}
+							series={reportPNL_income_chart.Values.slice(1, -1).map((i) => Number(i.Value))}
+							categories={reportPNL_income_chart.Values.slice(1, -1).map((i) => i.ColumnName)}
+						/>
 					</div>
 				{/if}
 				{#if reportPNL_expenses_chart}
 					<div class="col-12 col-md-6">
 						<span class="fs90 t-6 mb-2 db">Expenses</span>
-						<Charts height={$device.desktop ? 80: 120} series={reportPNL_expenses_chart.Values.slice(1,-1).map(i=>Number(i.Value))} categories={reportPNL_expenses_chart.Values.slice(1,-1).map(i=>i.ColumnName)} />
+						<Charts
+							height={$device.desktop ? 80 : 120}
+							series={reportPNL_expenses_chart.Values.slice(1, -1).map((i) => Number(i.Value))}
+							categories={reportPNL_expenses_chart.Values.slice(1, -1).map((i) => i.ColumnName)}
+						/>
 					</div>
 				{/if}
 				{#if reportPNL_net_chart}
 					<div class="col-12 col-md-6 dmt-4">
 						<span class="fs90 t-6 mb-2 db">Profit</span>
-						<Charts height={$device.desktop ? 80: 120} series={reportPNL_net_chart.Values.slice(1,-1).map(i=>Number(i.Value))} categories={reportPNL_net_chart.Values.slice(1,-1).map(i=>i.ColumnName)} />
+						<Charts
+							height={$device.desktop ? 80 : 120}
+							series={reportPNL_net_chart.Values.slice(1, -1).map((i) => Number(i.Value))}
+							categories={reportPNL_net_chart.Values.slice(1, -1).map((i) => i.ColumnName)}
+						/>
 					</div>
 				{/if}
-				
 			</div>
 		{/if}
 	{:else if passGenerateData}

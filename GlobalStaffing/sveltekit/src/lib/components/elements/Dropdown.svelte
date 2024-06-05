@@ -18,7 +18,6 @@
 
 <!-- <svelte:options immutable={false} accessors={false} /> -->
 
-
 <script context="module" lang="ts">
 	import { writable } from 'svelte/store';
 	// let sharedItemsObj: any = [];
@@ -116,8 +115,8 @@
 		itemIconKey = 'icon',
 		prevItems: Array<[]> = [],
 		prevSelectedValue: number | string | null | undefined = undefined,
-		sharedItems: {ID: string, sharedItems:Array<[]>} | undefined = undefined,
-		parentItemsConstructor: {ID:string, itemsConstructor: string} | undefined = undefined;
+		sharedItems: { ID: string; sharedItems: Array<[]> } | undefined = undefined,
+		parentItemsConstructor: { ID: string; itemsConstructor: string } | undefined = undefined;
 	/* items data constructor if server object has different keys that don't match Dropdown element */
 
 	let selectedItem: any = undefined,
@@ -149,7 +148,7 @@
 	// sharedItems = getContext('DDGroup-sharedItems');
 	// if (sharedItems?.ID !== groupID) {
 	// 	sharedItems = undefined
-	// } 
+	// }
 	// // if (sharedItems?.ID === groupID && items.length === 0) {
 	// 	debugger
 	// 	items = sharedItems.sharedItems;
@@ -159,8 +158,6 @@
 	// parentItemsConstructor = getContext('DDGroup-itemsConstructor') || undefined;
 
 	// sequential = getContext('DDGroup-sequential') || '';
-
-	
 
 	/* ///////// START ADDITIONAL GOOGLE PLACES LOGIC ///////// */
 	export let addressAutocomplete = {
@@ -350,9 +347,6 @@
 	};
 
 	const handleSelection = async () => {
-
-		
-
 		if (
 			(items && items.length == 0 && accounts && accounts.length > 0) ||
 			(items && items.length > 0 && accounts && accounts.length > 0 && (items.length != accounts.length || !arraysEqual(accounts, items)))
@@ -364,7 +358,7 @@
 			// console.log('dd-accountsparse');
 		}
 
-		if (!items?.length && !accounts?.length && selectedValue ) {
+		if (!items?.length && !accounts?.length && selectedValue) {
 			return;
 		}
 
@@ -890,7 +884,7 @@
 	};
 
 	const createScrollBar = (node: any) => {
-		if (items.length > 5 ) {
+		if (items.length > 5) {
 			if ($device.desktop || $device.tablet) {
 				import('smooth-scrollbar').then((module) => {
 					module.default.attachStyle();
@@ -1062,10 +1056,16 @@
 		on:focus={onFocus}
 		on:mousedown|self={handleMouseDown}
 		{...$$restProps}
-		>
+	>
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->
 		{#if selectedItem}
-			<span class="d-flex gap-2 flex-row jc-s ai-c ps-3 pe-5 c-p {elementClass}" style={height ? 'height:' + height + 'px' : undefined} on:click={handleClick} on:keyup on:mousedown={handleMouseDown}>
+			<span
+				class="d-flex gap-2 flex-row jc-s ai-c {size === 'xs' ? 'ps-2 pe-45' : 'ps-3 pe-5'} c-p {elementClass}"
+				style={height ? 'height:' + height + 'px' : undefined}
+				on:click={handleClick}
+				on:keyup
+				on:mousedown={handleMouseDown}
+			>
 				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex]}
 					<SvgIcon coinCode={accounts[selectedIndex].coins[0].coinCode} showCoinCode={false} />
 				{/if}
@@ -1103,7 +1103,7 @@
 				{/if}
 
 				<span class="p-a l-r z10 pe-3 text-default ni">
-					<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={16} />
+					<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' ? 12 : 16} />
 				</span>
 			</span>
 		{:else}

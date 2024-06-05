@@ -21,7 +21,9 @@
 	import TotalBalance from '$lib/components/Dashboard/TotalBalance.svelte';
 	import type Sortable from 'sortablejs';
 	import DeFiBadge from './components/DeFiBadge.svelte';
+	import ColdBadge from './components/ColdBadge.svelte';
 	import BBBadge from './components/BBBadge.svelte';
+	import NFTPerformanceChart from './components/NFTPerformanceChart.svelte';
 
 	let core = new Accounts(),
 		_sortable: Sortable,
@@ -295,9 +297,10 @@
 							class:z2={a.coins && a.coins.length > 1 && !$AccountsInterface.ui.dashSettings}
 							class:isBB={a.isBB}
 							class:minimal={$AccountsInterface.ui.dashSettings && accountSmallList}
+							class:c-h={$AccountsInterface.ui.dashSettings}
 							class:c-p={a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 						>
-							<div class="account_i d-flex flex-row ai-c w100 gap-2 w100 px-2 px-lg-3 jc-between c-p" on:click={(e) => handleClick(e, a)} on:keyup>
+							<div class="account_i d-flex flex-row ai-c w100 gap-2 w100 px-2 px-lg-3 jc-between {$AccountsInterface.ui.dashSettings ? 'c-h' : 'c-p'}" on:click={(e) => handleClick(e, a)} on:keyup>
 								<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
 								<div class="d-flex acc_tl flex-row ai-c gap-2 {$AccountsInterface.ui.dashSettings ? (accountSmallList ? 'py-2' : 'py-3') : $AccountsInterface.ui.largeList ? 'py-3' : 'py-4'}">
 									<div class="acc_i">
@@ -334,6 +337,10 @@
 												{#if a.isBB}
 													<BBBadge style="top-1px" />
 												{/if}
+												{#if a.coldStorage}
+													<ColdBadge />
+												{/if}
+
 												{#if a.transferRules?.length && !a.subAccounts?.length}
 													<span class="br-100 fs80 text-default t-6 lh-1 p-r" style="top:-2px" data-tip="Auto Transfer">
 														<SvgIcon icon="forward" className="text-success me-1" size={12} />
@@ -395,14 +402,14 @@
 												className="text-muted d-flex ai-c{a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet' || a.isCreditAccount ? ' invisible' : ''}"
 												data-tip="{a.favorite ? 'Unpin From' : 'Pin to'} Dashboard"
 											/>
-											<SvgIcon icon="braille" className="text-muted" size="xxxxs" data-tip="Sort" />
+											<SvgIcon icon="braille" className="text-muted c-h" size="xxxxs" data-tip="Sort" />
 										</div>
 
 										{#if !$AccountsInterface.ui.dashSettings && !a.nftStore}
 											<Context className="ms-auto transparent" size="xs" items={core.generateAccountContextItems(a)} />
 										{/if}
 										{#if a.nftStore && !$AccountsInterface.ui.dashSettings}
-											<Button kind="transparent" data-tip="Mining Machines Details" className="btn-circle" icon="invest" iconSize={20} onClick={() => core.details(a)} />
+											<Button kind="transparent" data-tip="Mining Machines Details" className="btn-circle" icon="asic" iconSize={22} onClick={() => core.details(a)} />
 										{/if}
 										<!-- {#if a.multiCoin && !$AccountsInterface.ui.dashSettings}
 												<div class="d-flex ai-c jc-c" style="width:40px;">
@@ -450,6 +457,9 @@
 						{#if a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 							<div class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c p-r" class:active={a.showSubAccounts}>
 								{#if a.showSubAccounts}
+									{#if a.nftStore}
+										<NFTPerformanceChart coinCodes={a._coins} />
+									{/if}
 									<div class="d-flex w100 flex-column gap-1">
 										{#each a.subAccounts as sub, i}
 											{#if sub.coins && sub.coins.length}

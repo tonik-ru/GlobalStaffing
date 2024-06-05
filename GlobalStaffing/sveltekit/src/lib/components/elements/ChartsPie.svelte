@@ -134,7 +134,6 @@
 	});
 
 	function selectSliceByLabel(chart, label) {
-		debugger;
 		const dataIndex = chart?.data?.labels?.indexOf(label);
 		if (dataIndex === -1) {
 			chart?.setActiveElements([]);

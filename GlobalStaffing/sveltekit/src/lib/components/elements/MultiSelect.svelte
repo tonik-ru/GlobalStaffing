@@ -71,10 +71,21 @@
 	let isMounted = false;
 	let columns = 1;
 
+	let itemValuesList = [];
+
 	onMount(async () => {
 		handleJoinOnMount();
 		selectedItems = items.filter((i) => selectedArray.includes(i[config.itemValueKey]));
 		// renderSelectedItems(selectedItems);
+		itemValuesList = items.map((i) => i[config.itemValueKey]);
+		if (selectedArray.length) {
+			for (let selectedValue of selectedArray) {
+				if (!itemValuesList.includes(selectedValue)) {
+					selectedArray = removeItemFromArray(selectedArray, selectedValue);
+				}
+			}
+		}
+
 		isMounted = true;
 	});
 
@@ -271,6 +282,10 @@
 		}
 	}
 
+	$: if (items) {
+		itemValuesList = items.map((i) => i[config.itemValueKey]);
+	}
+
 	// $: refWidth = ref ? ref.clientWidth : 0;
 	// $: console.log(refWidth);
 	// $: if (refWidth > 600) {
@@ -362,18 +377,20 @@
 							</div>
 						{/if}
 						<div class="gs_cmw_i w100 h100 c-p py-2 columns-{columns}" use:createScrollBar>
-							<span class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
-								<span class="msItemCheckBox b-r d-flex ai-c jc-c checked">
-									{#if selectedArray.length === items.length}
-										<SvgIcon icon="check-black" className="text-primary" size={12} />
+							{#if items.length > 1}
+								<span class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}" role="link" tabindex="0" on:click={selectAll}>
+									<span class="msItemCheckBox b-r d-flex ai-c jc-c checked">
+										{#if selectedArray.length === items.length}
+											<SvgIcon icon="check-black" className="text-primary" size={12} />
+										{/if}
+									</span>
+									{#if selectedArray.length === items.length && selectedArray.length > 0}
+										Deselect All
+									{:else}
+										Select All
 									{/if}
 								</span>
-								{#if selectedArray.length === items.length}
-									Deselect All
-								{:else}
-									Select All
-								{/if}
-							</span>
+							{/if}
 							{#each items as item, i}
 								<span
 									class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}"

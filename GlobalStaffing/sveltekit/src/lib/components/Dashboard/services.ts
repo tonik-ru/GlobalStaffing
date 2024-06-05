@@ -6,14 +6,14 @@ import clone from 'just-clone';
 import { Regex } from '$lib/services/utilities/regex';
 import Storage from '$lib/services/utilities/storage';
 import { accountInformation, accounts, accountsIncludingSub, UpdateStore, MultiUpdateStore, availableAssets, storeUpdate, accountsTokens } from '$lib/services/utilities/stores';
-import { generatePDFfromBlob, jumpTo } from '$lib/services/utilities/general';
-import { calculatePercentage, numberSetDecimals } from '$lib/services/utilities/math';
+import { generatePDFfromBlob, isProduction, jumpTo } from '$lib/services/utilities/general';
+import { calculatePercentage } from '$lib/services/utilities/math';
 import { gotoAdvanced } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '$lib/services/utilities/format';
-import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInterface, getApp } from '../Accounts/services';
+import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInterface, getApp, MPCTransactionSign } from '../Accounts/services';
 import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 import { RecurringModals } from '../modals/recurringModals';
 
@@ -105,6 +105,8 @@ export const NFTContracts: Writable<Record<number, iAccountNFTAttachment[]>> = w
 export const BalanceCollection = writable([]);
 
 export const ForwardToGroupName = writable('');
+
+export const NFTPerformance = writable({});
 // export const FetchInterval = writable(30);
 
 interface getAccountsOptions {
@@ -228,14 +230,19 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 					_AccountsInterface.objects.machinesPendingBalances = listOfCoinsInSubAccounts;
 				}
 			}
-			if (a.multiCoin) {
+
+			if (a.multiCoin || a.nftStore) {
+				a._coins = []
 				let sumMultiCoins = 0;
 				for (const sub of a.subAccounts) {
-					if (sub.coins[0].balanceFiat) {
+					if (a.multiCoin && sub.coins[0].balanceFiat) {
 						sumMultiCoins += sub.coins[0].balanceFiat;
 					}
+					a._coins.push(sub.coins[0].coinCode)
 				}
-				a.balanceFiat = sumMultiCoins;
+				if (a.multiCoin) {
+					a.balanceFiat = sumMultiCoins;
+				}
 			}
 
 			if (a['typeAccount'] != 'apiconnector' && a.coins && a.coins.length > 0) {
@@ -884,7 +891,8 @@ export class Accounts {
 			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length
 				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
 				: null,
-			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null
+			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
+			a.coldStorage && !isProduction ? {text: 'Test Signing', value:1, onClick: ()=> MPCTransactionSign(170273) } : null
 		];
 
 		return items;
@@ -1272,6 +1280,8 @@ export class Transactions {
 		modal.modalOpen = true;
 		modal.create();
 	};
+
+	
 }
 
 const gasObject: iGasObject = {
@@ -1369,4 +1379,26 @@ export class BalanceView {
 		}
 		return r;
 	};
+}
+
+
+export const getNFTPerformance = async (coinCode: string, fromDate?:Date, toDate?:Date) => {
+	if (!fromDate) {
+		//fromDate now - 90 days
+		let now = new Date();
+		fromDate = new Date(now);
+		fromDate.setDate(now.getDate() - 90);
+	}
+	if (!toDate) {
+		toDate = new Date();
+	}
+	storeUpdate(NFTPerformance, {generating:true}, { replace: false });
+	const response = await fetch.POSTJSONSILENT('GetNFTPerfornace', { coinCode:coinCode, fromDate:fromDate, toDate:toDate }, { cache: true, cacheMaxAgeSeconds: 10000 });
+	if (response.ok) {
+		const data = await response.json();
+		data.key = new Date();
+		data.generating = false;
+		storeUpdate(NFTPerformance, data, { replace: true });
+		return data;
+	}
 }

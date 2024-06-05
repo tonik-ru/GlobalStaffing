@@ -870,6 +870,12 @@ body .AlignCenter,
 .minW20 {
 	min-width: 20% !important;
 }
+.minW15 {
+	min-width: 15% !important;
+}
+.minW12 {
+	min-width: 12% !important;
+}
 .minW10 {
 	min-width: 10% !important;
 }
@@ -1101,6 +1107,11 @@ body .AlignCenter,
 .pr0 {
 	padding-right: 0 !important;
 }
+
+.pe-45 {
+	padding-right:2.2rem !important
+}
+
 .m0 {
 	margin: 0 !important;
 }
@@ -2163,6 +2174,9 @@ body .bg-blur-light {
 
 .c-p {
 	cursor: pointer;
+}
+.c-h {
+	cursor:grab;
 }
 
 /* DARK MODE */
