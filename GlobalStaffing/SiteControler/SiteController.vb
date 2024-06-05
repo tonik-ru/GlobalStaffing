@@ -1097,6 +1097,12 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function GetNFTPerfornace(<FromBody> req As GetNFTPerfornaceInput) As HttpResponseMessage
+        Return restNFT.GetNFTPerfornace(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function getNFTStats(<FromBody> req As GetNFTStatsInput) As HttpResponseMessage
         Return restNFT.GetNFTStats(Request, req)
     End Function

@@ -19,7 +19,7 @@
     <MyType>Custom</MyType>
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
-    <IISExpressSSLPort>44339</IISExpressSSLPort>
+    <IISExpressSSLPort>44347</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
     <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
     <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
@@ -600,6 +600,8 @@
     <Compile Include="Controller\Objects\Dto\GetMonitorAlertsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetMonitorRulesInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetMonitorRulesResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetNFTPerfornaceInput.vb" />
+    <Compile Include="Controller\Objects\Dto\GetNFTPerfornaceResult.vb" />
     <Compile Include="Controller\Objects\Dto\getTotalBalanceTimelineInput.vb" />
     <Compile Include="Controller\Objects\Dto\getTotalBalanceTimelineResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionsRecentResult.vb" />

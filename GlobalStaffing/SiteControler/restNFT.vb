@@ -908,6 +908,38 @@ Public Class restNFT
         Return res
     End Function
 
+    Public Shared Function GetNFTPerfornace(Request As HttpRequestMessage, req As GetNFTPerfornaceInput) As HttpResponseMessage
+        Dim output As New getNFTPerfornaceResult With {.coins = New Dictionary(Of String, List(Of getNFTPerfornaceItem))}
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim pList = New List(Of SqlParameter)
+
+        pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        pList.Add(New SqlParameter("@fromDt", req.fromDate))
+        pList.Add(New SqlParameter("@toDt", req.toDate))
+        If req.coinCode <> "" Then
+            pList.Add(New SqlParameter("@coinCode", req.coinCode))
+        End If
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetMiningPerformance", pList.ToArray)
+
+        For Each R In DT.Select
+            Dim lst As List(Of getNFTPerfornaceItem) = Nothing
+            If output.coins.TryGetValue(R("coinCode"), lst) = False Then
+                lst = New List(Of getNFTPerfornaceItem)
+                output.coins.Add(R("coinCode"), lst)
+            End If
+            lst.Add(New getNFTPerfornaceItem With {.dt = Common.ConvertDate(R("dt")),
+                                                   .units = Common.ConvertInteger(R("activeUnits")),
+                                                   .profit = Common.ConvertDecimal(R("profit")),
+                                                   .rate = Common.ConvertDecimal(R("coinRate"))})
+        Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     Public Shared Function GetNFTStats(Request As HttpRequestMessage, req As GetNFTStatsInput) As HttpResponseMessage
         Dim output As New GetNFTStatsResult With {.categories = New List(Of String), .activeMinerData = New List(Of Decimal), .hashrateData = New List(Of Decimal)}
 

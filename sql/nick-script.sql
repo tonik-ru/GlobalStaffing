@@ -11878,8 +11878,8 @@ BEGIN
 				left join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
 				left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
 			where n.id = @nftID 
-				and inc.createDate >= @dt
-				and inc.createDate < dateadd(day,1,@dt)
+				and dateadd(hour,-8, inc.createDate) >= @dt
+				and dateadd(hour,-8, inc.createDate) < dateadd(day,1,@dt)
 
 
 		insert into @output (dt, nftName, unitType, coins, onlineUnits, offlineUnits, 
@@ -14365,4 +14365,93 @@ where app.customerID = @ownerCustomerID
 	and (@nftIDs is null or n.id in (select value from string_split(@nftIDs,',')))
 	and (@poolTypeIDs is null or pd.poolTypeID in (select value from string_split(@poolTypeIDs,',')))
 order by pd.transactionDate desc
+GO
+
+create or alter proc spGetMiningPerformance
+@ownerCustomerId int,
+@fromDt datetime = null,
+@toDt datetime = null,
+@coinCode varchar(max) = null
+as
+
+if isnull(@toDt, getdate()) > cast(getdate() as date)
+	set @toDt = DATEADD (day,-1,cast(getdate() as date))
+if isnull(@fromDt, '1/1/2000') < dateadd(MONTH,-2,@toDt)  and @coinCode is null
+	set @fromDt =dateadd(MONTH,-2,@toDt)
+if isnull(@fromDt, '1/1/2000') < dateadd(MONTH,-6,@toDt)  and @coinCode is not null
+	set @fromDt =dateadd(MONTH,-6,@toDt)
+
+declare @nfts table (id int, coinCode varchar(10), name nvarchar(100))
+declare @activeUnits table (nftID int, dt datetime, amount int, primary key (nftID, dt))
+declare @output table (coinCode varchar(10), dt datetime, activeUnits int, profit money, coinPrice money, primary key (coinCode, dt))
+
+insert into @nfts 
+select * from 
+(	select n.id, 
+			(
+				select top 1 n.value('(./coinCode/text())[1]','Varchar(50)')
+				FROM n.harvestData.nodes('/ArrayOfNFTHarvestData/NFTHarvestData') as a(n)
+			) 'coinCode',
+		   n.name 
+	from customerNft n 
+		inner join customerAppNft app on n.id = app.nftID 
+	where app.customerID = @ownerCustomerID
+	and harvestData is not null
+) as d 
+where coinCode is not null 
+
+insert into @nfts select id,'DOGE',name from @nfts where coinCode = 'LTC'
+insert into @nfts select id,'ETC',name from @nfts where coinCode = 'ZIL'
+
+if @coinCode is not null
+	delete from @nfts where coinCode != @coinCode 
+
+insert into @activeUnits
+select n.id, stamp, avg(activeMiners) 
+from @nfts n inner join nftMining.dbo.nftMiningStats s on n.id = s.nftID
+where stamp >= @fromDt and stamp <= @toDt
+	and hashrate is not null
+group by n.id,stamp 
+
+insert into @output (coincode,dt) 
+select n.coinCode, dates.Date 
+from 
+	(SELECT  TOP (DATEDIFF(DAY, @fromDt, @toDt) + 1)
+			Date = DATEADD(DAY, ROW_NUMBER() OVER(ORDER BY a.object_id) - 1, @fromDt)
+	FROM    sys.all_objects a
+			CROSS JOIN sys.all_objects b
+	) dates
+		CROSS apply (select distinct coinCode from @nfts) n;
+
+
+declare @d datetime, @c varchar(10)
+declare cur CURSOR FORWARD_ONLY FOR select coinCode, dt from @output 
+open cur
+FETCH NEXT FROM cur into @c, @d
+WHILE @@FETCH_STATUS = 0
+BEGIN
+	update @output set
+		activeUnits = (select sum(amount)
+					from @activeUnits
+					where nftID in (select distinct id from @nfts where coinCode = @c)
+					and dt = @d)
+		,coinPrice = isnull((select avg(rate) from globalStaffingLookup.dbo.coinRateHistoryHourly with(nolock) where quoteAsset in ('USDC','USDT') and baseAsset = @c and dt < @d),0)
+		,profit = (select cast(sum(isnull(tInc.toAmountFiat,0)) as numeric(9,2)) - cast(sum(isnull(tFee.fromAmountFiat,0)) as numeric(9,2))
+					from (select distinct id from @nfts where coinCode = @c) n 
+						inner join nftIncome inc on inc.tokenId = n.id
+						inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
+						inner join transactions tDist on tDist.id = incDist.transactionId and tDist.fromCoinCode = @c 
+						inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
+						left join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
+						left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
+					where dateadd(hour,-8, inc.createDate) >= @d
+						and dateadd(hour,-8, inc.createDate) < dateadd(day,1,@d))
+	where coinCode = @c and dt = @d
+
+	FETCH NEXT FROM cur into @c, @d
+END
+close cur
+deallocate cur
+
+select * From @output 
 GO
