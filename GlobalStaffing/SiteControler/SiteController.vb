@@ -1196,6 +1196,17 @@ Public Class SiteController
     Public Function mpcFinishTransactionSigning(<FromBody> req As FinishTransactionSigningRequestDto) As HttpResponseMessage
         Return RestMPC.FinishTransactionSigning(Request, req)
     End Function
+
+    <HttpPost>
+    Public Function mpcTestGetTransactionSigningDetails(<FromBody> req As GetTransactionSigningDetailsRequestDto) As HttpResponseMessage
+        Return RestMPC.TestGetTransactionSigningDetails(Request, req)
+    End Function
+
+    <HttpPost>
+    Public Function mpcTestStartTransactionSigning(<FromBody> req As SignTransactionRequestDto) As HttpResponseMessage
+        Return RestMPC.TestStartTransactionSigning(Request, req)
+    End Function
+
 #End Region
 
 #Region "MPCDealerFproxy"

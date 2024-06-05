@@ -45,6 +45,23 @@ Public Class RestMPC
         Return OK(request, r)
     End Function
 
+    Public Shared Function TestGetTransactionSigningDetails(request As HttpRequestMessage, req As GetTransactionSigningDetailsRequestDto) As HttpResponseMessage
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        Dim sr = mrs.GetTxSigningRequest(req.TransactionId)
+        Dim r = New TransactionSigningDetailsResponseDto()
+        If sr Is Nothing Then
+            sr = New MpcSignatureData With {.Details = $"Test transaction {req.TransactionId}", .SessionUuid = Guid.NewGuid().ToString, .TransactionId = req.TransactionId, .MessageToSign = "e57b238502acbe74aa8d210196d729dfca9db743d19a5561cbd7a0db1554da6d"}
+            mrs.RegisterTxSigningRequest(sr)
+        End If
+
+        r.SessionUuid = sr.SessionUuid
+        r.MessageToSign = sr.MessageToSign
+        r.TxDetails = sr.Details
+        r.IsTxDetailsReady = True
+
+        Return OK(request, r)
+    End Function
+
     Public Shared Function StartTransactionSigning(request As HttpRequestMessage, req As SignTransactionRequestDto) As HttpResponseMessage
         Dim mrs = ServiceFactory.GetMpcRequestsService()
         Dim sr = mrs.GetTxSigningRequest(req.TransactionId)
@@ -59,6 +76,36 @@ Public Class RestMPC
         '             Dim client = New BlockchainAccess.Signer.SignerService()
         '             'Await client.)
         '         End Function)
+
+        Return OK(request)
+    End Function
+
+    Public Shared Function TestStartTransactionSigning(request As HttpRequestMessage, req As SignTransactionRequestDto) As HttpResponseMessage
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        Dim sr = mrs.GetTxSigningRequest(req.TransactionId)
+        If sr Is Nothing OrElse sr.SessionUuid <> req.SessionUuid Then
+            Throw New ApplicationException("Invalid SessionUuid")
+        End If
+
+        sr.ClientStartedSigning = True
+        mrs.RegisterTxSigningRequest(sr)
+
+        Dim txsSvc = ServiceFactory.GetTransactionsService()
+        Dim wSvc = ServiceFactory.GetCustomerAppService()
+        Dim tx = txsSvc.GetTransactionById(req.TransactionId, -1).GetAwaiter().GetResult()
+
+        Dim apps = GlobalStaffing.SessionBasket.Apps.Select().Select(Function(x) New CustomerApp(x, "")).ToList()
+        Dim a1 = apps.Where(Function(x) x.bankID = tx.fromAddress).First()
+
+        Task.Run(Async Function()
+                     Dim client = ApiClientFactory.GetSignerApiClient()
+                     Await client.StartSignMessageAsync(New SignerApi.SignMessageRequestDto With {
+                                                          .BlockchainType = SignerApi.BlockchainType.Ethereum,
+                                                          .SecretKey = a1.SecretKey,
+                                                          .WalletType = SignerApi.WalletType.MPC,
+                                                          .Message = sr.MessageToSign,
+                                                          .Uuid = sr.SessionUuid}).ConfigureAwait(False)
+                 End Function)
 
         Return OK(request)
     End Function
