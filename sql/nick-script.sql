@@ -11796,25 +11796,47 @@ as
 declare @dt datetime = @startDate
 declare @nftID int, @coinCode nvarchar(10), @unitsBrand nvarchar(50), @algorithm nvarchar(50),@unitsCount int, @outputId int, @nftDate datetime
 
+declare @nfts table (id int, coinCode nvarchar(10), unitsBrand nvarchar(50), algorithm nvarchar(50),unitsCount int, nftDate datetime)
+declare @profits table (nftID int, dt datetime, invoiced numeric(9,2), received numeric(9,2), receivedCoin decimal(38,18), primary key (nftID, dt))
 declare @output table (id int primary key identity(1,1), dt datetime, nftName nvarchar(20), unitType nvarchar(20), onlineUnits int, offlineUnits int, 
 						coins nvarchar(50), poolURL nvarchar(3000), fiatValue money, receivedCoin decimal(38,18),
 						dailyProfit money, dailyProfitMeasure char(1), production decimal(38,4), productionMeasure char(1), difficulty decimal(38,4), difficultyMeasure char(1),
 						deposits money, hostingFee money, profit money
 					  )
 
+insert into @nfts 
+select n.id, appD.bankName, max(a.brand), max(a.algorithm) , count(a.id), min(n.startDate)
+from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
+	inner join customerNftAsset a on n.id = a.nftID and a.deleteDate is null
+	inner join customerNftDepositApps d on n.id = d.nftID 
+	inner join customerApp appD on appD.id = d.depositAppID 
+where appN.customerID = @clientCustomerID
+--and n.customerID = @customerID
+and n.harvestData is not null
+group by n.id, appD.bankName 
+
+insert into @profits 
+select n.id, 
+		cast(dateadd(hour,-8, inc.createDate) as date),
+		cast(sum(isnull(tFee.fromAmountFiat,0)) as numeric(9,2)) 'invoiced', 
+		cast(sum(isnull(tInc.toAmountFiat,0)) as numeric(9,2)) 'receirved',
+		sum(isnull(tInc.toAmount,0)) 'receivedCoin'
+from @nfts n inner join customerAppNft appN on n.id = appN.nftID 
+	inner join nftIncome inc on inc.tokenId = n.id
+	inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
+	inner join transactions tDist on tDist.id = incDist.transactionId and tDist.fromCoinCode = n.coinCode  
+	inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
+	left join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
+	left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
+where dateadd(hour,-8, inc.createDate) >= @startDate
+	and dateadd(hour,-8, inc.createDate) < dateadd(day,1,@endDate)
+group by n.id,cast(dateadd(hour,-8, inc.createDate) as date)
+
 WHILE @dt <= @endDate 
 BEGIN
 	declare curNFT CURSOR FORWARD_ONLY FOR 
-	select n.id, appD.bankName, max(a.brand), max(a.algorithm) , count(a.id), min(n.startDate)
-	from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
-		inner join customerNftAsset a on n.id = a.nftID and a.deleteDate is null
-		inner join customerNftDepositApps d on n.id = d.nftID 
-		inner join customerApp appD on appD.id = d.depositAppID 
-	where appN.customerID = @clientCustomerID
-	--and n.customerID = @customerID
-	and n.harvestData is not null
-	group by n.id, appD.bankName 
-	
+	select n.id, coinCode, unitsBrand, algorithm , unitsCount, nftDate
+	from @nfts as n 
 	
 	open curNFT
 	FETCH NEXT FROM curNFT into @nftID, @coinCode, @unitsBrand, @algorithm, @unitsCount, @nftDate
@@ -11877,19 +11899,13 @@ BEGIN
 		declare @invoiced numeric(9,2) = null,  @received numeric(9,2)=null, @receivedCoin decimal(38,18)=null
 
 		select 
-			@invoiced = cast(sum(isnull(tFee.fromAmountFiat,0)) as numeric(9,2))
-			,@received = cast(sum(isnull(tInc.toAmountFiat,0)) as numeric(9,2))
-			,@receivedCoin = sum(isnull(tInc.toAmount,0))
-			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
-				inner join nftIncome inc on inc.tokenId = n.id
-				inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id  
-				inner join transactions tDist on tDist.id = incDist.transactionId and tDist.fromCoinCode = @coinCode 
-				inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
-				left join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
-				left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
-			where n.id = @nftID 
-				and dateadd(hour,-8, inc.createDate) >= @dt
-				and dateadd(hour,-8, inc.createDate) < dateadd(day,1,@dt)
+			@invoiced = cast(sum(isnull(invoiced,0)) as numeric(9,2))
+			,@received = cast(sum(isnull(received,0)) as numeric(9,2))
+			,@receivedCoin = sum(isnull(receivedCoin,0))
+			from @profits as p
+			where p.nftID = @nftID 
+				and p.dt >= @dt
+				and p.dt < dateadd(day,1,@dt)
 
 
 		insert into @output (dt, nftName, unitType, coins, onlineUnits, offlineUnits, 
@@ -13282,7 +13298,7 @@ BEGIN
 		(@parentTransactionId IS NULL OR (@parentTransactionId IS NOT NULL AND ft.parentTransactionId = @parentTransactionId))
 END
 GO
-CREATE OR PROCEDURE [dbo].[spSaveFinalizationTransaction]
+CREATE OR alter PROCEDURE [dbo].[spSaveFinalizationTransaction]
 	@id INT,
 	@parentTransactionId INT = NULL,
 	@status TINYINT = NULL,
@@ -14384,13 +14400,14 @@ where app.customerID = @ownerCustomerID
 order by pd.transactionDate desc
 GO
 
-create or alter proc spGetMiningPerformance
+create or ALTER proc [dbo].[spGetMiningPerformance]
 @ownerCustomerId int,
 @fromDt datetime = null,
 @toDt datetime = null,
 @coinCode varchar(max) = null
 as
 
+select @fromDt = cast(@fromDt as date), @toDt = cast(@toDt as date)
 
 if isnull(@toDt, getdate()) > cast(getdate() as date)
 	set @toDt = DATEADD (day,-1,cast(getdate() as date))
