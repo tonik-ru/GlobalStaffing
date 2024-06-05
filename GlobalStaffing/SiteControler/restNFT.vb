@@ -914,7 +914,7 @@ Public Class restNFT
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim pList = New List(Of SqlParameter)
 
-        pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        pList.Add(New SqlParameter("@ownerCustomerId", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         pList.Add(New SqlParameter("@fromDt", req.fromDate))
         pList.Add(New SqlParameter("@toDt", req.toDate))
         If req.coinCode <> "" Then

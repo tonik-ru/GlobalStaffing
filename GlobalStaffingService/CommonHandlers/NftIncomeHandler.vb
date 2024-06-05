@@ -315,6 +315,7 @@ Public Class NftIncomeHandler
             Dim lastDeposit = GlobalStaffing.Common.ConvertDate(R("confirmDate"))
             Dim avgDelay = GlobalStaffing.Common.ConvertInteger(R("avgDeposit"))
             Dim nftID = GlobalStaffing.Common.ConvertInteger(R("nftID"))
+            Dim lastDepositProcessed = GlobalStaffing.Common.ConvertDate(R("lastDepositProcessed"))
             Dim notificationChatID = R("notificationChatID").ToString
 
             If lastDeposit < Today.AddDays(-5) OrElse avgDelay < 240 OrElse notificationChatID = "" Then
@@ -347,7 +348,11 @@ Public Class NftIncomeHandler
 
                 Dim msg = $"Pool deposit is delayed or missing - Last successful deposit: {lastDeposit}.  Package: {nftID}"
                 _msgService.EnqueueMessage(notificationChatID, msg)
+            ElseIf lastDeposit.AddMinutes(60) < now AndAlso lastDepositProcessed < #1/1/2024# Then
+                Dim msg = $"Pool deposit detected but not processed.  Package: {nftID}"
+                _msgService.EnqueueMessage(notificationChatID, msg)
             End If
+
         Next
     End Function
 

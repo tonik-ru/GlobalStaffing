@@ -14268,10 +14268,17 @@ select
 							where nftID = o.nftID
 							and confirmations > 0
 							and coinCode = (select top 1 n.value('(./coinCode/text())[1]','Varchar(50)') FROM n.harvestData.nodes('/ArrayOfNFTHarvestData/NFTHarvestData') as a(n) )
+							and createDate > dateadd(day,-15,getdate())
 						) as rawdata
 					WHERE tran_end_time_lag IS NOT NULL
 					),
+	'lastDepositProcessed' = (select max(confirmDate)
+								from transactions t 
+									inner join (select top 1 * from nftMining..poolDeposits where nftID = o.nftID and confirmations > 0 order by id desc) pd on 
+								t.txID = pd.txID 
+								and t.type = 1 and t.toCoinCode = pd.coinCode and t.toAmount >= pd.coinAmount - 0.1 and t.toAmount < pd.coinAmount + 0.1),
 	c.notificationChatID 
+
 from 
 	(select nftID from nftMining..poolDeposits group by nftID) as o
 	inner join customerNft n on n.id = o.nftID 
