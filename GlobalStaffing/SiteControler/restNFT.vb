@@ -932,7 +932,7 @@ Public Class restNFT
             lst.Add(New getNFTPerfornaceItem With {.dt = Common.ConvertDate(R("dt")),
                                                    .units = Common.ConvertInteger(R("activeUnits")),
                                                    .profit = Common.ConvertDecimal(R("profit")),
-                                                   .rate = Common.ConvertDecimal(R("coinRate"))})
+                                                   .rate = Common.ConvertDecimal(R("coinPrice"))})
         Next
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
