@@ -8,7 +8,6 @@
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import { eAccountType, eWalletType } from '$lib/services/misc/types';
-	import Portal from 'svelte-portal';
 
 	export let open = false,
 		// data: any = {},

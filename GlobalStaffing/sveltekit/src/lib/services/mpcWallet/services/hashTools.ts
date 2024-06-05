@@ -1,15 +1,9 @@
 import * as bigintConversion from 'bigint-conversion';
 import { BigInteger } from './bigInt';
 import { sha3_256 } from 'js-sha3';
-import { concatUint8Arrays, serializeECPoint, ECtoBigInt, ECtoHex } from './misc';
+import { concatUint8Arrays, serializeECPoint, ECtoBigInt } from './misc';
 import BN from 'bn.js';
 import { ec as EC } from 'elliptic';
-import { bigintToUint8Array } from '$lib/services/utilities/converter';
-// EC
-// export function hexToEC (hex:string): EC {
-// 	const PKEC:EC = ecPoint.keyFromPublic(hex, 'hex').getPublic();
-// 	return PKEC;
-// }
 
 export class HashTools {
 	BI = new BigInteger();

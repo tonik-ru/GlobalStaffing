@@ -3,14 +3,12 @@ import { writable, get } from 'svelte/store';
 import { KeygenClient } from './services/keygenClient';
 import { sleep } from '../utilities/general';
 import * as bigintConversion from 'bigint-conversion';
-import BN from 'bn.js';
 import { accountInformation } from '../utilities/stores';
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './services/bigInt';
 import { SigningClient } from './services/signingClient';
-import { arrayBufferToBase64, base64ToUint8Array, bigintToUint8Array } from '../utilities/converter';
+import { arrayBufferToBase64, base64ToUint8Array } from '../utilities/converter';
 import { AesEncryptor } from './services/aesEncryptor';
-
 
 export const sharesList: Writable<any[]> = writable([]);
 export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
@@ -24,7 +22,6 @@ export const keygenDict1: Writable<object> = writable({});
 export const keygenDict2: Writable<object> = writable({});
 
 const storage = new Storage();
-const BI = new BigInteger();
 const AES = new AesEncryptor();
 
 export class MpcWallet {

@@ -9,7 +9,6 @@
 	import Storage from '$lib/services/utilities/storage';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import ModalHandler from '../../modals/ModalHandler.svelte';
-	import ToggleSwitch from '../../elements/ToggleSwitch.svelte';
 	import { onMount } from 'svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 

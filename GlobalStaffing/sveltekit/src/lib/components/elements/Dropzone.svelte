@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
 	import Dropzone from 'svelte-file-dropzone';
-	import { blobToURL, urlToBlob, fromBlob, fromURL } from 'image-resize-compress';
+	import { blobToURL, fromBlob } from 'image-resize-compress';
 	import { SvgIcon, Button } from '$lib/services/elements';
 	import { onMount } from 'svelte';
 	import { createEventDispatcher } from 'svelte';

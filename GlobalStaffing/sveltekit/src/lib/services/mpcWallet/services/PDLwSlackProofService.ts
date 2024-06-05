@@ -3,9 +3,9 @@ import { HashTools } from './hashTools';
 import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
 import * as bigintConversion from 'bigint-conversion';
-import { BNtoBigInt, uint8ArrayToBigint } from '$lib/services/utilities/converter';
+import { BNtoBigInt } from '$lib/services/utilities/converter';
 import {PaillierParameters} from './paillierParameters';
-import { ECtoBigInt, ECtoHex } from './misc';
+import { ECtoBigInt } from './misc';
 
 const BI = new BigInteger();
 const PaillierParams = new PaillierParameters();

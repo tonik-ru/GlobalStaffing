@@ -1,7 +1,6 @@
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
 	import { Modal, Link } from '$lib/services/elements';
-	import QrCode from 'svelte-qrcode';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';
 	import { createEventDispatcher, onMount } from 'svelte';
 
@@ -13,22 +12,31 @@
 	export let text = '';
 	export let html = '';
 
+	let QrCode;
 	let open = false;
 	const dispatch = createEventDispatcher();
 
+	async function loadQrCode() {
+		const module = await import('svelte-qrcode');
+		QrCode = module.default;
+	}
+
 	onMount(async () => {
+		await loadQrCode();
 		address = cryptoAddressValidator(address, coinCode, network);
 	});
 </script>
 
-<Link onClick={() => (open = true)}>
-	<QrCode {address} {size} padding="0" />
-</Link>
+{#if QrCode}
+	<Link onClick={() => (open = true)}>
+		<svelte:component this={QrCode} {address} {size} padding="0" />
+	</Link>
 
-{#if open}
-	<svelte:component this={Modal} bind:open {title} {text} {html} width={500} widget kind="noaction" on:close={() => dispatch('close')}>
-		<span class="AlignCenter">
-			<QrCode {address} size="300" padding="0" />
-		</span>
-	</svelte:component>
+	{#if open}
+		<svelte:component this={Modal} bind:open {title} {text} {html} width={500} widget kind="noaction" on:close={() => dispatch('close')}>
+			<span class="AlignCenter">
+				<svelte:component this={QrCode} {address} size="300" padding="0" />
+			</span>
+		</svelte:component>
+	{/if}
 {/if}

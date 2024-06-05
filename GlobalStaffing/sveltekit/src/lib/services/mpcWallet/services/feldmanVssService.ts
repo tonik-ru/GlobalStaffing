@@ -2,11 +2,6 @@ import { ec as EC } from 'elliptic';
 import { BigInteger } from './bigInt';
 import BN from 'bn.js';
 import * as bigintConversion from 'bigint-conversion';
-import { sleep } from '$lib/services/utilities/general';
-import { get } from 'svelte/store';
-import { sharesList } from '../services';
-import { BNtoBigInt } from '$lib/services/utilities/converter';
-
 
 export class FeldmanVssService {
 	// private baseCurve: X9ECParameters;

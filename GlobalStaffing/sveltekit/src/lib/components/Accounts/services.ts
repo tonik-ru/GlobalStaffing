@@ -371,6 +371,8 @@ export class Accounts {
 			} else if (_AccountsInterface.ui.createType == eWalletType.IMPORT_WALLET) {
 				_AccountsInterface.account.name = '';
 				_AccountsInterface.ui.wizardTitle = 'Import Wallet';
+			} else if (_AccountsInterface.ui.createType === eWalletType.COLD_WALLET) {
+				_AccountsInterface.ui.wizardTitle = 'New Cold Wallet';
 			} else {
 				_AccountsInterface.account.name = '';
 				_AccountsInterface.ui.wizardTitle = 'Monitor Wallet';

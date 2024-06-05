@@ -1,8 +1,6 @@
 import * as paillierBigint from 'paillier-bigint';
-// import paillier from 'paillier-js';
-
 import { BigInteger } from './bigInt';
-import { keyToXmlString, powerModBigInt, calculateModularInverse, ECtoHex, plaintextAdd, processByteBlock } from './misc';
+import { keyToXmlString, ECtoHex, plaintextAdd, processByteBlock } from './misc';
 import { NICorrectKeyProofService } from './niCorrectKeyProofService';
 import { CompositDLogProofService } from './compositDLogProofService';
 import { HashTools } from './hashTools';
@@ -11,12 +9,8 @@ import { DLogProofService } from './dLogProofService';
 import {PaillierParameters} from './paillierParameters';
 import { ec as EC } from 'elliptic';
 import * as bigintConversion from 'bigint-conversion';
-import * as bigintSerializer from 'bigint-serialiser'; //https://github.com/michaelficarra/bigint-serialiser
-import { get } from 'svelte/store';
-import { sharesList, MpcWallet, signVerify2List } from '../services';
-import { sleep } from '$lib/services/utilities/general';
 import BN from 'bn.js';
-import { uint8ArrayToBigint, hexToBN, BNtoBigInt, BNtoHex, arrayBufferToBase64, bigintToUint8Array } from '$lib/services/utilities/converter';
+import { uint8ArrayToBigint, hexToBN, BNtoBigInt} from '$lib/services/utilities/converter';
 import { modPow } from './PDLwSlackProofService';
 
 const BI = new BigInteger();
@@ -31,12 +25,6 @@ export class PartyIService {
 		
 		// TODO: UNCOMMENT
 		var u = BI.bigIntegerRandom(256);
-		// if (index == 0)
-		// 	u = 114708044395502645914434630402715355637583924050941815146966575603469838585055n;
-		// else if (index == 1)
-		// 	u = 58153028992180424164442349713593088957138700017526655815221344824446460482428n;
-		// else
-		// 	u = 24570084200926124743237276367294678791662600557679569986990819117547148401460n;
 
 		const ec: EC = new EC('secp256k1');
 		const G = ec.g;

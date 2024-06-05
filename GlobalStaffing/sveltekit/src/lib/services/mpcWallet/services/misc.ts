@@ -2,28 +2,10 @@ import * as bigintConversion from 'bigint-conversion';
 import { ec as EC } from 'elliptic';
 import BN from 'bn.js'; // https://github.com/indutny/bn.js
 import { BigInteger } from './bigInt';
-import { BNtoBigInt, bigintToUint8Array, arrayBufferToBase64 as test } from '$lib/services/utilities/converter';
+import { BNtoBigInt, bigintToUint8Array} from '$lib/services/utilities/converter';
 import { uint8ArrayToBigint } from '../../utilities/converter';
 
 const BI = new BigInteger();
-// export function bigIntToBase64(bigint: BigInt) {
-// 	const hex: string = bigint.toString(16);
-// 	const hexArray: number[] = [];
-// 	for (let i = 0; i < hex.length; i += 2) {
-// 		hexArray.push(parseInt(hex.substr(i, 2), 16));
-// 	}
-// 	const byteArray: any = new Uint8Array(hexArray);
-// 	return btoa(String.fromCharCode.apply(null, byteArray));
-// }
-// export function bigIntToUint8Array(bigint: BigInt): Uint8Array {
-// 	const hex = bigint.toString(16);
-// 	const length = Math.ceil(hex.length / 2);
-// 	const buffer = new Uint8Array(length);
-// 	for (let i = 0, j = 0; j < hex.length; i++, j += 2) {
-// 		buffer[i] = parseInt(hex.substr(j, 2), 16);
-// 	}
-// 	return buffer.reverse(); // Reverse to match the big-endian order
-// }
 
 export function keyToXmlString(key, includePrivateParameters = false) {
 

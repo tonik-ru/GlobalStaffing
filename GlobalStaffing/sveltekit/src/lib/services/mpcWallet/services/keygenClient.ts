@@ -4,15 +4,12 @@ import { BroadcastService } from './broadcastService';
 import { PartyIService } from './partyIService';
 import { AesEncryptor } from './aesEncryptor';
 import { ec as EC } from 'elliptic';
-import BN from 'bn.js';
 import * as bigintConversion from 'bigint-conversion';
-import { signVerify0List, signVerify1List, signVerify2List, keygenDict1, keygenDict2 } from '../services';
+import { signVerify0List, signVerify1List, signVerify2List, keygenDict1 } from '../services';
 import { get } from 'svelte/store';
 import { arrayBufferToBase64 } from '$lib/services/utilities/converter';
 
 const AES = new AesEncryptor();
-// window["converter"] = bigintConversion; // for debugging, remove later
-// window["baseCurve"] = new EC('secp256k1');; // for debugging, remove later
 
 export class KeygenClient {
 	baseCurve = new EC('secp256k1');

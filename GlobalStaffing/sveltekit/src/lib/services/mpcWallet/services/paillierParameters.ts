@@ -1,8 +1,6 @@
 
 import BN from 'bn.js';
-// import * as xmljs from 'xml-js';
-import * as bigintConversion from 'bigint-conversion';
-import {base64ToUint8Array, bigintToUint8Array, uint8ArrayToBigint} from '$lib/services/utilities/converter';
+import {base64ToUint8Array, uint8ArrayToBigint} from '$lib/services/utilities/converter';
 
 export class PaillierParameters {
     async fromXml(xml: string): Promise<MpcWallet.Services.PaillierParameters> {

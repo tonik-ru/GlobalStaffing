@@ -2,11 +2,10 @@ import fetch from '$lib/services/utilities/fetch';
 import { sleep } from '$lib/services/utilities/general';
 import { BroadcastService } from './broadcastService';
 import { PartyIService } from './partyIService';
-import { AesEncryptor } from './aesEncryptor';
 import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
 import * as bigintConversion from 'bigint-conversion';
-import { arrayBufferToBase64, ECtoHex } from './misc';
+import { ECtoHex } from './misc';
 import { BNtoBigInt, hexToBN } from '$lib/services/utilities/converter';
 import { signVerify0List, signVerifyList, signVerify1List, signVerify2List } from '../services';
 import { get } from 'svelte/store';
@@ -14,7 +13,6 @@ import { BNtoHex } from '../../utilities/converter';
 import { SignKeysService } from './signKeysService';
 import { LocalSignatureService } from './localSignatureService';
 
-const AES = new AesEncryptor();
 const SKS = new SignKeysService();
 const LSS = new LocalSignatureService();
 

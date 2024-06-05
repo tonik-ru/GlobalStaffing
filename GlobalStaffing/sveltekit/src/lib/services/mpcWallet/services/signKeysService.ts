@@ -1,12 +1,9 @@
-import { BigInteger } from './bigInt';
 import { HashTools } from './hashTools';
 import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
 import * as bigintConversion from 'bigint-conversion';
-import { hexToBN, uint8ArrayToBigint} from '$lib/services/utilities/converter';
 
 const HT = new HashTools();
-
 export class SignKeysService {
 	baseCurve = new EC('secp256k1');
 

@@ -1,14 +1,9 @@
 import { sveltekit } from '@sveltejs/kit/vite';
-// import type { UserConfig, Plugin } from 'vite';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
-// import autoprefixer from 'autoprefixer';
-// import cssnano from 'cssnano';
 import dns from 'dns';
 import fs from 'fs';
 import path from 'path';
-// import postcssNesting from 'postcss-nesting';
-// import { VitePWA } from 'vite-plugin-pwa';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { compilerIcons } from 'vite-plugin-svg-icons';
 import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
@@ -30,8 +25,8 @@ let serverMode = false; // used to handle differnt API endpoints // localhost:44
 
 const buildPath = cloudflareMode ? './.svelte-kit/cloudflare' : './build';
 
-console.log(cloudflareMode);
-console.log(buildPath);
+// console.log(cloudflareMode);
+// console.log(buildPath);
 
 const ICONSSPRITESVERSION = 1014;
 
@@ -45,24 +40,6 @@ function deleteOldSprites(): Plugin | undefined {
 			}
 		});
 	});
-	return;
-}
-
-function deleteFolderRecursive(path): Plugin | undefined {
-	if (!production) return;
-	if (fs.existsSync(path)) {
-		fs.readdirSync(path).forEach(function (file) {
-			const curPath = path + '/' + file;
-			if (fs.lstatSync(curPath).isDirectory()) {
-				// recurse
-				deleteFolderRecursive(curPath);
-			} else {
-				// delete file
-				fs.unlinkSync(curPath);
-			}
-		});
-		fs.rmdirSync(path);
-	}
 	return;
 }
 
@@ -117,7 +94,7 @@ const viteStaticCopyTargets: any[] = [
 ];
 viteStaticCopyTargets.push(...themeBuildProcess(appVersionND, domains));
 
-const config: defineConfig = {
+export default defineConfig({
 	clearScreen: false,
 	server: {
 		port: 5555,
@@ -125,22 +102,21 @@ const config: defineConfig = {
 			ignored: ['**/static/**', '**/src/assets/**']
 		}
 	},
-	// resolve: {
-	// 	alias: {
-
-	// 	}
-	// },
 	optimizeDeps: {
-		include: ['svelte-qrcode/src/lib/qrcode/index.js', 'nouislider/dist/nouislider.min.mjs']
+		include: ['nouislider/dist/nouislider.min.mjs'],
+		exclude: ['svelte-qrcode']
 	},
 	esbuild: {
 		drop: production ? ['console', 'debugger'] : []
 	},
 	build: {
-		emptyOutDir: true
+		emptyOutDir: true,
+		rollupOptions: {
+			external: ['xml-js', 'svelte-qrcode']
+		},
+		chunkSizeWarningLimit: 1000,
 	},
 	plugins: [
-		// deleteFolderRecursive('./build'),
 		deleteViteConfigBackups(),
 		sveltekit(),
 		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
@@ -159,11 +135,8 @@ const config: defineConfig = {
 			}
 		}
 	],
-	// test: {
-	// 	include: ['src/**/*.{test,spec}.{js,ts}']
-	// },
 	ssr: {
-		noExternal: ['imask']
+		noExternal: ['imask', 'svelte-qrcode']
 	},
 	define: {
 		'process.env.NODE_ENV': JSON.stringify('development'), // for tippy.js
@@ -175,6 +148,23 @@ const config: defineConfig = {
 		'process.env.__ICONSVERSION__': ICONSSPRITESVERSION,
 		'process.env.DOMAINS': JSON.stringify(domains)
 	}
-};
+});
 
-export default config;
+
+// function deleteFolderRecursive(path): Plugin | undefined {
+// 	if (!production) return;
+// 	if (fs.existsSync(path)) {
+// 		fs.readdirSync(path).forEach(function (file) {
+// 			const curPath = path + '/' + file;
+// 			if (fs.lstatSync(curPath).isDirectory()) {
+// 				// recurse
+// 				deleteFolderRecursive(curPath);
+// 			} else {
+// 				// delete file
+// 				fs.unlinkSync(curPath);
+// 			}
+// 		});
+// 		fs.rmdirSync(path);
+// 	}
+// 	return;
+// }

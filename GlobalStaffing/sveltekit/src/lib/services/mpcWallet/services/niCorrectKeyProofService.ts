@@ -1,9 +1,7 @@
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './bigInt';
-import { ec as EC } from 'elliptic';
 import { powerModBigInt } from './misc';
 import * as bigintConversion from 'bigint-conversion';
-import * as bigintSerializer from 'bigint-serialiser';
 import { HashTools } from './hashTools';
 import { PaillierParameters } from './paillierParameters';
 import BN from 'bn.js';
@@ -37,7 +35,7 @@ export class NICorrectKeyProofService {
 		
 		const return_rho_vec = await Promise.all(rho_vec);
 		const publicKey: paillierBigint.PublicKey = new paillierBigint.PublicKey(uint8ArrayToBigint(xmlToObj.N),uint8ArrayToBigint(xmlToObj.G))
-		const privateKey: paillierBigint.PrivateKey = new paillierBigint.PrivateKey(uint8ArrayToBigint(xmlToObj.Lambda), uint8ArrayToBigint(xmlToObj.Mu), publicKey,uint8ArrayToBigint(xmlToObj.P), uint8ArrayToBigint(xmlToObj.Q));
+		const privateKey: any = new paillierBigint.PrivateKey(uint8ArrayToBigint(xmlToObj.Lambda), uint8ArrayToBigint(xmlToObj.Mu), publicKey,uint8ArrayToBigint(xmlToObj.P), uint8ArrayToBigint(xmlToObj.Q));
 
 		const sigma_vec = return_rho_vec.map((x) => {
 			// return privateKey.decrypt(x);
