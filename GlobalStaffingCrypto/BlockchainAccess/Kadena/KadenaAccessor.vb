@@ -377,10 +377,9 @@ Namespace BlockchainAccess.Kadena
         Protected Async Function GetBlockTransactionsAsyncImp(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
             Dim list = New List(Of TransferEvent)
 
-            Dim blocks = Await _client.GetBlockHeadersAsync(_chain, CInt(startBlock), If(endBlock < ULong.MaxValue AndAlso endBlock > 0, CInt(endBlock), -1)).ConfigureAwait(False)
-
+            Dim blocks = Await Executor.ExecuteWithRetryAsync(Function() _client.GetBlockHeadersAsync(_chain, CInt(startBlock), If(endBlock < ULong.MaxValue AndAlso endBlock > 0, CInt(endBlock), -1)), 3).ConfigureAwait(False)
             For Each b In blocks
-                Dim pl1 = Await _client.GetBlockPayloadAsync(_chain, b.PayloadHash).ConfigureAwait(False)
+                Dim pl1 = Await Executor.ExecuteWithRetryAsync(Function() _client.GetBlockPayloadAsync(_chain, b.PayloadHash), 3).ConfigureAwait(False)
 
                 For Each tx In pl1.Transactions
                     Dim decodedInput = Base64UrlTextEncoder.Decode(tx(0))

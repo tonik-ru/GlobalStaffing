@@ -290,6 +290,7 @@ namespace PactSharp
         {
             var req = new { requestKeys = keys };
             var resp = await _http.PostAsJsonAsync(GetApiUrl($"/pact/api/v1/poll", chain), req, PactJsonOptions);
+            resp.EnsureSuccessStatusCode();
 
             var respString = await resp.Content.ReadAsStringAsync();
             var respDict = new Dictionary<string, PactCommandResponse>();
@@ -345,6 +346,7 @@ namespace PactSharp
             req.Headers.Remove("Accept");
             req.Headers.TryAddWithoutValidation("Accept", "application/json;blockheader-encoding=object");
             var resp = await _http.SendAsync(req);
+            resp.EnsureSuccessStatusCode();
 
             try
             {
@@ -361,6 +363,7 @@ namespace PactSharp
         public async Task<ChainwebBlockPayload> GetBlockPayloadAsync(string chain, string payloadHash)
         {
             var resp = await _http.GetAsync(GetApiUrl($"/payload/{payloadHash}/outputs", chain));
+            resp.EnsureSuccessStatusCode();
 
             var respString = await resp.Content.ReadAsStringAsync();
             try
@@ -386,6 +389,8 @@ namespace PactSharp
             };
 
             var resp = await _http.PostAsJsonAsync(GetApiUrl($"/pact/spv", sourceChain), req, PactJsonOptions);
+            resp.EnsureSuccessStatusCode();
+
             return (await resp.Content.ReadAsStringAsync()).Trim('"');
         }
 
