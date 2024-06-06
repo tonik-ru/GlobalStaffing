@@ -4,6 +4,8 @@ Imports Nethereum.Hex.HexTypes
 Imports Nethereum.Hex.HexConvertors.Extensions
 Imports GlobalStaffingCrypto.extListOfCryptoCoin
 Imports System.Threading
+Imports GlobalStaffing.Biz.Services
+Imports GlobalStaffingCrypto
 
 <WorkingPeriod(60)>
 Public Class AdjustTransactionHandler
@@ -48,7 +50,7 @@ Public Class AdjustTransactionHandler
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactionDetails", New SqlParameter() {}).ConfigureAwait(False)
             Dim details = DT.Select("network<>'BB'").Select(Function(x) New TransactionDetail(x)).ToList
             Dim used As New HashSet(Of String)
-            Dim list = details.Where(Function(x) x.dt.AddMinutes(2) < Now AndAlso x.customerID > 0 AndAlso Not x.Status.HasValue AndAlso String.IsNullOrEmpty(x.privateKeyID) = False).OrderBy(Function(x) x.dt).ToList
+            Dim list = details.Where(Function(x) x.dt.AddMinutes(2) < Now AndAlso x.customerID > 0 AndAlso x.SignStatus = GlobalStaffingCrypto.eSignTransactionStatus.FullSigned AndAlso Not x.Status.HasValue AndAlso String.IsNullOrEmpty(x.privateKeyID) = False).OrderBy(Function(x) x.dt).ToList
             If list.Count > 0 Then
                 For Each D In list
                     'TODO add network column to details table to search proper coin
@@ -130,6 +132,9 @@ Public Class AdjustTransactionHandler
 
                     'ElseIf checkAllDetails OrElse D Is details.Where(Function(x) x.fromWallet = D.fromWallet AndAlso x.nonce = D.nonce).OrderBy(Function(z) z.gasPrice).Last() Then
                 Else 'If D Is details.Where(Function(x) x.transactionID = D.transactionID).OrderByDescending(Function(x) x.id).First() Then
+                    If Await isColdWallet(D).ConfigureAwait(False) Then
+                        Return True
+                    End If
                     Dim pk As String = Nothing, sk As String = Nothing
                     If Not String.IsNullOrEmpty(D.privateKeyID) Then pk = Await GlobalStaffing.Common.GetVaultStringAsync(D.privateKeyID).ConfigureAwait(False)
                     If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
@@ -214,6 +219,9 @@ Public Class AdjustTransactionHandler
                 ''for BTC we should not send once more
                 'If D.fromCoinCode = "BTC" Then Return False
 
+                If Await isColdWallet(D).ConfigureAwait(False) Then
+                    Return True
+                End If
 
                 Dim sentTransaction As Boolean = False
                 Dim te As New GlobalStaffingCrypto.TransferEvent(coin, D.txID) With {
@@ -320,6 +328,22 @@ Public Class AdjustTransactionHandler
             Return True
         End If
 
+        Return False
+    End Function
+
+    Private Async Function isColdWallet(D As TransactionDetail) As Task(Of Boolean)
+        ' check if cold wallet then set exchange state and return
+        Dim row = SessionBasket.Apps(D.customerID).Select($"bankID='{D.fromWallet}' and bankName='{D.fromCoinCode}' and network = '{D.Network}'").FirstOrDefault()
+        If row IsNot Nothing AndAlso GlobalStaffing.Common.ConvertBoolean(row("coldStorage")) Then
+            If D.ExchangeState <> GlobalStaffingCrypto.ExchangeTaskState.ColdStorageAwaitingRestart Then
+                Dim txs = Await CommonPendingTransactionHandler.GetCustomerTransactions(D.customerID).ConfigureAwait(False)
+                Dim tx = txs.FirstOrDefault(Function(x) x.id = D.transactionID)
+                If tx IsNot Nothing Then
+                    Await ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(tx, GlobalStaffingCrypto.ExchangeTaskState.ColdStorageAwaitingRestart, 0).ConfigureAwait(False)
+                End If
+            End If
+            Return True
+        End If
         Return False
     End Function
 

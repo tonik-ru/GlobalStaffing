@@ -3,6 +3,7 @@ Imports System.Data.SqlClient
 Imports System.Text
 Imports System.Text.RegularExpressions
 Imports System.Threading.Tasks
+Imports GlobalStaffingCrypto
 
 Public Class DB
     Private Shared Function ParamText(X As SqlParameter) As String
@@ -23,10 +24,18 @@ Public Class DB
     End Function
 
     Public Shared Function ExecuteDTV2(CN As SqlConnection, text As String, Optional params As SqlParameter() = Nothing, Optional placeTag As String = Nothing) As DataTable
+        Dim st = ExecutionTimeLogger.Start()
         Dim r = ExecuteWithLog(CN, text, params, Function(x)
+                                                     If x.Connection.State <> ConnectionState.Open Then
+                                                         x.Connection.Open()
+                                                     End If
+                                                     ExecutionTimeLogger.Stop("DB.ExecuteDTV2.Connect", st).GetAwaiter().GetResult()
                                                      Dim DA = New SqlDataAdapter(x)
                                                      Dim DT = New DataTable
                                                      DA.Fill(DT)
+                                                     ExecutionTimeLogger.Stop("DB.ExecuteDTV2.Fill", st).GetAwaiter().GetResult()
+                                                     x.Connection.Close()
+                                                     ExecutionTimeLogger.Stop("DB.ExecuteDTV2.Disconnect", st).GetAwaiter().GetResult()
                                                      Return DT
                                                  End Function, True, placeTag)
         Return r
@@ -38,6 +47,7 @@ Public Class DB
         End If
         Dim retryCount As Integer = 0
         Dim err As Exception = Nothing
+        Dim st = ExecutionTimeLogger.Start()
         Do
             Try
                 Using CN = New SqlConnection(CNTemplate.ConnectionString)
@@ -48,8 +58,11 @@ Public Class DB
 
                     Dim DA As New SqlDataAdapter(CM)
                     Dim DT As New DataTable
+                    CN.Open()
+                    ExecutionTimeLogger.Stop("DB.ExecuteDT.Connect", st).GetAwaiter().GetResult()
                     DA.Fill(DT)
-
+                    ExecutionTimeLogger.Stop("DB.ExecuteDT.Fill", st).GetAwaiter().GetResult()
+                    Dim dur = Convert.ToInt32((ExecutionTimeLogger.Start() - st) \ 10000L)
                     Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
                     logCM.CommandType = CommandType.StoredProcedure
                     logCM.Parameters.Add(New SqlParameter("@sql", text))
@@ -57,11 +70,12 @@ Public Class DB
                         logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
                     End If
                     If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                    logCM.Parameters.Add(New SqlParameter("@dur", dur))
                     If CN.State = ConnectionState.Closed Then CN.Open()
                     logCM.ExecuteNonQuery()
-
+                    ExecutionTimeLogger.Stop("DB.ExecuteDT.AuditSQL", st).GetAwaiter().GetResult()
                     CN.Close()
-
+                    ExecutionTimeLogger.Stop("DB.ExecuteDT.Disconnect", st).GetAwaiter().GetResult()
                     Return DT
                 End Using
             Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
@@ -70,6 +84,7 @@ Public Class DB
             Catch ex As Exception
                 err = ex
             End Try
+            ExecutionTimeLogger.Stop($"DB.ExecuteDT.Error({retryCount}:{err.Message})", st).GetAwaiter().GetResult()
         Loop While retryCount > 0 AndAlso retryCount < 3
 
         If err.ToString.Contains(" outdated") Then
@@ -86,12 +101,20 @@ Public Class DB
     End Function
 
     Public Shared Async Function ExecuteDTAsyncV2(CN As SqlConnection, text As String, Optional params As SqlParameter() = Nothing, Optional placeTag As String = Nothing) As Task(Of DataTable)
+        Dim st = ExecutionTimeLogger.Start()
         Dim r = Await ExecuteWithLogAsync(CN, text, params, Async Function(x)
+                                                                If x.Connection.State <> ConnectionState.Open Then
+                                                                    x.Connection.Open()
+                                                                End If
+                                                                Await ExecutionTimeLogger.Stop("DB.ExecuteDTAsyncV2.Connect", st).ConfigureAwait(False)
                                                                 Dim DA = New SqlDataAdapter(x)
                                                                 Dim DT = New DataTable
                                                                 Await Task.Run(Sub()
                                                                                    DA.Fill(DT)
                                                                                End Sub).ConfigureAwait(False)
+                                                                Await ExecutionTimeLogger.Stop("DB.ExecuteDTAsyncV2.Fill", st).ConfigureAwait(False)
+                                                                x.Connection.Close()
+                                                                Await ExecutionTimeLogger.Stop("DB.ExecuteDTAsyncV2.Disconnect", st).ConfigureAwait(False)
                                                                 Return DT
                                                             End Function, True, placeTag).ConfigureAwait(False)
         Return r
@@ -100,6 +123,7 @@ Public Class DB
     Public Shared Async Function ExecuteDTAsync(CNTemplate As SqlConnection, text As String, params As SqlParameter(), Optional CommandTimeout As Integer = 30, Optional placeTag As String = Nothing) As Task(Of DataTable)
         Dim err As Exception = Nothing
         Dim retryCount As Integer = 0
+        Dim st = ExecutionTimeLogger.Start()
         Do
             Try
                 Using CN = New SqlConnection(CNTemplate.ConnectionString)
@@ -108,11 +132,14 @@ Public Class DB
                     CM.CommandTimeout = CommandTimeout
                     If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
+                    Await CN.OpenAsync().ConfigureAwait(False)
+                    Await ExecutionTimeLogger.Stop("DB.ExecuteDTAsync.Connect", st).ConfigureAwait(False)
                     Dim DA As New SqlDataAdapter(CM)
                     Dim DT As New DataTable
                     Await Task.Run(Sub()
                                        DA.Fill(DT)
-
+                                       ExecutionTimeLogger.Stop("DB.ExecuteDTAsync.Fill", st).GetAwaiter().GetResult()
+                                       Dim dur = Convert.ToInt32((ExecutionTimeLogger.Start() - st) \ 10000L)
                                        Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
                                        logCM.CommandType = CommandType.StoredProcedure
                                        logCM.Parameters.Add(New SqlParameter("@sql", text))
@@ -120,13 +147,13 @@ Public Class DB
                                            logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
                                        End If
                                        If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                                       logCM.Parameters.Add(New SqlParameter("@dur", dur))
                                        If CN.State = ConnectionState.Closed Then CN.Open()
                                        logCM.ExecuteNonQuery()
-
-
-
+                                       ExecutionTimeLogger.Stop("DB.ExecuteDTAsync.AuditSQL", st).GetAwaiter().GetResult()
                                    End Sub).ConfigureAwait(False)
                     CN.Close()
+                    Await ExecutionTimeLogger.Stop("DB.ExecuteDTAsync.Disconnect", st).ConfigureAwait(False)
 
                     Return DT
                 End Using
@@ -136,6 +163,7 @@ Public Class DB
             Catch ex As Exception
                 err = ex
             End Try
+            Await ExecutionTimeLogger.Stop($"DB.ExecuteDTAsync.Error({retryCount}:{err.Message})", st).ConfigureAwait(False)
         Loop While retryCount > 0 AndAlso retryCount < 3
 
         Dim pText As String = ""
@@ -151,6 +179,8 @@ Public Class DB
 
         Dim err As Exception = Nothing
         Dim retryCount As Integer = 0
+        Dim st = ExecutionTimeLogger.Start()
+
         Do
             Try
                 Using CN = New SqlConnection(CNTemplate.ConnectionString)
@@ -158,10 +188,14 @@ Public Class DB
                     CM.CommandType = CommandType.StoredProcedure
                     If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
+                    CN.Open()
+                    ExecutionTimeLogger.Stop("DB.ExecuteDS.Connect", st).GetAwaiter().GetResult()
+
                     Dim DA As New SqlDataAdapter(CM)
                     Dim DS As New DataSet
                     DA.Fill(DS)
-
+                    ExecutionTimeLogger.Stop("DB.ExecuteDS.Fill", st).GetAwaiter().GetResult()
+                    Dim dur = Convert.ToInt32((ExecutionTimeLogger.Start() - st) \ 10000L)
                     Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
                     logCM.CommandType = CommandType.StoredProcedure
                     logCM.Parameters.Add(New SqlParameter("@sql", text))
@@ -169,11 +203,12 @@ Public Class DB
                         logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
                     End If
                     If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                    logCM.Parameters.Add(New SqlParameter("@dur", dur))
                     If CN.State = ConnectionState.Closed Then CN.Open()
                     logCM.ExecuteNonQuery()
-
+                    ExecutionTimeLogger.Stop("DB.ExecuteDS.AuditSQL", st).GetAwaiter().GetResult()
                     CN.Close()
-
+                    ExecutionTimeLogger.Stop("DB.ExecuteDS.Disconnect", st).GetAwaiter().GetResult()
                     Return DS
                 End Using
             Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
@@ -181,7 +216,8 @@ Public Class DB
                 err = ex
             Catch ex As Exception
                 err = ex
-        End Try
+            End Try
+            ExecutionTimeLogger.Stop($"DB.ExecuteDTAsync.Error({retryCount}:{err.Message})", st).GetAwaiter().GetResult()
         Loop While retryCount > 0 AndAlso retryCount < 3
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
@@ -193,6 +229,7 @@ Public Class DB
     Public Shared Async Function ExecuteDSAsync(CNTemplate As SqlConnection, text As String, params As SqlParameter(), Optional placeTag As String = Nothing) As Task(Of DataSet)
         Dim err As Exception = Nothing
         Dim retryCount As Integer = 0
+        Dim st = ExecutionTimeLogger.Start()
         Do
             Try
                 Using CN = New SqlConnection(CNTemplate.ConnectionString)
@@ -200,12 +237,15 @@ Public Class DB
                     CM.CommandType = CommandType.StoredProcedure
                     If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
+                    Await CN.OpenAsync().ConfigureAwait(False)
+                    Await ExecutionTimeLogger.Stop("DB.ExecuteDSAsync.Connect", st).ConfigureAwait(False)
                     Dim DA As New SqlDataAdapter(CM)
                     Dim DS As New DataSet
 
                     Await Task.Run(Sub()
                                        DA.Fill(DS)
-
+                                       ExecutionTimeLogger.Stop("DB.ExecuteDSAsync.Fill", st).GetAwaiter().GetResult()
+                                       Dim dur = Convert.ToInt32((ExecutionTimeLogger.Start() - st) \ 10000L)
                                        Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
                                        logCM.CommandType = CommandType.StoredProcedure
                                        logCM.Parameters.Add(New SqlParameter("@sql", text))
@@ -213,13 +253,14 @@ Public Class DB
                                            logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
                                        End If
                                        If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                                       logCM.Parameters.Add(New SqlParameter("@dur", dur))
                                        If CN.State = ConnectionState.Closed Then CN.Open()
                                        logCM.ExecuteNonQuery()
-
+                                       ExecutionTimeLogger.Stop("DB.ExecuteDSAsync.AuditSQL", st).GetAwaiter().GetResult()
                                    End Sub).ConfigureAwait(False)
 
                     CN.Close()
-
+                    Await ExecutionTimeLogger.Stop("DB.ExecuteDSAsync.Disconnect", st).ConfigureAwait(False)
                     Return DS
                 End Using
 
@@ -229,6 +270,7 @@ Public Class DB
             Catch ex As Exception
                 err = ex
             End Try
+            Await ExecutionTimeLogger.Stop($"DB.ExecuteDSAsync.Error({retryCount}:{err.Message})", st).ConfigureAwait(False)
         Loop While retryCount > 0 AndAlso retryCount < 3
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
@@ -239,11 +281,19 @@ Public Class DB
 
     Public Shared Async Function ExecuteDSAsyncV2(CN As SqlConnection, text As String, Optional params As SqlParameter() = Nothing, Optional placeTag As String = Nothing) As Task(Of DataSet)
         Dim r = Await ExecuteWithLogAsync(CN, text, params, Async Function(x)
+                                                                Dim st = ExecutionTimeLogger.Start()
                                                                 Dim DA = New SqlDataAdapter(x)
                                                                 Dim DS = New DataSet()
+                                                                If x.Connection.State <> ConnectionState.Open Then
+                                                                    Await x.Connection.OpenAsync().ConfigureAwait(False)
+                                                                End If
+                                                                Await ExecutionTimeLogger.Stop("DB.ExecuteDSAsyncV2.Connect", st).ConfigureAwait(False)
                                                                 Await Task.Run(Sub()
                                                                                    DA.Fill(DS)
                                                                                End Sub).ConfigureAwait(False)
+                                                                Await ExecutionTimeLogger.Stop("DB.ExecuteDSAsyncV2.Fill", st).ConfigureAwait(False)
+                                                                x.Connection.Close()
+                                                                Await ExecutionTimeLogger.Stop("DB.ExecuteDSAsyncV2.Disconnect", st).ConfigureAwait(False)
                                                                 Return DS
                                                             End Function, True, placeTag).ConfigureAwait(False)
         Return r
@@ -252,6 +302,7 @@ Public Class DB
     Public Shared Async Function ExecuteTextDTAsync(CNTemplate As SqlConnection, text As String, params As SqlParameter(), Optional writeLog As Boolean = True, Optional placeTag As String = Nothing) As Task(Of DataTable)
         Dim err As Exception = Nothing
         Dim retryCount As Integer = 0
+        Dim st = ExecutionTimeLogger.Start()
         Do
             Try
                 Using CN = New SqlConnection(CNTemplate.ConnectionString)
@@ -259,10 +310,14 @@ Public Class DB
                     CM.CommandType = CommandType.Text
                     If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
+                    Await CN.OpenAsync().ConfigureAwait(False)
+                    Await ExecutionTimeLogger.Stop("DB.ExecuteTextDTAsync.Connect", st).ConfigureAwait(False)
                     Dim DA As New SqlDataAdapter(CM)
                     Dim DT As New DataTable
                     Await Task.Run(Sub()
                                        DA.Fill(DT)
+                                       ExecutionTimeLogger.Stop("DB.ExecuteTextDTAsync.Fill", st).GetAwaiter().GetResult()
+                                       Dim dur = Convert.ToInt32((ExecutionTimeLogger.Start() - st) \ 10000L)
                                        If writeLog Then
                                            Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
                                            logCM.CommandType = CommandType.StoredProcedure
@@ -271,12 +326,14 @@ Public Class DB
                                                logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
                                            End If
                                            If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                                           logCM.Parameters.Add(New SqlParameter("@dur", dur))
                                            If CN.State = ConnectionState.Closed Then CN.Open()
                                            logCM.ExecuteNonQuery()
+                                           ExecutionTimeLogger.Stop("DB.ExecuteTextDTAsync.AuditSQL", st).GetAwaiter().GetResult()
                                        End If
                                    End Sub).ConfigureAwait(False)
                     CN.Close()
-
+                    Await ExecutionTimeLogger.Stop("DB.ExecuteTextDTAsync.Disconnect", st).ConfigureAwait(False)
                     Return DT
                 End Using
             Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
@@ -284,7 +341,8 @@ Public Class DB
                 err = ex
             Catch ex As Exception
                 err = ex
-        End Try
+            End Try
+            Await ExecutionTimeLogger.Stop($"DB.ExecuteTextDTAsync.Error({retryCount}:{err.Message})", st).ConfigureAwait(False)
         Loop While retryCount > 0 AndAlso retryCount < 3
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
@@ -296,18 +354,21 @@ Public Class DB
     Public Shared Async Function ExecuteAsync(CNTemplate As SqlConnection, text As String, params As SqlParameter(), Optional placeTag As String = Nothing) As Task(Of Integer)
         Dim err As Exception = Nothing
         Dim retryCount As Integer = 0
+        Dim st = ExecutionTimeLogger.Start()
         Do
             Try
                 Using CN = New SqlConnection(CNTemplate.ConnectionString)
                     If CN.State <> ConnectionState.Open Then
                         Await CN.OpenAsync().ConfigureAwait(False)
+                        Await ExecutionTimeLogger.Stop("DB.ExecuteAsync.Connect", st).ConfigureAwait(False)
                     End If
                     Try
                         Dim CM As New SqlCommand(text, CN)
                         CM.CommandType = CommandType.StoredProcedure
                         If params IsNot Nothing Then CM.Parameters.AddRange(params)
                         Dim ret = Await CM.ExecuteNonQueryAsync().ConfigureAwait(False)
-
+                        Await ExecutionTimeLogger.Stop("DB.ExecuteAsync.ExecuteNonQueryAsync", st).ConfigureAwait(False)
+                        Dim dur = Convert.ToInt32((ExecutionTimeLogger.Start() - st) \ 10000L)
                         Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
                         logCM.CommandType = CommandType.StoredProcedure
                         logCM.Parameters.Add(New SqlParameter("@sql", text))
@@ -315,12 +376,14 @@ Public Class DB
                             logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
                         End If
                         If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                        logCM.Parameters.Add(New SqlParameter("@dur", dur))
                         If CN.State = ConnectionState.Closed Then CN.Open()
                         logCM.ExecuteNonQuery()
-
+                        Await ExecutionTimeLogger.Stop("DB.ExecuteAsync.AuditSQL", st).ConfigureAwait(False)
                         Return ret
                     Finally
                         CN.Close()
+                        ExecutionTimeLogger.Stop("DB.ExecuteAsync.Disconnect", st).GetAwaiter().GetResult()
                     End Try
                 End Using
 
@@ -330,6 +393,7 @@ Public Class DB
             Catch ex As Exception
                 err = ex
             End Try
+            Await ExecutionTimeLogger.Stop($"DB.ExecuteAsync.Error({retryCount}:{err.Message})", st).ConfigureAwait(False)
         Loop While retryCount > 0 AndAlso retryCount < 3
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
@@ -440,12 +504,13 @@ Public Class DB
         Return dt.Select().Select(Function(x) CType(Activator.CreateInstance(GetType(T), x), T)).ToList()
     End Function
 
-    Private Shared Sub SaveAuditLog(cn As SqlConnection, cmd As SqlCommand, Optional placeTag As String = Nothing)
+    Private Shared Sub SaveAuditLog(cn As SqlConnection, cmd As SqlCommand, Optional placeTag As String = Nothing, Optional dur As Integer = 0)
         EnsureConnectionIsOpen(cn)
 
         Using logCM = BuildCommand1(cn, "spSaveAuditSQL", {New SqlParameter("@sql", cmd.CommandText)})
             If cmd.Parameters.Count > 0 Then logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", cmd.Parameters.OfType(Of SqlParameter).Select(Function(x) ParamText(x)))))
             If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+            If dur > 0 Then logCM.Parameters.Add(New SqlParameter("@dur", dur))
             logCM.ExecuteNonQuery()
         End Using
     End Sub
@@ -460,15 +525,25 @@ Public Class DB
 
                     Dim cmd = BuildCommand1(CN, text, params)
 
-                    If writeLog Then
-                        Using logCM = BuildCommand1(CN, "spSaveAuditSQL", {New SqlParameter("@sql", cmd.CommandText)})
-                            If cmd.Parameters.Count > 0 Then logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", cmd.Parameters.OfType(Of SqlParameter).Select(Function(x) ParamText(x)))))
-                            If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
-                            Await logCM.ExecuteNonQueryAsync().ConfigureAwait(False)
-                        End Using
-                    End If
-
-                    Return Await action(cmd).ConfigureAwait(False)
+                    'If writeLog Then
+                    '    Using logCM = BuildCommand1(CN, "spSaveAuditSQL", {New SqlParameter("@sql", cmd.CommandText)})
+                    '        If cmd.Parameters.Count > 0 Then logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", cmd.Parameters.OfType(Of SqlParameter).Select(Function(x) ParamText(x)))))
+                    '        If Not String.IsNullOrEmpty(placeTag) Then logCM.Parameters.Add(New SqlParameter("@placeTag", placeTag))
+                    '        Await logCM.ExecuteNonQueryAsync().ConfigureAwait(False)
+                    '    End Using
+                    'End If
+                    Dim st = ExecutionTimeLogger.Start()
+                    Try
+                        Return Await action(cmd).ConfigureAwait(False)
+                    Finally
+                        If writeLog Then
+                            Dim dur = Convert.ToInt32((ExecutionTimeLogger.Start() - st) \ 10000L)
+                            Try
+                                SaveAuditLog(CN, cmd, placeTag, dur)
+                            Catch
+                            End Try
+                        End If
+                    End Try
                 End Using
             Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2
                 retryCount += 1
@@ -502,9 +577,20 @@ Public Class DB
                 Using CN = New SqlConnection(CNTemplate.ConnectionString)
                     EnsureConnectionIsOpen(CN)
                     Dim cmd = BuildCommand1(CN, text, params)
-                    If writeLog Then SaveAuditLog(CN, cmd, placeTag)
+                    'If writeLog Then SaveAuditLog(CN, cmd, placeTag)
+                    Dim st = ExecutionTimeLogger.Start()
+                    Try
+                        Return action(cmd)
+                    Finally
+                        If writeLog Then
+                            Dim dur = Convert.ToInt32((ExecutionTimeLogger.Start() - st) \ 10000L)
+                            Try
+                                SaveAuditLog(CN, cmd, placeTag, dur)
+                            Catch
+                            End Try
+                        End If
+                    End Try
 
-                    Return action(cmd)
                 End Using
 
             Catch ex As SqlException When ex.ErrorCode = 1205 OrElse ex.ErrorCode = -2

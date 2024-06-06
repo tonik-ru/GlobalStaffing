@@ -34,6 +34,7 @@ Public Class TransactionDetail
     Public Property ThemeId As Integer
     Public Property AllowDecrease As Boolean
     Public Property SignStatus As eSignTransactionStatus
+    Public Property ExchangeState As ExchangeTaskState
     Public Sub New()
     End Sub
     Public Sub New(CustomerID As Integer, transactionSpeed As eTransferSpeed, R As DataRow)
@@ -78,6 +79,7 @@ Public Class TransactionDetail
         End If
         AllowDecrease = Common.ConvertBoolean(R("allowDecrease"))
         SignStatus = Common.ConvertByte(R("signStatus"))
+        ExchangeState = CType(Common.ConvertByte(R("exchangeState")), GlobalStaffingCrypto.ExchangeTaskState)
         EnsureHexPrefixes()
     End Sub
 

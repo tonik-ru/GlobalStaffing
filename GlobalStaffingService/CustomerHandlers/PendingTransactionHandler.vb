@@ -131,15 +131,8 @@ Public Class PendingTransactionHandler
                     eTransactionStatus.SentToDestination,
                     eTransactionStatus.bbBurn}.Contains(T.confirmStatus)
                     Dim StepSt = ExecutionTimeLogger.Start()
-                    If ExitRequested Then Return
 
-                    If CommonPendingTransactionHandler.NeedRefresh(T.id) Then
-                        CommonPendingTransactionHandler.NeedRefresh(T.id) = False
-                        CommonPendingTransactionHandler.RemoveTransaction(T.id)
-                        Return
-                    End If
-                    If Service1.isPaused(CustomerID) Then Return
-                    If Service1.isHandlerPaused("GlobalStaffingService.CommonPendingTransactionHandler") Then
+                    If checkAbortTransaction(T) Then
                         CommonPendingTransactionHandler.RemoveTransaction(T.id)
                         Return
                     End If
@@ -279,6 +272,23 @@ Public Class PendingTransactionHandler
             End Try
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Function checkAbortTransaction(T As Transaction) As Boolean
+
+        If ExitRequested Then Return True
+
+        If CommonPendingTransactionHandler.NeedRefresh(T.id) Then
+            CommonPendingTransactionHandler.NeedRefresh(T.id) = False
+            Return True
+        End If
+        If Service1.isPaused(CustomerID) Then Return True
+
+        If Service1.isHandlerPaused("GlobalStaffingService.CommonPendingTransactionHandler") Then Return True
+
+        If T.ExchangeState = ExchangeTaskState.ColdStorageAwaitingRestart Then Return True
+
+        Return False
     End Function
 
     Private Async Function CheckTransactionQueue(R As DataRow) As Task(Of Boolean)
@@ -1191,6 +1201,8 @@ Public Class PendingTransactionHandler
                             End If
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.GetBalanceForDust({T.id})", st).ConfigureAwait(False)
                             If balance > 0 Then
+                                Dim origBalance = balance
+                                Dim estimatedGas = 0D
                                 If amount = -100 AndAlso fromCoin.IsNative Then
                                     Dim maxGasSpeed As String = "fastest"
                                     'TODO: include case when fromcoin is bbbtc or bbeth
@@ -1219,7 +1231,8 @@ Public Class PendingTransactionHandler
                                     Dim gasPrice = feeRates(If(T.transactionSpeed < eTransferSpeed.Urgent, "fast", "fastest"))
                                     gasSpeed = $"Special{T.id}"
                                     feeRates(gasSpeed) = gasPrice
-                                    balance -= 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                    estimatedGas = 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
+                                    balance -= estimatedGas
                                     gasAmount = gas
                                 End If
                                 amount = balance * amount / -100D
@@ -1228,6 +1241,7 @@ Public Class PendingTransactionHandler
                                 pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                                 If (amount < 0 OrElse T.fromAmountFiat < 2) AndAlso T.type <> eTransactionType.VendorAutoPay Then
                                     If originalFromAmount = -100 AndAlso T.createBy = 0 Then
+                                        Logger.Info("Step1.spDeleteTransaction", $"id: {T.id}, balance:{origBalance}, estimatedGas:{estimatedGas}, amount: {amount}, T.fromAmountFiat:{T.fromAmountFiat}")
                                         st = ExecutionTimeLogger.Start()
                                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spDeleteTransaction", {New SqlParameter("@id", T.id)}).ConfigureAwait(False)
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.spDeleteTransaction({T.id})", st).ConfigureAwait(False)

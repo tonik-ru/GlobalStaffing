@@ -30,4 +30,5 @@
     FinalSendingFromImmediate = 95
     Cancelled = 100
     Stuck = 200
+    ColdStorageAwaitingRestart = 201
 End Enum
