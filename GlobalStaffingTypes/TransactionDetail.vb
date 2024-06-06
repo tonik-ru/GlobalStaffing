@@ -79,7 +79,9 @@ Public Class TransactionDetail
         End If
         AllowDecrease = Common.ConvertBoolean(R("allowDecrease"))
         SignStatus = Common.ConvertByte(R("signStatus"))
-        ExchangeState = CType(Common.ConvertByte(R("exchangeState")), GlobalStaffingCrypto.ExchangeTaskState)
+        If R.Table.Columns.Contains("exchangeState") Then
+            ExchangeState = CType(Common.ConvertByte(R("exchangeState")), GlobalStaffingCrypto.ExchangeTaskState)
+        End If
         EnsureHexPrefixes()
     End Sub
 

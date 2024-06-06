@@ -4254,6 +4254,7 @@ begin
 		from transactions
 		where txID = @txID 
 		and type = 1
+		and customerID = @customerID
 
 		if @extraID is not null
 		begin
@@ -4755,7 +4756,7 @@ begin
 		  ,t.notVisible
 		  ,c.themeID
 		  ,c.notificationChatID
-		  ,c.name
+		  ,'customerName' = c.name
 		  ,t.estimateCoinAmount
 		  ,'versionStamp' = convert(bigint,t.versionStamp) 
 	from transactions t with (nolock) 
@@ -13303,7 +13304,7 @@ BEGIN
 		(@parentTransactionId IS NULL OR (@parentTransactionId IS NOT NULL AND ft.parentTransactionId = @parentTransactionId))
 END
 GO
-CREATE OR alter PROCEDURE [dbo].[spSaveFinalizationTransaction]
+CREATE OR ALTER   PROCEDURE [dbo].[spSaveFinalizationTransaction]
 	@id INT,
 	@parentTransactionId INT = NULL,
 	@status TINYINT = NULL,
@@ -13311,7 +13312,7 @@ CREATE OR alter PROCEDURE [dbo].[spSaveFinalizationTransaction]
 	@coinCode NVARCHAR(10) = NULL,
 	@network NVARCHAR(20) = NULL,
 	@finalizationTxId NVARCHAR(128) = NULL,
-	@finalizationRawTx NVARCHAR(2048) = NULL
+	@finalizationRawTx NVARCHAR(MAX) = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -13512,12 +13513,13 @@ as
 	end
 GO
 
-ALTER   proc [dbo].[spSaveAuditSQL]
+ALTER proc [dbo].[spSaveAuditSQL]
 @sql nvarchar(max),
 @params nvarchar(max)=null,
-@placeTag nvarchar(max)=null
+@placeTag nvarchar(max)=null,
+@dur int=null
 as
-insert into globalStaffingAudit.dbo.AuditSQL(sql, params, dt, placeTag) select @sql, @params, getdate(), @placeTag;
+	insert into globalStaffingAudit.dbo.AuditSQL(sql, params, dt, placeTag, dur) select @sql, @params, getdate(), @placeTag, @dur;
 GO
 
 create or alter proc spGetSpreads
@@ -13967,7 +13969,7 @@ ALTER proc [dbo].[spGetTransactionDetails]
 	@txID nvarchar(300)=null,
 	@groupID nvarchar(50)=null
 as
-	select d.*, isnull(t.customerID,c2.id) 'customerID', t.transactionSpeeed , 'fiatCode' = isnull(c.fiatCode,c2.fiatCode)
+	select d.*, isnull(t.customerID,c2.id) 'customerID', t.transactionSpeeed, t.exchangeState, 'fiatCode' = isnull(c.fiatCode,c2.fiatCode)
 	from transactionDetails d with (nolock)
 	left join transactions t with (nolock) on d.transactionID = t.id
 	left join customer c on t.customerID = c.id
