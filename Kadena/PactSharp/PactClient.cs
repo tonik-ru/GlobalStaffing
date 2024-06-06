@@ -172,6 +172,7 @@ namespace PactSharp
 
             var req = new { cmds = new[] { command } };
             var resp = await _http.PostAsJsonAsync(GetApiUrl($"/pact/api/v1/send", chain), req, PactJsonOptions);
+            resp.EnsureSuccessStatusCode();
 
             var respString = await resp.Content.ReadAsStringAsync();
 
@@ -194,6 +195,7 @@ namespace PactSharp
         {
             var chain = command.Command?.Metadata.ChainId;
             var resp = await _http.PostAsJsonAsync(GetApiUrl($"/pact/api/v1/local", chain), command, PactJsonOptions);
+            resp.EnsureSuccessStatusCode();
 
             var respString = await resp.Content.ReadAsStringAsync();
 
@@ -202,6 +204,10 @@ namespace PactSharp
                 var parsedResponse = await JsonSerializer.DeserializeAsync<PactCommandResponse>(await resp.Content.ReadAsStreamAsync(), PactJsonOptions);
                 if (parsedResponse == null)
                     throw new NullReferenceException($"Error deserializing PactCommandResponse from {resp}");
+
+                var blockTime = FromUnixMicroseconds(parsedResponse.Metadata.BlockTime);
+                if (blockTime.AddMinutes(15) < DateTime.UtcNow)
+                    throw new ApplicationException($"Node not ready");
 
                 parsedResponse.SourceCommand = command;
                 return parsedResponse;
@@ -327,6 +333,7 @@ namespace PactSharp
             req.Headers.Remove("Accept");
             req.Headers.TryAddWithoutValidation("Accept", "application/json;blockheader-encoding=object");
             var resp = await _http.SendAsync(req);
+            resp.EnsureSuccessStatusCode();
             var respString = await resp.Content.ReadAsStringAsync();
 
             try
@@ -437,6 +444,11 @@ namespace PactSharp
         private DateTime UnixEpoch()
         {
             return new DateTime(1970, 1, 1);
+        }
+
+        private DateTime FromUnixMicroseconds(long ts)
+        {
+            return UnixEpoch().AddMilliseconds(ts / 1000);
         }
     }
 }

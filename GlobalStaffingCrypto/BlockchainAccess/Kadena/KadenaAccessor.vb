@@ -183,7 +183,7 @@ Namespace BlockchainAccess.Kadena
         Private Async Function GetBalanceAsyncImp(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
             Dim ac = ParseAddressChain(incomingAddress)
 
-            Dim res = Await _cqs.GetAccountDetailsAsync(ac.Chain, "coin", New AccountIdentifier(ac.Address), True).ConfigureAwait(False)
+            Dim res = Await Executor.ExecuteWithRetry(Function() _cqs.GetAccountDetailsAsync(ac.Chain, "coin", New AccountIdentifier(ac.Address), True), 5).ConfigureAwait(False)
             Return New BigInteger(If(res.Balance, 0) * CDec(Math.Pow(10, _nativeCoin.Decimals)))
         End Function
 
@@ -437,11 +437,11 @@ Namespace BlockchainAccess.Kadena
 
         Public Async Function GenerateContinuation(txid As String) As Task(Of TransferEvent)
             Dim ac = ParseAddressChain(txid)
-            Dim priorCommandResponse = Await _client.PollRequestAsync(ac.Chain, ac.Address).ConfigureAwait(False)
+            Dim priorCommandResponse = Await Executor.ExecuteWithRetryAsync(Function() _client.PollRequestAsync(ac.Chain, ac.Address), 3).ConfigureAwait(False)
             If priorCommandResponse Is Nothing Then
                 Throw New ApplicationException($"Transaction {txid} not found in blockchain")
             End If
-            Dim priorCommand = Await _cqs.FetchTransactionAsync(ac.Chain, priorCommandResponse.Metadata.BlockHash, ac.Address).ConfigureAwait(False)
+            Dim priorCommand = Await Executor.ExecuteWithRetry(Function() _cqs.FetchTransactionAsync(ac.Chain, priorCommandResponse.Metadata.BlockHash, ac.Address), 3).ConfigureAwait(False)
             If priorCommand Is Nothing Then
                 Throw New ApplicationException($"Transaction data {txid} not found in blockchain")
             End If
@@ -457,7 +457,7 @@ Namespace BlockchainAccess.Kadena
             cmdModel.Command.Nonce = $"{Utils.TimeHelper.ConvertToUnixTime(DateTime.UtcNow)}"
             cmdModel.Command.Signers = New List(Of PactSigner)()
             cmdModel.Signatures = New PactSignature(cmdModel.Command.Signers.Count - 1) {}
-            Dim proof = Await _client.ObtainSpvAsync(priorCommand.Command.Metadata.ChainId, targetChain, priorCommandResponse.RequestKey).ConfigureAwait(False)
+            Dim proof = Await Executor.ExecuteWithRetryAsync(Function() _client.ObtainSpvAsync(priorCommand.Command.Metadata.ChainId, targetChain, priorCommandResponse.RequestKey), 3).ConfigureAwait(False)
             cmdModel.Command.Payload.Cont = New PactContPayload(pactId:=priorCommandResponse.Continuation.PactId,
                                                                  rollback:=False,
                                                                  [step]:=priorCommandResponse.Continuation.[Step] + 1,
