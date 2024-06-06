@@ -1,6 +1,9 @@
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customer') and name='deleteDate')
 	ALTER TABLE customer ADD deleteDate datetime NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('users') and name='testingLevel')
+	ALTER TABLE users ADD testingLevel tinyint NULL
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='reason')
 	alter table customerClosing add reason nvarchar(MAX) NULL
 GO
@@ -11797,7 +11800,7 @@ declare @dt datetime = @startDate
 declare @nftID int, @coinCode nvarchar(10), @unitsBrand nvarchar(50), @algorithm nvarchar(50),@unitsCount int, @outputId int, @nftDate datetime
 
 declare @nfts table (id int, coinCode nvarchar(10), unitsBrand nvarchar(50), algorithm nvarchar(50),unitsCount int, nftDate datetime)
-declare @profits table (nftID int, dt datetime, invoiced numeric(9,2), received numeric(9,2), receivedCoin decimal(38,18), primary key (nftID, dt))
+declare @profits table (nftID int, dt datetime, coinCode nvarchar(10), invoiced numeric(9,2), received numeric(9,2), receivedCoin decimal(38,18), primary key (nftID, dt, coinCode))
 declare @output table (id int primary key identity(1,1), dt datetime, nftName nvarchar(20), unitType nvarchar(20), onlineUnits int, offlineUnits int, 
 						coins nvarchar(50), poolURL nvarchar(3000), fiatValue money, receivedCoin decimal(38,18),
 						dailyProfit money, dailyProfitMeasure char(1), production decimal(38,4), productionMeasure char(1), difficulty decimal(38,4), difficultyMeasure char(1),
@@ -11818,6 +11821,7 @@ group by n.id, appD.bankName
 insert into @profits 
 select n.id, 
 		cast(dateadd(hour,-8, inc.createDate) as date),
+		tInc.fromCoinCode,
 		cast(sum(isnull(tFee.fromAmountFiat,0)) as numeric(9,2)) 'invoiced', 
 		cast(sum(isnull(tInc.toAmountFiat,0)) as numeric(9,2)) 'receirved',
 		sum(isnull(tInc.toAmount,0)) 'receivedCoin'
@@ -11830,7 +11834,8 @@ from @nfts n inner join customerAppNft appN on n.id = appN.nftID
 	left join transactions tFee on tFee.id = incDistFee.feeTransactionID 
 where dateadd(hour,-8, inc.createDate) >= @startDate
 	and dateadd(hour,-8, inc.createDate) < dateadd(day,1,@endDate)
-group by n.id,cast(dateadd(hour,-8, inc.createDate) as date)
+group by n.id,cast(dateadd(hour,-8, inc.createDate) as date), tInc.fromCoinCode 
+
 
 WHILE @dt <= @endDate 
 BEGIN
@@ -11903,7 +11908,7 @@ BEGIN
 			,@received = cast(sum(isnull(received,0)) as numeric(9,2))
 			,@receivedCoin = sum(isnull(receivedCoin,0))
 			from @profits as p
-			where p.nftID = @nftID 
+			where p.nftID = @nftID and p.coinCode = @coinCode 
 				and p.dt >= @dt
 				and p.dt < dateadd(day,1,@dt)
 
@@ -14411,10 +14416,10 @@ select @fromDt = cast(@fromDt as date), @toDt = cast(@toDt as date)
 
 if isnull(@toDt, getdate()) > cast(getdate() as date)
 	set @toDt = DATEADD (day,-1,cast(getdate() as date))
-if isnull(@fromDt, '1/1/2000') < dateadd(MONTH,-2,@toDt)  and @coinCode is null
-	set @fromDt =dateadd(MONTH,-2,@toDt)
-if isnull(@fromDt, '1/1/2000') < dateadd(MONTH,-6,@toDt)  and @coinCode is not null
+if isnull(@fromDt, '1/1/2000') < dateadd(MONTH,-6,@toDt)  and @coinCode is null
 	set @fromDt =dateadd(MONTH,-6,@toDt)
+if isnull(@fromDt, '1/1/2000') < dateadd(MONTH,-12,@toDt)  and @coinCode is not null
+	set @fromDt =dateadd(MONTH,-12,@toDt)
 
 declare @nfts table (id int, coinCode varchar(10), name nvarchar(100))
 declare @activeUnits table (nftID int, dt datetime, amount int, primary key (nftID, dt))

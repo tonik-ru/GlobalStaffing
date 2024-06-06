@@ -193,6 +193,9 @@ Public Class NftFeeHandler
                                 End If
 
                                 Dim fees As New List(Of NFTFeeDetail)
+                                Dim prevHourActiveUnits As Integer
+                                Dim prevHourHashrate As Integer
+
                                 If previousDistribution < Today Then
                                     fees.AddRange(feesDetails.Where(Function(x) x.valueP > 0))
 
@@ -255,7 +258,6 @@ Public Class NftFeeHandler
                                                 Continue For
                                             End If
 
-
                                             For Each X In feesDetails.Where(Function(z) z.valueF > 0 AndAlso (latestUnits?.active > 0 OrElse z.flatHarvestDriven = False))
                                                 Dim D As NFTFeeDetail
                                                 Dim output As New List(Of NFTFeeDetail)
@@ -285,10 +287,22 @@ Public Class NftFeeHandler
                                                        .units = 1,
                                                        .valueF = Math.Ceiling(cost * kwUsed * 10000D) / 10000D,
                                                        .indexValue = kwUsed,
-                                                       .indexValue2 = hashrateTH,
-                                                       .indexValue3 = allWatts,
-                                                       .indexValue4 = allTH}
+                                                       .indexValue2 = Math.Ceiling(hashrateTH * 10000D) / 10000D,
+                                                       .indexValue3 = Math.Ceiling(allWatts * 10000D) / 10000D,
+                                                       .indexValue4 = Math.Ceiling(allTH * 10000D) / 10000D}
                                                     output.Add(D)
+
+                                                    If prevHourHashrate > 0 Then
+                                                        If latestUnits.active > 0 Then
+                                                            If prevHourActiveUnits > 0 Then
+                                                                If latestUnits.hashrate > prevHourHashrate * 1000 Then
+                                                                    Throw New gsException($"Abnormar hashrate spike detected {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
+                                                                End If
+                                                            End If
+                                                        End If
+                                                    End If
+                                                    prevHourActiveUnits = latestUnits.active
+                                                    prevHourHashrate = latestUnits.hashrate
 
                                                     If cooling > 0 Then
                                                         Dim kwUsed2 = Math.Round(kwUsed * cooling, 3)

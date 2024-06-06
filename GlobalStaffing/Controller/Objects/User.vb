@@ -40,8 +40,14 @@ Public Class User
     Public Property biometricCount As Integer
 
     Public Property SuperUser As Boolean
+    Public Property testingLevel As eTestingLevel
     Public Property UniqueID As String
 
+    Public Enum eTestingLevel As Integer
+        None = 0
+        Alpha = 1
+        Beta = 2
+    End Enum
     Public Sub New()
     End Sub
     Public Sub New(staturR As DataRow, uR As DataRow, FingerprintData As Dictionary(Of String, String), ProfileRestrictions As List(Of Integer))
@@ -85,6 +91,7 @@ Public Class User
                 .TwoFactorKeyID = uR.Item("twoFactorKeyID").ToString
                 .ResetPassRequired = Common.ConvertBoolean(uR.Item("passResetRequired"))
                 .SuperUser = Common.ConvertBoolean(uR.Item("SuperUser"))
+                .testingLevel = Common.ConvertInteger(uR.Item("testingLevel"))
 
                 .KYCBlockReason = uR.Item("KYCBlockReason").ToString
                 .KYCBlockLevel = Common.ConvertInteger(uR.Item("KYCBlockLevel"))
@@ -212,6 +219,7 @@ Public Class User
         Public Property pinExists As Boolean
         Public Property questionsExists As Boolean
         Public Property emailSecretCodeExists As Boolean
+        Public Property testingLevel As User.eTestingLevel
 
         Public Sub New()
         End Sub
@@ -229,6 +237,7 @@ Public Class User
             Me.pinExists = (U.Pin <> "")
             Me.questionsExists = (U.SecretQuestionsID <> "")
             Me.emailSecretCodeExists = (U.emailSecurityCode <> "")
+            Me.testingLevel = U.testingLevel
         End Sub
     End Class
 
