@@ -12,6 +12,7 @@ Public Class Logger
     Private Shared errorCache As DataTable
     Private Shared lock As New Object
     Private Shared isDebugMode As Boolean = False
+    Public CopyToTelegram As Boolean = True
 
     Shared Sub New()
         LogPath = "c:\Log\"
@@ -28,22 +29,23 @@ Public Class Logger
         clearLogFiles()
     End Sub
 
-    Public Sub Log(where As String, text As String)
-        Log(where, New Exception(text))
+    Public Sub Log(where As String, text As String, Optional skipTelegram As Boolean = False)
+        Log(where, New Exception(text), skipTelegram)
     End Sub
-    Public Sub Log(where As String, e As Exception)
+    Public Sub Log(where As String, e As Exception, Optional skipTelegram As Boolean = False)
         If TypeOf e Is WalletLockedException OrElse
             TypeOf e Is GlobalStaffingCrypto.ChainAccessorNotFoundException Then Return
         Dim id As String = newID()
-        Log(where, e.ToString(), id, True)
+        Log(where, e.ToString(), id, True, skipTelegram)
+        If skipTelegram Then Return
         If e.Message.IndexOf("timeout", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
-           e.Message.IndexOf("channel timed out", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
-           e.Message.IndexOf("VaultWCF.svc is unavailable", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
-           e.Message.IndexOf("There was no endpoint listening at https:", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
-           e.Message.IndexOf("HTTP request to https://www.scevault.com/VaultWCF.svc", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
-           e.Message.IndexOf("ServerTooBusyException: Server 'https://www.scevault.com/VaultWCF.svc", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
-           e.Message.IndexOf("An unsecured or incorrectly secured fault", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
-           e.Message.IndexOf("Account already has pending tasks", StringComparison.InvariantCultureIgnoreCase) < 0 Then
+            e.Message.IndexOf("channel timed out", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
+            e.Message.IndexOf("VaultWCF.svc is unavailable", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
+            e.Message.IndexOf("There was no endpoint listening at https:", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
+            e.Message.IndexOf("HTTP request to https://www.scevault.com/VaultWCF.svc", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
+            e.Message.IndexOf("ServerTooBusyException: Server 'https://www.scevault.com/VaultWCF.svc", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
+            e.Message.IndexOf("An unsecured or incorrectly secured fault", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
+            e.Message.IndexOf("Account already has pending tasks", StringComparison.InvariantCultureIgnoreCase) < 0 Then
 
             Dim msg As String = e.Message 'e.ToString()
             Dim ex = e
@@ -77,7 +79,6 @@ Public Class Logger
             ElseIf e.ToString.Contains("Unable to open a handle to the local StateServer service") Then
                 msg = "SOSS Connetion error"
             End If
-
             SyncLock lock
                 'Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
                 Dim rows = errorCache.Select($"msg='{msg.Replace("'", "''")}'")
@@ -91,12 +92,14 @@ Public Class Logger
 
                     'if we didn't have this error in cache, force sending
                     Dim skipDateCheck = rows.Count() = 0
+
                     If e.InnerException Is Nothing Then
                         SendEmailNotification(id, e.Message, skipDateCheck)
                     Else
                         SendEmailNotification(id, e.Message & " - " & Left(e.InnerException.Message, 150), skipDateCheck)
                     End If
                 End If
+
             End SyncLock
         End If
     End Sub
@@ -108,6 +111,7 @@ Public Class Logger
     End Sub
 
     Protected Async Function DispatchToTelegram(message As String) As Task(Of Boolean)
+        If Not CopyToTelegram Then Return True
         If isDebugMode Then Return True
 
         Try
@@ -188,7 +192,7 @@ Public Class Logger
 
     Private Shared msgQueue As New Queue(Of System.Net.Mail.MailMessage)
 
-    Public Sub Log(where As String, err As String, id As String, isError As Boolean)
+    Public Sub Log(where As String, err As String, id As String, isError As Boolean, Optional skipTelegram As Boolean = False)
         Try
             Dim sendEmail As Boolean = False
             If String.IsNullOrEmpty(id) Then
@@ -196,19 +200,19 @@ Public Class Logger
                 sendEmail = True
             End If
             WriteLog(Environment.NewLine + "-----" + id + Environment.NewLine + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " " + where + " - " + err + Environment.NewLine, isError)
-            If sendEmail AndAlso err.IndexOf("timeout", StringComparison.InvariantCultureIgnoreCase) < 0 Then
+            If Not skipTelegram AndAlso sendEmail AndAlso err.IndexOf("timeout", StringComparison.InvariantCultureIgnoreCase) < 0 Then
                 SendEmailNotification(id, err)
             End If
         Catch
         End Try
     End Sub
 
-    Public Sub Info(where As String, err As String) Implements ILogger.Info
-        Log(where, err, newID(), False)
+    Public Sub Info(where As String, err As String, Optional skipTelegram As Boolean = False) Implements ILogger.Info
+        Log(where, err, newID(), False, skipTelegram)
     End Sub
 
-    Public Sub Info(where As String, err As String, id As String) Implements ILogger.Info
-        Log(where, err, id, False)
+    Public Sub Info(where As String, err As String, id As String, Optional skipTelegram As Boolean = False) Implements ILogger.Info
+        Log(where, err, id, False, skipTelegram)
     End Sub
 
     Private Shared fileLock As New Object

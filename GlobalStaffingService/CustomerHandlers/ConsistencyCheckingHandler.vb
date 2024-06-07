@@ -15,7 +15,7 @@ Public Class ConsistencyCheckingHandler
     Inherits HandlerBase
 
     Private Shared CustomerLocks As New Dictionary(Of Integer, SemaphoreSlim)
-    Private Shadows Logger As New Logger With {.Prefix = "ConsistencyChecking"}
+    Private Shadows Logger As New Logger With {.Prefix = "ConsistencyChecking", .CopyToTelegram = False}
 
     Public Sub New()
         Logger.clearLogFiles()
