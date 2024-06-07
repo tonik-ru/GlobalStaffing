@@ -10,6 +10,7 @@
     Public Property isLoggedIn As Boolean
     Public Property isSuperUser As Boolean
     Public Property isMasterUser As Boolean
+    Public Property testingLevel As User.eTestingLevel
     Public Property tokenDt As DateTime
     Public Property publicTokens As List(Of CryptoCoinView1)
 
