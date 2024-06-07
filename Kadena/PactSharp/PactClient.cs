@@ -172,7 +172,7 @@ namespace PactSharp
 
             var req = new { cmds = new[] { command } };
             var resp = await _http.PostAsJsonAsync(GetApiUrl($"/pact/api/v1/send", chain), req, PactJsonOptions);
-            resp.EnsureSuccessStatusCode();
+            await EnsureSuccessStatusCode(resp);
 
             var respString = await resp.Content.ReadAsStringAsync();
 
@@ -195,7 +195,7 @@ namespace PactSharp
         {
             var chain = command.Command?.Metadata.ChainId;
             var resp = await _http.PostAsJsonAsync(GetApiUrl($"/pact/api/v1/local", chain), command, PactJsonOptions);
-            resp.EnsureSuccessStatusCode();
+            await EnsureSuccessStatusCode(resp);
 
             var respString = await resp.Content.ReadAsStringAsync();
 
@@ -296,7 +296,7 @@ namespace PactSharp
         {
             var req = new { requestKeys = keys };
             var resp = await _http.PostAsJsonAsync(GetApiUrl($"/pact/api/v1/poll", chain), req, PactJsonOptions);
-            resp.EnsureSuccessStatusCode();
+            await EnsureSuccessStatusCode(resp);
 
             var respString = await resp.Content.ReadAsStringAsync();
             var respDict = new Dictionary<string, PactCommandResponse>();
@@ -333,7 +333,7 @@ namespace PactSharp
             req.Headers.Remove("Accept");
             req.Headers.TryAddWithoutValidation("Accept", "application/json;blockheader-encoding=object");
             var resp = await _http.SendAsync(req);
-            resp.EnsureSuccessStatusCode();
+            await EnsureSuccessStatusCode(resp);
             var respString = await resp.Content.ReadAsStringAsync();
 
             try
@@ -353,7 +353,7 @@ namespace PactSharp
             req.Headers.Remove("Accept");
             req.Headers.TryAddWithoutValidation("Accept", "application/json;blockheader-encoding=object");
             var resp = await _http.SendAsync(req);
-            resp.EnsureSuccessStatusCode();
+            await EnsureSuccessStatusCode(resp);
 
             try
             {
@@ -370,7 +370,7 @@ namespace PactSharp
         public async Task<ChainwebBlockPayload> GetBlockPayloadAsync(string chain, string payloadHash)
         {
             var resp = await _http.GetAsync(GetApiUrl($"/payload/{payloadHash}/outputs", chain));
-            resp.EnsureSuccessStatusCode();
+            await EnsureSuccessStatusCode(resp);
 
             var respString = await resp.Content.ReadAsStringAsync();
             try
@@ -396,7 +396,7 @@ namespace PactSharp
             };
 
             var resp = await _http.PostAsJsonAsync(GetApiUrl($"/pact/spv", sourceChain), req, PactJsonOptions);
-            resp.EnsureSuccessStatusCode();
+            await EnsureSuccessStatusCode(resp);
 
             return (await resp.Content.ReadAsStringAsync()).Trim('"');
         }
@@ -449,6 +449,22 @@ namespace PactSharp
         private DateTime FromUnixMicroseconds(long ts)
         {
             return UnixEpoch().AddMilliseconds(ts / 1000);
+        }
+
+        private async Task EnsureSuccessStatusCode(HttpResponseMessage resp)
+        {
+            string respString = null;
+            try
+            {
+                if(!resp.IsSuccessStatusCode)
+                    respString = await resp.Content.ReadAsStringAsync();
+                resp.EnsureSuccessStatusCode();
+                return;
+            }
+            catch(Exception ex)
+            {
+                throw new ApplicationException(respString, ex);
+            }
         }
     }
 }
