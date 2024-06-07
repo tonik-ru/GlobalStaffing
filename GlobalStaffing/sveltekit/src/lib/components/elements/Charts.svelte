@@ -6,10 +6,18 @@
 	import { device } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
 
+	type kalman = {
+		R: number;
+		Q: number;
+		A: number;
+		B: number;
+		C: number;
+	}
+
 	export let categories: string[] = [];
 	export let series: number[] | {} = [];
 	export let seriesDisplayFormat: Array<"currency"|"number"> = [];
-	export let kalmanDataset: boolean[] = [];
+	export let kalmanDataset: kalman[] = [];
 	export let borderColors: string[] = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(0, 201, 40, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
 	export let hoverborderColors: string[] = borderColors;
 	export let borderDash: Array<number[]> = [[0, 0]];
@@ -104,7 +112,7 @@
 
 				if (kalmanDataset.length && kalmanDataset[i]) {
 					
-					var kalmanFilter = new KalmanFilter({R: 0.01, Q: 20});
+					var kalmanFilter = new KalmanFilter( kalmanDataset[i] ?? {R: 0.01, Q: 10});
 					seriesData = seriesData.map(function(v) {
 						return kalmanFilter.filter(v);
 					});

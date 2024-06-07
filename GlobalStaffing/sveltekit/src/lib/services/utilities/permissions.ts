@@ -1,10 +1,12 @@
 import { writable, get } from 'svelte/store';
 import { getSessionSettings } from '$lib/main-shared';
+import { eTestingLevel } from '../misc/types';
 
 class GetPermissions {
 	isLoggedIn = false;
 	isMasterUser = false;
 	isSuperUser = false;
+	testingLevel = eTestingLevel.None;
 	dashboard = false;
 	activity = false;
 	pay = false;
@@ -50,6 +52,7 @@ class GetPermissions {
 		this.isLoggedIn = Boolean(_ai['isLoggedIn']);
 		this.isMasterUser = Boolean(_ai['isMasterUser']);
 		this.isSuperUser = Boolean(_ai['isSuperUser']);
+		this.testingLevel = _ai.testingLevel ?? eTestingLevel.None;
 		this.dashboard = Boolean(_m['Dashboard']);
 		this.activity = Boolean(_m['Transaction']);
 		this.pay = Boolean(_m['Pay Bills']);

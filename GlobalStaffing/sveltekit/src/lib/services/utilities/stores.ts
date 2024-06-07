@@ -1,4 +1,5 @@
 import { writable, derived, type Writable } from 'svelte/store';
+import { eTestingLevel } from '../misc/types';
 
 // GENERAL STORES
 class SessionSettingsInitial implements Session.sessionSettingsResult {
@@ -44,6 +45,7 @@ class SessionSettingsInitial implements Session.sessionSettingsResult {
 	advancedSettings = false;
 	publicTokens = [];
 	headerMenu = {};
+	testingLevel = eTestingLevel.None;
 }
 export const sessionSettings = writable<Session.sessionSettingsResult>(new SessionSettingsInitial());
 export const accountInformation = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => {
@@ -66,10 +68,17 @@ export const accountInformation = derived(sessionSettings, ($sessionSettings: Se
 		captchaNeeded: $sessionSettings.captchaNeeded,
 		publicInvoice: $sessionSettings.publicInvoice,
 		accountingToken: $sessionSettings.accountingToken,
-		reserveID: $sessionSettings.reserveID
+		reserveID: $sessionSettings.reserveID,
+		testingLevel: $sessionSettings.testingLevel
 	};
 	return newObj;
 });
+
+class SessionStore {
+	testingLevel = 0;
+}
+export const sessionStore = writable<SessionStore>(new SessionStore());
+
 export const escrow = writable(0);
 export const approvals = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => $sessionSettings && $sessionSettings.approvals);
 export const notifications = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => $sessionSettings && $sessionSettings.notifications);

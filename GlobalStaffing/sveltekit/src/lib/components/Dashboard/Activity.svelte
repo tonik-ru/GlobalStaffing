@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { eTransactionStatus } from '$lib/services/misc/types';
+	import { eTransactionStatus, eTestingLevel } from '$lib/services/misc/types';
 	import { accountsIncludingSub, accountInformation, pendingInvoices, accounts, route } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { Button } from '$lib/services/elements';
@@ -188,7 +188,7 @@
 
 	<GasStation />
 
-	{#if !isProduction || window?.location.host.startsWith("stage.") || window?.location.host.indexOf("globaltest") > -1 }
+	{#if !isProduction || window?.location.host.startsWith("stage.") || window?.location.host.indexOf("globaltest") > -1 || $accountInformation.testingLevel === eTestingLevel.Alpha }
 		<div class="bg-white p-3 ss b-r" style="background:url({assets}/content/images/nocache/circuit.gif) white !important;background-size: cover !important;background-position-x: 285px !important;">
 			<span class="t-6 fs100 db lh-sm">Stats For Nerds</span>
 			<span class="t-6 fs80 db lh-1 mb-2">Not visible to others</span>

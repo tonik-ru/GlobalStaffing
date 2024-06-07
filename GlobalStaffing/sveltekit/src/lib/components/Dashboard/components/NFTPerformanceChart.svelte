@@ -5,6 +5,7 @@
 	import { device } from '$lib/services/utilities/general';
 	import Storage from '$lib/services/utilities/storage';
 	import { accountInformation } from '$lib/services/utilities/stores';
+	import { eTestingLevel } from '$lib/services/misc/types';
 
 	export let coinCodes:string[] = [];
 	export let className = '';
@@ -46,6 +47,13 @@
 		}
 		storage.setCookie(`cid${$accountInformation.cid}_nftperfchart_dash`, selectedCoin, 1204800);
 	};
+
+	$:change = 0
+	$: R= 1.8;
+	$: A = 1;
+	$: B = 1;
+	$: C = 0.8;
+	$: Q = 10;
 </script>
 
 {#if !hide}
@@ -95,33 +103,47 @@
 						fillLines={false}
 						{series}
 						seriesDisplayFormat={["currency", "currency", "number"]}
-						kalmanDataset={[true,false,false]}
 						legendAlign="start"
 						{categories}
 						height={$device.desktop ? 200 : 170}
 						onChartClick={() => (fullsize = !fullsize)}
 					/>
-					<!-- <Charts
-						canvas100WidthHeight
-						showLabel={false}
-						borderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 200, 60, 0.6)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
-						hoverborderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 180, 60, 1)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
-						borderDash={[
-							[0, 0],
-							[5, 5],
-							[0, 0]
-						]}
-						showLegend
-						showXScale={false}
-						showYScales={false}
-						fillLines={false}
-						{series}
-						kalmanDataset={[true,false,false]}
-						legendAlign="start"
-						{categories}
-						height={$device.desktop ? 200 : 170}
-						onChartClick={() => (fullsize = !fullsize)}
-					/> -->
+
+					{#if $accountInformation.testingLevel === eTestingLevel.Alpha}
+						{#key change}
+								Testing User:
+							<Charts
+								canvas100WidthHeight
+								showLabel={false}
+								borderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 200, 60, 0.6)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
+								hoverborderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 180, 60, 1)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
+								borderDash={[
+									[0, 0],
+									[5, 5],
+									[0, 0]
+								]}
+								showLegend
+								showXScale={false}
+								showYScales={false}
+								fillLines={false}
+								{series}
+								seriesDisplayFormat={["currency", "currency", "number"]}
+								kalmanDataset={[{R:Number(R), Q:Number(Q), A:Number(A), B:Number(B), C:Number(C)}]}
+								legendAlign="start"
+								{categories}
+								height={$device.desktop ? 200 : 170}
+								onChartClick={() => (fullsize = !fullsize)}
+							/>
+						{/key}
+						<div class="d-flex w100 maxW100">
+							R<input class="flex-1 wa minW5" bind:value={R} on:keyup={()=> change = change +=1}/>
+							Q<input class="flex-1 wa minW5" bind:value={Q} on:keyup={()=> change = change +=1}/>
+							A<input class="flex-1 wa minW5" bind:value={A} on:keyup={()=> change = change +=1}/>
+							B<input class="flex-1 wa minW5" bind:value={B} on:keyup={()=> change = change +=1}/>
+							C<input class="flex-1 wa minW5" bind:value={C} on:keyup={()=> change = change +=1}/>
+
+						</div>
+					{/if}
 				</div>
 			{/key}
 		{:else}
@@ -158,7 +180,7 @@
 				</div>
 				<Charts
 					canvas100WidthHeight
-					kalmanDataset={[true,false,false]}
+					kalmanDataset={[{R:Number(R), Q:Number(Q), A:Number(A), B:Number(B), C:Number(C)}]}
 					showLabel={true}
 					borderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 200, 60, 0.6)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
 					hoverborderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 180, 60, 1)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}

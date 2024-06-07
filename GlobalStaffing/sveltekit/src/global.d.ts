@@ -41,7 +41,8 @@ import {
 	eTransactionErrorSeverity,
 	eApproveStatus,
 	eRuleType,
-	eBalanceViewType
+	eBalanceViewType,
+	eTestingLevel
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
 
@@ -115,6 +116,7 @@ declare global {
 			loginStatus: eLoginStatus;
 			captchaNeeded: boolean;
 			advancedSettings: boolean;
+			testingLevel: eTestingLevel
 		}
 		interface getSessionSettingsPayload {
 			approvals: boolean;

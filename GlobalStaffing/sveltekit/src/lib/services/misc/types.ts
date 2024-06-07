@@ -459,3 +459,9 @@ export enum eBalanceViewCoinType {
 	USD = 1,
 	COIN = 2
 }
+
+export enum eTestingLevel {
+	None = 0,
+	Alpha = 1,
+	Beta = 2
+}

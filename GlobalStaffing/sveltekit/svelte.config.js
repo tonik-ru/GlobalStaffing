@@ -8,7 +8,7 @@ const adapterSetting = cloudflareMode
 	? adapter({
 			routes: {
 				include: ['/*'],
-				exclude: ['/_app/*', '/assets/*', '/ContentTheme/*', '*/nocache/*']
+				exclude: ['/_app/*', '/assets/*', '/ContentTheme/*']
 			}
 	  })
 	: adapterStatic({
