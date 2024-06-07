@@ -193,8 +193,8 @@ Public Class NftFeeHandler
                                 End If
 
                                 Dim fees As New List(Of NFTFeeDetail)
-                                Dim prevHourActiveUnits As Integer
-                                Dim prevHourHashrate As Integer
+                                Dim prevHourActiveUnits As Long
+                                Dim prevHourHashrate As Decimal
 
                                 If previousDistribution < Today Then
                                     fees.AddRange(feesDetails.Where(Function(x) x.valueP > 0))
