@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { eTransactionStatus } from '$lib/services/misc/types';
-	import { accountsIncludingSub, accountInformation, pendingInvoices } from '$lib/services/utilities/stores';
+	import { accountsIncludingSub, accountInformation, pendingInvoices, accounts, route } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { Button } from '$lib/services/elements';
 	import Data from '$lib/services/utilities/data';
@@ -13,6 +13,10 @@
 	import { onDestroy, onMount, type ComponentType } from 'svelte';
 	import { goto } from '$app/navigation';
 	import ActivityDetails from '$lib/components/Transactions/ActivityDetails.svelte';
+	import NFTPerformanceChart from './components/NFTPerformanceChart.svelte';
+	import {isProduction} from '$lib/services/utilities/general';
+	import { version } from '$app/environment';
+	import { assets } from '$lib/services/utilities/general';
 
 	const core = new Transactions();
 	let data = new Data();
@@ -23,10 +27,9 @@
 	let refreshTimer: NodeJS.Timeout;
 	let previousTransactions: iDashboardTransactions | undefined = undefined;
 
-	// $: if (isMounted && $FetchInterval) {
-	// 	console.log('FetchInterval', $FetchInterval);
-	// 	startTransactionsCheckInterval();
-	// }
+	let tempFindMiningWallet: iAccountView3  = {} as iAccountView3;
+
+	let cicuit;
 
 	onMount(async () => {
 		if (!$accountsIncludingSub.length) {
@@ -37,6 +40,8 @@
 				miningComponent = await loadMiningModule();
 			}
 		}
+
+		tempFindMiningWallet = $accounts.find((i: iAccountView3) => i.nftStore) || {} as iAccountView3;
 
 		const t = await core.dashboardRecentTransactions({ clearCache: true });
 
@@ -65,6 +70,7 @@
 				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
 				if (updateAccounts) {
 					console.log('updateAccounts');
+
 					await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
 				}
 			}
@@ -116,6 +122,10 @@
 
 <div id="rcTr" class="mb-4_5 px-3 px-lg-0">
 	{#if isMounted}
+		{#if tempFindMiningWallet?._coins?.length > 0}
+			<NFTPerformanceChart className="mb-4" coinCodes={tempFindMiningWallet._coins} />
+		{/if}
+
 		{#if $pendingInvoices}
 			<div class="d-flex flex-row gap-1 ai-c bg-white shadow-ticket msn br-100 p-1 c-p h-default mb-4_5" on:click={() => goto('/request')} on:keyup>
 				<span class="ms-1 br-100 t-6 d-flex ai-c jc-c bg-warning" style="width:24px; height:24px;">
@@ -175,7 +185,20 @@
 	{:else}
 		<ActivityLoader height="160" contentR={25} />
 	{/if}
+
 	<GasStation />
+
+	{#if !isProduction || window?.location.host.startsWith("stage.") }
+		<div class="bg-white p-3 ss b-r" style="background:url({assets}/content/images/nocache/circuit.gif) white !important;background-size: cover !important;background-position-x: 285px !important;">
+			<span class="t-6 fs100 db lh-sm">Stats For Nerds</span>
+			<span class="t-6 fs80 db lh-1 mb-2">Not visible to others</span>
+			<div class="d-flex flex-column fs80">
+				<span>Version: {process.env.__AppVersion__} | {version}</span>
+				<span>{$accountInformation.customerName} ({$accountInformation.cid})</span>
+				<span>{$accountInformation.firstName} ({$accountInformation.uid})</span>
+			</div>
+		</div>
+	{/if}
 </div>
 
 <ActivityDetails

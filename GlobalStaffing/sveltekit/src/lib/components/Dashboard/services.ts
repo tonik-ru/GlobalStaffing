@@ -106,7 +106,7 @@ export const BalanceCollection = writable([]);
 
 export const ForwardToGroupName = writable('');
 
-export const NFTPerformance = writable({});
+export const NFTPerformance = writable({} as any);
 // export const FetchInterval = writable(30);
 
 interface getAccountsOptions {
@@ -163,15 +163,15 @@ export const getAccounts = async (options: Partial<getAccountsOptions> = {}) => 
 	}
 
 	await storeUpdate(accountsTokens, accountsTokensList.sort());
-
-	// returnIncludingSubAccounts will return sub accounts in parent list! Not ok for cases like dashboard, but ok and used in dropdowns where all accounts are shown
+	
+	// TODO: this causes dashboard wallets to flicker (especially machines chart)
 	if (options.forceRerender) {
 		// reset accounts view to recreate after store updates
 		updateStore.store = accounts;
 		updateStore.value = [];
 		await updateStore.update();
 	}
-	// console.log(d);
+
 	updateStore.store = accounts;
 	updateStore.value = d;
 	await updateStore.update();
@@ -231,18 +231,27 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 				}
 			}
 
+			a._coins = []
 			if (a.multiCoin || a.nftStore) {
-				a._coins = []
 				let sumMultiCoins = 0;
+				let coinsWithDates:Array<{coinCode:string, lastTransactionDate:Date }> = [];
 				for (const sub of a.subAccounts) {
 					if (a.multiCoin && sub.coins[0].balanceFiat) {
 						sumMultiCoins += sub.coins[0].balanceFiat;
 					}
-					a._coins.push(sub.coins[0].coinCode)
+					// a._coins.push(sub.coins[0].coinCode);
+
+					coinsWithDates.push({
+						coinCode: sub.coins[0].coinCode,
+						lastTransactionDate: new Date(sub.lastTransactionDate)
+					});
+					
 				}
 				if (a.multiCoin) {
 					a.balanceFiat = sumMultiCoins;
 				}
+				coinsWithDates.sort((a, b) => b.lastTransactionDate.getTime() - a.lastTransactionDate.getTime());
+				a._coins = coinsWithDates.map(item => item.coinCode);
 			}
 
 			if (a['typeAccount'] != 'apiconnector' && a.coins && a.coins.length > 0) {
@@ -250,6 +259,9 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 					if (!coinsArray.includes(c['coinCode'])) {
 						_AccountsInterface.objects.availableAssets.push(c);
 						coinsArray.push(c['coinCode']);
+					}
+					if (!a.multiCoin && !a.nftStore) {
+						a._coins.push(c['coinCode'])
 					}
 				}
 			}

@@ -143,7 +143,7 @@ export class MpcWallet {
 
 	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array) => {
 		const key = `partyKeys-${partyNum}-${keyID}`;
-		let storedKey = this.grabKeys(partyNum, keyID);
+		let storedKey = await this.grabKeys(partyNum, keyID);
 		if (typeof storedKey === "string") {
 			var base64regex = /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;
 			const isBase64 = base64regex.test(storedKey);
@@ -204,12 +204,19 @@ export class MpcWallet {
 				value = await this.encryptKeyLocal(value);
 			}
 			storage.set(name, value);
+			storage.setLocalForage(name, value);
 		}
 	}
 
-	grabKeys = (partyNum:number, keyID: string, parse=true) => {
+	grabKeys = async (partyNum:number, keyID: string, parse=true) => {
 		const key = `partyKeys-${partyNum}-${keyID}`;
-		const storedKey:string|null = storage.get(key);
+		let storedKey:string|null = storage.get(key);
+		if (!storedKey) {
+			storedKey = await storage.getLocalForage(key);
+			if (storedKey) {
+				storage.set(key, storedKey);
+			}
+		}
 		let partyKey:MpcWallet.Model.PartyKeyPair | string = "";
 		if (storedKey) {
 			partyKey = parse ? JSON.parse(storedKey) as MpcWallet.Model.PartyKeyPair : storedKey as string;
@@ -273,7 +280,7 @@ export class MpcWallet {
 	}
 
 	grabKeyTest = async () => {
-		const key = this.grabKeys(3, "8b3670ad-6926-41ef-8fd8-f3dfe07fb155", false) as string;
+		const key = await this.grabKeys(3, "8b3670ad-6926-41ef-8fd8-f3dfe07fb155", false) as string;
 		
 		debugger
 		let reconstructed = await this.decryptKeyLocal(key);

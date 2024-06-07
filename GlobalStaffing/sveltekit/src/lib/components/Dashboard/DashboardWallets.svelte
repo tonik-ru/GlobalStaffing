@@ -23,7 +23,7 @@
 	import DeFiBadge from './components/DeFiBadge.svelte';
 	import ColdBadge from './components/ColdBadge.svelte';
 	import BBBadge from './components/BBBadge.svelte';
-	import NFTPerformanceChart from './components/NFTPerformanceChart.svelte';
+	// import NFTPerformanceChart from './components/NFTPerformanceChart.svelte';
 
 	let core = new Accounts(),
 		_sortable: Sortable,
@@ -268,6 +268,7 @@
 			</div>
 		</div>
 	</div>
+
 	<!-- LIST OF ACCOUNTS-->
 	{#if $accounts.length > 0}
 		{#if !$device.desktop}
@@ -284,7 +285,6 @@
 			class:ns={$AccountsInterface.ui.dashSettings}
 		>
 			{#each $accounts as a, i}
-				<!-- {#if (a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') && (dashSettings || ((!$AccountsInterface.ui.balanceFilter.isActive || ($AccountsInterface.ui.balanceFilter.filterMod == '<' && a.balanceFiat < $AccountsInterface.ui.balanceFilter.filterAmount) || ($AccountsInterface.ui.balanceFilter.filterMod == '>' && a.balanceFiat > $AccountsInterface.ui.balanceFilter.filterAmount) || ($AccountsInterface.ui.balanceFilter.filterMod == '=' && a.balanceFiat == $AccountsInterface.ui.balanceFilter.filterAmount)) && a.balanceFiat != 0 && (!$AccountsInterface.ui.filteringAssets || (a.coins && a.coins.length == 1 ? $AccountsInterface.ui.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && $AccountsInterface.ui.filterredAssets.includes(ac.coinCode))))))} -->
 				{#if core.showAccount(a, $AccountsInterface.ui, i)}
 					<div class="account_wrp">
 						<div
@@ -457,9 +457,9 @@
 						{#if a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 							<div class="mw_wrp d-flex flex-column gap-2 algn-self-center jc-between AlignCenter text-start ai-c p-r" class:active={a.showSubAccounts}>
 								{#if a.showSubAccounts}
-									{#if a.nftStore}
+									<!-- {#if a.nftStore}
 										<NFTPerformanceChart coinCodes={a._coins} />
-									{/if}
+									{/if} -->
 									<div class="d-flex w100 flex-column gap-1">
 										{#each a.subAccounts as sub, i}
 											{#if sub.coins && sub.coins.length}

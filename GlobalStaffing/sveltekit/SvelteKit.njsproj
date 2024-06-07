@@ -240,6 +240,7 @@
     <Folder Include="src\assets\content\icons\nopack\unused\" />
     <Folder Include="src\assets\content\images\" />
     <Folder Include="src\assets\content\images\modules\" />
+    <Folder Include="src\assets\content\images\nocache\" />
     <Folder Include="src\assets\css\" />
     <Folder Include="src\content\" />
     <Folder Include="src\content\giftcards\" />
@@ -1522,6 +1523,7 @@
     <Content Include="src\assets\content\images\modules\missingGift%402x.png" />
     <Content Include="src\assets\content\images\modules\missingPayees%402x.png" />
     <Content Include="src\assets\content\images\modules\missingWallet%402x.png" />
+    <Content Include="src\assets\content\images\nocache\circuit.gif" />
     <Content Include="src\assets\content\money.mp3" />
     <Content Include="src\assets\css\sumsub.css" />
     <Content Include="src\assets\sprites.svg" />

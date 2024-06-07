@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "4.82",
+	"version": "4.852",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -34,6 +34,7 @@
 		"eslint-plugin-svelte": "2.35.1",
 		"js-sha3": "0.9.3",
 		"lightgallery": "2.7.2",
+		"localforage": "^1.10.0",
 		"lzma-web": "github:bghub1/lzma-web#build",
 		"paillier-bigint": "3.4.3",
 		"prettier": "3.2.5",

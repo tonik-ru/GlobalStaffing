@@ -1,3 +1,6 @@
+// import { Dexie, type EntityTable } from 'dexie';
+import localForage from "localforage";
+
 const WINDOW: Window = globalThis.window;
 const DOCUMENT: Document = globalThis.document;
 
@@ -96,4 +99,27 @@ export default class Storage {
 			return { name: parts[0].trim(), value: parts[1] ? parts[1].trim() : '' };
 		});
 	}
+
+	setLocalForage = async (key: string, value: any): Promise<any> => {
+		await localForage.setItem(key, value).then(function () {
+			return localForage.getItem('key');
+		  }).then(function (value) {
+		  }).catch(function (err) {
+			throw new Error(err);
+		  });
+	}
+
+	getLocalForage = async (key: string): Promise<any> => {
+		await localForage.getItem(key, function (err, value) {
+			console.log('VALUE', value);
+			return value;
+		});
+	}
+
+	// setIndexedDB = async (dbName: string, store:{key:string, value:string}) => {
+	// 	// const db = new Dexie(dbName);
+	// 	// db.version(1).stores({
+	// 	// 	[store.key]: store.value
+	// 	// });
+	// }
 }

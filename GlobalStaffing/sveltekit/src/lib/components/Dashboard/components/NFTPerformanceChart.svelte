@@ -1,53 +1,89 @@
 <script lang="ts">
-	import { SvgIcon, Charts, Dropdown } from '$lib/services/elements';
+	import { SvgIcon, Charts, Dropdown, Button, Modal } from '$lib/services/elements';
 	import { onMount } from 'svelte';
 	import { getNFTPerformance, NFTPerformance } from '../services';
 	import { device } from '$lib/services/utilities/general';
+	import Storage from '$lib/services/utilities/storage';
+	import { accountInformation } from '$lib/services/utilities/stores';
 
-	export let coinCodes = [];
+	export let coinCodes:string[] = [];
+	export let className = '';
+
+	const storage = new Storage();
 
 	let isMounted = false;
 	let selectedCoin = coinCodes[0];
-	let selectedDateRange = '3M';
+	let selectedDateRange = '1M';
 	let hide = false;
+	let fullsize = false;
+	let dataExists = false;
+
 	onMount(async () => {
+		const storedCoin = storage.getCookie(`cid${$accountInformation.cid}_nftperfchart_dash`);
+		if (storedCoin && coinCodes.includes(storedCoin)) {
+			selectedCoin = storedCoin;
+		}
 		await prepareData();
 		isMounted = true;
 	});
 
-	$: series = [];
-	$: categories = [];
+	$: series = [] as any;
+	$: categories = [] as any;
 	const prepareData = async () => {
-		await getNFTPerformance(selectedCoin, selectedDateRange);
+		const data = await getNFTPerformance(selectedCoin, selectedDateRange);
+		console.log('%csrc\lib\components\Dashboard\components\NFTPerformanceChart.svelte:26 data', 'color: #007acc;', data);
 		if (Object.keys($NFTPerformance?.coins).length > 0) {
 			const coin = $NFTPerformance?.coins[selectedCoin];
+			dataExists = true;
 			series = {
 				Profit: coin.map((i) => i.profit),
-				Rate: coin.map((i) => i.rate),
+				[selectedCoin +" Rate"]: coin.map((i) => i.rate),
 				Units_bar: coin.map((i) => i.units)
 			};
 			categories = coin.map((i) => new Date(i.dt).toLocaleDateString());
 		} else {
 			hide = true;
 		}
+		storage.setCookie(`cid${$accountInformation.cid}_nftperfchart_dash`, selectedCoin, 1204800);
 	};
 </script>
 
 {#if !hide}
-	<div class="bg-lightgrey p-2 b-r w100" class:pt0={!$device.desktop}>
+	{#if dataExists}
+		<span class="t-6 mb-2 dt w100">Mining Performance</span>
+	{/if}
+	<!--bg-lightgrey-->
+	<div class="bg-white ss p-0 pt-1 b-r w100 {className}" class:pt0={!$device.desktop}>
 		{#if isMounted}
 			{#key series}
 				<div class="d-flex flex-column p-r z3">
-					<div class="p-a z2 d-flex ai-c jc-c gap-1" style="right:0;">
+					<div class="p-a z2 d-flex ai-c jc-c gap-1" style="right:5px; top:0">
 						{#if $NFTPerformance.generating}
 							<SvgIcon icon="nopack/animated-fixed-loader" size={14} />
 						{/if}
-						<Dropdown size="xs" items={['1M', '3M', '6M']} className="ms-auto wfc minW12 wire ghost bg-transparent" on:select={() => prepareData()} bind:selectedValue={selectedDateRange} />
-						<Dropdown size="xs" items={coinCodes} className="ms-auto wfc minW12 wire ghost bg-transparent" on:select={() => prepareData()} bind:selectedValue={selectedCoin} />
+						<Dropdown
+							size="xs"
+							elementClass="fs80 t-6"
+							items={['1M', '3M', '6M']}
+							className="ms-auto wfc minW12 wire ghost bg-transparent"
+							on:select={() => prepareData()}
+							bind:selectedValue={selectedDateRange}
+						/>
+						<Dropdown
+							size="xs"
+							elementClass="fs80 t-6"
+							items={coinCodes}
+							className="ms-auto wfc minW12 wire ghost bg-transparent"
+							on:select={() => prepareData()}
+							bind:selectedValue={selectedCoin}
+						/>
+						<Button icon="transfer" size="xs" kind="white" iconSize={8} tip="Fullscreen" onClick={() => (fullsize = !fullsize)} />
 					</div>
 					<Charts
+						canvas100WidthHeight
 						showLabel={false}
 						borderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 200, 60, 0.6)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
+						hoverborderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 180, 60, 1)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
 						borderDash={[
 							[0, 0],
 							[5, 5],
@@ -58,13 +94,89 @@
 						showYScales={false}
 						fillLines={false}
 						{series}
+						seriesDisplayFormat={["currency", "currency", "number"]}
+						kalmanDataset={[true,false,false]}
+						legendAlign="start"
 						{categories}
-						height={$device.desktop ? 230 : 140}
+						height={$device.desktop ? 200 : 170}
+						onChartClick={() => (fullsize = !fullsize)}
 					/>
+					<!-- <Charts
+						canvas100WidthHeight
+						showLabel={false}
+						borderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 200, 60, 0.6)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
+						hoverborderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 180, 60, 1)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
+						borderDash={[
+							[0, 0],
+							[5, 5],
+							[0, 0]
+						]}
+						showLegend
+						showXScale={false}
+						showYScales={false}
+						fillLines={false}
+						{series}
+						kalmanDataset={[true,false,false]}
+						legendAlign="start"
+						{categories}
+						height={$device.desktop ? 200 : 170}
+						onChartClick={() => (fullsize = !fullsize)}
+					/> -->
 				</div>
 			{/key}
 		{:else}
-			<span class="fs80 t-6 d-flex ai-c jc-c gap-1"><SvgIcon icon="nopack/animated-fixed-loader" size={12} />Loading the chart</span>
+			<span class="fs80 t-6 d-flex ai-c jc-c gap-1 pb-3 pt-3"><SvgIcon icon="nopack/animated-fixed-loader" size={12} />Loading the chart</span>
 		{/if}
 	</div>
+{/if}
+
+{#if fullsize}
+	<Modal title="{selectedCoin} Mining Performance" bind:open={fullsize} message kind="crystal" width={1400}>
+		{#key series}
+			<div class="d-flex flex-column p-r z3">
+				<div class="p-a z2 d-flex ai-c jc-c gap-1" style="right:5px; top:-5px;">
+					{#if $NFTPerformance.generating}
+						<SvgIcon icon="nopack/animated-fixed-loader" size={14} />
+					{/if}
+					<Dropdown
+						size="xs"
+						elementClass="fs80 t-6"
+						items={['1M', '3M', '6M']}
+						className="ms-auto wfc minW12 wire ghost bg-transparent"
+						on:select={() => prepareData()}
+						bind:selectedValue={selectedDateRange}
+					/>
+					<Dropdown
+						size="xs"
+						elementClass="fs80 t-6"
+						items={coinCodes}
+						className="ms-auto wfc minW12 wire ghost bg-transparent"
+						on:select={() => prepareData()}
+						bind:selectedValue={selectedCoin}
+					/>
+					<Button icon="minimize" size="xs" kind="white" iconSize={12} tip="Exit Fullscreen" onClick={() => (fullsize = !fullsize)} />
+				</div>
+				<Charts
+					canvas100WidthHeight
+					kalmanDataset={[true,false,false]}
+					showLabel={true}
+					borderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 200, 60, 0.6)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
+					hoverborderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 180, 60, 1)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
+					borderDash={[
+						[0, 0],
+						[5, 5],
+						[0, 0]
+					]}
+					showLegend
+					showXScale={true}
+					showYScales={true}
+					fillLines={false}
+					{series}
+					seriesDisplayFormat={["currency", "currency", "number"]}
+					{categories}
+					height={600}
+				/>
+			</div>
+		{/key}
+	</Modal>
 {/if}

@@ -23,11 +23,20 @@ self.addEventListener('install', (event: any) => {
 	// Create a new cache and add all files to it
 	async function addFilesToCache() {
 		const cache = await caches.open(CACHE);
-		await cache.addAll(ASSETS);
+		// await cache.addAll(ASSETS);
+		await filesUpdate(cache);
 	}
 	// self.skipWaiting();
 	event.waitUntil(addFilesToCache());
 });
+
+const filesUpdate = (cache:Cache) => {
+    const stack:any[] = [];
+    ASSETS.forEach(file => stack.push(
+        cache.add(file).catch(_=>console.error(`can't load ${file} to cache`))
+    ));
+    return Promise.all(stack);
+};
 
 self.addEventListener('error', function (e) {
 	console.log(e.filename, e.lineno, e.colno, e.message);

@@ -1287,8 +1287,9 @@ declare global {
 		subAccounts: Array<iAccountView3>;
 		isRemoveAllowed: boolean;
 		isPassThrough: boolean;
+		lastTransactionDate: Date;
 		_ui_hidden?: boolean;
-		_coins?: string[],
+		_coins: string[],
 	}
 
 	type tSpritzAccountData = {

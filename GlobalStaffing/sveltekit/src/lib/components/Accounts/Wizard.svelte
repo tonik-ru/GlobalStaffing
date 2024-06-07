@@ -1,10 +1,10 @@
 <script lang="ts">
 	import MPCGeneratingLoader from '$lib/services/mpcWallet/MPCGeneratingLoader.svelte';
 	import { onDestroy, createEventDispatcher, onMount } from 'svelte';
-	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, ToggleSwitch, Tip, Button, ModalHandler } from '$lib/services/elements';
+	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, ToggleSwitch, Button, ModalHandler } from '$lib/services/elements';
 	import { accountInformation, publicTokens } from '$lib/services/utilities/stores';
 	import { Accounts, AccountsInterface, MPCWalletCreateInterface } from './services';
-	import { Accounts as GlobalAccounts, getAccounts } from '../Dashboard/services';
+	import { getAccounts } from '../Dashboard/services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import { eAccountType, eWalletType } from '$lib/services/misc/types';
@@ -35,11 +35,6 @@
 		if (startingType !== 1) {
 			await accounts.handleType(true);
 		}
-
-		// setTimeout(() => {
-		// 	$MPCWalletCreateInterface.generating = true;
-		// 	// $MPCWalletCreateInterface.generating = false;
-		// }, 5000);
 	});
 
 	onDestroy(async () => {
@@ -241,13 +236,9 @@
 				</div>
 
 				{#if $AccountsInterface.ui.createType === eWalletType.COLD_WALLET}
-					<!-- <Button text="Generate Cold Wallet" onClick={()=> accounts.createColdWallet("ETH")} /> -->
 					{#if $MPCWalletCreateInterface.generating}
-					<MPCGeneratingLoader floating />
-						<!-- <Portal target="body">
-						</Portal> -->
+						<MPCGeneratingLoader floating />
 					{/if}
-					<!-- <Button text="Sign" onClick={()=> accounts.signTransactionTest(167407)} /> -->
 				{/if}
 
 

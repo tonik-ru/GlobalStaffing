@@ -165,7 +165,9 @@ export const handleInit = async () => {
 				clearTimeout(tabTmr);
 			} else {
 				clearInterval(refreshTmr);
-				tabBlurStartTimerToLogoff();
+				if (isProduction) {
+					tabBlurStartTimerToLogoff();
+				}
 			}
 		} else {
 			clearInterval(refreshTmr);

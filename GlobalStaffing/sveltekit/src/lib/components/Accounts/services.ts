@@ -473,11 +473,9 @@ export class Accounts {
 					threshold: r.Threshold,
 					uuid: r.SessionUuid
 				};
-
 				const module = await import('$lib/services/mpcWallet/services');
 				const mpcWallet = new module.MpcWallet();
 				const mpc = await mpcWallet.createMPCWallet(p);
-
 			}
 		}
 		let pass: MPC = {
