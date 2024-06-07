@@ -188,7 +188,7 @@
 
 	<GasStation />
 
-	{#if !isProduction || window?.location.host.startsWith("stage.") }
+	{#if !isProduction || window?.location.host.startsWith("stage.") || window?.location.host.indexOf("globaltest") > -1 }
 		<div class="bg-white p-3 ss b-r" style="background:url({assets}/content/images/nocache/circuit.gif) white !important;background-size: cover !important;background-position-x: 285px !important;">
 			<span class="t-6 fs100 db lh-sm">Stats For Nerds</span>
 			<span class="t-6 fs80 db lh-1 mb-2">Not visible to others</span>
