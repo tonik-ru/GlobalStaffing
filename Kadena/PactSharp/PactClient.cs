@@ -212,6 +212,10 @@ namespace PactSharp
                 parsedResponse.SourceCommand = command;
                 return parsedResponse;
             }
+            catch(ApplicationException ex)
+            {
+                throw;
+            }
             catch (Exception e)
             {
                 return new PactCommandResponse(new PactCommandResult() { Status = "failure", Error = new PactError() { Message = respString, Info = e.Message, CallStack = e.StackTrace?.Split('\n') } })

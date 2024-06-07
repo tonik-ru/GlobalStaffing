@@ -183,7 +183,7 @@ Namespace BlockchainAccess.Kadena
         Private Async Function GetBalanceAsyncImp(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
             Dim ac = ParseAddressChain(incomingAddress)
 
-            Dim res = Await Executor.ExecuteWithRetry(Function() _cqs.GetAccountDetailsAsync(ac.Chain, "coin", New AccountIdentifier(ac.Address), True), 5).ConfigureAwait(False)
+            Dim res = Await Executor.ExecuteWithRetryAsync(Function() _cqs.GetAccountDetailsAsync(ac.Chain, "coin", New AccountIdentifier(ac.Address), True), 5).ConfigureAwait(False)
             Return New BigInteger(If(res.Balance, 0) * CDec(Math.Pow(10, _nativeCoin.Decimals)))
         End Function
 
@@ -441,7 +441,7 @@ Namespace BlockchainAccess.Kadena
             If priorCommandResponse Is Nothing Then
                 Throw New ApplicationException($"Transaction {txid} not found in blockchain")
             End If
-            Dim priorCommand = Await Executor.ExecuteWithRetry(Function() _cqs.FetchTransactionAsync(ac.Chain, priorCommandResponse.Metadata.BlockHash, ac.Address), 3).ConfigureAwait(False)
+            Dim priorCommand = Await Executor.ExecuteWithRetryAsync(Function() _cqs.FetchTransactionAsync(ac.Chain, priorCommandResponse.Metadata.BlockHash, ac.Address), 3).ConfigureAwait(False)
             If priorCommand Is Nothing Then
                 Throw New ApplicationException($"Transaction data {txid} not found in blockchain")
             End If
