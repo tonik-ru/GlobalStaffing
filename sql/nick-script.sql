@@ -14414,10 +14414,14 @@ create or ALTER proc [dbo].[spGetMiningPerformance]
 @coinCode varchar(max) = null
 as
 
+
 select @fromDt = cast(@fromDt as date), @toDt = cast(@toDt as date)
 
 if isnull(@toDt, getdate()) > cast(getdate() as date)
 	set @toDt = DATEADD (day,-1,cast(getdate() as date))
+if @toDt > cast(getdate() as date)
+	set @toDt = DATEADD (day,-1,cast(getdate() as date))
+
 if isnull(@fromDt, '1/1/2000') < dateadd(MONTH,-6,@toDt)  and @coinCode is null
 	set @fromDt =dateadd(MONTH,-6,@toDt)
 if isnull(@fromDt, '1/1/2000') < dateadd(MONTH,-12,@toDt)  and @coinCode is not null
@@ -14426,6 +14430,7 @@ if isnull(@fromDt, '1/1/2000') < dateadd(MONTH,-12,@toDt)  and @coinCode is not 
 declare @nfts table (id int, coinCode varchar(10), name nvarchar(100))
 declare @activeUnits table (nftID int, dt datetime, amount int, primary key (nftID, dt))
 declare @profits table (nftID int, coinCode varchar(10), dt datetime, amount numeric(9,2), primary key (coinCode,dt,nftid))
+--declare @profitsAvg table (coinCode varchar(10), dt datetime, amount numeric(9,2), primary key (coinCode,dt))
 declare @output table (coinCode varchar(10), dt datetime, activeUnits int, profit money, coinPrice money, primary key (coinCode, dt))
 
 insert into @nfts 
@@ -14481,12 +14486,21 @@ from
 		CROSS apply (select distinct coinCode from @nfts) n;
 
 
+
+--insert into @profitsAvg 
+--select coinCode, dt,avg(dailyusage) 
+--							over(partition by coinCode order by coinCode, dt rows between 3 preceding and current row) as rolling_avg
+--					from (select coinCode, dt, sum(amount) as dailyusage
+--							from @profits
+--							group by coinCode, dt) x
+
 declare @d datetime, @c varchar(10)
 declare cur CURSOR FORWARD_ONLY FOR select coinCode, dt from @output 
 open cur
 FETCH NEXT FROM cur into @c, @d
 WHILE @@FETCH_STATUS = 0
 BEGIN
+
 	update @output set
 		activeUnits = (select sum(amount)
 					from @activeUnits
@@ -14496,6 +14510,10 @@ BEGIN
 		,profit = (select sum(amount)
 					from @profits
 					where coinCode = @c and dt = @d)
+		--,profit = (select sum(amount)
+		--			from @profitsAvg 
+		--			where coinCode = @c and dt = @d)
+
 						
 	where coinCode = @c and dt = @d
 
