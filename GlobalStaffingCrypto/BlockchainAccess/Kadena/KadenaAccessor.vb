@@ -377,7 +377,13 @@ Namespace BlockchainAccess.Kadena
         Protected Async Function GetBlockTransactionsAsyncImp(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent))
             Dim list = New List(Of TransferEvent)
 
-            Dim blocks = Await Executor.ExecuteWithRetryAsync(Function() _client.GetBlockHeadersAsync(_chain, CInt(startBlock), If(endBlock < ULong.MaxValue AndAlso endBlock > 0, CInt(endBlock), -1)), 3).ConfigureAwait(False)
+            Dim blocks As IEnumerable(Of ChainwebBlockHeader) = Nothing
+            For i = 1 To 3
+                blocks = Await Executor.ExecuteWithRetryAsync(Function() _client.GetBlockHeadersAsync(_chain, CInt(startBlock), If(endBlock < ULong.MaxValue AndAlso endBlock > 0, CInt(endBlock), -1)), 3).ConfigureAwait(False)
+                If blocks.Any() Then Exit For
+            Next
+            If Not blocks.Any() Then Throw New NodeNotReadyException()
+
             For Each b In blocks
                 Dim pl1 = Await Executor.ExecuteWithRetryAsync(Function() _client.GetBlockPayloadAsync(_chain, b.PayloadHash), 3).ConfigureAwait(False)
 
