@@ -110,7 +110,13 @@ Namespace BlockchainAccess.Kadena
         Public Async Function SendTransaction(privateKey As String, TE As TransferEvent) As Task(Of TransferEvent) Implements IBlockchainAccess.SendTransaction
             Dim cmdModel = Text.Json.JsonSerializer.Deserialize(Of PactCommand)(TE.RawTx, PactClient.PactJsonOptions)
             cmdModel.SetCommand(cmdModel.CommandEncoded)
-            Dim res = Await _client.SendTransactionAsync(cmdModel).ConfigureAwait(False)
+            Try
+                Dim res = Await _client.SendTransactionAsync(cmdModel).ConfigureAwait(False)
+            Catch ex As Exception
+                If ex.Message.Contains("Transaction already exists on chain") Then
+                    Return TE
+                End If
+            End Try
             Return TE
         End Function
 
