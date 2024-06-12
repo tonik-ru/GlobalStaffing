@@ -55,7 +55,6 @@ export class MpcWallet {
 
 		for (let i = 0; i < 1; i++) {
 			const k = partyNums[i];
-			debugger
 			const messageBytes = hexStringToArrayBuffer(r.MessageToSign)// bigintToUint8Array(messageBytes_bigint);
 			await this.signMessageWorker(p.uuid, k, keyID, messageBytes );
 			// setTimeout(() => {

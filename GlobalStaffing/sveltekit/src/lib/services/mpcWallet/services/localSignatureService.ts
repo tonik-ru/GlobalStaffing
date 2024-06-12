@@ -97,7 +97,6 @@ export class LocalSignatureService {
         }
 
 		const sig: MpcWallet.Model.SignatureRecid = { r: r, s: s, recid: recid };
-		debugger
 		const ver = this.verify(sig, l.y, l.m);
         if (!ver) {
             return null;
@@ -107,7 +106,6 @@ export class LocalSignatureService {
 	}
 
 	verify = (sig: MpcWallet.Model.SignatureRecid, y:EC, message:BN):boolean => {
-		debugger
 		const baseCurve = new EC('secp256k1');
 		const order = baseCurve.curve.n;
 		const b = sig.s.invm(order);
@@ -122,7 +120,6 @@ export class LocalSignatureService {
 		const v = gu1yu2.mod(order);
 		const eq = v.eq(sig.r);
 		console.log('%csrc\lib\services\mpcWallet\services\localSignatureService.ts:122 eq', 'color: #007acc;', eq);
-		debugger
 		return eq // TEST OK!!!
 	}
 }

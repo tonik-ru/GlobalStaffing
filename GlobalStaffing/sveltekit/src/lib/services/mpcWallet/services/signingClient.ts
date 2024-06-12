@@ -318,7 +318,6 @@ export class SigningClient {
 
 		const resStage6 = await this.signStage6(inputStage6);
 
-		debugger
 		const resStage6Send = {
 			R: ECtoHex(resStage6.LocalSig.R),
 			m: bigintConversion.bigintToHex(resStage6.LocalSig.m),
@@ -327,7 +326,6 @@ export class SigningClient {
 			y: ECtoHex(resStage6.LocalSig.y)
 		}
 
-		debugger
 		await bs.mpcBroadcast(signupData.PartyNum, 'round6', signupData.SessionUuid, signupData.PartyUuid, resStage6Send);
 		const round6_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round6', signupData.SessionUuid, signupData.PartyUuid);
 		const local_sig_vec: MpcWallet.Model.LocalSignature[] = [];
@@ -501,7 +499,6 @@ export class SigningClient {
 		if (!phase5_check) {
 			throw new Error("phase5 R_dash_sum check failed");
 		}
-debugger
 		const lsig = LSS.phase7_local_sig(input.SignKey.k_i, input.Message, input.R, input.Sigma, input.YSum);
 		const r: MpcWallet.Model.SignStage6Result = {
 			LocalSig: lsig
