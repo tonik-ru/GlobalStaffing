@@ -2,6 +2,7 @@
 Imports System.Runtime.Serialization
 Imports System.Threading
 Imports BitcoreClient.Model
+Imports GlobalStaffingCrypto.Core
 Imports Google.Protobuf
 Imports Kaspa
 Imports Kaspawalletd
@@ -23,7 +24,7 @@ Namespace BlockchainAccess.Kaspa
         Protected _nativeCoin As CryptoCoin
         Private _recommendedFeeRate As Dictionary(Of String, Decimal) = New Dictionary(Of String, Decimal)
         Protected _walletUrl As String
-
+        Protected _rc As KaspaRestClient
 
         Protected Property restClient As KaspaRestClient
 
@@ -37,10 +38,17 @@ Namespace BlockchainAccess.Kaspa
             _walletUrl = walletUrl
             Me.RestUrl = restUrl
             _nativeCoin = New CryptoCoin With {.CoinCode = "KAS", .Decimals = 8, .Network = "KAS"}
+            _rc = GetRestClient()
         End Sub
 
         Protected Function GetRestClient() As KaspaRestClient
-            Return New KaspaRestClient(RestUrl, New Net.Http.HttpClient())
+            'Return New KaspaRestClient(RestUrl, New Net.Http.HttpClient())
+            If _rc Is Nothing Then
+                Dim hc = New Net.Http.HttpClient()
+                _rc = New KaspaRestClient(RestUrl, hc)
+                _rc.ReadResponseAsString = True
+            End If
+            Return _rc
         End Function
 
         Protected Function GetStream() As Grpc.Core.AsyncDuplexStreamingCall(Of Protowire.KaspadMessage, Protowire.KaspadMessage)
@@ -362,28 +370,15 @@ Namespace BlockchainAccess.Kaspa
 
         Public Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
             Dim ret = New List(Of TransferEvent)
-            Dim blkList As ICollection(Of BlockModel) = Nothing
-            Await ExecuteWithRetry(Async Function()
-                                       Dim rc = GetRestClient()
-                                       blkList = Await rc.GetBlocksAsync(startBlock, False).ConfigureAwait(False)
-                                   End Function, 3).ConfigureAwait(False)
+            Dim blkList = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlocksAsync(startBlock, False), 3).ConfigureAwait(False)
             If Not blkList.Any Then Return ret
             For Each Hash In blkList.Select(Function(x) x.VerboseData.Hash)
-                Dim B As BlockModel = Nothing
-                Await ExecuteWithRetry(Async Function()
-                                           Dim rc = GetRestClient()
-                                           B = Await rc.GetBlockAsync(Hash).ConfigureAwait(False)
-                                       End Function, 3).ConfigureAwait(False)
-
+                Dim B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(Hash), 3)
                 'If Not B.VerboseData.IsChainBlock Then Continue For
                 If B.VerboseData.TransactionIds.Any Then
-                    Dim txList As ICollection(Of TxModel) = Nothing
-                    Await ExecuteWithRetry(Async Function()
-                                               Dim rc = GetRestClient()
-                                               txList = Await rc.SearchTransactionsAsync(Nothing,
-                                                                                 Endpoints__get_transactions__PreviousOutpointLookupMode.Light,
-                                                                                 New TxSearch() With {.TransactionIds = B.VerboseData.TransactionIds}).ConfigureAwait(False)
-                                           End Function, 3).ConfigureAwait(False)
+                    Dim txList = Await Executor.ExecuteWithRetryAsync(Function() _rc.SearchTransactionsAsync(Nothing,
+                                                                   Endpoints__get_transactions__PreviousOutpointLookupMode.Light,
+                                                                   New TxSearch() With {.TransactionIds = B.VerboseData.TransactionIds}), 3).ConfigureAwait(False)
                     For Each T In txList
                         Try
                             If T.Is_accepted = False Then Continue For
