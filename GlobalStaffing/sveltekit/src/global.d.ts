@@ -745,6 +745,15 @@ declare global {
 				ShareCount: number;
 				Threshold: number;
 			}
+
+			interface TransactionSigningDetailsResponseDto {
+				SessionUuid:string;
+				SessionUuid:string;
+				IsTxDetailsReady:boolean;
+				MessageToSign:string;
+				TxDetails:string;
+			}
+			
 		}
 	}
 

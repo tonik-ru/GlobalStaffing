@@ -54,7 +54,12 @@ export class AesEncryptor {
 		const iv = encryptedData.slice(0, 12);
 		const ciphertext = encryptedData.slice(12);
 		const cryptoKey = await crypto.subtle.importKey('raw', aesKey, { name: 'AES-GCM' }, false, ['decrypt']);
-		const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, ciphertext);
+		let decrypted:ArrayBuffer;
+		try {
+			decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, ciphertext);
+		} catch (error) {
+			throw new Error('Invalid key or encrypted data');
+		}
 		return new TextDecoder().decode(decrypted);
 	}
 

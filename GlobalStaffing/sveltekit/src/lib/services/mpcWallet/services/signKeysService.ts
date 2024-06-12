@@ -19,11 +19,11 @@ export class SignKeysService {
         const test_b_vec_and_com = Array.from({ length: b_proof_vec.length }, (_, j) => {
             const ind = j < index ? j : j + 1;
 			const bproofEC = this.baseCurve.keyFromPublic(b_proof_vec[j].PK, 'hex').getPublic();
-			const giEC = this.baseCurve.keyFromPublic(phase1_decommit_vec[ind].gGammaI, 'hex').getPublic();
-			const devecBigInt = typeof phase1_decommit_vec[ind].blindFactor === "string" ?  bigintConversion.hexToBigint(phase1_decommit_vec[ind].blindFactor) : phase1_decommit_vec[ind].blindFactor;
-			const rndEC = HT.createCommitmentWithUserDefinedRandomnessEC(giEC, devecBigInt);
+			const giEC = this.baseCurve.keyFromPublic(phase1_decommit_vec[ind].GGammaI, 'hex').getPublic();
+			const devecBigInt = typeof phase1_decommit_vec[ind].BlindFactor === "string" ?  bigintConversion.hexToBigint(phase1_decommit_vec[ind].BlindFactor) : phase1_decommit_vec[ind].BlindFactor;
+            const rndEC = HT.createCommitmentWithUserDefinedRandomnessEC(giEC, devecBigInt);
 			const rndECBN = new BN(rndEC);
-			const bc1_ = typeof bc1s[ind].com === 'string' ? bigintConversion.hexToBigint(bc1s[ind].com) : bc1s[ind].com;
+			const bc1_ = typeof bc1s[ind].Com === 'string' ? bigintConversion.hexToBigint(bc1s[ind].Com) : bc1s[ind].Com;
 			const bc1BN = new BN(bc1_);
             const res = bproofEC.eq(giEC) && rndECBN.eq(bc1BN);
             if (!res) {
@@ -38,7 +38,7 @@ export class SignKeysService {
         const pRes = { BadActors: bad_actors_vec, AllCorrect: bad_actors_vec.length === 0, R: null};
 
         if (bad_actors_vec.length === 0) {
-            const gamma_sum:EC = tail.reduce((acc, x) => this.hexToEC(acc).add(this.hexToEC(x.gGammaI)), head.gGammaI);
+            const gamma_sum:EC = tail.reduce((acc, x) => this.hexToEC(acc).add(this.hexToEC(x.GGammaI)), head.GGammaI);
             const r = gamma_sum.mul(deltaInv)
             pRes.R = r;
         }

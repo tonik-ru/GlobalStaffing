@@ -210,12 +210,12 @@ declare namespace MpcWallet {
 		}
 
 		export interface SignBroadcastPhase1 {
-			com: bigint;
+			Com: bigint;
 		}
 
 		export interface SignDecommitPhase1 {
-			blindFactor: string;
-			gGammaI: EC;
+			BlindFactor: string;
+			GGammaI: EC;
 		}
 
 		export interface MessageAResult {

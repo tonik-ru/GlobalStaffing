@@ -11,14 +11,14 @@ jobs:
     name: Build Dashboard
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.1.6
 
       - name: Build Dashboard
         run: npm install && npm run build
 
       # Save build output as artifact
       - name: Archive production artifacts
-        uses: actions/upload-artifact@v3.1.3
+        uses: actions/upload-artifact@v4.3.3
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
@@ -35,7 +35,7 @@ jobs:
         node-version: [20.x]
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4.1.7
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
@@ -61,7 +61,7 @@ jobs:
         node-version: [20.x]
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4.1.7
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
@@ -87,7 +87,7 @@ jobs:
         node-version: [20.x]
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4.1.7
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
@@ -113,7 +113,7 @@ jobs:
         node-version: [20.x]
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4.1.7
         with:
           name: built-assets
           path: .svelte-kit/cloudflare

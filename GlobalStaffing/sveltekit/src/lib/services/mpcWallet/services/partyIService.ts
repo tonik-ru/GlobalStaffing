@@ -283,10 +283,8 @@ export class PartyIService {
 		const aBN = new BN(a);
         const baBtag = pkBN.mul(aBN).add(addBN); // TEST OK !!!!!!
 
-
         const dlps = new DLogProofService();
-		
-		debugger
+
         const proofsValid = await dlps.verify(messageB.BProof) &&
             await dlps.verify(messageB.BetaTagProof) &&
             baBtag.eq(gAlpha);
@@ -370,8 +368,8 @@ export class PartyIService {
 		const g_gamma_i:EC = g.mul(gBN);
 		const com = HT.createCommitmentWithUserDefinedRandomnessEC(g_gamma_i, blind_factor);
 		const res:MpcWallet.Model.SignPhase1BroadcastResult = {
-			com: {com:com},
-			decom: {blindFactor:bigintConversion.bigintToHex(blind_factor), gGammaI:g_gamma_i}
+			com: {Com:com},
+			decom: {BlindFactor:bigintConversion.bigintToHex(blind_factor), GGammaI:g_gamma_i}
 		};
 		return res;
 	}

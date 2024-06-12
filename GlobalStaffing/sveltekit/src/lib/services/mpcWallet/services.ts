@@ -7,7 +7,7 @@ import { accountInformation } from '../utilities/stores';
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './services/bigInt';
 import { SigningClient } from './services/signingClient';
-import { arrayBufferToBase64, base64ToUint8Array } from '../utilities/converter';
+import { arrayBufferToBase64, base64ToUint8Array, bigintToUint8Array, hexStringToArrayBuffer, hex2bin } from '../utilities/converter';
 import { AesEncryptor } from './services/aesEncryptor';
 
 export const sharesList: Writable<any[]> = writable([]);
@@ -48,18 +48,23 @@ export class MpcWallet {
 		return k;
 	}
 
-	sign = async (p: MpcWallet.Model.GenerateKeyParams, r:any) => {
+	
+	sign = async (p: MpcWallet.Model.GenerateKeyParams, r:ServerAPI.MPC.TransactionSigningDetailsResponseDto, keyID:string) => {
+		this.resetLists();
 		const partyNums = [3]; // change back to [1, 3]
 
-		for (let i = 0; i <= 1; i++) {
+		for (let i = 0; i < 1; i++) {
 			const k = partyNums[i];
-			setTimeout(() => {
-				this.signMessageWorker(p.uuid, k, "ad119a1a-33c5-4d2a-a77e-a1342c3caf30", new Uint8Array(r.MessageToSign) );
-			}, 1 + i * 1000);
+			debugger
+			const messageBytes = hexStringToArrayBuffer(r.MessageToSign)// bigintToUint8Array(messageBytes_bigint);
+			await this.signMessageWorker(p.uuid, k, keyID, messageBytes );
+			// setTimeout(() => {
+				
+			// }, 1 + i * 1000);
 		}
 
 		let ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
-		while (ls.length < 2) {
+		while (ls.length < 0) {
 			await sleep(1000);
 			ls = get(localSigs);
 		}
@@ -160,7 +165,6 @@ export class MpcWallet {
 				message: message,
 				partyKeyPair: storedKey
 			}
-			
 			const string = storedKey.PartyKeys.dk;
 
 			const lambda = bigintConversion.base64ToBigint(string.split("<Lambda>")[1].split("</Lambda>")[0]);
@@ -219,6 +223,8 @@ export class MpcWallet {
 		}
 		let partyKey:MpcWallet.Model.PartyKeyPair | string = "";
 		if (storedKey) {
+			storedKey = await this.decryptKeyLocal(storedKey);
+			storedKey = await this.decompressKey_LZMA(storedKey);
 			partyKey = parse ? JSON.parse(storedKey) as MpcWallet.Model.PartyKeyPair : storedKey as string;
 			return partyKey;
 		} else {
@@ -263,8 +269,7 @@ export class MpcWallet {
 			throw new Error("Key is required");
 		}
 		const _accountInformation = get(accountInformation);
-		// const keyPart = message.split("<N>")[1].split("</N>")[0];
-		const decoded = await AES.decryptKey(message, String(_accountInformation.cid))
+		const decoded = await AES.decryptKey(message, String(_accountInformation.cid));
 		// const fixedKey = message.replace(keyPart, decoded);
 		return decoded;
 	}
@@ -281,8 +286,6 @@ export class MpcWallet {
 
 	grabKeyTest = async () => {
 		const key = await this.grabKeys(3, "8b3670ad-6926-41ef-8fd8-f3dfe07fb155", false) as string;
-		
-		debugger
 		let reconstructed = await this.decryptKeyLocal(key);
 		reconstructed = await this.decompressKey_LZMA(reconstructed);
 		console.log('%csrc\lib\services\mpcWallet\services.ts:293 reconstructed', 'color: #007acc;', reconstructed);

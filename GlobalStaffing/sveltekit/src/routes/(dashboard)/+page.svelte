@@ -10,6 +10,7 @@
 	import AddTransferRule from '$lib/components/Settings/TransferRules/AddTransferRule.svelte';
 	import ViewTransferRules from '$lib/components/Settings/TransferRules/ViewTransferRules.svelte';
 	import { TransferRulesInterface } from '$lib/components/Settings/TransferRules/services';
+	import {generateAndDownloadTXT} from '$lib/services/utilities/general';
 
 	if (!$permissions.isLoggedIn) {
 		goto('/login');

@@ -2,7 +2,7 @@
 	import { SvgIcon, Charts, Dropdown, Button, Modal } from '$lib/services/elements';
 	import { onMount } from 'svelte';
 	import { getNFTPerformance, NFTPerformance } from '../services';
-	import { device } from '$lib/services/utilities/general';
+	import { device, isProduction } from '$lib/services/utilities/general';
 	import Storage from '$lib/services/utilities/storage';
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import { eTestingLevel } from '$lib/services/misc/types';
@@ -49,11 +49,11 @@
 	};
 
 	$:change = 0
-	$: R= 1.8;
-	$: A = 1;
+	$: R= 0;
+	$: Q = 0.1;
+	$: A = 1.009;
 	$: B = 1;
-	$: C = 0.8;
-	$: Q = 10;
+	$: C = 1;
 </script>
 
 {#if !hide}
@@ -102,6 +102,7 @@
 						showYScales={false}
 						fillLines={false}
 						{series}
+						kalmanDataset={[{R:Number(R), Q:Number(Q), A:Number(A), B:Number(B), C:Number(C)}]}
 						seriesDisplayFormat={["currency", "currency", "number"]}
 						legendAlign="start"
 						{categories}
@@ -109,7 +110,7 @@
 						onChartClick={() => (fullsize = !fullsize)}
 					/>
 
-					{#if $accountInformation.testingLevel === eTestingLevel.Alpha}
+					{#if window?.location.host.startsWith("stage.")}
 						{#key change}
 								Testing User:
 							<Charts
@@ -180,7 +181,6 @@
 				</div>
 				<Charts
 					canvas100WidthHeight
-					kalmanDataset={[{R:Number(R), Q:Number(Q), A:Number(A), B:Number(B), C:Number(C)}]}
 					showLabel={true}
 					borderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 200, 60, 0.6)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
 					hoverborderColors={['rgba(100, 201, 40, 1)', 'rgba(100, 100, 255, 1)', 'rgba(250, 180, 60, 1)', 'rgba(250, 230, 0, 1)', 'rgba(0, 201, 40, 1)']}
@@ -194,6 +194,7 @@
 					showYScales={true}
 					fillLines={false}
 					{series}
+					kalmanDataset={[{R:Number(R), Q:Number(Q), A:Number(A), B:Number(B), C:Number(C)}]}
 					seriesDisplayFormat={["currency", "currency", "number"]}
 					{categories}
 					height={600}

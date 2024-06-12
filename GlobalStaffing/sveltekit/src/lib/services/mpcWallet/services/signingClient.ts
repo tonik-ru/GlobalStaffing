@@ -6,7 +6,7 @@ import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
 import * as bigintConversion from 'bigint-conversion';
 import { ECtoHex } from './misc';
-import { BNtoBigInt, hexToBN } from '$lib/services/utilities/converter';
+import { BNtoBigInt, hexToBN, uint8ArrayToBigint } from '$lib/services/utilities/converter';
 import { signVerify0List, signVerifyList, signVerify1List, signVerify2List } from '../services';
 import { get } from 'svelte/store';
 import { BNtoHex } from '../../utilities/converter';
@@ -36,7 +36,6 @@ export class SigningClient {
 
 		await bs.mpcBroadcast(signupData.PartyNum, 'round0', signupData.SessionUuid, signupData.PartyUuid, keypair.PartyNum);
 		const round0_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round0', signupData.SessionUuid, signupData.PartyUuid);
-		
 		let j = 0;
 		const signers_vec:number[] = [];
 
@@ -74,7 +73,8 @@ export class SigningClient {
 		let round1_ans_vecComb:any = get(signVerify0List)
 		const merged0List:any[] = mergeUniqueVerifyLI(round1_ans_vecComb, round1_ans_vec, signupData.PartyNum);
 		signVerify0List.set(merged0List);
-		while (Object.keys(round1_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+		// while (Object.keys(round1_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+		while (Object.keys(round1_ans_vecComb).length < 1) {
 			await sleep(500);
 			round1_ans_vecComb = get(signVerify0List);
 		}
@@ -142,13 +142,13 @@ export class SigningClient {
 			j++;
 		}
 		
-		
 		const round2_ans_vec:any[] = await bs.pollForP2P(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', signupData.PartyUuid, signupData.SessionUuid, undefined);
 	
 		let round2_ans_vecComb:any = get(signVerifyList)
 		const mergedList:any[] = mergeUniqueVerifyLI(round2_ans_vecComb, round2_ans_vec, signupData.PartyNum);
 		signVerifyList.set(mergedList);
-		while (Object.keys(round2_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+		// while (Object.keys(round2_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+		while (Object.keys(round2_ans_vecComb).length < 1) {
 			await sleep(500);
 			round2_ans_vecComb = get(signVerifyList);
 		}
@@ -159,9 +159,10 @@ export class SigningClient {
 		// TEST OK LINE BY LINE, SAME RANDOMS
 		
 		for (let i = 0; i < smInput.partyKeyPair.KeyParameters.Threshold; i++) {
-			const round2_ans_vecCombFindNonIndex = Object.keys(round2_ans_vecComb).filter((key) => key !== signupData.PartyNum.toString());
-			const l_mb = round2_ans_vecComb[round2_ans_vecCombFindNonIndex[0]];
-			// const l_mb:any = round2_ans_vec;
+		
+			// const round2_ans_vecCombFindNonIndex = Object.keys(round2_ans_vecComb).filter((key) => key !== signupData.PartyNum.toString());
+			// const l_mb = round2_ans_vecComb[round2_ans_vecCombFindNonIndex[0]];
+			const l_mb:any = round2_ans_vec;
 
 			if (!l_mb) {
 				throw new Error("round2_ans_vecCombFindNonIndex missing");
@@ -214,7 +215,7 @@ export class SigningClient {
 			Decom1: resStage1.decom1,
 			DeltaI: BNtoHex(resStage4.DeltaI)
 		}
-		bcData.Decom1.gGammaI = ECtoHex(bcData.Decom1.gGammaI);
+		bcData.Decom1.GGammaI = ECtoHex(bcData.Decom1.GGammaI);
 		await bs.mpcBroadcast(signupData.PartyNum, 'round4', signupData.SessionUuid, signupData.PartyUuid, bcData);
 
 		const round4_ans_vec:any[] = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round4', signupData.SessionUuid, signupData.PartyUuid);
@@ -223,7 +224,8 @@ export class SigningClient {
 		let round4_ans_vecComb:any = get(signVerify1List)
 		const merged1List:any[] = mergeUniqueVerifyLI(round4_ans_vecComb, round4_ans_vec, signupData.PartyNum);
 		signVerify1List.set(merged1List);
-		while (Object.keys(round4_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+		// while (Object.keys(round4_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+		while (Object.keys(round4_ans_vecComb).length < 1) {
 			await sleep(500);
 			round4_ans_vecComb = get(signVerify1List);
 		}
@@ -236,9 +238,9 @@ export class SigningClient {
 				delta_i_vec.push(resStage4.DeltaI);
 				decom1_vec.push(resStage1.decom1);
 			} else {
-				const round4_ans_vecCombFindNonIndex = Object.keys(round4_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
-				const bcData:MpcWallet.Model.SignStage4BCData = round4_ans_vecComb[round4_ans_vecCombFindNonIndex[0]][0];
-				// const bcData:MpcWallet.Model.SignStage4BCData = round4_ans_vec[j];
+				// const round4_ans_vecCombFindNonIndex = Object.keys(round4_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
+				// const bcData:MpcWallet.Model.SignStage4BCData = round4_ans_vecComb[round4_ans_vecCombFindNonIndex[0]][0];
+				const bcData:MpcWallet.Model.SignStage4BCData = round4_ans_vec[j];
 				delta_i_vec.push(hexToBN(bcData.DeltaI));
 				decom1_vec.push(bcData.Decom1);
 				j++;
@@ -272,7 +274,8 @@ export class SigningClient {
 		const mergedList2:any[] = mergeUniqueVerifyLI(round5_ans_vecComb, round5_ans_vec, signupData.PartyNum);
 		signVerifyList.set(mergedList2);
 
-		while (Object.keys(round5_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+		// while (Object.keys(round5_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+		while (Object.keys(round5_ans_vecComb).length < 1) {
 			await sleep(500);
 			round5_ans_vecComb = get(signVerifyList);
 		}
@@ -286,16 +289,16 @@ export class SigningClient {
 				r_vec.push(hexToEC(resStage5.R));
 				r_dash_vec.push(resStage5.RDash);
 			} else {
-				const round5_ans_vecCombFindNonIndex = Object.keys(round5_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
-				const r1:any = round5_ans_vecComb[round5_ans_vecCombFindNonIndex[0]][0];
-				// const r1:any = round5_ans_vec[j];
+				// const round5_ans_vecCombFindNonIndex = Object.keys(round5_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
+				// const r1:any = round5_ans_vecComb[round5_ans_vecCombFindNonIndex[0]][0];
+				const r1:any = round5_ans_vec[j];
 				r_vec.push(this.baseCurve.keyFromPublic(r1.R, 'hex').getPublic());
 				r_dash_vec.push(this.baseCurve.keyFromPublic(r1.RDash, 'hex').getPublic());
 				j++;
 			}
 		}
 		
-		const message_bn = bigintConversion.bufToBigint(smInput.message);
+		const message_bn = uint8ArrayToBigint(smInput.message); //bigintConversion.bufToBigint(smInput.message); 
 		const inputStage6:MpcWallet.Model.SignStage6Input = {
 			RDashs: r_dash_vec,
 			R: hexToEC(resStage5.R),
@@ -314,6 +317,8 @@ export class SigningClient {
 		}
 
 		const resStage6 = await this.signStage6(inputStage6);
+
+		debugger
 		const resStage6Send = {
 			R: ECtoHex(resStage6.LocalSig.R),
 			m: bigintConversion.bigintToHex(resStage6.LocalSig.m),
@@ -322,6 +327,7 @@ export class SigningClient {
 			y: ECtoHex(resStage6.LocalSig.y)
 		}
 
+		debugger
 		await bs.mpcBroadcast(signupData.PartyNum, 'round6', signupData.SessionUuid, signupData.PartyUuid, resStage6Send);
 		const round6_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round6', signupData.SessionUuid, signupData.PartyUuid);
 		const local_sig_vec: MpcWallet.Model.LocalSignature[] = [];
@@ -331,7 +337,8 @@ export class SigningClient {
 		signVerify2List.set(mergedList3);
 
 
-		while (Object.keys(round6_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+		// while (Object.keys(round6_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+		while (Object.keys(round6_ans_vecComb).length < 1) {
 			await sleep(500);
 			round6_ans_vecComb = get(signVerify2List);
 		}
@@ -343,13 +350,14 @@ export class SigningClient {
 				resStage6.LocalSig.m = new BN(resStage6.LocalSig.m);
 				local_sig_vec.push(resStage6.LocalSig);
 			} else {
-				const round6_ans_vecCombFindNonIndex = Object.keys(round6_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
-				const local_sig:MpcWallet.Model.LocalSignature = round6_ans_vecComb[round6_ans_vecCombFindNonIndex[0]][0];
-				// const local_sig:MpcWallet.Model.LocalSignature = round6_ans_vec[j];
+				// const round6_ans_vecCombFindNonIndex = Object.keys(round6_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
+				// const local_sig:MpcWallet.Model.LocalSignature = round6_ans_vecComb[round6_ans_vecCombFindNonIndex[0]][0];
+				const local_sig:MpcWallet.Model.LocalSignature = round6_ans_vec[j];
+				
 				local_sig.r = hexToBN(local_sig.r);
 				local_sig.R = hexToEC(local_sig.R);
 				local_sig.s_i = hexToBN(local_sig.s_i);
-				local_sig.m = hexToBN(local_sig.m);
+				local_sig.m = new BN(bigintConversion.hexToBigint(local_sig.m)); //hexToBN(local_sig.m); 
 				local_sig.y = hexToEC(local_sig.y);
 				local_sig_vec.push(local_sig);
 			}
@@ -360,6 +368,7 @@ export class SigningClient {
 			ysum: hexToEC(keypair.YSum)
 		}
 
+		
 		const resStage7 = await this.signStage7(inputStage7);
 		resStage7.LocalSig.r = BNtoBigInt(resStage7.LocalSig.r);
 		resStage7.LocalSig.s = BNtoBigInt(resStage7.LocalSig.s);
@@ -492,7 +501,7 @@ export class SigningClient {
 		if (!phase5_check) {
 			throw new Error("phase5 R_dash_sum check failed");
 		}
-
+debugger
 		const lsig = LSS.phase7_local_sig(input.SignKey.k_i, input.Message, input.R, input.Sigma, input.YSum);
 		const r: MpcWallet.Model.SignStage6Result = {
 			LocalSig: lsig

@@ -171,6 +171,7 @@
 						size: 10 // Font size for ticks
 					}
 				},
+				min:0,
 				grid: { color: 'rgba(0,0,0,0.05)' }
 			};
 			setScales.y1 = {
@@ -184,6 +185,7 @@
 						size: 10 // Font size for ticks
 					}
 				},
+				min:0,
 				grid: {
 					drawOnChartArea: false,
 					color: 'rgba(0,0,0,0.05)'
@@ -201,6 +203,7 @@
 					}
 				},
 				max: barMax ? barMax * 3 : undefined,
+				min:0,
 				grid: {
 					drawOnChartArea: false,
 					color: 'rgba(0,0,0,0.05)'
