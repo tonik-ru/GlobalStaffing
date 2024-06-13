@@ -1,13 +1,14 @@
 <script lang="ts">
-	import MPCGeneratingLoader from '$lib/services/mpcWallet/MPCGeneratingLoader.svelte';
+	import MPCGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
 	import { onDestroy, createEventDispatcher, onMount } from 'svelte';
 	import { SvgIcon, Modal, ToggleButton, Input, Dropdown, SectionReveal, ToggleSwitch, Button, ModalHandler } from '$lib/services/elements';
 	import { accountInformation, publicTokens } from '$lib/services/utilities/stores';
-	import { Accounts, AccountsInterface, MPCWalletCreateInterface } from './services';
+	import { Accounts, AccountsInterface } from './services';
 	import { getAccounts } from '../Dashboard/services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import { eAccountType, eWalletType } from '$lib/services/misc/types';
+	import { MPCWalletCreateInterface } from '$lib/components/MPC/services';
 
 	export let open = false,
 		// data: any = {},

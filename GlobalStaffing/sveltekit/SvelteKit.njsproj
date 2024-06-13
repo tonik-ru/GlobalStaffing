@@ -50,6 +50,7 @@
     <TypeScriptCompile Include="src\lib\components\Login\services.ts" />
     <TypeScriptCompile Include="src\lib\components\modals\modalHandler.ts" />
     <TypeScriptCompile Include="src\lib\components\modals\recurringModals.ts" />
+    <TypeScriptCompile Include="src\lib\components\MPC\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Payments\payments.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Payments\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Reports\services.ts" />
@@ -271,6 +272,7 @@
     <Folder Include="src\lib\components\Login\" />
     <Folder Include="src\lib\components\Login\components\" />
     <Folder Include="src\lib\components\modals\" />
+    <Folder Include="src\lib\components\MPC\" />
     <Folder Include="src\lib\components\Payments\" />
     <Folder Include="src\lib\components\Payments\Components\" />
     <Folder Include="src\lib\components\Reports\" />
@@ -1712,6 +1714,8 @@
     <Content Include="src\lib\components\modals\PageEmpty.svelte" />
     <Content Include="src\lib\components\modals\Success.svelte" />
     <Content Include="src\lib\components\modals\Warning.svelte" />
+    <Content Include="src\lib\components\MPC\ExportKeys.svelte" />
+    <Content Include="src\lib\components\MPC\MPCGeneratingLoader.svelte" />
     <Content Include="src\lib\components\PageTitle.svelte" />
     <Content Include="src\lib\components\Payments\AmountScreen.svelte" />
     <Content Include="src\lib\components\Payments\BankInformation.svelte" />
@@ -1802,7 +1806,6 @@
     <Content Include="src\lib\services\misc\window-stores\viewport\_screen.js" />
     <Content Include="src\lib\services\misc\window-stores\viewport\_scroll.js" />
     <Content Include="src\lib\services\misc\window-stores\viewport\_size.js" />
-    <Content Include="src\lib\services\mpcWallet\MPCGeneratingLoader.svelte" />
     <Content Include="src\lib\services\utilities\fingerprint.js" />
     <Content Include="src\lib\services\utilities\jsonViewer.js" />
     <Content Include="src\lib\services\utilities\submitform.js" />

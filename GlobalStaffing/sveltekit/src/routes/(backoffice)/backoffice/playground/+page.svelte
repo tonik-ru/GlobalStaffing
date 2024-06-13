@@ -1,12 +1,8 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	// import { MpcWallet } from '$lib/services/mpcWallet/services';
-	import { Button, QR, Swiper } from '$lib/services/elements';
-
-	import { AesEncryptor } from '$lib/services/mpcWallet/services/aesEncryptor';
-	import * as bigintConversion from 'bigint-conversion';
+	import { Button } from '$lib/services/elements';
 	import { FeldmanVssService } from '$lib/services/mpcWallet/services/feldmanVssService';
-	import MPCGeneratingLoader from '$lib/services/mpcWallet/MPCGeneratingLoader.svelte';
+	import MPCGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
 
 	export let data: PageData;
 

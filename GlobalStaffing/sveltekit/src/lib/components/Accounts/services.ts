@@ -9,20 +9,11 @@ import { getAccounts, ForwardToGroupName } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
+import { MPCWalletCreateInterface, MPCGenerate } from '$lib/components/MPC/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const recurringModals = new RecurringModals();
-
-class MPC {
-	generating: boolean = false;
-	SessionUuid: string = '';
-}
-
-export const MPCWalletCreateInterface = writable(new MPC);
-
-// 1: if you forward to isTransferallowed = false, then you can't can't have automatic NFT payment
-// 2: if you forward to isTransferallowed = true than recieveing wallet will pay for the fees
 
 // GLOBAL GET APPS
 export const getApps = async (forcePull = false) => {
@@ -495,7 +486,7 @@ export class Accounts {
 				const mpc = await mpcWallet.createMPCWallet(p);
 			}
 		}
-		let pass: MPC = {
+		let pass: MPCGenerate = {
 			generating: false,
 			SessionUuid: r?.SessionUuid ?? ""
 		};
