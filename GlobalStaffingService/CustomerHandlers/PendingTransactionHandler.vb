@@ -4055,6 +4055,7 @@ Public Class PendingTransactionHandler
             End If
             Dim fromCoin = Coins.FindCoin(T.fromCoinCode, Wfrom.network)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+            Dim Spritz1000 = T.fromAmountFiat >= 1000 AndAlso (P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzCard)
             Dim coin = fromCoin
             If coin.isbbEthBlockchain Then
                 coin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.Network = Wfrom.network)
@@ -4062,8 +4063,8 @@ Public Class PendingTransactionHandler
             Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
             Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Step7
             If Wfrom.typeID <> eAccountType.Exchange AndAlso P.Type <> eDestinationProfileType.BitPay AndAlso
-                P.Type <> eDestinationProfileType.BitRefill AndAlso P.Type <> eDestinationProfileType.SpritzBill AndAlso
-                P.Type <> eDestinationProfileType.SpritzBank AndAlso P.Type <> eDestinationProfileType.SpritzCard AndAlso
+                P.Type <> eDestinationProfileType.BitRefill AndAlso (Spritz1000 OrElse (P.Type <> eDestinationProfileType.SpritzBill AndAlso
+                P.Type <> eDestinationProfileType.SpritzBank AndAlso P.Type <> eDestinationProfileType.SpritzCard)) AndAlso
                 Not ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) AndAlso
                 ((T.fromAddress <> T.toAddress OrElse T.type = eTransactionType.Consolidation) AndAlso (T.fromCoinCode.ToLower = T.toCoinCode.ToLower OrElse T.exchangeProviderType <> eExchangeProviderType.Defi)) AndAlso T.toCoinCode.ToLower <> "xrp" Then
                 If Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
