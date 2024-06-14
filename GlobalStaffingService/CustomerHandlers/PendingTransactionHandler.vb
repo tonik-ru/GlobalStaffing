@@ -1245,6 +1245,7 @@ Public Class PendingTransactionHandler
                                         st = ExecutionTimeLogger.Start()
                                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spDeleteTransaction", {New SqlParameter("@id", T.id)}).ConfigureAwait(False)
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.spDeleteTransaction({T.id})", st).ConfigureAwait(False)
+                                        CommonPendingTransactionHandler.NeedRefresh(T.id) = True
                                         Return True
                                     End If
                                     If amount < 0 Then
@@ -1951,14 +1952,14 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
-    Private Async Function PrepareIntermediateForExchangeAsync(T As Transaction, interWallets As List(Of GlobalStaffingCrypto.WalletAccount), exchangeSplit As Integer, toCoin As CryptoCoin) As Task
+    Private Async Function PrepareIntermediateForExchangeAsync(T As Transaction, interWallets As List(Of GlobalStaffingCrypto.WalletAccount), exchangeSplit As Integer, toCoin As CryptoCoin, Optional useTempMovementWallet As Boolean = False) As Task
         SubTask.Enter("PrepareIntermediateForExchangeAsync")
         Try
             'commented out by Pavel. Let Anton replenish gas if he uses intermediate wallet
             'Dim checkSubjects As New List(Of String)
             For i As Integer = 0 To exchangeSplit - 1
                 Dim ip As IntermediateProfile = Nothing
-                If T.ProfileType = eDestinationProfileType.BitPay OrElse T.ProfileType = eDestinationProfileType.BitRefill OrElse T.ProfileType = eDestinationProfileType.SpritzBill Then
+                If useTempMovementWallet OrElse T.ProfileType = eDestinationProfileType.BitPay OrElse T.ProfileType = eDestinationProfileType.BitRefill OrElse T.ProfileType = eDestinationProfileType.SpritzBill Then
                     If ConfigurationManager.AppSettings.Item("TempMovementWalletAddress") = "" Then
                         Throw New Exception("TempMovementWalletAddress was not defined")
                     End If
@@ -3068,6 +3069,7 @@ Public Class PendingTransactionHandler
             Dim cancelingReason As String = Nothing
             Dim themeURL As String = Customer.themeURL
             Dim reservePoolID = reserveID
+            Dim Spritz1000 As Boolean = False
             pList.Add(New SqlParameter("@customerID", CustomerID))
             pList.Add(New SqlParameter("@parentTransactionID", T.id))
             Dim st = ExecutionTimeLogger.Start()
@@ -3221,6 +3223,7 @@ Public Class PendingTransactionHandler
                     Dim forceMasterWyre = NeedUseWyreForTransaction(T, wFrom)
 
                     Dim fromAmount = T.fromAmount + rsrvamnt
+                    Spritz1000 = T.fromAmountFiat >= 1000 AndAlso (P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzCard)
                     st = ExecutionTimeLogger.Start()
                     Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.FindBBWallet({T.id})", st).ConfigureAwait(False)
@@ -3339,7 +3342,7 @@ Public Class PendingTransactionHandler
                                     .Tag = "fromWallet"
                                     }
                         Dim reserve As Decimal = If(fromCoinCode.ToLower = "eth", T.fromAmount, 0)
-                        If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill Then
+                        If Spritz1000 OrElse P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill Then
                             reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
                         End If
                         If bbFromCoin Is Nothing Then
@@ -3368,7 +3371,7 @@ Public Class PendingTransactionHandler
                                     .Tag = "fromWallet"
                                     }
                         Dim reserve As Decimal = If(fromCoinCode.ToLower = "eth", T.fromAmount, 0)
-                        If P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill Then
+                        If Spritz1000 OrElse P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill Then
                             reserve += CDec(GlobalStaffingCrypto.Crypto.RecommendedGasPrice("fastest")) * 125000
                         End If
                         st = ExecutionTimeLogger.Start()
@@ -3406,7 +3409,7 @@ Public Class PendingTransactionHandler
                         useSecondExchange = False
                         exchangeID = eExchangeType.None
                     End If
-                    If P.Anonymous = eAnonymousType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso Not forceMasterWyre Then
+                    If P.Anonymous = eAnonymousType.None AndAlso (Spritz1000 OrElse P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso Not forceMasterWyre Then
                         exchangeID = eExchangeType.None
                     End If
                     Dim skipInterWallets As Boolean = False
@@ -3427,14 +3430,14 @@ Public Class PendingTransactionHandler
                         If P.exchangeSplit > 1 Then
                             st = ExecutionTimeLogger.Start()
                             interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
-                            Await PrepareIntermediateForExchangeAsync(T, interWallets, P.exchangeSplit, toCoin).ConfigureAwait(False)
+                            Await PrepareIntermediateForExchangeAsync(T, interWallets, P.exchangeSplit, toCoin, Spritz1000).ConfigureAwait(False)
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.PrepareIntermediateForExchangeAsync({T.id})", st).ConfigureAwait(False)
                         End If
                         'only send intermediate wallets if binance is used
-                        If interWallets Is Nothing AndAlso exchangeID > eExchangeType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso (toCoin.isEthBlockchain) Then
+                        If interWallets Is Nothing AndAlso exchangeID > eExchangeType.None AndAlso (Spritz1000 OrElse P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso (toCoin.isEthBlockchain) Then
                             st = ExecutionTimeLogger.Start()
                             interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
-                            Await PrepareIntermediateForExchangeAsync(T, interWallets, 1, toCoin).ConfigureAwait(False)
+                            Await PrepareIntermediateForExchangeAsync(T, interWallets, 1, toCoin, Spritz1000).ConfigureAwait(False)
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.PrepareIntermediateForExchangeAsync2({T.id})", st).ConfigureAwait(False)
                         End If
                     End If
@@ -3809,7 +3812,7 @@ Public Class PendingTransactionHandler
                                 res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, P.destinationTransactionNote, nominatedCoin, P.Anonymous,
                                     ExchangeInfo1, taskID, P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
                                     speed, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress),
-                                    fromAmount, T.Network, cardProvider, iwa, feeToApply, T.allowedSlippage, T.allowedRetries, T.maxAmountOverride, T.estimateCoinAmount).ConfigureAwait(False)
+                                    fromAmount, If(Spritz1000, "MATIC", T.Network), cardProvider, iwa, feeToApply, T.allowedSlippage, T.allowedRetries, T.maxAmountOverride, T.estimateCoinAmount).ConfigureAwait(False)
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP2.ExchangeV2({T.id})", st).ConfigureAwait(False)
                             Catch ex As Exception
                                 If ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
