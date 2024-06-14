@@ -1502,9 +1502,9 @@ Public Class PendingTransactionHandler
                                     T.transactionSpeed > eTransferSpeed.Urgent
                                 )
                             ) AndAlso
-                            P.Type <> eDestinationProfileType.SpritzBill AndAlso
+                            ((P.Type <> eDestinationProfileType.SpritzBill AndAlso
                             P.Type <> eDestinationProfileType.SpritzBank AndAlso
-                            P.Type <> eDestinationProfileType.SpritzCard AndAlso
+                            P.Type <> eDestinationProfileType.SpritzCard) OrElse T.fromAmountFiat > 1000) AndAlso
                             (
                                 Wfrom.typeID = eAccountType.Exchange OrElse
                                 Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
@@ -3405,11 +3405,11 @@ Public Class PendingTransactionHandler
                         exchangeID = P.withdrawExchangeID
                         useSecondExchange = False
                     End If
-                    If P.Type = eDestinationProfileType.SpritzBank Then
+                    If P.Type = eDestinationProfileType.SpritzBank AndAlso Not Spritz1000 Then
                         useSecondExchange = False
                         exchangeID = eExchangeType.None
                     End If
-                    If P.Anonymous = eAnonymousType.None AndAlso (Spritz1000 OrElse P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso Not forceMasterWyre Then
+                    If P.Anonymous = eAnonymousType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso Not forceMasterWyre Then
                         exchangeID = eExchangeType.None
                     End If
                     Dim skipInterWallets As Boolean = False
@@ -3671,9 +3671,10 @@ Public Class PendingTransactionHandler
                         Dim wa As WalletAccount = Nothing
                         If P.Type = eDestinationProfileType.BitPay OrElse
                             P.Type = eDestinationProfileType.BitRefill OrElse
-                            P.Type = eDestinationProfileType.SpritzBill OrElse
-                            P.Type = eDestinationProfileType.SpritzBank OrElse
-                            P.Type = eDestinationProfileType.SpritzCard OrElse
+                            (Not Spritz1000 AndAlso
+                                (P.Type = eDestinationProfileType.SpritzBill OrElse
+                                P.Type = eDestinationProfileType.SpritzBank OrElse
+                                P.Type = eDestinationProfileType.SpritzCard)) OrElse
                             forceMasterWyre OrElse
                             (T.fromCoinCode <> T.toCoinCode AndAlso ExchangeInfo1.Exchange = ExchangeService.Exchange.DeFiAuto) OrElse
                             toCoin.CoinCode.ToLower = "xrp" OrElse
