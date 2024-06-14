@@ -104,10 +104,10 @@ Namespace Biz.Services
             Dim ds = Await DB.ExecuteDSAsyncV2(CN, "spSaveTransaction", pList.ToArray(), placeTag).ConfigureAwait(False)
             If ds.Tables.Count > 1 Then
                 ds.Relations.Add(New DataRelation("Details", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("transactionID")))
-            Dim paramID = pList.FirstOrDefault(Function(x) {"id", "@id"}.Contains(x.ParameterName.ToLower()))
-            If ds.Tables(0).Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
-                Await UpdateTransactionIDAsync(ds.Tables(0)).ConfigureAwait(False)
-            End If
+                Dim paramID = pList.FirstOrDefault(Function(x) {"id", "@id"}.Contains(x.ParameterName.ToLower()))
+                If ds.Tables(0).Rows.Count > 0 AndAlso (paramID Is Nothing OrElse CInt(paramID.Value) <= 0) Then
+                    Await UpdateTransactionIDAsync(ds.Tables(0)).ConfigureAwait(False)
+                End If
                 If T IsNot Nothing Then
                     T.Update(ds.Tables(0).Rows(0))
                 End If
