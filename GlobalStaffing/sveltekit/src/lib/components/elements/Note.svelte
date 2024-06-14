@@ -21,7 +21,7 @@
 	}
 </script>
 
-<div class="bb_note d-flex flex-row gap-2 ai-{title && text ? 't' : 'c'} {showBackground ? 'bg-lightgrey p-3 b-r' : ''}" role="alert">
+<div class="bb_note d-flex flex-row gap-2 ai-{title && text ? 't' : 'c'} {showBackground ? 'bg-lightgrey p-3 b-r' : ''} {className}" role="alert">
 	<SvgIcon icon={kindIcon} className={kindClass} size={title && text ? 18 : 24} />
 	<div class="d-flex flex-column">
 		{#if title}

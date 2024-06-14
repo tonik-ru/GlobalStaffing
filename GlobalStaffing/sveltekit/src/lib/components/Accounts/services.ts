@@ -146,26 +146,27 @@ export const AccountsInterface = writable(new AccountsMethods());
 
 class AccountsManagePage {
 	ui = {
-		w_count: 0,
-		a_count: 0,
-		c_count: 0,
-		b_count: 0,
-		ref: {
-			wallets: [] as Array<HTMLElement>,
-			apps: [] as Array<HTMLElement>,
-			cards: [] as Array<HTMLElement>,
-			banks: [] as Array<HTMLElement>
-		},
+		// w_count: 0,
+		// a_count: 0,
+		// c_count: 0,
+		// b_count: 0,
+		// ref: {
+		// 	wallets: [] as Array<HTMLElement>,
+		// 	apps: [] as Array<HTMLElement>,
+		// 	cards: [] as Array<HTMLElement>,
+		// 	banks: [] as Array<HTMLElement>
+		// },
 		showWizard: false
 	};
-	accounts = {
-		accounts: [] as AddressBook.account[],
-		wallets: [] as AddressBook.account[],
-		apps: [] as AddressBook.account[],
-		cards: [] as AddressBook.account[],
-		banks: [] as AddressBook.account[],
-		plaids: [] as iPlaid[]
-	};
+	accounts: Array<AddressBook.account & {_type:string}> = []; 
+	// accounts = {
+	// 	accounts: [] as AddressBook.account[],
+	// 	wallets: [] as AddressBook.account[],
+	// 	apps: [] as AddressBook.account[],
+	// 	cards: [] as AddressBook.account[],
+	// 	banks: [] as AddressBook.account[],
+	// 	plaids: [] as iPlaid[]
+	// };
 
 	accountEditInterface: iAccountEditMethods = {
 		open: false,
@@ -732,6 +733,11 @@ export class Accounts {
 		const response = await fetch.POSTJSONSILENT('getAccounts', { dashboard: true }, { cache: true, cacheMaxAgeSeconds: 3600, forceNewCache: forcePull });
 
 		let res = [];
+
+		let wallets: (AddressBook.account & {_type:string})[] = [];
+		let apps: (AddressBook.account & {_type:string})[] = [];
+		let cards: (AddressBook.account & {_type:string})[] = [];
+		let banks: (AddressBook.app & {_type:string})[] = [];
 		if (response.ok) {
 			res = await response.json();
 			if (!res || !Array.isArray(res)) return;
@@ -740,17 +746,14 @@ export class Accounts {
 			});
 
 			// Filtering Wallets from Accounts
-			const wallets: iAccountView3[] = res.filter((e: iAccountView3) => {
+			wallets = res.filter((e: iAccountView3) => {
 				return (e.type === eAccountType.IncomeWallet || e.type === eAccountType.StorageWallet || e.type === eAccountType.InterestWalet) && !e.nftStore;
 			});
 			for (let index = 0; index < wallets.length; index++) {
 				wallets[index].showSubAccounts = true;
 			}
 
-			let apps: AddressBook.account[] = [];
-			let cards: AddressBook.account[] = [];
-			let banks: AddressBook.app[] = [];
-			const responseApps: AddressBook.app[] = await getApps(forcePull);
+			let responseApps: (AddressBook.app & {_type:string})[] = await getApps(forcePull) as (AddressBook.app & {_type:string})[];
 			if (responseApps.length) {
 				apps = res.filter((e: iAccountView3) => {
 					return e.type === eAccountType.Exchange;
@@ -776,19 +779,29 @@ export class Accounts {
 				banks = responseApps.filter((i) => i.withdrawAvailable);
 			}
 
+			wallets.forEach(i=>i._type = "wallet");
+			apps.forEach(i=>i._type = "app");
+			cards.forEach(i=>i._type = "card");
+			banks.forEach(i=>i._type = "bank");
+
+			const accs = [...wallets, ...apps, ...cards, ...banks];
+
+
+
 			multiUpdateStore.store = AccountsManagePageInterface;
 			multiUpdateStore.set = [
-				{ object: 'accounts', key: 'wallets', value: wallets },
-				{ object: 'accounts', key: 'apps', value: apps },
-				{ object: 'accounts', key: 'cards', value: cards },
-				{ object: 'accounts', key: 'accounts', value: res },
-				{ object: 'accounts', key: 'banks', value: banks },
+				{ object: 'accounts', value: accs },
+				// { object: 'accounts', key: 'wallets', value: wallets },
+				// { object: 'accounts', key: 'apps', value: apps },
+				// { object: 'accounts', key: 'cards', value: cards },
+				// { object: 'accounts', key: 'accounts', value: res },
+				// { object: 'accounts', key: 'banks', value: banks },
 				{ object: 'states', key: 'isLoad', value: true },
-				{ object: 'states', key: 'showEmpty', value: _AccountsManagePageInterface.accounts.banks.length == 0 && wallets.length == 0 && apps.length == 0 && cards.length == 0 ? true : false },
-				{ object: 'ui', key: 'w_count', value: wallets.length },
-				{ object: 'ui', key: 'a_count', value: apps.length },
-				{ object: 'ui', key: 'c_count', value: cards.length },
-				{ object: 'ui', key: 'b_count', value: banks.length }
+				// { object: 'states', key: 'showEmpty', value: _AccountsManagePageInterface.accounts.banks.length == 0 && wallets.length == 0 && apps.length == 0 && cards.length == 0 ? true : false },
+				// { object: 'ui', key: 'w_count', value: wallets.length },
+				// { object: 'ui', key: 'a_count', value: apps.length },
+				// { object: 'ui', key: 'c_count', value: cards.length },
+				// { object: 'ui', key: 'b_count', value: banks.length }
 			];
 			multiUpdateStore.update();
 		}
@@ -891,53 +904,53 @@ export class Accounts {
 	afterSearch = () => {
 		const _AccountsManagePageInterface = get(AccountsManagePageInterface);
 
-		if (_AccountsManagePageInterface.accounts.wallets.length > 0) {
-			const w_count = Object(_AccountsManagePageInterface.ui.ref.wallets).filter((e: HTMLElement) => {
-				return e && e.className && !e.className.includes('dn-i');
-			});
-			_AccountsManagePageInterface.ui.w_count = w_count.length;
-			if (_AccountsManagePageInterface.ui.w_count !== 0) {
-				_AccountsManagePageInterface.states.showWallets = true;
-			}
-		}
+		// if (_AccountsManagePageInterface.accounts.wallets.length > 0) {
+		// 	const w_count = Object(_AccountsManagePageInterface.ui.ref.wallets).filter((e: HTMLElement) => {
+		// 		return e && e.className && !e.className.includes('dn-i');
+		// 	});
+		// 	_AccountsManagePageInterface.ui.w_count = w_count.length;
+		// 	if (_AccountsManagePageInterface.ui.w_count !== 0) {
+		// 		_AccountsManagePageInterface.states.showWallets = true;
+		// 	}
+		// }
 
-		if (_AccountsManagePageInterface.accounts.apps.length > 0) {
-			const a_count = Object(_AccountsManagePageInterface.ui.ref.apps).filter((e: HTMLElement) => {
-				return e && e.className && !e.className.includes('dn-i');
-			});
-			_AccountsManagePageInterface.ui.a_count = a_count.length;
-			if (_AccountsManagePageInterface.ui.a_count !== 0) {
-				_AccountsManagePageInterface.states.showApps = true;
-			}
-		}
-		if (_AccountsManagePageInterface.accounts.cards.length > 0) {
-			const c_count = Object(_AccountsManagePageInterface.ui.ref.cards).filter((e: HTMLElement) => {
-				return e && e.className && !e.className.includes('dn-i');
-			});
-			_AccountsManagePageInterface.ui.c_count = c_count.length;
-			if (_AccountsManagePageInterface.ui.c_count !== 0) {
-				_AccountsManagePageInterface.states.showCards = true;
-			}
-		}
-		if (_AccountsManagePageInterface.accounts.banks.length > 0) {
-			const b_count = Object(_AccountsManagePageInterface.ui.ref.banks).filter((e: HTMLElement) => {
-				return e && e.className && !e.className.includes('dn-i');
-			});
-			_AccountsManagePageInterface.ui.b_count = b_count.length;
-			if (_AccountsManagePageInterface.ui.b_count !== 0) {
-				_AccountsManagePageInterface.states.showBanks = true;
-			}
-		}
+		// if (_AccountsManagePageInterface.accounts.apps.length > 0) {
+		// 	const a_count = Object(_AccountsManagePageInterface.ui.ref.apps).filter((e: HTMLElement) => {
+		// 		return e && e.className && !e.className.includes('dn-i');
+		// 	});
+		// 	_AccountsManagePageInterface.ui.a_count = a_count.length;
+		// 	if (_AccountsManagePageInterface.ui.a_count !== 0) {
+		// 		_AccountsManagePageInterface.states.showApps = true;
+		// 	}
+		// }
+		// if (_AccountsManagePageInterface.accounts.cards.length > 0) {
+		// 	const c_count = Object(_AccountsManagePageInterface.ui.ref.cards).filter((e: HTMLElement) => {
+		// 		return e && e.className && !e.className.includes('dn-i');
+		// 	});
+		// 	_AccountsManagePageInterface.ui.c_count = c_count.length;
+		// 	if (_AccountsManagePageInterface.ui.c_count !== 0) {
+		// 		_AccountsManagePageInterface.states.showCards = true;
+		// 	}
+		// }
+		// if (_AccountsManagePageInterface.accounts.banks.length > 0) {
+		// 	const b_count = Object(_AccountsManagePageInterface.ui.ref.banks).filter((e: HTMLElement) => {
+		// 		return e && e.className && !e.className.includes('dn-i');
+		// 	});
+		// 	_AccountsManagePageInterface.ui.b_count = b_count.length;
+		// 	if (_AccountsManagePageInterface.ui.b_count !== 0) {
+		// 		_AccountsManagePageInterface.states.showBanks = true;
+		// 	}
+		// }
 
-		if (!_AccountsManagePageInterface.ui.w_count && !_AccountsManagePageInterface.ui.a_count && !_AccountsManagePageInterface.ui.c_count && !_AccountsManagePageInterface.ui.b_count) {
-			_AccountsManagePageInterface.states.showEmpty = true;
-		} else {
-			_AccountsManagePageInterface.states.showEmpty = false;
-		}
+		// if (!_AccountsManagePageInterface.ui.w_count && !_AccountsManagePageInterface.ui.a_count && !_AccountsManagePageInterface.ui.c_count && !_AccountsManagePageInterface.ui.b_count) {
+		// 	_AccountsManagePageInterface.states.showEmpty = true;
+		// } else {
+		// 	_AccountsManagePageInterface.states.showEmpty = false;
+		// }
 
-		updateStore.store = AccountsManagePageInterface;
-		updateStore.value = _AccountsManagePageInterface;
-		updateStore.update();
+		// updateStore.store = AccountsManagePageInterface;
+		// updateStore.value = _AccountsManagePageInterface;
+		// updateStore.update();
 	};
 
 	toggleList = (e: string | number | null) => {

@@ -27,8 +27,8 @@ export default class Storage {
 		localStorage.removeItem(key);
 	}
 
-	getLocalStorageItemsByKeyPrefix(prefix) {
-		const items: any[] = [];
+	getLocalStorageItemsByKeyPrefix(prefix): Storage.LocalStorage[] {
+		const items: Storage.LocalStorage[] = [];
 		for (let i = 0; i < localStorage.length; i++) {
 			const key: string = localStorage.key(i) as string;
 			if (key && key.startsWith(prefix)) {
@@ -115,6 +115,17 @@ export default class Storage {
 			return value;
 		});
 	}
+
+	getLocalForageItemsByKeyPrefix = async (prefexKey: string): Promise<Storage.LocalStorage[]> => {
+		const items: Storage.LocalStorage[] = [];
+		await localForage.iterate((value, key) => {
+			if (key && key.startsWith(prefexKey)) {
+				items.push({ key: key, value: value });
+			}
+		});
+		return items;
+	}
+
 
 	// setIndexedDB = async (dbName: string, store:{key:string, value:string}) => {
 	// 	// const db = new Dexie(dbName);

@@ -21,7 +21,7 @@
 		required: boolean = false,
 		labelGap = 2,
 		tip: string | undefined = undefined,
-		size: '' | 'sm' = '', //sm
+		size: '' | 'sm' | 'xs' = '', //sm
 		onDestroySetCheckedTo: undefined | boolean = undefined;
 
 	let ref: any,
@@ -133,5 +133,8 @@
 
 	.bbToggleSwitch.sm {
 		zoom: 0.8;
+	}
+	.bbToggleSwitch.xs {
+		zoom: 0.6;
 	}
 </style>

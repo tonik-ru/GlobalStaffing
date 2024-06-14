@@ -21,11 +21,14 @@
 	export let className = '';
 	export let onClick: any = undefined;
 	export let selectable: boolean | undefined = undefined; // will allow select by click / adds active class
+	export let selected = false;
 	export let group: string = ''; // will allow only one selected item // removes active class from instances with same group attribute
 	export let groupSelectedValue: string | number = '';
 	export let value: any = '';
 	export let required = false;
 	export let disabled = false;
+	export let size: "" | "sm" | "lg" = "";
+	export let allowTextSelection = false;
 
 	const dispatch = createEventDispatcher();
 
@@ -41,6 +44,7 @@
 				sharedSelectedValue = '';
 				dispatch('unselect');
 				hasActive = false;
+				selected = false;
 				// if (!hasActive) value = undefined;
 				const event = new CustomEvent(`tg-${group}`, { detail: sharedSelectedValue });
 				document.dispatchEvent(event);
@@ -66,6 +70,7 @@
 						e['classList'].add('active');
 						e.setAttribute('aria-selected', true);
 						hasActive = true;
+						selected = true;
 						dispatch('select', { selectedValue: sharedSelectedValue });
 					}
 				}
@@ -77,6 +82,7 @@
 		} else if (onClick !== undefined) {
 			onClick(node);
 		}
+
 	};
 
 	onMount(() => {
@@ -134,6 +140,7 @@
 
 	const handleClick = (node) => {
 		if (onClick && validateClickableTargets(node)) {
+			node.preventDefault();
 			onClick();
 		}
 	};
@@ -141,12 +148,17 @@
 
 <div
 	bind:this={ref}
-	class="bbTicket b-r p-3 ss w100 ns {className}"
+	class="bbTicket b-r p-3 ss w100 {className} {size}"
+	class:ns={!allowTextSelection}
+	class:p-3={size === "" || size === "lg"}
+	class:py-2={size === "sm" }
+	class:px-3={size === "sm" }
 	class:disabled
 	class:selectable
+	class:active={selected}
 	{...$$restProps}
 	on:click={selectable != undefined ? (node) => handleSelect(node) : undefined}
-	on:click|preventDefault={handleClick}
+	on:click={handleClick}
 	aria-valuetext={value}
 	aria-label={group}
 	data-required={required}

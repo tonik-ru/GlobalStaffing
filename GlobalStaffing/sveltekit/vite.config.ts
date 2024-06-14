@@ -103,8 +103,7 @@ export default defineConfig({
 		}
 	},
 	optimizeDeps: {
-		include: ['nouislider/dist/nouislider.min.mjs'],
-		exclude: ['svelte-qrcode']
+		include: ['nouislider/dist/nouislider.min.mjs']
 	},
 	esbuild: {
 		drop: production ? ['console', 'debugger'] : []

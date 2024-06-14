@@ -757,6 +757,13 @@ declare global {
 		}
 	}
 
+	namespace Storage {
+		interface LocalStorage {
+			key: string;
+			value: any
+		}
+	}
+
 	type tProfileTypeKeys = keyof typeof eProfileTypes;
 
 	type tLookupItems = Array<iLookupItem>;

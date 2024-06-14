@@ -16,6 +16,7 @@ import { FormatString, round } from '$lib/services/utilities/format';
 import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInterface, getApp, MPCTransactionSign } from '../Accounts/services';
 import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 import { RecurringModals } from '../modals/recurringModals';
+import { goto } from '$app/navigation';
 
 const data = new Data();
 const storage = new Storage();
@@ -903,6 +904,7 @@ export class Accounts {
 			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length
 				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
 				: null,
+				!advancedMode ? {text: "Manage All Wallets", value:1, onClick: ()=> goto('/settings/accounts')} : null,
 			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
 			a.coldStorage && !isProduction ? {text: 'Test Signing', value:1, onClick: ()=> MPCTransactionSign(170273) } : null
 		];

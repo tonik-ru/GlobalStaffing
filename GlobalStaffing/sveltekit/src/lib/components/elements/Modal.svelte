@@ -47,7 +47,7 @@
 	export let title: string = '',
 		text: string = '',
 		html: string = '', // BE CAREFUL HOW THIS IS USED, AVOID XSS
-		kind: UI.ModalKind = '',
+		kind: UI.ModalKind = 'crystal',
 		actionKind: any = 'primary',
 		look: any = 'default',
 		postURL: string = '',

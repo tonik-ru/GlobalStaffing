@@ -1367,6 +1367,7 @@
     <Content Include="src\assets\content\icons\image-full.svg" />
     <Content Include="src\assets\content\icons\info.svg" />
     <Content Include="src\assets\content\icons\invest.svg" />
+    <Content Include="src\assets\content\icons\key.svg" />
     <Content Include="src\assets\content\icons\light.svg" />
     <Content Include="src\assets\content\icons\link.svg" />
     <Content Include="src\assets\content\icons\location.svg" />
@@ -1442,7 +1443,6 @@
     <Content Include="src\assets\content\icons\nopack\unused\icons.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\ios-circle-filled.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\ios-circle-outline.svg" />
-    <Content Include="src\assets\content\icons\nopack\unused\key.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\layers-outline.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\list-alt.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\login.svg" />
@@ -1489,6 +1489,7 @@
     <Content Include="src\assets\content\icons\server.svg" />
     <Content Include="src\assets\content\icons\settings.svg" />
     <Content Include="src\assets\content\icons\shield.svg" />
+    <Content Include="src\assets\content\icons\snowflake.svg" />
     <Content Include="src\assets\content\icons\sort-amount-asc.svg" />
     <Content Include="src\assets\content\icons\sort-amount-desc.svg" />
     <Content Include="src\assets\content\icons\sort-down.svg" />
