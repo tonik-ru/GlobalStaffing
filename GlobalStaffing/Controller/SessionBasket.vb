@@ -2964,6 +2964,8 @@ Public Class SessionBasket
         Dim withdrawExchange As ExchangeService.Exchange = ExchangeService.Exchange.None
         Dim transfers As Integer = 1
         Dim fromApp As DataRow = Nothing
+        Dim Spritz1000 As Boolean
+        Dim Profile As DestinationProfile
 
         If InputCoin.isbbEthBlockchain Then
             'TODO Nick - refactor code to search coins by network
@@ -3009,7 +3011,6 @@ Public Class SessionBasket
         Dim reservePoolExists As Boolean = False
         Dim fromAppO = New CustomerApp(fromApp, Nothing)
 
-        Dim Profile As DestinationProfile
 
         If ToAccount IsNot Nothing Then
             If HttpContext.Current IsNot Nothing Then
@@ -3027,6 +3028,11 @@ Public Class SessionBasket
             splits = Profile.exchangeSplit
             NeedSameAssetExchange = Profile.Anonymous <> eAnonymousType.None OrElse splits > 0
             toAddress = Profile.toAddress
+        End If
+
+        If True Then
+            Dim tempAmount = CoinRates.ConvertAmountAsync(OutputAmountCurrency.CoinCode, "USDC", OutputAmount).GetAwaiter.GetResult
+            Spritz1000 = tempAmount >= 1000 AndAlso (Profile.Type = eDestinationProfileType.SpritzBank OrElse Profile.Type = eDestinationProfileType.SpritzBill OrElse Profile.Type = eDestinationProfileType.SpritzCard)
         End If
 
         NeedWalletTransfer = True
@@ -3304,7 +3310,6 @@ Public Class SessionBasket
             End If
 
             Dim feetype As eFeeType = GetTransferFeeWithProfit(Customer, Nothing, usdAmount, 0, SendAnonymously, cardProvider <> ExchangeService.CardProvider.None, 0, withdrawExchange, OutputCoin.CoinCode, eTransferDirection.None, False).Type
-
             Dim client As New ExchangeService.TokensExchangeServiceClient
             Dim req As New ExchangeService.EstimateTransferRequest With {
                     .Input = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Sending OrElse feetype = eFeeType.GlossBased, OutputAmount, 0),
@@ -3320,7 +3325,8 @@ Public Class SessionBasket
                                                                     },
                                                                     .NominatedIn = New ExchangeService.AssetInfo With {
                                                                                                         .Asset = outputAsset,
-                                                                                                        .ContractAddress = OutputCoin.ContractAddress}
+                                                                                                        .ContractAddress = OutputCoin.ContractAddress},
+                                                                                                        .Network = If(Spritz1000, "MATIC", Nothing)
                                                                     },
                     .ExchangeInfo = ExchangeInfo1,
                     .SecondExchangeInfo = ExchangeInfo2,
