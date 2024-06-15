@@ -267,12 +267,16 @@ Namespace Biz.Services.Rates
 
             Dim url = $"https://api.binance.com/api/v3/klines?symbol={symbol}&interval=1m&startTime={udtUnix}&limit=1"
 
-            Dim strResp = Await GetHttpClient().GetStringAsync(url).TimeoutAfter(15000).ConfigureAwait(False)
-            Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(Of KLineDto)(strResp)
-            If jo Is Nothing OrElse jo.Count = 0 Then Return 0
+            Try
+                Dim strResp = Await GetHttpClient().GetStringAsync(url).TimeoutAfter(15000).ConfigureAwait(False)
+                Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(Of KLineDto)(strResp)
+                If jo Is Nothing OrElse jo.Count = 0 Then Return 0
 
-            Dim rate = Convert.ToDecimal(jo(0)(1), _enUsCulture)
-            Return rate
+                Dim rate = Convert.ToDecimal(jo(0)(1), _enUsCulture)
+                Return rate
+            Catch ex As Exception
+                Throw New Exception($"GetHistorySymbolRate - {url} - {vbCrLf}{ex.ToString }")
+            End Try
         End Function
 
         Private Async Function ConvertAmountAsyncImp(fromCoinCode As String, toCoinCode As String, amount As Decimal, Optional dt As DateTime? = Nothing) As Task(Of Decimal)

@@ -666,6 +666,7 @@ Public Class PendingTransactionHandler
                 If bal < amount Then
                     Return New TransferEvent(New Exception("Insufficient balance"))
                 End If
+
                 te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nothing, If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T), allowDecreaseAmount).ConfigureAwait(False)
                 If te.LastError IsNot Nothing Then
                     If te.LastError.Message.IndexOf("Not enough funds") > -1 Then
@@ -1181,7 +1182,7 @@ Public Class PendingTransactionHandler
                     End If
                     If Not feeFailed Then
 
-                        Dim gasSpeed As String = Nothing
+                        Dim gasSpeed As String = T.transactionSpeed.ToString.ToLower
                         Dim gasAmount As BigInteger = Nothing
                         Dim originalFromAmount As Decimal = T.fromAmount
 
@@ -3535,12 +3536,12 @@ Public Class PendingTransactionHandler
                         ExchangeInfo2 = Nothing
                     ElseIf (P.Type = eDestinationProfileType.BitPay OrElse
                         P.Type = eDestinationProfileType.BitRefill OrElse
-                        P.Type = eDestinationProfileType.SpritzBill OrElse
-                        P.Type = eDestinationProfileType.SpritzBank OrElse
-                        P.Type = eDestinationProfileType.SpritzCard) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None AndAlso Not forceMasterWyre Then
+                        (Not Spritz1000 AndAlso (P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard))) AndAlso
+                        fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None AndAlso Not forceMasterWyre Then
+
                         ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                    .Exchange = ExchangeService.Exchange.None
-                }
+                                            .Exchange = ExchangeService.Exchange.None
+                                            }
                     End If
 
                     If ExchangeInfo1 Is Nothing Then 'OrElse P.Anonymous <> eAnonymousType.None

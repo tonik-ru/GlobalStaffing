@@ -182,59 +182,53 @@ Namespace BlockchainAccess.Bitcoin
                 Else
                     builder.SendFees(New Money(fee.ToUlong))
                 End If
-                If allowDecreaseAmount Then ' means we have to send dust transaction
-                    builder.AddCoins(listCoins).SendAllRemaining(toA)
-                    Try
-                        t = builder.BuildTransaction(True)
-                    Catch ex As NBitcoin.NotEnoughFundsException
+                'If allowDecreaseAmount Then ' means we have to send dust transaction
+                '    builder.AddCoins(listCoins).SendAllRemaining(toA)
+                '    Try
+                '        t = builder.BuildTransaction(True)
+                '    Catch ex As NBitcoin.NotEnoughFundsException
 
-                    End Try
+                '    End Try
+                '    If t IsNot Nothing Then
+                '        Dim out = t.Outputs.FirstOrDefault(Function(x) x.ScriptPubKey = toA.ScriptPubKey)
+                '        sentAmount = CDec(out?.Value.Satoshi)
+                '    End If
+                'Else
+                builder.Send(toA, New Money(amount, MoneyUnit.Satoshi)) _
+                        .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey)
+
+                Dim enoughFunds As Boolean
+                While (Coins.Count > 0)
+                    Dim C = Coins.Dequeue()
+                    builder.AddCoin(C)
+                    sentAmount += C.Amount.Satoshi
+                    enoughFunds = True
+                    If sentAmount >= amount Then
+                        Try
+                            t = builder.BuildTransaction(True)
+                        Catch ex As NBitcoin.NotEnoughFundsException
+                            enoughFunds = False 'looking for last iteration
+                        End Try
+                    End If
                     If t IsNot Nothing Then
                         Dim out = t.Outputs.FirstOrDefault(Function(x) x.ScriptPubKey = toA.ScriptPubKey)
                         sentAmount = CDec(out?.Value.Satoshi)
+                        Exit While
                     End If
-                Else
-                    builder.Send(toA, New Money(amount, MoneyUnit.Satoshi)) _
-                        .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey)
-                    While (Coins.Count > 0)
-                        Dim C = Coins.Dequeue()
-                        builder.AddCoin(C)
-                        sentAmount += C.Amount.Satoshi
-                        If sentAmount >= amount Then
-                            Try
-                                t = builder.BuildTransaction(True)
-                            Catch ex As NBitcoin.NotEnoughFundsException
-
-                            End Try
-                        End If
-                        If t IsNot Nothing Then
-                            Dim out = t.Outputs.FirstOrDefault(Function(x) x.ScriptPubKey = toA.ScriptPubKey)
-                            sentAmount = CDec(out?.Value.Satoshi)
-                            Exit While
-                        End If
-                    End While
-                End If
-                If t Is Nothing AndAlso allowDecreaseAmount Then
+                End While
+                'End If
+                If t Is Nothing AndAlso allowDecreaseAmount AndAlso enoughFunds = False Then
                     builder = Network.CreateTransactionBuilder()
                     If fee Is Nothing Then
-                        't = builder.AddCoins(listCoins).AddKeys(key) _
-                        '    .SendAll(BitcoinAddress.Create(toAddress, Network)) _
-                        '    .SendEstimatedFees(New FeeRate(GetFeeRateByKey(feeRate))) _
-                        '    .BuildTransaction(True)
                         t = builder.AddCoins(listCoins).AddKeys(key) _
                             .SendAllRemaining(BitcoinAddress.Create(toAddress, Network)) _
                             .SendEstimatedFees(New FeeRate(GetFeeRateByKey(feeRate))) _
                             .BuildTransaction(True)
                     Else
-                        't = builder.AddCoins(listCoins).AddKeys(key) _
-                        '    .SendAll(BitcoinAddress.Create(toAddress, Network)) _
-                        '    .SendFees(New Money(fee.ToUlong)) _
-                        '    .BuildTransaction(True)
                         t = builder.AddCoins(listCoins).AddKeys(key) _
                             .SendAllRemaining(BitcoinAddress.Create(toAddress, Network)) _
                             .SendFees(New Money(fee.ToUlong)) _
                             .BuildTransaction(True)
-
                     End If
                     Dim out = t.Outputs.FirstOrDefault(Function(x) x.ScriptPubKey = toA.ScriptPubKey)
                     sentAmount = CDec(out?.Value.Satoshi)
