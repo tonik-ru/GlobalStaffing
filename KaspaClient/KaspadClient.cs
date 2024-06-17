@@ -1,6 +1,8 @@
 ﻿using Protowire;
 using Grpc.Core;
 using System;
+using System.Threading.Tasks;
+
 namespace Kaspa;
 
 public class KaspadClient : IDisposable
@@ -17,6 +19,10 @@ public class KaspadClient : IDisposable
     public void Dispose()
     {
         channel.ShutdownAsync().GetAwaiter().GetResult();
+    }
+    public Task ShutdownAsync()
+    {
+        return ((ChannelBase)(object)channel).ShutdownAsync();
     }
 }
 
