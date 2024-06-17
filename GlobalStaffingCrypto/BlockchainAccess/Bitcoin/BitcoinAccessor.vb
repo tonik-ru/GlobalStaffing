@@ -58,6 +58,9 @@ Namespace BlockchainAccess.Bitcoin
             For Each k In tmpFeeRate.Keys.ToList()
                 _recommendedFeeRate($"{k}{_nativeCoin.Network}") = tmpFeeRate(k)
             Next
+
+            Dim client = GetRpcClient()
+            client.HttpClient.Timeout = TimeSpan.FromSeconds(60)
         End Sub
 
         Protected Overridable Function GetDefaultFeeRates() As Dictionary(Of String, Decimal)
