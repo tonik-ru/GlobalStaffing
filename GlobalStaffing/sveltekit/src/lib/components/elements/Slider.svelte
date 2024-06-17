@@ -4,6 +4,7 @@
 	import { accountLocale } from '$lib/services/utilities/stores';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import { Button } from '$lib/services/elements';
+	import { number } from '$lib/services/utilities/format';
 
 	const dispatch = createEventDispatcher();
 
@@ -56,7 +57,7 @@
 					return value;
 				},
 				to: function (value) {
-					return formatter.format(value);
+					return number(formatter.format(value));
 				}
 			}
 		});
@@ -71,8 +72,8 @@
 		clearTimeout(t1);
 		t1 = setTimeout(() => {
 			values = values;
-			minValue = values[0] ?? 0;
-			maxValue = values[1] ?? 0;
+			minValue = number(values[0]) ?? 0;
+			maxValue = number(values[1]) ?? 0;
 			dispatch('change', { minValue, maxValue });
 			console.log('change');
 		}, 5);
@@ -105,8 +106,8 @@
 		clearTimeout(t4);
 		t4 = setTimeout(() => {
 			values = values;
-			minValue = values[0] ?? 0;
-			maxValue = values[1] ?? 0;
+			minValue = number(values[0]) ?? 0;
+			maxValue = number(values[1]) ?? 0;
 			dispatch('slide', { minValue, maxValue });
 		}, 0);
 		clearTimeout(t5);
@@ -121,11 +122,12 @@
 			slider.noUiSlider.set([mv, maxValue], true, true);
 		} else {
 			if (mv <= max) {
+				debugger;
 				slider.noUiSlider.set([mv, maxValue], true, true);
 			} else {
 				if (mv > inputMax) {
 					mv = inputMax;
-					minValue = mv;
+					minValue = number(mv);
 
 					dispatch('change', { minValue, maxValue });
 					dispatch('set', { minValue, maxValue });
@@ -149,7 +151,6 @@
 			</div>
 		{/if}
 	</div>
-
 	{#if !range && showInput}
 		<span class="form-control wfc d-flex ai-c {!shortCuts.length ? 'mt--3' : 'py-2'} p-r maxW30 px-2">
 			<input

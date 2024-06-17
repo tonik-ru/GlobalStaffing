@@ -117,6 +117,7 @@
 								<Destination
 									bind:recipient
 									bind:profile
+									selectable
 									selectedProfileID={profile.id}
 									editProfileFunction={() => addressBook.editProfile(profile.id, recipient, false)}
 									removeProfileFunction={async () => {

@@ -27,7 +27,7 @@
 	export let value: any = '';
 	export let required = false;
 	export let disabled = false;
-	export let size: "" | "sm" | "lg" = "";
+	export let size: '' | 'sm' | 'lg' = '';
 	export let allowTextSelection = false;
 
 	const dispatch = createEventDispatcher();
@@ -37,7 +37,7 @@
 	let hasActive = false;
 	const handleSelect = async (node) => {
 		if (group != '' && selectable) {
-			if (sharedSelectedValue === value) {
+			if (selected && sharedSelectedValue === value) {
 				if (!ref) return;
 				ref.classList.remove('active');
 				ref.setAttribute('aria-selected', '');
@@ -82,7 +82,6 @@
 		} else if (onClick !== undefined) {
 			onClick(node);
 		}
-
 	};
 
 	onMount(() => {
@@ -150,9 +149,9 @@
 	bind:this={ref}
 	class="bbTicket b-r p-3 ss w100 {className} {size}"
 	class:ns={!allowTextSelection}
-	class:p-3={size === "" || size === "lg"}
-	class:py-2={size === "sm" }
-	class:px-3={size === "sm" }
+	class:p-3={size === '' || size === 'lg'}
+	class:py-2={size === 'sm'}
+	class:px-3={size === 'sm'}
 	class:disabled
 	class:selectable
 	class:active={selected}

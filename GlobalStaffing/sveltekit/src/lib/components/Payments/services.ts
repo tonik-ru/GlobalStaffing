@@ -1722,6 +1722,8 @@ export class Payments {
 				authOpen = false;
 			}
 
+			_PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None;
+
 			multiUpdateStore.store = PaymentsInterface;
 			multiUpdateStore.set = [
 				success ? { object: 'objects.transactionConfirmationData', value: { ..._PaymentsInterface.objects.transactionSettings, ...res } } : null,
@@ -2537,7 +2539,7 @@ export class Payments {
 		let genericWireID = 0;
 		let showRecipientsDetails = false;
 
-		if (profile.type === eDestinationTypes.SpritzBill) {
+		if (profile.type === eDestinationTypes.SpritzBill || profile.type === eDestinationTypes.SpritzBank) {
 			const _SpritzApp = get(SpritzApp);
 			const _PaymentsInterface = get(PaymentsInterface);
 

@@ -34,9 +34,11 @@
 	const handleTicketCommunication = async (event: any) => {
 		if (event) {
 			value = event['detail'] ? event['detail'] : undefined;
+			checkForValue();
 		}
 	};
 	let isMounted = false;
+	let prevValue: any = undefined;
 	onMount(() => {
 		document.addEventListener(`tg-${group}`, handleTicketCommunication, false);
 		isMounted = true;
@@ -47,32 +49,33 @@
 		dispatch('destroy');
 	});
 
-	let prevValue: any = 'unloaded';
-	$: if (value || !value) {
-		if (isMounted) {
-			checkForValue();
-		}
-		if (groupValues && groupValues[`tg-${group}`]) {
-			if (!groupValues[`tg-${group}`].includes(value as number | string)) {
-				value = undefined;
-			}
-		}
-	}
+	// $: if (value || !value) {
+	// 	if (isMounted) {
+	// 		checkForValue();
+	// 	}
+	// 	if (groupValues && groupValues[`tg-${group}`]) {
+	// 		if (!groupValues[`tg-${group}`].includes(value as number | string)) {
+	// 			value = undefined;
+	// 		}
+	// 	}
+	// }
 	let tmr;
 	const checkForValue = async () => {
 		clearInterval(tmr);
 		tmr = setTimeout(() => {
-			if (prevValue !== 'unloaded' && value && value !== prevValue) {
+			debugger;
+			if (value && value !== prevValue) {
 				const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
 				document.dispatchEvent(event);
 				dispatch('select');
 				if (ref) ref.classList.remove('error');
 			}
 			/* unselect */
-			if (prevValue !== 'unloaded' && prevValue && !value) {
+			if (prevValue && !value) {
 				const event = new CustomEvent(`tg-valueChanged-${group}`, { detail: value });
 				document.dispatchEvent(event);
 				dispatch('unselect');
+				value = undefined;
 			}
 			prevValue = value;
 		}, 30);
