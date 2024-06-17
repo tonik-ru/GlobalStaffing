@@ -15,7 +15,7 @@ export class MPCKeysExport {
 }
 
 export class MPCKeysImport {
-    
+    open: boolean = false;
 }
 
 export const MPCKeysStorageSync = async () => {

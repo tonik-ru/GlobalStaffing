@@ -14,13 +14,14 @@
 	import { scale } from 'svelte/transition';
 
 	export let maxSize: any = 6000000, //bytes 6mb
-		accept: object = ['image/png', 'image/jpeg', 'image/heic', 'image/heif'],
+		accept: string|string[]|undefined = ['image/png', 'image/jpeg', 'image/heic', 'image/heif'],
 		containerClasses: string = '',
 		optimizeImage: boolean = true,
 		imageFormat: string = 'jpeg', // file format: png, jpeg, bmp, gif, webp
 		dropParent: string = '', // id or class
 		acceptedFiles: any = [],
 		multiple: boolean = true,
+		uploadInstructions:string = "Drag & drop here or click to upload (JPG/PNG)",
 		existingFiles: any = []; // optionally can check for array of existing images and prevent upload
 
 	let rejectedFiles = [],
@@ -130,13 +131,13 @@
 		<div class="parentDragOverEl d-flex ai-c jc-c">
 			<div class="p-2 d-flex gap-2 ai-c ns flex-column">
 				<SvgIcon icon="upload" className="text-default" size={45} />
-				<span class="db text-start t-6 text-default">Drag & drop here to upload (JPG/PNG)</span>
+				<span class="db text-start t-6 text-default">{uploadInstructions}</span>
 			</div>
 		</div>
 	{/if}
 	<div class="p-2 d-flex gap-2 ai-c ns ni">
 		<SvgIcon icon="upload" className="text-default" size="sm" />
-		<span class="db text-start t-6 text-default">Drag & drop here or <span class="link">click</span> to upload (JPG/PNG)</span>
+		<span class="db text-start t-6 text-default">{uploadInstructions}</span>
 	</div>
 </Dropzone>
 {#if acceptedFiles && acceptedFiles.length > 0}

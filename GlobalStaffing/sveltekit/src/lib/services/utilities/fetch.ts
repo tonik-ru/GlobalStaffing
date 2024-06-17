@@ -74,6 +74,7 @@ declare global {
 		cacheMaxAgeSeconds?: number;
 		forceNewCache?: boolean;
 		errorHandler?: {
+			customErrorHandler?: boolean
 			onErrorClose?: () => void | Promise<void>;
 		};
 	}
@@ -385,7 +386,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 						// rerun initial fetch with new sid
 						run = await runFetch(actionName, config, silent);
 					}
-				} else if (error) {
+				} else if (error && (options?.errorHandler?.customErrorHandler === undefined || options?.errorHandler?.customErrorHandler === false)) {
 					fetchAPIErrorID.update((n) => actionName);
 					sessionErrorsHandler(error, options);
 				}

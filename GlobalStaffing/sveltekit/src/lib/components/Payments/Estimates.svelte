@@ -230,7 +230,7 @@
 							required
 							bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderType}
 							on:select={async () => {
-								await payments.estimateAmount(true, true);
+								await payments.estimateAmount(true, false);
 								convertSlippageToAmount;
 							}}
 						/>

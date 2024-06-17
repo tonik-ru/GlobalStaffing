@@ -1680,9 +1680,9 @@ export class Payments {
 		}
 
 		debugger;
-		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput);
+		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput, {cache:false, errorHandler:{customErrorHandler:true}});
 		let success = false;
-		if (response.ok) {
+		if (response?.ok) {
 			const res = await response.json();
 
 			const _ui = _PaymentsInterface.ui;
@@ -1729,8 +1729,8 @@ export class Payments {
 				{ object: 'objects', key: 'authOpen', value: authOpen }
 			];
 			multiUpdateStore.update();
-		} else {
-			const res: iCreateTransactionResult = await response.json();
+		} else if (response !== undefined) {
+			const res: iCreateTransactionResult = await response?.json();
 
 			if (res.errors && Array.isArray(res.errors) && res.errors[0]?.ID === 'confirmation') {
 				const warningModal = _PaymentsInterface.modals.transactionDirectiveConfirmation;
@@ -1739,11 +1739,11 @@ export class Payments {
 					warningModal.modalText = res.errors[0]?.Value;
 				}
 				storeUpdate(PaymentsInterface, { 'modals.transactionDirectiveConfirmation': warningModal }, { replace: false });
-			} else if (response.status > 200 && response.status <= 300) {
+			} else if (response.status >= 200 && response.status <= 300) {
 				if (res.errors?.length) {
 					let title = res.errors[0].Value ?? 'Error';
-					let text = res.errors[0].Value2 ?? 'An error occurred while processing the transaction. Please try again.';
-					recurringModals.error({ title: title, text: text });
+					let text = res.errors[0].Value2 ?? res.errors[0].Value ? '' : 'An error occurred while processing the transaction. Please try again.';
+					await recurringModals.error({ title: title, text: text });
 				}
 			}
 			if (Array.isArray(res) && res.length) {
@@ -1752,7 +1752,7 @@ export class Payments {
 				multiUpdateStore.set = [{ object: 'transactionInput', key: 'authentication', value: {} }];
 				multiUpdateStore.update();
 			}
-		}
+		} 
 
 		const _PaymentsInterface_afterUpdate = get(PaymentsInterface);
 		await this.wizardHandleWording(_PaymentsInterface_afterUpdate);

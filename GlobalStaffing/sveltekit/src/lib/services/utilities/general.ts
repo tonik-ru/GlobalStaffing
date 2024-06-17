@@ -461,7 +461,6 @@ export const generateExcelFile = (csvString: string, fileName?: string) => {
 };
 
 export function generateAndDownloadTXT(filename:string, text:string, bbk?) {
-	debugger
 	const blob = new Blob([text], { type: 'text/plain' });
 	const url = URL.createObjectURL(blob);
 	const a = document.createElement('a');
