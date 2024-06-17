@@ -12,11 +12,11 @@
 		A: number;
 		B: number;
 		C: number;
-	}
+	};
 
 	export let categories: string[] = [];
 	export let series: number[] | {} = [];
-	export let seriesDisplayFormat: Array<"currency"|"number"> = [];
+	export let seriesDisplayFormat: Array<'currency' | 'number'> = [];
 	export let kalmanDataset: kalman[] = [];
 	export let borderColors: string[] = ['rgba(0, 100, 255, 1)', 'rgba(250, 150, 0, 1)', 'rgba(0, 201, 40, 1)', 'rgba(250, 230, 0, 1)', 'rgba(200, 20, 20, 1)'];
 	export let hoverborderColors: string[] = borderColors;
@@ -41,10 +41,10 @@
 	let refCanvas: HTMLCanvasElement;
 	let seriesKeys: any = {};
 	let chartJS: Chart<'line'>;
-	let _baritem = Object.values(series)[Object.keys(series).findIndex((i) => i.indexOf('_bar') > -1)];
+	let _baritem: any = Object.values(series)[Object.keys(series).findIndex((i) => i.indexOf('_bar') > -1)];
 	let barMax = typeof series === 'object' && _baritem ? Math.max(..._baritem) : undefined;
 
-	onMount(async() => {
+	onMount(async () => {
 		init();
 	});
 
@@ -91,11 +91,12 @@
 					: false,
 				borderColor: borderColors[0],
 				tension: 0.4,
-				index:i,
+				index: 0,
 				yAxisID: `y`,
 				pointRadius: 0, // Hide points by default
 				pointHoverRadius: 8 // Show points at this radius on hover
 			});
+			debugger;
 		} else if (typeof series === 'object') {
 			const array = Object.keys(series);
 
@@ -111,13 +112,12 @@
 				seriesKeys[s] = seriesKeys[s] ?? true;
 
 				if (kalmanDataset.length && kalmanDataset[i]) {
-					
-					var kalmanFilter = new KalmanFilter( kalmanDataset[i] ?? {R: 0.01, Q: 10});
-					seriesData = seriesData.map(function(v) {
+					var kalmanFilter = new KalmanFilter(kalmanDataset[i] ?? { R: 0.01, Q: 10 });
+					seriesData = seriesData.map(function (v) {
 						return kalmanFilter.filter(v);
 					});
 				}
-			
+
 				if (data) {
 					chartDataset.push({
 						label: s && s !== 'false' ? s.split('_')[0] : '',
@@ -125,7 +125,7 @@
 						type: type,
 						order: type === 'line' ? 1 : 2,
 						hidden: !seriesKeys[s],
-						index:i,
+						index: i,
 						fill: fillLines
 							? {
 									target: 'origin',
@@ -171,7 +171,7 @@
 						size: 10 // Font size for ticks
 					}
 				},
-				min:0,
+				min: 0,
 				grid: { color: 'rgba(0,0,0,0.05)' }
 			};
 			setScales.y1 = {
@@ -185,7 +185,7 @@
 						size: 10 // Font size for ticks
 					}
 				},
-				min:0,
+				min: 0,
 				grid: {
 					drawOnChartArea: false,
 					color: 'rgba(0,0,0,0.05)'
@@ -203,7 +203,7 @@
 					}
 				},
 				max: barMax ? barMax * 3 : undefined,
-				min:0,
+				min: 0,
 				grid: {
 					drawOnChartArea: false,
 					color: 'rgba(0,0,0,0.05)'
@@ -252,10 +252,10 @@
 					position: 'nearest',
 					caretPadding: 20,
 					callbacks: {
-						label: function(context) {
+						label: function (context: any) {
 							let label = context.dataset.label || '';
 							if (seriesDisplayFormat.length) {
-								const dataIndex = context.dataset.index;
+								const dataIndex: any = context.dataset.index;
 								if (seriesDisplayFormat[dataIndex] === 'currency') {
 									return `${label} ${FormatString.Currency(context.parsed.y)}`;
 								}
@@ -264,21 +264,21 @@
 					}
 				}
 			},
-			onClick: function(evt, activeElements) {
-                    // Get the active element (the element that was clicked)
-                    if (activeElements.length > 0) {
-                        const activeElement = activeElements[0];
-                        const datasetIndex = activeElement.datasetIndex;
-                        const index = activeElement.index;
-                        // const label = this.data.labels[index];
-                        // const value = this.data.datasets[datasetIndex].data[index];
-                        
-                        // Display the clicked data
-                        if (onChartClick) {
-							onChartClick(evt, activeElements);
-						}
-                    }
-                },
+			onClick: function (evt, activeElements) {
+				// Get the active element (the element that was clicked)
+				if (activeElements.length > 0) {
+					const activeElement = activeElements[0];
+					const datasetIndex = activeElement.datasetIndex;
+					const index = activeElement.index;
+					// const label = this.data.labels[index];
+					// const value = this.data.datasets[datasetIndex].data[index];
+
+					// Display the clicked data
+					if (onChartClick) {
+						onChartClick(evt, activeElements);
+					}
+				}
+			}
 			// ...lineOptions // Merge lineOptions here
 		};
 
@@ -326,32 +326,112 @@
 		}
 	};
 
-	function kalmanFilter(data, R = 1, Q = 1) {
-		let x = data[0]; // initial state
-		let P = 1; // initial covariance
-		const result = [x];
+	/*kalmanjs, Wouter Bulten, MIT, https://github.com/wouterbulten/kalmanjs */
+	var KalmanFilter = (function (this: any) {
+		'use strict';
 
-		for (let i = 1; i < data.length; i++) {
-			// Prediction step
-			P = P + Q;
-
-			// Measurement update step
-			const K = P / (P + R); // Kalman gain
-			x = x + K * (data[i] - x);
-			P = (1 - K) * P;
-
-			result.push(x);
+		function defineProperties(target, props) {
+			for (var i = 0; i < props.length; i++) {
+				var descriptor = props[i];
+				descriptor.enumerable = descriptor.enumerable || false;
+				descriptor.configurable = true;
+				if ('value' in descriptor) descriptor.writable = true;
+				Object.defineProperty(target, descriptor.key, descriptor);
+			}
 		}
 
-		return result;
-	}
+		function _classCallCheck(instance: any, Constructor: any) {
+			if (!(instance instanceof Constructor)) {
+				throw new TypeError('Cannot call a class as a function');
+			}
+		}
 
+		var KalmanFilter = (function () {
+			function KalmanFilter(this: any) {
+				var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
+				var R = options.R,
+					Q = options.Q,
+					A = options.A,
+					B = options.B,
+					C = options.C;
 
-	/*kalmanjs, Wouter Bulten, MIT, https://github.com/wouterbulten/kalmanjs */
-var KalmanFilter=function(){"use strict";function s(t,i){for(var e=0;e<i.length;e++){var s=i[e];s.enumerable=s.enumerable||!1,s.configurable=!0,"value"in s&&(s.writable=!0),Object.defineProperty(t,s.key,s)}}return function(){function v(){var t=0<arguments.length&&void 0!==arguments[0]?arguments[0]:{},i=t.R,e=void 0===i?1:i,s=t.Q,n=void 0===s?1:s,r=t.A,h=void 0===r?1:r,a=t.B,o=void 0===a?0:a,u=t.C,c=void 0===u?1:u;!function(t,i){if(!(t instanceof i))throw new TypeError("Cannot call a class as a function")}(this,v),this.R=e,this.Q=n,this.A=h,this.C=c,this.B=o,this.cov=NaN,this.x=NaN}var t,i,e;return t=v,(i=[{key:"filter",value:function(t){var i=1<arguments.length&&void 0!==arguments[1]?arguments[1]:0;if(isNaN(this.x))this.x=1/this.C*t,this.cov=1/this.C*this.Q*(1/this.C);else{var e=this.predict(i),s=this.uncertainty(),n=s*this.C*(1/(this.C*s*this.C+this.Q));this.x=e+n*(t-this.C*e),this.cov=s-n*this.C*s}return this.x}},{key:"predict",value:function(){var t=0<arguments.length&&void 0!==arguments[0]?arguments[0]:0;return this.A*this.x+this.B*t}},{key:"uncertainty",value:function(){return this.A*this.cov*this.A+this.R}},{key:"lastMeasurement",value:function(){return this.x}},{key:"setMeasurementNoise",value:function(t){this.Q=t}},{key:"setProcessNoise",value:function(t){this.R=t}}])&&s(t.prototype,i),e&&s(t,e),v}()}();
+				_classCallCheck(this, KalmanFilter);
+
+				this.R = R !== undefined ? R : 1;
+				this.Q = Q !== undefined ? Q : 1;
+				this.A = A !== undefined ? A : 1;
+				this.B = B !== undefined ? B : 0;
+				this.C = C !== undefined ? C : 1;
+				this.cov = NaN;
+				this.x = NaN;
+			}
+
+			defineProperties(KalmanFilter.prototype, [
+				{
+					key: 'filter',
+					value: function filter(z) {
+						var u = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
+
+						if (isNaN(this.x)) {
+							this.x = (1 / this.C) * z;
+							this.cov = (1 / this.C) * this.Q * (1 / this.C);
+						} else {
+							var predX = this.predict(u);
+							var predCov = this.uncertainty();
+
+							// Kalman gain
+							var K = predCov * this.C * (1 / (this.C * predCov * this.C + this.Q));
+
+							// Correction
+							this.x = predX + K * (z - this.C * predX);
+							this.cov = predCov - K * this.C * predCov;
+						}
+
+						return this.x;
+					}
+				},
+				{
+					key: 'predict',
+					value: function predict() {
+						var u = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
+
+						return this.A * this.x + this.B * u;
+					}
+				},
+				{
+					key: 'uncertainty',
+					value: function uncertainty() {
+						return this.A * this.cov * this.A + this.R;
+					}
+				},
+				{
+					key: 'lastMeasurement',
+					value: function lastMeasurement() {
+						return this.x;
+					}
+				},
+				{
+					key: 'setMeasurementNoise',
+					value: function setMeasurementNoise(Q) {
+						this.Q = Q;
+					}
+				},
+				{
+					key: 'setProcessNoise',
+					value: function setProcessNoise(R) {
+						this.R = R;
+					}
+				}
+			]);
+
+			return KalmanFilter;
+		})();
+
+		return KalmanFilter;
+	})();
 </script>
 
-<canvas bind:this={refCanvas} id="test" class="bbCharts b-r {size} {className} {canvas100WidthHeight ? 'canvas100WidthHeight' : ''} {onChartClick ? "c-p" : ""}" {height} />
+<canvas bind:this={refCanvas} id="test" class="bbCharts b-r {size} {className} {canvas100WidthHeight ? 'canvas100WidthHeight' : ''} {onChartClick ? 'c-p' : ''}" {height} />
 
 {#if showCheckboxes && seriesKeys && Object.keys(seriesKeys).length > 1}
 	<div class="AlignRight pe-3 pb-1">

@@ -58,7 +58,10 @@ export function base64StringToArrayBuffer(base64) {
 		base64 = base64.replace(/-/g, '+').replace(/_/g, '/');
 
 		// base64 to Uint8Array
-		let str = window.atob(base64);
+		if(!atob) {
+			throw new Error('atob is not defined');
+		}
+		let str = atob(base64);
 		let bytes = new Uint8Array(str.length);
 		for (let i = 0; i < str.length; i++) {
 			bytes[i] = str.charCodeAt(i);

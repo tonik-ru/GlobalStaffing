@@ -1679,7 +1679,10 @@ export class Payments {
 			}
 		}
 
-		debugger;
+		if (!_PaymentsInterface.transactionInput.fromAmount || !_PaymentsInterface.transactionInput.toAmount) {
+			return recurringModals.error({ title: 'Amount not set', text: 'Please verify that sending and receiving amounts are correct' });
+		}
+
 		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput, {cache:false, errorHandler:{customErrorHandler:true}});
 		let success = false;
 		if (response?.ok) {

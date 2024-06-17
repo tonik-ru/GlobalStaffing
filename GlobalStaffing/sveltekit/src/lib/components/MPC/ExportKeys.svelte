@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { Modal, Ticket, SvgIcon, Button, Input, Label, Note } from '$lib/services/elements';
-	import { MPCKeysExportInterface, MPCKeysGetAllStored } from './services';
+	import { MPCKeysExportInterface, MPCKeysGetAllStored, MPCKeysExport } from './services';
+	import { AesEncryptor } from '$lib/services/mpcWallet/services/aesEncryptor';
 	import { generateAndDownloadTXT } from '$lib/services/utilities/general';
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import Storage from '$lib/services/utilities/storage';
 	import { onMount } from 'svelte';
+	import { arrayBufferToBase64 } from '$lib/services/utilities/converter';
 
 	const storage = new Storage();
+	const core = new MPCKeysExport();
+
 	let keys: Storage.LocalStorage[] = [];
 	$: selectedKeys = [] as any[];
 	onMount(async () => {
@@ -30,19 +34,23 @@
 
 	const handleExport = async () => {
 		const prepareKeys = keys.filter((key, index) => selectedKeys[index]);
-		let keyString = '';
-		for (let key of prepareKeys) {
-			keyString += `${key.key}~~!!!!~~${key.value}\n`;
-		}
-		const file = generateAndDownloadTXT(`WalletKeys-${$accountInformation.uid}-${$accountInformation.cid}-${new Date().getTime()}`, keyString, true);
+		await core.exportKeys(prepareKeys);
 	};
 </script>
 
-<Modal bind:open={$MPCKeysExportInterface.open} title="Export Cold Wallet Keys" kind="crystal" validate actionText="Export Keys" on:submit={handleExport}>
+<Modal
+	bind:open={$MPCKeysExportInterface.open}
+	title="Export Cold Wallet Keys"
+	kind="crystal"
+	validate
+	actionText="Export Keys"
+	disabledAction={selectedKeys.length === 0 ? true : false}
+	on:submit={handleExport}
+>
 	{#if keys.length}
 		<div class="d-flex flex-column gap-1">
 			<Label text="Set Your BBK Password" />
-			<Input className="" required />
+			<Input className="" required bind:value={$MPCKeysExportInterface.bbkPass} />
 			<Note kind="danger" className="t-6 fs90 mb-4" text="Ensure your BBK password is secure, as it is required to decrypt your keys for future imports." />
 
 			<div class="d-flex ai-c">

@@ -111,7 +111,7 @@ export default defineConfig({
 	build: {
 		emptyOutDir: true,
 		rollupOptions: {
-			external: ['xml-js', 'svelte-qrcode']
+			external: ['xml-js']
 		},
 		chunkSizeWarningLimit: 1000,
 	},

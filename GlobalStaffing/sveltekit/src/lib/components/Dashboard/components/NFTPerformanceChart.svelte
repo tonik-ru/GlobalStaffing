@@ -7,7 +7,7 @@
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import { eTestingLevel } from '$lib/services/misc/types';
 
-	export let coinCodes:string[] = [];
+	export let coinCodes: string[] = [];
 	export let className = '';
 
 	const storage = new Storage();
@@ -32,13 +32,13 @@
 	$: categories = [] as any;
 	const prepareData = async () => {
 		const data = await getNFTPerformance(selectedCoin, selectedDateRange);
-		console.log('%csrc\lib\components\Dashboard\components\NFTPerformanceChart.svelte:26 data', 'color: #007acc;', data);
+		console.log('%csrclibcomponentsDashboardcomponentsNFTPerformanceChart.svelte:26 data', 'color: #007acc;', data);
 		if (Object.keys($NFTPerformance?.coins).length > 0) {
 			const coin = $NFTPerformance?.coins[selectedCoin];
 			dataExists = true;
 			series = {
 				Profit: coin.map((i) => i.profit),
-				[selectedCoin +" Rate"]: coin.map((i) => i.rate),
+				[selectedCoin + ' Rate']: coin.map((i) => i.rate),
 				Units_bar: coin.map((i) => i.units)
 			};
 			categories = coin.map((i) => new Date(i.dt).toLocaleDateString());
@@ -48,8 +48,8 @@
 		storage.setCookie(`cid${$accountInformation.cid}_nftperfchart_dash`, selectedCoin, 1204800);
 	};
 
-	$:change = 0
-	$: R= 0;
+	$: change = 0;
+	$: R = 0;
 	$: Q = 0.1;
 	$: A = 1.009;
 	$: B = 1;
@@ -77,14 +77,7 @@
 							on:select={() => prepareData()}
 							bind:selectedValue={selectedDateRange}
 						/>
-						<Dropdown
-							size="xs"
-							elementClass="fs80 t-6"
-							items={coinCodes}
-							className="ms-auto wfc minW12 wire ghost bg-transparent"
-							on:select={() => prepareData()}
-							bind:selectedValue={selectedCoin}
-						/>
+						<Dropdown size="xs" elementClass="fs80 t-6" items={coinCodes} className="ms-auto wfc minW12 wire ghost bg-transparent" on:select={() => prepareData()} bind:selectedValue={selectedCoin} />
 						<Button icon="transfer" size="xs" kind="white" iconSize={8} tip="Fullscreen" onClick={() => (fullsize = !fullsize)} />
 					</div>
 					<Charts
@@ -102,17 +95,17 @@
 						showYScales={false}
 						fillLines={false}
 						{series}
-						kalmanDataset={[{R:Number(R), Q:Number(Q), A:Number(A), B:Number(B), C:Number(C)}]}
-						seriesDisplayFormat={["currency", "currency", "number"]}
+						kalmanDataset={[{ R: Number(R), Q: Number(Q), A: Number(A), B: Number(B), C: Number(C) }]}
+						seriesDisplayFormat={['currency', 'currency', 'number']}
 						legendAlign="start"
 						{categories}
 						height={$device.desktop ? 200 : 170}
 						onChartClick={() => (fullsize = !fullsize)}
 					/>
 
-					{#if window?.location.host.startsWith("stage.")}
+					{#if window?.location.host.startsWith('stage.')}
 						{#key change}
-								Testing User:
+							Testing User:
 							<Charts
 								canvas100WidthHeight
 								showLabel={false}
@@ -128,8 +121,8 @@
 								showYScales={false}
 								fillLines={false}
 								{series}
-								seriesDisplayFormat={["currency", "currency", "number"]}
-								kalmanDataset={[{R:Number(R), Q:Number(Q), A:Number(A), B:Number(B), C:Number(C)}]}
+								seriesDisplayFormat={['currency', 'currency', 'number']}
+								kalmanDataset={[{ R: Number(R), Q: Number(Q), A: Number(A), B: Number(B), C: Number(C) }]}
 								legendAlign="start"
 								{categories}
 								height={$device.desktop ? 200 : 170}
@@ -137,12 +130,11 @@
 							/>
 						{/key}
 						<div class="d-flex w100 maxW100">
-							R<input class="flex-1 wa minW5" bind:value={R} on:keyup={()=> change = change +=1}/>
-							Q<input class="flex-1 wa minW5" bind:value={Q} on:keyup={()=> change = change +=1}/>
-							A<input class="flex-1 wa minW5" bind:value={A} on:keyup={()=> change = change +=1}/>
-							B<input class="flex-1 wa minW5" bind:value={B} on:keyup={()=> change = change +=1}/>
-							C<input class="flex-1 wa minW5" bind:value={C} on:keyup={()=> change = change +=1}/>
-
+							R<input class="flex-1 wa minW5" bind:value={R} on:keyup={() => (change = change += 1)} />
+							Q<input class="flex-1 wa minW5" bind:value={Q} on:keyup={() => (change = change += 1)} />
+							A<input class="flex-1 wa minW5" bind:value={A} on:keyup={() => (change = change += 1)} />
+							B<input class="flex-1 wa minW5" bind:value={B} on:keyup={() => (change = change += 1)} />
+							C<input class="flex-1 wa minW5" bind:value={C} on:keyup={() => (change = change += 1)} />
 						</div>
 					{/if}
 				</div>
@@ -169,14 +161,7 @@
 						on:select={() => prepareData()}
 						bind:selectedValue={selectedDateRange}
 					/>
-					<Dropdown
-						size="xs"
-						elementClass="fs80 t-6"
-						items={coinCodes}
-						className="ms-auto wfc minW12 wire ghost bg-transparent"
-						on:select={() => prepareData()}
-						bind:selectedValue={selectedCoin}
-					/>
+					<Dropdown size="xs" elementClass="fs80 t-6" items={coinCodes} className="ms-auto wfc minW12 wire ghost bg-transparent" on:select={() => prepareData()} bind:selectedValue={selectedCoin} />
 					<Button icon="minimize" size="xs" kind="white" iconSize={12} tip="Exit Fullscreen" onClick={() => (fullsize = !fullsize)} />
 				</div>
 				<Charts
@@ -194,8 +179,8 @@
 					showYScales={true}
 					fillLines={false}
 					{series}
-					kalmanDataset={[{R:Number(R), Q:Number(Q), A:Number(A), B:Number(B), C:Number(C)}]}
-					seriesDisplayFormat={["currency", "currency", "number"]}
+					kalmanDataset={[{ R: Number(R), Q: Number(Q), A: Number(A), B: Number(B), C: Number(C) }]}
+					seriesDisplayFormat={['currency', 'currency', 'number']}
 					{categories}
 					height={600}
 				/>

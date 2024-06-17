@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "4.88",
+	"version": "4.892",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -41,7 +41,6 @@
 		"prettier-plugin-svelte": "3.2.3",
 		"svelte": "4.2.17",
 		"svelte-check": "3.8.0",
-		"svelte-qrcode": "github:bghub1/svelte-qrcode",
 		"tslib": "2.6.3",
 		"typescript": "5.4.5",
 		"vite": "5.2.12",
@@ -79,6 +78,7 @@
 		"nouislider": "15.7.2",
 		"papaparse": "5.4.1",
 		"phone": "3.1.43",
+		"qrious": "^4.0.2",
 		"recaptcha-v3": "1.10.0",
 		"sanitize-html": "2.13.0",
 		"sirv-cli": "2.0.2",
