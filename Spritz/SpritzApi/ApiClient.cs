@@ -204,7 +204,7 @@ namespace SpritzApiClient
             return r1.Data.CreateUsBankAccount;
         }
 
-        public async Task<DirectPayment> CreatePaymentRequest(string accountId, decimal amount, string network, bool isTest)
+        public async Task<DirectPayment> CreatePaymentRequest(string accountId, decimal amount, string network, string tokenAddress, bool isTest)
         {
             var createPRMut = new MutationQueryBuilder()
                 .WithCreateDirectPayment(
@@ -214,7 +214,8 @@ namespace SpritzApiClient
                         //Provider = AccountProvider.Checkbook,
                         AccountId = accountId,
                         Amount = amount,
-                        Network = network
+                        Network = network,
+                        TokenAddress = tokenAddress
                     });
 
             var r1 = await ExecuteMutation(createPRMut).ConfigureAwait(false);
@@ -250,19 +251,19 @@ namespace SpritzApiClient
             return r1.Data.DirectPayments;
         }
 
-        public async Task<decimal> EstimateTransaction(string accountId, decimal amount, string network)
+        public async Task<decimal> EstimateTransaction(string accountId, decimal amount, string network, string token = null)
         {
             var builder = new QueryQueryBuilder()
-                .WithTransactionPrice(accountId, amount, network);
+                .WithTransactionPrice(accountId, amount, network, null, token);
 
             var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
             return r1.Data.TransactionPrice ?? 0;
         }
 
-        public async Task<decimal> EstimateTransactionInput(decimal amount, string accountId, string network = null)
+        public async Task<decimal> EstimateTransactionInput(decimal amount, string accountId, string network = null, string token = null)
         {
             var builder = new QueryQueryBuilder()
-                .WithEstimateTransactionInput(amount, accountId, null, network);
+                .WithEstimateTransactionInput(amount, accountId, null, network, token);
 
             var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
             return r1.Data.EstimateTransactionInput ?? 0;
