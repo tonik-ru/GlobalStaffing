@@ -26,6 +26,8 @@ Public Class IncomingHandler
     Protected Shared incomingTransferLog As New List(Of String)
     Protected Shared LastAppID As Integer = 0
 
+    Const KASPATHREADS As Integer = 1
+
     Public Class BlockchainInfo
         Friend ct As CancellationToken
         Public Property Height As ULong
@@ -167,7 +169,7 @@ Public Class IncomingHandler
 
         Dim taskLst = New Dictionary(Of Task(Of Integer), ULong)
         Dim qBlk = New Queue(Of ULong)
-        Dim taskCount = If(blockchain.Network = CryptoCoin.NetworkKas, 15, 1)
+        Dim taskCount = If(blockchain.Network = CryptoCoin.NetworkKas, KASPATHREADS, 1)
         For b = startBlock To endBlock
             qBlk.Enqueue(b)
         Next
