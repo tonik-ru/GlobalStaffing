@@ -241,8 +241,8 @@ Public Class Notifications
 
                     Theme.SendSMS(mobileNumber, text)
                 End If
-                SessionBasket.GetTransactionApprovals(ApprovalRule.NextUserID) = Nothing
             End If
+            SessionBasket.GetTransactionApprovals(ApprovalRule.NextUserID) = Nothing
 
             Return True
         End If

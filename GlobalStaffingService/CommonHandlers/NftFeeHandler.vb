@@ -31,6 +31,7 @@ Public Class NftFeeHandler
             DS.Tables(6).TableName = "asset"
             DS.Tables(7).TableName = "credit"
             DS.Tables(8).TableName = "harvest"
+            DS.Tables(9).TableName = "avgHash"
             DS.Relations.Add("coins", DS.Tables("customer").Columns("customerID"), DS.Tables("coin").Columns("customerID"))
             DS.Relations.Add("nfts", DS.Tables("customer").Columns("customerID"), DS.Tables("nft").Columns("customerID"))
             DS.Relations.Add("trans", DS.Tables("nft").Columns("id"), DS.Tables("tran").Columns("nftID"))
@@ -39,6 +40,7 @@ Public Class NftFeeHandler
             DS.Relations.Add("assets", DS.Tables("nft").Columns("id"), DS.Tables("asset").Columns("nftID"))
             DS.Relations.Add("credits", DS.Tables("customer").Columns("customerID"), DS.Tables("credit").Columns("customerID"))
             DS.Relations.Add("harvests", DS.Tables("nft").Columns("id"), DS.Tables("harvest").Columns("nftID"))
+            DS.Relations.Add("avgHash", DS.Tables("nft").Columns("id"), DS.Tables("avgHash").Columns("nftID"))
 
             For Each rC As DataRow In DS.Tables("customer").Rows
                 'If rC("customerID") = 41 Then
@@ -296,7 +298,11 @@ Public Class NftFeeHandler
                                                         If latestUnits.active > 0 Then
                                                             If prevHourActiveUnits > 0 Then
                                                                 If latestUnits.hashrate > prevHourHashrate * 1000 Then
-                                                                    Throw New gsException($"Abnormar hashrate spike detected {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
+                                                                    'units might of been down prev hour, and ramping up
+                                                                    Dim avgR = rNFT.GetChildRows("avgHash").Max(Function(z) CDec(z("id")))
+                                                                    If avgR = 0 OrElse latestUnits.hashrate > avgR * 3 Then
+                                                                        Throw New gsException($"Abnormar hashrate spike detected {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
+                                                                    End If
                                                                 End If
                                                             End If
                                                         End If

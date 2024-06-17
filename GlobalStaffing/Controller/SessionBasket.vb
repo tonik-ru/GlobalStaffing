@@ -16,6 +16,7 @@ Public Class SessionBasket
     Public Const visitorCacheMinutes As Integer = 45
     Public Const tokenCacheMinutes As Integer = 20
     Public Const useIntermediateThreshold As Decimal = 15000
+    Public Const SpritzPolygonThreshold As Decimal = 1000000
     Private Shared _cache As NamedCache
 
     Public Shared ReadOnly Property CN As SqlConnection
@@ -3032,7 +3033,7 @@ Public Class SessionBasket
 
         If True Then
             Dim tempAmount = CoinRates.ConvertAmountAsync(OutputAmountCurrency.CoinCode, "USDC", OutputAmount).GetAwaiter.GetResult
-            Spritz1000 = tempAmount >= 1000 AndAlso (Profile.Type = eDestinationProfileType.SpritzBank OrElse Profile.Type = eDestinationProfileType.SpritzBill OrElse Profile.Type = eDestinationProfileType.SpritzCard)
+            Spritz1000 = tempAmount >= SpritzPolygonThreshold AndAlso (Profile.Type = eDestinationProfileType.SpritzBank OrElse Profile.Type = eDestinationProfileType.SpritzBill OrElse Profile.Type = eDestinationProfileType.SpritzCard)
         End If
 
         NeedWalletTransfer = True

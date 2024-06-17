@@ -3224,7 +3224,7 @@ Public Class PendingTransactionHandler
                     Dim forceMasterWyre = NeedUseWyreForTransaction(T, wFrom)
 
                     Dim fromAmount = T.fromAmount + rsrvamnt
-                    Spritz1000 = T.fromAmountFiat >= 1000 AndAlso (P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzCard)
+                    Spritz1000 = T.fromAmountFiat >= SessionBasket.SpritzPolygonThreshold AndAlso (P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzCard)
                     st = ExecutionTimeLogger.Start()
                     Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.FindBBWallet({T.id})", st).ConfigureAwait(False)
@@ -4056,7 +4056,7 @@ Public Class PendingTransactionHandler
             End If
             Dim fromCoin = Coins.FindCoin(T.fromCoinCode, Wfrom.network)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-            Dim Spritz1000 = T.fromAmountFiat >= 1000 AndAlso (P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzCard)
+            Dim Spritz1000 = T.fromAmountFiat >= SessionBasket.SpritzPolygonThreshold AndAlso (P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzCard)
             Dim coin = fromCoin
             If coin.isbbEthBlockchain Then
                 coin = Coins.FirstOrDefault(Function(x) x.bbCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso x.Network = Wfrom.network)

@@ -3429,6 +3429,11 @@ as
 	select s.nftID,max(stamp) 'stamp' from nftMining.dbo.nftMiningStats s
 		inner join @nfts as ids on ids.nftID = s.nftID 
 	group by s.nftID 
+
+	select s.nftID,avg(hashrate) 'stamp' from nftMining.dbo.nftMiningStats s
+		inner join @nfts as ids on ids.nftID = s.nftID 
+	where stamp > DATEADD(day,-5,getdate()) and hashrate > 0
+	group by s.nftID 
 GO
 
 ALTER proc [dbo].[spGetReport]
