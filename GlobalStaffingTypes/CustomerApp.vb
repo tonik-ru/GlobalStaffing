@@ -52,7 +52,7 @@ Public Class CustomerApp
         InvestUsername = GlobalStaffing.Common.ConvertString(pR("investUsername"))
         InvestPassword = GlobalStaffing.Common.ConvertString(pR("investPassword"))
 
-        ColdStorage = GlobalStaffing.Common.ConvertBoolean(pR("coldStorage"))
+        ColdStorageID = pR("coldStorageID").ToString
         bbWallet = GlobalStaffing.Common.ConvertString(R("bbWallet"))
         bbSecretKeyID = GlobalStaffing.Common.ConvertString(R("bbSecretKeyID"))
         bbCoinCode = GlobalStaffing.Common.ConvertString(R("bbCoinCode"))
@@ -142,7 +142,7 @@ Public Class CustomerApp
     Public Property isCredit As Boolean
     Public Property Provider As eNetworkProvider
     Public Property ProviderData As String
-    Public Property ColdStorage As Boolean
+    Public Property ColdStorageID As String
 
     Private _SecretKey As String
     Private _SignerKey As String

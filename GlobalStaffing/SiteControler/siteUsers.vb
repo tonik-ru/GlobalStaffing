@@ -1123,8 +1123,6 @@ Public Class siteUsers
     End Function
 
     Public Shared Function SaveTransactionApproval(Request As HttpRequestMessage) As HttpResponseMessage
-        'WASNT MOVED TO REST YET
-
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim transactionID As String = ReqParams("transactionID")
         Dim confirmed As Integer = ReqParams("confirmed") 'confirmed=1 or confirmed=0 to reject

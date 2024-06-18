@@ -656,7 +656,7 @@ Public Class restTransactions
                 Catch ex As Exception
                     Throw New gsException("Transaction cannot be cancelled at this time")
                 End Try
-            ElseIf Tr.createDate > Now OrElse Tr.confirmStatus = eTransactionStatus.AdminConfirmation Then 'future payment schedule
+            ElseIf Tr.createDate > Now OrElse Tr.confirmStatus = eTransactionStatus.AdminConfirmation OrElse Tr.confirmStatus = eTransactionStatus.mpcSign Then 'future payment schedule
                 DB.ExecuteDT(CN, "spDeleteTransaction", New SqlParameter() {New SqlParameter("id", Tr.id)})
                 SessionBasket.Schedules = Nothing
                 SessionBasket.IsNewTransactionWaiting = True
@@ -766,21 +766,23 @@ Public Class restTransactions
         Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim WalletFrom As Account = Nothing
         Dim WalletTo As Account = Nothing
+        Dim appFromR As DataRow = Nothing
         Dim Profile As DestinationProfile = Nothing
         Dim allReceivingFee As Boolean
         Dim type As GlobalStaffing.eTransactionType
 
         If req.fromAccountID > 0 Then
             WalletFrom = ActiveCustomer.Accounts.FindAccount(req.fromAccountID)
-
-            If WalletFrom.Type = eAccountType.Exchange Then
-                If SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
-                    allReceivingFee = True
-                End If
-            End If
         Else
             WalletFrom = ActiveCustomer.EntryWallet
         End If
+        appFromR = SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)
+        If WalletFrom.Type = eAccountType.Exchange Then
+            If appFromR("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
+                allReceivingFee = True
+            End If
+        End If
+
 
         If req.toAccountID > 0 Then
             WalletTo = ActiveCustomer.Accounts.FindAccount(req.toAccountID)
@@ -924,7 +926,7 @@ Public Class restTransactions
 
         If req.direction = eTransferDirection.Receiving AndAlso WalletFrom.Type = eAccountType.Exchange Then
             output.errors.Add(New DataItem With {.ID = "cboFrom", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "exchangeDirection")})
-        ElseIf usdcAmount < 2 Then
+        ElseIf usdcAmount < 1 Then
             output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountRequired")})
         ElseIf usdcAmount <= 10 AndAlso (CoinFrom.CoinCode = "KAS") Then 'no reserve needs exchange
             output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "amountMustBeMin2")})
@@ -1026,7 +1028,7 @@ Public Class restTransactions
         If output.errors.Count = 0 Then
             If WalletTo IsNot Nothing AndAlso WalletTo.Type = eAccountType.InterestWalet AndAlso WalletTo.InvestType = eInvestAccountType.SendWyre Then
                 If req.authentication.agreement = False Then
-                    If SessionBasket.Apps.Select("id=" & WalletTo.AppID)(0)("investAccountID").ToString = "" Then
+                    If appFromR("investAccountID").ToString = "" Then
                         output.authentication = New UserAuthenticationResult With {.success = False, .errors = New List(Of DataItem)}
                         output.authentication.success = False
                         output.authentication.agreementContent = "By proceeding you agree to the Wyre+ Rewards User Terms <a href='terms.htm' target='_blank'>Terms of Use</a> and Wyre may use account assets pursuant to those terms and some risk and (ii) you agree to Wyre’s Privacy Policy <a href='privacy.htm' target='_blank'>Privacy Policy</a> and authorize Wyre to share your program account information with Cochain.io."
@@ -1046,7 +1048,7 @@ Public Class restTransactions
             Dim scheduleID As Integer = 0
             Dim sendWyreWithdraw As Boolean = False
             If WalletFrom.Type = eAccountType.Exchange Then
-                If SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
+                If appFromR("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
                     sendWyreWithdraw = True
                 End If
             End If
@@ -1078,15 +1080,14 @@ Public Class restTransactions
             End If
 
             If req.speed = eTransferSpeed.Immediate Then
-                Dim R As DataRow = SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)
-                Dim app = New App(R)
+                Dim app = New App(appFromR)
                 If app.autoReplenish = False Then
                     app.autoReplenish = True
                     restAccounts.SaveApp(app, 0, False, False, eAccountType.None, "")
                     SessionBasket.Apps = Nothing
 
                     If app.status <> eStatus.Deleted Then
-                        restAccounts.CheckAppAllowance(R)
+                        restAccounts.CheckAppAllowance(appFromR)
                     End If
                 End If
             End If
@@ -1226,7 +1227,13 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@toAmountFiat", fiatAmount))
             End If
 
-            params.Add(New SqlParameter("@confirmStatus", If(holdPayment Is Nothing, eTransactionStatus.Pending, eTransactionStatus.AdminConfirmation)))
+            If holdPayment IsNot Nothing Then
+                params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.AdminConfirmation))
+            ElseIf appFromR("coldStorageID") <> "" Then
+                params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.mpcSign))
+            Else
+                params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+            End If
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", req.speed))
@@ -2217,6 +2224,31 @@ Public Class restTransactions
         Return res
     End Function
 
+    Public Shared Function ProcessTransactionApproval(Request As HttpRequestMessage, req As ProcessTransactionApprovalInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID), New SqlParameter("@transationID", req.transactionID), New SqlParameter("@confirmed", req.approved)})
+        SessionBasket.IsNewTransactionWaiting = True
+
+        'Dim output As New Dictionary(Of String, String)
+        'output.Add("affected", DT.Rows(0)("affected").ToString)
+        'output.Add("waiting", DT.Rows(0)("waiting").ToString)
+
+        SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        Return res
+    End Function
+
+    Public Shared Function ProcessTransactionSignature(Request As HttpRequestMessage, req As ProcessTransactionSignatureInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT = DB.ExecuteDT(CN, "spSaveMpcSignTransactionStatus", New SqlParameter() {New SqlParameter("@transationID", req.transactionID), New SqlParameter("@status", If(req.approved, 1, 0))})
+        SessionBasket.IsNewTransactionWaiting = True
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        Return res
+    End Function
 
     '----------------------------
     Private Shared Function GetCN() As SqlConnection

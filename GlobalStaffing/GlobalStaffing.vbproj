@@ -620,6 +620,8 @@
     <Compile Include="Controller\Objects\Dto\Mpc\SendP2PRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\SignTransactionRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\StoredValueDto.vb" />
+    <Compile Include="Controller\Objects\Dto\ProcessTransactionApprovalInput.vb" />
+    <Compile Include="Controller\Objects\Dto\ProcessTransactionSignatureInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveKYCRuleInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveKycStausInput.vb" />
     <Compile Include="Controller\Objects\Dto\coinBalance.vb" />

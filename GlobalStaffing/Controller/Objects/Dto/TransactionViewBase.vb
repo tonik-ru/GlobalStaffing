@@ -86,6 +86,9 @@
         ElseIf confirmStatus = eTransactionStatus.Complete Then
             processState = 100
             processStateText = "Complete"
+        ElseIf confirmStatus = eTransactionStatus.mpcSign Then
+            processState = 0
+            processStateText = "Waiting Signature"
         ElseIf confirmStatus = eTransactionStatus.AdminConfirmation Then
             processState = 0
             processStateText = "Waiting Admin Confirmation"

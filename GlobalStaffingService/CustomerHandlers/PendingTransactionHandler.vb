@@ -604,7 +604,7 @@ Public Class PendingTransactionHandler
 
                         Try
                             If T.fromWallet IsNot Nothing Then
-                                te.IsColdStorage = T.fromWallet.App.ColdStorage
+                                te.IsColdStorage = (T.fromWallet.App.ColdStorageID <> "")
                             End If
 
                             If te.IsColdStorage Then
@@ -777,7 +777,7 @@ Public Class PendingTransactionHandler
 
                     Try
                         If T.fromWallet IsNot Nothing Then
-                            te.IsColdStorage = T.fromWallet.App.ColdStorage
+                            te.IsColdStorage = (T.fromWallet.App.ColdStorageID <> "")
                         End If
 
                         If te.IsColdStorage Then

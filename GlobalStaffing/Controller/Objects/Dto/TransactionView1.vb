@@ -184,7 +184,7 @@
         Select Case confirmStatus
             Case eTransactionStatus.Complete, eTransactionStatus.Cancelled
                 allowExpedite = False
-            Case eTransactionStatus.SentToDestination, eTransactionStatus.bbBurn, eTransactionStatus.AdminConfirmation
+            Case eTransactionStatus.SentToDestination, eTransactionStatus.bbBurn, eTransactionStatus.AdminConfirmation, eTransactionStatus.mpcSign
                 allowExpedite = False
         End Select
 

@@ -334,7 +334,7 @@ Public Class AdjustTransactionHandler
     Private Async Function isColdWallet(D As TransactionDetail) As Task(Of Boolean)
         ' check if cold wallet then set exchange state and return
         Dim row = SessionBasket.Apps(D.customerID).Select($"bankID='{D.fromWallet}' and bankName='{D.fromCoinCode}' and network = '{D.Network}'").FirstOrDefault()
-        If row IsNot Nothing AndAlso GlobalStaffing.Common.ConvertBoolean(row("coldStorage")) Then
+        If row IsNot Nothing AndAlso row("coldStorageID").ToString <> "" Then
             If D.ExchangeState <> GlobalStaffingCrypto.ExchangeTaskState.ColdStorageAwaitingRestart Then
                 Dim txs = Await CommonPendingTransactionHandler.GetCustomerTransactions(D.customerID).ConfigureAwait(False)
                 Dim tx = txs.FirstOrDefault(Function(x) x.id = D.transactionID)

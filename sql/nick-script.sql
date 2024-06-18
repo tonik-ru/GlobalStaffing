@@ -19,8 +19,8 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactionDetails') and name ='signStatus')
 	ALTER TABLE transactionDetails ADD signStatus tinyint NULL
 GO
-if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApp') and name ='coldStorage')
-	ALTER TABLE customerApp ADD coldStorage bit NULL
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApp') and name ='coldStorageID')
+	ALTER TABLE customerApp ADD coldStorageID nvarchar(50) NULL
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customernftasset') and name='poID')
 	ALTER TABle customernftasset add poID nvarchar(50) NULL,
@@ -1461,7 +1461,7 @@ AS
 SELECT        a.id, a.customerID, a.name, a.exchangeID, a.apiKey, a.secretKeyID, a.signerKeyID, a.bankID, a.bankName, a.plaidID, a.cardExternalID, a.wyreUserID, a.autoReplinish, a.createDate, a.deleteDate, a.updateDate, a.updateBy, 
                          a.locked, a.lockedType, a.investTypeID, a.investAccountID, a.investAccessKey, a.investSecretKeyID, a.investUsername, a.investPassword, a.proxyID, a.groupID, a.archiveDate, a.archiveScanDate, a.archiveLastTransferDate, 
                          a.recreateInterval, a.recreateCheckDate, b.storageLastBlock AS lastBlock, a.autoReplinishMinTrigger, a.autoReplinishAmount, a.multisig, a.useIntermediate, a.clearGas, a.tag, a.network, a.secretKeyExposedDate, 
-                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorage 
+                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorageID
 FROM            dbo.customerApp AS a WITH (FORCESEEK) INNER JOIN
                              (SELECT        MAX(id) AS id
                                FROM            dbo.customerApp AS aa WITH (FORCESEEK)
@@ -3714,7 +3714,7 @@ SET NOCOUNT ON;
 		,app.iscredit
 		,app.providerId
 		,app.providerData
-		,app.coldStorage 
+		,app.coldStorageID
 		,'coinAmount1day' = 0 
 		,'fiatAmount1day' = 0
 		,'startAmountFiat1day' = 0 
@@ -7609,7 +7609,7 @@ ALTER PROC [dbo].[spSaveCustomerApp]
 @bbSecretKeyID nvarchar(500) = null,
 @secretKeyExposedDate datetime = null,
 @secretKeyExposedBy int = null,
-@coldStorage bit = null,
+@coldStorageID nvarchar(50) = null,
 
 @createLinkCustomerID int = NULL,
 @createLinkNftID int = null,
@@ -7699,7 +7699,7 @@ begin
 		bbSecretKeyID,
 		secretKeyExposedDate,
 		secretKeyExposedBy,
-		coldStorage,
+		coldStorageID,
 		providerId,
 		providerData
 )
@@ -7741,7 +7741,7 @@ begin
 		@bbSecretKeyID,
 		@secretKeyExposedDate, 
 		@secretKeyExposedBy,
-		@coldStorage,
+		@coldStorageID,
 		@providerId,
 		@providerData
 
@@ -10945,7 +10945,7 @@ as
 			,a.secretKeyExposedDate
 			,a.secretKeyExposedBy
 			,t.bbCoinCode
-			,a.coldStorage 
+			,a.coldStorageID
 			,isnull(t2.isCredit,0) isCredit
 			,a.providerId
 			,a.providerData
@@ -14529,3 +14529,20 @@ deallocate cur
 
 select * From @output 
 GO
+
+create or alter proc spSaveMpcSignTransactionStatus
+@transationID int,
+@status int  -- 0:cancel /  1:approve
+as
+
+if @status = 0 or exists(select 1 from transactionDetails where transactionID = @transationID and status != 1 and signStatus = 1 and dt < dateadd(minute,-10,getdate()))
+begin
+	update transactionDetails set status=1 where transactionID = @transationID and status != 1 and signStatus = 1
+	update transactions set confirmStatus = -2 where id = @transationID 
+
+	if @status = 1
+		THROW 50000,'Signature process expired.  Need to restart',1
+end
+else
+	update transactions set confirmStatus = 1 where id = @transationID 
+go

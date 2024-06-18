@@ -954,6 +954,17 @@ Public Class SiteController
     Public Function getCustomersForCredit() As HttpResponseMessage
         Return restTransactions.GetCustomersForCredit(Request)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function processTransactionApproval(<FromBody> req As ProcessTransactionApprovalInput) As HttpResponseMessage
+        Return restTransactions.ProcessTransactionApproval(Request, req)
+    End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function processTransactionSignature(<FromBody> req As ProcessTransactionSignatureInput) As HttpResponseMessage
+        Return restTransactions.ProcessTransactionSignature(Request, req)
+    End Function
+
 #End Region
 
 #Region "Transfer"
