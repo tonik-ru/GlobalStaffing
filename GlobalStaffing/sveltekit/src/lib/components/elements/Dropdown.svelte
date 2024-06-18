@@ -885,19 +885,21 @@
 	};
 
 	const createScrollBar = (node: any) => {
-		if (items.length > 5) {
-			if ($device.desktop || $device.tablet) {
-				import('smooth-scrollbar').then((module) => {
-					module.default.attachStyle();
-					scrollBar = new module.default(node, { alwaysShowTracks: true });
-					if (items.length > 8) {
-						if (selectedValue !== undefined && selectedValue != '') {
-							scrollTo('.active');
+		setTimeout(() => {
+			if (items.length > 5) {
+				if ($device.desktop || $device.tablet) {
+					import('smooth-scrollbar').then((module) => {
+						module.default.attachStyle();
+						scrollBar = new module.default(node, { alwaysShowTracks: true });
+						if (items.length > 8) {
+							if (selectedValue !== undefined && selectedValue != '') {
+								scrollTo('.active');
+							}
 						}
-					}
-				});
+					});
+				}
 			}
-		}
+		}, 100);
 	};
 	const destroyScrollBar = () => {
 		if (scrollBar != undefined) {

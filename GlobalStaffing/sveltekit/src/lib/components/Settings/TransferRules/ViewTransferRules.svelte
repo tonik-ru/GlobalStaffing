@@ -5,7 +5,7 @@
 </script>
 
 {#if $TransferRulesInterface.ui.viewRules}
-	<Modal bind:open={$TransferRulesInterface.ui.viewRules} kind="crystal" width={650} title="Auto Transfer Rules" hidePrimaryButton closeButtonText="Close">
+	<Modal bind:open={$TransferRulesInterface.ui.viewRules} kind="crystal" width={750} title="Auto Transfer Rules" hidePrimaryButton closeButtonText="Close">
 		<TransferRules />
 	</Modal>
 {/if}

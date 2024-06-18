@@ -19,7 +19,7 @@
 	import { AppSettingsInterface } from '$lib/components/Accounts/services';
 	import { ApprovalsInterface } from '$lib/components/Header/services';
 	import { notifications } from '$lib/services/utilities/stores';
-
+	import { ActivityLoader } from '$lib/services/loaders';
 
 	export let open = false,
 		startingType = 0;
@@ -174,26 +174,25 @@
 							{ step: 1, name: 'Destination' },
 							{ step: 2, name: 'Amount' },
 							{ step: 3, name: 'Confirm' }
-					  ]
+						]
 					: [
 							{ step: 1, name: 'Recipient' },
 							{ step: 2, name: 'Destination' },
 							{ step: 3, name: 'Amount' },
 							{ step: 4, name: 'Confirm' }
-					  ]}
+						]}
 				bind:activeStep={$PaymentsInterface.ui.wizardGlobalStepsBar}
 			/>
 
-			
 			{#if $PaymentsInterface.ui.transactionSuccess && $notifications?.length}
 				<div class="d-flex px-3 px-md-0 w100">
-					<div class="d-flex w100 flex-row tn_msg b-r c-p ai-c jc-c mt-4" on:click={()=>$ApprovalsInterface.states.modalOpen = true}>
-						<span class="d-flex gap-2 t-6">Approve Pending Transactions <span class="d-flex bg-warning bg-warning-text p-2 br-100 fs80 lh-1 ai-c jc-c" style="width:20px; height:20px;">{$notifications.length}</span></span>
+					<div class="d-flex w100 flex-row tn_msg b-r c-p ai-c jc-c mt-4" on:click={() => ($ApprovalsInterface.states.modalOpen = true)}>
+						<span class="d-flex gap-2 t-6"
+							>Approve Pending Transactions <span class="d-flex bg-warning bg-warning-text p-2 br-100 fs80 lh-1 ai-c jc-c" style="width:20px; height:20px;">{$notifications.length}</span></span
+						>
 					</div>
 				</div>
 			{/if}
-
-
 		</svelte:fragment>
 		<!-- on:open={() => payments.init()} -->
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
@@ -323,7 +322,10 @@
 			</div>
 		{/if}
 
-		{#if $PaymentsInterface.ui.wizardType == 0}
+		{#if $PaymentsInterface.ui.wizardLoading}
+			<ActivityLoader height="120" />
+			<ActivityLoader height="80" />
+		{:else if $PaymentsInterface.ui.wizardType == 0}
 			<Transfer {payments} on:load={() => handleTypeLoad(0)} {startingSourceID} {startingDestinationID} />
 		{:else if $PaymentsInterface.ui.wizardType == 1}
 			<Pay {payments} on:load={() => handleTypeLoad(1)} {startingSourceID} />

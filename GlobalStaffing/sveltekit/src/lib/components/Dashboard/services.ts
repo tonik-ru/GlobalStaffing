@@ -906,7 +906,7 @@ export class Accounts {
 				: null,
 				!advancedMode ? {text: "Manage All Wallets", value:1, onClick: ()=> goto('/settings/accounts')} : null,
 			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
-			a.coldStorage && !isProduction ? {text: 'Test Signing', value:1, onClick: ()=> MPCTransactionSign(170273) } : null
+			a.coldStorageID && !isProduction ? {text: 'Test Signing', value:1, onClick: ()=> MPCTransactionSign(170273) } : null
 		];
 
 		return items;

@@ -152,7 +152,7 @@
 						</div>
 						<div class="p-a d-flex flex-column t-0 actions ai-e">
 							<Context
-								title="Rule ID: {rule.id}"	
+								title="Rule ID: {rule.id}"
 								items={[
 									{ text: 'View', value: 0, onClick: () => TransferRulesClass.viewRule(rule.id) },
 									{ text: `${rule.isPause ? 'Unpause' : 'Pause'}`, value: 0, onClick: () => TransferRulesClass.pauseTransferRule(rule) },

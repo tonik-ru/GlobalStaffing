@@ -34,10 +34,12 @@
 
 	$: profileData = profile as iProfileViewFull;
 	$: recipientData = NewRecipient;
+
+	//eDestinationTypes._SpritzUniversal
 </script>
 
 {#if isMounted}
-	{#if $PaymentsInterface.ui.isSpritz || recipientData.tag === 'spritz'}
+	{#if $PaymentsInterface.ui.isSpritz || recipientData.tag === 'spritz' || profileData.type == eDestinationTypes._SpritzUniversal}
 		<SpritzConfig bind:NewRecipient={recipientData} />
 	{:else if profileData.type === eDestinationTypes.Wallet}
 		<!-- CRYPTO WALLET -->

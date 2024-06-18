@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { eDestinationTypes, eProfileSegments, eTestingLevel } from '$lib/services/misc/types';
 	import _ from '$lib/services/utilities/languages';
 	import { onMount, createEventDispatcher } from 'svelte';
 	import { SvgIcon, ToggleButton, Input, Dropdown, SectionReveal, Label, Button, Ticket, TicketsGroup, RegexMatch, Tip, ToggleSwitch } from '$lib/services/elements';
@@ -10,7 +11,6 @@
 	import RecipientInformation from './RecipientInformation.svelte';
 	import { runA11yKeyup } from '$lib/services/utilities/general';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
-	import { eDestinationTypes, eProfileSegments } from '$lib/services/misc/types';
 	import { PaymentsInterface } from './services';
 	import TransactionSuccessMessage from './Components/TransactionSuccessMessage.svelte';
 	import Destination from './Components/Destination.svelte';
@@ -18,6 +18,7 @@
 	import SpritzConfig from './Components/SpritzConfig.svelte';
 	import SpritzAppDestination from './Components/SpritzAppDestination.svelte';
 	import type { Payments } from './services';
+	import { accountInformation } from '$lib/services/utilities/stores';
 
 	export let payments: Payments;
 	export let startingSourceID: number = 0;
@@ -167,7 +168,8 @@
 												className="mb-2"
 												items={[
 													{ text: 'Crypto Wallet', value: eDestinationTypes.Wallet },
-													{ text: 'Wire Transfer', value: eDestinationTypes.Wire }
+													{ text: 'Wire Transfer', value: eDestinationTypes.Wire },
+													{ text: 'Spritz Connector', value: eDestinationTypes._SpritzUniversal, disabled: true }
 													// { text: 'Bank Withdrawal', value: eDestinationTypes.Withdraw }
 													// { text: 'Bitpay', value: eDestinationTypes.BitPay, disabled: true }
 												]}

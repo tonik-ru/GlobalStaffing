@@ -101,7 +101,7 @@ class AccountsMethods {
 		clearGas: 2, // 2 is NO
 		forwardToGroupID: 0,
 		forceOriginalBlockchain: false,
-		coldStorage:false,
+		coldStorageID:"",
 		mpcSessionID: ""
 
 	};
@@ -313,7 +313,7 @@ export class Accounts {
 		if (_AccountsInterface.ui.createType == eWalletType.COLD_WALLET) {
 			const generateColdWallet = await this.createColdWallet("ETH");
 			if (generateColdWallet) {
-				passObj.coldStorage = true;
+				passObj.coldStorageID = "asdasdas";
 				passObj.forceOriginalBlockchain = true;
 				// const _mpc = get(MPCWalletCreateInterface);
 				passObj.mpcSessionID = generateColdWallet.SessionUuid;

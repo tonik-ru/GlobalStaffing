@@ -96,7 +96,8 @@ export enum eDestinationTypes {
 	BitRefill = 6,
 	SpritzBill = 7,
 	SpritzBank = 8,
-	SpritzCard = 9
+	SpritzCard = 9,
+	_SpritzUniversal = 70,
 }
 
 export enum eProfileSegments {

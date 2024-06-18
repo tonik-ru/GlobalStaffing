@@ -337,7 +337,7 @@
 												{#if a.isBB}
 													<BBBadge style="top-1px" />
 												{/if}
-												{#if a.coldStorage}
+												{#if a.coldStorageID}
 													<ColdBadge />
 												{/if}
 

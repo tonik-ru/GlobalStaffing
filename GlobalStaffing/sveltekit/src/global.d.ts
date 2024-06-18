@@ -1284,7 +1284,7 @@ declare global {
 		isDepositAllowed: boolean;
 		isCreditAccount: boolean;
 		isBB: boolean;
-		coldStorage:boolean;
+		coldStorageID:string;
 		status: eStatus;
 
 		transferRules: iAppTransferRule[];
