@@ -820,7 +820,7 @@ Public Class EthBase
             If T.abiType?.Name = "approve" Then
                 Continue For
             End If
-            If Not T.receipt.Status Then
+            If T.receipt Is Nothing OrElse Not T.receipt.Status Then
                 Continue For
             End If
             Dim coin As CryptoCoin
