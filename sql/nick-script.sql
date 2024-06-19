@@ -13569,6 +13569,8 @@ select a.id, a.transactionID, t.fromAmountFiat, c.name, u.fname + ' ' + u.lname 
 				when t.type = 9 then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' / ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
 				end
 	,t.createBy 
+	,t.createDate
+	,t.confirmDate 
 from transactionsApproval a inner join transactions t on t.id = a.transactionID  
 	inner join customer c on c.id = t.customerID 
 	left join users u on u.id = t.createBy
@@ -14550,3 +14552,33 @@ end
 else
 	update transactions set confirmStatus = 1 where id = @transationID 
 go
+
+create or alter proc spGetTransactionForSign
+@customerID int
+as
+
+select t.id, t.fromAmountFiat, u.fname + ' ' + u.lname 'user'   
+	,'type' = case when t.type = 2 then 'Service Fee'
+			when t.type = 3 then 'Tax Fee'
+			when t.type = 10 then 'Fee Escrow'
+			when t.type = 9 then 'Transfer' 
+			when t.type != 9 and p.destinationWallet like 'card:%' then p.name 
+			when t.type != 9 and p.destinationWallet not like 'card:%' then 'To: ' + p.name 
+			else 'unknown'
+		end
+	,'detail' = case when t.type in (5,6,7) then p.name
+				when t.type = 9 then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' / ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				end
+	,t.createBy
+	,t.createDate
+	,t.confirmDate 
+from transactions t
+	inner join customer c on c.id = t.customerID 
+	left join users u on u.id = t.createBy
+	left join destinationProfile p on t.destinationProfileID = p.id
+	left join customerApp w1 on c.id = w1.customerID and w1.archiveDate is null and w1.deleteDate is null and t.fromGroupID = w1.groupID and t.fromCoinCode = w1.bankName
+	left join customerApp w2 on c.id = w2.customerID and w2.archiveDate is null and w2.deleteDate is null and t.toGroupID = w2.groupID and (w2.bankName is null or t.toCoinCode = w2.bankName) 
+	left join customerAccount ca1 on w1.groupID = ca1.appGroupID and ca1.deleteDate is null
+	left join customerAccount ca2 on w2.groupID = ca2.appGroupID and ca2.deleteDate is null
+where t.confirmStatus = -2
+GO

@@ -1353,6 +1353,9 @@ Public Class restTransactions
                 PrivateInvoice.Save(CN, 1, transactionID, ActiveCustomer.ID)
             End If
 
+            If appFromR("coldStorageID").ToString <> "" Then
+                SessionBasket.GetTransactionForSign(ActiveCustomer.ID) = Nothing
+            End If
             Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(fiatAmount), transactionID, "", holdPayment)
             SessionBasket.ResetAvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
         End If
@@ -2244,6 +2247,7 @@ Public Class restTransactions
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT = DB.ExecuteDT(CN, "spSaveMpcSignTransactionStatus", New SqlParameter() {New SqlParameter("@transationID", req.transactionID), New SqlParameter("@status", If(req.approved, 1, 0))})
         SessionBasket.IsNewTransactionWaiting = True
+        SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim js As New Script.Serialization.JavaScriptSerializer()

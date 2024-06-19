@@ -21,7 +21,7 @@
     Public Property emailAddress As String
     Public Property countryCode As String
     Public Property approvals As List(Of Dictionary(Of String, String))
-    Public Property notifications As List(Of Dictionary(Of String, String))
+    'Public Property notifications As List(Of Dictionary(Of String, String))
     Public Property escrow As Decimal
     Public Property availableFunds As Decimal
     Public Property customerList As Dictionary(Of String, Object)

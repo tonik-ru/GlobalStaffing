@@ -1115,6 +1115,26 @@ Public Class siteUsers
             u.Add("amountFiat", R("fromAmountFiat"))
             u.Add("type", R("type").ToString)
             u.Add("detail", R("detail").ToString)
+            u.Add("createDate", R("createDate").ToString)
+            u.Add("confirmDate", R("confirmDate").ToString)
+            u.Add("action", 1)
+
+            output.Add(u)
+        Next
+
+        DT = SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        For Each R In DT.Rows
+            Dim u As New Dictionary(Of String, String)
+            u.Add("id", 0)
+            u.Add("transactionID", R("id"))
+            u.Add("customer", R("name"))
+            u.Add("triggerBy", "")
+            u.Add("amountFiat", R("fromAmountFiat"))
+            u.Add("type", R("type").ToString)
+            u.Add("detail", R("detail").ToString)
+            u.Add("createDate", R("createDate").ToString)
+            u.Add("confirmDate", R("confirmDate").ToString)
+            u.Add("action", 2)
 
             output.Add(u)
         Next

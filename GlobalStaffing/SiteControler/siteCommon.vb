@@ -29,6 +29,7 @@ Public Class siteCommon
         End If
     End Function
 
+    <Obsolete>
     Public Shared Function AvailableBalance(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim output As New Dictionary(Of String, Object)

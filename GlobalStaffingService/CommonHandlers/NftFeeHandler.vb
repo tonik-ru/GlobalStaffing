@@ -299,7 +299,7 @@ Public Class NftFeeHandler
                                                             If prevHourActiveUnits > 0 Then
                                                                 If latestUnits.hashrate > prevHourHashrate * 1000 Then
                                                                     'units might of been down prev hour, and ramping up
-                                                                    Dim avgR = rNFT.GetChildRows("avgHash").Max(Function(z) CDec(z("id")))
+                                                                    Dim avgR = rNFT.GetChildRows("avgHash").Max(Function(z) CDec(z("stamp")))
                                                                     If avgR = 0 OrElse latestUnits.hashrate > avgR * 3 Then
                                                                         Throw New gsException($"Abnormar hashrate spike detected {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
                                                                     End If
