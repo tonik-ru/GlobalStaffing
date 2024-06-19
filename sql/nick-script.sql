@@ -12989,7 +12989,7 @@ else if @reportType = 5 --online
 	group by a.address 
 GO
 
-CREATE or ALTER proc [dbo].[spGetReportNFTIncomeByPO] 
+CREATE or aLTER proc [dbo].[spGetReportNFTIncomeByPO] 
 	@startDate datetime,
 	@endDate datetime,
 	@algorithm nvarchar(20),
@@ -13024,11 +13024,14 @@ insert into @nftIds select distinct id from @nftApps
 
 
 --worker start data
-select assetID, min(stamp) 'stamp'
+	--select assetID, min(stamp) 'stamp'
+	--into #workers
+	--from nftMining.dbo.nftMininStatsWorkers w  inner join @nftIds n on w.nftID = n.id 
+	--where hourHashrate > 0
+	--group by assetID 
+select a.id 'assetID', cast(isnull(purchaseDate,createdate) as date) 'stamp'
 into #workers
-from nftMining.dbo.nftMininStatsWorkers w inner join @nftIds n on w.nftID = n.id 
-where hourHashrate > 0
-group by assetID 
+from customerNftAsset a inner join @nftIds n on a.nftID = n.id
 
 
 
@@ -13037,14 +13040,15 @@ insert into @prep (purchaseDate,purchasePO,outputMax,outputUsed)
 select cast( cast(month(a.purchaseDate) as varchar(20)) + '/1/' + cast(year(a.purchaseDate) as varchar(20)) as date)
 	,isnull(a.purchasePO,'n/a')  
 	,sum(case when a.deleteDate is not null then 0 else a.output end)
-	,sum(
-		case 
-			when a.deleteDate is not null then 0
-			when YEAR(w.stamp) > year(a.purchaseDate) then output
-			when YEAR(w.stamp) = year(a.purchaseDate) and MONTH(w.stamp) > MONTH(a.purchaseDate) then output
-			when YEAR(w.stamp) = year(a.purchaseDate) and MONTH(w.stamp) = MONTH(a.purchaseDate) and day(w.stamp) > day(a.purchaseDate) then output * (1- day(w.stamp) / DAY(EOMONTH(a.purchaseDate)))
-			else 0
-		end)
+	,sum(case when a.deleteDate is not null then 0 else a.output end)
+	--,sum(
+	--	case 
+	--		when a.deleteDate is not null then 0
+	--		when YEAR(w.stamp) > year(a.purchaseDate) then output
+	--		when YEAR(w.stamp) = year(a.purchaseDate) and MONTH(w.stamp) > MONTH(a.purchaseDate) then output
+	--		when YEAR(w.stamp) = year(a.purchaseDate) and MONTH(w.stamp) = MONTH(a.purchaseDate) and day(w.stamp) > day(a.purchaseDate) then output * (1- day(w.stamp) / DAY(EOMONTH(a.purchaseDate)))
+	--		else 0
+	--	end)
 from customerNftAsset as a inner join @nftIds n on n.id = a.nftID 
 	inner join @algo l on l.type = a.algorithm 
 	left join #workers as w on a.id = w.assetID 
@@ -13144,8 +13148,7 @@ begin
 		@kwUsed * (outputUsed / @maxOutputUsed),
 		null
 	from @prep 
-	where outputUsed > 0
-	and purchaseDate <= dateadd(MONTH,1,@dt)
+	where purchaseDate <= dateadd(MONTH,1,@dt)
 
 	declare @po nvarchar(100) 
 	select top 1 @po = purchasePO from @output where dt = @dt 
@@ -13160,6 +13163,7 @@ end
 
 select * from @output order by dt, purchasePO 
 drop table #workers
+
 GO
 
 ALTER proc [dbo].[spSaveIntermediateTransaction]

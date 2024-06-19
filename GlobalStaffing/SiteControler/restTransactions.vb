@@ -1229,7 +1229,7 @@ Public Class restTransactions
 
             If holdPayment IsNot Nothing Then
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.AdminConfirmation))
-            ElseIf appFromR("coldStorageID") <> "" Then
+            ElseIf appFromR("coldStorageID").ToString <> "" Then
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.mpcSign))
             Else
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
