@@ -680,11 +680,11 @@ Public Class ReserveHandler
 
         'here we check if consolidationWallet is low compared to total pool amount
         'eg if consolidationWallet contains <50% of total pool amount, consolidate current wallet
-        'If rcr.ConditionType = eConsolidationConditionType.ConsolidationCheckPool Then
-        '    If balancePercent < rcr.BalancePercent AndAlso w.Balance > rcr.MinAmountCoin AndAlso gasFeePercent < rcr.GasPricePercent Then
-        '        Return True
-        '    End If
-        'End If
+        If rcr.ConditionType = eConsolidationConditionType.ConsolidationCheckPool Then
+            If balancePercent < rcr.BalancePercent AndAlso w.Balance > rcr.MinAmountCoin AndAlso gasFeePercent < rcr.GasPricePercent Then
+                Return True
+            End If
+        End If
 
         'here we check if current wallet is high compared to total pool amount
         'eg if wallet contains 10+% of pool, consolidate it
