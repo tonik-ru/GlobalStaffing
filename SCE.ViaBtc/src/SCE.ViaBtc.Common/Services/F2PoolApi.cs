@@ -190,6 +190,9 @@ namespace SCE.ViaBtc.Common.Services
             foreach (var a in allAddresses)
             {
                 var coin = a.Coin.ToUpper();
+
+                if (coin == "KDA") FixKDAAddress(a);
+
                 var currency = GetCurrency(coin);
 
                 var curCoinValue = miningUserInfo.wallets?.FirstOrDefault(x => x.currency == currency);

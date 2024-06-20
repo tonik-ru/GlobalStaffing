@@ -347,12 +347,6 @@ namespace SCE.ViaBtc.Common.Services
             return receivedFrom;
         }
 
-        private void FixKDAAddress(WithdrawAddress a)
-        {
-            if (Regex.IsMatch(a.Address, @"k:\w*:\d+"))
-                a.Address = a.Address.Substring(0, a.Address.LastIndexOf(':'));
-        }
-
         public void SetAllWithdrawAddresses(ViaBtcUser user, SubAccountRequest request, AntpoolClient antpool)
         {
             var logPrefix = $"[{_serviceName}][{nameof(SetAllWithdrawAddresses)}]";

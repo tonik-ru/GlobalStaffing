@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -433,6 +434,12 @@ namespace SCE.ViaBtc.Common.Services
             {
                 item.coinCode = currentCoinCode;
             }
+        }
+
+        protected void FixKDAAddress(WithdrawAddress a)
+        {
+            if (Regex.IsMatch(a.Address, @"k:\w*:\d+"))
+                a.Address = a.Address.Substring(0, a.Address.LastIndexOf(':'));
         }
 
         protected abstract void FillHarvest(SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, NFTHarvestData harvest);
