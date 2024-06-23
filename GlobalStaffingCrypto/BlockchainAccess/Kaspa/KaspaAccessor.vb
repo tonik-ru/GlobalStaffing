@@ -379,11 +379,11 @@ Namespace BlockchainAccess.Kaspa
                     Dim ids = B.VerboseData.TransactionIds.ToList
                     Dim txList As New List(Of TxModel)
                     While ids.Any
-                        Dim idsToRemove = ids.Take(40)
+                        Dim idsToRemove = ids.Take(40).ToList()
                         txList.AddRange(Await Executor.ExecuteWithRetryAsync(Function() _rc.SearchTransactionsAsync(Nothing,
                                                                    Endpoints__get_transactions__PreviousOutpointLookupMode.Light,
                                                                    New TxSearch() With {.TransactionIds = idsToRemove}), 3).ConfigureAwait(False))
-                        idsToRemove.Select(Function(x) ids.Remove(x))
+                        idsToRemove.ForEach(Sub(x) ids.Remove(x))
                     End While
                     For Each T In txList
                         Try
