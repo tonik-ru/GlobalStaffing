@@ -376,9 +376,15 @@ Namespace BlockchainAccess.Kaspa
                 Dim B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(Hash), 3)
                 'If Not B.VerboseData.IsChainBlock Then Continue For
                 If B.VerboseData.TransactionIds.Any Then
-                    Dim txList = Await Executor.ExecuteWithRetryAsync(Function() _rc.SearchTransactionsAsync(Nothing,
+                    Dim ids = B.VerboseData.TransactionIds.ToList
+                    Dim txList As New List(Of TxModel)
+                    While ids.Any
+                        Dim idsToRemove = ids.Take(40)
+                        txList.AddRange(Await Executor.ExecuteWithRetryAsync(Function() _rc.SearchTransactionsAsync(Nothing,
                                                                    Endpoints__get_transactions__PreviousOutpointLookupMode.Light,
-                                                                   New TxSearch() With {.TransactionIds = B.VerboseData.TransactionIds}), 3).ConfigureAwait(False)
+                                                                   New TxSearch() With {.TransactionIds = idsToRemove}), 3).ConfigureAwait(False))
+                        idsToRemove.Select(Function(x) ids.Remove(x))
+                    End While
                     For Each T In txList
                         Try
                             If T.Is_accepted = False Then Continue For
