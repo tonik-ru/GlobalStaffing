@@ -2255,7 +2255,10 @@ Public Class restTransactions
         Return res
     End Function
 
+
     '----------------------------
+
+#Region "Private"
     Private Shared Function GetCN() As SqlConnection
         Return Biz.DbConnectionFactory.CreateConnection()
     End Function
@@ -2679,6 +2682,8 @@ Public Class restTransactions
             Return New DestinationProfile(rows(0))
         End If
     End Function
+
+#End Region
 
 
 End Class

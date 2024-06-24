@@ -5825,6 +5825,7 @@ as
 								else 'unknown'
 						end
 		  ,'fromAccountName' = ca1.name
+		  ,'fromAccountID' = ca1.id
 		  ,'toAccountName' = case when t.type = 2 then ''
 								when t.type = 10 then 'Replenishment'
 								else isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
@@ -13658,12 +13659,12 @@ create or ALTER proc [dbo].[spGetTransactionForProcess]
 as
 	SET ARITHABORT On
 
-	declare @ids table (id int,themeId int,fiatCode nvarchar(10), primary key (id))
+	declare @ids table (id int,themeId int,fiatCode nvarchar(10),customerName nvarchar(100),notificationChatID nvarchar(100), primary key (id))
 
 	if @type is not null
 		insert into @ids 
-		select t.id, c.themeID, c.fiatCode 
-		FROM [dbo].[transactions] t WITH(NOLOCK) 
+		select t.id, c.themeID, c.fiatCode, c.name,c.notificationChatID  
+		FROM [dbo].[transactions] t WITH(READPAST) 
 			inner join dbo.customer c ON c.id = t.customerID
 		where t.confirmStatus in(1,4,5,6,7,8,9) 
 			--and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
@@ -13671,14 +13672,14 @@ as
 			and t.type = @type 
 	else if @id is not null
 		insert into @ids 
-		select t.id, c.themeID, c.fiatCode 
-		FROM [dbo].[transactions] t WITH(NOLOCK) 
+		select t.id, c.themeID, c.fiatCode, c.name,c.notificationChatID 
+		FROM [dbo].[transactions] t WITH(READPAST) 
 			inner join dbo.customer c ON c.id = t.customerID
 		where t.id = @id
 	else
 		insert into @ids 
-		select t.id, c.themeID, c.fiatCode  
-		FROM [dbo].[transactions] t WITH(NOLOCK) 
+		select t.id, c.themeID, c.fiatCode, c.name,c.notificationChatID  
+		FROM [dbo].[transactions] t WITH(READPAST) 
 			inner join dbo.customer c ON c.id = t.customerID
 		where t.confirmStatus in(1,4,5,6,7,8,9) 
 			--and (t.createDate > DATEADD(day,-7,getdate()) or t.updateDate < dateadd(hour,-1,getdate()))
@@ -13718,6 +13719,7 @@ as
 	  ,'name' = ''
 	  ,'description' = ''
 	  ,'fromAccountName' = ''
+	  ,'fromAccountID' = 0
 	  ,'toAccountName' = ''
 	  ,'profileType' = p.profileType
 	  ,'withdrawExchangeID' = null
@@ -13782,11 +13784,13 @@ as
 	  ,t.exchangeStateDate
 	  ,t.notVisible
 	  ,ids.themeID
+	  ,ids.notificationChatID
+	  ,ids.CustomerName
 	  ,t.estimateCoinAmount
 	  ,'versionStamp' = convert(bigint,t.versionStamp) 
-	FROM [dbo].[transactions] t WITH(NOLOCK)
+	FROM [dbo].[transactions] t WITH(READPAST)
 		inner join @ids as ids on t.id = ids.id 
-		left join [destinationProfile] p on p.id = t.destinationProfileID
+		left join [destinationProfile] p WITH(READPAST) on p.id = t.destinationProfileID
 		--inner join customerAddress aPr on aPr.id = p.addressID 
 		--left join customerApp app on app.id = p.withdrawAppID 
 		--left join customerAddress aPu on apu.id = p.publicAddressID 
@@ -13809,7 +13813,7 @@ as
 	order by sortOrder desc
 
 	select d.*, ids.fiatCode, ids.themeID 
-	from transactionDetails d  WITH(NOLOCK) inner join @ids ids on ids.id = d.transactionID 
+	from transactionDetails d  WITH(READPAST) inner join @ids ids on ids.id = d.transactionID 
 	order by d.id 
 GO
 
