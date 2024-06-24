@@ -5682,6 +5682,7 @@ as
 								else 'unknown'
 						end
 		  ,'fromAccountName' = ca1.name
+		  ,'fromAccountID' = ca1.id
 		  ,'toAccountName' = case when t.type = 2 then ''
 								when t.type = 10 then 'Replenishment'
 								else isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
@@ -5903,7 +5904,7 @@ as
 		  ,t.notVisible
 		  ,c.themeID
 		  ,c.notificationChatID
-		  ,c.name
+		  ,'CustomerName' = c.name
 		  ,t.estimateCoinAmount
 		  ,'versionStamp' = convert(bigint,t.versionStamp) 
 		FROM [dbo].[transactions] t WITH(NOLOCK)
@@ -14553,11 +14554,11 @@ else
 	update transactions set confirmStatus = 1 where id = @transationID 
 go
 
-create or alter proc spGetTransactionForSign
+create or ALTER proc [dbo].[spGetTransactionForSign]
 @customerID int
 as
 
-select t.id, t.fromAmountFiat, u.fname + ' ' + u.lname 'user'   
+select t.id, t.fromAmountFiat, c.name, u.fname + ' ' + u.lname 'user'   
 	,'type' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
 			when t.type = 10 then 'Fee Escrow'
@@ -14581,4 +14582,60 @@ from transactions t
 	left join customerAccount ca1 on w1.groupID = ca1.appGroupID and ca1.deleteDate is null
 	left join customerAccount ca2 on w2.groupID = ca2.appGroupID and ca2.deleteDate is null
 where t.confirmStatus = -2
+and c.id = @customerID 
+GO
+
+create or alter proc spSaveCustomerAccountBankBalanceV2
+	@data nvarchar(max) = null
+as
+
+declare @newIds table (id int) 
+
+declare @input table (
+	customerID int,
+	accountID int,
+	amountFiat money ,
+	amountCoin decimal(38,18),
+	currency nvarchar(10) ,
+	lastError nvarchar(max) null,
+
+	internalID int identity(1,1),
+	changed bit null)
+
+insert into @input (customerID, accountID, amountFiat, amountCoin, currency, lastError)
+select * 
+FROM OPENJSON(@data)
+	WITH
+		(customerID int,
+		accountID int,
+		amountFiat money ,
+		amountCoin decimal(38,18),
+		currency nvarchar(10) ,
+		lastError nvarchar(max))
+
+
+update @input set
+	changed = 1
+from @input i 
+	inner join (select b.id, b.amountFiat, b.amountCoin
+					from customerAccountBankBalance b
+						inner join (select max(id) id from customerAccountBankBalance where amountCoin is not null group by accountID) as bIDs on b.id = bIDs.id 
+				) as bb on bb.id = i.accountID 
+where (i.amountFiat != bb.amountFiat or i.amountCoin != bb.amountCoin)
+	and isnull(lastError,'') = ''
+
+
+insert customerAccountBankBalance (accountID,createDate,amountFiat,amountCoin,currency,pending)
+output inserted.id INTO @newIds (id)
+select accountID,getdate(),amountFiat,amountCoin,currency,0
+from @input 
+where changed = 1 
+
+update customerAccount 
+set balanceLastCheckDt = getdate(), 
+	balanceLastError = case when isnull(lastError,'') = '' then null else i.lastError end
+from @input i 
+where customerAccount.id = i.accountID 
+
+select * from @input where changed = 1
 GO

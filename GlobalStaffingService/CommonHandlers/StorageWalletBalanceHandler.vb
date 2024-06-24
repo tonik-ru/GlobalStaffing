@@ -1,7 +1,9 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports System.Numerics
 Imports System.Threading
 Imports GlobalStaffingCrypto
+Imports Org.BouncyCastle.Asn1
 
 <WorkingPeriod(300)>
 Public Class StorageWalletBalanceHandler
@@ -47,7 +49,7 @@ Public Class StorageWalletBalanceHandler
                 StrictNodeAccessLimit.Release(1)
             End Try
 
-            Dim storageLastBlock As ULong
+            'Dim storageLastBlock As ULong
 
             If refreshNeeded Then
                 'all readonly storage wallets
@@ -65,8 +67,10 @@ Public Class StorageWalletBalanceHandler
                 '    storageLastBlock = GlobalStaffing.Common.ConvertLong(DS.Tables(0).Rows(0)("storageLastBlock"))
             End If
 
-            Await ethCheck(storageLastBlock).ConfigureAwait(False)
-            Await btcCheck().ConfigureAwait(False)
+
+            Await balanceCheck().ConfigureAwait(False)
+            'Await ethCheck(storageLastBlock).ConfigureAwait(False)
+            'Await btcCheck().ConfigureAwait(False)
 
 
             'If entryWalletBalanceCheck.AddDays(1) < Now Then
@@ -79,6 +83,49 @@ Public Class StorageWalletBalanceHandler
         End Try
     End Function
 
+    Private Async Function balanceCheck() As Task
+
+        Dim subjects As New List(Of WalletJson)
+
+        'update new coin balances
+        For Each w In wallets '.Where(Function(x) activeWallets.Contains(x.Address.ToLower))
+            Dim coin = CoinList.FindCoin(w.CoinCode, w.Network)
+            Dim askCoin = coin
+            Dim address = w.Address
+            If Not String.IsNullOrEmpty(w.BBWallet) Then
+                askCoin = CoinList.FindCoin(w.bbCoinCode, "BB")
+                address = w.BBWallet
+            End If
+            Dim errText As String = Nothing
+            Dim amount As Decimal = 0
+            Dim B As BigInteger = Nothing
+            Try
+                B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, askCoin).ConfigureAwait(False)
+                Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
+            Catch ex As Exception
+                errText = ex.ToString()
+            End Try
+
+            subjects.Add(New WalletJson(w) With {.amountCoin = CDec(B) / CDec(Math.Pow(10, coin.Decimals)),
+                                                .amountFiat = amount,
+                                                .lastError = errText})
+        Next
+
+        If subjects.Count > 0 Then
+            Dim formatSettings As New Newtonsoft.Json.JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
+            Dim jsonTargets = Newtonsoft.Json.JsonConvert.SerializeObject(subjects, formatSettings)
+
+            Dim DT As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBankBalanceV2", New SqlParameter() {New SqlParameter("@data", jsonTargets)}).ConfigureAwait(False)
+
+            For Each row In DT.Rows
+                Dim w = wallets.FirstOrDefault(Function(x) x.ID = row("accountID"))
+                Dim coin = CoinList.FindCoin(w.CoinCode, w.Network)
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(w.CustomerID, w.Address, w.CoinCode)
+            Next
+        End If
+    End Function
+
+    <Obsolete>
     Private Async Function ethCheck(storageLastBlock As ULong) As Task
         'Dim aLastBlock As ULong = (Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").First).ConfigureAwait(False))
         'Dim activeWallets As New List(Of String)
@@ -182,6 +229,7 @@ Public Class StorageWalletBalanceHandler
         'Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
     End Function
 
+    <Obsolete>
     Private Async Function btcCheck() As Task
         If btcCheckDate.AddMinutes(5) > Now Then
             Return
@@ -231,6 +279,7 @@ Public Class StorageWalletBalanceHandler
         Next
     End Function
 
+    <Obsolete>
     Private Async Function CheckPrimaryWallet() As Task
         Dim DT As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetEntryWalletBalanceToCheck", Nothing).ConfigureAwait(False)
 
@@ -292,5 +341,25 @@ Public Class StorageWalletBalanceHandler
 
             readoOnly = (walletR("typeID") = 2 AndAlso walletR("privatekeyid").ToString = "")
         End Sub
+
+        Public Overrides Function ToString() As String
+            Return $"cID:{CustomerID} id:{ID} wallet:{CoinCode} {Address}"
+        End Function
+    End Class
+
+    Private Class WalletJson
+        Public Sub New()
+        End Sub
+        Public Sub New(W As Wallet)
+            Me.customerID = W.CustomerID
+            Me.accountID = W.ID
+            Me.currency = W.CoinCode
+        End Sub
+        Public Property customerID As Integer
+        Public Property accountID As Integer
+        Public Property amountFiat As Decimal
+        Public Property amountCoin As Decimal
+        Public Property currency As String
+        Public Property lastError As String
     End Class
 End Class

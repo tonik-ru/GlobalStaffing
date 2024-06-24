@@ -3,6 +3,7 @@
     Public Property type As eTransactionType
     Public Property createDate As DateTime
     Public Property name As String
+    Public Property fromAccountID As Integer
     Public Property fromAccountName As String
     Public Property toAccountName As String
     Public Property description As String
@@ -44,6 +45,7 @@
         confirmStatus = GlobalStaffing.Common.ConvertInteger(R("confirmStatus"))
         confirmDate = GlobalStaffing.Common.ConvertDate(R("confirmDate"))
         fromAccountName = R("fromAccountName").ToString
+        fromAccountID = GlobalStaffing.Common.ConvertInteger(R("fromAccountID"))
         toAccountName = R("toAccountName").ToString
 
         If R.Table.Columns.Contains("name") Then
