@@ -254,6 +254,7 @@
     <Compile Include="CommonHandlers\CoinRateHandler.vb" />
     <Compile Include="CommonHandlers\CoinRateProviders\CoinRateDto.vb" />
     <Compile Include="CommonHandlers\CommonAgreementHandler.vb" />
+    <Compile Include="CommonHandlers\CommonBalanceTrackingHandler.vb" />
     <Compile Include="CommonHandlers\CommonBBCoinProcessorHandler.vb" />
     <Compile Include="CommonHandlers\CommonDepositSchedule.vb" />
     <Compile Include="CommonHandlers\CommonPendingTransactionHandler.vb" />
