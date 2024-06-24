@@ -101,7 +101,7 @@ Public Class StorageWalletBalanceHandler
             Dim B As BigInteger = Nothing
             Try
                 B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(address, askCoin).ConfigureAwait(False)
-                Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
+                amount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
             Catch ex As Exception
                 errText = ex.ToString()
             End Try
