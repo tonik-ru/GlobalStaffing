@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { eApprovalType } from '$lib/services/misc/types';
 	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import { quadIn } from 'svelte/easing';
@@ -6,21 +7,32 @@
 	import fetch from '$lib/services/utilities/fetch';
 	import Storage from '$lib/services/utilities/storage';
 	import { Dates } from '$lib/services/utilities/dates';
-	import SvgIcon from '../elements/SvgIcon.svelte';
 	import SmoothScrollbar from 'smooth-scrollbar';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
-	// import sanitizeHtml from 'sanitize-html';
+	import { AnnouncementsInterface, Approvals } from './services';
+	// import { Transactions } from '$lib/components/Dashboard/services';
+	import { SvgIcon } from '$lib/services/elements';
+	import ApprovalTicket from '$lib/components/Header/elements/ApprovalTicket.svelte';
 
 	let open = false;
 	let isMounted = false;
 	let list: any = [];
 	let showMenu = false;
+	let inDuration = 200;
+	let inFly = 25;
+	let core = new Approvals();
+	// let transactions = new Transactions();
 	const storage = new Storage();
 	const useScrollbar = (node: any) => {
-		SmoothScrollbar.init(node, {});
+		SmoothScrollbar.init(node, { alwaysShowTracks: true, continuousScrolling: false });
 	};
 
 	onMount(async () => {
+		// if (!$accountsIncludingSub.length) {
+		// 	$accountsIncludingSub = (await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true })) || [];
+		// }
+		// await transactions.dashboardRecentTransactions({ clearCache: true });
+		await core.getApprovals(true, eApprovalType.Admin);
 		let ann = storage.get('announcements');
 		if (ann && ann !== 'undefined') {
 			list = JSON.parse(ann);
@@ -31,12 +43,7 @@
 
 	const showMenuFunc = (answer: boolean) => {
 		showMenu = answer;
-		console.log(showMenu);
 	};
-
-	// const sanitize = (html) => {
-	// 	return sanitizeHtml(html);
-	// };
 
 	const discardAnnouncements = async (id: string) => {
 		if (!list.length) return;
@@ -51,18 +58,39 @@
 			list = list.filter((i: any) => i.id != id && i.lastViewed.startsWith('000'));
 		}
 	};
+
+	const handleApprovals = (details) => {
+		inDuration = 0;
+		inFly = 0;
+		showMenu = true;
+		setTimeout(() => {
+			inDuration = 200;
+			inFly = 25;
+		}, 1000);
+	};
 </script>
 
-<div class="bbAnnouncements p-r" use:hover on:in={() => showMenuFunc(true)} on:out={() => showMenuFunc(false)}>
-	{#if list && list.length}
-		<span class="bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 fs75 p-a c-p">{list.length}</span>
+<div class="bbAnnouncements p-r d-flex ai-c jc-c gap-1" use:hover={{ enabled: true }} on:in={() => showMenuFunc(true)} on:out={() => showMenuFunc(false)}>
+	{#if $device.desktop}
+		{#if $AnnouncementsInterface.approvals.data.length || $AnnouncementsInterface.mpcSignatures.data.length}
+			<span class="pending br-100 bg-default fs70 t-6 lh-1 c-p d-flex gap-1 jc-c ai-c ns">
+				<SvgIcon icon="nopack/animated-loader.svg" size={11} />
+				<span>Pending Approvals</span>
+			</span>
+		{/if}
 	{/if}
-	<span>
+
+	{#if (list && list.length) || $AnnouncementsInterface.approvals.data.length || $AnnouncementsInterface.mpcSignatures.data.length}
+		<span class="dot bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 fs75 p-a c-p"
+			>{list.length + $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length}</span
+		>
+	{/if}
+	<span class="">
 		<SvgIcon icon="bell-o" size={18} className="c-p {$device.mobile ? 'bg-panels-text' : ''}" />
 	</span>
 
 	{#if $device.desktop && showMenu}
-		<div class="bbAnn_w b-r bg-white shadow-menu p0 p-a z5 align-self-start d-flex flex-column" in:fly={{ y: 25, duration: 200, easing: quadIn }}>
+		<div class="bbAnn_w b-r bg-white shadow-menu p0 p-a z5 align-self-start d-flex flex-column" in:fly={{ y: inFly, duration: inDuration, easing: quadIn }}>
 			<div class="d-flex flex-row ai-c jc-between">
 				<h6 class="p-3 m-0">Notifications</h6>
 				{#if list && list.length}
@@ -70,7 +98,24 @@
 				{/if}
 			</div>
 			<hr class="m-0 p-0" />
-			<div class="d-flex flex-column" use:useScrollbar>
+
+			{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
+				<span class="t-6 fs100 p-3">Pending Approvals</span>
+			{/if}
+
+			<div class="p-3 pt-0" use:useScrollbar>
+				<div class="d-flex flex-column gap-2">
+					{#if $AnnouncementsInterface.mpcSignatures.data.length}
+						{#each $AnnouncementsInterface.mpcSignatures.data as signature, index}
+							<ApprovalTicket approval={signature} {core} size="sm" on:approve={handleApprovals} />
+						{/each}
+					{/if}
+					{#if $AnnouncementsInterface.approvals.data.length}
+						{#each $AnnouncementsInterface.approvals.data as approval, index}
+							<ApprovalTicket {approval} {core} size="sm" on:approve={handleApprovals} />
+						{/each}
+					{/if}
+				</div>
 				{#if list.length}
 					{#each list as announce, index}
 						<div class="p-3">
@@ -87,7 +132,7 @@
 						</div>
 						<hr class="m-0 p-0" />
 					{/each}
-				{:else}
+				{:else if !$AnnouncementsInterface.mpcSignatures.data.length && !$AnnouncementsInterface.approvals.data.length}
 					<div class="p-3 text-center">You have no new notifications.</div>
 				{/if}
 			</div>
@@ -96,11 +141,16 @@
 </div>
 
 <style>
-	.bbAnnouncements > span {
+	.bbAnnouncements .dot {
 		width: 16px;
 		height: 16px;
 		top: -2px;
 		right: -6px;
+		transition: all 0.2s ease;
+		transform: translateZ(0);
+	}
+	span.pending {
+		padding: 4px 5px;
 	}
 	.bbAnn_w {
 		top: 110%;

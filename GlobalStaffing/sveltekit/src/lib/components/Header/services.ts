@@ -4,10 +4,11 @@ import { UpdateStore, accountInformation, approvals, storeUpdate } from '$lib/se
 import fetch from '$lib/services/utilities/fetch';
 import { ModalCreate } from '../modals/modalHandler';
 import { writable, get } from 'svelte/store';
-import clone from 'just-clone';
-import { Transactions } from '../Dashboard/services';
+import { Transactions, AccountsInterface } from '../Dashboard/services';
 import { getSessionSettings } from '$lib/main-shared';
 import { HelloBar } from '$lib/components/elements/services';
+import { eApprovalType } from '$lib/services/misc/types';
+import { number } from '$lib/services/utilities/format';
 
 const updateStore = new UpdateStore();
 const storage = new Storage();
@@ -16,15 +17,21 @@ const tx = new Transactions();
 const storedRecents: string | null = storage.get('switchCRecent');
 const _HelloBar = new HelloBar();
 
-const ApprovalMethods: any = {
-	data: [],
-	states: {
+class Announcements {
+	key: Date = new Date();
+	approvals: ApprovalMethods = new ApprovalMethods();
+	mpcSignatures: ApprovalMethods = new ApprovalMethods();
+}
+
+class ApprovalMethods {
+	data = [] as ServerAPI.Transactions.processTransactionSignatureResponse[];
+	states = {
 		modalOpen: false,
 		modalSuccessOpen: false,
 		key: new Date().getTime()
 	}
 };
-export const ApprovalsInterface = writable(clone(ApprovalMethods));
+export const AnnouncementsInterface = writable(new Announcements());
 
 export const switchCustomer = async (id: string) => {
 	let obj: string[] = [];
@@ -46,12 +53,11 @@ export class Notifications {
 	getNotifications = async () => {
 		const userInfo: any = get(accountInformation);
 		const getApprovals = get(approvals);
-
 		if (location.pathname.toLowerCase().startsWith('/login')) {
 			return undefined;
 		}
 
-		const nObj: any = {};
+		const nObj: User.Notifications = {} as User.Notifications;
 		nObj['showNotifications'] = false; // default turn off notifications // added below
 
 		if (userInfo.kycApproved || (userInfo.kycSubmitted && !userInfo.kycRejectReasons) || (storage.getCookie('kycSubmitted') && !userInfo.kycRejectReasons)) {
@@ -63,7 +69,8 @@ export class Notifications {
 		}
 
 		if (getApprovals && getApprovals.length > 0) {
-			nObj['approvals'] = getApprovals;
+			nObj['approvals'] = getApprovals.filter(i=>i.action === eApprovalType.Admin);
+			nObj['mpcSignatures'] = getApprovals.filter(i=>i.action === eApprovalType.MPCSign);
 			nObj['showNotifications'] = true;
 		}
 
@@ -83,61 +90,72 @@ export class Notifications {
 }
 
 export class Approvals {
-	getApprovals = async (purgeCache=false) => {
-		let res = [];
-		const response = await fetch.POSTJSON('usersTransactionApproval', {}, {cache:true, cacheMaxAgeSeconds:5, forceNewCache:purgeCache});
+	getApprovals = async (purgeCache=false, type?:eApprovalType) => {
+		let res:ServerAPI.Transactions.processTransactionSignatureResponse[] = [];
+		let _AnnouncementsInterface = get(AnnouncementsInterface);
+		const response = await fetch.POSTJSONSILENT('usersTransactionApproval', {}, {cache:true, cacheMaxAgeSeconds:5, forceNewCache:purgeCache});
 		if (response.ok) {
-			const a = await response.json();
+			const a:ServerAPI.Transactions.processTransactionSignatureResponse[] = await response.json();
+			const _AccountsInterface = get(AccountsInterface);
 
-			updateStore.store = ApprovalsInterface;
-			updateStore.object = 'data';
-			updateStore.value = a;
-			await updateStore.update();
-
-			updateStore.store = ApprovalsInterface;
-			updateStore.object = 'states';
-			updateStore.key = 'modalOpen';
-			updateStore.value = true;
-			await updateStore.update();
-			res = a;
+			if (a?.length) {
+				for (let approval of a) {
+					const mID:Transactions.TransactionViewDash|undefined = _AccountsInterface.objects.transactions.pending.find(i=>i.id === number(approval.transactionID));
+					if (mID) {
+						const aID = mID.fromAccountID;
+						const acc = _AccountsInterface.objects.accounts.find(i=>i.id === aID);
+						const coldID = acc ? acc.coldStorageID : "";
+						approval.coldStorage = coldID;
+						continue;
+					}
+				}
+				res = a;
+				_AnnouncementsInterface.approvals.data = a.filter(i=>i.action === eApprovalType.Admin && !i.coldStorage);
+				_AnnouncementsInterface.approvals.states.modalOpen = true;
+				_AnnouncementsInterface.mpcSignatures.data = a.filter(i=>i.action === eApprovalType.MPCSign || i.coldStorage);
+				_AnnouncementsInterface.mpcSignatures.states.modalOpen = true;
+				await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
+			}
 		}
 
 		return res;
 	};
 
-	handleCloseModal = async () => {
-		updateStore.store = ApprovalsInterface;
-		updateStore.object = 'data';
-		updateStore.value = [];
-		await updateStore.update();
+	// handleCloseModal = async () => {
+	// 	updateStore.store = ApprovalsInterface;
+	// 	updateStore.object = 'data';
+	// 	updateStore.value = [];
+	// 	await updateStore.update();
 
-		updateStore.store = ApprovalsInterface;
-		updateStore.object = 'states';
-		updateStore.key = 'modalOpen';
-		updateStore.value = false;
-		await updateStore.update();
+	// 	updateStore.store = ApprovalsInterface;
+	// 	updateStore.object = 'states';
+	// 	updateStore.key = 'modalOpen';
+	// 	updateStore.value = false;
+	// 	await updateStore.update();
 
-		// await tx.dashboardRecentTransactions();
-	};
+	// 	// await tx.dashboardRecentTransactions();
+	// };
 	approveTmr: NodeJS.Timeout | undefined = undefined;
-	approve = async (e: any, id: string, batch = false) => {
-		const postData = { transactionID: id, approved: e };
-		
-		const response = await fetch.POSTJSON('processTransactionApproval', postData);
-		if (response.ok) {
-
-			let checkApprovals = await this.getApprovals(true);
-
-			if (batch) {
-				await _HelloBar.open({ open: true, title: `Transactions ${e ? "Approved": "Rejected"}`, message: '', type: 'success' });
-				await getSessionSettings({ notifications: true });
-				await tx.dashboardRecentTransactions({ clearCache: true });
-				await storeUpdate(ApprovalsInterface, { states: { modalOpen: response.waiting === "0" ? false : true, key: new Date().getTime() }, data: checkApprovals }, { replace: false });
-			} else {
+	approve = async (e: any, item: ServerAPI.Transactions.processTransactionSignatureResponse, action:eApprovalType) => {
+		const postData = { transactionID: item.id, approved: e };
+		if (action === eApprovalType.Admin && !item.coldStorage) {
+			const response = await fetch.POSTJSON('processTransactionApproval', postData);
+			if (response.ok) {
+				// const res = await response.json();
 				await _HelloBar.open({ open: true, title: `Transaction ${e ? "Approved": "Rejected"}`, message: '', type: 'success' });
 				await getSessionSettings({ notifications: true });
 				await tx.dashboardRecentTransactions({ clearCache: true });
-				await storeUpdate(ApprovalsInterface, { states: { modalOpen: response.waiting === "0" ? false : true, key: new Date().getTime() }, data: checkApprovals }, { replace: false });
+				await this.getApprovals(true);
+			}
+		} else {
+			const responseApprove = await fetch.POSTJSON('processTransactionApproval', postData);
+			if (responseApprove.ok) {
+				const response = await fetch.POSTJSON('processTransactionSignature', postData);
+				if (response.ok) {
+					await getSessionSettings({ notifications: true });
+					await tx.dashboardRecentTransactions({ clearCache: true });
+					await this.getApprovals(true);
+				}
 			}
 		}
 	};

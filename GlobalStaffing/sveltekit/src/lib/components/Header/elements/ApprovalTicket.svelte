@@ -1,0 +1,93 @@
+<script lang="ts">
+	import { createEventDispatcher } from 'svelte';
+	import { FormatString } from '$lib/services/utilities/format';
+	import { Button } from '$lib/services/elements';
+	import { type Approvals } from '$lib/components/Header/services';
+	import { eApprovalType } from '$lib/services/misc/types';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	export let approval: ServerAPI.Transactions.processTransactionSignatureResponse;
+	export let core: Approvals;
+	export let size: 'sm' | 'lg' = 'lg';
+
+	const dispatch = createEventDispatcher();
+
+	const approve = async (e: any, item: ServerAPI.Transactions.processTransactionSignatureResponse, action) => {
+		await core.approve(e, item, action);
+		dispatch('approve', { item });
+	};
+</script>
+
+<div class="d-flex flex-column {size === 'lg' ? 'p-4 bg-white shadow_m' : 'p-3 bg-white b-1 b-r h-primary'} b-r">
+	<div class="d-flex flex-row">
+		<div class="d-flex flex-column">
+			<div class="d-flex flex-column mb-1">
+				<span class="lh-1 fs80">{approval.type} ID {approval.transactionID}</span>
+				<span class="{size === 'lg' ? 'fs110' : 'fs90'} t-6">{approval.detail}</span>
+			</div>
+
+			<div class="fs80 lh-sm">
+				{#if approval.triggerBy}
+					<span>By: {approval.triggerBy}</span>
+					<span class="text-muted">&nbsp;|&nbsp;</span>
+				{/if}
+				<span>Customer: {approval.customer}</span>
+			</div>
+		</div>
+
+		<div class="t-6 {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 p-r mt--1'} ms-auto text-end p-r {approval.action === eApprovalType.MPCSign || approval.coldStorage ? 'mb-2' : ''}">
+			<span class="db mb-1">{FormatString.Currency(approval.amountFiat, { forceCrypto: false })}</span>
+			{#if size === 'sm'}
+				<div class="d-flex gap-0 ai-c flex-row approveRejectBtns">
+					<Button
+						text={approval.action === eApprovalType.MPCSign || approval.coldStorage ? 'Sign' : 'Approve'}
+						size="xs"
+						className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
+						onClick={() => approve(1, approval, approval.action)}
+					/>
+					<Button
+						text={approval.action === eApprovalType.MPCSign || approval.coldStorage ? 'Cancel' : 'Reject'}
+						size="xs"
+						kind="default"
+						className="px-1 py-1 fs80 w100 btl0 bbl0 lh-1 cbtnappr"
+						onClick={() => approve(0, approval, approval.action)}
+					/>
+				</div>
+			{/if}
+			{#if approval.action === eApprovalType.MPCSign || approval.coldStorage}
+				<span class="fs65 t-4 p-a db nowrap ns" style="right:0; bottom:-17px;">
+					<SvgIcon icon="key" size={10} className="text-warning" />
+					Requires Signature
+				</span>
+			{/if}
+		</div>
+	</div>
+
+	{#if size === 'lg'}
+		<div class="d-flex gap-0 ai-c mw100 flex-row mt-3">
+			<Button text="Approve" icon="check-black" size="sm" className="w100 btr0 bbr0" onClick={() => approve(1, approval, approval.action)} />
+			<Button text="Reject" iconSize={14} iconClass="text-danger" icon="close" size="sm" kind="default" className="w100 btl0 bbl0" onClick={() => approve(0, approval, approval.action)} />
+		</div>
+	{/if}
+</div>
+
+<!-- svelte-ignore css-unused-selector -->
+<style>
+	:global(.approveRejectBtns .cbtnappr) {
+		height: 23px;
+		min-height: 23px;
+		min-width: 55px;
+		width: 55px;
+		font-size: 11px !important;
+	}
+
+	/* desktop only */
+	@media (min-width: 992px) {
+		:global(.h-primary:hover .approveRejectBtns .btn-primary) {
+			background: var(--color-success) !important;
+			border-color: var(--color-success) !important;
+		}
+		:global(.h-primary:hover .approveRejectBtns .btn-primary:hover) {
+			opacity: 0.9 !important;
+		}
+	}
+</style>

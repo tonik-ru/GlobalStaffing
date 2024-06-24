@@ -1189,6 +1189,7 @@
     <Content Include="src\assets\content\icons\crypto\prl.svg" />
     <Content Include="src\assets\content\icons\crypto\pungo.svg" />
     <Content Include="src\assets\content\icons\crypto\pura.svg" />
+    <Content Include="src\assets\content\icons\crypto\pyusd.svg" />
     <Content Include="src\assets\content\icons\crypto\qash.svg" />
     <Content Include="src\assets\content\icons\crypto\qiwi.svg" />
     <Content Include="src\assets\content\icons\crypto\qlc.svg" />
@@ -1527,7 +1528,8 @@
     <Content Include="src\assets\content\images\modules\missingPayees%402x.png" />
     <Content Include="src\assets\content\images\modules\missingWallet%402x.png" />
     <Content Include="src\assets\content\images\nocache\circuit.gif" />
-    <Content Include="src\assets\content\money.mp3" />
+    <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />
+    <Content Include="src\lib\money.mp3" />
     <Content Include="src\assets\css\sumsub.css" />
     <Content Include="src\assets\sprites.svg" />
     <Content Include="src\error.html" />

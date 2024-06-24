@@ -476,7 +476,7 @@
 						start: 0.91,
 						opacity: 70,
 						duration: 300
-				  })
+					})
 				: scale(node, { start: 0.9, duration: 300 });
 		} else {
 			return fullSize
@@ -485,7 +485,7 @@
 						duration: 350,
 						easing: expoOut,
 						opacity: 1
-				  })
+					})
 				: scale(node, { start: 0.9, duration: 300, easing: expoOut });
 		}
 	};
@@ -606,6 +606,13 @@
 								</div>
 							</div>
 						{/if}
+
+						{#if $$slots.aboveTitle}
+							<!-- <div class="bbStepsBar d-flex flex-row gap-1"> -->
+							<slot name="aboveTitle" />
+							<!-- </div> -->
+						{/if}
+
 						<!-- {#if !fullSize} -->
 						{#if icon != '' && icon != undefined}
 							<div class="OBIcons AlignCenter">

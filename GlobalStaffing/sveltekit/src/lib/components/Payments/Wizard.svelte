@@ -17,7 +17,7 @@
 	import { gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
 	import EditApp from '$lib/components/Accounts/EditApp.svelte';
 	import { AppSettingsInterface } from '$lib/components/Accounts/services';
-	import { ApprovalsInterface } from '$lib/components/Header/services';
+	import { AnnouncementsInterface } from '$lib/components/Header/services';
 	import { notifications } from '$lib/services/utilities/stores';
 	import { ActivityLoader } from '$lib/services/loaders';
 
@@ -161,10 +161,22 @@
 		stepDispatchBackOnly
 		contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
 		footClass={$device.desktop ? 'p-r' : ''}
+		componentClass="p-r"
 		on:back={() => payments.navigate(false)}
 		on:submit={() => payments.navigate()}
 		on:close={() => payments.onCloseWizard()}
 	>
+		<svelte:fragment slot="aboveTitle">
+			{#if $PaymentsInterface.ui.transactionSuccess && $notifications?.length}
+				<div in:fly|global={{ y: -50, duration: 400, delay: 500 }} class="approvalNotice w100 {$device.desktop ? 'p-a' : 'px-3'}">
+					<div class="d-flex w100 flex-row tn_msg b-r c-p ai-c jc-c mt-4" on:click={() => ($AnnouncementsInterface.approvals.states.modalOpen = true)}>
+						<span class="d-flex gap-2 t-6"
+							>Approve Pending Transactions <span class="d-flex bg-warning bg-warning-text p-2 br-100 fs80 lh-1 ai-c jc-c" style="width:20px; height:20px;">{$notifications.length}</span></span
+						>
+					</div>
+				</div>
+			{/if}
+		</svelte:fragment>
 		<svelte:fragment slot="aboveContent">
 			<StepsBar
 				className="mt-5 dmb--2 mmb-3"
@@ -183,16 +195,6 @@
 						]}
 				bind:activeStep={$PaymentsInterface.ui.wizardGlobalStepsBar}
 			/>
-
-			{#if $PaymentsInterface.ui.transactionSuccess && $notifications?.length}
-				<div class="d-flex px-3 px-md-0 w100">
-					<div class="d-flex w100 flex-row tn_msg b-r c-p ai-c jc-c mt-4" on:click={() => ($ApprovalsInterface.states.modalOpen = true)}>
-						<span class="d-flex gap-2 t-6"
-							>Approve Pending Transactions <span class="d-flex bg-warning bg-warning-text p-2 br-100 fs80 lh-1 ai-c jc-c" style="width:20px; height:20px;">{$notifications.length}</span></span
-						>
-					</div>
-				</div>
-			{/if}
 		</svelte:fragment>
 		<!-- on:open={() => payments.init()} -->
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
@@ -366,5 +368,9 @@
 <style>
 	.wiz_sbar {
 		min-height: 48px;
+	}
+
+	.approvalNotice {
+		top: -20px;
 	}
 </style>

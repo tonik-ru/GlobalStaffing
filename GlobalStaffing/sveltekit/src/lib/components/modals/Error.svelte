@@ -17,8 +17,7 @@
 	let replaceTitleWithText = false;
 
 	onMount(() => {
-		//let multiSEData = undefined;
-		if (data && Array.isArray(data) && data.length && data[0] && data[0].ID) {
+		if (data.length && Array.isArray(data) && data.length && data[0] && data[0].ID) {
 			if (data[0].ID == 'info') {
 				// info error type doesn't show a error box to user, instead it's used by code to handle it uniquely
 				open = false;
@@ -38,6 +37,14 @@
 		} else if (data && data['errors'] && data['errors'].length > 0 && data['errors'][0].ID && data['errors'][0].ID == 'info') {
 			systemError = false;
 			open = false;
+		} else if (!data.length && text) {
+			if (text.length > 100) {
+				data = [{ ID: 'Error', Value: text }];
+				text = '';
+				systemError = true;
+				width = 750;
+				bigError = true;
+			}
 		}
 
 		if (!systemError && data['errors'] && data['errors'].length == 1) {
@@ -86,7 +93,13 @@
 	>
 		{#if systemError}
 			{#if !replaceTitleWithText}
-				<span class="db mb-1 text-wrap text-break userselect-all {bigError ? 'fs80' : 'text-center'} sysError">{data[0]['Value']}</span>
+				<span class="db mb-1 text-wrap text-break userselect-all {bigError ? 'fs80' : 'text-center'} sysError">
+					{#if data.length}
+						{data[0]['Value']}
+					{:else if text}
+						{text}
+					{/if}
+				</span>
 			{/if}
 		{:else if data && data['errors'] && data['errors'].length > 1}
 			{#each data['errors'] as error}

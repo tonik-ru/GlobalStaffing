@@ -3,14 +3,14 @@
 	import Wallets from '$lib/components/Dashboard/Wallets.svelte';
 	import Activity from '$lib/components/Dashboard/Activity.svelte';
 	import { permissions } from '$lib/services/utilities/permissions';
-	import { getAccounts } from '$lib/components/Dashboard/services';
+
 	import { ActivityAndGasLoader, WalletGroupLoader, WalletMenuLoader } from '$lib/services/loaders';
 	import DashboardLoader from '$lib/components/loaders/layouts/DashboardLoader.svelte';
 	import { goto } from '$app/navigation';
 	import AddTransferRule from '$lib/components/Settings/TransferRules/AddTransferRule.svelte';
 	import ViewTransferRules from '$lib/components/Settings/TransferRules/ViewTransferRules.svelte';
 	import { TransferRulesInterface } from '$lib/components/Settings/TransferRules/services';
-	import {generateAndDownloadTXT} from '$lib/services/utilities/general';
+	import { generateAndDownloadTXT } from '$lib/services/utilities/general';
 
 	if (!$permissions.isLoggedIn) {
 		goto('/login');
@@ -18,7 +18,6 @@
 
 	let isMounted = false;
 	onMount(async () => {
-		await getAccounts({ cache: true });
 		isMounted = true;
 	});
 </script>

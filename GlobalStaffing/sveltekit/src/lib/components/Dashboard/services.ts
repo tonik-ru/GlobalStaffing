@@ -390,7 +390,7 @@ export class Accounts {
 
 				_AccountsInterface.objects.detailsData = obj;
 				_AccountsInterface.objects.details = true;
-				storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
+				await storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
 				// updateAccounts.objects('', _AccountsInterface.objects);
 			}
 
@@ -407,7 +407,7 @@ export class Accounts {
 		_AccountsInterface.objects.details = false;
 
 		// updateAccounts.objects('', _AccountsInterface.objects);
-		storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
+		await storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
 
 		// this doesn't effect if api call is complete
 		fetch.abortFetchCall();
@@ -698,7 +698,7 @@ export class Accounts {
 				minerData._poolURLsContext.push({ text: eNFTHarvestDataType[pool.ID], value: pool.ID, onClick: () => window.open(pool.Value, '_blank') });
 			}
 
-			storeUpdate(MachinesData, _MachinesData);
+			await storeUpdate(MachinesData, _MachinesData);
 		}
 	};
 
@@ -997,7 +997,7 @@ export class Accounts {
 			return 0;
 		});
 
-		storeUpdate(BalanceCollection, sorted, { replace: true });
+		await storeUpdate(BalanceCollection, sorted, { replace: true });
 		return collectArray;
 	};
 }
@@ -1077,7 +1077,7 @@ export class Transactions {
 		// updateAccounts.objects('transactions', transactions);
 
 		if (transactions) {
-			storeUpdate(AccountsInterface, { 'objects.transactions': transactions }, { replace: false });
+			await storeUpdate(AccountsInterface, { 'objects.transactions': transactions }, { replace: false });
 		}
 		return transactions;
 	};
@@ -1100,7 +1100,7 @@ export class Transactions {
 	accountDetailsGetTransactions = async (wallet: string, days: number, coinCode?: string) => {
 		const transactions = await this.getTransactions({ walletAddress: wallet, days: days, coinCode: coinCode });
 		// updateAccounts.objects('detailsTransactions', { ...transactions });
-		storeUpdate(AccountsInterface, { 'objects.detailsTransactions': { ...transactions } }, { replace: false });
+		await storeUpdate(AccountsInterface, { 'objects.detailsTransactions': { ...transactions } }, { replace: false });
 		return transactions;
 	};
 

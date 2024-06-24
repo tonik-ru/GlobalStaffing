@@ -42,7 +42,8 @@ import {
 	eApproveStatus,
 	eRuleType,
 	eBalanceViewType,
-	eTestingLevel
+	eTestingLevel,
+	eApprovalType
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
 
@@ -85,6 +86,7 @@ declare global {
 				amountFiat: string;
 				type: string;
 				detail: string;
+				action:eApprovalType;
 			}[];
 			notifications: {
 				id: string;
@@ -404,6 +406,7 @@ declare global {
 			type: eTransactionType;
 			createDate: Date;
 			name: string;
+			fromAccountID: number;
 			fromAccountName: string;
 			toAccountName: string;
 			description: string;
@@ -667,6 +670,16 @@ declare global {
 			businessAccountType: number;
 			customerLookup: Array<User.kycCustomer>;
 		}
+
+		interface Notifications {
+			kycNeeded: boolean;
+			kycRejectReasons: string;
+			showNotifications: boolean
+			approvals: any[];
+			mpcSignatures: any[];
+		
+		}
+	
 	}
 
 	namespace Helpdesk {}
@@ -754,6 +767,23 @@ declare global {
 				TxDetails:string;
 			}
 			
+		}
+
+		namespace Transactions {
+			interface processTransactionSignatureResponse {
+				action: eApprovalType;
+				amountFiat: string;
+				confirmDate: string;
+				createDate: string;
+				customer: string;
+				detail: string;
+				id: string;
+				transactionID: string;
+				triggerBy: string;
+				type: string;
+				coldStorage: string;
+
+			}
 		}
 	}
 
@@ -1268,10 +1298,7 @@ declare global {
 		bbWallet: string;
 		secretKeyExposed: boolean;
 		isPrivateKeyExists: boolean;
-
-		
 		autoReplenish: boolean;
-
 		typeName: string;
 		displayName: string;
 		displayNameShort: string;

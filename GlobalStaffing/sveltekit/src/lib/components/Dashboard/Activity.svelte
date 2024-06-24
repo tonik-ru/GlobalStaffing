@@ -14,11 +14,14 @@
 	import { goto } from '$app/navigation';
 	import ActivityDetails from '$lib/components/Transactions/ActivityDetails.svelte';
 	import NFTPerformanceChart from './components/NFTPerformanceChart.svelte';
-	import {isProduction} from '$lib/services/utilities/general';
+	import { isProduction } from '$lib/services/utilities/general';
 	import { version } from '$app/environment';
 	import { assets } from '$lib/services/utilities/general';
+	import { Approvals } from '../Header/services';
+	import money from '$lib/money.mp3';
 
 	const core = new Transactions();
+	const approvals = new Approvals();
 	let data = new Data();
 	let miningComponent: ComponentType;
 	let isMounted = false;
@@ -27,7 +30,7 @@
 	let refreshTimer: NodeJS.Timeout;
 	let previousTransactions: iDashboardTransactions | undefined = undefined;
 
-	let tempFindMiningWallet: iAccountView3  = {} as iAccountView3;
+	let tempFindMiningWallet: iAccountView3 = {} as iAccountView3;
 
 	let cicuit;
 
@@ -41,9 +44,9 @@
 			}
 		}
 
-		tempFindMiningWallet = $accounts.find((i: iAccountView3) => i.nftStore) || {} as iAccountView3;
+		tempFindMiningWallet = $accounts.find((i: iAccountView3) => i.nftStore) || ({} as iAccountView3);
 
-		const t = await core.dashboardRecentTransactions({ clearCache: true });
+		const t = await core.dashboardRecentTransactions();
 
 		if (t) {
 			startTransactionsTimer(t.nextUpdate);
@@ -70,8 +73,9 @@
 				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
 				if (updateAccounts) {
 					console.log('updateAccounts');
-
 					await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
+					await approvals.getApprovals(true);
+					playNotificationSound();
 				}
 			}
 			previousTransactions = transactions;
@@ -115,6 +119,12 @@
 	const loadMiningModule = async () => {
 		let res = (await import('./MiningMachines.svelte')).default;
 		return res;
+	};
+
+	const playNotificationSound = () => {
+		let song = new Audio(money);
+		song.volume = 0.5;
+		song.play();
 	};
 
 	// let retryC = 0;
@@ -188,7 +198,7 @@
 
 	<GasStation />
 
-	{#if !isProduction || window?.location.host.startsWith("stage.") || window?.location.host.indexOf("globaltest") > -1 || $accountInformation.testingLevel === eTestingLevel.Alpha }
+	{#if !isProduction || window?.location.host.startsWith('stage.') || window?.location.host.indexOf('globaltest') > -1 || $accountInformation.testingLevel === eTestingLevel.Alpha}
 		<div class="bg-white p-3 ss b-r" style="background:url({assets}/content/images/nocache/circuit.gif) white !important;background-size: cover !important;background-position-x: 285px !important;">
 			<span class="t-6 fs100 db lh-sm">Stats For Nerds</span>
 			<span class="t-6 fs80 db lh-1 mb-2">Not visible to others</span>

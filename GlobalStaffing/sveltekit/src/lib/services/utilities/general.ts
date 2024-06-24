@@ -267,7 +267,7 @@ export const hover = (node: any, config = { enabled: true }) => {
 					node.dispatchEvent(new CustomEvent('out'));
 					node.classList.remove('active');
 				}
-			}, 150);
+			}, 250);
 		};
 
 		node.addEventListener('mouseover', nodeMouseOver);
