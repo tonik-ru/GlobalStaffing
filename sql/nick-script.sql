@@ -14643,3 +14643,84 @@ where customerAccount.id = i.accountID
 
 select * from @input where changed = 1
 GO
+
+ALTER proc [dbo].[spProcessConfirmingTransaction]
+@transationID int = null,
+@userID int = null,
+@confirmed bit
+as
+
+declare @affected int, @waiting int, @customerID int 
+
+if @confirmed = 1 and @transationID is not null
+begin
+	if exists(select 1 from transactionsApproval where transactionID = @transationID and @userID in (approveBy1aID,approveBy1bID,approveBy1cID) and approveBy1Date is null)
+		update transactionsApproval 
+		set approveBy1Date = getdate()
+		where transactionID = @transationID and @userID in (approveBy1aID,approveBy1bID,approveBy1cID)
+	else if exists(select 1 from transactionsApproval where transactionID = @transationID and @userID in (approveBy2aID,approveBy2bID,approveBy2cID) and approveBy2Date is null)
+		update transactionsApproval 
+		set approveBy2Date = getdate()
+		where transactionID = @transationID and @userID in (approveBy2aID,approveBy2bID,approveBy2cID)
+	else if exists(select 1 from transactionsApproval where transactionID = @transationID and approveBy3ID = @userID and approveBy3Date is null)
+		update transactionsApproval 
+		set approveBy3Date = getdate()
+		where transactionID = @transationID and approveBy3ID = @userID
+	else if exists(select 1 from transactionsApproval where transactionID = @transationID and approveBy4ID = @userID and approveBy4Date is null)
+		update transactionsApproval 
+		set approveBy4Date = getdate()
+		where transactionID = @transationID and approveBy4ID = @userID
+	else if exists(select 1 from transactionsApproval where transactionID = @transationID and approveBy5ID = @userID and approveBy5Date is null)
+		update transactionsApproval 
+		set approveBy5Date = getdate()
+		where transactionID = @transationID and approveBy5ID = @userID
+
+	if exists(select 1 from transactionsApproval 
+				where transactionID = @transationID and
+					( ((approveBy1aID > 0 or approveBy1bID > 0 or approveBy1cID > 0) and approveBy1Date is null)
+					or ((approveBy2aID > 0 or approveBy2bID > 0 or approveBy2cID > 0) and approveBy2Date is null)
+					or (approveBy3ID > 0 and approveBy3Date is null)
+					or (approveBy4ID > 0 and approveBy4Date is null)
+					or (approveBy5ID > 0 and approveBy5Date is null)))
+		select @waiting = isnull(ruleID,0), @customerID = customerID from transactionsApproval where transactionID = @transationID
+	else
+	begin
+		select @waiting = 0
+
+		if exists(select 1 From vCustomerApp where groupID = (select fromgroupid from transactions where id = @transationID) and isnull(coldStorageID,'') = '')
+			update transactions 
+			set confirmStatus = 1
+			where id = @transationID and confirmStatus = -1
+		else
+			update transactions 
+			set confirmStatus = -2
+			where id = @transationID and confirmStatus = -1
+	end
+
+	select @affected = @@ROWCOUNT 
+end
+else if isnull(@confirmed,0) = 0
+begin
+	declare @ids table (id int)
+
+	insert into @ids
+	select id 
+	from transactions 
+	where confirmStatus = -1
+	and (
+		(@transationID is not null and id = @transationID)
+		or
+		(@transationID is null and dateadd(HOUR,15,createDate) < getdate())
+		)
+
+	select @affected = @@ROWCOUNT 
+
+	delete from customerAccountBalance where transactionID in (select id from @ids)
+	delete from reserveTransactions where parentTransactionID in (select id from @ids)
+	delete from transactionsApproval where transactionID in (select id from @ids) 
+	delete from transactions where id in (select id from @ids)
+end
+
+select 'affected' = @affected, 'waiting' = @waiting , 'customerID' = @customerID 
+select * from transactionsApproval where ruleid = @waiting and transactionID = @transationID 
+GO
