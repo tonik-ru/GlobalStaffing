@@ -774,7 +774,6 @@ Public Class PendingTransactionHandler
                 End If
 
                 If te.SignStatus <> eSignTransactionStatus.FullSigned AndAlso detID > 0 Then
-
                     Try
                         If T.fromWallet IsNot Nothing AndAlso Not isGas Then
                             te.IsColdStorage = (T.fromWallet.App.ColdStorageID <> "")
@@ -783,6 +782,7 @@ Public Class PendingTransactionHandler
                         If te.IsColdStorage Then
                             Dim sr = mrs.GetTxSigningRequest(T.id)
                             te.MpcSignatureData = sr
+                            te.TransactionId = T.id
                         End If
 
                         te = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, privateKey, te).ConfigureAwait(False)

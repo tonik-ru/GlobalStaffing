@@ -1,4 +1,5 @@
-﻿Imports GlobalStaffingCrypto.BlockchainAccess.Signer
+﻿Option Strict On
+Imports GlobalStaffingCrypto.BlockchainAccess.Signer
 Imports GlobalStaffingCrypto.Models
 Imports Nethereum.Model
 Imports Nethereum.Signer
@@ -66,7 +67,7 @@ Namespace BlockchainAccess.Ethereum
 
         Protected Overrides Async Function SignExternallyAsync(bytes() As Byte) As Task(Of ECDSASignature)
             If _mpcSd Is Nothing Then
-                _mpcSd = New MpcSignatureData With {.TransactionId = _te.TransactionId, .MessageToSign = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes), .SessionUuid = Guid.NewGuid().ToString()}
+                _mpcSd = New MpcSignatureData With {.TransactionId = _te.TransactionId.Value, .MessageToSign = Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.ToHex(bytes), .SessionUuid = Guid.NewGuid().ToString()}
                 Dim normAmount = _te.Amount / CDec(Math.Pow(10, _te.Coin.Decimals))
                 _mpcSd.Details = ObjectMapper.Stringify(New With {.From = _te.From, .To = _te.To, .Amount = normAmount, .Coin = _te.Coin.CoinCode, .RawTx = _te.RawTx})
                 Throw New NotSignedYetException(_mpcSd)
