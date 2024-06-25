@@ -112,6 +112,9 @@
                     Else
                         processStateText = "Preparing"
                     End If
+                Case ExchangeTaskState.ColdStorageSigning
+                    processState = 3
+                    processStateText = "Waiting User Signature"
                 Case ExchangeTaskState.NewV2, ExchangeTaskState.NewDirect
                     processState = 5
                     processStateText = "Transfer Started"

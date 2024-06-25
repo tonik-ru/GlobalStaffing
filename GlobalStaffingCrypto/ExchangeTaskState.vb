@@ -31,4 +31,5 @@
     Cancelled = 100
     Stuck = 200
     ColdStorageAwaitingRestart = 201
+    ColdStorageSigning = 202
 End Enum

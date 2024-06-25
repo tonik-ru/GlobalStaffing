@@ -51,20 +51,21 @@ Public Class BalanceTrackingHandler
                 End Select
             Next
 
-            For Each App In Apps
-                If String.IsNullOrEmpty(App.apiKey) AndAlso App.plaidID = 0 AndAlso
-                    ((Not String.IsNullOrEmpty(App.secretKeyID) OrElse App.Provider = eNetworkProvider.Wyre) OrElse (Not String.IsNullOrEmpty(App.bbSecretKeyID) AndAlso Not String.IsNullOrEmpty(App.bbWallet))) AndAlso
-                    App.InvestTypeID = eInvestAccountType.Unknown AndAlso Not String.IsNullOrEmpty(App.bankName) AndAlso
-                    Not String.IsNullOrEmpty(App.Network) Then
+            'below code is in commonBalanceTrackingHandler
+            'For Each App In Apps
+            '    If String.IsNullOrEmpty(App.apiKey) AndAlso App.plaidID = 0 AndAlso
+            '        ((Not String.IsNullOrEmpty(App.secretKeyID) OrElse App.Provider = eNetworkProvider.Wyre) OrElse (Not String.IsNullOrEmpty(App.bbSecretKeyID) AndAlso Not String.IsNullOrEmpty(App.bbWallet))) AndAlso
+            '        App.InvestTypeID = eInvestAccountType.Unknown AndAlso Not String.IsNullOrEmpty(App.bankName) AndAlso
+            '        Not String.IsNullOrEmpty(App.Network) Then
 
-                    Dim W As CustomerAccount = Wallets.FirstOrDefault(Function(x) x.appGroupID = App.groupID)
-                    If (Not String.IsNullOrEmpty(App.secretKeyID) AndAlso Not String.IsNullOrEmpty(App.bankID)) OrElse
-                        (Not String.IsNullOrEmpty(App.bbSecretKeyID) AndAlso Not String.IsNullOrEmpty(App.bbWallet)) Then
-                        Await CheckWalletBalance(App, W, Apps.Where(Function(x) Not String.IsNullOrEmpty(x.bbWallet) AndAlso x.bbWallet.ToLower = App.bbWallet.ToLower AndAlso x.bankName.ToLower = App.bankName.ToLower AndAlso x.ID <> App.ID).ToList).ConfigureAwait(False)
-                    End If
+            '        Dim W As CustomerAccount = Wallets.FirstOrDefault(Function(x) x.appGroupID = App.groupID)
+            '        If (Not String.IsNullOrEmpty(App.secretKeyID) AndAlso Not String.IsNullOrEmpty(App.bankID)) OrElse
+            '            (Not String.IsNullOrEmpty(App.bbSecretKeyID) AndAlso Not String.IsNullOrEmpty(App.bbWallet)) Then
+            '            Await CheckWalletBalance(App, W, Apps.Where(Function(x) Not String.IsNullOrEmpty(x.bbWallet) AndAlso x.bbWallet.ToLower = App.bbWallet.ToLower AndAlso x.bankName.ToLower = App.bankName.ToLower AndAlso x.ID <> App.ID).ToList).ConfigureAwait(False)
+            '        End If
 
-                End If
-            Next
+            '    End If
+            'Next
 
 
             'Dim dsDeposits = Await GlobalStaffing.SessionBasket.DepositSendWyreAsync(CustomerID).ConfigureAwait(False)

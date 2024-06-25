@@ -3883,6 +3883,7 @@ Public Class SessionBasket
         End If
     End Function
 
+    <Obsolete>
     Public Shared Function ProcessingState(R As DataRow, OutputText As Boolean, AllowCancel As Boolean) As Object
         Dim ID As Integer = R("id")
         Dim State As GlobalStaffingCrypto.ExchangeTaskState = Val(R("exchangeState").ToString)
