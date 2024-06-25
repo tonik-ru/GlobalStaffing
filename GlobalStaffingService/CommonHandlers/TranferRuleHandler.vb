@@ -136,7 +136,7 @@ Public Class TranferRuleHandler
                             params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Vendor))
                         End If
                         params.Add(New SqlParameter("@destinationProfileID", fundProfile.ID))
-                        params.Add(New SqlParameter("@fromWallet", monitoredApp.bankID.ToLower))
+                        params.Add(New SqlParameter("@fromWallet", monitoredApp.bankID))
                         If String.IsNullOrEmpty(monitoredApp.bbWallet) = False Then
                             params.Add(New SqlParameter("@fromWalletBB", monitoredApp.bbWallet))
                         End If
@@ -198,7 +198,7 @@ Public Class TranferRuleHandler
                 params.Add(New SqlParameter("@customerID", rule.customerID))
                 params.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Transfer))
                 params.Add(New SqlParameter("@destinationProfileID", fundProfile.ID))
-                params.Add(New SqlParameter("@fromWallet", fundApp.bankID.ToLower))
+                params.Add(New SqlParameter("@fromWallet", fundApp.bankID))
                 If String.IsNullOrEmpty(fundApp.bbWallet) = False Then
                     params.Add(New SqlParameter("@fromWalletBB", fundApp.bbWallet))
                 End If
