@@ -603,7 +603,7 @@ Public Class PendingTransactionHandler
                     If te.SignStatus <> eSignTransactionStatus.FullSigned Then
 
                         Try
-                            If T.fromWallet IsNot Nothing Then
+                            If T.fromWallet IsNot Nothing AndAlso Not isGas Then
                                 te.IsColdStorage = (T.fromWallet.App.ColdStorageID <> "")
                             End If
 
@@ -776,7 +776,7 @@ Public Class PendingTransactionHandler
                 If te.SignStatus <> eSignTransactionStatus.FullSigned AndAlso detID > 0 Then
 
                     Try
-                        If T.fromWallet IsNot Nothing Then
+                        If T.fromWallet IsNot Nothing AndAlso Not isGas Then
                             te.IsColdStorage = (T.fromWallet.App.ColdStorageID <> "")
                         End If
 
