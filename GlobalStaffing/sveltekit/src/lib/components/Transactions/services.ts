@@ -14,6 +14,7 @@ import { Reports, ReportsInterface } from '../Reports/services';
 import { URLParams } from '$lib/services/utilities/urls';
 import { RecurringModals } from '../modals/recurringModals';
 import { calculateOriginalNumber } from '$lib/services/utilities/math';
+import { Approvals } from '$lib/components/Header/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -686,9 +687,11 @@ export class Transactions {
 	};
 
 	cancelMPCSignature = async (transaction: Transactions.iTransactionView1) => {
+		const approvals = new Approvals();
 		const postData = { transactionID: transaction.id, approved: false };
 		const response = await fetch.POSTJSON('processTransactionSignature', postData);
 		await getTransactionDetails(transaction.id, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: true });
+		await approvals.getApprovals(true);
 	}
 }
 
