@@ -2230,14 +2230,10 @@ Public Class restTransactions
     Public Shared Function ProcessTransactionApproval(Request As HttpRequestMessage, req As ProcessTransactionApprovalInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID), New SqlParameter("@transationID", req.transactionID), New SqlParameter("@confirmed", req.approved)})
-        SessionBasket.IsNewTransactionWaiting = True
-
-        'Dim output As New Dictionary(Of String, String)
-        'output.Add("affected", DT.Rows(0)("affected").ToString)
-        'output.Add("waiting", DT.Rows(0)("waiting").ToString)
-
+        SessionBasket.ServiceTransactionRefresh(req.transactionID) = True
         SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
         SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+        SessionBasket.IsNewTransactionWaiting = True
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim js As New Script.Serialization.JavaScriptSerializer()
@@ -2247,8 +2243,14 @@ Public Class restTransactions
     Public Shared Function ProcessTransactionSignature(Request As HttpRequestMessage, req As ProcessTransactionSignatureInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT = DB.ExecuteDT(CN, "spSaveMpcSignTransactionStatus", New SqlParameter() {New SqlParameter("@transationID", req.transactionID), New SqlParameter("@status", If(req.approved, 1, 0))})
-        SessionBasket.IsNewTransactionWaiting = True
+        SessionBasket.ServiceTransactionRefresh(req.transactionID) = True
+        SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
         SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+        SessionBasket.IsNewTransactionWaiting = True
+        If req.approved = False Then
+            Dim mrs = Biz.Services.ServiceFactory.GetMpcRequestsService()
+            mrs.RemoveTxSigningRequest(req.transactionID)
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim js As New Script.Serialization.JavaScriptSerializer()

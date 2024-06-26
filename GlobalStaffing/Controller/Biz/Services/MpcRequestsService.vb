@@ -33,5 +33,10 @@ Namespace Biz.Services
             Dim r = cache.Get(Of MpcSignatureData)(cKey)
             Return r
         End Function
+
+        Public Sub RemoveTxSigningRequest(transactionId As Integer)
+            Dim cKey = $"MPC-Sign-Request-{transactionId}"
+            cache.Remove(cKey)
+        End Sub
     End Class
 End Namespace

@@ -1420,7 +1420,6 @@ Public Class restUsers
         Return res
     End Function
 
-
     Public Shared Function GetUsers(Request As HttpRequestMessage, req As GetUsersInput) As HttpResponseMessage
         Dim output As New GetUsersResult
         If req.users Then

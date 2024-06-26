@@ -4123,6 +4123,26 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Property ServiceTransactionRefresh(TransactionID As Integer) As Boolean
+        Get
+            Dim key As String = "needRefresh-" & TransactionID
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim output = CType(cache.Retrieve(key, False), Boolean)
+
+            Return output
+        End Get
+        Set(value As Boolean)
+            Dim key As String = "needRefresh-" & TransactionID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value = False Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(1, True), True, False)
+            End If
+        End Set
+    End Property
+
     Public Shared Property GetCustomerApprovalRule(CustomerID As Integer) As DataTable
         Get
             Dim key As String = "customerApprovalRule" & CustomerID

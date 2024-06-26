@@ -29,7 +29,7 @@
     Complete = 90
     FinalSendingFromImmediate = 95
     Cancelled = 100
-    Stuck = 200
-    ColdStorageAwaitingRestart = 201
+    Stuck = 200 'not used yet
+    ColdStorageAwaitingRestart = 201 'together with confirmStatus-2
     ColdStorageSigning = 202
 End Enum

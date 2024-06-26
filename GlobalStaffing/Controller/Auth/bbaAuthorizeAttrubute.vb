@@ -203,7 +203,9 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowUsers") Then
                             Return True
                         End If
-                    Case "userstransactionapproval", "userssavetransactionapproval"
+                    Case "userstransactionapproval"
+                        Return True
+                    Case "userssavetransactionapproval"
                         'users old
                         If p.IsInRole("AllowTransfer") OrElse p.IsInRole("AllowUsers") Then
                             Return True

@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.Runtime.Serialization
 Imports System.Web.Script.Serialization
 Imports Microsoft.Ajax.Utilities
 Imports VaultClient
@@ -1098,9 +1099,17 @@ Public Class siteUsers
         Return res
     End Function
     Public Shared Function GetTransactionApprovals() As List(Of Dictionary(Of String, String))
-        Dim userID = SessionBasket.CurrentVisitor.User.ID
-        Dim DT = SessionBasket.GetTransactionApprovals(userID)
+        Dim user = SessionBasket.CurrentVisitor.User
         Dim output As New List(Of Dictionary(Of String, String))
+
+        If user.SuperUser = False AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID <> user.ID Then
+            Dim permission = SessionBasket.Users.Tables("User").Select($"id={user.ID}").Select(Function(x) New User.UserViewPermissions(x)).FirstOrDefault
+            If permission Is Nothing OrElse (permission.allowTransfer = False AndAlso permission.allowUsers = False) Then
+                Return output
+            End If
+        End If
+
+        Dim DT = SessionBasket.GetTransactionApprovals(user.ID)
 
         For Each R In DT.Rows
             'If Val(R("createBy").ToString) = userID Then

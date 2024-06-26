@@ -11391,7 +11391,7 @@ as
 			,null
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 				inner join customerApp appC on appC.id = appN.appID 
-				inner join (select inc.tokenId, 'createDate' = cast(inc.createDate as date)
+				inner join (select inc.tokenId, 'createDate' = cast(dateadd(hour,-8, inc.createDate) as date)
 								,'toAmountFiat' = sum(tInc.toAmountFiat)
 								,'LTC' = cast(sum(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat else 0 end)  as money)
 								,'DOGE' = cast(sum(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat else 0 end) as money)
@@ -11420,9 +11420,9 @@ as
 								inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
 							where (isnull(@nftids,'') = '' or inc.tokenId in (select id from @ids) )
 								and tInc.customerid = @clientCustomerID
-								and tinc.createDate >=@startDate
-								and tinc.createDate < dateadd(day,1,@endDate)
-							group by inc.tokenId, cast(inc.createDate as date)
+								and cast(dateadd(hour,-8, tInc.createDate) as date) >=@startDate
+								and cast(dateadd(hour,-8, tInc.createDate) as date) < dateadd(day,1,@endDate)
+							group by inc.tokenId, cast(dateadd(hour,-8, inc.createDate) as date)
 							) as incoming on incoming.tokenId = n.id
 				inner join (select nftID, max(algorithm) 'algorithm' 
 								from customerNftAsset 
@@ -11435,15 +11435,15 @@ as
 								where stamp>= @startDate and stamp < dateadd(day,1,@endDate) 
 								and hashrate is not null
 								group by nftID, cast(stamp as date) ) as stat on n.id = stat.nftID and stat.dt =  incoming.createDate
-				left join (select inc.tokenId, 'createDate' = cast(inc.createDate as date), sum(tFee.fromAmountFiat) 'fromAmountFiat'
+				left join (select inc.tokenId, 'createDate' = cast(dateadd(hour,-8, inc.createDate) as date), sum(tFee.fromAmountFiat) 'fromAmountFiat'
 							from nftIncome inc
 								inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id 
 								inner join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
 								inner join transactions tFee on tFee.id = incDistFee.feeTransactionID 
 							where tFee.customerID = @clientCustomerID 
-								and tFee.createDate >=dateadd(day,-2,@startDate)
-								and tFee.createDate < dateadd(day,2,@endDate)
-							group by inc.tokenId, cast(inc.createDate as date)) as fees on n.id = fees.tokenId and fees.createDate = incoming.createDate 
+								and cast(dateadd(hour,-8, tFee.createDate) as date) >=dateadd(day,-2,@startDate)
+								and cast(dateadd(hour,-8, tFee.createDate) as date) < dateadd(day,2,@endDate)
+							group by inc.tokenId, cast(dateadd(hour,-8, inc.createDate) as date)) as fees on n.id = fees.tokenId and fees.createDate = incoming.createDate 
 			group by cast(incoming.createDate as date)
 	else 
 		insert into #temp 
@@ -11541,7 +11541,7 @@ as
 			,null
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 				inner join customerApp appC on appC.id = appN.appID 
-				inner join (select inc.tokenId, 'createDate' = cast(inc.createDate as date)
+				inner join (select inc.tokenId, 'createDate' = cast(dateadd(hour,-8, inc.createDate) as date)
 								,'toAmountFiat' = sum(tInc.toAmountFiat)
 								,'LTC' = sum(case when tInc.toCoinCode='LTC' then tInc.toAmountFiat else 0 end) 
 								,'DOGE' = sum(case when tInc.toCoinCode='DOGE' then tInc.toAmountFiat else 0 end)
@@ -11570,9 +11570,9 @@ as
 								inner join transactions tInc on tInc.txIDBB = tDist.txIDBB and tInc.type=1
 							where (isnull(@nftids,'') = '' or inc.tokenId in (select id from @ids) )
 								and tInc.customerid = @clientCustomerID
-								and tinc.createDate >=@startDate
-								and tinc.createDate < dateadd(day,1,@endDate)
-							group by inc.tokenId, cast(inc.createDate as date)
+								and cast(dateadd(hour,-8, tInc.createDate) as date) >=@startDate
+								and cast(dateadd(hour,-8, tInc.createDate) as date)< dateadd(day,1,@endDate)
+							group by inc.tokenId, cast(dateadd(hour,-8, inc.createDate) as date)
 							) as incoming on incoming.tokenId = n.id
 				inner join (select nftID, max(algorithm) 'algorithm' 
 								from customerNftAsset 
@@ -11585,15 +11585,15 @@ as
 								where stamp>= @startDate and stamp < dateadd(day,1,@endDate) 
 								and hashrate is not null
 								group by nftID, cast(stamp as date) ) as stat on n.id = stat.nftID and stat.dt =  incoming.createDate
-				left join (select inc.tokenId, 'createDate' = cast(inc.createDate as date), sum(tFee.fromAmountFiat) 'fromAmountFiat'
+				left join (select inc.tokenId, 'createDate' = cast(dateadd(hour,-8, inc.createDate) as date), sum(tFee.fromAmountFiat) 'fromAmountFiat'
 							from nftIncome inc
 								inner join nftIncomeDistribution incDist on incDist.nftIncomeId = inc.id 
 								inner join nftIncomeDistributionFees incDistFee on incDistFee.distributionID = incDist.id and feeTypeID = 2
 								inner join transactions tFee on tFee.id = incDistFee.feeTransactionID 
 							where tFee.customerID = @clientCustomerID 
-								and tFee.createDate >=dateadd(day,-2,@startDate)
-								and tFee.createDate < dateadd(day,2,@endDate)
-							group by inc.tokenId, cast(inc.createDate as date)) as fees on n.id = fees.tokenId and fees.createDate = incoming.createDate 
+								and cast(dateadd(hour,-8, tFee.createDate) as date) >=dateadd(day,-2,@startDate)
+								and cast(dateadd(hour,-8, tFee.createDate) as date) < dateadd(day,2,@endDate)
+							group by inc.tokenId, cast(dateadd(hour,-8, inc.createDate) as date)) as fees on n.id = fees.tokenId and fees.createDate = incoming.createDate 
 			group by n.id,n.name, cast(incoming.createDate as date),stat.avg 
 
 
@@ -12519,7 +12519,7 @@ BEGIN
 
 IF isnull(@id,0) <= 0 AND @txID	IS NOT NULL
 BEGIN
-	SELECT @id = d.id FROM dbo.transactionDetails d with (nolock) WHERE d.txID = @txID AND d.network = @network AND d.toWallet = @toWallet AND d.fromWallet = @fromWallet
+	SELECT @id = d.id FROM dbo.transactionDetails d with (nolock) WHERE d.txID = @txID AND d.network = @network AND d.toWallet = @toWallet AND d.fromWallet = @fromWallet and d.status <> 1
 	IF @id IS NULL AND @updateOnly = 1
 		RETURN
 END
@@ -14342,7 +14342,7 @@ select
 							where nftID = o.nftID
 							and confirmations > 0
 							and coinCode = (select top 1 n.value('(./coinCode/text())[1]','Varchar(50)') FROM n.harvestData.nodes('/ArrayOfNFTHarvestData/NFTHarvestData') as a(n) )
-							and createDate > dateadd(day,-15,getdate())
+							and createDate > dateadd(day,-8,getdate())
 						) as rawdata
 					WHERE tran_end_time_lag IS NOT NULL
 					),
@@ -14571,16 +14571,21 @@ create or ALTER proc [dbo].[spSaveMpcSignTransactionStatus]
 @status int  -- 0:cancel /  1:approve
 as
 
-if @status = 0 or exists(select 1 from transactionDetails where transactionID = @transationID and status != 1 and signStatus = 1 and dt < dateadd(minute,-10,getdate()))
+if @status = 0 or exists(select 1 from transactionDetails where transactionID = @transationID and isnull(status,0) != 1 and isnull(signStatus,0) = 1 and dt < dateadd(minute,-10,getdate()))
 begin
-	update transactionDetails set status=1 where transactionID = @transationID and status != 1 and signStatus = 1
+	update transactionDetails set status=1 where transactionID = @transationID and isnull(status,0) != 1 and isnull(signStatus,0) = 1
 	update transactions set confirmStatus = -2, exchangeState = 201 where id = @transationID 
 
 	if @status = 1
 		THROW 50000,'Signature process expired.  Need to restart',1
 end
 else
+begin
+	if exists(select 1 from transactions where id = @transationID and confirmStatus > 1)
+		THROW 50000,'Cannot change the status. Transaction in progress',1
+
 	update transactions set confirmStatus = 1, exchangeState = 202 where id = @transationID 
+end
 go
 
 create or ALTER proc [dbo].[spGetTransactionForSign]

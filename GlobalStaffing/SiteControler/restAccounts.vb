@@ -561,8 +561,8 @@ Public Class restAccounts
                     createdWallets.TryGetValue(coin.Network, newWallet)
                     If newWallet Is Nothing Then
                         Dim newWallets As List(Of WalletBasket) = Nothing
-                        If app.coldStorageID Then
-                            newWallets = WalletPoolMgr.GetColdWalletAsync(app.mpcSessionID, app.network).GetAwaiter.GetResult()
+                        If app.coldStorageID <> "" Then
+                            newWallets = WalletPoolMgr.GetColdWalletAsync(app.coldStorageID, app.network).GetAwaiter.GetResult()
                         Else
                             newWallets = WalletPoolMgr.GetWalletsV2Async(coin, ActiveCustomer).GetAwaiter.GetResult()
                         End If
