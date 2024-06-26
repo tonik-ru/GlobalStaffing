@@ -22,7 +22,7 @@
 	// });
 </script>
 
-<div transition:fade={{ duration: 100 }} class="d-flex ai-c jc-c flex-column gap-1 p-r ns" class:floating class:bg-blur={floating}>
+<div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns" class:floating class:bg-blur={floating}>
 	<div transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden" class:shadow-ticket={floating}>
 		<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4">
 			<CubeLoader />
@@ -40,7 +40,7 @@
 </div>
 
 <style>
-	.floating {
+	:global(.mpcgenloader.floating) {
 		position: fixed !important;
 		top: 0;
 		left: 0;
@@ -51,7 +51,7 @@
 		margin: 0 !important;
 	}
 
-	.floating:before {
+	:global(.mpcgenloader.floating:before) {
 		position: absolute;
 		top: 0;
 		left: 0;
