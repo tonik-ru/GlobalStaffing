@@ -22,13 +22,14 @@ Namespace Biz.Services
                                           .SessionUuid = req.SessionUuid}).GetAwaiter().GetResult()
         End Sub
 
-        Public Function PollForBroadcasts(req As PollForBroadcastsRequestDto) As SignerApi.PollResultDto
+        Public Function PollForBroadcasts(req As PollForBroadcastsRequestDto) As PollResultDto
             Dim r = _apiClient.PollForBroadcastsAsync(New SignerApi.PollForBroadcastsRequestDto With {
                                                         .Party = req.Party,
                                                         .PartyUuid = req.PartyUuid,
                                                         .Round = req.Round,
                                                         .SessionUuid = req.SessionUuid}).GetAwaiter().GetResult()
-            Return r
+            Dim res = New PollResultDto With {.Value = r?.Value}
+            Return res
         End Function
 
 
@@ -42,14 +43,15 @@ Namespace Biz.Services
                                         .SessionUuid = req.SessionUuid}).GetAwaiter().GetResult()
         End Sub
 
-        Public Function PollForP2P(req As PollForP2PRequestDto) As SignerApi.PollResultDto
+        Public Function PollForP2P(req As PollForP2PRequestDto) As PollResultDto
             Dim r = _apiClient.PollForP2PAsync(New SignerApi.PollForP2PRequestDto With {
                                                  .PartyFrom = req.PartyFrom,
                                                  .PartyTo = req.PartyTo,
                                                  .PartyUuid = req.PartyUuid,
                                                  .Round = req.Round,
                                                  .SessionUuid = req.SessionUuid}).GetAwaiter().GetResult()
-            Return r
+            Dim res = New PollResultDto With {.Value = r?.Value}
+            Return res
         End Function
     End Class
 End Namespace
