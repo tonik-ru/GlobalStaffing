@@ -302,6 +302,7 @@ declare global {
 			scheduleID: number;
 			profileID: number;
 			fromAddress: string;
+			fromAccountID: number;
 			toAddress: string;
 			fromCoinCode: string;
 			toCoinCode: string;
@@ -781,8 +782,9 @@ declare global {
 				transactionID: string;
 				triggerBy: string;
 				type: string;
-				coldStorage: string;
-
+				
+				_coldStorage: string;
+				_coldKeyAvailable: boolean;
 			}
 		}
 	}

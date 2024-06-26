@@ -38,7 +38,7 @@
 	<svelte:component
 		this={Modal}
 		kind="crystal"
-		hidePrimaryButton={$AnnouncementsInterface.approvals.data.length <= 1 ? true : false}
+		hidePrimaryButton
 		titleClass={'jc-c'}
 		open={$AnnouncementsInterface.approvals.states.modalOpen}
 		width={950}
@@ -60,6 +60,9 @@
 		<div id="Approvals" class="db dmaxW50 W100 mx-auto">
 			<div class="d-flex gap-2 flex-column flex-1">
 				{#key $AnnouncementsInterface.approvals.states.key}
+					{#each $AnnouncementsInterface.mpcSignatures.data as approval}
+						<ApprovalTicket {approval} {core} />
+					{/each}
 					{#each $AnnouncementsInterface.approvals.data as approval}
 						<ApprovalTicket {approval} {core} />
 					{/each}

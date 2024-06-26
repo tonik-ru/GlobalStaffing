@@ -6,10 +6,10 @@ import { MultiUpdateStore, UpdateStore, accountsIncludingSub, publicTokens, acco
 import { isSafe, removeItemFromArray, windowOpen } from '$lib/services/utilities/general';
 import { FormatString, round, number, numberPrepForUI } from '$lib/services/utilities/format';
 import { Validate } from '$lib/services/utilities/validate';
-import { Accounts, getApps } from '../Accounts/services';
-import { ModalCreate } from '../modals/modalHandler';
-import { RecurringModals } from '../modals/recurringModals';
-import { getAccounts, Transactions } from '../Dashboard/services';
+import { Accounts, getApps } from '$lib/components/Accounts/services';
+import { ModalCreate } from '$lib/components/modals/modalHandler';
+import { RecurringModals } from '$lib/components/modals/recurringModals';
+import { getAccounts, Transactions } from '$lib/components//Dashboard/services';
 import { getSessionSettings } from '$lib/main-shared';
 import { permissions } from '$lib/services/utilities/permissions';
 import { InvoicesInterface, Invoices } from '$lib/components/Invoices/services';
@@ -17,6 +17,7 @@ import { page } from '$app/stores';
 import { createWyreUser, profileSave } from '$lib/components/AddressBook/services';
 import { deleteApp } from '$lib/components/Accounts/services';
 import { profileArchive, profileRemove } from '$lib/components/AddressBook/services';
+import { Approvals } from '$lib/components/Header/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -1720,10 +1721,17 @@ export class Payments {
 					});
 					await _Invoices.loadInvoiceByPublicID(this.invoiceObject.publicURL);
 				}
-				getSessionSettings({ notifications: true });
-				setTimeout(() => {
-					getSessionSettings({ notifications: true });
-				}, 3000);
+				
+				setTimeout(async () => {
+					if (_PaymentsInterface.ui.accountsNeedsReloading) {
+						const approvals = new Approvals();
+						const _Transactions = new Transactions();
+						await _Transactions.dashboardRecentTransactions({ clearCache: true });
+						const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
+						await getSessionSettings({ notifications: true });
+						await approvals.getApprovals(true);
+					}
+				}, 1000);
 			} else {
 				success = false;
 				_ui.transactionSuccess = false;
@@ -3028,12 +3036,12 @@ export class Payments {
 	onCloseWizard = async () => {
 		const _PaymentsInterface = get(PaymentsInterface);
 
-		if (_PaymentsInterface.ui.accountsNeedsReloading) {
-			const _Transactions = new Transactions();
-			await _Transactions.dashboardRecentTransactions({ clearCache: true });
-			const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
-			await getSessionSettings({ notifications: true });
-		}
+		// if (_PaymentsInterface.ui.accountsNeedsReloading) {
+		// 	const _Transactions = new Transactions();
+		// 	await _Transactions.dashboardRecentTransactions({ clearCache: true });
+		// 	const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
+		// 	await getSessionSettings({ notifications: true });
+		// }
 
 		// CLEAR WAITING STATUS IF NOT PAID/CLOSED WIZARD BEFORE GETTING TO SUCCESS PAGE
 		if (this.isInvoice && !_PaymentsInterface.ui.transactionSuccess) {

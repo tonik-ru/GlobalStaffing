@@ -34,18 +34,13 @@
 			</div>
 		</div>
 
-		<div class="t-6 {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 p-r mt--1'} ms-auto text-end p-r {approval.action === eApprovalType.MPCSign || approval.coldStorage ? 'mb-2' : ''}">
+		<div class="t-6 {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 p-r mt--1'} ms-auto text-end p-r {approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'mb-2' : ''}">
 			<span class="db mb-1">{FormatString.Currency(approval.amountFiat, { forceCrypto: false })}</span>
 			{#if size === 'sm'}
 				<div class="d-flex gap-0 ai-c flex-row approveRejectBtns">
+					<Button text="Approve" size="xs" className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr" onClick={() => approve(1, approval, approval.action)} />
 					<Button
-						text={approval.action === eApprovalType.MPCSign || approval.coldStorage ? 'Sign' : 'Approve'}
-						size="xs"
-						className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
-						onClick={() => approve(1, approval, approval.action)}
-					/>
-					<Button
-						text={approval.action === eApprovalType.MPCSign || approval.coldStorage ? 'Cancel' : 'Reject'}
+						text={approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'Cancel' : 'Reject'}
 						size="xs"
 						kind="default"
 						className="px-1 py-1 fs80 w100 btl0 bbl0 lh-1 cbtnappr"
@@ -53,10 +48,10 @@
 					/>
 				</div>
 			{/if}
-			{#if approval.action === eApprovalType.MPCSign || approval.coldStorage}
-				<span class="fs65 t-4 p-a db nowrap ns" style="right:0; bottom:-17px;">
-					<SvgIcon icon="key" size={10} className="text-warning" />
-					Requires Signature
+			{#if approval.action === eApprovalType.MPCSign || approval._coldStorage}
+				<span class="fs65 t-6 p-a db nowrap ns" style="right:0; bottom:-17px;">
+					<SvgIcon icon="key" size={11} className="text-warning" />
+					Requires a signature
 				</span>
 			{/if}
 		</div>

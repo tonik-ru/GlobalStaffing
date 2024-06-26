@@ -4,12 +4,14 @@ import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
 import { UpdateStore, MultiUpdateStore, accounts, accountsIncludingSub, accountInformation, apps, storeUpdate } from '$lib/services/utilities/stores';
-import { loadScript } from '$lib/services/utilities/general';
+import { loadScript, sleep } from '$lib/services/utilities/general';
 import { getAccounts, ForwardToGroupName } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
-import { MPCWalletCreateInterface, MPCGenerate } from '$lib/components/MPC/services';
+import { MPCWalletCreateInterface, MPCGenerate, MPCSystemInterface } from '$lib/components/MPC/services';
+import * as bigintConversion from 'bigint-conversion';
+import { isProduction } from '$lib/services/utilities/general';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -38,13 +40,19 @@ export const getApp = async (appID: number) => {
 	return app;
 };
 
-export const MPCTransactionSign = async (TransactionId:number) => {
-	const mpcStartWalletCreation = await fetch.POSTJSON('mpcTestGetTransactionSigningDetails', { TransactionId: TransactionId });
+export const MPCTransactionSign = async (TransactionId:number, key:string) => {
+	const mpcStartWalletCreation = await fetch.POSTJSON(isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', { TransactionId: TransactionId });
+	const _MPCSystemInterface = get(MPCSystemInterface);
+	_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
+	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
 	if (mpcStartWalletCreation.ok) {
 		const res:ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartWalletCreation.json();
 		console.log('%csrc\lib\components\Accounts\services.ts:54 res', 'color: #007acc;', res);
 		if (res.IsTxDetailsReady) {
-			const startTransactionSigning = await fetch.POSTJSON('mpcTestStartTransactionSigning', { TransactionId: TransactionId, SessionUuid:res.SessionUuid });
+			_MPCSystemInterface.signature.signingInProgress = true;
+			_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
+			await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+			const startTransactionSigning = await fetch.POSTJSON(isProduction ? 'mpcStartTransactionSigning' : 'mpcTestStartTransactionSigning', { TransactionId: TransactionId, SessionUuid:res.SessionUuid });
 			if (startTransactionSigning.ok) {
 				// const signStartRes = await startTransactionSigning.json();
 				const module = await import('$lib/services/mpcWallet/services');
@@ -55,11 +63,36 @@ export const MPCTransactionSign = async (TransactionId:number) => {
 					uuid: res.SessionUuid
 				}
 				
-				const mpc = await mpcWallet.sign(p, res, "9885247a-892f-4d50-af9b-e758a5724f05");
-				debugger
+				const mpc = await mpcWallet.sign(p, res, key);
 
+				_MPCSystemInterface.signature.signingInProgress = false;
+				await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+
+				let r = false;
+				if (mpc) {
+					const sig = mpc[0] ?? undefined;
+					if (sig) {
+						const prepSignature = `{${bigintConversion.bigintToHex(sig.r)}}{${bigintConversion.bigintToHex(sig.s)}{${sig.recid}:x2}}`;
+						const finish = await fetch.POSTJSONSILENT('mpcFinishTransactionSigning', {TransactionId: TransactionId, SessionUuid:res.SessionUuid, ExtSignature: prepSignature});
+						if (finish.ok) {
+							r = true;
+						}
+					}
+				}
+				return r;
+			} else {
+				_MPCSystemInterface.signature.signingInProgress = false;
+				_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
+				await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
 			}
+		} else {
+			await sleep(2000);
+			return await MPCTransactionSign(TransactionId, key);
 		}
+	} else {
+		_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
+		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+	
 	}
 }
 

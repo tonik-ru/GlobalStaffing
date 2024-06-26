@@ -1,4 +1,4 @@
-import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType } from '$lib/services/misc/types';
+import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType, eTestingLevel } from '$lib/services/misc/types';
 import { writable, get, type Writable } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import Data from '$lib/services/utilities/data';
@@ -193,7 +193,6 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 	_AccountsInterface.objects.accountsTotal = 0;
 
 	const _AccountsMethods = clone(AccountsMethods);
-	// _AccountsInterface.objects.machinesPendingBalance = _AccountsMethods.objects.machinesPendingBalance;
 
 	if (!_AccountsInterface.objects?.accounts) return;
 
@@ -299,6 +298,8 @@ export class Accounts {
 	TransferRules = new TransferRules();
 	accInfo = get(accountInformation);
 	filterKey = (this.accInfo && this.accInfo['firstName'] ? this.accInfo['firstName'] : '') + (this.accInfo && this.accInfo['customerName'] ? this.accInfo['customerName'] : '_filters');
+
+
 
 	favoriteAccount = async (account: iAccountView3) => {
 		if (account.subAccounts?.length) {
@@ -906,7 +907,8 @@ export class Accounts {
 				: null,
 				!advancedMode ? {text: "Manage All Wallets", value:1, onClick: ()=> goto('/settings/accounts')} : null,
 			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
-			a.coldStorageID && !isProduction ? {text: 'Test Signing', value:1, onClick: ()=> MPCTransactionSign(170273) } : null
+			a.coldStorageID ? {text: 'Test Signing', value:1, onClick: ()=> MPCTransactionSign(170298, "9885247a-892f-4d50-af9b-e758a5724f05") } : null
+		// && this.accInfo.testingLevel === eTestingLevel.Alpha 
 		];
 
 		return items;

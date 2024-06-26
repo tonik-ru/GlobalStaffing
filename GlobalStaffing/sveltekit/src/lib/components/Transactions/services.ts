@@ -684,6 +684,12 @@ export class Transactions {
 			recurringModals.hellobar_success({ open: true, type: 'success', title: 'Slippage Changed' });
 		}
 	};
+
+	cancelMPCSignature = async (transaction: Transactions.iTransactionView1) => {
+		const postData = { transactionID: transaction.id, approved: false };
+		const response = await fetch.POSTJSON('processTransactionSignature', postData);
+		await getTransactionDetails(transaction.id, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: true });
+	}
 }
 
 class TransactionDetails {

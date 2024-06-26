@@ -390,8 +390,8 @@ declare namespace MpcWallet {
 		}
 
 		export interface SignatureRecid {
-			r: BN;
-			s: BN;
+			r: bigint;
+			s: bigint;
 			recid: number;
 		}
 

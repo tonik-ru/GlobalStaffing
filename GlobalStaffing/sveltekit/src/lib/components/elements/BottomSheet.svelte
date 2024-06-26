@@ -91,9 +91,9 @@
 			destroyPane();
 			dispatch('close');
 		});
-		// pane.getPaneHeight();
-		// pane.updateScreenHeights();
-		// await pane.calcFitHeight(true);
+		pane.getPaneHeight();
+		pane.updateScreenHeights();
+		await pane.calcFitHeight(true);
 		await pane.present({ animate: true });
 		isInitializing = false;
 		presentedArray.push(presentedPaneID);
@@ -180,7 +180,6 @@
 		{#key requestVersion}
 			<!-- {#if isHandler || (!isHandler && open)} -->
 			<!--isHandler && pane-->
-			asdasdsadsa
 			<div id={idBS} class="cupertino-pane {componentClass ? componentClass : ''}">
 				<ion-content scroll-y="true">
 					<ion-drawer style="padding: 0 20px;">

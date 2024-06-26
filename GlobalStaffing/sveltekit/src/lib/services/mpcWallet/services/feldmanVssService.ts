@@ -83,46 +83,7 @@ export class FeldmanVssService {
 		const equals = comm_to_point.eq(ss_point);
 		console.log('%csrc\lib\services\mpcWallet\services\feldmanVssService.ts:93 equals', 'color: #007acc;', equals);
 
-		
-		// if (!equals && secretShares && secretShares.length) {
-		// 	const ec = new EC('secp256k1');
-		// 	const g = ec.g;
-			
-		// 	const getAllVss:any[] = [];
-		// 	for (let vs of vssSchemes) {
-		// 		const comm_to_point = await this.getPointCommitment(vs, index);
-		// 		getAllVss.push(comm_to_point)
-		// 	}
-		// 	debugger
-		// 	let equals = false;
-		// 	for (let i in secretShares) {
-		// 		debugger
-		// 		const ssPoint = g.mul(new BN(secretShares[i]));
-		// 		const eq = comm_to_point.eq(ssPoint);
-		// 		if (eq) {
-		// 			console.log('%csrc\lib\services\mpcWallet\services\feldmanVssService.ts:101 eq', 'color: #007acc;', eq);
-		// 		}
-		// 	}
-		// }
-
 		return equals;
-		// const commToPoint = await this.getPointCommitment(vss, index);
-		// const ec = new EC('secp256k1');
-		// const g = ec.g;
-
-		// let equals = false;
-		// for (let i in secretShares) {
-		// 	const ssPoint = g.mul(bigintConversion.bigintToHex(secretShares[i]));
-		// 	const eq = commToPoint.eq(ssPoint);
-		// 	if (eq) {
-		// 		delete secretShares[i];
-		// 		sharesList.set(secretShares);
-		// 		equals = true;
-		// 		break;
-		// 	}
-		// }
-
-		// return equals;
 	};
 
 	getPointCommitment = async (vss: MpcWallet.Model.VerifiableSS, index: number) => {

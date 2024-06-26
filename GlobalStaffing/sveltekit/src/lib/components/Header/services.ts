@@ -9,11 +9,10 @@ import { getSessionSettings } from '$lib/main-shared';
 import { HelloBar } from '$lib/components/elements/services';
 import { eApprovalType } from '$lib/services/misc/types';
 import { number } from '$lib/services/utilities/format';
+import { MPCSystemInterface } from '$lib/components/MPC/services';
+import { MPCTransactionSign } from '$lib/components/Accounts/services';
 
-const updateStore = new UpdateStore();
 const storage = new Storage();
-const modal = new ModalCreate();
-const tx = new Transactions();
 const storedRecents: string | null = storage.get('switchCRecent');
 const _HelloBar = new HelloBar();
 
@@ -98,6 +97,9 @@ export class Approvals {
 			const a:ServerAPI.Transactions.processTransactionSignatureResponse[] = await response.json();
 			const _AccountsInterface = get(AccountsInterface);
 
+			const _MPCSystemInterface = get(MPCSystemInterface);
+			const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map(i=>i.split(/partyKeys-\d+-/)[1]);
+
 			if (a?.length) {
 				for (let approval of a) {
 					const mID:Transactions.TransactionViewDash|undefined = _AccountsInterface.objects.transactions.pending.find(i=>i.id === number(approval.transactionID));
@@ -105,15 +107,16 @@ export class Approvals {
 						const aID = mID.fromAccountID;
 						const acc = _AccountsInterface.objects.accounts.find(i=>i.id === aID);
 						const coldID = acc ? acc.coldStorageID : "";
-						approval.coldStorage = coldID;
+						approval._coldStorage = coldID;
+						approval._coldKeyAvailable = acc?.coldStorageID ? mpcAvailableKeys.includes(coldID): false;
 						continue;
 					}
 				}
 				res = a;
-				_AnnouncementsInterface.approvals.data = a.filter(i=>i.action === eApprovalType.Admin && !i.coldStorage);
-				_AnnouncementsInterface.approvals.states.modalOpen = true;
-				_AnnouncementsInterface.mpcSignatures.data = a.filter(i=>i.action === eApprovalType.MPCSign || i.coldStorage);
-				_AnnouncementsInterface.mpcSignatures.states.modalOpen = true;
+				_AnnouncementsInterface.approvals.data = a.filter(i=>i.action === eApprovalType.Admin && (!i._coldStorage || (i._coldStorage && !i._coldKeyAvailable)));
+				// _AnnouncementsInterface.approvals.states.modalOpen = true;
+				_AnnouncementsInterface.mpcSignatures.data = a.filter(i=>i.action === eApprovalType.MPCSign || (i._coldStorage && i._coldKeyAvailable));
+				// _AnnouncementsInterface.mpcSignatures.states.modalOpen = true;
 				await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
 			}
 		}
@@ -121,24 +124,11 @@ export class Approvals {
 		return res;
 	};
 
-	// handleCloseModal = async () => {
-	// 	updateStore.store = ApprovalsInterface;
-	// 	updateStore.object = 'data';
-	// 	updateStore.value = [];
-	// 	await updateStore.update();
-
-	// 	updateStore.store = ApprovalsInterface;
-	// 	updateStore.object = 'states';
-	// 	updateStore.key = 'modalOpen';
-	// 	updateStore.value = false;
-	// 	await updateStore.update();
-
-	// 	// await tx.dashboardRecentTransactions();
-	// };
 	approveTmr: NodeJS.Timeout | undefined = undefined;
 	approve = async (e: any, item: ServerAPI.Transactions.processTransactionSignatureResponse, action:eApprovalType) => {
-		const postData = { transactionID: item.id, approved: e };
-		if (action === eApprovalType.Admin && !item.coldStorage) {
+		const tx = new Transactions();
+		const postData = { transactionID: item.transactionID, approved: e };
+		if (action === eApprovalType.Admin && !item._coldStorage) {
 			const response = await fetch.POSTJSON('processTransactionApproval', postData);
 			if (response.ok) {
 				// const res = await response.json();
@@ -150,11 +140,20 @@ export class Approvals {
 		} else {
 			const responseApprove = await fetch.POSTJSON('processTransactionApproval', postData);
 			if (responseApprove.ok) {
-				const response = await fetch.POSTJSON('processTransactionSignature', postData);
-				if (response.ok) {
-					await getSessionSettings({ notifications: true });
-					await tx.dashboardRecentTransactions({ clearCache: true });
-					await this.getApprovals(true);
+				if (item._coldKeyAvailable) {
+					const response = await fetch.POSTJSON('processTransactionSignature', postData);
+					if (response.ok) {
+						await getSessionSettings({ notifications: true });
+						await tx.dashboardRecentTransactions({ clearCache: true });
+						await this.getApprovals(true);
+						const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage);
+						if (sign === true) {
+							await _HelloBar.open({ open: true, title: `Transaction Signed`, message:  'Transaction has been signed successfully.', type: 'success' });
+							await getSessionSettings({ notifications: true });
+							await tx.dashboardRecentTransactions({ clearCache: true });
+							await this.getApprovals(true);
+						}
+					}
 				}
 			}
 		}

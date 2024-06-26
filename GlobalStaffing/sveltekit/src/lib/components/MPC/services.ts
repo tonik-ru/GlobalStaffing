@@ -6,13 +6,30 @@ import Storage from '$lib/services/utilities/storage';
 import { AesEncryptor } from '$lib/services/mpcWallet/services/aesEncryptor';
 import { arrayBufferToBase64 } from '$lib/services/utilities/converter';
 import { generateAndDownloadTXT } from '$lib/services/utilities/general';
-import { accountInformation } from '$lib/services/utilities/stores';
+import { accountInformation, storeUpdate } from '$lib/services/utilities/stores';
 import { RecurringModals } from '../modals/recurringModals';
 
 const recurringModals = new RecurringModals();
 export class MPCGenerate {
 	generating: boolean = false;
 	SessionUuid: string = '';
+}
+
+export class MPCInterface {
+	signature = {
+		keysAvailable: [] as string[],
+		signingInProgress: false,
+		signingStartedWaitingTransactionDetails: false
+	}
+
+	precofig = async (sync:boolean=false) => {
+		const keys = await MPCKeysGetAllStored(sync);
+		await storeUpdate(MPCSystemInterface, {'signature.keysAvailable': keys.map((k) => k.key)}, {replace:false});
+	}
+
+	requestSignatureDetails = async () => {
+
+	}
 }
 
 export class MPCKeysExport {
@@ -117,8 +134,10 @@ export const MPCKeysStorageSync = async () => {
 	return true;
 }
 
-export const MPCKeysGetAllStored = async () => {
-	await MPCKeysStorageSync();
+export const MPCKeysGetAllStored = async (sync:boolean=true) => {
+	if (sync) {
+		await MPCKeysStorageSync();
+	}
 	const storage = new Storage();
 	const localstorage = storage.getLocalStorageItemsByKeyPrefix("partyKeys-");
 	return localstorage;
@@ -127,3 +146,4 @@ export const MPCKeysGetAllStored = async () => {
 export const MPCWalletCreateInterface = writable(new MPCGenerate);
 export const MPCKeysExportInterface= writable(new MPCKeysExport);
 export const MPCKeysImportInterface = writable(new MPCKeysImport);
+export const MPCSystemInterface = writable(new MPCInterface);

@@ -1,15 +1,15 @@
 <script lang="ts">
 	import type { LayoutData } from './../$types';
+	import { contentTheme } from '$lib/services/utilities/general';
+	import { themeID } from '$lib/services/utilities/stores';
+	import { onMount } from 'svelte';
 	import Header from '$lib/components/Header/Header.svelte';
 	import { page } from '$app/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import LoginLoader from '$lib/components/loaders//components/LoginLoader.svelte';
-	import { getAccounts } from '$lib/components/Dashboard/services';
-	import { Transactions } from '$lib/components/Dashboard/services';
+	import { getAccounts, Transactions } from '$lib/components/Dashboard/services';
 	import { accounts, accountsIncludingSub } from '$lib/services/utilities/stores';
-	import { contentTheme } from '$lib/services/utilities/general';
-	import { themeID } from '$lib/services/utilities/stores';
-	import { onMount } from 'svelte';
+	import { MPCSystemInterface, MPCInterface } from '$lib/components/MPC/services';
 
 	export let data: LayoutData;
 
@@ -21,6 +21,10 @@
 		}
 		if (!$accountsIncludingSub.length) {
 			$accountsIncludingSub = (await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true })) || [];
+		}
+		if ($accounts.find((a) => a.coldStorageID)) {
+			const mpc = new MPCInterface();
+			await mpc.precofig(true);
 		}
 		await transactions.dashboardRecentTransactions({ clearCache: true });
 

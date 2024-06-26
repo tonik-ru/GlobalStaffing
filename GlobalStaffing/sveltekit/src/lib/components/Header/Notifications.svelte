@@ -80,9 +80,9 @@
 			</div>
 		</div>
 	{/if}
-	<!-- {#if $AnnouncementsInterface.approvals.states.modalOpen}
+	{#if $AnnouncementsInterface.approvals.states.modalOpen}
 		<ApprovalsModal bind:open={$AnnouncementsInterface.approvals.states.modalOpen} />
-	{/if} -->
+	{/if}
 {/if}
 
 <style>

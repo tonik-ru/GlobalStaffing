@@ -20,6 +20,8 @@
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 	import pullToRefresh from 'mobile-pull-to-refresh';
 	import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
+	import MpcGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
+	import { MPCSystemInterface } from '$lib/components/MPC/services';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
 
 	import type { LayoutData } from './$types';
@@ -134,7 +136,6 @@
 			pull();
 		}
 	});
-
 </script>
 
 <svelte:head>
@@ -207,6 +208,13 @@
 	</div>
 
 	<AuthGlobal />
+
+	{#if $MPCSystemInterface?.signature?.signingInProgress}
+		<MpcGeneratingLoader floating type="signing" />
+	{/if}
+	<!-- <div class="growlNotification p-f d-flex bg-white ss br-100 z10">
+		<span>Broadcasting Started</span>
+	</div> -->
 {:else}
 	<LoginLoader />
 {/if}
@@ -220,6 +228,11 @@
 		overflow-x: hidden;
 		display: flex;
 		flex-direction: column;
+	}
+
+	.growlNotification {
+		top: 0px;
+		right: 0px;
 	}
 
 	/* ==========================================================================

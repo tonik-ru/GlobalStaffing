@@ -6,7 +6,7 @@
 	import { TransactionDetailsInterface, Transactions, activityDetailsRefresh, TransactionDetailsInterfaceUpdater } from './services';
 	import { Transactions as DashboardTransactions, Accounts } from '$lib/components/Dashboard/services';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
-	import { accountsIncludingSub } from '$lib/services/utilities/stores';
+	import { accountsIncludingSub, accounts } from '$lib/services/utilities/stores';
 	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
@@ -25,16 +25,22 @@
 	let isMounted = false;
 	let refreshTimer: NodeJS.Timeout;
 
+	let isColdTransaction = false;
+	// $: awaitingUserMPCSignature = $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending && $TransactionDetailsInterface.transaction.fromAccountID;
+	$: if ($TransactionDetailsInterface.transaction.fromAccountID) {
+		const fromAccount = $accounts.find((i) => i.id === $TransactionDetailsInterface.transaction.fromAccountID);
+		if (fromAccount) {
+			isColdTransaction = fromAccount.coldStorageID ? true : false;
+		}
+	}
+
 	onMount(async () => {
-		// handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id);
 		handleWarnings();
 		isMounted = true;
 	});
 
 	onDestroy(async () => {
-		// clearInterval(refreshInterval);
 		clearTimeout(refreshTimer);
-		// dispatch('close');
 	});
 
 	const handleWarnings = () => {
@@ -48,17 +54,6 @@
 			}
 		}
 	};
-
-	// $: if ($FetchInterval) {
-	// 	startTransactionsCheckInterval($TransactionDetailsInterface.transaction.id);
-	// }
-
-	// $: if (!$TransactionDetailsInterface.open) {
-	// 	clearTimeout(refreshTimer);
-	// } else {
-	// 	dispatch('open');
-	// 	handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id);
-	// }
 
 	const handleGetTransactionDetailsRefresh = async (id: number) => {
 		console.log('request transaction details');
@@ -75,15 +70,6 @@
 			}, 1000 * 10);
 		}
 	};
-
-	// // let refreshInterval: number;
-	// const startTransactionsCheckInterval = (id: number) => {
-	// 	clearTimeout(refreshTimer);
-	// 	await handleGetTransactionDetailsRefresh(id);
-	// 	// refreshInterval = window.setInterval(async function () {
-	// 	// 	await handleGetTransactionDetailsRefresh(id);
-	// 	// }, 1000 * 30);
-	// };
 
 	if (document.visibilityState) {
 		document.addEventListener('visibilitychange', handleVisibilityChange, false);
@@ -229,12 +215,21 @@
 						{/if}
 					</span>
 					<span>
-						<WalletAddress
-							address={$TransactionDetailsInterface.transaction.toAddress}
-							coinCode={$TransactionDetailsInterface.transaction.toCoinCode}
-							network={$TransactionDetailsInterface.transaction.network}
-							shorten
-						/>
+						{#if $TransactionDetailsInterface.transaction.outgoing}
+							<WalletAddress
+								address={$TransactionDetailsInterface.transaction.toAddress}
+								coinCode={$TransactionDetailsInterface.transaction.toCoinCode}
+								network={$TransactionDetailsInterface.transaction.network}
+								shorten
+							/>
+						{:else}
+							<WalletAddress
+								address={$TransactionDetailsInterface.transaction.fromAddress}
+								coinCode={$TransactionDetailsInterface.transaction.fromCoinCode}
+								network={$TransactionDetailsInterface.transaction.network}
+								shorten
+							/>
+						{/if}
 					</span>
 
 					<!-- {#if $TransactionDetailsInterface.transaction.description }
@@ -411,6 +406,7 @@
 						{#if !expedited}
 							<Button
 								icon="arrow-point-right"
+								iconSize={11}
 								text="Expedite Transaction"
 								data-tip="Push this transaction through immediately (higher rates may apply)"
 								kind="default round"
@@ -422,17 +418,20 @@
 							<span class="t-6 fs90">Expedite triggered. Transaction will complete soon.</span>
 						{/if}
 					{/if}
-					<!-- <Button
-						icon="arrow-point-right"
-						text="Expedite Transaction"
-						data-tip="Push this transaction through immediately (higher rates may apply)"
-						kind="default round"
-						size="sm"
-						className="btn-w1"
-						onClick={expedite}
-					/>-->
 					{#if $TransactionDetailsInterface.transaction.allowSlippage}
-						<Button icon="percentage" text="Change Slippage" kind="default round" size="sm" iconSize={14} className="btn-w1" onClick={() => _Transactions.initChangeSlippage()} />
+						<Button icon="percentage" text="Change Slippage" kind="default round" size="sm" iconSize={11} className="btn-w1" onClick={() => _Transactions.initChangeSlippage()} />
+					{/if}
+
+					{#if isColdTransaction && $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending}
+						<Button
+							icon="close"
+							text="Cancel Signature"
+							kind="default round"
+							size="sm"
+							iconSize={11}
+							className="btn-w1"
+							onClick={() => _Transactions.cancelMPCSignature($TransactionDetailsInterface.transaction)}
+						/>
 					{/if}
 				</div>
 			</div>

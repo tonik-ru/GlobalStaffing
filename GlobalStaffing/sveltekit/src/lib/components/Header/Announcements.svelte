@@ -10,9 +10,10 @@
 	import SmoothScrollbar from 'smooth-scrollbar';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { AnnouncementsInterface, Approvals } from './services';
-	// import { Transactions } from '$lib/components/Dashboard/services';
 	import { SvgIcon } from '$lib/services/elements';
 	import ApprovalTicket from '$lib/components/Header/elements/ApprovalTicket.svelte';
+	import { BottomSheet } from '$lib/services/elements';
+	import { permissions } from '$lib/services/utilities/permissions';
 
 	let open = false;
 	let isMounted = false;
@@ -21,17 +22,12 @@
 	let inDuration = 200;
 	let inFly = 25;
 	let core = new Approvals();
-	// let transactions = new Transactions();
 	const storage = new Storage();
 	const useScrollbar = (node: any) => {
 		SmoothScrollbar.init(node, { alwaysShowTracks: true, continuousScrolling: false });
 	};
 
 	onMount(async () => {
-		// if (!$accountsIncludingSub.length) {
-		// 	$accountsIncludingSub = (await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true })) || [];
-		// }
-		// await transactions.dashboardRecentTransactions({ clearCache: true });
 		await core.getApprovals(true, eApprovalType.Admin);
 		let ann = storage.get('announcements');
 		if (ann && ann !== 'undefined') {
@@ -70,7 +66,7 @@
 	};
 </script>
 
-<div class="bbAnnouncements p-r d-flex ai-c jc-c gap-1" use:hover={{ enabled: true }} on:in={() => showMenuFunc(true)} on:out={() => showMenuFunc(false)}>
+<div class="bbAnnouncements p-r d-flex ai-c jc-c gap-1" use:hover={{ enabled: true }} on:in={() => showMenuFunc(true)} on:out={() => showMenuFunc(false)} on:click={() => showMenuFunc(true)}>
 	{#if $device.desktop}
 		{#if $AnnouncementsInterface.approvals.data.length || $AnnouncementsInterface.mpcSignatures.data.length}
 			<span class="pending br-100 bg-default fs70 t-6 lh-1 c-p d-flex gap-1 jc-c ai-c ns">
@@ -137,6 +133,24 @@
 				{/if}
 			</div>
 		</div>
+	{:else if !$device.desktop && showMenu}
+		<BottomSheet bind:open={showMenu}>
+			{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
+				<span class="t-6 fs110 mb-3 db">Pending Approvals</span>
+			{/if}
+			<div class="d-flex flex-column gap-2">
+				{#if $AnnouncementsInterface.mpcSignatures.data.length}
+					{#each $AnnouncementsInterface.mpcSignatures.data as signature, index}
+						<ApprovalTicket approval={signature} {core} size="sm" on:approve={handleApprovals} />
+					{/each}
+				{/if}
+				{#if $AnnouncementsInterface.approvals.data.length}
+					{#each $AnnouncementsInterface.approvals.data as approval, index}
+						<ApprovalTicket {approval} {core} size="sm" on:approve={handleApprovals} />
+					{/each}
+				{/if}
+			</div>
+		</BottomSheet>
 	{/if}
 </div>
 

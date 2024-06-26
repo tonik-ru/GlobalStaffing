@@ -166,17 +166,6 @@
 		on:submit={() => payments.navigate()}
 		on:close={() => payments.onCloseWizard()}
 	>
-		<svelte:fragment slot="aboveTitle">
-			{#if $PaymentsInterface.ui.transactionSuccess && $notifications?.length}
-				<div in:fly|global={{ y: -50, duration: 400, delay: 500 }} class="approvalNotice w100 {$device.desktop ? 'p-a' : 'px-3'}">
-					<div class="d-flex w100 flex-row tn_msg b-r c-p ai-c jc-c mt-4" on:click={() => ($AnnouncementsInterface.approvals.states.modalOpen = true)}>
-						<span class="d-flex gap-2 t-6"
-							>Approve Pending Transactions <span class="d-flex bg-warning bg-warning-text p-2 br-100 fs80 lh-1 ai-c jc-c" style="width:20px; height:20px;">{$notifications.length}</span></span
-						>
-					</div>
-				</div>
-			{/if}
-		</svelte:fragment>
 		<svelte:fragment slot="aboveContent">
 			<StepsBar
 				className="mt-5 dmb--2 mmb-3"
@@ -195,6 +184,18 @@
 						]}
 				bind:activeStep={$PaymentsInterface.ui.wizardGlobalStepsBar}
 			/>
+
+			{#if $PaymentsInterface.ui.transactionSuccess && ($AnnouncementsInterface.approvals.data.length || $AnnouncementsInterface.mpcSignatures.data.length)}
+				<div in:fly|global={{ y: 50, duration: 400, delay: 500 }} class="approvalNotice w100 {$device.desktop ? '' : 'px-3'}">
+					<div class="d-flex w100 flex-row tn_msg b-r c-p ai-c jc-c mt-4" on:click={() => ($AnnouncementsInterface.approvals.states.modalOpen = true)}>
+						<span class="d-flex gap-2 t-6"
+							>Approve Pending Transactions <span class="d-flex bg-warning bg-warning-text p-2 br-100 fs80 lh-1 ai-c jc-c" style="width:20px; height:20px;"
+								>{$AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length}</span
+							></span
+						>
+					</div>
+				</div>
+			{/if}
 		</svelte:fragment>
 		<!-- on:open={() => payments.init()} -->
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
