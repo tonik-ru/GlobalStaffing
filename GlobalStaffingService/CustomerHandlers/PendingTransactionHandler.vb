@@ -483,6 +483,7 @@ Public Class PendingTransactionHandler
     End Function
 
     Public Shared Async Function SendAsync(CN As SqlConnection, T As Transaction, tiID As Integer, trID As Integer, iID As Integer, fromAddress As String, privateKey As String, signerKey As String, privateKeyID As String, signerKeyID As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, possibleTxID As String, isGas As Boolean, Optional WaitComplete As Boolean = False, Optional groupID As String = Nothing, Optional gasAmount As BigInteger = Nothing, Optional allowDecreaseAmount As Boolean = False) As Task(Of TransferEvent)
+        Dim st As Long = ExecutionTimeLogger.Start()
         Dim mrs = ServiceFactory.GetMpcRequestsService()
 
         If String.IsNullOrEmpty(toAddress) Then
@@ -509,7 +510,7 @@ Public Class PendingTransactionHandler
             If lockedID IsNot Nothing AndAlso CInt(lockedID) <> T.id Then Throw New WalletLockedException("Wallet locked by another transaction")
             If lockedID Is Nothing Then Cache.Insert(lockKey, T.id, New CreatePolicy(1440), False, False)
         End If
-
+        Await ExecutionTimeLogger.Stop($"SendAsync.CP1({T.id})", st).ConfigureAwait(False)
         Try
 
             Dim detail As TransactionDetail = T?.Details.OrderBy(Function(x) x.id).LastOrDefault(Function(x)
@@ -528,6 +529,7 @@ Public Class PendingTransactionHandler
             Dim nonceToLow As Boolean = False
 
             If detail IsNot Nothing Then
+                Await ExecutionTimeLogger.Stop($"SendAsync.CP1.OldDetailFound({T.id})", st).ConfigureAwait(False)
                 If detail.txID <> "" Then
                     te = Await GlobalStaffingCrypto.Crypto.GetTransactionByHash(coin, detail.txID, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                     If te Is Nothing AndAlso coin.isTronBlockchain Then
@@ -540,6 +542,7 @@ Public Class PendingTransactionHandler
                 End If
 
                 If te Is Nothing Then
+                    Await ExecutionTimeLogger.Stop($"SendAsync.CP1.TxNotFound({T.id})", st).ConfigureAwait(False)
                     te = New TransferEvent(coin, detail.txID) With {
                             .Amount = detail.fromAmount,
                             .From = detail.fromWallet,
@@ -556,8 +559,10 @@ Public Class PendingTransactionHandler
                     Dim dtDetails As DataTable = Nothing
 
                     If (coin.isBtcBlockchain = False AndAlso String.IsNullOrEmpty(te.RawTx)) OrElse (coin.isBtcBlockchain AndAlso (te.RawBtcTx Is Nothing)) OrElse te.GasPrice > If(coin.isBtcBlockchain, GlobalStaffingCrypto.Crypto.RecommendedFeeRate(gasSpeed), GlobalStaffingCrypto.Crypto.RecommendedGasPrice(gasSpeed)) Then
+                        Await ExecutionTimeLogger.Stop($"SendAsync.CP1.PrepareSendAsync({T.id})", st).ConfigureAwait(False)
                         te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, privateKey, signerKey, te.To, coin, te.Amount, gasSpeed, possibleTxID, If(detail.nonce > 0, New Nethereum.Hex.HexTypes.HexBigInteger(te.Nonce), Nothing), If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T), allowDecreaseAmount).ConfigureAwait(False)
                         If te.LastError IsNot Nothing Then
+                            Await ExecutionTimeLogger.Stop($"SendAsync.CP1.PrepareSendAsyncFailed({T.id})", st).ConfigureAwait(False)
                             If te.LastError.Message.IndexOf("Not enough funds") > -1 Then
                                 Throw te.LastError
                             End If
@@ -592,6 +597,7 @@ Public Class PendingTransactionHandler
                         pDetail.Add(New SqlParameter("@allowDecrease", allowDecreaseAmount))
                         pDetail.Add(New SqlParameter("@signStatus", te.SignStatus))
                         If String.IsNullOrEmpty(groupID) = False Then pDetail.Add(New SqlParameter("@groupID", groupID))
+                        Await ExecutionTimeLogger.Stop($"SendAsync.CP1.spSaveTransactionDetail({T.id})", st).ConfigureAwait(False)
                         dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
 
                         Dim det = New TransactionDetail(dtDetails.Rows(0))
@@ -601,7 +607,7 @@ Public Class PendingTransactionHandler
                         T.Details.Add(det)
                     End If
                     If te.SignStatus <> eSignTransactionStatus.FullSigned Then
-
+                        Await ExecutionTimeLogger.Stop($"SendAsync.CP1.NeedToSign({T.id})", st).ConfigureAwait(False)
                         Try
                             If T.fromWallet IsNot Nothing AndAlso Not isGas Then
                                 te.IsColdStorage = (T.fromWallet.App.ColdStorageID <> "")
@@ -610,9 +616,11 @@ Public Class PendingTransactionHandler
                             If te.IsColdStorage Then
                                 Dim sr = mrs.GetTxSigningRequest(T.id)
                                 te.MpcSignatureData = sr
+                                Await ExecutionTimeLogger.Stop($"SendAsync.CP1.WisColdStorage({T.id})", st).ConfigureAwait(False)
                             End If
-
+                            Await ExecutionTimeLogger.Stop($"SendAsync.CP1.CallSign({T.id})", st).ConfigureAwait(False)
                             te = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
+                            Await ExecutionTimeLogger.Stop($"SendAsync.CP1.SignSuccess({T.id})", st).ConfigureAwait(False)
                             Dim pDetail As New List(Of SqlParameter)
                             pDetail.Add(New SqlParameter("@id", detID))
                             If String.IsNullOrEmpty(te.RawTx) = False Then
@@ -622,6 +630,7 @@ Public Class PendingTransactionHandler
                             End If
                             pDetail.Add(New SqlParameter("@signStatus", te.SignStatus))
                             pDetail.Add(New SqlParameter("@txID", te.TxID))
+                            Await ExecutionTimeLogger.Stop($"SendAsync.CP1.spSaveTransactionDetail2({T.id})", st).ConfigureAwait(False)
                             dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
 
                             If String.IsNullOrEmpty(te.RawTx) = False Then
@@ -632,11 +641,13 @@ Public Class PendingTransactionHandler
                             detail.txID = te.TxID
                             detail.SignStatus = te.SignStatus
                         Catch ex As NotSignedYetException
+                            ExecutionTimeLogger.Stop($"SendAsync.CP1.NotSignedYetException({T.id})", st).ConfigureAwait(False).GetAwaiter().GetResult()
                             If ex.MpcSignatureData IsNot Nothing Then
                                 mrs.RegisterTxSigningRequest(ex.MpcSignatureData)
                             End If
                             Throw
                         Catch ex As Exception
+                            ExecutionTimeLogger.Stop($"SendAsync.CP1.Exception({T.id})", st).ConfigureAwait(False).GetAwaiter().GetResult()
                             Throw
                         End Try
                     End If
@@ -644,6 +655,7 @@ Public Class PendingTransactionHandler
 
                     If te.SignStatus = eSignTransactionStatus.FullSigned Then
                         Try
+                            Await ExecutionTimeLogger.Stop($"SendAsync.CP1.SendTransaction({T.id})", st).ConfigureAwait(False)
                             te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                         Catch ex As Exception
                             If ex.ToString.IndexOf("nonce too low") > -1 Then
@@ -659,6 +671,7 @@ Public Class PendingTransactionHandler
             End If
 
             If detail Is Nothing OrElse nonceToLow Then
+                Await ExecutionTimeLogger.Stop($"SendAsync.CP2({T.id})", st).ConfigureAwait(False)
                 If groupID = "fundbinance" AndAlso (T Is Nothing OrElse T.id <= 0) Then
                     Throw New Exception("Transaction ID missing")
                 End If
@@ -666,7 +679,7 @@ Public Class PendingTransactionHandler
                 If bal < amount Then
                     Return New TransferEvent(New Exception("Insufficient balance"))
                 End If
-
+                Await ExecutionTimeLogger.Stop($"SendAsync.CP2.PrepareSendAsync({T.id})", st).ConfigureAwait(False)
                 te = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(fromAddress, privateKey, signerKey, toAddress, coin, amount, gasSpeed, possibleTxID, Nothing, If(gasAmount > 0, New Nethereum.Hex.HexTypes.HexBigInteger(gasAmount), Nothing), CryptoExtDataHelper.CreateExtData(T), allowDecreaseAmount).ConfigureAwait(False)
                 If te.LastError IsNot Nothing Then
                     If te.LastError.Message.IndexOf("Not enough funds") > -1 Then
@@ -712,6 +725,7 @@ Public Class PendingTransactionHandler
                     pDetail.Add(New SqlParameter("@allowDecrease", allowDecreaseAmount))
                     pDetail.Add(New SqlParameter("@signStatus", te.SignStatus))
                     If String.IsNullOrEmpty(groupID) = False Then pDetail.Add(New SqlParameter("@groupID", groupID))
+                    Await ExecutionTimeLogger.Stop($"SendAsync.CP2.spSaveTransactionDetail({T.id})", st).ConfigureAwait(False)
                     Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
                     detID = GlobalStaffing.Common.ConvertInteger(dtDetails.Rows(0)("id"))
 
@@ -754,6 +768,7 @@ Public Class PendingTransactionHandler
                         pDetail.Add(New SqlParameter("@network", coin.Network))
                         pDetail.Add(New SqlParameter("@allowDecrease", allowDecreaseAmount))
                         pDetail.Add(New SqlParameter("@signStatus", te.SignStatus))
+                        Await ExecutionTimeLogger.Stop($"SendAsync.CP2.spSaveTransactionDetail2({T.id})", st).ConfigureAwait(False)
                         Dim dtDetails = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
                         detID = GlobalStaffing.Common.ConvertInteger(dtDetails.Rows(0)("id"))
                         T.Details.Add(New TransactionDetail(dtDetails.Rows(0)))
@@ -774,6 +789,7 @@ Public Class PendingTransactionHandler
                 End If
 
                 If te.SignStatus <> eSignTransactionStatus.FullSigned AndAlso detID > 0 Then
+                    Await ExecutionTimeLogger.Stop($"SendAsync.CP2.NeedToSign({T.id})", st).ConfigureAwait(False)
                     Try
                         If T.fromWallet IsNot Nothing AndAlso Not isGas Then
                             te.IsColdStorage = (T.fromWallet.App.ColdStorageID <> "")
@@ -783,9 +799,11 @@ Public Class PendingTransactionHandler
                             Dim sr = mrs.GetTxSigningRequest(T.id)
                             te.MpcSignatureData = sr
                             te.TransactionId = T.id
+                            Await ExecutionTimeLogger.Stop($"SendAsync.CP2.WisColdStorage({T.id})", st).ConfigureAwait(False)
                         End If
-
+                        Await ExecutionTimeLogger.Stop($"SendAsync.CP2.CallSign({T.id})", st).ConfigureAwait(False)
                         te = Await GlobalStaffingCrypto.Crypto.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
+                        Await ExecutionTimeLogger.Stop($"SendAsync.CP2.SignSuccess({T.id})", st).ConfigureAwait(False)
                         Dim pDetail As New List(Of SqlParameter)
                         pDetail.Add(New SqlParameter("@id", detID))
                         If String.IsNullOrEmpty(te.RawTx) = False Then
@@ -795,6 +813,7 @@ Public Class PendingTransactionHandler
                         End If
                         pDetail.Add(New SqlParameter("@signStatus", te.SignStatus))
                         pDetail.Add(New SqlParameter("@txID", te.TxID))
+                        Await ExecutionTimeLogger.Stop($"SendAsync.CP2.spSaveTransactionDetail3({T.id})", st).ConfigureAwait(False)
                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pDetail.ToArray).ConfigureAwait(False)
                         Dim td = T.Details.FirstOrDefault(Function(x) x.id = detID)
                         If td IsNot Nothing Then
@@ -802,16 +821,18 @@ Public Class PendingTransactionHandler
                             td.rawTx = If(te.RawTx, If(te.RawBtcTx?.ToHex(), td.rawTx))
                         End If
                     Catch ex As NotSignedYetException
+                        ExecutionTimeLogger.Stop($"SendAsync.CP2.NotSignedYetException({T.id})", st).ConfigureAwait(False).GetAwaiter().GetResult()
                         If ex.MpcSignatureData IsNot Nothing Then
                             mrs.RegisterTxSigningRequest(ex.MpcSignatureData)
                         End If
                         Throw
                     Catch ex As Exception
+                        ExecutionTimeLogger.Stop($"SendAsync.CP2.Exception({T.id})", st).ConfigureAwait(False).GetAwaiter().GetResult()
                         Throw
                     End Try
                 End If
                 If te.SignStatus = eSignTransactionStatus.FullSigned Then
-
+                    Await ExecutionTimeLogger.Stop($"SendAsync.CP2.SendTransaction({T.id})", st).ConfigureAwait(False)
                     te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                 Else
                     Throw New NotSignedYetException
@@ -823,6 +844,7 @@ Public Class PendingTransactionHandler
         End Try
 
         If WaitComplete Then
+            Await ExecutionTimeLogger.Stop($"SendAsync.CP1.WaitComplete({T.id})", st).ConfigureAwait(False)
             Dim res As GlobalStaffing.eTransactionStatus
             Do
                 res = Await PendingTransactionHandler.WaitReceipt(CN, te.TxID, T, tiID, trID, iID, fromAddress, privateKey, signerKey, toAddress, coin, amount, False, groupID).ConfigureAwait(False)
