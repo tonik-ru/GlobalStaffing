@@ -143,6 +143,11 @@ Public Class Service1
 
     Private Function IsHandlerReadyToRun(hi As HandlerInfo) As Boolean
         If hi.ReadyToRun?.Invoke(hi) Then Return True
+
+        If totalTaskCount > 500 Then
+            Return False
+        End If
+
         If (hi.DailyStartTime.HasValue AndAlso Now.TimeOfDay >= hi.DailyStartTime.Value AndAlso hi.LastRunDate < Today) _
             OrElse (Not hi.DailyStartTime.HasValue AndAlso (hi.LastRunDate + New TimeSpan(hi.Period)) <= DateTime.Now) Then
 
@@ -207,6 +212,7 @@ Public Class Service1
     End Class
 
     Friend Shared customerWorkingInfos As New Dictionary(Of Integer, WorkingInfo)
+    Friend Shared totalTaskCount As Long
 
     Friend Shared Sub IncrementWorkingThreads(customerID As Integer)
         Dim cnt As WorkingInfo = Nothing
@@ -219,6 +225,8 @@ Public Class Service1
             End If
             cnt.Counter += 1
             cnt.LastIncrement = Now
+
+            totalTaskCount += 1
         End SyncLock
     End Sub
 
@@ -228,6 +236,8 @@ Public Class Service1
             If customerWorkingInfos.TryGetValue(customerID, cnt) Then
                 cnt.Counter -= 1
             End If
+
+            totalTaskCount -= 1
         End SyncLock
     End Sub
 

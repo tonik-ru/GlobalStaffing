@@ -43,6 +43,7 @@ Public Class CommonPendingTransactionHandler
                 If DS.Tables(0).Rows.Count = 0 Then Return
                 DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
                 Dim insResult = Await InsertTransactions(DS.Tables(0).Select()).ConfigureAwait(False)
+                Await ExecutionTimeLogger.Stop($"InsertTransactions [{String.Join(",", insResult)}]", st).ConfigureAwait(False)
                 tLock.ExecuteLocked(Sub()
                                         Dim txToRemove = Transactions.Where(Function(x)
                                                                                 Return (x.Value.confirmStatus = eTransactionStatus.Cancelled OrElse
@@ -173,25 +174,21 @@ Public Class CommonPendingTransactionHandler
                                 If HandlerTasks.ContainsKey(tID) Then
                                     HandlerTasks.Remove(tID)
                                 End If
-                                If dicNeedRefresh.ContainsKey(tID) Then
-                                    dicNeedRefresh.Remove(tID)
-                                End If
+                                SessionBasket.ServiceTransactionRefresh(tID) = False
                             End Sub)
     End Sub
 
 
     Protected Shared Transactions As New Dictionary(Of Integer, GlobalStaffing.Transaction)
     Protected Shared tLock As New SemaphoreSlim(1, 1)
-    Protected Shared dicNeedRefresh As New Dictionary(Of Integer, Boolean)
+    'Protected Shared dicNeedRefresh As New Dictionary(Of Integer, Boolean)
 
     Friend Shared Property NeedRefresh(transactionID As Integer) As Boolean
         Get
-            Dim retV As Boolean = False
-            dicNeedRefresh.TryGetValue(transactionID, retV)
-            Return retV
+            Return SessionBasket.ServiceTransactionRefresh(transactionID)
         End Get
         Set(value As Boolean)
-            dicNeedRefresh(transactionID) = value
+            SessionBasket.ServiceTransactionRefresh(transactionID) = False
         End Set
     End Property
 
@@ -208,7 +205,7 @@ Public Class CommonPendingTransactionHandler
                                                        output.Add($"{id.ToString} added")
                                                    Else
                                                        ' don't update if handler was started already
-                                                       If Handlers.ContainsKey(id) = False Then
+                                                       If Handlers.ContainsKey(id) = False OrElse (Transactions(id).confirmStatus < 0 AndAlso CInt(R("confirmStatus")) > 0) Then
                                                            ' we come here only on first run after CommonPendingTransactionHandler was paused and then ran again
                                                            Transactions(id).Update(R)
                                                            output.Add($"{id.ToString} updated")

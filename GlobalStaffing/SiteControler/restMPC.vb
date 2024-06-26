@@ -31,7 +31,11 @@ Public Class RestMPC
 
     Public Shared Function GetTransactionSigningDetails(request As HttpRequestMessage, req As GetTransactionSigningDetailsRequestDto) As HttpResponseMessage
         Dim mrs = ServiceFactory.GetMpcRequestsService()
-        Dim sr = mrs.GetTxSigningRequest(req.TransactionId)
+        Dim sr As MpcSignatureData = Nothing
+        Try
+            sr = mrs.GetTxSigningRequest(req.TransactionId)
+        Catch ex As NotSignedYetException
+        End Try
         Dim r = New TransactionSigningDetailsResponseDto()
         If sr Is Nothing Then
             r.IsTxDetailsReady = False
@@ -47,7 +51,12 @@ Public Class RestMPC
 
     Public Shared Function TestGetTransactionSigningDetails(request As HttpRequestMessage, req As GetTransactionSigningDetailsRequestDto) As HttpResponseMessage
         Dim mrs = ServiceFactory.GetMpcRequestsService()
-        Dim sr = mrs.GetTxSigningRequest(req.TransactionId)
+        Dim sr As MpcSignatureData = Nothing
+        Try
+            sr = mrs.GetTxSigningRequest(req.TransactionId)
+        Catch ex As NotSignedYetException
+        End Try
+
         Dim r = New TransactionSigningDetailsResponseDto()
         If sr Is Nothing Then
             sr = New MpcSignatureData With {.Details = $"Test transaction {req.TransactionId}", .SessionUuid = Guid.NewGuid().ToString, .TransactionId = req.TransactionId, .MessageToSign = "e57b238502acbe74aa8d210196d729dfca9db743d19a5561cbd7a0db1554da6d"}
@@ -64,7 +73,12 @@ Public Class RestMPC
 
     Public Shared Function StartTransactionSigning(request As HttpRequestMessage, req As SignTransactionRequestDto) As HttpResponseMessage
         Dim mrs = ServiceFactory.GetMpcRequestsService()
-        Dim sr = mrs.GetTxSigningRequest(req.TransactionId)
+        Dim sr As MpcSignatureData = Nothing
+        Try
+            sr = mrs.GetTxSigningRequest(req.TransactionId)
+        Catch ex As NotSignedYetException
+        End Try
+
         If sr Is Nothing OrElse sr.SessionUuid <> req.SessionUuid Then
             Throw New ApplicationException("Invalid SessionUuid")
         End If
@@ -82,7 +96,12 @@ Public Class RestMPC
 
     Public Shared Function TestStartTransactionSigning(request As HttpRequestMessage, req As SignTransactionRequestDto) As HttpResponseMessage
         Dim mrs = ServiceFactory.GetMpcRequestsService()
-        Dim sr = mrs.GetTxSigningRequest(req.TransactionId)
+        Dim sr As MpcSignatureData = Nothing
+        Try
+            sr = mrs.GetTxSigningRequest(req.TransactionId)
+        Catch ex As NotSignedYetException
+        End Try
+
         If sr Is Nothing OrElse sr.SessionUuid <> req.SessionUuid Then
             Throw New ApplicationException("Invalid SessionUuid")
         End If
@@ -112,7 +131,12 @@ Public Class RestMPC
 
     Public Shared Function FinishTransactionSigning(request As HttpRequestMessage, req As FinishTransactionSigningRequestDto) As HttpResponseMessage
         Dim mrs = ServiceFactory.GetMpcRequestsService()
-        Dim sr = mrs.GetTxSigningRequest(req.TransactionId)
+        Dim sr As MpcSignatureData = Nothing
+        Try
+            sr = mrs.GetTxSigningRequest(req.TransactionId)
+        Catch ex As NotSignedYetException
+        End Try
+
         If sr Is Nothing OrElse req.SessionUuid <> sr.SessionUuid Then
             Throw New gsException("Invalid SessionUuid")
         End If

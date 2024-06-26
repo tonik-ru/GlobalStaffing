@@ -1,5 +1,5 @@
 ﻿Namespace Objects.Dto.Mpc
     Public Class PollResultDto
-        Public Property Value As String
+        Public Property value As String
     End Class
 End Namespace

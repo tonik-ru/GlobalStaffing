@@ -14,6 +14,7 @@ Imports GlobalStaffingCrypto.extListOfCryptoCoin
 Imports GlobalStaffingCrypto.Models
 Imports HtmlAgilityPack
 Imports NBitcoin.Scripting.OutputDescriptor
+Imports Org.BouncyCastle.Ocsp
 
 Public Class PendingTransactionHandlerDataProviderAttribute
     Inherits CustomerHandlerDataProviderAttribute
@@ -123,6 +124,7 @@ Public Class PendingTransactionHandler
             Try
                 Dim DeferTaskStart As Long = 0
                 While {eTransactionStatus.AdminConfirmation,
+                    eTransactionStatus.mpcSign,
                     eTransactionStatus.Pending,
                     eTransactionStatus.Processing,
                     eTransactionStatus.ProcessingInt,
@@ -265,9 +267,10 @@ Public Class PendingTransactionHandler
             End If
         Finally
             Try
-                If T.confirmStatus = eTransactionStatus.Cancelled OrElse T.confirmStatus = eTransactionStatus.Complete Then
-                    CommonPendingTransactionHandler.RemoveTransaction(T.id)
-                End If
+                Select Case T.confirmStatus
+                    Case eTransactionStatus.Cancelled, eTransactionStatus.Complete ', eTransactionStatus.AdminConfirmation, eTransactionStatus.mpcSign
+                        CommonPendingTransactionHandler.RemoveTransaction(T.id)
+                End Select
             Catch
             End Try
             SubTask.Exit()

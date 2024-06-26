@@ -24,11 +24,19 @@ Namespace Biz.Services
         End Function
 
         Public Sub RegisterTxSigningRequest(sr As MpcSignatureData)
+            If SessionBasket.ServiceTransactionRefresh(sr.TransactionId) Then
+                Throw New NotSignedYetException()
+            End If
+
             Dim cKey = $"MPC-Sign-Request-{sr.TransactionId}"
             cache.Insert(cKey, sr, New CreatePolicy(50, True), True, False)
         End Sub
 
         Public Function GetTxSigningRequest(transactionId As Integer) As MpcSignatureData
+            If SessionBasket.ServiceTransactionRefresh(transactionId) Then
+                Throw New NotSignedYetException()
+            End If
+
             Dim cKey = $"MPC-Sign-Request-{transactionId}"
             Dim r = cache.Get(Of MpcSignatureData)(cKey)
             Return r
