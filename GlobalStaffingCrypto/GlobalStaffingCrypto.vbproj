@@ -352,6 +352,7 @@
     <Compile Include="Services\IWyreApiKeyService.vb" />
     <Compile Include="Services\IWyreWalletService.vb" />
     <Compile Include="Services\ServiceFactory.vb" />
+    <Compile Include="SigningAbortedException.vb" />
     <Compile Include="TransactionDetail.vb" />
     <Compile Include="TransactionFB.vb" />
     <Compile Include="TransactionX.vb" />

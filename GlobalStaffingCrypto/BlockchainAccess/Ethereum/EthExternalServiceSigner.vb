@@ -1,4 +1,5 @@
 ﻿Option Strict On
+Imports System.Runtime.Serialization
 Imports GlobalStaffingCrypto.BlockchainAccess.Signer
 Imports GlobalStaffingCrypto.Models
 Imports Nethereum.Model
@@ -100,11 +101,12 @@ Namespace BlockchainAccess.Ethereum
             End If
 
             If sm.Signature Is Nothing OrElse sm.RawSignature <> _mpcSd.ExtSignature Then
-                Throw New NotSignedYetException("Something went wrong! Signature from server is empty")
+                Throw New SigningAbortedException(_mpcSd, sm) '"Something went wrong! Signature from server is empty"
             End If
 
             Dim sig = ECDSASignature.FromDER(Nethereum.Hex.HexConvertors.Extensions.HexByteConvertorExtensions.HexToByteArray(sm.Signature))
             Return sig
         End Function
     End Class
+
 End Namespace

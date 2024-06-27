@@ -225,6 +225,9 @@ Public Class PendingTransactionHandler
                             lastException = ex
                         Catch ex As NotSignedYetException
 
+                        Catch ex As SigningAbortedException
+                            Logger.Info("PendingTransactionHandler.RunTransactionAsync", $"SigningAbortedException({T.id})", True)
+                            AbortSigningTransaction(T.id).GetAwaiter().GetResult()
                         Catch ex As Exception
                             If ex.Message.Contains("Sending Fees") Then
                                 Return
@@ -6037,6 +6040,13 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
+    Public Async Function AbortSigningTransaction(transactionID As Integer) As Task
+        ' процедура spSaveMpcSignTransactionStatus сбросит confirmStatus до -2 и exchangeState установит в 201 (ждем перезапуска транзакции через UI)
+        Dim dt = Await DB.ExecuteDSAsyncV2(CN, "spSaveMpcSignTransactionStatus", New SqlParameter() {
+                                     New SqlParameter("@transationID", transactionID),
+                                     New SqlParameter("@status", 0)}, "PendingTransactionHandler.AbortSigningTransaction").ConfigureAwait(False)
+        CommonPendingTransactionHandler.NeedRefresh(transactionID) = True
+    End Function
 End Class
 
 'Public Class EthReplenishment

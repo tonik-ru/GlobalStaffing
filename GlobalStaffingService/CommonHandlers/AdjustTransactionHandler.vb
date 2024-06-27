@@ -339,9 +339,9 @@ Public Class AdjustTransactionHandler
             If D.ExchangeState <> GlobalStaffingCrypto.ExchangeTaskState.ColdStorageAwaitingRestart AndAlso
                 D.dt.AddMinutes(10) <= Now Then
                 ' процедура spSaveMpcSignTransactionStatus сбросит confirmStatus до -2 и exchangeState установит в 201 (ждем перезапуска транзакции через UI)
-                Dim dt = DB.ExecuteDSAsyncV2(CN, "spSaveMpcSignTransactionStatus", New SqlParameter() {
+                Dim dt = Await DB.ExecuteDSAsyncV2(CN, "spSaveMpcSignTransactionStatus", New SqlParameter() {
                                              New SqlParameter("@transationID", D.transactionID),
-                                             New SqlParameter("@status", 0)}, "AdjustTransactionHandler.isColdWallet")
+                                             New SqlParameter("@status", 0)}, "AdjustTransactionHandler.isColdWallet").ConfigureAwait(False)
                 CommonPendingTransactionHandler.NeedRefresh(D.transactionID) = True
             End If
             Return True
