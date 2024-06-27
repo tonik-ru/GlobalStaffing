@@ -6,6 +6,7 @@ Imports GlobalStaffingCrypto.extListOfCryptoCoin
 Imports System.Threading
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto
+Imports Org.BouncyCastle.Ocsp
 
 <WorkingPeriod(60)>
 Public Class AdjustTransactionHandler
@@ -335,12 +336,13 @@ Public Class AdjustTransactionHandler
         ' check if cold wallet then set exchange state and return
         Dim row = SessionBasket.Apps(D.customerID).Select($"bankID='{D.fromWallet}' and bankName='{D.fromCoinCode}' and network = '{D.Network}'").FirstOrDefault()
         If row IsNot Nothing AndAlso row("coldStorageID").ToString <> "" Then
-            If D.ExchangeState <> GlobalStaffingCrypto.ExchangeTaskState.ColdStorageAwaitingRestart Then
-                Dim txs = Await CommonPendingTransactionHandler.GetCustomerTransactions(D.customerID).ConfigureAwait(False)
-                Dim tx = txs.FirstOrDefault(Function(x) x.id = D.transactionID)
-                If tx IsNot Nothing Then
-                    Await ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(tx, GlobalStaffingCrypto.ExchangeTaskState.ColdStorageAwaitingRestart, 0).ConfigureAwait(False)
-                End If
+            If D.ExchangeState <> GlobalStaffingCrypto.ExchangeTaskState.ColdStorageAwaitingRestart AndAlso
+                D.dt.AddMinutes(10) <= Now Then
+                ' процедура spSaveMpcSignTransactionStatus сбросит confirmStatus до -2 и exchangeState установит в 201 (ждем перезапуска транзакции через UI)
+                Dim dt = DB.ExecuteDSAsyncV2(CN, "spSaveMpcSignTransactionStatus", New SqlParameter() {
+                                             New SqlParameter("@transationID", D.transactionID),
+                                             New SqlParameter("@status", 0)}, "AdjustTransactionHandler.isColdWallet")
+                CommonPendingTransactionHandler.NeedRefresh(D.transactionID) = True
             End If
             Return True
         End If
