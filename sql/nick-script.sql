@@ -14571,10 +14571,10 @@ create or ALTER proc [dbo].[spSaveMpcSignTransactionStatus]
 @status int  -- 0:cancel /  1:approve
 as
 
-if @status = 0 or exists(select 1 from transactionDetails where transactionID = @transationID and isnull(status,0) != 1 and isnull(signStatus,0) = 1 and dt < dateadd(minute,-10,getdate()))
+if @status = 0 or exists(select 1 from transactionDetails where transactionID = @transationID and status != 1 and signStatus = 1 and dt < dateadd(minute,-10,getdate()))
 begin
-	update transactionDetails set status=1 where transactionID = @transationID and isnull(status,0) != 1 and isnull(signStatus,0) = 1
-	update transactions set confirmStatus = -2, exchangeState = 201 where id = @transationID 
+	update transactionDetails set status=1 where transactionID = @transationID and status != 1 and signStatus = 1
+	update transactions set confirmStatus = -2, exchangeState = 201, lastError = null, lastErrorDate = null where id = @transationID 
 
 	if @status = 1
 		THROW 50000,'Signature process expired.  Need to restart',1

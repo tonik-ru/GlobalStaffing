@@ -56,7 +56,6 @@
     Public Property allowSlippage As Boolean
     Public Property inputNeeded As Boolean
     Public Property inputResetNeeded As Boolean
-    Public Property debit As Boolean
     Public Property blockchainURL As String
     Public Property sourceBlockchainURL As String
     Public Property destinationBlockchainURL As String
@@ -65,7 +64,7 @@
     End Sub
 
     Public Sub New(ActiveCustomer As Customer, R As DataRow, reqAcc As Account)
-        MyBase.New(R)
+        MyBase.New(R, reqAcc)
 
         scheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
         profileID = GlobalStaffing.Common.ConvertInteger(R("destinationProfileID"))
@@ -143,22 +142,10 @@
             W = ActiveCustomer.Accounts.FindAccount(fromAddress, fromCoinCode)
             If W Is Nothing Then
                 W = ActiveCustomer.Accounts.FindAccount(toAddress, toCoinCode)
-            ElseIf R("type") <> 1 Then
-                outgoing = True
             End If
         End If
         If W IsNot Nothing Then
             Account = New Account.AccountView1(W)
-        End If
-
-        If reqAcc IsNot Nothing Then
-            If fromGroupID = reqAcc.GroupID Then
-                debit = True
-            Else
-                debit = False
-            End If
-        Else
-            debit = True
         End If
 
 

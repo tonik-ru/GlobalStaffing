@@ -33,6 +33,9 @@
 
     End Sub
     Public Sub New(R As DataRow)
+        Me.New(R, Nothing)
+    End Sub
+    Public Sub New(R As DataRow, reqAcc As Account)
         id = GlobalStaffing.Common.ConvertInteger(R("id"))
         type = GlobalStaffing.Common.ConvertInteger(R("type"))
         fromCoinCode = GlobalStaffing.Common.ConvertString(R("fromCoinCode")).Replace("BB", "")
@@ -67,8 +70,12 @@
         End If
 
         Select Case type
-            Case 2, 3, 4, 5, 6, 9, 10
+            Case 2, 3, 4, 5, 6, 10
                 If R("fromAccountName").ToString <> "" Then
+                    outgoing = True
+                End If
+            Case 9
+                If reqAcc IsNot Nothing AndAlso reqAcc.GroupID = Common.ConvertInteger(R("fromGroupID")) Then
                     outgoing = True
                 End If
         End Select
