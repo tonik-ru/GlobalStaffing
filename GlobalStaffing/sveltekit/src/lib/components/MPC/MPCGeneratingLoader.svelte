@@ -1,25 +1,15 @@
 <script lang="ts">
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import { onMount, onDestroy } from 'svelte';
+	import { Progress } from '$lib/services/elements';
+	import { MPCOperationalStepsInterface } from './services';
 	import { fly, fade } from 'svelte/transition';
 	export let floating = false;
 	export let type: 'signing' | 'generating' = 'generating';
 
-	// let operationInProgress = true;
-
-	// const handleBeforeUnload = (e) => {
-	//     if (operationInProgress) {
-	//         e.preventDefault();
-	//         e.returnValue = 'There is an operation still in progress. Are you sure you want to leave?';
-	//     }
-	// };
-	// onMount(() => {
-	//     window.addEventListener('beforeunload', handleBeforeUnload);
-	// });
-
-	// onDestroy(() => {
-	//     window.removeEventListener('beforeunload', handleBeforeUnload);
-	// });
+	$: totalSteps = $MPCOperationalStepsInterface.prepareStepsTotal + $MPCOperationalStepsInterface.mpcSpecificSteps;
+	$: currentStep = $MPCOperationalStepsInterface.prepareStepsActive + $MPCOperationalStepsInterface.mpcSpecificActiveStep;
+	$: prog = Math.round((currentStep / totalSteps) * 100) ?? 10;
 </script>
 
 <div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns" class:floating class:bg-blur={floating}>
@@ -33,7 +23,14 @@
 					Creating Your Wallet
 				{/if}
 			</h6>
+			<span class="d-flex fs90 text-center ai-c jc-c mt-1">
+				{$MPCOperationalStepsInterface.mpcSpecificActiveStepText}
+			</span>
+			<span class="d-flex fs90 text-center ai-c jc-c mt-1 mb-1 flex-column gap-1" style="width:120px !important;min-width:120px !important;">
+				<Progress animated progress={prog} />
+			</span>
 			<span class="t-6 fs80 lh-sm text-center">This may take a minute.<br />Do not close the browser.</span>
+			<span class="fs80 t-6 c-p text-primary">Abort</span>
 		</div>
 		<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={3} />
 	</div>

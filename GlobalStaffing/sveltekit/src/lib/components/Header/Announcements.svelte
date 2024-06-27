@@ -64,11 +64,19 @@
 			inFly = 25;
 		}, 1000);
 	};
+
+	$: pendingApprovalsAndSignatures = $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length;
 </script>
 
-<div class="bbAnnouncements p-r d-flex ai-c jc-c gap-1" use:hover={{ enabled: true }} on:in={() => showMenuFunc(true)} on:out={() => showMenuFunc(false)} on:click={() => showMenuFunc(true)}>
+<div
+	class="bbAnnouncements p-r d-flex ai-c jc-c gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-2 c-p' : ''}"
+	use:hover={{ enabled: true }}
+	on:in={() => showMenuFunc(true)}
+	on:out={() => showMenuFunc(false)}
+	on:click={() => showMenuFunc(true)}
+>
 	{#if $device.desktop}
-		{#if $AnnouncementsInterface.approvals.data.length || $AnnouncementsInterface.mpcSignatures.data.length}
+		{#if pendingApprovalsAndSignatures}
 			<span class="pending br-100 bg-default fs70 t-6 lh-1 c-p d-flex gap-1 jc-c ai-c ns">
 				<SvgIcon icon="nopack/animated-loader.svg" size={11} />
 				<span>Pending Approvals</span>
@@ -76,7 +84,7 @@
 		{/if}
 	{/if}
 
-	{#if (list && list.length) || $AnnouncementsInterface.approvals.data.length || $AnnouncementsInterface.mpcSignatures.data.length}
+	{#if (list && list.length) || pendingApprovalsAndSignatures}
 		<span class="dot bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 fs75 p-a c-p"
 			>{list.length + $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length}</span
 		>

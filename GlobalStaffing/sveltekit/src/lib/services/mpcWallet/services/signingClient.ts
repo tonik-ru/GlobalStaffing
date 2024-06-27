@@ -12,6 +12,8 @@ import { get } from 'svelte/store';
 import { BNtoHex } from '../../utilities/converter';
 import { SignKeysService } from './signKeysService';
 import { LocalSignatureService } from './localSignatureService';
+import { MPCOperationalStepsInterface } from '$lib/components/MPC/services';
+import { storeUpdate } from '$lib/services/utilities/stores';
 
 const SKS = new SignKeysService();
 const LSS = new LocalSignatureService();
@@ -27,6 +29,15 @@ export class SigningClient {
 	baseCurve = new EC('secp256k1');
 
 	signMessage = async (smInput:MpcWallet.Model.SignMessageInput) => {
+
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
+		_MPCOperationalStepsInterface.mpcSpecificSteps = 8;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 1;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Preparing Signature";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
 		const signupService = await fetch.POSTJSON('mpcSignup', { SessionUuid: smInput.uuid });
 		const signupData: MpcWallet.Dealer.PartySignupDto = await signupService.json();
 
@@ -34,8 +45,15 @@ export class SigningClient {
 
 		const keypair = smInput.partyKeyPair;
 
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 2;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 1/6";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
 		await bs.mpcBroadcast(signupData.PartyNum, 'round0', signupData.SessionUuid, signupData.PartyUuid, keypair.PartyNum);
 		const round0_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round0', signupData.SessionUuid, signupData.PartyUuid);
+		debugger
 		let j = 0;
 		const signers_vec:number[] = [];
 
@@ -67,6 +85,12 @@ export class SigningClient {
 
 		bcd.g_w_i = ECtoHex(bcd.g_w_i);
 		
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 3;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 2/6";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
 		await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, bcd);
 		const round1_ans_vec:MpcWallet.Model.SignStage1BCData[] = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round1', signupData.SessionUuid, signupData.PartyUuid);
 		
@@ -120,6 +144,12 @@ export class SigningClient {
 		const ni_vec: string[] = [];
 		
 		const resStage2 = await this.signStage2(inputStage2);
+
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 4;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 3/6";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
 		j = 0;
 		for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
@@ -216,6 +246,13 @@ export class SigningClient {
 			DeltaI: BNtoHex(resStage4.DeltaI)
 		}
 		bcData.Decom1.GGammaI = ECtoHex(bcData.Decom1.GGammaI);
+
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 5;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 4/6";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
 		await bs.mpcBroadcast(signupData.PartyNum, 'round4', signupData.SessionUuid, signupData.PartyUuid, bcData);
 
 		const round4_ans_vec:any[] = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round4', signupData.SessionUuid, signupData.PartyUuid);
@@ -265,6 +302,13 @@ export class SigningClient {
 			R: resStage5.R = ECtoHex(resStage5.R),
 			RDash: ECtoHex(resStage5.RDash)
 		}
+
+
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 6;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 5/6";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 		
 		await bs.mpcBroadcast(signupData.PartyNum, 'round5', signupData.SessionUuid, signupData.PartyUuid, resStage5Send);
 		const round5_ans_vec = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round5', signupData.SessionUuid, signupData.PartyUuid);
@@ -326,6 +370,12 @@ export class SigningClient {
 			y: ECtoHex(resStage6.LocalSig.y)
 		}
 
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 7;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 6/6";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
 		await bs.mpcBroadcast(signupData.PartyNum, 'round6', signupData.SessionUuid, signupData.PartyUuid, resStage6Send);
 		const round6_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round6', signupData.SessionUuid, signupData.PartyUuid);
 		const local_sig_vec: MpcWallet.Model.LocalSignature[] = [];
@@ -334,13 +384,18 @@ export class SigningClient {
 		const mergedList3:any[] = mergeUniqueVerifyLI(round6_ans_vecComb, round6_ans_vec, signupData.PartyNum);
 		signVerify2List.set(mergedList3);
 
-
 		// while (Object.keys(round6_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
 		while (Object.keys(round6_ans_vecComb).length < 1) {
 			await sleep(500);
 			round6_ans_vecComb = get(signVerify2List);
 		}
 		
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 8;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Signing Transaction";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
 		j = 0;
 		for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
 			

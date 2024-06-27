@@ -6,10 +6,19 @@ import Storage from '$lib/services/utilities/storage';
 import { AesEncryptor } from '$lib/services/mpcWallet/services/aesEncryptor';
 import { arrayBufferToBase64 } from '$lib/services/utilities/converter';
 import { generateAndDownloadTXT } from '$lib/services/utilities/general';
-import { accountInformation, storeUpdate } from '$lib/services/utilities/stores';
+import { accountInformation, accounts, storeUpdate } from '$lib/services/utilities/stores';
 import { RecurringModals } from '../modals/recurringModals';
 
 const recurringModals = new RecurringModals();
+
+export class MPCGenerateSteps { // used for both generating and signing
+	activeStepText = "";
+	prepareStepsTotal = 0;
+	prepareStepsActive = 0;
+	mpcSpecificSteps = 0;
+	mpcSpecificActiveStep = 0;
+	mpcSpecificActiveStepText = "";
+}
 export class MPCGenerate {
 	generating: boolean = false;
 	SessionUuid: string = '';
@@ -38,31 +47,37 @@ export class MPCKeysExport {
 
 	exportKeys = async (selectedKeys:Storage.LocalStorage[]) => {
 		const _MPCKeysExportInterface = get(MPCKeysExportInterface);
+		const _accounts = get(accounts);
 		const _accountInformation = get(accountInformation);
 		const AES = new AesEncryptor();
 		const mpcModule = await import('$lib/services/mpcWallet/services');
 		const mpcWallet = new mpcModule.MpcWallet();
 		let keyString = '';
 		for (let key of selectedKeys) {
-			let valueDecrypted = "";
-			try {
-				valueDecrypted = await mpcWallet.decryptKeyLocal(key.value);
-				valueDecrypted = await mpcWallet.decompressKey_LZMA(valueDecrypted);
-			} catch (error) {
-				await recurringModals.error({title:"Error Exporting Keys", text:"Keys can only be exported by their owner."});
-				return false;
-			}
+			// let valueDecrypted = "";
+			// try {
+			// 	valueDecrypted = await mpcWallet.decryptKeyLocal(key.value);
+			// 	valueDecrypted = await mpcWallet.decompressKey_LZMA(valueDecrypted);
+			// } catch (error) {
+			// 	await recurringModals.error({title:"Error Exporting Keys", text:"Keys can only be exported by their owner."});
+			// 	return false;
+			// }
 			// const valueDecrypted = await AES.decryptKey(key.value, _accountInformation.cid); 
-			debugger
-			keyString += `${key.key}~~!!!!~~${valueDecrypted}~~????~~`;
+			keyString += `${key.key}~~!ii!~~${_accountInformation.cid}~~!!!!~~${key.value}~~????~~`;
 		}
 
-		const enryptedKeys = await AES.encryptKey(keyString, _MPCKeysExportInterface.bbkPass);
-		if (!_MPCKeysExportInterface.bbkPass) {
-			throw new Error('Please enter a password to encrypt the keys');
+		// const enryptedKeys = await AES.encryptKey(keyString, _MPCKeysExportInterface.bbkPass);
+		// if (!_MPCKeysExportInterface.bbkPass) {
+		// 	throw new Error('Please enter a password to encrypt the keys');
+		// }
+		// const k = arrayBufferToBase64(enryptedKeys);
+		let fileName = `BBKBulk-${new Date().getTime()}`
+		if (selectedKeys.length === 1) {
+			const accID = _accounts.find((a) => a.coldStorageID === selectedKeys[0].key.split(/partyKeys-\d+-/)[1]);
+			fileName = `BBK-${accID?.id}`;
 		}
-		const k = arrayBufferToBase64(enryptedKeys);
-		const file = generateAndDownloadTXT(`WalletKeys-${_accountInformation.uid}-${_accountInformation.cid}-${new Date().getTime()}`, k, true);
+			
+		const file = generateAndDownloadTXT(fileName, keyString, true);
 	}
 }
 
@@ -73,35 +88,54 @@ export class MPCKeysImport {
 	importKeys = async (keys:any[]) => {
 		const storage = new Storage();
 		const _MPCKeysImportInterface = get(MPCKeysImportInterface);
+		const _accountInformation = get(accountInformation);
 		const AES = new AesEncryptor();
 		const mpcModule = await import('$lib/services/mpcWallet/services');
 		const mpcWallet = new mpcModule.MpcWallet();
 		for (let key of keys) {
 			const decoded = decodeURIComponent(key.blob);
 			const k = atob(decoded);
-			let decryptedKeys;
-			try {
-				decryptedKeys = await AES.decryptKey(k, _MPCKeysImportInterface.bbkPass);
-			} catch (error) {
-				recurringModals.error({title:"Wrong Password", text:"Please enter the correct password to decrypt the keys."});
-			}
-			const keysArray = decryptedKeys.split('~~????~~');
+			// let decryptedKeys;
+			// try {
+			// 	decryptedKeys = await AES.decryptKey(k, _MPCKeysImportInterface.bbkPass);
+			// } catch (error) {
+			// 	recurringModals.error({title:"Wrong Password", text:"Please enter the correct password to decrypt the keys."});
+			// }
+			
+			const keysArray = k.split('~~????~~');
 			await MPCKeysStorageSync();
+			let imported = 0;
+			let incorrectCustomer = 0;
+			let keysAlreadyExist = 0;
 			for (let key of keysArray) {
 				const keyPair = key.split('~~!!!!~~');
 				if (!keyPair[0]) {
 					continue;
 				}
-				const keyExists = storage.get(keyPair[0]);
-				let keyEncoded = keyPair[1];
-				keyEncoded = await mpcWallet.compressKey_LZMA(keyEncoded);
-				keyEncoded = await mpcWallet.encryptKeyLocal(keyEncoded);
-				if (!keyExists ) {
-					
-					storage.set(keyPair[0], keyEncoded);
+				const keyPairName = keyPair[0].split("~~!ii!~~")[0];
+				const keyCMatch = Number(keyPair[0].split("~~!ii!~~")[1]) ?? -1;
+				if (_accountInformation.cid !== keyCMatch) {
+					incorrectCustomer += 1;
+					continue;
 				}
+				const keyExists = storage.get(keyPairName);
+				// let keyEncoded = keyPair[1];
+				// keyEncoded = await mpcWallet.compressKey_LZMA(keyEncoded);
+				// keyEncoded = await mpcWallet.encryptKeyLocal(keyEncoded);
+				if (!keyExists ) {
+					storage.set(keyPairName, keyPair[1]);
+				} else {
+					keysAlreadyExist += 1;
+				}
+				imported += 1;
 			}
-			await recurringModals.hellobar_success({open:true, type:'success', title:'Keys Imported', message:'Keys have been successfully imported.'});
+			if (imported) {
+				await recurringModals.hellobar_success({open:true, type:'success', title:'Keys Imported', message:'Keys have been successfully imported.'});
+			} else {
+				await recurringModals.hellobar_success({open:true, type:'warning', title:'No Keys Imported', message:`${keysAlreadyExist ? "Keys already exists in your account." : incorrectCustomer > 0 ? "Imported keys do not match your account.": "" }`});
+			}
+
+			await MPCKeysStorageSync();
 			return true;
 		}
 	}
@@ -147,3 +181,4 @@ export const MPCWalletCreateInterface = writable(new MPCGenerate);
 export const MPCKeysExportInterface= writable(new MPCKeysExport);
 export const MPCKeysImportInterface = writable(new MPCKeysImport);
 export const MPCSystemInterface = writable(new MPCInterface);
+export const MPCOperationalStepsInterface = writable(new MPCGenerateSteps);

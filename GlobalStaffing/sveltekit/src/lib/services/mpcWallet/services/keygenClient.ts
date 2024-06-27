@@ -8,6 +8,8 @@ import * as bigintConversion from 'bigint-conversion';
 import { signVerify0List, signVerify1List, signVerify2List, keygenDict1 } from '../services';
 import { get } from 'svelte/store';
 import { arrayBufferToBase64 } from '$lib/services/utilities/converter';
+import { MPCOperationalStepsInterface } from '$lib/components/MPC/services';
+import { storeUpdate } from '$lib/services/utilities/stores';
 
 const AES = new AesEncryptor();
 
@@ -15,6 +17,14 @@ export class KeygenClient {
 	baseCurve = new EC('secp256k1');
 
 	generateKeypairs = async (p: MpcWallet.Model.GenerateKeyParams): Promise<MpcWallet.Model.PartyKeyPair> => {
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
+		_MPCOperationalStepsInterface.mpcSpecificSteps = 7;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 1;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Generating Personal Key";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
 		const signupService = await fetch.POSTJSON('mpcSignup', { SessionUuid: p.uuid });
 		const signupData: MpcWallet.Dealer.PartySignupDto = await signupService.json();
 		// const signupData: MpcWallet.Dealer.PartySignupDto = { partyNum: 1, uuid: p.uuid }; //signupService.SignupKeygen(new Dealer.Dto.PartySignupRequestDto { Uuid = gkp.Uuid });
@@ -24,6 +34,12 @@ export class KeygenClient {
 		//bs.Broadcast(signupData.PartyNum, "round1", ObjectConverter.Stringify(resStage1.bc_com1_l), signupData.Uuid);
 		const input: MpcWallet.Model.KeyGenStage1Input = { index: signupData.PartyNum - 1 };
 		const resStage1 = await this.keygenStage1(input);
+
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 2;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Key 1/5";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
 		await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, { bc_com1_l: resStage1.bc_com1_l });
 		const round1_ans_vec = await bs.pollForBroadcastsRound1(signupData.PartyNum, p.shareCount, 'round1', signupData.SessionUuid, signupData.PartyUuid, "keygen-round1");
@@ -41,6 +57,12 @@ export class KeygenClient {
 		const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec_list.map((x) => x);
 		// const bc1_vec: MpcWallet.Model.KeyGenBroadcastMessage1[] = round1_ans_vec.map((x) => x);
 		bc1_vec.splice(signupData.PartyNum - 1, 0, resStage1.bc_com1_l);
+
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 3;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Key 2/5";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
 		await bs.mpcBroadcast(signupData.PartyNum, 'round2', signupData.SessionUuid, signupData.PartyUuid, { decom1_l: resStage1.decom1_l });
 		const round2_ans_vec = await bs.pollForBroadcastsRound2(signupData.PartyNum, p.shareCount, 'round2', signupData.SessionUuid, signupData.PartyUuid, "keygen-round2");
@@ -99,6 +121,12 @@ export class KeygenClient {
 		const y_sum = bigintConversion.bufToHex(y_sumComp);
 		// TEST OK !!!!
 
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 4;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Key 3/5";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
 		let j = 0;
 		for (let i = 1; i <= p.shareCount; i++) {
 			if (i === signupData.PartyNum) {
@@ -155,7 +183,11 @@ export class KeygenClient {
 			// TEST OK !!!
 		}
 
-		
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 5;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Key 4/5";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS		
 		
 		let bsr4 = await bs.mpcBroadcast(signupData.PartyNum, 'round4', signupData.SessionUuid, signupData.PartyUuid, resStage2.vssScheme );
 		const round4_ans_vec = await bs.pollForBroadcastsRound4(signupData.PartyNum, p.shareCount, 'round4', signupData.SessionUuid, signupData.PartyUuid);
@@ -202,21 +234,20 @@ export class KeygenClient {
 		debugger
 		const resStage3 = await this.keygenStage3(inputStage3);
 
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 6;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Key 5/5";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS	
 		
 		let bsr5 = await bs.mpcBroadcast(signupData.PartyNum, 'round5', signupData.SessionUuid, signupData.PartyUuid, resStage3.dLogProof);
 		const round5_ans_vec = await bs.keyGenPollForBroadcastsRound5(signupData.PartyNum, p.shareCount, 'round5', signupData.SessionUuid, signupData.PartyUuid);
 		
-		// let round5_ans_vecComb:any = get(keygenDict2)
-		// const merged3List:any = mergeDictionaries(round5_ans_vecComb, round5_ans_vec);
-		// keygenDict2.set(merged3List);
-		// let pksobj= round5_ans_vecComb[signupData.PartyNum] ? Object.keys(round5_ans_vecComb[signupData.PartyNum]) ?? [] : [];
-
-		// while (pksobj.length < 2) {
-		// 	await sleep(500);
-		// 	round5_ans_vecComb = get(keygenDict2);
-		// 	pksobj = round5_ans_vecComb[signupData.PartyNum] ? Object.keys(round5_ans_vecComb[signupData.PartyNum]) ?? [] : [];
-		// }
-		
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 7;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Encrypting Key";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS	
 		
 		j = 0;
 		const dlog_proof_vec:MpcWallet.Model.DLogProof[] = [];

@@ -233,6 +233,33 @@ declare global {
 			providerSpritzData: tSpritzAccountData;
 			coins: Array<iCryptoCoinView1>;
 		}
+
+		interface AccountMethods_CreateAccount {
+			type: number;
+			bankID: string;
+			name: string;
+			coins: iAccountCoinBase[];
+			wyreUserID: number;
+			exchangeID: EExchange;
+			id: number;
+			apiKey: string;
+			secretKey: string;
+			appID: string;
+			proxyID: number;
+			proxy: string;
+			tag: string;
+			lockedType: number;
+			status: number;
+			favorite: boolean;
+			recreateInterval: number;
+			autoReplenish: boolean;
+			useIntermediate: boolean;
+			threatMonitor: boolean;
+			clearGas: number;
+			forwardToGroupID: number;
+			forceOriginalBlockchain: boolean;
+			coldStorageID: string;
+		}
 	}
 
 	namespace Transactions {
@@ -785,6 +812,13 @@ declare global {
 				
 				_coldStorage: string;
 				_coldKeyAvailable: boolean;
+			}
+		}
+
+		namespace Accounts {
+			interface SaveAccount {
+				account: null | iAccountView3;
+				errors: tDataItems;
 			}
 		}
 	}

@@ -9,6 +9,7 @@ import { BigInteger } from './services/bigInt';
 import { SigningClient } from './services/signingClient';
 import { arrayBufferToBase64, base64ToUint8Array, bigintToUint8Array, hexStringToArrayBuffer, hex2bin } from '../utilities/converter';
 import { AesEncryptor } from './services/aesEncryptor';
+import { MPCKeysExport } from '$lib/components/MPC/services';
 
 export const sharesList: Writable<any[]> = writable([]);
 export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
@@ -44,8 +45,8 @@ export class MpcWallet {
 			await sleep(1000);
 			k = get(keysList);
 		}
-		this.storeKeys(k, p, true, true);
-		return k;
+		const keys = await this.storeKeys(k, p, true, true);
+		return keys;
 	}
 
 	
@@ -95,7 +96,7 @@ export class MpcWallet {
 			k = get(keysList);
 		}
 
-		this.storeKeys(k, p, true, true);
+		await this.storeKeys(k, p, true, true);
 
 		return k;
 
@@ -195,6 +196,7 @@ export class MpcWallet {
 	}
 
 	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams, compress:boolean, encode:boolean) => {
+		const r:{key:string,value:string}[] = [];
 		for (let key of keys) {
 			const name = `partyKeys-${key.PartyNum}-${p.uuid}`;
 			let value = JSON.stringify(key, replacer);
@@ -208,7 +210,9 @@ export class MpcWallet {
 			}
 			storage.set(name, value);
 			storage.setLocalForage(name, value);
+			r.push({key: name, value: value});
 		}
+		return r;
 	}
 
 	grabKeys = async (partyNum:number, keyID: string, parse=true) => {

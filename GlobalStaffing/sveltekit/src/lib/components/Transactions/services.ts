@@ -690,7 +690,8 @@ export class Transactions {
 		const approvals = new Approvals();
 		const postData = { transactionID: transaction.id, approved: false };
 		const response = await fetch.POSTJSON('processTransactionSignature', postData);
-		await getTransactionDetails(transaction.id, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: true });
+		// await getTransactionDetails(transaction.id, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: true });
+		await activityDetailsRefresh(transaction.id);
 		await approvals.getApprovals(true);
 	}
 }

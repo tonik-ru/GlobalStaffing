@@ -430,7 +430,9 @@
 							size="sm"
 							iconSize={11}
 							className="btn-w1"
-							onClick={() => _Transactions.cancelMPCSignature($TransactionDetailsInterface.transaction)}
+							onClick={() => {
+								_Transactions.cancelMPCSignature($TransactionDetailsInterface.transaction);
+							}}
 						/>
 					{/if}
 				</div>

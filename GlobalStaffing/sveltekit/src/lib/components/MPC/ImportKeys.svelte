@@ -43,5 +43,5 @@
 		<Label text="Import Your BBK File" />
 		<Dropzone accept=".bbk" uploadInstructions="Drag & drop here or click to upload (.BBK file)" optimizeImage={false} bind:acceptedFiles={importedKeys} />
 	</div>
-	<Input label="BBK Password *" required bind:value={$MPCKeysImportInterface.bbkPass} />
+	<!-- <Input label="BBK Password *" required bind:value={$MPCKeysImportInterface.bbkPass} /> -->
 </Modal>

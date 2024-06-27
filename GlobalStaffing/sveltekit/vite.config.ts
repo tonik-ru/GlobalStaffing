@@ -110,9 +110,9 @@ export default defineConfig({
 	},
 	build: {
 		emptyOutDir: true,
-		rollupOptions: {
-			external: ['xml-js']
-		},
+		// rollupOptions: {
+		// 	external: ['xml-js']
+		// },
 		chunkSizeWarningLimit: 1000,
 	},
 	plugins: [

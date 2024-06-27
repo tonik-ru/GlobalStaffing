@@ -7,17 +7,30 @@
 	import Storage from '$lib/services/utilities/storage';
 	import { onMount } from 'svelte';
 	import { arrayBufferToBase64 } from '$lib/services/utilities/converter';
+	import { accounts } from '$lib/services/utilities/stores';
 
 	const storage = new Storage();
 	const core = new MPCKeysExport();
 
 	let keys: Storage.LocalStorage[] = [];
 	$: selectedKeys = [] as any[];
+	$: accountsName = [] as any[];
+	$: accountsAddress = [] as any[];
 	onMount(async () => {
 		keys = await MPCKeysGetAllStored();
-		for (let key of keys) {
+		const parsedKeys: Storage.LocalStorage[] = [];
+		for (let i in keys) {
+			const a = $accounts.find((acc) => acc.coldStorageID === keys[Number(i)].key.replace(/partyKeys-\d+-/, ''));
+			if (!a) {
+				// remove from array by index
+				continue;
+			}
+			parsedKeys.push(keys[Number(i)]);
+			accountsName.push(a.displayNameDashboard);
+			accountsAddress.push(a.address);
 			selectedKeys.push(false);
 		}
+		keys = parsedKeys;
 	});
 
 	const handleSelectAll = () => {
@@ -49,9 +62,9 @@
 >
 	{#if keys.length}
 		<div class="d-flex flex-column gap-1">
-			<Label text="Set Your BBK Password" />
+			<!-- <Label text="Set Your BBK Password" />
 			<Input className="" required bind:value={$MPCKeysExportInterface.bbkPass} />
-			<Note kind="danger" className="t-6 fs90 mb-4" text="Ensure your BBK password is secure, as it is required to decrypt your keys for future imports." />
+			<Note kind="danger" className="t-6 fs90 mb-4" text="Ensure your BBK password is secure, as it is required to decrypt your keys for future imports." /> -->
 
 			<div class="d-flex ai-c">
 				<div>
@@ -71,10 +84,13 @@
 			{#each keys as key, index}
 				<Ticket selectable group={String(index)} value={selectedKeys[index]} bind:selected={selectedKeys[index]}>
 					<div class="d-flex gap-2 ai-c jc-s">
-						<SvgIcon icon="key" size={14} />
+						<span class="bg-default br-100 db d-flex ai-c jc-c" style="width:35px; height:35px;">
+							<SvgIcon icon="key" size={14} />
+						</span>
 						<div class="d-flex flex-column">
-							<span class="t-6">Unknown Wallet</span>
-							<span class="fs80 text-muted">{key.key}</span>
+							<span class="t-6 lh-1">{accountsName[index] ?? 'Unknown Wallet'}</span>
+							<span class="fs80 text-muted">{accountsAddress[index] ?? 'Unknown Address'}</span>
+							<span class="fs75 text-muted">{key.key}</span>
 						</div>
 					</div>
 				</Ticket>

@@ -27,6 +27,8 @@
 		tip: string = '',
 		showCoinCode = false,
 		clipboard: string = '',
+		loading: boolean = false,
+		loadingShowOnClick = false,
 		validate: string = ''; // pass id or class of parent that wraps fields to validate before save !! OR element object
 
 	let valid: boolean | undefined = true, // default set to valid unless validate function returns false
@@ -180,6 +182,9 @@
 			valid = await validateFunction(validate);
 			if (valid && typeof onClick == 'function') {
 				onClick();
+				if (loadingShowOnClick) {
+					loading = true;
+				}
 			}
 		}
 	};
@@ -207,7 +212,8 @@
 	class="btn btn-{kind}{typeof size === 'string' && size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center'
 		? 'jc-between'
 		: ''}"
-	class:disabled
+	class:disabled={loading || disabled}
+	class:loading
 	data-tip={tip || undefined}
 	on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
 	on:click|preventDefault={postFunction}
@@ -215,6 +221,11 @@
 	style={typeof size === 'number' && size ? 'height:' + size + 'px;min-height:' + size + 'px;max-height:' + size + 'px' : ''}
 	{...$$restProps}
 >
+	{#if loading}
+		<span class="btnloadspinner d-flex ai-c jc-c p-a">
+			<SvgIcon icon="nopack/animated-fixed-loader" size={18} />
+		</span>
+	{/if}
 	{#if (icon != '' || coinCode != '') && (iconAlign == 'left' || iconAlign === 'center' || iconOnly != undefined)}
 		<SvgIcon
 			{icon}
@@ -254,4 +265,7 @@
 {/if}
 
 <style>
+	:global(.btn.loading > *:not(.btnloadspinner)) {
+		opacity: 0 !important;
+	}
 </style>

@@ -9,7 +9,7 @@ export class BroadcastService {
 			if (i === partyNum) continue;
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
-			while (val?.value === null) {
+			while (!val || val?.value === null) {
 				const response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
 				if (val?.value === null) {
@@ -31,7 +31,7 @@ export class BroadcastService {
 			if (i === partyNum) continue;
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
-			while (val?.value === null) {
+			while (!val || val?.value === null) {
 				const response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
 				if (val?.value === null) {
@@ -64,7 +64,7 @@ export class BroadcastService {
 			if (i === partyNum) continue;
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
-			while (val?.value === null) {
+			while (!val || val?.value === null) {
 				const response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
 				if (val?.value === null) {
@@ -100,7 +100,7 @@ export class BroadcastService {
 				await sleep(300);
 				const response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
-				if (val.value === null || Object.keys(val).length === 0) {
+				if (!val || val.value === null || Object.keys(val).length === 0) {
 					await sleep(3000);
 				} else {
 					returned = true;
@@ -121,11 +121,11 @@ export class BroadcastService {
 			if (i === partyNum) continue;
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
-			while (val.value === null) {
+			while (!val || val.value === null) {
 				await sleep(300);
 				const response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
 				val = await response.json();
-				if (val.value === null || Object.keys(val).length === 0) {
+				if (!val || val.value === null || Object.keys(val).length === 0) {
 					await sleep(3000);
 				}
 			}
@@ -197,7 +197,7 @@ export class BroadcastService {
 					const response = await fetch.POSTJSONSILENT('mpcPollForP2P', { PartyFrom:i, PartyTo: PartyFrom, Round, PartyUuid, SessionUuid });
 					val = await response.json();
 	
-					if (val?.value === null) {
+					if (!val || val?.value === null) {
 						await sleep(3000);
 					} else {
 						if(speciality === "keygen-cypher") {

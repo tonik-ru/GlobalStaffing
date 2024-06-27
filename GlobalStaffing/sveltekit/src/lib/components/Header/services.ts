@@ -138,8 +138,11 @@ export class Approvals {
 				await this.getApprovals(true);
 			}
 		} else {
-			const responseApprove = await fetch.POSTJSON('processTransactionApproval', postData);
-			if (responseApprove.ok) {
+			let responseApprove;
+			if (action === eApprovalType.Admin) {
+				responseApprove = await fetch.POSTJSON('processTransactionApproval', postData);
+			}
+			if (responseApprove?.ok || action === eApprovalType.MPCSign) {
 				if (item._coldKeyAvailable) {
 					const response = await fetch.POSTJSON('processTransactionSignature', postData);
 					if (response.ok) {
