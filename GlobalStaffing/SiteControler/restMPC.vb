@@ -110,7 +110,7 @@ Public Class RestMPC
         End If
 
         sr.ClientStartedSigning = True
-        mrs.RegisterTxSigningRequest(sr)
+        mrs.RegisterTxSigningRequest(sr, True)
 
         Dim txsSvc = ServiceFactory.GetTransactionsService()
         Dim wSvc = ServiceFactory.GetCustomerAppService()
