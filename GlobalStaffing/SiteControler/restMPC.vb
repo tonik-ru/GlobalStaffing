@@ -53,7 +53,7 @@ Public Class RestMPC
         Dim mrs = ServiceFactory.GetMpcRequestsService()
         Dim sr As MpcSignatureData = Nothing
         Try
-            sr = mrs.GetTxSigningRequest(req.TransactionId)
+            sr = mrs.GetTxSigningRequest(req.TransactionId, True)
         Catch ex As NotSignedYetException
         End Try
 
@@ -61,7 +61,7 @@ Public Class RestMPC
         If sr Is Nothing Then
             sr = New MpcSignatureData With {.Details = $"Test transaction {req.TransactionId}", .SessionUuid = Guid.NewGuid().ToString, .TransactionId = req.TransactionId, .MessageToSign = "e57b238502acbe74aa8d210196d729dfca9db743d19a5561cbd7a0db1554da6d"}
             Try
-                mrs.RegisterTxSigningRequest(sr)
+                mrs.RegisterTxSigningRequest(sr, True)
             Catch ex As NotSignedYetException
             End Try
         End If
@@ -101,7 +101,7 @@ Public Class RestMPC
         Dim mrs = ServiceFactory.GetMpcRequestsService()
         Dim sr As MpcSignatureData = Nothing
         Try
-            sr = mrs.GetTxSigningRequest(req.TransactionId)
+            sr = mrs.GetTxSigningRequest(req.TransactionId, True)
         Catch ex As NotSignedYetException
         End Try
 

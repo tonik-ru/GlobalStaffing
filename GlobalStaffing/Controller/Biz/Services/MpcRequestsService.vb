@@ -23,8 +23,8 @@ Namespace Biz.Services
             Return cache.PollForCachedObj(Of ExternalWalletResult)(cKey)
         End Function
 
-        Public Sub RegisterTxSigningRequest(sr As MpcSignatureData)
-            If SessionBasket.ServiceTransactionRefresh(sr.TransactionId) Then
+        Public Sub RegisterTxSigningRequest(sr As MpcSignatureData, Optional Test As Boolean = False)
+            If Not Test AndAlso SessionBasket.ServiceTransactionRefresh(sr.TransactionId) Then
                 Throw New NotSignedYetException()
             End If
 
@@ -32,8 +32,8 @@ Namespace Biz.Services
             cache.Insert(cKey, sr, New CreatePolicy(50, True), True, False)
         End Sub
 
-        Public Function GetTxSigningRequest(transactionId As Integer) As MpcSignatureData
-            If SessionBasket.ServiceTransactionRefresh(transactionId) Then
+        Public Function GetTxSigningRequest(transactionId As Integer, Optional Test As Boolean = False) As MpcSignatureData
+            If Not Test AndAlso SessionBasket.ServiceTransactionRefresh(transactionId) Then
                 Throw New NotSignedYetException()
             End If
 
