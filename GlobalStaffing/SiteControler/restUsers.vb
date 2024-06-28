@@ -2103,6 +2103,29 @@ Public Class restUsers
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function GetTransactionApprovals(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim user = SessionBasket.CurrentVisitor.User
+        Dim output As New GetTransactionApprovalsResult
+
+        If user.SuperUser = False AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID <> user.ID Then
+            Dim permission = SessionBasket.Users.Tables("User").Select($"id={user.ID}").Select(Function(x) New User.UserViewPermissions(x)).FirstOrDefault
+            If permission Is Nothing OrElse (permission.allowTransfer = False AndAlso permission.allowUsers = False) Then
+                Return Request.CreateResponse(Net.HttpStatusCode.OK)
+            End If
+        End If
+
+        Dim DT = SessionBasket.GetTransactionApprovals(user.ID)
+        output.approvals = DT.Select.Select(Function(r) New TransactionApproval(r, 1))
+
+        DT = SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        output.approvals.AddRange(DT.Select.Select(Function(r) New TransactionApproval(r, 2)))
+
+        Dim res = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     '------------------------------------
 
 #Region "WebAuthn"

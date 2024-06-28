@@ -1547,7 +1547,11 @@ Public Class SiteController
     Public Function backofficeGetUserDetails(<FromBody> req As BackofficeGetUserDetailsInput) As HttpResponseMessage
         Return restUsers.BackofficeGetUserDetails(Request, req)
     End Function
-
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getTransactionApprovals() As HttpResponseMessage
+        Return restUsers.GetTransactionApprovals(Request)
+    End Function
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

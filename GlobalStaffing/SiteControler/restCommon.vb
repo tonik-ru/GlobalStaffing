@@ -132,9 +132,9 @@ Public Class restCommon
                 Dim bal As DataItem = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
                 output.escrow = bal.Value
             End If
-            If req.approvals Then
-                output.approvals = siteUsers.GetTransactionApprovals
-            End If
+            'If req.approvals Then
+            'output.approvals = restUsers.GetTransactionApprovals
+            'End If
             If req.gasPrices Then
                 Try
                     Dim coin As New CryptoCoin With {.CoinCode = "USDC", .Network = "ETH"}

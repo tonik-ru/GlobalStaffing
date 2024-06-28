@@ -895,6 +895,7 @@ Public Class siteUsers
         'Return res
     End Function
 
+    <Obsolete>
     Public Shared Function TransactionApprovalRules(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim output As New Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))
