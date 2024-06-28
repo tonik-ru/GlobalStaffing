@@ -168,7 +168,7 @@
 												className="mb-2"
 												items={[
 													{ text: 'Crypto Wallet', value: eDestinationTypes.Wallet },
-													{ text: 'Wire Transfer', value: eDestinationTypes.Wire },
+													{ text: 'Wire Transfer', value: eDestinationTypes.Wire, disabled: true },
 													{ text: 'Spritz Connector', value: eDestinationTypes._SpritzUniversal, disabled: true }
 													// { text: 'Bank Withdrawal', value: eDestinationTypes.Withdraw }
 													// { text: 'Bitpay', value: eDestinationTypes.BitPay, disabled: true }

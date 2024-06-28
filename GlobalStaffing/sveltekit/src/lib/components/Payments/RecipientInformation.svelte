@@ -37,6 +37,10 @@
 				NewRecipient.country = $accountLocale?.countryCode ?? '';
 			}
 		}
+
+		if (NewRecipient.country) {
+			await requestStates(NewRecipient.country);
+		}
 	});
 
 	const requestStates = async (country: string) => {
@@ -300,7 +304,7 @@
 						/>
 					</div>
 				{/if}
-				{#if !$PaymentsInterface.ui.newRecipientBank && !profileEditStep}
+				<!-- {#if !$PaymentsInterface.ui.newRecipientBank && !profileEditStep}
 					<div class="col-12">
 						<Button
 							kind="default round"
@@ -314,7 +318,7 @@
 							onClick={() => handleRecipientDetails('wire')}
 						/>
 					</div>
-				{/if}
+				{/if} -->
 				{#if !$PaymentsInterface.ui.newRecipientAccounting && $PaymentsInterface.ui.allowAccounting}
 					<div class="col-12">
 						<Button

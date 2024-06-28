@@ -1111,6 +1111,7 @@ export class Payments {
 	};
 	PAY_process_step2 = async (_PaymentsInterface: PaymentMethods, proceed: boolean, keepStep: boolean) => {
 		let _NewRecipient = get(NewRecipient);
+		debugger
 		if ((_NewRecipient && _NewRecipient.tag === 'spritz') || _PaymentsInterface.ui.isSpritz) {
 			_PaymentsInterface.ui.isSpritz = true;
 			const spritzStep2 = await this.PAY_SPRITZ_process_step2(_PaymentsInterface, proceed, keepStep);
@@ -1453,13 +1454,6 @@ export class Payments {
 			proceed = response.ok;
 			keepStep = !response.ok;
 		} else if (_SpritzApp.ui.step === eSpritzUI.EditProfile) {
-			// const _NewProfile = get(NewProfile);
-
-			// _NewProfile.name = _SpritzApp.spritzConstructor.destinationName;
-			// _NewProfile.status = eStatus.Updated;
-			// const response: Response = await fetch.POSTJSON('saveProfile', {
-			// 	data: _NewProfile
-			// });
 			const save = await this.spritzSaveProfile(_SpritzApp);
 			if (save) {
 				await this.recipientGet(_PaymentsInterface.recipient.id);

@@ -23,7 +23,7 @@
 	});
 
 	const getItems = () => {
-		return $PaymentsInterface.recipient.data.bankCurrency.filter((i: any) => i.ID);
+		return $PaymentsInterface.recipient?.data?.bankCurrency?.filter((i: any) => i.ID);
 	};
 </script>
 
