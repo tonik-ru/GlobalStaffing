@@ -151,6 +151,25 @@ Public Class RestMPC
         Return OK(request)
     End Function
 
+    Public Shared Function TestFinishTransactionSigning(request As HttpRequestMessage, req As FinishTransactionSigningRequestDto) As HttpResponseMessage
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        Dim sr As MpcSignatureData = Nothing
+        Try
+            sr = mrs.GetTxSigningRequest(req.TransactionId, True)
+        Catch ex As NotSignedYetException
+        End Try
+
+        If sr Is Nothing OrElse req.SessionUuid <> sr.SessionUuid Then
+            Throw New gsException("Invalid SessionUuid")
+        End If
+
+        sr.ClientFinishedSigning = True
+        sr.ExtSignature = req.ExtSignature
+        sr.ErrorMessage = req.ErrorMessage
+        mrs.RegisterTxSigningRequest(sr)
+        Return OK(request)
+    End Function
+
     Private Shared Async Function CreateMpcWalletWorker(network As String, sessionId As String, shareCount As Integer, threshold As Integer) As Task
         Dim ewr = New ExternalWalletResult()
         Try
