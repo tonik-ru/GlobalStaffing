@@ -424,7 +424,7 @@ Public Class Crypto
             .WithdrawToBankProxy = proxyAccount,
             .BankExchange = bankExchange,
             .EthReplenishmentVolume = replenishAmountFiat,
-            .SendWyreBankPaymentMethod = If(bankExchange = ExchangeService.Exchange.SendWyre OrElse exchangeID = ExchangeService.Exchange.SendWyre, BankSettings, Nothing),
+            .SendWyreBankPaymentMethod = Nothing,'If(bankExchange = ExchangeService.Exchange.SendWyre OrElse exchangeID = ExchangeService.Exchange.SendWyre, BankSettings, Nothing),
             .ClientId = If(ClientID > 0, ClientID, Nothing),
             .IntermediateWallets = intermediateWallets?.ToArray,
             .WithdrawDelay = withdrawDelay,
