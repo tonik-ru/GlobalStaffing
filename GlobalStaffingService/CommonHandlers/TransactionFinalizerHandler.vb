@@ -58,31 +58,38 @@ Public Class TransactionFinalizerHandler
         ElseIf tsr.status = TransactionStatus.Completed Then
             Logger.Info($"TransactionFinalizerHandler. Id: {ftx.Id}", "Transaction confimed")
             ftx.Status = eFinalizationTrasactionStatus.Confirmed
+        ElseIf ftx.CreateDate.AddMinutes(15) < DateTime.Now Then
+            ftx.Status = eFinalizationTrasactionStatus.Pending
+            ftx.FinalizationTxId = Nothing
         End If
-        Await _tfs.SaveTransaction(ftx)
+        If ftx.Status <> eFinalizationTrasactionStatus.TxSent Then
+            Await _tfs.SaveTransaction(ftx)
+        End If
     End Function
 
     Private Async Function ProcessStepPending(ftx As FinalizationTransaction) As Task
         Dim accessor = Await ResolveAccessor(ftx)
+        'If ftx.CreateDate.AddMinutes(10) > DateTime.Now Then Return
 
         If String.IsNullOrEmpty(ftx.FinalizationTxId) Then
-            'Dim parentTx = Await _txService.GetTransactionById(ftx.ParentTransactionId, -1)
-            'Dim det = parentTx.Details.FirstOrDefault(Function(x) x.fromCoinCode = ftx.CoinCode AndAlso x.Network = ftx.Network AndAlso x.Status.HasValue AndAlso x.Status.Value = True)
-            'If det Is Nothing Then
-            '    Logger.Log($"TransactionFinalizerHandler. Id: {ftx.Id}", "TransactionDetails not found")
-            '    Return
-            'End If
-
-            Dim te = Await accessor.GenerateContinuation(ftx.TxId)
-            'ftx.TxId = det.txID
-            ftx.FinalizationTxId = te.TxID
-            ftx.FinalizationRawTx = te.RawTx
-            Logger.Info($"TransactionFinalizerHandler. Id: {ftx.Id}", $"Created finalization txid {ftx.FinalizationTxId}")
-            Await _tfs.SaveTransaction(ftx)
+            Try
+                Dim te = Await accessor.GenerateContinuation(ftx.TxId)
+                'ftx.TxId = det.txID
+                ftx.FinalizationTxId = te.TxID
+                ftx.FinalizationRawTx = te.RawTx
+                Logger.Info($"TransactionFinalizerHandler. Id: {ftx.Id}", $"Created finalization txid {ftx.FinalizationTxId}")
+                Await _tfs.SaveTransaction(ftx)
+            Catch ex As Exception
+                If ex.Message.Contains("resumePact: pact completed") Then
+                    ftx.Status = eFinalizationTrasactionStatus.Confirmed
+                End If
+            End Try
         End If
 
-        Await accessor.SendTransaction(Nothing, New TransferEvent With {.RawTx = ftx.FinalizationRawTx})
-        ftx.Status = eFinalizationTrasactionStatus.TxSent
+        If ftx.Status = eFinalizationTrasactionStatus.Pending Then
+            Await accessor.SendTransaction(Nothing, New TransferEvent With {.RawTx = ftx.FinalizationRawTx})
+            ftx.Status = eFinalizationTrasactionStatus.TxSent
+        End If
         Await _tfs.SaveTransaction(ftx)
     End Function
 

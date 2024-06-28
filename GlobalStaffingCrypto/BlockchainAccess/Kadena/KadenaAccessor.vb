@@ -485,6 +485,9 @@ Namespace BlockchainAccess.Kadena
             '_cmdModel.UpdateHash()
 
             Dim resp = Await _client.ExecuteLocalAsync(cmdModel)
+            If resp.Result.Status <> "success" Then
+                Throw New ApplicationException(resp.Result.Error.Message)
+            End If
             Dim r2 = Await _client.SendTransactionAsync(cmdModel)
             Return New TransferEvent(_nativeCoin, $"{cmdModel.Hash}:{targetChain}") With {.RawTx = cmdModel.JsonEncodedForLocal}
         End Function
