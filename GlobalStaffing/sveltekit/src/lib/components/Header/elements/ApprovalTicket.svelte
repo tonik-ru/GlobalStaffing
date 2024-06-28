@@ -36,6 +36,7 @@
 
 		<div class="t-6 {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 p-r mt--1'} ms-auto text-end p-r {approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'mb-2' : ''}">
 			<span class="db mb-1">{FormatString.Currency(approval.amountFiat, { forceCrypto: false })}</span>
+			<!-- TODO: fix formatter if data is string (works only when number) {FormatString.Currency('10000.50', { forceCrypto: false })} -->
 			{#if size === 'sm'}
 				<div class="d-flex gap-0 ai-c flex-row approveRejectBtns">
 					<Button text="Approve" size="xs" className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr" onClick={() => approve(1, approval, approval.action)} />

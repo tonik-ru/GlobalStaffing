@@ -2,7 +2,8 @@
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { Progress } from '$lib/services/elements';
-	import { MPCOperationalStepsInterface } from './services';
+	import { MPCOperationalStepsInterface, MPCSystemInterface } from './services';
+	import { cancelMPCSignature } from '../Transactions/services';
 	import { fly, fade } from 'svelte/transition';
 	export let floating = false;
 	export let type: 'signing' | 'generating' = 'generating';
@@ -10,6 +11,10 @@
 	$: totalSteps = $MPCOperationalStepsInterface.prepareStepsTotal + $MPCOperationalStepsInterface.mpcSpecificSteps;
 	$: currentStep = $MPCOperationalStepsInterface.prepareStepsActive + $MPCOperationalStepsInterface.mpcSpecificActiveStep;
 	$: prog = Math.round((currentStep / totalSteps) * 100) ?? 10;
+
+	const handleAbort = async () => {
+		await cancelMPCSignature($MPCSystemInterface.signature.transactionID);
+	};
 </script>
 
 <div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns" class:floating class:bg-blur={floating}>
@@ -30,7 +35,7 @@
 				<Progress animated progress={prog} />
 			</span>
 			<span class="t-6 fs80 lh-sm text-center">This may take a minute.<br />Do not close the browser.</span>
-			<span class="fs80 t-6 c-p text-primary">Abort</span>
+			<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort}>Abort</span>
 		</div>
 		<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={3} />
 	</div>

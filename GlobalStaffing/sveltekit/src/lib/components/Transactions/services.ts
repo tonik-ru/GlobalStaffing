@@ -15,6 +15,7 @@ import { URLParams } from '$lib/services/utilities/urls';
 import { RecurringModals } from '../modals/recurringModals';
 import { calculateOriginalNumber } from '$lib/services/utilities/math';
 import { Approvals } from '$lib/components/Header/services';
+import { MPCSystemInterface } from '$lib/components/MPC/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -601,8 +602,8 @@ export class Transactions {
 		let removedSuccessfully = false;
 		if (response.ok) {
 			removedSuccessfully = true;
-			modal.modalKind = 'success';
-			modal.modalTitle = 'Successfully cancelled!';
+			// modal.modalKind = 'success';
+			// modal.modalTitle = 'Successfully cancelled!';
 			const _TransactionsInterface = get(TransactionsInterface);
 			_TransactionsInterface.scheduledTransactions.forEach((item: any) => {
 				if (item.ID === id) {
@@ -617,8 +618,9 @@ export class Transactions {
 
 			this.search(2);
 
-			modal.modalOpen = true;
-			modal.create();
+			// modal.modalOpen = true;
+			// modal.create();
+			await recurringModals.hellobar_success({ open: true, type: 'success', title: 'Transaction Cancelled' });
 		}
 		bbaLoaderComponent({ open: false });
 
@@ -686,16 +688,21 @@ export class Transactions {
 		}
 	};
 
-	cancelMPCSignature = async (transaction: Transactions.iTransactionView1) => {
-		const approvals = new Approvals();
-		const postData = { transactionID: transaction.id, approved: false };
-		const response = await fetch.POSTJSON('processTransactionSignature', postData);
-		// await getTransactionDetails(transaction.id, { cache: true, cacheMaxAgeSeconds: 5, forceNewCache: true });
-		await activityDetailsRefresh(transaction.id);
-		await approvals.getApprovals(true);
-	}
 }
 
+export const cancelMPCSignature = async (transactionID: number) => {
+	const approvals = new Approvals();
+	const _MPCSystemInterface = get(MPCSystemInterface);
+	const postData = { transactionID: transactionID, approved: false };
+	const response = await fetch.POSTJSON('processTransactionSignature', postData);
+	await activityDetailsRefresh(transactionID);
+	await approvals.getApprovals(true);
+	if (_MPCSystemInterface.signature.signingInProgress) {
+		_MPCSystemInterface.signature.signingInProgress = false;
+		_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
+		storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+	}
+}
 class TransactionDetails {
 	open: boolean = false;
 	transaction: Transactions.iTransactionView1 = {} as Transactions.iTransactionView1;

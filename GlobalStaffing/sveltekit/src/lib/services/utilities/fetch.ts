@@ -147,7 +147,6 @@ class Fetch extends abortFetch {
 
 	public async POST(actionName = '', data: any = null, stringify = true, options?: fetchOptions) {
 		await this.handleSessionID();
-		// example of url: /api/Site/usersTransactionApprovalRules
 		actionName = handleURL(actionName);
 		if (stringify) data = JSON.stringify(data);
 		const config = Fetch._config();

@@ -325,10 +325,7 @@
 			</div>
 		{/if}
 
-		{#if $PaymentsInterface.ui.wizardLoading}
-			<ActivityLoader height="120" />
-			<ActivityLoader height="80" />
-		{:else if $PaymentsInterface.ui.wizardType == 0}
+		{#if $PaymentsInterface.ui.wizardType == 0}
 			<Transfer {payments} on:load={() => handleTypeLoad(0)} {startingSourceID} {startingDestinationID} />
 		{:else if $PaymentsInterface.ui.wizardType == 1}
 			<Pay {payments} on:load={() => handleTypeLoad(1)} {startingSourceID} />

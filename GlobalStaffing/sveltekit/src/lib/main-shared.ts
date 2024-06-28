@@ -16,7 +16,7 @@ const _data = new Data();
 let autoLogoff: boolean | 'expired' = false;
 
 export const getSessionSettings = async (payload?: Partial<Session.getSessionSettingsPayload>): Promise<Session.sessionSettingsResult | undefined> => {
-	const requestObj: Partial<Session.getSessionSettingsPayload> = payload ? payload : { approvals: true, notifications: true };
+	const requestObj: Partial<Session.getSessionSettingsPayload> = payload ? payload : { notifications: true };
 	if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
 		// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT
 		clearInterval(refreshTmr);
@@ -89,7 +89,6 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 let refreshTmr: NodeJS.Timeout;
 export const handleInit = async () => {
 	const settings: Session.sessionSettingsResult | undefined = await getSessionSettings({
-		approvals: true,
 		menu: true,
 		notifications: true,
 		announcements: true,

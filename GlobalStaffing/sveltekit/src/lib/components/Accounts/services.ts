@@ -44,6 +44,7 @@ export const getApp = async (appID: number) => {
 export const MPCTransactionSign = async (TransactionId:number, key:string) => {
 	const _MPCSystemInterface = get(MPCSystemInterface);
 	_MPCSystemInterface.signature.signingInProgress = true;
+	_MPCSystemInterface.signature.transactionID = TransactionId;
 	_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
 	const mpcStartWalletCreation = await fetch.POSTJSONSILENT(isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', { TransactionId: TransactionId });
 	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
@@ -75,7 +76,7 @@ export const MPCTransactionSign = async (TransactionId:number, key:string) => {
 					const sig = mpc[0] ?? undefined;
 					if (sig) {
 						const prepSignature = `${bigintConversion.bigintToHex(sig.r)}${bigintConversion.bigintToHex(sig.s)}0${sig.recid}`;
-						const finish = await fetch.POSTJSONSILENT('mpcFinishTransactionSigning', {TransactionId: TransactionId, SessionUuid:res.SessionUuid, ExtSignature: prepSignature});
+						const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', {TransactionId: TransactionId, SessionUuid:res.SessionUuid, ExtSignature: prepSignature});
 						if (finish.ok) {
 							r = true;
 						}

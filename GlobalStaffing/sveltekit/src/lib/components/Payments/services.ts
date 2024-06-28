@@ -624,7 +624,9 @@ export class Payments {
 						}
 						_PaymentsInterface.objects.transactionSettings.feesConfirmed = false; // reset
 						const transfer = await this.createTransaction(false);
-						if (!transfer) return;
+						if (!transfer) {
+							return await this.stopNavigate();
+						}
 					}
 					break;
 				case 1: {
@@ -1653,7 +1655,7 @@ export class Payments {
 			// PREFILL CAN'T EXIST ON RECEIVING AMOUNT DIRECTION
 			_PaymentsInterface.transactionInput.prefill = undefined;
 		}
-
+debugger
 		if (_PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi) {
 			// given loss from server + slippage $ amount
 			let lossAmountServer = _PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat;
@@ -1699,6 +1701,7 @@ export class Payments {
 
 		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput, {cache:false, errorHandler:{customErrorHandler:true}});
 		let success = false;
+
 		if (response?.ok) {
 			const res = await response.json();
 
@@ -1764,7 +1767,8 @@ export class Payments {
 				if (res.errors[0]?.Value) {
 					warningModal.modalText = res.errors[0]?.Value;
 				}
-				await storeUpdate(PaymentsInterface, { 'modals.transactionDirectiveConfirmation': warningModal }, { replace: false });
+				_PaymentsInterface.modals.transactionDirectiveConfirmation = warningModal;
+				await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
 			} else if (response.status >= 200 && response.status <= 300) {
 				if (res.errors?.length) {
 					let title = res.errors[0].Value ?? 'Error';

@@ -468,6 +468,6 @@ export enum eTestingLevel {
 }
 
 export enum eApprovalType {
-	Admin = "1",
-	MPCSign = "2"
+	Admin = 1,
+	MPCSign = 2
 }

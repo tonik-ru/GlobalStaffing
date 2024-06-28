@@ -92,7 +92,7 @@ export class Approvals {
 	getApprovals = async (purgeCache=false, type?:eApprovalType) => {
 		let res:ServerAPI.Transactions.processTransactionSignatureResponse[] = [];
 		let _AnnouncementsInterface = get(AnnouncementsInterface);
-		const response = await fetch.POSTJSONSILENT('usersTransactionApproval', {}, {cache:true, cacheMaxAgeSeconds:5, forceNewCache:purgeCache});
+		const response = await fetch.POSTJSONSILENT('getTransactionApprovals', {}, {cache:true, cacheMaxAgeSeconds:5, forceNewCache:purgeCache});
 		if (response.ok) {
 			const a:ServerAPI.Transactions.processTransactionSignatureResponse[] = await response.json();
 			const _AccountsInterface = get(AccountsInterface);

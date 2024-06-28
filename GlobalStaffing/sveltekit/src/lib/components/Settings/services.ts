@@ -818,7 +818,6 @@ export class Approvals {
 	getRulesData = async () => {
 		const _SettingsInterface = get(SettingsInterface);
 
-		// const response = await fetch.POSTJSON("usersTransactionApprovalRules", {})
 		const response = await fetch.POST('getApprovalRules', {}, false, { cache: true, cacheMaxAgeSeconds: 30 });
 		if (response.ok) {
 			const res = await response.json();

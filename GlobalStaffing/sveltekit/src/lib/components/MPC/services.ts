@@ -26,6 +26,7 @@ export class MPCGenerate {
 
 export class MPCInterface {
 	signature = {
+		transactionID: 0,
 		keysAvailable: [] as string[],
 		signingInProgress: false,
 		signingStartedWaitingTransactionDetails: false

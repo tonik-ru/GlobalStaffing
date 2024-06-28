@@ -3,7 +3,7 @@
 	import { onDestroy, onMount, createEventDispatcher } from 'svelte';
 	import { SvgIcon, Button, Context, Table, Note, Input, Link, Label, Progress, Modal, WalletAddress, Slider } from '$lib/services/elements';
 	import { FormatString, ticksToTime, cryptoAddressValidator } from '$lib/services/utilities/format';
-	import { TransactionDetailsInterface, Transactions, activityDetailsRefresh, TransactionDetailsInterfaceUpdater } from './services';
+	import { TransactionDetailsInterface, Transactions, activityDetailsRefresh, TransactionDetailsInterfaceUpdater, cancelMPCSignature } from '$lib/components/Transactions//services';
 	import { Transactions as DashboardTransactions, Accounts } from '$lib/components/Dashboard/services';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { accountsIncludingSub, accounts } from '$lib/services/utilities/stores';
@@ -431,7 +431,7 @@
 							iconSize={11}
 							className="btn-w1"
 							onClick={() => {
-								_Transactions.cancelMPCSignature($TransactionDetailsInterface.transaction);
+								cancelMPCSignature($TransactionDetailsInterface.transaction.id);
 							}}
 						/>
 					{/if}
