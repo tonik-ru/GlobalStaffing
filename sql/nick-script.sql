@@ -14619,7 +14619,7 @@ where t.confirmStatus = -2
 and c.id = @customerID 
 GO
 
-create or alter proc spSaveCustomerAccountBankBalanceV2
+create or ALTER proc [dbo].[spSaveCustomerAccountBankBalanceV2]
 	@data nvarchar(max) = null
 as
 
@@ -14651,10 +14651,10 @@ FROM OPENJSON(@data)
 update @input set
 	changed = 1
 from @input i 
-	inner join (select b.id, b.amountFiat, b.amountCoin
+	inner join (select b.accountID, b.amountFiat, b.amountCoin
 					from customerAccountBankBalance b
 						inner join (select max(id) id from customerAccountBankBalance where amountCoin is not null group by accountID) as bIDs on b.id = bIDs.id 
-				) as bb on bb.id = i.accountID 
+				) as bb on bb.accountID = i.accountID 
 where (i.amountFiat != bb.amountFiat or i.amountCoin != bb.amountCoin)
 	and isnull(lastError,'') = ''
 

@@ -295,6 +295,36 @@ Public Class restCommon
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
                 Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
             End If
+        ElseIf CoinCode = "DOGE" Then
+            If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
+                If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
+                    Return ""
+                Else
+                    Return "https://dogechain.info/address/" & address
+                End If
+            ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
+                Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+            End If
+        ElseIf CoinCode = "LTC" Then
+            If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
+                If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
+                    Return ""
+                Else
+                    Return "https://explorer.btc.com/ltc/address/" & address
+                End If
+            ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
+                Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+            End If
+        ElseIf CoinCode = "KAS" Then
+            If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
+                If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
+                    Return ""
+                Else
+                    Return "https://explorer.kaspa.org/addresses/" & address
+                End If
+            ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
+                Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+            End If
         ElseIf Network = "TRX" Then
             If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
                 If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve

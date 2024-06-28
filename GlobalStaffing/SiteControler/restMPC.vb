@@ -60,7 +60,10 @@ Public Class RestMPC
         Dim r = New TransactionSigningDetailsResponseDto()
         If sr Is Nothing Then
             sr = New MpcSignatureData With {.Details = $"Test transaction {req.TransactionId}", .SessionUuid = Guid.NewGuid().ToString, .TransactionId = req.TransactionId, .MessageToSign = "e57b238502acbe74aa8d210196d729dfca9db743d19a5561cbd7a0db1554da6d"}
-            mrs.RegisterTxSigningRequest(sr)
+            Try
+                mrs.RegisterTxSigningRequest(sr)
+            Catch ex As NotSignedYetException
+            End Try
         End If
 
         r.SessionUuid = sr.SessionUuid
