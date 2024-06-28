@@ -2106,7 +2106,7 @@ Public Class restUsers
 
     Public Shared Function GetTransactionApprovals(Request As HttpRequestMessage) As HttpResponseMessage
         Dim user = SessionBasket.CurrentVisitor.User
-        Dim output As New GetTransactionApprovalsResult
+        Dim output As New List(Of TransactionApproval)
 
         If user.SuperUser = False AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID <> user.ID Then
             Dim permission = SessionBasket.Users.Tables("User").Select($"id={user.ID}").Select(Function(x) New User.UserViewPermissions(x)).FirstOrDefault
@@ -2116,10 +2116,10 @@ Public Class restUsers
         End If
 
         Dim DT = SessionBasket.GetTransactionApprovals(user.ID)
-        output.approvals = DT.Select.Select(Function(r) New TransactionApproval(r, 1)).ToList
+        output.AddRange(DT.Select.Select(Function(r) New TransactionApproval(r, 1)).ToList)
 
         DT = SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-        output.approvals.AddRange(DT.Select.Select(Function(r) New TransactionApproval(r, 2)))
+        output.AddRange(DT.Select.Select(Function(r) New TransactionApproval(r, 2)))
 
         Dim res = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
