@@ -2116,7 +2116,7 @@ Public Class restUsers
         End If
 
         Dim DT = SessionBasket.GetTransactionApprovals(user.ID)
-        output.approvals = DT.Select.Select(Function(r) New TransactionApproval(r, 1))
+        output.approvals = DT.Select.Select(Function(r) New TransactionApproval(r, 1)).ToList
 
         DT = SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         output.approvals.AddRange(DT.Select.Select(Function(r) New TransactionApproval(r, 2)))
