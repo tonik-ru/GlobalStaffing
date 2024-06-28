@@ -166,7 +166,7 @@ Public Class RestMPC
         sr.ClientFinishedSigning = True
         sr.ExtSignature = req.ExtSignature
         sr.ErrorMessage = req.ErrorMessage
-        mrs.RegisterTxSigningRequest(sr)
+        mrs.RegisterTxSigningRequest(sr, True)
         Return OK(request)
     End Function
 
