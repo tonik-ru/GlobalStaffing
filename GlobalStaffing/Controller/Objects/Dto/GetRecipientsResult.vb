@@ -8,8 +8,8 @@
     Public Property accountingCategory As List(Of LookupItem)
     Public Property aggreementTrigger As List(Of LookupItem)
     Public Property addressCategories As List(Of LookupItem)
-    Public Property bankCompanyType As List(Of LookupItem)
-    Public Property bankAccountType As List(Of LookupItem)
-    Public Property bankCurrency As List(Of LookupItem)
-    Public Property sendWyreCountries As List(Of LookupItem)
+    'Public Property bankCompanyType As List(Of LookupItem)
+    'Public Property bankAccountType As List(Of LookupItem)
+    'Public Property bankCurrency As List(Of LookupItem)
+    'Public Property sendWyreCountries As List(Of LookupItem)
 End Class

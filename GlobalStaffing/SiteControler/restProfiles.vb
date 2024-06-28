@@ -286,6 +286,14 @@ Public Class restProfiles
             params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
+            If P.bankSettings IsNot Nothing Then
+                params.Add(New SqlParameter("@bankAccountType", P.bankSettings.AccountType))
+                params.Add(New SqlParameter("@bankFirstName", P.bankSettings.FirstName))
+                params.Add(New SqlParameter("@bankLastName", P.bankSettings.LastName))
+                params.Add(New SqlParameter("@bankAccountNum", P.bankSettings.AccountNumber))
+                params.Add(New SqlParameter("@bankRoutingNum", P.bankSettings.RoutingNumber))
+            End If
+
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
             P.id = DT.Rows(0).Item("id") 'refresh if new record
 

@@ -40,12 +40,13 @@ Public Class DestinationProfile
         exchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
         DestinationWalletOriginID = Common.ConvertInteger(R("DestinationWalletOriginID"))
 
-        Dim rows = R.GetChildRows("bankSettings")
-        If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso withdrawBankID = "" Then
-            BankSettings = New BankSettings(rows(0))
-            'Dim row = rows.FirstOrDefault(Function(x) GlobalStaffing.Common.ConvertInteger(x("id")) = withdrawBankID)
-            'If row IsNot Nothing Then BankSettings = New BankSettings(row)
-        End If
+        BankSettings = New BankSettings(R)
+        'Dim rows = R.GetChildRows("bankSettings")
+        'If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso withdrawBankID = "" Then
+        'BankSettings = New BankSettings(rows(0))
+        'Dim row = rows.FirstOrDefault(Function(x) GlobalStaffing.Common.ConvertInteger(x("id")) = withdrawBankID)
+        'If row IsNot Nothing Then BankSettings = New BankSettings(row)
+        'End If
     End Sub
     Public Property ID As Integer
     Public Property Name As String

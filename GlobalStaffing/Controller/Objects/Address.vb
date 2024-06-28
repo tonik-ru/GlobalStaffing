@@ -13,15 +13,15 @@
     Public Property accountingCategory As String
     Public Property emailAddress As String
     Public Property ein As String
-    Public Property bankCompanyType As Integer
-    Public Property bankAccountType As Integer
-    Public Property bankCurrency As String
-    Public Property bankFirstName As String
-    Public Property bankLastName As String
-    Public Property bankAccountNum As String
-    Public Property bankRoutingNum As String
-    Public Property bankSwiftBic As String
-    Public Property bankCountry As String
+    'Public Property bankCompanyType As Integer
+    'Public Property bankAccountType As Integer
+    'Public Property bankCurrency As String
+    'Public Property bankFirstName As String
+    'Public Property bankLastName As String
+    'Public Property bankAccountNum As String
+    'Public Property bankRoutingNum As String
+    'Public Property bankSwiftBic As String
+    'Public Property bankCountry As String
     Public Property categoryID As Integer
     Public Property typeID As Integer
     Public Property triggerID As Integer
@@ -60,15 +60,15 @@
         accountingCategory = R("AccountingCategory").ToString
         emailAddress = R("EmailAddress").ToString
         ein = R("EIN").ToString
-        bankCompanyType = Val(R("BankCompanyType").ToString)
-        bankAccountType = Val(R("BankAccountType").ToString)
-        bankCurrency = R("BankCurrency").ToString
-        bankFirstName = R("BankFirstName").ToString
-        bankLastName = R("BankLastName").ToString
-        bankAccountNum = R("BankAccountNum").ToString
-        bankRoutingNum = R("BankRoutingNum").ToString
-        bankSwiftBic = R("BankSwiftBic").ToString
-        bankCountry = R("BankCountry").ToString
+        'bankCompanyType = Val(R("BankCompanyType").ToString)
+        'bankAccountType = Val(R("BankAccountType").ToString)
+        'bankCurrency = R("BankCurrency").ToString
+        'bankFirstName = R("BankFirstName").ToString
+        'bankLastName = R("BankLastName").ToString
+        'bankAccountNum = R("BankAccountNum").ToString
+        'bankRoutingNum = R("BankRoutingNum").ToString
+        'bankSwiftBic = R("BankSwiftBic").ToString
+        'bankCountry = R("BankCountry").ToString
         categoryID = Val(R("CategoryID").ToString)
         typeID = Val(R("type").ToString)
         triggerID = Val(R("TriggerID").ToString)

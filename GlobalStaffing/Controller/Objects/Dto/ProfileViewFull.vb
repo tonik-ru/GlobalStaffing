@@ -63,11 +63,12 @@
         addressName = R("addressName").ToString
         publicAddressName = R("publicAddressName").ToString
         incomingWallet = R("incomingWallet").ToString
+        bankSettings = New BankSettings(R)
 
-        Dim rows = R.GetChildRows("bankSettings")
-        If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso withdrawBankID = "" Then
-            bankSettings = New BankSettings(rows(0))
-        End If
+        'Dim rows = R.GetChildRows("bankSettings")
+        'If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso withdrawBankID = "" Then
+        '    bankSettings = New BankSettings(rows(0))
+        'End If
 
         status = eStatus.Existing
     End Sub

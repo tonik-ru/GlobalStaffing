@@ -1189,7 +1189,6 @@ Public Class SessionBasket
                         End Using
 
                         DS.RemotingFormat = SerializationFormat.Binary
-                        DS.Relations.Add("bankSettings", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("profileID"))
 
                         cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
 
@@ -3140,32 +3139,32 @@ Public Class SessionBasket
                 End If
             End If
 
-            Dim BankPaymentMethodInfo As ExchangeService.BankPaymentMethodInfo = Nothing
-            If Profile.BankSettings IsNot Nothing Then
-                BankPaymentMethodInfo = New ExchangeService.BankPaymentMethodInfo With {
-                            .BeneficiaryName = Profile.BankSettings.BeneficiaryName,
-                            .BeneficiaryCompanyName = Profile.BankSettings.BeneficiaryCompanyName,
-                            .Country = Profile.BankSettings.Country,
-                            .BeneficiaryAddress = Profile.BankSettings.BeneficiaryAddress,
-                            .BeneficiaryAddress2 = Profile.BankSettings.BeneficiaryAddress2,
-                            .BeneficiaryCity = Profile.BankSettings.BeneficiaryCity,
-                            .BeneficiaryEinTin = Profile.BankSettings.BeneficiaryEinTin,
-                            .BeneficiaryPhoneNumber = Profile.BankSettings.BeneficiaryPhoneNumber,
-                            .BeneficiaryLandlineNumber = Profile.BankSettings.BeneficiaryLandlineNumber,
-                            .BeneficiaryEmailAddress = Profile.BankSettings.BeneficiaryEmailAddress,
-                            .BeneficiaryType = Profile.BankSettings.BeneficiaryType,
-                            .Currency = Profile.BankSettings.Currency,
-                            .FirstNameOnAccount = Profile.BankSettings.FirstNameOnAccount,
-                            .LastNameOnAccount = Profile.BankSettings.LastNameOnAccount,
-                            .AccountNumber = Profile.BankSettings.AccountNumber,
-                            .RoutingNumber = Profile.BankSettings.RoutingNumber,
-                            .SwiftBic = Profile.BankSettings.SwiftBic,
-                            .AccountType = Profile.BankSettings.AccountType
-                        }
-            End If
+            'Dim BankPaymentMethodInfo As ExchangeService.BankPaymentMethodInfo = Nothing
+            'If Profile.BankSettings IsNot Nothing Then
+            '    BankPaymentMethodInfo = New ExchangeService.BankPaymentMethodInfo With {
+            '                .BeneficiaryName = Profile.BankSettings.BeneficiaryName,
+            '                .BeneficiaryCompanyName = Profile.BankSettings.BeneficiaryCompanyName,
+            '                .Country = Profile.BankSettings.Country,
+            '                .BeneficiaryAddress = Profile.BankSettings.BeneficiaryAddress,
+            '                .BeneficiaryAddress2 = Profile.BankSettings.BeneficiaryAddress2,
+            '                .BeneficiaryCity = Profile.BankSettings.BeneficiaryCity,
+            '                .BeneficiaryEinTin = Profile.BankSettings.BeneficiaryEinTin,
+            '                .BeneficiaryPhoneNumber = Profile.BankSettings.BeneficiaryPhoneNumber,
+            '                .BeneficiaryLandlineNumber = Profile.BankSettings.BeneficiaryLandlineNumber,
+            '                .BeneficiaryEmailAddress = Profile.BankSettings.BeneficiaryEmailAddress,
+            '                .BeneficiaryType = Profile.BankSettings.BeneficiaryType,
+            '                .Currency = Profile.BankSettings.Currency,
+            '                .FirstNameOnAccount = Profile.BankSettings.FirstNameOnAccount,
+            '                .LastNameOnAccount = Profile.BankSettings.LastNameOnAccount,
+            '                .AccountNumber = Profile.BankSettings.AccountNumber,
+            '                .RoutingNumber = Profile.BankSettings.RoutingNumber,
+            '                .SwiftBic = Profile.BankSettings.SwiftBic,
+            '                .AccountType = Profile.BankSettings.AccountType
+            '            }
+            'End If
 
-            BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(withdrawBankID <> "", withdrawBankID, Nothing),
-                                                                                              .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
+            'BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(withdrawBankID <> "", withdrawBankID, Nothing),
+            '                                                                                  .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
         ElseIf taskDestination <> ExchangeService.TaskDestination.BitpayInvoice AndAlso taskDestination <> ExchangeService.TaskDestination.DebitCard Then
             ReserveExists = False
         End If

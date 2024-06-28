@@ -130,34 +130,34 @@ Public Class restRecipients
                 output.addressCategories = lookup
 
 
-                lookup = New List(Of LookupItem)
-                lookup.Add(New LookupItem With {.ID = 0, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Individual"), .Selected = If(list(0).bankCompanyType = 0, True, False)})
-                lookup.Add(New LookupItem With {.ID = 1, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Corporate"), .Selected = If(list(0).bankCompanyType = 1, True, False)})
-                output.bankCompanyType = lookup
+                'lookup = New List(Of LookupItem)
+                'lookup.Add(New LookupItem With {.ID = 0, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Individual"), .Selected = If(list(0).bankCompanyType = 0, True, False)})
+                'lookup.Add(New LookupItem With {.ID = 1, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Corporate"), .Selected = If(list(0).bankCompanyType = 1, True, False)})
+                'output.bankCompanyType = lookup
 
 
-                lookup = New List(Of LookupItem)
-                lookup.Add(New LookupItem With {.ID = 0, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Checking"), .Selected = If(list(0).bankAccountType = 0, True, False)})
-                lookup.Add(New LookupItem With {.ID = 1, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "SavingAccount"), .Selected = If(list(0).bankAccountType = 1, True, False)})
-                output.bankAccountType = lookup
+                'lookup = New List(Of LookupItem)
+                'lookup.Add(New LookupItem With {.ID = 0, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Checking"), .Selected = If(list(0).bankAccountType = 0, True, False)})
+                'lookup.Add(New LookupItem With {.ID = 1, .Value = LabelMgr.GetText(LabelMgr.eType.Label, "SavingAccount"), .Selected = If(list(0).bankAccountType = 1, True, False)})
+                'output.bankAccountType = lookup
 
 
-                lookup = New List(Of LookupItem)
-                If list(0).bankCurrency = "" Then
-                    lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
-                End If
-                lookup.Add(New LookupItem With {.ID = "EUR", .Value = "EUR", .Selected = If(list(0).bankCurrency = "EUR", True, False)})
-                lookup.Add(New LookupItem With {.ID = "USD", .Value = "USD", .Selected = If(list(0).bankCurrency = "USD", True, False)})
-                lookup.Add(New LookupItem With {.ID = "UAH", .Value = "UAH", .Selected = If(list(0).bankCurrency = "UAH", True, False)})
-                lookup.Add(New LookupItem With {.ID = "GBP", .Value = "GBP", .Selected = If(list(0).bankCurrency = "GBP", True, False)})
-                output.bankCurrency = lookup
-
-
-                lookup = SessionBasket.SendWyreCountries.Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = If(list(0).bankCountry = x.ID, True, False)}).ToList
-                'If list(0).bankCountry = "" Then
+                'lookup = New List(Of LookupItem)
+                'If list(0).bankCurrency = "" Then
                 '    lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
                 'End If
-                output.sendWyreCountries = lookup
+                'lookup.Add(New LookupItem With {.ID = "EUR", .Value = "EUR", .Selected = If(list(0).bankCurrency = "EUR", True, False)})
+                'lookup.Add(New LookupItem With {.ID = "USD", .Value = "USD", .Selected = If(list(0).bankCurrency = "USD", True, False)})
+                'lookup.Add(New LookupItem With {.ID = "UAH", .Value = "UAH", .Selected = If(list(0).bankCurrency = "UAH", True, False)})
+                'lookup.Add(New LookupItem With {.ID = "GBP", .Value = "GBP", .Selected = If(list(0).bankCurrency = "GBP", True, False)})
+                'output.bankCurrency = lookup
+
+
+                'lookup = SessionBasket.SendWyreCountries.Select(Function(x) New LookupItem With {.ID = x.ID, .Value = x.Value, .Selected = If(list(0).bankCountry = x.ID, True, False)}).ToList
+                ''If list(0).bankCountry = "" Then
+                ''    lookup.Insert(0, New LookupItem With {.ID = "", .Value = LabelMgr.GetText(LabelMgr.eType.Label, "Choose one")})
+                ''End If
+                'output.sendWyreCountries = lookup
 
                 If req.fromCoinCode <> "" Then
                     list(0).profiles.ForEach(Sub(z)
@@ -202,17 +202,17 @@ Public Class restRecipients
                 errors.Add(New DataItem With {.ID = "txtEmail", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "emailRequired")})
             End If
 
-            If Recipient.bankAccountNum <> "" OrElse Recipient.bankSwiftBic <> "" Then
-                If Recipient.typeID <> 1 Then
-                    errors.Add(New DataItem With {.ID = "cboBankCompanyType", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "privateWire")})
-                Else
-                    If String.IsNullOrEmpty(Recipient.bankCompanyType) Then errors.Add(New DataItem With {.ID = "cboBankCompanyType", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "companyTypeRequired")})
-                    If String.IsNullOrEmpty(Recipient.bankAccountType) Then errors.Add(New DataItem With {.ID = "cboBankAccountType", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTypeRequired")})
-                    If String.IsNullOrEmpty(Recipient.bankCurrency) Then errors.Add(New DataItem With {.ID = "cboBankCurrency", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "currencyRequired")})
-                    If String.IsNullOrEmpty(Recipient.bankFirstName) Then errors.Add(New DataItem With {.ID = "txtBankFirstName", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "firstRequired")})
-                    If String.IsNullOrEmpty(Recipient.bankLastName) Then errors.Add(New DataItem With {.ID = "txtBankLastName", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "lastRequired")})
-                End If
-            End If
+            'If Recipient.bankAccountNum <> "" OrElse Recipient.bankSwiftBic <> "" Then
+            '    If Recipient.typeID <> 1 Then
+            '        errors.Add(New DataItem With {.ID = "cboBankCompanyType", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "privateWire")})
+            '    Else
+            '        If String.IsNullOrEmpty(Recipient.bankCompanyType) Then errors.Add(New DataItem With {.ID = "cboBankCompanyType", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "companyTypeRequired")})
+            '        If String.IsNullOrEmpty(Recipient.bankAccountType) Then errors.Add(New DataItem With {.ID = "cboBankAccountType", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "accountTypeRequired")})
+            '        If String.IsNullOrEmpty(Recipient.bankCurrency) Then errors.Add(New DataItem With {.ID = "cboBankCurrency", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "currencyRequired")})
+            '        If String.IsNullOrEmpty(Recipient.bankFirstName) Then errors.Add(New DataItem With {.ID = "txtBankFirstName", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "firstRequired")})
+            '        If String.IsNullOrEmpty(Recipient.bankLastName) Then errors.Add(New DataItem With {.ID = "txtBankLastName", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "lastRequired")})
+            '    End If
+            'End If
         End If
 
         If errors.Count = 0 Then
@@ -309,15 +309,15 @@ Public Class restRecipients
             If Val(Recipient.triggerID) > 0 Then params.Add(New SqlParameter("@triggerID", Recipient.triggerID))
             params.Add(New SqlParameter("@phone", Recipient.phone))
 
-            params.Add(New SqlParameter("@bankCompanyType", Recipient.bankCompanyType))
-            params.Add(New SqlParameter("@bankAccountType", Recipient.bankAccountType))
-            params.Add(New SqlParameter("@bankCurrency", Recipient.bankCurrency))
-            params.Add(New SqlParameter("@bankCountry", Recipient.bankCountry))
-            params.Add(New SqlParameter("@bankFirstName", Recipient.bankFirstName))
-            params.Add(New SqlParameter("@bankLastName", Recipient.bankLastName))
-            params.Add(New SqlParameter("@bankAccountNum", Recipient.bankAccountNum))
-            params.Add(New SqlParameter("@bankRoutingNum", Recipient.bankRoutingNum))
-            params.Add(New SqlParameter("@bankSwiftBic", Recipient.bankSwiftBic))
+            'params.Add(New SqlParameter("@bankCompanyType", Recipient.bankCompanyType))
+            'params.Add(New SqlParameter("@bankAccountType", Recipient.bankAccountType))
+            'params.Add(New SqlParameter("@bankCurrency", Recipient.bankCurrency))
+            'params.Add(New SqlParameter("@bankCountry", Recipient.bankCountry))
+            'params.Add(New SqlParameter("@bankFirstName", Recipient.bankFirstName))
+            'params.Add(New SqlParameter("@bankLastName", Recipient.bankLastName))
+            'params.Add(New SqlParameter("@bankAccountNum", Recipient.bankAccountNum))
+            'params.Add(New SqlParameter("@bankRoutingNum", Recipient.bankRoutingNum))
+            'params.Add(New SqlParameter("@bankSwiftBic", Recipient.bankSwiftBic))
 
 
             params.Add(New SqlParameter("@type", If(Recipient.status = eStatus.Deleted, -1, Recipient.typeID)))
