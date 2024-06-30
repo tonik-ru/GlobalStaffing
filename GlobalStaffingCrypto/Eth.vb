@@ -273,6 +273,9 @@ Public Class EthBase
                 End If
 
                 MaxFeePerGas = If(String.Compare(gasKey, "fastest", True) = 0, feeSuggestion.MaxFeePerGas * 2, feeSuggestion.MaxFeePerGas)
+                If MaxPriorityFeePerGas > MaxFeePerGas Then
+                    MaxPriorityFeePerGas = MaxFeePerGas
+                End If
             End If
 
             If String.IsNullOrEmpty(coin.ContractAddress) Then
