@@ -188,7 +188,7 @@
             End Select
         End If
 
-        If description <> name AndAlso outgoing Then
+        If description <> name Then
             displayName = $"{name} {description}"
         Else
             displayName = name

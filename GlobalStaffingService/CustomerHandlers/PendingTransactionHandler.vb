@@ -3537,7 +3537,7 @@ Public Class PendingTransactionHandler
 
                         withdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {
                             .BankAccountId = accountID,
-                            .SendWyreBankPaymentMethod = P.BankSettings,
+                            .SendWyreBankPaymentMethod = Nothing, 'P.BankSettings,  'no more wyre
                             .Note = T.notes
                         }
                     End If

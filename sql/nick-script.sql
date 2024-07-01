@@ -141,6 +141,18 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactions') and name='estimateCoinAmount')
 	ALTER TABLE transactions ADD estimateCoinAmount decimal(38,18) null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('destinationProfile') and name='bankAccountNum')
+begin
+	alter table destinationProfile add 	[bankFirstName] [nvarchar](50) NULL,
+		[bankLastName] [nvarchar](50) NULL,
+		[bankAccountNum] [nvarchar](50) NULL,
+		[bankRoutingNum] [nvarchar](50) NULL,
+		[bankAccountType] [tinyint] NULL
+
+	alter table customerAddress drop column bankCompanyType,bankAccountType,bankCurrency,bankFirstName,bankLastName,bankAccountNum,bankRoutingNum,bankSwiftBic,bankCountry
+
+end
+go
 
 if  NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('controlCommands')) 
 	create table controlCommands(
@@ -8939,6 +8951,11 @@ as
 	  ,'totalTransactions' = trans.ct  
 	  ,'totalSchedules' = isnull(schedules.ct,0)
 	  ,'timeStamp' = isnull(convert(bigInt,p.versionStamp),-1)
+	  ,bankFirstName
+	  ,bankLastName
+	  ,bankAccountNum
+	  ,bankRoutingNum
+	  ,bankAccountType
 	FROM [dbo].[destinationProfile] p
 	inner join @subject s on s.ID=p.id
 	left join customerApp a on a.id = p.withdrawAppID  
@@ -8958,30 +8975,6 @@ as
 	left join customerAddress aPr on apr.id = p.addressID 
 	left join customerAddress aPu on apu.id = p.publicAddressID 
 	order by  isnull([active],1) desc, p.name
-	
-	select distinct p.id 'profileID'
-	  ,ad.bankCompanyType
-	  ,ad.bankAccountType
-	  ,ad.bankCurrency
-	  ,ad.bankFirstName
-	  ,ad.bankLastName
-	  ,ad.bankAccountNum
-	  ,ad.bankRoutingNum
-	  ,ad.bankSwiftBic
-	  ,ad.bankCountry
-	  ,ad.company
-	  ,ad.address1
-	  ,ad.address2
-	  ,ad.city
-	  ,ad.state
-	  ,ad.zip
-	  ,ad.country
-	  ,ad.phone
-	  ,ad.emailAddress
-	  ,ad.ein
-	from destinationProfile p inner join @subject s on p.id = s.ID 
-		inner join customerAddress ad on p.addressID = ad.id
-	where isnull(bankAccountNum,'') != ''
 GO
 
 ALTER proc [dbo].[spSaveProfile]
@@ -9015,7 +9008,13 @@ ALTER proc [dbo].[spSaveProfile]
 @exchangeProviderType int = NULL, 
 @exchangeProviderAppID int = NULL,
 @dangerScore int = null,
-@dangerScoreReason nvarchar(100) = null
+@dangerScoreReason nvarchar(100) = null,
+@bankAccountType tinyint = null,
+@bankFirstName nvarchar(50) = null,
+@bankLastName nvarchar(50) = null,
+@bankAccountNum nvarchar(50) = null,
+@bankRoutingNum nvarchar(50) = null
+
 as
 	if @type < 0
 	begin
@@ -9056,7 +9055,13 @@ as
 		   --,[incomingCategoryID]
 		   ,preferredNetwork
 		   ,exchangeProviderType
-		   ,exchangeProviderAppID)
+		   ,exchangeProviderAppID
+		   ,bankAccountType
+		   ,bankFirstName
+		   ,bankLastName
+		   ,bankAccountNum
+		   ,bankRoutingNum
+		   )
 		SELECT
 			@customerID,
 			@addressID,
@@ -9087,7 +9092,12 @@ as
 			--@incomingCategoryID,
 			@preferredNetwork,
 			@exchangeProviderType,
-			@exchangeProviderAppID
+			@exchangeProviderAppID,
+		    @bankAccountType,
+		    @bankFirstName,
+		    @bankLastName,
+		    @bankAccountNum,
+		    @bankRoutingNum
 
 		select @id = SCOPE_IDENTITY()
 
@@ -9129,6 +9139,11 @@ as
 			,[preferredNetwork] = isnull(@preferredNetwork,preferredNetwork)
 			,exchangeProviderType = isnull(@exchangeProviderType,exchangeProviderType)
 			,exchangeProviderAppID = isnull(@exchangeProviderAppID,exchangeProviderAppID)
+			,bankAccountType = isnull(@bankAccountType,bankAccountType)
+			,bankFirstName = isnull(@bankFirstName,bankFirstName)
+			,bankLastName = isnull(@bankLastName,bankLastName)
+			,bankAccountNum = isnull(@bankAccountNum,bankAccountNum)
+			,bankRoutingNum = isnull(@bankRoutingNum,bankRoutingNum)
 		WHERE id = @id
 		and (@versionStamp is null or versionStamp = @versionStamp)
 
@@ -9143,7 +9158,6 @@ as
 
 select 'id' = id, convert(bigint,versionStamp) 'timeStamp'
 from [destinationProfile] where id = @id
-
 GO
 
 create or alter proc spSaveUserCustomerVisit
@@ -12064,21 +12078,21 @@ as
 		  ,a.[emailAddress]
 		  ,a.ein 
 		  ,[triggerID]
-   	      ,bankCompanyType
-		  ,bankAccountType
-		  ,bankCurrency
-		  ,bankFirstName
-		  ,bankLastName
-		  ,bankAccountNum
-		  ,bankRoutingNum
-		  ,bankSwiftBic
-		  ,bankCountry
-		  ,'locked' = p.locked
+   	--      ,bankCompanyType
+		  --,bankAccountType
+		  --,bankCurrency
+		  --,bankFirstName
+		  --,bankLastName
+		  --,bankAccountNum
+		  --,bankRoutingNum
+		  --,bankSwiftBic
+		  --,bankCountry
+		  --,'locked' = p.locked
 		  ,linkedCustomerID 
 		  ,a.tag
 	  FROM [dbo].[customerAddress] a 
 		inner join customer c on c.id = a.customerID 
-		left join destinationProfile p on p.locked = 1 and ( a.id = p.addressID or a.id = p.publicAddressID )
+--		left join destinationProfile p on p.locked = 1 and ( a.id = p.addressID or a.id = p.publicAddressID )
 	where a.deleteDate is null 
 		and c.id = @customerID 
 		and (isnull(c.publicInvoice,0) = 1 or a.type = 1)
@@ -12104,15 +12118,6 @@ ALTER proc [dbo].[spSaveAddress]
 	@emailAddress nvarchar(100) = null,
 	@ein nvarchar(50) = null,
 	@triggerID int = null,
-	@bankCompanyType tinyint = null,
-	@bankAccountType tinyint = null,
-	@bankCurrency nvarchar(10) = null,
-	@bankFirstName nvarchar(50) = null,
-	@bankLastName nvarchar(50) = null,
-	@bankAccountNum nvarchar(50) = null,
-	@bankRoutingNum nvarchar(50) = null,
-	@bankSwiftBic nvarchar(50) = null,
-	@bankCountry nvarchar(10) = null,
 	@createBy int = null,
 	@linkedCustomerID int = null,
 	@tag nvarchar(50) = null
@@ -12150,15 +12155,6 @@ as
 		   ,emailAddress 
 		   ,ein
 		   ,triggerID 
-		   ,bankCompanyType
-		   ,bankAccountType
-		   ,bankCurrency
-		   ,bankFirstName
-		   ,bankLastName
-		   ,bankAccountNum
-		   ,bankRoutingNum
-		   ,bankSwiftBic
-		   ,bankCountry 
 		   ,updateBy
 		   ,updateDate 
 		   ,linkedCustomerID
@@ -12183,15 +12179,6 @@ as
 			@emailAddress,
 			@ein,
 			@triggerID, 
-		    @bankCompanyType,
-		    @bankAccountType,
-		    @bankCurrency,
-		    @bankFirstName,
-		    @bankLastName,
-		    @bankAccountNum,
-		    @bankRoutingNum,
-		    @bankSwiftBic,
-			@bankCountry, 
 			@createBy,
 			getdate(),
 			@linkedCustomerID,
@@ -12219,15 +12206,6 @@ as
 			  ,[emailAddress] = @emailAddress
 			  ,[ein] = @ein
 			  ,[triggerID] = @triggerID 
-   		      ,bankCompanyType = isnull(@bankCompanyType,bankCompanyType)
-			  ,bankAccountType = isnull(@bankAccountType,bankAccountType)
-			  ,bankCurrency = isnull(@bankCurrency,bankCurrency)
-			  ,bankFirstName = isnull(@bankFirstName,bankFirstName)
-			  ,bankLastName = isnull(@bankLastName,bankLastName)
-			  ,bankAccountNum = isnull(@bankAccountNum,bankAccountNum)
-			  ,bankRoutingNum = isnull(@bankRoutingNum,bankRoutingNum)
-			  ,bankSwiftBic = isnull(@bankSwiftBic,bankSwiftBic)
-			  ,bankCountry = isnull(@bankCountry,bankCountry)
 			  ,linkedCustomerID = isnull(@linkedCustomerID,linkedCustomerID)
 			  ,tag = isnull(@tag,tag)
 		WHERE id = @id 
@@ -14592,7 +14570,7 @@ create or ALTER proc [dbo].[spGetTransactionForSign]
 @customerID int
 as
 
-select t.id, t.fromAmountFiat, c.name, u.fname + ' ' + u.lname 'user'   
+select 'id'=0, 'transactionID' = t.id, t.fromAmountFiat, c.name, u.fname + ' ' + u.lname 'user'   
 	,'type' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
 			when t.type = 10 then 'Fee Escrow'

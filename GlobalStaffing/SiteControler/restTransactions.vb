@@ -1294,19 +1294,27 @@ Public Class restTransactions
             If req.largeAmountDirective = eLargeAmountDirective.Split Then
                 Dim pFA = params.FirstOrDefault(Function(x) x.ParameterName.ToLower = "@fromamount")
                 Dim pFFA = params.FirstOrDefault(Function(x) x.ParameterName.ToLower = "@fromamountfiat")
+                Dim pTA = params.FirstOrDefault(Function(x) x.ParameterName.ToLower = "@toamount")
+                Dim pTFA = params.FirstOrDefault(Function(x) x.ParameterName.ToLower = "@toamountfiat")
 
                 Dim leftAmount = pFFA.Value
 
                 Do While leftAmount > 0
                     Dim newParamList As New List(Of SqlParameter)
                     Dim newFiat = Math.Min(largeAmountLimit, leftAmount)
-                    Dim newCoinAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, newFiat).GetAwaiter.GetResult)
+                    Dim newFromCoinAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, newFiat).GetAwaiter.GetResult)
+                    Dim newToCoinAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, newFiat).GetAwaiter.GetResult)
 
                     For Each P In params
                         If P Is pFFA Then
                             newParamList.Add(New SqlParameter(pFFA.ParameterName, newFiat))
-                            newParamList.Add(New SqlParameter(pFA.ParameterName, newCoinAmount))
+                            newParamList.Add(New SqlParameter(pFA.ParameterName, newFromCoinAmount))
                         ElseIf P Is pFA Then
+                            Continue For
+                        ElseIf P Is pTFA Then
+                            newParamList.Add(New SqlParameter(pTFA.ParameterName, newFiat))
+                            newParamList.Add(New SqlParameter(pTA.ParameterName, newToCoinAmount))
+                        ElseIf P Is ptA Then
                             Continue For
                         Else
                             newParamList.Add(New SqlParameter(P.ParameterName, P.Value))
