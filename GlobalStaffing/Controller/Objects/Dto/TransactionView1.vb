@@ -232,7 +232,16 @@ Public Class TransactionView1
             End If
         End If
 
-        typeName = [Enum].GetName(GetType(eTransactionType), type)
+        Select Case type
+            Case eTransactionType.Incoming
+                typeName = "Income"
+            Case eTransactionType.ServiceReplenish
+                typeName = "Gas Replenish"
+            Case eTransactionType.Vendor, eTransactionType.VendorAutoPay
+                typeName = "Payment"
+            Case Else
+                typeName = [Enum].GetName(GetType(eTransactionType), type)
+        End Select
 
 
         'externalPublicInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPublicInvoiceID"))
