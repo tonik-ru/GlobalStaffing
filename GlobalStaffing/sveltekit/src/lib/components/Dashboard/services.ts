@@ -17,6 +17,7 @@ import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInter
 import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 import { RecurringModals } from '../modals/recurringModals';
 import { goto } from '$app/navigation';
+import { MPCKeysDelete, MPCKeysStorageSync } from '$lib/components/MPC/services';
 
 const data = new Data();
 const storage = new Storage();
@@ -487,6 +488,12 @@ export class Accounts {
 			if (!account.multiCoin) {
 				const delRes = await fetch.POSTJSON('saveAccount', { data: { id: account.id, status: 4 } });
 				if (delRes.ok) {
+
+					let coldWalletID = account.coldStorageID;
+					if (coldWalletID) {
+						await MPCKeysDelete(coldWalletID);
+					}
+
 					if (!settings) {
 						await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 					} else {

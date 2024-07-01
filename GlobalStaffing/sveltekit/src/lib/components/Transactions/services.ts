@@ -695,13 +695,15 @@ export const cancelMPCSignature = async (transactionID: number) => {
 	const _MPCSystemInterface = get(MPCSystemInterface);
 	const postData = { transactionID: transactionID, approved: false };
 	const response = await fetch.POSTJSON('processTransactionSignature', postData);
-	await activityDetailsRefresh(transactionID);
-	await approvals.getApprovals(true);
-	if (_MPCSystemInterface.signature.signingInProgress) {
-		_MPCSystemInterface.signature.signingInProgress = false;
-		_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
-		storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
-	}
+	window.location.reload();
+	// TODO: Implement withot refresh phase 2
+	// await activityDetailsRefresh(transactionID);
+	// await approvals.getApprovals(true);
+	// if (_MPCSystemInterface.signature.signingInProgress) {
+	// 	_MPCSystemInterface.signature.signingInProgress = false;
+	// 	_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
+	// 	storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+	// }
 }
 class TransactionDetails {
 	open: boolean = false;

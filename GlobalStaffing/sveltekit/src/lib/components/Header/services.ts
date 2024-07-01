@@ -147,7 +147,16 @@ export class Approvals {
 			if (action === eApprovalType.Admin) {
 				responseApprove = await fetch.POSTJSON('processTransactionApproval', postData);
 			}
+
+			const _MPCSystemInterface = get(MPCSystemInterface);
+			_MPCSystemInterface.signature.signingItem = item;
+			_MPCSystemInterface.signature.importSeekKey = '';
+
 			if (responseApprove?.ok || action === eApprovalType.MPCSign) {
+
+				_MPCSystemInterface.signature.importKeyNeeded = false;
+				await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+
 				if (item._coldKeyAvailable) {
 					const response = await fetch.POSTJSON('processTransactionSignature', postData);
 					if (response.ok) {
@@ -162,6 +171,11 @@ export class Approvals {
 							await this.getApprovals(true);
 						}
 					}
+				} else {
+					const _MPCSystemInterface = get(MPCSystemInterface);
+					_MPCSystemInterface.signature.importKeyNeeded = true;
+					_MPCSystemInterface.signature.importSeekKey = item._coldStorage;
+					return await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 				}
 			}
 		}

@@ -15,13 +15,14 @@
 	import { page, updated } from '$app/stores';
 	import { LoginLoader } from '$lib/services/loaders';
 	import ReloadPrompt, { externalUpdatePWA } from '../ReloadPrompt.svelte';
+	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
+	import { MPCSystemInterface } from '$lib/components/MPC/services';
 	import AuthGlobal from '$lib/components/modals/AuthGlobal.svelte';
 	import BBALoader from '$lib/components/loaders/BBALoader.svelte';
-	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 	import pullToRefresh from 'mobile-pull-to-refresh';
 	import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
 	import MpcGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
-	import { MPCSystemInterface } from '$lib/components/MPC/services';
+	import NoKeyAvailableImport from '$lib/components/MPC/NoKeyAvailableImport.svelte';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
 
 	import type { LayoutData } from './$types';
@@ -211,6 +212,9 @@
 
 	{#if $MPCSystemInterface?.signature?.signingInProgress}
 		<MpcGeneratingLoader floating type="signing" />
+	{/if}
+	{#if $MPCSystemInterface?.signature?.importKeyNeeded}
+		<NoKeyAvailableImport bind:open={$MPCSystemInterface.signature.importKeyNeeded} />
 	{/if}
 	<!-- <div class="growlNotification p-f d-flex bg-white ss br-100 z10">
 		<span>Broadcasting Started</span>

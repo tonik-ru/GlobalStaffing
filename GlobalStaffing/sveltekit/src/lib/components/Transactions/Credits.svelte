@@ -308,15 +308,13 @@
 
 		<Grid search dynamicHeaders={$TransactionsInterface.debitGridHeaders} componentClass="tlf" mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
 			{#each $TransactionsInterface.debitTransactions as item}
-				<div class="g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
+				<div class="g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)} role="button" tabindex="0">
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
-						
 						<div class="g-c trans_name fs90">
-
 							<div class="fs80">
 								{FormatString.DateWithTime(item.createDate)}
 							</div>
-						
+
 							<span class="lh-sm db">
 								{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
 									{getETransactionType(item)} ({item.toWalletBB.slice(-4)})
@@ -332,31 +330,30 @@
 							<div class="g-c trans_po">{item.po}</div>
 						{/if}
 						<div class="g-c trans_desc fs90">
-							<div class="d-flex flex-column lh-sm">
-
+							<div class="d-flex flex-column lh-sm" style="max-width: 250px;">
 								{#if item.description !== ''}
 									{#if item.agreement !== ''}
 										{item.name}
-										
+
 										<span class="muted smaller">{item.description}</span>
-									
+
 										<span class="muted smaller">{item.agreement}</span>
 									{:else}
 										{item.name}
-									
+
 										<span class="muted smaller">{item.description}</span>
 									{/if}
 								{:else if item.agreement !== ''}
 									{item.name}
-							
+
 									<span class="muted smaller">{item.agreement}</span>
 								{:else}
 									{item.name}
 								{/if}
 
 								{#if item.notes}
-								<div class="trans_note fs90">Note: <Text text={item.notes} cutAt={11} /></div>
-							{/if}
+									<div class="trans_note fs90">Note: <Text text={item.notes} cutAt={11} /></div>
+								{/if}
 							</div>
 						</div>
 						<div class="g-c trans_status">
@@ -368,7 +365,15 @@
 									<Progress className="trans_p_prog mb-1" progress={item.processState} confirmStatus={item.confirmStatus} />
 								{/if}
 								{#if item.allowCancel}
-									<Button text="Cancel" kind="default" size={10} className=" d-inline-flex align-self-start mt-1 ha px-1 py-2 fs90 t-4" icon="close" iconSize={8} onClick={() => core.cancelTransaction(item.id)} />
+									<Button
+										text="Cancel"
+										kind="default"
+										size={10}
+										className=" d-inline-flex align-self-start mt-1 ha px-1 py-2 fs90 t-4"
+										icon="close"
+										iconSize={8}
+										onClick={() => core.cancelTransaction(item.id)}
+									/>
 								{/if}
 							</div>
 						</div>
@@ -398,10 +403,9 @@
 						</div>
 						<!-- <div class="g-c trans_toCoinCode nowrap fs90" /> -->
 						<div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div>
-						
+
 						<div class="g-c action text-end">
 							<div class="d-flex ai-c jc-e">
-								
 								<Context
 									className="hasTitle"
 									items={[

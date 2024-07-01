@@ -14,15 +14,17 @@
 	import { scale } from 'svelte/transition';
 
 	export let maxSize: any = 6000000, //bytes 6mb
-		accept: string|string[]|undefined = ['image/png', 'image/jpeg', 'image/heic', 'image/heif'],
+		accept: string | string[] | undefined = ['image/png', 'image/jpeg', 'image/heic', 'image/heif'],
 		containerClasses: string = '',
 		optimizeImage: boolean = true,
 		imageFormat: string = 'jpeg', // file format: png, jpeg, bmp, gif, webp
 		dropParent: string = '', // id or class
 		acceptedFiles: any = [],
 		multiple: boolean = true,
-		uploadInstructions:string = "Drag & drop here or click to upload (JPG/PNG)",
-		existingFiles: any = []; // optionally can check for array of existing images and prevent upload
+		uploadInstructions: string = 'Drag & drop here or click to upload (JPG/PNG)',
+		existingFiles: any = [], // optionally can check for array of existing images and prevent upload
+		customDropzone: boolean = false,
+		showUploadManager: boolean = true;
 
 	let rejectedFiles = [],
 		isParentOver = false,
@@ -122,38 +124,55 @@
 				rejectedDueExisting = 0;
 			}, 4000);
 		}
+
+		if (acceptedFiles.length > 0) {
+			dispatch('accept', { acceptedFiles });
+		}
 		return { acceptedFiles, rejectedFiles };
 	};
 </script>
 
-<Dropzone inputElement containerClasses="b-r-i bg-lightgrey c-p p-1 mb-2 w100 {containerClasses}" {accept} {maxSize} {multiple} on:drop={handleDrop}>
-	{#if isParentOver}
-		<div class="parentDragOverEl d-flex ai-c jc-c">
-			<div class="p-2 d-flex gap-2 ai-c ns flex-column">
-				<SvgIcon icon="upload" className="text-default" size={45} />
-				<span class="db text-start t-6 text-default">{uploadInstructions}</span>
+<Dropzone
+	inputElement
+	containerClasses="{customDropzone ? '' : 'b-r-i bg-lightgrey c-p p-1 mb-2 w100 '} {containerClasses} {customDropzone ? 'custom' : ''} BBDropZone"
+	{accept}
+	{maxSize}
+	{multiple}
+	on:drop={handleDrop}
+>
+	<slot />
+	{#if !customDropzone}
+		{#if isParentOver}
+			<div class="parentDragOverEl d-flex ai-c jc-c">
+				<div class="p-2 d-flex gap-2 ai-c ns flex-column">
+					<SvgIcon icon="upload" className="text-default" size={45} />
+					<span class="db text-start t-6 text-default">{uploadInstructions}</span>
+				</div>
 			</div>
+		{/if}
+		<div class="p-2 d-flex gap-2 ai-c ns ni">
+			<SvgIcon icon="upload" className="text-default" size="sm" />
+			<span class="db text-start t-6 text-default">{uploadInstructions}</span>
 		</div>
 	{/if}
-	<div class="p-2 d-flex gap-2 ai-c ns ni">
-		<SvgIcon icon="upload" className="text-default" size="sm" />
-		<span class="db text-start t-6 text-default">{uploadInstructions}</span>
-	</div>
 </Dropzone>
-{#if acceptedFiles && acceptedFiles.length > 0}
-	<ol class="m0 p0">
-		{#each acceptedFiles as item, i}
-			<li class="d-flex ai-c jc-between gap-2">
-				<span>{item.file.name}</span>
-				<Button icon="trash-o" kind="danger" size="xs" onClick={() => handleRemoveFile(i)} />
-			</li>
-		{/each}
-	</ol>
-{/if}
-{#if flashRejectedFiles}
-	<span transition:scale={{ start: 0.8, duration: 300, opacity: 0 }} class="db bg-danger bg-danger-text br-100 p-2 text-center">
-		{rejectedFiles.length + rejectedDueExisting} file{rejectedFiles.length > 1 ? 's' : ''} rejected
-	</span>
+
+{#if showUploadManager}
+	{#if acceptedFiles && acceptedFiles.length > 0}
+		<ol class="m0 p0">
+			{#each acceptedFiles as item, i}
+				<li class="d-flex ai-c jc-between gap-2">
+					<span>{item.file.name}</span>
+					<Button icon="trash-o" kind="danger" size="xs" onClick={() => handleRemoveFile(i)} />
+				</li>
+			{/each}
+		</ol>
+	{/if}
+	{#if flashRejectedFiles}
+		<span transition:scale={{ start: 0.8, duration: 300, opacity: 0 }} class="db bg-danger bg-danger-text br-100 p-2 text-center">
+			{rejectedFiles.length + rejectedDueExisting} file{rejectedFiles.length > 1 ? 's' : ''} rejected
+		</span>
+	{/if}
 {/if}
 
 <svelte:window on:dragover={handleWindowDrag} on:drop={handleWindowDrop} />
@@ -167,5 +186,14 @@
 		height: 100%;
 		background-color: rgba(255, 255, 255, 0.642);
 		z-index: 4;
+	}
+
+	:global(body .BBDropZone.custom) {
+		border: none;
+		outline: none;
+		background: none !important;
+		color: inherit !important;
+		width: auto !important;
+		padding: 0;
 	}
 </style>

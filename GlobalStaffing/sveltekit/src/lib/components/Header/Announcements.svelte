@@ -74,6 +74,9 @@
 	on:in={() => showMenuFunc(true)}
 	on:out={() => showMenuFunc(false)}
 	on:click={() => showMenuFunc(true)}
+	role="button"
+	tabindex="0"
+	on:keyup={() => showMenuFunc(true)}
 >
 	{#if $device.desktop}
 		{#if pendingApprovalsAndSignatures}

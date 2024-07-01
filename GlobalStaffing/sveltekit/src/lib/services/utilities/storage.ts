@@ -116,6 +116,15 @@ export default class Storage {
 		});
 	}
 
+	removeLocalForage = async (key: string) => {
+		await localForage.removeItem(key, function (err) {
+			if (err) {
+				throw new Error(err);
+			}
+			return key;
+		});
+	}
+
 	getLocalForageItemsByKeyPrefix = async (prefexKey: string): Promise<Storage.LocalStorage[]> => {
 		const items: Storage.LocalStorage[] = [];
 		await localForage.iterate((value, key) => {

@@ -13,7 +13,11 @@
 	$: prog = Math.round((currentStep / totalSteps) * 100) ?? 10;
 
 	const handleAbort = async () => {
-		await cancelMPCSignature($MPCSystemInterface.signature.transactionID);
+		if (type === 'signing' && $MPCSystemInterface.signature.transactionID) {
+			await cancelMPCSignature($MPCSystemInterface.signature.transactionID);
+		} else {
+			window.location.reload();
+		}
 	};
 </script>
 

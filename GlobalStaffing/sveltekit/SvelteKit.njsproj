@@ -1530,6 +1530,7 @@
     <Content Include="src\assets\content\images\nocache\circuit.gif" />
     <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />
     <Content Include="src\lib\components\MPC\ImportKeys.svelte" />
+    <Content Include="src\lib\components\MPC\NoKeyAvailableImport.svelte" />
     <Content Include="src\lib\money.mp3" />
     <Content Include="src\assets\css\sumsub.css" />
     <Content Include="src\assets\sprites.svg" />

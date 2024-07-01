@@ -326,6 +326,7 @@ declare global {
 
 		interface iTransactionView1 extends iTransactionViewBank {
 			id: number;
+			typeName: string;
 			scheduleID: number;
 			profileID: number;
 			fromAddress: string;

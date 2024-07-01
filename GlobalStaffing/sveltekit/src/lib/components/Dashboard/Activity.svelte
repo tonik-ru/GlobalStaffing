@@ -199,7 +199,10 @@
 	<GasStation />
 
 	{#if !isProduction || window?.location.host.startsWith('stage.') || window?.location.host.indexOf('globaltest') > -1 || $accountInformation.testingLevel === eTestingLevel.Alpha}
-		<div class="bg-white p-3 ss b-r" style="background:url({assets}/content/images/nocache/circuit.gif) white !important;background-size: cover !important;background-position-x: 285px !important;">
+		<div
+			class="bg-white p-3 ss b-r statsfornerds"
+			style="background:url({assets}/content/images/nocache/circuit.gif) white !important;background-size: cover !important;background-position-x: 285px !important;"
+		>
 			<span class="t-6 fs100 db lh-sm">Stats For Nerds</span>
 			<span class="t-6 fs80 db lh-1 mb-2">Not visible to others</span>
 			<div class="d-flex flex-column fs80">
@@ -219,6 +222,16 @@
 />
 
 <style>
+	.statsfornerds {
+		filter: invert(0.95);
+		box-shadow: none !important;
+	}
+	:global(html[data-theme='dark'] .statsfornerds > *) {
+		filter: invert(1);
+		color: white !important;
+		opacity: 1;
+	}
+
 	/* .trans_p {
 		transition: border-radius 0.19s ease, padding 0.2s ease;
 	}

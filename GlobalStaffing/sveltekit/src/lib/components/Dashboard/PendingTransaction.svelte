@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { eTransactionErrorSeverity, eTransactionType } from '$lib/services/misc/types';
 	import { hoverClass } from '$lib/services/utilities/general';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Progress, Button, SvgIcon, ModalHandler, InView, Currency } from '$lib/services/elements';
 	import { AccountsInterface, Transactions } from './services';
 	import { TransactionsInterface, transactionDetailsInit } from '../Transactions/services';
-	import { eTransactionErrorSeverity } from '$lib/services/misc/types';
 
 	export let data: Transactions.TransactionViewDash,
 		core: Transactions,
@@ -29,30 +29,35 @@
 {#if data}
 	<div
 		class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 flex-column c-p p-r {className}"
-		use:hoverClass={{ delay: 0 }}
+		use:hoverClass={{ delay: 80 }}
 		class:active={expand}
 		on:click={() => transactionDetailsInit(data.id)}
 		on:keyup={() => transactionDetailsInit(data.id)}
+		role="button"
+		tabindex="0"
 	>
 		{#key $AccountsInterface.objects.transactions?.timestamp}
-			<div class="d-flex flex-row w100 ai-c justify-content-lg-between">
-				<div class="d-flex flex-column w100">
+			<div class="d-flex flex-row w100 ai-c justify-content-lg-between gap-1">
+				<div class="d-flex flex-column w100 overflow-h flex-1">
 					<div class="lh-1 mb-1">
 						<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
-						<span class="text-muted fs80 lh-1"> | {data.outgoing ? data.fromAccountName : data.toAccountName}</span>
+						<span class="text-muted fs80 lh-1"> | {data.outgoing || data.type === eTransactionType.Transfer ? data.fromAccountName : data.toAccountName}</span>
 					</div>
-					<span class="fs90 t-4 lh-1">
+					<span class="fs85 mfs80 t-4 lh-1 nowrap overflow-h">
 						{data.displayName}
+						<!-- {#if data.type === eTransactionType.Transfer}
+							{data.toAccountName}
+						{/if} -->
 					</span>
 				</div>
 				<span
-					class="fs90 t-6 ms-auto flex-1"
+					class="fs90 t-6 ms-auto"
 					data-tip={data.confirmStatus == 3 || (data.lastError && data.confirmStatus != 2)
 						? data.confirmStatus == 3 && !data.lastError
 							? 'Cancelled'
 							: data.lastError
-							? data.lastError
-							: 'Error Occurred'
+								? data.lastError
+								: 'Error Occurred'
 						: undefined}
 					class:c-p={data.confirmStatus == 3 || data.lastError}
 				>
@@ -96,8 +101,8 @@
 					kind={data.processStateText.toLowerCase() == 'completing'
 						? 'success'
 						: data.processStateText.toLowerCase() == 'cancelling' || (data && data.lastError && data.lastErrorSeverity === eTransactionErrorSeverity.Error)
-						? 'danger'
-						: 'primary'}
+							? 'danger'
+							: 'primary'}
 					progress={getProgress()}
 				/>
 			</InView>
@@ -142,7 +147,9 @@
 		position: relative;
 		height: 0px;
 		max-height: 0px;
-		transition: max-height 0.65s ease, opacity 0.2s ease;
+		transition:
+			max-height 0.65s ease,
+			opacity 0.2s ease;
 	}
 	:global(.trans_p.hover .transactionExtras, .trans_p.active .transactionExtras) {
 		visibility: visible;

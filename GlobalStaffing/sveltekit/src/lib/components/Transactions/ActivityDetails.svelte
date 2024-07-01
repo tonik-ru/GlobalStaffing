@@ -164,14 +164,19 @@
 		{#key $TransactionDetailsInterfaceUpdater}
 			<div class="d-flex flex-column gap-3 p-2 p-lg-0">
 				<div class="d-flex flex-column">
+					{#if $TransactionDetailsInterface.transaction.typeName}
+						<h4 class="mb-4">
+							{$TransactionDetailsInterface.transaction.typeName}
+						</h4>
+					{/if}
 					<span class="fs150 t-6 mb-1 lh-1">
-						{#if $TransactionDetailsInterface.transaction.outgoing}
+						{#if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
 							<span class="d-flex flex-row ai-c">
 								{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
 									{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
-										-{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
+										{$TransactionDetailsInterface.transaction.type !== eTransactionType.Transfer ? '-' : ''}{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
 									{:else}
-										-{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, {
+										{$TransactionDetailsInterface.transaction.type !== eTransactionType.Transfer ? '-' : ''}{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, {
 											currency: $TransactionDetailsInterface.transaction.fromCoinCode,
 											forceCrypto: true,
 											showCurrency: false
@@ -179,11 +184,14 @@
 										<SvgIcon coinCode={$TransactionDetailsInterface.transaction.fromCoinCode} className="ms-1" />
 									{/if}
 								{:else if $TransactionDetailsInterface.transaction.toAmountFiat && $TransactionDetailsInterface.transaction.fromAmountFiat}
-									-{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
+									{$TransactionDetailsInterface.transaction.type !== eTransactionType.Transfer ? '-' : ''}{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
 								{/if}
 							</span>
 						{:else if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
-							{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}
+							<span class="d-flex flex-row ai-c">
+								{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true, showCurrency: false })}
+								<SvgIcon coinCode={$TransactionDetailsInterface.transaction.toCoinCode} className="ms-1" />
+							</span>
 						{:else if $TransactionDetailsInterface.transaction.toAmountFiat && $TransactionDetailsInterface.transaction.fromAmountFiat}
 							{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
 						{/if}
@@ -193,13 +201,13 @@
 							{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
 								DUST ({$TransactionDetailsInterface.transaction.fromCoinCode})
 							{:else}
-								{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
+								~{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
 							{/if}
 						</span>
 					{/if}
 					<span class="fs110 t-6 mb-0 mt-2">
 						<span class="">
-							{$TransactionDetailsInterface.transaction.outgoing ? 'To' : 'From'}
+							{$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer ? 'To' : 'From'}
 						</span>
 						{#if $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
 							<Link
@@ -215,7 +223,7 @@
 						{/if}
 					</span>
 					<span>
-						{#if $TransactionDetailsInterface.transaction.outgoing}
+						{#if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
 							<WalletAddress
 								address={$TransactionDetailsInterface.transaction.toAddress}
 								coinCode={$TransactionDetailsInterface.transaction.toCoinCode}
@@ -245,7 +253,7 @@
 
 				<div class="d-flex flex-column">
 					<span class="t-6">
-						{$TransactionDetailsInterface.transaction.outgoing ? 'From' : 'To'}
+						{$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer ? 'From' : 'To'}
 						<Link text={$TransactionDetailsInterface?.transaction?.Account?.name} onClick={() => accountDetails($TransactionDetailsInterface.transaction.Account.id, false)} />
 					</span>
 					<WalletAddress
@@ -267,6 +275,12 @@
 				<div>
 					<Label text="Details" className="mb-0" />
 					<table class="fs85 activity_details_tbl">
+						{#if $TransactionDetailsInterface.transaction.description}
+							<tr>
+								<td class="text-muted">Description</td>
+								<td>{$TransactionDetailsInterface.transaction.description}</td>
+							</tr>
+						{/if}
 						<tr>
 							<td class="text-muted">Transaction ID:</td>
 							<td>
@@ -297,7 +311,7 @@
 						</tr>
 						{#if $TransactionDetailsInterface.transaction.timeToComplete !== 0}
 							<tr>
-								<td class="text-muted">{returnStatusType === 'pending' ? 'Estimate Complete Time' : 'Complete Time'}:</td>
+								<td class="text-muted">{returnStatusType === 'pending' ? 'Estimate Completion' : 'Complete Time'}:</td>
 								<td>
 									{ticksToTime($TransactionDetailsInterface.transaction.timeToComplete)}
 								</td>

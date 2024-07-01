@@ -33,7 +33,7 @@
 	// };
 </script>
 
-{#if $AnnouncementsInterface.approvals.states.modalOpen && $AnnouncementsInterface.approvals.data.length}
+{#if $AnnouncementsInterface.approvals.states.modalOpen && ($AnnouncementsInterface.approvals.data.length || $AnnouncementsInterface.mpcSignatures.data.length)}
 	<!-- on:close={() => core.handleCloseModal()} -->
 	<svelte:component
 		this={Modal}

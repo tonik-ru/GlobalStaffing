@@ -8,6 +8,7 @@ import { arrayBufferToBase64 } from '$lib/services/utilities/converter';
 import { generateAndDownloadTXT } from '$lib/services/utilities/general';
 import { accountInformation, accounts, storeUpdate } from '$lib/services/utilities/stores';
 import { RecurringModals } from '../modals/recurringModals';
+import { Approvals } from '$lib/components/Header/services';
 
 const recurringModals = new RecurringModals();
 
@@ -29,7 +30,10 @@ export class MPCInterface {
 		transactionID: 0,
 		keysAvailable: [] as string[],
 		signingInProgress: false,
-		signingStartedWaitingTransactionDetails: false
+		signingStartedWaitingTransactionDetails: false,
+		importKeyNeeded:false,
+		importSeekKey : '',
+		signingItem: {} as ServerAPI.Transactions.processTransactionSignatureResponse,
 	}
 
 	precofig = async (sync:boolean=false) => {
@@ -86,13 +90,17 @@ export class MPCKeysImport {
     open: boolean = false;
 	bbkPass: string = '';
 
-	importKeys = async (keys:any[]) => {
+	
+
+	importKeys = async (keys:any[], announceResult=true, seekKey:string = "") => {
 		const storage = new Storage();
+		const approvals = new Approvals();
 		const _MPCKeysImportInterface = get(MPCKeysImportInterface);
 		const _accountInformation = get(accountInformation);
 		const AES = new AesEncryptor();
 		const mpcModule = await import('$lib/services/mpcWallet/services');
 		const mpcWallet = new mpcModule.MpcWallet();
+		let r = false;
 		for (let key of keys) {
 			const decoded = decodeURIComponent(key.blob);
 			const k = atob(decoded);
@@ -108,6 +116,7 @@ export class MPCKeysImport {
 			let imported = 0;
 			let incorrectCustomer = 0;
 			let keysAlreadyExist = 0;
+			let givenKeyPairNames: string[] = [];
 			for (let key of keysArray) {
 				const keyPair = key.split('~~!!!!~~');
 				if (!keyPair[0]) {
@@ -119,6 +128,7 @@ export class MPCKeysImport {
 					incorrectCustomer += 1;
 					continue;
 				}
+				givenKeyPairNames.push(keyPairName.replace(/partyKeys-\d+-/, ""));
 				const keyExists = storage.get(keyPairName);
 				// let keyEncoded = keyPair[1];
 				// keyEncoded = await mpcWallet.compressKey_LZMA(keyEncoded);
@@ -131,14 +141,28 @@ export class MPCKeysImport {
 				imported += 1;
 			}
 			if (imported) {
-				await recurringModals.hellobar_success({open:true, type:'success', title:'Keys Imported', message:'Keys have been successfully imported.'});
+				r = true;
+				if (announceResult) {
+					await recurringModals.hellobar_success({open:true, type:'success', title:'Keys Imported', message:'Keys have been successfully imported.'});
+				}
 			} else {
-				await recurringModals.hellobar_success({open:true, type:'warning', title:'No Keys Imported', message:`${keysAlreadyExist ? "Keys already exists in your account." : incorrectCustomer > 0 ? "Imported keys do not match your account.": "" }`});
+				if (announceResult) {
+					await recurringModals.hellobar_success({open:true, type:"warning", title:'No Keys Imported', message:`${keysAlreadyExist ? "Keys already exists in your account." : incorrectCustomer > 0 ? "Imported keys do not match your account.": "" }`});
+				}
+			}
+			if (seekKey) {
+				if (givenKeyPairNames.includes(seekKey)) {
+					await recurringModals.hellobar_success({open:true, type:'success', title:'Keys Imported', message:'The keys have been successfully imported.'});
+				} else {
+					await recurringModals.hellobar_success({open:true, type:'warning', title:'No Keys Imported', message:`Required key not found in the imported keys.`});
+				}
+				
 			}
 
-			await MPCKeysStorageSync();
-			return true;
 		}
+		await MPCKeysStorageSync();
+		await approvals.getApprovals();
+		return r;
 	}
 }
 
@@ -176,6 +200,16 @@ export const MPCKeysGetAllStored = async (sync:boolean=true) => {
 	const storage = new Storage();
 	const localstorage = storage.getLocalStorageItemsByKeyPrefix("partyKeys-");
 	return localstorage;
+}
+
+export const MPCKeysDelete = async (keyName:string) => {
+	if (!keyName.startsWith("partyKeys-")) {
+		keyName = `partyKeys-3-${keyName}`;
+	}
+	const storage = new Storage();
+	storage.remove(keyName);
+	await storage.removeLocalForage(keyName);
+	await MPCKeysStorageSync();
 }
 
 export const MPCWalletCreateInterface = writable(new MPCGenerate);

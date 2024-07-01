@@ -2,7 +2,6 @@
 	import type { PageData } from './$types';
 	import { Button } from '$lib/services/elements';
 	import { FeldmanVssService } from '$lib/services/mpcWallet/services/feldmanVssService';
-	import MPCGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
 
 	export let data: PageData;
 
@@ -14,9 +13,6 @@
 			ShareCount: 3
 		}
 	};
-	// let testAES = new AesEncryptor();
-	// let plaintext = new Uint8Array([188, 242, 149, 218, 134, 174, 241, 9, 212, 225, 131, 147, 97, 74, 12, 117, 36, 57, 53, 159, 165, 81, 149, 106, 58, 30, 68, 135, 201, 149, 136, 33]);
-	// let key = new Uint8Array([185, 144, 60, 93, 226, 80, 2, 83, 143, 144, 191, 168, 137, 78, 117, 85, 248, 160, 197, 45, 131, 158, 119, 207, 21, 223, 75, 242, 58, 250, 53, 115]);
 
 	let mpcGenerating = false;
 
@@ -55,10 +51,6 @@
 	$: encrypted = '';
 	$: decrypted = '';
 </script>
-
-{#if mpcGenerating}
-	<MPCGeneratingLoader />
-{/if}
 
 <div class="d-flex gap-1 mb-4">
 	<Button text="Generate Key" onClick={() => handleMPCGenerate(0)} disabled={mpcGenerating} />
