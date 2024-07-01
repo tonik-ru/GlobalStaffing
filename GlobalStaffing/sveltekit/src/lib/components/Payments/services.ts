@@ -651,7 +651,7 @@ export class Payments {
 					} else if (activeStep == 3) {
 						estimate = await this.estimateAmount(false, true);
 						if (!estimate || !estimate.toAmount) return await this.stopNavigate();
-
+						
 						const step3 = await this.PAY_process_step3(_PaymentsInterface, estimate, proceed);
 						_PaymentsInterface = step3._PaymentsInterface;
 						estimate = step3.estimate;
@@ -1569,6 +1569,7 @@ export class Payments {
 			res = await response.json();
 
 			_PaymentsInterface.ui.allowCreateTransaction = true;
+			_PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None;
 
 			const _accountsIncludingSub = get(accountsIncludingSub);
 			const fromAccount = _accountsIncludingSub.find((i) => i.id === _PaymentsInterface.transactionInput.fromAccountID);
@@ -1615,7 +1616,6 @@ export class Payments {
 
 	createTransaction = async (authed: boolean, config = new CreateTransactionConfig()) => {
 		config = { ...new CreateTransactionConfig(), ...config };
-		
 		const _PaymentsInterface = get(PaymentsInterface);
 		if (!_PaymentsInterface.ui.allowCreateTransaction) {
 			recurringModals.error({ title: 'Transaction Not Allowed', text: 'The requested transaction route is not supported at this time.' });
@@ -1719,16 +1719,15 @@ debugger
 					await _Invoices.loadInvoiceByPublicID(this.invoiceObject.publicURL);
 				}
 				
-				setTimeout(async () => {
-					if (_PaymentsInterface.ui.accountsNeedsReloading) {
-						const approvals = new Approvals();
-						const _Transactions = new Transactions();
-						await _Transactions.dashboardRecentTransactions({ clearCache: true });
-						const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
-						await getSessionSettings({ notifications: true });
-						await approvals.getApprovals(true);
-					}
-				}, 1000);
+				if (_PaymentsInterface.ui.accountsNeedsReloading) {
+					const approvals = new Approvals();
+					const _Transactions = new Transactions();
+					await _Transactions.dashboardRecentTransactions({ clearCache: true });
+					const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
+					await getSessionSettings({ notifications: true });
+					await approvals.getApprovals(true);
+				}
+				
 			} else {
 				success = false;
 				_ui.transactionSuccess = false;
@@ -1741,7 +1740,7 @@ debugger
 				authOpen = false;
 			}
 
-			_PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None;
+			// _PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None;
 
 			multiUpdateStore.store = PaymentsInterface;
 			multiUpdateStore.set = [
@@ -1771,7 +1770,7 @@ debugger
 				} else if (Array.isArray(res) && res[0]?.ID) {
 					const errorTextLong = res[0].Value.length > 80 ? true: false;
 					let title = res[0].Value && !errorTextLong ? res[0].Value : 'Error';
-					let text = errorTextLong ? res[0].Value : res.errors[0].Value2 ?? res.errors[0].Value ? '' : 'An error occurred while processing the transaction. Please try again.';
+					let text = errorTextLong ? res[0]?.Value : res[0]?.Value2 ?? res[0]?.Value ? '' : 'An error occurred while processing the transaction. Please try again.';
 					await recurringModals.error({ title: title, text: text });
 				}
 			} else if (Array.isArray(res) && res[0]?.ID === 'abort') {
@@ -1779,6 +1778,8 @@ debugger
 				let title = res[0].Value && !errorTextLong ? res[0].Value : 'Error';
 				let text = errorTextLong ? res[0].Value : res.errors[0].Value2 ?? res.errors[0].Value ? '' : 'An error occurred while processing the transaction. Please try again.';
 				await recurringModals.error({ title: title, text: text });
+			} else {
+				await recurringModals.hellobar_success({open:true,type:"error", title: 'Transaction Error', message: 'An error occurred while processing the transaction. Please try again.' });
 			}
 			if (Array.isArray(res) && res.length) {
 				// SERVER ERRORED (ERRORS LIKE CODE ALREADY USED ETC)

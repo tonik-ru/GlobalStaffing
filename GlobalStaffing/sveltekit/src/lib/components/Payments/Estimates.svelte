@@ -410,8 +410,8 @@
 		title={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalTitle}
 		text={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalText}
 		validate
-		differentiateCloseClick
 		keepOpen={false}
+		differentiateCloseClick
 		on:clickclose={() => ($PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None)}
 		on:submit={() => payments.createTransaction(false)}
 	>

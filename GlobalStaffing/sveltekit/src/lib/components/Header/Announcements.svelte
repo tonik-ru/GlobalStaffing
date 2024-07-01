@@ -58,7 +58,7 @@
 	const handleApprovals = (details) => {
 		inDuration = 0;
 		inFly = 0;
-		showMenu = true;
+		showMenu = pendingApprovalsAndSignatures ? true : false;
 		setTimeout(() => {
 			inDuration = 200;
 			inFly = 25;

@@ -118,6 +118,11 @@ export class Approvals {
 				_AnnouncementsInterface.mpcSignatures.data = a.filter(i=>i.action === eApprovalType.MPCSign || (i._coldStorage && i._coldKeyAvailable));
 				// _AnnouncementsInterface.mpcSignatures.states.modalOpen = true;
 				await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
+			} else {
+
+				_AnnouncementsInterface = new Announcements();
+				await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
+
 			}
 		}
 

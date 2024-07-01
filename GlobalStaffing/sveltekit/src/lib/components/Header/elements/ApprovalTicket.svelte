@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
 	import { FormatString } from '$lib/services/utilities/format';
+	import { Dates } from '$lib/services/utilities/dates';
 	import { Button } from '$lib/services/elements';
 	import { type Approvals } from '$lib/components/Header/services';
 	import { eApprovalType } from '$lib/services/misc/types';
@@ -21,7 +22,7 @@
 	<div class="d-flex flex-row">
 		<div class="d-flex flex-column">
 			<div class="d-flex flex-column mb-1">
-				<span class="lh-1 fs80">{approval.type} ID {approval.transactionID}</span>
+				<span class="lh-1 fs80">{approval.type} ID {approval.transactionID} | {Dates.TimeAgo(approval.createDate)}</span>
 				<span class="{size === 'lg' ? 'fs110' : 'fs90'} t-6">{approval.detail}</span>
 			</div>
 
