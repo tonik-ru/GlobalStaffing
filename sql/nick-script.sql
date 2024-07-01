@@ -5680,7 +5680,7 @@ as
 						when t.type = 3 then 'Tax Fee'
 						when t.type = 6 and t.toWallet = 'burn' then 'Burn'
 						when t.type = 10 then 'Fee Escrow'
-						when t.type != 9 then 'Pay To' + p.name 
+						when t.type != 9 then 'Pay To ' + p.name 
 						when w1.id is not null and (@walletAddress is null or t.toGroupID not in (select groupID from @groups))  then 'Transfer To'
 						when w2.id is not null then 'Transfer From'
 						else 'unknown'
@@ -5823,7 +5823,7 @@ as
 						when t.type = 3 then 'Tax Fee'
 						when t.type = 6 and t.toWallet = 'burn' then 'Burn'
 						when t.type = 10 then 'Fee Escrow'
-						when t.type != 9 then 'Pay To' + p.name 
+						when t.type != 9 then 'Pay To ' + p.name 
 						when w1.id is not null and (@walletAddress is null or t.toGroupID not in (select groupID from @groups))  then 'Transfer To'
 						when w2.id is not null then 'Transfer From'
 						else 'unknown'

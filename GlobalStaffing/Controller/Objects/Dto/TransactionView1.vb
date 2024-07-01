@@ -1,4 +1,6 @@
-﻿Public Class TransactionView1
+﻿Imports WyreApi.Model
+
+Public Class TransactionView1
     Inherits TransactionViewBase
 
     Public Property scheduleID As Integer
@@ -8,6 +10,7 @@
     Public Property fromAmountCoinPrice As Decimal
     Public Property txID As String
     Public Property createByName As String
+    Public Property typeName As String
     Public Property notes As String
     Public Property externalPrivateInvoiceID As Integer
     Public Property externalPrivateInvoiceDetails As Boolean
@@ -229,7 +232,7 @@
             End If
         End If
 
-
+        typeName = [Enum].GetName(GetType(eTransactionType), type)
 
 
         'externalPublicInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPublicInvoiceID"))
