@@ -21,16 +21,6 @@
 	onMount(async () => {
 		await core.getApprovals(false, eApprovalType.Admin);
 	});
-
-	// const approve = async (e: any, id: string) => {
-	// 	await core.approve(e, id);
-	// };
-
-	// const approveAll = async (e: any) => {
-	// 	for (var i = 0; i < e.length; i++) {
-	// 		await core.approve(1, e[i].transactionID, true);
-	// 	}
-	// };
 </script>
 
 {#if $AnnouncementsInterface.approvals.states.modalOpen && ($AnnouncementsInterface.approvals.data.length || $AnnouncementsInterface.mpcSignatures.data.length)}

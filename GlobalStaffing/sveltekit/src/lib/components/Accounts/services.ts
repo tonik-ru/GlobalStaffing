@@ -390,7 +390,14 @@ export class Accounts {
 							let keyString = `${finalKey.key}~~!ii!~~${_accountInformation.cid}~~!!!!~~${finalKey.value}~~????~~`;
 							let keyName = finalKey.key.split(/partyKeys-\d+-/)[1];
 							let fileName = `${accountResponse.account?.id}`;
-							await this.downloadMPCKey(fileName, keyString);
+							// await this.downloadMPCKey(fileName, keyString);
+							const _downloadMPCKeyInterface = get(DownloadMPCKeyInterface);
+							_downloadMPCKeyInterface.open = true;
+							_downloadMPCKeyInterface.fileName = fileName;
+							_downloadMPCKeyInterface.keyName = keyName;
+							_downloadMPCKeyInterface.keyString = keyString;
+							_downloadMPCKeyInterface.account = accountResponse;
+							await storeUpdate(DownloadMPCKeyInterface, _downloadMPCKeyInterface, {replace:true});
 						}
 			
 					}
@@ -1160,6 +1167,15 @@ const appSettingsClose = async () => {
 	storeUpdate(AppSettingsInterface, new AppSettingsMethod());
 	await getAccounts({ cache: true, forceNewCache: true });
 };
+
+export class DownloadMPCKey {
+	open = false;
+	fileName = '';
+	keyName = '';
+	keyString = '';
+	account:ServerAPI.Accounts.SaveAccount|undefined = undefined;
+}
+export const DownloadMPCKeyInterface = writable(new DownloadMPCKey());
 
 /*
 Public Enum eAppType

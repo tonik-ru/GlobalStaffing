@@ -222,7 +222,7 @@
 />
 
 <style>
-	.statsfornerds {
+	:global(html[data-theme='dark'] .statsfornerds) {
 		filter: invert(0.95);
 		box-shadow: none !important;
 	}

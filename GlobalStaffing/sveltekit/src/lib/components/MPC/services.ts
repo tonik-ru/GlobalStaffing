@@ -135,6 +135,7 @@ export class MPCKeysImport {
 				// keyEncoded = await mpcWallet.encryptKeyLocal(keyEncoded);
 				if (!keyExists ) {
 					storage.set(keyPairName, keyPair[1]);
+					await storage.setLocalForage(keyPairName, keyPair[1]);
 				} else {
 					keysAlreadyExist += 1;
 				}
@@ -152,15 +153,19 @@ export class MPCKeysImport {
 			}
 			if (seekKey) {
 				if (givenKeyPairNames.includes(seekKey)) {
+					r = true;
 					await recurringModals.hellobar_success({open:true, type:'success', title:'Keys Imported', message:'The keys have been successfully imported.'});
 				} else {
+					r = false;
 					await recurringModals.hellobar_success({open:true, type:'warning', title:'No Keys Imported', message:`Required key not found in the imported keys.`});
 				}
 				
 			}
 
 		}
-		await MPCKeysStorageSync();
+
+		const _MPCInterface = get(MPCSystemInterface);
+		await _MPCInterface.precofig(true);
 		await approvals.getApprovals();
 		return r;
 	}

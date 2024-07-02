@@ -13,7 +13,7 @@
 	const dispatch = createEventDispatcher();
 
 	const approve = async (e: any, item: ServerAPI.Transactions.processTransactionSignatureResponse, action) => {
-		await core.approve(e, item, action);
+		await core.approve(e, item.transactionID, action);
 		dispatch('approve', { item });
 	};
 </script>

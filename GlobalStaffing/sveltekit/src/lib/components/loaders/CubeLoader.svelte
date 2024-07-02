@@ -1,59 +1,60 @@
 <script lang="ts">
 	export let size = 0.22;
+	export let speed = '';
 </script>
 
 <div class="cubeLoader ns ni" {...$$restProps}>
 	<div class="cubeLoaderCont" style="transform: scale({size});">
 		<div class="h1Container">
-			<div class="cl_cube _h1 _w1 _l1">
+			<div class="cl_cube _h1 _w1 _l1" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h1 _w1 _l2">
+			<div class="cl_cube _h1 _w1 _l2" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h1 _w1 _l3">
+			<div class="cl_cube _h1 _w1 _l3" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h1 _w2 _l1">
+			<div class="cl_cube _h1 _w2 _l1" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h1 _w2 _l2">
+			<div class="cl_cube _h1 _w2 _l2" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h1 _w2 _l3">
+			<div class="cl_cube _h1 _w2 _l3" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h1 _w3 _l1">
+			<div class="cl_cube _h1 _w3 _l1" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h1 _w3 _l2">
+			<div class="cl_cube _h1 _w3 _l2" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h1 _w3 _l3">
+			<div class="cl_cube _h1 _w3 _l3" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
@@ -61,55 +62,55 @@
 		</div>
 
 		<div class="h2Container">
-			<div class="cl_cube _h2 _w1 _l1">
+			<div class="cl_cube _h2 _w1 _l1" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h2 _w1 _l2">
+			<div class="cl_cube _h2 _w1 _l2" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h2 _w1 _l3">
+			<div class="cl_cube _h2 _w1 _l3" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h2 _w2 _l1">
+			<div class="cl_cube _h2 _w2 _l1" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h2 _w2 _l2">
+			<div class="cl_cube _h2 _w2 _l2" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h2 _w2 _l3">
+			<div class="cl_cube _h2 _w2 _l3" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h2 _w3 _l1">
+			<div class="cl_cube _h2 _w3 _l1" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h2 _w3 _l2">
+			<div class="cl_cube _h2 _w3 _l2" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h2 _w3 _l3">
+			<div class="cl_cube _h2 _w3 _l3" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
@@ -117,55 +118,55 @@
 		</div>
 
 		<div class="h3Container">
-			<div class="cl_cube _h3 _w1 _l1">
+			<div class="cl_cube _h3 _w1 _l1" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h3 _w1 _l2">
+			<div class="cl_cube _h3 _w1 _l2" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h3 _w1 _l3">
+			<div class="cl_cube _h3 _w1 _l3" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h3 _w2 _l1">
+			<div class="cl_cube _h3 _w2 _l1" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h3 _w2 _l2">
+			<div class="cl_cube _h3 _w2 _l2" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h3 _w2 _l3">
+			<div class="cl_cube _h3 _w2 _l3" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h3 _w3 _l1">
+			<div class="cl_cube _h3 _w3 _l1" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h3 _w3 _l2">
+			<div class="cl_cube _h3 _w3 _l2" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
 			</div>
 
-			<div class="cl_cube _h3 _w3 _l3">
+			<div class="cl_cube _h3 _w3 _l3" style="animation-duration: {speed ? speed : '4s'};">
 				<div class="cl_face cl_top" />
 				<div class="cl_face cl_left" />
 				<div class="cl_face cl_right" />
@@ -222,7 +223,7 @@
 		z-index: -1;
 		animation-name: h1w1l1;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -256,7 +257,7 @@
 		z-index: -1;
 		animation-name: h1w1l2;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -290,7 +291,7 @@
 		z-index: -1;
 		animation-name: h1w1l3;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -324,7 +325,7 @@
 		z-index: -1;
 		animation-name: h1w2l1;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -358,7 +359,7 @@
 		z-index: -1;
 		animation-name: h1w2l2;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -392,7 +393,7 @@
 		z-index: -1;
 		animation-name: h1w2l3;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -426,7 +427,7 @@
 		z-index: -1;
 		animation-name: h1w3l1;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -460,7 +461,7 @@
 		z-index: -1;
 		animation-name: h1w3l2;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -494,7 +495,7 @@
 		z-index: -1;
 		animation-name: h1w3l3;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -528,7 +529,7 @@
 		z-index: -2;
 		animation-name: h2w1l1;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -562,7 +563,7 @@
 		z-index: -2;
 		animation-name: h2w1l2;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -596,7 +597,7 @@
 		z-index: -2;
 		animation-name: h2w1l3;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -630,7 +631,7 @@
 		z-index: -2;
 		animation-name: h2w2l1;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -664,7 +665,7 @@
 		z-index: -2;
 		animation-name: h2w2l2;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -698,7 +699,7 @@
 		z-index: -2;
 		animation-name: h2w2l3;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -732,7 +733,7 @@
 		z-index: -2;
 		animation-name: h2w3l1;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -766,7 +767,7 @@
 		z-index: -2;
 		animation-name: h2w3l2;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -800,7 +801,7 @@
 		z-index: -2;
 		animation-name: h2w3l3;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -834,7 +835,7 @@
 		z-index: -3;
 		animation-name: h3w1l1;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -868,7 +869,7 @@
 		z-index: -3;
 		animation-name: h3w1l2;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -902,7 +903,7 @@
 		z-index: -3;
 		animation-name: h3w1l3;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -936,7 +937,7 @@
 		z-index: -3;
 		animation-name: h3w2l1;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -970,7 +971,7 @@
 		z-index: -3;
 		animation-name: h3w2l2;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -1004,7 +1005,7 @@
 		z-index: -3;
 		animation-name: h3w2l3;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -1038,7 +1039,7 @@
 		z-index: -3;
 		animation-name: h3w3l1;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -1072,7 +1073,7 @@
 		z-index: -3;
 		animation-name: h3w3l2;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 
@@ -1107,7 +1108,7 @@
 		z-index: -3;
 		animation-name: h3w3l3;
 		animation-timing-function: ease;
-		animation-duration: 4s;
+
 		animation-iteration-count: infinite;
 	}
 

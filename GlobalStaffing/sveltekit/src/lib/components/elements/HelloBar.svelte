@@ -23,17 +23,23 @@
 		transition:fly={{ y: 55, duration: 200 }}
 		class="bb_hb w100 p-f d-flex"
 		class:bg-success={$helloBar.config.type === 'success'}
+		class:bg-success-text={$helloBar.config.type === 'success'}
+		class:bg-warning={$helloBar.config.type === 'warning'}
+		class:bg-warning-text={$helloBar.config.type === 'warning'}
 		class:bg-danger={$helloBar.config.type === 'error'}
+		class:bg-danger-text={$helloBar.config.type === 'error'}
+		class:bg-info={$helloBar.config.type === 'info'}
+		class:bg-info-text={$helloBar.config.type === 'info'}
 	>
 		<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout }} />
 		<!-- {#key $helloBar.config.timeout}{/key} -->
 		{#key $helloBar.config.title}
 			<div class="d-flex w100 ai-c jc-c p-2 {$device.mobile ? 'gap-1 flex-column' : 'gap-2 '}" in:fly={{ y: -50, duration: 300 }}>
 				{#if $helloBar.config.title}
-					<span class="bb_hb_title t-6 nowrap lh-1" class:text-white={$helloBar.config.type !== 'info'}>{$helloBar.config.title}</span>
+					<span class="bb_hb_title t-6 nowrap lh-1">{$helloBar.config.title}</span>
 				{/if}
 				{#if $helloBar.config.message}
-					<span class="bb_hb_message t-4 lh-1" class:text-white={$helloBar.config.type !== 'info'} class:text-center={$device.mobile}>
+					<span class="bb_hb_message t-4 lh-1" class:text-center={$device.mobile}>
 						{#if $helloBar.config.title && $device.desktop}
 							–
 						{/if}

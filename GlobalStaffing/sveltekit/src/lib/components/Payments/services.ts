@@ -502,6 +502,7 @@ export class Payments {
 			_PaymentsInterface = get(PaymentsInterface);
 			savePaymentsInterfaceStore = true;
 		}
+		_PaymentsInterface.ui.wizardActionText = 'Continue';
 		if (
 			!_PaymentsInterface.ui.ignoreRecipient &&
 			(_PaymentsInterface.ui.editProfile || _PaymentsInterface.ui.newProfile || _PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient || _PaymentsInterface.ui.editRecipientBank)

@@ -18,7 +18,8 @@
 		if (imported) {
 			const _Approvals = new Approvals();
 			open = false;
-			await _Approvals.approve(true, $MPCSystemInterface.signature.signingItem, eApprovalType.MPCSign);
+			$MPCSystemInterface.signature.importKeyNeeded = open;
+			await _Approvals.approve(true, $MPCSystemInterface.signature.signingItem.transactionID, eApprovalType.MPCSign);
 		}
 	};
 
@@ -43,7 +44,7 @@
 					<Button text="Cancel" kind="default" size="sm" onClick={handleCancel} />
 				</div>
 			</div>
-			<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={3} />
+			<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={3} speed="6s" />
 		</div>
 	</div>
 {/if}
@@ -70,7 +71,7 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		z-index: 10 !important;
+		z-index: 100 !important;
 		padding: 0 !important;
 		margin: 0 !important;
 	}
@@ -87,8 +88,8 @@
 		opacity: 0.1;
 		background: linear-gradient(10deg, #f79533, #003cff, #00bbff, #a166ab, #5073b8, #5100ff, #07b39b, #6fba82);
 
-		animation: animatedgradient 8s ease alternate infinite;
-		-webkit-animation: animatedgradient 8s ease alternate infinite;
+		animation: animatedgradient 6s ease alternate infinite;
+		-webkit-animation: animatedgradient 6s ease alternate infinite;
 		background-size: 300% 300%;
 	}
 </style>

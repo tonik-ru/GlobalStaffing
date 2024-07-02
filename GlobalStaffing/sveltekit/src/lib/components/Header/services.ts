@@ -99,7 +99,6 @@ export class Approvals {
 
 			const _MPCSystemInterface = get(MPCSystemInterface);
 			const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map(i=>i.split(/partyKeys-\d+-/)[1]);
-
 			if (a?.length) {
 				for (let approval of a) {
 					const mID:Transactions.TransactionViewDash|undefined = _AccountsInterface.objects.transactions.pending.find(i=>i.id === number(approval.transactionID));
@@ -130,8 +129,16 @@ export class Approvals {
 	};
 
 	approveTmr: NodeJS.Timeout | undefined = undefined;
-	approve = async (e: any, item: ServerAPI.Transactions.processTransactionSignatureResponse, action:eApprovalType) => {
+	approve = async (e: any, transactionID: string, action:eApprovalType) => {
 		const tx = new Transactions();
+		const _AnnouncementsInterface = get(AnnouncementsInterface);
+		let item:ServerAPI.Transactions.processTransactionSignatureResponse = _AnnouncementsInterface.approvals.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
+		if (!item) {
+			item = _AnnouncementsInterface.mpcSignatures.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse
+		}
+		if (!item) {
+			return false;
+		}
 		const postData = { transactionID: item.transactionID, approved: e };
 		if (action === eApprovalType.Admin && !item._coldStorage) {
 			const response = await fetch.POSTJSON('processTransactionApproval', postData);
@@ -151,6 +158,7 @@ export class Approvals {
 			const _MPCSystemInterface = get(MPCSystemInterface);
 			_MPCSystemInterface.signature.signingItem = item;
 			_MPCSystemInterface.signature.importSeekKey = '';
+			_MPCSystemInterface.signature.importKeyNeeded = false;
 
 			if (responseApprove?.ok || action === eApprovalType.MPCSign) {
 

@@ -23,6 +23,8 @@
 	import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
 	import MpcGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
 	import NoKeyAvailableImport from '$lib/components/MPC/NoKeyAvailableImport.svelte';
+	import { DownloadMPCKeyInterface } from '$lib/components/Accounts/services';
+	import DownloadMpcKeys from '$lib/components/MPC/DownloadMPCKeys.svelte';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
 
 	import type { LayoutData } from './$types';
@@ -216,9 +218,9 @@
 	{#if $MPCSystemInterface?.signature?.importKeyNeeded}
 		<NoKeyAvailableImport bind:open={$MPCSystemInterface.signature.importKeyNeeded} />
 	{/if}
-	<!-- <div class="growlNotification p-f d-flex bg-white ss br-100 z10">
-		<span>Broadcasting Started</span>
-	</div> -->
+	{#if $DownloadMPCKeyInterface.open}
+		<DownloadMpcKeys bind:open={$DownloadMPCKeyInterface.open} />
+	{/if}
 {:else}
 	<LoginLoader />
 {/if}
