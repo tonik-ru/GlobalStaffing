@@ -60,7 +60,7 @@ Namespace Controller.Auth
                     Case "availablebalance", "gasheatmap", "qrimg", "checkproxy", "checkappapi", "getwallet", "availablefees", "availablefee", "getdictionary"
                         'common old - open permissions
                         Return True
-                    Case "getcountries", "getstatesbycountry", "gettoken", "refreshtoken", "availablenetworks"
+                    Case "getcountries", "getstatesbycountry", "gettoken", "refreshtoken", "availablenetworks", "writelog"
                         'common new - open permissions
                         Return True
                     Case "gettransactionfees", "gettransactionfeedetails", "savereplenishamount", "replenishfeeaccount"

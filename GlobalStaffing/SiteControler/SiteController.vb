@@ -180,6 +180,12 @@ Public Class SiteController
     Public Function getThemes() As HttpResponseMessage
         Return restCommon.Themes(Request)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function WriteLog(<FromBody> req As WriteLogInput) As HttpResponseMessage
+        Return restCommon.WriteLog(Request, req)
+    End Function
+
 
     '<HttpPost> <ActionName("2fa")>
     'Public Function TwoFactorAuthonticate() As HttpResponseMessage

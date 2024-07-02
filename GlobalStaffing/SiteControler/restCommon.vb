@@ -271,6 +271,17 @@ Public Class restCommon
         End If
     End Function
 
+    Public Shared Function WriteLog(Request As HttpRequestMessage, req As WriteLogInput) As HttpResponseMessage
+        Dim V = SessionBasket.CurrentVisitor
+        Dim text = $"Theme:{SessionBasket.CurrentTheme("").ID} / User:{V.User.ID} / Customer:{V.ActiveCustomer.ID}"
+
+        Dim filepath As String = $"c:\Log\apirest-{Now.ToString("yyyy-MM-dd")}.log"
+        IO.File.AppendAllText(filepath, $"{Environment.NewLine}-----{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff")} {req.location} - {text}{Environment.NewLine}")
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
     '--------------------
     Friend Shared Function BlockchainURL(Acc As Account, Type As Account.eBlockChain, Balance As Decimal) As String
         If Acc.Type <> eAccountType.Exchange AndAlso Acc.Type <> eAccountType.InterestWalet AndAlso Acc.InvestType <> eInvestAccountType.SendWyre Then
@@ -533,6 +544,8 @@ Public Class restCommon
         End Try
 
     End Function
+
+
 
     <Serializable>
     Public Class PhoneDetail

@@ -676,6 +676,7 @@
     <Compile Include="Controller\Objects\Dto\TransactionViewBase.vb" />
     <Compile Include="Controller\Objects\Dto\UnblockUserInput.vb" />
     <Compile Include="Controller\Objects\Dto\VerifyIdentityInput.vb" />
+    <Compile Include="Controller\Objects\Dto\WriteLogInput.vb" />
     <Compile Include="Controller\Objects\Dto\WyreDeposit.vb" />
     <Compile Include="Controller\Objects\KYCcustomer.vb" />
     <Compile Include="Controller\Objects\ObjectMapper.vb" />
