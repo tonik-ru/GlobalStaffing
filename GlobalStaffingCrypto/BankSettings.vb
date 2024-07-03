@@ -10,6 +10,11 @@ Public Class BankSettings
     Public Property AccountNumber As String
     Public Property RoutingNumber As String
     Public Property AccountType As String
+
+    Public Sub New()
+
+    End Sub
+
     Public Sub New(R As DataRow)
         'ID = ConvertInteger(R("ID"))
         'profileID = ConvertInteger(R("profileID"))
