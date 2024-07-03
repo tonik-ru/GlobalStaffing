@@ -1,6 +1,7 @@
 
 import BN from 'bn.js';
 import {base64ToUint8Array, uint8ArrayToBigint} from '$lib/services/utilities/converter';
+import { logServer } from '$lib/services/utilities/log';
 
 export class PaillierParameters {
     async fromXml(xml: string): Promise<MpcWallet.Services.PaillierParameters> {
@@ -11,6 +12,7 @@ export class PaillierParameters {
             const keyValue = result.PaillierKeyValue;
 
             if (!keyValue.N) {
+                await logServer("Provided XML does not have a public key value N", "PaillierParameters.fromXml");
                 throw new Error("Provided XML does not have a public key value N");
             }
     
@@ -27,6 +29,7 @@ export class PaillierParameters {
     
             const fullfill = PaillierKeyStruct(obj.MaxPlaintextBits, obj.PlaintextDecPlace, new BN(uint8ArrayToBigint(obj.P)), new BN(uint8ArrayToBigint(obj.Q)),new BN(uint8ArrayToBigint(obj.N)));
         } catch (error) {
+            await logServer("Error parsing XML: " + error, "PaillierParameters.fromXml");
             throw new Error("Error parsing XML: " + error);
         }
        

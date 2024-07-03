@@ -3,6 +3,7 @@ import { HashTools } from './hashTools';
 import { BigInteger } from './bigInt';
 
 import * as bigintConversion from 'bigint-conversion';
+import { logServer } from '$lib/services/utilities/log';
 
 export class CompositDLogProofService {
 	static readonly K = 128;
@@ -65,12 +66,10 @@ export class CompositDLogProofService {
 	assert = (predicate: () => boolean, note?: string) => {
 		if (!predicate()) {
 			if (note?.startsWith('phase1') && this.run < 2) {
-				// const MW = new MpcWallet();
-				// this.run += 1;
-				// console.log('Phase 1 failed, restarting mpc generation process');
-				// return MW.test3_GenKeys();
+				logServer('Phase 1 failed, restarting mpc generation process', 'compositDLogProofService');
 				throw new Error(`Phase 1 failed, restarting mpc generation process ${note}`);
 			} else {
+				logServer('Invalid CompositeDLogProof', 'compositDLogProofService');
 				throw new Error('Invalid CompositeDLogProof');
 			}
 		} else {

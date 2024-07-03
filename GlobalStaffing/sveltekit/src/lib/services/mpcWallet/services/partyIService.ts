@@ -12,6 +12,7 @@ import * as bigintConversion from 'bigint-conversion';
 import BN from 'bn.js';
 import { uint8ArrayToBigint, hexToBN, BNtoBigInt} from '$lib/services/utilities/converter';
 import { modPow } from './PDLwSlackProofService';
+import { logServer } from '$lib/services/utilities/log';
 
 const BI = new BigInteger();
 const DLog = new DLogProofService();
@@ -50,6 +51,7 @@ export class PartyIService {
 		const testPositive = BI.gcd(h1h2.h1, h1h2.N_tilde) === BigInt(1);
 		if (!testPositive) {
 			console.log('testPositive', testPositive);
+			await logServer('Create Keys - GCD Not Positive - Auto-Retry', 'PartyIService.createKeys');
 			return await this.createKeys(index);
 		}
 		
@@ -134,6 +136,7 @@ export class PartyIService {
 		const isValidProof = await CDLPS.verify(composite_dlog_proof, dlog_statement, 'phase1');
 		
 		if (!isValidProof) {
+			await logServer('Invalid Proof - FoU', 'PartyIService.phase1_broadcast_phase3_proof_of_correct_key_proof_of_correct_h1h2');
 			throw new Error('Invalid proof');
 		}
 
@@ -170,6 +173,7 @@ export class PartyIService {
 		const vssService = new FeldmanVssService();
 
 		if (decom1Vecs.length !== paramsS.shareCount || bc1Vecs.length !== paramsS.shareCount) {
+			await logServer('Party Verify - FoU', 'PartyIService.phase1_verify_com_phase3_verify_correct_key_verify_dlog_phase2_distribute');
 			throw new Error(`Incorrect number of items. Required: ${paramsS.shareCount}`);
 		}
 
@@ -200,6 +204,7 @@ export class PartyIService {
 	phase2_verify_vss_construct_keypair_phase3_pok_dlog = async (keyParameters:MpcWallet.Model.GenerateKeyParams, ys:ECPoint[], secretShares: bigint[], vssSchemes:MpcWallet.Model.VerifiableSS[], index:number) => {
 		debugger
 		if (ys.length !== keyParameters.shareCount || secretShares.length !== keyParameters.shareCount || vssSchemes.length !== keyParameters.shareCount) {
+			await logServer('Invalid number of Ys, SecretShares, or VssSchemes - FoU', 'PartyIService.phase2_verify_vss_construct_keypair_phase3_pok_dlog');
 			throw new Error("Invalid number of Ys, SecretShares, or VssSchemes");
 		}
 
@@ -250,6 +255,7 @@ export class PartyIService {
 	verify_dlog_proofs = async (keyParameters:MpcWallet.Model.KeyParameters, dLogProofs:MpcWallet.Model.DLogProof[], ys:EC[] ) => {
 		const bad_actors_vec: number[] = [];
 		if (ys.length !== keyParameters.ShareCount || dLogProofs.length !== keyParameters.ShareCount) {
+			await logServer('Invalid number of Ys or DLogProofs - FoU', 'PartyIService.verify_dlog_proofs');
 			throw new Error("Invalid number of Ys or DLogProofs");
 		}
 
@@ -292,6 +298,7 @@ export class PartyIService {
 		console.log('%csrc\lib\services\mpcWallet\services\partyIService.ts:296 object', 'color: #007acc;', proofsValid);
 
         if (!proofsValid) {
+			await logServer('IFailed verify_proofs_get_alpha - FoU', 'PartyIService.verify_proofs_get_alpha');
 			throw new Error('Failed verify_proofs_get_alpha');
         }
 
@@ -433,6 +440,7 @@ export class PartyIService {
 		const dlogProofBetaTagVerify = await dlps.verify(dlogProofBetaTag);
 
         if (!dlogProofBVerify || !dlogProofBetaTagVerify) {
+			await logServer('Invalid proof - FoU', 'PartyIService.createMessageB');
             throw new Error("Invalid proof");
         }
 		
@@ -452,6 +460,7 @@ export class PartyIService {
 	phase2_delta_i = (signKeys:MpcWallet.Model.SignKeys, alphas:BN[], betas:string[]): BN => {
 		const len = alphas.length;
 		if (alphas.length !== betas.length) {
+			logServer('Failed verify_proofs_get_alpha - FoU', 'PartyIService.verify_proofs_get_alpha');
 			throw new Error('phase2_delta_i. alphas.length != betas.length');
 		}
 		
@@ -472,6 +481,7 @@ export class PartyIService {
 	phase2_sigma_i = (signKeys:MpcWallet.Model.SignKeys, mius:BN[], nis:string[]): BN => {
 		const len = mius.length;
 		if (mius.length !== nis.length) {
+			logServer('Fail phase2_sigma_i - FoU', 'PartyIService.phase2_sigma_i');
 			throw new Error('phase2_sigma_i. mius.length != nis.length');
 		}
 		

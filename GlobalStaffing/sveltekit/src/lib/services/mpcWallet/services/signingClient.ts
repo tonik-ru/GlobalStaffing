@@ -14,6 +14,7 @@ import { SignKeysService } from './signKeysService';
 import { LocalSignatureService } from './localSignatureService';
 import { MPCOperationalStepsInterface } from '$lib/components/MPC/services';
 import { storeUpdate } from '$lib/services/utilities/stores';
+import { logServer } from '$lib/services/utilities/log';
 
 const SKS = new SignKeysService();
 const LSS = new LocalSignatureService();
@@ -127,6 +128,7 @@ export class SigningClient {
 		}
 
 		if (signers_vec.length !== bc1_vec.length) {
+			await logServer("Invalid number of signers", "SigningClient.signMessage");
 			throw new Error("Invalid number of signers");
 		}
 
@@ -195,6 +197,7 @@ export class SigningClient {
 			const l_mb:any = round2_ans_vec;
 
 			if (!l_mb) {
+				await logServer("round2_ans_vecCombFindNonIndex missing", "SigningClient.signMessage");
 				throw new Error("round2_ans_vecCombFindNonIndex missing");
 			}
 			m_b_gamma_rec_vec.push(l_mb.GammaI);
@@ -495,6 +498,7 @@ export class SigningClient {
 			res = await pIservice.verify_proofs_get_alpha(input.m_b_w_s[i], input.dk_s, input.k_i_s);
 			const BProofPKEC = this.baseCurve.keyFromPublic(input.m_b_w_s[i].BProof.PK, 'hex').getPublic();
 			if (!input.g_w_i_s[ind].eq(BProofPKEC)) {
+				await logServer("MtAwc did not work", "SigningClient.signStage3");
 				throw new Error(`MtAwc did not work i = ${i}, ind = ${ind}`);
 			}
 			res_alpha_vec_w.push(res.Alpha);
@@ -524,6 +528,7 @@ export class SigningClient {
 		const b_proof_vec = Array.from({ length: input.SSTag - 1 }, (_, j) => input.MBGammas[j].BProof);
 		const check_Rvec_i = await SKS.phase4(input.DeltaInv, b_proof_vec, input.Decoms, input.Bc1s, input.Index);
 		if (!check_Rvec_i.AllCorrect || check_Rvec_i.R === null) {
+			await logServer("Failed to validate SignKeysService.Phase4", "SigningClient.signStage5");
 			throw new Error("Failed to validate SignKeysService.Phase4.");
 		}
 
@@ -547,11 +552,13 @@ export class SigningClient {
 
 		const phase5_verify_zk = await LSS.phase5_verify_pdl(proof_vec, input.RDashs[input.Index], input.R, input.MA.C, input.EK, input.H1H2NTildes, input.S, input.Index);
 		if (!phase5_verify_zk.AllCorrect) {
+			await logServer("Failed phase5_verify_pdl", "SigningClient.signStage6");
 			throw new Error("Failed phase5_verify_pdl");
 		}
 
 		const phase5_check:boolean = LSS.phase5_check_R_dash_sum(input.RDashs);
 		if (!phase5_check) {
+			await logServer("phase5 R_dash_sum check failed", "SigningClient.signStage6");
 			throw new Error("phase5 R_dash_sum check failed");
 		}
 		const lsig = LSS.phase7_local_sig(input.SignKey.k_i, input.Message, input.R, input.Sigma, input.YSum);
@@ -565,6 +572,7 @@ export class SigningClient {
 		const s_vec = input.LocalSignatures.slice(1).map(x => x.s_i);
 		const res_sig = LSS.output_signature(input.LocalSignatures[0], s_vec);
 		if (!res_sig) {
+			await logServer("error in combining sigs", "SigningClient.signStage7");
 			throw new Error("error in combining sigs");
 		}
 		
@@ -596,10 +604,12 @@ export class SigningClient {
 
 		for (let i = 0; i < rx_bytes.length; i++) {
 			if (rx_bytes[i] !== u1_plus_u2_bytes[i]) {
+				await logServer(`VerifySignature failure. rx_bytes: ${rx_bytes}, u1_plus_u2_bytes: ${u1_plus_u2_bytes}`, "SigningClient.checkSig");
 				throw new Error(`VerifySignature failure. rx_bytes: ${rx_bytes}, u1_plus_u2_bytes: ${u1_plus_u2_bytes}`);
 			}
 		} 
 		if (s.cmp(this.baseCurve.curve.n.sub(s)) >= 0) {
+			await logServer(`VerifySignature failure. S: ${s.toString(16)}`, "SigningClient.checkSig");
 			throw new Error(`VerifySignature failure. S: ${s.toString(16)}`);
 		}
 		// TEST OK !!!
