@@ -83,6 +83,13 @@ Public Class restProfiles
         Return res
     End Function
 
+    Private Shared Function SplitName(strName As String) As Tuple(Of String, String)
+        If String.IsNullOrEmpty(strName) Then Return New Tuple(Of String, String)(strName, Nothing)
+        Dim p1 = strName.IndexOf(" ")
+        If p1 < 0 Then Return New Tuple(Of String, String)(strName, Nothing)
+        Return New Tuple(Of String, String)(strName.Substring(0, p1), strName.Substring(p1 + 1))
+    End Function
+
     Public Shared Function saveProfile(Request As HttpRequestMessage, req As saveProfileInput) As HttpResponseMessage
         Dim errors As New List(Of DataItem)
 
@@ -141,7 +148,12 @@ Public Class restProfiles
                                                                         .OwnedByUser = req.spritz.ownedByUser
                                                                     }).GetAwaiter().GetResult()
 
+                        Dim sn = SplitName(If(req.spritz.ownedByUser = False, req.spritz.holder, ""))
                         P.toAddress = acc.Id
+                        P.bankSettings = If(P.bankSettings, New BankSettings())
+                        P.bankSettings.AccountNumber = req.spritz.accountNumber
+                        P.bankSettings.FirstName = sn.Item1
+                        P.bankSettings.LastName = sn.Item2
                     End If
                 End If
                 exchangeID = Common.ConvertNumeric(withdrawApp("exchangeID"))
