@@ -205,9 +205,12 @@ namespace PactSharp
                 if (parsedResponse == null)
                     throw new NullReferenceException($"Error deserializing PactCommandResponse from {resp}");
 
-                var blockTime = FromUnixMicroseconds(parsedResponse.Metadata.BlockTime);
-                if (blockTime.AddMinutes(15) < DateTime.UtcNow)
-                    throw new ApplicationException($"Node not ready");
+                if (parsedResponse.Metadata != null)
+                {
+                    var blockTime = FromUnixMicroseconds(parsedResponse.Metadata.BlockTime);
+                    if (blockTime.AddMinutes(15) < DateTime.UtcNow)
+                        throw new ApplicationException($"Node not ready");
+                }
 
                 parsedResponse.SourceCommand = command;
                 return parsedResponse;
