@@ -376,11 +376,11 @@ Namespace BlockchainAccess.Kadena
             Return "average"
         End Function
 
-        Public Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
+        Public Async Function GetBlockTransactionsAsync(coins As List(Of CryptoCoin), startBlock As ULong, Optional endBlock As ULong = ULong.MaxValue, Optional getIncoming As Boolean = True, Optional getOutgoing As Boolean = True) As Task(Of List(Of TransferEvent)) Implements IBlockchainAccess.GetBlockTransactionsAsync
             Try
-                Return _timeConstraint.Perform(Function() GetBlockTransactionsAsyncImp(coins, startBlock, endBlock, getIncoming, getOutgoing))
+                Return Await _timeConstraint.Perform(Function() GetBlockTransactionsAsyncImp(coins, startBlock, endBlock, getIncoming, getOutgoing)).ConfigureAwait(False)
             Catch ex As Exception
-                If ex.Message.Contains("key not found") Then
+                If ex.ToString().Contains("key not found") Then
                     Throw New NodeNotReadyException()
                 End If
                 Throw
