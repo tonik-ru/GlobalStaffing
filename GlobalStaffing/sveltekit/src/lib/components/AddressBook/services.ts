@@ -123,7 +123,7 @@ export class Customers {
 		const response = await fetch.POSTJSONSILENT('recipientsGet', { id: 0 });
 		if (response.ok) {
 			const fullRecipient: iGetRecipientsResult = await response.json();
-			storeUpdate(AddressBookInterface, { 'states.qboExists': fullRecipient.qboExists, 'objects.addressCategories': fullRecipient.addressCategories }, { replace: false });
+			await storeUpdate(AddressBookInterface, { 'states.qboExists': fullRecipient.qboExists, 'objects.addressCategories': fullRecipient.addressCategories }, { replace: false });
 			const recipient = fullRecipient.recipients ? fullRecipient.recipients : undefined;
 			debugger;
 			return [fullRecipient, recipient];
@@ -235,11 +235,11 @@ export class Customers {
 
 		$AddressBookInterface.newCustomer.modalOpen = true;
 
-		storeUpdate(AddressBookInterface, $AddressBookInterface);
+		await storeUpdate(AddressBookInterface, $AddressBookInterface);
 	};
 
 	clearNewCustomerData = async () => {
-		storeUpdate(AddressBookInterface, { newCustomer: new AddressBookMethods().newCustomer });
+		await storeUpdate(AddressBookInterface, { newCustomer: new AddressBookMethods().newCustomer });
 	};
 }
 
@@ -482,7 +482,7 @@ export class AddressBook {
 		const profile = await profileGet(id);
 		_ProfileInterface.profile = profile[0];
 
-		storeUpdate(ProfileInterface, _ProfileInterface);
+		await storeUpdate(ProfileInterface, _ProfileInterface);
 	};
 
 	saveProfile = async (profile: iProfileViewFull) => {
@@ -494,6 +494,6 @@ export class AddressBook {
 		_AddressBookInterface.newRecipient.id = id ? id : -1;
 		_AddressBookInterface.newRecipient.modalOpen = true;
 		_AddressBookInterface.newRecipient.isClone = clone ?? false;
-		storeUpdate(AddressBookInterface, _AddressBookInterface);
+		await storeUpdate(AddressBookInterface, _AddressBookInterface);
 	};
 }

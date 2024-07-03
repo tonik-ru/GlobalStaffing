@@ -150,7 +150,7 @@ export class Settings {
 			_SettingsInterface.data.customer = res.customer;
 			_SettingsInterface.data.loggedUser = res.user;
 			_SettingsInterface.data.initialCustomerData = new SettingsMethods().data.customer;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -161,7 +161,7 @@ export class Settings {
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.activities = res;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 			return res;
 		}
 	};
@@ -173,7 +173,7 @@ export class Settings {
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.devices = res.reverse(); // reverse for newest first
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -191,7 +191,7 @@ export class Settings {
 		if (response.ok) {
 			//   let res =  await response;
 			_SettingsInterface.states.deviceInvalidated = true;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -201,7 +201,7 @@ export class Settings {
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.notifications = res;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -233,7 +233,7 @@ export class Settings {
 			// _SettingsInterface.modal.type = 'error';
 			// _SettingsInterface.modal.open = true;
 		}
-		storeUpdate(SettingsInterface, _SettingsInterface);
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	/*
@@ -269,7 +269,7 @@ export class Settings {
 		const response = await fetch.POST('resetQbCache');
 		if (response.ok) {
 			_SettingsInterface.states.resetQbCache = true;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -296,7 +296,7 @@ export class Settings {
 			_SettingsInterface.objects.qburl = res;
 		}
 
-		storeUpdate(SettingsInterface, _SettingsInterface);
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	addQBCategory = async (category: string) => {
@@ -326,7 +326,7 @@ export class Settings {
 		if (response.ok) {
 			// let res =  await response.json();
 			_SettingsInterface.states.removeQB = true;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 			window.location.reload();
 		}
 	};
@@ -346,13 +346,13 @@ export class Settings {
 			}
 		}
 	};
-	modalClose = () => {
+	modalClose = async () => {
 		const _SettingsInterface = get(SettingsInterface);
 		_SettingsInterface.modal = new SettingsMethods().modal;
 		_SettingsInterface.states.authenticate = false;
 		_SettingsInterface.data.authentication = new SettingsMethods().data.authentication;
 
-		storeUpdate(SettingsInterface, _SettingsInterface);
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 }
 
@@ -364,11 +364,11 @@ export class UserSettings {
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.users = res;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
-	openUser = (type: number, user?: any) => {
+	openUser = async (type: number, user?: any) => {
 		const _SettingsInterface = get(SettingsInterface);
 		_SettingsInterface.modal.open = true;
 		if (type == 1) {
@@ -380,7 +380,7 @@ export class UserSettings {
 			_SettingsInterface.modal.name = 'EditUserModal';
 			_SettingsInterface.modal.title = 'Edit User';
 		}
-		storeUpdate(SettingsInterface, _SettingsInterface);
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	saveUser = async (modalName: string, userData?: UserViewPermissions) => {
@@ -417,7 +417,7 @@ export class UserSettings {
 					recurringModals.hellobar_success({ open: true, type: 'success', title: 'User Saved Successfully' });
 					this.getUsers();
 				}
-				storeUpdate(SettingsInterface, _SettingsInterface);
+				await storeUpdate(SettingsInterface, _SettingsInterface);
 			}
 		}
 		// handling other modals api calls those are coming from Users
@@ -463,7 +463,7 @@ export class UserSettings {
 				// _SettingsInterface.states.saveSuccess = true;
 				recurringModals.hellobar_success({ open: true, type: 'success', title: 'Saved Successfully' });
 			}
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -487,7 +487,7 @@ export class UserSettings {
 			_SettingsInterface.modal.name = 'RemoveUser';
 			_SettingsInterface.modal.text = 'Are you sure you want to remove your account?';
 			_SettingsInterface.modal.onSubmit = () => this.removeUser(user, removeAll);
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 			return;
 		} else {
 			_SettingsInterface.modal.ask = false;
@@ -506,11 +506,11 @@ export class UserSettings {
 				_SettingsInterface.modal = new SettingsMethods().modal;
 				this.getUsers();
 			}
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
-	modalClose = (auth: boolean) => {
+	modalClose = async (auth: boolean) => {
 		const _SettingsInterface = get(SettingsInterface);
 		if (auth) {
 			_SettingsInterface.states.authenticate = false;
@@ -519,7 +519,7 @@ export class UserSettings {
 			_SettingsInterface.modal = new SettingsMethods().modal;
 			_SettingsInterface.data.passwordObj = new SettingsMethods().data.passwordObj;
 		}
-		storeUpdate(SettingsInterface, _SettingsInterface);
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	emailInvite = async (userID: string | number) => {
@@ -528,7 +528,7 @@ export class UserSettings {
 		const response = await fetch.POSTJSON('sendInvite', userID);
 		if (response.ok) {
 			_SettingsInterface.states.emailInvite = true;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 
 			// no need to return anything, just update the store and show a modal
 		}
@@ -563,7 +563,7 @@ export class UserSettings {
 				recurringModals.hellobar_success({ open: true, type: 'success', title: 'Invite Removed' });
 				this.getUsers();
 			}
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -600,13 +600,13 @@ export class UserSettings {
 				// 	switchUser(); // method from login services
 				// }
 			}
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
 	getCredentials = async () => {
 		const credentials = (await getCredentials()) as tGetCredentials[];
-		storeUpdate(AccessInterface, { passkey: credentials } as AccessMethods);
+		await storeUpdate(AccessInterface, { passkey: credentials } as AccessMethods);
 		return credentials;
 	};
 
@@ -634,7 +634,7 @@ export class UserSettings {
 			_SettingsInterface.modal.open = true;
 			_SettingsInterface.data.pinObj = new SettingsMethods().data.pinObj;
 
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 			return;
 		}
 		const userAuth = _SettingsInterface.data.authentication ? _SettingsInterface.data.authentication : {};
@@ -660,7 +660,7 @@ export class UserSettings {
 				modal.create();
 			}
 		}
-		storeUpdate(SettingsInterface, _SettingsInterface);
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	adminChangePassword = async (user: any) => {
@@ -690,7 +690,7 @@ export class UserSettings {
 				_SettingsInterface.modal.removePin = true;
 			}
 
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 			return;
 		}
 
@@ -721,7 +721,7 @@ export class UserSettings {
 				modal.modalTitle = 'PIN Changed Successful';
 				modal.create();
 			}
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 			// return res;
 		}
 	};
@@ -730,7 +730,7 @@ export class UserSettings {
 		const _SettingsInterface = get(SettingsInterface);
 		_SettingsInterface.modal = new SettingsMethods().modal;
 		_SettingsInterface.data.pinObj = new SettingsMethods().data.pinObj;
-		storeUpdate(SettingsInterface, _SettingsInterface);
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	resetQuestions = async (user?: any) => {
@@ -756,7 +756,7 @@ export class UserSettings {
 				modal.modalText = `Link to reset your secret questions was sent to ${userInfo.emailAddress || 'your inbox'}. `;
 				modal.create();
 			}
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -772,7 +772,7 @@ export class UserSettings {
 			_SettingsInterface.modal.title = `Restrict Payees for ${user.username}`;
 			_SettingsInterface.data.profiles = res;
 
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -793,7 +793,7 @@ export class UserSettings {
 		const _SettingsInterface = get(SettingsInterface);
 		if (askModal) {
 			_SettingsInterface.modal.changeMaster = true;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 			return;
 		} else {
 			_SettingsInterface.modal.changeMaster = false;
@@ -809,7 +809,7 @@ export class UserSettings {
 				modal.create();
 			}
 		}
-		storeUpdate(SettingsInterface, _SettingsInterface);
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 		await getSessionSettings();
 	};
 }
@@ -823,11 +823,11 @@ export class Approvals {
 			const res = await response.json();
 			_SettingsInterface.data.approvalRules = res;
 			_SettingsInterface.data.approvalsTriggerBy = res.users;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
-	editApproval = (approval = {} as Settings.Security.approvalRule) => {
+	editApproval = async (approval = {} as Settings.Security.approvalRule) => {
 		const _SettingsInterface = get(SettingsInterface);
 		if (Object.keys(approval).length !== 0) {
 			_SettingsInterface.states.approvalEdit = true;
@@ -846,10 +846,10 @@ export class Approvals {
 
 		_SettingsInterface.states.approvalForm = true;
 
-		storeUpdate(SettingsInterface, _SettingsInterface);
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
-	resetUsers = () => {
+	resetUsers = async () => {
 		const _SettingsInterface = get(SettingsInterface);
 		// if (_SettingsInterface.objects.approval) {
 		// 	if (_SettingsInterface.objects.approval.ApproveBy1a == undefined || _SettingsInterface.objects.approval.ApproveBy1a == 0) {
@@ -866,7 +866,7 @@ export class Approvals {
 		// 		_SettingsInterface.objects.approval.ApproveBy5 = 0;
 		// 	} 
 		// }
-		storeUpdate(SettingsInterface, _SettingsInterface);
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	saveRulesData = async () => {
@@ -889,7 +889,7 @@ export class Approvals {
 			_SettingsInterface.states.approvalForm = false;
 			_SettingsInterface.states.approvalEdit = false;
 			// refreshRules();
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 			recurringModals.hellobar_success({open:true, type:'success', title:'Approval Rule Saved'});
 			this.getRulesData();
 		}
@@ -905,7 +905,7 @@ export class Billing {
 			const res = await response.json();
 			_SettingsInterface.data.transactionFees = res.terms;
 			_SettingsInterface.data.transactions = res.transactions;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -923,24 +923,24 @@ export class Billing {
 				const res = await response.json();
 				_SettingsInterface.data.transactionID = transactionID;
 				_SettingsInterface.data.singleTransaction = res;
-				storeUpdate(SettingsInterface, _SettingsInterface);
+				await storeUpdate(SettingsInterface, _SettingsInterface);
 			}
 		}
 	};
 
-	clearTransactionID = () => {
+	clearTransactionID = async () => {
 		const _SettingsInterface = get(SettingsInterface);
 		_SettingsInterface.data.transactionID = null;
 		_SettingsInterface.data.singleTransaction = null;
-		storeUpdate(SettingsInterface, _SettingsInterface);
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
-	openModal = (modalName: string) => {
+	openModal = async (modalName: string) => {
 		const _SettingsInterface = get(SettingsInterface);
 		if (modalName) {
 			_SettingsInterface.modal.open = true;
 			_SettingsInterface.modal.name = modalName;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 	saveReplenishAmount = async () => {
@@ -951,7 +951,7 @@ export class Billing {
 		if (response.ok) {
 			const res = await response;
 			_SettingsInterface.states.saveReplenish = true;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -979,7 +979,7 @@ export class Billing {
 			_SettingsInterface.modal.error = true;
 		}
 
-		storeUpdate(SettingsInterface, _SettingsInterface);
+		await storeUpdate(SettingsInterface, _SettingsInterface);
 	};
 
 	getMerchantSettings = async () => {
@@ -989,7 +989,7 @@ export class Billing {
 		if (response.ok) {
 			const res = await response.json();
 			_SettingsInterface.data.gateway = res.Settings;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -999,7 +999,7 @@ export class Billing {
 
 		if (response.ok) {
 			_SettingsInterface.states.saveMerchantSettings = true;
-			storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 
@@ -1019,9 +1019,7 @@ export class Billing {
 				_SettingsInterface.gateway.authentication = res.authentication;
 			}
 
-			storeUpdate(SettingsInterface, _SettingsInterface);
-			console.log(res);
-			//   storeUpdate(SettingsInterface, _SettingsInterface);
+			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
 	};
 }
@@ -1035,10 +1033,10 @@ class AccountControlMethods {
 	};
 }
 export const AccountControlInterface = writable(new AccountControlMethods());
-export const prepareAccountDelete = () => {
+export const prepareAccountDelete =async () => {
 	const _AccountControl = new AccountControl();
 	_AccountControl.getCoinBalances();
-	storeUpdate(AccountControlInterface, { 'accountDelete.open': true }, { replace: false });
+	await storeUpdate(AccountControlInterface, { 'accountDelete.open': true }, { replace: false });
 };
 export const removeAccount = async (confirmed = false) => {
 	if (!confirmed) {
@@ -1046,7 +1044,6 @@ export const removeAccount = async (confirmed = false) => {
 			title: 'Are You Sure You Want To Delete Your Account?',
 			text: 'By proceeding, you are confirming that you have entered the correct wallet addresses for each coin and that they are on the correct networks. This action cannot be undone.',
 			OnSubmitRun: async () => await removeAccount(true)
-			// onCloseRun: () => storeUpdate(AccountControlInterface, new AccountControlMethods())
 		});
 		return;
 	} else {
@@ -1060,7 +1057,7 @@ export const removeAccount = async (confirmed = false) => {
 			const res: { authentication: iUserAuthenticationResult; errors: tDataItems } = await response.json();
 			if (res && res.authentication) {
 				if (res.authentication.success) {
-					storeUpdate(AccountControlInterface, new AccountControlMethods());
+					await storeUpdate(AccountControlInterface, new AccountControlMethods());
 					setTimeout(() => {
 						goto('/farewell');
 					}, 500);
@@ -1068,7 +1065,7 @@ export const removeAccount = async (confirmed = false) => {
 					_authenticate.open = true;
 					_authenticate.response = res.authentication;
 					_authenticate.OnSubmitRun = async () => await removeAccount(true);
-					storeUpdate(authenticate, _authenticate);
+					await storeUpdate(authenticate, _authenticate);
 				}
 			}
 		}
@@ -1082,7 +1079,7 @@ class AccountControl {
 			const res = await response.json();
 
 			if (Array.isArray(res)) {
-				storeUpdate(AccountControlInterface, { 'accountDelete.balanceGroups': res }, { replace: false });
+				await storeUpdate(AccountControlInterface, { 'accountDelete.balanceGroups': res }, { replace: false });
 			}
 		}
 	};

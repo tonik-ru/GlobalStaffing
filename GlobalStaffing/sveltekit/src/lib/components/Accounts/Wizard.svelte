@@ -236,11 +236,9 @@
 					<Input label="Wallet Name *" bind:value={$AccountsInterface.account.name} required />
 				</div>
 
-				{#if $AccountsInterface.ui.createType === eWalletType.COLD_WALLET}
-					{#if $MPCWalletCreateInterface.generating}
-						<MPCGeneratingLoader floating />
-					{/if}
-				{/if}
+				<!-- {#if $AccountsInterface.ui.createType === eWalletType.COLD_WALLET}
+					
+				{/if} -->
 
 				{#if $AccountsInterface.ui.createType != eWalletType.MONITOR_WALLET}
 					<!-- <SectionReveal bind:reveal={revealAdvanced}> -->

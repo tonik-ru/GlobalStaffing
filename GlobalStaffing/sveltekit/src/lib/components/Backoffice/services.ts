@@ -153,7 +153,7 @@ export class Backoffice {
 					_userDetails.masterAccounts = masterAccounts;
 				}
 
-				storeUpdate(UserDetails, _userDetails);
+				await storeUpdate(UserDetails, _userDetails);
 			}
 		} else {
 			this.verifyIdentity(config.user);
@@ -181,15 +181,15 @@ export class Backoffice {
 					await storeUpdate(VerifiedIdentities, _VerifiedIdentities);
 					await this.userDetails({ user: user });
 				} else {
-					storeUpdate(VerifyIdentityUI, { open: true, user: user, method: method });
+					await storeUpdate(VerifyIdentityUI, { open: true, user: user, method: method });
 				}
 			}
 		} else {
-			storeUpdate(VerifyIdentityUI, { open: true, user: user });
+			await storeUpdate(VerifyIdentityUI, { open: true, user: user });
 		}
 	};
-	VIUIReset = () => {
-		storeUpdate(VerifyIdentityUI, new VIUI());
+	VIUIReset = async () => {
+		await storeUpdate(VerifyIdentityUI, new VIUI());
 	};
 
 	changePhoneEmail = async (config: { type: number | undefined; user: iUserViewBackoffice | undefined; code?: string; send?: boolean }) => {
@@ -207,13 +207,13 @@ export class Backoffice {
 				if (response.ok) {
 					const res = await response.json();
 					pass.send = true;
-					storeUpdate(ChangePhoneEmail, pass);
+					await storeUpdate(ChangePhoneEmail, pass);
 				} else {
 					pass.send = false;
-					storeUpdate(ChangePhoneEmail, pass);
+					await storeUpdate(ChangePhoneEmail, pass);
 				}
 			} else {
-				storeUpdate(ChangePhoneEmail, pass);
+				await storeUpdate(ChangePhoneEmail, pass);
 			}
 		} else {
 			const response = await fetch.POSTJSON('verifyPhoneEmail', pass.verifyPhoneEmailInput);
@@ -242,16 +242,16 @@ export class Backoffice {
 				}
 				modal.create();
 				await this.resetChangePhoneEmail();
-				storeUpdate(UserDetails, _UserDetails);
+				await storeUpdate(UserDetails, _UserDetails);
 			} else {
 				pass.send = false;
-				storeUpdate(ChangePhoneEmail, pass);
+				await storeUpdate(ChangePhoneEmail, pass);
 			}
 		}
 	};
 	resetChangePhoneEmail = async () => {
 		const r = new VerifyPhoneEmail();
-		storeUpdate(ChangePhoneEmail, r);
+		await storeUpdate(ChangePhoneEmail, r);
 	};
 
 	reset2FA = async (user: iUserViewBackoffice) => {
@@ -276,7 +276,7 @@ export class Backoffice {
 				modal.create();
 			}
 		} else {
-			storeUpdate(UnblockUserInterface, { open: true, user: user });
+			await storeUpdate(UnblockUserInterface, { open: true, user: user });
 		}
 	};
 
@@ -296,18 +296,18 @@ export class Backoffice {
 				id: account.id,
 				tierLevel: account.tierID
 			};
-			storeUpdate(TierChangeInterface, _TierChangeInterface);
+			await storeUpdate(TierChangeInterface, _TierChangeInterface);
 		} else {
 			const _TierChangeInterface = get(TierChangeInterface);
 			const response = await fetch.POSTJSON('saveCustomerTier', { id: _TierChangeInterface.id, tierId: _TierChangeInterface.tierLevel });
 			if (response.ok) {
 				await recurringModals.success();
-				storeUpdate(TierChangeInterface, [{ open: false }]);
+				await storeUpdate(TierChangeInterface, [{ open: false }]);
 				const _getUsersResult = await this.getUsers();
 				const _SelectedUser: iUserViewBackoffice = get(SelectedUser);
 				const _getUsersResultFindById: iUserViewBackoffice | undefined = _getUsersResult.users?.find((i: iUserViewBackoffice) => i['id'] == _SelectedUser.id);
 				_SelectedUser.customerList = _getUsersResultFindById?.customerList;
-				storeUpdate(SelectedUser, _SelectedUser);
+				await storeUpdate(SelectedUser, _SelectedUser);
 			}
 		}
 	};

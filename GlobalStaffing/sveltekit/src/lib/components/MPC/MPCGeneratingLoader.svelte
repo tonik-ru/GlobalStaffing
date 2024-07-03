@@ -39,7 +39,7 @@
 				<Progress animated progress={prog} />
 			</span>
 			<span class="t-6 fs80 lh-sm text-center">This may take a minute.<br />Do not close the browser.</span>
-			<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort}>Abort</span>
+			<span class="fs80 t-6 c-p text-primary" role="button" on:click={handleAbort} on:keyup={handleAbort} tabindex="0">Abort</span>
 		</div>
 		<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={3} />
 	</div>

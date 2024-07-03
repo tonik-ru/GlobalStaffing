@@ -39,6 +39,12 @@
 
 	const showMenuFunc = (answer: boolean) => {
 		showMenu = answer;
+
+		if (answer) {
+			document.addEventListener('click', documentClick, true);
+		} else {
+			document.removeEventListener('click', documentClick, true);
+		}
 	};
 
 	const discardAnnouncements = async (id: string) => {
@@ -66,6 +72,16 @@
 	};
 
 	$: pendingApprovalsAndSignatures = $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length;
+
+	const documentClick = (event: any) => {
+		if (!event) return;
+		let t = event.target;
+		if (t.closest('.bbAnnouncements') || t.classList.contains('bbAnnouncements')) {
+			return;
+		} else {
+			return showMenuFunc(false);
+		}
+	};
 </script>
 
 <div

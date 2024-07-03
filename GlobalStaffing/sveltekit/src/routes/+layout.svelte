@@ -25,6 +25,7 @@
 	import NoKeyAvailableImport from '$lib/components/MPC/NoKeyAvailableImport.svelte';
 	import { DownloadMPCKeyInterface } from '$lib/components/Accounts/services';
 	import DownloadMpcKeys from '$lib/components/MPC/DownloadMPCKeys.svelte';
+	import { MPCWalletCreateInterface } from '$lib/components/MPC/services';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
 
 	import type { LayoutData } from './$types';
@@ -212,6 +213,9 @@
 
 	<AuthGlobal />
 
+	{#if $MPCWalletCreateInterface.generating}
+		<MpcGeneratingLoader floating type="generating" />
+	{/if}
 	{#if $MPCSystemInterface?.signature?.signingInProgress}
 		<MpcGeneratingLoader floating type="signing" />
 	{/if}

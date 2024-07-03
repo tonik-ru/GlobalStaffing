@@ -13,6 +13,8 @@ import { MPCWalletCreateInterface, MPCGenerate, MPCSystemInterface } from '$lib/
 import * as bigintConversion from 'bigint-conversion';
 import { isProduction } from '$lib/services/utilities/general';
 import { generateAndDownloadTXT } from '$lib/services/utilities/general';
+import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
+import { MPCOperationalStepsInterface } from '$lib/components/MPC/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -46,15 +48,28 @@ export const MPCTransactionSign = async (TransactionId:number, key:string) => {
 	_MPCSystemInterface.signature.signingInProgress = true;
 	_MPCSystemInterface.signature.transactionID = TransactionId;
 	_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
+
+	// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+	const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
+	_MPCOperationalStepsInterface.prepareStepsActive = 1;
+	_MPCOperationalStepsInterface.prepareStepsTotal = 2;
+	_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Preparing Transaction";
+	await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+	// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
+	_MPCSystemInterface.signature.signingInProgress = true;
+	_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
+	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+
+	await sleep(2000);
+
 	const mpcStartWalletCreation = await fetch.POSTJSONSILENT(isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', { TransactionId: TransactionId });
 	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
 	if (mpcStartWalletCreation.ok) {
 		const res:ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartWalletCreation.json();
 		console.log('%csrc\lib\components\Accounts\services.ts:54 res', 'color: #007acc;', res);
 		if (res.IsTxDetailsReady) {
-			_MPCSystemInterface.signature.signingInProgress = true;
-			_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
-			await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+			
 			const startTransactionSigning = await fetch.POSTJSONSILENT(isProduction ? 'mpcStartTransactionSigning' : 'mpcTestStartTransactionSigning', { TransactionId: TransactionId, SessionUuid:res.SessionUuid });
 			if (startTransactionSigning.ok) {
 				// const signStartRes = await startTransactionSigning.json();
@@ -350,15 +365,27 @@ export class Accounts {
 			mpc: Storage.LocalStorage[];
 		}  | undefined= undefined;
 		if (_AccountsInterface.ui.createType == eWalletType.COLD_WALLET) {
-			generateColdWallet = (await this.createColdWallet("ETH", passObj));
-			const sess = generateColdWallet.r
-			if (generateColdWallet && sess) {
-				passObj.coldStorageID = sess.SessionUuid;
-				// passObj.mpcSessionID = generateColdWallet.SessionUuid;
-				passObj.forceOriginalBlockchain = true;
+			try {
+				debugger
+				generateColdWallet = (await this.createColdWallet("ETH", passObj));
+				const sess = generateColdWallet.r
+				if (generateColdWallet && sess) {
+					passObj.coldStorageID = sess.SessionUuid;
+					// passObj.mpcSessionID = generateColdWallet.SessionUuid;
+					passObj.forceOriginalBlockchain = true;
+				}
+
+				const _MPCWalletCreateInterface = new MPCGenerate();
+				await storeUpdate(MPCWalletCreateInterface, _MPCWalletCreateInterface);
+
+			} catch (error) {
+				await recurringModals.hellobar_success({open:true, type:'error', title:'Error', message:'Problem generating MPC wallet. Please try again or contact support.'});
+				throw new Error('Error generating cold wallet');
 			}
 
 		}
+
+		await bbaLoaderComponent({ open: true });
 
 		const response = await fetch.POSTJSON('saveApp', { data: passObj, ...createAccount });
 		if (response.ok) {
@@ -390,6 +417,7 @@ export class Accounts {
 							let keyString = `${finalKey.key}~~!ii!~~${_accountInformation.cid}~~!!!!~~${finalKey.value}~~????~~`;
 							let keyName = finalKey.key.split(/partyKeys-\d+-/)[1];
 							let fileName = `${accountResponse.account?.id}`;
+							debugger
 							// await this.downloadMPCKey(fileName, keyString);
 							const _downloadMPCKeyInterface = get(DownloadMPCKeyInterface);
 							_downloadMPCKeyInterface.open = true;
@@ -532,7 +560,7 @@ export class Accounts {
 	createColdWallet = async (network:"ETH", account:AddressBook.AccountMethods_CreateAccount) => {
 		const _accountInformation = get(accountInformation);
 		const mpcStartWalletCreation = await fetch.POSTJSON('mpcStartWalletCreation', {network:network});
-		storeUpdate(MPCWalletCreateInterface, { generating: true });
+		await storeUpdate(MPCWalletCreateInterface, { generating: true });
 		let r: ServerAPI.MPC.CreateWalletResponseDto|undefined;
 		let mpc: Storage.LocalStorage[] = []
 		if (mpcStartWalletCreation.ok) {
@@ -544,17 +572,21 @@ export class Accounts {
 					threshold: r.Threshold,
 					uuid: r.SessionUuid
 				};
-				const module = await import('$lib/services/mpcWallet/services');
-				const mpcWallet = new module.MpcWallet();
-				mpc = await mpcWallet.createMPCWallet(p);
-				console.log('%csrc\lib\components\Accounts\services.ts:519 mpc', 'color: #007acc;', mpc);
+				try {
+					const module = await import('$lib/services/mpcWallet/services');
+					const mpcWallet = new module.MpcWallet();
+					mpc = await mpcWallet.createMPCWallet(p);
+					console.log('%csrc\lib\components\Accounts\services.ts:519 mpc', 'color: #007acc;', mpc);
+				} catch (error) {
+					await recurringModals.hellobar_success({open:true, type:'error', title:'Error', message:'Problem generating MPC wallet. Please try again or contact support.'});
+				}
 			}
 		}
 		let pass: MPCGenerate = {
 			generating: false,
 			SessionUuid: r?.SessionUuid ?? ""
 		};
-		storeUpdate(MPCWalletCreateInterface, pass);
+		await storeUpdate(MPCWalletCreateInterface, pass);
 		return {r,mpc};
 	}
 
@@ -1143,7 +1175,7 @@ export const appSettings = async (appID, lockedType?) => {
 		}
 	}
 
-	storeUpdate(AppSettingsInterface, _AppSettingsInterface);
+	await storeUpdate(AppSettingsInterface, _AppSettingsInterface);
 };
 
 export const appSettingsSave = async () => {
@@ -1151,11 +1183,11 @@ export const appSettingsSave = async () => {
 	_AppSettingsInterface.app.status = eStatus.Updated;
 
 	await saveApp(_AppSettingsInterface.app);
-	storeUpdate(AppSettingsInterface, _AppSettingsInterface);
+	await storeUpdate(AppSettingsInterface, _AppSettingsInterface);
 
 	const _accounts = get(accountsIncludingSub);
 	const forwardedToAccount = _accounts.find((i) => i.GroupID === _AppSettingsInterface.app.forwardToGroupID);
-	storeUpdate(ForwardToGroupName, forwardedToAccount ? forwardedToAccount.displayNameShort : '');
+	await storeUpdate(ForwardToGroupName, forwardedToAccount ? forwardedToAccount.displayNameShort : '');
 
 	recurringModals.success({
 		title: 'Wallet Application Saved Successfully',
@@ -1164,7 +1196,7 @@ export const appSettingsSave = async () => {
 };
 
 const appSettingsClose = async () => {
-	storeUpdate(AppSettingsInterface, new AppSettingsMethod());
+	await storeUpdate(AppSettingsInterface, new AppSettingsMethod());
 	await getAccounts({ cache: true, forceNewCache: true });
 };
 

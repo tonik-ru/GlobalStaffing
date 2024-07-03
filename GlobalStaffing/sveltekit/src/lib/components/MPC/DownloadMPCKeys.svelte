@@ -31,7 +31,7 @@
 		<div transition:fly={{ y: 100, duration: 500 }} class=" d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket">
 			<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4">
 				<h6 class="mt-2 mb-2 fs130">Protect Your Personal Key!</h6>
-				<span class="t-4 fs110 lh-sm text-center mb-3 mt-2" style="max-width:350px">Your <b>{$DownloadMPCKeyInterface?.account?.account?.displayNameShort ?? 'new'}</b> wallet is ready.</span>
+				<span class="t-4 fs110 lh-sm text-center mb-3 mt-2" style="max-width:350px">Your <b>{$DownloadMPCKeyInterface?.account?.account?.name ?? 'new'}</b> wallet is ready.</span>
 				<span class="t-4 fs110 lh-sm text-center mb-3" style="max-width:300px">Keep your personal keys safe for easy recovery or device transfers.</span>
 				<div class="d-flex w100 flex-column gap-1">
 					<textarea bind:this={textArea} class="form-control w100 fs80" readonly style="height:100px; max-width:350px; max-height:100px;" on:focus={handleTextAreaFocus}

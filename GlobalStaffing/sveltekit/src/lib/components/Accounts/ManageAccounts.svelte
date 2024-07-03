@@ -137,14 +137,13 @@
 			</div>
 			<div class="d-flex gap-3">
 				<Search componentClass="b-r b-1 no-shadow" on:complete={() => core.afterSearch()} bind:searchString={search} element="accounts_w" child="account_wrp" className="d-flex" />
-				{#if !isProduction}
-					<Context
-						items={[
-							{ text: 'Export Cold Wallet Keys', value: 1, onClick: () => ($MPCKeysExportInterface.open = true) },
-							{ text: 'Import Cold Wallet Keys', value: 1, onClick: () => ($MPCKeysImportInterface.open = true) }
-						]}
-					/>
-				{/if}
+
+				<Context
+					items={[
+						{ text: 'Export Cold Wallet Keys', value: 1, onClick: () => ($MPCKeysExportInterface.open = true) },
+						{ text: 'Import Cold Wallet Keys', value: 1, onClick: () => ($MPCKeysImportInterface.open = true) }
+					]}
+				/>
 			</div>
 		</div>
 

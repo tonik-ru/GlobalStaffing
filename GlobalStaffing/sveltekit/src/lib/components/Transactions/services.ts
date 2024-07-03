@@ -656,18 +656,18 @@ export class Transactions {
 			_TransactionDetailsInterface.changeSlippage.toAmountWithoutSlippage = _TransactionDetailsInterface.transaction.estimateCoinAmount;
 		}
 
-		storeUpdate(TransactionDetailsInterface, _TransactionDetailsInterface);
+		await storeUpdate(TransactionDetailsInterface, _TransactionDetailsInterface);
 	};
 
 	cseTmr;
-	changeSlippageCalcEstimate = ($TransactionDetailsInterface: TransactionDetails) => {
+	changeSlippageCalcEstimate = async ($TransactionDetailsInterface: TransactionDetails) => {
 		clearTimeout(this.cseTmr);
-		this.cseTmr = setTimeout(() => {
+		this.cseTmr = setTimeout(async () => {
 			const a = $TransactionDetailsInterface.changeSlippage.toAmountWithoutSlippage;
 			const pct = $TransactionDetailsInterface.changeSlippage.newSlippage / 100;
 			const b = a - a * pct;
 			$TransactionDetailsInterface.changeSlippage.newSlippageMinAmount = b;
-			storeUpdate(TransactionDetailsInterface, $TransactionDetailsInterface);
+			await storeUpdate(TransactionDetailsInterface, $TransactionDetailsInterface);
 			return b;
 		}, 10);
 	};
@@ -683,7 +683,7 @@ export class Transactions {
 		} as Transactions.SaveTransactionInput);
 		if (response.ok) {
 			_TransactionDetailsInterface.changeSlippage = new TransactionDetails().changeSlippage;
-			storeUpdate(TransactionDetailsInterface, _TransactionDetailsInterface);
+			await storeUpdate(TransactionDetailsInterface, _TransactionDetailsInterface);
 			recurringModals.hellobar_success({ open: true, type: 'success', title: 'Slippage Changed' });
 		}
 	};
@@ -721,7 +721,7 @@ export const transactionDetailsInit = async (id: number) => {
 	// storeUpdate(TransactionDetailsInterface, { open: true, transaction: { id: id } as Transactions.iTransactionView1 });
 	const getTransaction = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 8 });
 	const transaction = getTransaction.transactions[0] ?? ({} as Transactions.iTransactionView1);
-	storeUpdate(TransactionDetailsInterface, { open: true, transaction: transaction });
+	await storeUpdate(TransactionDetailsInterface, { open: true, transaction: transaction });
 };
 export const TransactionDetailsInterface = writable(new TransactionDetails());
 export const TransactionDetailsInterfaceUpdater = writable(0);

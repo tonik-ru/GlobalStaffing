@@ -3,7 +3,7 @@ import { writable, get } from 'svelte/store';
 import { KeygenClient } from './services/keygenClient';
 import { sleep } from '../utilities/general';
 import * as bigintConversion from 'bigint-conversion';
-import { accountInformation } from '../utilities/stores';
+import { accountInformation, storeUpdate } from '../utilities/stores';
 import * as paillierBigint from 'paillier-bigint';
 import { BigInteger } from './services/bigInt';
 import { SigningClient } from './services/signingClient';
@@ -37,16 +37,21 @@ export class MpcWallet {
 	};
 
 	createMPCWallet = async (p: MpcWallet.Model.GenerateKeyParams) => {
-		this.resetLists();
-		const partyKey = this.createKeyGenClientWorker(p);
-
-		let k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
-		while (k.length < 1) {
-			await sleep(1000);
-			k = get(keysList);
+		try {
+			this.resetLists();
+			const partyKey = this.createKeyGenClientWorker(p);
+	
+			let k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
+			while (k.length < 1) {
+				await sleep(1000);
+				k = get(keysList);
+			}
+			const keys = await this.storeKeys(k, p, true, true);
+			await storeUpdate(keysList, [])
+			return keys;
+		} catch (error) {
+			throw new Error(`Error creating MPC Wallet: ${error}`);
 		}
-		const keys = await this.storeKeys(k, p, true, true);
-		return keys;
 	}
 
 	
@@ -133,17 +138,21 @@ export class MpcWallet {
 	}
 
 	createKeyGenClientWorker = async (p: MpcWallet.Model.GenerateKeyParams, i?) => {
-		const kgs = new KeygenClient();
-		const partyKeys = await kgs.generateKeypairs(p);
-
-		if (i !== undefined) {
-			console.log(`🗝️ Party Key ${i+1}`, partyKeys, p.uuid);
+		try {
+			const kgs = new KeygenClient();
+			const partyKeys = await kgs.generateKeypairs(p);
+	
+			if (i !== undefined) {
+				console.log(`🗝️ Party Key ${i+1}`, partyKeys, p.uuid);
+			}
+	
+			const k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
+			k.push(partyKeys);
+			this.resetLists();
+			return partyKeys;
+		} catch (error) {
+			throw new Error(`Error creating keygen client: ${error}`);
 		}
-
-		const k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
-		k.push(partyKeys);
-
-		return partyKeys;
 	};
 
 	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array) => {
@@ -167,20 +176,20 @@ export class MpcWallet {
 			}
 			const string = storedKey.PartyKeys.dk;
 
-			const lambda = bigintConversion.base64ToBigint(string.split("<Lambda>")[1].split("</Lambda>")[0]);
-			const mu = bigintConversion.base64ToBigint(string.split("<Mu>")[1].split("</Mu>")[0]);
-			const n = bigintConversion.base64ToBigint(string.split("<N>")[1].split("</N>")[0]);
-			const g = bigintConversion.base64ToBigint(string.split("<G>")[1].split("</G>")[0]);
-			const publicKey: paillierBigint.PublicKey = new paillierBigint.PublicKey(n,g)
-			const pEnc = new paillierBigint.PublicKey(n,g);
-			const privateKey: paillierBigint.PrivateKey = new paillierBigint.PrivateKey(lambda, mu, publicKey);
-			const msg = new Uint8Array(bigintConversion.textToBuf("test message to encrypt"));
-			const encMsg = pEnc.encrypt(bigintConversion.bufToBigint(msg));
-			// const encMsg_byte = new Uint8Array(bigintConversion.bigintToBuf(encMsg));
-			const msg2InputBytes = bigintConversion.bufToBigint(bigintConversion.textToBuf("some other"));
-			const msg2 = pEnc.plaintextAddition(encMsg, msg2InputBytes);
-			const decMsg = privateKey.decrypt(encMsg);
-			const decMsg2 = privateKey.decrypt(msg2);
+			// const lambda = bigintConversion.base64ToBigint(string.split("<Lambda>")[1].split("</Lambda>")[0]);
+			// const mu = bigintConversion.base64ToBigint(string.split("<Mu>")[1].split("</Mu>")[0]);
+			// const n = bigintConversion.base64ToBigint(string.split("<N>")[1].split("</N>")[0]);
+			// const g = bigintConversion.base64ToBigint(string.split("<G>")[1].split("</G>")[0]);
+			// const publicKey: paillierBigint.PublicKey = new paillierBigint.PublicKey(n,g)
+			// const pEnc = new paillierBigint.PublicKey(n,g);
+			// const privateKey: paillierBigint.PrivateKey = new paillierBigint.PrivateKey(lambda, mu, publicKey);
+			// const msg = new Uint8Array(bigintConversion.textToBuf("test message to encrypt"));
+			// const encMsg = pEnc.encrypt(bigintConversion.bufToBigint(msg));
+			// // const encMsg_byte = new Uint8Array(bigintConversion.bigintToBuf(encMsg));
+			// const msg2InputBytes = bigintConversion.bufToBigint(bigintConversion.textToBuf("some other"));
+			// const msg2 = pEnc.plaintextAddition(encMsg, msg2InputBytes);
+			// const decMsg = privateKey.decrypt(encMsg);
+			// const decMsg2 = privateKey.decrypt(msg2);
 
 			const sign = new SigningClient();
 			const signed = await sign.signMessage(smInput);
@@ -188,6 +197,7 @@ export class MpcWallet {
 			const ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
 			ls.push(signed);
 
+			this.resetLists();
 			return signed;
 
 		} else {

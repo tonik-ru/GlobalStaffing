@@ -43,7 +43,7 @@
 			reloadTmr = setTimeout(async () => {
 				config.showReload = true;
 				await storeUpdate(bbaLoader, { config });
-			}, 6000);
+			}, 15000);
 		} else {
 			await new Promise((resolve) => setTimeout(resolve, 100));
 			clearTimeout(messageTmr);
@@ -68,7 +68,7 @@
 			config.open = true;
 			config = await handleOpen(config);
 			// if (!config.timeout) config.timeout = 6000;
-			storeUpdate(bbaLoader, { config });
+			await storeUpdate(bbaLoader, { config });
 			// if (!this.preventResetRequested) {
 			// 	await this.reset(config.timeout);
 			// }

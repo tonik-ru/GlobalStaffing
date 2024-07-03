@@ -37,8 +37,8 @@ interface PassObj {
 
 /* /////// GENERAL SESSION/USER SERVICES /////// */
 
-export const loginStateSwitch = (state: eLoginStates) => {
-	storeUpdate(LoginInterface, { state: state } as LoginMethods, { replace: false });
+export const loginStateSwitch = async (state: eLoginStates) => {
+	await storeUpdate(LoginInterface, { state: state } as LoginMethods, { replace: false });
 };
 
 export const clearSession = async (auto: boolean | string = false) => {
@@ -46,8 +46,8 @@ export const clearSession = async (auto: boolean | string = false) => {
 		storage.deleteCookie('lauc');
 	}
 
-	storeUpdate(userAccounts, undefined);
-	storeUpdate(fetchCache, []);
+	await storeUpdate(userAccounts, undefined);
+	await storeUpdate(fetchCache, []);
 
 	storage.remove('sessionSettings');
 	storage.remove('getAccounts');
@@ -921,7 +921,7 @@ export class Login {
 		const _accountInformation = get(accountInformation);
 
 		if (passkey && passkey.status === 'ok') {
-			storeUpdate(LoginInterface, { state: eLoginStates.PasskeyCreateSuccessful } as LoginMethods, { replace: false });
+			await storeUpdate(LoginInterface, { state: eLoginStates.PasskeyCreateSuccessful } as LoginMethods, { replace: false });
 			await setBiometricsCookie(_accountInformation, this.user);
 
 			await loginScreen('login');

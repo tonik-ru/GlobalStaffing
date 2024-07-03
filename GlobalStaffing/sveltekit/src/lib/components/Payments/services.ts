@@ -509,7 +509,7 @@ export class Payments {
 		) {
 			if (_PaymentsInterface.transactionInput.fromAccountID) {
 				_PaymentsInterface.ui.wizardActionText = 'Save & Continue';
-			} else {
+		} else {
 				_PaymentsInterface.ui.wizardActionText = 'Save';
 			}
 		} else if (_PaymentsInterface.ui.wizardType == 0 && _PaymentsInterface.ui.wizardStep == 3 && !_PaymentsInterface.ui.transactionSuccess) {

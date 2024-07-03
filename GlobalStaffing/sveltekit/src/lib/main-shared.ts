@@ -81,7 +81,7 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 	}
 	if (set) {
 		sessionSettings.update((value) => (value = set));
-		storeUpdate(latestLoginStatus, set.loginStatus);
+		await storeUpdate(latestLoginStatus, set.loginStatus);
 	}
 	return set;
 };
