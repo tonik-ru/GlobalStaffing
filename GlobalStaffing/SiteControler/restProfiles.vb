@@ -151,7 +151,7 @@ Public Class restProfiles
                         Dim sn = SplitName(If(req.spritz.ownedByUser = False, req.spritz.holder, ""))
                         P.toAddress = acc.Id
                         P.bankSettings = If(P.bankSettings, New BankSettings())
-                        P.bankSettings.AccountNumber = req.spritz.accountNumber
+                        P.bankSettings.AccountNumber = If(String.IsNullOrEmpty(req.spritz.routingNumber), req.spritz.accountNumber, $"{req.spritz.accountNumber} / {req.spritz.routingNumber}")
                         P.bankSettings.FirstName = sn.Item1
                         P.bankSettings.LastName = sn.Item2
                     End If
