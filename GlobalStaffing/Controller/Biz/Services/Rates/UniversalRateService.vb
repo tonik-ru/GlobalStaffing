@@ -26,15 +26,6 @@ Namespace Biz.Services.Rates
             _providers.Add(RateProviderType.GateIo)
         End Sub
 
-        Private Function ParseProxyRawString(rawProxy As String) As WebProxy
-            If String.IsNullOrEmpty(rawProxy) Then Return Nothing
-
-            Dim parts = rawProxy.Split(":"c)
-            Dim creds = New NetworkCredential(parts(2), parts(3))
-            Dim proxy = New WebProxy(parts(0) & ":" & parts(1)) With {.Credentials = creds}
-            Return proxy
-        End Function
-
         Dim busdLikeCoins As String() = {"", "USD", "WATT", "WCR", "WCP", "USDC"} ' "BBWATT", "BBWCR", "BBWCP"
         Private Function NormalizeCoin(coinCode As String) As String
             coinCode = coinCode.ToUpper()
@@ -148,10 +139,8 @@ Namespace Biz.Services.Rates
 
             For Each intermediateAsset In _intermediateAssets
                 Dim p1 = GetAvailableSymbol(fromCoin, intermediateAsset, allPairs)
-                'If p1 Is Nothing Then Throw New ApplicationException($"Pair {fromCoin}->{_intermediateAsset} not found")
                 If p1 Is Nothing Then Continue For
                 Dim p2 = GetAvailableSymbol(intermediateAsset, toCoin, allPairs)
-                'If p2 Is Nothing Then Throw New ApplicationException($"Pair {_intermediateAsset}->{toCoin} not found")
                 If p2 Is Nothing Then Continue For
 
                 Return New List(Of RouteItem) From {
