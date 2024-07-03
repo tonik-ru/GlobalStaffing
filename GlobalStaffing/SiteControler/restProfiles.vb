@@ -134,6 +134,9 @@ Public Class restProfiles
                             Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), withdrawApp("apiKey").ToString)
                             Dim acc = apiClient.CreateBillAccount(req.spritz.institutionId, req.spritz.accountNumber).GetAwaiter().GetResult()
                             P.toAddress = acc.Id
+                            P.bankSettings = If(P.bankSettings, New BankSettings())
+                            P.bankSettings.AccountNumber = req.spritz.accountNumber
+                            P.bankSettings.AccountType = req.spritz.institutionId
                         End If
                     ElseIf P.type = eDestinationProfileType.SpritzBank Then
                         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), withdrawApp("apiKey").ToString)
@@ -151,9 +154,11 @@ Public Class restProfiles
                         Dim sn = SplitName(If(req.spritz.ownedByUser = False, req.spritz.holder, ""))
                         P.toAddress = acc.Id
                         P.bankSettings = If(P.bankSettings, New BankSettings())
-                        P.bankSettings.AccountNumber = If(String.IsNullOrEmpty(req.spritz.routingNumber), req.spritz.accountNumber, $"{req.spritz.accountNumber} / {req.spritz.routingNumber}")
+                        P.bankSettings.AccountNumber = req.spritz.accountNumber
+                        P.bankSettings.RoutingNumber = req.spritz.routingNumber
                         P.bankSettings.FirstName = sn.Item1
                         P.bankSettings.LastName = sn.Item2
+                        P.bankSettings.AccountType = req.spritz.subType
                     End If
                 End If
                 exchangeID = Common.ConvertNumeric(withdrawApp("exchangeID"))
