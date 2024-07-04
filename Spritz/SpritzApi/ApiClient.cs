@@ -204,18 +204,19 @@ namespace SpritzApiClient
             return r1.Data.CreateUsBankAccount;
         }
 
-        public async Task<DirectPayment> CreatePaymentRequest(string accountId, decimal amount, string network, string tokenAddress, bool isTest)
+        public async Task<DirectPayment> CreatePaymentRequest(string accountId, decimal amount, string network, string tokenAddress, bool isTest, string paymentNote)
         {
             var createPRMut = new MutationQueryBuilder()
                 .WithCreateDirectPayment(
-                    new DirectPaymentQueryBuilder().WithAllScalarFields().ExceptProvider(),
+                    new DirectPaymentQueryBuilder().WithAllScalarFields(),
                     new CreateDirectPaymentInput()
                     {
                         //Provider = AccountProvider.Checkbook,
                         AccountId = accountId,
                         Amount = amount,
                         Network = network,
-                        TokenAddress = tokenAddress
+                        TokenAddress = tokenAddress,
+                        PaymentNote = paymentNote
                     });
 
             var r1 = await ExecuteMutation(createPRMut).ConfigureAwait(false);
@@ -226,7 +227,7 @@ namespace SpritzApiClient
         {
             var builder = new QueryQueryBuilder()
                .WithSpritzPayParams(new PaymentParamsQueryBuilder().WithAllScalarFields(),
-                    amount, network, paymentId, tokenAddress);
+                    network, paymentId, amount, tokenAddress);
 
             var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
             return r1.Data.SpritzPayParams;
@@ -245,7 +246,7 @@ namespace SpritzApiClient
         public async Task<ICollection<DirectPayment>> ListPaymentRequests()
         {
             var builder = new QueryQueryBuilder()
-                .WithDirectPayments(new DirectPaymentQueryBuilder().WithAllScalarFields().ExceptProvider());
+                .WithDirectPayments(new DirectPaymentQueryBuilder().WithAllScalarFields());
 
             var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
             return r1.Data.DirectPayments;
@@ -254,7 +255,7 @@ namespace SpritzApiClient
         public async Task<decimal> EstimateTransaction(string accountId, decimal amount, string network, string token = null)
         {
             var builder = new QueryQueryBuilder()
-                .WithTransactionPrice(accountId, amount, network, null, token);
+                .WithTransactionPrice(accountId, network, amount, token);
 
             var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
             return r1.Data.TransactionPrice ?? 0;
@@ -263,10 +264,36 @@ namespace SpritzApiClient
         public async Task<decimal> EstimateTransactionInput(decimal amount, string accountId, string network = null, string token = null)
         {
             var builder = new QueryQueryBuilder()
-                .WithEstimateTransactionInput(amount, accountId, null, network, token);
+                .WithEstimateTransactionInput(amount, accountId, token, network);
 
             var r1 = await ExecuteQuery(builder).ConfigureAwait(false);
             return r1.Data.EstimateTransactionInput ?? 0;
+        }
+
+        public async Task RequestKey(string email)
+        {
+            var client = GetGraphQLHttpClient();
+            var url = new Uri(new Uri(_apiEndpoint), "/users/request-key");
+            var jo = new { email };
+            var r1 = await client.HttpClient.PostAsync(url, new StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(jo), Encoding.UTF8, "application/json")).ConfigureAwait(false);
+            var contentStr = await r1.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (r1.IsSuccessStatusCode)
+                return;
+
+            throw new ApplicationException(contentStr);
+        }
+
+        public async Task<ValidateKeyResponseDto> ValidateKey(string email, string otp)
+        {
+            var client = GetGraphQLHttpClient();
+            var url = new Uri(new Uri(_apiEndpoint), "/users/vaidate-key");
+            var jo = new { email, otp };
+            var r1 = await client.HttpClient.PostAsync(url, new StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(jo), Encoding.UTF8, "application/json")).ConfigureAwait(false);
+            var contentStr = await r1.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (r1.IsSuccessStatusCode)
+                return Newtonsoft.Json.JsonConvert.DeserializeObject<ValidateKeyResponseDto>(contentStr);
+
+            throw new ApplicationException(contentStr);
         }
     }
 }
