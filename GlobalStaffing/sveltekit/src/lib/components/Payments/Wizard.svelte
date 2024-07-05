@@ -290,7 +290,11 @@
 										{:else if $SpritzApp.ui.step === eSpritzUI.SelectApp}
 											Select Spritz Account
 										{:else if $SpritzApp.ui.step === eSpritzUI.CreateApp}
-											Create a New Spritz Account
+											{#if $SpritzApp.spritzConstructor.linkExisting}
+												Link Existing Spritz Account
+											{:else}
+												Create a New Spritz Account
+											{/if}
 										{:else if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount}
 											Enter Account Number
 										{:else if $SpritzApp.ui.step === eSpritzUI.EnterBankingInformation}

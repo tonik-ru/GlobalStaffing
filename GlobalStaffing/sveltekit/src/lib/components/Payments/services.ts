@@ -3071,6 +3071,10 @@ debugger
 		updateStore.store = NewProfile;
 		updateStore.value = new NewProfileMethod();
 		updateStore.update();
+
+		updateStore.store = SpritzApp;
+		updateStore.value = new SpritzAppObject();
+		updateStore.update();
 	};
 
 	clearRecipientBankFields = async () => {
