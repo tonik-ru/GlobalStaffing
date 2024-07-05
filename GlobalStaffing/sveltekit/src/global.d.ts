@@ -1904,6 +1904,7 @@ declare global {
 	interface iAccountsMethods2Objects {
 		accounts: iAccountView3[];
 		accountsTotal: number;
+		accountsTotalIncludingHidden: number;
 		accountsVersion: number;
 		availableAccTypes: string[];
 		availableAssets: iAccountCoinView[];

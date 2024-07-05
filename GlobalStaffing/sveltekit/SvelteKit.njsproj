@@ -128,6 +128,7 @@
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\newcustomer\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\playground\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\reports\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\rsa\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\users\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\+page.ts" />
@@ -309,6 +310,7 @@
     <Folder Include="src\routes\%28backoffice%29\backoffice\newcustomer\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\playground\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\reports\" />
+    <Folder Include="src\routes\%28backoffice%29\backoffice\rsa\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\transactions\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\users\" />
     <Folder Include="src\routes\%28dashboard%29\" />
@@ -1826,6 +1828,7 @@
     <Content Include="src\routes\%28backoffice%29\backoffice\newcustomer\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\playground\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\reports\+page.svelte" />
+    <Content Include="src\routes\%28backoffice%29\backoffice\rsa\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\transactions\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\users\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\+layout.svelte" />

@@ -144,6 +144,8 @@
 			}
 			sortResults = undefined;
 		}
+
+		await getAccounts({ cache: true, forceNewCache: false });
 	};
 
 	const handleBalanceFilter = () => {
@@ -229,9 +231,17 @@
 	<div class="dash_hdr_w d-flex {!$device.desktop ? 'flex-column gap-0 jc-c' : 'flex-row mb-4 gap-3'} ai-c w100" class:dashSettings={$AccountsInterface.ui.dashSettings}>
 		{#if $device.desktop}
 			<div class="float-start d-flex me-auto ai-s jc-s">
-				<div class="d-flex flex-row flex-1 gap-1 h-default p-2 b-r c-p" on:click={() => ($TotalBalanceViewInterface.open = true)}>
+				<div
+					class="d-flex flex-row flex-1 gap-1 h-default p-2 b-r c-p"
+					on:click={() => ($TotalBalanceViewInterface.open = true)}
+					on:keyup={() => ($TotalBalanceViewInterface.open = true)}
+					role="button"
+					tabindex="0"
+				>
 					<div class="text-start">
-						<span class="db fs130 t-6 lh-1 mb-1">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+						<span class="db fs130 t-6 lh-1 mb-1">
+							{FormatString.Currency($AccountsInterface.ui.dashSettings ? $AccountsInterface.objects.accountsTotalIncludingHidden : $AccountsInterface.objects.accountsTotal)}
+						</span>
 						<span class="db text-muted fs80 w100 lh-1 nowrap mt-1">Total Balance</span>
 					</div>
 
@@ -399,7 +409,7 @@
 												iconSize={a.favorite ? 'xxs' : 'xs'}
 												iconAlign={'center'}
 												kind="muted"
-												className="text-muted d-flex ai-c{a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet' || a.isCreditAccount ? ' invisible' : ''}"
+												className="text-muted d-flex ai-c{a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet' ? ' invisible' : ''}"
 												data-tip="{a.favorite ? 'Unpin From' : 'Pin to'} Dashboard"
 											/>
 											<SvgIcon icon="braille" className="text-muted c-h" size="xxxxs" data-tip="Sort" />

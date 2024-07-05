@@ -5,6 +5,7 @@
 	export let kind: 'danger' | 'warning' | 'info' | 'success' | 'primary' = 'primary';
 	export let className: string = '';
 	export let showBackground: boolean = true;
+	export let customIcon: string = '';
 
 	let kindIcon = 'warning-red';
 	let kindClass = '';
@@ -18,6 +19,10 @@
 	} else {
 		kindIcon = 'warning-red';
 		kindClass = '';
+	}
+
+	if (customIcon) {
+		kindIcon = customIcon;
 	}
 </script>
 

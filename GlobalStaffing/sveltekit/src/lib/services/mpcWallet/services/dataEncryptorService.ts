@@ -4,6 +4,31 @@ import { BigInteger } from './bigInt';
 import { AesEncryptor } from './aesEncryptor';
 import * as bigintConversion from 'bigint-conversion';
 import { base64StringToArrayBuffer } from '$lib/services/utilities/converter';
+import OpenCrypto from 'opencrypto'
+
+export class RSA {
+    generateRSAKeyPair = async () => {
+        const opencrypto = new OpenCrypto();
+        try {
+            // Generate RSA key pair with specified parameters
+            const keyPair = await opencrypto.getRSAKeyPair(
+                2048, // modulus length
+                'SHA-512', // hash algorithm
+                'RSA-OAEP', // padding scheme
+                ['encrypt', 'decrypt', 'wrapKey', 'unwrapKey'], // usages
+                true // isExtractable
+            );
+    
+            // Export keys to PEM format
+            const publicKeyPEM = await opencrypto.cryptoToBase64(keyPair.publicKey, 'spki');
+            const privateKeyPEM = await opencrypto.cryptoToBase64(keyPair.privateKey, 'pkcs8');
+    
+            return { publicKey: publicKeyPEM, privateKey: privateKeyPEM };
+        } catch (error) {
+            console.error('Error generating RSA keys:', error);
+        }
+    }
+}
 
 const AES = new AesEncryptor();
 

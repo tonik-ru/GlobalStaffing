@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Link, Input, Dropdown, Label, Button, Image } from '$lib/services/elements';
+	import { Link, Input, Dropdown, Label, Button, Image, ToggleSwitch, Note } from '$lib/services/elements';
 	import { eDestinationTypes, eProfileSegments, eBankAccountType } from '$lib/services/misc/types';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { Regex } from '$lib/services/utilities/regex';
@@ -8,6 +8,7 @@
 	import { PaymentsInterface, NewProfile, Payments, SpritzApp, eSpritzUI } from '../services';
 	import SpritzAppDestination from './SpritzAppDestination.svelte';
 	import { device } from '$lib/services/utilities/general';
+	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 
 	let payments = new Payments();
 	export let NewRecipient: iAddress = {} as iAddress;
@@ -33,6 +34,9 @@
 	<div class="row g-4">
 		<div class="col-12">
 			<Input required label="Your email address *" pattern={Regex.Email()} bind:value={$SpritzApp.spritzConstructor.accountEmail} on:enterKey={() => payments.navigate(true)} />
+		</div>
+		<div class="col-12">
+			<ToggleSwitch label="Link Existing Account" bind:checked={$SpritzApp.spritzConstructor.linkExisting} subText="For existing Spritz users to connect their accounts" />
 		</div>
 	</div>
 {:else if $SpritzApp.ui.step === eSpritzUI.SelectApp || $SpritzApp.ui.step === eSpritzUI.SelectProfile}
@@ -152,6 +156,15 @@
 		</div>
 		<div class="col-12">
 			<Input label="Account holder name" bind:value={$SpritzApp.spritzConstructor.bankInformation.holder} />
+		</div>
+	</div>
+{:else if $SpritzApp.ui.step === eSpritzUI.LinkAccountEnterCode}
+	<div class="row g-3">
+		<div class="col-12">
+			<Note kind="info" customIcon="envelope-o" className="t-6" text="Verfication code has been sent to {$SpritzApp.spritzConstructor.accountEmail ?? 'your email address.'}" />
+		</div>
+		<div class="col-12">
+			<Input label="Verification code" required bind:value={$SpritzApp.spritzConstructor.linkExistingCode} placeholder="Enter verification code..." />
 		</div>
 	</div>
 {/if}

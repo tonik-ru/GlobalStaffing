@@ -46,6 +46,7 @@ const AccountsMethods: iAccountsMethods2 = {
 	objects: {
 		accounts: [],
 		accountsTotal: 0,
+		accountsTotalIncludingHidden: 0,
 		accountsVersion: 0,
 		availableAccTypes: [],
 		availableAssets: [],
@@ -192,6 +193,7 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 
 	_AccountsInterface.objects.accounts = accounts;
 	_AccountsInterface.objects.accountsTotal = 0;
+	_AccountsInterface.objects.accountsTotalIncludingHidden = 0;
 
 	const _AccountsMethods = clone(AccountsMethods);
 
@@ -268,7 +270,10 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 			}
 		}
 		if (a.balanceFiat) {
-			_AccountsInterface.objects.accountsTotal += a.balanceFiat;
+			_AccountsInterface.objects.accountsTotalIncludingHidden += a.balanceFiat;
+			if (a.favorite) {
+				_AccountsInterface.objects.accountsTotal += a.balanceFiat;
+			}
 		}
 
 		if (countDashboardList > 10) {
@@ -914,8 +919,6 @@ export class Accounts {
 				: null,
 				!advancedMode ? {text: "Manage All Wallets", value:1, onClick: ()=> goto('/settings/accounts')} : null,
 			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
-			a.coldStorageID ? {text: 'Test Signing', value:1, onClick: ()=> MPCTransactionSign(170298, "9885247a-892f-4d50-af9b-e758a5724f05") } : null
-		// && this.accInfo.testingLevel === eTestingLevel.Alpha 
 		];
 
 		return items;

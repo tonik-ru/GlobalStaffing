@@ -295,6 +295,8 @@
 											Enter Account Number
 										{:else if $SpritzApp.ui.step === eSpritzUI.EnterBankingInformation}
 											Enter Banking Information
+										{:else if $SpritzApp.ui.step === eSpritzUI.LinkAccountEnterCode}
+											Enter Verification Code
 										{/if}
 									{:else if $PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
 										{#if $PaymentsInterface.ui.ignoreRecipient}

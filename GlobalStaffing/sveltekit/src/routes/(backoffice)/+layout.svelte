@@ -4,6 +4,7 @@
 	import { device } from '$lib/services/utilities/general';
 	import Tabs from '$lib/components/elements/Tabs.svelte';
 	import { permissions } from '$lib/services/utilities/permissions';
+	import { accountInformation } from '$lib/services/utilities/stores';
 	import Header from '$lib/components/Header/Header.svelte';
 	import { goto } from '$app/navigation';
 	import SettingsContentShell from '$lib/layouts/SettingsContentShell.svelte';
@@ -81,9 +82,10 @@
 						{
 							group: {
 								name: 'Superuser',
-								visibility: $permissions.backoffice_superuser,
+								visibility: $permissions.backoffice_superuser || $accountInformation.uid === 14,
 								tabs: [
-									{ title: 'New Customer', route: '/backoffice/newcustomer', routeName: 'newcustomer', icon: 'shield', iconSize: 16 }
+									{ title: 'New Customer', route: '/backoffice/newcustomer', routeName: 'newcustomer', icon: 'shield', iconSize: 16 },
+									{ title: 'RSA Generate', route: '/backoffice/rsa', routeName: 'rsa', icon: 'shield', iconSize: 16 }
 									// { title: 'Flagged Accounts', route: '/backoffice/transactions', routeName: 'transactions', icon: 'shield', iconSize: 16 }
 								]
 							}

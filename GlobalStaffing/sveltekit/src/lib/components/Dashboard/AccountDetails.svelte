@@ -165,109 +165,125 @@
 			<div class="d-flex w100 flex-row gap-1 flex-column flex-lg-row mb-4">
 				<div class="d-flex ai-s jc-between gap-1 w100">
 					<div class="d-flex ai-c jc-s justify-content-lg-start gap-4 flex-column flex-lg-row w100 p-4 p-lg-0">
-						{#if account.type !== eAccountType.DebitCard && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector' && !account.nftStore && !account.multiCoin}
-							{#if account.isDepositAllowed}
-								<div class="d-flex flex-column ai-c {$device.desktop ? 'bg-white p-3 b-r ss maxW_2' : 'mz8'}">
-									<QrDeposit
-										address={account.address}
-										coinCode={account.coins[0]?.coinCode}
-										network={account.coins[0]?.network}
-										size={$device.mobile ? '80' : '150'}
-										title={account.name}
-										text="Deposit {coins.join(', ')} only!"
-									/>
-									<span class="fs80 text-center w90 nowrap">
-										Deposit <span class="t-6">
-											{coins.join(', ')}
-										</span>
-										only!
-									</span>
-								</div>
-							{/if}
-						{/if}
 						<div class="mw100 {$device.mobile ? 'd-flex flex-column ai-c gap-1' : 'gap-1 jc-s'}">
-							{#if !account.nftStore || $device.desktop}
-								<h5 class="mb-1">{account.displayName}</h5>
-							{/if}
-
-							<div class="d-flex flex-column mai-c">
-								{#if !account.nftStore && !account.multiCoin}
-									{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
-										<WalletAddress address={account.address} coinCode={account.coins[0]?.coinCode} network={account.coins[0]?.network} className="mb-1" />
+							<div class="d-flex flex-column gap-2">
+								<div class="d-flex flex-row gap-2 ai-c">
+									{#if account.type !== eAccountType.DebitCard && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector' && !account.nftStore && !account.multiCoin}
+										{#if account.isDepositAllowed}
+											<div class="" style="zoom:0.6;">
+												<QrDeposit
+													address={account.address}
+													coinCode={account.coins[0]?.coinCode}
+													network={account.coins[0]?.network}
+													size={$device.mobile ? '60' : '60'}
+													title={account.name}
+													text="Deposit {coins.join(', ')} only!"
+												/>
+											</div>
+										{/if}
 									{/if}
-
-									{#if account.autoReplenish || account.isBB}
-										<span class="d-flex gap-1 mb-1">
-											{#if account.autoReplenish}
-												<DeFiBadge className="top-0" />
+									<div class="d-flex flex-column">
+										{#if !account.nftStore || $device.desktop}
+											<h5 class="m0 p0">{account.displayName}</h5>
+										{/if}
+										{#if !account.nftStore && !account.multiCoin}
+											{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
+												<WalletAddress address={account.address} coinCode={account.coins[0]?.coinCode} network={account.coins[0]?.network} />
 											{/if}
-											{#if account.isBB}
-												<BBBadge className="bg-default lh-sm px-1 py-0 fs70 " />
-											{/if}
-										</span>
-									{/if}
-
-									<span class="d-flex gap-2 ai-c mt-1">
-										{#if account.typeAccount == 'apiconnector'}
-											<span class="fs90 text-muted">{coins.join(', ')}</span>
-										{:else if account.coins.length > 1}
-											<span class="d-flex gap-2 ai-c">
-												<span class="fs90 text-muted">Asset:</span>
-												{coins.join(', ')}
-											</span>
-										{:else}
-											<span class="d-flex gap-2 ai-c">
-												<span class="fs90 text-muted">Asset:</span>
-												<SvgIcon coinCode={account.coins[0].coinCodeDisplay} size={18} />
+										{/if}
+									</div>
+								</div>
+								<div class="d-flex flex-column mai-c">
+									{#if !account.nftStore && !account.multiCoin}
+										{#if account.autoReplenish || account.isBB}
+											<span class="d-flex gap-1 mb-1">
+												{#if account.autoReplenish}
+													<DeFiBadge className="top-0" />
+												{/if}
+												{#if account.isBB}
+													<BBBadge className="bg-default lh-sm px-1 py-0 fs70 " />
+												{/if}
 											</span>
 										{/if}
-									</span>
-									<span class="d-flex gap-2 ai-c">
-										<span class="fs90 text-muted jc-c">Network:</span>
-										{account.coins[0].network}
-									</span>
-									<span class="d-flex gap-2 ai-c">
-										<span class="fs90 text-muted jc-c">Fiat Balance:</span>
-										<span class="t-6">{FormatString.Currency(account.balanceFiat)}</span>
-									</span>
-									{#if account.balanceFiat}
-										<span class="d-flex gap-2 ai-c">
-											<span class="fs90 text-muted jc-c">Coin Price:</span>
-											<span class="t-6">1 {account.coins[0].coinCodeDisplay} = ~{FormatString.Currency(account.balanceFiat / account.coins[0].balanceCoin)}</span>
-										</span>
-									{/if}
-									{#if !account.coins.length}
-										<span class="d-flex gap-2 ai-c">
-											<span class="fs90 text-muted jc-c">Coin Balance:</span>
-											<span class="t-6">{account.coins[0].balanceCoin} {account.coins[0].coinCodeDisplay}</span>
-										</span>
-									{/if}
 
-									{#if $DashboardAccountsInterface.objects.machinesPendingBalances && $DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode]}
+										<span class="d-flex gap-2 ai-c mt-1">
+											{#if account.typeAccount == 'apiconnector'}
+												<span class="fs90 text-muted">{coins.join(', ')}</span>
+											{:else if account.coins.length > 1}
+												<span class="d-flex gap-2 ai-c">
+													<span class="fs90 text-muted">Asset:</span>
+													{coins.join(', ')}
+												</span>
+											{:else}
+												<span class="d-flex gap-2 ai-c">
+													<span class="fs90 text-muted">Asset:</span>
+													<SvgIcon coinCode={account.coins[0].coinCodeDisplay} size={18} />
+												</span>
+											{/if}
+										</span>
 										<span class="d-flex gap-2 ai-c">
-											<span class="fs90 text-muted jc-c">Pending Balance:</span>
-											<span class="t-6">
-												{FormatString.Currency($DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode].pendingBalanceFiat)}
-												<span class="fs80 lh-1">{$DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode].pendingBalance} {account.coins[0].coinCode}</span>
+											<span class="fs90 text-muted jc-c">Network:</span>
+											{account.coins[0].network}
+										</span>
+										<span class="d-flex gap-2 ai-c">
+											<span class="fs90 text-muted jc-c">Fiat Balance:</span>
+											<span class="t-6">{FormatString.Currency(account.balanceFiat)}</span>
+										</span>
+										{#if account.balanceFiat}
+											<span class="d-flex gap-2 ai-c">
+												<span class="fs90 text-muted jc-c">Coin Price:</span>
+												<span class="t-6">1 {account.coins[0].coinCodeDisplay} = ~{FormatString.Currency(account.balanceFiat / account.coins[0].balanceCoin)}</span>
 											</span>
-										</span>
-									{/if}
+										{/if}
+										{#if !account.coins.length}
+											<span class="d-flex gap-2 ai-c">
+												<span class="fs90 text-muted jc-c">Coin Balance:</span>
+												<span class="t-6">{account.coins[0].balanceCoin} {account.coins[0].coinCodeDisplay}</span>
+											</span>
+										{/if}
 
-									{#if account.transferRules?.length}
-										<span class="d-flex gap-2 ai-c c-p">
-											<span class="fs90 text-muted jc-c">Auto Transfer:</span>
-											<span class="t-6 lh-1 bbLink" on:click={() => _TransferRules.viewRules(account)}>
-												<SvgIcon icon="forward" className="text-success me-1" size={18} />{account.transferRules.length} Active Rule{account.transferRules.length > 1 ? 's' : ''}</span
-											>
-										</span>
+										{#if $DashboardAccountsInterface.objects.machinesPendingBalances && $DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode]}
+											<span class="d-flex gap-2 ai-c">
+												<span class="fs90 text-muted jc-c">Pending Balance:</span>
+												<span class="t-6">
+													{FormatString.Currency($DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode].pendingBalanceFiat)}
+													<span class="fs80 lh-1">{$DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode].pendingBalance} {account.coins[0].coinCode}</span>
+												</span>
+											</span>
+										{/if}
+
+										{#if account.transferRules?.length}
+											<span class="d-flex gap-2 ai-c c-p">
+												<span class="fs90 text-muted jc-c">Auto Transfer:</span>
+												<span class="t-6 lh-1 bbLink" on:click={() => _TransferRules.viewRules(account)}>
+													<SvgIcon icon="forward" className="text-success me-1" size={18} />{account.transferRules.length} Active Rule{account.transferRules.length > 1 ? 's' : ''}</span
+												>
+											</span>
+										{/if}
 									{/if}
-								{/if}
+								</div>
 							</div>
 						</div>
 					</div>
 				</div>
 				<div class="d-flex jc-c flex-column gap-2 px-4 p-lg-0 px-lg-0">
 					{#if !account.nftStore && !account.multiCoin}
+						<div class="d-flex flex-row gap-2 jc-between">
+							{#if account.isTransferAllowed}
+								<Button
+									text="Transfer"
+									size="sm"
+									className="btn-lg-sm jc-between"
+									iconAlign="right"
+									icon="exchange"
+									kind="default round "
+									onClick={() => coreAccounts.transferFromAccount(account.id)}
+								/>
+							{/if}
+							{#if account.isTransferAllowed}
+								<Button text="Pay" size="sm" className="btn-lg-sm jc-between" iconAlign="right" icon="bolt" kind="default round " onClick={() => coreAccounts.payFromAccount(account.id)} />
+							{/if}
+						</div>
 						<Button text="Edit Account" size="sm" className="btn-lg-sm jc-between" iconAlign="right" icon="edit-full" kind="default round " onClick={() => accountEdit(account)} />
 						{#if account && account.typeAccount != 'apiconnector'}
 							<Button
@@ -275,7 +291,7 @@
 								size="sm"
 								className="btn-lg-sm jc-between"
 								iconAlign="right"
-								icon="exchange"
+								icon="checking"
 								kind="default round "
 								onClick={() => (account ? accountActivity(account) : undefined)}
 							/>

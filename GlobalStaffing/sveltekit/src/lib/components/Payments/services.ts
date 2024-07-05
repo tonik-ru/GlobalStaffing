@@ -327,7 +327,8 @@ export enum eSpritzUI {
 	SelectSpritzPayType = 4,
 	SpritzEnterAccount = 5,
 	EditProfile = 6,
-	EnterBankingInformation = 7
+	EnterBankingInformation = 7,
+	LinkAccountEnterCode = 8
 }
 
 class SpritzAppObject {
@@ -363,7 +364,9 @@ class SpritzAppObject {
 			subType: eBankAccountType.Checking as eBankAccountType,
 			holder: '',
 			ownedByUser: false
-		}
+		},
+		linkExisting: false,
+		linkExistingCode: '',
 	};
 }
 export const SpritzApp = writable(new SpritzAppObject());
@@ -759,6 +762,10 @@ export class Payments {
 								return await this.stopNavigate();
 							} else if (_SpritzApp.ui.step === eSpritzUI.EnterBankingInformation) {
 								_SpritzApp.ui.step = eSpritzUI.SelectSpritzPayType;
+								await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
+								return await this.stopNavigate();
+							} else if (_SpritzApp.ui.step === eSpritzUI.LinkAccountEnterCode) {
+								_SpritzApp.ui.step = eSpritzUI.CreateApp;
 								await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
 								return await this.stopNavigate();
 							} else {
@@ -1381,11 +1388,15 @@ export class Payments {
 			proceed = true;
 			keepStep = true;
 		} else if (_SpritzApp.ui.step === eSpritzUI.CreateApp && _SpritzApp.spritzConstructor.accountEmail) {
-			const createSpritz = await this.createSpritzUser();
-			if (createSpritz) {
-				const spritzApps = await this.getSpritzApps(undefined, true);
-				_SpritzApp.spritzApps = spritzApps;
-				_SpritzApp.ui.step = eSpritzUI.SelectApp;
+			if (_SpritzApp.spritzConstructor.linkExisting && !_SpritzApp.spritzConstructor.linkExistingCode) {
+				_SpritzApp.ui.step = eSpritzUI.LinkAccountEnterCode;
+			} else {
+				const createSpritz = await this.createSpritzUser();
+				if (createSpritz) {
+					const spritzApps = await this.getSpritzApps(undefined, true);
+					_SpritzApp.spritzApps = spritzApps;
+					_SpritzApp.ui.step = eSpritzUI.SelectApp;
+				}
 			}
 			proceed = true;
 			keepStep = true;
@@ -3091,7 +3102,16 @@ debugger
 		const _SpritzApp = get(SpritzApp);
 		// const _accountInformation = get(accountInformation);
 		// _accountInformation.emailAddress = 'xishnik19+3@yahoo.com';
-		const response = await fetch.POSTJSONSILENT('createSpritzUser', { Email: _SpritzApp.spritzConstructor.accountEmail }, { cache: true, cacheMaxAgeSeconds: 30 });
+
+		let payload = {
+			Email: _SpritzApp.spritzConstructor.accountEmail
+		};
+		if (_SpritzApp.spritzConstructor.linkExisting && _SpritzApp.spritzConstructor.linkExistingCode) {
+			payload["useExisting"] = true;
+			payload["otp"] = _SpritzApp.spritzConstructor.linkExistingCode;
+		}
+
+		const response = await fetch.POSTJSONSILENT('createSpritzUser', payload, { cache: true, cacheMaxAgeSeconds: 30 });
 		let spritzRes = undefined;
 		if (response.ok) {
 			const res = await response.json();
