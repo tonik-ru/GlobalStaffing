@@ -1286,6 +1286,13 @@ Public Class restAccounts
         Return res
     End Function
 
+
+    Public Shared Function TestSpritz()
+        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(Nothing)
+        Dim u = apiClient.ValidateKey("nick2@nicecapital.vc", "997399").GetAwaiter().GetResult()
+
+    End Function
+
     Public Shared Function CreateSpritzUser(request As HttpRequestMessage, req As CreateSpritzUserInput) As HttpResponseMessage
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""))
         Dim u As SpritzApiClient.CreateUserResponseDto
@@ -1309,15 +1316,27 @@ Public Class restAccounts
             .status = eStatus.NewAdded,
             .type = eAppType.Spritz
         }
+
+        If req.UseExisting Then
+            Dim apiClient2 = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
+            Dim u2 = apiClient.GetCurrentUser().GetAwaiter().GetResult()
+            Dim kycComplete = u2.KycStatus.CognitoKycFlow.Status = "complete" OrElse u2.KycStatus.CognitoKycFlow.Status = "success"
+            data.kycStatus = u2.KycStatus.CognitoKycFlow.Status
+            data.kycComplete = kycComplete
+            data.kycUrl = u2.KycStatus.CognitoKycFlow.ShareableUrl
+        End If
+
         Dim ar = SaveApp(app, 0, False, False, eAccountType.None, "")
 
-        apiClient.SetApiKey(u.ApiKey)
-        Dim v = apiClient.GetUserVerification().GetAwaiter().GetResult()
-        data.kycUrl = v.Identity.VerificationUrl
-        dataStr = ObjectMapper.Stringify(data)
-        app.ProviderData = dataStr
-        app.status = eStatus.Updated
-        SaveApp(app, 0, False, False, eAccountType.None, "")
+        If String.IsNullOrEmpty(data.kycUrl) Then
+            apiClient.SetApiKey(u.ApiKey)
+            Dim v = apiClient.GetUserVerification().GetAwaiter().GetResult()
+            data.kycUrl = v.Identity.VerificationUrl
+            dataStr = ObjectMapper.Stringify(data)
+            app.ProviderData = dataStr
+            app.status = eStatus.Updated
+            SaveApp(app, 0, False, False, eAccountType.None, "")
+        End If
 
         Dim output = New SaveAppResult()
         app.providerSpritzData = data
