@@ -1389,6 +1389,7 @@ export class Payments {
 			keepStep = true;
 		} else if (_SpritzApp.ui.step === eSpritzUI.CreateApp && _SpritzApp.spritzConstructor.accountEmail) {
 			if (_SpritzApp.spritzConstructor.linkExisting && !_SpritzApp.spritzConstructor.linkExistingCode) {
+				await fetch.POSTJSON("requestSpritzUserKey", {email:_SpritzApp.spritzConstructor.accountEmail});
 				_SpritzApp.ui.step = eSpritzUI.LinkAccountEnterCode;
 			} else {
 				const createSpritz = await this.createSpritzUser();
