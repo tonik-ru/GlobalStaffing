@@ -33,6 +33,7 @@
     Public Property accountingCategoryNewName As String
 
     Public Property profiles As List(Of ProfileView1)
+    Public Property profilesFull As List(Of ProfileViewFull)
 
     Public Sub New()
     End Sub

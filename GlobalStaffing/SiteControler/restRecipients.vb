@@ -55,6 +55,15 @@ Public Class restRecipients
                                                         z.withdrawAppID = 0
                                                     End If
                                                 End Sub)
+
+                             If details Then
+                                 x.profilesFull = SessionBasket.Profiles.Select($"{where} and addressID = {x.id}", "name").Select(Function(z) New ProfileViewFull(z)).ToList
+                                 x.profilesFull.ForEach(Sub(z)
+                                                            If z.withdrawAppID > 0 AndAlso apps.Rows.Find(z.withdrawAppID) Is Nothing Then
+                                                                z.withdrawAppID = 0
+                                                            End If
+                                                        End Sub)
+                             End If
                          End Sub)
         End If
 
