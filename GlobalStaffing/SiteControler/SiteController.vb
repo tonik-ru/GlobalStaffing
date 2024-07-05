@@ -475,7 +475,7 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function RequestSpritzUserKey(<FromBody> req As RequestSpritzUserKeyInput) As HttpResponseMessage
+    Public Function requestSpritzUserKey(<FromBody> req As RequestSpritzUserKeyInput) As HttpResponseMessage
         Return restAccounts.RequestSpritzUserKey(Request, req)
     End Function
 #End Region
