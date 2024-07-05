@@ -35,7 +35,8 @@ namespace SpritzApiClient
         {
             var graphQLClient = new GraphQLHttpClient(_apiEndpoint, new NewtonsoftJsonSerializer());
             graphQLClient.HttpClient.DefaultRequestHeaders.Add("X-INTEGRATION-KEY", _integrationKey);
-            graphQLClient.HttpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
+            if (_apiKey != null)
+                graphQLClient.HttpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
             return graphQLClient;
         }
 
@@ -286,7 +287,7 @@ namespace SpritzApiClient
         public async Task<CreateUserResponseDto> ValidateKey(string email, string otp)
         {
             var client = GetGraphQLHttpClient();
-            var url = new Uri(new Uri(_apiEndpoint), "/users/vaidate-key");
+            var url = new Uri(new Uri(_apiEndpoint), "/users/validate-key");
             var jo = new { email, otp };
             var r1 = await client.HttpClient.PostAsync(url, new StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(jo), Encoding.UTF8, "application/json")).ConfigureAwait(false);
             var contentStr = await r1.Content.ReadAsStringAsync().ConfigureAwait(false);
