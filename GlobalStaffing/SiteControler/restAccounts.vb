@@ -1289,8 +1289,8 @@ Public Class restAccounts
     Public Shared Function CreateSpritzUser(request As HttpRequestMessage, req As CreateSpritzUserInput) As HttpResponseMessage
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""))
         Dim u As SpritzApiClient.CreateUserResponseDto
-        If req.UseExisting Then
-            u = apiClient.ValidateKey(req.Email, req.Otp).GetAwaiter().GetResult()
+        If req.useExisting Then
+            u = apiClient.ValidateKey(req.Email, req.otp.Trim).GetAwaiter().GetResult()
         Else
             u = apiClient.CreateUser(req.Email).GetAwaiter().GetResult()
         End If
@@ -1310,13 +1310,20 @@ Public Class restAccounts
             .type = eAppType.Spritz
         }
 
-        If req.UseExisting Then
+        If req.useExisting Then
             apiClient.SetApiKey(u.ApiKey)
             Dim u2 = apiClient.GetCurrentUser().GetAwaiter().GetResult()
             Dim kycComplete = u2.KycStatus.CognitoKycFlow.Status = "complete" OrElse u2.KycStatus.CognitoKycFlow.Status = "success"
             data.kycStatus = u2.KycStatus.CognitoKycFlow.Status
             data.kycComplete = kycComplete
             data.kycUrl = u2.KycStatus.CognitoKycFlow.ShareableUrl
+
+            If data.kycComplete Then
+                dataStr = ObjectMapper.Stringify(data)
+                app.providerSpritzData = data
+                app.ProviderData = dataStr
+                app.status = eStatus.Updated
+            End If
         End If
 
         Dim ar = SaveApp(app, 0, False, False, eAccountType.None, "")
