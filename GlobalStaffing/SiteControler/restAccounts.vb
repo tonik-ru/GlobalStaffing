@@ -9,7 +9,6 @@ Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Ocsp
 Imports PlaidApiClient.Models
 Imports VaultClient
-Imports WebGrease.Css.Ast
 
 Public Class restAccounts
     Inherits RestBase
@@ -1289,7 +1288,13 @@ Public Class restAccounts
 
     Public Shared Function CreateSpritzUser(request As HttpRequestMessage, req As CreateSpritzUserInput) As HttpResponseMessage
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""))
-        Dim u = apiClient.CreateUser(req.Email).GetAwaiter().GetResult()
+        Dim u As SpritzApiClient.CreateUserResponseDto
+        If req.UseExisting Then
+            u = apiClient.ValidateKey(req.Email, req.Otp).GetAwaiter().GetResult()
+        Else
+            u = apiClient.CreateUser(req.Email).GetAwaiter().GetResult()
+        End If
+
         'here we must create CustomerApp and save u.ApiKey
         Dim data = New SpritzAccountData With {.id = u.UserId, .email = u.Email}
         Dim dataStr = ObjectMapper.Stringify(data)
@@ -1317,8 +1322,14 @@ Public Class restAccounts
         Dim output = New SaveAppResult()
         app.providerSpritzData = data
         output.app = app
-
         Return OK(request, output)
+    End Function
+
+    Public Shared Function RequestSpritzUserKey(request As HttpRequestMessage, req As RequestSpritzUserKeyInput) As HttpResponseMessage
+        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""))
+        apiClient.RequestKey(req.Email).GetAwaiter().GetResult()
+
+        Return OK(request)
     End Function
 
     Public Shared Function RefreshSpritzUser(request As HttpRequestMessage, req As RefreshSpritzAccountInput) As HttpResponseMessage

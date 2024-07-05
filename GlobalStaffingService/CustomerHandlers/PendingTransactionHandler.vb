@@ -3344,7 +3344,7 @@ Public Class PendingTransactionHandler
                         'End If
                     End If
                     If P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard Then
-                        toAddress = "{IntegrationKey:'" + ConfigurationManager.AppSettings("SpritzIntegrationKey").ToString + "',ApiKey:'" + P.withdrawApiKey + "',AccountId:'" + T.toAddress + "'}"
+                        toAddress = GlobalStaffing.ObjectMapper.Stringify(New With {.IntegrationKey = ConfigurationManager.AppSettings("SpritzIntegrationKey").ToString(), .ApiKey = P.withdrawApiKey, .AccountId = T.toAddress, .PaymentNote = ""})
                     End If
 
                     Dim fromWallet As WalletAccount

@@ -88,7 +88,7 @@ Namespace Controller.Auth
                         'accounts new - open permission
                         Return True
                     Case "saveaccount", "saveaccountbulk", "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp", "wyrebankpaymentmethod", "walletexport", "saveaccountsortorder",
-                         "savetransferrule", "gettransferrule", "createspritzuser", "refreshspritzuser",
+                         "savetransferrule", "gettransferrule", "createspritzuser", "refreshspritzuser", "requestspritzuserkey",
                          "mpcstartwalletcreation", "mpcgettransactionsigningdetails", "mpcstarttransactionsigning", "mpcfinishtransactionsigning"
                         'accounts new
                         If p.IsInRole("AllowTransfer") Then

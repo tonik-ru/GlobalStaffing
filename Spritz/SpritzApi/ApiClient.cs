@@ -283,7 +283,7 @@ namespace SpritzApiClient
             throw new ApplicationException(contentStr);
         }
 
-        public async Task<ValidateKeyResponseDto> ValidateKey(string email, string otp)
+        public async Task<CreateUserResponseDto> ValidateKey(string email, string otp)
         {
             var client = GetGraphQLHttpClient();
             var url = new Uri(new Uri(_apiEndpoint), "/users/vaidate-key");
@@ -291,7 +291,7 @@ namespace SpritzApiClient
             var r1 = await client.HttpClient.PostAsync(url, new StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(jo), Encoding.UTF8, "application/json")).ConfigureAwait(false);
             var contentStr = await r1.Content.ReadAsStringAsync().ConfigureAwait(false);
             if (r1.IsSuccessStatusCode)
-                return Newtonsoft.Json.JsonConvert.DeserializeObject<ValidateKeyResponseDto>(contentStr);
+                return Newtonsoft.Json.JsonConvert.DeserializeObject<CreateUserResponseDto>(contentStr);
 
             throw new ApplicationException(contentStr);
         }

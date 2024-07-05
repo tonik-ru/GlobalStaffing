@@ -472,6 +472,12 @@ Public Class SiteController
     Public Function RefreshSpritzUser(<FromBody> req As RefreshSpritzAccountInput) As HttpResponseMessage
         Return restAccounts.RefreshSpritzUser(Request, req)
     End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function RequestSpritzUserKey(<FromBody> req As RequestSpritzUserKeyInput) As HttpResponseMessage
+        Return restAccounts.RequestSpritzUserKey(Request, req)
+    End Function
 #End Region
 
 #Region "Deposits"
