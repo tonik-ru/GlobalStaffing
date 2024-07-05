@@ -1,9 +1,9 @@
 ﻿Public Class CreateSpritzUserInput
     Public Property Email As String
-    Public Property Otp As String
-    Public Property UseExisting As Boolean
+    Public Property otp As String
+    Public Property useExisting As Boolean
 End Class
 
 Public Class RequestSpritzUserKeyInput
-    Public Property Email As String
+    Public Property email As String
 End Class
