@@ -738,6 +738,7 @@ export class Payments {
 								_SpritzApp.spritzConstructor.institutionSelected = {} as iDataItem;
 							}
 							_SpritzApp.spritzConstructor.toAddress = '';
+							_SpritzApp.spritzConstructor.linkExistingCode = "";
 
 							if (_SpritzApp.ui.step === eSpritzUI.SelectApp && existingDestinations.length) {
 								_SpritzApp.ui.step = eSpritzUI.SelectProfile;
@@ -1387,7 +1388,7 @@ export class Payments {
 
 			proceed = true;
 			keepStep = true;
-		} else if (_SpritzApp.ui.step === eSpritzUI.CreateApp && _SpritzApp.spritzConstructor.accountEmail) {
+		} else if ((_SpritzApp.ui.step === eSpritzUI.CreateApp || _SpritzApp.ui.step === eSpritzUI.LinkAccountEnterCode) && _SpritzApp.spritzConstructor.accountEmail) {
 			if (_SpritzApp.spritzConstructor.linkExisting && !_SpritzApp.spritzConstructor.linkExistingCode) {
 				await fetch.POSTJSON("requestSpritzUserKey", {email:_SpritzApp.spritzConstructor.accountEmail});
 				_SpritzApp.ui.step = eSpritzUI.LinkAccountEnterCode;
@@ -1397,6 +1398,10 @@ export class Payments {
 					const spritzApps = await this.getSpritzApps(undefined, true);
 					_SpritzApp.spritzApps = spritzApps;
 					_SpritzApp.ui.step = eSpritzUI.SelectApp;
+					_SpritzApp.spritzConstructor.linkExistingCode = "";
+				} else {
+					await this.stopNavigate();
+					return { _PaymentsInterface, proceed: false, keepStep: false };
 				}
 			}
 			proceed = true;
@@ -3116,10 +3121,10 @@ debugger
 			payload["otp"] = _SpritzApp.spritzConstructor.linkExistingCode;
 		}
 
-		const response = await fetch.POSTJSONSILENT('createSpritzUser', payload, { cache: true, cacheMaxAgeSeconds: 30 });
-		let spritzRes = undefined;
+		const response = await fetch.POSTJSONSILENT('createSpritzUser', payload, { cache: true, cacheMaxAgeSeconds: 10 });
+		let spritzRes:iSaveAppResult|undefined = undefined
 		if (response.ok) {
-			const res = await response.json();
+			const res:iSaveAppResult = await response.json();
 			spritzRes = res;
 		}
 		return spritzRes;
