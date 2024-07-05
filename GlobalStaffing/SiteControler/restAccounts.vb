@@ -1286,13 +1286,6 @@ Public Class restAccounts
         Return res
     End Function
 
-
-    Public Shared Function TestSpritz()
-        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(Nothing)
-        Dim u = apiClient.ValidateKey("nick2@nicecapital.vc", "997399").GetAwaiter().GetResult()
-
-    End Function
-
     Public Shared Function CreateSpritzUser(request As HttpRequestMessage, req As CreateSpritzUserInput) As HttpResponseMessage
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""))
         Dim u As SpritzApiClient.CreateUserResponseDto
@@ -1318,7 +1311,7 @@ Public Class restAccounts
         }
 
         If req.UseExisting Then
-            Dim apiClient2 = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), app.apiKey)
+            apiClient.SetApiKey(u.ApiKey)
             Dim u2 = apiClient.GetCurrentUser().GetAwaiter().GetResult()
             Dim kycComplete = u2.KycStatus.CognitoKycFlow.Status = "complete" OrElse u2.KycStatus.CognitoKycFlow.Status = "success"
             data.kycStatus = u2.KycStatus.CognitoKycFlow.Status
