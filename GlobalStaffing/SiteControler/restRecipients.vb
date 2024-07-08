@@ -58,14 +58,13 @@ Public Class restRecipients
                                                                 z.withdrawAppID = 0
                                                             End If
                                                         End Sub)
-                             Else
-                                 x.profiles = allProfileRows.Where(Function(z) z("addressID") = x.id).Select(Function(z) New ProfileView1(z)).ToList
-                                 x.profiles.ForEach(Sub(z)
-                                                        If z.withdrawAppID > 0 AndAlso apps.Rows.Find(z.withdrawAppID) Is Nothing Then
-                                                            z.withdrawAppID = 0
-                                                        End If
-                                                    End Sub)
                              End If
+                             x.profiles = allProfileRows.Where(Function(z) z("addressID") = x.id).Select(Function(z) New ProfileView1(z)).ToList
+                             x.profiles.ForEach(Sub(z)
+                                                    If z.withdrawAppID > 0 AndAlso apps.Rows.Find(z.withdrawAppID) Is Nothing Then
+                                                        z.withdrawAppID = 0
+                                                    End If
+                                                End Sub)
                          End Sub)
         End If
 
