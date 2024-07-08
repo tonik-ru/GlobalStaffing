@@ -36,33 +36,35 @@ Public Class restRecipients
                 list = SessionBasket.Addresses.Select(where, "name").Select(Function(x) New Address(x)).ToList
             End If
 
-            Dim allProfiles As List(Of ProfileView1)
+            Dim allProfileRows As List(Of DataRow)
             'where = "isnull(active,1)=1 and isnull(incomingWallet,'')='' and isnull(incomingTransfer,0)=0 and toCoinCode in ('" & String.Join("','", ActiveCustomer.AllCoins.Where(Function(x) x.Value.isCredit = False).Select(Function(x) x.Value.CoinCode)) & "')"
             where = "isnull(incomingWallet,'')='' and isnull(incomingTransfer,0)=0 and toCoinCode in ('" & String.Join("','", ActiveCustomer.AllCoins.Where(Function(x) x.Value.isCredit = False).Select(Function(x) x.Value.CoinCode)) & "')"
 
             If ActiveUser.ProfileRestrictions.Count = 0 Then
-                allProfiles = SessionBasket.Profiles.Select(where, "name").Select(Function(x) New ProfileView1(x)).ToList
+                allProfileRows = SessionBasket.Profiles.Select(where, "name").ToList
             Else
                 Dim restrictions As List(Of Integer) = SessionBasket.CurrentVisitor.User.ProfileRestrictions
-                allProfiles = SessionBasket.Profiles.Select(where, "name").Where(Function(x) restrictions.Contains(x("id"))).Select(Function(x) New ProfileView1(x)).ToList
+                allProfileRows = SessionBasket.Profiles.Select(where, "name").Where(Function(x) restrictions.Contains(x("id"))).ToList
             End If
 
             list.ForEach(Sub(x)
-                             x.profiles = allProfiles.Where(Function(p) p.addressID = x.id).ToList
+
                              Dim apps = SessionBasket.Apps
-                             x.profiles.ForEach(Sub(z)
-                                                    If z.withdrawAppID > 0 AndAlso apps.Rows.Find(z.withdrawAppID) Is Nothing Then
-                                                        z.withdrawAppID = 0
-                                                    End If
-                                                End Sub)
 
                              If details Then
-                                 x.profilesFull = SessionBasket.Profiles.Select($"{where} and addressID = {x.id}", "name").Select(Function(z) New ProfileViewFull(z)).ToList
+                                 x.profilesFull = allProfileRows.Where(Function(z) z("addressID") = x.id).Select(Function(z) New ProfileViewFull(z)).ToList
                                  x.profilesFull.ForEach(Sub(z)
                                                             If z.withdrawAppID > 0 AndAlso apps.Rows.Find(z.withdrawAppID) Is Nothing Then
                                                                 z.withdrawAppID = 0
                                                             End If
                                                         End Sub)
+                             Else
+                                 x.profiles = allProfileRows.Where(Function(z) z("addressID") = x.id).Select(Function(z) New ProfileView1(z)).ToList
+                                 x.profiles.ForEach(Sub(z)
+                                                        If z.withdrawAppID > 0 AndAlso apps.Rows.Find(z.withdrawAppID) Is Nothing Then
+                                                            z.withdrawAppID = 0
+                                                        End If
+                                                    End Sub)
                              End If
                          End Sub)
         End If
