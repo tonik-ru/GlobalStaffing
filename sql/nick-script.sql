@@ -12060,6 +12060,21 @@ GO
 ALTER proc [dbo].[spGetAddresses]
 @customerID int
 as
+	declare @used table (id int, lastTransactionDt datetime)
+
+	insert into @used 
+	select a.id,
+		max(t.createDate)
+	from [customerAddress] a
+		left join destinationProfile p on p.addressID = a.id
+		left join transactions t on t.destinationProfileID = p.id 
+	where a.deleteDate is null 
+	and a.customerID = @customerID 
+	and t.confirmStatus = 2
+	and t.type in (5,6)
+	group by a.id
+
+
 	SELECT a.[id]
 		  ,a.[company]
 		  ,a.[address1]
@@ -12078,21 +12093,12 @@ as
 		  ,a.[emailAddress]
 		  ,a.ein 
 		  ,[triggerID]
-   	--      ,bankCompanyType
-		  --,bankAccountType
-		  --,bankCurrency
-		  --,bankFirstName
-		  --,bankLastName
-		  --,bankAccountNum
-		  --,bankRoutingNum
-		  --,bankSwiftBic
-		  --,bankCountry
-		  --,'locked' = p.locked
 		  ,linkedCustomerID 
 		  ,a.tag
+		  ,u.lastTransactionDt 
 	  FROM [dbo].[customerAddress] a 
 		inner join customer c on c.id = a.customerID 
---		left join destinationProfile p on p.locked = 1 and ( a.id = p.addressID or a.id = p.publicAddressID )
+		left join @used u on u.id = a.id 
 	where a.deleteDate is null 
 		and c.id = @customerID 
 		and (isnull(c.publicInvoice,0) = 1 or a.type = 1)

@@ -27,6 +27,7 @@
     Public Property triggerID As Integer
     Public Property linkedCustomerID As Integer
     Public Property tag As String
+    Public Property lastTransactionDt As DateTime
     Public Property status As eStatus
 
     Public Property accountingVendorNewName As String
@@ -75,6 +76,7 @@
         triggerID = Val(R("TriggerID").ToString)
         linkedCustomerID = Val(R("linkedCustomerID").ToString)
         tag = R("tag").ToString
+        lastTransactionDt = Common.ConvertDate(R("lastTransactionDt"))
 
         status = eStatus.Existing
     End Sub
