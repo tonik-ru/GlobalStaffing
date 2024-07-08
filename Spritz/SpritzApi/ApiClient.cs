@@ -162,7 +162,7 @@ namespace SpritzApiClient
         public async Task<User> GetCurrentUser()
         {
             var userQ = new QueryQueryBuilder()
-                 .WithMe(new UserQueryBuilder().WithAllScalarFields()
+                 .WithMe(new UserQueryBuilder().WithAllScalarFields().ExceptGrowsurfId()
                     .WithKycStatus(new KycStatusQueryBuilder().WithAllFields()))
                  .Build();
 
