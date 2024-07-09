@@ -597,12 +597,11 @@
 						</Grid>
 					</div>
 				{:else if !$NFTs.length && account.nftStore}
-					<span class="mAlignCenter"> No Machines Data Available </span>
+					<span class="AlignCenter p-4"> No Machines Data Available </span>
 				{/if}
 			</div>
-
 			{#if !$device.desktop}
-				<div class="p-f mobileCoinBG">
+				<div class="p-f mobileCoinBG" style="filter: blur(30px);-webkit-filter: blur(30px);">
 					<SvgIcon coinCode={account?.coins[0]?.coinCodeDisplay} showCoinCode={false} size={600} />
 				</div>
 			{/if}

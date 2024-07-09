@@ -15,7 +15,7 @@ export class AesEncryptor {
 		return { ciphertext: uinit, iv };
 	}
 
-	async decrypt(key, ciphertext:ArrayBuffer) {
+	async decrypt(key, ciphertext:ArrayBuffer) {	
 		const aesKey = key.slice(0, key.length / 2);
 		const iv = key.slice(key.length / 2);
 		// Import the raw AES key to the CryptoKey object

@@ -675,38 +675,36 @@
 						{/if}
 						<!-- OB FOOT -->
 
-						{#if !hideCloseButton && !hidePrimaryButton && !allowFootSlot && !$$slots.footSlot}
-							<div
-								in:animateContent|global
-								class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-lg-4 py-3 py-lg-3' : ''} {footClass}"
-								class:flex-dc={widget || fullSize}
-								class:mt-3={fullSize && $device.desktop && !hideContent}
-								class:bg-blur={fullSize && !$device.desktop}
-							>
-								{#if allowFootSlot}
-									<slot name="footSlot" />
-								{/if}
-								{#if !hidePrimaryButton}
-									<Button
-										kind={actionKind}
-										text={actionText}
-										size="lg mbtn-xl"
-										disabled={disabledAction}
-										onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : !validate && !postURL ? submit : undefined) : undefined}
-										postURL={postURL || undefined}
-										postJSON={postJSON || undefined}
-										postData={postData || undefined}
-										validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
-										on:submit={submit}
-									/>
-								{/if}
+						<div
+							in:animateContent|global
+							class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-lg-4 py-3 py-lg-3' : ''} {footClass}"
+							class:flex-dc={widget || fullSize}
+							class:mt-3={fullSize && $device.desktop && !hideContent}
+							class:bg-blur={fullSize && !$device.desktop}
+						>
+							{#if allowFootSlot}
+								<slot name="footSlot" />
+							{/if}
+							{#if !hidePrimaryButton}
+								<Button
+									kind={actionKind}
+									text={actionText}
+									size="lg mbtn-xl"
+									disabled={disabledAction}
+									onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : !validate && !postURL ? submit : undefined) : undefined}
+									postURL={postURL || undefined}
+									postJSON={postJSON || undefined}
+									postData={postData || undefined}
+									validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
+									on:submit={submit}
+								/>
+							{/if}
 
-								<!-- {#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate) && closeButtonText !== actionText)} -->
-								{#if (((closeButtonText !== actionText && !hidePrimaryButton) || hidePrimaryButton) && !hideCloseButton && ((!mobileBarClose && !mobileBarBack && !$device.desktop) || $device.desktop || (!$device.desktop && !fullSize)) && (!singleAction || (singleAction && hidePrimaryButton))) || $$props.hideCloseButton === false}
-									<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
-								{/if}
-							</div>
-						{/if}
+							<!-- {#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate) && closeButtonText !== actionText)} -->
+							{#if (((closeButtonText !== actionText && !hidePrimaryButton) || hidePrimaryButton) && !hideCloseButton && ((!mobileBarClose && !mobileBarBack && !$device.desktop) || $device.desktop || (!$device.desktop && !fullSize)) && (!singleAction || (singleAction && hidePrimaryButton))) || $$props.hideCloseButton === false}
+								<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
+							{/if}
+						</div>
 					</div>
 				</div>
 			</div>

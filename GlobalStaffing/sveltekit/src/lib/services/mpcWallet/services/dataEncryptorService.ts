@@ -18,7 +18,7 @@ export class RSA {
                 ['encrypt', 'decrypt', 'wrapKey', 'unwrapKey'], // usages
                 true // isExtractable
             );
-    
+    debugger
             // Export keys to PEM format
             const publicKeyPEM = await opencrypto.cryptoToBase64(keyPair.publicKey, 'spki');
             const privateKeyPEM = await opencrypto.cryptoToBase64(keyPair.privateKey, 'pkcs8');
@@ -34,8 +34,8 @@ const AES = new AesEncryptor();
 
 export class DataEncryptorService {
 	
-	encrypt = async (data:Uint8Array, publicKey:any) => {
-		const rsaKey = await this.importPublicKey(publicKey);
+	encrypt = async (data:Uint8Array, publicKey:string) => {
+        const rsaKey = await this.importPublicKey(publicKey);
 		const aesKey = window.crypto.getRandomValues(new Uint8Array(32));
 		const encryptedData = await AES.encrypt(aesKey, data);
         const encryptedKey = await this.rsaEncrypt(rsaKey, aesKey);
@@ -55,14 +55,14 @@ export class DataEncryptorService {
 
         const rsaKey = await this.importPrivateKey(privateKey);
         const aesKey = await this.rsaDecrypt(rsaKey, encryptedKey);
-        const decryptedData = await AES.decrypt(aesKey, encryptedData);
+        const decryptedData = await AES.decrypt(new Uint8Array(aesKey), encryptedData);
 
         return decryptedData.plaintext;
     }
 
-	importPublicKey = async (pem) => {
-        const binaryDer = this.pemToBinary(pem);
-        return crypto.subtle.importKey(
+	importPublicKey = async (publicKey:string) => {
+        const binaryDer = base64StringToArrayBuffer(publicKey);
+        const key = await crypto.subtle.importKey(
             'spki',
             binaryDer,
             {
@@ -72,11 +72,12 @@ export class DataEncryptorService {
             true,
             ['encrypt']
         );
+        return key
     }
 
 
-	importPrivateKey = async (pem) => {
-        const binaryDer = this.pemToBinary(pem);
+	importPrivateKey = async (privateKey:string) => {
+        const binaryDer = base64StringToArrayBuffer(privateKey);
         return crypto.subtle.importKey(
             'pkcs8',
             binaryDer,
@@ -87,12 +88,6 @@ export class DataEncryptorService {
             true,
             ['decrypt']
         );
-    }
-
-	pemToBinary(pem) {
-        const lines = pem.split('\n');
-        const base64 = lines.slice(1, lines.length - 1).join('');
-        return  base64StringToArrayBuffer(base64) //this.base64ToArrayBuffer(base64);
     }
 
 	rsaEncrypt = async (publicKey, data:Uint8Array) => {
