@@ -97,7 +97,7 @@
 	</TicketsGroup>
 {:else if $PaymentsInterface.recipient.data?.recipients.length}
 	<TicketsGroup required group="spritzProfile" bind:value={$PaymentsInterface.profile.id} className="d-flex flex-column gap-2 ns" on:select={() => payments.navigate(true)}>
-		{#each $PaymentsInterface.recipient.data.recipients[0].profiles as destination}
+		{#each $PaymentsInterface.recipient.data.recipients[0].profilesFull as destination}
 			<Ticket value={destination.id} selectable group="spritzProfile" bind:groupSelectedValue={$PaymentsInterface.profile.id}>
 				<div class="d-flex gap-2 ai-c">
 					<div class="overflow-h">

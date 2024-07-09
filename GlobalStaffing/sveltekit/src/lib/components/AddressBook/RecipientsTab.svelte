@@ -78,9 +78,9 @@
 
 		{#each $AddressBookInterface.recipients.filter((i) => !i._hidden) as recipient}
 			{#if isRecipientIAddress(recipient)}
-				<RowGroup data-anchor={recipient.id} name={recipient.name} toggle={recipient.profiles.length ? true : false} open={goToRecipient === recipient.id} height={false}>
+				<RowGroup data-anchor={recipient.id} name={recipient.name} toggle={recipient.profilesFull.length ? true : false} open={goToRecipient === recipient.id} height={false}>
 					<svelte:fragment slot="cells">
-						{#if !recipient.profiles.length}
+						{#if !recipient.profilesFull.length}
 							<div class="g-c mor3 flex-1 short t-6">
 								{recipient.name}
 							</div>
@@ -108,12 +108,12 @@
 							</div>
 						</div>
 					</svelte:fragment>
-					{#if recipient.profiles.length}
+					{#if recipient.profilesFull.length}
 						<Row indentLevel={2} singleCell singleCellWidth={gridWidth}>
 							<div>
 								<Label text="{recipient.name} Destinations" />
 							</div>
-							{#each recipient.profiles as profile}
+							{#each recipient.profilesFull as profile}
 								<Destination
 									bind:recipient
 									bind:profile

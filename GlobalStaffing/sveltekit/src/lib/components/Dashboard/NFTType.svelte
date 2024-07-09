@@ -7,16 +7,16 @@
 
 <span class="bbNFTType {className} ns ni">
 	{#if type == 1}
-		<span class="d-flex ai-c justify-items-center gap-2">
+		<span class="d-flex ai-c justify-items-center gap-1">
 			<div class="nft d-flex ai-c jc-c">
-				<SvgIcon icon="server" size={16} />
+				<SvgIcon icon="server" size={12} />
 			</div>
 			<span class="nowrap fs80">ASIC Miner</span>
 		</span>
 	{:else}
-		<span class="d-flex ai-c justify-items-center gap-2">
+		<span class="d-flex ai-c justify-items-center gap-1">
 			<div class="nft d-flex ai-c jc-c">
-				<SvgIcon icon="server" size={16} />
+				<SvgIcon icon="server" size={12} />
 			</div>
 			<span class="nowrap fs80">ASIC Miner</span>
 		</span>
@@ -27,8 +27,8 @@
 	.bbNFTType > span > div {
 		border-radius: 50px;
 		padding: 2px;
-		width: 27px;
-		height: 27px;
+		width: 22px;
+		height: 22px;
 	}
 	.nft {
 		background-color: #ffda44;

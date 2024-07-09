@@ -623,6 +623,8 @@
 							class:disabled={item.disabled}
 							class:ni={item.disabled}
 							class:sub={item[itemSubKey]}
+							role="button"
+							tabindex="0"
 							in:animate={{
 								animateCondition: maxShowItems && showingAllItems ? true : false,
 								duration: i < 10 ? 200 + i * 25 : 400,
@@ -686,6 +688,8 @@
 				on:click={() => toggleShowAll(false)}
 				on:keyup={() => toggleShowAll(false)}
 				class:active={showingAllItems}
+				role="button"
+				tabindex="0"
 			>
 				<span class="AlignCenter br-100 p-r t-6 z2 lh-1 d-inline-flex align-self-center flex-row ac-c jc-c gap-2">
 					<span>{!showingAllItems ? moreItemsText + ' (' + Number(items.length - maxShowItems) + ')' : lessItemsText}</span>
@@ -725,7 +729,7 @@
 
 	.bbTB_b.sm {
 		height: var(--control-size-sm);
-		padding: 3px 10px;
+		padding: 5px 10px;
 	}
 	.bbTB_b.md {
 		height: var(--control-size-md);
@@ -879,8 +883,12 @@
 			padding: 6px 11px;
 		}
 		.bbTB_w.nav .bbTB_b.sm {
-			height: var(--control-size-md);
-			padding: 6px 11px;
+			height: var(--control-size-sm);
+			padding: 5px 5px;
+		}
+		.bbTB_w.nav .bbTB_b.xs {
+			height: var(--control-size-xs);
+			padding: 3px 5px;
 		}
 	}
 </style>

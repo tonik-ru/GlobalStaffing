@@ -224,13 +224,13 @@
 								<Label text="Recipient's payment destinations" />
 								{#if $PaymentsInterface.recipient.data && Array.isArray($PaymentsInterface.recipient.data.recipients)}
 									<TicketsGroup
-										required={$PaymentsInterface.recipient.data.recipients[0].profiles?.length > 0}
+										required={$PaymentsInterface.recipient.data.recipients[0].profilesFull?.length > 0}
 										group={String($PaymentsInterface.recipient.id)}
 										bind:value={$PaymentsInterface.profile.id}
 										className="d-flex flex-column gap-2 ns"
 										on:select={() => payments.navigate(true)}
 									>
-										{#each $PaymentsInterface.recipient.data.recipients[0].profiles as profile}
+										{#each $PaymentsInterface.recipient.data.recipients[0].profilesFull as profile}
 											{#if profile.active && profile.type !== eDestinationTypes.Withdraw && profile.segment !== eProfileSegments.Bank}
 												<Destination
 													selectable

@@ -120,7 +120,7 @@ export class Customers {
 	};
 
 	loadRecipients = async () => {
-		const response = await fetch.POSTJSONSILENT('recipientsGet', { id: 0 });
+		const response = await fetch.POSTJSONSILENT('recipientsGet', { id: 0,details:true });
 		if (response.ok) {
 			const fullRecipient: iGetRecipientsResult = await response.json();
 			await storeUpdate(AddressBookInterface, { 'states.qboExists': fullRecipient.qboExists, 'objects.addressCategories': fullRecipient.addressCategories }, { replace: false });
@@ -342,7 +342,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 	} else {
 		if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
 			const recipientData = config.recipient.data.recipients[0];
-			if (Array.isArray(recipientData.profiles) && recipientData.profiles.length) {
+			if (Array.isArray(recipientData.profilesFull) && recipientData.profilesFull.length) {
 				const matchExistingProfile = recipientData.profiles.filter(
 					(i: any) =>
 						i.toAddress &&
@@ -422,7 +422,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 export class AddressBook {
 	loadRecipients = async () => {
 		const _AddressBookInterface = get(AddressBookInterface);
-		const response = await fetch.POSTJSONSILENT('recipientsGet', { id: 0 });
+		const response = await fetch.POSTJSONSILENT('recipientsGet', { id: 0, details:true });
 
 		if (response.ok) {
 			const recipients: iGetRecipientsResult = await response.json();
@@ -439,7 +439,7 @@ export class AddressBook {
 				if (recipient.name === 'Generic') {
 					recipient._hidden = true;
 				}
-				recipient.profiles = recipient.profiles.sort((a, b) => {
+				recipient.profilesFull = recipient.profilesFull.sort((a, b) => {
 					if (a.active === b.active) {
 						return 0; // Keep original order if both have the same active status
 					}

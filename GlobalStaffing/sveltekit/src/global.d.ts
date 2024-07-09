@@ -1471,7 +1471,8 @@ declare global {
 		accountingVendorNewName: string;
 		accountingCategoryNewName: string;
 
-		profiles: Array<iProfileViewFull>;
+		profiles: Array<iProfileView1>;
+		profilesFull: Array<iProfileViewFull>;
 
 		_addresses?: string;
 		_hidden?: boolean;

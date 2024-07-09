@@ -133,6 +133,8 @@
 		onOpen();
 	}
 
+	$: scrolling = modalHeight > $viewportSize.height || obContentHeight > $viewportSize.height;
+
 	let prevStep = -1;
 	afterUpdate(async () => {
 		if (!open) {
@@ -544,13 +546,13 @@
 					bind:this={modalBox}
 					class="OBoxWrapper p15 d-flex jc-c {className != '' ? ' ' + className : ''}"
 					class:widget
-					class:ai-c={$device.desktop && centerAlign && fullSize}
-					class:ai-s={!centerAlign || (!$device.desktop && fullSize)}
+					class:ai-c={$device.desktop && centerAlign && fullSize && !scrolling}
+					class:ai-s={!centerAlign || (!$device.desktop && fullSize) || scrolling}
 					class:hideOBContent={hideContent}
 					class:full={fullSize}
 					class:mounted
 					class:fixed={!modalH_gt_windowH}
-					class:scrolling={modalHeight > $viewportSize.height || obContentHeight > $viewportSize.height}
+					class:scrolling
 					class:hasMB={mobileNavBar}
 					class:overflow-x-h={!$device.desktop}
 					style="width:100vw; max-width:{width}px;"
@@ -672,36 +674,39 @@
 							</div>
 						{/if}
 						<!-- OB FOOT -->
-						<div
-							in:animateContent|global
-							class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-lg-4 py-3 py-lg-3' : ''} {footClass}"
-							class:flex-dc={widget || fullSize}
-							class:mt-3={fullSize && $device.desktop && !hideContent}
-							class:bg-blur={fullSize && !$device.desktop}
-						>
-							{#if allowFootSlot}
-								<slot name="footSlot" />
-							{/if}
-							{#if !hidePrimaryButton}
-								<Button
-									kind={actionKind}
-									text={actionText}
-									size="lg mbtn-xl"
-									disabled={disabledAction}
-									onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : !validate && !postURL ? submit : undefined) : undefined}
-									postURL={postURL || undefined}
-									postJSON={postJSON || undefined}
-									postData={postData || undefined}
-									validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
-									on:submit={submit}
-								/>
-							{/if}
 
-							<!-- {#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate) && closeButtonText !== actionText)} -->
-							{#if (((closeButtonText !== actionText && !hidePrimaryButton) || hidePrimaryButton) && !hideCloseButton && ((!mobileBarClose && !mobileBarBack && !$device.desktop) || $device.desktop || (!$device.desktop && !fullSize)) && (!singleAction || (singleAction && hidePrimaryButton))) || $$props.hideCloseButton === false}
-								<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
-							{/if}
-						</div>
+						{#if !hideCloseButton && !hidePrimaryButton && !allowFootSlot && !$$slots.footSlot}
+							<div
+								in:animateContent|global
+								class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-lg-4 py-3 py-lg-3' : ''} {footClass}"
+								class:flex-dc={widget || fullSize}
+								class:mt-3={fullSize && $device.desktop && !hideContent}
+								class:bg-blur={fullSize && !$device.desktop}
+							>
+								{#if allowFootSlot}
+									<slot name="footSlot" />
+								{/if}
+								{#if !hidePrimaryButton}
+									<Button
+										kind={actionKind}
+										text={actionText}
+										size="lg mbtn-xl"
+										disabled={disabledAction}
+										onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : !validate && !postURL ? submit : undefined) : undefined}
+										postURL={postURL || undefined}
+										postJSON={postJSON || undefined}
+										postData={postData || undefined}
+										validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
+										on:submit={submit}
+									/>
+								{/if}
+
+								<!-- {#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate) && closeButtonText !== actionText)} -->
+								{#if (((closeButtonText !== actionText && !hidePrimaryButton) || hidePrimaryButton) && !hideCloseButton && ((!mobileBarClose && !mobileBarBack && !$device.desktop) || $device.desktop || (!$device.desktop && !fullSize)) && (!singleAction || (singleAction && hidePrimaryButton))) || $$props.hideCloseButton === false}
+									<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
+								{/if}
+							</div>
+						{/if}
 					</div>
 				</div>
 			</div>
@@ -792,7 +797,7 @@
 	}
 	.OBoxWrapper.full .OBox {
 		width: 100%;
-		height: 100%;
+		/* height: 100%; */
 	}
 	.OBIcons {
 		padding: 25px;
@@ -845,10 +850,10 @@
 		padding: 0 !important;
 		margin: 0 !important;
 	}
-	.OBoxWrapper.full .OBox {
+	/* .OBoxWrapper.full .OBox {
 		max-height: 100vh !important;
 		height: auto !important;
-	}
+	} */
 	.OBoxWrapper.full .OBIcons {
 		padding-top: 0;
 	}

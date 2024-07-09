@@ -429,6 +429,19 @@
 		color: var(--text-color) !important;
 	}
 
+	.h-white:hover,
+	.h-white.active {
+		background: var(--bg-white) !important;
+		color: var(--text-color) !important;
+	}
+
+	.h-white-hover:hover,
+	.h-white-hover.active {
+		background: var(--bg-white-hover) !important;
+		color: var(--text-color) !important;
+	}
+
+
 	.bba-h-primary:hover,
 	.bba-h-primary.active {
 		background: var(--bba-primary) !important;

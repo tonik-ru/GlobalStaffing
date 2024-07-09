@@ -54,7 +54,6 @@
 		recSearchTmr = setTimeout(() => {
 			isSearching = true;
 			hasResult = [];
-
 			let _element: HTMLElement = getElement(element);
 			if (!_element) return;
 			let _child = _element && _element.querySelectorAll<HTMLElement>(`.${child}`);

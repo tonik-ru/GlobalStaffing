@@ -12,7 +12,8 @@
 	$: isBankWithdraw =
 		$PaymentsInterface.profile.data?.type == eDestinationTypes.Withdraw ||
 		$PaymentsInterface.profile.data?.type == eDestinationTypes.Wire ||
-		($PaymentsInterface.profile.data?.type == eDestinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == eProfileSegments.Bank);
+		($PaymentsInterface.profile.data?.type == eDestinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == eProfileSegments.Bank) ||
+		($PaymentsInterface.ui.isSpritz && $PaymentsInterface.profile.data?.type == eDestinationTypes.SpritzBank);
 
 	// $: isWalletToWallet = $PaymentsInterface.profile.data?.type == eDestinationTypes.Wallet || $PaymentsInterface.profile.data.id <= 0 || $PaymentsInterface.profile.data.id === undefined;
 
@@ -157,26 +158,26 @@
 						{:else}
 							<span class="fs110 lh-1 mb-1 wb-all">{$PaymentsInterface.profile.data.name}</span>
 						{/if}
-						{#if isBankWithdraw}
+						<!-- {#if isBankWithdraw}
 							<span class="db fs85 lh-1 nowrap">
 								{$PaymentsInterface.recipient.data.recipients[0].bankAccountNum} |
 								{$PaymentsInterface.recipient.data.recipients[0].bankFirstName}
 								{$PaymentsInterface.recipient.data.recipients[0].bankLastName}
 							</span>
-						{:else}
-							<span class="fs80 lh-1 wb-all overflow-y-h" style="max-height:24px;">
-								{#if $PaymentsInterface.ui.isSpritz}
-									{$PaymentsInterface.profile.data.description}
-								{:else if $PaymentsInterface.profile.data.toAddress}
-									{$PaymentsInterface.profile.data.toAddress}
-								{:else if !$PaymentsInterface.profile.data.toAddress && $PaymentsInterface.ui.dynamicWalletAddress}
-									{$PaymentsInterface.ui.dynamicWalletAddress} (DYNAMIC)
-								{/if}
-							</span>
-							{#if $PaymentsInterface.profile.data.destinationTransactionNote}
-								<span class="fs80 lh-sm wb-all overflow-y-h" style="max-height:24px;">Destination Tag: {$PaymentsInterface.profile.data.destinationTransactionNote}</span>
+						{:else} -->
+						<span class="fs80 lh-1 wb-all overflow-y-h" style="max-height:24px;">
+							{#if $PaymentsInterface.ui.isSpritz}
+								{$PaymentsInterface.profile.data.description}
+							{:else if $PaymentsInterface.profile.data.toAddress}
+								{$PaymentsInterface.profile.data.toAddress}
+							{:else if !$PaymentsInterface.profile.data.toAddress && $PaymentsInterface.ui.dynamicWalletAddress}
+								{$PaymentsInterface.ui.dynamicWalletAddress} (DYNAMIC)
 							{/if}
+						</span>
+						{#if $PaymentsInterface.profile.data.destinationTransactionNote}
+							<span class="fs80 lh-sm wb-all overflow-y-h" style="max-height:24px;">Destination Tag: {$PaymentsInterface.profile.data.destinationTransactionNote}</span>
 						{/if}
+						<!-- {/if} -->
 					</div>
 					<div class="d-flex flex-column ms-auto text-end p-r mt--3 nowrap">
 						<h6 class="m0 p0">{FormatString.Currency($PaymentsInterface.objects.transactionSettings.transferEstimate.toAmountFiatTotal)}</h6>

@@ -256,6 +256,7 @@ const newRecipientMethod = {
 	accountingVendorNewName: '',
 	accountingCategoryNewName: '',
 	profiles: [],
+	profilesFull: [],
 	receipt: [],
 	tag: ''
 } as iAddress;
@@ -727,7 +728,7 @@ export class Payments {
 						_PaymentsInterface.ui.profileSetRecipientUpdate = false;
 
 						if (_PaymentsInterface.ui.isSpritz) {
-							const existingDestinations = _PaymentsInterface.recipient.data.recipients[0].profiles;
+							const existingDestinations = _PaymentsInterface.recipient.data.recipients[0].profilesFull;
 							const _SpritzApp = get(SpritzApp);
 							if (_SpritzApp.ui.step !== eSpritzUI.SpritzEnterAccount) {
 								_SpritzApp.spritzConstructor.billTypeID = -1;
@@ -823,7 +824,7 @@ export class Payments {
 							await this.resetNewRecipient();
 							if (_PaymentsInterface.ui.newProfile && !_PaymentsInterface.ui.ignoreRecipient) {
 								// GOES BACK TO PROFILE SELECT // if new profile screen
-								if (!_PaymentsInterface.ui.ignoreRecipient && isSafe(() => _PaymentsInterface.recipient.data.recipients[0].profiles.length)) {
+								if (!_PaymentsInterface.ui.ignoreRecipient && isSafe(() => _PaymentsInterface.recipient.data.recipients[0].profilesFull.length)) {
 									keepStep = true;
 								}
 								await this.resetNewProfile();
@@ -1015,8 +1016,8 @@ export class Payments {
 					await this.PAY_SPRITZ_process_step1(_PaymentsInterface, recipient);
 				}
 
-				if (recipient.recipients[0].profiles.length === 1) {
-					_PaymentsInterface.profile.id = _PaymentsInterface.recipient.data.recipients[0].profiles[0].id;
+				if (recipient.recipients[0].profilesFull.length === 1) {
+					_PaymentsInterface.profile.id = _PaymentsInterface.recipient.data.recipients[0].profilesFull[0].id;
 				}
 			}
 
@@ -1027,7 +1028,7 @@ export class Payments {
 				}
 			}
 
-			if (!_PaymentsInterface.ui.newRecipient && (!recipient || !recipient.recipients.length || (recipient && recipient.recipients[0] && !recipient.recipients[0].profiles.length))) {
+			if (!_PaymentsInterface.ui.newRecipient && (!recipient || !recipient.recipients.length || (recipient && recipient.recipients[0] && !recipient.recipients[0].profilesFull.length))) {
 				if (!_PaymentsInterface.ui.isSpritz) {
 					_PaymentsInterface.ui.newProfile = true;
 				}
@@ -1055,7 +1056,7 @@ export class Payments {
 		return { _PaymentsInterface };
 	};
 	PAY_SPRITZ_process_step1 = async (_PaymentsInterface: PaymentMethods, recipient: iGetRecipientsResult) => {
-		const recipientProfiles = recipient && recipient.recipients.length ? recipient.recipients[0].profiles : [];
+		const recipientProfiles = recipient && recipient.recipients.length ? recipient.recipients[0].profilesFull : [];
 		const _SpritzApp = get(SpritzApp);
 		if (recipientProfiles.length) {
 			_SpritzApp.ui.step = eSpritzUI.SelectProfile;
@@ -1079,7 +1080,7 @@ export class Payments {
 	PAY_INVOICE_profileHandle = async (_PaymentsInterface: PaymentMethods, recipient: iGetRecipientsResult) => {
 		// INVOICE MODE - FIND PROFILE WITH MATCHING WALLET ADDRESS OR MAKE A NEW ONE
 		const matchedProfile = recipient.recipients.length
-			? recipient.recipients[0].profiles.find((i) => i.toAddress === this.invoiceInterface.objects.loadedInvoice?.invoices[0].toWalletAddress)
+			? recipient.recipients[0].profilesFull.find((i) => i.toAddress === this.invoiceInterface.objects.loadedInvoice?.invoices[0].toWalletAddress)
 			: undefined;
 		if (matchedProfile) {
 			_PaymentsInterface.profile.id = matchedProfile.id;
@@ -1169,7 +1170,7 @@ export class Payments {
 				if (saveRecipient === undefined) {
 					proceed = false;
 				} else {
-					if (saveRecipient.recipient && Array.isArray(saveRecipient.recipient.profiles) && saveRecipient.recipient.profiles.length) {
+					if (saveRecipient.recipient && Array.isArray(saveRecipient.recipient.profilesFull) && saveRecipient.recipient.profilesFull.length) {
 						_PaymentsInterface.ui.selectDestination = true;
 						_PaymentsInterface.ui.newProfile = false;
 					} else {
@@ -1260,7 +1261,7 @@ export class Payments {
 				let selectedProfileArray = [] as Array<iProfileViewFull>;
 				let selectedProfile = undefined as iProfileViewFull | undefined;
 				if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
-					selectedProfileArray = _PaymentsInterface.recipient.data.recipients[0].profiles.filter((i: iProfileViewFull) => i.id == profileID);
+					selectedProfileArray = _PaymentsInterface.recipient.data.recipients[0].profilesFull.filter((i: iProfileViewFull) => i.id == profileID);
 					if (selectedProfileArray && selectedProfileArray.length) {
 						selectedProfile = selectedProfileArray[0];
 						_PaymentsInterface.profile.data = selectedProfile; // GET PROFILE AND STORE INTO PROFILE DATA
@@ -1271,7 +1272,7 @@ export class Payments {
 
 				if (!selectedProfile) {
 					// PROFILE NOT CLICKED, BUT !ONLY ONE! SO SYSTEM WILL AUTO SELECT PROFILE AND PROCEED
-					const recipientProfiles = _PaymentsInterface.recipient.data.recipients[0].profiles;
+					const recipientProfiles = _PaymentsInterface.recipient.data.recipients[0].profilesFull;
 					if (recipientProfiles.length) {
 						_PaymentsInterface.profile.id = recipientProfiles[0].id;
 						selectedProfile = recipientProfiles[0];
@@ -1357,7 +1358,7 @@ export class Payments {
 		let _SpritzApp = get(SpritzApp);
 
 		const prepareDestinationForTransaction = async (_PaymentsInterface) => {
-			const matchedProfile = _PaymentsInterface.recipient.data.recipients[0].profiles.find((i) => i.id == _PaymentsInterface.profile.id);
+			const matchedProfile = _PaymentsInterface.recipient.data.recipients[0].profilesFull.find((i) => i.id == _PaymentsInterface.profile.id);
 			if (matchedProfile) {
 				_PaymentsInterface.profile.data = matchedProfile;
 			}
@@ -1373,7 +1374,7 @@ export class Payments {
 			const saveRecipient = (await this.recipientSave()).res;
 			const recipient = await this.recipientGet(_PaymentsInterface.recipient.id);
 			_PaymentsInterface.ui.wizardSubtitle = _PaymentsInterface.recipient.name;
-			if (recipient && recipient.recipients.length && recipient.recipients[0].profiles.length) {
+			if (recipient && recipient.recipients.length && recipient.recipients[0].profilesFull.length) {
 				_SpritzApp.ui.step = eSpritzUI.SelectProfile;
 			} else {
 				const spritzApps = await this.initSpritzAppSelector();
@@ -2102,15 +2103,15 @@ debugger
 	};
 
 	recipientsGet = async () => {
-		const response = await fetch.POSTJSONSILENT('recipientsGet', {});
+		const response = await fetch.POSTJSONSILENT('recipientsGet', {details:true});
 		let r;
 		if (response.ok) {
 			const res: iGetRecipientsResult = await response.json();
 			if (res && Array.isArray(res.recipients)) {
 				for (const recipient of res.recipients) {
 					if (!recipient) continue;
-					if (recipient.profiles && Array.isArray(recipient.profiles)) {
-						recipient._addresses = recipient.profiles.map((i: any) => i.toAddress).join(' ');
+					if (recipient.profiles && Array.isArray(recipient.profilesFull)) {
+						recipient._addresses = recipient.profilesFull.map((i: any) => i.toAddress).join(' ');
 					}
 					if (recipient.name === 'Generic') {
 						recipient._hidden = true;
@@ -2150,8 +2151,8 @@ debugger
 
 			if (Array.isArray(res.recipients) && res.recipients.length) {
 				for (const recipient of res.recipients) {
-					if (recipient.profiles && Array.isArray(recipient.profiles)) {
-						recipient['_addresses'] = recipient.profiles.map((i: any) => i.toAddress).join(' ');
+					if (recipient.profiles && Array.isArray(recipient.profilesFull)) {
+						recipient['_addresses'] = recipient.profilesFull.map((i: any) => i.toAddress).join(' ');
 					}
 				}
 			}
@@ -2210,8 +2211,8 @@ debugger
 
 			if (response.ok) {
 				res = await response.json();
-				if (res.recipient.profiles === undefined) {
-					res.recipient.profiles = []; // server doesn't bring profiles key, adding jic
+				if (res.recipient.profilesFull === undefined) {
+					res.recipient.profilesFull = []; // server doesn't bring profiles key, adding jic
 				}
 
 				const dataObj = { ..._PaymentsInterface.recipient.data, recipients: [res.recipient] };
@@ -2347,7 +2348,7 @@ debugger
 			allowAccounting = true;
 		}
 		recipientData.status = 3; // update status
-		if (recipientData.profiles && recipientData.profiles.length && recipientData.profiles.filter((i: any) => i.type == 5).length) {
+		if (recipientData.profilesFull && recipientData.profilesFull.length && recipientData.profilesFull.filter((i: any) => i.type == 5).length) {
 			showRecipientsDetails = true;
 		} else {
 			if (
@@ -2449,13 +2450,13 @@ debugger
 
 	withdrawHandleProfile = async (withdrawAppID) => {
 		const recipientsList = (await this.recipientsGet()) as iGetRecipientsResult;
-		const recipientsWithProfiles = recipientsList.recipients.filter((i) => i.profiles.length);
+		const recipientsWithProfiles = recipientsList.recipients.filter((i) => i.profilesFull.length);
 		let matchedRecipient: iAddress = {} as iAddress;
 		let matchedProfile: iProfileViewFull = {} as iProfileViewFull;
 
 		let found = false;
 		for (let recipient of recipientsWithProfiles) {
-			for (let profile of recipient.profiles) {
+			for (let profile of recipient.profilesFull) {
 				if (profile.withdrawAppID === withdrawAppID) {
 					matchedProfile = profile;
 					matchedRecipient = recipient;
@@ -2700,8 +2701,8 @@ debugger
 		const _PaymentsInterface = get(PaymentsInterface);
 		const recipient = await this.recipientGet(_PaymentsInterface.recipient.id);
 		let profiles: Array<iProfileViewFull> = [];
-		if (recipient && recipient.recipients && recipient.recipients[0] && Array.isArray(recipient.recipients[0].profiles)) {
-			profiles = recipient.recipients[0].profiles;
+		if (recipient && recipient.recipients && recipient.recipients[0] && Array.isArray(recipient.recipients[0].profilesFull)) {
+			profiles = recipient.recipients[0].profilesFull;
 		}
 		if (!profiles.length) {
 			multiUpdateStore.store = PaymentsInterface;
@@ -2724,8 +2725,8 @@ debugger
 		const _PaymentsInterface = get(PaymentsInterface);
 		const recipient = await this.recipientGet(_PaymentsInterface.recipient.id);
 		let profiles: Array<iProfileViewFull> = [];
-		if (recipient && recipient.recipients && recipient.recipients[0] && Array.isArray(recipient.recipients[0].profiles)) {
-			profiles = recipient.recipients[0].profiles;
+		if (recipient && recipient.recipients && recipient.recipients[0] && Array.isArray(recipient.recipients[0].profilesFull)) {
+			profiles = recipient.recipients[0].profilesFull;
 		}
 		if (!profiles.length) {
 			multiUpdateStore.store = PaymentsInterface;
@@ -2807,7 +2808,7 @@ debugger
 			_PaymentsInterface.recipient.name = genericRecipients[0].name;
 			_PaymentsInterface.recipient.data.recipients = genericRecipients;
 
-			const profiles = _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients) ? _PaymentsInterface.recipient.data.recipients[0].profiles : [];
+			const profiles = _PaymentsInterface.recipient.data && Array.isArray(_PaymentsInterface.recipient.data.recipients) ? _PaymentsInterface.recipient.data.recipients[0].profilesFull : [];
 			// if no profiles or profiles don't match coinCode
 			if (!profiles.length || (profiles.length && !profiles.filter((i: any) => i.toCoinCode === _NewProfile.toCoinCode && i.network === _NewProfile.preferredNetwork).length)) {
 				saveProfile = true;
@@ -3286,7 +3287,7 @@ debugger
 	spritzUINewApp = async (type) => {
 		const _SpritzApp = get(SpritzApp);
 		const _PaymentsInterface = get(PaymentsInterface);
-		const SpritzDestintations = _PaymentsInterface.recipient.data.recipients[0].profiles.filter(
+		const SpritzDestintations = _PaymentsInterface.recipient.data.recipients[0].profilesFull.filter(
 			(i) => i.type === eDestinationTypes.SpritzBill || i.type === eDestinationTypes.SpritzBank || i.type === eDestinationTypes.SpritzCard
 		);
 		const spritzApps = await this.getSpritzApps(undefined, true);

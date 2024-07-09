@@ -29,6 +29,7 @@
 	>
 		<div slot="subtitle" class="w100" class:dn-i={!$$slots.subtitle}><slot name="subtitle" /></div>
 		<slot />
+		<!-- <slot name="footSlot" /> -->
 	</svelte:component>
 {/if}
 
