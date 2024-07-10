@@ -11830,9 +11830,9 @@ declare @output table (id int primary key identity(1,1), dt datetime, nftName nv
 					  )
 
 insert into @nfts 
-select n.id, appD.bankName, max(a.brand), max(a.algorithm) , count(a.id), min(n.startDate)
+select n.id, appD.bankName, max(asset.brand), max(asset.algorithm), max(asset.ct), min(n.startDate)
 from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
-	inner join customerNftAsset a on n.id = a.nftID and a.deleteDate is null
+	inner join (select nftId, 'brand' = max(a.brand), 'algorithm' = max(a.algorithm) , 'ct' = count(a.id) from customerNftAsset a where a.deleteDate is null group by nftID) as asset on asset.nftID = n.id 
 	inner join customerNftDepositApps d on n.id = d.nftID 
 	inner join customerApp appD on appD.id = d.depositAppID 
 where appN.customerID = @clientCustomerID
@@ -13542,7 +13542,7 @@ ALTER proc [dbo].[spGetTransactionApproval]
 @userID int
 as
 
-select a.id, a.transactionID, t.fromAmountFiat, c.name, u.fname + ' ' + u.lname 'user'   
+select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
 	,'type' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
 			when t.type = 10 then 'Fee Escrow'
@@ -13551,9 +13551,19 @@ select a.id, a.transactionID, t.fromAmountFiat, c.name, u.fname + ' ' + u.lname 
 			when t.type != 9 and p.destinationWallet not like 'card:%' then 'To: ' + p.name 
 			else 'unknown'
 		end
-	,'detail' = case when t.type in (5,6,7) then p.name
-				when t.type = 9 then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' / ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
-				end
+	,'detail' = case when t.type = 2 then 'Service Fee'
+				when t.type = 3 then 'Tax Fee'
+				when t.type = 6 and t.toWallet = 'burn' then 'Burn'
+				when t.type = 10 then 'Fee Escrow'
+				when t.type != 9 then 'Pay To ' + p.name 
+				when t.type = 9 then 'Transfer From'
+				else 'unknown'
+			end + 
+			case when t.type = 10 then 'Replenishment'
+				when t.type != 9 then left(p.description,20)
+				when t.type = 9 then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				else ''
+			end
 	,t.createBy 
 	,t.createDate
 	,t.confirmDate 
@@ -14576,7 +14586,7 @@ create or ALTER proc [dbo].[spGetTransactionForSign]
 @customerID int
 as
 
-select 'id'=0, 'transactionID' = t.id, t.fromAmountFiat, c.name, u.fname + ' ' + u.lname 'user'   
+select 'id'=0, 'transactionID' = t.id, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
 	,'type' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
 			when t.type = 10 then 'Fee Escrow'
@@ -14585,9 +14595,19 @@ select 'id'=0, 'transactionID' = t.id, t.fromAmountFiat, c.name, u.fname + ' ' +
 			when t.type != 9 and p.destinationWallet not like 'card:%' then 'To: ' + p.name 
 			else 'unknown'
 		end
-	,'detail' = case when t.type in (5,6,7) then p.name
-				when t.type = 9 then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' / ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
-				end
+	,'detail' = case when t.type = 2 then 'Service Fee'
+				when t.type = 3 then 'Tax Fee'
+				when t.type = 6 and t.toWallet = 'burn' then 'Burn'
+				when t.type = 10 then 'Fee Escrow'
+				when t.type != 9 then 'Pay To ' + p.name 
+				when t.type = 9 then 'Transfer From'
+				else 'unknown'
+			end + 
+			case when t.type = 10 then 'Replenishment'
+				when t.type != 9 then left(p.description,20)
+				when t.type = 9 then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				else ''
+			end
 	,t.createBy
 	,t.createDate
 	,t.confirmDate 
