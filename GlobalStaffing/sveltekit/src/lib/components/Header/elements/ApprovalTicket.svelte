@@ -18,15 +18,15 @@
 	};
 </script>
 
-<div class="d-flex flex-column {size === 'lg' ? 'p-4 bg-white shadow_m' : 'p-3 bg-white b-1 b-r h-primary'} b-r">
+<div class="d-flex flex-column {size === 'lg' ? 'p-4 bg-white shadow_m' : 'p-3 bg-white b-1 b-r '} b-r">
 	<div class="d-flex flex-row">
 		<div class="d-flex flex-column">
-			<div class="d-flex flex-column mb-1">
-				<span class="lh-1 fs80">{approval.type} ID {approval.transactionID} | {Dates.TimeAgo(approval.createDate)}</span>
-				<span class="{size === 'lg' ? 'fs110' : 'fs90'} t-6">{approval.detail}</span>
+			<div class="d-flex flex-column {size === 'lg' ? 'mb-1' : ''}">
+				<span class="lh-1 fs80">{approval.type} | ID: {approval.transactionID} | {Dates.TimeAgo(approval.createDate)}</span>
+				<span class="{size === 'lg' ? 'fs110' : 'fs90 lh-md py-1'} t-6">{approval.detail}</span>
 			</div>
 
-			<div class="fs80 lh-sm">
+			<div class="fs80 {size === 'lg' ? 'lh-sm' : 'lh-1'}">
 				{#if approval.triggerBy}
 					<span>By: {approval.triggerBy}</span>
 					<span class="text-muted">&nbsp;|&nbsp;</span>

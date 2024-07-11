@@ -85,18 +85,18 @@
 </script>
 
 <div
-	class="bbAnnouncements p-r d-flex ai-c jc-c gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-2 c-p' : ''}"
+	class="bbAnnouncements p-r d-flex ai-c jc-c gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-2 ' : ''}"
 	use:hover={{ enabled: true }}
 	on:in={() => showMenuFunc(true)}
 	on:out={() => showMenuFunc(false)}
 	on:click={() => showMenuFunc(true)}
-	role="button"
+	role="menu"
 	tabindex="0"
 	on:keyup={() => showMenuFunc(true)}
 >
 	{#if $device.desktop}
 		{#if pendingApprovalsAndSignatures}
-			<span class="pending br-100 bg-default fs70 t-6 lh-1 c-p d-flex gap-1 jc-c ai-c ns">
+			<span class="pending br-100 bg-default fs70 t-6 lh-1 d-flex gap-1 jc-c ai-c ns c-p">
 				<SvgIcon icon="nopack/animated-loader.svg" size={11} />
 				<span>Pending Approvals</span>
 			</span>
@@ -196,7 +196,7 @@
 	.bbAnn_w {
 		top: 110%;
 		right: 0px;
-		width: 440px;
+		width: 480px;
 		max-height: 80vh;
 	}
 </style>

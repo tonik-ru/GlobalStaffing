@@ -36,7 +36,7 @@
 					<div class="lh-1 mb-1">
 						<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
 						<span class="text-muted fs80 lh-1">
-							<span class="text-muted fs80 lh-1"> | {data.outgoing || data.type === eTransactionType.Transfer ? data.fromAccountName : data.toAccountName}</span>
+							<span class="text-muted fs80 lh-1"> | {data.id} | {data.outgoing || data.type === eTransactionType.Transfer ? data.fromAccountName : data.toAccountName}</span>
 						</span>
 						{#if data.confirmStatus == 3}
 							<span class="text-muted fs80 lh-1">| Cancelled</span>

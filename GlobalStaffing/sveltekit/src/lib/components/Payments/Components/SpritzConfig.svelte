@@ -70,7 +70,7 @@
 {:else if $SpritzApp.ui.step === eSpritzUI.SelectSpritzPayType}
 	{#if !$SpritzApp.ui.newBillAccount}
 		{#if $SpritzApp.spritzConstructor.billAccounts.length}
-			as
+			No Existing Bill Accounts Found
 		{:else}
 			No Existing Bill Accounts Found
 		{/if}

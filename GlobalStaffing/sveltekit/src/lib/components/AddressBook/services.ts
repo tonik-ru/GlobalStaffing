@@ -39,7 +39,7 @@ export const profileArchive = async (profile: iProfileViewFull) => {
 };
 
 export const recipientsGet = async (configCache = { cache: true, cacheMaxAgeSeconds: 60, forceNewCache: false } as fetchOptions) => {
-	const response = await fetch.POSTJSONSILENT('recipientsGet', {}, configCache);
+	const response = await fetch.POSTJSONSILENT('recipientsGet', {details:true}, configCache);
 	let r;
 	if (response.ok) {
 		const res = await response.json();
@@ -125,7 +125,6 @@ export class Customers {
 			const fullRecipient: iGetRecipientsResult = await response.json();
 			await storeUpdate(AddressBookInterface, { 'states.qboExists': fullRecipient.qboExists, 'objects.addressCategories': fullRecipient.addressCategories }, { replace: false });
 			const recipient = fullRecipient.recipients ? fullRecipient.recipients : undefined;
-			debugger;
 			return [fullRecipient, recipient];
 		}
 		return undefined;

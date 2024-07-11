@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { eTransactionStatus, eTestingLevel } from '$lib/services/misc/types';
-	import { accountsIncludingSub, accountInformation, pendingInvoices, accounts, route } from '$lib/services/utilities/stores';
+	import { accountsIncludingSub, accountInformation, pendingInvoices, accounts, route, themeID } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { Button } from '$lib/services/elements';
 	import Data from '$lib/services/utilities/data';
@@ -209,6 +209,7 @@
 				<span>Version: {process.env.__AppVersion__} | {version}</span>
 				<span>{$accountInformation.customerName} ({$accountInformation.cid})</span>
 				<span>{$accountInformation.firstName} ({$accountInformation.uid})</span>
+				<span>ThemeID: {$themeID}</span>
 			</div>
 		</div>
 	{/if}

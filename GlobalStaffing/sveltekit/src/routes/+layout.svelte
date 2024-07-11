@@ -168,18 +168,12 @@
 		{/if}
 
 		<!-- PWA COLORS AND ICONS -->
-		<!-- iOS Safari -->
+		<meta name="msapplication-TileColor" content={themeSettings.tileColor} />
+		<meta name="theme-color" content={$themeData.statusBarColor} />
+		<meta name="msapplication-navbutton-color" content={$themeData.statusBarColor} />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
-		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-		<!-- PWA Manifest -->
-		<link rel="manifest" href="/manifest.json" />
-		<!-- Set a theme color for browsers supporting this meta tag -->
-		<meta name="theme-color" content="rgba(0, 0, 0, 0)" />
-		<!-- <meta name="msapplication-TileColor" content={themeSettings.tileColor} /> -->
-		<!-- <meta name="theme-color" content={$themeData.statusBarColor} /> -->
-		<!-- <meta name="msapplication-navbutton-color" content={$themeData.statusBarColor} /> -->
-		<!-- <meta name="apple-mobile-web-app-capable" content="yes" />
-		<meta name="apple-mobile-web-app-status-bar-style" content={$themeData.statusBarColor} /> -->
+		<meta name="apple-mobile-web-app-status-bar-style" content={$themeData.statusBarColor} />
+		<!-- <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /> -->
 		<!-- END PWA COLORS AND ICONS -->
 	{/if}
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
