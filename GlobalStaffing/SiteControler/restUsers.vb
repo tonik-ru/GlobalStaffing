@@ -2106,9 +2106,10 @@ Public Class restUsers
 
     Public Shared Function GetTransactionApprovals(Request As HttpRequestMessage) As HttpResponseMessage
         Dim user = SessionBasket.CurrentVisitor.User
+        Dim activeCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim output As New List(Of TransactionApproval)
 
-        If user.SuperUser = False AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID <> user.ID Then
+        If user.SuperUser = False AndAlso activeCustomer.MasterUserID <> user.ID Then
             Dim permission = SessionBasket.Users.Tables("User").Select($"id={user.ID}").Select(Function(x) New User.UserViewPermissions(x)).FirstOrDefault
             If permission Is Nothing OrElse (permission.allowTransfer = False AndAlso permission.allowUsers = False) Then
                 Return Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -2116,9 +2117,9 @@ Public Class restUsers
         End If
 
         Dim DT = SessionBasket.GetTransactionApprovals(user.ID)
-        output.AddRange(DT.Select.Select(Function(r) New TransactionApproval(r, 1)).ToList)
+        output.AddRange(DT.Select.Select(Function(r) New TransactionApproval(r, 1, user, activeCustomer)).ToList)
 
-        DT = SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        DT = SessionBasket.GetTransactionForSign(activeCustomer.ID)
         output.AddRange(DT.Select.Select(Function(r) New TransactionApproval(r, 2)))
 
         Dim res = Request.CreateResponse(Net.HttpStatusCode.OK)

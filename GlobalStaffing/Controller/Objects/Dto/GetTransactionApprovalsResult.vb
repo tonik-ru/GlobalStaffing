@@ -18,11 +18,12 @@ Public Class TransactionApproval
     Public Property createDate As DateTime
     Public Property confirmDate As DateTime
     Public Property action As Integer
+    Public Property thirdParty As Boolean
 
     Public Sub New()
     End Sub
 
-    Public Sub New(R As DataRow, Action As Integer)
+    Public Sub New(R As DataRow, Action As Integer, User As User, Customer As Customer)
         Me.id = R("id")
         Me.transactionID = R("transactionID")
         Me.customer = R("name")
@@ -36,5 +37,11 @@ Public Class TransactionApproval
         Me.coinCode = R("fromCoinCode")
 
         Me.action = Action
+
+        If User IsNot Nothing AndAlso User.ID <> Common.ConvertInteger(R("createBy")) Then
+            thirdParty = True
+        ElseIf Customer IsNot Nothing AndAlso Customer.Name <> Me.Customer Then
+            thirdParty = True
+        End If
     End Sub
 End Class
