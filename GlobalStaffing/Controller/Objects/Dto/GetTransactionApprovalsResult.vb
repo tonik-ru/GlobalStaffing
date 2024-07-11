@@ -11,6 +11,8 @@ Public Class TransactionApproval
     Public Property customer As String
     Public Property triggerBy As String
     Public Property amountFiat As Decimal
+    Public Property amountCoin As Decimal
+    Public Property coinCode As String
     Public Property type As String
     Public Property detail As String
     Public Property createDate As DateTime
@@ -30,6 +32,9 @@ Public Class TransactionApproval
         Me.detail = R("detail").ToString
         Me.createDate = R("createDate").ToString
         Me.confirmDate = R("confirmDate").ToString
+        Me.amountCoin = R("fromAmount")
+        Me.coinCode = R("fromCoinCode")
+
         Me.action = Action
     End Sub
 End Class

@@ -6582,7 +6582,15 @@ AS
 		if @profileID is null
 		begin
 			declare @cAppID int, @nftID int
-			select @cAppID = id from customerApp where customerID != @customerID and bankID = @fromWallet or (@fromWalletBB != '' and bbWallet = @fromWalletBB)
+			select @cAppID = id 
+			from customerApp 
+			where customerID != @customerID 
+			and (
+				(bankID = @fromWallet and secretKeyID is not null)
+				or 
+				(@fromWalletBB != '' and bbWallet = @fromWalletBB and bbSecretKeyID is not null)
+				)
+			
 			if @cAppID is not null
 			begin
 				declare @addressID int, @cName nvarchar(200)

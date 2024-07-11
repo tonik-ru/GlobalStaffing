@@ -1099,6 +1099,7 @@ Public Class siteUsers
         res.Content = New StringContent(js.Serialize(GetTransactionApprovals), Encoding.UTF8, "application/json")
         Return res
     End Function
+    <Obsolete>
     Public Shared Function GetTransactionApprovals() As List(Of Dictionary(Of String, String))
         Dim user = SessionBasket.CurrentVisitor.User
         Dim output As New List(Of Dictionary(Of String, String))

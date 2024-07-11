@@ -61,7 +61,7 @@ Public Class siteCommon
         '    output.Add("gasPriceBTCunit", GasMgr.NetworkFeeUnits("BTC", eTransferSpeed.Fast) & " sat")
         'End If
 
-        output.Add("transactionApprovals", siteUsers.GetTransactionApprovals)
+        'output.Add("transactionApprovals", siteUsers.GetTransactionApprovals)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim js As New Script.Serialization.JavaScriptSerializer()
