@@ -10,7 +10,6 @@
 	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
-	import { accountLocale } from '$lib/services/utilities/stores';
 
 	const dispatch = createEventDispatcher();
 
@@ -218,8 +217,12 @@
 										$TransactionDetailsInterface.transaction.description ? true : false
 									)}
 							/>
-						{:else}
+						{:else if $TransactionDetailsInterface.transaction.name}
 							<Link text={$TransactionDetailsInterface.transaction.name} onClick={() => gotoAdvanced('/settings/recipients')} />
+						{:else if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
+							<Link text={$TransactionDetailsInterface.transaction.toAddress} href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
+						{:else}
+							<Link text={$TransactionDetailsInterface.transaction.fromAddress} href={$TransactionDetailsInterface.transaction.blockchainURL} target="_blank" />
 						{/if}
 					</span>
 					<span>
@@ -254,7 +257,13 @@
 				<div class="d-flex flex-column">
 					<span class="t-6">
 						{$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer ? 'From' : 'To'}
-						<Link text={$TransactionDetailsInterface?.transaction?.Account?.name} onClick={() => accountDetails($TransactionDetailsInterface.transaction.Account.id, false)} />
+						{#if $TransactionDetailsInterface?.transaction?.Account?.name}
+							<Link text={$TransactionDetailsInterface?.transaction?.Account?.name} onClick={() => accountDetails($TransactionDetailsInterface.transaction.Account.id, false)} />
+						{:else if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
+							<Link text={$TransactionDetailsInterface.transaction.fromAddress} href={$TransactionDetailsInterface.transaction.blockchainURL} target="_blank" />
+						{:else}
+							<Link text={$TransactionDetailsInterface.transaction.toAddress} href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
+						{/if}
 					</span>
 					<WalletAddress
 						address={$TransactionDetailsInterface.transaction?.Account?.address}

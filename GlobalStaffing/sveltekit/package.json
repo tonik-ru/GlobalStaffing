@@ -36,7 +36,6 @@
 		"lightgallery": "2.7.2",
 		"localforage": "^1.10.0",
 		"lzma-web": "github:bghub1/lzma-web#build",
-		"opencrypto": "^1.5.5",
 		"paillier-bigint": "3.4.3",
 		"prettier": "3.2.5",
 		"prettier-plugin-svelte": "3.2.3",

@@ -455,7 +455,7 @@ export class Invoices {
 }
 
 export const recipientGet = async (id: number, isClone = false) => {
-	const response = await fetch.POSTJSONSILENT('recipientsGet', { id: id, details: 1, status: id == -1 ? 0 : 1 }, { cache: true, cacheMaxAgeSeconds: 3 });
+	const response = await fetch.POSTJSONSILENT('recipientsGet', { id: id, details: true, status: id == -1 ? 0 : 1 }, { cache: true, cacheMaxAgeSeconds: 3 });
 	let ret = { fullRecipient: {} as iGetRecipientsResult, recipient: {} as iAddress };
 	if (response.ok) {
 		const fullRecipient: iGetRecipientsResult = await response.json();

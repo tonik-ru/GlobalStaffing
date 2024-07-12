@@ -801,7 +801,9 @@ declare global {
 		namespace Transactions {
 			interface processTransactionSignatureResponse {
 				action: eApprovalType;
-				amountFiat: string;
+				amountFiat: number;
+				amountCoin: number;
+				coinCode:string;
 				confirmDate: string;
 				createDate: string;
 				customer: string;
@@ -810,6 +812,7 @@ declare global {
 				transactionID: string;
 				triggerBy: string;
 				type: string;
+				thirdParty: boolean;
 				
 				_coldStorage: string;
 				_coldKeyAvailable: boolean;

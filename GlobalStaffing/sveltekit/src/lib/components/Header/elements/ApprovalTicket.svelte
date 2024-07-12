@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
 	import { FormatString } from '$lib/services/utilities/format';
+	import { transactionDetailsInit } from '$lib/components/Transactions/services';
 	import { Dates } from '$lib/services/utilities/dates';
 	import { Button } from '$lib/services/elements';
 	import { type Approvals } from '$lib/components/Header/services';
 	import { eApprovalType } from '$lib/services/misc/types';
+	import { accountInformation } from '$lib/services/utilities/stores';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 	export let approval: ServerAPI.Transactions.processTransactionSignatureResponse;
 	export let core: Approvals;
@@ -20,23 +22,25 @@
 
 <div class="d-flex flex-column {size === 'lg' ? 'p-4 bg-white shadow_m' : 'p-3 bg-white b-1 b-r '} b-r">
 	<div class="d-flex flex-row">
-		<div class="d-flex flex-column">
-			<div class="d-flex flex-column {size === 'lg' ? 'mb-1' : ''}">
-				<span class="lh-1 fs80">{approval.type} | ID: {approval.transactionID} | {Dates.TimeAgo(approval.createDate)}</span>
-				<span class="{size === 'lg' ? 'fs110' : 'fs90 lh-md py-1'} t-6">{approval.detail}</span>
-			</div>
-
-			<div class="fs80 {size === 'lg' ? 'lh-sm' : 'lh-1'}">
-				{#if approval.triggerBy}
-					<span>By: {approval.triggerBy}</span>
-					<span class="text-muted">&nbsp;|&nbsp;</span>
-				{/if}
-				<span>Customer: {approval.customer}</span>
+		<div class="d-flex flex-column jc-c">
+			<div class="d-flex flex-column jc-c {size === 'lg' ? '' : ''}">
+				<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p" on:click={() => transactionDetailsInit(Number(approval.transactionID))}>{approval.detail}</span>
+				<span class="db fs80">ID: {approval.transactionID} | {Dates.TimeAgo(approval.createDate)}</span>
+				<div class="fs80 {size === 'lg' ? 'lh-md' : 'lh-md'} ">
+					<!-- {#if approval.thirdParty} -->
+					{#if approval.triggerBy}
+						<span>By: {approval.triggerBy}</span>
+						<span class="text-muted">&nbsp;|&nbsp;</span>
+					{/if}
+					<span>{approval.customer}</span>
+					<!-- {/if} -->
+				</div>
 			</div>
 		</div>
 
 		<div class="t-6 {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 p-r mt--1'} ms-auto text-end p-r {approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'mb-2' : ''}">
-			<span class="db mb-1">{FormatString.Currency(approval.amountFiat, { forceCrypto: false })}</span>
+			<span class="db fs90 lh-1">{FormatString.Currency(approval.amountCoin, { forceCrypto: true, currency: approval.coinCode })}</span>
+			<span class="db fs80 t-4 lh-sm mb-1">~{FormatString.Currency(approval.amountFiat, { forceCrypto: false })}</span>
 			<!-- TODO: fix formatter if data is string (works only when number) {FormatString.Currency('10000.50', { forceCrypto: false })} -->
 			{#if size === 'sm'}
 				<div class="d-flex gap-0 ai-c flex-row approveRejectBtns">

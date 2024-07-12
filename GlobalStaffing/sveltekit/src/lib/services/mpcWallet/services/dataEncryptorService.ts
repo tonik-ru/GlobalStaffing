@@ -4,29 +4,36 @@ import { BigInteger } from './bigInt';
 import { AesEncryptor } from './aesEncryptor';
 import * as bigintConversion from 'bigint-conversion';
 import { base64StringToArrayBuffer } from '$lib/services/utilities/converter';
-import OpenCrypto from 'opencrypto'
 
 export class RSA {
     generateRSAKeyPair = async () => {
-        const opencrypto = new OpenCrypto();
-        try {
-            // Generate RSA key pair with specified parameters
-            const keyPair = await opencrypto.getRSAKeyPair(
-                2048, // modulus length
-                'SHA-512', // hash algorithm
-                'RSA-OAEP', // padding scheme
-                ['encrypt', 'decrypt', 'wrapKey', 'unwrapKey'], // usages
-                true // isExtractable
-            );
-    debugger
-            // Export keys to PEM format
-            const publicKeyPEM = await opencrypto.cryptoToBase64(keyPair.publicKey, 'spki');
-            const privateKeyPEM = await opencrypto.cryptoToBase64(keyPair.privateKey, 'pkcs8');
-    
-            return { publicKey: publicKeyPEM, privateKey: privateKeyPEM };
-        } catch (error) {
-            console.error('Error generating RSA keys:', error);
-        }
+        const key = await window.crypto.subtle.generateKey(
+            {
+                name: "RSASSA-PKCS1-v1_5",
+                modulusLength: 2048, //can be 1024, 2048, or 4096
+                publicExponent: new Uint8Array([0x01, 0x00, 0x01]),
+                hash: {name: "SHA-1"}, //can be "SHA-1", "SHA-256", "SHA-384", or "SHA-512"
+            },
+            true, //whether the key is extractable (i.e. can be used in exportKey)
+            ["sign", "verify"] //can be any combination of "sign" and "verify"
+        );
+        
+        const exported:ArrayBuffer = await window.crypto.subtle.exportKey(
+            "spki", //can be "jwk" (public or private), "spki" (public only), or "pkcs8" (private only)
+            key.publicKey //can be a publicKey or privateKey, as long as extractable was true
+        );
+        const exportedAsBase64 =  arrayBufferToBase64(new Uint8Array(exported));
+        console.log('%csrc\lib\services\mpcWallet\services\dataEncryptorService.ts:32 exportedAsBase64mine', 'color: #007acc;', exportedAsBase64);
+        
+        const exportedPriv = await window.crypto.subtle.exportKey(
+            "pkcs8", //can be "jwk" (public or private), "spki" (public only), or "pkcs8" (private only)
+            key.privateKey //can be a publicKey or privateKey, as long as extractable was true
+        );
+        const exportedPrivateAsBase64 = arrayBufferToBase64(new Uint8Array(exportedPriv));
+        console.log(exportedPrivateAsBase64);
+
+        return {rsaPublic:exportedAsBase64, rsaPrivate:exportedPrivateAsBase64};
+
     }
 }
 

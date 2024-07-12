@@ -42,6 +42,15 @@
 	<div class="mb-3">
 		<Label text="Import Your BBK File" />
 		<Dropzone accept=".bbk" uploadInstructions="Drag & drop here or click to upload (.BBK file)" optimizeImage={false} bind:acceptedFiles={importedKeys} />
+		<!-- <span class="text-center db text-muted t-6 fs80">OR</span> -->
+		<!-- <textarea name="mpcKeyimportTA" id="mpcKeyimportTA" class="form-control w100 fs70"></textarea> -->
 	</div>
 	<!-- <Input label="BBK Password *" required bind:value={$MPCKeysImportInterface.bbkPass} /> -->
 </Modal>
+
+<style>
+	#mpcKeyimportTA {
+		height: 100px;
+		max-height: 100px;
+	}
+</style>
