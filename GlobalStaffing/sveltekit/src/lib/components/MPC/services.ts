@@ -92,7 +92,7 @@ export class MPCKeysImport {
 
 	
 
-	importKeys = async (keys:any[], announceResult=true, seekKey:string = "") => {
+	importKeys = async (keys:any[], announceResult=true, seekKey:string = "", importedByFile=true) => {
 		const storage = new Storage();
 		const approvals = new Approvals();
 		const _MPCKeysImportInterface = get(MPCKeysImportInterface);
@@ -102,8 +102,13 @@ export class MPCKeysImport {
 		const mpcWallet = new mpcModule.MpcWallet();
 		let r = false;
 		for (let key of keys) {
-			const decoded = decodeURIComponent(key.blob);
-			const k = atob(decoded);
+			let k:string = "";
+			if (importedByFile) {
+				const decoded = decodeURIComponent(key.blob);
+				k = atob(decoded);
+			} else {
+				k = key;
+			}
 			// let decryptedKeys;
 			// try {
 			// 	decryptedKeys = await AES.decryptKey(k, _MPCKeysImportInterface.bbkPass);

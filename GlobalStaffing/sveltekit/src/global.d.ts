@@ -816,6 +816,7 @@ declare global {
 				
 				_coldStorage: string;
 				_coldKeyAvailable: boolean;
+				_accountID: number;
 			}
 		}
 

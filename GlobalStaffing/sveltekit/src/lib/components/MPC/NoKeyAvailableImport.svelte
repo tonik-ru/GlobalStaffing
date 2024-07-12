@@ -11,10 +11,11 @@
 	export let open = false;
 
 	const _MPCKeysImport = new MPCKeysImport();
-	const handleImport = async (e) => {
-		const keys = e?.acceptedFiles ?? [];
+	$: mpcKeyByClip = '';
+	const handleImport = async (e?) => {
+		const keys = e ? e?.acceptedFiles ?? [] : [mpcKeyByClip.trim()];
 		if (!keys.length) return;
-		const imported = await _MPCKeysImport.importKeys(keys, false, $MPCSystemInterface.signature.importSeekKey);
+		const imported = await _MPCKeysImport.importKeys(keys, false, $MPCSystemInterface.signature.importSeekKey, e ? true : false);
 		if (imported) {
 			const _Approvals = new Approvals();
 			open = false;
@@ -34,14 +35,24 @@
 			<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4 c-p">
 				<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => handleImport(e.detail)}>
 					<!-- <CubeLoader /> -->
-					<h6 class="mt-2 mb-4 fs130">Missing Personal Key</h6>
+					<h6 class="mt-2 mb-2 fs130">Missing Personal Key</h6>
+					<span class="bg-default b-r px-1 py-0 lh-md fs80 t-6 mb-2">Required: BBK-{$MPCSystemInterface.signature.signingItem._accountID}</span><!-- TODO: make BBK dynamic-->
 					<span class="t-4 fs100 lh-sm text-center mb-1" style="max-width:300px"> It looks like you don't have your signing wallet key or you're using a new device. </span>
 
 					<span class="d-flex p-3 dropfilebox text-center t-6 mt-3"> Drop your personal key here to proceed </span>
 					<input type="file" class="d-none" id="file" name="file" accept=".bbk" />
 				</Dropzone>
+				<div class="d-flex flex-column ai-c w100 mt-1">
+					<span class="fs80 t-6 text-muted mb-2 lh-1">OR</span>
+					<div class="mpcbyclip w100 d-flex flex-column gap-1">
+						<textarea class="form-control w100" placeholder="Paste your personal key..." bind:value={mpcKeyByClip}></textarea>
+						{#if mpcKeyByClip}
+							<Button kind="primary" text="Proceed" size="xs" className="w100" onClick={() => handleImport()} />
+						{/if}
+					</div>
+				</div>
 				<div class="mt-3">
-					<Button text="Cancel" kind="default" size="sm" onClick={handleCancel} />
+					<Button text="Cancel" kind="default" size="xs" onClick={handleCancel} />
 				</div>
 			</div>
 			<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={3} speed="6s" />
@@ -50,6 +61,19 @@
 {/if}
 
 <style>
+	.mpcbyclip {
+		max-width: 220px;
+	}
+	textarea {
+		height: 80px;
+		max-height: 80px;
+		min-height: 50px;
+		font-size: 10px;
+
+		background: transparent;
+		border: 1px solid var(--bba-primary);
+		color: var(--bba-primary);
+	}
 	.dropfilebox {
 		border: 2px dashed var(--bba-primary);
 		border-radius: 10px;

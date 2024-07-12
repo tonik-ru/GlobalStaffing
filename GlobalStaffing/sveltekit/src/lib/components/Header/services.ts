@@ -108,6 +108,7 @@ export class Approvals {
 						const coldID = acc ? acc.coldStorageID : "";
 						approval._coldStorage = coldID;
 						approval._coldKeyAvailable = acc?.coldStorageID ? mpcAvailableKeys.includes(coldID): false;
+						approval._accountID = acc ? acc.id : 0;
 						continue;
 					}
 				}

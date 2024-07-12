@@ -1,3 +1,7 @@
+/* 
+	DON NOT CHNAGE THIS FILE!!!!!!!!!!!!!!!!
+*/
+
 import { arrayBufferToString, base64StringToArrayBuffer, stringToArrayBuffer } from '$lib/services/utilities/converter';
 import * as bigintConversion from 'bigint-conversion';
 
