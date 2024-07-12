@@ -4008,19 +4008,19 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Property GetTransactionApprovals(UserID As Integer) As DataTable
+    Public Shared Property GetTransactionApprovals(UserID As Integer) As DataSet
         Get
             Dim key As String = "transactionApprovals" & UserID
 
-            Dim output As DataTable
+            Dim output As DataSet
 
-            output = CType(Web.HttpContext.Current.Items(key), DataTable)
+            output = CType(Web.HttpContext.Current.Items(key), DataSet)
             If output IsNot Nothing Then
                 Return output
             End If
 
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            output = CType(cache.Retrieve(key, False), DataTable)
+            output = CType(cache.Retrieve(key, False), DataSet)
 
             If output Is Nothing Then
                 Try
@@ -4031,9 +4031,9 @@ Public Class SessionBasket
                         params.Add(New SqlParameter("@userID", UserID))
                         Dim CN As SqlConnection = SessionBasket.CN
                         Using CN
-                            Dim Dt = DB.ExecuteDT(CN, "spGetTransactionApproval", params.ToArray)
-                            Dt.RemotingFormat = SerializationFormat.Binary
-                            output = Dt
+                            Dim DS = DB.ExecuteDS(CN, "spGetTransactionApproval", params.ToArray)
+                            DS.RemotingFormat = SerializationFormat.Binary
+                            output = DS
                         End Using
 
                         cache.Insert(key, output, New CreatePolicy(10, True), True, False)
@@ -4044,7 +4044,7 @@ Public Class SessionBasket
                         cache.Remove("lock-" & key)
                     End Try
                 Catch ex As Soss.Client.ObjectExistsException
-                    output = CType(PollForCachedObj(key), DataTable)
+                    output = CType(PollForCachedObj(key), DataSet)
                 Catch ex As Exception
                     Throw New Exception("Error getting GetTransactionApprovals", ex)
                 End Try
@@ -4053,7 +4053,7 @@ Public Class SessionBasket
             Web.HttpContext.Current.Items(key) = output
             Return output
         End Get
-        Set(value As DataTable)
+        Set(value As DataSet)
             Dim key As String = "transactionApprovals" & UserID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
@@ -5259,6 +5259,40 @@ Public Class SessionBasket
             List = CType(PollForCachedObj(key), List(Of Theme))
         Catch ex As Exception
             Throw New Exception("Error getting Themes", ex)
+        End Try
+
+        Return List
+    End Function
+
+    Public Shared Function mpcRecoveryAdmins() As DataTable
+        Dim key As String = "mpcRecoveryAdmins"
+
+        Dim List As DataTable = Nothing
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        List = CType(cache.Retrieve(key, False), DataTable)
+
+        If List IsNot Nothing Then Return List
+
+        Try
+            cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+            Try
+                Dim CN As SqlConnection = SessionBasket.CN
+                Using CN
+                    Dim DT = DB.ExecuteDT(CN, "spGetCustomerAppMpcAdmins", Nothing)
+                    cache.Insert(key, DT, New CreatePolicy(60, True), True, False)
+                End Using
+
+            Catch ex As Exception
+                Throw New Exception("Populate Cache Error", ex)
+            Finally
+                cache.Remove("lock-" & key)
+            End Try
+        Catch ex As Soss.Client.ObjectExistsException
+            List = CType(PollForCachedObj(key), DataTable)
+        Catch ex As Exception
+            Throw New Exception("Error getting mpcRecoveryAdmins", ex)
         End Try
 
         Return List

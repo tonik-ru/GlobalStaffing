@@ -2116,10 +2116,11 @@ Public Class restUsers
             End If
         End If
 
-        Dim DT = SessionBasket.GetTransactionApprovals(user.ID)
-        output.AddRange(DT.Select.Select(Function(r) New TransactionApproval(r, 1, user, activeCustomer)).ToList)
+        Dim DS = SessionBasket.GetTransactionApprovals(user.ID)
+        output.AddRange(DS.Tables(0).Select.Select(Function(r) New TransactionApproval(r, 1, user, activeCustomer)).ToList)
+        output.AddRange(DS.Tables(0).Select.Select(Function(r) New TransactionApproval(r, 3, user, activeCustomer)).ToList)
 
-        DT = SessionBasket.GetTransactionForSign(activeCustomer.ID)
+        Dim DT = SessionBasket.GetTransactionForSign(activeCustomer.ID)
         output.AddRange(DT.Select.Select(Function(r) New TransactionApproval(r, 2, user, activeCustomer)))
 
         Dim res = Request.CreateResponse(Net.HttpStatusCode.OK)

@@ -34,6 +34,7 @@
     'Public Property po As String
 
     Public Property largeAmountDirective As eLargeAmountDirective
+    Public Property startRecovery As Boolean
 End Class
 
 Public Enum eScheduleFrequency

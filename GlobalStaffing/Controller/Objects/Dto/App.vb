@@ -49,6 +49,7 @@ Public Class App
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property ProviderData As String
     Public Property coins As List(Of CryptoCoinView1) 'write only
 
+    Public Property mpcRecovery As mpcRecoveryInfo
     Public Sub New()
     End Sub
 
@@ -109,8 +110,21 @@ Public Class App
             Else
                 displayName = name & " " & Right(bankID, 5)
             End If
+
+            If coldStorageID <> "" Then
+                mpcRecovery = ObjectMapper.RestoreFromString(Of mpcRecoveryInfo)(R("coldStorageData"))
+            End If
         Else
             displayName = name
         End If
+
     End Sub
+
+    Public Class mpcRecoveryInfo
+        Public Property available As Boolean
+        Public Property admin1ID As Integer
+        Public Property admin1Name As String
+        Public Property admin2ID As Integer
+        Public Property admin2Name As String
+    End Class
 End Class

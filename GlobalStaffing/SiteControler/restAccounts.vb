@@ -733,6 +733,18 @@ Public Class restAccounts
             If Not String.IsNullOrEmpty(app.ProviderData) Then params.Add(New SqlParameter("@ProviderData", app.ProviderData))
             params.Add(New SqlParameter("@providerId", app.provider))
             params.Add(New SqlParameter("@coldStorageID", app.coldStorageID))
+            If app.coldStorageID <> "" AndAlso app.mpcRecovery IsNot Nothing Then
+                If app.mpcRecovery.available = True Then
+                    Dim dtA = SessionBasket.mpcRecoveryAdmins
+
+                    app.mpcRecovery.admin1ID = dtA.Rows(0)("userid")
+                    app.mpcRecovery.admin1Name = $"{dtA.Rows(0)("fname").ToString} {dtA.Rows(0)("lname").ToString}"
+                    app.mpcRecovery.admin2ID = dtA.Rows(1)("userid")
+                    app.mpcRecovery.admin2Name = $"{dtA.Rows(1)("fname").ToString} {dtA.Rows(1)("lname").ToString}"
+                End If
+                Dim dataStr = ObjectMapper.Stringify(app.mpcRecovery)
+                params.Add(New SqlParameter("@coldStorageData", dataStr))
+            End If
 
             Select Case app.type
                 Case eAppType.DebitCard

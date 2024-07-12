@@ -772,6 +772,7 @@ Public Class restTransactions
         Dim WalletFrom As Account = Nothing
         Dim WalletTo As Account = Nothing
         Dim appFromR As DataRow = Nothing
+        Dim appFrom As App
         Dim Profile As DestinationProfile = Nothing
         Dim allReceivingFee As Boolean
         Dim type As GlobalStaffing.eTransactionType
@@ -782,8 +783,9 @@ Public Class restTransactions
             WalletFrom = ActiveCustomer.EntryWallet
         End If
         appFromR = SessionBasket.Apps.Select("id = " & WalletFrom.AppID)(0)
+        appFrom = New App(appFromR)
         If WalletFrom.Type = eAccountType.Exchange Then
-            If appFromR("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
+            If appFrom.exchangeID = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
                 allReceivingFee = True
             End If
         End If
@@ -812,6 +814,12 @@ Public Class restTransactions
 
         If req.direction = eTransferDirection.Receiving AndAlso req.exchangeProviderType = eExchangeProviderType.Defi Then
             Throw New gsException("DiFi does not support 'Receiving' route")
+        End If
+
+        If req.startRecovery Then
+            If appFrom.coldStorageID = "" AndAlso appFrom.mpcRecovery Is Nothing OrElse appFrom.mpcRecovery.available = False Then
+                Throw New gsException("Recovery process is not available")
+            End If
         End If
 
         Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange)).Value 'wyre account (Exchange) need to extract USDC
@@ -1053,7 +1061,7 @@ Public Class restTransactions
             Dim scheduleID As Integer = 0
             Dim sendWyreWithdraw As Boolean = False
             If WalletFrom.Type = eAccountType.Exchange Then
-                If appFromR("exchangeID") = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
+                If appFrom.exchangeID = eExchangeType.SendWyre Then 'wyre withdraw fees are always included into amount
                     sendWyreWithdraw = True
                 End If
             End If
@@ -1085,13 +1093,12 @@ Public Class restTransactions
             End If
 
             If req.speed = eTransferSpeed.Immediate Then
-                Dim app = New App(appFromR)
-                If app.autoReplenish = False Then
-                    app.autoReplenish = True
-                    restAccounts.SaveApp(app, 0, False, False, eAccountType.None, "")
+                If appFrom.autoReplenish = False Then
+                    appFrom.autoReplenish = True
+                    restAccounts.SaveApp(appFrom, 0, False, False, eAccountType.None, "")
                     SessionBasket.Apps = Nothing
 
-                    If app.status <> eStatus.Deleted Then
+                    If appFrom.status <> eStatus.Deleted Then
                         restAccounts.CheckAppAllowance(appFromR)
                     End If
                 End If
@@ -1234,7 +1241,7 @@ Public Class restTransactions
 
             If holdPayment IsNot Nothing Then
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.AdminConfirmation))
-            ElseIf appFromR("coldStorageID").ToString <> "" Then
+            ElseIf appFrom.coldStorageID <> "" Then
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.mpcSign))
             Else
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
@@ -1340,6 +1347,21 @@ Public Class restTransactions
                 transactionID = DT.Rows(0).Item("id")
             End If
 
+            If req.startRecovery Then
+                If appFrom.mpcRecovery Is Nothing OrElse appFrom.mpcRecovery.available = False Then
+                    Dim newParamList As New List(Of SqlParameter)
+                    newParamList.Add(New SqlParameter("@id", -1))
+                    newParamList.Add(New SqlParameter("@appID", appFrom.id))
+                    newParamList.Add(New SqlParameter("@transactionID", transactionID))
+                    newParamList.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                    newParamList.Add(New SqlParameter("@admin1userID", appFrom.mpcRecovery.admin1ID))
+                    newParamList.Add(New SqlParameter("@admin2userID", appFrom.mpcRecovery.admin2ID))
+
+                    DB.ExecuteNonQuery(CN, "spSaveTransactionsRecovery", newParamList.ToArray)
+
+                    SessionBasket.GetTransactionApprovals(appFrom.mpcRecovery.admin1ID) = Nothing
+                End If
+            End If
 
             'Dim th = New Threading.Thread(New ThreadStart(Sub()
             '                                                  Threading.Thread.Sleep(1000)
@@ -1366,7 +1388,7 @@ Public Class restTransactions
                 PrivateInvoice.Save(CN, 1, transactionID, ActiveCustomer.ID)
             End If
 
-            If appFromR("coldStorageID").ToString <> "" Then
+            If appFrom.coldStorageID <> "" Then
                 SessionBasket.GetTransactionForSign(ActiveCustomer.ID) = Nothing
             End If
             Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(fiatAmount), transactionID, "", holdPayment)
@@ -2263,6 +2285,36 @@ Public Class restTransactions
         If req.approved = False Then
             Dim mrs = Biz.Services.ServiceFactory.GetMpcRequestsService()
             mrs.RemoveTxSigningRequest(req.transactionID)
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        Return res
+    End Function
+
+    Public Shared Function ProcessTransactionRecovery(Request As HttpRequestMessage, req As ProcessTransactionRecoveryInput) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", req.details.id))
+        params.Add(New SqlParameter("@appID", req.details.appID))
+        params.Add(New SqlParameter("@transactionID", req.transactionID))
+
+        If req.details.admin1CompleteDate > #1/1/2000# Then params.Add(New SqlParameter("@admin1CompleteDate", req.details.admin1CompleteDate))
+        If req.details.admin2CompleteDate > #1/1/2000# Then
+            params.Add(New SqlParameter("@admin2CompleteDate", req.details.admin2CompleteDate))
+            params.Add(New SqlParameter("@admin1result", ""))
+        ElseIf req.details.admin1result <> "" Then
+            params.Add(New SqlParameter("@admin1result", req.details.admin1result))
+        End If
+
+        Dim DT = DB.ExecuteDT(CN, "spSaveTransactionsRecovery", params.ToArray)
+
+        SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
+
+        If req.details.admin2CompleteDate > #1/1/2000# Then
+            SessionBasket.ServiceTransactionRefresh(req.transactionID) = True
+            SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+            SessionBasket.IsNewTransactionWaiting = True
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

@@ -154,6 +154,40 @@ begin
 end
 go
 
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApp') and name='coldStorageData')
+begin
+
+	CREATE TABLE dbo.customerAppMpcAdmins
+		(
+		id int NOT NULL IDENTITY (1, 1),
+		userID int NULL,
+		publicKey nvarchar(1000) NULL,
+		active bit NULL
+		)  ON [PRIMARY]
+	ALTER TABLE dbo.customerAppMpcAdmins ADD CONSTRAINT PK_customerAppMpcAdmins PRIMARY KEY CLUSTERED (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	ALTER TABLE dbo.customerApp ADD coldStorageData nvarchar(1000) NULL
+
+	CREATE TABLE dbo.transactionsRecovery
+		(
+		id int NOT NULL IDENTITY (1, 1),
+		appID int NULL,
+		transactionID int NULL,
+		createDate datetime NULL,
+		createBy int NULL,
+		admin1userID int NULL,
+		admin2userID int NULL,
+		admin1result nvarchar(MAX) NULL,
+		admin1CompleteDate datetime NULL,
+		admin2CompleteDate datetime NULL
+		)  ON [PRIMARY]
+		 TEXTIMAGE_ON [PRIMARY]
+
+	ALTER TABLE dbo.transactionsRecovery ADD CONSTRAINT PK_transactionsRecovery PRIMARY KEY CLUSTERED  (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	ALTER TABLE dbo.transactionsRecovery ADD CONSTRAINT FK_transactionsRecovery_customerApp FOREIGN KEY (appID) REFERENCES dbo.customerApp (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+	ALTER TABLE dbo.transactionsRecovery ADD CONSTRAINT FK_transactionsRecovery_transactions FOREIGN KEY (transactionID) REFERENCES dbo.transactions (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+end
+go
+
 if  NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('controlCommands')) 
 	create table controlCommands(
 		id int  IDENTITY(1,1) NOT NULL,
@@ -1473,7 +1507,7 @@ AS
 SELECT        a.id, a.customerID, a.name, a.exchangeID, a.apiKey, a.secretKeyID, a.signerKeyID, a.bankID, a.bankName, a.plaidID, a.cardExternalID, a.wyreUserID, a.autoReplinish, a.createDate, a.deleteDate, a.updateDate, a.updateBy, 
                          a.locked, a.lockedType, a.investTypeID, a.investAccountID, a.investAccessKey, a.investSecretKeyID, a.investUsername, a.investPassword, a.proxyID, a.groupID, a.archiveDate, a.archiveScanDate, a.archiveLastTransferDate, 
                          a.recreateInterval, a.recreateCheckDate, b.storageLastBlock AS lastBlock, a.autoReplinishMinTrigger, a.autoReplinishAmount, a.multisig, a.useIntermediate, a.clearGas, a.tag, a.network, a.secretKeyExposedDate, 
-                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorageID
+                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorageID, a.coldStorageData
 FROM            dbo.customerApp AS a WITH (FORCESEEK) INNER JOIN
                              (SELECT        MAX(id) AS id
                                FROM            dbo.customerApp AS aa WITH (FORCESEEK)
@@ -3727,6 +3761,7 @@ SET NOCOUNT ON;
 		,app.providerId
 		,app.providerData
 		,app.coldStorageID
+		,app.coldStorageData
 		,'coinAmount1day' = 0 
 		,'fiatAmount1day' = 0
 		,'startAmountFiat1day' = 0 
@@ -7632,6 +7667,7 @@ ALTER PROC [dbo].[spSaveCustomerApp]
 @secretKeyExposedDate datetime = null,
 @secretKeyExposedBy int = null,
 @coldStorageID nvarchar(50) = null,
+@coldStorageData nvarchar(max) = null,
 
 @createLinkCustomerID int = NULL,
 @createLinkNftID int = null,
@@ -7722,6 +7758,7 @@ begin
 		secretKeyExposedDate,
 		secretKeyExposedBy,
 		coldStorageID,
+		coldStorageData,
 		providerId,
 		providerData
 )
@@ -7764,6 +7801,7 @@ begin
 		@secretKeyExposedDate, 
 		@secretKeyExposedBy,
 		@coldStorageID,
+		@coldStorageData,
 		@providerId,
 		@providerData
 
@@ -7858,6 +7896,7 @@ begin
 end
 
 select 'id' = @id, 'groupId' = @groupID
+
 GO
 
 create or alter proc spSaveTransferEvent
@@ -10973,6 +11012,7 @@ as
 			,isnull(t2.isCredit,0) isCredit
 			,a.providerId
 			,a.providerData
+			,a.coldStorageData 
 		from customerApp  a
 			left join (select distinct appGroupID from customerAccount where typeID = 1 and deleteDate is null) as acc on a.groupID = acc.appGroupID 
 			left join etherToken t on a.bankName = t.coinCode and a.network=t.network and isnull(bbWallet,'') !=''
@@ -13590,7 +13630,47 @@ where (
 	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4ID = @userID and a.approveBy4Date is null)
 	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4Date is not null and a.approveBy5ID = @userID and a.approveBy5Date is null)
 	)
-	and t.confirmStatus not in (2,3)
+	and t.confirmStatus < 0
+
+
+select r.*, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
+	,'type' = case when t.type = 2 then 'Service Fee'
+			when t.type = 3 then 'Tax Fee'
+			when t.type = 10 then 'Fee Escrow'
+			when t.type = 9 then 'Transfer' 
+			when t.type != 9 and p.destinationWallet like 'card:%' then p.name 
+			when t.type != 9 and p.destinationWallet not like 'card:%' then 'To: ' + p.name 
+			else 'unknown'
+		end
+	,'detail' = case when t.type = 2 then 'Service Fee'
+				when t.type = 3 then 'Tax Fee'
+				when t.type = 6 and t.toWallet = 'burn' then 'Burn'
+				when t.type = 10 then 'Fee Escrow'
+				when t.type != 9 then 'Pay To ' + p.name 
+				when t.type = 9 then 'Transfer From'
+				else 'unknown'
+			end + 
+			case when t.type = 10 then 'Replenishment'
+				when t.type != 9 then left(p.description,20)
+				when t.type = 9 then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+				else ''
+			end
+	,t.createBy 
+	,t.createDate
+	,t.confirmDate 
+from transactionsRecovery r inner join transactions t on t.id = r.transactionID  
+	inner join customer c on c.id = t.customerID 
+	left join users u on u.id = t.createBy
+	left join destinationProfile p on t.destinationProfileID = p.id
+	left join customerApp w1 on c.id = w1.customerID and w1.archiveDate is null and w1.deleteDate is null and t.fromGroupID = w1.groupID and t.fromCoinCode = w1.bankName
+	left join customerApp w2 on c.id = w2.customerID and w2.archiveDate is null and w2.deleteDate is null and t.toGroupID = w2.groupID and (w2.bankName is null or t.toCoinCode = w2.bankName) 
+	left join customerAccount ca1 on w1.groupID = ca1.appGroupID and ca1.deleteDate is null
+	left join customerAccount ca2 on w2.groupID = ca2.appGroupID and ca2.deleteDate is null
+where (
+	(@userID = r.admin1userID and r.admin1CompleteDate is null)
+	or (@userID = r.admin2userID and r.admin2CompleteDate is null)
+	)
+	and t.confirmStatus < 0
 GO
 
 create or alter proc spGetSystemExchangeID
@@ -14876,4 +14956,40 @@ select t.id,
 from customerWalletBalanceTracking t inner join @newIds i on t.id = i.id 
 	inner join vCustomerApp a on t.appID = a.id  
 where t.id= i.id
+GO
+
+create or alter proc spGetCustomerAppMpcAdmins
+as
+select userid, publicKey, u.fname, u.lname 
+from customerAppMpcAdmins a 
+inner join users u on u.id = a.userID 
+where active = 1
+order by a.id
+GO
+
+create or alter proc spSaveTransactionsRecovery
+@id int,
+@appID int = NULL,
+@transactionID int = NULL,
+@createBy int = NULL,
+@admin1userID int = NULL,
+@admin2userID int = NULL,
+@admin1result nvarchar(MAX) = NULL,
+@admin1CompleteDate datetime = NULL,
+@admin2CompleteDate datetime NULL
+as
+
+if @id <= 0
+begin
+	insert into transactionsRecovery (appID,transactionID,createDate,createBy,admin1userID,admin2userID)
+	select @appID,@transactionID,getdate(),@createBy,@admin1userID,@admin2userID 
+
+	select @id = SCOPE_IDENTITY()
+end
+else
+	update transactionsRecovery set
+		admin1result = isnull(@admin1result,admin1result),
+		admin1CompleteDate = isnull(@admin1CompleteDate,admin1CompleteDate),
+		admin2CompleteDate = isnull(@admin2CompleteDate,admin2CompleteDate)
+	where id = @id
 GO

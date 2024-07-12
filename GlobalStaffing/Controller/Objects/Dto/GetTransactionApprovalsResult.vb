@@ -1,6 +1,4 @@
-﻿Imports Org.BouncyCastle.Bcpg.OpenPgp
-
-Public Class GetTransactionApprovalsResult
+﻿Public Class GetTransactionApprovalsResult
     Public Property approvals As List(Of TransactionApproval)
 End Class
 
@@ -19,6 +17,7 @@ Public Class TransactionApproval
     Public Property confirmDate As DateTime
     Public Property action As Integer
     Public Property thirdParty As Boolean
+    Public Property recovery As mpcRecoveryDetails
 
     Public Sub New()
     End Sub
@@ -38,10 +37,47 @@ Public Class TransactionApproval
 
         Me.action = Action
 
+        If Action = 3 Then
+            recovery = New mpcRecoveryDetails With {
+                .id = R("id"),
+                .appID = R("appID"),
+                .admin1userID = R("admin1userID"),
+                .admin2userID = R("admin2userID"),
+                .admin1result = R("admin1result").ToString,
+                .admin1CompleteDate = Common.ConvertDate(R("admin1CompleteDate")),
+                .admin2CompleteDate = Common.ConvertDate(R("admin2CompleteDate"))
+            }
+
+            Dim row = SessionBasket.mpcRecoveryAdmins.Select($"userid = {recovery.admin1userID}")
+            recovery.admin1Name = $"{row("fname")} {row("lname")}"
+            recovery.admin1Key = row("publicKey").ToString
+
+            row = SessionBasket.mpcRecoveryAdmins.Select($"userid = {recovery.admin2userID}")
+            recovery.admin2Name = $"{row("fname")} {row("lname")}"
+            recovery.admin2Key = row("publicKey").ToString
+        End If
+
         If User IsNot Nothing AndAlso User.ID <> Common.ConvertInteger(R("createBy")) Then
             thirdParty = True
         ElseIf Customer IsNot Nothing AndAlso Customer.Name <> Me.Customer Then
             thirdParty = True
         End If
     End Sub
+
+    Public Class mpcRecoveryDetails
+        Public Property id As Integer
+        Public Property appID As Integer
+
+        Public Property admin1result As String
+        Public Property admin1CompleteDate As DateTime
+        Public Property admin2CompleteDate As DateTime
+
+        Public Property admin1userID As Integer
+        Public Property admin1Name As Integer
+        Public Property admin1Key As Integer
+        Public Property admin2userID As Integer
+        Public Property admin2Name As Integer
+        Public Property admin2Key As Integer
+    End Class
+
 End Class

@@ -976,6 +976,12 @@ Public Class SiteController
     Public Function processTransactionSignature(<FromBody> req As ProcessTransactionSignatureInput) As HttpResponseMessage
         Return restTransactions.ProcessTransactionSignature(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function processTransactionRecovery(<FromBody> req As ProcessTransactionRecoveryInput) As HttpResponseMessage
+        Return restTransactions.ProcessTransactionRecovery(Request, req)
+    End Function
+
 
 #End Region
 
