@@ -3119,7 +3119,7 @@ debugger
 		};
 		if (_SpritzApp.spritzConstructor.linkExisting && _SpritzApp.spritzConstructor.linkExistingCode) {
 			payload["useExisting"] = true;
-			payload["otp"] = _SpritzApp.spritzConstructor.linkExistingCode;
+			payload["otp"] = _SpritzApp.spritzConstructor.linkExistingCode.trim();
 		}
 
 		const response = await fetch.POSTJSONSILENT('createSpritzUser', payload, { cache: true, cacheMaxAgeSeconds: 10 });
