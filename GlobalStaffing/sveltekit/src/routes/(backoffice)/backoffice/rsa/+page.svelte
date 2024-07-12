@@ -2,6 +2,8 @@
 	import type { PageData } from './$types';
 	import { Button, Input } from '$lib/services/elements';
 	import * as bigintConversion from 'bigint-conversion';
+	import { AesEncryptor } from '$lib/services/mpcWallet/services/aesEncryptor';
+	import { arrayBufferToBase64 } from '$lib/services/utilities/converter';
 
 	export let data: PageData;
 
@@ -14,6 +16,16 @@
 		const rsa = await module.generateRSAKeyPair();
 		rsaPublic = rsa?.rsaPublic;
 		rsaPrivate = rsa?.rsaPrivate;
+
+		if (pass) {
+			const AES = new AesEncryptor();
+			const eRSAPublic = await AES.encryptKey(rsaPublic, pass);
+			rsaPublic = arrayBufferToBase64(eRSAPublic);
+
+			const eRSAPrivate = await AES.encryptKey(rsaPrivate, pass);
+			rsaPrivate = arrayBufferToBase64(eRSAPrivate);
+		}
+
 		await test();
 	};
 
@@ -42,7 +54,7 @@
 <div class="row mb-4">
 	<div class="col-12">
 		<div class="d-flex gap-2 dmaxW40">
-			<Input required bind:value={pass} placeholder="Password..." />
+			<Input bind:value={pass} placeholder="Password Encrypt Keys..." />
 			<Button text="Generate" onClick={handleRSAGenerate} />
 		</div>
 	</div>
