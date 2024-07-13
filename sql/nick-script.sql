@@ -5714,6 +5714,8 @@ as
 		  ,'name' = case when t.type = 2 then 'Service Fee'
 						when t.type = 3 then 'Tax Fee'
 						when t.type = 6 and t.toWallet = 'burn' then 'Burn'
+						when t.type = 1 and p.name is not null then 'Income From ' + p.name 
+						when t.type = 1 and p.name is null then 'Income'
 						when t.type = 10 then 'Fee Escrow'
 						when t.type != 9 then 'Pay To ' + p.name 
 						when w1.id is not null and (@walletAddress is null or t.toGroupID not in (select groupID from @groups))  then 'Transfer To'
@@ -5857,6 +5859,8 @@ as
 		  ,'name' = case when t.type = 2 then 'Service Fee'
 						when t.type = 3 then 'Tax Fee'
 						when t.type = 6 and t.toWallet = 'burn' then 'Burn'
+						when t.type = 1 and p.name is not null then 'Income From ' + p.name 
+						when t.type = 1 and p.name is null then 'Income'
 						when t.type = 10 then 'Fee Escrow'
 						when t.type != 9 then 'Pay To ' + p.name 
 						when w1.id is not null and (@walletAddress is null or t.toGroupID not in (select groupID from @groups))  then 'Transfer To'
@@ -14743,11 +14747,11 @@ FROM OPENJSON(@data)
 update @input set
 	changed = 1
 from @input i 
-	inner join (select b.accountID, b.amountFiat, b.amountCoin
+	left join (select b.accountID, b.amountFiat, b.amountCoin
 					from customerAccountBankBalance b
 						inner join (select max(id) id from customerAccountBankBalance where amountCoin is not null group by accountID) as bIDs on b.id = bIDs.id 
 				) as bb on bb.accountID = i.accountID 
-where (i.amountFiat != bb.amountFiat or i.amountCoin != bb.amountCoin)
+where (bb.accountID is null or (i.amountFiat != bb.amountFiat or i.amountCoin != bb.amountCoin))
 	and isnull(lastError,'') = ''
 
 

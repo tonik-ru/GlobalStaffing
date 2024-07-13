@@ -1111,9 +1111,9 @@ Public Class siteUsers
             End If
         End If
 
-        Dim DT = SessionBasket.GetTransactionApprovals(user.ID)
+        Dim DS = SessionBasket.GetTransactionApprovals(user.ID)
 
-        For Each R In DT.Rows
+        For Each R In DS.Tables(0).Rows
             'If Val(R("createBy").ToString) = userID Then
             '    Continue For
             'End If
@@ -1135,7 +1135,7 @@ Public Class siteUsers
             output.Add(u)
         Next
 
-        DT = SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        Dim DT = SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         For Each R In DT.Rows
             Dim u As New Dictionary(Of String, String)
             u.Add("id", 0)
