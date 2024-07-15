@@ -111,7 +111,7 @@ Public Class App
                 displayName = name & " " & Right(bankID, 5)
             End If
 
-            If coldStorageID <> "" Then
+            If coldStorageID <> "" AndAlso R("coldStorageData").ToString <> "" Then
                 mpcRecovery = ObjectMapper.RestoreFromString(Of mpcRecoveryInfo)(R("coldStorageData"))
             End If
         Else
