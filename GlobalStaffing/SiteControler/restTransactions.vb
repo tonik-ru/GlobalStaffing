@@ -790,8 +790,19 @@ Public Class restTransactions
             End If
         End If
 
+        If req.startRecovery Then
+            If appFrom.coldStorageID = "" AndAlso (appFrom.mpcRecovery Is Nothing OrElse appFrom.mpcRecovery.available = False) Then
+                Throw New gsException("Recovery process is not available")
+            End If
 
-        If req.toAccountID > 0 Then
+            Dim ProfileID = GetProfile(ActiveCustomer.ID, $"Recovery {WalletFrom.CoinCode}-{WalletFrom.Network}", WalletFrom.CoinCode, WalletFrom.Network, ActiveCustomer.company, ActiveCustomer.address1, ActiveCustomer.address2, ActiveCustomer.city, ActiveCustomer.state, ActiveCustomer.zip, ActiveCustomer.country).ID
+            Profile = New DestinationProfile(SessionBasket.Profiles.Select("id = " & ProfileID)(0))
+            output.profile = Profile
+            type = eTransactionType.VendorAutoPay
+            req.coinCurrency = Nothing
+            req.fromAmount = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode).availableCoin
+            req.fees = GasMgr.NetworkFeeV2(ActiveCustomer.Coin(If(WalletFrom.CoinCode = "USD" OrElse WalletFrom.CoinCode = "", "USDC", WalletFrom.CoinCode), WalletFrom.Network), eTransferSpeed.Immediate)
+        ElseIf req.toAccountID > 0 Then
             WalletTo = ActiveCustomer.Accounts.FindAccount(req.toAccountID)
 
             If WalletTo.Type = eAccountType.DebitCard Then
@@ -816,11 +827,6 @@ Public Class restTransactions
             Throw New gsException("DiFi does not support 'Receiving' route")
         End If
 
-        If req.startRecovery Then
-            If appFrom.coldStorageID = "" AndAlso appFrom.mpcRecovery Is Nothing OrElse appFrom.mpcRecovery.available = False Then
-                Throw New gsException("Recovery process is not available")
-            End If
-        End If
 
         Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange)).Value 'wyre account (Exchange) need to extract USDC
         Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
@@ -1023,7 +1029,7 @@ Public Class restTransactions
                 End If
             End If
 
-            If output.errors.Count = 0 Then
+            If output.errors.Count = 0 AndAlso req.startRecovery = False Then
                 Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
                                                                                                     New SqlParameter("@customerID", ActiveCustomer.ID),
                                                                                                     New SqlParameter("@amount", usdcAmount)})
