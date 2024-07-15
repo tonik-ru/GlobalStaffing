@@ -2303,8 +2303,8 @@ Public Class restTransactions
         If req.details.admin2CompleteDate > #1/1/2000# Then
             params.Add(New SqlParameter("@admin2CompleteDate", req.details.admin2CompleteDate))
             params.Add(New SqlParameter("@admin1result", ""))
-        ElseIf req.details.admin1result <> "" Then
-            params.Add(New SqlParameter("@admin1result", req.details.admin1result))
+        ElseIf req.details.data <> "" Then
+            params.Add(New SqlParameter("@admin1result", req.details.data))
         End If
 
         Dim DT = DB.ExecuteDT(CN, "spSaveTransactionsRecovery", params.ToArray)

@@ -43,10 +43,15 @@ Public Class TransactionApproval
                 .appID = R("appID"),
                 .admin1userID = R("admin1userID"),
                 .admin2userID = R("admin2userID"),
-                .admin1result = R("admin1result").ToString,
                 .admin1CompleteDate = Common.ConvertDate(R("admin1CompleteDate")),
                 .admin2CompleteDate = Common.ConvertDate(R("admin2CompleteDate"))
             }
+
+            If User.ID = recovery.admin1userID AndAlso recovery.admin1CompleteDate = DateTime.MinValue Then
+                recovery.data = "key"
+            ElseIf User.ID = recovery.admin2userID AndAlso recovery.admin1CompleteDate > DateTime.MinValue Then
+                recovery.data = R("admin1result").ToString
+            End If
 
             Dim row = SessionBasket.mpcRecoveryAdmins.Select($"userid = {recovery.admin1userID}")
             recovery.admin1Name = $"{row("fname")} {row("lname")}"
@@ -59,7 +64,7 @@ Public Class TransactionApproval
 
         If User IsNot Nothing AndAlso User.ID <> Common.ConvertInteger(R("createBy")) Then
             thirdParty = True
-        ElseIf Customer IsNot Nothing AndAlso Customer.Name <> Me.Customer Then
+        ElseIf Customer IsNot Nothing AndAlso Customer.Name <> Me.customer Then
             thirdParty = True
         End If
     End Sub
@@ -68,7 +73,7 @@ Public Class TransactionApproval
         Public Property id As Integer
         Public Property appID As Integer
 
-        Public Property admin1result As String
+        Public Property data As String
         Public Property admin1CompleteDate As DateTime
         Public Property admin2CompleteDate As DateTime
 
