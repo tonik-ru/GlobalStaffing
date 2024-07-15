@@ -14272,8 +14272,8 @@ ALTER proc [dbo].[spGetAvailableFeeFunds]
 as
 
 select 'amount' = sum(amount), 
-	'pending' = isnull((select sum(estimateFee) from transactions with (readpast) where customerid = @customerID and confirmStatus not in (0,2,3)),0)
-from transactionFees  with (readpast)
+	'pending' = isnull((select sum(estimateFee) from transactions with (nolock) where customerid = @customerID and confirmStatus not in (0,2,3)),0)
+from transactionFees  with (nolock)
 where customerID = @customerID
 GO
 
