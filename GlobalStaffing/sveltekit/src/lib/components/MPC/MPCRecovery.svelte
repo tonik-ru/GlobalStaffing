@@ -1,0 +1,59 @@
+<script lang="ts">
+	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
+	import { onMount, onDestroy } from 'svelte';
+	import { Button, Input } from '$lib/services/elements';
+	import { cancelMPCSignature } from '$lib/components/Transactions/services';
+	import { DownloadMPCKeyInterface, DownloadMPCKey } from '../Accounts/services';
+	import { Accounts } from '../Accounts/services';
+	import { MPCRecoverInterface, MPCRecovery } from './services';
+	import { publicTokens } from '$lib/services/utilities/stores';
+	import { fly, fade } from 'svelte/transition';
+
+	export let open = false;
+
+	let textArea;
+	let regex: string = '';
+	$: coinCode = $MPCRecoverInterface.account?.coins[0]?.coinCode ?? '';
+	$: network = $MPCRecoverInterface.account?.coins[0]?.network ?? '';
+
+	onMount(async () => {
+		const accounts = new Accounts();
+		const networks = await accounts.availableNetworks(coinCode);
+		regex = networks?.length ? networks[0].regex : '';
+	});
+
+	const handleSubmit = async () => {
+		if ($MPCRecoverInterface.recoveryWalletAddress) {
+			const _MPCRecovery = new MPCRecovery();
+			await _MPCRecovery.startRecovery();
+		}
+	};
+
+	const handleClose = () => {
+		open = false;
+		$DownloadMPCKeyInterface = new DownloadMPCKey();
+	};
+</script>
+
+{#if open}
+	<div transition:fade={{ duration: 100 }} class="mpcgenloader recoverWallet d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating">
+		<div transition:fly={{ y: 100, duration: 500 }} class=" d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket">
+			<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4">
+				<h6 class="mt-2 mb-2 fs130">Lost Your MPC Wallet Keys?</h6>
+				<span class="t-4 fs110 lh-sm text-center mb-3 mt-2" style="max-width:350px">No worries, we can help! Request a recovery of your funds from the wallet you lost the keys for.</span>
+				<div class="d-flex w100 flex-column gap-1 mt-1">
+					<Input pattern={regex} required bind:value={$MPCRecoverInterface.recoveryWalletAddress} label="Receiving Wallet Address" placeholder="{coinCode} ({network}) wallet address..." />
+					<span class="fs90 t-6 text-muted">Please ensure your receiving account can accept <u class="text-default">{coinCode}</u> on <u class="text-default">{network}</u>.</span>
+				</div>
+				<div class="mt-3 d-flex flex-column gap-2 ai-c">
+					<Button text="Recover" kind="primary" size="md" className="btn-w2" validate="mpcgenloader" on:submit={handleSubmit} />
+					<Button text="Close" kind="default" size="xs" onClick={handleClose} />
+				</div>
+			</div>
+			<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={3} speed="12s" />
+		</div>
+	</div>
+{/if}
+
+<style>
+</style>

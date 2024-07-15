@@ -828,6 +828,7 @@
     <Content Include="src\assets\content\icons\arrow-point-right.svg" />
     <Content Include="src\assets\content\icons\arrow-right.svg" />
     <Content Include="src\assets\content\icons\arrow-up.svg" />
+    <Content Include="src\assets\content\icons\arrowup-strong.svg" />
     <Content Include="src\assets\content\icons\asic.svg" />
     <Content Include="src\assets\content\icons\bank.svg" />
     <Content Include="src\assets\content\icons\bars.svg" />
@@ -1534,6 +1535,7 @@
     <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />
     <Content Include="src\lib\components\MPC\DownloadMPCKeys.svelte" />
     <Content Include="src\lib\components\MPC\ImportKeys.svelte" />
+    <Content Include="src\lib\components\MPC\MPCRecovery.svelte" />
     <Content Include="src\lib\components\MPC\NoKeyAvailableImport.svelte" />
     <Content Include="src\lib\money.mp3" />
     <Content Include="src\assets\css\sumsub.css" />

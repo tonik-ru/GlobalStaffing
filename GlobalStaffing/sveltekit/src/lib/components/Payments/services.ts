@@ -177,6 +177,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 		allowedFiatLoss: 0, // given loss from server + slippage $ amount
 		allowedRetries: 1,
 		largeAmountDirective: eLargeAmountDirective.None,
+		startRecovery:false,
 
 		_convertedSlippageToAmount: 0
 	};
@@ -1668,7 +1669,7 @@ export class Payments {
 			// PREFILL CAN'T EXIST ON RECEIVING AMOUNT DIRECTION
 			_PaymentsInterface.transactionInput.prefill = undefined;
 		}
-debugger
+
 		if (_PaymentsInterface.transactionInput.exchangeProviderType === eExchangeProviderType.Defi) {
 			// given loss from server + slippage $ amount
 			let lossAmountServer = _PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat;
@@ -1709,7 +1710,9 @@ debugger
 		}
 
 		if (!_PaymentsInterface.transactionInput.fromAmount || !_PaymentsInterface.transactionInput.toAmount) {
-			return recurringModals.error({ title: 'Amount not set', text: 'Please verify that sending and receiving amounts are correct' });
+			if (!_PaymentsInterface.transactionInput.startRecovery) { // recovery gets prefill 100
+				return recurringModals.error({ title: 'Amount not set', text: 'Please verify that sending and receiving amounts are correct' });
+			}
 		}
 
 		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput, {cache:false, errorHandler:{customErrorHandler:true}});

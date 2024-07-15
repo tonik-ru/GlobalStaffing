@@ -58,17 +58,6 @@
 		}
 	}
 
-	:global(.mpcgenloader.floating) {
-		position: fixed !important;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 100 !important;
-		padding: 0 !important;
-		margin: 0 !important;
-	}
-
 	:global(.mpcgenloader.protectkeys.floating:before) {
 		position: absolute;
 		top: 0;

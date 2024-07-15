@@ -7,25 +7,26 @@
 	import { device, isProduction, assets } from '$lib/services/utilities/general';
 	import Theme from '$lib/services/misc/themes';
 	import Storage from '$lib/services/utilities/storage';
-	import BSHandler from '$lib/components/modals/BSHandler.svelte';
-	import { onBSClose, onBSOpen } from '$lib/components/modals/BSHandler.svelte';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import topPageLoader from '$lib/components/loaders/topPageLoader';
 	import { getAllParams, gotoAdvanced } from '$lib/services/utilities/urls';
 	import { page, updated } from '$app/stores';
 	import { LoginLoader } from '$lib/services/loaders';
-	import ReloadPrompt, { externalUpdatePWA } from '../ReloadPrompt.svelte';
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
-	import { MPCSystemInterface } from '$lib/components/MPC/services';
+	import { DownloadMPCKeyInterface } from '$lib/components/Accounts/services';
+	import { MPCSystemInterface, MPCRecoverInterface, MPCWalletCreateInterface } from '$lib/components/MPC/services';
+
+	import BSHandler from '$lib/components/modals/BSHandler.svelte';
+	import { onBSClose, onBSOpen } from '$lib/components/modals/BSHandler.svelte';
+	import ReloadPrompt, { externalUpdatePWA } from '../ReloadPrompt.svelte';
 	import AuthGlobal from '$lib/components/modals/AuthGlobal.svelte';
 	import BBALoader from '$lib/components/loaders/BBALoader.svelte';
 	import pullToRefresh from 'mobile-pull-to-refresh';
 	import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
 	import MpcGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
 	import NoKeyAvailableImport from '$lib/components/MPC/NoKeyAvailableImport.svelte';
-	import { DownloadMPCKeyInterface } from '$lib/components/Accounts/services';
 	import DownloadMpcKeys from '$lib/components/MPC/DownloadMPCKeys.svelte';
-	import { MPCWalletCreateInterface } from '$lib/components/MPC/services';
+	import MPCRecovery from '$lib/components/MPC/MPCRecovery.svelte';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
 
 	import type { LayoutData } from './$types';
@@ -224,6 +225,9 @@
 	{/if}
 	{#if $DownloadMPCKeyInterface.open}
 		<DownloadMpcKeys bind:open={$DownloadMPCKeyInterface.open} />
+	{/if}
+	{#if $MPCRecoverInterface.open}
+		<MPCRecovery bind:open={$MPCRecoverInterface.open} />
 	{/if}
 {:else}
 	<LoginLoader />

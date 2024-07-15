@@ -9,6 +9,7 @@ import { generateAndDownloadTXT } from '$lib/services/utilities/general';
 import { accountInformation, accounts, storeUpdate } from '$lib/services/utilities/stores';
 import { RecurringModals } from '../modals/recurringModals';
 import { Approvals } from '$lib/components/Header/services';
+import { Payments, PaymentsInterface } from '$lib/components/Payments/services';
 
 const recurringModals = new RecurringModals();
 
@@ -222,8 +223,41 @@ export const MPCKeysDelete = async (keyName:string) => {
 	await MPCKeysStorageSync();
 }
 
+export const MPCWalletRecoverInit = async (account:iAccountView3) => {
+	const _MPCRecoverInterface = get(MPCRecoverInterface);
+	_MPCRecoverInterface.open = true;
+	_MPCRecoverInterface.account = account;
+	await storeUpdate(MPCRecoverInterface, _MPCRecoverInterface, {replace:true});
+}
+
+export class MPCRecovery {
+	open: boolean = false;
+	account: iAccountView3 = {} as iAccountView3;
+	recoveryWalletAddress: string = '';
+
+	startRecovery = async (auth=false) => {
+		const payments = new Payments();
+		await payments.resetWizard();
+		const _MPCRecoverInterface = get(MPCRecoverInterface);
+		const _PaymentsInterface = get(PaymentsInterface);
+		_PaymentsInterface.ui.allowCreateTransaction = true;
+		_PaymentsInterface.transactionInput.startRecovery = true;
+		_PaymentsInterface.transactionInput.prefill = 100;
+		_PaymentsInterface.transactionInput.fromAccountID = _MPCRecoverInterface.account.id;
+		_PaymentsInterface.transactionInput.toAddress = _MPCRecoverInterface.recoveryWalletAddress;
+		await storeUpdate(PaymentsInterface, _PaymentsInterface, {replace:true});
+		// _PaymentsInterface.transactionInput.fromCoin.coinCode = this.account.coins[0].coinCode;
+		// _PaymentsInterface.transactionInput.fromCoin.network = this.account.coins[0].network;
+		// _PaymentsInterface.transactionInput.toCoin.coinCode = this.account.coins[0].coinCode;
+		// _PaymentsInterface.transactionInput.toCoin.network = this.account.coins[0].network;
+
+		await payments.createTransaction(auth);
+	}
+}
+
 export const MPCWalletCreateInterface = writable(new MPCGenerate);
 export const MPCKeysExportInterface= writable(new MPCKeysExport);
 export const MPCKeysImportInterface = writable(new MPCKeysImport);
 export const MPCSystemInterface = writable(new MPCInterface);
 export const MPCOperationalStepsInterface = writable(new MPCGenerateSteps);
+export const MPCRecoverInterface = writable(new MPCRecovery);

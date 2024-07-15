@@ -43,7 +43,14 @@
 						<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
 						<span class="text-muted fs80 lh-1"> | {data.id} | {data.outgoing || data.type === eTransactionType.Transfer ? data.fromAccountName : data.toAccountName}</span>
 					</div>
-					<span class="fs85 mfs80 t-4 lh-1 nowrap overflow-h">
+					<span class="fs85 mfs80 t-4 lh-1 nowrap overflow-h d-flex ai-c jc-s gap-1">
+						<div class="d-flex ai-c jc-c p-1 bg-whitesmoke b-r">
+							{#if data.type !== eTransactionType.Transfer}
+								<SvgIcon icon="arrowup-strong" size={9} data-tip={data.outgoing ? 'Outgoing' : 'Incoming'} className="opacity-75 {data.outgoing ? '' : 'r180'}" />
+							{:else}
+								<SvgIcon icon="exchange" size={11} data-tip="Transfer" className="opacity-75" />
+							{/if}
+						</div>
 						{data.displayName}
 						<!-- {#if data.type === eTransactionType.Transfer}
 							{data.toAccountName}

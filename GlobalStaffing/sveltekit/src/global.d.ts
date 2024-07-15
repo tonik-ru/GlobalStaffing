@@ -2037,6 +2037,7 @@ declare global {
 		allowedRetries: number;
 
 		largeAmountDirective: eLargeAmountDirective;
+		startRecovery: boolean;
 
 		_convertedSlippageToAmount: number;
 	}
