@@ -83,11 +83,11 @@ Public Class TransactionApproval
         Public Property admin2CompleteDate As DateTime
 
         Public Property admin1userID As Integer
-        Public Property admin1Name As Integer
-        Public Property admin1Key As Integer
+        Public Property admin1Name As String
+        Public Property admin1Key As String
         Public Property admin2userID As Integer
-        Public Property admin2Name As Integer
-        Public Property admin2Key As Integer
+        Public Property admin2Name As String
+        Public Property admin2Key As String
     End Class
 
 End Class

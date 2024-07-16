@@ -14982,7 +14982,7 @@ create or alter proc spSaveTransactionsRecovery
 @admin2userID int = NULL,
 @admin1result nvarchar(MAX) = NULL,
 @admin1CompleteDate datetime = NULL,
-@admin2CompleteDate datetime NULL
+@admin2CompleteDate datetime = NULL
 as
 
 if @id <= 0
