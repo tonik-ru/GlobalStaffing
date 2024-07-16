@@ -63,7 +63,7 @@ Public Class TransactionApproval
             recovery.admin1Key = row("publicKey").ToString
 
             row = SessionBasket.mpcRecoveryAdmins.Select($"userid = {recovery.admin2userID}")
-            recovery.admin2Name = $"{row("fname")} {row("lname")}"
+            recovery.admin2Name = $"{row("fname").ToString } {row("lname").ToString }"
             recovery.admin2Key = row("publicKey").ToString
         End If
 
