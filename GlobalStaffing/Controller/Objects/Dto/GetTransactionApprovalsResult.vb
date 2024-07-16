@@ -58,11 +58,11 @@ Public Class TransactionApproval
                 recovery.data = R("admin1result").ToString
             End If
 
-            Dim row = SessionBasket.mpcRecoveryAdmins.Select($"userid = {recovery.admin1userID}")
+            Dim row = SessionBasket.mpcRecoveryAdmins.Select($"userid = {recovery.admin1userID}")(0)
             recovery.admin1Name = $"{row("fname").ToString } {row("lname").ToString }"
             recovery.admin1Key = row("publicKey").ToString
 
-            row = SessionBasket.mpcRecoveryAdmins.Select($"userid = {recovery.admin2userID}")
+            row = SessionBasket.mpcRecoveryAdmins.Select($"userid = {recovery.admin2userID}")(0)
             recovery.admin2Name = $"{row("fname").ToString } {row("lname").ToString }"
             recovery.admin2Key = row("publicKey").ToString
         End If
