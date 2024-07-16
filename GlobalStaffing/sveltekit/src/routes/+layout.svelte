@@ -3,7 +3,7 @@
 	import 'external-svg-loader';
 	import type { AfterNavigate, BeforeNavigate } from '@sveltejs/kit';
 	import { ModalHandler, HelloBar } from '$lib/services/elements';
-	import { themeID, themeData, route } from '$lib/services/utilities/stores';
+	import { themeID, themeData, route, fetchPendingEndpoints } from '$lib/services/utilities/stores';
 	import { device, isProduction, assets } from '$lib/services/utilities/general';
 	import Theme from '$lib/services/misc/themes';
 	import Storage from '$lib/services/utilities/storage';

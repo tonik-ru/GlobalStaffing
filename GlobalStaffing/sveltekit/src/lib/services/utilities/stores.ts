@@ -179,6 +179,7 @@ export const authenticate = writable(new authInterface());
 
 export const latestFetchStatus = writable(0); // while fetch pending value will be -1
 export const fetchPendingCount = writable(0);
+export const fetchPendingEndpoints:Writable<string[]> = writable([]);
 export const fetchAPIErrorID = writable('');
 export const latestLoginStatus = writable(0);
 

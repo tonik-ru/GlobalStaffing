@@ -7,7 +7,7 @@ import { LOCATION_API } from './urls';
 import { userLogoff } from '$lib/components/Login/services';
 import { isProduction } from './general';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
-import { latestFetchStatus, storeUpdate, route, fetchPendingCount, fetchAPIErrorID } from './stores';
+import { latestFetchStatus, storeUpdate, route, fetchPendingCount, fetchAPIErrorID, fetchPendingEndpoints } from './stores';
 import { gotoAdvanced } from './urls';
 
 const storage = new Storage();
@@ -274,8 +274,12 @@ let fetchCount = 0;
 const runFetch = async (actionName: string, config: any, silent = false, options?: fetchOptions): Promise<any> => {
 	latestFetchStatus.update((n) => -1); // while pending
 	const lastErrorID = get(fetchAPIErrorID);
-	if (lastErrorID === actionName) return;
-	// console.log('fetch');
+	const _fetchPendingEndpoints = get(fetchPendingEndpoints);
+	if (lastErrorID === actionName || _fetchPendingEndpoints.includes(actionName)) return;
+	
+	_fetchPendingEndpoints.push(actionName);
+	await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints,  {replace: true});
+
 	if (
 		!isProduction ||
 		(!actionName.toLowerCase().endsWith('sessionsettings') &&
@@ -390,6 +394,8 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 					sessionErrorsHandler(error, options);
 				}
 				latestFetchStatus.update((n) => 300);
+				_fetchPendingEndpoints.splice(_fetchPendingEndpoints.indexOf(actionName), 1);
+				await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
 			} else {
 				if (options && options.cache) {
 					const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
@@ -409,6 +415,8 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				}
 
 				latestFetchStatus.update((n) => 200);
+				_fetchPendingEndpoints.splice(_fetchPendingEndpoints.indexOf(actionName), 1);
+				await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
 			}
 		}
 		fetchCount -= 1;
@@ -416,6 +424,8 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		// console.log(fetchCount);
 		fetchPendingCount.update((n) => fetchCount);
 	} else {
+		_fetchPendingEndpoints.splice(_fetchPendingEndpoints.indexOf(actionName), 1);
+		await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
 		run = {
 			ok: true,
 			json: async () => await promise()
