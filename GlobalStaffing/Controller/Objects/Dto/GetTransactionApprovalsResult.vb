@@ -1,4 +1,6 @@
-﻿Public Class GetTransactionApprovalsResult
+﻿Imports GlobalStaffing.Objects.Dto.Mpc
+
+Public Class GetTransactionApprovalsResult
     Public Property approvals As List(Of TransactionApproval)
 End Class
 
@@ -49,7 +51,9 @@ Public Class TransactionApproval
 
             If User.ID = recovery.admin1userID AndAlso recovery.admin1CompleteDate = DateTime.MinValue Then
                 Dim secretKeyId = R("secretKeyID").ToString
-                recovery.data = "key"
+                Dim secretKey = Common.GetVaultStringAsync(secretKeyId).GetAwaiter().GetResult()
+                Dim wkDto = ObjectMapper.RestoreFromString(Of WalletKeyDto)(secretKey)
+                recovery.data = wkDto.BackupKeys(0).SecretKeyEnc
             ElseIf User.ID = recovery.admin2userID AndAlso recovery.admin1CompleteDate > DateTime.MinValue Then
                 recovery.data = R("admin1result").ToString
             End If

@@ -612,6 +612,7 @@
     <Compile Include="Controller\Objects\Dto\Mpc\BroadcastGetRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\CreateWalletRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\FinishTransactionSigningRequestDto.vb" />
+    <Compile Include="Controller\Objects\Dto\Mpc\WalletKeyDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\PartySignupDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\PartySignupRequestDto.vb" />
     <Compile Include="Controller\Objects\Dto\Mpc\PollForBroadcastsRequestDto.vb" />
