@@ -558,13 +558,15 @@ Public Class restAccounts
 
                     Dim newWallet As WalletBasket = Nothing
                     createdWallets.TryGetValue(coin.Network, newWallet)
-                    Dim coldStorageData As ColdWalletInfo
                     If newWallet Is Nothing Then
                         Dim newWallets As List(Of WalletBasket) = Nothing
                         If app.coldStorageID <> "" Then
                             Dim cwb = WalletPoolMgr.GetColdWalletAsync(app.coldStorageID, app.network).GetAwaiter.GetResult()
                             newWallets = cwb.Select(Function(x) x.Wallet).ToList()
-                            coldStorageData = cwb(0).ExtInfo
+                            Dim coldStorageData = cwb(0).ExtInfo
+                            If app.mpcRecovery.available Then
+                                app.mpcRecovery.BackupEncryptionKeys = coldStorageData.BackupEncryptionKeys
+                            End If
                         Else
                             newWallets = WalletPoolMgr.GetWalletsV2Async(coin, ActiveCustomer).GetAwaiter.GetResult()
                         End If
