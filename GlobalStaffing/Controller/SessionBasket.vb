@@ -5280,8 +5280,8 @@ Public Class SessionBasket
             Try
                 Dim CN As SqlConnection = SessionBasket.CN
                 Using CN
-                    Dim DT = DB.ExecuteDT(CN, "spGetCustomerAppMpcAdmins", Nothing)
-                    cache.Insert(key, DT, New CreatePolicy(60, True), True, False)
+                    List = DB.ExecuteDT(CN, "spGetCustomerAppMpcAdmins", Nothing)
+                    cache.Insert(key, List, New CreatePolicy(60, True), True, False)
                 End Using
 
             Catch ex As Exception
