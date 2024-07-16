@@ -94,6 +94,7 @@ Public Class TransferEvent
     Public Property IsColdStorage As Boolean
     Public Property TransactionId As Integer?
     Public Property MpcSignatureData As MpcSignatureData
+    Public Property CustomerID As Integer
 End Class
 
 Public Class MpcSignatureData

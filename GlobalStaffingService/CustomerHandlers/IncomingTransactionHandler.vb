@@ -700,7 +700,7 @@ Public Class IncomingTransactionHandler
         Return endblock
     End Function
 
-    Private Async Function GetOrCreateKdaWallet(t As TransferEvent) As Task(Of CustomerAccount)
+    Friend Async Function GetOrCreateKdaWallet(t As TransferEvent) As Task(Of CustomerAccount)
         Dim ac = GlobalStaffingCrypto.Crypto.ParseKadenaAddressChain(t.To)
         Dim w = Wallets.OrderBy(Function(x) x.ID).FirstOrDefault(Function(x) String.Compare(x.network, t.Coin.Network, True) = 0 AndAlso x.address.StartsWith(ac.Address, StringComparison.CurrentCultureIgnoreCase))
         If w Is Nothing Then Return Nothing
@@ -758,11 +758,11 @@ Public Class IncomingTransactionHandler
 
     End Function
 
-    Private Function GetRequestID(t As TransferEvent) As String
+    Friend Function GetRequestID(t As TransferEvent) As String
         Return "CrB-" & t.TxID
     End Function
 
-    Private Async Function ExecuteBurnSteps(T As TransferEvent) As Task(Of Boolean)
+    Friend Async Function ExecuteBurnSteps(T As TransferEvent) As Task(Of Boolean)
         Dim amount = T.Amount / CDec(Math.Pow(10, T.Coin.Decimals))
         Dim requestID = GetRequestID(T)
         Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Burn, requestID)
@@ -793,7 +793,7 @@ Public Class IncomingTransactionHandler
 
     End Function
 
-    Private Async Function SaveTransactionDetails(t As TransferEvent, transactionId As Integer) As Task
+    Friend Async Function SaveTransactionDetails(t As TransferEvent, transactionId As Integer) As Task
         Dim coin = t.Coin
 
         If coin.isWyreBlockchain() OrElse coin.isbbEthBlockchain() Then Return
@@ -831,7 +831,7 @@ Public Class IncomingTransactionHandler
         Return wyreMasterAcc
     End Function
 
-    Private Async Function CreateKdaConsolidation(t As TransferEvent, transactionId As Integer, isTransferToBBWallet As Boolean) As Task
+    Friend Async Function CreateKdaConsolidation(t As TransferEvent, transactionId As Integer, isTransferToBBWallet As Boolean) As Task
         'for now we consolidate only BB wallets
         If Not isTransferToBBWallet Then Return
 
@@ -892,7 +892,7 @@ Public Class IncomingTransactionHandler
         Logger.Info($"CreateKdaConsolidation", $"Created KDA consolidation. Incoming Id: {transactionId}, CtId: {ctId}")
     End Function
 
-    Private Async Function CreateWyreConsolidation(t As TransferEvent, transactionId As Integer) As Task
+    Friend Async Function CreateWyreConsolidation(t As TransferEvent, transactionId As Integer) As Task
         Dim customerId = ReservePoolMgr.GetConsolidationCustomerId()
 
         'if we already processed this tx, exit
@@ -935,7 +935,7 @@ Public Class IncomingTransactionHandler
         'Next
     End Function
 
-    Private Async Function ProcessIncomingTxForNft(t As TransferEvent, amountCoin As Decimal) As Task
+    Friend Async Function ProcessIncomingTxForNft(t As TransferEvent, amountCoin As Decimal) As Task
         If t.From <> "0x0000000000000000000000000000000000000000" Then Return
 
         Dim bbBook = Await FindBBCoinBookByOpTxId(t.TxID)
@@ -986,7 +986,7 @@ Public Class IncomingTransactionHandler
         Logger.Info($"ProcessIncomingTxForNft", $"Found Nft Tx: {t.TxID}")
     End Function
 
-    Private Async Function IsValidTransferEvent(t As TransferEvent, refAddr As String) As Task(Of Boolean)
+    Friend Async Function IsValidTransferEvent(t As TransferEvent, refAddr As String) As Task(Of Boolean)
         If Not String.IsNullOrEmpty(refAddr) AndAlso refAddr = t.From.ToLower Then Return False
         If t.From <> "0x0000000000000000000000000000000000000000" Then Return True
 
@@ -1030,7 +1030,7 @@ Public Class IncomingTransactionHandler
         Return res.FirstOrDefault()
     End Function
 
-    Private Async Function FindOriginalTransactionByMintTxId(opTxId As String) As Task(Of Transaction)
+    Friend Async Function FindOriginalTransactionByMintTxId(opTxId As String) As Task(Of Transaction)
         Dim pl = ParametersList.Create("opTxId", opTxId) _
             .Add("resolveBurnByMint", True)
         Dim r = Await GlobalStaffing.DB.ExecuteListAsync(Of BBCoinBook)(CN, "spGetBBCoinBook", pl).ConfigureAwait(False)
@@ -1074,7 +1074,7 @@ Public Class IncomingTransactionHandler
         Return res
     End Function
 
-    Private Async Function CreateServiceFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
+    Friend Async Function CreateServiceFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
         SubTask.Enter("CreateServiceFeeTransactionAsync")
         Try
             Dim amount As Decimal = CDec(ev.Amount) / CDec(Math.Pow(10, ev.Coin.Decimals))
@@ -1142,7 +1142,7 @@ Public Class IncomingTransactionHandler
         End Try
     End Function
 
-    Private Async Function CreateTaxFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
+    Friend Async Function CreateTaxFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
         SubTask.Enter("CreateTaxFeeTransactionAsync")
         Try
             Dim amount As Decimal = CDec(ev.Amount) / CDec(Math.Pow(10, ev.Coin.Decimals))
@@ -1212,7 +1212,7 @@ Public Class IncomingTransactionHandler
         Return Nothing
     End Function
 
-    Protected Async Function Accounting(tID As Integer, AmountFiat As Decimal, CoinCode As String, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount, bbRow As Integer) As Task
+    Friend Async Function Accounting(tID As Integer, AmountFiat As Decimal, CoinCode As String, bbCoinCode As String, amount As Decimal, toWallet As CustomerAccount, bbRow As Integer) As Task
         Try
             Await AccountingImp(tID, AmountFiat, CoinCode, bbCoinCode, amount, toWallet, bbRow)
         Catch ex As Exception
@@ -1283,7 +1283,7 @@ Public Class IncomingTransactionHandler
         Await ServiceFactory.GetAccountingRegisterService().AddMovementsAsync(docMoves).ConfigureAwait(False)
     End Function
 
-    Private Async Function CreateWalletForCoin(coin As CryptoCoin, toWalletBB As String, toWallet As String, Optional realToWallet As String = Nothing) As Task(Of String)
+    Friend Async Function CreateWalletForCoin(coin As CryptoCoin, toWalletBB As String, toWallet As String, Optional realToWallet As String = Nothing) As Task(Of String)
         'for KDA we are trying to find an EXISTING toWallet, but realToWallet will be a wallet in a different chain
         realToWallet = If(realToWallet, toWallet)
         If Not String.IsNullOrEmpty(toWalletBB) Then
