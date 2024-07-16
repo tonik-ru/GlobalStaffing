@@ -468,6 +468,7 @@ Public Class Account
         Public Property isBB As Boolean
         Public Property isRemoveAllowed As Boolean
         Public Property coldStorageID As String
+        Public Property recoveryAvailable As Boolean
         Public Property transferRules As List(Of appTransferRule)
         Public Property autoReplenish As Boolean
         Public Property isPassThrough As Boolean
@@ -537,14 +538,16 @@ Public Class Account
             lastTransactionDate = Source.lastTransactionDate
 
             If type = eAccountType.IncomeWallet OrElse type = eAccountType.StorageWallet Then
-                Dim App = SessionBasket.Apps.Select("id = " & appID)(0)
-                Dim rows = App.GetChildRows("TransferRule")
+                Dim appR = SessionBasket.Apps.Select("id = " & appID)(0)
+                Dim App = New App(appR)
+                Dim rows = appR.GetChildRows("TransferRule")
                 If rows IsNot Nothing Then
                     transferRules = SessionBasket.TransferRules.Where(Function(x) x.appID = appID).ToList
                     isPassThrough = transferRules.Any(Function(x) x.typeID = appTransferRule.eRuleType.AutoForwardDust OrElse x.typeID = appTransferRule.eRuleType.AutoForwardSplit)
                 End If
-                autoReplenish = Common.ConvertBoolean(App("autoReplinish"))
-                coldStorageID = App("coldStorageID").ToString
+                autoReplenish = App.autoReplenish
+                coldStorageID = App.coldStorageID
+                recoveryAvailable = App.mpcRecovery?.available
             End If
 
             If type = eAccountType.IncomeWallet OrElse isCreditAccount OrElse nftStore OrElse type = eAccountType.InterestWalet Then

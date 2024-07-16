@@ -791,7 +791,7 @@ Public Class restTransactions
         End If
 
         If req.startRecovery Then
-            If appFrom.coldStorageID = "" AndAlso (appFrom.mpcRecovery Is Nothing OrElse appFrom.mpcRecovery.available = False) Then
+            If appFrom.coldStorageID = "" OrElse (appFrom.mpcRecovery Is Nothing OrElse appFrom.mpcRecovery.available = False) Then
                 Throw New gsException("Recovery process is not available")
             End If
 
@@ -1354,7 +1354,7 @@ Public Class restTransactions
             End If
 
             If req.startRecovery Then
-                If appFrom.mpcRecovery Is Nothing OrElse appFrom.mpcRecovery.available = False Then
+                If appFrom.mpcRecovery IsNot Nothing AndAlso appFrom.mpcRecovery.available Then
                     Dim newParamList As New List(Of SqlParameter)
                     newParamList.Add(New SqlParameter("@id", -1))
                     newParamList.Add(New SqlParameter("@appID", appFrom.id))
