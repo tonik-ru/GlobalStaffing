@@ -809,7 +809,7 @@ declare global {
 				customer: string;
 				detail: string;
 				id: string;
-				transactionID: string;
+				transactionID: number;
 				triggerBy: string;
 				type: string;
 				thirdParty: boolean;

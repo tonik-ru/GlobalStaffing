@@ -39,6 +39,7 @@
 	import DeFiBadge from './components/DeFiBadge.svelte';
 	import BBBadge from './components/BBBadge.svelte';
 	import AppBalance from './AppBalance.svelte';
+	import ColdBadge from './components/ColdBadge.svelte';
 
 	import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 	import { cryptoAddressValidator } from '$lib/services/utilities/format';
@@ -203,13 +204,16 @@
 									{#if account.isDepositAllowed && account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 										<div class="d-flex jc-s ai-c gap-2">
 											<WalletAddress address={account.address} coinCode={account.coins[0]?.coinCode} network={account.coins[0]?.network} />
-											{#if account.autoReplenish || account.isBB}
+											{#if account.autoReplenish || account.isBB || account.coldStorageID}
 												<span class="d-flex gap-1 ms-1">
 													{#if account.autoReplenish}
 														<DeFiBadge className="bg-default lh-sm px-1 py-0 fs70 " --top="0" />
 													{/if}
 													{#if account.isBB}
 														<BBBadge className="bg-default lh-sm px-1 py-0 fs70 " />
+													{/if}
+													{#if account.coldStorageID}
+														<ColdBadge --top="0px" />
 													{/if}
 												</span>
 											{/if}
@@ -219,20 +223,6 @@
 							</div>
 
 							<div class="d-flex gap-2 {$device.desktop ? 'ms-auto' : 'mt-3'}">
-								<!-- <span class="d-flex gap-2 ai-c mt-1">
-							{#if account.typeAccount == 'apiconnector'}
-								<span class="fs90 text-muted">{coins.join(', ')}</span>
-							{:else if account.coins.length > 1}
-								<span class="d-flex gap-2 ai-c">
-									{coins.join(', ')}
-								</span>
-							{:else}
-								<span class="d-flex gap-2 ai-c">
-									<SvgIcon coinCode={account.coins[0].coinCodeDisplay} size={18} />
-								</span>
-							{/if}
-						</span> -->
-
 								{#if account.coins.length}
 									<span class="d-flex gap-1 flex-column align-items-center align-items-lg-end">
 										<Currency className="fs130 t-6 lh-1" amount={account.coins[0].balanceCoin} coinCode={account.coins[0].coinCodeDisplay} forceCoinCode />

@@ -1,12 +1,13 @@
 <script lang="ts">
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import { onMount, onDestroy } from 'svelte';
-	import { Button, Input } from '$lib/services/elements';
+	import { Button, Input, AuthCheck } from '$lib/services/elements';
 	import { cancelMPCSignature } from '$lib/components/Transactions/services';
 	import { DownloadMPCKeyInterface, DownloadMPCKey } from '../Accounts/services';
 	import { Accounts } from '../Accounts/services';
 	import { MPCRecoverInterface, MPCRecovery } from './services';
 	import { publicTokens } from '$lib/services/utilities/stores';
+	import { PaymentsInterface, Payments } from '../Payments/services';
 	import { fly, fade } from 'svelte/transition';
 
 	export let open = false;
@@ -33,6 +34,11 @@
 		open = false;
 		$DownloadMPCKeyInterface = new DownloadMPCKey();
 	};
+
+	const handleTransactionCreate = async () => {
+		const payments = new Payments();
+		await payments.createTransaction(true);
+	};
 </script>
 
 {#if open}
@@ -55,5 +61,12 @@
 	</div>
 {/if}
 
+{#if $PaymentsInterface.objects.authOpen}
+	<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={handleTransactionCreate} />
+{/if}
+
 <style>
+	.mpcgenloader.recoverWallet {
+		z-index: 5 !important;
+	}
 </style>

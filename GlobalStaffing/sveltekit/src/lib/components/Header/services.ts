@@ -114,9 +114,7 @@ export class Approvals {
 				}
 				res = a;
 				_AnnouncementsInterface.approvals.data = a.filter(i=>i.action === eApprovalType.Admin && (!i._coldStorage || (i._coldStorage && !i._coldKeyAvailable)));
-				// _AnnouncementsInterface.approvals.states.modalOpen = true;
 				_AnnouncementsInterface.mpcSignatures.data = a.filter(i=>i.action === eApprovalType.MPCSign || (i._coldStorage && i._coldKeyAvailable));
-				// _AnnouncementsInterface.mpcSignatures.states.modalOpen = true;
 				await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
 			} else {
 
@@ -130,7 +128,7 @@ export class Approvals {
 	};
 
 	approveTmr: NodeJS.Timeout | undefined = undefined;
-	approve = async (e: any, transactionID: string, action:eApprovalType) => {
+	approve = async (e: any, transactionID: number, action:eApprovalType) => {
 		const tx = new Transactions();
 		const _AnnouncementsInterface = get(AnnouncementsInterface);
 		let item:ServerAPI.Transactions.processTransactionSignatureResponse = _AnnouncementsInterface.approvals.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;

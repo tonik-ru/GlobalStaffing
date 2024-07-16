@@ -281,6 +281,18 @@
 								</div>
 							{/if} -->
 
+						{#if $AccountsInterface.ui.createType == eWalletType.COLD_WALLET}
+							<div class="col-12">
+								<span class="fs90 t-6 text-muted db mb-3">Additional Features</span>
+								<ToggleSwitch
+									label="Recoverable Funds"
+									subText="Optional"
+									tip="A Recoverable MPC Wallet is a feature that ensures you never lose access to your funds, even if you misplace your wallet keys. By choosing this option, you'll have the added security of knowing that if you ever lose your keys, two administrators can help you recover your wallet and access your funds. This means you don’t have to worry about permanently losing your money due to lost keys. Opting for a Recoverable MPC Wallet provides peace of mind and an extra layer of security for your digital assets."
+									on:check={() => {}}
+								/>
+							</div>
+						{/if}
+
 						{#if $accountInformation?.reserveID != 2 && $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET && allowMC}
 							<div class="col-12 mt-3">
 								<ToggleSwitch

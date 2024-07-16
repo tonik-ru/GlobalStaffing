@@ -10,6 +10,7 @@
 	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
+	import { Approvals } from '../Header/services';
 
 	const dispatch = createEventDispatcher();
 
@@ -120,6 +121,17 @@
 		dashboardTransactions = dashboardTransactions ? dashboardTransactions : new DashboardTransactions();
 		await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
 	};
+
+	const handleApproval = async (transaction: Transactions.iTransactionView1) => {
+		const approvals = new Approvals();
+		const getApprovals = await approvals.getApprovals();
+		const approval = getApprovals.find((i) => i.transactionID === transaction.id);
+		if (approval) {
+			await approvals.approve(1, approval.transactionID, approval.action);
+			dashboardTransactions = dashboardTransactions ? dashboardTransactions : new DashboardTransactions();
+			await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
+		}
+	};
 </script>
 
 {#if $TransactionDetailsInterface.open && isMounted}
@@ -138,7 +150,6 @@
 		on:open={async () => {
 			dispatch('open');
 			await startTimer($TransactionDetailsInterface.transaction.id);
-			// handleGetTransactionDetailsRefresh($TransactionDetailsInterface.transaction.id);
 		}}
 		on:submit={() => cancelTransaction()}
 		on:close={() => {
@@ -219,7 +230,7 @@
 							/>
 						{:else if $TransactionDetailsInterface.transaction.name}
 							<Link text={$TransactionDetailsInterface.transaction.name} onClick={() => gotoAdvanced('/settings/recipients')} />
-						{:else if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
+						{:else if $TransactionDetailsInterface.transaction.outgoing}
 							<Link text={$TransactionDetailsInterface.transaction.toAddress} href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
 						{:else}
 							<Link text={$TransactionDetailsInterface.transaction.fromAddress} href={$TransactionDetailsInterface.transaction.blockchainURL} target="_blank" />
@@ -397,24 +408,21 @@
 				{#if $TransactionDetailsInterface.transaction.externalPrivateInvoiceID}
 					<div>
 						<Label text={$TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails ? 'Download Receipt' : 'Receipt'} className="mb-2" />
-						<div class="d-flex flex-row gap-2">
-							<Button
+						<div class="d-flex flex-row gap-3">
+							<Link
 								text={$TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails ? 'Simple Receipt' : 'Download Receipt'}
-								kind="default"
 								icon="pdf"
-								size="sm"
-								className="btn-w1"
+								iconSize={14}
 								onClick={async () => {
 									processReceipt($TransactionDetailsInterface.transaction.externalPrivateInvoiceID, true);
 								}}
 							/>
+
 							{#if $TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails}
-								<Button
+								<Link
 									text="Detailed Receipt"
-									kind="default"
 									icon="pdf"
-									size="sm"
-									className="btn-w1"
+									iconSize={14}
 									onClick={async () => {
 										processReceipt($TransactionDetailsInterface.transaction.externalPrivateInvoiceID, false);
 									}}
@@ -425,6 +433,10 @@
 				{/if}
 
 				<div class="d-flex flex-column gap-1 ai-s">
+					{#if $TransactionDetailsInterface.transaction.allowExpedite || $TransactionDetailsInterface.transaction.allowSlippage || (isColdTransaction && ($TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending || $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation))}
+						<Label text="Transaction Actions" />
+					{/if}
+
 					{#if $TransactionDetailsInterface.transaction.allowExpedite}
 						{#if !expedited}
 							<Button
@@ -445,18 +457,39 @@
 						<Button icon="percentage" text="Change Slippage" kind="default round" size="sm" iconSize={11} className="btn-w1" onClick={() => _Transactions.initChangeSlippage()} />
 					{/if}
 
-					{#if isColdTransaction && $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending}
+					{#if isColdTransaction}
+						{#if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending}
+							<Button
+								icon="close"
+								text="Cancel Signature"
+								kind="default round"
+								size="sm"
+								iconSize={11}
+								className="btn-w1"
+								onClick={() => {
+									cancelMPCSignature($TransactionDetailsInterface.transaction.id);
+								}}
+							/>
+						{/if}
+					{/if}
+					{#if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation}
 						<Button
-							icon="close"
-							text="Cancel Signature"
+							icon="check-black"
+							text="Approve Transaction"
 							kind="default round"
 							size="sm"
 							iconSize={11}
 							className="btn-w1"
 							onClick={() => {
-								cancelMPCSignature($TransactionDetailsInterface.transaction.id);
+								handleApproval($TransactionDetailsInterface.transaction);
 							}}
 						/>
+						{#if isColdTransaction}
+							<span class="fs75 t-6 db nowrap ns mb-2">
+								<SvgIcon icon="key" size={11} className="text-warning" />
+								Requires a signature
+							</span>
+						{/if}
 					{/if}
 				</div>
 			</div>

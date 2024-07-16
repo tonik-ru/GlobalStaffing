@@ -30,7 +30,7 @@
 		kind="crystal"
 		hidePrimaryButton
 		titleClass={'jc-c'}
-		open={$AnnouncementsInterface.approvals.states.modalOpen}
+		bind:open={$AnnouncementsInterface.approvals.states.modalOpen}
 		width={950}
 		contentClass="bg-none shadow_n p-0"
 		{title}

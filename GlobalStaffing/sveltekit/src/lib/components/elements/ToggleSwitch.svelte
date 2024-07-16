@@ -70,15 +70,17 @@
 		<input type="checkbox" bind:this={ref} id="switch{randomN}" bind:checked {disabled} on:change={handleChange} />
 		<span><small /></span>
 		{#if label}
-			<span class="{tip ? 'd-flex flex-row gap-1 ai-c' : ''} ns lh-1">
-				<span class="d-flex flex-row gap-1 ai-c">
-					{label}
-					{#if tip}
-						<Tip title={label} text={tip} />
-					{/if}
+			<span class="d-flex flex-column">
+				<span class="{tip ? 'd-flex flex-row gap-1 ai-c' : ''} ns lh-1">
+					<span class="d-flex flex-row gap-1 ai-c">
+						{label}
+						{#if tip}
+							<Tip title={label} text={tip} />
+						{/if}
+					</span>
 				</span>
 				{#if subText}
-					<span class="fs80 text-muted lh-1">
+					<span class="fs80 text-muted lh-sm">
 						{subText}
 					</span>
 				{/if}

@@ -15,6 +15,7 @@
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 	import { DownloadMPCKeyInterface } from '$lib/components/Accounts/services';
 	import { MPCSystemInterface, MPCRecoverInterface, MPCWalletCreateInterface } from '$lib/components/MPC/services';
+	import { AnnouncementsInterface } from '$lib/components/Header/services';
 
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
 	import { onBSClose, onBSOpen } from '$lib/components/modals/BSHandler.svelte';
@@ -27,6 +28,7 @@
 	import NoKeyAvailableImport from '$lib/components/MPC/NoKeyAvailableImport.svelte';
 	import DownloadMpcKeys from '$lib/components/MPC/DownloadMPCKeys.svelte';
 	import MPCRecovery from '$lib/components/MPC/MPCRecovery.svelte';
+	import ApprovalsModal from '$lib/components/Header/ApprovalsModal.svelte';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
 
 	import type { LayoutData } from './$types';
@@ -228,6 +230,9 @@
 	{/if}
 	{#if $MPCRecoverInterface.open}
 		<MPCRecovery bind:open={$MPCRecoverInterface.open} />
+	{/if}
+	{#if $AnnouncementsInterface.approvals.states.modalOpen}
+		<ApprovalsModal bind:open={$AnnouncementsInterface.approvals.states.modalOpen} />
 	{/if}
 {:else}
 	<LoginLoader />
