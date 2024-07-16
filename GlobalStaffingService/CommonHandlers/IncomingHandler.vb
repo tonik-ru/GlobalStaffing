@@ -413,7 +413,7 @@ Public Class IncomingHandler
     Private Events As List(Of TransferEvent)
     Private workingEvents As List(Of TransferEvent)
     Private EventsSync As New SemaphoreSlim(1, 1)
-    Private SavedEvents As New HashSet(Of String)
+    Private Shared SavedEvents As New HashSet(Of String)
 
     Private Async Function RunIncomingTransactionHandler() As Task
         Try
