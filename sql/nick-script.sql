@@ -4,6 +4,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('users') and name='testingLevel')
 	ALTER TABLE users ADD testingLevel tinyint NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transferEvents') and name = 'customerID')
+	ALTER TABLE transferEvents ADD customerID int null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerClosing') and name='reason')
 	alter table customerClosing add reason nvarchar(MAX) NULL
 GO
@@ -7913,14 +7916,15 @@ create or alter proc spSaveTransferEvent
     @rawTx nvarchar(max)=null,
     @toAddress nvarchar(max)=null,
 	@logIndex int=0,
-    @txID nvarchar(300)
+    @txID nvarchar(300),
+	@customerID int=null
 as
 	if @id<=0
 	begin
 		if not exists(select * from transferEvents where txID=@txID and toAddress=@toAddress and logIndex=@logindex)
 		begin
-			insert transferEvents(amount,blockDate,blockNum,coinCode,network,fromAddress,gasLimit,gasPrice,nonce,rawTx,toAddress,txID,logIndex)
-			select 	@amount,@blockDate,@blockNum,@coinCode,@network,@fromAddress,@gasLimit,@gasPrice,@nonce,@rawTx,@toAddress,@txID,@logIndex
+			insert transferEvents(amount,blockDate,blockNum,coinCode,network,fromAddress,gasLimit,gasPrice,nonce,rawTx,toAddress,txID,logIndex,customerID)
+			select 	@amount,@blockDate,@blockNum,@coinCode,@network,@fromAddress,@gasLimit,@gasPrice,@nonce,@rawTx,@toAddress,@txID,@logIndex,@customerID
 
 			select SCOPE_IDENTITY() id 
 		end
@@ -13658,8 +13662,10 @@ select r.*, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' 
 	,t.createBy 
 	,t.createDate
 	,t.confirmDate 
+	,app.secretKeyID
 from transactionsRecovery r inner join transactions t on t.id = r.transactionID  
-	inner join customer c on c.id = t.customerID 
+	inner join customer c on c.id = t.customerID
+	inner join customerapp app on app.id = r.appID 
 	left join users u on u.id = t.createBy
 	left join destinationProfile p on t.destinationProfileID = p.id
 	left join customerApp w1 on c.id = w1.customerID and w1.archiveDate is null and w1.deleteDate is null and t.fromGroupID = w1.groupID and t.fromCoinCode = w1.bankName

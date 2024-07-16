@@ -48,6 +48,7 @@ Public Class TransactionApproval
             }
 
             If User.ID = recovery.admin1userID AndAlso recovery.admin1CompleteDate = DateTime.MinValue Then
+                Dim secretKeyId = R("secretKeyID").ToString
                 recovery.data = "key"
             ElseIf User.ID = recovery.admin2userID AndAlso recovery.admin1CompleteDate > DateTime.MinValue Then
                 recovery.data = R("admin1result").ToString

@@ -1358,7 +1358,7 @@ Public Class restAccounts
 
     Public Shared Function RequestSpritzUserKey(request As HttpRequestMessage, req As RequestSpritzUserKeyInput) As HttpResponseMessage
         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""))
-        apiClient.RequestKey(req.Email).GetAwaiter().GetResult()
+        apiClient.RequestKey(req.email).GetAwaiter().GetResult()
 
         Return OK(request)
     End Function
