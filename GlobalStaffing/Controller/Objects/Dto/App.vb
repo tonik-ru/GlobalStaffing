@@ -126,6 +126,5 @@ Public Class App
         Public Property admin1Name As String
         Public Property admin2ID As Integer
         Public Property admin2Name As String
-        Public Property BackupEncryptionKeys As List(Of String)
     End Class
 End Class

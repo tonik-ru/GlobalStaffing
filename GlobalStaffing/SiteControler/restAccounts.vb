@@ -561,12 +561,7 @@ Public Class restAccounts
                     If newWallet Is Nothing Then
                         Dim newWallets As List(Of WalletBasket) = Nothing
                         If app.coldStorageID <> "" Then
-                            Dim cwb = WalletPoolMgr.GetColdWalletAsync(app.coldStorageID, app.network).GetAwaiter.GetResult()
-                            newWallets = cwb.Select(Function(x) x.Wallet).ToList()
-                            Dim coldStorageData = cwb(0).ExtInfo
-                            If app.mpcRecovery.available Then
-                                app.mpcRecovery.BackupEncryptionKeys = coldStorageData.BackupEncryptionKeys
-                            End If
+                            newWallets = WalletPoolMgr.GetColdWalletAsync(app.coldStorageID, app.network).GetAwaiter.GetResult()
                         Else
                             newWallets = WalletPoolMgr.GetWalletsV2Async(coin, ActiveCustomer).GetAwaiter.GetResult()
                         End If
@@ -1473,17 +1468,4 @@ Public Class restAccounts
 
         Return True
     End Function
-
-    Public Shared Sub TestCreateSpritzUser()
-        Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(Nothing)
-        Dim u1 = apiClient.CreateUser("test3@testgs.com").GetAwaiter().GetResult()
-
-
-        apiClient.SetApiKey(u1.ApiKey)
-        Dim u = apiClient.GetCurrentUser().GetAwaiter().GetResult()
-        Dim kycComplete = u.KycStatus.CognitoKycFlow.Status = "complete" OrElse u.KycStatus.CognitoKycFlow.Status = "success"
-        Dim data = New SpritzAccountData With {.id = u.Id, .email = u.Email, .kycStatus = u.KycStatus.CognitoKycFlow.Status, .kycComplete = kycComplete, .kycUrl = u.KycStatus.CognitoKycFlow.ShareableUrl}
-
-        Dim dataStr = ObjectMapper.Stringify(data)
-    End Sub
 End Class

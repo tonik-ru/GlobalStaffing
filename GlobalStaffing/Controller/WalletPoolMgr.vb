@@ -157,15 +157,10 @@ Public Class WalletPoolMgr
         End If
     End Function
 
-    Public Shared Async Function GetColdWalletAsync(sessionId As String, network As String) As Threading.Tasks.Task(Of List(Of ColdWalletBasket))
+    Public Shared Async Function GetColdWalletAsync(sessionId As String, network As String) As Threading.Tasks.Task(Of List(Of WalletBasket))
         Dim client = New BlockchainAccess.Signer.SignerService()
 
-        Dim r = Await client.GetCreatedWallet(sessionId).ConfigureAwait(False)
-        Dim w = New NewWallet With {.address = r.Address,
-            .network = r.BlockchainType.ToString(),
-            .privateKey = r.SecretKey
-            }
-
+        Dim w = Await client.GetCreatedWallet(sessionId).ConfigureAwait(False)
         Dim basket As New WalletBasket With {.CreateDate = Now}
         basket.Wallet = w
         w.network = network
@@ -176,11 +171,8 @@ Public Class WalletPoolMgr
         basket.EncodedKey = key.EncodedKey
         w.privateKey = Nothing
 
-        Dim cwb = New ColdWalletBasket With {.Wallet = basket}
-        cwb.ExtInfo = New ColdWalletInfo With {.BackupEncryptionKeys = r.BackupEncryptionKeys?.ToList()}
-
-        Dim res = New List(Of ColdWalletBasket)()
-        res.Add(cwb)
+        Dim res = New List(Of WalletBasket)()
+        res.Add(basket)
 
         Return res
     End Function

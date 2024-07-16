@@ -20,12 +20,3 @@ Public Enum eNetworkProvider
     Wyre = 1
     Spritz = 2
 End Enum
-
-Public Class ColdWalletBasket
-    Public Property Wallet As WalletBasket
-    Public Property ExtInfo As ColdWalletInfo
-End Class
-
-Public Class ColdWalletInfo
-    Public Property BackupEncryptionKeys As List(Of String)
-End Class

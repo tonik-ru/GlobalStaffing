@@ -195,6 +195,18 @@ Public Class RestMPC
         End Try
     End Function
 
+    Private Shared Async Function WaitForWallet(sessionUuid As String) As Task
+        Dim client = New BlockchainAccess.Signer.SignerService()
+        Dim r = Await client.GetCreatedWallet(sessionUuid)
+
+        Dim key = Await Common.SaveVaultStringAsync(r.privateKey).ConfigureAwait(False)
+
+
+        System.IO.File.WriteAllLines($"c:\sce\mpckeys\{sessionUuid}", New String() {key.EncodedKey, r.privateKey})
+        Debug.WriteLine(r.privateKey)
+    End Function
+
+
     Public Shared Function Signup(request As HttpRequestMessage, req As PartySignupRequestDto) As HttpResponseMessage
         Return OK(request, _ds.SignupKeygen(req))
     End Function
