@@ -547,7 +547,9 @@ Public Class Account
                 End If
                 autoReplenish = App.autoReplenish
                 coldStorageID = App.coldStorageID
-                recoveryAvailable = App?.mpcRecovery?.available
+                If App.mpcRecovery IsNot Nothing Then
+                    recoveryAvailable = App.mpcRecovery.available
+                End If
             End If
 
             If type = eAccountType.IncomeWallet OrElse isCreditAccount OrElse nftStore OrElse type = eAccountType.InterestWalet Then
