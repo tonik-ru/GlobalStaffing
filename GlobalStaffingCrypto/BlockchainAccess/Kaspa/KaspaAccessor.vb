@@ -265,7 +265,7 @@ Namespace BlockchainAccess.Kaspa
             Dim ret As BlockchainDetail = Nothing
             If T IsNot Nothing Then
                 Dim daaScore As ULong = 0
-                Dim from = T.Inputs.Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct.ToList
+                Dim from = T.Inputs.Where(Function(x) x.Previous_outpoint_address <> Nothing).Select(Function(x) x.Previous_outpoint_address).Distinct.ToList
                 ret = New BlockchainDetail() With {.Network = _nativeCoin.Network}
                 If T.Block_hash.Count = 0 Then
                     ret.blockNum = 0
