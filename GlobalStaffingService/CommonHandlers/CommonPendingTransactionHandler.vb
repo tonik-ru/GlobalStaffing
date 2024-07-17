@@ -188,7 +188,7 @@ Public Class CommonPendingTransactionHandler
             Return SessionBasket.ServiceTransactionRefresh(transactionID)
         End Get
         Set(value As Boolean)
-            SessionBasket.ServiceTransactionRefresh(transactionID) = False
+            SessionBasket.ServiceTransactionRefresh(transactionID) = value
         End Set
     End Property
 

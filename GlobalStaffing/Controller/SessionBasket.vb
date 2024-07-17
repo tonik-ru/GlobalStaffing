@@ -4137,7 +4137,7 @@ Public Class SessionBasket
             If value = False Then
                 cache.Remove(key)
             Else
-                cache.Insert(key, value, New CreatePolicy(1, True), True, False)
+                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
             End If
         End Set
     End Property
