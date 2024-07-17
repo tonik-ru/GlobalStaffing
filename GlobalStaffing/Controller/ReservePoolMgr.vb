@@ -88,19 +88,25 @@ Public Class ReservePoolMgr
     End Function
 
     Public Shared Async Function LoadReservePoolAsync(id As Integer, Optional readLevel As Integer = 0) As Task(Of List(Of ReservePool))
+        Dim ds = Await LoadReservePoolDSAsync(id, readLevel).ConfigureAwait(False)
+        Dim output = ds.Tables(0).Select().Select(Function(x) New ReservePool(x)).ToList
+
+        Return output
+    End Function
+
+    Public Shared Async Function LoadReservePoolDSAsync(id As Integer, Optional readLevel As Integer = 0) As Task(Of DataSet)
         Dim pList As New List(Of SqlParameter) From {
-            New SqlParameter("@poolId", id)
-            }
+           New SqlParameter("@poolId", id)
+           }
         If readLevel > 0 Then pList.Add(New SqlParameter("@readLevel", readLevel))
         Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", pList.ToArray).ConfigureAwait(False)
+        ds.RemotingFormat = SerializationFormat.Binary
         If ds.Tables.Count > 1 Then
             ds.Relations.Add("Wallets", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("reserveID"))
             ds.Relations.Add("ReserveRules", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("reserveId"))
             ds.Relations.Add("ConsolidationRules", ds.Tables(2).Columns("id"), ds.Tables(3).Columns("customerReserveRuleId"))
         End If
-        Dim output = ds.Tables(0).Select().Select(Function(x) New ReservePool(x)).ToList
-
-        Return output
+        Return ds
     End Function
 
     Public Shared Async Function LoadReserveWalletAsync(id As Integer) As Task(Of ReserveWallet)
@@ -118,7 +124,14 @@ Public Class ReservePoolMgr
     End Function
 
     Public Shared Async Function LoadReservePoolByIdAsync(id As Integer, Optional readLevel As Integer = 0) As Task(Of ReservePool)
-        Dim r = Await LoadReservePoolAsync(id, readLevel)
+        Dim key = $"ReservePool_{id}_{readLevel}"
+        Dim ds = Await cache.GetOrAddWithPollingAsync(key, Function() LoadReservePoolDSAsync(id, readLevel), 30, False).ConfigureAwait(False)
+        Dim output = ds.Tables(0).Select().Select(Function(x) New ReservePool(x)).ToList()
+        Return output.FirstOrDefault()
+    End Function
+
+    Public Shared Async Function LoadReservePoolByIdNoCacheAsync(id As Integer, Optional readLevel As Integer = 0) As Task(Of ReservePool)
+        Dim r = Await LoadReservePoolAsync(id, readLevel).ConfigureAwait(False)
         Return r.FirstOrDefault()
     End Function
 

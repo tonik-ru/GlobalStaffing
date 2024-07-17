@@ -189,7 +189,7 @@ Public Class ReserveHandler
 
             'load pool once more. this will give us actual PendingBalance
             'if we don't load, we will get real balance in WalletBalance, and Old PendingBalance
-            Dim p = Await ReservePoolMgr.LoadReservePoolByIdAsync(tmpP.ID).ConfigureAwait(False)
+            Dim p = Await ReservePoolMgr.LoadReservePoolByIdNoCacheAsync(tmpP.ID).ConfigureAwait(False)
             Logger.Info("ReserveHandler.ProcessConsolidationImpV2", "Reserve pool loaded", instanceId)
 
             masterWallet = ReservePoolMgr.GetDefaultReserveWallet(p)
