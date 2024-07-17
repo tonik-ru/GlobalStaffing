@@ -232,8 +232,16 @@ declare global {
 			providerData: string;
 			providerSpritzData: tSpritzAccountData;
 			coins: Array<iCryptoCoinView1>;
+			mpcRecovery: mpcRecoveryInfo;
 		}
 
+		interface mpcRecoveryInfo {
+			available:boolean;
+			admin1ID: number;
+			admin1Name: string;
+			admin2ID: number;
+			admin2Name: string;
+		}
 		interface AccountMethods_CreateAccount {
 			type: number;
 			bankID: string;
@@ -259,6 +267,7 @@ declare global {
 			forwardToGroupID: number;
 			forceOriginalBlockchain: boolean;
 			coldStorageID: string;
+			mpcRecovery: mpcRecoveryInfo;
 		}
 	}
 
@@ -1353,6 +1362,7 @@ declare global {
 		isCreditAccount: boolean;
 		isBB: boolean;
 		coldStorageID:string;
+		recoveryAvailable:boolean;
 		status: eStatus;
 
 		transferRules: iAppTransferRule[];

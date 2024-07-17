@@ -10,6 +10,7 @@ import { SigningClient } from './services/signingClient';
 import { arrayBufferToBase64, base64ToUint8Array, bigintToUint8Array, hexStringToArrayBuffer, hex2bin } from '../utilities/converter';
 import { AesEncryptor } from './services/aesEncryptor';
 import { MPCKeysExport } from '$lib/components/MPC/services';
+import { RecurringModals } from '$lib/components/modals/recurringModals';
 
 export const sharesList: Writable<any[]> = writable([]);
 export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
@@ -24,7 +25,7 @@ export const keygenDict2: Writable<object> = writable({});
 
 const storage = new Storage();
 const AES = new AesEncryptor();
-
+const recurringModals = new RecurringModals();
 export class MpcWallet {
 	serviceFactory = {
 		services: {},
@@ -137,8 +138,10 @@ export class MpcWallet {
 
 	}
 
+	createKeyTry = 0;
 	createKeyGenClientWorker = async (p: MpcWallet.Model.GenerateKeyParams, i?) => {
 		try {
+			this.createKeyTry += 1;
 			const kgs = new KeygenClient();
 			const partyKeys = await kgs.generateKeypairs(p);
 	
@@ -148,10 +151,18 @@ export class MpcWallet {
 	
 			const k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
 			k.push(partyKeys);
+			if (k.length) {
+				this.createKeyTry = 0;
+			}
 			this.resetLists();
 			return partyKeys;
 		} catch (error) {
-			throw new Error(`Error creating keygen client: ${error}`);
+			if (this.createKeyTry < 3) {
+				await this.createKeyGenClientWorker(p, i);
+			} else {
+				recurringModals.error({title: "Problem Creating Your Wallet", text: "There was a problem creating your wallet. Please try again.", onCloseRun: () => window.location.reload()});
+				throw new Error(`Error creating keygen client: ${error}`);
+			}
 		}
 	};
 

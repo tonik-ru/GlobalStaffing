@@ -918,7 +918,7 @@ export class Accounts {
 				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
 				: null,
 				!advancedMode ? {text: "Manage All Wallets", value:1, onClick: ()=> goto('/settings/accounts')} : null,
-			a.coldStorageID ? {text: "Recover Wallet", value:a.id, onClick: ()=> MPCWalletRecoverInit(a)} : null,
+			a.coldStorageID && a.recoveryAvailable ? {text: "Recover Wallet", value:a.id, onClick: ()=> MPCWalletRecoverInit(a)} : null,
 			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
 		];
 

@@ -1470,7 +1470,7 @@
     <Content Include="src\assets\content\icons\nopack\unused\speed-fast.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\speed-slow.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\speed-veryfast.svg" />
-    <Content Include="src\assets\content\icons\nopack\unused\support.svg" />
+    <Content Include="src\assets\content\icons\support.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\thumbs-o-down.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\transaction.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\transfer-1.svg" />

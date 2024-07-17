@@ -10,7 +10,7 @@
 	import TransactionStatus from '$lib/components/Transactions/elements/TransactionStatus.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
-	import { Approvals } from '../Header/services';
+	import { Approvals, AnnouncementsInterface } from '../Header/services';
 
 	const dispatch = createEventDispatcher();
 
@@ -34,6 +34,8 @@
 		}
 	}
 
+	let approvalsAvailableByTransactionID: number[] = [];
+
 	onMount(async () => {
 		handleWarnings();
 		isMounted = true;
@@ -42,6 +44,10 @@
 	onDestroy(async () => {
 		clearTimeout(refreshTimer);
 	});
+
+	const handleOpen = async () => {
+		await handleApprovalsCheck();
+	};
 
 	const handleWarnings = () => {
 		if ($TransactionDetailsInterface.transaction.lastError) {
@@ -60,6 +66,7 @@
 		await activityDetailsRefresh(id);
 		await startTimer(id);
 		handleWarnings();
+		await handleApprovalsCheck();
 	};
 
 	const startTimer = async (id) => {
@@ -132,6 +139,15 @@
 			await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
 		}
 	};
+
+	const handleApprovalsCheck = async () => {
+		approvalsAvailableByTransactionID = [];
+		const _approvals: number[] = $AnnouncementsInterface.approvals.data.map((i) => i.transactionID);
+		const _signatures: number[] = $AnnouncementsInterface.mpcSignatures.data.map((i) => i.transactionID);
+		debugger;
+		approvalsAvailableByTransactionID.push(..._approvals);
+		approvalsAvailableByTransactionID.push(..._signatures);
+	};
 </script>
 
 {#if $TransactionDetailsInterface.open && isMounted}
@@ -149,6 +165,7 @@
 		keepOpen={false}
 		on:open={async () => {
 			dispatch('open');
+			await handleOpen();
 			await startTimer($TransactionDetailsInterface.transaction.id);
 		}}
 		on:submit={() => cancelTransaction()}
@@ -472,7 +489,7 @@
 							/>
 						{/if}
 					{/if}
-					{#if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation}
+					{#if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation && approvalsAvailableByTransactionID.includes($TransactionDetailsInterface.transaction.id)}
 						<Button
 							icon="check-black"
 							text="Approve Transaction"

@@ -1,18 +1,15 @@
 <script lang="ts">
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount } from 'svelte';
 	import { Button, Input, AuthCheck } from '$lib/services/elements';
-	import { cancelMPCSignature } from '$lib/components/Transactions/services';
-	import { DownloadMPCKeyInterface, DownloadMPCKey } from '../Accounts/services';
 	import { Accounts } from '../Accounts/services';
 	import { MPCRecoverInterface, MPCRecovery } from './services';
-	import { publicTokens } from '$lib/services/utilities/stores';
 	import { PaymentsInterface, Payments } from '../Payments/services';
 	import { fly, fade } from 'svelte/transition';
+	import { RecurringModals } from '../modals/recurringModals';
 
 	export let open = false;
 
-	let textArea;
 	let regex: string = '';
 	$: coinCode = $MPCRecoverInterface.account?.coins[0]?.coinCode ?? '';
 	$: network = $MPCRecoverInterface.account?.coins[0]?.network ?? '';
@@ -32,19 +29,22 @@
 
 	const handleClose = () => {
 		open = false;
-		$DownloadMPCKeyInterface = new DownloadMPCKey();
+		$MPCRecoverInterface = new MPCRecovery();
 	};
 
 	const handleTransactionCreate = async () => {
 		const payments = new Payments();
 		await payments.createTransaction(true);
+		await handleClose();
+		const recurringModals = new RecurringModals();
+		await recurringModals.hellobar_success({ open: true, type: 'success', title: 'Recovery Requested' });
 	};
 </script>
 
 {#if open}
 	<div transition:fade={{ duration: 100 }} class="mpcgenloader recoverWallet d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating">
-		<div transition:fly={{ y: 100, duration: 500 }} class=" d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket">
-			<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4">
+		<div transition:fly={{ y: 100, duration: 500 }} class=" d-flex ai-c jc-c flex-column gap-1 bg-blur-light b-r z3 overflow-hidden shadow-ticket">
+			<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur-light b-r z3 p-4">
 				<h6 class="mt-2 mb-2 fs130">Lost Your MPC Wallet Keys?</h6>
 				<span class="t-4 fs110 lh-sm text-center mb-3 mt-2" style="max-width:350px">No worries, we can help! Request a recovery of your funds from the wallet you lost the keys for.</span>
 				<div class="d-flex w100 flex-column gap-1 mt-1">

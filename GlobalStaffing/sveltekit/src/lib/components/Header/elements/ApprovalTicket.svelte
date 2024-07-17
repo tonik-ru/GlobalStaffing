@@ -24,7 +24,12 @@
 	<div class="d-flex flex-row">
 		<div class="d-flex flex-column jc-c">
 			<div class="d-flex flex-column jc-c {size === 'lg' ? '' : ''}">
-				<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p" on:click={() => transactionDetailsInit(Number(approval.transactionID))}>{approval.detail}</span>
+				<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p" on:click={() => transactionDetailsInit(Number(approval.transactionID))}>
+					{#if approval.action === eApprovalType.Recovery}
+						<SvgIcon icon="support" size={10} className="mt--1 p-r text-danger" />
+					{/if}
+					{approval.detail}
+				</span>
 				<span class="db fs80">ID: {approval.transactionID} | {Dates.TimeAgo(approval.createDate)}</span>
 				<div class="fs80 {size === 'lg' ? 'lh-md' : 'lh-md'} ">
 					<!-- {#if approval.thirdParty} -->
@@ -39,7 +44,13 @@
 		</div>
 
 		<div class="t-6 {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 p-r mt--1'} ms-auto text-end p-r {approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'mb-2' : ''}">
-			<span class="db fs90 lh-1">{FormatString.Currency(approval.amountCoin, { forceCrypto: true, currency: approval.coinCode })}</span>
+			<span class="db fs90 lh-1">
+				{#if approval.amountCoin < 0}
+					DUST
+				{:else}
+					{FormatString.Currency(approval.amountCoin, { forceCrypto: true, currency: approval.coinCode })}
+				{/if}
+			</span>
 			<span class="db fs80 t-4 lh-sm mb-1">~{FormatString.Currency(approval.amountFiat, { forceCrypto: false })}</span>
 			<!-- TODO: fix formatter if data is string (works only when number) {FormatString.Currency('10000.50', { forceCrypto: false })} -->
 			{#if size === 'sm'}
@@ -54,10 +65,15 @@
 					/>
 				</div>
 			{/if}
-			{#if approval.action === eApprovalType.MPCSign || approval._coldStorage}
+			{#if approval.action === eApprovalType.MPCSign || (approval._coldStorage && approval.action !== eApprovalType.Recovery)}
 				<span class="fs65 t-6 p-a db nowrap ns" style="right:0; bottom:-17px;">
 					<SvgIcon icon="key" size={11} className="text-warning" />
 					Requires a signature
+				</span>
+			{:else if approval.action === eApprovalType.Recovery}
+				<span class="fs65 t-6 p-a db nowrap ns" style="right:0; bottom:-17px;">
+					<SvgIcon icon="key" size={11} className="text-warning" />
+					Administrators Approval
 				</span>
 			{/if}
 		</div>

@@ -288,6 +288,7 @@
 									label="Recoverable Funds"
 									subText="Optional"
 									tip="A Recoverable MPC Wallet is a feature that ensures you never lose access to your funds, even if you misplace your wallet keys. By choosing this option, you'll have the added security of knowing that if you ever lose your keys, two administrators can help you recover your wallet and access your funds. This means you don’t have to worry about permanently losing your money due to lost keys. Opting for a Recoverable MPC Wallet provides peace of mind and an extra layer of security for your digital assets."
+									bind:checked={$AccountsInterface.account.mpcRecovery.available}
 									on:check={() => {}}
 								/>
 							</div>

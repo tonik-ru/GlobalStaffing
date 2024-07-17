@@ -67,7 +67,7 @@ export class KeygenClient {
 			_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Key 2/5";
 			await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 			// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-
+			
 			await bs.mpcBroadcast(signupData.PartyNum, 'round2', signupData.SessionUuid, signupData.PartyUuid, { decom1_l: resStage1.decom1_l });
 			const round2_ans_vec = await bs.pollForBroadcastsRound2(signupData.PartyNum, p.shareCount, 'round2', signupData.SessionUuid, signupData.PartyUuid, "keygen-round2");
 			

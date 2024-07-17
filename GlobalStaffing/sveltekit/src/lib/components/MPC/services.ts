@@ -10,6 +10,7 @@ import { accountInformation, accounts, storeUpdate } from '$lib/services/utiliti
 import { RecurringModals } from '../modals/recurringModals';
 import { Approvals } from '$lib/components/Header/services';
 import { Payments, PaymentsInterface } from '$lib/components/Payments/services';
+import fetch from '$lib/services/utilities/fetch';
 
 const recurringModals = new RecurringModals();
 
@@ -252,6 +253,14 @@ export class MPCRecovery {
 		// _PaymentsInterface.transactionInput.toCoin.network = this.account.coins[0].network;
 
 		await payments.createTransaction(auth);
+	}
+
+	processTransactionRecovery = async (transactionID:number) => {
+		const request = await fetch.POSTJSON('processTransactionRecovery', {transactionID, approved:true});
+		if (request.ok) {
+			let res = await request.json();
+			console.log('%csrc\lib\components\MPC\services.ts:262 res', 'color: #007acc;', res);
+		}
 	}
 }
 

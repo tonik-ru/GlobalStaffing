@@ -153,7 +153,8 @@ class AccountsMethods {
 		clearGas: 2, // 2 is NO
 		forwardToGroupID: 0,
 		forceOriginalBlockchain: false,
-		coldStorageID:""
+		coldStorageID:"",
+		mpcRecovery: {} as AddressBook.mpcRecoveryInfo
 	} as AddressBook.AccountMethods_CreateAccount;
 
 	objects = {

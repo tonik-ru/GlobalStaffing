@@ -469,5 +469,6 @@ export enum eTestingLevel {
 
 export enum eApprovalType {
 	Admin = 1,
-	MPCSign = 2
+	MPCSign = 2,
+	Recovery = 3
 }

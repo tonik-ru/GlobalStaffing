@@ -9,7 +9,7 @@ import { getSessionSettings } from '$lib/main-shared';
 import { HelloBar } from '$lib/components/elements/services';
 import { eApprovalType } from '$lib/services/misc/types';
 import { number } from '$lib/services/utilities/format';
-import { MPCSystemInterface } from '$lib/components/MPC/services';
+import { MPCRecovery, MPCSystemInterface } from '$lib/components/MPC/services';
 import { MPCTransactionSign } from '$lib/components/Accounts/services';
 
 const storage = new Storage();
@@ -131,6 +131,7 @@ export class Approvals {
 	approve = async (e: any, transactionID: number, action:eApprovalType) => {
 		const tx = new Transactions();
 		const _AnnouncementsInterface = get(AnnouncementsInterface);
+		debugger
 		let item:ServerAPI.Transactions.processTransactionSignatureResponse = _AnnouncementsInterface.approvals.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
 		if (!item) {
 			item = _AnnouncementsInterface.mpcSignatures.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse
@@ -148,7 +149,7 @@ export class Approvals {
 				await tx.dashboardRecentTransactions({ clearCache: true });
 				await this.getApprovals(true);
 			}
-		} else {
+		} else if (action !== eApprovalType.Recovery) {
 			let responseApprove;
 			if (action === eApprovalType.Admin) {
 				responseApprove = await fetch.POSTJSON('processTransactionApproval', postData);
@@ -185,6 +186,9 @@ export class Approvals {
 					return await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 				}
 			}
+		} else {
+			const mpcRecovery = new MPCRecovery();
+			await mpcRecovery.processTransactionRecovery(postData.transactionID);
 		}
 	};
 }
