@@ -24,7 +24,13 @@
 	<div class="d-flex flex-row">
 		<div class="d-flex flex-column jc-c">
 			<div class="d-flex flex-column jc-c {size === 'lg' ? '' : ''}">
-				<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p" on:click={() => transactionDetailsInit(Number(approval.transactionID))}>
+				<span
+					class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p"
+					on:click={() => transactionDetailsInit(Number(approval.transactionID))}
+					on:keyup={() => transactionDetailsInit(Number(approval.transactionID))}
+					role="button"
+					tabindex="0"
+				>
 					{#if approval.action === eApprovalType.Recovery}
 						<SvgIcon icon="support" size={10} className="mt--1 p-r text-danger" />
 					{/if}
