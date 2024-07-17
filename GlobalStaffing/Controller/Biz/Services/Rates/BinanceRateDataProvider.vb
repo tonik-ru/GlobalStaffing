@@ -38,7 +38,7 @@ Namespace Biz.Services.Rates
         End Function
 
         Public Async Function GetAllPairs() As Task(Of SymbolsList) Implements IRateDataProvider.GetAllPairs
-            Dim symbols = Await cache.GetOrAddWithPollingAsync("AllBinaSymbols", Function() GetAllPairsImp(), 60 * 24 * 30).ConfigureAwait(False)
+            Dim symbols = Await cache.GetOrAddWithPollingAsync("AllBinaSymbols_RDP", Function() GetAllPairsImp(), 60 * 24 * 30).ConfigureAwait(False)
             Return symbols
         End Function
 
