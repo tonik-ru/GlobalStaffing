@@ -1245,7 +1245,7 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@toAmountFiat", fiatAmount))
             End If
 
-            If holdPayment IsNot Nothing Then
+            If holdPayment IsNot Nothing AndAlso req.startRecovery = False Then
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.AdminConfirmation))
             ElseIf appFrom.coldStorageID <> "" Then
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.mpcSign))
