@@ -9,7 +9,7 @@ import { getSessionSettings } from '$lib/main-shared';
 import { HelloBar } from '$lib/components/elements/services';
 import { eApprovalType } from '$lib/services/misc/types';
 import { number } from '$lib/services/utilities/format';
-import { MPCRecovery, MPCSystemInterface } from '$lib/components/MPC/services';
+import { MPCRecovery, MPCRecoveryAdmin, MPCSystemInterface } from '$lib/components/MPC/services';
 import { MPCTransactionSign } from '$lib/components/Accounts/services';
 
 const storage = new Storage();
@@ -131,7 +131,6 @@ export class Approvals {
 	approve = async (e: any, transactionID: number, action:eApprovalType) => {
 		const tx = new Transactions();
 		const _AnnouncementsInterface = get(AnnouncementsInterface);
-		debugger
 		let item:ServerAPI.Transactions.processTransactionSignatureResponse = _AnnouncementsInterface.approvals.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
 		if (!item) {
 			item = _AnnouncementsInterface.mpcSignatures.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse
@@ -187,8 +186,8 @@ export class Approvals {
 				}
 			}
 		} else {
-			const mpcRecovery = new MPCRecovery();
-			await mpcRecovery.processTransactionRecovery(postData.transactionID);
+			const mpcRecoveryAdmin = new MPCRecoveryAdmin();
+			await mpcRecoveryAdmin.startMPCRecoveryAdmin(postData.transactionID, item.recovery);
 		}
 	};
 }

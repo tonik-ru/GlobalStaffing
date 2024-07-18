@@ -791,6 +791,7 @@ declare global {
 
 	namespace ServerAPI {
 		namespace MPC {
+
 			interface CreateWalletResponseDto {
 				SessionUuid:string;
 				ShareCount: number;
@@ -803,6 +804,20 @@ declare global {
 				IsTxDetailsReady:boolean;
 				MessageToSign:string;
 				TxDetails:string;
+			}
+
+			interface mpcRecoveryDetails {
+				id: number;
+				appID: number;
+				data: string;
+				admin1CompleteDate: string;
+				admin2CompleteDate: string;
+				admin1userID: number;
+				admin1Name: string;
+				admin1Key: string;
+				admin2userID: number;
+				admin2Name: string;
+				admin2Key: string;
 			}
 			
 		}
@@ -822,6 +837,7 @@ declare global {
 				triggerBy: string;
 				type: string;
 				thirdParty: boolean;
+				recovery: ServerAPI.MPC.mpcRecoveryDetails;
 				
 				_coldStorage: string;
 				_coldKeyAvailable: boolean;

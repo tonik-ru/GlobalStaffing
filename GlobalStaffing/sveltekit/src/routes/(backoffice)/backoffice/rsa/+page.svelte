@@ -19,14 +19,14 @@
 
 		if (pass) {
 			const AES = new AesEncryptor();
-			const eRSAPublic = await AES.encryptKey(rsaPublic, pass);
-			rsaPublic = arrayBufferToBase64(eRSAPublic);
+			// const eRSAPublic = await AES.encryptKey(rsaPublic, pass);
+			// rsaPublic = arrayBufferToBase64(eRSAPublic);
 
 			const eRSAPrivate = await AES.encryptKey(rsaPrivate, pass);
 			rsaPrivate = arrayBufferToBase64(eRSAPrivate);
 		}
-
-		await test();
+		// debugger;
+		// await test();
 	};
 
 	const test = async () => {
