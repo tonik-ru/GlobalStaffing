@@ -56,14 +56,14 @@ export class MpcWallet {
 	}
 
 	
-	sign = async (p: MpcWallet.Model.GenerateKeyParams, r:ServerAPI.MPC.TransactionSigningDetailsResponseDto, keyID:string) => {
+	sign = async (p: MpcWallet.Model.GenerateKeyParams, r:ServerAPI.MPC.TransactionSigningDetailsResponseDto, keyID:string, recoveryKey?:string) => {
 		this.resetLists();
 		const partyNums = [3]; // change back to [1, 3]
 
 		for (let i = 0; i < 1; i++) {
 			const k = partyNums[i];
 			const messageBytes = hexStringToArrayBuffer(r.MessageToSign)// bigintToUint8Array(messageBytes_bigint);
-			await this.signMessageWorker(p.uuid, k, keyID, messageBytes );
+			await this.signMessageWorker(p.uuid, k, keyID, messageBytes, recoveryKey );
 			// setTimeout(() => {
 				
 			// }, 1 + i * 1000);
@@ -166,18 +166,23 @@ export class MpcWallet {
 		}
 	};
 
-	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array) => {
-		const key = `partyKeys-${partyNum}-${keyID}`;
-		let storedKey = await this.grabKeys(partyNum, keyID);
-		if (typeof storedKey === "string") {
-			var base64regex = /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;
-			const isBase64 = base64regex.test(storedKey);
-			if (isBase64) {
-				storedKey = await this.decompressKey_LZMA(storedKey);
+	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array, recoveryKey?:string) => {
+		let storedKey;
+		if (recoveryKey) {
+			storedKey = JSON.parse(recoveryKey);
+		} else {
+			const key = `partyKeys-${partyNum}-${keyID}`;
+			storedKey = await this.grabKeys(partyNum, keyID);
+			if (typeof storedKey === "string") {
+				var base64regex = /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;
+				const isBase64 = base64regex.test(storedKey);
+				if (isBase64) {
+					storedKey = await this.decompressKey_LZMA(storedKey);
+				}
+				storedKey = JSON.parse(storedKey);
 			}
-			storedKey = JSON.parse(storedKey);
 		}
-
+debugger
 		// const storedKey = storage.get(key);
 		if (storedKey && typeof storedKey !== "string") {
 			const smInput:MpcWallet.Model.SignMessageInput = {
@@ -186,21 +191,6 @@ export class MpcWallet {
 				partyKeyPair: storedKey
 			}
 			const string = storedKey.PartyKeys.dk;
-
-			// const lambda = bigintConversion.base64ToBigint(string.split("<Lambda>")[1].split("</Lambda>")[0]);
-			// const mu = bigintConversion.base64ToBigint(string.split("<Mu>")[1].split("</Mu>")[0]);
-			// const n = bigintConversion.base64ToBigint(string.split("<N>")[1].split("</N>")[0]);
-			// const g = bigintConversion.base64ToBigint(string.split("<G>")[1].split("</G>")[0]);
-			// const publicKey: paillierBigint.PublicKey = new paillierBigint.PublicKey(n,g)
-			// const pEnc = new paillierBigint.PublicKey(n,g);
-			// const privateKey: paillierBigint.PrivateKey = new paillierBigint.PrivateKey(lambda, mu, publicKey);
-			// const msg = new Uint8Array(bigintConversion.textToBuf("test message to encrypt"));
-			// const encMsg = pEnc.encrypt(bigintConversion.bufToBigint(msg));
-			// // const encMsg_byte = new Uint8Array(bigintConversion.bigintToBuf(encMsg));
-			// const msg2InputBytes = bigintConversion.bufToBigint(bigintConversion.textToBuf("some other"));
-			// const msg2 = pEnc.plaintextAddition(encMsg, msg2InputBytes);
-			// const decMsg = privateKey.decrypt(encMsg);
-			// const decMsg2 = privateKey.decrypt(msg2);
 
 			const sign = new SigningClient();
 			const signed = await sign.signMessage(smInput);
@@ -212,7 +202,7 @@ export class MpcWallet {
 			return signed;
 
 		} else {
-			throw new Error(`Key not found: ${key}`);
+			throw new Error(`Key not found ${keyID ?? recoveryKey}`);
 		}
 	}
 

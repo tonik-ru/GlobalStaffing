@@ -60,13 +60,11 @@ export class DataEncryptorService {
         const encryptedData = new Uint8Array(base64StringToArrayBuffer(encString));
 
         const rsaKey = await this.importPrivateKey(privateKey);
-        debugger
-        const aesKey = await this.rsaDecrypt(rsaKey, encryptedData);
-        debugger
-        const decryptedData = await AES.decrypt(new Uint8Array(aesKey), encryptedData);
-        debugger
+        const decrypted = await this.rsaDecrypt(rsaKey, encryptedData);
+        // const decryptedData = await AES.decrypt(new Uint8Array(aesKey), encryptedData);
+        // debugger
 
-        return decryptedData.plaintext;
+        return new Uint8Array(decrypted);
     }
 
 	importPublicKey = async (publicKey:string) => {
@@ -83,7 +81,7 @@ export class DataEncryptorService {
             binaryDer.buffer,
             {
                 name: 'RSA-OAEP', // Change to the algorithm you are using
-                hash: 'SHA-256'   // Change to the hash algorithm you are using
+                hash: 'SHA-1'   // Change to the hash algorithm you are using
             },
             true,
             ['decrypt'] // Usage depending on your case, e.g., 'sign', 'decrypt'
@@ -93,16 +91,17 @@ export class DataEncryptorService {
 
 	importPrivateKey = async (privateKey:string) => {
         const binaryDer = new Uint8Array(base64StringToArrayBuffer(privateKey));
-        return crypto.subtle.importKey(
+        const pk = await crypto.subtle.importKey(
             'pkcs8',
             binaryDer,
             {
                 name: 'RSA-OAEP',
                 hash: 'SHA-1'
-            },
+            } as RsaHashedImportParams,
             true,
             ['decrypt']
         );
+        return pk
     }
 
 	rsaEncrypt = async (publicKey, data:Uint8Array) => {

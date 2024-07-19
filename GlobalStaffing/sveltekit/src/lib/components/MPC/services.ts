@@ -4,13 +4,14 @@ import { eStatus, eExchangeTypes, eProxyStateTypes, eAccountType, eWalletType, e
 import { writable, get } from 'svelte/store';
 import Storage from '$lib/services/utilities/storage';
 import { AesEncryptor } from '$lib/services/mpcWallet/services/aesEncryptor';
-import { arrayBufferToBase64 } from '$lib/services/utilities/converter';
+import { arrayBufferToBase64, base64StringToArrayBuffer } from '$lib/services/utilities/converter';
 import { generateAndDownloadTXT } from '$lib/services/utilities/general';
 import { accountInformation, accounts, storeUpdate } from '$lib/services/utilities/stores';
 import { RecurringModals } from '../modals/recurringModals';
 import { Approvals } from '$lib/components/Header/services';
 import { Payments, PaymentsInterface } from '$lib/components/Payments/services';
 import fetch from '$lib/services/utilities/fetch';
+import * as bigintConversion from 'bigint-conversion';
 
 const recurringModals = new RecurringModals();
 
@@ -272,35 +273,55 @@ export class MPCRecoveryAdmin {
 	}
 
 	initiateAdminRecoveryProcess = async (key:string) => {
-		const module = await import('$lib/services/mpcWallet/services/dataEncryptorService');
-		const dataEncryptorService = new module.DataEncryptorService();
-		const _MPCRecoverAdminInterface = get(MPCRecoverAdminInterface);
-
-		
-		const data = _MPCRecoverAdminInterface.recovery.data;
-		const dataKey = data.split("\n")[0];
-		_MPCRecoverAdminInterface.recovery.admin1Key = "MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDRcTmQUmaZKehNfwn8Nc1oRdKwsz54u/2DzXsQO2NY5p0ymDldJug94CER1zmLNiS9DNUvJ/ZPB2krjZsaa+LJ4WxrGVBk7Swfb+I2RKky4I/gTff/gSdEe2L8SvUOC4JNZrS4JLTJD3rCStCrf2NV8C8V9KxViqSw3QWK3HLxIxy9x1bL1aZgNQNYDYHSeTunLbgli/7sZG4jkaztmvV9iqcd3WPq+aHlEMNqqWEqIczNRdKrmcPuNkoPmpVq0T5RJ20GV4bJ1iaAkhi+uyoyvgAIvMVREO0S9TEuT6Ra7Sn/O3DVImuKTyfZvHbEuhZPxpX2mLJ/1a0vBTOmdSOvAgMBAAECggEACd+WEJ0p1AebOWgHPvoEVGmSPJ0+kS9/jIKXzhSWot7AQ13UunT2ltAljvM/9bWYNsdPl3kBTglx5kk3KiAy4UR8uXHIjfF2VocOOXO0LD9U2QSj78oVYU+Vw4H/GmnleyOf2lx0n1PY/CbNvn/zXV5Ewfq2UxQFnobU14575q0krv4MlHlGHxppPfVzawJPnXZG3mmcCFhEfMVVJSmUqXkqgNJ4Ypb4jZnH0uUxDIcyxefwoxyWedsTU1f3nnn4dEgLkKvFifKZDnLghTBHD0w7ZFoibvUFuNM1p4VyzouWkAdp6gmdeSsDrYAsewexdjfa6ZifoZoIfHS3wHxsOQKBgQD4tEbp0FPsEgBFTIcnL9ZaTsQ4hTAr3d5zVTlbxqGpEvZlblvnTEW2W57tL57QKn+4aEZ3mr2k5CKjd++owW4jzl41tPIvkRYjIe3DClollh8md5hoCOe9Jb3UsSVTiEsKfkPVBy1o/vi9Af8ifXFqn+wadz824VlG3j/AAbSp+QKBgQDXlhkXd7pbBnIH99RLmWtvjd3ZjoD+BivB9cKtK43M7gLreCgajHGegumT4rW4lotkY3JnsqtZoIHXXO+pN5xzBv3DS1GvaMxb8c8inXwNOR8P4CXqQ0aWkCCTfV0qVZAXf3pJHOvk8HiHDkZM7aer+/oKr5Jjxx2j9xk1EP7k5wKBgDdTS08qM/EZFAxWeN5jyuhuC0KThmLLyXeYptjeuAm3mS55PWKX2g42FYWoCUk/mwf30m069CMhSP9aZ+r/lLPMbbK+3P1t5iHMo2q2+9TOr4FMK5BBIuQ16CPPgIEzmZXs/sP+A8EOr2DEd/BBPaC9kLVWf66CtOyJ9l6NQpZpAoGAOlfcooU8YbX01kMzqOH0OVRjXaU7M4PoA63G6aaH0ZX4JFF4SPcJKKS1IdiQ5UuYnapsI7Quuyq8+NOl6F2scVTLCDcx/A6Yf6mJLQ0BrXJv/ZPjrupWCBkpN8ENnY9aV4GgTnkNPf/2Hla2n8sRPXIL0SiCrY4Nb3pH0ByxXrECgYAITN7sgc7+TCZsiRsKib6SltwHxSpErzE/MnA3ldl1lArMsalPsUCObjRKIyq4bwqLT3dgHzG7A1VQetlqjP98pPpbKGagdCgfD9MSu52a5mAHqaYl94svlwbzMOftkZHJoYywfs1xm1+TRzetQ0fePQYCvWale1plJx6a8cQ62w==";
-		const dataDecrypted = await dataEncryptorService.decrypt(dataKey, _MPCRecoverAdminInterface.recovery.admin1Key);
-		debugger
-		const encKey = data.split('\n')[0];
-		const decrypted = await dataEncryptorService.decrypt(encKey, key);
-		debugger
+		try {
+			const module = await import('$lib/services/mpcWallet/services/dataEncryptorService');
+			const AES = new AesEncryptor();
+			const dataEncryptorService = new module.DataEncryptorService();
+			const _MPCRecoverAdminInterface = get(MPCRecoverAdminInterface);
+			
+			if (_MPCRecoverAdminInterface.recovery.admin1CompleteDate?.startsWith("000")) {
+				const data = _MPCRecoverAdminInterface.recovery.data;
+				const dataKey = data.split("\r\n")[0];
+				const dataPair = data.split("\r\n")[1];
+				// TODO: remove hardcode
+				_MPCRecoverAdminInterface.recovery.admin1Key = "MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDRcTmQUmaZKehNfwn8Nc1oRdKwsz54u/2DzXsQO2NY5p0ymDldJug94CER1zmLNiS9DNUvJ/ZPB2krjZsaa+LJ4WxrGVBk7Swfb+I2RKky4I/gTff/gSdEe2L8SvUOC4JNZrS4JLTJD3rCStCrf2NV8C8V9KxViqSw3QWK3HLxIxy9x1bL1aZgNQNYDYHSeTunLbgli/7sZG4jkaztmvV9iqcd3WPq+aHlEMNqqWEqIczNRdKrmcPuNkoPmpVq0T5RJ20GV4bJ1iaAkhi+uyoyvgAIvMVREO0S9TEuT6Ra7Sn/O3DVImuKTyfZvHbEuhZPxpX2mLJ/1a0vBTOmdSOvAgMBAAECggEACd+WEJ0p1AebOWgHPvoEVGmSPJ0+kS9/jIKXzhSWot7AQ13UunT2ltAljvM/9bWYNsdPl3kBTglx5kk3KiAy4UR8uXHIjfF2VocOOXO0LD9U2QSj78oVYU+Vw4H/GmnleyOf2lx0n1PY/CbNvn/zXV5Ewfq2UxQFnobU14575q0krv4MlHlGHxppPfVzawJPnXZG3mmcCFhEfMVVJSmUqXkqgNJ4Ypb4jZnH0uUxDIcyxefwoxyWedsTU1f3nnn4dEgLkKvFifKZDnLghTBHD0w7ZFoibvUFuNM1p4VyzouWkAdp6gmdeSsDrYAsewexdjfa6ZifoZoIfHS3wHxsOQKBgQD4tEbp0FPsEgBFTIcnL9ZaTsQ4hTAr3d5zVTlbxqGpEvZlblvnTEW2W57tL57QKn+4aEZ3mr2k5CKjd++owW4jzl41tPIvkRYjIe3DClollh8md5hoCOe9Jb3UsSVTiEsKfkPVBy1o/vi9Af8ifXFqn+wadz824VlG3j/AAbSp+QKBgQDXlhkXd7pbBnIH99RLmWtvjd3ZjoD+BivB9cKtK43M7gLreCgajHGegumT4rW4lotkY3JnsqtZoIHXXO+pN5xzBv3DS1GvaMxb8c8inXwNOR8P4CXqQ0aWkCCTfV0qVZAXf3pJHOvk8HiHDkZM7aer+/oKr5Jjxx2j9xk1EP7k5wKBgDdTS08qM/EZFAxWeN5jyuhuC0KThmLLyXeYptjeuAm3mS55PWKX2g42FYWoCUk/mwf30m069CMhSP9aZ+r/lLPMbbK+3P1t5iHMo2q2+9TOr4FMK5BBIuQ16CPPgIEzmZXs/sP+A8EOr2DEd/BBPaC9kLVWf66CtOyJ9l6NQpZpAoGAOlfcooU8YbX01kMzqOH0OVRjXaU7M4PoA63G6aaH0ZX4JFF4SPcJKKS1IdiQ5UuYnapsI7Quuyq8+NOl6F2scVTLCDcx/A6Yf6mJLQ0BrXJv/ZPjrupWCBkpN8ENnY9aV4GgTnkNPf/2Hla2n8sRPXIL0SiCrY4Nb3pH0ByxXrECgYAITN7sgc7+TCZsiRsKib6SltwHxSpErzE/MnA3ldl1lArMsalPsUCObjRKIyq4bwqLT3dgHzG7A1VQetlqjP98pPpbKGagdCgfD9MSu52a5mAHqaYl94svlwbzMOftkZHJoYywfs1xm1+TRzetQ0fePQYCvWale1plJx6a8cQ62w==";
+				const aesKey = await dataEncryptorService.decrypt(dataKey, _MPCRecoverAdminInterface.recovery.admin1Key);
+				const decrypted = await AES.decrypt(aesKey, new Uint8Array(base64StringToArrayBuffer(dataPair)));
+				const decryptedtext = bigintConversion.bufToText(decrypted.plaintext);
+	
+				_MPCRecoverAdminInterface.recovery.admin1CompleteDate = new Date().toISOString();
+				_MPCRecoverAdminInterface.recovery.data = decryptedtext;
+	
+				const request = await this.processTransactionRecovery(_MPCRecoverAdminInterface.transactionID, _MPCRecoverAdminInterface.recovery);
+				return request;
+			} else {
+				// TODO: remove hardcode
+				_MPCRecoverAdminInterface.recovery.admin2Key = "MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDRcTmQUmaZKehNfwn8Nc1oRdKwsz54u/2DzXsQO2NY5p0ymDldJug94CER1zmLNiS9DNUvJ/ZPB2krjZsaa+LJ4WxrGVBk7Swfb+I2RKky4I/gTff/gSdEe2L8SvUOC4JNZrS4JLTJD3rCStCrf2NV8C8V9KxViqSw3QWK3HLxIxy9x1bL1aZgNQNYDYHSeTunLbgli/7sZG4jkaztmvV9iqcd3WPq+aHlEMNqqWEqIczNRdKrmcPuNkoPmpVq0T5RJ20GV4bJ1iaAkhi+uyoyvgAIvMVREO0S9TEuT6Ra7Sn/O3DVImuKTyfZvHbEuhZPxpX2mLJ/1a0vBTOmdSOvAgMBAAECggEACd+WEJ0p1AebOWgHPvoEVGmSPJ0+kS9/jIKXzhSWot7AQ13UunT2ltAljvM/9bWYNsdPl3kBTglx5kk3KiAy4UR8uXHIjfF2VocOOXO0LD9U2QSj78oVYU+Vw4H/GmnleyOf2lx0n1PY/CbNvn/zXV5Ewfq2UxQFnobU14575q0krv4MlHlGHxppPfVzawJPnXZG3mmcCFhEfMVVJSmUqXkqgNJ4Ypb4jZnH0uUxDIcyxefwoxyWedsTU1f3nnn4dEgLkKvFifKZDnLghTBHD0w7ZFoibvUFuNM1p4VyzouWkAdp6gmdeSsDrYAsewexdjfa6ZifoZoIfHS3wHxsOQKBgQD4tEbp0FPsEgBFTIcnL9ZaTsQ4hTAr3d5zVTlbxqGpEvZlblvnTEW2W57tL57QKn+4aEZ3mr2k5CKjd++owW4jzl41tPIvkRYjIe3DClollh8md5hoCOe9Jb3UsSVTiEsKfkPVBy1o/vi9Af8ifXFqn+wadz824VlG3j/AAbSp+QKBgQDXlhkXd7pbBnIH99RLmWtvjd3ZjoD+BivB9cKtK43M7gLreCgajHGegumT4rW4lotkY3JnsqtZoIHXXO+pN5xzBv3DS1GvaMxb8c8inXwNOR8P4CXqQ0aWkCCTfV0qVZAXf3pJHOvk8HiHDkZM7aer+/oKr5Jjxx2j9xk1EP7k5wKBgDdTS08qM/EZFAxWeN5jyuhuC0KThmLLyXeYptjeuAm3mS55PWKX2g42FYWoCUk/mwf30m069CMhSP9aZ+r/lLPMbbK+3P1t5iHMo2q2+9TOr4FMK5BBIuQ16CPPgIEzmZXs/sP+A8EOr2DEd/BBPaC9kLVWf66CtOyJ9l6NQpZpAoGAOlfcooU8YbX01kMzqOH0OVRjXaU7M4PoA63G6aaH0ZX4JFF4SPcJKKS1IdiQ5UuYnapsI7Quuyq8+NOl6F2scVTLCDcx/A6Yf6mJLQ0BrXJv/ZPjrupWCBkpN8ENnY9aV4GgTnkNPf/2Hla2n8sRPXIL0SiCrY4Nb3pH0ByxXrECgYAITN7sgc7+TCZsiRsKib6SltwHxSpErzE/MnA3ldl1lArMsalPsUCObjRKIyq4bwqLT3dgHzG7A1VQetlqjP98pPpbKGagdCgfD9MSu52a5mAHqaYl94svlwbzMOftkZHJoYywfs1xm1+TRzetQ0fePQYCvWale1plJx6a8cQ62w==";
+				const data = _MPCRecoverAdminInterface.recovery.data;
+				const dataKey = data.split("\r\n")[0];
+				const dataPair = data.split("\r\n")[1];
+				const aesKey = await dataEncryptorService.decrypt(dataKey, _MPCRecoverAdminInterface.recovery.admin2Key);
+				const decrypted = await AES.decrypt(aesKey, new Uint8Array(base64StringToArrayBuffer(dataPair)));
+				const sceletonKeyPair:string = bigintConversion.bufToText(decrypted.plaintext);
+				console.log('%csrc\lib\components\MPC\services.ts:305 sceletonKeyPair', 'color: #007acc;', sceletonKeyPair);
+	
+				_MPCRecoverAdminInterface.recovery.admin2CompleteDate = new Date().toISOString();
+				const request = await this.processTransactionRecovery(_MPCRecoverAdminInterface.transactionID, _MPCRecoverAdminInterface.recovery);
+	
+				return {key:sceletonKeyPair, transactionID:_MPCRecoverAdminInterface.transactionID};
+			}	
+		} catch (error) {
+			return false
+		}
 	}
 
 	processTransactionRecovery = async (transactionID:number, details:ServerAPI.MPC.mpcRecoveryDetails) => {
-		
-		let admin2ready = true;
-		if (details.admin1CompleteDate?.startsWith("000")) {
-			admin2ready = false;
+		const request = await fetch.POSTJSON('processTransactionRecovery', {transactionID, details});
+		let res = false;
+		if (request.ok) {
+			res = true;
 		}
-
-		// if (!admin2ready) {
-		// 	const request = await fetch.POSTJSON('processTransactionRecovery', {transactionID, details});
-		// 	if (request.ok) {
-		// 		let res = await request.json();
-		// 		console.log('%csrc\lib\components\MPC\services.ts:262 res', 'color: #007acc;', res);
-		// 	}
-		// }
+		return res;
 	}
 }
 

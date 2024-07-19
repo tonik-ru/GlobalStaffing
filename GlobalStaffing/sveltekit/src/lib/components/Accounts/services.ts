@@ -43,7 +43,7 @@ export const getApp = async (appID: number) => {
 	return app;
 };
 
-export const MPCTransactionSign = async (TransactionId:number, key:string) => {
+export const MPCTransactionSign = async (TransactionId:number, keyID:string, recoveryKey?:string) => {
 	const _MPCSystemInterface = get(MPCSystemInterface);
 	_MPCSystemInterface.signature.signingInProgress = true;
 	_MPCSystemInterface.signature.transactionID = TransactionId;
@@ -81,7 +81,7 @@ export const MPCTransactionSign = async (TransactionId:number, key:string) => {
 					uuid: res.SessionUuid
 				}
 				
-				const mpc = await mpcWallet.sign(p, res, key);
+				const mpc = await mpcWallet.sign(p, res, keyID, recoveryKey);
 
 				_MPCSystemInterface.signature.signingInProgress = false;
 				await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
@@ -105,7 +105,7 @@ export const MPCTransactionSign = async (TransactionId:number, key:string) => {
 			}
 		} else {
 			await sleep(2000);
-			return await MPCTransactionSign(TransactionId, key);
+			return await MPCTransactionSign(TransactionId, keyID);
 		}
 	} else {
 		_MPCSystemInterface.signature.signingInProgress = false;
