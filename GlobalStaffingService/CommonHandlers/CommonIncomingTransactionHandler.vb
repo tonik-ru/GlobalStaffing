@@ -46,11 +46,15 @@ Public Class CommonIncomingTransactionHandler
                 Dim trList = workingEvents.Where(Function(x) x.CustomerID = C.CustomerID).ToList
                 If trList.Count = 0 Then Continue For
                 For Each T In trList
-                    Await ProcessEvent(T, C).ConfigureAwait(False)
+                    Try
+                        Await ProcessEvent(T, C).ConfigureAwait(False)
+                    Catch ex As Exception
+                        Logger.Log("CommonIncomingTransactionHandler.ProcessEvent", ex)
+                    End Try
                 Next
             Next
         Catch ex As Exception
-            ex.ToString()
+            Logger.Log("CommonIncomingTransactionHandler.RunAsync", ex)
         End Try
     End Function
     Public Shared Async Function ClearEvents() As Task
