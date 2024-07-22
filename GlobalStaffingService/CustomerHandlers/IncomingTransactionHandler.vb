@@ -12,6 +12,7 @@ Imports GlobalStaffingCrypto.BlockchainAccess.Kadena
 Imports GlobalStaffingService.Dto
 
 <WorkingPeriod(60, 180)>
+<ObsoleteHandler("Now calling CommonIncomingTransactionHandler instead")>
 Public Class IncomingTransactionHandler
     Inherits HandlerBase
 
