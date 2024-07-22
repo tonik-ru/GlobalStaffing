@@ -15,7 +15,8 @@ Namespace Antpool
         Private _apiSecret As String
 
         Public Sub New(userId As String, apiKey As String, apiSecret As String)
-            _client = New HttpClient() With {.BaseAddress = New Uri("https://antpool.com/api/")}
+            _client = New HttpClient With {.BaseAddress = New Uri("https://antpool.com/api/")}
+            _client.Timeout = TimeSpan.FromMinutes(3)
             _userId = userId
             _apiKey = apiKey
             _apiSecret = apiSecret

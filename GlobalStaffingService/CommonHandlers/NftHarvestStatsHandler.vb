@@ -4,6 +4,7 @@ Imports System.IO
 Imports System.Net
 Imports System.Net.Http
 Imports System.Security.Policy
+Imports System.Threading
 Imports System.Xml.Serialization
 Imports F2Pool.Model.V1
 Imports F2Pool.Model.Web
@@ -12,6 +13,7 @@ Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports GlobalStaffing.GetNFTAssetInput
 Imports GlobalStaffing.GetNFTStatsResult
+Imports GlobalStaffingService.Antpool
 Imports HtmlAgilityPack
 Imports NBitcoin
 Imports NBitcoin.Scripting.PubKeyProvider
@@ -43,7 +45,7 @@ Public Class NftHarvestStatsHandler
 
             Dim testWhere As String = ""
 
-            For Each rNFT As DataRow In DS.Tables("nft").Select(testWhere)
+            For Each rNFT As DataRow In DS.Tables("nft").Select(testWhere).ToList
                 Dim serializer As New XmlSerializer(GetType(List(Of NFTHarvestData)))
                 Dim harvestList As List(Of NFTHarvestData)
                 Using temp = New IO.StringReader(rNFT("harvestData").ToString)
@@ -53,35 +55,55 @@ Public Class NftHarvestStatsHandler
                 '    Continue For
                 'End If
                 Dim data As New List(Of HarvesterFullData)
-                For Each H In harvestList
-                    Dim hfd = New HarvesterFullData()
-                    'Dim totalUnits As Integer = 0
-                    'Dim activeUnits As Integer = 0
-                    'Dim downUnits As String = ""
-                    'Dim datapoints As New List(Of dataPoint)
-                    'Dim workerData As New List(Of viaBTCWorkerDetailshort)
+                Dim tasks As List(Of Task)
+                Try
+                    Dim dataLock As New SemaphoreSlim(1, 1)
 
-                    Select Case H.type
-                        Case eNFTHarvestDataType.viaBTC
-                            Await CollectViaBtcData(rNFT, hfd, H)
-                            Await ProcessViaBTCBalance(rNFT, hfd, H)
-                        Case eNFTHarvestDataType.eZil
-                            Await CollectZilData(rNFT, hfd, H)
-                            Await ProcessZilBalance(rNFT, hfd, H)
-                        Case eNFTHarvestDataType.Antpool
-                            Await CollectAntpoolData(rNFT, hfd, H)
-                            Await ProcessAntpoolBalance(rNFT, hfd, H)
-                        Case eNFTHarvestDataType.niceHash
-                            Await CollectNiceHashData(hfd, H)
-                            Await ProcessNiceHashBalance(rNFT, hfd, H)
-                        Case eNFTHarvestDataType.F2Pool
-                            Await CollectF2PoolData(rNFT, hfd, H)
-                            Await ProcessF2PoolBalance(rNFT, hfd, H)
-                    End Select
-                    If hfd.TotalUnits > 0 Then
-                        data.Add(hfd)
-                    End If
-                Next
+                    tasks = harvestList.Select(Function(H)
+                                                   Return Task.Run(Async Function()
+                                                                       Try
+                                                                           Dim hfd = New HarvesterFullData()
+                                                                           Select Case H.type
+                                                                               Case eNFTHarvestDataType.viaBTC
+                                                                                   Await CollectViaBtcData(rNFT, hfd, H)
+                                                                                   Await ProcessViaBTCBalance(rNFT, hfd, H)
+                                                                               Case eNFTHarvestDataType.eZil
+                                                                                   Await CollectZilData(rNFT, hfd, H)
+                                                                                   Await ProcessZilBalance(rNFT, hfd, H)
+                                                                               Case eNFTHarvestDataType.Antpool
+                                                                                   Await CollectAntpoolData(rNFT, hfd, H)
+                                                                                   Await ProcessAntpoolBalance(rNFT, hfd, H)
+                                                                               Case eNFTHarvestDataType.niceHash
+                                                                                   Await CollectNiceHashData(hfd, H)
+                                                                                   Await ProcessNiceHashBalance(rNFT, hfd, H)
+                                                                               Case eNFTHarvestDataType.F2Pool
+                                                                                   Await CollectF2PoolData(rNFT, hfd, H)
+                                                                                   Await ProcessF2PoolBalance(rNFT, hfd, H)
+                                                                           End Select
+
+                                                                           If hfd.TotalUnits > 0 Then
+                                                                               Await dataLock.WaitAsync.ConfigureAwait(False)
+                                                                               Try
+                                                                                   data.Add(hfd)
+                                                                               Finally
+                                                                                   dataLock.Release()
+                                                                               End Try
+                                                                           End If
+                                                                       Catch ex As Exception
+                                                                           Throw New Exception($"Error collecting Pool Stats nftid: {rNFT("id").ToString} pool: {[Enum].GetName(GetType(eNFTHarvestDataType), H.type)}", ex)
+                                                                       End Try
+                                                                   End Function)
+                                               End Function).ToList
+
+                    Await Task.WhenAll(tasks).ConfigureAwait(False)
+
+                Catch ex As AggregateException
+                    ex.InnerExceptions.ToList.ForEach(Sub(x)
+                                                          Logger.Log("NftHarvestStatsHandler.RunAsync", x)
+                                                      End Sub)
+                    Continue For
+                End Try
+
 
                 If data.Count > 1 Then
                     Dim newHfd = New HarvesterFullData()
@@ -721,7 +743,21 @@ Public Class NftHarvestStatsHandler
         Dim coins = rNft.GetChildRows("coins").Select(Function(x) x("coin").ToString()).ToList()
 
         For Each coin In coins
-            Dim statsRes = Await client.GetMiners(coin)
+            Dim statsRes As GetHashrateResponse = Nothing
+            For tryCount = 1 To 3
+                Try
+                    statsRes = Await client.GetMiners(coin)
+                    Exit For
+                Catch ex As TaskCanceledException
+                    'try again
+                End Try
+
+                If tryCount = 3 Then
+                    Throw New Exception($"Failed to get antpool miners nftid {rNft("id").ToString}")
+                End If
+                Await Task.Delay(2000)
+            Next
+
             If statsRes.data.totalWorkers = 0 Then
                 Continue For
             End If
@@ -731,12 +767,26 @@ Public Class NftHarvestStatsHandler
 
             Dim pageNum = 1
             While True
-                Dim inactiveWorkers = Await client.GetUserWorkerList(coin, 2, pageNum, 100)
-                hfd.DownUnits.AddRange(inactiveWorkers.data.result.rows.Select(Function(x) x.workerId))
+                Dim inactiveWorkers As GetUserWorkerListResponse = Nothing
+                For tryCount = 1 To 3
+                    Try
+                        inactiveWorkers = Await client.GetUserWorkerList(coin, 2, pageNum, 100)
+                        hfd.DownUnits.AddRange(inactiveWorkers.data.result.rows.Select(Function(x) x.workerId))
 
-                If pageNum >= inactiveWorkers.data.result.totalPage Then Exit While
-                pageNum += 1
+                        If pageNum >= inactiveWorkers.data.result.totalPage Then Exit While
+                        pageNum += 1
+                        Exit For
+                    Catch ex As TaskCanceledException
+                        'try again
+                    End Try
+
+                    If tryCount = 3 Then
+                        Throw New Exception($"Failed to get antpool workers nftid {rNft("id").ToString}")
+                    End If
+                    Await Task.Delay(2000)
+                Next
             End While
+
 
             Dim hrcs = Await client.GetHashrateChart(coin)
 
@@ -766,10 +816,23 @@ Public Class NftHarvestStatsHandler
                                    .rejectrate = 0,
                                    .unitOfMesure = presentationUnit})
             Next
-
             pageNum = 1
             While True
-                Dim workers = Await client.GetWorkers(coin, 100, pageNum)
+                Dim workers As GetWorkersDataResponse = Nothing
+
+                For tryCount = 1 To 3
+                    Try
+                        workers = Await client.GetWorkers(coin, 100, pageNum)
+                        Exit For
+                    Catch ex As TaskCanceledException
+                        'try again
+                    End Try
+
+                    If tryCount = 3 Then
+                        Throw New Exception($"Failed to get antpool worders nftid {rNft("id").ToString}")
+                    End If
+                    Await Task.Delay(2000)
+                Next
 
                 'prepare worker details
                 multiplier = 1000000D 'megahash to hash

@@ -7485,7 +7485,7 @@ SELECT t.id,
 	t.toAmountFiat,      
 	t.txID,
 	t.withdrawInvoiceID ,
-	'bankNanme' = case when pA.bankAccountNum != '' then pa.Name + ' ' + pa.bankAccountNum 
+	'bankNanme' = case when p.bankAccountNum != '' then p.Name + ' ' + p.bankAccountNum 
 					else appWithdraw.bankName 
 				END,
 	'fifoCointAmount' = d.inAmount,
@@ -13611,9 +13611,9 @@ select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.
 				when t.type = 9 then 'Transfer'
 				else 'unknown'
 			end + 
-			case when t.type = 10 then 'Replenishment'
-				when t.type != 9 then left(p.description,20)
-				when t.type = 9 then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+			case when t.type = 10 then ' Replenishment'
+				when t.type != 9 then ' ' + left(p.description,20)
+				when t.type = 9 then ' ' + isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4))) + ' > ' + isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
 				else ''
 			end
 	,t.createBy 
@@ -13627,6 +13627,7 @@ from transactionsApproval a inner join transactions t on t.id = a.transactionID
 	left join customerApp w2 on c.id = w2.customerID and w2.archiveDate is null and w2.deleteDate is null and t.toGroupID = w2.groupID and (w2.bankName is null or t.toCoinCode = w2.bankName) 
 	left join customerAccount ca1 on w1.groupID = ca1.appGroupID and ca1.deleteDate is null
 	left join customerAccount ca2 on w2.groupID = ca2.appGroupID and ca2.deleteDate is null
+	left join transactionsRecovery r on t.id = r.transactionID
 where (
 	(@userID in (a.approveBy1aID, a.approveBy1bID,a.approveBy1cID) and a.approveBy1Date is null)
 	or (a.approveBy1Date is not null and @userID in (a.approveBy2aID, a.approveBy2bID,a.approveBy2cID) and a.approveBy2Date is null)
@@ -13635,6 +13636,7 @@ where (
 	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4Date is not null and a.approveBy5ID = @userID and a.approveBy5Date is null)
 	)
 	and t.confirmStatus < 0
+	and r.id is null
 
 
 select r.*, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
@@ -14713,8 +14715,10 @@ from transactions t
 	left join customerApp w2 on c.id = w2.customerID and w2.archiveDate is null and w2.deleteDate is null and t.toGroupID = w2.groupID and (w2.bankName is null or t.toCoinCode = w2.bankName) 
 	left join customerAccount ca1 on w1.groupID = ca1.appGroupID and ca1.deleteDate is null
 	left join customerAccount ca2 on w2.groupID = ca2.appGroupID and ca2.deleteDate is null
+	left join transactionsRecovery r on t.id = r.transactionID
 where t.confirmStatus = -2
 and c.id = @customerID 
+and r.id is null
 GO
 
 create or ALTER proc [dbo].[spSaveCustomerAccountBankBalanceV2]
