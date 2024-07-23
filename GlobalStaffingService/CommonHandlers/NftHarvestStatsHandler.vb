@@ -89,8 +89,10 @@ Public Class NftHarvestStatsHandler
                                                                                    dataLock.Release()
                                                                                End Try
                                                                            End If
+                                                                       Catch ex As TaskCanceledException
+                                                                           Throw New TaskCanceledException($"Cannot reach Pool nftid: {rNFT("id").ToString} pool: {[Enum].GetName(GetType(eNFTHarvestDataType), H.type)} err: {ex.Message}", ex)
                                                                        Catch ex As Exception
-                                                                           Throw New Exception($"Error collecting Pool Stats nftid: {rNFT("id").ToString} pool: {[Enum].GetName(GetType(eNFTHarvestDataType), H.type)}", ex)
+                                                                           Throw New Exception($"Error collecting Pool Stats nftid: {rNFT("id").ToString} pool: {[Enum].GetName(GetType(eNFTHarvestDataType), H.type)} err: {ex.Message}", ex)
                                                                        End Try
                                                                    End Function)
                                                End Function).ToList
@@ -99,7 +101,9 @@ Public Class NftHarvestStatsHandler
 
                 Catch ex As AggregateException
                     ex.InnerExceptions.ToList.ForEach(Sub(x)
-                                                          Logger.Log("NftHarvestStatsHandler.RunAsync", x)
+                                                          If TypeOf x IsNot TaskCanceledException Then
+                                                              Logger.Log("NftHarvestStatsHandler.RunAsync", x)
+                                                          End If
                                                       End Sub)
                     Continue For
                 End Try
@@ -753,7 +757,7 @@ Public Class NftHarvestStatsHandler
                 End Try
 
                 If tryCount = 3 Then
-                    Throw New Exception($"Failed to get antpool miners nftid {rNft("id").ToString}")
+                    Throw New TaskCanceledException($"Failed to get antpool miners nftid {rNft("id").ToString}")
                 End If
                 Await Task.Delay(2000)
             Next
@@ -775,13 +779,14 @@ Public Class NftHarvestStatsHandler
 
                         If pageNum >= inactiveWorkers.data.result.totalPage Then Exit While
                         pageNum += 1
+                        Await Task.Delay(100)
                         Exit For
                     Catch ex As TaskCanceledException
                         'try again
                     End Try
 
                     If tryCount = 3 Then
-                        Throw New Exception($"Failed to get antpool workers nftid {rNft("id").ToString}")
+                        Throw New TaskCanceledException($"Failed to get antpool workers nftid {rNft("id").ToString}")
                     End If
                     Await Task.Delay(2000)
                 Next
@@ -829,7 +834,7 @@ Public Class NftHarvestStatsHandler
                     End Try
 
                     If tryCount = 3 Then
-                        Throw New Exception($"Failed to get antpool worders nftid {rNft("id").ToString}")
+                        Throw New TaskCanceledException($"Failed to get antpool worders nftid {rNft("id").ToString}")
                     End If
                     Await Task.Delay(2000)
                 Next
@@ -842,6 +847,7 @@ Public Class NftHarvestStatsHandler
                                                                      .hourHashrate = CLng(CDec(x.last1h) * multiplier)}))
                 If pageNum >= workers.data.totalPage Then Exit While
                 pageNum += 1
+                Await Task.Delay(100)
             End While
         Next
 

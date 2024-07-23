@@ -16,7 +16,7 @@ Namespace Antpool
 
         Public Sub New(userId As String, apiKey As String, apiSecret As String)
             _client = New HttpClient With {.BaseAddress = New Uri("https://antpool.com/api/")}
-            _client.Timeout = TimeSpan.FromMinutes(3)
+            _client.Timeout = TimeSpan.FromSeconds(40)
             _userId = userId
             _apiKey = apiKey
             _apiSecret = apiSecret
@@ -61,7 +61,12 @@ Namespace Antpool
             Dim formContent = New FormUrlEncodedContent(ToKeyValues(r))
             'Dim formContent = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(r), Encoding.UTF8, "application/json")
 
-            Dim resp = Await _client.PostAsync(requestUri, formContent)
+            Dim resp As HttpResponseMessage
+            Try
+                resp = Await _client.PostAsync(requestUri, formContent)
+            Catch ex As TaskCanceledException
+                Throw New TaskCanceledException($"error reading: {requestUri}", ex)
+            End Try
             resp.EnsureSuccessStatusCode()
 
             Dim res = JsonConvert.DeserializeObject(Of T)(Await resp.Content.ReadAsStringAsync())
