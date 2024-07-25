@@ -21,10 +21,17 @@ Public Class TransactionApproval
     Public Property thirdParty As Boolean
     Public Property recovery As mpcRecoveryDetails
 
+    Enum eAction
+        None = 0
+        AdminApprove = 1
+        Sign = 2
+        AdminRecovery = 3
+    End Enum
+
     Public Sub New()
     End Sub
 
-    Public Sub New(R As DataRow, Action As Integer, User As User, Customer As Customer)
+    Public Sub New(R As DataRow, Action As eAction, User As User, Customer As Customer)
         Me.id = R("id")
         Me.transactionID = R("transactionID")
         Me.customer = R("name")

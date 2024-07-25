@@ -770,11 +770,12 @@ Public Class NftHarvestStatsHandler
             hfd.ActiveUnits += statsRes.data.activeWorkers
 
             Dim pageNum = 1
+            Dim itemsPerPage = 100
             While True
                 Dim inactiveWorkers As GetUserWorkerListResponse = Nothing
                 For tryCount = 1 To 3
                     Try
-                        inactiveWorkers = Await client.GetUserWorkerList(coin, 2, pageNum, 100)
+                        inactiveWorkers = Await client.GetUserWorkerList(coin, 2, pageNum, itemsPerPage)
                         hfd.DownUnits.AddRange(inactiveWorkers.data.result.rows.Select(Function(x) x.workerId))
 
                         If pageNum >= inactiveWorkers.data.result.totalPage Then Exit While
@@ -783,6 +784,9 @@ Public Class NftHarvestStatsHandler
                         Exit For
                     Catch ex As TaskCanceledException
                         'try again
+                        If itemsPerPage > 50 Then
+                            itemsPerPage -= 25
+                        End If
                     End Try
 
                     If tryCount = 3 Then
@@ -822,15 +826,19 @@ Public Class NftHarvestStatsHandler
                                    .unitOfMesure = presentationUnit})
             Next
             pageNum = 1
+            itemsPerPage = 100
             While True
                 Dim workers As GetWorkersDataResponse = Nothing
 
                 For tryCount = 1 To 3
                     Try
-                        workers = Await client.GetWorkers(coin, 100, pageNum)
+                        workers = Await client.GetWorkers(coin, itemsPerPage, pageNum)
                         Exit For
                     Catch ex As TaskCanceledException
                         'try again
+                        If itemsPerPage > 50 Then
+                            itemsPerPage -= 25
+                        End If
                     End Try
 
                     If tryCount = 3 Then
