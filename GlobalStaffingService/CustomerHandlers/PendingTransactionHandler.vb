@@ -1255,7 +1255,7 @@ Public Class PendingTransactionHandler
                             Dim balance As Decimal
                             st = ExecutionTimeLogger.Start()
                             If Wfrom.typeID <> eAccountType.InterestWalet Then 'means Income or Storage we should get balance, but Interest we use balance from DB
-                                balance = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
+                                balance = fromCoin.AmountToDecimal(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                             Else
                                 Dim dtBalance = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestBalances", New SqlParameter() {New SqlParameter("customerID", CustomerID)}).ConfigureAwait(False)
                                 Dim rows = dtBalance.Select("accountID=" & Wfrom.appID)
@@ -3243,7 +3243,7 @@ Public Class PendingTransactionHandler
                                 balance -= DTfee.Select($"coincode='{T.fromCoinCode}'").Sum(Function(x) GlobalStaffing.Common.ConvertDecimal(x("coinAmount")))
                             End If
                         Else
-                            balance = CDec(Await GetBalanceAsync(wFrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
+                            balance = fromCoin.AmountToDecimal(Await GetBalanceAsync(wFrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.GetBalanceAsync({T.id})", st).ConfigureAwait(False)
                         End If
 
@@ -3733,7 +3733,7 @@ Public Class PendingTransactionHandler
                     End If
                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CheckPoint1({T.id})", stStep6).ConfigureAwait(False)
                     st = ExecutionTimeLogger.Start()
-                    Dim balanceEnough = (fromWallet Is Nothing OrElse (CDec(Await GetBalanceAsync(If(bbFromCoin IsNot Nothing AndAlso info?.it Is Nothing, T.fromWalletBB, fromWallet.address), If(bbFromCoin IsNot Nothing AndAlso info?.it Is Nothing, bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount * CDec(Math.Pow(10, If(bbFromCoin, fromCoin).Decimals))))
+                    Dim balanceEnough = (fromWallet Is Nothing OrElse (fromCoin.AmountToDecimal(Await GetBalanceAsync(If(bbFromCoin IsNot Nothing AndAlso info?.it Is Nothing, T.fromWalletBB, fromWallet.address), If(bbFromCoin IsNot Nothing AndAlso info?.it Is Nothing, bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount * CDec(Math.Pow(10, If(bbFromCoin, fromCoin).Decimals))))
                     If balanceEnough = False AndAlso bbFromCoin IsNot Nothing AndAlso T.Details.FirstOrDefault(Function(x) x.toWallet = bbWalletAddress AndAlso x.fromAmount > 0) IsNot Nothing Then
                         balanceEnough = True
                     End If
