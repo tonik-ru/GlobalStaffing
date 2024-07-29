@@ -170,7 +170,7 @@ Namespace Biz.Services.Rates
             If Not dt.HasValue Then
                 allRates = Await GetRatesDict(prov).ConfigureAwait(False)
             End If
-            Dim rate = 1D
+            Dim rate = 1D ' BigDecimal.One
             For Each r In route
                 Dim curRate = 0D
                 If Not dt.HasValue Then
@@ -185,6 +185,8 @@ Namespace Biz.Services.Rates
             Next
             If rate <= 0 Then Throw New Exception($"Conversion rate {fromCoinCode}->{toCoinCode} is not available. Will retry shortly")
             Dim decimals = Await GetCoinRoundingDecimals(toCoinCode).ConfigureAwait(False)
+            'Dim bigAmount = BigDecimal.Normalize(BigDecimal.Round(New BigDecimal(amount) * rate, decimals))
+            'Return Decimal.Parse(bigAmount.ToString(), Globalization.CultureInfo.InvariantCulture)
             Return Math.Floor(rate * amount * CDec(Math.Pow(10, decimals))) / CDec(Math.Pow(10, decimals))
         End Function
 

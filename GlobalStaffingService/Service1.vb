@@ -11,6 +11,9 @@ Public Class Service1
     Public ExitRequested As Boolean
     Protected mainThread As Thread
 
+    Const SIMULTANEOUSLY_RUNNING_HANDLERS As Integer = 20
+    Const SIMULTANEOUSLY_RUNNING_TASKS As Integer = 500
+
     Public Property MaintenaceTask As Task
 
     Shared Sub New()
@@ -167,7 +170,8 @@ Public Class Service1
             Dim handlers = CreateHandlersList()
 
             Dim nextMaintenance As Date = Now.AddHours(1)
-
+            Dim handlersToRun As New Queue(Of HandlerInfo)
+            Dim runningHandlers As New List(Of HandlerInfo)
             While Not ExitRequested
                 For Each h In handlers
                     If isHandlerPaused(h.Type.FullName) Then Continue For
@@ -175,10 +179,24 @@ Public Class Service1
                     RemoveExpiredHandlerTasks(h)
 
                     Dim t1 = h.StarterTask
-                    If (t1 Is Nothing OrElse t1.IsCompleted OrElse t1.IsFaulted OrElse t1.IsCanceled) AndAlso IsHandlerReadyToRun(h) Then
-                        h.StarterTask = Task.Run(Function() h.InstanceStarter(h))
+                    If (t1 Is Nothing OrElse t1.IsCompleted OrElse t1.IsFaulted OrElse t1.IsCanceled) Then
+                        If runningHandlers.Contains(h) Then
+                            runningHandlers.Remove(h)
+                        End If
+                        If IsHandlerReadyToRun(h) Then
+                            If handlersToRun.Contains(h) = False Then
+                                handlersToRun.Enqueue(h)
+                            End If
+                            'h.StarterTask = Task.Run(Function() h.InstanceStarter(h))
+                        End If
                     End If
                 Next
+
+                While handlersToRun.Any AndAlso runningHandlers.Count < SIMULTANEOUSLY_RUNNING_HANDLERS AndAlso runningHandlers.Sum(Function(x) x.Tasks.Count) < SIMULTANEOUSLY_RUNNING_TASKS
+                    Dim h = handlersToRun.Dequeue()
+                    h.StarterTask = Task.Run(Function() h.InstanceStarter(h))
+                    runningHandlers.Add(h)
+                End While
 
                 If nextMaintenance < Now Then
                     RunMaintenance()
