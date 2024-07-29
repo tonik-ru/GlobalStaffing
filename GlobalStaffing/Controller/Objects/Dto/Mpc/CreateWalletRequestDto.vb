@@ -1,6 +1,7 @@
 ﻿Namespace Objects.Dto.Mpc
     Public Class CreateWalletRequestDto
         Public Property Network As String
+        Public Property EnableRecovery As Boolean
     End Class
 
     Public Class CreateWalletResponseDto

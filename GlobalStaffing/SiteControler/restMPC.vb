@@ -24,7 +24,7 @@ Public Class RestMPC
 
         'we start this task and do not wait for result
         'use Cache to retrieve result later
-        Task.Run(Function() CreateMpcWalletWorker(req.Network, uuid, r.ShareCount, r.Threshold)).GetAwaiter().GetResult()
+        Task.Run(Function() CreateMpcWalletWorker(req.Network, uuid, r.ShareCount, r.Threshold, req.EnableRecovery)).GetAwaiter().GetResult()
 
         Return OK(request, r)
     End Function
@@ -170,11 +170,11 @@ Public Class RestMPC
         Return OK(request)
     End Function
 
-    Private Shared Async Function CreateMpcWalletWorker(network As String, sessionId As String, shareCount As Integer, threshold As Integer) As Task
+    Private Shared Async Function CreateMpcWalletWorker(network As String, sessionId As String, shareCount As Integer, threshold As Integer, enableRecovery As Boolean) As Task
         Dim ewr = New ExternalWalletResult()
         Try
             Dim client = New BlockchainAccess.Signer.SignerService()
-            Await client.StartCreateWallet(sessionId, network, shareCount, threshold).ConfigureAwait(False)
+            Await client.StartCreateWallet(sessionId, network, shareCount, threshold, enableRecovery).ConfigureAwait(False)
 
             'Await Task.Delay(TimeSpan.FromSeconds(5))
             'Dim w = Await client.GetCreatedWallet(sessionId)

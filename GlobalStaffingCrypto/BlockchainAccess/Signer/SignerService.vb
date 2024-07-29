@@ -1,10 +1,10 @@
 ﻿Namespace BlockchainAccess.Signer
     Public Class SignerService
-        Public Async Function StartCreateWallet(sessionUuid As String, network As String, shareCount As Integer, threshold As Integer) As Task
+        Public Async Function StartCreateWallet(sessionUuid As String, network As String, shareCount As Integer, threshold As Integer, enableRecovery As Boolean) As Task
             Dim client = ApiClientFactory.GetSignerApiClient()
             Dim bcType = ConvertNetworkToBlockchain(network)
 
-            Await client.StartCreateWalletAsync(New SignerApi.CreateWalletRequestDto With {.BlockchainType = bcType, .ShareCount = shareCount, .Threshold = threshold, .WalletType = SignerApi.WalletType.MPC, .CreateBackupKey = True, .Uuid = sessionUuid}).ConfigureAwait(False)
+            Await client.StartCreateWalletAsync(New SignerApi.CreateWalletRequestDto With {.BlockchainType = bcType, .ShareCount = shareCount, .Threshold = threshold, .WalletType = SignerApi.WalletType.MPC, .CreateBackupKey = enableRecovery, .Uuid = sessionUuid}).ConfigureAwait(False)
         End Function
 
         Public Async Function GetCreatedWallet(sessionUuid As String) As Task(Of NewWallet)
