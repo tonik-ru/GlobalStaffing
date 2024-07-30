@@ -10891,7 +10891,7 @@ ALTER proc [dbo].[spDeleteTransaction]
 as
 if exists(select 1 from transactions where id = @id and  (
 		(createDate > getdate() and confirmStatus = 1)  --schedule
-		or confirmStatus = -1 --waiting approval
+		or confirmStatus in (-1,-2) --waiting approval
 		or (confirmStatus = 1 and createBy is null and fromAmount = -100) --auto forward transactions
 		))
 begin
@@ -10899,6 +10899,8 @@ begin
 	delete from reserveTransactions where parentTransactionID = @id
 	delete from consolidationTransaction where transactionid = @id
 	delete from transactionsApproval where transactionID = @id
+	delete from transactionsRecovery where transactionID = @id
+	delete from transactionDetails where transactionID = @id
 	delete from transactions where id = @id
 end
 else
@@ -13676,7 +13678,7 @@ from transactionsRecovery r inner join transactions t on t.id = r.transactionID
 	left join customerAccount ca2 on w2.groupID = ca2.appGroupID and ca2.deleteDate is null
 where (
 	(@userID = r.admin1userID and r.admin1CompleteDate is null)
-	or (@userID = r.admin2userID and r.admin2CompleteDate is null)
+	or (@userID = r.admin2userID and r.admin2CompleteDate is null and r.admin1CompleteDate is not null)
 	)
 	and t.confirmStatus < 0
 GO

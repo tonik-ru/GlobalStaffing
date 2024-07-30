@@ -2316,6 +2316,9 @@ Public Class restTransactions
         Dim DT = DB.ExecuteDT(CN, "spSaveTransactionsRecovery", params.ToArray)
 
         SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
+        If req.details.admin1CompleteDate > #1/1/2000# AndAlso req.details.admin1userID = SessionBasket.CurrentVisitor.User.ID Then
+            SessionBasket.GetTransactionApprovals(req.details.admin2userID) = Nothing
+        End If
 
         If req.details.admin2CompleteDate > #1/1/2000# Then
             SessionBasket.ServiceTransactionRefresh(req.transactionID) = True

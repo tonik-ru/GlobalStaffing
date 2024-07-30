@@ -53,7 +53,7 @@ Public Class StorageWalletBalanceHandler
 
             If refreshNeeded Then
                 'all readonly storage wallets
-                wallets = DS.Tables(2).Select("typeID = 2 and isnull(privatekeyid,'') = '' and isnull(bbCoinCode,'') = '' and address = '0x52e97c54D36c9AC227a6d3977aEDC1e7f2FBfb5D'").Select(Function(x) New Wallet(x)) _
+                wallets = DS.Tables(2).Select("typeID = 2 and isnull(privatekeyid,'') = '' and isnull(bbCoinCode,'') = ''").Select(Function(x) New Wallet(x)) _
                     .Where(Function(x) x.Provider = GlobalStaffing.eNetworkProvider.Blockchain) _
                     .ToList()
                 addresses = wallets.Select(Function(x) x.Address).Distinct.ToList
