@@ -2273,7 +2273,7 @@ Public Class restTransactions
         Dim DT = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID), New SqlParameter("@transationID", req.transactionID), New SqlParameter("@confirmed", req.approved)})
         SessionBasket.ServiceTransactionRefresh(req.transactionID) = True
         SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
-        SessionBasket.GetTransactionForSign(req.customerID) = Nothing  'use customerID in case current session is logged in into different customer
+        SessionBasket.GetTransactionForSign(Common.ConvertInteger(DT.Rows(0)("customerID"))) = Nothing  'use customerID in case current session is logged in into different customer
         SessionBasket.IsNewTransactionWaiting = True
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
@@ -2322,7 +2322,7 @@ Public Class restTransactions
 
         If req.details.admin2CompleteDate > #1/1/2000# Then
             SessionBasket.ServiceTransactionRefresh(req.transactionID) = True
-            SessionBasket.GetTransactionForSign(req.customerID) = Nothing  'use customerID in case current session is logged in into different customer
+            SessionBasket.GetTransactionForSign(Common.ConvertInteger(DT.Rows(0)("customerID"))) = Nothing  'use customerID in case current session is logged in into different customer
             SessionBasket.IsNewTransactionWaiting = True
         End If
 

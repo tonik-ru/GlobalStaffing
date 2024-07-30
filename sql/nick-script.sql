@@ -14819,7 +14819,7 @@ begin
 		select @waiting = isnull(ruleID,0), @customerID = customerID from transactionsApproval where transactionID = @transationID
 	else
 	begin
-		select @waiting = 0
+		select @waiting = 0, @customerID = customerid from transactions where id = @transationID
 
 		if exists(select 1 From vCustomerApp where groupID = (select fromgroupid from transactions where id = @transationID) and isnull(coldStorageID,'') = '')
 			update transactions 
@@ -14979,7 +14979,7 @@ where active = 1
 order by a.id
 GO
 
-create or alter proc spSaveTransactionsRecovery
+create or ALTER proc [dbo].[spSaveTransactionsRecovery]
 @id int,
 @appID int = NULL,
 @transactionID int = NULL,
@@ -15004,4 +15004,6 @@ else
 		admin1CompleteDate = isnull(@admin1CompleteDate,admin1CompleteDate),
 		admin2CompleteDate = isnull(@admin2CompleteDate,admin2CompleteDate)
 	where id = @id
+
+select customerID from transactions where id = (select transactionID from transactionsRecovery where id = @id)
 GO
