@@ -381,7 +381,7 @@ Public Class EthBase
             Try
                 Dim st = ExecutionTimeLogger.Start()
                 Dim txID = Await web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(TE.RawTx).ConfigureAwait(False)
-                Await ExecutionTimeLogger.Stop("Eth.SendRawTransaction", st).ConfigureAwait(False)
+                Await ExecutionTimeLogger.Stop($"Eth.SendRawTransaction({TE.TransactionId}):{txID}", st).ConfigureAwait(False)
                 TE.TxID = txID
                 Return TE
             Catch ex As Exception

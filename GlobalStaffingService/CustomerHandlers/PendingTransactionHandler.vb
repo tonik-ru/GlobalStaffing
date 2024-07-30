@@ -852,6 +852,7 @@ Public Class PendingTransactionHandler
                         If td IsNot Nothing Then
                             td.SignStatus = te.SignStatus
                             td.rawTx = If(te.RawTx, If(te.RawBtcTx?.ToHex(), td.rawTx))
+                            td.txID = te.TxID
                         End If
                     Catch ex As NotSignedYetException
                         ExecutionTimeLogger.Stop($"SendAsync.CP2.NotSignedYetException({T.id})", st).ConfigureAwait(False).GetAwaiter().GetResult()
