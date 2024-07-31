@@ -324,7 +324,7 @@ Public Class CommonIncomingTransactionHandler
                 pList.Add(New SqlParameter("@id", newID))
                 Dim dsT = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
                 If dsT.Tables(0).Rows.Count > 0 Then
-                    If GlobalStaffing.Common.ConvertInteger(dsT.Tables(0).Rows(0)("type")) <> eTransactionType.Transfer Then
+                    If GlobalStaffing.Common.ConvertInteger(dsT.Tables(0).Rows(0)("type")) = eTransactionType.Incoming Then
                         If Convert.IsDBNull(dsT.Tables(0).Rows(0)("externalPrivateInvoiceID")) Then need1 = True
                         If Convert.IsDBNull(dsT.Tables(0).Rows(0)("externalPublicInvoiceID")) Then need2 = True
                     End If
