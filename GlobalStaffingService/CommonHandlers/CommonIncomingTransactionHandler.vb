@@ -316,58 +316,58 @@ Public Class CommonIncomingTransactionHandler
 
         If T.To.ToLower = C.IncomingAddress.ToLower AndAlso newID > 0 Then
             'If Not T.Coin.isbbEthBlockchain Then
-            Dim need1 As Boolean = False, need2 As Boolean = False
-            If oldID <> -1 Then
-                pList.Clear()
-                pList.Add(New SqlParameter("@customerID", C.CustomerID))
-                pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Incoming))
-                pList.Add(New SqlParameter("@id", newID))
-                Dim dsT = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
-                If dsT.Tables(0).Rows.Count > 0 Then
-                    If GlobalStaffing.Common.ConvertInteger(dsT.Tables(0).Rows(0)("type")) = eTransactionType.Incoming Then
-                        If Convert.IsDBNull(dsT.Tables(0).Rows(0)("externalPrivateInvoiceID")) Then need1 = True
-                        If Convert.IsDBNull(dsT.Tables(0).Rows(0)("externalPublicInvoiceID")) Then need2 = True
-                    End If
-                End If
-            End If
-            Dim newInvoice As GlobalStaffing.Invoice
-            If oldID = -1 OrElse need1 Then
-                newInvoice = New GlobalStaffing.Invoice() With {
-                                .id = -1,
-                                .items = New List(Of GlobalStaffing.InvoiceItem),
-                                .discount = 0,
-                                .exchangeFee = 0,
-                                .networkFee = 0,
-                                .tax = 0,
-                                .shipping = 0,
-                                .memo = ""}
-                newInvoice.items.Add(New GlobalStaffing.InvoiceItem() With {
-                                .ID = -1,
-                                .Item = "Deposit USD to " + T.Coin.CoinCode,
-                                .Description = "",
-                                .Price = fromAmountFiat,
-                                .Qty = 1})
+            'Dim need1 As Boolean = False, need2 As Boolean = False
+            'If oldID <> -1 Then
+            '    pList.Clear()
+            '    pList.Add(New SqlParameter("@customerID", C.CustomerID))
+            '    pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.Incoming))
+            '    pList.Add(New SqlParameter("@id", newID))
+            '    Dim dsT = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
+            '    If dsT.Tables(0).Rows.Count > 0 Then
+            '        If GlobalStaffing.Common.ConvertInteger(dsT.Tables(0).Rows(0)("type")) = eTransactionType.Incoming Then
+            '            If Convert.IsDBNull(dsT.Tables(0).Rows(0)("externalPrivateInvoiceID")) Then need1 = True
+            '            If Convert.IsDBNull(dsT.Tables(0).Rows(0)("externalPublicInvoiceID")) Then need2 = True
+            '        End If
+            '    End If
+            'End If
+            'Dim newInvoice As GlobalStaffing.Invoice
+            'If oldID = -1 OrElse need1 Then
+            '    newInvoice = New GlobalStaffing.Invoice() With {
+            '                    .id = -1,
+            '                    .items = New List(Of GlobalStaffing.InvoiceItem),
+            '                    .discount = 0,
+            '                    .exchangeFee = 0,
+            '                    .networkFee = 0,
+            '                    .tax = 0,
+            '                    .shipping = 0,
+            '                    .memo = ""}
+            '    newInvoice.items.Add(New GlobalStaffing.InvoiceItem() With {
+            '                    .ID = -1,
+            '                    .Item = "Deposit USD to " + T.Coin.CoinCode,
+            '                    .Description = "",
+            '                    .Price = fromAmountFiat,
+            '                    .Qty = 1})
 
-                Await newInvoice.SaveAsync(CN, C.CustomerID, 1, newID).ConfigureAwait(False)
-            End If
-            If oldID = -1 OrElse need2 Then
-                newInvoice = New GlobalStaffing.Invoice() With {
-                                .id = -1,
-                                .items = New List(Of GlobalStaffing.InvoiceItem),
-                                .discount = 0,
-                                .exchangeFee = 0,
-                                .networkFee = 0,
-                                .tax = 0,
-                                .shipping = 0,
-                                .memo = ""}
-                newInvoice.items.Add(New GlobalStaffing.InvoiceItem() With {
-                                .ID = -1,
-                                .Item = "Deposit USD to " + T.Coin.CoinCode,
-                                .Description = "",
-                                .Price = fromAmountFiat,
-                                .Qty = 1})
-                Await newInvoice.SaveAsync(CN, C.CustomerID, 2, newID).ConfigureAwait(False)
-            End If
+            '    Await newInvoice.SaveAsync(CN, C.CustomerID, 1, newID).ConfigureAwait(False)
+            'End If
+            'If oldID = -1 OrElse need2 Then
+            '    newInvoice = New GlobalStaffing.Invoice() With {
+            '                    .id = -1,
+            '                    .items = New List(Of GlobalStaffing.InvoiceItem),
+            '                    .discount = 0,
+            '                    .exchangeFee = 0,
+            '                    .networkFee = 0,
+            '                    .tax = 0,
+            '                    .shipping = 0,
+            '                    .memo = ""}
+            '    newInvoice.items.Add(New GlobalStaffing.InvoiceItem() With {
+            '                    .ID = -1,
+            '                    .Item = "Deposit USD to " + T.Coin.CoinCode,
+            '                    .Description = "",
+            '                    .Price = fromAmountFiat,
+            '                    .Qty = 1})
+            '    Await newInvoice.SaveAsync(CN, C.CustomerID, 2, newID).ConfigureAwait(False)
+            'End If
             pList.Clear()
             pList.Add(New SqlParameter("@customerID", C.CustomerID))
             pList.Add(New SqlParameter("@type", -1))
