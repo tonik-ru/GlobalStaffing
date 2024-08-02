@@ -15,9 +15,11 @@ import { LocalSignatureService } from './localSignatureService';
 import { MPCOperationalStepsInterface } from '$lib/components/MPC/services';
 import { storeUpdate } from '$lib/services/utilities/stores';
 import { logServer } from '$lib/services/utilities/log';
+import { RecurringModals } from '$lib/components/modals/recurringModals';
 
 const SKS = new SignKeysService();
 const LSS = new LocalSignatureService();
+const recurringModals = new RecurringModals();
 
 export const hexToEC = (hex:string) => {
 	const ec = new EC('secp256k1');
@@ -572,6 +574,7 @@ export class SigningClient {
 		const s_vec = input.LocalSignatures.slice(1).map(x => x.s_i);
 		const res_sig = LSS.output_signature(input.LocalSignatures[0], s_vec);
 		if (!res_sig) {
+			await recurringModals.hellobar_error({open:true, type: "error", title:"Problem With Signature", message:"Please try signing again"});
 			await logServer("error in combining sigs", "SigningClient.signStage7");
 			throw new Error("error in combining sigs");
 		}

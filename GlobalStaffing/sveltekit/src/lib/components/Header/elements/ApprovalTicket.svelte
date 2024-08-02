@@ -3,18 +3,20 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { transactionDetailsInit } from '$lib/components/Transactions/services';
 	import { Dates } from '$lib/services/utilities/dates';
-	import { Button } from '$lib/services/elements';
+	import { Button, Context } from '$lib/services/elements';
 	import { type Approvals } from '$lib/components/Header/services';
 	import { eApprovalType } from '$lib/services/misc/types';
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+
 	export let approval: ServerAPI.Transactions.processTransactionSignatureResponse;
 	export let core: Approvals;
 	export let size: 'sm' | 'lg' = 'lg';
 
 	const dispatch = createEventDispatcher();
 
-	const approve = async (e: any, item: ServerAPI.Transactions.processTransactionSignatureResponse, action) => {
+	const approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse, action) => {
+		debugger;
 		await core.approve(e, item.transactionID, action);
 		dispatch('approve', { item });
 	};
@@ -61,20 +63,26 @@
 			<!-- TODO: fix formatter if data is string (works only when number) {FormatString.Currency('10000.50', { forceCrypto: false })} -->
 			{#if size === 'sm'}
 				<div class="d-flex gap-0 ai-c flex-row approveRejectBtns">
-					<Button text="Approve" size="xs" className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr" onClick={() => approve(1, approval, approval.action)} />
+					<Button
+						text={approval.action === eApprovalType.MPCSign ? 'Sign' : 'Approve'}
+						size="xs"
+						className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
+						onClick={() => approve(true, approval, approval.action)}
+					/>
+					<!-- <Context /> -->
 					<Button
 						text={approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'Cancel' : 'Reject'}
 						size="xs"
 						kind="default"
 						className="px-1 py-1 fs80 w100 btl0 bbl0 lh-1 cbtnappr"
-						onClick={() => approve(0, approval, approval.action)}
+						onClick={() => approve(false, approval, approval.action)}
 					/>
 				</div>
 			{/if}
 			{#if approval.action === eApprovalType.MPCSign || (approval._coldStorage && approval.action !== eApprovalType.Recovery)}
 				<span class="fs65 t-6 p-a db nowrap ns" style="right:0; bottom:-17px;">
 					<SvgIcon icon="key" size={11} className="text-warning" />
-					Requires a signature
+					Requires a signing key
 				</span>
 			{:else if approval.action === eApprovalType.Recovery}
 				<span class="fs65 t-6 p-a db nowrap ns" style="right:0; bottom:-17px;">
@@ -87,8 +95,8 @@
 
 	{#if size === 'lg'}
 		<div class="d-flex gap-0 ai-c mw100 flex-row mt-3">
-			<Button text="Approve" icon="check-black" size="sm" className="w100 btr0 bbr0" onClick={() => approve(1, approval, approval.action)} />
-			<Button text="Reject" iconSize={14} iconClass="text-danger" icon="close" size="sm" kind="default" className="w100 btl0 bbl0" onClick={() => approve(0, approval, approval.action)} />
+			<Button text={approval.action === eApprovalType.MPCSign ? 'Sign' : 'Approve'} icon="check-black" size="sm" className="w100 btr0 bbr0" onClick={() => approve(true, approval, approval.action)} />
+			<Button text="Reject" iconSize={14} iconClass="text-danger" icon="close" size="sm" kind="default" className="w100 btl0 bbl0" onClick={() => approve(false, approval, approval.action)} />
 		</div>
 	{/if}
 </div>

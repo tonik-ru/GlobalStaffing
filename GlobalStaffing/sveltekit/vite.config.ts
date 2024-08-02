@@ -107,6 +107,7 @@ export default defineConfig({
 	},
 	esbuild: {
 		drop: production ? ['console', 'debugger'] : []
+		// drop: production ? [ 'debugger'] : []
 	},
 	build: {
 		emptyOutDir: true,

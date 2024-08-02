@@ -202,6 +202,7 @@ debugger
 			return signed;
 
 		} else {
+			await recurringModals.hellobar_error({open:true,type:"error", title:"Key not found", message: `${keyID ?? recoveryKey}`});
 			throw new Error(`Key not found ${keyID ?? recoveryKey}`);
 		}
 	}
@@ -209,7 +210,7 @@ debugger
 	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams, compress:boolean, encode:boolean) => {
 		const r:{key:string,value:string}[] = [];
 		for (let key of keys) {
-			const name = `partyKeys-${key.PartyNum}-${p.uuid}`;
+			const name = `partyKeys-3-${p.uuid}`;
 			let value = JSON.stringify(key, replacer);
 			console.log(`%csrc\lib\services\mpcWallet\services.ts:203 ${name}`, 'color: #007acc;', value);
 			// ORDER IS IMPORTANT! Compress first, then encode
@@ -227,7 +228,7 @@ debugger
 	}
 
 	grabKeys = async (partyNum:number, keyID: string, parse=true) => {
-		const key = `partyKeys-${partyNum}-${keyID}`;
+		const key = `partyKeys-3-${keyID}`;
 		let storedKey:string|null = storage.get(key);
 		if (!storedKey) {
 			storedKey = await storage.getLocalForage(key);

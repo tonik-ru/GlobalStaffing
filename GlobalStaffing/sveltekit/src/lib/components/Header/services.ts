@@ -11,6 +11,8 @@ import { eApprovalType } from '$lib/services/misc/types';
 import { number } from '$lib/services/utilities/format';
 import { MPCRecovery, MPCRecoveryAdmin, MPCSystemInterface } from '$lib/components/MPC/services';
 import { MPCTransactionSign } from '$lib/components/Accounts/services';
+import { cancelTransaction } from '$lib/components/Transactions//services';
+	
 
 const storage = new Storage();
 const storedRecents: string | null = storage.get('switchCRecent');
@@ -18,6 +20,7 @@ const _HelloBar = new HelloBar();
 
 class Announcements {
 	key: Date = new Date();
+	pullTimer: NodeJS.Timeout | undefined = undefined;
 	approvals: ApprovalMethods = new ApprovalMethods();
 	mpcSignatures: ApprovalMethods = new ApprovalMethods();
 }
@@ -69,7 +72,7 @@ export class Notifications {
 
 		if (getApprovals && getApprovals.length > 0) {
 			nObj['approvals'] = getApprovals.filter(i=>i.action === eApprovalType.Admin);
-			nObj['mpcSignatures'] = getApprovals.filter(i=>i.action === eApprovalType.MPCSign);
+			nObj['mpcSignatures'] = getApprovals.filter(i=>i.action === eApprovalType.MPCSign || i.action === eApprovalType.Recovery);
 			nObj['showNotifications'] = true;
 		}
 
@@ -114,7 +117,7 @@ export class Approvals {
 				}
 				res = a;
 				_AnnouncementsInterface.approvals.data = a.filter(i=>i.action === eApprovalType.Admin && (!i._coldStorage || (i._coldStorage && !i._coldKeyAvailable)));
-				_AnnouncementsInterface.mpcSignatures.data = a.filter(i=>i.action === eApprovalType.MPCSign || (i._coldStorage && i._coldKeyAvailable));
+				_AnnouncementsInterface.mpcSignatures.data = a.filter(i=>i.action === eApprovalType.MPCSign || (i._coldStorage && i._coldKeyAvailable) || i.action === eApprovalType.Recovery);
 				await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
 			} else {
 
@@ -128,7 +131,7 @@ export class Approvals {
 	};
 
 	approveTmr: NodeJS.Timeout | undefined = undefined;
-	approve = async (e: any, transactionID: number, action:eApprovalType) => {
+	approve = async (e: boolean, transactionID: number, action:eApprovalType) => {
 		const tx = new Transactions();
 		const _AnnouncementsInterface = get(AnnouncementsInterface);
 		let item:ServerAPI.Transactions.processTransactionSignatureResponse = _AnnouncementsInterface.approvals.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
@@ -159,7 +162,7 @@ export class Approvals {
 			_MPCSystemInterface.signature.importSeekKey = '';
 			_MPCSystemInterface.signature.importKeyNeeded = false;
 
-			if (responseApprove?.ok || action === eApprovalType.MPCSign) {
+			if (e && (responseApprove?.ok || action === eApprovalType.MPCSign)) {
 
 				_MPCSystemInterface.signature.importKeyNeeded = false;
 				await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
@@ -184,6 +187,8 @@ export class Approvals {
 					_MPCSystemInterface.signature.importSeekKey = item._coldStorage;
 					return await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 				}
+			} else if (!e && action === eApprovalType.MPCSign) {
+				await cancelTransaction(item.transactionID);
 			}
 		} else {
 			const mpcRecoveryAdmin = new MPCRecoveryAdmin();

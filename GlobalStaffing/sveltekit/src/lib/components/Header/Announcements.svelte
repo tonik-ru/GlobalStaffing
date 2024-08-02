@@ -35,7 +35,26 @@
 			list = list.filter((i: any) => i.lastViewed.startsWith('000'));
 			open = true;
 		}
+		await startGetApprovalsInterval();
 	});
+
+	let approvalsInterval;
+	const startGetApprovalsInterval = async () => {
+		approvalsInterval = setInterval(async () => {
+			await core.getApprovals(true);
+		}, 1000 * 60);
+	};
+
+	if (document.visibilityState) {
+		document.addEventListener('visibilitychange', handleVisibilityChange, false);
+	}
+	function handleVisibilityChange() {
+		if (document.visibilityState == 'visible') {
+			startGetApprovalsInterval();
+		} else {
+			clearInterval(approvalsInterval);
+		}
+	}
 
 	const showMenuFunc = (answer: boolean) => {
 		showMenu = answer;

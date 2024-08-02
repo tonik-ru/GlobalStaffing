@@ -18,6 +18,7 @@ import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 import { RecurringModals } from '../modals/recurringModals';
 import { goto } from '$app/navigation';
 import { MPCKeysDelete, MPCKeysStorageSync, MPCWalletRecoverInit } from '$lib/components/MPC/services';
+import { Approvals } from '../Header/services';
 
 const data = new Data();
 const storage = new Storage();
@@ -1107,6 +1108,8 @@ export class Transactions {
 		const request = await fetch.POSTJSONSILENT('SaveTransaction', { ID: id, Speed: 10 } as Transactions.SaveTransactionInput);
 		if (request.ok) {
 			this.dashboardRecentTransactions({ clearCache: true });
+			const approvals = new Approvals();
+			await approvals.getApprovals(true);
 		}
 	};
 

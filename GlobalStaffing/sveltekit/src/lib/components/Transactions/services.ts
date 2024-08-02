@@ -592,7 +592,7 @@ export class Transactions {
 		updateStore.update();
 	};
 
-	cancelTransaction = async (id: number) => {
+	cancelTransaction = async (id: number, search=true) => {
 		// fullPageLoader();
 		bbaLoaderComponent({ open: true });
 		const response = await fetch.POSTJSONSILENT('SaveTransaction', {
@@ -616,7 +616,9 @@ export class Transactions {
 			updateStore.value = _TransactionsInterface;
 			updateStore.update();
 
-			this.search(2);
+			if (search) {
+				this.search(2);
+			}
 
 			// modal.modalOpen = true;
 			// modal.create();
@@ -689,6 +691,16 @@ export class Transactions {
 	};
 
 }
+
+export const cancelTransaction = async (id:number, search:boolean=false) => {
+	const _Transactions = new Transactions();
+	await _Transactions.cancelTransaction(id, search);
+	const dashboardTransactions = new DashboardTransactions();
+	await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
+	const approvals = new Approvals();
+	await approvals.getApprovals(true);
+	return true
+};
 
 export const cancelMPCSignature = async (transactionID: number) => {
 	const approvals = new Approvals();

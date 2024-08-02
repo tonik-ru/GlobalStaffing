@@ -27,7 +27,6 @@
 			await mpc.precofig(true);
 		}
 		await transactions.dashboardRecentTransactions({ clearCache: true });
-
 		isMounted = true;
 	});
 </script>
@@ -47,10 +46,3 @@
 		</div>
 	{/if}
 {/if}
-<!-- {:else if isPublicPage}
-	<main class="{$page.data.wide ? 'mt-0 mb-0' : 'my-4'} flex-1 d-flex flex-column">
-		<div class="{$page.data.wide ? 'container-fluid p-0' : 'container'} mainContainer d-flex flex-column flex-1">
-			<slot />
-		</div>
-	</main>
-{/if} -->

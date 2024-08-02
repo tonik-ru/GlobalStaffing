@@ -17,8 +17,9 @@
 	import { isProduction } from '$lib/services/utilities/general';
 	import { version } from '$app/environment';
 	import { assets } from '$lib/services/utilities/general';
-	import { Approvals } from '../Header/services';
+	import { Approvals, AnnouncementsInterface } from '../Header/services';
 	import money from '$lib/money.mp3';
+	import { clear } from 'localforage';
 
 	const core = new Transactions();
 	const approvals = new Approvals();
@@ -31,8 +32,7 @@
 	let previousTransactions: iDashboardTransactions | undefined = undefined;
 
 	let tempFindMiningWallet: iAccountView3 = {} as iAccountView3;
-
-	let cicuit;
+	$: approvalsCombined = $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length;
 
 	onMount(async () => {
 		if (!$accountsIncludingSub.length) {
@@ -70,12 +70,19 @@
 						? true
 						: updateAccounts;
 
+				// let pendingApprovalorSignTransactions = transactions.pending.map((i) => i.confirmStatus === eTransactionStatus.AdminConfirmation);
+				// if (pendingApprovalorSignTransactions.length && pendingApprovalorSignTransactions.length < approvalsCombined) {
+				// 	updateAccounts = true;
+				// }
+
 				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
 				if (updateAccounts) {
 					console.log('updateAccounts');
 					await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
 					await approvals.getApprovals(true);
-					playNotificationSound();
+					if (!isProduction) {
+						playNotificationSound();
+					}
 				}
 			}
 			previousTransactions = transactions;

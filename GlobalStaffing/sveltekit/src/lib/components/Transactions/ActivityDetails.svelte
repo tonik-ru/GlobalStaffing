@@ -11,6 +11,7 @@
 	import { device } from '$lib/services/utilities/general';
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
 	import { Approvals, AnnouncementsInterface } from '../Header/services';
+	import { cancelTransaction } from '$lib/components/Transactions/services';
 
 	const dispatch = createEventDispatcher();
 
@@ -123,18 +124,20 @@
 
 	type TransactionProgressKeys = keyof typeof transaction_progress;
 
-	const cancelTransaction = async () => {
-		await _Transactions.cancelTransaction($TransactionDetailsInterface.transaction.id);
-		dashboardTransactions = dashboardTransactions ? dashboardTransactions : new DashboardTransactions();
-		await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
-	};
+	// const cancelTransaction = async () => {
+	// 	await _Transactions.cancelTransaction($TransactionDetailsInterface.transaction.id);
+	// 	dashboardTransactions = dashboardTransactions ? dashboardTransactions : new DashboardTransactions();
+	// 	await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
+	// 	const approvals = new Approvals();
+	// 	await approvals.getApprovals(true);
+	// };
 
 	const handleApproval = async (transaction: Transactions.iTransactionView1) => {
 		const approvals = new Approvals();
 		const getApprovals = await approvals.getApprovals();
 		const approval = getApprovals.find((i) => i.transactionID === transaction.id);
 		if (approval) {
-			await approvals.approve(1, approval.transactionID, approval.action);
+			await approvals.approve(true, approval.transactionID, approval.action);
 			dashboardTransactions = dashboardTransactions ? dashboardTransactions : new DashboardTransactions();
 			await dashboardTransactions.dashboardRecentTransactions({ clearCache: true });
 		}
@@ -168,7 +171,7 @@
 			await handleOpen();
 			await startTimer($TransactionDetailsInterface.transaction.id);
 		}}
-		on:submit={() => cancelTransaction()}
+		on:submit={() => cancelTransaction($TransactionDetailsInterface.transaction.id)}
 		on:close={() => {
 			clearTimeout(refreshTimer);
 			dispatch('close');
@@ -294,7 +297,9 @@
 						{/if}
 					</span>
 					<WalletAddress
-						address={$TransactionDetailsInterface.transaction?.Account?.address}
+						address={$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer
+							? $TransactionDetailsInterface.transaction.fromAddress
+							: $TransactionDetailsInterface.transaction.toAddress}
 						coinCode={$TransactionDetailsInterface.transaction?.Account?.coins[0]?.coinCode}
 						network={$TransactionDetailsInterface.transaction?.Account?.coins[0]?.network}
 						shorten

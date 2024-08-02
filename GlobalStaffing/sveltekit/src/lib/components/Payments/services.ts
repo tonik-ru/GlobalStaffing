@@ -3057,13 +3057,6 @@ debugger
 	onCloseWizard = async () => {
 		const _PaymentsInterface = get(PaymentsInterface);
 
-		// if (_PaymentsInterface.ui.accountsNeedsReloading) {
-		// 	const _Transactions = new Transactions();
-		// 	await _Transactions.dashboardRecentTransactions({ clearCache: true });
-		// 	const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
-		// 	await getSessionSettings({ notifications: true });
-		// }
-
 		// CLEAR WAITING STATUS IF NOT PAID/CLOSED WIZARD BEFORE GETTING TO SUCCESS PAGE
 		if (this.isInvoice && !_PaymentsInterface.ui.transactionSuccess) {
 			let _Invoices = new Invoices();
