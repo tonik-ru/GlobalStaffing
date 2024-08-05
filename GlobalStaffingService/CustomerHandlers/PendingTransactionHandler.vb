@@ -2361,8 +2361,13 @@ Public Class PendingTransactionHandler
                 If T.type = eTransactionType.VendorAutoPay AndAlso newConfirmStatus = eTransactionStatus.Cancelled Then
                     Dim d = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, TE.Coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                     If d.blockNum > 0 AndAlso d.ConfirmStatus = eTransactionStatus.Cancelled Then
-                        newConfirmStatus = eTransactionStatus.Processing
-                        pList.Add(New SqlParameter("@lastError", "Cannot cancel this transaction. Need manual restart"))
+                        If TE.Coin.isBBNetwork Then
+                            Await SaveTransactionDetailStatus(CN, eTransactionStatus.Cancelled, detail).ConfigureAwait(False)
+                            newConfirmStatus = eTransactionStatus.Pending
+                        Else
+                            newConfirmStatus = eTransactionStatus.Processing
+                            pList.Add(New SqlParameter("@lastError", "Cannot cancel this transaction. Need manual restart"))
+                        End If
                     End If
                 End If
             End If
@@ -2381,7 +2386,7 @@ Public Class PendingTransactionHandler
             End If
 #End Region
 #Region "Mint coins if completed and destination is the same customer and BB wallet"
-            If newConfirmStatus <> eTransactionStatus.Processing Then
+            If newConfirmStatus <> eTransactionStatus.Processing AndAlso newConfirmStatus <> eTransactionStatus.Pending Then
                 If newConfirmStatus = eTransactionStatus.Complete AndAlso wal IsNot Nothing AndAlso wal.CustomerID = CustomerID AndAlso Not fromCoin.isbbEthBlockchain Then
                     Dim bbC = Coins.FindCoin(code, "BB")
 
