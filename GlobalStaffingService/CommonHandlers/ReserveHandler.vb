@@ -410,8 +410,8 @@ Public Class ReserveHandler
 
         Dim bbRestR = (Await GetBBMintedAmountRest(r.CoinCode, r.Network, p.ID, True).ConfigureAwait(False))
         'we actually want blockchainBalance here, because we dont know if it was updated before or after we took coins
-        'this is maximum amount we can have
-        Dim bbRest = bbRestR.BalanceRest + bbRestR.SumPending
+        'this is maximum amount we can have. also BalanceRest may be negative (we destributed, but didnt update balance yet)
+        Dim bbRest = Math.Max(bbRestR.BalanceRest, 0) + Math.Max(bbRestR.SumPending, 0)
         Dim rules = r.ConsolidationRules.Where(Function(x) x.ConditionType = eConsolidationConditionType.SendToMain).ToList()
 
         Dim poolWallets = GetPoolWallets(p, r)
