@@ -315,7 +315,7 @@ namespace SCE.ViaBtc.Common.Services
                 && mergeWalletData.wallet == mergeAddressRequest.wallet);
         }
 
-        private DateTime ProcessMergeDoge(ViaBtcUser user, AntpoolClient antpool, EmailService emailService, DateTime receivedFrom, string address, string userId)
+        private DateTime ProcessMergeDoge(ViaBtcUser user, AntpoolClient antpool, IEmailService emailService, DateTime receivedFrom, string address, string userId)
         {
             var logPrefix = $"[{_serviceName}][{nameof(ProcessMergeDoge)}]";
 
@@ -356,7 +356,7 @@ namespace SCE.ViaBtc.Common.Services
             var allAddresses = GetWithdrawAddresses(request);
             FixAllAddresses(allAddresses, request);
 
-            var emailService = new EmailService(_logger, EmailConfig(user));
+            var emailService = EmailServiceFactory.CreateEmailService(_logger, EmailConfig(user));
             var receivedFrom = GetReceiveFrom(user, emailService);
 
             foreach (var a in allAddresses)
@@ -448,7 +448,7 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
-        private DateTime ProcessAndValidateEmail(ViaBtcUser user, AntpoolClient antpool, EmailService emailService, DateTime receivedFrom, string coin, string address)
+        private DateTime ProcessAndValidateEmail(ViaBtcUser user, AntpoolClient antpool, IEmailService emailService, DateTime receivedFrom, string coin, string address)
         {
             var emailCode = GetEmailCode(emailService,
                                                              user,

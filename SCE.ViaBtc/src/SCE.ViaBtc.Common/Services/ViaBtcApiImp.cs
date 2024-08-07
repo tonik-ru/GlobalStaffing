@@ -245,7 +245,7 @@ namespace SCE.ViaBtc.Common.Services
             var allAddresses = GetWithdrawAddresses(request);
             FixAllAddresses(allAddresses, request);
 
-            var emailService = new EmailService(_logger, EmailConfig(user));
+            var emailService = EmailServiceFactory.CreateEmailService(_logger, EmailConfig(user));
             DateTime receivedFrom = DateTime.MinValue;
 
             foreach (var a in allAddresses)
@@ -292,7 +292,7 @@ namespace SCE.ViaBtc.Common.Services
             a.MinimalPaymentAmount = curCoinAddress.min_minimal_payment;
         }
 
-        private DateTime GetEmailAndSetWithdraw(ViaBtcUser user, ViaBtcClient viaBtc, EmailService emailService, DateTime receivedFrom, WithdrawAddress a, DateTime? endTimeForLookingEmail = null)
+        private DateTime GetEmailAndSetWithdraw(ViaBtcUser user, ViaBtcClient viaBtc, IEmailService emailService, DateTime receivedFrom, WithdrawAddress a, DateTime? endTimeForLookingEmail = null)
         {
             var emailCode = GetEmailCode(emailService,
                                                                  user,

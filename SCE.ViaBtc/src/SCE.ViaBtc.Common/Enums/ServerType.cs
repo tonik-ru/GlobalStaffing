@@ -3,6 +3,7 @@
     public enum ServerType
     {
         //SMTP,
-        IMAP
+        IMAP,
+        POP
     }
 }

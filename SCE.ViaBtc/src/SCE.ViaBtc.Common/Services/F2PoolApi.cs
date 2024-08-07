@@ -131,10 +131,10 @@ namespace SCE.ViaBtc.Common.Services
                     two_factor_auth_code = GuardService.ComputeCode(user.F2PoolGuardSecretKey)
                 }));
             }
-            EmailService emailService = null;
+            IEmailService emailService = null;
             try
             {
-                emailService = new EmailService(_logger, EmailConfig(user));
+                emailService = EmailServiceFactory.CreateEmailService(_logger, EmailConfig(user));
                 var receivedFrom = GetReceiveFrom(user, emailService);
                 ProcessAndValidateEmail(user, webApiClient, emailService, receivedFrom, coin, address, currency, userName);
 
@@ -151,7 +151,7 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
-        private DateTime ProcessAndValidateEmail(ViaBtcUser user, F2Pool.WebApiClient client, EmailService emailService, DateTime receivedFrom, string coin, string address, string currency, string userName)
+        private DateTime ProcessAndValidateEmail(ViaBtcUser user, F2Pool.WebApiClient client, IEmailService emailService, DateTime receivedFrom, string coin, string address, string currency, string userName)
         {
             var emailCode = GetEmailCode(emailService,
                                                             user,

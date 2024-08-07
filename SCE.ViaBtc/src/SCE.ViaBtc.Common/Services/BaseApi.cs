@@ -158,7 +158,7 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
-        protected DateTime GetLastMailDate(EmailService emailService)
+        protected DateTime GetLastMailDate(IEmailService emailService)
         {
             var receivedFrom = emailService.GetLastEmailDate();
             var receivedFromString = $"{receivedFrom:yyyy-MM-dd HH:mm:ss.fff}";
@@ -171,7 +171,7 @@ namespace SCE.ViaBtc.Common.Services
             return receivedFrom;
         }
 
-        protected DateTime GetReceiveFrom(ViaBtcUser user, EmailService emailService)
+        protected DateTime GetReceiveFrom(ViaBtcUser user, IEmailService emailService)
         {
             DateTime receivedFrom;
             if (RequestTimes(user).LastEmailReceiveTime > DateTime.MinValue)
@@ -220,7 +220,7 @@ namespace SCE.ViaBtc.Common.Services
             }
         }
 
-        protected string GetEmailCode(EmailService emailService, ViaBtcUser user, DateTime receievedFrom, string subject, string regex, DateTime? endTimeForLookingEmail = null)
+        protected string GetEmailCode(IEmailService emailService, ViaBtcUser user, DateTime receievedFrom, string subject, string regex, DateTime? endTimeForLookingEmail = null)
         {
             var logPrefix = $"[{_serviceName}][{nameof(GetEmailCode)}]";
 

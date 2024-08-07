@@ -149,9 +149,13 @@
     <Compile Include="Services\AntpoolClient.cs" />
     <Compile Include="Services\BaseApi.cs" />
     <Compile Include="Services\BBAClient.cs" />
+    <Compile Include="Services\EmailServices\BaseEmailService.cs" />
+    <Compile Include="Services\EmailServices\IEmailService.cs" />
+    <Compile Include="Services\EmailServices\ImapEmailService.cs" />
+    <Compile Include="Services\EmailServices\PopEmailService.cs" />
     <Compile Include="Services\F2PoolApi.cs" />
     <Compile Include="Services\ViaBtcApi.cs" />
-    <Compile Include="Services\EmailService.cs" />
+    <Compile Include="Services\EmailServices\EmailServiceFactory.cs" />
     <Compile Include="Services\FileLogger.cs" />
     <Compile Include="Services\GuardService.cs" />
     <Compile Include="Services\LocalConfig.cs" />
