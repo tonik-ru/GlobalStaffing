@@ -100,12 +100,13 @@ Namespace BlockchainAccess.Bitcoin
             Dim height = Await GetBlockCount.ConfigureAwait(False)
             Dim res = Await GetAllUtxo(address).ConfigureAwait(False)
             'we don't want current block here? why?
+            Dim allList = res.Select(Function(x) New With {.isMempool = If(CInt(x.MintHeight) > 0, 1, 0), .coin = New Coin(uint256.Parse(x.MintTxid), CUInt(x.MintIndex), New Money(x.Value), Script.FromHex(x.Script))}).ToList()
             Dim list = res.Where(Function(x) x.MintHeight <= height AndAlso x.MintHeight > 0 AndAlso x.SpentHeight = -2).Select(Function(x) New With {.isMempool = If(CInt(x.MintHeight) > 0, 1, 0), .coin = New Coin(uint256.Parse(x.MintTxid), CUInt(x.MintIndex), New Money(x.Value), Script.FromHex(x.Script))}).ToList()
             'If list.Count = 0 OrElse list.Count >= 20 Then Return list
 
             Dim fr As Decimal = GetFeeRateByKey(feeRate)
             Dim fee = fr * 226D
-            Dim sortedList = list.OrderByDescending(Function(x) x.isMempool).ThenByDescending(Function(x) x.coin.Amount)
+            Dim sortedList = list.OrderByDescending(Function(x) x.isMempool).ThenByDescending(Function(x) x.coin.Amount).ToList()
             If getFullList Then Return sortedList.Where(Function(x) x.isMempool > 0).Select(Function(x) x.coin).ToList()
             Dim coinList As New List(Of Coin)
             For Each item In sortedList

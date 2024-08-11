@@ -2536,7 +2536,7 @@ Public Class PendingTransactionHandler
 
     Private Async Function GetTransactionStatusAsync(T As Transaction, txID As String, pk As String, coin As CryptoCoin, confNeeded As Integer, extData As ExtData) As Task(Of GlobalStaffingCrypto.Crypto.TransactionStatusResult)
         Dim detail = T.Details.FirstOrDefault(Function(x) x.txID = txID)
-        Dim TE = New TransferEvent(coin, txID) With {.RawTx = detail?.rawTx, .[To] = detail.toWallet}
+        Dim TE = New TransferEvent(coin, txID) With {.RawTx = detail?.rawTx, .[To] = detail?.toWallet}
         Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(TE, pk, coin, confNeeded, extData).ConfigureAwait(False)
         If status.Status <> eTransactionStatus.Cancelled Then Return status
         For Each D In T.Details.Where(Function(x) x.txID.ToLower <> txID.ToLower AndAlso x.Network.ToLower = detail.Network.ToLower AndAlso x.fromWallet.ToLower = detail.fromWallet.ToLower AndAlso x.toWallet.ToLower = detail.toWallet.ToLower AndAlso x.fromCoinCode = detail.fromCoinCode).ToList
