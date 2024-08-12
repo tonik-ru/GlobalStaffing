@@ -14665,6 +14665,9 @@ as
 
 if @status = 0 or exists(select 1 from transactionDetails where transactionID = @transationID and status != 1 and signStatus = 1 and dt < dateadd(minute,-10,getdate()))
 begin
+	if exists(select 1 from transactionDetails where transactionID = @transationID and signStatus > 1)
+		THROW 50000,'Signature process already started. Reset not allowed',1
+
 	update transactionDetails set status=1 where transactionID = @transationID and status != 1 and signStatus = 1
 	update transactions set confirmStatus = -2, exchangeState = 201, lastError = null, lastErrorDate = null where id = @transationID 
 
@@ -14826,9 +14829,14 @@ begin
 			set confirmStatus = 1
 			where id = @transationID and confirmStatus = -1
 		else
-			update transactions 
-			set confirmStatus = -2
-			where id = @transationID and confirmStatus = -1
+		begin
+			if exists(select 1 from transactionDetails where transactionID = @transationID and signStatus > 1)
+				THROW 50000,'Signature process already started. Reset not allowed',1
+			else
+				update transactions 
+				set confirmStatus = -2
+				where id = @transationID and confirmStatus = -1
+		end
 	end
 
 	select @affected = @@ROWCOUNT 

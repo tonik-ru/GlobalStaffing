@@ -1212,9 +1212,26 @@ Public Class NftHarvestStatsHandler
         Public Property unit As String
     End Class
     Private Class dataPoint
+        Private _hashrate As Decimal
+        Private _rejectrate As Decimal
+
         Public Property dt As DateTime
         Public Property hashrate As Decimal
+            Get
+                Return _hashrate
+            End Get
+            Set(value As Decimal)
+                _hashrate = Math.Floor(value * 1000000000) / 1000000000
+            End Set
+        End Property
         Public Property rejectrate As Decimal
+            Get
+                Return _rejectrate
+            End Get
+            Set(value As Decimal)
+                _rejectrate = Math.Floor(value * 1000000000) / 1000000000
+            End Set
+        End Property
         Public Property unitOfMesure As String
 
         Public Overrides Function ToString() As String
