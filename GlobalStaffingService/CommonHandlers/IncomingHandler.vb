@@ -6,8 +6,10 @@ Imports System.Text
 Imports System.Threading
 Imports GlobalStaffing
 Imports GlobalStaffing.Core.CacheManager
+Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingCrypto.Core
+Imports GlobalStaffingCrypto.ExchangeService
 Imports Nethereum.Contracts.Standards.ERC1155.ContractDefinition
 Imports WyreApi.Model
 
@@ -34,6 +36,7 @@ Public Class IncomingHandler
         Public Property Network As String
         Public Property VariantID As Integer
         Public Property LastBlock As Long
+        Public Property OldLastBlock As Long
         Public Property Task As Task
 
         Public Sub New()
@@ -44,6 +47,7 @@ Public Class IncomingHandler
             Network = GlobalStaffing.Common.ConvertString(r("blockchain"))
             VariantID = GlobalStaffing.Common.ConvertInteger(r("variant"))
             LastBlock = GlobalStaffing.Common.ConvertLong(r("lastBlock"))
+            OldLastBlock = GlobalStaffing.Common.ConvertLong(r("lastBlock"))
         End Sub
     End Class
 
@@ -83,6 +87,7 @@ Public Class IncomingHandler
         Try
             FlushIncomingTransferLog()
             Await RefreshBlockchainInfo().ConfigureAwait(False)
+            Await ProcessSetLastBlockDB().ConfigureAwait(False)
             Await GetAddressList().ConfigureAwait(False)
             If _currentAddressList.Count = 0 Then Return
 
@@ -120,14 +125,15 @@ Public Class IncomingHandler
     Private Async Function StartProcessBlockchain(x As BlockchainInfo) As Task
         Try
             Dim isInitialRun = True
+            Dim oldLastBlock = x.OldLastBlock
             Do
                 x.ct.ThrowIfCancellationRequested()
-                Dim cnt = Await ProcessBlockchain(x, isInitialRun).ConfigureAwait(False)
+                Dim cnt = Await ProcessBlockchain(x, isInitialRun, oldLastBlock).ConfigureAwait(False)
                 isInitialRun = False
                 If cnt > 0 Then
                     Await CommonIncomingTransactionHandler.ClearEvents().ConfigureAwait(False)
                 End If
-            Loop While (x.Height > x.LastBlock AndAlso x.Network <> "WYRE")
+            Loop While (x.Height > x.LastBlock AndAlso x.Network <> "WYRE" AndAlso oldLastBlock = x.OldLastBlock)
         Catch ex As AggregateException
             If ex.InnerExceptions.Count = 1 AndAlso TypeOf (ex.InnerExceptions(0)) Is NodeNotReadyException Then
 
@@ -141,7 +147,7 @@ Public Class IncomingHandler
         End Try
     End Function
 
-    Protected Async Function ProcessBlockchain(blockchain As BlockchainInfo, isInitialRun As Boolean) As Task(Of Integer)
+    Protected Async Function ProcessBlockchain(blockchain As BlockchainInfo, isInitialRun As Boolean, oldLastBlock As Long) As Task(Of Integer)
         Dim sameBlockchainCoins = CoinList.Where(Function(x) x.Network.ToLower = blockchain.Network.ToLower).ToList()
         If Not sameBlockchainCoins.Any() Then Return 0
 
@@ -182,6 +188,7 @@ Public Class IncomingHandler
         Dim faultedBlocks As New Dictionary(Of Task(Of Integer), ULong)
         Dim lastCompleted As ULong = 0
         While qBlk.Count > 0 OrElse taskLst.Count > 0
+            If oldLastBlock <> blockchain.OldLastBlock Then Return 0
             blockchain.ct.ThrowIfCancellationRequested()
             If taskLst.Count < taskCount AndAlso qBlk.Count > 0 Then
                 Dim nBlock = qBlk.Dequeue()
@@ -202,11 +209,12 @@ Public Class IncomingHandler
             If qBlk.Count > 0 Then lb = Math.Min(lb, qBlk.Min() - 1)
             If taskLst.Count > 0 Then lb = Math.Min(lb, taskLst.Values.Min - 1)
             If faultedBlocks.Count = 0 AndAlso ((qBlk.Count = 0 AndAlso taskLst.Count = 0) OrElse lb >= blockchain.LastBlock + 100UL) Then
-                Await syncObject.WaitAsync().ConfigureAwait(False)
+                Await BlockchainsSync.WaitAsync().ConfigureAwait(False)
                 Try
-                    Await SetLastBlock(blockchain.Network, blockchain.VariantID, lb).ConfigureAwait(False)
+                    If oldLastBlock <> blockchain.OldLastBlock Then Return 0 ' this value can potentially change in another thread. If this happens, we should re-process this blockchain in the next run
+                    SetLastBlock(blockchain.Network, blockchain.VariantID, lb)
                 Finally
-                    syncObject.Release()
+                    BlockchainsSync.Release()
                 End Try
             End If
         End While
@@ -260,8 +268,8 @@ Public Class IncomingHandler
         End Select
     End Function
 
-    Private syncObject As SemaphoreSlim = New SemaphoreSlim(1, 1)
-    Private syncObject2 As SemaphoreSlim = New SemaphoreSlim(1, 1)
+    'Private syncObject As SemaphoreSlim = New SemaphoreSlim(1, 1)
+    'Private syncObject2 As SemaphoreSlim = New SemaphoreSlim(1, 1)
     Public Async Function LookupNewTransactions(blockchain As BlockchainInfo, coins As List(Of GlobalStaffingCrypto.CryptoCoin), nBlock As ULong) As Task(Of Integer)
         Dim trans = Await GlobalStaffingCrypto.Crypto.GetBlockTransactionsAsync(coins, nBlock, If(blockchain.Network = "WYRE", ULong.MaxValue, nBlock), True, True, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
         If trans Is Nothing Then Return 0
@@ -308,19 +316,48 @@ Public Class IncomingHandler
         Return trList.Count
     End Function
 
-    Protected Async Function SetLastBlock(network As String, variantID As Integer, nBlock As Long) As Task
-        Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@blockchain", network))
-        pList.Add(New SqlParameter("@variant", variantID))
-        pList.Add(New SqlParameter("@lastblock", nBlock))
-        Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBlockchainInfo", pList.ToArray()).ConfigureAwait(False)
-        If dt.Rows.Count > 0 Then
-            Dim b = Blockchains.FirstOrDefault(Function(x) x.Network.ToLower = network.ToLower AndAlso x.VariantID = variantID)
-            If b IsNot Nothing Then
-                b.LastBlock = nBlock
-            End If
+    Private Shared _lastSetBlockchainTime As DateTime = DateTime.MinValue
+
+    Private Async Function ProcessSetLastBlockDB() As Task
+        Await Task.Delay(TimeSpan.FromSeconds(1))
+        Dim timeSinceLastCall = DateTime.Now - _lastSetBlockchainTime
+        If timeSinceLastCall < TimeSpan.FromMinutes(1) Then
+            Return
         End If
+
+        Await BlockchainsSync.WaitAsync().ConfigureAwait(False)
+        Try
+            Dim currentLastBlocks = Blockchains.Where(Function(x) x.OldLastBlock <> x.LastBlock).ToList()
+
+            If currentLastBlocks.Count = 0 Then Return
+
+            Dim data = currentLastBlocks.Select(Function(b) New With {
+                .blockchain = b.Network,
+                .variant = b.VariantID,
+                .lastblock = b.LastBlock,
+                .oldLastblock = b.OldLastBlock
+            }).ToList()
+            Dim jsonData = Newtonsoft.Json.JsonConvert.SerializeObject(data)
+
+            Dim pl = ParametersList.Create("jsonData", jsonData)
+            Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBlockchainInfos", pl.ToArray()).ConfigureAwait(False)
+            If dt IsNot Nothing AndAlso dt.Rows.Count > 0 Then
+                UpdateBlockchainsFromDT(dt)
+                _lastSetBlockchainTime = DateTime.Now
+            End If
+        Finally
+            BlockchainsSync.Release()
+        End Try
     End Function
+
+    Protected Sub SetLastBlock(network As String, variantID As Integer, nBlock As Long)
+        Dim b = Blockchains.FirstOrDefault(Function(x) x.Network.ToLower = network.ToLower AndAlso x.VariantID = variantID)
+        If b IsNot Nothing Then
+            b.LastBlock = nBlock
+        Else
+            Blockchains.Add(New BlockchainInfo() With {.Network = network, .VariantID = variantID, .LastBlock = nBlock, .OldLastBlock = nBlock})
+        End If
+    End Sub
 
     Protected Shared AddressListSync As New SemaphoreSlim(1, 1)
 
@@ -387,28 +424,31 @@ Public Class IncomingHandler
                         cache.Remove("lock-" & key)
                     End Try
                 Catch ex As Soss.Client.ObjectExistsException
-                    tm = SessionBasket.PollForCachedObj(key).ToString()
+                    'tm = SessionBasket.PollForCachedObj(key).ToString()
                 Catch ex As Exception
                     Throw New Exception("Error getting BlockchainInfo", ex)
                 End Try
             End If
             If DT IsNot Nothing Then
-                Dim upd = DT.Select.Select(Function(x) New BlockchainInfo(x)).ToList()
-                For Each U In upd
-                    Dim B = Blockchains.FirstOrDefault(Function(x) x.Network.ToLower = U.Network.ToLower AndAlso x.VariantID = U.VariantID)
-                    If U.LastBlock > 0 Then
-                        If B IsNot Nothing Then
-                            B.LastBlock = Math.Min(B.LastBlock, U.LastBlock)
-                        Else
-                            Blockchains.Add(New BlockchainInfo() With {.Network = U.Network, .VariantID = U.VariantID, .LastBlock = U.LastBlock})
-                        End If
-                    End If
-                Next
+                UpdateBlockchainsFromDT(DT)
             End If
         Finally
             BlockchainsSync.Release()
         End Try
-
     End Function
 
+    Private Shared Sub UpdateBlockchainsFromDT(DT As DataTable)
+        Dim upd = DT.Select.Select(Function(x) New BlockchainInfo(x)).ToList()
+        For Each U In upd
+            Dim B = Blockchains.FirstOrDefault(Function(x) x.Network.ToLower = U.Network.ToLower AndAlso x.VariantID = U.VariantID)
+            If U.LastBlock > 0 Then
+                If B IsNot Nothing Then
+                    B.LastBlock = Math.Min(B.LastBlock, U.LastBlock)
+                    B.OldLastBlock = U.LastBlock
+                Else
+                    Blockchains.Add(New BlockchainInfo() With {.Network = U.Network, .VariantID = U.VariantID, .LastBlock = U.LastBlock, .OldLastBlock = U.LastBlock})
+                End If
+            End If
+        Next
+    End Sub
 End Class
