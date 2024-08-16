@@ -192,7 +192,7 @@ Public Class CommonPendingTransactionHandler
         End Set
     End Property
 
-    Protected Shared Async Function InsertTransactions(rows As IEnumerable(Of DataRow)) As Task(Of List(Of String))
+    Friend Shared Async Function InsertTransactions(rows As IEnumerable(Of DataRow)) As Task(Of List(Of String))
         Dim cn = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim output As New List(Of String)
         Await tLock.ExecuteLockedAsync(Async Function()

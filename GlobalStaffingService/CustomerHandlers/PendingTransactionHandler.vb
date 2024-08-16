@@ -14,6 +14,7 @@ Imports GlobalStaffingCrypto.extListOfCryptoCoin
 Imports GlobalStaffingCrypto.Models
 Imports HtmlAgilityPack
 Imports NBitcoin.Scripting.OutputDescriptor
+Imports Nethereum.RPC.Eth.Filters
 Imports Nethereum.Util
 Imports Org.BouncyCastle.Ocsp
 
@@ -4470,6 +4471,12 @@ Public Class PendingTransactionHandler
             If Not String.IsNullOrEmpty(cancelingReason) AndAlso Not pList.Any(Function(x) x.ParameterName = "@lastError") Then
                 pList.Add(New SqlParameter("@lastError", cancelingReason))
             End If
+            Dim pErr = pList.FirstOrDefault(Function(x) x.ParameterName = "@lastError")
+            If pErr IsNot Nothing Then
+                Dim pState = pList.FirstOrDefault(Function(x) x.ParameterName = "@exchangeState")
+                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, pErr.Value, pState?.Value).ConfigureAwait(False)
+                Return
+            End If
             pList.Add(New SqlParameter("@id", T.id))
             pList.Add(New SqlParameter("@customerID", CustomerID))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
@@ -5163,6 +5170,9 @@ Public Class PendingTransactionHandler
     Private Async Function SendFee(T As Transaction, amountFiat As Decimal) As Task(Of Boolean)
         SubTask.Enter("SendFee")
         Try
+            Dim txList = Await CommonPendingTransactionHandler.GetCustomerTransactions(CustomerID).ConfigureAwait(False)
+            Dim feeReplenishTx = txList.FirstOrDefault(Function(x) x.type = eTransactionType.ServiceReplenish)
+            If feeReplenishTx IsNot Nothing AndAlso feeReplenishTx.ParentTxID <> T.id Then Return False
             Dim coin As CryptoCoin = Coins.FindCoin(CheckingWallet.CoinCode, CheckingWallet.network)
 
             Dim amount = Await CoinRates.GetAmountFromFiatAsync(coin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
@@ -5216,12 +5226,14 @@ Public Class PendingTransactionHandler
             Dim fT As Transaction = Nothing
             Dim dsTx = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@id", tID)}).ConfigureAwait(False)
             dsTx.Relations.Add(New DataRelation("Details", dsTx.Tables(0).Columns("id"), dsTx.Tables(1).Columns("transactionID")))
-            Dim txs = dsTx.Tables(0).Select().Select(Function(x) New Transaction(CN, x))
+            Dim txRows = dsTx.Tables(0).Select()
+            If txRows.Length > 0 Then Await CommonPendingTransactionHandler.InsertTransactions(txRows).ConfigureAwait(False)
+            Dim txs = txRows.Select(Function(x) New Transaction(CN, x))
             If txs.Count > 0 Then
                 fT = txs.First
             End If
             If txID = "" Then
-                If txs.Count > 0 Then
+                If txs.Count > 0 Then 'redundant if
                     If Not String.IsNullOrEmpty(fT.fromWalletBB) AndAlso String.IsNullOrEmpty(fT.toWalletBB) Then
                         Dim bb = New BBTransactionProcessor(Customer, fT, reserveID, fT.toAddress, FiatCode)
                         Await bb.Process().ConfigureAwait(False)
@@ -5278,6 +5290,7 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@fromAmount", 0))
                             pList.Add(New SqlParameter("@toAmount", 0))
                             pList.Add(New SqlParameter("@confirmDate", Now))
+                            CommonPendingTransactionHandler.RemoveTransaction(tID)
                             If te?.LastError IsNot Nothing Then pList.Add(New SqlParameter("@lastError", te?.LastError.Message))
                             Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                             'TODO ask Nick if we need status cancelled notification here

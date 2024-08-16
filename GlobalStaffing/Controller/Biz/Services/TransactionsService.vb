@@ -140,7 +140,7 @@ Namespace Biz.Services
             Return ds.Tables(0)
         End Function
 
-        Public Async Function SaveTransactionLastErrorAsync(T As Transaction, errText As String, Optional placeTag As String = Nothing, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of Boolean)
+        Public Async Function SaveTransactionLastErrorAsync(T As Transaction, errText As String, Optional state As ExchangeTaskState = ExchangeTaskState.[New], Optional exchangeTicketId As Integer = 0, Optional placeTag As String = Nothing, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task(Of Boolean)
             If errText <> "" AndAlso T.LastError = errText Then
                 T.errorDelaySeconds = errorDelay(errText) * 2
                 Return False
@@ -153,6 +153,10 @@ Namespace Biz.Services
                 New SqlParameter("@lastError", errText),
                 New SqlParameter("@saveLevel", 2)
                 }
+            If state <> ExchangeTaskState.New Then
+                pList.Add(New SqlParameter("@exchangeState", state))
+            End If
+            If exchangeTicketId > 0 Then pList.Add(New SqlParameter("@exchangeTicketID", exchangeTicketId))
             If String.IsNullOrEmpty(placeTag) Then placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
             Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spSaveTransaction", pList.ToArray(), placeTag).ConfigureAwait(False)
             T.LastError = errText
