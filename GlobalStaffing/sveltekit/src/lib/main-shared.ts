@@ -24,7 +24,8 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 		return undefined;
 	}
 	const set: Session.sessionSettingsResult = await _data.download('sessionSettings', requestObj, {
-		cache: false
+		cache: false,
+		loader:false
 	});
 	if (typeof set != 'object' || set == undefined) return undefined; // could be 520 CF error or similar, ignore
 	if (set && set.headerMenu) {

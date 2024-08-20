@@ -104,7 +104,7 @@ export const gotoAdvanced = async (
 	} else if (!opts) {
 		opts = { noScroll: false };
 	}
-	goto(goToPath, opts);
+	await goto(goToPath, opts);
 };
 
 const getRawQueryString = (url) => {

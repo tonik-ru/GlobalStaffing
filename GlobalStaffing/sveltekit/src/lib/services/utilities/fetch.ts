@@ -296,6 +296,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	const hideAnyLoader =
 		actionName.toLowerCase().endsWith('sessionsettings') ||
 		actionName.toLowerCase().endsWith('gettransactions') ||
+		actionName.toLowerCase().endsWith('getTransactionApprovals') ||
 		actionName.toLowerCase().endsWith('refreshtoken') ||
 		actionName.toLowerCase().endsWith('gettoken')
 			? true
@@ -359,12 +360,12 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 			if (!run.ok) {
 				if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type')?.startsWith('application/json')) {
 					console.log('Server did not return application/json object');
-					if (!silent) {
-						// fullPageLoader(false);
-						// topPageLoader({ open: false });
-						loader(false);
-					} else {
-						topPageLoader({ open: false });
+					if (!hideAnyLoader) {
+						if (!silent) {
+							loader(false);
+						} else {
+							topPageLoader({ open: false });
+						}
 					}
 					return;
 				}

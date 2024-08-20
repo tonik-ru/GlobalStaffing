@@ -74,7 +74,7 @@
 	let customers;
 	const getCustomers = async () => {
 		if ($userAccounts === undefined) {
-			settings = await dt.download('sessionSettings', { customers: true }, { store: false });
+			settings = await dt.download('sessionSettings', { customers: true }, { store: false, loader: false });
 			customers = settings['customerList'];
 			$userAccounts = customers;
 		}

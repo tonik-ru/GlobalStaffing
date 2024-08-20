@@ -91,6 +91,7 @@
 		addonTitle = '', //similar to itemsConstructor, set key name for title/subtitle
 		addonTitleClass = '',
 		addonParentClass = '', // set class name for
+		addonFlexDirection: 'row' | 'column' = 'column',
 		destroyCleanupValue: any = -999,
 		selectedIndex: number | undefined = undefined,
 		itemFunction1Icon = '',
@@ -1168,6 +1169,7 @@
 							{accounts}
 							{codes}
 							{addonParentClass}
+							{addonFlexDirection}
 							{itemAddonTextClass}
 							{itemAddonSubTextClass}
 							{addonTitle}
@@ -1216,6 +1218,7 @@
 				{itemAddonSubTextClass}
 				{addonTitle}
 				{addonTitleClass}
+				{addonFlexDirection}
 				{itemFunction1Icon}
 				{itemFunction1ClassName}
 				{itemFunction1IconSize}

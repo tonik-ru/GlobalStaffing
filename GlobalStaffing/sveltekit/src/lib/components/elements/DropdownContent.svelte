@@ -27,6 +27,7 @@
 		itemAddonSubTextClass: string,
 		addonTitle: string,
 		addonTitleClass: string,
+		addonFlexDirection: 'row' | 'column',
 		interacted: boolean,
 		itemFunction1Icon: string,
 		itemFunction1ClassName: string,
@@ -142,7 +143,7 @@
 	{#each items as item, i}
 		{#if !item.hidden && !item._group_hidden}
 			<span
-				class="gs_cm_item minW100 maxW100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3'}"
+				class="gs_cm_item minW100 maxW100 w100 d-flex px-3 lh-sm {!itemAddonText && itemAddonSubText ? 'flex-column' : 'gap-2 flex-row jc-s ai-c'} {$device.desktop ? 'wfc py-2' : 'py-3'}"
 				class:active={selectedValue == item[itemValueKey]}
 				class:dn-i={(hideSelectedFromList && selectedItem == item) || item.hidden || item._group_hidden}
 				class:hover={hoverItem == item}
@@ -151,8 +152,8 @@
 				on:click={item['click'] || undefined}
 				on:keyup
 			>
-				<div class="d-flex jc-s gap-1">
-					<div class="d-flex flex-column jc-s gap-1">
+				<div class="d-flex jc-s gap-1 w100">
+					<div class="d-flex flex-{addonFlexDirection} jc-s gap-1 w100">
 						<div class="d-flex flex-row gap-1 ai-c">
 							{#if flags}
 								<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />

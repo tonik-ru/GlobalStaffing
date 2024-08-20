@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { eInvoiceStatus } from '$lib/services/misc/types';
 	import _ from '$lib/services/utilities/languages';
-	import { Label, Button } from '$lib/services/elements';
+	import { Label, Button, SvgIcon } from '$lib/services/elements';
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Invoices, InvoicesInterface } from './services';
@@ -157,7 +158,7 @@
 							<p>Waiting on payment.</p>
 						{/if}
 						<div class="d-flex gap-2 justify-content-md-start jc-s flex-column flex-md-row">
-							{#if $permissions.isLoggedIn}
+							{#if $permissions.isLoggedIn && $permissions.pay}
 								<Button
 									text="Pay Now"
 									size="md"
@@ -171,6 +172,18 @@
 								<Button text="Close" size="md" kind="default" className="ms-auto" onClick={() => window.close()} />
 							{/if}
 						</div>
+						{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus === 6}
+							<div class="d-flex ai-c jc-s gap-1 mt-2">
+								<SvgIcon icon="warning-black" className="text-warning" size={18} />
+								<span class="t-6 db lh-1">Payment actions are disabled because a payment request was already initiated and is awaiting completion.</span>
+							</div>
+						{/if}
+						{#if $permissions.isLoggedIn && !$permissions.pay}
+							<div class="d-flex ai-c jc-s gap-1 mt-2">
+								<SvgIcon icon="warning-black" className="text-warning" size={18} />
+								<span class="t-6 db lh-1">External payment is the only option due to missing payment permissions on your account.</span>
+							</div>
+						{/if}
 					{:else if $permissions.isLoggedIn}
 						{#if showClose()}
 							<Button text="Close" size="md" kind="primary btn-w1" onClick={() => window.close()} />

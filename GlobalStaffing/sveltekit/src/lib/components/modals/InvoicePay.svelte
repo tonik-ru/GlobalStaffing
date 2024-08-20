@@ -149,6 +149,7 @@
 				items={availableAssets}
 				itemsConstructor="text:coinCode,value:coinCode"
 				itemAddonText="minPrice"
+				addonFlexDirection="row"
 				addonTitle="Estimate from"
 				on:select={() => selectAsset()}
 			/>
