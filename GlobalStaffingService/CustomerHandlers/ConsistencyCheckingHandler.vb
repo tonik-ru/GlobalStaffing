@@ -996,6 +996,8 @@ Public Class ConsistencyCheckingHandler
 
                         End If
                     End If
+                ElseIf {eDestinationProfileType.SpritzBank, eDestinationProfileType.SpritzBill, eDestinationProfileType.SpritzCard}.Contains(path.P.Type) Then
+
                 ElseIf T.toAddress.StartsWith("DebitCard:") = False Then
                     'send fromCoin to exchange service and then service withdraw toCoin to destination
                     Dim det = T.Details.FirstOrDefault(Function(x) Not x.isGas AndAlso x.Status _

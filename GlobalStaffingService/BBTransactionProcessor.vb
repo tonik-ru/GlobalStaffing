@@ -627,7 +627,7 @@ Public Class BBTransactionProcessor
             Dim Status As eTransactionStatus = tsr.Status
             If Status = eTransactionStatus.Complete Then
                 Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Burn, GetRequestID(T))
-                If existingBBCoinBook.ConfirmStatus <> eTransactionStatus.Complete Then
+                If existingBBCoinBook Is Nothing OrElse existingBBCoinBook.ConfirmStatus <> eTransactionStatus.Complete Then
                     Await PendingTransactionHandler.RefundBB(Customer.themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
                 Else
                     ' let balance error will indicate we need to control refund manually

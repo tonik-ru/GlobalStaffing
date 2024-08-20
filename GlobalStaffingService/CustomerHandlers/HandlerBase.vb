@@ -853,13 +853,30 @@ Public MustInherit Class HandlerBase
                 (Wto Is Nothing OrElse Wto.IsWalletSource)) AndAlso
                 Not forceExchange Then
                 ret.Path = eTransactionPath.SameCoin
-            ElseIf T.exchangeProviderType <> eExchangeProviderType.Defi AndAlso
-                P.Type <> eDestinationProfileType.SpritzBill AndAlso P.Type <> eDestinationProfileType.SpritzBank AndAlso P.Type <> eDestinationProfileType.SpritzCard AndAlso
-                (Wfrom.typeID = eAccountType.Exchange OrElse
-                Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
-                (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
-                (Wfrom.App.useIntermediate = eChoice.Auto AndAlso Anonymous = eAnonymousType.None) OrElse
-                T.type = eTransactionType.Transfer OrElse T.type = eTransactionType.Consolidation) Then
+            ElseIf (
+                T.exchangeProviderType <> eExchangeProviderType.Defi OrElse
+                (
+                    String.IsNullOrEmpty(T.fromWalletBB) AndAlso ' option to use Wfrom.bbAddress instead of T.fromWalletBB
+                    T.transactionSpeed > eTransferSpeed.Urgent
+                )) AndAlso
+                ((P.Type <> eDestinationProfileType.SpritzBill AndAlso
+                    P.Type <> eDestinationProfileType.SpritzBank AndAlso
+                    P.Type <> eDestinationProfileType.SpritzCard) OrElse T.fromAmountFiat > 1000) AndAlso
+                    (
+                        Wfrom.typeID = eAccountType.Exchange OrElse
+                        Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
+                        (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
+                        (Wfrom.App.useIntermediate = eChoice.Auto AndAlso Anonymous = eAnonymousType.None) OrElse
+                        T.type = eTransactionType.Transfer OrElse
+                        T.type = eTransactionType.Consolidation
+                    ) Then
+                'ElseIf T.exchangeProviderType <> eExchangeProviderType.Defi AndAlso
+                '    P.Type <> eDestinationProfileType.SpritzBill AndAlso P.Type <> eDestinationProfileType.SpritzBank AndAlso P.Type <> eDestinationProfileType.SpritzCard AndAlso
+                '    (Wfrom.typeID = eAccountType.Exchange OrElse
+                '    Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
+                '    (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
+                '    (Wfrom.App.useIntermediate = eChoice.Auto AndAlso Anonymous = eAnonymousType.None) OrElse
+                '    T.type = eTransactionType.Transfer OrElse T.type = eTransactionType.Consolidation) Then
                 If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
                     Anonymous <> eAnonymousType.Monero AndAlso T.exchangeTicketID = 0 Then
                     ret.Path = eTransactionPath.BBExchangedOnReserve
