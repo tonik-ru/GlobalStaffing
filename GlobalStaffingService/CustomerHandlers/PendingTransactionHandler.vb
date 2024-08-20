@@ -918,7 +918,7 @@ Public Class PendingTransactionHandler
 
     Private Async Function SaveErrorInTransaction(t As Transaction, errorText As String, <CallerFilePath> Optional CallerFilename As String = "", <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = "") As Task
         Dim placeTag = $"{IO.Path.GetFileName(CallerFilename)}:{CallerLineNum} in {CallerName}"
-        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(t, errorText, placeTag).ConfigureAwait(False)
+        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(t, errorText, placeTag:=placeTag).ConfigureAwait(False)
     End Function
 
     Private Async Function CancelPendingTransaction(t As Transaction, p As DestinationProfile, wFrom As CustomerAccount, wTo As CustomerAccount, errorText As String, Optional forceCancel As Boolean = False) As Task(Of eTransactionStatus)
