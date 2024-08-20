@@ -4472,7 +4472,7 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@lastError", cancelingReason))
             End If
             Dim pErr = pList.FirstOrDefault(Function(x) x.ParameterName = "@lastError")
-            If pErr IsNot Nothing Then
+            If pErr IsNot Nothing AndAlso newConfirmStatus = eTransactionStatus.Step7 Then
                 Dim pState = pList.FirstOrDefault(Function(x) x.ParameterName = "@exchangeState")
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, pErr.Value, pState?.Value).ConfigureAwait(False)
                 Return
