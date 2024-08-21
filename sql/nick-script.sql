@@ -10367,18 +10367,25 @@ ALTER proc [dbo].[spGetPandL]
 	@toDt datetime,
 	@breakdown tinyint = null
 as
-
 declare @groupIDs table (id int primary key)
 declare @groupIDsFwd table (id int)
+declare @groupIDsNft table (id int primary key)
 declare @withdrawPlofiles table (id int)
 declare @raw table (dt datetime, groupID int, type int, amountFiat money, coinAmount decimal(38,18), tID int primary key)
 declare @raw2 table (dt datetime, groupID int, rate decimal(38,18))
 declare @output table (id int primary key, dt datetime, pname nvarchar(100),aname nvarchar(100),amount money,pid int,aID int,catID int,cat nvarchar(100),expense int)
 
+
 insert into @groupIDs
 select groupID 
 from vCustomerApp app inner join (select distinct value from string_split(@walletAddress,',')) as w on app.bankID = w.value 
 where app.customerid = @customerID and app.network != ''
+
+insert into @groupIDsNft
+select groupID 
+from vCustomerApp app
+where app.customerid = @customerID and lockedType in (3,4,5)
+and groupID not in (select id from @groupIDs)
 
 insert into @withdrawPlofiles
 select id
@@ -10392,7 +10399,9 @@ insert into @raw
 select t.createDate,t.toGroupID, 1,t.toAmountFiat,t.toamount, t.id  
 from transactions t
 where t.customerID = @customerId
-and t.type = 1 and t.toGroupID in (select id from @groupIDs)
+and (t.type in (1) and t.toGroupID in (select id from @groupIDs)
+	or (t.type in (9) and t.toGroupID in (select id from @groupIDs) and t.fromGroupID in (select id from @groupIDsNft))
+	)
 and t.createDate >= @fromDt 
 and t.createDate < dateadd(day,1,@toDt) 
 
@@ -10401,7 +10410,6 @@ select cast(dt as date), groupID, sum(amountFiat) / sum(coinAmount)
 from @raw as out 
 where type = 1
 group by cast(dt as date), groupID 
-
 
 declare @dt datetime 
 select @dt = @fromDt
@@ -10429,6 +10437,7 @@ and t.confirmStatus = 2
 and t.fromAmount * rate-t.toAmountFiat > 0
 
 
+
 insert into @raw 
 select t.createDate,t.fromGroupID,case when wp.id is null then 2 else 4 end,t.fromAmountFiat,fromAmount, t.id  
 from transactions t left join @raw2 as out on cast(t.createdate as date) = out.dt and t.fromGroupID = out.groupID 
@@ -10453,7 +10462,7 @@ select
 	'cat' = case when out.type =4 and t.type != 10 then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end)
 				when out.type=3 then 'Swap Adjustment'
 				when grF.id is not null then isnull(cat.name,case when t.type in (2,3) then 'Fees' when t.type in (10) then 'Gas' else isnull(a.name,'uncategorized') end) 
-				else isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized (' + isnull(right(isnull(t.fromwallet,t.fromWalletBB),4),'...') + ')' end) 
+				else isnull(cat.name, case when t.type=9 and acc.name is not null then acc.name else '_uncategorized ' + t.fromCoinCode + ' (' + isnull(right(isnull(t.fromwallet,t.fromWalletBB),4),'...') + ')' end) 
 			end,  
 	'expense' = case when out.type =4 and t.type != 10 then 2 when out.type != 1 then 1 else 0 end
 from transactions t 
@@ -10466,12 +10475,12 @@ from transactions t
 where t.customerID = @customerId
 	and confirmStatus = 2
 	and (	
-			(t.type = 1 and t.toGroupID in (select id from @groupIDs)) 
+			(t.type in (1) and t.toGroupID in (select id from @groupIDs)) 
+			or (t.type in (9) and t.toGroupID in (select id from @groupIDs) and t.fromGroupID in (select id from @groupIDsNft)) 
 			or (t.type in (2,3,10,5,6,7,9) and t.fromGroupID in (select id from @groupIDs) ) 
 		)
 	and t.createDate >= @fromDt 
 	and t.createDate < dateadd(day,1,@toDt) 
-
 
 if isnull(@breakdown,0) = 0
 begin
@@ -10565,9 +10574,44 @@ begin
 	from @output 
 	group by pname,aname,pid,aid,catid,cat,expense, year(dt), datepart(QUARTER,dt)
 end
+else if @breakdown = 3 --daily
+begin
+	select 
+		month(dt) 'y', day(dt) 'm',
+		cat, 'amount'=sum(amount), catID
+	from @output
+	where expense = 0
+	group by cat,catID, cat, month(dt), day(dt)
+	order by 1	
+
+	select 
+		month(dt) 'y', day(dt) 'm',
+		cat, 'amount'=sum(amount), pid, aid, catid
+	from @output 
+	where expense = 1
+	group by cat,pid,aid,catid, month(dt), day(dt)
+	order by 1
+
+	select 
+		month(dt) 'y', day(dt) 'm',
+		cat, 'amount'=sum(amount), pid, aid, catid
+	from @output 
+	where expense = 2
+	group by cat,pid,aid,catid, month(dt), day(dt)
+	order by 1
+
+	select 
+		month(dt) 'y', day(dt) 'm',
+		pname, aname, 'amount' = sum(amount), pid, aID, catID, cat, expense
+	from @output 
+	group by pname,aname,pid,aid,catid,cat,expense, month(dt), day(dt)
+end
 else if @breakdown = 100 -- no breakdown output flat data
 begin
 	select 
+		'year' = year(t.createDate),
+		'month' = month(t.createDate),
+		'day' = day(t.createDate),
 		'date' = cast(t.createdate as date),
 		'time' = cast(t.createDate as time),
 		pname,
@@ -10581,7 +10625,9 @@ begin
 		'fromCoin' = t.fromCoinCode, 
 		'fromCoinAmount' = t.fromAmount,
 		'toCoin' = t.toCoinCode, 
-		'toCoinAmount' = t.toAmount
+		'toCoinAmount' = t.toAmount,
+		'txID' = case when t.txID != t.txIDBB then t.txID end,
+		'txIDbb' = t.txIDBB 
 	from @output out inner join transactions t on out.id = t.id
 end
 GO
@@ -15014,4 +15060,49 @@ else
 	where id = @id
 
 select customerID from transactions where id = (select transactionID from transactionsRecovery where id = @id)
+GO
+
+CREATE OR ALTER PROC [dbo].[spSaveBlockchainInfos]
+    @jsonData NVARCHAR(MAX)
+AS
+BEGIN
+    -- Example JSON:
+    -- [
+    --     {"blockchain": "eth", "variant": 1, "lastblock": 100, "oldLastblock": 50},
+    --     {"blockchain": "btc", "variant": 2, "lastblock": 200, "oldLastblock": 100}
+    -- ]
+    
+    DECLARE @BlockchainInfoTable TABLE (
+        blockchain NVARCHAR(10),
+        variant INT,
+        lastblock BIGINT,
+        oldLastblock BIGINT
+    );
+
+    INSERT INTO @BlockchainInfoTable (blockchain, variant, lastblock, oldLastblock)
+    SELECT 
+        JSON_VALUE(value, '$.blockchain') AS blockchain,
+        JSON_VALUE(value, '$.variant') AS variant,
+        JSON_VALUE(value, '$.lastblock') AS lastblock,
+        JSON_VALUE(value, '$.oldLastblock') AS oldLastblock
+    FROM OPENJSON(@jsonData);
+
+    MERGE blockchainInfo AS target
+    USING @BlockchainInfoTable AS source
+    ON target.blockchain = source.blockchain
+       AND ((target.variant IS NULL AND source.variant IS NULL) 
+            OR (source.variant IS NOT NULL AND target.variant = source.variant))
+    WHEN MATCHED AND target.lastblock = source.oldLastblock THEN
+        UPDATE SET target.lastblock = ISNULL(source.lastblock, target.lastblock)
+    WHEN NOT MATCHED BY TARGET THEN
+        INSERT (blockchain, variant, lastblock)
+        VALUES (source.blockchain, source.variant, ISNULL(source.lastblock, 0));
+
+    SELECT * 
+    FROM blockchainInfo 
+    INNER JOIN @BlockchainInfoTable AS tempTable 
+    ON blockchainInfo.blockchain = tempTable.blockchain 
+        AND ((blockchainInfo.variant IS NULL AND tempTable.variant IS NULL) 
+            OR (tempTable.variant IS NOT NULL AND blockchainInfo.variant = tempTable.variant));
+END
 GO
