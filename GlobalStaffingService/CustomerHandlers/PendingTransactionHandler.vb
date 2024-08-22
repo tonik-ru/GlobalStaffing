@@ -4186,7 +4186,7 @@ Public Class PendingTransactionHandler
                             If T.cancelBy > 0 Then
                                 cancelingReason = "cancelled by user"
                             Else
-                                cancelingReason = "cancelled by exchange service"
+                                cancelingReason = $"cancelled by exchange service {If(Not String.IsNullOrEmpty(rslt.LastError), ":" & rslt.LastError, "")}"
                             End If
                             newConfirmStatus = eTransactionStatus.Cancelled
                         End If
@@ -4352,7 +4352,7 @@ Public Class PendingTransactionHandler
                         If T.cancelBy > 0 Then
                             cancelingReason = "cancelled by user"
                         Else
-                            cancelingReason = "cancelled by exchange service"
+                            cancelingReason = $"cancelled by exchange service {If(Not String.IsNullOrEmpty(result.LastError), ":" & result.LastError, "")}"
                         End If
                         newConfirmStatus = eTransactionStatus.Cancelled
                         'check if anton didn't really take coins
@@ -4382,7 +4382,7 @@ Public Class PendingTransactionHandler
                         If T.cancelBy > 0 Then
                             cancelingReason = "cancelled by user"
                         Else
-                            cancelingReason = "cancelled by exchange service"
+                            cancelingReason = $"cancelled by exchange service {If(Not String.IsNullOrEmpty(result.LastError), ":" & result.LastError, "")}"
                         End If
                         newConfirmStatus = eTransactionStatus.Cancelled
                         ' check if Anton really didn't get coins
@@ -4572,7 +4572,7 @@ Public Class PendingTransactionHandler
                     If T.cancelBy > 0 Then
                         cancelingReason = "cancelled by user"
                     Else
-                        cancelingReason = "cancelled by exchange service"
+                        cancelingReason = $"cancelled by exchange service {If(Not String.IsNullOrEmpty(result.LastError), ":" & result.LastError, "")}"
                     End If
                     newConfirmStatus = eTransactionStatus.Cancelled
                     'check if anton didn't really take coins
@@ -4702,7 +4702,7 @@ Public Class PendingTransactionHandler
                     If T.cancelBy > 0 Then
                         cancelingReason = "cancelled by user"
                     Else
-                        cancelingReason = "cancelled by exchange service"
+                        cancelingReason = $"cancelled by exchange service {If(Not String.IsNullOrEmpty(result.LastError), ":" & result.LastError, "")}"
                     End If
                     newConfirmStatus = eTransactionStatus.Cancelled
 
