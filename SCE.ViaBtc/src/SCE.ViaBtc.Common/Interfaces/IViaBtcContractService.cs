@@ -36,18 +36,18 @@ namespace SCE.ViaBtc.Common.Interfaces
 
     public class BaseRequest
     {
+        public string ApiKey { get; set; }
         public PoolType PoolType { get; set; }
     }
 
     public class UpdateTokenRequest : BaseRequest
     {
-        public string ApiKey { get; set; }
         public string Token { get; set; }
+        public int RefreshIntervalMinutes { get; set; }
     }
 
     public class GetAccountBalanceRequest : BaseRequest
     {
-        public string ApiKey { get; set; }
         public int SubAccountId { get; set; }
         public string CoinCode { get; set; }
         public string UserId { get; set; }
@@ -55,7 +55,6 @@ namespace SCE.ViaBtc.Common.Interfaces
 
     public class UpdateMinimalPaymentRequest : BaseRequest
     {
-        public string ApiKey { get; set; }
         public int SubAccountId { get; set; }
         public string MinimalPaymentAmount { get; set; }
         public string UserId { get; set; }
@@ -64,7 +63,6 @@ namespace SCE.ViaBtc.Common.Interfaces
 
     public class SubAccountRequest : BaseRequest
     {
-        public string ApiKey { get; set; }
         public string SubAccountName { get; set; }
         public string Wallet { get; set; }
         public string MinimalPaymentAmount { get; set; }

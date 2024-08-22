@@ -62,11 +62,5 @@ namespace SCE.ViaBtc.Common.Services
             var api = DefineApi(request);
             return api.UpdateToken(request);
         }
-
-        //public enum ApiType
-        //{
-        //    ViaBtc = 0,
-        //    Antpool = 1
-        //}
     }
 }

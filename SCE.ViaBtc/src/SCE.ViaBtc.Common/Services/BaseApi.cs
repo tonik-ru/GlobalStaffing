@@ -37,7 +37,7 @@ namespace SCE.ViaBtc.Common.Services
                 throw new ServiceException("Api key is not valid!");
 
             if (!TokenInfo(user).ViaBtcTokenIsActive)
-                throw new ServiceException("Token is not valid. Please come back later");
+                throw new ServiceException("Token is not valid. Please come back later") { IsNotValidTokenException = true };
 
             lock (_lockObject)
             {
@@ -61,7 +61,7 @@ namespace SCE.ViaBtc.Common.Services
                 attempts++;
 
                 if (attempts == 3)
-                    throw new ServiceException("Service is busy. Please come back later");
+                    throw new ServiceException("Service is busy. Please come back later") { IsBusyException = true };
             }
         }
 
@@ -105,7 +105,28 @@ namespace SCE.ViaBtc.Common.Services
         protected abstract void CheckResponseError(string methodName, object response, ViaBtcUser user);
 
         protected virtual TimeSpan GetMinRequestDelay { get; } = TimeSpan.FromSeconds(1);
-        private DateTime _lastRequestTime = DateTime.MinValue;
+        private static readonly Dictionary<string, DateTime> _lastRequestTimes = new Dictionary<string, DateTime>();
+        private static readonly object _lastRequestTimesLocker = new object();
+
+        protected DateTime GetLastRequestTime(ViaBtcUser user)
+        {
+            lock (_lastRequestTimesLocker)
+            {
+                var token = TokenInfo(user);
+                _lastRequestTimes.TryGetValue(token.ViaBtcToken, out var time);
+                return time;
+            }
+        }
+
+        protected void SetLastRequestTime(ViaBtcUser user, DateTime time)
+        {
+            lock (_lastRequestTimesLocker)
+            {
+                var token = TokenInfo(user);
+                _lastRequestTimes[token.ViaBtcToken] = time;
+            }
+        }
+
         protected T MakeApiCallWithCheck<T>(ViaBtcUser user, Expression<Func<Task<T>>> apiCall, [System.Runtime.CompilerServices.CallerMemberName] string caller = null) where T : class
         {
             if (apiCall.Body is MethodCallExpression body)
@@ -117,14 +138,14 @@ namespace SCE.ViaBtc.Common.Services
                     string methodName = methodInfo.Name;
                     string logMsg = $"[{_serviceName}][{caller}] {{{methodName}}}";
                     _logger?.LogTrace(logMsg);
-                    var reqInterval = GetMinRequestDelay - (DateTime.Now - _lastRequestTime);
+                    var reqInterval = GetMinRequestDelay - (DateTime.Now - GetLastRequestTime(user));
                     if (reqInterval.TotalMilliseconds > 0)
                     {
                         _logger?.LogTrace(logMsg + $" waiting for {reqInterval} before next request...");
                         Thread.Sleep((int)reqInterval.TotalMilliseconds);
                     }
                     var res = apiCall.Compile().Invoke().GetAwaiter().GetResult();
-                    _lastRequestTime = DateTime.Now;
+                    SetLastRequestTime(user, DateTime.Now);
                     try
                     {
                         CheckResponseError(methodName, res, user);
@@ -236,10 +257,11 @@ namespace SCE.ViaBtc.Common.Services
                     Thread.Sleep(10 * 1000);
                     _logger?.LogTrace($"{logPrefix} Geting Email Code attempt #{attempt++}");
                     var cancellationTokenSource = new CancellationTokenSource();
-                    var task = Task.Run(() => {
+                    var task = Task.Run(() =>
+                    {
                         return emailService.GetEmailCode(receievedFrom,
                                                           DateTime.Today.AddDays(1),
-                                                          CheckEmailsFrom(user).Split(new[] {','}, StringSplitOptions.RemoveEmptyEntries),
+                                                          CheckEmailsFrom(user).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries),
                                                           subject,
                                                           regex, cancellationTokenSource.Token);
                     });
@@ -296,6 +318,8 @@ namespace SCE.ViaBtc.Common.Services
                 token.ViaBtcToken = request.Token;
                 token.UpdatedDate = DateTime.Now;
                 token.ViaBtcTokenIsActive = true;
+                if (request.RefreshIntervalMinutes >= 0)
+                    token.RefreshIntervalMinutes = request.RefreshIntervalMinutes;
 
                 return "Server received the token";
             }
@@ -443,5 +467,10 @@ namespace SCE.ViaBtc.Common.Services
         }
 
         protected abstract void FillHarvest(SubAccountRequest request, string userId, ViaBtcUser user, string accessKey, NFTHarvestData harvest);
+
+        public virtual void RefreshToken(string apiKey)
+        {
+            return;
+        }
     }
 }

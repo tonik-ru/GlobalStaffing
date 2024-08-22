@@ -6,10 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using SCE.ViaBtc.Common.Models.Antpool;
-using System.Threading;
-using System.Runtime.ExceptionServices;
 using System.Text.RegularExpressions;
-using ActiveUp.Net.Security.OpenPGP.Packets;
 
 namespace SCE.ViaBtc.Common.Services
 {
@@ -555,6 +552,48 @@ namespace SCE.ViaBtc.Common.Services
             {
                 if (user != null) user.IsBusy = false;
                 _logger?.LogTrace($"{logPrefix} Ended");
+            }
+        }
+
+        public override void RefreshToken(string apiKey)
+        {
+            var logPrefix = $"[{_serviceName}][{nameof(RefreshToken)}]";
+
+            ViaBtcUser user = null;
+            try
+            {
+                var setting = LocalConfig.Instance.GetSettings();
+
+                user = CheckUser(setting, apiKey);
+
+                ViaBtcTokenInfo token = TokenInfo(user);
+                if ((DateTime.Now - GetLastRequestTime(user)).TotalMinutes < token.RefreshIntervalMinutes)
+                    return;
+
+                _logger?.LogTrace($"{logPrefix} Started");
+
+                var antpool = new AntpoolClient(token.ViaBtcToken);
+                MakeApiCallWithCheck(user, () => antpool.GetUserInfo());
+
+                _logger?.LogTrace($"{logPrefix} Ended");
+            }
+            catch (ServiceException exc)
+            {
+                if (exc.IsBusyException)
+                    _logger?.LogTrace($"{logPrefix} the user is busy, so it does not require an update");
+                else if (exc.IsNotValidTokenException) // we will not clutter the logs
+                    return;
+                else
+                    throw;
+            }
+            catch (Exception exc)
+            {
+                _logger?.LogError($"{logPrefix} Error - {exc.Message}", exc);
+                throw new ServiceException(exc.Message);
+            }
+            finally
+            {
+                if (user != null) user.IsBusy = false;
             }
         }
 

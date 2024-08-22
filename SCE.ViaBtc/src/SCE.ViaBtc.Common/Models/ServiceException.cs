@@ -15,5 +15,7 @@ namespace SCE.ViaBtc.Common.Models
         public ServiceException(string message, Exception innerException)
             : base(message, innerException)
         { }
+        public bool IsBusyException { get; set; }
+        public bool IsNotValidTokenException { get; set; }
     }
 }

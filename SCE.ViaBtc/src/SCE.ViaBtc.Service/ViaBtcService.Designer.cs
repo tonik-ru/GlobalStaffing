@@ -31,8 +31,10 @@ namespace SCE.ViaBtc.Service
         {
             this.tmrMain = new System.Timers.Timer();
             this.tmrTelegramUsers = new System.Timers.Timer();
+            this.tmrResfreshToken = new System.Timers.Timer();
             ((System.ComponentModel.ISupportInitialize)(this.tmrMain)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.tmrTelegramUsers)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.tmrResfreshToken)).BeginInit();
             // 
             // tmrMain
             // 
@@ -44,11 +46,17 @@ namespace SCE.ViaBtc.Service
             this.tmrTelegramUsers.Interval = 10000D;
             this.tmrTelegramUsers.Elapsed += new System.Timers.ElapsedEventHandler(this.tmrTelegramUsers_Elapsed);
             // 
+            // tmrResfreshToken
+            // 
+            this.tmrResfreshToken.Interval = 10000D;
+            this.tmrResfreshToken.Elapsed += new System.Timers.ElapsedEventHandler(this.tmrResfreshToken_Elapsed);
+            // 
             // ViaBtcService
             // 
             this.ServiceName = "SCE.ViaBtc.Service";
             ((System.ComponentModel.ISupportInitialize)(this.tmrMain)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.tmrTelegramUsers)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.tmrResfreshToken)).EndInit();
 
         }
 
@@ -56,5 +64,6 @@ namespace SCE.ViaBtc.Service
 
         internal System.Timers.Timer tmrMain;
         internal System.Timers.Timer tmrTelegramUsers;
+        internal System.Timers.Timer tmrResfreshToken;
     }
 }
