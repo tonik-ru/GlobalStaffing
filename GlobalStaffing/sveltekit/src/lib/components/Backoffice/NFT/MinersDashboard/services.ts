@@ -164,7 +164,6 @@ export class Miners {
 				} else if ((typeof filters == 'string' || typeof filters == 'number') && typeof parameters === 'string') {
 					filters = parameters;
 				}
-
 				_MinersInterface.search.apiParameters[Object.keys(param)[0]] = filters;
 				console.log(filters);
 			}
@@ -172,9 +171,10 @@ export class Miners {
 			const _MinersMethods = clone(MinersMethods);
 			_MinersInterface.search.apiParameters = _MinersMethods.search.apiParameters;
 		}
+
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'search.apiParameters', value: _MinersInterface.search.apiParameters }];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 	};
 
 	clearFilters = () => {
@@ -238,7 +238,7 @@ export class Miners {
 			{ object: 'search.tags', value: response.searchTags },
 			{ object: 'search.apiParameters', value: _MinersInterface.search.apiParameters }
 		];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 
 		NFTs.update((value) => (value = response.nfts));
 		delete response['assets'];
@@ -246,18 +246,22 @@ export class Miners {
 		AssetsData.update((value) => (value = response));
 	};
 
-	loadAssets = async (refresh = false) => {
-		const _MinersInterface = get(MinersInterface);
-
-		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._MinersInterface.search.apiParameters, refresh });
-		if (response.ok) {
-			const res: iGetNFTAssetResult = await response.json();
-			await this.spreadAPIData(res);
-
-			this.setURL();
-		}
-
-		await this.loadUserTags();
+	loadAssetTimeout: NodeJS.Timeout | undefined;
+	loadAssets = async (refresh = false, timeout=10) => {
+		if (this.loadAssetTimeout) clearTimeout(this.loadAssetTimeout);
+		this.loadAssetTimeout = setTimeout(async () => {
+			const _MinersInterface = get(MinersInterface);
+	
+			const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._MinersInterface.search.apiParameters, refresh });
+			if (response.ok) {
+				const res: iGetNFTAssetResult = await response.json();
+				await this.spreadAPIData(res);
+	
+				this.setURL();
+			}
+	
+			await this.loadUserTags();
+		}, timeout);
 	};
 
 	reinitCheckedRows = async () => {
@@ -269,7 +273,7 @@ export class Miners {
 
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'ui.checkedRows', value: _MinersInterface.ui.checkedRows }];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 
 		return _MinersInterface.ui.checkedRows;
 	};
@@ -288,7 +292,7 @@ export class Miners {
 		};
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 	};
 
 	editMinerBulk = async () => {
@@ -301,7 +305,7 @@ export class Miners {
 		};
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 	};
 
 	editMinerTags = async (asset: iAccountNFTAsset) => {
@@ -314,7 +318,7 @@ export class Miners {
 		};
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 	};
 
 	editMinerTagsBulk = async () => {
@@ -332,7 +336,7 @@ export class Miners {
 		};
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [{ object: 'miners.edit', value: minerEdit }];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 	};
 
 	getBulkAssets = async () => {
@@ -389,7 +393,7 @@ export class Miners {
 			};
 			multiUpdateStore.store = MinersInterface;
 			multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
-			multiUpdateStore.update();
+			await multiUpdateStore.update();
 
 			modal.modalKind = 'success';
 			modal.modalTitle = 'Worker Updated';
@@ -444,7 +448,7 @@ export class Miners {
 			};
 			multiUpdateStore.store = MinersInterface;
 			multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
-			multiUpdateStore.update();
+			await multiUpdateStore.update();
 
 			await this.loadAssets(true);
 		}
@@ -599,7 +603,7 @@ export class Miners {
 			// {object: "miners.data.assets", value: assets},
 			{ object: 'ui.activeRows', value: _MinersInterface.ui.activeRows }
 		];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 
 		this.handleActiveRowWidth();
 	};
@@ -673,7 +677,7 @@ export class Miners {
 				{ object: 'miners.history.tasks', value: tasks },
 				{ object: 'miners.history.tickets', value: tickets }
 			];
-			multiUpdateStore.update();
+			await multiUpdateStore.update();
 		}
 	};
 
@@ -754,7 +758,7 @@ export class Miners {
 				{ object: 'asana.data', value: res },
 				{ object: 'asana.projects', value: projects }
 			];
-			multiUpdateStore.update();
+			await multiUpdateStore.update();
 		}
 	};
 
@@ -788,7 +792,7 @@ export class Miners {
 				{ object: 'asana.departmentUsers', value: departmentUsers },
 				{ object: 'asana.dataReady', value: departmentUsers.length ? true : false }
 			];
-			multiUpdateStore.update();
+			await multiUpdateStore.update();
 		}
 	};
 
@@ -906,7 +910,7 @@ export class Miners {
 				{ object: 'miners.owner.nftID', value: undefined },
 				{ object: 'miners.owner.edit', value: true }
 			];
-			multiUpdateStore.update();
+			await multiUpdateStore.update();
 		}
 	};
 
@@ -982,7 +986,7 @@ export class Miners {
 				{ object: 'miners.stats.data', value: res },
 				{ object: 'miners.stats.assetIDs', value: assetIDs }
 			];
-			multiUpdateStore.update();
+			await multiUpdateStore.update();
 		}
 	};
 }
@@ -1044,7 +1048,7 @@ export class Credits {
 		_CreditsInterface.ui.issueNewCredit = true;
 		multiUpdateStore.store = CreditsInterface;
 		multiUpdateStore.set = [{ object: 'ui', value: _CreditsInterface.ui }];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 	};
 
 	createCredit = async (authed: boolean) => {
@@ -1088,7 +1092,7 @@ export class Credits {
 					{ object: 'credit.authentication', value: res.authentication },
 					{ object: 'ui.openAuth', value: true }
 				];
-				multiUpdateStore.update();
+				await multiUpdateStore.update();
 			}
 		}
 	};
@@ -1179,7 +1183,7 @@ export class Dashboard {
 				{ object: 'getNFTLocationHeatmap.response', value: undefined },
 				{ object: 'getNFTLocations.selectedLocation', value: _DashboardInterface.getNFTLocations.selectedLocation }
 			];
-			multiUpdateStore.update();
+			await multiUpdateStore.update();
 		}
 		return res;
 	};

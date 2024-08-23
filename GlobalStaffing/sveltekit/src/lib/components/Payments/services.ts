@@ -168,6 +168,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 		fees: 0,
 		feeType: undefined,
 		receipt: [] as iInvoiceV2Item[],
+		invoicePublicURL: '',
 		wireNote: '',
 		frequency: undefined,
 		executeDate: undefined,
@@ -525,6 +526,9 @@ export class Payments {
 			_PaymentsInterface.ui.wizardActionText = 'Continue';
 		} else if (_PaymentsInterface.ui.transactionSuccess) {
 			_PaymentsInterface.ui.wizardActionText = 'New Transaction';
+			if (_PaymentsInterface.ui.isInvoice) {
+				_PaymentsInterface.ui.wizardActionText = 'Close';
+			}
 		} else if (_PaymentsInterface.ui.isSpritz) {
 			const _SpritzApp = get(SpritzApp);
 			if (_SpritzApp.ui.step === eSpritzUI.EditProfile) {
@@ -563,8 +567,13 @@ export class Payments {
 		debugger;
 		if (next) {
 			if (_PaymentsInterface.ui.transactionSuccess) {
-				await this.resetWizard(_PaymentsInterface.ui.wizardType);
-				return await this.stopNavigate();
+				if (_PaymentsInterface.ui.isInvoice) {
+					await this.resetWizard(_PaymentsInterface.ui.wizardType);
+					return await this.onCloseWizard();
+				} else {
+					await this.resetWizard(_PaymentsInterface.ui.wizardType);
+					return await this.stopNavigate();
+				}
 			} else if (
 				((wizardType === 0 && activeStep === 3) || (wizardType === 1 && activeStep === 4)) &&
 				!_PaymentsInterface.objects.exchangeTypes.directRoute &&
@@ -1613,11 +1622,11 @@ export class Payments {
 					{ object: 'transactionInput', value: _PaymentsInterface.transactionInput },
 					{ object: 'ui', value: _PaymentsInterface.ui }
 				];
-				multiUpdateStore.update();
+				await multiUpdateStore.update();
 			} else {
 				multiUpdateStore.store = PaymentsInterface;
 				multiUpdateStore.set = [{ object: 'ui', value: _PaymentsInterface.ui }];
-				multiUpdateStore.update();
+				await multiUpdateStore.update();
 			}
 		} else {
 			_PaymentsInterface.ui.allowCreateTransaction = false;
@@ -1663,6 +1672,7 @@ export class Payments {
 
 		if (_PaymentsInterface.ui.isInvoice) {
 			_PaymentsInterface.transactionInput.receipt = this.invoiceObject.items;
+			_PaymentsInterface.transactionInput.invoicePublicURL = this.invoiceObject.publicURL;
 		}
 
 		if (_PaymentsInterface.transactionInput.direction === 2 && _PaymentsInterface.transactionInput.prefill) {
@@ -2010,6 +2020,8 @@ debugger
 	changeDirection = async (clearAmount = true) => {
 		const _PaymentsInterface = get(PaymentsInterface);
 
+		_PaymentsInterface.transactionInput.prefill = undefined;
+
 		const direction = _PaymentsInterface.transactionInput.direction; // sending 1, receiving 2
 		const from = _PaymentsInterface.transactionInput.fromCoin;
 		const to = _PaymentsInterface.transactionInput.toCoin;
@@ -2024,10 +2036,7 @@ debugger
 			_PaymentsInterface.transactionInput.coinCurrency.network = to.network;
 		}
 
-		updateStore.store = PaymentsInterface;
-		updateStore.object = 'transactionInput';
-		updateStore.value = _PaymentsInterface.transactionInput;
-		updateStore.update();
+		await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
 
 		await this.changeCoinCurrency(clearAmount);
 		this.focusAmountInput();
@@ -3065,19 +3074,19 @@ debugger
 
 		updateStore.store = PaymentsInterface;
 		updateStore.value = new PaymentMethods();
-		updateStore.update();
+		await updateStore.update();
 
 		updateStore.store = NewRecipient;
 		updateStore.value = clone(newRecipientMethod);
-		updateStore.update();
+		await updateStore.update();
 
 		updateStore.store = NewProfile;
 		updateStore.value = new NewProfileMethod();
-		updateStore.update();
+		await updateStore.update();
 
 		updateStore.store = SpritzApp;
 		updateStore.value = new SpritzAppObject();
-		updateStore.update();
+		await updateStore.update();
 	};
 
 	clearRecipientBankFields = async () => {

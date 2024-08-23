@@ -26,7 +26,9 @@
 	let activeComponent = 'Contact';
 	let coreRecipient = new Recipient();
 
-	$: linkCustomer = false;
+	$: linkCustomerRequested = false;
+	$: linkCustomersList = [] as iCustomerView1[];
+	$: linkCustomSelectedID = 0;
 
 	onMount(async () => {
 		const res: any = await recipientGet(id, isClone);
@@ -43,9 +45,12 @@
 		states = await getStates(country);
 	};
 
-	const saveRecipient = async (linkCustomer = false) => {
+	const saveRecipient = async () => {
 		let valid = await Validate('newCustomer');
 		if (!valid) return false;
+		if (linkCustomSelectedID > 0) {
+			recipient.linkedCustomerID = linkCustomSelectedID;
+		}
 		if (await coreRecipient.saveRecipient(recipient)) {
 			open = false;
 			dispatch('save');
@@ -58,6 +63,23 @@
 		}
 	};
 
+	const initLinkCustomer = async () => {
+		const links = await coreRecipient.searchPublicCompanies(recipient);
+		console.log('%csrclibcomponentsInvoicesRecipientModal.svelte:63 links', 'color: #007acc;', links);
+		if (links?.cJson.customers && links?.cJson.customers.length) {
+			linkCustomersList = links?.cJson.customers;
+		} else {
+			linkCustomersList = [];
+		}
+		linkCustomerRequested = true;
+	};
+
+	const unlinkCustomer = async () => {
+		recipient.linkedCustomerID = 0;
+		linkCustomSelectedID = 0;
+		await saveRecipient();
+	};
+
 	const defaultBankCountry = () => {
 		if (recipient && !recipient.bankCountry && recipient.country) {
 			recipient.bankCountry = recipient.country;
@@ -66,7 +88,7 @@
 </script>
 
 {#if open && recipient != undefined}
-	<svelte:component this={Modal} bind:open kind="form" width={900} {title} {text} on:close={() => dispatch('close')} on:submit={() => saveRecipient(linkCustomer)}>
+	<svelte:component this={Modal} bind:open kind="form" width={900} {title} {text} on:close={() => dispatch('close')} on:submit={() => saveRecipient()}>
 		<Tabs
 			full
 			className="mb-4"
@@ -161,15 +183,27 @@
 					<div class="col-12">
 						<Label text="Linked Customer" />
 						{#if recipient.linkedCustomerID}
-							<div class="d-flex ai-c gap-1">
+							<div class="d-flex ai-c gap-1 mb-2">
 								<SvgIcon icon="check-circle-green" size={16} /><span class="fs90 t-6">Customer ID {recipient.linkedCustomerID} Linked</span>
 							</div>
+							<Button text="Unlink" kind="default" size="sm" className="wfc" onClick={unlinkCustomer} />
 						{:else}
-							<div class="d-flex flex-column">
-								<Checkbox text="Link a customer" bind:checked={linkCustomer} />
-								{#if linkCustomer}
-									<span class="t-6 fs90">Save a customer to initiate a customer linking search.</span>
+							<div class="d-flex flex-column gap-2">
+								<Button text="Find Customers To Link" disabled={recipient.name ? false : true} kind="default" icon="link" className="wfc" onClick={initLinkCustomer} />
+								{#if linkCustomersList.length}
+									{#key linkCustomersList}
+										<div class="db mb-2">
+											<Dropdown label="Select Customer To Link" className="mb-5" items={linkCustomersList} itemsConstructor="text:name,value:id" search bind:selectedValue={linkCustomSelectedID} />
+										</div>
+									{/key}
 								{/if}
+								{#if linkCustomerRequested && !linkCustomersList.length}
+									<span class="t-6 db">No matching customer available to link.</span>
+								{/if}
+								<!-- <Checkbox text="Link a customer" bind:checked={linkCustomer} /> -->
+								<!-- {#if linkCustomer}
+									<span class="t-6 fs90">Save a customer to initiate a customer linking search.</span>
+								{/if} -->
 								<!-- <Button text="Link a Customer" size="xs" kind="default" icon="link" iconSize={11} /> -->
 							</div>
 						{/if}

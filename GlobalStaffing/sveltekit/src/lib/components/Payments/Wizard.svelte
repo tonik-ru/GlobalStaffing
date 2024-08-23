@@ -31,6 +31,7 @@
 	let isMounted = false;
 	let startingSourceID: number = 0;
 	let startingDestinationID: number = 0;
+	$: feeDeductionModeText = $PaymentsInterface.ui.wizardStepsBar.transfer[$PaymentsInterface.transactionInput.direction - 1]?.text || '';
 
 	onMount(async () => {
 		$PaymentsInterface.ui.wizardType = startingType;
@@ -147,7 +148,7 @@
 		kind="crystal"
 		actionText={$PaymentsInterface.ui.wizardActionText}
 		closeButtonText={$PaymentsInterface.ui.wizardCloseText}
-		hideCloseButton={!$PaymentsInterface.ui.transactionSuccess}
+		hideCloseButton={!$PaymentsInterface.ui.transactionSuccess || ($PaymentsInterface.ui.transactionSuccess && $PaymentsInterface.ui.isInvoice)}
 		centerAlign={false}
 		validate="wiz_transfer"
 		forceCloseOtherModals
@@ -244,16 +245,20 @@
 							/>
 						{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
 							{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
-								<ToggleButton
-									nav
-									className="AlignCenter"
-									iconPosition="left"
-									iconSize={18}
-									disabled={!$PaymentsInterface.ui.enableModifyDirection}
-									items={$PaymentsInterface.ui.wizardStepsBar.transfer}
-									bind:selectedValue={$PaymentsInterface.transactionInput.direction}
-									on:select={() => payments.changeDirection(true)}
-								/>
+								<div class="d-flex flex-column gap-1 ai-c jc-c">
+									<ToggleButton
+										nav
+										className="AlignCenter"
+										iconPosition="left"
+										iconSize={18}
+										disabled={!$PaymentsInterface.ui.enableModifyDirection}
+										items={$PaymentsInterface.ui.wizardStepsBar.transfer}
+										bind:selectedValue={$PaymentsInterface.transactionInput.direction}
+										on:select={() => payments.changeDirection(true)}
+									/>
+									<span class="fs90 t-6 lh-sm mt-2">Fee Deduction Mode: {feeDeductionModeText}</span>
+									<span class="fs80 t-4 lh-1">{$PaymentsInterface.transactionInput.direction === 1 ? 'Amount Entered - Fee = Amount Received' : 'Amount Entered = Amount Received'}</span>
+								</div>
 							{:else}
 								<h6 class="w100 text-center m0 p0 lh-1">
 									{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}

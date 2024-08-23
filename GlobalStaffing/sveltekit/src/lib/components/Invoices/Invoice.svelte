@@ -9,8 +9,8 @@
 	import { onMount } from 'svelte';
 	import { Regex } from '$lib/services/utilities/regex';
 
-	let recipient: iAddress = {} as iAddress,
-		modalComponent: any,
+	$: recipient = {} as iAddress;
+	let modalComponent: any,
 		modalOpen = false,
 		passData: any;
 
@@ -31,13 +31,13 @@
 		await coreRecipient.recipientSelect($InvoicesInterface.data.selectedClient);
 		recipient = $InvoicesInterface.data.recipient;
 
-		if ($InvoicesInterface.objects.modal && $InvoicesInterface.objects.modal.selectCustomerModal) {
-			import('./SelectCustomerModal.svelte').then((component) => {
-				modalComponent = component.default;
-				modalOpen = true;
-				passData = $InvoicesInterface.objects.modal?.passData;
-			});
-		}
+		// if ($InvoicesInterface.objects.modal && $InvoicesInterface.objects.modal.selectCustomerModal) {
+		// 	import('./SelectCustomerModal.svelte').then((component) => {
+		// 		modalComponent = component.default;
+		// 		modalOpen = true;
+		// 		passData = $InvoicesInterface.objects.modal?.passData;
+		// 	});
+		// }
 	};
 
 	const addNewRecipient = (id = 0) => {
@@ -46,6 +46,12 @@
 			modalOpen = true;
 			passData = (id && id) || '';
 		});
+	};
+
+	const handleRecipientSave = async () => {
+		const saved = await coreRecipient.reloadRecipients();
+		console.log('%csrclibcomponentsInvoicesInvoice.svelte:53 saved', 'color: #007acc;', saved);
+		await recipientSelect();
 	};
 
 	const fillExpirationDate = () => {
@@ -276,7 +282,7 @@
 		</div>
 
 		{#if modalOpen}
-			<svelte:component this={modalComponent} bind:open={modalOpen} data={passData} on:newRecipient={() => addNewRecipient()} on:save={() => coreRecipient.reloadRecipients()} />
+			<svelte:component this={modalComponent} bind:open={modalOpen} data={passData} on:newRecipient={() => addNewRecipient()} on:save={handleRecipientSave} />
 		{/if}
 	{:else}
 		<InvoiceLoader />

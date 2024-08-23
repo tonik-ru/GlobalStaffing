@@ -142,6 +142,11 @@
 		if (target && ref && !ref.contains(target) && !target.closest('#bbHM')) {
 			showMenuFunc(false, true);
 		}
+		if (target.closest('.bbHM_slot') || target.classList.contains('bbHM_slot')) {
+			setTimeout(() => {
+				showMenuFunc(false, true);
+			}, 100);
+		}
 	};
 </script>
 
@@ -154,6 +159,8 @@
 	on:out={() => showMenuFunc(false)}
 	on:click={click ? () => showMenuFunc(true) : undefined}
 	on:keyup
+	role="button"
+	tabindex="0"
 >
 	<div class="bbHM_slot c-p {triggerClass}">
 		<slot name="trigger" />
@@ -165,7 +172,11 @@
 					<span class="px-3 pt-3 pb-3 fs110 t-6 nowrap">{title}</span>
 				{/if}
 				<div class="bbHM_i overflow-y-a flex-1" use:useScrollbar>
-					<slot name="menu" />
+					{#if $$slots.menu}
+						<div class="px-3 mb-3">
+							<slot name="menu" />
+						</div>
+					{/if}
 					{#if items.length}
 						<div class="bbHM_items d-flex flex-column py-2" class:pt-0={title}>
 							{#each items as item}

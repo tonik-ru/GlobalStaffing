@@ -551,7 +551,7 @@ export class Recipient {
 		}
 		updateStore.store = InvoicesInterface;
 		updateStore.value = _InvoicesInterface;
-		updateStore.update();
+		await updateStore.update();
 	};
 }
 

@@ -2044,7 +2044,7 @@ declare global {
 			coinCode: string;
 			network: string;
 		};
-		direction: number | undefined;
+		direction: number;
 		gurantee: boolean;
 		fromAmount: number | undefined | null;
 		toAmount: number | undefined | null;
@@ -2053,6 +2053,7 @@ declare global {
 		fees: number;
 		feeType: number | undefined;
 		receipt: iInvoiceV2Item[];
+		invoicePublicURL: string;
 		wireNote: string;
 		frequency: number | undefined;
 		executeDate: Date | undefined;
@@ -2189,6 +2190,7 @@ declare global {
 		id?: string | number;
 		col?: number;
 		component?: string;
+		visible?: boolean;
 	}
 
 	interface iInvoiceItem {

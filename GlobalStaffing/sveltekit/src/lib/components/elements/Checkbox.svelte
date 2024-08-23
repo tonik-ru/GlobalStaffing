@@ -17,12 +17,12 @@
 		align = 'center',
 		required = false,
 		disabled = false,
-		size: '' | 'sm' = '', // nothing = default, sm
+		size: '' | 'sm' | 'xs' = '', // nothing = default, sm
 		pill = false,
 		bgColor = '',
 		textColor = '',
 		name = '',
-		group: string[] = [],
+		group: string[] | undefined = undefined,
 		value: string = '';
 
 	const dispatch = createEventDispatcher();
@@ -54,13 +54,13 @@
 	$: updateChekbox(group);
 	$: updateGroup(checked);
 
-	function updateChekbox(group: string[]) {
-		if (!group.length) return;
+	function updateChekbox(group: string[] | undefined) {
+		if (group === undefined) return;
 		checked = group.indexOf(value) >= 0;
 	}
 
 	function updateGroup(checked: boolean) {
-		if (!group.length) return;
+		if (group === undefined) return;
 		const index = group.indexOf(value);
 		if (checked) {
 			if (index < 0) {
@@ -95,8 +95,10 @@
 	on:click={handleClick}
 	{...$$restProps}
 	style={bgColor && pill && !checked ? `background-color:${bgColor}; color:${matchingTextColor(bgColor)}` : ''}
+	role="button"
+	tabindex="0"
 >
-	{#if group.length}
+	{#if group?.length}
 		<input {id} type="checkbox" bind:checked {name} bind:group value={value || undefined} />
 	{:else}
 		<input {id} type="checkbox" bind:checked {name} value={value || undefined} />
@@ -149,7 +151,7 @@
 		left: 0;
 		display: block;
 		width: 100%;
-		border-radius: var(--border-radius);
+		border-radius: 4px;
 		height: 100%;
 		pointer-events: none;
 		content: '';

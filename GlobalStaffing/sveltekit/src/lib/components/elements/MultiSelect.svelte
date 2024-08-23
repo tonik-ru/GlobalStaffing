@@ -9,7 +9,7 @@
 	import { getContext, onMount, onDestroy, beforeUpdate, afterUpdate, createEventDispatcher } from 'svelte';
 	import { device, arraysEqual, assets, removeItemFromArray } from '$lib/services/utilities/general';
 	import { Search, SvgIcon, Label } from '$lib/services/elements';
-	import { FormatString, capitalize } from '$lib/services/utilities/format';
+	import { FormatString, capitalize, number } from '$lib/services/utilities/format';
 	import clone from 'just-clone';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
 	import { BottomSheet } from '$lib/services/elements';
@@ -71,21 +71,25 @@
 	let isMounted = false;
 	let columns = 1;
 
-	let itemValuesList = [];
+	let itemValuesList: any[] = [];
 
 	onMount(async () => {
 		handleJoinOnMount();
-		selectedItems = items.filter((i) => selectedArray.includes(i[config.itemValueKey]));
+		// selectedItems = items.filter((i) => selectedArray.includes(i[config.itemValueKey]));
 		// renderSelectedItems(selectedItems);
+
+		selectedItems = items.filter(
+			(i) => selectedArray.includes(i[config.itemValueKey]) || selectedArray.includes(String(i[config.itemValueKey])) || selectedArray.includes(number(i[config.itemValueKey]))
+		);
+
 		itemValuesList = items.map((i) => i[config.itemValueKey]);
 		if (selectedArray.length) {
 			for (let selectedValue of selectedArray) {
-				if (!itemValuesList.includes(selectedValue)) {
+				if (!itemValuesList.includes(selectedValue) && !itemValuesList.includes(number(selectedValue)) && !itemValuesList.includes(String(selectedValue))) {
 					selectedArray = removeItemFromArray(selectedArray, selectedValue);
 				}
 			}
 		}
-
 		isMounted = true;
 	});
 
@@ -105,9 +109,13 @@
 			// TRY TO FIX IF VALUE WASN'T SENT AS LIST (FROM THE SERVER)
 			selectedArray = [selectedArray];
 		}
-		if (selectedArray.includes(item[config.itemValueKey])) {
+		if (selectedArray.includes(item[config.itemValueKey]) || selectedArray.includes(number(item[config.itemValueKey])) || selectedArray.includes(String(item[config.itemValueKey]))) {
 			selectedArray = removeItemFromArray(selectedArray, item[config.itemValueKey]);
-			selectedItems = selectedItems.filter((i) => i[config.itemValueKey] !== item[config.itemValueKey]);
+			selectedArray = removeItemFromArray(selectedArray, number(item[config.itemValueKey]));
+			selectedArray = removeItemFromArray(selectedArray, String(item[config.itemValueKey]));
+			selectedItems = selectedItems.filter(
+				(i) => i[config.itemValueKey] !== item[config.itemValueKey] || i[config.itemValueKey] !== number(item[config.itemValueKey]) || i[config.itemValueKey] !== String(item[config.itemValueKey])
+			);
 		} else {
 			selectedArray.push(item[config.itemValueKey]);
 			selectedItems.push(item);
@@ -278,7 +286,14 @@
 	$: if (selectedArray) {
 		if (selectedArray.length !== selectedItems.length) {
 			console.log(internalID);
-			selectedItems = items.filter((i) => selectedArray.includes(i[config.itemValueKey]));
+			// selectedItems = items.filter((i) => selectedArray.includes(i[config.itemValueKey]));
+			selectedItems = items.filter(
+				(i) =>
+					selectedArray.includes(i[config.itemValueKey]) ||
+					selectedArray.includes(String(i[config.itemValueKey])) ||
+					selectedArray.includes(number(i[config.itemValueKey])) ||
+					selectedArray.map(String).includes(String(i[config.itemValueKey]))
+			);
 		}
 	}
 
@@ -394,7 +409,9 @@
 							{#each items as item, i}
 								<span
 									class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}"
-									class:active={selectedArray.includes(item[config.itemValueKey])}
+									class:active={selectedArray.includes(item[config.itemValueKey]) ||
+										selectedArray.includes(number(item[config.itemValueKey])) ||
+										selectedArray.includes(String(item[config.itemValueKey]))}
 									data-value={item[config.itemValueKey]}
 									on:click={() => handleItemClick(item)}
 									on:keyup
@@ -404,8 +421,13 @@
 									<!-- {#if coins}
 									<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
 								{/if} -->
-									<span class="msItemCheckBox b-r d-flex ai-c jc-c" class:checked={selectedArray.includes(item[config.itemValueKey])}>
-										{#if selectedArray.includes(item[config.itemValueKey])}
+									<span
+										class="msItemCheckBox b-r d-flex ai-c jc-c"
+										class:checked={selectedArray.includes(item[config.itemValueKey]) ||
+											selectedArray.includes(number(item[config.itemValueKey])) ||
+											selectedArray.includes(String(item[config.itemValueKey]))}
+									>
+										{#if selectedArray.includes(item[config.itemValueKey]) || selectedArray.includes(number(item[config.itemValueKey])) || selectedArray.includes(String(item[config.itemValueKey]))}
 											<SvgIcon icon="check-black" className="text-primary" size={12} />
 										{/if}
 									</span>
@@ -464,7 +486,7 @@
 				{#each items as item, i}
 					<span
 						class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}"
-						class:active={selectedArray.includes(item[config.itemValueKey])}
+						class:active={selectedArray.includes(item[config.itemValueKey]) || selectedArray.includes(number(item[config.itemValueKey])) || selectedArray.includes(String(item[config.itemValueKey]))}
 						data-value={item[config.itemValueKey]}
 						on:click={() => handleItemClick(item)}
 						on:keyup
@@ -474,8 +496,13 @@
 						<!-- {#if coins}
 						<span class="wfc nowrap d-flex ai-c"><SvgIcon showCoinCode={false} coinCode={item[itemValueKey]} /></span>
 					{/if} -->
-						<span class="msItemCheckBox b-r d-flex ai-c jc-c" class:checked={selectedArray.includes(item[config.itemValueKey])}>
-							{#if selectedArray.includes(item[config.itemValueKey])}
+						<span
+							class="msItemCheckBox b-r d-flex ai-c jc-c"
+							class:checked={selectedArray.includes(item[config.itemValueKey]) ||
+								selectedArray.includes(number(item[config.itemValueKey])) ||
+								selectedArray.includes(String(item[config.itemValueKey]))}
+						>
+							{#if selectedArray.includes(item[config.itemValueKey]) || selectedArray.includes(number(item[config.itemValueKey])) || selectedArray.includes(String(item[config.itemValueKey]))}
 								<SvgIcon icon="check-black" className="text-primary" size={12} />
 							{/if}
 						</span>

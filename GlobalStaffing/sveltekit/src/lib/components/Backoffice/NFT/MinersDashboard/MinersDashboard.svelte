@@ -24,6 +24,7 @@
 		TextArea,
 		Link,
 		Context,
+		HoverMenu,
 		Tabs
 	} from '$lib/services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
@@ -36,6 +37,7 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { afterNavigate } from '$app/navigation';
 	import type Sortable from 'sortablejs';
+	import Storage from '$lib/services/utilities/storage';
 
 	const core = new Miners();
 	let data = new Data();
@@ -59,6 +61,24 @@
 	}
 	$: checkedRowsCount = checkedRows.length;
 
+	$: userTableItemsVisibility = {
+		output: true,
+		address: true,
+		internal: true,
+		current: true,
+		average: true,
+		uptime: true,
+		PSU: false,
+		power: false,
+		serial: false,
+		IP: false,
+		mac: false,
+		status: true,
+		tasks: true
+	};
+
+	const storage = new Storage();
+
 	onMount(async () => {
 		await core.getURL();
 		let assets = await core.loadAssets();
@@ -74,6 +94,10 @@
 			allowHTML: true,
 			appendTo: document.body
 		});
+
+		if (storage.getCookie('userTableItemsVisibility')) {
+			userTableItemsVisibility = JSON.parse(storage.getCookie('userTableItemsVisibility'));
+		}
 
 		mounted = true;
 	});
@@ -212,6 +236,10 @@
 	const getFilteredTagsByColor = (item: iAccountNFTAsset) => {
 		return item.tags.filter((i: iAccountNFTAssetTag) => i.color);
 	};
+
+	const handleUserTableItemsVisibility = () => {
+		storage.setCookie('userTableItemsVisibility', JSON.stringify(userTableItemsVisibility), 365);
+	};
 </script>
 
 {#if mounted}
@@ -244,7 +272,7 @@
 			on:apiReponse={(detail) => core.handleAPIResponse(detail)}
 		/>
 
-		<div class="d-flex ms-auto gap-1">
+		<div class="d-flex ms-auto gap-1 flex-1 jc-e ai-c">
 			{#if checkedRowsCount}
 				<div class="d-flex me-2">
 					{#if $permissions.NFTEdit}
@@ -264,12 +292,13 @@
 				</div>
 			{/if}
 
-			<Button text="Filters" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" onClick={() => (filters = !filters)} />
+			<Button text="Filters" size="sm" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" onClick={() => (filters = !filters)} />
 			{#if $permissions.NFTEdit}
 				<Button
 					text="Tags"
 					kind={editTags ? 'primary' : 'default'}
 					icon="tag"
+					size="sm"
 					iconSize="sm"
 					onClick={() => {
 						editTags = !editTags;
@@ -279,6 +308,7 @@
 			{/if}
 			<Dropdown
 				className="wfc ms-2"
+				size="sm"
 				items={[
 					{ text: 50, value: 50 },
 					{ text: 100, value: 100 },
@@ -289,6 +319,7 @@
 				bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
 				on:select={() => core.loadAssets()}
 			/>
+
 			<!-- <Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} /> -->
 		</div>
 	</div>
@@ -315,7 +346,10 @@
 					</div>
 					<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
 						{#each $MinersInterface.search.userTags[0].Tags as tag}
-							<Checkbox pill size="sm" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} bgColor={tag.color} on:checked={() => core.loadAssets()}>
+							<Checkbox pill size="xs" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} on:checked={() => core.loadAssets()}>
+								{#if tag.color}
+									<span class="db" style="background-color:{tag.color};width:10px;height:10px;border-radius:10px"></span>
+								{/if}
 								{tag.icon ? tag.icon + ' ' : ''}{tag.tag}
 								{#if tag.dueDate && !tag.dueDate.startsWith('000')}
 									<SvgIcon icon="time" size={14} className="ms-1 me-0" data-tip={FormatString.Date(tag.dueDate)} />
@@ -333,7 +367,7 @@
 						items={$MinersInterface.search.tags[0].Tags}
 						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
 						bind:selectedArray={$MinersInterface.search.apiParameters.brands}
-						on:select={() => core.loadAssets()}
+						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
 				<div class="col-12 col-lg-3">
@@ -343,7 +377,7 @@
 						items={$MinersInterface.search.tags[1].Tags}
 						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
 						bind:selectedArray={$MinersInterface.search.apiParameters.models}
-						on:select={() => core.loadAssets()}
+						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
 				<div class="col-12 col-lg-3">
@@ -353,7 +387,7 @@
 						items={$MinersInterface.search.tags[2].Tags}
 						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
 						bind:selectedArray={$MinersInterface.search.apiParameters.locations}
-						on:select={() => core.loadAssets()}
+						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
 
@@ -364,7 +398,7 @@
 						items={$MinersInterface.search.tags[3].Tags}
 						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
 						bind:selectedArray={$MinersInterface.search.apiParameters.clients}
-						on:select={() => core.loadAssets()}
+						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
 				<div class="col-12 col-lg-3">
@@ -378,7 +412,7 @@
 						]}
 						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
 						bind:selectedArray={$MinersInterface.search.apiParameters.activeStatus}
-						on:select={() => core.loadAssets()}
+						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
 				<div class="col-12 col-lg-3">
@@ -392,7 +426,7 @@
 						]}
 						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
 						bind:selectedArray={$MinersInterface.search.apiParameters.lockState}
-						on:select={() => core.loadAssets()}
+						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
 				<div class="col-12 col-lg-3">
@@ -405,7 +439,7 @@
 							{ text: 'Open Tasks', value: 2 },
 							{ text: 'Closed Tasks', value: 3 }
 						]}
-						on:select={() => core.loadAssets()}
+						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
 			</div>
@@ -416,7 +450,19 @@
 		<span class="fs80 t-6 align-self-center mb-1">Found: {assets.length}</span>
 		<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
 
-		<Link class="fs80 t-6 ms-auto" onClick={() => core.clearFilters()}>Clear Filters</Link>
+		<div class="ms-auto d-flex gap-1">
+			<Button text="Clear Filters" icon="trash-o" iconSize={9} size={10} kind="default round" className="fs80 px-2" onClick={() => core.clearFilters()} />
+			<HoverMenu title="Customize Workers Grid" click items={[]}>
+				<svelte:fragment slot="trigger">
+					<Button text="Customize" icon="table" iconSize={10} size={10} kind="default round" className="fs80 px-2" />
+				</svelte:fragment>
+				<svelte:fragment slot="menu">
+					{#each Object.keys(userTableItemsVisibility) as column, i}
+						<Checkbox text={column} bind:checked={userTableItemsVisibility[column]} size="sm" className="text-capitalize" on:change={handleUserTableItemsVisibility} />
+					{/each}
+				</svelte:fragment>
+			</HoverMenu>
+		</div>
 	</div>
 
 	{#if assets.length > 0}
@@ -425,18 +471,23 @@
 			kind="minimal"
 			compact
 			dynamicHeaders={[
-				{ text: '', component: 'CheckboxBasic', class: 'w2' },
-				{ text: '', class: 'w1' },
+				{ text: '', component: 'CheckboxBasic', class: 'w2 minW1' },
+				{ text: '', class: 'w1 minW1' },
 				{ text: 'Name', class: 'w15', id: '1' },
 				{ text: '', class: 'w10 text-center' },
-				{ text: 'Output', class: 'w5 nowrap text-center', id: '2' },
-				{ text: 'Address', class: '', id: '3' },
-				{ text: 'Internal', class: 'w15', id: '5' },
-				{ text: 'Current', class: 'w5 nowrap text-center', id: '6' },
-				{ text: 'Average', class: 'w5 nowrap text-center', id: '7' },
-				{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8' },
-				{ text: 'Status', class: 'w3' },
-				{ text: '', class: 'w0' }
+				{ text: 'Output', class: 'w5 nowrap text-center', id: '2', visible: userTableItemsVisibility.output },
+				{ text: 'Address', class: '', id: '3', visible: userTableItemsVisibility.address },
+				{ text: 'Internal', class: 'w15', id: '5', visible: userTableItemsVisibility.internal },
+				{ text: 'Current', class: 'w5 nowrap text-center', id: '6', visible: userTableItemsVisibility.current },
+				{ text: 'Average', class: 'w5 nowrap text-center', id: '7', visible: userTableItemsVisibility.average },
+				{ text: 'Uptime', class: 'w5 nowrap text-center', id: '8', visible: userTableItemsVisibility.uptime },
+				{ text: 'PSU', class: 'w5 nowrap text-center', id: '9', visible: userTableItemsVisibility.PSU },
+				{ text: 'Power', class: 'w5 nowrap text-center', id: '10', visible: userTableItemsVisibility.power },
+				{ text: 'Serial', class: 'w5 nowrap text-center', id: '11', visible: userTableItemsVisibility.serial },
+				{ text: 'IP', class: 'w5 nowrap text-center', id: '12', visible: userTableItemsVisibility.IP },
+				{ text: 'Mac', class: 'w5 nowrap text-center', id: '13', visible: userTableItemsVisibility.mac },
+				{ text: 'Status', class: 'w3', visible: userTableItemsVisibility.status },
+				{ text: '', class: 'w0', visible: userTableItemsVisibility.tasks }
 			]}
 			sortable
 			bind:sortingID={$MinersInterface.search.apiParameters.sortColumn}
@@ -514,44 +565,90 @@
 							</div>
 						</div>
 					</div>
-					<div class="g-c align-vm fs90 text-center nowrap">
-						{item.OutputTH}
-						<span class="fs70">{item._HashratePresentation}H</span>
-					</div>
-					<div class="g-c align-vm fs90">{item.address}</div>
-					<div class="g-c fs80 align-vm">{item.internalName}</div>
-					<div class="g-c align-vm fs90 text-center nowrap">
-						{item.currentHashrate}
-						<span class="fs70">{item._HashratePresentation}H</span>
-					</div>
-					<div class="g-c align-vm fs90 text-center nowrap">
-						{item.avgHashrate}
-						<span class="fs70">{item._HashratePresentation}H</span>
-					</div>
-					<div class="g-c align-vm fs80 text-center nowrap {item.upTimeMinutes < 0 ? 'bg-danger-light' : ''}" style="letter-spacing: -0.15px;">{item.upTime}</div>
+					{#if userTableItemsVisibility.output}
+						<div class="g-c align-vm fs90 text-center nowrap">
+							{item.OutputTH}
+							<span class="fs70">{item._HashratePresentation}H</span>
+						</div>
+					{/if}
+					{#if userTableItemsVisibility.address}
+						<div class="g-c align-vm fs90">{item.address}</div>
+					{/if}
+					{#if userTableItemsVisibility.internal}
+						<div class="g-c fs80 align-vm">{item.internalName}</div>
+					{/if}
+					{#if userTableItemsVisibility.current}
+						<div class="g-c align-vm fs90 text-center nowrap">
+							{item.currentHashrate}
+							<span class="fs70">{item._HashratePresentation}H</span>
+						</div>
+					{/if}
+					{#if userTableItemsVisibility.average}
+						<div class="g-c align-vm fs90 text-center nowrap">
+							{item.avgHashrate}
+							<span class="fs70">{item._HashratePresentation}H</span>
+						</div>
+					{/if}
+					{#if userTableItemsVisibility.uptime}
+						<div class="g-c align-vm fs80 text-center nowrap {item.upTimeMinutes < 0 ? 'bg-danger-light' : ''}" style="letter-spacing: -0.15px;">{item.upTime}</div>
+					{/if}
 
-					<div class="g-c align-vm text-center">
-						<div class="d-flex gap-1 flex-row ai-c jc-c">
-							{#if item.activeStatus == 0}
-								--
-							{:else if item.activeStatus == 1}
-								<SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" />
-							{:else if item.activeStatus == 2}
-								<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
-							{:else if item.activeStatus == 3}
-								<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
-							{:else}
-								<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
-							{/if}
+					{#if userTableItemsVisibility.PSU}
+						<div class="g-c align-vm fs90 text-center nowrap">
+							{item.psuSerialNumber}
 						</div>
-					</div>
-					<div class="g-c align-vm text-center">
-						<div class="d-flex flex-row ai-c jc-c">
-							{#if item.tasksCount != undefined && item.tasksCount > 0}
-								<SvgIcon icon="screwdriver" size={14} data-tip="Asana Task Assigned" />
-							{/if}
+					{/if}
+
+					{#if userTableItemsVisibility.power}
+						<div class="g-c align-vm fs90 text-center nowrap">
+							{item.power}
 						</div>
-					</div>
+					{/if}
+
+					{#if userTableItemsVisibility.serial}
+						<div class="g-c align-vm fs90 text-center nowrap">
+							{item.serialNumber}
+						</div>
+					{/if}
+
+					{#if userTableItemsVisibility.IP}
+						<div class="g-c align-vm fs90 text-center nowrap">
+							{item.ipAddress}
+						</div>
+					{/if}
+
+					{#if userTableItemsVisibility.mac}
+						<div class="g-c align-vm fs90 text-center nowrap">
+							{item.macAddress}
+						</div>
+					{/if}
+
+					{#if userTableItemsVisibility.status}
+						<div class="g-c align-vm text-center">
+							<div class="d-flex gap-1 flex-row ai-c jc-c">
+								{#if item.activeStatus == 0}
+									--
+								{:else if item.activeStatus == 1}
+									<SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" />
+								{:else if item.activeStatus == 2}
+									<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
+								{:else if item.activeStatus == 3}
+									<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
+								{:else}
+									<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
+								{/if}
+							</div>
+						</div>
+					{/if}
+					{#if userTableItemsVisibility.tasks}
+						<div class="g-c align-vm text-center">
+							<div class="d-flex flex-row ai-c jc-c">
+								{#if item.tasksCount != undefined && item.tasksCount > 0}
+									<SvgIcon icon="screwdriver" size={14} data-tip="Asana Task Assigned" />
+								{/if}
+							</div>
+						</div>
+					{/if}
 				</div>
 				{#if item.ui_active}
 					<div in:fly={{ y: -20, duration: 100, opacity: 0 }} class="ffff2 g-r p-r no-shadow g-r-active-temp" style="">

@@ -385,7 +385,7 @@ multiUpdateStore.update();
 
 */
 export class MultiUpdateStore extends MultiStoreObject {
-	update = () => {
+	update = async () => {
 		if (this.store != undefined) {
 			this.store.update((value: any) => {
 				if (Array.isArray(this.set)) {

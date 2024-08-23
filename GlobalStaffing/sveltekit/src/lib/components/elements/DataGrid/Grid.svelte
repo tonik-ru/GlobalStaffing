@@ -774,7 +774,7 @@
 					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
 				>
 					{#each dynamicHeaders as header, i}
-						{#if header && Object.keys(header).length}
+						{#if header && Object.keys(header).length && header.visible !== false}
 							<div
 								use:getHeaderLeft={i}
 								class="g-c {thClass} {col ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerClassKey] ? header[headerClassKey] : ''} {pinLast && i === Object.keys(dynamicHeaders).length - 1
