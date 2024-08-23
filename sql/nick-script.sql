@@ -8334,14 +8334,14 @@ BEGIN
 END;
 GO
 
-create or ALTER   proc [dbo].[spGetCustomerByCompanySearch]
+create or ALTER proc [dbo].[spGetCustomerByCompanySearch]
 @phrase nvarchar(100),
 @postalCode nvarchar(100) = null
 as
 
 select c.*
 from customer c
-where  dbo.[Levenshtein](c.company,@phrase,1000) <= 2
+where c.company !='' and dbo.[Levenshtein](c.company,@phrase,1000) <= 2
 and (@postalCode is null or c.zip = @postalCode) 
 and deleteDate is null
 order by dbo.[Levenshtein](c.company,@phrase,1000) desc

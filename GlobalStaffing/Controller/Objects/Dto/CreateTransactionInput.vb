@@ -26,6 +26,7 @@
     'Public Property newFromAmount As Decimal
 
     Public Property receipt As List(Of InvoiceV2Item)
+    Public Property invoicePublicID As String
     Public Property wireNote As String
     Public Property frequency As eScheduleFrequency
     Public Property executeDate As DateTime
