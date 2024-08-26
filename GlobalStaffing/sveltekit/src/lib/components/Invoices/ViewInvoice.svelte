@@ -164,7 +164,7 @@
 									size="md"
 									disabled={$InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus === 6}
 									className="btn-w2"
-									onClick={() => gotoAdvanced('', { w: 'pay' }, { replaceParams: false, replaceState: false })}
+									onClick={() => gotoAdvanced('', { w: 'pay', type: 'invoice' }, { replaceParams: false, replaceState: false })}
 								/>
 							{/if}
 							<Button text="Pay From External" size="md" kind="default" className="btn-w2" onClick={() => coreInvoices.payInvoice()} />

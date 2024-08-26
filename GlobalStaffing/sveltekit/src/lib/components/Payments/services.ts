@@ -18,6 +18,7 @@ import { createWyreUser, profileSave } from '$lib/components/AddressBook/service
 import { deleteApp } from '$lib/components/Accounts/services';
 import { profileArchive, profileRemove } from '$lib/components/AddressBook/services';
 import { Approvals } from '$lib/components/Header/services';
+import { getAllParams } from '$lib/services/utilities/urls';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -458,7 +459,9 @@ export class Payments {
 
 			// HANDLE INVOICE PAGE EXTRAS
 			const _page = get(page);
-			if (_page.route.id?.endsWith('/invoice')) {
+			const params = await getAllParams(true, _page.url.search);
+			
+			if (params?.type === 'invoice') {
 				this.isInvoice = true;
 
 				this.invoiceInterface = get(InvoicesInterface);
