@@ -1920,6 +1920,50 @@ from customer c
 SET NOCOUNT OFF;
 GO
 
+ALTER proc [dbo].[spGetInvoice]
+@id int = null,
+@profileID int = null, --get last outgoing invoice for profile
+@publicInvoiceID nvarchar(50) = null
+as
+
+  if @profileID is not null
+	select @id = i.id 
+	from payoutInvoice i inner join transactions t on t.externalPrivateInvoiceID = i.id 
+	where t.confirmStatus = 2 --complete
+	and t.type >= 5 --outgoing
+	and t.destinationProfileID = @profileID 
+  else if @publicInvoiceID is not null
+    select @id = i.id
+	from payoutInvoice i
+	where publicInvoiceID = @publicInvoiceID 
+
+  SELECT [id]
+      ,[customerID]
+      ,[addressID]
+      ,[payoutID]
+      ,[exchangeFee]
+      ,[networkFee]
+      ,[discount]
+      ,[shipping]
+      ,[tax]
+      ,[memo]
+      ,[attachment]
+	  ,[createDate]
+	  ,groupNameExists
+  FROM [dbo].[payoutInvoice]
+  WHERE id = @id
+
+  SELECT [id]
+      ,[invoiceID]
+      ,[description]
+      ,[qty]
+      ,[note]
+      ,[amountFiat]
+	  ,[groupName]
+  FROM [dbo].[payoutInvoiceItem]
+  WHERE invoiceID = @id
+GO
+
 ALTER proc [dbo].[spGetAgreements]
 @customerID int,
 @pending bit = null,

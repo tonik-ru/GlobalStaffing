@@ -1306,7 +1306,8 @@ Public Class restTransactions
             If bbW IsNot Nothing Then
                 params.Add(New SqlParameter("@toWalletBB", bbW.BBaddress))
             End If
-            params.Add(New SqlParameter("@estimateCoinAmount", params.FirstOrDefault(Function(x) x.ParameterName.ToLower = "@toamount").Value))
+            Dim ToAmount As Decimal = params.FirstOrDefault(Function(x) x.ParameterName.ToLower = "@toamount").Value
+            params.Add(New SqlParameter("@estimateCoinAmount", ToAmount))
 
             Dim transactionID As Integer = 0
             If req.largeAmountDirective = eLargeAmountDirective.Split Then
@@ -1392,6 +1393,32 @@ Public Class restTransactions
                 If req.invoceDate > DateTime.MinValue Then PrivateInvoice.invoiceDate = req.invoceDate
 
                 PrivateInvoice.Save(CN, 1, transactionID, ActiveCustomer.ID)
+            End If
+            If req.invoicePublicURL <> "" Then
+                Dim inv = LoadInvoices(0, req.invoicePublicURL, Nothing)(0)
+
+                If inv.settleDate <= #1/1/2000# Then
+                    params.Clear()
+                    params.Add(New SqlParameter("@id", inv.id))
+                    params.Add(New SqlParameter("@customerID", 0))
+                    params.Add(New SqlParameter("@deletePaymentMethods", 1))
+                    DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
+
+                    params.Clear()
+                    params.Add(New SqlParameter("@id", inv.id))
+                    params.Add(New SqlParameter("@customerID", 0))
+                    params.Add(New SqlParameter("@deleteItems", 0))
+                    params.Add(New SqlParameter("@taskID", 0))
+                    DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
+
+                    params.Clear()
+                    params.Add(New SqlParameter("@id", -1))
+                    params.Add(New SqlParameter("@invoiceID", inv.id))
+                    params.Add(New SqlParameter("@coinCode", CoinTo.CoinCode))
+                    params.Add(New SqlParameter("@network", CoinTo.Network))
+                    params.Add(New SqlParameter("@amount", ToAmount))
+                    DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", params.ToArray)
+                End If
             End If
 
             If appFrom.coldStorageID <> "" Then

@@ -24,6 +24,7 @@ Public Class InvoiceV2
     Public Property toCustonmerCoinCode As String
     Public Property toCustomerFiatCode As String
     Public Property taskCreateDate As DateTime
+    Public Property settleDate As DateTime
 
     Public Property toWalletAddress As String
     Public Property toCoinCode As String
@@ -102,6 +103,7 @@ Public Class InvoiceV2
         Me.toCustomerID = Common.ConvertInteger(R("customerID").ToString)
         Me.fromCustomerID = Common.ConvertInteger(R("fromCustomerID").ToString)
         taskCreateDate = Common.ConvertDate(R("taskCreateDate"))
+        settleDate = Common.ConvertDate(R("settleDate"))
         toWalletAddress = R("bankID").ToString
         toCoinCode = R("bankName").ToString
         toNetwork = R("network").ToString
