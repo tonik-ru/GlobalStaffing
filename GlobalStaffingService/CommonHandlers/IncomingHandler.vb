@@ -17,6 +17,7 @@ Imports WyreApi.Model
 Public Class IncomingHandler
     Inherits CommonHandlerBase
 
+    Protected Shared Shadows Logger As New Logger With {.Prefix = "Incoming"}
     Protected Shared Blockchains As New List(Of BlockchainInfo)
 
     Protected Shared AllAddresses As Dictionary(Of String, Integer)
@@ -271,7 +272,9 @@ Public Class IncomingHandler
     'Private syncObject As SemaphoreSlim = New SemaphoreSlim(1, 1)
     'Private syncObject2 As SemaphoreSlim = New SemaphoreSlim(1, 1)
     Public Async Function LookupNewTransactions(blockchain As BlockchainInfo, coins As List(Of GlobalStaffingCrypto.CryptoCoin), nBlock As ULong) As Task(Of Integer)
+        Logger.Info($"IncomingHandler.LookupNewTransactions.Start", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
         Dim trans = Await GlobalStaffingCrypto.Crypto.GetBlockTransactionsAsync(coins, nBlock, If(blockchain.Network = "WYRE", ULong.MaxValue, nBlock), True, True, CryptoExtDataHelper.CreateExtData(blockchain.VariantID)).ConfigureAwait(False)
+        Logger.Info($"IncomingHandler.LookupNewTransactions.GotBlock", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
         If trans Is Nothing Then Return 0
 
         'trList = trans.Where(Function(x) CurrentAddressList.Overlaps(x.From.ToLower.Split(","c)) OrElse CurrentAddressList.Contains(x.To.ToLower)).ToList
@@ -313,6 +316,7 @@ Public Class IncomingHandler
         'If trList.Count > 0 Then
         '    'Await IncomingTransactionHandler.ClearEvents().ConfigureAwait(False)
         'End If
+        Logger.Info($"IncomingHandler.LookupNewTransactions.FinishBlock", $"Blockchain: {blockchain.Network}, Variant: {blockchain.VariantID}, Block: {nBlock}, Height: {blockchain.Height}")
         Return trList.Count
     End Function
 
