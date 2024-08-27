@@ -94,6 +94,7 @@ Public Class IncomingHandler
 
             Blockchains.ForEach(Sub(x)
                                     If x.Task Is Nothing OrElse x.Task.IsCompleted OrElse x.Task.IsCanceled OrElse x.Task.IsFaulted Then
+                                        Logger.Info($"IncomingHandler.RunAsync", $"Blockchain: {x.Network}, Variant: {x.VariantID}, Height: {x.Height}")
                                         Dim cts As New CancellationTokenSource
                                         x.ct = cts.Token
                                         x.Task = Task.Run(Function() StartProcessBlockchain(x), x.ct)
@@ -146,6 +147,7 @@ Public Class IncomingHandler
         Catch ex As Exception
             Logger.Log($"IncomingHandler.StartProcessBlockchain - Network: {x.Network}, Variant: {x.VariantID}", ex)
         End Try
+        Logger.Info($"IncomingHandler.StartProcessBlockchain.Finished", $"Blockchain: {x.Network}, Variant: {x.VariantID}, LastBlock: {x.LastBlock}, Height: {x.Height}")
     End Function
 
     Protected Async Function ProcessBlockchain(blockchain As BlockchainInfo, isInitialRun As Boolean, oldLastBlock As Long) As Task(Of Integer)
