@@ -119,7 +119,11 @@ Public Class Service1
     Private Sub RemoveExpiredHandlerTasks(ti As HandlerInfo)
         Dim expiredTasks As List(Of HandlerRunInfo)
         Using ti.SyncRoot.UseWait()
-            expiredTasks = ti.Tasks.Where(Function(x) (ti.MaxRunTime > TimeSpan.Zero AndAlso ((DateTime.Now) - x.StartTime > ti.MaxRunTime)) OrElse x.FinishTime.HasValue).ToList()
+            expiredTasks = ti.Tasks.Where(Function(x)
+                                              Return (ti.MaxRunTime > TimeSpan.Zero AndAlso
+                                              (DateTime.Now - If(CDate(x.Instance.StartTime) > CDate(x.Instance.InLoopTime), CDate(x.Instance.StartTime), CDate(x.Instance.InLoopTime)) > ti.MaxRunTime)) OrElse
+                                              x.FinishTime.HasValue
+                                          End Function).ToList()
         End Using
 
         For Each handler In expiredTasks

@@ -12,7 +12,25 @@ Public MustInherit Class CommonHandlerBase
     Protected Shared Logger As New Logger
     Public Shared ReadOnly TaskList As New List(Of CommonHandlerBase)
     Public Shared TaskListSync As New SemaphoreSlim(1, 1)
+    Private _StartTime As Date
+    Private _InLoopTime As Date
     Public Property StartTime As Date
+        Get
+            Return _StartTime
+        End Get
+        Set(value As Date)
+            _StartTime = value
+            _InLoopTime = value
+        End Set
+    End Property
+    Public Property InLoopTime As Date
+        Get
+            Return _InLoopTime
+        End Get
+        Set(value As Date)
+            _InLoopTime = value
+        End Set
+    End Property
     Public Shared Function ReadyToRun(hi As HandlerInfo) As Boolean
         If hi.Type.FullName = "GlobalStaffingService.CommonPendingTransactionHandler" Then
             Return CommonPendingTransactionHandler.ReadyToRun()

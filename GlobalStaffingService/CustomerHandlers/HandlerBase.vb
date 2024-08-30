@@ -584,7 +584,26 @@ Public MustInherit Class HandlerBase
     End Function
 
     Public Property TaskName As String
+
+    Private _StartTime As Date
+    Private _InLoopTime As Date
     Public Property StartTime As Date
+        Get
+            Return _StartTime
+        End Get
+        Set(value As Date)
+            _StartTime = value
+            _InLoopTime = value
+        End Set
+    End Property
+    Public Property InLoopTime As Date
+        Get
+            Return _InLoopTime
+        End Get
+        Set(value As Date)
+            _InLoopTime = value
+        End Set
+    End Property
     Public Property EndTime As Date
     Public Property SubTask As New TaskStack
 

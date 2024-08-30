@@ -308,6 +308,7 @@ Public Class NftIncomeHandler
             Catch ex As Exception
                 Logger.Log("NftIncomeHandler", $"Error saving pool deposit: {N.id} -  {ex.ToString }")
             End Try
+            InLoopTime = Now
         Next
 
         'check if pool didn't delay deposit
