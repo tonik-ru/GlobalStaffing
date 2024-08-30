@@ -59,7 +59,7 @@ namespace PoolWithdrawal.Services
                 catch (Exception)
                 {
                     if (attempt <= _maxAttempts)
-                        Thread.Sleep((int)(_intervalAttempts.TotalMilliseconds * attempt));
+                    Thread.Sleep((int)(_intervalAttempts.TotalMilliseconds/* * attempt*/));
                     else
                         throw;
                 }
@@ -88,7 +88,9 @@ namespace PoolWithdrawal.Services
                 var cryptoCoin = await GetCryptoCoin(item.Coin);
                 if (cryptoCoin == null) continue;
                 var txId = item.TxId;
+                var st = ExecutionTimeLogger.Start();
                 var transDetails = await Retry(() => GetTransactionDetailsAsync(txId, cryptoCoin));
+                await ExecutionTimeLogger.Stop($"PoolWithdrawalBase.FillWithBlockchain {item.Coin} {item.TxId}", st).ConfigureAwait(false);
                 if (transDetails == null) continue;
                 item.Confirmations = (long)transDetails.Confirmations;
                 item.FromAddress = transDetails.From;

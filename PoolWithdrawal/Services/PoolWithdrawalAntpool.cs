@@ -1,4 +1,5 @@
 ﻿using GlobalStaffing;
+using GlobalStaffingCrypto;
 using Newtonsoft.Json;
 using PoolWithdrawal.Model;
 using PoolWithdrawal.Model.DTO.Antpool;
@@ -29,7 +30,9 @@ namespace PoolWithdrawal.Services
                 AntpoolDto antpoolObjResp;
                 do
                 {
+                    var st = ExecutionTimeLogger.Start();
                     antpoolObjResp = await GetWithdrawHistory(page, harvestData.accountName, curCoin, harvestData.userID);
+                    await ExecutionTimeLogger.Stop($"PoolWithdrawalAntpool.GetWithdrawHistory {harvestData.accountName}, p:{page}", st).ConfigureAwait(false);
                     if (antpoolObjResp == null)
                         break;
                     if (coinList == null) coinList = antpoolObjResp.data?.auxCoinList;

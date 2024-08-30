@@ -1,4 +1,5 @@
 ﻿using GlobalStaffing;
+using GlobalStaffingCrypto;
 using Newtonsoft.Json;
 using PoolWithdrawal.Model;
 using PoolWithdrawal.Model.DTO.ViaBtc;
@@ -23,7 +24,9 @@ namespace PoolWithdrawal.Services
             ViaBtcDto viaBtcObjResp;
             do
             {
+                var st = ExecutionTimeLogger.Start();
                 viaBtcObjResp = await GetWithdrawHistory(page, harvestData.accessKey);
+                await ExecutionTimeLogger.Stop($"PoolWithdrawalViaBtc.GetPoolWithdrawalAsync p:{page}", st).ConfigureAwait(false);
                 if (viaBtcObjResp.data.data != null)
                     totalResult.AddRange(viaBtcObjResp.data.data.Select(x => new PoolWithdrawalItem
                     {

@@ -1,4 +1,5 @@
 ﻿using GlobalStaffing;
+using GlobalStaffingCrypto;
 using Newtonsoft.Json;
 using PoolWithdrawal.Model;
 using PoolWithdrawal.Model.DTO.F2Pool;
@@ -65,7 +66,9 @@ namespace PoolWithdrawal.Services
             var totalResult = new List<PoolWithdrawalItem>();
             foreach (var item in coinCurrencies)
             {
+                var st = ExecutionTimeLogger.Start();
                 var f2poolObjResp = await GetWithdrawHistory(item, harvestData.accessKey, harvestData.userID);
+                await ExecutionTimeLogger.Stop($"PoolWithdrawalF2Pool.GetPoolWithdrawalAsync {item}", st).ConfigureAwait(false);
                 if (f2poolObjResp.data == null)
                     continue;
                 totalResult.AddRange(f2poolObjResp.data.Select(x => new PoolWithdrawalItem
