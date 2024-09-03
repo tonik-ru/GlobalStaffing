@@ -36,6 +36,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerTransferRule') and name='isPause')
 	alter table customerTransferRule add isPause bit NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerTransferRule') and name = 'frequencyID')
+	ALTER TABLE dbo.customerTransferRule ADD frequencyID int NULL, lastRunDate datetime NULL
+GO
 --if not exists(select top 1 1 from globalStaffingAudit.sys.columns where object_id=object_id('AuditSQL') and name='placeTag')
 --ALTER TABLE globalStaffingAudit.dbo.AuditSQL ADD placeTag nvarchar(max) NULL
 --GO
@@ -11177,7 +11180,9 @@ create or ALTER proc [dbo].[spSaveCustomerTransferRule]
 @updateBy int = NULL,
 @lastCheckDate datetime = NULL,
 @versionStamp bigint = null,
-@isPause bit = null
+@isPause bit = null,
+@frequencyID int = null,
+@lastRunDate datetime = null
 as
 
 declare @t table (appGroupID int, profileID int, percentage int)
@@ -11236,8 +11241,8 @@ begin
 	else
 		THROW 50000,'UVE:Rule Type cannot be identified',1
 
-	insert into customerTransferRule (typeid,appGroupID,customerID,minBalanceFiat,maxBalanceFiat,transferAmountFiat,fundAppGroupID,invoiceLine,createDate,createBy)
-	select @typeid,@appGroupID,@customerID,@minBalanceFiat,@maxBalanceFiat,@transferAmountFiat,@fundAppGroupID,@invoiceLine,getdate(),@updateBy 
+	insert into customerTransferRule (typeid,appGroupID,customerID,minBalanceFiat,maxBalanceFiat,transferAmountFiat,fundAppGroupID,invoiceLine,createDate,createBy,frequencyID)
+	select @typeid,@appGroupID,@customerID,@minBalanceFiat,@maxBalanceFiat,@transferAmountFiat,@fundAppGroupID,@invoiceLine,getdate(),@updateBy,@frequencyID
 
 	select @id = SCOPE_IDENTITY()
 end
@@ -11264,6 +11269,8 @@ begin
 			minBalanceFiat = isnull(@minBalanceFiat,minBalanceFiat),
 			transferAmountFiat = isnull(@transferAmountFiat,transferAmountFiat),
 			lastCheckDate = isnull(@lastCheckDate,lastCheckDate),
+			frequencyID = isnull(@frequencyID,frequencyID),
+			lastRunDate = isnull(@lastRunDate,lastRunDate),
 			isPause = isnull(@isPause,isPause),
 			updateBy = isnull(@updateBy,updateBy),
 			updateDate = case when @updateBy is not null then getdate() else updateDate end
@@ -11274,6 +11281,7 @@ begin
 	begin
 		update customerTransferRule set
 			lastCheckDate = isnull(@lastCheckDate,lastCheckDate),
+			lastRunDate = isnull(@lastRunDate,lastRunDate),
 			updateBy = isnull(@updateBy,updateBy),
 			updateDate = case when @updateBy is not null then getdate() else updateDate end
 		where id = @id
@@ -11354,6 +11362,8 @@ as
 		r.invoiceLine,
 		r.lastCheckDate,
 		r.isPause,
+		r.frequencyID,
+		r.lastRunDate,
 		'billPay' = case when ids.billAccID > 0 then 1 else 0 end,
 		'versionStamp' = convert(bigint,r.versionStamp)
 	from customerTransferRule r 

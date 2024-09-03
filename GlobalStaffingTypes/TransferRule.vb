@@ -15,6 +15,8 @@ Public Class appTransferRule
         fundAppGroupID = GlobalStaffing.Common.ConvertInteger(r("fundAppGroupID"))
         invoiceLine = GlobalStaffing.Common.ConvertString(r("invoiceLine"))
         isPause = GlobalStaffing.Common.ConvertBoolean(r("isPause"))
+        frequencyID = Common.ConvertInteger(r("frequencyID"))
+        lastRunDate = Common.ConvertDate(r("lastRunDate"))
 
         If r.Table.Columns.Contains("lastCheckDate") Then 'called from service handler
             appGroupID = GlobalStaffing.Common.ConvertInteger(r("appGroupID"))
@@ -33,6 +35,25 @@ Public Class appTransferRule
         status = eStatus.Existing
     End Sub
 
+
+    Public Function isTimeToRun() As Boolean
+        If frequencyID = eFrequency.PerTransaction Then
+            Return True
+        End If
+
+        Dim lastRun = New DateTime(lastRunDate.Year, lastRunDate.Month, lastRunDate.Day)
+
+        If frequencyID = eFrequency.Daily AndAlso lastRun.AddDays(1) < Today Then
+            Return True
+        ElseIf frequencyID = eFrequency.Monthly AndAlso lastRun.AddMonths(1) < Today Then
+            Return True
+        ElseIf frequencyID = eFrequency.SemiMonthly AndAlso lastRun.AddDays(1) < Today AndAlso (lastRun.Month = Today.Month AndAlso (lastRun.Day = 1 OrElse lastRun.Day = 15)) Then
+            Return True
+        Else
+            Return False
+        End If
+    End Function
+
     Public Property id As Integer
     Public Property typeID As eRuleType
     Public Property appID As Integer
@@ -44,6 +65,8 @@ Public Class appTransferRule
     Public Property fundAppGroupID As Integer
     Public Property invoiceLine As String
     Public Property isPause As Boolean
+    Public Property frequencyID As eFrequency
+    <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property lastRunDate As DateTime
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property isBillPay As Boolean
     Public Property Distributions As List(Of Distribution)
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property lastCheckDate As DateTime
@@ -80,4 +103,10 @@ Public Class appTransferRule
         MaintainBalance = 4
     End Enum
 
+    Public Enum eFrequency As Integer
+        PerTransaction = 0
+        Daily = 1
+        Monthly = 2
+        SemiMonthly = 3
+    End Enum
 End Class

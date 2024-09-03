@@ -33,6 +33,10 @@ Public Class TranferRuleHandler
                     Continue For 'don't process between 10pm and 3am.. NftFeeHandler is not processing fees because viaBTC stats might not be ready yet. income may land earlier than expected
                 End If
             End If
+            If rule.isTimeToRun = False Then
+                Continue For
+            End If
+
 
             Dim monitoredApp As CustomerApp = Nothing
             Dim fundApp As CustomerApp = Nothing
@@ -263,6 +267,7 @@ Public Class TranferRuleHandler
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", rule.id))
         params.Add(New SqlParameter("@lastCheckDate", Now))
+        params.Add(New SqlParameter("@lastRunDate", Now))
         params.Add(New SqlParameter("@versionStamp", rule.versionStamp))
 
         Try
@@ -276,6 +281,5 @@ Public Class TranferRuleHandler
         End Try
         Return True
     End Function
-
 
 End Class
