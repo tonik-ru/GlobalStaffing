@@ -1301,6 +1301,11 @@ Public Class restNFT
         Return res
     End Function
     Public Shared Function GetNFTAsset(Request As HttpRequestMessage, req As GetNFTAssetInput) As HttpResponseMessage
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(GetNFtAsset(req)), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+    Public Shared Function GetNFtAsset(req As GetNFTAssetInput) As GetNFTAssetResult
         Dim DS As DataSet
         Dim basket As AccountNFTBasket = Nothing
         Dim output As New GetNFTAssetResult With {.searchID = If(req.searchID <> "", req.searchID, Guid.NewGuid.ToString)}
@@ -1385,11 +1390,8 @@ Public Class restNFT
         output.totalPages = Math.Ceiling(CDec(output.totalItems) / CDec(req.itemPerPage))
         output.currentPage = req.pageNumber
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
-        Return res
+        Return output
     End Function
-
 
     Public Shared Function GetNFTAssetTags(Request As HttpRequestMessage) As HttpResponseMessage
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

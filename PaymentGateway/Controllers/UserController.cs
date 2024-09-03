@@ -199,7 +199,29 @@ namespace PaymentGateway.Controllers
             catch (Exception e)
             {
                 var id = Guid.NewGuid().ToString();
-                FileLogger.ReportToLog(id, "GetNFT", e);
+                FileLogger.ReportToLog(id, "GetNFTDepositAddresses", e);
+                throw new Exception($"Internal Server Error. Error ID - {id}");
+            }
+        }
+
+        [Route("api/User/GetNFTAssets")]
+        [HMACAuthentication]
+        [HttpPost]
+        public GetNFTAssetsResponse GetNFTAssets(GetNFTAssetsRequest req)
+        {
+            try
+            {
+                var res = GS.restNFT.GetNFTAsset (req.GetNFTAssetInput );
+                return new GetNFTAssetsResponse { IsSuccessful = true , GetNFTAssetResult = res};
+            }
+            catch (GS.gsException e)
+            {
+                return new GetNFTAssetsResponse { IsSuccessful = false, ErrorMessage = e.Message };
+            }
+            catch (Exception e)
+            {
+                var id = Guid.NewGuid().ToString();
+                FileLogger.ReportToLog(id, "GetNFTAssets", e);
                 throw new Exception($"Internal Server Error. Error ID - {id}");
             }
         }
