@@ -19,7 +19,7 @@ namespace PoolWithdrawal.Services
         protected readonly string _baseUrl;
         protected readonly WebClient _webClient;
         protected int _maxAttempts = 3;
-        protected TimeSpan _intervalAttempts = TimeSpan.FromSeconds(5);
+        protected TimeSpan _intervalAttempts = TimeSpan.FromSeconds(1);
         protected static List<CryptoCoin> _coins = null;
         protected static List<string> _kdaChains = null;
 
@@ -48,6 +48,27 @@ namespace PoolWithdrawal.Services
             return await Retry(() => _webClient.DownloadStringTaskAsync(url));
         }
 
+        protected async Task<string> ClientGetRedirection(string url)
+        {
+            return await Retry(async () =>
+            {
+                var request = (HttpWebRequest)WebRequest.Create($"{_baseUrl.TrimEnd('/')}/{url.TrimStart('/')}");
+                request.Method = "GET";
+                request.AllowAutoRedirect = false;
+
+                using (var response = ((HttpWebResponse)await request.GetResponseAsync()))
+                {
+                    if (response.StatusCode == HttpStatusCode.Found || response.StatusCode == HttpStatusCode.Redirect)
+                    {
+                        string location = response.Headers["Location"];
+                        return location;
+                    }
+                    else
+                        return null;
+                }
+            });
+        }
+
         protected async Task<T> Retry<T>(Func<Task<T>> func)
         {
             for (int attempt = 1; attempt <= _maxAttempts; attempt++)
@@ -59,7 +80,7 @@ namespace PoolWithdrawal.Services
                 catch (Exception)
                 {
                     if (attempt <= _maxAttempts)
-                    Thread.Sleep((int)(_intervalAttempts.TotalMilliseconds/* * attempt*/));
+                        Thread.Sleep((int)(_intervalAttempts.TotalMilliseconds/* * attempt*/));
                     else
                         throw;
                 }
@@ -83,18 +104,19 @@ namespace PoolWithdrawal.Services
 
         protected async Task FillWithBlockchain(List<PoolWithdrawalItem> items)
         {
-            foreach (var item in items)
+            var tasks = items.Select(async item =>
             {
                 var cryptoCoin = await GetCryptoCoin(item.Coin);
-                if (cryptoCoin == null) continue;
+                if (cryptoCoin == null) return;
                 var txId = item.TxId;
                 var st = ExecutionTimeLogger.Start();
-                var transDetails = await Retry(() => GetTransactionDetailsAsync(txId, cryptoCoin));
+                var transDetails = await GetTransactionDetailsAsync(txId, cryptoCoin);
                 await ExecutionTimeLogger.Stop($"PoolWithdrawalBase.FillWithBlockchain {item.Coin} {item.TxId}", st).ConfigureAwait(false);
-                if (transDetails == null) continue;
+                if (transDetails == null) return;
                 item.Confirmations = (long)transDetails.Confirmations;
                 item.FromAddress = transDetails.From;
-            }
+            });
+            await Task.WhenAll(tasks);
         }
 
         private async Task<List<string>> GetKDAChains()
@@ -118,26 +140,78 @@ namespace PoolWithdrawal.Services
 
         protected async Task<BlockchainDetail> GetTransactionDetailsAsync(string txId, CryptoCoin cryptoCoin)
         {
-            BlockchainDetail transDetails = null;
             if (cryptoCoin.CoinCode == "KDA")
-            {
-                if (txId.IndexOf(":") >= 0)
-                    return await Crypto.GetTransactionDetailsAsync(txId, cryptoCoin);
-
-                foreach (var chain in await GetKDAChains())
-                {
-                    transDetails = await Crypto.GetTransactionDetailsAsync($"{txId}:{chain}", cryptoCoin);
-                    if (transDetails != null) break;
-                }
-            }
+                return await GetKadenaTransactionDeteilsASync(txId, cryptoCoin);
             else
-                transDetails = await Crypto.GetTransactionDetailsAsync(txId, cryptoCoin);
+                return await Crypto.GetTransactionDetailsAsync(txId, cryptoCoin);
+        }
+
+        private readonly SemaphoreSlim _kadenaSemaphore = new SemaphoreSlim(3);
+
+        private async Task<BlockchainDetail> GetKadenaTransactionDeteilsASync(string txId, CryptoCoin cryptoCoin)
+        {
+            BlockchainDetail transDetails = null;
+            var cts = new CancellationTokenSource();
+
+            if (txId.IndexOf(":") >= 0)
+                return await Crypto.GetTransactionDetailsAsync(txId, cryptoCoin);
+
+            var chains = await GetKDAChains();
+            var tasks = chains.Select(chain => ProcessChainAsync(txId, chain, cryptoCoin, cts.Token)).ToList();
+
+            while (tasks.Any())
+            {
+                var completedTask = await Task.WhenAny(tasks);
+                tasks.Remove(completedTask);
+
+                try
+                {
+                    var result = await completedTask;
+                    if (result != null)
+                    {
+                        transDetails = result;
+                        cts.Cancel();
+                        break;
+                    }
+                }
+                catch (Exception) { }
+            }
+
             return transDetails;
         }
 
-        protected async Task<PoolWithdrawalData> ComposeResult(NFTHarvestData harvestData, DateTime? from, DateTime? to, List<PoolWithdrawalItem> totalResult)
+        private async Task<BlockchainDetail> ProcessChainAsync(string txId, string chain, CryptoCoin cryptoCoin, CancellationToken cancellationToken)
+        {
+            await _kadenaSemaphore.WaitAsync(cancellationToken);
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var txIdWithChain = $"{txId}:{chain}";
+                try
+                {
+                    return await Crypto.GetTransactionDetailsAsync(txIdWithChain, cryptoCoin);
+                }
+                catch (Exception) 
+                {
+                    return null;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                return null;
+            }
+            finally
+            {
+                _kadenaSemaphore.Release();
+            }
+        }
+
+        protected async Task<PoolWithdrawalData> ComposeResult(NFTHarvestData harvestData, DateTime? from, DateTime? to, List<PoolWithdrawalItem> totalResult, Func<List<PoolWithdrawalItem>, Task> beforeFillBlockchain = null)
         {
             var res = GetSortedAndRanged(totalResult, from, to).ToList();
+            if (beforeFillBlockchain != null)
+                await beforeFillBlockchain.Invoke(res);
             await FillWithBlockchain(res);
             return new PoolWithdrawalData { PoolType = harvestData.type, WithdrawalItems = res };
         }

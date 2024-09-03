@@ -81,7 +81,24 @@ namespace PoolWithdrawal.Services
                 }));
             }
 
-            return await ComposeResult(harvestData, from, to, totalResult);
+            return await ComposeResult(harvestData, from, to, totalResult, FixKadenaTxid);
+        }
+
+        private async Task FixKadenaTxid(List<PoolWithdrawalItem> list)
+        {
+            var tasks = list.Where(x => x.Coin.Equals("kda", StringComparison.InvariantCultureIgnoreCase)).Select(async item =>
+            {
+                var redirectLnk = await ClientGetRedirection($"kadena-kernel/{item.TxId}");
+                var uri = new Uri(redirectLnk);
+                if (uri.Segments.Length < 3)
+                    return;
+                var txid = uri.Segments[uri.Segments.Length - 1];
+                txid = txid.TrimEnd('=');
+                if (string.IsNullOrWhiteSpace(txid))
+                    return;
+                item.TxId = txid;
+            });
+            await Task.WhenAll(tasks);
         }
 
         private async Task<F2PoolDto> GetWithdrawHistory(string currency,string accessKey, string userId)
