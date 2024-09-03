@@ -73,6 +73,7 @@ namespace PoolWithdrawal.Services
         {
             for (int attempt = 1; attempt <= _maxAttempts; attempt++)
             {
+                bool wasException = false;
                 try
                 {
                     return await func();
@@ -80,10 +81,12 @@ namespace PoolWithdrawal.Services
                 catch (Exception)
                 {
                     if (attempt <= _maxAttempts)
-                        Thread.Sleep((int)(_intervalAttempts.TotalMilliseconds/* * attempt*/));
+                        wasException = true; // Thread.Sleep((int)(_intervalAttempts.TotalMilliseconds/* * attempt*/));
                     else
                         throw;
                 }
+                if (wasException)
+                    await Task.Delay(_intervalAttempts);
             }
             return default;
         }
