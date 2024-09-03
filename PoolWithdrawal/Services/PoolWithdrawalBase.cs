@@ -80,7 +80,7 @@ namespace PoolWithdrawal.Services
                 }
                 catch (Exception)
                 {
-                    if (attempt <= _maxAttempts)
+                    if (attempt < _maxAttempts)
                         wasException = true; // Thread.Sleep((int)(_intervalAttempts.TotalMilliseconds/* * attempt*/));
                     else
                         throw;
