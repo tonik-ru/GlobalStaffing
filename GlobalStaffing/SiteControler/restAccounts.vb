@@ -685,6 +685,7 @@ Public Class restAccounts
             params.Add(New SqlParameter("@targets", jsonTargets))
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@isPause", Rule.isPause))
+            params.Add(New SqlParameter("@frequencyID", Rule.frequencyID))
         End If
 
         Try
