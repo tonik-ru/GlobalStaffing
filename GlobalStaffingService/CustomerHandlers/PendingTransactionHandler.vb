@@ -3523,7 +3523,7 @@ Public Class PendingTransactionHandler
                         exchangeID = eExchangeType.None
                     End If
                     Dim skipInterWallets As Boolean = False
-                    If fromCoin.isKasBlockchain OrElse toCoin.isKasBlockchain Then
+                    If fromCoin.isKasBlockchain OrElse toCoin.isKasBlockchain OrElse exchangeID = ExchangeService.Exchange.GateIo Then
                         exchangeID = ExchangeService.Exchange.GateIo
                         Dim pool = Await ReservePoolMgr.LoadReservePoolByIdAsync(reserveID).ConfigureAwait(False)
                         skipInterWallets = pool.Wallets.Any(Function(x) x.address.ToLower = toAddress.ToLower AndAlso x.Preferred)
