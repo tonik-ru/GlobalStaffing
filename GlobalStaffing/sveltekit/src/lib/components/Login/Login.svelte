@@ -26,6 +26,7 @@
 	import PasskeyCreateSuccessful from './components/PasskeyCreateSuccessful.svelte';
 	import PasskeyGet from './components/PasskeyGet.svelte';
 	import Portal from 'svelte-portal';
+	import SpinLoader from '../loaders/SpinLoader.svelte';
 
 	export let URL = {} as LoginURLObject;
 	const core = new Login();
@@ -36,33 +37,32 @@
 	onMount(async () => {
 		topPageLoader({ open: true, lock: true });
 		let proceed = await loadState({ params: URL.params, url: URL.url });
-
 		if (proceed) {
 			if (!$accountInformation) return;
 			/* LOAD STATES */
 			if ($accountInformation.loginStatus === eLoginStatus.Success) {
 				const permission = URL?.params['permission'];
 				if (permission === '0') {
-					core.waitingUI();
-					userLogoff({ auto: false, refresh: false });
+					await core.waitingUI();
+					await userLogoff({ auto: false, refresh: false });
 					modalCreate.modalKind = 'error';
 					modalCreate.modalTitle = 'No Permissions To Access Account';
 					modalCreate.modalOpen = true;
 					modalCreate.create();
-					loadState({ params: URL.params, url: URL.url });
+					await loadState({ params: URL.params, url: URL.url });
 					return;
 				}
 			}
 			if (!$LoginInterface.screens.invite && !$LoginInterface.screens.kyc && !$LoginInterface.screens.register) {
 				if ($accountInformation.loginStatus === eLoginStatus.Success && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 					// redirect back to dashboard if login state is 200
-					core.waitingUI();
+					await core.waitingUI();
 					goto('/');
 					// location.replace('/');
 				} else if ($accountInformation.loginStatus !== eLoginStatus.None && $accountInformation.kycLevel == 0 && $accountInformation.systemState == 1) {
 					// cases: customer switch
-					core.waitingUI();
-					core.userLogin();
+					await core.waitingUI();
+					await core.userLogin();
 				} else if (
 					!$accountInformation.isLoggedIn &&
 					$accountInformation.loginStatus !== eLoginStatus.None &&
@@ -71,19 +71,18 @@
 					$accountInformation.systemState == 1
 				) {
 					// state in the middle
-					core.waitingUI();
-					core.userLogin();
+					await core.waitingUI();
+					await core.userLogin();
 				} else if ($accountInformation.kycLevel != 0) {
 					// reopen KYC form if kyc level not 0
-					//core.waitingUI();
-					core.userLogin();
+					await core.userLogin();
 				} else if ($accountInformation.systemState == 2) {
 					// todo: show error on the login page and login form
-					core.waitingUI();
+					await core.waitingUI();
 					alert('System Offline');
 				} else {
 					if ($accountInformation.customerState == 2) {
-						core.waitingUI();
+						await core.waitingUI();
 						alert('Account is locked/hold');
 					}
 				}
@@ -91,7 +90,6 @@
 		}
 
 		topPageLoader({ open: false });
-
 		isMounted = true;
 	});
 
@@ -156,6 +154,10 @@
 				<!-- INVITE ENTRY -->
 				{#if $LoginInterface.screens.invite}
 					<LoginInvite />
+				{/if}
+
+				{#if $LoginInterface.state === eLoginStates.Waiting}
+					<SpinLoader transparent />
 				{/if}
 
 				<!-- LOGIN FORM -->
@@ -224,7 +226,7 @@
 						<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} kind="default round btn-w1" className="mt-2" onClick={() => handleCancel('register')} />
 					{/if}
 					{#if $LoginInterface.screens.kyc}
-						<KYC data={$LoginInterface.objects.loginObj} on:logout={() => forceuserLogoff()} on:complete={() => loginStateSwitch(eLoginStates.KycComplete)} />
+						<KYC data={$LoginInterface.objects.loginObj} on:logout={() => forceuserLogoff()} on:complete={async () => await loginStateSwitch(eLoginStates.KycComplete)} />
 						{#if $LoginInterface.state !== eLoginStates.KycComplete}
 							<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} kind="default round btn-w1" className="mt-2" onClick={() => handleCancel('kyc')} />
 						{/if}

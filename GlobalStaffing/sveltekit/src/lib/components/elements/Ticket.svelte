@@ -36,6 +36,7 @@
 
 	let hasActive = false;
 	const handleSelect = async (node) => {
+		debugger;
 		if (group != '' && selectable) {
 			if (selected && sharedSelectedValue === value) {
 				if (!ref) return;
@@ -62,8 +63,6 @@
 							dispatch('unselect');
 						}
 					}
-
-					// e['dataset'].group = sharedSelectedValue;
 
 					if (e.getAttribute('aria-valuetext') === String(sharedSelectedValue)) {
 						// active = true;
@@ -105,6 +104,7 @@
 	});
 
 	const handleTicketCommunication = async (event: any) => {
+		debugger;
 		if (event) {
 			let groupValue = event['detail'];
 			if (value === groupValue) {
@@ -143,6 +143,16 @@
 			onClick();
 		}
 	};
+
+	$: if (selected) {
+		if (ref) {
+			ref.classList.add('active');
+		}
+	} else {
+		if (ref) {
+			ref.classList.remove('active');
+		}
+	}
 </script>
 
 <div
@@ -154,10 +164,11 @@
 	class:px-3={size === 'sm'}
 	class:disabled
 	class:selectable
-	class:active={selected}
 	{...$$restProps}
 	on:click={selectable != undefined ? (node) => handleSelect(node) : undefined}
 	on:click={handleClick}
+	role="button"
+	tabindex="0"
 	aria-valuetext={value}
 	aria-label={group}
 	data-required={required}

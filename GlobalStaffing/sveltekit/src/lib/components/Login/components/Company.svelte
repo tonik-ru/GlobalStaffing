@@ -44,7 +44,7 @@
 					{#each $LoginInterface.objects.companyList['pinned'] as company, i}
 						{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
 							<li>
-								<div class="br mb-2 p-r company_btn" on:click|preventDefault={() => core.selectCustomer(company['id'])} on:keyup>
+								<div class="br mb-2 p-r company_btn" on:click|preventDefault={async () => await core.selectCustomer(company['id'])} on:keyup>
 									<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
 										<Link
 											icon="pin-unset"
@@ -73,7 +73,7 @@
 					{#each $LoginInterface.objects.companyList['notpinned'] as company, i}
 						{#if !companyFilter || (companyFilter && companyFilter == company['tag'])}
 							<li>
-								<div class="br mb-2 p-r company_btn" on:click|preventDefault={() => core.selectCustomer(company['id'])} on:keyup>
+								<div class="br mb-2 p-r company_btn" on:click|preventDefault={async () => await core.selectCustomer(company['id'])} on:keyup>
 									<div class="w100 db company_btn_i d-flex flex-column jc-c ai-c">
 										<Link icon="pin-set" className="text-muted p-a l0 l-l c_pin" iconSize="sm" onClick={() => (!pinprocess ? customerPin(true, i, company['id']) : void 0)} />
 										{#if !pinprocess}

@@ -123,8 +123,8 @@
 					text="Forgot Password ?"
 					className="loginNote"
 					kind="white"
-					onClick={() => {
-						loginStateSwitch(eLoginStates.Reset);
+					onClick={async () => {
+						await loginStateSwitch(eLoginStates.Reset);
 					}}
 				/>
 			{:else}

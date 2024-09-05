@@ -32,7 +32,7 @@
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { Button, SvgIcon } from '$lib/services/elements';
 	import { createEventDispatcher } from 'svelte';
-	import { device, jumpTo, removeItemFromArray, runA11yKeyup } from '$lib/services/utilities/general';
+	import { device, jumpTo, removeItemFromArray, runA11yKeyup, sleep } from '$lib/services/utilities/general';
 	import { route } from '$lib/services/utilities/stores';
 	import { deleteParams, gotoAdvanced, getAllParams } from '$lib/services/utilities/urls';
 	import { page } from '$app/stores';
@@ -142,8 +142,6 @@
 				fullscreenModals -= 1;
 				if (fullscreenModals < 0) fullscreenModals = 0;
 			}
-			$route.modalComponent.modals = modals;
-			$route.modalComponent.fullscreenModals = fullscreenModals;
 			if (!$route.modalComponent.fullscreenModals) {
 				body.classList.remove('modal_fs');
 
@@ -154,6 +152,9 @@
 					jumpTo(rememberPositionTop, { smooth: false });
 				}
 			}
+			await sleep(10);
+			$route.modalComponent.modals = modals;
+			$route.modalComponent.fullscreenModals = fullscreenModals;
 		}
 	});
 
@@ -234,7 +235,9 @@
 			},
 			true
 		);
-		await close();
+		if (open) {
+			await close();
+		}
 
 		if (onDestroyURLParameter && typeof onDestroyURLParameter == 'object') {
 			let key = Object.keys(onDestroyURLParameter)[0];
@@ -265,6 +268,7 @@
 	const close = async (click = false) => {
 		if (closeTriggered) return;
 		closeTriggered = true;
+		debugger;
 		modals -= 1;
 		if (modals < 0) modals = 0;
 		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals -= 1;

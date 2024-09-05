@@ -1,4 +1,4 @@
-import { eTransferRuleType, eStatus } from '$lib/services/misc/types';
+import { eTransferRuleType, eStatus, eFrequency } from '$lib/services/misc/types';
 
 declare global {
 	interface iCustomerView3 {
@@ -91,6 +91,7 @@ declare global {
 		status: number;
 		isTranfer: boolean;
 		isPause: boolean;
+		frequencyID: eFrequency
 		id: number;
 		typeID: eTransferRuleType;
 		appID: number;

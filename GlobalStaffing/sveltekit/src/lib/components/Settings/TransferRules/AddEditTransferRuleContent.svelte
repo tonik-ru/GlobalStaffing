@@ -10,6 +10,7 @@
 	import { NewProfile } from '$lib/components/Payments/services';
 	import EditDestination from '$lib/components/Payments/Components/EditDestination.svelte';
 	import { RecurringModals } from '$lib/components/modals/recurringModals';
+	import { eFrequency } from '$lib/services/misc/types';
 
 	let isMounted = false;
 	let addressBook = new AddressBook();
@@ -224,6 +225,19 @@
 				</div>
 			{:else if $TransferRulesInterface.ui.mode === eTransferRulesMode.DistributeByPercentage}
 				{#key $TransferRulesInterface.ui._distributionsCount}
+					<div class="col-12">
+						<Label text="Frequency" />
+						<Dropdown
+							className="mb-4"
+							items={[
+								{ text: 'Per-Transaction', value: eFrequency.PerTransaction },
+								{ text: 'Daily', value: eFrequency.Daily },
+								{ text: 'Monthly', value: eFrequency.Monthly },
+								{ text: 'Semi-Monthly', value: eFrequency.SemiMonthly }
+							]}
+							bind:selectedValue={$TransferRulesInterface.ui.frequencyID}
+						/>
+					</div>
 					<div class="col-12">
 						<Label
 							text="Trigger Balance {$TransferRulesInterface.ui._distributionsCount === 1 ? '' : ''}"

@@ -306,7 +306,7 @@ interface suConfig {
 	replace: boolean; // if true it will replace whole store with new value instead of of looking for matching keys and updating its values
 }
 
-export const storeUpdate = async (store: Writable<any>, updateArray: Array<storeUpdate> | storeUpdate | number | string | undefined, suConfig = { replace: false }) => {
+export const storeUpdate = async (store: Writable<any>, updateArray: Array<storeUpdate> | storeUpdate | number | string | boolean | undefined, suConfig = { replace: false }) => {
 	store.update((v) => {
 		// handle simple arrays without objects
 		if (Array.isArray(updateArray)) {
@@ -342,7 +342,7 @@ export const storeUpdate = async (store: Writable<any>, updateArray: Array<store
 				}
 			}
 		} else {
-			if (suConfig.replace || typeof updateArray === 'string' || typeof updateArray === 'number') {
+			if (suConfig.replace || typeof updateArray === 'string' || typeof updateArray === 'number' || typeof updateArray === 'boolean') {
 				v = updateArray;
 			} else if (!Array.isArray(updateArray) && Array.isArray(updateArray) !== undefined) {
 				const _updateArrayStoreObject = updateArray as storeUpdate;
@@ -381,7 +381,7 @@ export const storeUpdate = async (store: Writable<any>, updateArray: Array<store
         {object: "objects", key:"ticketAttachment", value:_HelpdeskMethods.objects.ticketAttachment},
         {object: "objects", key:"modal", value:_HelpdeskMethods.objects.modal}
     ]
-multiUpdateStore.update();
+await multiUpdateStore.update();
 
 */
 export class MultiUpdateStore extends MultiStoreObject {
@@ -439,5 +439,5 @@ updateStore.store = HelpdeskInterface;
 updateStore.object = "objects";
 updateStore.key = "tickets";
 updateStore.value = tickets;
-updateStore.update();
+await updateStore.update();
 */

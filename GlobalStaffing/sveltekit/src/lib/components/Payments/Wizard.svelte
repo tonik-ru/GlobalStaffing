@@ -18,8 +18,7 @@
 	import EditApp from '$lib/components/Accounts/EditApp.svelte';
 	import { AppSettingsInterface } from '$lib/components/Accounts/services';
 	import { AnnouncementsInterface } from '$lib/components/Header/services';
-	import { notifications } from '$lib/services/utilities/stores';
-	import { ActivityLoader } from '$lib/services/loaders';
+	import { WizardLoading } from './services';
 
 	export let open = false,
 		startingType = 0;
@@ -163,6 +162,7 @@
 		contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
 		footClass={$device.desktop ? 'p-r' : ''}
 		componentClass="p-r"
+		disabledAction={$WizardLoading}
 		on:back={() => payments.navigate(false)}
 		on:submit={() => payments.navigate()}
 		on:close={() => payments.onCloseWizard()}

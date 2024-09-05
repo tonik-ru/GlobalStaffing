@@ -30,14 +30,6 @@
 	const recipientSelect = async () => {
 		await coreRecipient.recipientSelect($InvoicesInterface.data.selectedClient);
 		recipient = $InvoicesInterface.data.recipient;
-
-		// if ($InvoicesInterface.objects.modal && $InvoicesInterface.objects.modal.selectCustomerModal) {
-		// 	import('./SelectCustomerModal.svelte').then((component) => {
-		// 		modalComponent = component.default;
-		// 		modalOpen = true;
-		// 		passData = $InvoicesInterface.objects.modal?.passData;
-		// 	});
-		// }
 	};
 
 	const addNewRecipient = (id = 0) => {

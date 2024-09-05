@@ -2,9 +2,10 @@
 	export let size = 32;
 	export let className = '';
 	export let delay = true;
+	export let transparent = false;
 </script>
 
-<div class="cLoad_spin {className}" style={`width:${size}px;height:${size}px`}>
+<div class="cLoad_spin {className}" style={`width:${size}px;height:${size}px`} class:transparent>
 	<div class="inlineLoad p-r" class:instant={!delay} style={`width:${size}px;height:${size}px`} />
 </div>
 
@@ -15,6 +16,9 @@
 		top: 0 !important;
 		width: 100% !important;
 		height: 100% !important;
+	}
+	.transparent .inlineLoad:before {
+		background: none !important;
 	}
 	.inlineLoad:after {
 		top: 0 !important;

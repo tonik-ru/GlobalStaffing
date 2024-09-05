@@ -1,10 +1,10 @@
+import { eStatus, eTransferRuleType, eFrequency } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import { storeUpdate } from '$lib/services/utilities/stores';
 import { accountsIncludingSub } from '$lib/services/utilities/stores';
 import { recipientsGet } from '$lib/components/AddressBook/services';
 import { profilesGet } from '$lib/components/AddressBook/services';
-import { eStatus, eTransferRuleType } from '$lib/services/misc/types';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { round } from '$lib/services/utilities/format';
 import { getAccounts } from '$lib/components/Dashboard/services';
@@ -43,6 +43,7 @@ class UI {
 	transferAmountFiat: number | '' = '';
 	invoiceLine = '';
 	Distributions = [] as { appGroupID?: number; profileID?: number; percentage: number; _destinationType?: number }[];
+	frequencyID = eFrequency.PerTransaction;
 	_distributionsCount = 0;
 	_totalPercentage = 0;
 }
@@ -101,7 +102,6 @@ export class TransferRules {
 
 		const _recipients = await recipientsGet({ cache: true, cacheMaxAgeSeconds: 120, forceNewCache: purgeCache });
 		const _recipientsProfiles = _recipients?.recipients?.flatMap((r) => {
-			debugger
 			return r.profilesFull.filter((i) => i.active).map((profile) => ({ ...profile, recipientName: r.name, mergedName: r.name !== profile.name ? ` ${r.name} - ${profile.name}` : r.name }));
 		});
 		console.log(_recipientsProfiles);
@@ -191,6 +191,11 @@ export class TransferRules {
 					_ui.Distributions[0].appGroupID = _ui.destinationGroupID;
 					_ui.Distributions[0].percentage = 100;
 				}
+
+				if (_ui.mode === eTransferRulesMode.DistributeByPercentage) {
+					rule = { ...rule, frequencyID: _ui.frequencyID}
+				}
+
 				rule = _ui;
 			}
 		}
@@ -266,6 +271,7 @@ export class TransferRules {
 			_TransferRulesInterface.ui.transferAmountFiat = rule.transferAmountFiat || '';
 			_TransferRulesInterface.ui.minBalanceFiat = rule.minBalanceFiat || '';
 			_TransferRulesInterface.ui.maxBalanceFiat = rule.maxBalanceFiat || '';
+			_TransferRulesInterface.ui.frequencyID = rule.frequencyID || 0;
 		}
 		await storeUpdate(TransferRulesInterface, _TransferRulesInterface, { replace: false });
 	};

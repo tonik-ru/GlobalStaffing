@@ -5,8 +5,6 @@
 	import { Link, SvgIcon } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 	import { route } from '$lib/services/utilities/stores';
-	import { assets } from '$lib/services/utilities/general';
-	import ApprovalsModal from './ApprovalsModal.svelte';
 
 	let core = new Approvals();
 
@@ -18,10 +16,6 @@
 	onMount(async () => {
 		notifications = await core_notify.getNotifications();
 		isMounted = true;
-		// setTimeout(async () => {
-		// 	/* WAIT is neccesary - waits for route to do a switch, particular case login->dashboard switch */
-		// }, 50);
-		// if (!notifications) return;
 	});
 
 	const showApprovalsPopup = async () => {

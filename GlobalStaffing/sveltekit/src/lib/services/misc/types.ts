@@ -472,3 +472,10 @@ export enum eApprovalType {
 	MPCSign = 2,
 	Recovery = 3
 }
+
+export enum eFrequency {
+	PerTransaction = 0,
+	Daily = 1,
+	Monthly = 2,
+	SemiMonthly = 3
+}

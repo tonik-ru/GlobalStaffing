@@ -394,7 +394,7 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 		if (_NewProfile.type == eDestinationTypes.Withdraw) {
 			_NewProfile.type = eDestinationTypes.Wire; // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes)
 		}
-
+		
 		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
 		if (response.ok) {
 			res = await response.json();

@@ -5,6 +5,7 @@
 	import InvoiceStatus from './InvoiceStatus.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Invoices, InvoicesInterface } from './services';
+	import { InvoicePaySupport } from '$lib/components/Payments/services';
 	import { onMount } from 'svelte';
 	import { accountInformation, route } from '$lib/services/utilities/stores';
 	import { permissions } from '$lib/services/utilities/permissions';
@@ -27,6 +28,11 @@
 			return false;
 		}
 		return true;
+	};
+
+	const handleInitPayInvoice = async () => {
+		$InvoicePaySupport.isInvoice = true;
+		await gotoAdvanced('', { w: 'pay' }, { replaceParams: false, replaceState: false });
 	};
 </script>
 
@@ -61,8 +67,8 @@
 							</div>
 						{/if}
 						<div>{$InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.country}</div>
-						{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.email}
-							<div>{$InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.email}</div>
+						{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.emailAddress}
+							<div>{$InvoicesInterface.objects.loadedInvoice.invoices[0].toCustomer.emailAddress}</div>
 						{/if}
 					</div>
 					<div class="d-flex ai-e flex-column">
@@ -159,13 +165,7 @@
 						{/if}
 						<div class="d-flex gap-2 justify-content-md-start jc-s flex-column flex-md-row">
 							{#if $permissions.isLoggedIn && $permissions.pay}
-								<Button
-									text="Pay Now"
-									size="md"
-									disabled={$InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus === 6}
-									className="btn-w2"
-									onClick={() => gotoAdvanced('', { w: 'pay', type: 'invoice' }, { replaceParams: false, replaceState: false })}
-								/>
+								<Button text="Pay Now" size="md" disabled={$InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus === 6} className="btn-w2" onClick={handleInitPayInvoice} />
 							{/if}
 							<Button text="Pay From External" size="md" kind="default" className="btn-w2" onClick={() => coreInvoices.payInvoice()} />
 							{#if showClose()}

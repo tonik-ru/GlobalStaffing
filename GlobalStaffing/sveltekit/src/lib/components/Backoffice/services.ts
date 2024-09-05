@@ -116,7 +116,7 @@ export class Backoffice {
 
 			updateStore.store = UsersResult;
 			updateStore.value = _getUsersResult;
-			updateStore.update();
+			await updateStore.update();
 		}
 		return _getUsersResult;
 	};
