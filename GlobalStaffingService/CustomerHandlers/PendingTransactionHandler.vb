@@ -4987,6 +4987,7 @@ Public Class PendingTransactionHandler
                 ElseIf T.type = eTransactionType.ServiceFee Then
                 End If
             ElseIf status = eTransactionStatus.Cancelled Then
+                Await bb.CancelRefund().ConfigureAwait(False)
                 Dim cancelingReason = If(String.IsNullOrWhiteSpace(bb.LastError), "BB Transaction Process was cancelled", bb.LastError)
                 pList.Add(New SqlParameter("@lastError", cancelingReason))
                 newConfirmStatus = eTransactionStatus.Cancelled
