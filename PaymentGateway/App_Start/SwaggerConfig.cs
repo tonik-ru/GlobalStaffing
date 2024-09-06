@@ -68,7 +68,7 @@ namespace PaymentGateway
                         // NOTE: You must also configure 'EnableApiKeySupport' below in the SwaggerUI section
                         c.ApiKey("apiKey4")
                             .Description("HMACSHA256 API Key Authentication")
-                            .Name("X-API-KEY2")
+                            .Name("X-API-KEY")
                             .In("header");
                         //
                         //c.OAuth2("oauth2")
@@ -185,7 +185,7 @@ namespace PaymentGateway
                     })
                 .EnableSwaggerUi(c =>
                     {
-                        c.EnableApiKeySupport("X-API-KEY2", "header");
+                        c.EnableApiKeySupport("X-API-KEY", "header");
                         // Use the "DocumentTitle" option to change the Document title.
                         // Very helpful when you have multiple Swagger pages open, to tell them apart.
                         //
