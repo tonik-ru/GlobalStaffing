@@ -13,8 +13,12 @@ namespace PaymentGateway
 {
     public class SwaggerConfig
     {
+        private static bool _initDone;
         public static void Register()
         {
+            if (_initDone)
+                return;
+            _initDone = true;
             var thisAssembly = typeof(SwaggerConfig).Assembly;
 
             GlobalConfiguration.Configuration
