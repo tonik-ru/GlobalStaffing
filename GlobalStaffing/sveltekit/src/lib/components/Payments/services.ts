@@ -378,7 +378,7 @@ export class Payments {
 	invoiceMatchedRecipient: iAddress = {} as iAddress;
 
 	wizardLoading = async (loading:boolean=true) => {
-		return await storeUpdate(WizardLoading, loading, { replace: true });
+		await storeUpdate(WizardLoading, loading, { replace: true });
 	}
 
 	init = async (keepSources = false, type = 0) => {
@@ -1710,7 +1710,6 @@ export class Payments {
 						_PaymentsInterface.modals.defiDustingDirective.modalOpen = true;
 						_PaymentsInterface.modals.defiDustingDirective.modalData = { newFromAmountCoin: suggestDeFiAmount, newFromAmountFiat: suggestDeFiAmountFiat };
 						_PaymentsInterface.modals.defiDustingDirective.modalOnSubmit = async () => {
-							// await this.createTransaction(false, { resetPrefill: true, confirmedCoinAmountByUser: suggestDeFiAmount });
 							await this.prefillAmount(0);
 							const _PaymentsInterface = get(PaymentsInterface);
 							_PaymentsInterface.transactionInput.fromAmount = suggestDeFiAmount;
@@ -1735,14 +1734,12 @@ export class Payments {
 				return recurringModals.error({ title: 'Amount not set', text: 'Please verify that sending and receiving amounts are correct' });
 			}
 		}
-		debugger
 		await this.wizardLoading();
 		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput, {cache:false, errorHandler:{customErrorHandler:true}});
 		let success = false;
 
 		if (response?.ok) {
 			const res = await response.json();
-
 			const _ui = _PaymentsInterface.ui;
 
 			if (res && res.authentication && res.authentication.success) {
@@ -1830,7 +1827,7 @@ export class Payments {
 				multiUpdateStore.set = [{ object: 'transactionInput', key: 'authentication', value: {} }];
 				await multiUpdateStore.update();
 			}
-		} 
+		}
 
 		const _PaymentsInterface_afterUpdate = get(PaymentsInterface);
 		await this.wizardHandleWording(_PaymentsInterface_afterUpdate);

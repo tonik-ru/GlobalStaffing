@@ -393,7 +393,11 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 						run = await runFetch(actionName, config, silent);
 					}
 				} else if (error && (options?.errorHandler?.customErrorHandler === undefined || options?.errorHandler?.customErrorHandler === false)) {
-					fetchAPIErrorID.update((n) => actionName);
+					if (run.status >= 400) {
+						fetchAPIErrorID.update((n) => actionName);
+					} else {
+						fetchAPIErrorID.update((n) => '');
+					}
 					sessionErrorsHandler(error, options);
 				}
 				latestFetchStatus.update((n) => 300);

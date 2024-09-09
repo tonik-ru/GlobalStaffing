@@ -366,7 +366,7 @@
 	{/if}
 
 	{#if $PaymentsInterface.objects.authOpen}
-		<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={() => payments.createTransaction(true)} />
+		<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={async () => await payments.createTransaction(true)} />
 	{/if}
 
 	{#if $AppSettingsInterface.ui.open}

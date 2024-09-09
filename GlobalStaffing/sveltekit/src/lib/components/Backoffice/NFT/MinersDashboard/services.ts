@@ -382,7 +382,7 @@ export class Miners {
 		}
 
 		const response = await fetch.POSTJSON('saveNFTAsset', { assets: bulk ? assets : [{ ...assets, imagesData, status: 3 }] });
-		if (response.ok) {
+		if (response?.ok) {
 			await this.loadAssets(true);
 			await this.considerUnlocking();
 
@@ -537,7 +537,7 @@ export class Miners {
 			}
 
 			const response = await fetch.POSTJSONSILENT('saveNFTAsset', { assets: assets });
-			if (response.ok) {
+			if (response?.ok) {
 				const res: iSaveNFTAssetResult = await response.json();
 				if (res && res.assets) {
 					// UPDATE VERSIONS ON EXISTING EDITING ASSETS

@@ -15,8 +15,6 @@
 		($PaymentsInterface.profile.data?.type == eDestinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == eProfileSegments.Bank) ||
 		($PaymentsInterface.ui.isSpritz && $PaymentsInterface.profile.data?.type == eDestinationTypes.SpritzBank);
 
-	// $: isWalletToWallet = $PaymentsInterface.profile.data?.type == eDestinationTypes.Wallet || $PaymentsInterface.profile.data.id <= 0 || $PaymentsInterface.profile.data.id === undefined;
-
 	let defiTradingWalletInfoModal = false;
 	$: dexImpact =
 		(($PaymentsInterface.objects.transactionSettings.transferEstimate.lossAmountFiat + $PaymentsInterface.objects.transactionSettings.transferEstimate.fromFeesFiat) * 100) /
@@ -404,7 +402,7 @@
 	</div>
 {/if}
 
-{#if $PaymentsInterface.modals.transactionDirectiveConfirmation}
+{#if $PaymentsInterface.modals.transactionDirectiveConfirmation?.modalOpen}
 	<Modal
 		bind:open={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalOpen}
 		kind={$PaymentsInterface.modals.transactionDirectiveConfirmation.modalKind}

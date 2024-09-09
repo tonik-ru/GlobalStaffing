@@ -15,7 +15,7 @@ import { accountInformation, route } from '$lib/services/utilities/stores';
 import { jumpTo } from '$lib/services/utilities/general';
 import { getParam, getAllParams, removeURLQuery } from '$lib/services/utilities/urls';
 import { clearPermissions } from '$lib/services/utilities/permissions';
-import { goto, invalidate, invalidateAll } from '$app/navigation';
+import { goto} from '$app/navigation';
 import { page } from '$app/stores';
 import { eLoginStates, eLoginStatus } from '$lib/services/misc/types';
 import { checkBiometrics, newBiometrics } from '../Settings/services';
