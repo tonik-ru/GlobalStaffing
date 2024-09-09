@@ -913,6 +913,7 @@
     <Content Include="src\assets\content\icons\crypto\bdl.svg" />
     <Content Include="src\assets\content\icons\crypto\beam.svg" />
     <Content Include="src\assets\content\icons\crypto\bela.svg" />
+    <Content Include="src\assets\content\icons\crypto\bell.svg" />
     <Content Include="src\assets\content\icons\crypto\bix.svg" />
     <Content Include="src\assets\content\icons\crypto\blcn.svg" />
     <Content Include="src\assets\content\icons\crypto\blk.svg" />
