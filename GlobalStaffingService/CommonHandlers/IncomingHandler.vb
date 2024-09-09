@@ -266,6 +266,8 @@ Public Class IncomingHandler
                 Return 6
             Case CryptoCoin.NetworkKas
                 Return 60
+            Case CryptoCoin.NetworkBel
+                Return 6
             Case Else
                 Return 0
         End Select
