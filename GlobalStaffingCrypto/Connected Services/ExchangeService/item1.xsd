@@ -68,6 +68,7 @@
       <xs:enumeration value="DeFiAuto" />
       <xs:enumeration value="OKX" />
       <xs:enumeration value="GateIo" />
+      <xs:enumeration value="Nonkyc" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
@@ -168,6 +169,13 @@
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="BEL">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">22</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Asset" nillable="true" type="tns:Asset" />
@@ -230,6 +238,34 @@
         <xs:annotation>
           <xs:appinfo>
             <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">14</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="KDA">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">15</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="KAS">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">16</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="MATIC">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">17</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="BEL">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">18</EnumerationValue>
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
@@ -1512,4 +1548,57 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="SetTokenAllowanceResult" nillable="true" type="tns:SetTokenAllowanceResult" />
+  <xs:complexType name="GetRatesRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetRatesRequest" nillable="true" type="tns:GetRatesRequest" />
+  <xs:complexType name="GetRatesResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Rates" nillable="true" type="tns:ArrayOfPairRateDto" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetRatesResult" nillable="true" type="tns:GetRatesResult" />
+  <xs:complexType name="ArrayOfPairRateDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="PairRateDto" nillable="true" type="tns:PairRateDto" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfPairRateDto" nillable="true" type="tns:ArrayOfPairRateDto" />
+  <xs:complexType name="PairRateDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="BaseAsset" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="QuoteAsset" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Rate" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Symbol" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="PairRateDto" nillable="true" type="tns:PairRateDto" />
+  <xs:complexType name="GetPairsRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetPairsRequest" nillable="true" type="tns:GetPairsRequest" />
+  <xs:complexType name="GetPairsResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Pairs" nillable="true" type="tns:ArrayOfPairInfoDto" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetPairsResult" nillable="true" type="tns:GetPairsResult" />
+  <xs:complexType name="ArrayOfPairInfoDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="PairInfoDto" nillable="true" type="tns:PairInfoDto" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfPairInfoDto" nillable="true" type="tns:ArrayOfPairInfoDto" />
+  <xs:complexType name="PairInfoDto">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="BaseAsset" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="QuoteAsset" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Symbol" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="PairInfoDto" nillable="true" type="tns:PairInfoDto" />
 </xs:schema>

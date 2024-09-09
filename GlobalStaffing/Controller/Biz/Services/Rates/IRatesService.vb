@@ -1,5 +1,6 @@
 ﻿
 Imports System.Threading.Tasks
+Imports GlobalStaffing.Biz.Model
 
 Namespace Biz.Services.Rates
     Public Interface IRatesService
@@ -8,5 +9,6 @@ Namespace Biz.Services.Rates
         Function GetAmountFromCoinAsync(coinCode As String, fiatCode As String, amount As Decimal, dt As DateTime) As Task(Of Decimal)
         Function ConvertAmountAsync(fromCoinCode As String, toCoinCode As String, amount As Decimal) As Task(Of Decimal)
         Function RefreshRates() As Task
+        Function GetExistingRates(Optional prov As RateProviderType? = Nothing) As Task(Of RatesList)
     End Interface
 End Namespace

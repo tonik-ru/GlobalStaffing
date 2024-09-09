@@ -426,7 +426,8 @@ Public Class ReservePoolMgr
 
         Return coin.isBtcBlockchain() OrElse
             coin.isDogeBlockchain() OrElse
-            coin.isLtcBlockchain()
+            coin.isLtcBlockchain() OrElse
+            coin.isBelBlockchain()
     End Function
 
     'TODO: we need some explicit attribute for reserve rules that are exclusions

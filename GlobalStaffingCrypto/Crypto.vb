@@ -65,6 +65,7 @@ Public Class Crypto
         SafeRegisterAccessor(CryptoCoin.NetworkEtc, Function() BlockchainAccessorFactory.GetEtcAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkDoge, Function() BlockchainAccessorFactory.GetDogeAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkKas, Function() BlockchainAccessorFactory.GetKaspaAccessor())
+        SafeRegisterAccessor(CryptoCoin.NetworkBel, Function() BlockchainAccessorFactory.GetBelAccessor())
         RegisterKadenaAccessors()
 
         'wyreApiKeyService = ServiceFactory.GetService(Of IWyreApiKeyService)()
@@ -847,6 +848,8 @@ Public Class Crypto
                 ret.Asset = Asset.KDA
             Case "kas"
                 ret.Asset = Asset.KAS
+            Case "bel"
+                ret.Asset = Asset.BEL
             Case Else
                 ret.Asset = Asset.ERC20Token
                 ret.ContractAddress = coin.ContractAddress
@@ -863,6 +866,7 @@ Public Class Crypto
         If coin.isDogeBlockchain() Then Return ExchangeService.Blockchain.DOGE
         If coin.isLtcBlockchain() Then Return Blockchain.LTC
         If coin.isEtcBlockchain Then Return Blockchain.ETC
+        If coin.isBelBlockchain() Then Return Blockchain.BEL
         'If isStellarBlockchain() Then Return ExchangeService.Blockchain.Stellar 
         Return Blockchain.None
     End Function

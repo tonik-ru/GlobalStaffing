@@ -102,7 +102,7 @@ Namespace Biz.Services.Rates
             Return ratesDict
         End Function
 
-        Public Async Function LoadRatesAndCacheResult() As Task(Of RatesList)
+        Public Async Function GetExistingRates(Optional prov As RateProviderType? = Nothing) As Task(Of RatesList) Implements IRatesService.GetExistingRates
             Dim allRates = Await LoadRates().ConfigureAwait(False)
             Dim ratesDict = CreateRatesDict(allRates)
             cache.Insert("BinaRates", ratesDict, New CreatePolicy(_ratesMaxAge, True), True, False)

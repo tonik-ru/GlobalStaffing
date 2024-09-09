@@ -97,6 +97,19 @@ Namespace BlockchainAccess
             Return New Dogecoin.DogecoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
         End Function
 
+        Public Shared Function GetBelAccessor() As Bells.BellsAccessor
+            Dim reader = New System.Configuration.AppSettingsReader()
+            Dim nodeUrl = reader.GetValue("BelUrl", "")
+            Dim rpcUrl = reader.GetValue("BelRpcUrl", "http://66.216.18.211:19918/")
+            Dim rpcUsername = reader.GetValue("BelRpcUsername", "bitcorenodetest")
+            Dim rpcPassword = reader.GetValue("BelRpcPassword", "local321")
+            Dim insightUrl = reader.GetValue("InsightBelUrl", "http://66.216.18.211:3010/api/BEL/mainnet/")
+            Dim defaultFeeRate = reader.GetValue("BelSelectFeeRate", "fast")
+
+            Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
+            Return New Bells.BellsAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+        End Function
+
         Public Shared Function GetKadenaAccessor(chain As String) As Kadena.KadenaAccessor
             Return New Kadena.KadenaAccessor(chain)
         End Function

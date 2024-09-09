@@ -565,6 +565,7 @@
     <Compile Include="Controller\Biz\Services\Rates\GateIoRateDataProvider.vb" />
     <Compile Include="Controller\Biz\Services\Rates\HttpHelper.vb" />
     <Compile Include="Controller\Biz\Services\Rates\IRateDataProvider.vb" />
+    <Compile Include="Controller\Biz\Services\Rates\TESRateDataProvider.vb" />
     <Compile Include="Controller\Biz\Services\Rates\UniversalRateService.vb" />
     <Compile Include="Controller\Biz\Services\ReserveWalletService.vb" />
     <Compile Include="Controller\Biz\Services\CustomerService.vb" />

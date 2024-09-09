@@ -1427,6 +1427,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         GateIo = 12
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Nonkyc = 13
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -1506,6 +1509,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         KAS = 21
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        BEL = 22
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -1602,6 +1608,18 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         DOGE = 14
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        KDA = 15
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        KAS = 16
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        MATIC = 17
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        BEL = 18
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -10463,6 +10481,368 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetRatesRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetRatesRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeField As ExchangeService.Exchange
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Exchange() As ExchangeService.Exchange
+            Get
+                Return Me.ExchangeField
+            End Get
+            Set
+                If (Me.ExchangeField.Equals(value) <> true) Then
+                    Me.ExchangeField = value
+                    Me.RaisePropertyChanged("Exchange")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetRatesResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetRatesResult
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private RatesField() As ExchangeService.PairRateDto
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Rates() As ExchangeService.PairRateDto()
+            Get
+                Return Me.RatesField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.RatesField, value) <> true) Then
+                    Me.RatesField = value
+                    Me.RaisePropertyChanged("Rates")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="PairRateDto", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class PairRateDto
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BaseAssetField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private QuoteAssetField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private RateField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private SymbolField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BaseAsset() As String
+            Get
+                Return Me.BaseAssetField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.BaseAssetField, value) <> true) Then
+                    Me.BaseAssetField = value
+                    Me.RaisePropertyChanged("BaseAsset")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property QuoteAsset() As String
+            Get
+                Return Me.QuoteAssetField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.QuoteAssetField, value) <> true) Then
+                    Me.QuoteAssetField = value
+                    Me.RaisePropertyChanged("QuoteAsset")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Rate() As Decimal
+            Get
+                Return Me.RateField
+            End Get
+            Set
+                If (Me.RateField.Equals(value) <> true) Then
+                    Me.RateField = value
+                    Me.RaisePropertyChanged("Rate")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Symbol() As String
+            Get
+                Return Me.SymbolField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.SymbolField, value) <> true) Then
+                    Me.SymbolField = value
+                    Me.RaisePropertyChanged("Symbol")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetPairsRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetPairsRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeField As ExchangeService.Exchange
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Exchange() As ExchangeService.Exchange
+            Get
+                Return Me.ExchangeField
+            End Get
+            Set
+                If (Me.ExchangeField.Equals(value) <> true) Then
+                    Me.ExchangeField = value
+                    Me.RaisePropertyChanged("Exchange")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetPairsResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetPairsResult
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private PairsField() As ExchangeService.PairInfoDto
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Pairs() As ExchangeService.PairInfoDto()
+            Get
+                Return Me.PairsField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.PairsField, value) <> true) Then
+                    Me.PairsField = value
+                    Me.RaisePropertyChanged("Pairs")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="PairInfoDto", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class PairInfoDto
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BaseAssetField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private QuoteAssetField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private SymbolField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BaseAsset() As String
+            Get
+                Return Me.BaseAssetField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.BaseAssetField, value) <> true) Then
+                    Me.BaseAssetField = value
+                    Me.RaisePropertyChanged("BaseAsset")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property QuoteAsset() As String
+            Get
+                Return Me.QuoteAssetField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.QuoteAssetField, value) <> true) Then
+                    Me.QuoteAssetField = value
+                    Me.RaisePropertyChanged("QuoteAsset")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Symbol() As String
+            Get
+                Return Me.SymbolField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.SymbolField, value) <> true) Then
+                    Me.SymbolField = value
+                    Me.RaisePropertyChanged("Symbol")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -10744,6 +11124,18 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateAllowanceTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateAllowanceTaskResponse")>  _
         Function CreateAllowanceTaskAsync(ByVal req As ExchangeService.SetTokenAllowanceRequest) As System.Threading.Tasks.Task(Of ExchangeService.SetTokenAllowanceResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetRates", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetRatesResponse")>  _
+        Function GetRates(ByVal req As ExchangeService.GetRatesRequest) As ExchangeService.GetRatesResult
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetRates", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetRatesResponse")>  _
+        Function GetRatesAsync(ByVal req As ExchangeService.GetRatesRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetRatesResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetPairs", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetPairsResponse")>  _
+        Function GetPairs(ByVal req As ExchangeService.GetPairsRequest) As ExchangeService.GetPairsResult
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetPairs", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetPairsResponse")>  _
+        Function GetPairsAsync(ByVal req As ExchangeService.GetPairsRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetPairsResult)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -11143,6 +11535,22 @@ Namespace ExchangeService
         
         Public Function CreateAllowanceTaskAsync(ByVal req As ExchangeService.SetTokenAllowanceRequest) As System.Threading.Tasks.Task(Of ExchangeService.SetTokenAllowanceResult) Implements ExchangeService.ITokensExchangeService.CreateAllowanceTaskAsync
             Return MyBase.Channel.CreateAllowanceTaskAsync(req)
+        End Function
+        
+        Public Function GetRates(ByVal req As ExchangeService.GetRatesRequest) As ExchangeService.GetRatesResult Implements ExchangeService.ITokensExchangeService.GetRates
+            Return MyBase.Channel.GetRates(req)
+        End Function
+        
+        Public Function GetRatesAsync(ByVal req As ExchangeService.GetRatesRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetRatesResult) Implements ExchangeService.ITokensExchangeService.GetRatesAsync
+            Return MyBase.Channel.GetRatesAsync(req)
+        End Function
+        
+        Public Function GetPairs(ByVal req As ExchangeService.GetPairsRequest) As ExchangeService.GetPairsResult Implements ExchangeService.ITokensExchangeService.GetPairs
+            Return MyBase.Channel.GetPairs(req)
+        End Function
+        
+        Public Function GetPairsAsync(ByVal req As ExchangeService.GetPairsRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetPairsResult) Implements ExchangeService.ITokensExchangeService.GetPairsAsync
+            Return MyBase.Channel.GetPairsAsync(req)
         End Function
     End Class
 End Namespace

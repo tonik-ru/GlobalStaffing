@@ -15,5 +15,6 @@ Namespace Biz.Model
     Public Enum RateProviderType
         Binance
         GateIo
+        TES
     End Enum
 End Namespace

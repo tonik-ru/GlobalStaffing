@@ -310,6 +310,18 @@
   <wsdl:message name="ITokensExchangeService_CreateAllowanceTask_OutputMessage">
     <wsdl:part name="parameters" element="tns:CreateAllowanceTaskResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetRates_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetRates" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetRates_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetRatesResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetPairs_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetPairs" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetPairs_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetPairsResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -494,6 +506,14 @@
     <wsdl:operation name="CreateAllowanceTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateAllowanceTask" message="tns:ITokensExchangeService_CreateAllowanceTask_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateAllowanceTaskResponse" message="tns:ITokensExchangeService_CreateAllowanceTask_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRates">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetRates" message="tns:ITokensExchangeService_GetRates_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetRatesResponse" message="tns:ITokensExchangeService_GetRates_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetPairs">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetPairs" message="tns:ITokensExchangeService_GetPairs_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetPairsResponse" message="tns:ITokensExchangeService_GetPairs_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -906,6 +926,24 @@
     </wsdl:operation>
     <wsdl:operation name="CreateAllowanceTask">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/CreateAllowanceTask" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRates">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetRates" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetPairs">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetPairs" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

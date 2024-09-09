@@ -24,6 +24,7 @@ Namespace Biz.Services.Rates
 
             _providers.Add(RateProviderType.Binance)
             _providers.Add(RateProviderType.GateIo)
+            _providers.Add(RateProviderType.TES)
         End Sub
 
         Dim busdLikeCoins As String() = {"", "USD", "WATT", "WCR", "WCP", "USDC"} ' "BBWATT", "BBWCR", "BBWCP"
@@ -75,11 +76,23 @@ Namespace Biz.Services.Rates
             Return ratesDict
         End Function
 
-        Public Async Function LoadRatesAndCacheResult(prov As RateProviderType) As Task(Of RatesList)
-            Dim allRates = Await LoadRates(prov).ConfigureAwait(False)
-            Dim ratesDict = CreateRatesDict(allRates)
-            cache.Insert($"{prov}_Rates", ratesDict, New CreatePolicy(_ratesMaxAge, True), True, False)
-            Return allRates
+        Public Async Function GetExistingRates(Optional prov As RateProviderType? = Nothing) As Task(Of RatesList) Implements IRatesService.GetExistingRates
+            Dim res = New RatesList With {.Rates = New List(Of RateInfo)}
+            For Each rp In _providers
+                If prov IsNot Nothing AndAlso prov <> rp Then Continue For
+
+                Dim allPairs = Await GetAllPairs(rp).ConfigureAwait(False)
+                Dim ratesDict = Await GetRatesDict(rp).ConfigureAwait(False)
+
+                For Each r In allPairs.Symbols
+                    If res.Rates.Any(Function(x) x.BaseAsset = r.baseAsset AndAlso x.QuoteAsset = r.quoteAsset) Then Continue For
+                    Dim curRate = 0D
+                    If Not ratesDict.TryGetValue(r.symbol, curRate) Then Continue For
+
+                    res.Rates.Add(New RateInfo With {.BaseAsset = r.baseAsset, .QuoteAsset = r.quoteAsset, .Symbol = r.symbol, .Rate = curRate})
+                Next
+            Next
+            Return res
         End Function
 
         Private Function CreateRatesDict(ratesList As RatesList) As Dictionary(Of String, Decimal)
@@ -95,6 +108,8 @@ Namespace Biz.Services.Rates
                 Return New BinanceRateDataProvider()
             ElseIf prov = RateProviderType.GateIo Then
                 Return New GateIoRateDataProvider()
+            ElseIf prov = RateProviderType.TES Then
+                Return New TESRateDataProvider()
             End If
             Throw New NotImplementedException()
         End Function
@@ -102,6 +117,7 @@ Namespace Biz.Services.Rates
         Private Async Function LoadRates(prov As RateProviderType) As Task(Of RatesList)
             Dim provider = GetRatesDataProvider(prov)
             Dim provRates = Await provider.GetRates().ConfigureAwait(False)
+            Dim key = $"Rates_{prov}"
             Return provRates
         End Function
 
@@ -195,9 +211,13 @@ Namespace Biz.Services.Rates
             Return Task.WhenAll(tasks)
         End Function
 
-        Private Function GetHistorySymbolRate(prov As RateProviderType, symbol As String, dt As Date) As Task(Of Decimal)
-            Dim provider = GetRatesDataProvider(prov)
-            Return provider.GetHistorySymbolRate(symbol, dt)
+        Private Async Function GetHistorySymbolRate(prov As RateProviderType, symbol As String, dt As Date) As Task(Of Decimal)
+            Try
+                Dim provider = GetRatesDataProvider(prov)
+                Return Await provider.GetHistorySymbolRate(symbol, dt).ConfigureAwait(False)
+            Catch ex As Exception
+                Throw New ApplicationException($"GetHistorySymbolRate - {symbol} {prov} - {vbCrLf}{ex}")
+            End Try
         End Function
     End Class
 End Namespace

@@ -3555,6 +3555,8 @@ Public Class SessionBasket
                                     asset = ExchangeService.Asset.DOGE
                                 Case "ltc"
                                     asset = ExchangeService.Asset.LTC
+                                Case "bel"
+                                    asset = ExchangeService.Asset.BEL
                                 Case Else
                                     asset = ExchangeService.Asset.ERC20Token
                             End Select
