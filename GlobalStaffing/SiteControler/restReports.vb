@@ -629,7 +629,7 @@ Public Class restReports
                 params.Add(New SqlParameter("@algorithm", algorithm))
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTIncomeByPO", params.ToArray)
                 breakdownList.Add(dt.Select())
-            Case 13 'Mining Pool Deposits
+            Case 13 'Mining Assets
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportNFTAssets", params.ToArray)
                 breakdownList.Add(dt.Select())
             Case 14 'Mining Pool Deposits

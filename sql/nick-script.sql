@@ -2372,7 +2372,15 @@ as
 		a.algorithm,
 		a.errorID,
 		a.stageID,
-		a.managementID 
+		a.managementID,
+
+		a.unitCost,
+		a.unitCostFinal,
+		a.purchaseDate,
+		a.purchasePO,
+		a.poID,
+		a.soID,
+		a.shipDate
 	FROM customerNftAsset a
 		inner join @aids as ids on a.id = ids.id
 		inner join customerNft n on n.id = a.nftID 
@@ -5636,7 +5644,7 @@ ALTER proc [dbo].[spGetTransactions]
 @toWallet nvarchar(50) = null,
 @archived bit = null,
 @id int = null,
-@walletAddress nvarchar(50) = null,
+@walletAddress nvarchar(100) = null,
 @coinCode nvarchar(30) = null,
 @multiCoin bit = null,
 @ids nvarchar(max) = null,
@@ -11868,7 +11876,14 @@ ALTER proc [dbo].[spSaveCustomerNftAssset]
 @updateBy int = null,
 @errorID int = null, 
 @stageID int = null, 
-@managementID nvarchar(50) = null
+@managementID nvarchar(50) = null,
+@unitCost money = null,
+@unitCostFinal money = null,
+@purchaseDate datetime = null,
+@purchasePO nvarchar(50) = null,
+@poID nvarchar(50) = null,
+@soID nvarchar(50) = null,
+@shipDate datetime = null
 as
 
 declare @refreshTags bit
@@ -11895,7 +11910,14 @@ begin
 		   ,algorithm
 		   ,errorID
 		   ,stageID
-		   ,managementID)
+		   ,managementID
+		   ,unitCost
+		   ,unitCostFinal
+		   ,purchaseDate 
+		   ,purchasePO
+		   ,poID
+		   ,soID
+		   ,shipDate)
      select
 			@nftID,
 			getdate(),
@@ -11922,7 +11944,14 @@ begin
 			end,
 			@errorID,
 			@stageID,
-			@managementID 
+			@managementID,
+			@unitCost,
+			@unitCostFinal,
+			@purchaseDate,
+			@purchasePO,
+			@poID,
+			@soID,
+			@shipDate 
 
 	select @id = SCOPE_IDENTITY()
 
@@ -11949,6 +11978,13 @@ begin
 		  ,errorID = isnull(@errorID,errorID)
 		  ,stageID = isnull(@stageID,stageID)
 		  ,managementID = isnull(@managementID,managementID)
+		  ,unitCost = isnull(@unitCost,unitCost)
+		  ,unitCostFinal = isnull(@unitCostFinal,unitCostFinal)
+		  ,purchaseDate = isnull(@purchaseDate,purchaseDate)
+		  ,purchasePO = isnull(@purchasePO,purchasePO)
+		  ,poID = isnull(@poID,poID)
+		  ,soID = isnull(@soID,soID)
+		  ,shipDate = isnull(@shipDate,shipDate)
 		  ,[updateBy] = @updateBy
 		  ,updateDate = getdate()
 	 WHERE id = @id

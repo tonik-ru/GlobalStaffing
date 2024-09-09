@@ -1,4 +1,5 @@
-﻿Imports System.Data.SqlClient
+﻿Imports System.CodeDom
+Imports System.Data.SqlClient
 Imports System.Globalization
 Imports System.Net.Http
 Imports System.Xml
@@ -6,6 +7,7 @@ Imports System.Xml.Serialization
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffingCrypto.ExchangeService
 Imports OfficeOpenXml.LoadFunctions
+Imports Twilio.Rest.Preview.TrustedComms.Business
 
 Public Class restNFT
     Public Shared Function SaveNFT(req As SaveNFTInput) As SaveNFTResult
@@ -1078,6 +1080,13 @@ Public Class restNFT
             If A.errorID > 0 Then params.Add(New SqlParameter("@errorID", A.errorID))
             If A.stageID > 0 Then params.Add(New SqlParameter("@stageID", A.stageID))
             If A.managementID <> "" Then params.Add(New SqlParameter("@managementID", A.managementID))
+            If A.unitCost <> 0 Then params.Add(New SqlParameter("@unitCost", A.unitCost))
+            If A.unitCostFinal <> 0 Then params.Add(New SqlParameter("@unitCostFinal", A.unitCostFinal))
+            If A.purchaseDate > #1/1/2000# Then params.Add(New SqlParameter("@purchaseDate", A.purchaseDate))
+            If A.shipDate > #1/1/2000# Then params.Add(New SqlParameter("@shipDate", A.shipDate))
+            If A.purchasePO <> "" Then params.Add(New SqlParameter("@purchasePO", A.purchasePO))
+            If A.poID <> "" Then params.Add(New SqlParameter("@poID", A.poID))
+            If A.soID <> "" Then params.Add(New SqlParameter("@soID", A.soID))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
 
@@ -1186,7 +1195,14 @@ Public Class restNFT
         Dim colManufWarrantyDate As Integer = -1
         Dim colErrorID As Integer = -1
         Dim colStageID As Integer = -1
-        Dim colPower As Integer = -1
+        Dim colunitCost As Integer = -1
+        Dim colunitCostFinal As Integer = -1
+        Dim colpurchaseDate As Integer = -1
+        Dim colpurchasePO As Integer = -1
+        Dim colpoID As Integer = -1
+        Dim colsoID As Integer = -1
+        Dim colshipDate As Integer = -1
+        Dim colManagementID As Integer = -1
 
         For i = 0 To req.columns.Count - 1
             Select Case req.columns(i).ToLower.Replace(" ", "")
@@ -1214,9 +1230,23 @@ Public Class restNFT
                     colErrorID = i
                 Case "stageid"
                     colStageID = i
-                Case "power"
-                    colPower = i
-                Case "id"
+                Case "unitcost"
+                    colunitCost = i
+                Case "unitcostfinal"
+                    colunitCostFinal = i
+                Case "purchasedate"
+                    colpurchaseDate = i
+                Case "shipdate"
+                    colshipDate = i
+                Case "purchasepo"
+                    colpurchasePO = i
+                Case "poid"
+                    colpoID = i
+                Case "soid"
+                    colsoID = i
+                Case "managementid"
+                    colManagementID = i
+                Case "id", "location", "brand", "name", "outputth", "algorithm", "createdate", "power"
                     Continue For
                 Case Else
                     output.errors.Add(New DataItem With {.ID = "critical", .Value = "Unexpected Column: " & req.columns(i)})
@@ -1262,12 +1292,19 @@ Public Class restNFT
                     If colIP >= 0 Then asset.ipAddress = data(colIP)
                     If colMac >= 0 Then asset.macAddress = data(colMac)
                     If colPSU >= 0 Then asset.psuSerialNumber = data(colPSU)
-                    If colHostingType >= 0 Then asset.hostingType = CInt(data(colHostingType))
-                    If colSellerWarrantyDate > 0 Then asset.sellerWarrantyDate = CDate(data(colSellerWarrantyDate))
-                    If colManufWarrantyDate > 0 Then asset.manufWarrantyDate = CDate(data(colManufWarrantyDate))
-                    If colErrorID > 0 Then asset.errorID = data(colErrorID)
-                    If colStageID > 0 Then asset.stageID = data(colStageID)
-                    If colPower > 0 Then asset.power = data(colPower)
+                    If colHostingType >= 0 AndAlso data(colHostingType) <> "" Then asset.hostingType = CInt(data(colHostingType))
+                    If colSellerWarrantyDate > 0 AndAlso data(colSellerWarrantyDate) <> "" Then asset.sellerWarrantyDate = CDate(data(colSellerWarrantyDate))
+                    If colManufWarrantyDate > 0 AndAlso data(colManufWarrantyDate) <> "" Then asset.manufWarrantyDate = CDate(data(colManufWarrantyDate))
+                    If colErrorID > 0 AndAlso data(colErrorID) <> "" Then asset.errorID = data(colErrorID)
+                    If colStageID > 0 AndAlso data(colStageID) <> "" Then asset.stageID = data(colStageID)
+                    If colunitCost > 0 Then asset.unitCost = data(colunitCost)
+                    If colunitCostFinal > 0 AndAlso data(colunitCostFinal) <> "" Then asset.unitCostFinal = data(colunitCostFinal)
+                    If colpurchaseDate > 0 AndAlso data(colpurchaseDate) <> "" Then asset.purchaseDate = data(colpurchaseDate)
+                    If colpurchasePO > 0 Then asset.purchasePO = data(colpurchasePO)
+                    If colpoID > 0 Then asset.poID = data(colpoID)
+                    If colsoID > 0 Then asset.soID = data(colsoID)
+                    If colshipDate > 0 AndAlso data(colshipDate) <> "" Then asset.shipDate = data(colshipDate)
+                    If colManagementID > 0 Then asset.managementID = data(colManagementID)
 
                     asset.id = row("assetID")
                     asset.status = eStatus.Updated
@@ -1467,11 +1504,26 @@ Public Class restNFT
         DT.Columns.Add(New DataColumn("Hosting Type", GetType(Integer)))
         DT.Columns.Add(New DataColumn("Seller Warranty Date", GetType(DateTime)))
         DT.Columns.Add(New DataColumn("Manufaturer Warranty Date", GetType(DateTime)))
-        DT.Columns.Add(New DataColumn("Power", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("Error ID", GetType(Integer)))
         DT.Columns.Add(New DataColumn("Stage ID", GetType(Integer)))
+        DT.Columns.Add(New DataColumn("Unit Cost", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("Unit Cost Final", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("Purchase Date", GetType(DateTime)))
+        DT.Columns.Add(New DataColumn("Ship Date", GetType(DateTime)))
+        DT.Columns.Add(New DataColumn("Purchase PO", GetType(String)))
+        DT.Columns.Add(New DataColumn("PO ID", GetType(String)))
+        DT.Columns.Add(New DataColumn("SO ID", GetType(String)))
+        DT.Columns.Add(New DataColumn("managementID", GetType(String)))
 
-        For Each sourceR In DS.Tables("details").Rows
+        DT.Columns.Add(New DataColumn("Location", GetType(String)))
+        DT.Columns.Add(New DataColumn("Brand", GetType(String)))
+        DT.Columns.Add(New DataColumn("Name", GetType(String)))
+        DT.Columns.Add(New DataColumn("Power", GetType(Decimal)))
+        DT.Columns.Add(New DataColumn("outputTH", GetType(String)))
+        DT.Columns.Add(New DataColumn("algorithm", GetType(String)))
+        DT.Columns.Add(New DataColumn("createDate", GetType(String)))
+
+        For Each sourceR As DataRow In DS.Tables("details").Rows
             Dim R = DT.NewRow
             R("id") = sourceR("assetID")
             R("Serial Number") = sourceR("serialnumber").ToString
@@ -1483,12 +1535,32 @@ Public Class restNFT
             If Common.ConvertInteger(sourceR("hostingType")) > 0 Then R("Hosting Type") = Common.ConvertInteger(sourceR("hostingType"))
             If Common.ConvertDate(sourceR("sellerWarrantyDate")) > #1/1/2000# Then R("Seller Warranty Date") = Common.ConvertDate(sourceR("sellerWarrantyDate"))
             If Common.ConvertDate(sourceR("manufWarrantyDate")) > #1/1/2000# Then R("Manufaturer Warranty Date") = Common.ConvertDate(sourceR("manufWarrantyDate"))
-            R("Power") = sourceR("minerPower").ToString
-            R("Error ID") = Val(sourceR("errorID").ToString)
-            R("Stage ID") = Val(sourceR("stageID").ToString)
+            If Common.ConvertInteger(sourceR("errorID")) > 0 Then R("Error ID") = Val(sourceR("errorID").ToString)
+            If Common.ConvertInteger(sourceR("stageID")) > 0 Then R("Stage ID") = Val(sourceR("stageID").ToString)
+            If Common.ConvertInteger(sourceR("unitCost")) > 0 Then R("Unit Cost") = Val(sourceR("unitCost").ToString)
+            If Common.ConvertInteger(sourceR("unitCostFinal")) > 0 Then R("Unit Cost Final") = Val(sourceR("unitCostFinal").ToString)
+            If Common.ConvertDate(sourceR("purchaseDate")) > #1/1/2000# Then R("Purchase Date") = Common.ConvertDate(sourceR("purchaseDate"))
+            If Common.ConvertDate(sourceR("shipDate")) > #1/1/2000# Then R("Ship Date") = Common.ConvertDate(sourceR("shipDate"))
+            R("Purchase PO") = sourceR("purchasePO").ToString
+            R("PO ID") = sourceR("poID").ToString
+            R("SO ID") = sourceR("soID").ToString
+            R("managementID") = sourceR("managementID").ToString
+            R("description") = sourceR("description").ToString
 
+            R("Power") = sourceR("minerPower").ToString
+            R("Brand") = sourceR("Brand").ToString
+            R("name") = sourceR("name").ToString
+            R("outputTH") = sourceR("outputTH").ToString
+            R("Location") = sourceR.GetParentRow("details")("LocationName").ToString
+            R("createDate") = sourceR("createDate").ToString
+            R("algorithm") = sourceR("algorithm").ToString
             DT.Rows.Add(R)
         Next
+
+
+
+
+
 
         Dim breakdown As New List(Of DataRow())
         breakdown.Add(DT.Select.ToArray)

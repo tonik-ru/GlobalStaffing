@@ -45,6 +45,13 @@
     Public Property errorID As eError
     Public Property stageID As eStage
     Public Property managementID As String
+    Public Property unitCost As Decimal
+    Public Property unitCostFinal As Decimal
+    Public Property purchaseDate As DateTime
+    Public Property purchasePO As String
+    Public Property poID As String
+    Public Property soID As String
+    Public Property shipDate As DateTime
 
     Public Property minHashrate As Decimal
     Public Property hourHashrate As Decimal
@@ -84,11 +91,20 @@
             .macAddress = R("macAddress").ToString
             .psuSerialNumber = R("psuSerialNumber").ToString
             .hostingType = Common.ConvertInteger(R("hostingType"))
+
             .sellerWarrantyDate = Common.ConvertDate(R("sellerWarrantyDate"))
             .manufWarrantyDate = Common.ConvertDate(R("manufWarrantyDate"))
             .errorID = Common.ConvertInteger(R("errorID"))
             .stageID = Common.ConvertInteger(R("stageID"))
             .managementID = R("managementID").ToString
+            .unitCost = Common.ConvertDecimal(R("unitCost"))
+            .unitCostFinal = Common.ConvertDecimal(R("unitCostFinal"))
+            .purchaseDate = Common.ConvertDate(R("purchaseDate"))
+            .purchasePO = R("purchasePO").ToString
+            .poID = R("poID").ToString
+            .soID = R("soID").ToString
+            .shipDate = Common.ConvertDate(R("shipDate"))
+
             .tags = R.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString, .color = z("color").ToString, .icon = z("icon").ToString, .dueDate = Common.ConvertDate(z("dueDate")), .status = eStatus.Existing}).ToList
             .images = R.GetChildRows("attachmentA").Select(Function(x) New AccountNFTAttachment(x)).ToList
 
