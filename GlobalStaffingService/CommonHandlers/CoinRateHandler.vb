@@ -17,7 +17,7 @@ Public Class CoinRateHandler
     Private Async Function ProcessRates() As Task
         Dim rateService = ServiceFactory.GetBinanceRateService()
 
-        Dim rates = Await rateService.LoadRatesAndCacheResult().ConfigureAwait(False)
+        Dim rates = Await rateService.GetExistingRates().ConfigureAwait(False)
 
         Dim res = rates.Rates.Where(Function(x) x.Rate > 0) _
             .Select(Function(x) New CoinRateDto With
