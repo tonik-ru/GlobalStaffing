@@ -1059,6 +1059,7 @@
 		on:keyup
 		on:focus={onFocus}
 		on:mousedown|self={handleMouseDown}
+		role="listbox"
 		{...$$restProps}
 	>
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->
@@ -1069,6 +1070,8 @@
 				on:click={handleClick}
 				on:keyup
 				on:mousedown={handleMouseDown}
+				role="button"
+				tabindex="0"
 			>
 				{#if accounts.length > 0 && selectedIndex != undefined && accounts[selectedIndex]}
 					<SvgIcon coinCode={accounts[selectedIndex].coins[0].coinCode} showCoinCode={false} />

@@ -132,6 +132,7 @@
 
 	const sendPasskey = async () => {
 		sendPasskeyModal = true;
+		debugger;
 		const passkey = await checkBiometrics(false);
 		if (passkey) {
 			answers.biometric = passkey;
@@ -343,6 +344,6 @@
 
 {#if sendPasskeyModal}
 	<Modal bind:open={sendPasskeyModal} message singleAction actionKind="default round" {width} kind="full">
-		<ModularPasskey type="get" on:noPasskeys={() => handleNoPasskeys} on:retry={() => sendPasskey} />
+		<ModularPasskey type="get" on:noPasskeys={handleNoPasskeys} on:retry={sendPasskey} />
 	</Modal>
 {/if}

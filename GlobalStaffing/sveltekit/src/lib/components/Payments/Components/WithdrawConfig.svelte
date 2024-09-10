@@ -27,7 +27,7 @@
 			on:select={handleAppSelect}
 		/>
 	{:else}
-		<Button text="Add a Bank Connector" icon="add-plus" kind="default" className="btn-w2" />
+		<Button disabled tip="Currently Unavailable" text="Add a Bank Connector" icon="add-plus" kind="default" className="btn-w2" />
 	{/if}
 </div>
 

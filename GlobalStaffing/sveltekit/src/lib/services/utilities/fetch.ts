@@ -272,9 +272,10 @@ export const startSessionExpireCountdown = () => {
 
 let fetchCount = 0;
 const runFetch = async (actionName: string, config: any, silent = false, options?: fetchOptions): Promise<any> => {
-	latestFetchStatus.update((n) => -1); // while pending
+	await storeUpdate(latestFetchStatus, -1, { replace: true });
 	const lastErrorID = get(fetchAPIErrorID);
 	const _fetchPendingEndpoints = get(fetchPendingEndpoints);
+	debugger
 	if (lastErrorID === actionName) return;
 	// TODO: Figure out how to prevent multiple fetches of the same endpoint if endpoint pending, BUT BE CAREFUL WITH MPC BROADCASTS!!!!!!
 	//|| _fetchPendingEndpoints.includes(actionName)
@@ -286,6 +287,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		!isProduction ||
 		(!actionName.toLowerCase().endsWith('sessionsettings') &&
 			!actionName.toLowerCase().endsWith('gettransactions') &&
+			!actionName.toLowerCase().endsWith('gettransactionapprovals') &&
 			!actionName.toLowerCase().endsWith('refreshtoken') &&
 			!actionName.toLowerCase().endsWith('gettoken') &&
 			!location.pathname.toLowerCase().startsWith('/login'))
@@ -296,7 +298,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	const hideAnyLoader =
 		actionName.toLowerCase().endsWith('sessionsettings') ||
 		actionName.toLowerCase().endsWith('gettransactions') ||
-		actionName.toLowerCase().endsWith('getTransactionApprovals') ||
+		actionName.toLowerCase().endsWith('gettransactionapprovals') ||
 		actionName.toLowerCase().endsWith('refreshtoken') ||
 		actionName.toLowerCase().endsWith('gettoken')
 			? true
@@ -352,7 +354,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	if (!serveCache) {
 		fetchCount += 1;
 
-		fetchPendingCount.update((n) => fetchCount);
+		await storeUpdate(fetchPendingCount, fetchCount, { replace: true });
 		run = await fetch(actionName, config);
 		// console.log(actionName);
 		const contentType = run.headers.get('content-type');
@@ -393,14 +395,14 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 						run = await runFetch(actionName, config, silent);
 					}
 				} else if (error && (options?.errorHandler?.customErrorHandler === undefined || options?.errorHandler?.customErrorHandler === false)) {
-					if (run.status >= 400) {
-						fetchAPIErrorID.update((n) => actionName);
-					} else {
-						fetchAPIErrorID.update((n) => '');
+					if (run.status >= 400 || error?.ID === 'abort' || (Array.isArray(error) && error[0]?.ID === 'abort')) {
+						await storeUpdate(fetchAPIErrorID, actionName, { replace: true });
+					} else if (lastErrorID === actionName) {
+						await storeUpdate(fetchAPIErrorID, "", { replace: true });
 					}
-					sessionErrorsHandler(error, options);
+					await sessionErrorsHandler(error, options);
 				}
-				latestFetchStatus.update((n) => 300);
+				await storeUpdate(latestFetchStatus, 300, { replace: true });
 				_fetchPendingEndpoints.splice(_fetchPendingEndpoints.indexOf(actionName), 1);
 				await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
 			} else {
@@ -421,15 +423,14 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 					_fetchCache.push(newCache);
 				}
 
-				latestFetchStatus.update((n) => 200);
+				await storeUpdate(latestFetchStatus, 200, { replace: true });
 				_fetchPendingEndpoints.splice(_fetchPendingEndpoints.indexOf(actionName), 1);
 				await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
 			}
 		}
 		fetchCount -= 1;
 		if (fetchCount < 0) fetchCount = 0;
-		// console.log(fetchCount);
-		fetchPendingCount.update((n) => fetchCount);
+		await storeUpdate(fetchPendingCount, fetchCount, { replace: true });
 	} else {
 		_fetchPendingEndpoints.splice(_fetchPendingEndpoints.indexOf(actionName), 1);
 		await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints, { replace: true });
@@ -449,7 +450,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	return run;
 };
 
-const sessionErrorsHandler = (error: any, options?: fetchOptions) => {
+const sessionErrorsHandler = async (error: any, options?: fetchOptions) => {
 	const _route = get(route);
 
 	if (_route?.params?.ignoreErrors !== undefined) return;
@@ -511,7 +512,7 @@ const sessionErrorsHandler = (error: any, options?: fetchOptions) => {
 			}
 			modal.create();
 		} else {
-			fetchAPIErrorID.update((n) => '');
+			await storeUpdate(fetchAPIErrorID, '', { replace: true });
 		}
 	}
 };

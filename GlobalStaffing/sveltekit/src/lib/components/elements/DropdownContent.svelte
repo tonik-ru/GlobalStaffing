@@ -4,6 +4,7 @@
 	import { device } from '$lib/services/utilities/general';
 	import { createEventDispatcher } from 'svelte';
 	import DeFiBadge from '../Dashboard/components/DeFiBadge.svelte';
+	import ColdBadge from '../Dashboard/components/ColdBadge.svelte';
 
 	export let items: Array<any>,
 		id: string,
@@ -69,6 +70,8 @@
 				on:click={() => handleItemClick(item[itemValueKey])}
 				on:click={item['click'] || undefined}
 				on:keyup
+				role="button"
+				tabindex="0"
 			>
 				{#if flags}
 					<div class="fflag fflag-{item[itemValueKey].toUpperCase()} db me-2" />
@@ -91,6 +94,9 @@
 							{/if}
 							{#if accounts[i].autoReplenish}
 								<DeFiBadge className="mt-1" style="top:-1px" />
+							{/if}
+							{#if accounts[i].coldStorageID}
+								<ColdBadge className="mt-1" style="top:-1px" />
 							{/if}
 							<span class="dn-i">{item[itemValue2Key]}</span>
 						</span>
@@ -151,6 +157,8 @@
 				on:click={() => handleItemClick(item[itemValueKey])}
 				on:click={item['click'] || undefined}
 				on:keyup
+				role="button"
+				tabindex="0"
 			>
 				<div class="d-flex jc-s gap-1 w100">
 					<div class="d-flex flex-{addonFlexDirection} jc-s gap-1 w100">

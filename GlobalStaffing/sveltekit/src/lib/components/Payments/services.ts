@@ -507,7 +507,7 @@ export class Payments {
 
 	wizardHandleWording = async (_PaymentsInterface?: PaymentMethods) => {
 		let savePaymentsInterfaceStore = false;
-		if (!_PaymentsInterface) {
+		if (_PaymentsInterface === undefined) {
 			_PaymentsInterface = get(PaymentsInterface);
 			savePaymentsInterfaceStore = true;
 		}
@@ -1833,6 +1833,8 @@ export class Payments {
 		await this.wizardHandleWording(_PaymentsInterface_afterUpdate);
 		await this.wizardLoading(false);
 
+		await storeUpdate(PaymentsInterface, _PaymentsInterface_afterUpdate, { replace: true });
+
 		return success;
 	};
 
@@ -2121,7 +2123,7 @@ export class Payments {
 	};
 
 	recipientsGet = async () => {
-		const response = await fetch.POSTJSONSILENT('recipientsGet', {details:true});
+		const response = await fetch.POSTJSONSILENT('recipientsGet', {details:true}, {cache:true, cacheMaxAgeSeconds:1});
 		let r;
 		if (response.ok) {
 			const res: iGetRecipientsResult = await response.json();
