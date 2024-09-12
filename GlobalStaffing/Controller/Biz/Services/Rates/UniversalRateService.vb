@@ -122,7 +122,7 @@ Namespace Biz.Services.Rates
         End Function
 
         Private Async Function GetAllPairs(prov As RateProviderType) As Task(Of SymbolsList)
-            Dim symbols = Await cache.GetOrAddWithPollingAsync($"AllPairs_{prov}", Function() GetAllPairsImp(prov), 1440).ConfigureAwait(False)
+            Dim symbols = Await cache.GetOrAddWithPollingAsync($"AllPairs_{prov}", Function() GetAllPairsImp(prov), 60 * 24 * 30).ConfigureAwait(False)
             Return symbols
         End Function
 
