@@ -72,7 +72,7 @@ Namespace Biz.Services.Rates
             Dim data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of RateTick))(strResp)
             Dim allPairs = lstPairs.Symbols.ToDictionary(Function(x) x.symbol)
 
-            Dim validRates = data.Where(Function(x) allPairs.ContainsKey(x.currency_pair)).ToList()
+            Dim validRates = data.Where(Function(x) x.highest_bid.HasValue AndAlso allPairs.ContainsKey(x.currency_pair)).ToList()
 
             Dim ratesList = New RatesList With {.Rates = New List(Of RateInfo)()}
             For Each item In validRates
@@ -84,7 +84,7 @@ Namespace Biz.Services.Rates
                                         .BaseAsset = pair.baseAsset,
                                         .QuoteAsset = pair.quoteAsset,
                                         .Symbol = pair.symbol,
-                                        .Rate = rate
+                                        .Rate = rate.Value
                                     })
 
             Next

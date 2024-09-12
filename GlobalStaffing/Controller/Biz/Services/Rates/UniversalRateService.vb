@@ -24,7 +24,7 @@ Namespace Biz.Services.Rates
 
             _providers.Add(RateProviderType.Binance)
             _providers.Add(RateProviderType.GateIo)
-            _providers.Add(RateProviderType.TES)
+            '_providers.Add(RateProviderType.TES)
         End Sub
 
         Dim busdLikeCoins As String() = {"", "USD", "WATT", "WCR", "WCP", "USDC"} ' "BBWATT", "BBWCR", "BBWCP"

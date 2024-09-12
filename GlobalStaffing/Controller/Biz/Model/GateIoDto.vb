@@ -24,8 +24,8 @@
     Public Class RateTick
         Public Property currency_pair As String
         Public Property last As String
-        Public Property lowest_ask As Decimal
-        Public Property highest_bid As Decimal
+        Public Property lowest_ask As Decimal?
+        Public Property highest_bid As Decimal?
         Public Property change_percentage As String
         Public Property base_volume As String
         Public Property quote_volume As String

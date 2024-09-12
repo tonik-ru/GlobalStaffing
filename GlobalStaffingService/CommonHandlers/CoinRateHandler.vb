@@ -15,7 +15,7 @@ Public Class CoinRateHandler
     End Function
 
     Private Async Function ProcessRates() As Task
-        Dim rateService = ServiceFactory.GetBinanceRateService()
+        Dim rateService = ServiceFactory.GetRatesService()
 
         Dim rates = Await rateService.GetExistingRates().ConfigureAwait(False)
 
