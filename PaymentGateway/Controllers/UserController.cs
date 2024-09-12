@@ -211,7 +211,7 @@ namespace PaymentGateway.Controllers
         {
             try
             {
-                var res = GS.restNFT.GetNFTAsset (req.GetNFTAssetInput );
+                var res = GS.restNFT.GetNFTAsset(req.GetNFTAssetInput, int.Parse(GetUserClaim(ClaimTypes.NameIdentifier)));
                 return new GetNFTAssetsResponse { IsSuccessful = true , GetNFTAssetResult = res};
             }
             catch (GS.gsException e)

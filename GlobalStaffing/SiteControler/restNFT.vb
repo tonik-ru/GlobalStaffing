@@ -1339,10 +1339,10 @@ Public Class restNFT
     End Function
     Public Shared Function GetNFTAsset(Request As HttpRequestMessage, req As GetNFTAssetInput) As HttpResponseMessage
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(GetNFtAsset(req)), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(GetNFtAsset(req, SessionBasket.Visitor.ActiveCustomer.ID)), Encoding.UTF8, "application/json")
         Return res
     End Function
-    Public Shared Function GetNFtAsset(req As GetNFTAssetInput) As GetNFTAssetResult
+    Public Shared Function GetNFtAsset(req As GetNFTAssetInput, activeCustomerID As Integer) As GetNFTAssetResult
         Dim DS As DataSet
         Dim basket As AccountNFTBasket = Nothing
         Dim output As New GetNFTAssetResult With {.searchID = If(req.searchID <> "", req.searchID, Guid.NewGuid.ToString)}
@@ -1366,8 +1366,7 @@ Public Class restNFT
             End If
         End If
         If basket Is Nothing Then
-            Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-            DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState, req.taskState, 0)
+            DS = SessionBasket.LoadNFTs(0, activeCustomerID, 0, req.includeStats, True, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState, req.taskState, 0)
 
             basket = New AccountNFTBasket With {.reqCode = req.CompareCode,
                                                 .DS = DS,
