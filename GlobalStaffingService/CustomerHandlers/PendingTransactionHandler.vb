@@ -3940,6 +3940,7 @@ Public Class PendingTransactionHandler
                         If res Is Nothing Then
                             If pList.FirstOrDefault(Function(x) x.ParameterName = "@lastError")?.Value.ToString = T.LastError Then
                                 T.errorDelaySeconds = 60
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, ExchangeTaskState.ExchangeTaskCreate).ConfigureAwait(False)
                                 Return True
                             End If
 
