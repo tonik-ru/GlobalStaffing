@@ -393,7 +393,7 @@ Namespace BlockchainAccess.Kaspa
                                 from.AddRange(T.Inputs.Where(Function(x) Not String.IsNullOrEmpty(x.Previous_outpoint_address)).Select(Function(x) x.Previous_outpoint_address.ToLower).Distinct)
                             End If
                             Dim fromAddress = String.Join(",", from)
-                            If T.Outputs.Any Then
+                            If T.Outputs?.Any Then
                                 ret.AddRange(T.Outputs.Where(Function(x) x.Script_public_key_address Is Nothing OrElse Not from.Contains(x.Script_public_key_address.ToLower)).
                                              Select(Function(x)
                                                         Return New TransferEvent(_nativeCoin, T.Transaction_id) With {
