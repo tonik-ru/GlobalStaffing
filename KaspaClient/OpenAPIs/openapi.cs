@@ -16,10 +16,8 @@
 namespace Kaspa
 {
     using System.Collections.Generic;
-    using System.Diagnostics;
     using System.IO;
     using System.Numerics;
-    using System.Runtime.InteropServices;
     using System = global::System;
 
     [System.CodeDom.Compiler.GeneratedCode("NSwag", "13.18.2.0 (NJsonSchema v10.8.0.0 (Newtonsoft.Json v11.0.0.0))")]
@@ -63,7 +61,7 @@ namespace Kaspa
         /// <remarks>
         /// Get balance for a given kaspa address
         /// </remarks>
-        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:pzhh76qc82wzduvsrd9xh4zde9qhp0xc8rl7qu2mvl2e42uvdqt75zrcgpm00</param>
+        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73</param>
         /// <returns>Successful Response</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
         public virtual System.Threading.Tasks.Task<BalanceResponse> GetBalanceAsync(string kaspaAddress)
@@ -78,7 +76,7 @@ namespace Kaspa
         /// <remarks>
         /// Get balance for a given kaspa address
         /// </remarks>
-        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:pzhh76qc82wzduvsrd9xh4zde9qhp0xc8rl7qu2mvl2e42uvdqt75zrcgpm00</param>
+        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73</param>
         /// <returns>Successful Response</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
         public virtual async System.Threading.Tasks.Task<BalanceResponse> GetBalanceAsync(string kaspaAddress, System.Threading.CancellationToken cancellationToken)
@@ -266,7 +264,7 @@ namespace Kaspa
             var result = System.Convert.ToString(value, cultureInfo);
             return result == null ? "" : result;
         }
-    
+
         /// <summary>
         /// Get Utxos For Address
         /// </summary>
@@ -463,9 +461,9 @@ namespace Kaspa
         /// </remarks>
         /// <returns>Successful Response</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<BlockModel> GetBlockAsync(string blockId)
+        public virtual System.Threading.Tasks.Task<BlockModel> GetBlockAsync(string blockId, bool? includeColor)
         {
-            return GetBlockAsync(blockId, System.Threading.CancellationToken.None);
+            return GetBlockAsync(blockId, includeColor, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -477,14 +475,19 @@ namespace Kaspa
         /// </remarks>
         /// <returns>Successful Response</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<BlockModel> GetBlockAsync(string blockId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<BlockModel> GetBlockAsync(string blockId, bool? includeColor, System.Threading.CancellationToken cancellationToken)
         {
             if (blockId == null)
                 throw new System.ArgumentNullException("blockId");
 
             var urlBuilder_ = new System.Text.StringBuilder();
-            urlBuilder_.Append(BaseUrl != null ? BaseUrl.TrimEnd('/') : "").Append("/blocks/{blockId}");
+            urlBuilder_.Append(BaseUrl != null ? BaseUrl.TrimEnd('/') : "").Append("/blocks/{blockId}?");
             urlBuilder_.Replace("{blockId}", System.Uri.EscapeDataString(ConvertToString(blockId, System.Globalization.CultureInfo.InvariantCulture)));
+            if (includeColor != null)
+            {
+                urlBuilder_.Append(System.Uri.EscapeDataString("includeColor") + "=").Append(System.Uri.EscapeDataString(ConvertToString(includeColor, System.Globalization.CultureInfo.InvariantCulture))).Append("&");
+            }
+            urlBuilder_.Length--;
 
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -674,11 +677,7 @@ namespace Kaspa
         /// Get Blocks
         /// </summary>
         /// <remarks>
-        /// Lists block beginning from a low hash (block id). Note that this function tries to determine the blocks from
-        /// <br/>the kaspad node. If this is not possible, the database is getting queryied as backup. In this case the response
-        /// <br/>header contains the key value pair: x-data-source: database.
-        /// <br/>
-        /// <br/>Additionally the fields in verboseData: isChainBlock, childrenHashes and transactionIds can't be filled.
+        /// Lists block beginning from a low hash (block id).
         /// </remarks>
         /// <returns>Successful Response</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -692,11 +691,7 @@ namespace Kaspa
         /// Get Blocks
         /// </summary>
         /// <remarks>
-        /// Lists block beginning from a low hash (block id). Note that this function tries to determine the blocks from
-        /// <br/>the kaspad node. If this is not possible, the database is getting queryied as backup. In this case the response
-        /// <br/>header contains the key value pair: x-data-source: database.
-        /// <br/>
-        /// <br/>Additionally the fields in verboseData: isChainBlock, childrenHashes and transactionIds can't be filled.
+        /// Lists block beginning from a low hash (block id).
         /// </remarks>
         /// <returns>Successful Response</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -791,8 +786,7 @@ namespace Kaspa
         /// Get Blocks From Bluescore
         /// </summary>
         /// <remarks>
-        /// Lists block beginning from a low hash (block id). Note that this function is running on a kaspad and not returning
-        /// <br/>data from database.
+        /// Lists block beginning from a low hash (block id)
         /// </remarks>
         /// <returns>Successful Response</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -806,8 +800,7 @@ namespace Kaspa
         /// Get Blocks From Bluescore
         /// </summary>
         /// <remarks>
-        /// Lists block beginning from a low hash (block id). Note that this function is running on a kaspad and not returning
-        /// <br/>data from database.
+        /// Lists block beginning from a low hash (block id)
         /// </remarks>
         /// <returns>Successful Response</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -1066,7 +1059,7 @@ namespace Kaspa
             }
         }
 
-         /// <summary>
+        /// <summary>
         /// Get Circulating Coins
         /// </summary>
         /// <remarks>
@@ -1420,6 +1413,100 @@ namespace Kaspa
         }
 
         /// <summary>
+        /// Get Fee Estimate
+        /// </summary>
+        /// <remarks>
+        /// Get fee estimate from Kaspad.
+        /// <br/>
+        /// <br/>For all buckets, feerate values represent fee/mass of a transaction in `sompi/gram` units.&lt;br&gt;
+        /// <br/>Given a feerate value recommendation, calculate the required fee by
+        /// <br/>taking the transaction mass and multiplying it by feerate: `fee = feerate * mass(tx)`
+        /// </remarks>
+        /// <returns>Successful Response</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<FeeEstimateResponse> GetFeeEstimateAsync()
+        {
+            return GetFeeEstimateAsync(System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Get Fee Estimate
+        /// </summary>
+        /// <remarks>
+        /// Get fee estimate from Kaspad.
+        /// <br/>
+        /// <br/>For all buckets, feerate values represent fee/mass of a transaction in `sompi/gram` units.&lt;br&gt;
+        /// <br/>Given a feerate value recommendation, calculate the required fee by
+        /// <br/>taking the transaction mass and multiplying it by feerate: `fee = feerate * mass(tx)`
+        /// </remarks>
+        /// <returns>Successful Response</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<FeeEstimateResponse> GetFeeEstimateAsync(System.Threading.CancellationToken cancellationToken)
+        {
+            var urlBuilder_ = new System.Text.StringBuilder();
+            urlBuilder_.Append(BaseUrl != null ? BaseUrl.TrimEnd('/') : "").Append("/info/fee-estimate");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = System.Linq.Enumerable.ToDictionary(response_.Headers, h_ => h_.Key, h_ => h_.Value);
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<FeeEstimateResponse>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
+                            throw new ApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
         /// Get Price
         /// </summary>
         /// <remarks>
@@ -1640,10 +1727,9 @@ namespace Kaspa
         /// <remarks>
         /// Get all transactions for a given address from database
         /// </remarks>
-        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:pzhh76qc82wzduvsrd9xh4zde9qhp0xc8rl7qu2mvl2e42uvdqt75zrcgpm00</param>
+        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73</param>
         /// <returns>Successful Response</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        [System.Obsolete]
         public virtual System.Threading.Tasks.Task<TransactionForAddressResponse> GetTransactionsForAddressAsync(string kaspaAddress)
         {
             return GetTransactionsForAddressAsync(kaspaAddress, System.Threading.CancellationToken.None);
@@ -1656,10 +1742,9 @@ namespace Kaspa
         /// <remarks>
         /// Get all transactions for a given address from database
         /// </remarks>
-        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:pzhh76qc82wzduvsrd9xh4zde9qhp0xc8rl7qu2mvl2e42uvdqt75zrcgpm00</param>
+        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73</param>
         /// <returns>Successful Response</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        [System.Obsolete]
         public virtual async System.Threading.Tasks.Task<TransactionForAddressResponse> GetTransactionsForAddressAsync(string kaspaAddress, System.Threading.CancellationToken cancellationToken)
         {
             if (kaspaAddress == null)
@@ -1745,7 +1830,7 @@ namespace Kaspa
         /// Get all transactions for a given address from database.
         /// <br/>And then get their related full transaction data
         /// </remarks>
-        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:pzhh76qc82wzduvsrd9xh4zde9qhp0xc8rl7qu2mvl2e42uvdqt75zrcgpm00</param>
+        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73</param>
         /// <param name="limit">The number of records to get</param>
         /// <param name="offset">The offset from which to get records</param>
         /// <param name="resolve_previous_outpoints">Use this parameter if you want to fetch the TransactionInput previous outpoint details. Light fetches only the address and amount. Full fetches the whole TransactionOutput and adds it into each TxInput.</param>
@@ -1764,7 +1849,7 @@ namespace Kaspa
         /// Get all transactions for a given address from database.
         /// <br/>And then get their related full transaction data
         /// </remarks>
-        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:pzhh76qc82wzduvsrd9xh4zde9qhp0xc8rl7qu2mvl2e42uvdqt75zrcgpm00</param>
+        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73</param>
         /// <param name="limit">The number of records to get</param>
         /// <param name="offset">The offset from which to get records</param>
         /// <param name="resolve_previous_outpoints">Use this parameter if you want to fetch the TransactionInput previous outpoint details. Light fetches only the address and amount. Full fetches the whole TransactionOutput and adds it into each TxInput.</param>
@@ -1979,12 +2064,139 @@ namespace Kaspa
         }
 
         /// <summary>
+        /// Get Full Transactions For Address Page
+        /// </summary>
+        /// <remarks>
+        /// Get all transactions for a given address from database.
+        /// <br/>And then get their related full transaction data
+        /// </remarks>
+        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73</param>
+        /// <param name="limit">The max number of records to get. For paging combine with using 'before' from oldest previous result, repeat until an **empty** resultset is returned.The actual number of transactions returned can be higher if there are transactions with the same block time at the limit.</param>
+        /// <param name="before">Only include transactions with block time before this (epoch-millis)</param>
+        /// <param name="resolve_previous_outpoints">Use this parameter if you want to fetch the TransactionInput previous outpoint details. Light fetches only the address and amount. Full fetches the whole TransactionOutput and adds it into each TxInput.</param>
+        /// <returns>Successful Response</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<TxModel>> GetFullTransactionsForAddressPageAsync(string kaspaAddress, int? limit, int? before, string fields, Endpoints__get_address_transactions__PreviousOutpointLookupMode? resolve_previous_outpoints)
+        {
+            return GetFullTransactionsForAddressPageAsync(kaspaAddress, limit, before, fields, resolve_previous_outpoints, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Get Full Transactions For Address Page
+        /// </summary>
+        /// <remarks>
+        /// Get all transactions for a given address from database.
+        /// <br/>And then get their related full transaction data
+        /// </remarks>
+        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73</param>
+        /// <param name="limit">The max number of records to get. For paging combine with using 'before' from oldest previous result, repeat until an **empty** resultset is returned.The actual number of transactions returned can be higher if there are transactions with the same block time at the limit.</param>
+        /// <param name="before">Only include transactions with block time before this (epoch-millis)</param>
+        /// <param name="resolve_previous_outpoints">Use this parameter if you want to fetch the TransactionInput previous outpoint details. Light fetches only the address and amount. Full fetches the whole TransactionOutput and adds it into each TxInput.</param>
+        /// <returns>Successful Response</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<TxModel>> GetFullTransactionsForAddressPageAsync(string kaspaAddress, int? limit, int? before, string fields, Endpoints__get_address_transactions__PreviousOutpointLookupMode? resolve_previous_outpoints, System.Threading.CancellationToken cancellationToken)
+        {
+            if (kaspaAddress == null)
+                throw new System.ArgumentNullException("kaspaAddress");
+
+            var urlBuilder_ = new System.Text.StringBuilder();
+            urlBuilder_.Append(BaseUrl != null ? BaseUrl.TrimEnd('/') : "").Append("/addresses/{kaspaAddress}/full-transactions-page?");
+            urlBuilder_.Replace("{kaspaAddress}", System.Uri.EscapeDataString(ConvertToString(kaspaAddress, System.Globalization.CultureInfo.InvariantCulture)));
+            if (limit != null)
+            {
+                urlBuilder_.Append(System.Uri.EscapeDataString("limit") + "=").Append(System.Uri.EscapeDataString(ConvertToString(limit, System.Globalization.CultureInfo.InvariantCulture))).Append("&");
+            }
+            if (before != null)
+            {
+                urlBuilder_.Append(System.Uri.EscapeDataString("before") + "=").Append(System.Uri.EscapeDataString(ConvertToString(before, System.Globalization.CultureInfo.InvariantCulture))).Append("&");
+            }
+            if (fields != null)
+            {
+                urlBuilder_.Append(System.Uri.EscapeDataString("fields") + "=").Append(System.Uri.EscapeDataString(ConvertToString(fields, System.Globalization.CultureInfo.InvariantCulture))).Append("&");
+            }
+            if (resolve_previous_outpoints != null)
+            {
+                urlBuilder_.Append(System.Uri.EscapeDataString("resolve_previous_outpoints") + "=").Append(System.Uri.EscapeDataString(ConvertToString(resolve_previous_outpoints, System.Globalization.CultureInfo.InvariantCulture))).Append("&");
+            }
+            urlBuilder_.Length--;
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = System.Linq.Enumerable.ToDictionary(response_.Headers, h_ => h_.Key, h_ => h_.Value);
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<TxModel>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<HTTPValidationError>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<HTTPValidationError>("Validation Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
+                            throw new ApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
         /// Get Transaction Count For Address
         /// </summary>
         /// <remarks>
         /// Count the number of transactions associated with this address
         /// </remarks>
-        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:pzhh76qc82wzduvsrd9xh4zde9qhp0xc8rl7qu2mvl2e42uvdqt75zrcgpm00</param>
+        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73</param>
         /// <returns>Successful Response</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
         public virtual System.Threading.Tasks.Task<TransactionCount> GetTransactionCountAsync(string kaspaAddress)
@@ -1999,7 +2211,7 @@ namespace Kaspa
         /// <remarks>
         /// Count the number of transactions associated with this address
         /// </remarks>
-        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:pzhh76qc82wzduvsrd9xh4zde9qhp0xc8rl7qu2mvl2e42uvdqt75zrcgpm00</param>
+        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73</param>
         /// <returns>Successful Response</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
         public virtual async System.Threading.Tasks.Task<TransactionCount> GetTransactionCountAsync(string kaspaAddress, System.Threading.CancellationToken cancellationToken)
@@ -2044,6 +2256,108 @@ namespace Kaspa
                         if (status_ == 200)
                         {
                             var objectResponse_ = await ReadObjectResponseAsync<TransactionCount>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<HTTPValidationError>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<HTTPValidationError>("Validation Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
+                            throw new ApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Get Name For Address
+        /// </summary>
+        /// <remarks>
+        /// Get the name for an address
+        /// </remarks>
+        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkx9awp4e</param>
+        /// <returns>Successful Response</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<AddressName> GetNameForAddressAsync(string kaspaAddress)
+        {
+            return GetNameForAddressAsync(kaspaAddress, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Get Name For Address
+        /// </summary>
+        /// <remarks>
+        /// Get the name for an address
+        /// </remarks>
+        /// <param name="kaspaAddress">Kaspa address as string e.g. kaspa:qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkx9awp4e</param>
+        /// <returns>Successful Response</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<AddressName> GetNameForAddressAsync(string kaspaAddress, System.Threading.CancellationToken cancellationToken)
+        {
+            if (kaspaAddress == null)
+                throw new System.ArgumentNullException("kaspaAddress");
+
+            var urlBuilder_ = new System.Text.StringBuilder();
+            urlBuilder_.Append(BaseUrl != null ? BaseUrl.TrimEnd('/') : "").Append("/addresses/{kaspaAddress}/name");
+            urlBuilder_.Replace("{kaspaAddress}", System.Uri.EscapeDataString(ConvertToString(kaspaAddress, System.Globalization.CultureInfo.InvariantCulture)));
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = System.Linq.Enumerable.ToDictionary(response_.Headers, h_ => h_.Key, h_ => h_.Value);
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<AddressName>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
@@ -2656,12 +2970,141 @@ namespace Kaspa
             }
         }
 
+        /// <summary>
+        /// Calculate Transaction Mass
+        /// </summary>
+        /// <remarks>
+        /// This function calculates and returns the mass of a transaction, which is essential for determining the minimum fee. The mass calculation takes into account the storage mass as defined in KIP-0009.
+        /// <br/>
+        /// <br/>Note: Be aware that if the transaction has a very low output amount or a high number of outputs, the mass can become significantly large.
+        /// </remarks>
+        /// <returns>Successful Response</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<TxMass> CalculateTransactionMassAsync(SubmitTxModel body)
+        {
+            return CalculateTransactionMassAsync(body, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Calculate Transaction Mass
+        /// </summary>
+        /// <remarks>
+        /// This function calculates and returns the mass of a transaction, which is essential for determining the minimum fee. The mass calculation takes into account the storage mass as defined in KIP-0009.
+        /// <br/>
+        /// <br/>Note: Be aware that if the transaction has a very low output amount or a high number of outputs, the mass can become significantly large.
+        /// </remarks>
+        /// <returns>Successful Response</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<TxMass> CalculateTransactionMassAsync(SubmitTxModel body, System.Threading.CancellationToken cancellationToken)
+        {
+            if (body == null)
+                throw new System.ArgumentNullException("body");
+
+            var urlBuilder_ = new System.Text.StringBuilder();
+            urlBuilder_.Append(BaseUrl != null ? BaseUrl.TrimEnd('/') : "").Append("/transactions/mass");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = Newtonsoft.Json.JsonConvert.SerializeObject(body, _settings.Value);
+                    var content_ = new System.Net.Http.StringContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = System.Linq.Enumerable.ToDictionary(response_.Headers, h_ => h_.Key, h_ => h_.Value);
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<TxMass>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<HTTPValidationError>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<HTTPValidationError>("Validation Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
+                            throw new ApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
     }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "13.18.2.0 (NJsonSchema v10.8.0.0 (Newtonsoft.Json v11.0.0.0))")]
+    public partial class AddressName
+    {
+        [Newtonsoft.Json.JsonProperty("address", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string Address { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("name", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string Name { get; set; }
+
+        private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
+
+        [Newtonsoft.Json.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "13.18.2.0 (NJsonSchema v10.8.0.0 (Newtonsoft.Json v11.0.0.0))")]
     public partial class BalanceResponse
     {
         [Newtonsoft.Json.JsonProperty("address", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string Address { get; set; } = "kaspa:pzhh76qc82wzduvsrd9xh4zde9qhp0xc8rl7qu2mvl2e42uvdqt75zrcgpm00";
+        public string Address { get; set; } = "kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73";
 
         [Newtonsoft.Json.JsonProperty("balance", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public BigInteger Balance { get; set; } = 38240000000;
@@ -2690,6 +3133,9 @@ namespace Kaspa
         [Newtonsoft.Json.JsonProperty("verboseData", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required]
         public VerboseDataModel VerboseData { get; set; } = new VerboseDataModel();
+
+        [Newtonsoft.Json.JsonProperty("extra", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public ExtraModel Extra { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -2747,6 +3193,75 @@ namespace Kaspa
 
         [Newtonsoft.Json.JsonProperty("maxSupply", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string MaxSupply { get; set; } = "2900000000000000000";
+
+        private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
+
+        [Newtonsoft.Json.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "13.18.2.0 (NJsonSchema v10.8.0.0 (Newtonsoft.Json v11.0.0.0))")]
+    public partial class ExtraModel
+    {
+        [Newtonsoft.Json.JsonProperty("color", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string Color { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("minerAddress", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string MinerAddress { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("minerInfo", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string MinerInfo { get; set; }
+
+        private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
+
+        [Newtonsoft.Json.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "13.18.2.0 (NJsonSchema v10.8.0.0 (Newtonsoft.Json v11.0.0.0))")]
+    public partial class FeeEstimateBucket
+    {
+        [Newtonsoft.Json.JsonProperty("feerate", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public int Feerate { get; set; } = 1;
+
+        [Newtonsoft.Json.JsonProperty("estimatedSeconds", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public double EstimatedSeconds { get; set; } = 0.004D;
+
+        private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
+
+        [Newtonsoft.Json.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "13.18.2.0 (NJsonSchema v10.8.0.0 (Newtonsoft.Json v11.0.0.0))")]
+    public partial class FeeEstimateResponse
+    {
+        [Newtonsoft.Json.JsonProperty("priorityBucket", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required]
+        public FeeEstimateBucket PriorityBucket { get; set; } = new FeeEstimateBucket();
+
+        [Newtonsoft.Json.JsonProperty("normalBuckets", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.Generic.ICollection<FeeEstimateBucket> NormalBuckets { get; set; } = new System.Collections.ObjectModel.Collection<FeeEstimateBucket>();
+
+        [Newtonsoft.Json.JsonProperty("lowBuckets", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.Generic.ICollection<FeeEstimateBucket> LowBuckets { get; set; } = new System.Collections.ObjectModel.Collection<FeeEstimateBucket>();
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -3264,9 +3779,6 @@ namespace Kaspa
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "13.18.2.0 (NJsonSchema v10.8.0.0 (Newtonsoft.Json v11.0.0.0))")]
     public partial class TxInput
     {
-        [Newtonsoft.Json.JsonProperty("id", Required = Newtonsoft.Json.Required.Always)]
-        public int Id { get; set; }
-
         [Newtonsoft.Json.JsonProperty("transaction_id", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Transaction_id { get; set; }
@@ -3298,6 +3810,29 @@ namespace Kaspa
         [Newtonsoft.Json.JsonProperty("sig_op_count", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Sig_op_count { get; set; }
+
+        private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
+
+        [Newtonsoft.Json.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "13.18.2.0 (NJsonSchema v10.8.0.0 (Newtonsoft.Json v11.0.0.0))")]
+    public partial class TxMass
+    {
+        [Newtonsoft.Json.JsonProperty("mass", Required = Newtonsoft.Json.Required.Always)]
+        public int Mass { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("storage_mass", Required = Newtonsoft.Json.Required.Always)]
+        public int Storage_mass { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("compute_mass", Required = Newtonsoft.Json.Required.Always)]
+        public int Compute_mass { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
@@ -3360,9 +3895,6 @@ namespace Kaspa
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "13.18.2.0 (NJsonSchema v10.8.0.0 (Newtonsoft.Json v11.0.0.0))")]
     public partial class TxOutput
     {
-        [Newtonsoft.Json.JsonProperty("id", Required = Newtonsoft.Json.Required.Always)]
-        public int Id { get; set; }
-
         [Newtonsoft.Json.JsonProperty("transaction_id", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Transaction_id { get; set; }
@@ -3430,6 +3962,9 @@ namespace Kaspa
         [Newtonsoft.Json.JsonProperty("blockDaaScore", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string BlockDaaScore { get; set; } = "18867232";
 
+        [Newtonsoft.Json.JsonProperty("isCoinbase", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public bool IsCoinbase { get; set; } = false;
+
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
         [Newtonsoft.Json.JsonExtensionData]
@@ -3445,7 +3980,7 @@ namespace Kaspa
     public partial class UtxoResponse
     {
         [Newtonsoft.Json.JsonProperty("address", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string Address { get; set; } = "kaspa:qrzk988gtanp3nf76xkpexwud5cxfmfygqf42hz38pwea74s6qrj75jee85nj";
+        public string Address { get; set; } = "kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73";
 
         [Newtonsoft.Json.JsonProperty("outpoint", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required]
@@ -3520,7 +4055,7 @@ namespace Kaspa
         public System.Collections.Generic.ICollection<string> MergeSetRedsHashes { get; set; }
 
         [Newtonsoft.Json.JsonProperty("isChainBlock", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public bool IsChainBlock { get; set; }
+        public bool IsChainBlock { get; set; } = false;
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
 
