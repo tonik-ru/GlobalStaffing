@@ -3869,10 +3869,10 @@ namespace Kaspa
         [Newtonsoft.Json.JsonProperty("is_accepted", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public bool Is_accepted { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("accepting_block_hash", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("accepting_block_hash", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string Accepting_block_hash { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("accepting_block_blue_score", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("accepting_block_blue_score", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public ulong Accepting_block_blue_score { get; set; }
 
         [Newtonsoft.Json.JsonProperty("inputs", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
