@@ -3917,7 +3917,7 @@ namespace Kaspa
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public string Script_public_key_type { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("accepting_block_hash", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("accepting_block_hash", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string Accepting_block_hash { get; set; }
 
         private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
