@@ -78,7 +78,7 @@ Namespace BlockchainAccess.Kaspa
                 Dim rc = GetRestClient()
                 Dim blk As BlockModel
                 Dim hash = "d971146c33a174623fcc1b218bfcdeea41330107bf5d11fd81df28ffd99460ed"
-                blk = Await rc.GetBlockAsync(hash).ConfigureAwait(False)
+                blk = Await rc.GetBlockAsync(hash, False).ConfigureAwait(False)
                 Do
                     blkList.Add(blk)
                     If blk.Transactions IsNot Nothing AndAlso blk.Transactions.Any Then
@@ -94,7 +94,7 @@ Namespace BlockchainAccess.Kaspa
                         For Each hash In blk.VerboseData.ChildrenHashes
                             Dim b As BlockModel = Nothing
                             Await ExecuteWithRetry(Async Function()
-                                                       b = Await rc.GetBlockAsync(hash).ConfigureAwait(False)
+                                                       b = Await rc.GetBlockAsync(hash, False).ConfigureAwait(False)
                                                    End Function, 3)
                             If b.VerboseData.IsChainBlock Then
                                 blk = b
@@ -171,7 +171,7 @@ Namespace BlockchainAccess.Kaspa
             Await ExecuteWithRetry(Async Function()
                                        Dim rc = GetRestClient()
                                        Dim bd = Await rc.GetBlockDAGAsync().ConfigureAwait(False)
-                                       Dim b = Await rc.GetBlockAsync(bd.TipHashes.First).ConfigureAwait(False)
+                                       Dim b = Await rc.GetBlockAsync(bd.TipHashes.First, False).ConfigureAwait(False)
                                        BigInteger.TryParse(b.VerboseData.BlueScore, lb)
                                    End Function, 3).ConfigureAwait(False)
             Return lb
@@ -272,7 +272,7 @@ Namespace BlockchainAccess.Kaspa
                 Else
                     Dim B As BlockModel = Nothing
                     Await ExecuteWithRetry(Async Function()
-                                               B = Await rc.GetBlockAsync(T.Block_hash.First()).ConfigureAwait(False)
+                                               B = Await rc.GetBlockAsync(T.Block_hash.First(), False).ConfigureAwait(False)
                                            End Function, 3).ConfigureAwait(False)
                     ULong.TryParse(B.Header.DaaScore, daaScore)
                     ULong.TryParse(B.Header.BlueScore, ret.blockNum)
@@ -373,7 +373,7 @@ Namespace BlockchainAccess.Kaspa
             Dim blkList = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlocksAsync(startBlock, False), 3).ConfigureAwait(False)
             If Not blkList.Any Then Return ret
             For Each Hash In blkList.Select(Function(x) x.VerboseData.Hash)
-                Dim B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(Hash), 3)
+                Dim B = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetBlockAsync(Hash, False), 3)
                 'If Not B.VerboseData.IsChainBlock Then Continue For
                 If B.VerboseData.TransactionIds.Any Then
                     Dim ids = B.VerboseData.TransactionIds.ToList
