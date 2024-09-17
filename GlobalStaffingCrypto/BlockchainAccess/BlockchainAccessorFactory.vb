@@ -117,8 +117,8 @@ Namespace BlockchainAccess
         Public Shared Function GetKaspaAccessor() As KaspaAccessor
             Dim reader = New System.Configuration.AppSettingsReader()
             Dim nodeUrl = reader.GetValue("KaspaUrl", "http://66.216.18.211:16210")
-            Dim restUrl = reader.GetValue("KaspaRestUrl", "https://api.kaspa.org/")
-            'Dim restUrl = reader.GetValue("KaspaRestUrl", "http://66.216.18.211:3200")
+            'Dim restUrl = reader.GetValue("KaspaRestUrl", "https://api.kaspa.org/")
+            Dim restUrl = reader.GetValue("KaspaRestUrl", "http://66.216.18.211:3200")
             Dim walletUrl = reader.GetValue("KaspaWalletUrl", "66.216.18.211:8182")
             Return New KaspaAccessor(nodeUrl, restUrl, walletUrl)
         End Function
