@@ -27,6 +27,15 @@ export const truncate = (fullStr: string, strLen = 15, separator = '...') => {
 	return fullStr.substr(0, frontChars) + separator + fullStr.substr(fullStr.length - backChars);
 };
 
+export const shorten = (fullStr: string, strLen = 15, reverse=false) => {
+	if (!fullStr || fullStr.length <= strLen) return fullStr;
+	if (reverse) {
+		return fullStr.substr(fullStr.length - strLen)
+	} else {
+		return fullStr.substr(0, strLen);
+	}
+}
+
 export const capitalize = (word) => {
 	return word.charAt(0).toUpperCase() + word.slice(1);
 };

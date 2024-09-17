@@ -78,16 +78,9 @@
 
 					<div class="d-flex flex-row gap-1">
 						<Input
+							id="wizardRecipient"
 							className="flex-1"
 							size="xl"
-							autoComplete={$PaymentsInterface.objects.recipients.filter((i) => !i._hidden)}
-							acItem2OptionIcon="trash-o"
-							acItem2OptionText="Remove"
-							on:acItem2OptionClick={(i) => payments.recipientRemove(i.detail)}
-							acItem1OptionIcon="pencil-square-o"
-							acItem1OptionText="Edit"
-							on:acItem1OptionClick={(i) => payments.recipientEdit(i.detail.id)}
-							acConstructor="text:name,value:id,value2:_addresses,tag:tag"
 							required="silent"
 							max="1"
 							placeholder="Existing or new recipient's name..."
@@ -98,8 +91,23 @@
 							bind:acMobileModalOpen
 							icon={$PaymentsInterface.ui.newRecipient ? 'user-add' : 'user-full'}
 							iconSize={16}
-							acItemsLabel="Recipients in your address book"
 							on:enterKey={() => payments.navigate(true)}
+							autoComplete={$PaymentsInterface.objects.recipients.filter((i) => !i._hidden)}
+							acItem2OptionIcon="trash-o"
+							acItem2OptionText="Remove"
+							on:acItem2OptionClick={(i) => payments.recipientRemove(i.detail)}
+							acItem1OptionIcon="pencil-square-o"
+							acItem1OptionText="Edit"
+							on:acItem1OptionClick={(i) => payments.recipientEdit(i.detail.id)}
+							acConstructor="text:name,value:id,value2:_addresses,tag:tag"
+							acItemsLabel="Recipients in your address book"
+							acItemDetailsShow="toggle"
+							acItemDetailsArrayKey="profilesFull"
+							acItemDetailsKey="toAddress"
+							acItemDetailsMaxLength={4}
+							acItemDetailsMaxLengthReverse
+							acItemDetailsWrapClass="fs80 bg-default px-1 py-1 br-100 lh-1"
+							acItemDetailsCoinCodeKey="toCoinCode"
 						>
 							<svelte:fragment slot="acTop">
 								{#if $PaymentsInterface.recipient.name}

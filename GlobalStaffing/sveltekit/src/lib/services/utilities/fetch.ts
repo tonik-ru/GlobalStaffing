@@ -275,7 +275,6 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	await storeUpdate(latestFetchStatus, -1, { replace: true });
 	const lastErrorID = get(fetchAPIErrorID);
 	const _fetchPendingEndpoints = get(fetchPendingEndpoints);
-	debugger
 	if (lastErrorID === actionName) return;
 	// TODO: Figure out how to prevent multiple fetches of the same endpoint if endpoint pending, BUT BE CAREFUL WITH MPC BROADCASTS!!!!!!
 	//|| _fetchPendingEndpoints.includes(actionName)

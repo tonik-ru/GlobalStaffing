@@ -149,6 +149,16 @@
 	/>
 {/if}
 
+<Dropdown
+	label="Classification"
+	tip="Withdrawal: Movement of funds, not recorded in P&L. Expense: Recorded in P&L as a cost."
+	items={[
+		{ text: 'Expense', value: 1 },
+		{ text: 'Withdrawal', value: 5 }
+	]}
+	bind:selectedValue={$NewProfile.type}
+/>
+
 <!-- {#if NewProfile.type == 1}
     <div class="col-12">
         <Label text="Limit" />

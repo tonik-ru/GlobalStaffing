@@ -13,9 +13,12 @@
 	import _ from '$lib/services/utilities/languages';
 	import { afterUpdate, beforeUpdate, onDestroy, onMount, createEventDispatcher, tick, type ComponentType } from 'svelte';
 	import { Regex } from '$lib/services/utilities/regex';
-	import Format, { FormatString } from '$lib/services/utilities/format';
-	import { Label, SvgIcon } from '$lib/services/elements';
+	import Format, { FormatString, shorten } from '$lib/services/utilities/format';
+	import { Label, SvgIcon, Checkbox } from '$lib/services/elements';
 	import { fade } from 'svelte/transition';
+	import Storage from '$lib/services/utilities/storage';
+
+	const storage = new Storage();
 
 	/* Element options */
 	let randomN = Math.floor(Math.random() * 10000);
@@ -76,7 +79,17 @@
 		acItem2OptionIcon = '',
 		acItem2OptionIconSize = 16,
 		acItem2OptionText = '',
-		acMobileModalOpen = false;
+		acMobileModalOpen = false,
+		acItemDetailsShow: boolean | 'toggle' = false,
+		acItemDetailsToggleLabel = 'Details',
+		acItemDetailsArrayKey = '',
+		acItemDetailsKey = '',
+		acItemDetailsMaxLength = 50,
+		acItemDetailsMaxLengthReverse = false,
+		acItemDetailsWrapClass = '',
+		acItemDetailsCoinCodeKey = '';
+
+	let acItemDetailsShowToggle = false;
 
 	let acResults: any = [],
 		acMatchedItem: any = undefined,
@@ -815,6 +828,11 @@
 		if (autoComplete.length) {
 			processedACArray = autoComplete.map((i: any) => Object.values(i).toString().toLowerCase());
 			processedACDict = Object.assign({}, processedACArray);
+
+			const showDetails = storage.getCookie(`${id}_acdetai`);
+			if (showDetails === '1') {
+				acItemDetailsShowToggle = true;
+			}
 		}
 
 		if (acConstructor != '') {
@@ -927,6 +945,12 @@
 		if (acOpen) return;
 		everFocused = true;
 
+		if (autoComplete.length && value != undefined && value !== '' && processedACDict && acTextKey) {
+			let results = Object.keys(processedACDict).filter((key) => processedACDict[key].indexOf(value.toLowerCase()) > -1);
+			acResults = results.map((i) => autoComplete[i]);
+			acMatchedItem = acResults.find((i) => i[acTextKey] === value);
+		}
+
 		if ($device.desktop) {
 			if (autoComplete.length && !acOpen) {
 				acOpen = true;
@@ -998,6 +1022,10 @@
 
 	const handleInputKeyPress = (node: any) => handleDateInputKeyPress(node);
 	const handleInputKeyUp = (node: any) => handleKeyUp(node);
+
+	const handleAcItemDetailsShow = () => {
+		storage.setCookie(`${id}_acdetai`, acItemDetailsShowToggle ? '1' : '0', 365);
+	};
 </script>
 
 <div id={'bbI' + id} bind:this={refWrapper} class="bbInput d-flex flex-column w100 {className != '' ? ' ' + className : ''}" class:isAC={autoComplete.length} style={wrapperStyle}>
@@ -1086,50 +1114,86 @@
 				{#if acResults.length}
 					<div class="flex-1 bbInput_ac_i" use:createScrollBar>
 						<div class="scroll-content">
-							{#if acItemsLabel && acResults.length}
-								<Label text={acItemsLabel} className="gs_cm_ac_lbl fs80 m0 px-3 py-2" />
+							{#if (acItemsLabel || acItemDetailsShow) && acResults.length}
+								<div class="d-flex jc-between ai-c">
+									{#if acItemsLabel}
+										<Label text={acItemsLabel} className="gs_cm_ac_lbl fs80 m0 px-3 py-2" />
+									{/if}
+
+									{#if acItemDetailsShow === 'toggle'}
+										<div class="d-flex me-3">
+											<Checkbox text={acItemDetailsToggleLabel} size="sm" bind:checked={acItemDetailsShowToggle} on:change={handleAcItemDetailsShow} />
+										</div>
+									{/if}
+									<!-- {#if $$slots.acItemsLabelRight}
+										<div class="me-3 d-flex">
+											<slot name="acItemsLabelRight" />
+										</div>
+									{/if} -->
+								</div>
 							{/if}
 							{#each acResults as acItem}
 								<span
-									class="gs_cm_item px-3 py-3 py-lg-2 lh-sm c-p wfc minW100 d-flex gap-2 flex-row jc-s ai-c"
+									class="gs_cm_item px-3 py-3 py-lg-2 lh-sm c-p flex-column wfc minW100 d-flex gap-1 jc-c ai-s"
 									class:bg-default={acMatchedItem && acMatchedItem[acValueKey] === acItem[acValueKey]}
 									on:click={() => handleAutoCompleteSelect(acItem)}
-									on:keyup
+									on:keypress={() => handleAutoCompleteSelect(acItem)}
 									use:hoverClass
+									role="button"
+									tabindex="0"
 								>
-									{#if acConstructor}
-										{acItem[acTextKey]}
-										{#if acItem[acValue2Key]}
-											<span class="dn-i">{acItem[acValue2Key]}</span>
+									<div class="d-flex w100 wfc minW100 d-flex gap-2 flex-row jc-s ai-c">
+										{#if acConstructor}
+											{acItem[acTextKey]}
+											{#if acItem[acValue2Key]}
+												<span class="dn-i">{acItem[acValue2Key]}</span>
+											{/if}
+											{#if acItem[acTagKey]}
+												<span class="bg-default br-100 t-6 fs75 px-2 py-1 tt-c">{acItem[acTagKey]}</span>
+											{/if}
+										{:else}
+											{acItem}
 										{/if}
-										{#if acItem[acTagKey]}
-											<span class="bg-default br-100 t-6 fs75 px-2 py-1 tt-c">{acItem[acTagKey]}</span>
-										{/if}
-									{:else}
-										{acItem}
+
+										<span class="c-p ms-auto hc-listener d-flex flex-row gap-2">
+											{#if acItem1OptionIcon || acItem1OptionText}
+												{#if acItem1OptionIcon}
+													{#if $device.desktop}
+														<span data-tip={acItem1OptionText ? acItem1OptionText : undefined} on:click|preventDefault|stopPropagation={() => handleACOption(acItem, 1)} on:keyup>
+															<SvgIcon icon={acItem1OptionIcon} size={acItem1OptionIconSize} />
+														</span>
+													{/if}
+												{/if}
+											{/if}
+
+											{#if acItem2OptionIcon || acItem2OptionText}
+												{#if acItem2OptionIcon}
+													{#if $device.desktop}
+														<span data-tip={acItem2OptionText ? acItem2OptionText : undefined} on:click|preventDefault|stopPropagation={() => handleACOption(acItem, 2)} on:keyup>
+															<SvgIcon icon={acItem2OptionIcon} size={acItem2OptionIconSize} />
+														</span>
+													{/if}
+												{/if}
+											{/if}
+										</span>
+									</div>
+
+									{#if acItemDetailsShowToggle}
+										<div class="d-flex gap-1 maxW100 wfc wrap">
+											{#if acItemDetailsArrayKey && Array.isArray(acItem[acItemDetailsArrayKey])}
+												{#each acItem[acItemDetailsArrayKey] as detail}
+													{#if detail && detail[acItemDetailsKey]}
+														<span class="d-flex ai-c jc-c gap-1 {acItemDetailsWrapClass}">
+															{#if acItemDetailsCoinCodeKey && detail[acItemDetailsCoinCodeKey]}
+																<SvgIcon size={14} coinCode={detail[acItemDetailsCoinCodeKey]} showCoinCode={false} />
+															{/if}
+															{shorten(detail[acItemDetailsKey], acItemDetailsMaxLength, acItemDetailsMaxLengthReverse)}
+														</span>
+													{/if}
+												{/each}
+											{:else}{/if}
+										</div>
 									{/if}
-
-									<span class="c-p ms-auto hc-listener d-flex flex-row gap-2">
-										{#if acItem1OptionIcon || acItem1OptionText}
-											{#if acItem1OptionIcon}
-												{#if $device.desktop}
-													<span data-tip={acItem1OptionText ? acItem1OptionText : undefined} on:click|preventDefault|stopPropagation={() => handleACOption(acItem, 1)} on:keyup>
-														<SvgIcon icon={acItem1OptionIcon} size={acItem1OptionIconSize} />
-													</span>
-												{/if}
-											{/if}
-										{/if}
-
-										{#if acItem2OptionIcon || acItem2OptionText}
-											{#if acItem2OptionIcon}
-												{#if $device.desktop}
-													<span data-tip={acItem2OptionText ? acItem2OptionText : undefined} on:click|preventDefault|stopPropagation={() => handleACOption(acItem, 2)} on:keyup>
-														<SvgIcon icon={acItem2OptionIcon} size={acItem2OptionIconSize} />
-													</span>
-												{/if}
-											{/if}
-										{/if}
-									</span>
 								</span>
 							{/each}
 						</div>
