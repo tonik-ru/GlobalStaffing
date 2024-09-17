@@ -113,7 +113,14 @@ namespace PoolWithdrawal.Services
                 if (cryptoCoin == null) return;
                 var txId = item.TxId;
                 var st = ExecutionTimeLogger.Start();
-                var transDetails = await GetTransactionDetailsAsync(txId, cryptoCoin);
+                BlockchainDetail transDetails = null;
+                try
+                {
+                    transDetails = await GetTransactionDetailsAsync(txId, cryptoCoin);
+                }
+                catch (Exception ex)
+                {
+                }
                 await ExecutionTimeLogger.Stop($"PoolWithdrawalBase.FillWithBlockchain {item.Coin} {item.TxId}", st).ConfigureAwait(false);
                 if (transDetails == null) return;
                 item.Confirmations = (long)transDetails.Confirmations;
