@@ -47,8 +47,8 @@
 	title={!$InvoicesInterface.states.editInvoice
 		? 'Payment Requests'
 		: !$InvoicesInterface.states.invoiceID || $InvoicesInterface.states.invoiceID == -1
-		? 'New Request'
-		: 'Request #' + $InvoicesInterface.states.invoiceID}
+			? 'New Request'
+			: 'Request #' + $InvoicesInterface.states.invoiceID}
 >
 	<svelte:fragment slot="button">
 		{#if !$InvoicesInterface.states.editInvoice}
@@ -60,7 +60,7 @@
 <div class="container mb-5">
 	{#key $InvoicesInterface.timestamp}
 		{#if $InvoicesInterface.objects.incomingInvoices.length && !$InvoicesInterface.states.editInvoice}
-			<h6 class="mb-0 mb-lg-3">Received Requests</h6>
+			<h6 class="mb-0 mb-lg-3">Pending Payment Requests</h6>
 			<div class="mb-4 dt w100">
 				<Grid search sortable>
 					<Device type="desktop">
