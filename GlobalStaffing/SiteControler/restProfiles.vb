@@ -172,8 +172,6 @@ Public Class restProfiles
                         Case Else
                             errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only EUR and GBP allowed with withdrawal"})
                     End Select
-                Else
-                    If P.toCoinCode.ToLower <> "usdc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with withdrawal"})
                 End If
                 If P.Anonymous > eAnonymousType.None Then
                     'switch to binance route
