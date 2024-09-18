@@ -158,12 +158,13 @@
 <div
 	bind:this={ref}
 	class="bbTicket b-r p-3 ss w100 {className} {size}"
-	class:ns={!allowTextSelection}
+	class:ns={!allowTextSelection && selectable}
 	class:p-3={size === '' || size === 'lg'}
 	class:py-2={size === 'sm'}
 	class:px-3={size === 'sm'}
 	class:disabled
 	class:selectable
+	class:notselectable={!selectable}
 	{...$$restProps}
 	on:click={selectable != undefined ? (node) => handleSelect(node) : undefined}
 	on:click={handleClick}
