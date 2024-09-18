@@ -252,7 +252,13 @@
 
 		<div class={!$device.desktop ? 'w100 flex-1' : ''}>
 			{#if !$device.desktop}
-				<div class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3" on:click={() => ($TotalBalanceViewInterface.open = true)}>
+				<div
+					class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3"
+					on:click={() => ($TotalBalanceViewInterface.open = true)}
+					on:keypress={() => ($TotalBalanceViewInterface.open = true)}
+					role="button"
+					tabindex="0"
+				>
 					<span class="db fs120 mfs200 t-bold lh-1 mb-2 bg-panels-text">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
 					<span class="db text-muted fs70 mt-1 w100 lh-1 nowrap text-center text-lg-start bg-panels-text">Total Available Balance</span>
 				</div>
@@ -262,7 +268,7 @@
 				{#if $device.desktop}
 					<DashboardToolBar bind:core bind:AccountsInterface={$AccountsInterface} bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
 				{/if}
-				<span class="d-flex flex-row gap-2 ai-c" on:click={handleNewAccount} on:keyup>
+				<span class="d-flex flex-row gap-2 ai-c" on:click={handleNewAccount} on:keypress={handleNewAccount} role="button" tabindex="0">
 					<Button
 						kind={$device.desktop ? 'primary' : 'none'}
 						className="p0 br-100 dash_setBtn cnw_btn ss msn"
@@ -310,7 +316,13 @@
 							class:c-h={$AccountsInterface.ui.dashSettings}
 							class:c-p={a.subAccounts && a.subAccounts.length > 0 && !$AccountsInterface.ui.dashSettings}
 						>
-							<div class="account_i d-flex flex-row ai-c w100 gap-2 w100 px-2 px-lg-3 jc-between {$AccountsInterface.ui.dashSettings ? 'c-h' : 'c-p'}" on:click={(e) => handleClick(e, a)} on:keyup>
+							<div
+								class="account_i d-flex flex-row ai-c w100 gap-2 w100 px-2 px-lg-3 jc-between {$AccountsInterface.ui.dashSettings ? 'c-h' : 'c-p'}"
+								on:click={(e) => handleClick(e, a)}
+								on:keypress={(e) => handleClick(e, a)}
+								role="button"
+								tabindex="0"
+							>
 								<!-- ACCOUNT LEFT SECTION | ASSET ICON AND NAMES -->
 								<div class="d-flex acc_tl flex-row ai-c gap-2 {$AccountsInterface.ui.dashSettings ? (accountSmallList ? 'py-2' : 'py-3') : $AccountsInterface.ui.largeList ? 'py-3' : 'py-4'}">
 									<div class="acc_i">
@@ -474,11 +486,11 @@
 										{#each a.subAccounts as sub, i}
 											{#if sub.coins && sub.coins.length}
 												<!-- transition:fly={{ duration: 160 + (i > 5 ? 250 : i * 50), y: -25 }} -->
-												<div class="mw_i dt bg-white ss br-100 ps-2 ps-1 w100 c-p" on:click={(e) => handleClick(e, sub)} on:keyup>
+												<div class="mw_i dt bg-white ss br-100 ps-2 ps-1 w100 c-p" on:click={(e) => handleClick(e, sub)} on:keypress={(e) => handleClick(e, sub)} role="button" tabindex="0">
 													<div class="row ai-c nowrap">
 														<div class="col-5">
 															<div class="d-flex flex-row ai-c gap-2">
-																<span on:click={() => core.details(sub)} on:keyup>
+																<span on:click={() => core.details(sub)} on:keypress={() => core.details(sub)} role="button" tabindex="0">
 																	<SvgIcon coinCode={sub.coins[0].coinCode} showCoinCode={false} size={26} />
 																</span>
 																<div class="d-flex flex-row ai-c gap-1">
@@ -544,7 +556,9 @@
 								<span
 									class="mw_exp w100 db text-center fs75 t-6 text-muted-light ns c-p d-flex jc-c ac-c gap-2"
 									on:click={() => (!a.showSubAccounts ? (a.showSubAccounts = true) : (a.showSubAccounts = false))}
-									on:keyup
+									on:keypress={() => (!a.showSubAccounts ? (a.showSubAccounts = true) : (a.showSubAccounts = false))}
+									role="button"
+									tabindex="0"
 								>
 									<span>{!a.showSubAccounts ? 'Expand Wallets' : 'Collapse Wallets'}</span>
 								</span>

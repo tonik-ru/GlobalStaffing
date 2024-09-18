@@ -309,6 +309,7 @@ export class Accounts {
 
 
 	favoriteAccount = async (account: iAccountView3) => {
+		debugger
 		if (account.subAccounts?.length) {
 			let subAccounts: iAccountView3[] = [];
 			account.favorite = !account.favorite;
@@ -329,7 +330,9 @@ export class Accounts {
 			// Update the store with the modified accounts array
 			updateStore.store = accounts;
 			updateStore.value = _accounts;
-			updateStore.update();
+			await updateStore.update();
+
+			await getAccounts({cache:true, forceRerender: true, loader: true, forceNewCache: true});
 		} else {
 			if (!account.id) return;
 			const _accounts: iAccountView3[] = get(accounts);
@@ -343,7 +346,9 @@ export class Accounts {
 			await fetch.POSTJSONSILENT('saveAccount', { data: account });
 			updateStore.store = accounts;
 			updateStore.value = currentObject;
-			updateStore.update();
+			await updateStore.update();
+
+			await getAccounts({cache:true, forceRerender: true, loader: true, forceNewCache: true});
 		}
 	};
 
