@@ -136,7 +136,7 @@ Public Class restProfiles
                             P.toAddress = acc.Id
                             P.bankSettings = If(P.bankSettings, New BankSettings())
                             P.bankSettings.AccountNumber = req.spritz.accountNumber
-                            P.bankSettings.AccountType = req.spritz.institutionId
+                            P.bankSettings.RoutingNumber = req.spritz.institutionId
                         End If
                     ElseIf P.type = eDestinationProfileType.SpritzBank Then
                         Dim apiClient = Biz.ApiClientFactory.CreateSpritzApiClient(SessionBasket.CurrentTheme(""), withdrawApp("apiKey").ToString)
@@ -195,7 +195,7 @@ Public Class restProfiles
             ElseIf withdrawApp IsNot Nothing AndAlso exchangeID = ExchangeService.Exchange.SendWyre Then
                 P.preferredNetwork = ""
                 P.toAddress = ""
-            ElseIf String.IsNullOrEmpty(P.toAddress) = False AndAlso P.toAddress.Contains("...") = False AndAlso P.type <> eDestinationProfileType.Withdraw AndAlso P.type <> eDestinationProfileType.SpritzBill AndAlso P.type <> eDestinationProfileType.SpritzBank Then
+            ElseIf String.IsNullOrEmpty(P.toAddress) = False AndAlso P.toAddress.Contains("...") = False AndAlso P.type <> eDestinationProfileType.SpritzBill AndAlso P.type <> eDestinationProfileType.SpritzBank Then
                 If P.preferredNetwork <> "" Then
                     Dim n = SessionBasket.AvailableNetworks(P.toCoinCode).FirstOrDefault(Function(x) x.ID = P.preferredNetwork)
                     If Regex.IsMatch(P.toAddress, n.Value2) = False Then
