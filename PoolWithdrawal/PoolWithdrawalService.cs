@@ -11,12 +11,12 @@ namespace PoolWithdrawal
 {
     public static class PoolWithdrawalService
     {
-        public static GetPoolWithdrawalResponse GetPoolWithdrawal(IEnumerable<NFTHarvestData> harvestDatas, DateTime? from = null, DateTime? to = null)
+        public static GetPoolWithdrawalResponse GetPoolWithdrawal(IEnumerable<NFTHarvestData> harvestDatas, ILogger logger = null, DateTime? from = null, DateTime? to = null)
         {
-            return GetPoolWithdrawalAsync(harvestDatas, from, to).GetAwaiter().GetResult();
+            return GetPoolWithdrawalAsync(harvestDatas, logger, from, to).GetAwaiter().GetResult();
         }
 
-        public async static Task<GetPoolWithdrawalResponse> GetPoolWithdrawalAsync(IEnumerable<NFTHarvestData> harvestDatas, DateTime? from = null, DateTime? to = null)
+        public async static Task<GetPoolWithdrawalResponse> GetPoolWithdrawalAsync(IEnumerable<NFTHarvestData> harvestDatas, ILogger logger = null, DateTime? from = null, DateTime? to = null)
         {
             var result = new List<PoolWithdrawalData>();
 
@@ -26,7 +26,16 @@ namespace PoolWithdrawal
                 {
                     if (item.type == eNFTHarvestDataType.eZil)
                         continue;
-                    var pool = PoolWithdrawalFactory.Create(item.type);
+                    IPoolWithdrawal pool;
+                    try
+                    {
+                        pool = PoolWithdrawalFactory.Create(item.type, logger);
+                    }
+                    catch (Exception ex)
+                    {
+                        logger?.Info("PoolWithdrawalService.GetPoolWithdrawalAsync", $"Error getting pool data: {item.poolURL} -  {ex}");
+                        continue;
+                    }
                     var poolRes = await pool.GetPoolWithdrawalAsync(item, from, to);
                     result.Add(poolRes);
                     (pool as PoolWithdrawalBase)?.Dispose();

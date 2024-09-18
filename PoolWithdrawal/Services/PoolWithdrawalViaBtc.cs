@@ -13,7 +13,7 @@ namespace PoolWithdrawal.Services
 {
     internal class PoolWithdrawalViaBtc : PoolWithdrawalBase
     {
-        public PoolWithdrawalViaBtc() : base("https://www.viabtc.net/")
+        public PoolWithdrawalViaBtc(ILogger logger) : base("https://www.viabtc.net/", logger)
         {
         }
 

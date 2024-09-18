@@ -13,7 +13,7 @@ namespace PoolWithdrawal.Services
 {
     internal class PoolWithdrawalAntpool : PoolWithdrawalBase
     {
-        public PoolWithdrawalAntpool() : base("https://www.antpool.com/")
+        public PoolWithdrawalAntpool(ILogger logger) : base("https://www.antpool.com/", logger)
         {
         }
 

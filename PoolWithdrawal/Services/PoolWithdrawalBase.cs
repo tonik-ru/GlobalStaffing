@@ -22,9 +22,11 @@ namespace PoolWithdrawal.Services
         protected TimeSpan _intervalAttempts = TimeSpan.FromSeconds(1);
         protected static List<CryptoCoin> _coins = null;
         protected static List<string> _kdaChains = null;
+        protected readonly ILogger _logger;
 
-        public PoolWithdrawalBase(string baseUrl)
+        public PoolWithdrawalBase(string baseUrl, ILogger logger)
         {
+            _logger = logger;
             _baseUrl = baseUrl;
             _webClient = new WebClient { BaseAddress = _baseUrl };
         }
@@ -120,6 +122,7 @@ namespace PoolWithdrawal.Services
                 }
                 catch (Exception ex)
                 {
+                    _logger?.Info("PoolWithdrawalBase.FillWithBlockchain", $"Error getting blockchain data: [{cryptoCoin}] {txId} -  {ex}");
                 }
                 await ExecutionTimeLogger.Stop($"PoolWithdrawalBase.FillWithBlockchain {item.Coin} {item.TxId}", st).ConfigureAwait(false);
                 if (transDetails == null) return;
@@ -187,6 +190,8 @@ namespace PoolWithdrawal.Services
                 catch (Exception) { }
             }
 
+            if (transDetails == null)
+                _logger?.Info("PoolWithdrawalBase.GetKadenaTransactionDeteilsASync", $"Error getting blockchain data: [{cryptoCoin}] {txId}");
             return transDetails;
         }
 

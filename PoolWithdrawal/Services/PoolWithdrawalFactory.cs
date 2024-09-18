@@ -9,16 +9,16 @@ namespace PoolWithdrawal.Services
 {
     internal static class PoolWithdrawalFactory
     {
-        public static IPoolWithdrawal Create(eNFTHarvestDataType poolType)
+        public static IPoolWithdrawal Create(eNFTHarvestDataType poolType, ILogger logger)
         {
             switch (poolType)
             {
                 case eNFTHarvestDataType.viaBTC:
-                    return new PoolWithdrawalViaBtc();
+                    return new PoolWithdrawalViaBtc(logger);
                 case eNFTHarvestDataType.Antpool:
-                    return new PoolWithdrawalAntpool();
+                    return new PoolWithdrawalAntpool(logger);
                 case eNFTHarvestDataType.F2Pool:
-                    return new PoolWithdrawalF2Pool();
+                    return new PoolWithdrawalF2Pool(logger);
                 default:
                     throw new ArgumentException("Unsupported pool type");
             }

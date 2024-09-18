@@ -46,7 +46,7 @@ namespace PoolWithdrawal.Services
             { "zilliqa-etc-zil", "ZIL" },
         };
 
-        public PoolWithdrawalF2Pool() : base("https://www.f2pool.com/")
+        public PoolWithdrawalF2Pool(ILogger logger) : base("https://www.f2pool.com/", logger)
         {
             _webClient.Headers.Add("X-Requested-With", "XMLHttpRequest");
         }

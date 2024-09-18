@@ -280,7 +280,7 @@ Public Class NftIncomeHandler
                     End If
                 End If
 
-                Dim poolData = (Await PoolWithdrawal.PoolWithdrawalService.GetPoolWithdrawalAsync(N.harvestList, startDt).ConfigureAwait(False)).Pools
+                Dim poolData = (Await PoolWithdrawal.PoolWithdrawalService.GetPoolWithdrawalAsync(N.harvestList, Logger, startDt).ConfigureAwait(False)).Pools
                 For Each P In poolData
                     For Each W In P.WithdrawalItems
                         Select Case W.Coin.ToUpper
