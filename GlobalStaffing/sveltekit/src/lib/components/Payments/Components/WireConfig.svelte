@@ -40,10 +40,10 @@
 	<RecipientInformation profileEditStep bind:NewRecipient bind:payments />
 {/if}
 
-{#if $NewProfile.type == eDestinationTypes.Wire && $PaymentsInterface.objects.wireApps.length > 1}
+<!-- {#if $NewProfile.type == eDestinationTypes.Wire && $PaymentsInterface.objects.wireApps.length > 1}
 	<div class="col-12">
 		<Label text="API Connector *" className="m0" />
 		<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>
 		<Dropdown placeholder="Select App" required items={$PaymentsInterface.objects.wireApps} itemsConstructor="text:name,value:id" bind:selectedValue={$PaymentsInterface.objects.withdrawAppID} />
 	</div>
-{/if}
+{/if} -->

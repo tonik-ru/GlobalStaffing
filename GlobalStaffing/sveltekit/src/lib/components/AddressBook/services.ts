@@ -305,80 +305,80 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 
 	_NewProfile.active = true;
 
-	if (_NewProfile.type == eDestinationTypes.Withdraw || _NewProfile.type == eDestinationTypes.Wire) {
-		// WIRE TRANSFER
-		if (_NewProfile.type == eDestinationTypes.Wire) {
-			let recipientData = config.recipient.data.recipients[0];
-			if (!recipientData.bankFirstName) {
-				const _NewRecipient = get(NewRecipient);
-				recipientData = _NewRecipient;
-			}
+	// if (_NewProfile.type == eDestinationTypes.Wire) {
+	// 	// WIRE TRANSFER
+	// 	if (_NewProfile.type == eDestinationTypes.Wire) {
+	// 		let recipientData = config.recipient.data.recipients[0];
+	// 		if (!recipientData.bankFirstName) {
+	// 			const _NewRecipient = get(NewRecipient);
+	// 			recipientData = _NewRecipient;
+	// 		}
 
-			if (_NewProfile.name === '') {
-				if (recipientData.company) {
-					_NewProfile.name = recipientData.company;
-				} else {
-					_NewProfile.name = recipientData.bankFirstName + ' ' + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`;
-				}
+	// 		if (_NewProfile.name === '') {
+	// 			if (recipientData.company) {
+	// 				_NewProfile.name = recipientData.company;
+	// 			} else {
+	// 				_NewProfile.name = recipientData.bankFirstName + ' ' + recipientData.bankLastName + `(${recipientData.bankAccountNum.substr(recipientData.bankAccountNum.length - 4)})`;
+	// 			}
+	// 		}
+	// 		_NewProfile.addressID = config.recipient ? config.recipient.id : _NewProfile.addressID;
+	// 		_NewProfile.withdrawAppID = config.withdrawAppID ? config.withdrawAppID : 0; // PROFILE NEEDS WITHDRAWAPPID (APP that will be used to make transfer with, mostly "Generic" unless changed by user in advanced settings of wizard)
+	// 		if (!_NewProfile.withdrawAppID) {
+	// 			const genericWire = await createWyreUser();
+	// 			if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
+	// 				save = false;
+	// 			} else if (Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
+	// 				_NewProfile.withdrawAppID = genericWire[0].id;
+	// 				wireApps = genericWire;
+	// 			}
+	// 		}
+	// 	} else {
+	// 		// BANK WITHDRAWAL
+	// 		if (!config.withdrawAppID) save = false;
+	// 		_NewProfile.addressID = config.recipient ? config.recipient.id : _NewProfile.addressID;
+	// 		_NewProfile.withdrawAppID = config.withdrawAppID ? config.withdrawAppID : 0;
+	// 	}
+	// } else {
+	if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
+		const recipientData = config.recipient.data.recipients[0];
+		if (Array.isArray(recipientData.profilesFull) && recipientData.profilesFull.length) {
+			const matchExistingProfile = recipientData.profiles.filter(
+				(i: any) =>
+					i.toAddress &&
+					i.toAddress === _NewProfile.toAddress &&
+					i.toCoinCode === _NewProfile.toCoinCode &&
+					i.preferredNetwork === _NewProfile.preferredNetwork &&
+					i.preferredExchangeProviderType === _NewProfile.preferredExchangeProviderType &&
+					i.preferredExchangeProviderAppID === _NewProfile.preferredExchangeProviderAppID
+			);
+			if (matchExistingProfile.length && !useExistingAccount) {
+				modal.modalKind = 'warning';
+				modal.modalOpen = true;
+				modal.modalTitle = 'Existing destination found';
+				modal.modalText = "We've found a destination with the same wallet address, coin, network, and exchange preference.";
+				modal.modalActionText = 'Use existing';
+				modal.modalCloseOnSubmit = true;
+				modal.modalOnSubmit = async () => {
+					useExistingAccount = true;
+					res = { errors: [], qbURL: '', profile: matchExistingProfile[0], useExistingAccount };
+				};
+				modal.create();
+				save = false;
 			}
-			_NewProfile.addressID = config.recipient ? config.recipient.id : _NewProfile.addressID;
-			_NewProfile.withdrawAppID = config.withdrawAppID ? config.withdrawAppID : 0; // PROFILE NEEDS WITHDRAWAPPID (APP that will be used to make transfer with, mostly "Generic" unless changed by user in advanced settings of wizard)
-			if (!_NewProfile.withdrawAppID) {
-				const genericWire = await createWyreUser();
-				if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
-					save = false;
-				} else if (Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
-					_NewProfile.withdrawAppID = genericWire[0].id;
-					wireApps = genericWire;
-				}
-			}
-		} else {
-			// BANK WITHDRAWAL
-			if (!config.withdrawAppID) save = false;
-			_NewProfile.addressID = config.recipient ? config.recipient.id : _NewProfile.addressID;
-			_NewProfile.withdrawAppID = config.withdrawAppID ? config.withdrawAppID : 0;
-		}
-	} else {
-		if (!config.editProfile && config.recipient && config.recipient.data && Array.isArray(config.recipient.data.recipients)) {
-			const recipientData = config.recipient.data.recipients[0];
-			if (Array.isArray(recipientData.profilesFull) && recipientData.profilesFull.length) {
-				const matchExistingProfile = recipientData.profiles.filter(
-					(i: any) =>
-						i.toAddress &&
-						i.toAddress === _NewProfile.toAddress &&
-						i.toCoinCode === _NewProfile.toCoinCode &&
-						i.preferredNetwork === _NewProfile.preferredNetwork &&
-						i.preferredExchangeProviderType === _NewProfile.preferredExchangeProviderType &&
-						i.preferredExchangeProviderAppID === _NewProfile.preferredExchangeProviderAppID
-				);
-				if (matchExistingProfile.length && !useExistingAccount) {
-					modal.modalKind = 'warning';
-					modal.modalOpen = true;
-					modal.modalTitle = 'Existing destination found';
-					modal.modalText = "We've found a destination with the same wallet address, coin, network, and exchange preference.";
-					modal.modalActionText = 'Use existing';
-					modal.modalCloseOnSubmit = true;
-					modal.modalOnSubmit = async () => {
-						useExistingAccount = true;
-						res = { errors: [], qbURL: '', profile: matchExistingProfile[0], useExistingAccount };
-					};
-					modal.create();
-					save = false;
-				}
-			}
-		}
-
-		if (config.recipient && config.recipient.name === 'Generic') {
-			_NewProfile.name = `Generic | ${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
-			_NewProfile.active = false;
-			_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
-		} else {
-			if (_NewProfile.name == '') {
-				_NewProfile.name = `${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
-			}
-			_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
 		}
 	}
+
+	if (config.recipient && config.recipient.name === 'Generic') {
+		_NewProfile.name = `Generic | ${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
+		_NewProfile.active = false;
+		_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
+	} else {
+		if (_NewProfile.name == '') {
+			_NewProfile.name = `${_NewProfile.toCoinCode} (${_NewProfile.preferredNetwork})`;
+		}
+		_NewProfile.addressID = config.recipient.id ?? _NewProfile.addressID;
+	}
+	// }
 
 	if (config.editProfile) {
 		_NewProfile.status = 3; // update profile
@@ -391,9 +391,9 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 
 	if (save) {
 		const storeType = _NewProfile.type;
-		if (_NewProfile.type == eDestinationTypes.Withdraw) {
-			_NewProfile.type = eDestinationTypes.Wire; // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes)
-		}
+		// if (_NewProfile.type == eDestinationTypes.Withdraw) {
+		// 	_NewProfile.type = eDestinationTypes.Wire; // 55 used by UI only, server reads 5, (wire/withdrawal is very similar, only ui changes)
+		// }
 		
 		const response: Response = await fetch.POSTJSON('saveProfile', { data: _NewProfile });
 		if (response.ok) {
@@ -410,9 +410,9 @@ export const profileSave = async (config: tProfileSaveConfig) => {
 			// ];
 			// multiUpdateStore.update();
 		} else {
-			if (storeType == eDestinationTypes.Withdraw) {
-				_NewProfile.type = eDestinationTypes.Withdraw;
-			}
+			// if (storeType == eDestinationTypes.Withdraw) {
+			// 	_NewProfile.type = eDestinationTypes.Withdraw;
+			// }
 		}
 	}
 	return res;

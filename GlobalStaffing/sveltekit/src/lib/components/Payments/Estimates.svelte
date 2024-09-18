@@ -10,8 +10,6 @@
 	export let payments: Payments;
 
 	$: isBankWithdraw =
-		$PaymentsInterface.profile.data?.type == eDestinationTypes.Withdraw ||
-		$PaymentsInterface.profile.data?.type == eDestinationTypes.Wire ||
 		($PaymentsInterface.profile.data?.type == eDestinationTypes.Exchange && $PaymentsInterface.profile.data?.segment == eProfileSegments.Bank) ||
 		($PaymentsInterface.ui.isSpritz && $PaymentsInterface.profile.data?.type == eDestinationTypes.SpritzBank);
 

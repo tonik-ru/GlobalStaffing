@@ -90,7 +90,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 			initial: [
 				{ text: 'Transfer', value: 0, icon: 'exchange', title: 'Transfer' },
 				{ text: 'Pay', value: 1, icon: 'bolt', title: 'Pay Someone' },
-				{ text: 'Withdraw', value: 2, icon: 'bank', title: 'Withdraw', visibility: this._permissions.bankWithdrawal }
+				{ text: 'Withdraw', value: 2, icon: 'bank', title: 'Withdraw', visibility: false }
 			],
 			transfer: [
 				{ text: 'Sending Amount', value: 1 },
@@ -794,10 +794,10 @@ export class Payments {
 							// EDIT FROM SELECT DESTINATION
 							_PaymentsInterface.ui.editFromDestination = false;
 							if (_PaymentsInterface.ui.editRecipientBank) {
-								if (_PaymentsInterface.profile.data?.type == eDestinationTypes.Withdraw) {
-									const genericWire = await createWyreUser();
-									_PaymentsInterface.objects.withdrawalApps = genericWire;
-								}
+								// if (_PaymentsInterface.profile.data?.type == eDestinationTypes.Withdraw) {
+								// 	const genericWire = await createWyreUser();
+								// 	_PaymentsInterface.objects.withdrawalApps = genericWire;
+								// }
 								_PaymentsInterface.ui.editRecipient = false;
 								_PaymentsInterface.ui.editRecipientBank = false;
 							} else {
@@ -926,15 +926,15 @@ export class Payments {
 				// PREPARE STEP 3
 				if (activeStep === 3) {
 					const selectedProfile = _PaymentsInterface.profile.data;
-					if (selectedProfile.type == eDestinationTypes.Wallet) {
+					if (selectedProfile.type === eDestinationTypes.Wallet || selectedProfile.type === eDestinationTypes.Withdraw) {
 						_PaymentsInterface.transactionInput.direction = 1; // cryto wallet transactions to sending direction
 					} else {
 						let setPayDirection = 2;
-						if (selectedProfile.type === eDestinationTypes.Wire && selectedProfile.segment === eProfileSegments.Bank && _PaymentsInterface.transactionInput.fromCoin.coinCode !== 'USDC') {
-							// IF BANK WITHDRAWAL and not source USDC then force direction to "sending amount"
-							setPayDirection = 1;
-							_PaymentsInterface.ui.enableModifyDirection = false;
-						}
+						// if (selectedProfile.type === eDestinationTypes.Wire && selectedProfile.segment === eProfileSegments.Bank && _PaymentsInterface.transactionInput.fromCoin.coinCode !== 'USDC') {
+						// 	// IF BANK WITHDRAWAL and not source USDC then force direction to "sending amount"
+						// 	setPayDirection = 1;
+						// 	_PaymentsInterface.ui.enableModifyDirection = false;
+						// }
 						_PaymentsInterface.transactionInput.direction = setPayDirection; // force default to "receiving amount" in Pay someone case
 					}
 
@@ -1220,7 +1220,7 @@ export class Payments {
 
 				let allowSaveProfile = true;
 				// BANK WITHDRAWAL PROFILE
-				if (_NewProfile.type == eDestinationTypes.Withdraw || (_NewProfile.type == eDestinationTypes.Exchange && _NewProfile.segment == eProfileSegments.Bank)) {
+				if ((_NewProfile.type == eDestinationTypes.Exchange && _NewProfile.segment == eProfileSegments.Bank)) {
 					if (_PaymentsInterface.ui.profileSetRecipientUpdate) {
 						//RECIPIENT DOESN'T HAVE BANK INFO YET - UPDATE BANKING + CREATE PROFILE
 						const _NewRecipient = get(NewRecipient);
@@ -1236,7 +1236,8 @@ export class Payments {
 						withdrawAppID: _PaymentsInterface.objects.withdrawAppID
 					});
 					if (saveProfile) {
-						if (saveProfile.profile && saveProfile.profile.type == eDestinationTypes.Wallet && !saveProfile.profile.toAddress) {
+						debugger
+						if (saveProfile.profile && (saveProfile.profile.type === eDestinationTypes.Wallet || saveProfile.profile.type === eDestinationTypes.Withdraw) && !saveProfile.profile.toAddress) {
 							// NEW PROFILE IS DYNAMIC WALLET
 							_PaymentsInterface.ui.selectDestination = false;
 							_PaymentsInterface.ui.enterDynamicWalletAddress = true;
@@ -1261,7 +1262,7 @@ export class Payments {
 				_PaymentsInterface.ui.newProfile = true;
 				_PaymentsInterface.ui.selectDestination = false;
 				_PaymentsInterface.ui.editFromDestination = true;
-				if (_NewProfile.type == eDestinationTypes.Wallet && _NewProfile.toAddress == '') {
+				if ((_NewProfile.type === eDestinationTypes.Wallet || _NewProfile.type === eDestinationTypes.Withdraw) && _NewProfile.toAddress == '') {
 					_NewProfile._dynamicWallet = true;
 				}
 				if (_PaymentsInterface.ui.profileSetRecipientUpdate) {
@@ -1302,7 +1303,7 @@ export class Payments {
 
 				if (selectedProfile) {
 					//BANK WITHDRAWAL
-					if (selectedProfile.type === eDestinationTypes.Withdraw || (selectedProfile.type === eDestinationTypes.Exchange && selectedProfile.segment == eProfileSegments.Bank)) {
+					if (selectedProfile.type === eDestinationTypes.Exchange && selectedProfile.segment == eProfileSegments.Bank) {
 						const rInfo = _PaymentsInterface.recipient.data.recipients[0];
 						if (
 							!rInfo.bankAccountNum ||
@@ -1317,7 +1318,7 @@ export class Payments {
 							// MISSING RECIPIENT BANK DATA
 							keepStep = true;
 							await this.wizardEditProfile(selectedProfile.id);
-						} else if (!selectedProfile.withdrawAppID && selectedProfile.type == eDestinationTypes.Withdraw) {
+						} else if (!selectedProfile.withdrawAppID) {
 							// CHECK PROFILE withdrawAppID
 							const genericWire = await createWyreUser();
 							if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
@@ -1336,7 +1337,7 @@ export class Payments {
 						_PaymentsInterface.ui.selectDestination &&
 						_PaymentsInterface.profile &&
 						_PaymentsInterface.profile.data &&
-						_PaymentsInterface.profile.data.type == eDestinationTypes.Wallet &&
+						(_PaymentsInterface.profile.data.type === eDestinationTypes.Wallet || _PaymentsInterface.profile.data.type === eDestinationTypes.Withdraw) &&
 						!_PaymentsInterface.profile.data.toAddress
 					) {
 						// DYNAMIC WALLET GO TO WALLET ADDRESS INPUT SCREEN
@@ -1995,7 +1996,7 @@ export class Payments {
 				_PaymentsInterface.transactionInput.toCoin.network = profile.data.preferredNetwork;
 				//TODO
 				profileToAddress = profile.data.toAddress;
-				if (profile.data.type == eDestinationTypes.Wallet && !profileToAddress && (_PaymentsInterface.ui.dynamicWalletAddress || _PaymentsInterface.ui.ignoreRecipient)) {
+				if ((profile.data.type === eDestinationTypes.Wallet || profile.data.type === eDestinationTypes.Withdraw) && !profileToAddress && (_PaymentsInterface.ui.dynamicWalletAddress || _PaymentsInterface.ui.ignoreRecipient)) {
 					// INSERT DYNAMIC WALLET ADDRESS CASE
 					profileToAddress = _PaymentsInterface.ui.dynamicWalletAddress;
 				}
@@ -2555,7 +2556,7 @@ export class Payments {
 			requireET = false;
 		} else if (_ui.wizardType === 0 && !walletToWallet) {
 			requireET = false;
-		} else if (_ui.wizardType === 1 && _PaymentsInterface.profile.data && _PaymentsInterface.profile.data.type !== eDestinationTypes.Wallet) {
+		} else if (_ui.wizardType === 1 && _PaymentsInterface.profile.data && _PaymentsInterface.profile.data.type !== eDestinationTypes.Wallet && _PaymentsInterface.profile.data.type !== eDestinationTypes.Withdraw) {
 			requireET = false;
 		}
 
@@ -2648,42 +2649,42 @@ export class Payments {
 			await storeUpdate(SpritzApp, _SpritzApp, { replace: true });
 			await this.wizardHandleWording();
 		} else {
-			if (profile.type == eDestinationTypes.Withdraw || profile.type == eDestinationTypes.Wire || (profile.type == eDestinationTypes.Exchange && profile.segment == eProfileSegments.Bank)) {
-				showRecipientsDetails = true;
+			// if (profile.type == eDestinationTypes.Wire || (profile.type == eDestinationTypes.Exchange && profile.segment == eProfileSegments.Bank)) {
+			// 	showRecipientsDetails = true;
 
-				if (profile.type == eDestinationTypes.Withdraw || profile.type == eDestinationTypes.Wire) {
-					if (profile.segment === eProfileSegments.Bank) {
-						// BANK WITHDRAWAL
-						const apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
-						if (apps && apps.bankWithdrawalApps.length) {
-							withdrawalApps = apps.bankWithdrawalApps;
-							genericWireID = profile.withdrawAppID;
-						}
-					} else if (profile.segment == eProfileSegments.Wire) {
-						// WIRE TRANSFER
-						const genericWire = await createWyreUser();
-						if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
-							return false;
-						}
-						wireApps = genericWire;
-						if (genericWire && Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
-							genericWireID = genericWire[0].id;
-						}
-					}
-				}
+			// 	if (profile.type == eDestinationTypes.Wire) {
+			// 		if (profile.segment === eProfileSegments.Bank) {
+			// 			// BANK WITHDRAWAL
+			// 			const apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
+			// 			if (apps && apps.bankWithdrawalApps.length) {
+			// 				withdrawalApps = apps.bankWithdrawalApps;
+			// 				genericWireID = profile.withdrawAppID;
+			// 			}
+			// 		} else if (profile.segment == eProfileSegments.Wire) {
+			// 			// WIRE TRANSFER
+			// 			const genericWire = await createWyreUser();
+			// 			if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
+			// 				return false;
+			// 			}
+			// 			wireApps = genericWire;
+			// 			if (genericWire && Array.isArray(genericWire) && genericWire.length == 1 && genericWire[0].id) {
+			// 				genericWireID = genericWire[0].id;
+			// 			}
+			// 		}
+			// 	}
 
-				const _PaymentsInterface = get(PaymentsInterface);
-				const rInfo = _PaymentsInterface.recipient.data.recipients[0];
-				if (!rInfo.bankAccountNum || (!rInfo.bankRoutingNum && !rInfo.bankSwiftBic) || !rInfo.bankCountry || !rInfo.address1 || !rInfo.emailAddress || !rInfo.country || !rInfo.company || !rInfo.zip) {
-					// MISSING RECIPIENT DAT
-					profileSetRecipientUpdate = true;
-					let _NewRecipient = get(NewRecipient);
-					_NewRecipient = isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) ? _PaymentsInterface.recipient.data.recipients[0] : _NewRecipient;
-					updateStore.store = NewRecipient;
-					updateStore.value = _NewRecipient;
-					await updateStore.update();
-				}
-			}
+			// 	const _PaymentsInterface = get(PaymentsInterface);
+			// 	const rInfo = _PaymentsInterface.recipient.data.recipients[0];
+			// 	if (!rInfo.bankAccountNum || (!rInfo.bankRoutingNum && !rInfo.bankSwiftBic) || !rInfo.bankCountry || !rInfo.address1 || !rInfo.emailAddress || !rInfo.country || !rInfo.company || !rInfo.zip) {
+			// 		// MISSING RECIPIENT DAT
+			// 		profileSetRecipientUpdate = true;
+			// 		let _NewRecipient = get(NewRecipient);
+			// 		_NewRecipient = isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) ? _PaymentsInterface.recipient.data.recipients[0] : _NewRecipient;
+			// 		updateStore.store = NewRecipient;
+			// 		updateStore.value = _NewRecipient;
+			// 		await updateStore.update();
+			// 	}
+			// }
 
 			const _PaymentsInterface = get(PaymentsInterface);
 			await this.availableExchangeProviders({
@@ -2960,80 +2961,81 @@ export class Payments {
 		_NewProfile = _newProfileMethod;
 		_NewProfile.type = saveType;
 
-		if ((saveType == eDestinationTypes.Wire || saveType == eDestinationTypes.Withdraw) && _PaymentsInterface.recipient.data?.recipients[0]?.company) {
-			_NewProfile.name = _PaymentsInterface.recipient.data.recipients[0].company;
-		} else if (_PaymentsInterface.recipient.name) {
-			// _NewProfile.name = _PaymentsInterface.recipient.name;
-		}
+		// if ((saveType == eDestinationTypes.Wire) && _PaymentsInterface.recipient.data?.recipients[0]?.company) {
+		// 	_NewProfile.name = _PaymentsInterface.recipient.data.recipients[0].company;
+		// } else if (_PaymentsInterface.recipient.name) {
+		// 	// _NewProfile.name = _PaymentsInterface.recipient.name;
+		// }
 
 		let proceed = true;
 		// WIRE TRANSFER
-		if (_NewProfile.type == eDestinationTypes.Wire) {
-			// FILL OUT NEWRECIPIENT WITH STORED RECIPIENT DATA
-			_NewRecipient = isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) ? _PaymentsInterface.recipient.data.recipients[0] : _NewRecipient;
-			if (_PaymentsInterface.recipient.data && !_PaymentsInterface.recipient.data.aggreementTrigger) {
-				const recipientSettings = await this.recipientGetSettings();
-				_PaymentsInterface.recipient.data = { ..._PaymentsInterface.recipient.data, ...recipientSettings };
-			}
-			if (
-				!_NewRecipient ||
-				(_NewRecipient &&
-					(!_NewRecipient.bankAccountNum ||
-						!_NewRecipient.bankCountry ||
-						!_NewRecipient.address1 ||
-						!_NewRecipient.emailAddress ||
-						!_NewRecipient.country ||
-						!_NewRecipient.company ||
-						!_NewRecipient.zip))
-			) {
-				if (_permissions.recipients) {
-					profileSetRecipientUpdate = true;
-				} else {
-					await recurringModals.noRecipientsPermissions();
-					proceed = false;
-				}
-			}
-			// update NewRecipient right away to avoid recipient inputs data bad bind (bind early)
-			updateStore.store = NewRecipient;
-			updateStore.value = _NewRecipient;
-			await updateStore.update();
+		// if (_NewProfile.type == eDestinationTypes.Wire) {
+		// 	// FILL OUT NEWRECIPIENT WITH STORED RECIPIENT DATA
+		// 	_NewRecipient = isSafe(() => _PaymentsInterface.recipient.data.recipients[0]) ? _PaymentsInterface.recipient.data.recipients[0] : _NewRecipient;
+		// 	if (_PaymentsInterface.recipient.data && !_PaymentsInterface.recipient.data.aggreementTrigger) {
+		// 		const recipientSettings = await this.recipientGetSettings();
+		// 		_PaymentsInterface.recipient.data = { ..._PaymentsInterface.recipient.data, ...recipientSettings };
+		// 	}
+		// 	if (
+		// 		!_NewRecipient ||
+		// 		(_NewRecipient &&
+		// 			(!_NewRecipient.bankAccountNum ||
+		// 				!_NewRecipient.bankCountry ||
+		// 				!_NewRecipient.address1 ||
+		// 				!_NewRecipient.emailAddress ||
+		// 				!_NewRecipient.country ||
+		// 				!_NewRecipient.company ||
+		// 				!_NewRecipient.zip))
+		// 	) {
+		// 		if (_permissions.recipients) {
+		// 			profileSetRecipientUpdate = true;
+		// 		} else {
+		// 			await recurringModals.noRecipientsPermissions();
+		// 			proceed = false;
+		// 		}
+		// 	}
+		// 	// update NewRecipient right away to avoid recipient inputs data bad bind (bind early)
+		// 	updateStore.store = NewRecipient;
+		// 	updateStore.value = _NewRecipient;
+		// 	await updateStore.update();
 
-			const genericWire = await createWyreUser();
-			if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
-				proceed = false;
-			} else {
-				wireApps = genericWire;
-			}
+		// 	const genericWire = await createWyreUser();
+		// 	if (genericWire == undefined || !Array.isArray(genericWire) || (Array.isArray(genericWire) && !genericWire.length)) {
+		// 		proceed = false;
+		// 	} else {
+		// 		wireApps = genericWire;
+		// 	}
 
-			if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
-				const fn = _PaymentsInterface.recipient.data.recipients[0].bankFirstName;
-				const ln = _PaymentsInterface.recipient.data.recipients[0].bankLastName;
-				if (!_NewProfile.name && fn) {
-					_NewProfile.name = fn + ' ' + ln;
-				}
-			}
-		} else if (_NewProfile.type == eDestinationTypes.Withdraw) {
-			const apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
-			if (!apps || !apps.bankWithdrawalApps || (apps.bankWithdrawalApps && !apps.bankWithdrawalApps.length)) {
-				modal.modalKind = 'error';
-				modal.modalOpen = true;
-				modal.modalTitle = 'Missing Withdrawal API or Permissions';
-				modal.modalText = 'Please contact your account owner or customer support for further assistance.';
-				modal.create();
-				proceed = false;
-			} else {
-				withdrawalApps = apps.bankWithdrawalApps;
-			}
-		} else if (_NewProfile.type == eDestinationTypes._SpritzUniversal) {
+		// 	if (isSafe(() => _PaymentsInterface.recipient.data.recipients[0])) {
+		// 		const fn = _PaymentsInterface.recipient.data.recipients[0].bankFirstName;
+		// 		const ln = _PaymentsInterface.recipient.data.recipients[0].bankLastName;
+		// 		if (!_NewProfile.name && fn) {
+		// 			_NewProfile.name = fn + ' ' + ln;
+		// 		}
+		// 	}
+		// } else if (_NewProfile.type == eDestinationTypes.Withdraw) {
+		// 	const apps = await this.wizardGetApps(); // also saves objects.withdrawalApps
+		// 	if (!apps || !apps.bankWithdrawalApps || (apps.bankWithdrawalApps && !apps.bankWithdrawalApps.length)) {
+		// 		modal.modalKind = 'error';
+		// 		modal.modalOpen = true;
+		// 		modal.modalTitle = 'Missing Withdrawal API or Permissions';
+		// 		modal.modalText = 'Please contact your account owner or customer support for further assistance.';
+		// 		modal.create();
+		// 		proceed = false;
+		// 	} else {
+		// 		withdrawalApps = apps.bankWithdrawalApps;
+		// 	}
+		// } else
+		if (_NewProfile.type == eDestinationTypes._SpritzUniversal) {
 			const recipient = await this.recipientGet(_PaymentsInterface.ui.newRecipient ? -1 : _PaymentsInterface.recipient.id);
 			_PaymentsInterface.ui.isSpritz = true;
 			await this.PAY_SPRITZ_process_step1(_PaymentsInterface, recipient);
 		}
 
 		if (proceed) {
-			if (_NewProfile.type == eDestinationTypes.Withdraw || _NewProfile.type == eDestinationTypes.Wire) {
-				newRecipientDetails = true;
-			}
+			// if (_NewProfile.type == eDestinationTypes.Wire) {
+			// 	newRecipientDetails = true;
+			// }
 			updateStore.store = NewProfile;
 			updateStore.value = _NewProfile;
 			await updateStore.update();

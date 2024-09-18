@@ -121,7 +121,7 @@
 	<ModalHandler
 		bind:open={$ChangePhoneEmail.open}
 		title="Change {$ChangePhoneEmail.type === 1 ? 'Email Address' : 'Phone Number'}"
-		kind="empty"
+		kind=""
 		actionText="Verify"
 		on:submit={() => core.changePhoneEmail({ type: $ChangePhoneEmail.type, user: $ChangePhoneEmail.user, send: true })}
 	>
@@ -142,7 +142,7 @@
 {/if}
 
 {#if $UnblockUserInterface.open}
-	<ModalHandler bind:open={$UnblockUserInterface.open} title="Unblock User" kind="empty" actionText="Unblock" on:submit={() => core.unblockUser($UnblockUserInterface.user, true)}>
+	<ModalHandler bind:open={$UnblockUserInterface.open} title="Unblock User" kind="" actionText="Unblock" on:submit={() => core.unblockUser($UnblockUserInterface.user, true)}>
 		<div class="d-flex flex-column gap-2">
 			<Label text="IP Address (optional)" subText="User's IP might also be blocked. We can only unblock their IP if they provide it, otherwise we unblock user account only." />
 			<Input placeholder="IP Address (optional)" bind:value={$UnblockUserInterface.ipAddress} />

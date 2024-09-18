@@ -10,7 +10,6 @@
 	import { permissions } from '$lib/services/utilities/permissions';
 	import RecipientInformation from './RecipientInformation.svelte';
 	import { runA11yKeyup } from '$lib/services/utilities/general';
-	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import { PaymentsInterface } from './services';
 	import TransactionSuccessMessage from './Components/TransactionSuccessMessage.svelte';
 	import Destination from './Components/Destination.svelte';
@@ -18,7 +17,6 @@
 	import SpritzConfig from './Components/SpritzConfig.svelte';
 	import SpritzAppDestination from './Components/SpritzAppDestination.svelte';
 	import type { Payments } from './services';
-	import { accountInformation } from '$lib/services/utilities/stores';
 
 	export let payments: Payments;
 	export let startingSourceID: number = 0;
@@ -167,7 +165,7 @@
 							{#if ($PaymentsInterface.ui.newProfile || $PaymentsInterface.ui.editProfile) && !$PaymentsInterface.ui.selectDestination}
 								<!-- NEW PROFILE AND EDIT PROFILE-->
 								<div id="profileEdit" class="row g-3">
-									{#if !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.ignoreRecipient && $PaymentsInterface.recipient?.data?.recipients?.length && $PaymentsInterface.recipient?.data?.recipients[0]?.tag !== 'spritz'}
+									<!-- {#if !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.ignoreRecipient && $PaymentsInterface.recipient?.data?.recipients?.length && $PaymentsInterface.recipient?.data?.recipients[0]?.tag !== 'spritz'}
 										<div class="col-12">
 											<ToggleButton
 												size="lg"
@@ -185,11 +183,11 @@
 												on:select={() => payments.initCreateNewDestination()}
 											/>
 										</div>
-									{/if}
+									{/if} -->
 
 									<EditDestination bind:profile={$NewProfile} bind:NewRecipient={$NewRecipient} />
 
-									{#if !$PaymentsInterface.ui.ignoreRecipient && $NewProfile.type !== eDestinationTypes.Withdraw && $PaymentsInterface.recipient?.data?.recipients?.length && $PaymentsInterface.recipient?.data?.recipients[0]?.tag !== 'spritz'}
+									{#if !$PaymentsInterface.ui.ignoreRecipient && $PaymentsInterface.recipient?.data?.recipients?.length && $PaymentsInterface.recipient?.data?.recipients[0]?.tag !== 'spritz'}
 										<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
 											<div class="row g-3">
 												<div class="col-12">
@@ -199,7 +197,7 @@
 														bind:value={$NewProfile.description}
 													/>
 												</div>
-												{#if $NewProfile.type == eDestinationTypes.Wire && $PaymentsInterface.objects.wireApps.length == 1}
+												<!-- {#if $NewProfile.type == eDestinationTypes.Wire && $PaymentsInterface.objects.wireApps.length == 1}
 													<div class="col-12">
 														<Label text="API Connector" className="m0" />
 														<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>
@@ -211,8 +209,8 @@
 															bind:selectedValue={$PaymentsInterface.objects.withdrawAppID}
 														/>
 													</div>
-												{/if}
-												{#if $NewProfile.type === eDestinationTypes.Wallet}
+												{/if} -->
+												{#if $NewProfile.type === eDestinationTypes.Wallet || $NewProfile.type === eDestinationTypes.Withdraw}
 													<div class="col-12">
 														<Label text="Destination Address Origin (optional)" className="" />
 
@@ -239,7 +237,8 @@
 										on:select={() => payments.navigate(true)}
 									>
 										{#each $PaymentsInterface.recipient.data.recipients[0].profilesFull as profile}
-											{#if profile.active && profile.type !== eDestinationTypes.Withdraw && profile.segment !== eProfileSegments.Bank}
+											<!-- {#if profile.active && profile.type !== eDestinationTypes.Withdraw && profile.segment !== eProfileSegments.Bank} -->
+											{#if profile.active}
 												<Destination
 													selectable
 													bind:recipient={$PaymentsInterface.recipient.data.recipients[0]}

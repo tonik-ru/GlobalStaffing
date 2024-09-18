@@ -235,10 +235,12 @@
 						{#if $PaymentsInterface.ui.wizardStep == 1}
 							<ToggleButton
 								nav
-								className="AlignCenter"
+								className="AlignCenter dminW50"
 								iconPosition="left"
 								iconSize={18}
 								forceInitialRun
+								equalButtonSize
+								spread
 								items={$PaymentsInterface.ui.wizardStepsBar.initial}
 								bind:selectedValue={$PaymentsInterface.ui.wizardType}
 								on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)}

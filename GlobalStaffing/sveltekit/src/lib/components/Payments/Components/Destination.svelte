@@ -21,7 +21,7 @@
 	{/if}
 	<div class="d-flex gap-2 ai-c {!profileData.active ? 'inactive p-r opacity-75' : ''}">
 		<!-- BANK ACCOUNT PROFILE-->
-		{#if profileData.type == eDestinationTypes.Wire}
+		<!-- {#if profileData.type == eDestinationTypes.Wire}
 			<div class="acc_i_c br-100 d-flex ai-c jc-c text-white" style="width:35px; height:35px;">
 				<SvgIcon icon="bank" size={16} />
 			</div>
@@ -43,7 +43,8 @@
 					{recipientData.bankLastName}
 				</span>
 			</div>
-		{:else if profileData.type == eDestinationTypes.Wallet}
+		{:else if profileData.type == eDestinationTypes.Wallet || profileData.type == eDestinationTypes.Withdraw} -->
+		{#if profileData.type == eDestinationTypes.Wallet || profileData.type == eDestinationTypes.Withdraw}
 			<!-- CRYPTO WALLET-->
 			<SvgIcon coinCode={profileData.toCoinCode} showCoinCode={false} size={30} />
 			<div class="overflow-h">

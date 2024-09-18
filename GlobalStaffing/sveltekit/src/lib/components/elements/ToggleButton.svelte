@@ -27,6 +27,7 @@
 		size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '' = '', //xs//sm//md//lg//xl
 		componentClass = '',
 		spread = false,
+		equalButtonSize = false,
 		label = '',
 		tip = '',
 		itemsConstructor = '',

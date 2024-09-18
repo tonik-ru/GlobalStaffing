@@ -91,8 +91,8 @@ export enum eDestinationTypes {
 	Wallet = 1,
 	Exchange = 2,
 	BitPay = 4,
-	Wire = 5,
-	Withdraw = 55, // 55 used by UI only, server reads 5, (wire/withdrawal is very
+	// Wire = 5,
+	Withdraw = 5,
 	BitRefill = 6,
 	SpritzBill = 7,
 	SpritzBank = 8,
