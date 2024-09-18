@@ -335,6 +335,8 @@ Public Class ReservePoolMgr
         metadata.IndexCollection(0) = New IndexValue(W.reserveID)
         metadata.IndexCollection(1) = New IndexValue(W.coinCode.ToLower())
         cache.SetMetadata(key, metadata, True)
+
+        _log?.Info("ReservePoolMgr.CacheWallet", $"{W}")
     End Sub
 
     Public Shared Async Function SetWalletBalanceV2(W As ReserveWallet, NewBalance As Decimal) As Task(Of Boolean)
