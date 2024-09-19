@@ -799,6 +799,7 @@
     <Content Include="src\assets\content\flags\flags.css" />
     <Content Include="src\assets\content\flags\flags.png" />
     <Content Include="src\assets\content\icons\add-plus.svg" />
+    <Content Include="src\assets\content\icons\addressbook.svg" />
     <Content Include="src\assets\content\icons\apart.svg" />
     <Content Include="src\assets\content\icons\app\2fa-icon.svg" />
     <Content Include="src\assets\content\icons\app\accounts.svg" />

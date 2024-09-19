@@ -83,6 +83,7 @@
 		acItemDetailsShow: boolean | 'toggle' = false,
 		acItemDetailsToggleLabel = 'Details',
 		acItemDetailsArrayKey = '',
+		actItemDetailsArrayMaxLength = 50,
 		acItemDetailsKey = '',
 		acItemDetailsMaxLength = 50,
 		acItemDetailsMaxLengthReverse = false,
@@ -1179,10 +1180,10 @@
 									</div>
 
 									{#if acItemDetailsShowToggle}
-										<div class="d-flex gap-1 maxW100 wfc wrap">
+										<div class="d-flex gap-1 maxW100 wrap flex-wrap">
 											{#if acItemDetailsArrayKey && Array.isArray(acItem[acItemDetailsArrayKey])}
-												{#each acItem[acItemDetailsArrayKey] as detail}
-													{#if detail && detail[acItemDetailsKey]}
+												{#each acItem[acItemDetailsArrayKey] as detail, i}
+													{#if detail && detail[acItemDetailsKey] && i < actItemDetailsArrayMaxLength}
 														<span class="d-flex ai-c jc-c gap-1 {acItemDetailsWrapClass}">
 															{#if acItemDetailsCoinCodeKey && detail[acItemDetailsCoinCodeKey]}
 																<SvgIcon size={14} coinCode={detail[acItemDetailsCoinCodeKey]} showCoinCode={false} />
@@ -1191,6 +1192,9 @@
 														</span>
 													{/if}
 												{/each}
+												{#if acItem[acItemDetailsArrayKey].length > actItemDetailsArrayMaxLength}
+													...
+												{/if}
 											{:else}{/if}
 										</div>
 									{/if}

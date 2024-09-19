@@ -260,6 +260,7 @@ const newRecipientMethod = {
 	status: 2,
 	accountingVendorNewName: '',
 	accountingCategoryNewName: '',
+	lastTransactionDt: '',
 	profiles: [],
 	profilesFull: [],
 	receipt: [],

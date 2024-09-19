@@ -1495,6 +1495,7 @@ declare global {
 		typeID: number;
 		triggerID: number;
 		linkedCustomerID: number;
+		lastTransactionDt: string;
 		status: eStatus;
 		tag: string;
 

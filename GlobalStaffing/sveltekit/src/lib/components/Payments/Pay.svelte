@@ -9,7 +9,7 @@
 	import { NewRecipient, NewProfile, SpritzApp, eSpritzUI } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import RecipientInformation from './RecipientInformation.svelte';
-	import { runA11yKeyup } from '$lib/services/utilities/general';
+	import { runA11yKeyup, device } from '$lib/services/utilities/general';
 	import { PaymentsInterface } from './services';
 	import TransactionSuccessMessage from './Components/TransactionSuccessMessage.svelte';
 	import Destination from './Components/Destination.svelte';
@@ -17,6 +17,8 @@
 	import SpritzConfig from './Components/SpritzConfig.svelte';
 	import SpritzAppDestination from './Components/SpritzAppDestination.svelte';
 	import type { Payments } from './services';
+	import { Dates } from '$lib/services/utilities/dates';
+	import PaymentWizardLoader from '../loaders/components/PaymentWizardLoader.svelte';
 
 	export let payments: Payments;
 	export let startingSourceID: number = 0;
@@ -27,6 +29,8 @@
 	let acMobileModalOpen = false;
 
 	$: sourceAccounts = handleSourceAccounts();
+	$: recentPayees = [] as iAddress[];
+	$: showRecentPayees = false;
 
 	onMount(() => {
 		handleSourceAccounts();
@@ -34,6 +38,7 @@
 			$PaymentsInterface.transactionInput.fromAccountID = startingSourceID;
 			startingSourceID = 0;
 		}
+
 		dispatch('load');
 		isMounted = true;
 	});
@@ -41,6 +46,12 @@
 	$: handleSourceAccounts = () => {
 		return $PaymentsInterface.objects.fromAccounts.filter((i: Partial<iAccountView3>) => i.type == 1 || i.type == 2);
 	};
+
+	$: {
+		recentPayees = $PaymentsInterface.objects.recipients.filter((i) => !i.lastTransactionDt.startsWith('000'));
+		recentPayees = recentPayees.sort((a, b) => (a.lastTransactionDt < b.lastTransactionDt ? 1 : -1));
+		recentPayees = recentPayees.slice(0, 5);
+	}
 
 	const handleKeyUp = (e: any) => {
 		runA11yKeyup(e, payments.paySomeoneNew);
@@ -73,11 +84,66 @@
 				</div>
 
 				<div class="col-12">
-					<span class="d-flex flex-row gap-2 ai-c">
-						<Label text="Who are you paying?" className="m0 p0" />
-						<Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
-					</span>
-					<span class="db fs80 text-muted lh-1 mb-2">Type a new recipient's name or select existing from the list</span>
+					<div class="d-flex jc-between gap-3">
+						<div class="d-flex flex-column">
+							<span class="d-flex flex-row gap-2 ai-c">
+								<Label text="Who are you paying?" className="m0 p0" />
+								<Tip title="Recipients" tooltip="Give a name/tag to your recipient's destination (wallet, bank etc.) in order to find transactions easier." />
+							</span>
+							<span class="db fs80 text-muted lh-sm mb-2">Type a new recipient's name or select existing from the list</span>
+						</div>
+						{#if recentPayees.length}
+							<div>
+								<Button
+									kind="white"
+									icon="addressbook"
+									size={$device.desktop ? 'xs' : 'md'}
+									className={showRecentPayees ? 'active' : ''}
+									text="Recent"
+									onClick={() => (showRecentPayees = !showRecentPayees)}
+								/>
+							</div>
+						{/if}
+					</div>
+
+					{#if showRecentPayees}
+						<div class="d-flex flex-column b-1 p-2 b-r mt-1 mb-3">
+							<Label text="Recent Paid Addresses" className="px-2 pt-1" />
+							<div class="d-flex flex-column gap-1">
+								{#each recentPayees as recipient}
+									<div
+										class="d-flex jc-between ai-c h-default p-2 b-r c-p recentPayee"
+										on:click={() => {
+											$PaymentsInterface.recipient.id = recipient.id;
+											$PaymentsInterface.recipient.name = recipient.name;
+											payments.navigate(true);
+										}}
+										on:keypress={() => {
+											$PaymentsInterface.recipient.id = recipient.id;
+											$PaymentsInterface.recipient.name = recipient.name;
+											payments.navigate(true);
+										}}
+										role="button"
+										tabindex="0"
+									>
+										<div class="d-flex flex-column gap-1 fs90">
+											<span class="t-6 lh-sm">
+												{recipient.name}
+											</span>
+											<div class="d-flex gap-1 fs90 lh-1">
+												<span class="">Last paid {Dates.TimeAgo(recipient.lastTransactionDt)}</span>
+												<span class="text-muted-light">|</span>
+												<span class="">{FormatString.Currency(recipient.profilesFull[0].lastAmount)}</span>
+											</div>
+										</div>
+										<div class="d-flex opacity-0">
+											<Button kind="white" text="Pay Again" size="xs" />
+										</div>
+									</div>
+								{/each}
+							</div>
+						</div>
+					{/if}
 
 					<div class="d-flex flex-row gap-1">
 						<Input
@@ -111,6 +177,7 @@
 							acItemDetailsMaxLengthReverse
 							acItemDetailsWrapClass="fs80 bg-default px-1 py-1 br-100 lh-1"
 							acItemDetailsCoinCodeKey="toCoinCode"
+							actItemDetailsArrayMaxLength={7}
 						>
 							<svelte:fragment slot="acTop">
 								{#if $PaymentsInterface.recipient.name}
@@ -259,6 +326,8 @@
 								{/if}
 							{:else if $PaymentsInterface.ui.enterDynamicWalletAddress}
 								<Input label="Wallet Address *" required clearValueOnDisable bind:value={$PaymentsInterface.ui.dynamicWalletAddress} />
+							{:else}
+								<PaymentWizardLoader />
 							{/if}
 
 							{#if !$PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile && !$PaymentsInterface.ui.enterDynamicWalletAddress}
@@ -298,5 +367,9 @@
 	:global(.wiz_cc_dd) {
 		top: 0px;
 		right: 0;
+	}
+
+	.recentPayee:hover > div {
+		opacity: 1 !important;
 	}
 </style>
