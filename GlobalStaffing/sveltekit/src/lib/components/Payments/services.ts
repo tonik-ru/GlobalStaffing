@@ -227,6 +227,7 @@ const transactionDirectiveConfirmationData = {
 
 export const PaymentsInterface = writable(new PaymentMethods());
 export const WizardLoading = writable(false);
+export const WizardNavigatingInProgress = writable(false);
 
 const newRecipientMethod = {
 	id: -1,
@@ -377,8 +378,9 @@ export class Payments {
 	invoiceObjectFull: iGetInvoicesResult = {} as iGetInvoicesResult;
 	invoiceMatchedRecipient: iAddress = {} as iAddress;
 
-	wizardLoading = async (loading:boolean=true) => {
+	wizardLoading = async (loading:boolean=true, navigating:boolean=false) => {
 		await storeUpdate(WizardLoading, loading, { replace: true });
+		await storeUpdate(WizardNavigatingInProgress, navigating, { replace: true });
 	}
 
 	init = async (keepSources = false, type = 0) => {
@@ -429,7 +431,7 @@ export class Payments {
 		if (type != undefined) {
 			await this.resetWizard(type, false, keepSources);
 		}
-		const _PaymentsInterface = get(PaymentsInterface);
+		let _PaymentsInterface = get(PaymentsInterface);
 		const _InvoicePaySupport = get(InvoicePaySupport);
 		const wizardType = _PaymentsInterface.ui.wizardType;
 		_PaymentsInterface.ui.wizardTitle = _PaymentsInterface.ui.wizardStepsBar.initial[wizardType].title;
@@ -446,7 +448,11 @@ export class Payments {
 		// reset on switch
 		_PaymentsInterface.transactionInput = paymentMethods.transactionInput;
 		// HANDLE TYPE REQUIREMENTS
+
+		await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
 		await this.wizardAccounts();
+		_PaymentsInterface = get(PaymentsInterface);
+		
 		if (wizardType == 0) {
 			_PaymentsInterface.ui.wizardTitle = 'Transfer';
 		} else if (wizardType == 2) {
@@ -558,7 +564,7 @@ export class Payments {
 		let keepStep = false;
 		let estimate: tEstimateTransactionResult = _PaymentsInterface.objects.transactionSettings.transferEstimate;
 
-		await this.wizardLoading();
+		await this.wizardLoading(true,true);
 
 		_PaymentsInterface.ui.showDoneButton = false;
 		_PaymentsInterface.ui.doneButtonFunction = undefined;
@@ -975,7 +981,7 @@ export class Payments {
 
 		_PaymentsInterface = await this.wizardHandleWording(_PaymentsInterface);
 
-		await this.wizardLoading(false);
+		await this.wizardLoading(false, false);
 
 		multiUpdateStore.store = PaymentsInterface;
 		multiUpdateStore.set = [
@@ -989,7 +995,7 @@ export class Payments {
 	stopNavigate = async () => {
 		const _PaymentsInterface = get(PaymentsInterface);
 		await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
-		await this.wizardLoading(false);
+		await this.wizardLoading(false, false);
 		return false;
 	}
 
@@ -1471,7 +1477,7 @@ export class Payments {
 				_NewProfile.description = 'Bank Transaction';
 			}
 
-			
+
 
 			_NewProfile.withdrawAppID = _SpritzApp.id;
 			_NewProfile.addressID = _PaymentsInterface.recipient.id;
@@ -1849,11 +1855,13 @@ export class Payments {
 		}
 
 		if (keepSources) {
-			const _PaymentsInterface = get(PaymentsInterface);
+			let _PaymentsInterface = get(PaymentsInterface);
 			_PaymentsMethods.transactionInput.fromAccountID = _PaymentsInterface.transactionInput.fromAccountID;
 			_PaymentsMethods.transactionInput.toAccountID = _PaymentsInterface.transactionInput.toAccountID;
 			_PaymentsMethods.recipient = _PaymentsInterface.recipient;
+			await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
 			await this.wizardAccounts(2); // make sure to reselect toCoin | needs refresh because from/to accounts lists are updated dynamically preventing from/to acc to be equal
+			_PaymentsInterface = get(PaymentsInterface);
 		}
 
 		await storeUpdate(PaymentsInterface, _PaymentsMethods, { replace: true });
@@ -1869,6 +1877,7 @@ export class Payments {
 		// source 1 = FROM ACCOUNT, source 2 = TO ACCOUNT
 		const _PaymentsInterface = get(PaymentsInterface);
 		let _accounts: any = get(accountsIncludingSub);
+
 		if (!_accounts || !_accounts.length) {
 			_accounts = await getAccounts({ cache: true });
 		}

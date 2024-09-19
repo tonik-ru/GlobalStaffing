@@ -5,7 +5,7 @@ import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
 import Storage from './storage';
 import { LOCATION_API } from './urls';
 import { userLogoff } from '$lib/components/Login/services';
-import { isProduction } from './general';
+import { isProduction, sleep } from './general';
 import { ModalCreate } from '$lib/components/modals/modalHandler';
 import { latestFetchStatus, storeUpdate, route, fetchPendingCount, fetchAPIErrorID, fetchPendingEndpoints } from './stores';
 import { gotoAdvanced } from './urls';
@@ -352,6 +352,12 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 
 	if (!serveCache) {
 		fetchCount += 1;
+
+		// Slow down fetches in development for a more realistic QA experience
+		if (!isProduction) {
+			const randomSleep = Math.floor(Math.random() * 200) + 500;
+			await sleep(randomSleep);
+		}
 
 		await storeUpdate(fetchPendingCount, fetchCount, { replace: true });
 		run = await fetch(actionName, config);

@@ -1,13 +1,22 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+
 	export let size = 32;
 	export let className = '';
 	export let delay = true;
 	export let transparent = false;
+
+	let isMounted = false;
+	onMount(() => {
+		isMounted = true;
+	});
 </script>
 
-<div class="cLoad_spin {className}" style={`width:${size}px;height:${size}px`} class:transparent>
-	<div class="inlineLoad p-r" class:instant={!delay} style={`width:${size}px;height:${size}px`} />
-</div>
+{#if isMounted}
+	<div class="cLoad_spin {className}" style={`width:${size}px;height:${size}px`} class:transparent>
+		<div class="inlineLoad p-r" class:instant={!delay} style={`width:${size}px;height:${size}px`} />
+	</div>
+{/if}
 
 <style>
 	.inlineLoad:before {

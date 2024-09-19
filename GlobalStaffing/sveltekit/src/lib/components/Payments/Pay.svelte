@@ -26,9 +26,10 @@
 	let isMounted = false;
 	let acMobileModalOpen = false;
 
-	$: sourceAccounts = $PaymentsInterface.objects.fromAccounts.filter((i: Partial<iAccountView3>) => i.type == 1 || i.type == 2);
+	$: sourceAccounts = handleSourceAccounts();
 
 	onMount(() => {
+		handleSourceAccounts();
 		if (startingSourceID) {
 			$PaymentsInterface.transactionInput.fromAccountID = startingSourceID;
 			startingSourceID = 0;
@@ -36,6 +37,10 @@
 		dispatch('load');
 		isMounted = true;
 	});
+
+	$: handleSourceAccounts = () => {
+		return $PaymentsInterface.objects.fromAccounts.filter((i: Partial<iAccountView3>) => i.type == 1 || i.type == 2);
+	};
 
 	const handleKeyUp = (e: any) => {
 		runA11yKeyup(e, payments.paySomeoneNew);

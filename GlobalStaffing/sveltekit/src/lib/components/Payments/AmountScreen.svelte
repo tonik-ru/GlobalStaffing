@@ -66,10 +66,10 @@
 {#if $PaymentsInterface.transactionInput.direction == 1}
 	<div class="col-12 mb-1">
 		<div class="d-flex flex-row gap-1 ai-c jc-c">
-			<Toggle text="25%" size="xs" kind="pill" onClick={() => payments.prefillAmount(25)} />
-			<Toggle text="50%" size="xs" kind="pill" onClick={() => payments.prefillAmount(50)} />
-			<Toggle text="75%" size="xs" kind="pill" onClick={() => payments.prefillAmount(75)} />
-			<Toggle text="100%" size="xs" kind="pill" onClick={() => payments.prefillAmount(100)} />
+			<Toggle text="25%" size="xs" kind="pill" onClick={async () => payments.prefillAmount(25)} />
+			<Toggle text="50%" size="xs" kind="pill" onClick={async () => payments.prefillAmount(50)} />
+			<Toggle text="75%" size="xs" kind="pill" onClick={async () => payments.prefillAmount(75)} />
+			<Toggle text="100%" size="xs" kind="pill" onClick={async () => payments.prefillAmount(100)} />
 		</div>
 	</div>
 {/if}

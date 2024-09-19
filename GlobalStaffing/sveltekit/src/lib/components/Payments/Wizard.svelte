@@ -18,7 +18,8 @@
 	import EditApp from '$lib/components/Accounts/EditApp.svelte';
 	import { AppSettingsInterface } from '$lib/components/Accounts/services';
 	import { AnnouncementsInterface } from '$lib/components/Header/services';
-	import { WizardLoading } from './services';
+	import { WizardLoading, WizardNavigatingInProgress } from './services';
+	import PaymentWizardLoader from '$lib/components/loaders/components/PaymentWizardLoader.svelte';
 
 	export let open = false,
 		startingType = 0;
@@ -161,7 +162,7 @@
 		stepDispatchBackOnly
 		contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
 		footClass={$device.desktop ? 'p-r' : ''}
-		componentClass="p-r"
+		componentClass="p-r {$WizardLoading ? 'ni' : ''}"
 		disabledAction={$WizardLoading}
 		on:back={() => payments.navigate(false)}
 		on:submit={() => payments.navigate()}
@@ -229,116 +230,121 @@
 					</div>
 				{/if}
 
-				<!-- WIZARD STEPS BAR-->
-				{#if !$PaymentsInterface.ui.isInvoice || ($PaymentsInterface.ui.isInvoice && $PaymentsInterface.ui.wizardStep !== 1)}
-					<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c mt-3 mt-lg-0" in:fade={{ duration: 600 }}>
-						{#if $PaymentsInterface.ui.wizardStep == 1}
-							<ToggleButton
-								nav
-								className="AlignCenter dminW50"
-								iconPosition="left"
-								iconSize={18}
-								forceInitialRun
-								equalButtonSize
-								spread
-								items={$PaymentsInterface.ui.wizardStepsBar.initial}
-								bind:selectedValue={$PaymentsInterface.ui.wizardType}
-								on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)}
-							/>
-						{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
-							{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
-								<div class="d-flex flex-column gap-1 ai-c jc-c">
-									<ToggleButton
-										nav
-										className="AlignCenter"
-										iconPosition="left"
-										iconSize={18}
-										disabled={!$PaymentsInterface.ui.enableModifyDirection}
-										items={$PaymentsInterface.ui.wizardStepsBar.transfer}
-										bind:selectedValue={$PaymentsInterface.transactionInput.direction}
-										on:select={() => payments.changeDirection(true)}
-									/>
-									<span class="fs90 t-6 lh-sm mt-2">Fee Deduction Mode: {feeDeductionModeText}</span>
-									<span class="fs80 t-4 lh-1">{$PaymentsInterface.transactionInput.direction === 1 ? 'Amount Entered - Fee = Amount Received' : 'Amount Entered = Amount Received'}</span>
-								</div>
-							{:else}
-								<h6 class="w100 text-center m0 p0 lh-1">
-									{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
-										Recipient's Information
-									{:else if $PaymentsInterface.ui.isSpritz}
-										{#if $SpritzApp.ui.step === eSpritzUI.SelectSpritzPayType}
-											<ToggleButton
-												nav
-												className="AlignCenter"
-												iconPosition="left"
-												iconSize={18}
-												forceInitialRun
-												items={[
-													{
-														text: 'New Bill',
-														value: true,
-														icon: 'add-plus',
-														title: 'New Bill'
-													},
-													{
-														text: 'Existing Bill',
-														value: false,
-														icon: 'search-find',
-														title: 'Existing Bill'
-													}
-												]}
-												bind:selectedValue={$SpritzApp.ui.newBillAccount}
-												on:select={() => (!$SpritzApp.ui.newBillAccount ? payments.getSpritzBillAccounts($SpritzApp.id) : undefined)}
-											/>
-										{:else if $SpritzApp.ui.step === eSpritzUI.SelectProfile}
-											Select Spritz Destination
-										{:else if $SpritzApp.ui.step === eSpritzUI.EditProfile}
-											Edit Spritz Destination
-										{:else if $SpritzApp.ui.step === eSpritzUI.SelectApp}
-											Select Spritz Account
-										{:else if $SpritzApp.ui.step === eSpritzUI.CreateApp}
-											{#if $SpritzApp.spritzConstructor.linkExisting}
-												Link Existing Spritz Account
-											{:else}
-												Create a New Spritz Account
+				{#if !$WizardNavigatingInProgress}
+					<!-- WIZARD STEPS BAR-->
+					{#if !$PaymentsInterface.ui.isInvoice || ($PaymentsInterface.ui.isInvoice && $PaymentsInterface.ui.wizardStep !== 1)}
+						<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c mt-3 mt-lg-0">
+							{#if $PaymentsInterface.ui.wizardStep == 1}
+								<ToggleButton
+									nav
+									className="AlignCenter dminW50"
+									iconPosition="left"
+									iconSize={18}
+									forceInitialRun
+									equalButtonSize
+									spread
+									disabled={$WizardLoading}
+									items={$PaymentsInterface.ui.wizardStepsBar.initial}
+									bind:selectedValue={$PaymentsInterface.ui.wizardType}
+									on:select={() => payments.handleType($PaymentsInterface.ui.wizardType, true)}
+								/>
+							{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
+								{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
+									<div class="d-flex flex-column gap-1 ai-c jc-c">
+										<ToggleButton
+											nav
+											className="AlignCenter"
+											iconPosition="left"
+											iconSize={18}
+											disabled={!$PaymentsInterface.ui.enableModifyDirection || $WizardLoading}
+											items={$PaymentsInterface.ui.wizardStepsBar.transfer}
+											bind:selectedValue={$PaymentsInterface.transactionInput.direction}
+											on:select={() => payments.changeDirection(true)}
+										/>
+										<span class="fs90 t-6 lh-sm mt-2">Fee Deduction Mode: {feeDeductionModeText}</span>
+										<span class="fs80 t-4 lh-1">{$PaymentsInterface.transactionInput.direction === 1 ? 'Amount Entered - Fee = Amount Received' : 'Amount Entered = Amount Received'}</span>
+									</div>
+								{:else}
+									<h6 class="w100 text-center m0 p0 lh-1">
+										{#if $PaymentsInterface.ui.wizardStep == 2 && $PaymentsInterface.ui.newRecipient}
+											Recipient's Information
+										{:else if $PaymentsInterface.ui.isSpritz}
+											{#if $SpritzApp.ui.step === eSpritzUI.SelectSpritzPayType}
+												<ToggleButton
+													nav
+													className="AlignCenter"
+													iconPosition="left"
+													iconSize={18}
+													forceInitialRun
+													items={[
+														{
+															text: 'New Bill',
+															value: true,
+															icon: 'add-plus',
+															title: 'New Bill'
+														},
+														{
+															text: 'Existing Bill',
+															value: false,
+															icon: 'search-find',
+															title: 'Existing Bill'
+														}
+													]}
+													bind:selectedValue={$SpritzApp.ui.newBillAccount}
+													on:select={() => (!$SpritzApp.ui.newBillAccount ? payments.getSpritzBillAccounts($SpritzApp.id) : undefined)}
+												/>
+											{:else if $SpritzApp.ui.step === eSpritzUI.SelectProfile}
+												Select Spritz Destination
+											{:else if $SpritzApp.ui.step === eSpritzUI.EditProfile}
+												Edit Spritz Destination
+											{:else if $SpritzApp.ui.step === eSpritzUI.SelectApp}
+												Select Spritz Account
+											{:else if $SpritzApp.ui.step === eSpritzUI.CreateApp}
+												{#if $SpritzApp.spritzConstructor.linkExisting}
+													Link Existing Spritz Account
+												{:else}
+													Create a New Spritz Account
+												{/if}
+											{:else if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount}
+												Enter Account Number
+											{:else if $SpritzApp.ui.step === eSpritzUI.EnterBankingInformation}
+												Enter Banking Information
+											{:else if $SpritzApp.ui.step === eSpritzUI.LinkAccountEnterCode}
+												Enter Verification Code
 											{/if}
-										{:else if $SpritzApp.ui.step === eSpritzUI.SpritzEnterAccount}
-											Enter Account Number
-										{:else if $SpritzApp.ui.step === eSpritzUI.EnterBankingInformation}
-											Enter Banking Information
-										{:else if $SpritzApp.ui.step === eSpritzUI.LinkAccountEnterCode}
-											Enter Verification Code
-										{/if}
-									{:else if $PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
-										{#if $PaymentsInterface.ui.ignoreRecipient}
-											Select Destination
+										{:else if $PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
+											{#if $PaymentsInterface.ui.ignoreRecipient}
+												Select Destination
+											{:else}
+												New Destination
+											{/if}
+										{:else if $PaymentsInterface.ui.editProfile}
+											Edit Destination
+										{:else if $PaymentsInterface.ui.editRecipient}
+											Edit Recipient
+										{:else if $PaymentsInterface.ui.enterDynamicWalletAddress}
+											Enter Wallet Address
 										{:else}
-											New Destination
+											Select Payment Destination
 										{/if}
-									{:else if $PaymentsInterface.ui.editProfile}
-										Edit Destination
-									{:else if $PaymentsInterface.ui.editRecipient}
-										Edit Recipient
-									{:else if $PaymentsInterface.ui.enterDynamicWalletAddress}
-										Enter Wallet Address
-									{:else}
-										Select Payment Destination
-									{/if}
-								</h6>
+									</h6>
+								{/if}
+							{:else}
+								<div class="d-flex flex-column gap-1 ai-c jc-c">
+									<h6 class="w100 text-center m0 p0 lh-1">
+										{$PaymentsInterface.ui.wizardType == 0 ? 'Transfer Estimates' : 'Payment Overview'}
+									</h6>
+								</div>
 							{/if}
-						{:else}
-							<div class="d-flex flex-column gap-1 ai-c jc-c">
-								<h6 class="w100 text-center m0 p0 lh-1">
-									{$PaymentsInterface.ui.wizardType == 0 ? 'Transfer Estimates' : 'Payment Overview'}
-								</h6>
-							</div>
-						{/if}
-					</div>
+						</div>
+					{/if}
 				{/if}
 			</div>
 		{/if}
 
-		{#if $PaymentsInterface.ui.wizardType == 0}
+		{#if $WizardNavigatingInProgress}
+			<PaymentWizardLoader />
+		{:else if $PaymentsInterface.ui.wizardType == 0}
 			<Transfer {payments} on:load={() => handleTypeLoad(0)} {startingSourceID} {startingDestinationID} />
 		{:else if $PaymentsInterface.ui.wizardType == 1}
 			<Pay {payments} on:load={() => handleTypeLoad(1)} {startingSourceID} />

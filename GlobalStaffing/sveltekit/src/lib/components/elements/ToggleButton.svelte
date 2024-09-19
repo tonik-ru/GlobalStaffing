@@ -83,6 +83,8 @@
 
 	const dispatch = createEventDispatcher();
 
+	let ready = false;
+
 	const handleSelect = (item) => {
 		const value = item[itemValueKey] !== undefined ? item[itemValueKey] : undefined;
 		const value2 = item[itemValue2Key] !== undefined ? item[itemValue2Key] : undefined;
@@ -197,7 +199,7 @@
 				navBG.style.top = ta_pos_t + 'px';
 				navBG.style.left = ta_pos_l + 'px';
 			}
-		}, 50);
+		}, 10);
 	};
 
 	const fastCompare = (a: any, b: any) => {
@@ -466,22 +468,23 @@
 
 	// $: console.log(selectedValue);
 
-	let lastSelectDispactValue: string | number | boolean | undefined = undefined;
+	// let lastSelectDispactValue: string | number | boolean | undefined = undefined;
 	const dispatchSelect = () => {
-		// console.log(selectedValue, lastSelectDispactValue);
-		if (selectedValue === lastSelectDispactValue || (disabled && !forceInitialRunIfDisabled)) return;
+		// console.log(selectedValue,  lastSelectDispactValue);
+		if ((ready && ref?.ariaValueText === String(selectedValue)) || (disabled && !forceInitialRunIfDisabled)) return;
 		let sendSelect = true;
 		if (selectedValue && $$props.selectedValue === selectedValue && !forceInitialRun) {
 			sendSelect = false;
 		}
 		if (sendSelect) {
 			dispatch('select', selectedValue);
+			ready = true;
 		}
 
-		setTimeout(() => {
-			// time out to prevent issues where selectValue change is binded from services ex with permissions not allowing toggle value and points back to allowed toggle
-			lastSelectDispactValue = selectedValue;
-		}, 100);
+		// setTimeout(() => {
+		// 	// time out to prevent issues where selectValue change is binded from services ex with permissions not allowing toggle value and points back to allowed toggle
+		// 	lastSelectDispactValue = selectedValue;
+		// }, 100);
 	};
 
 	const runItemsConstructor = () => {
@@ -601,6 +604,7 @@
 		class:mount={!isMounted}
 		data-required={required || undefined}
 		aria-checked={checked}
+		aria-valuetext={String(selectedValue)}
 		class:disabled
 		aria-disabled={disabled || undefined}
 	>

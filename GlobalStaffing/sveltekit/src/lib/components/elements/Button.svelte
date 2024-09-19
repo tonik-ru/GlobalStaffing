@@ -40,6 +40,7 @@
 		responseData: any = [],
 		responseOK = false;
 
+	let ref;
 	const dispatch = createEventDispatcher();
 
 	onMount(async () => {
@@ -181,10 +182,10 @@
 		if (onClick && validateFunction) {
 			valid = await validateFunction(validate);
 			if (valid && typeof onClick == 'function') {
-				onClick();
-				if (loadingShowOnClick) {
-					loading = true;
-				}
+				await onClickHandler();
+				// if (loadingShowOnClick) {
+				// 	loading = true;
+				// }
 			}
 		}
 	};
@@ -206,16 +207,33 @@
 			}, 950);
 		});
 	};
+
+	const onClickHandler = async () => {
+		if (onClick) {
+			const rW = ref?.style.width;
+			if (ref) {
+				ref.style.width = ref.offsetWidth + 'px';
+			}
+			loading = true;
+			Promise.resolve(onClick()).then(() => {
+				if (ref) {
+					ref.style.width = rW;
+				}
+				loading = false;
+			});
+		}
+	};
 </script>
 
 <button
+	bind:this={ref}
 	class="btn btn-{kind}{typeof size === 'string' && size != '' ? ' btn-' + size : ''}{className != '' ? ' ' + className : ''}{text == '' ? ' iconOnly' : ''} {textAlign != 'center'
 		? 'jc-between'
 		: ''}"
 	class:disabled={loading || disabled}
 	class:loading
 	data-tip={tip || undefined}
-	on:click|preventDefault={!validate ? onClick : handleValidateOnClick}
+	on:click|preventDefault={!validate ? onClickHandler : handleValidateOnClick}
 	on:click|preventDefault={postFunction}
 	on:click|preventDefault={clipboard != '' ? () => handleClipboard() : undefined}
 	style={typeof size === 'number' && size ? 'height:' + size + 'px;min-height:' + size + 'px;max-height:' + size + 'px' : ''}
