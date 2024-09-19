@@ -49,8 +49,19 @@
 
 	$: {
 		recentPayees = $PaymentsInterface.objects.recipients.filter((i) => !i.lastTransactionDt.startsWith('000'));
+		// filter out recipients that have profiles with  lastTransactionDt starting with 000
+
+		recentPayees = recentPayees.filter((i) => {
+			i.profilesFull = i.profilesFull.filter((j) => !j.lastTransaction.startsWith('000'));
+			if (i.profilesFull.length) {
+				return i;
+			}
+		});
 		recentPayees = recentPayees.sort((a, b) => (a.lastTransactionDt < b.lastTransactionDt ? 1 : -1));
 		recentPayees = recentPayees.slice(0, 5);
+		recentPayees.forEach((i) => {
+			i.profilesFull = i.profilesFull.sort((a, b) => (a.lastTransaction < b.lastTransaction ? 1 : -1));
+		});
 	}
 
 	const handleKeyUp = (e: any) => {
