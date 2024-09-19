@@ -3986,7 +3986,7 @@ begin
 				assets.value('(Mac/text())[1]', 'nvarchar(50)') AS Mac,
 				case 
 					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') like 'v1%' then 'Etchash'
-					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('l7') then 'Scrypt'
+					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('l7','l9') then 'Scrypt'
 					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('KA3') then 'Kadena'
 					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('KS5') then 'KHeavyHash'
 					else 'SHA-256'
@@ -11937,7 +11937,7 @@ begin
 			@manufwarrantydate,
 			case 
 				when @name like 'v1%' then 'Etchash'
-				when @name in ('l7') then 'Scrypt'
+				when @name in ('l7','l9') then 'Scrypt'
 				when @name in ('KA3') then 'Kadena'
 				when @name in ('KS5') then 'KHeavyHash'
 				else 'SHA-256'

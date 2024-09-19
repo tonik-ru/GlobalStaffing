@@ -327,7 +327,7 @@ Public Class restNFT
             Dim output As New MintNFTResult With {.owners = New List(Of NFTOwner2)}
             Dim miningCoins As New List(Of MiningCoin)
 
-            If req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "L7") IsNot Nothing Then
+            If req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "L7") IsNot Nothing OrElse req.assets.FirstOrDefault(Function(x) x.Name.ToUpper = "L9") IsNot Nothing Then
                 miningCoins.Add(New MiningCoin With {.coinCode = "LTC", .network = "LTC"})
                 miningCoins.Add(New MiningCoin With {.coinCode = "DOGE", .network = "DOGE"})
                 req.name = "LTC-DOGE"
