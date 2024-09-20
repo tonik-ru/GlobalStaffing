@@ -238,6 +238,8 @@ Public Class PendingTransactionHandler
                             If T.confirmStatus <> stp Then skipDelay = True
                         Catch ex As WalletLockedException
                             lastException = ex
+                        Catch ex As WaitOperationException
+
                         Catch ex As NotSignedYetException
 
                         Catch ex As SigningAbortedException
@@ -3623,7 +3625,7 @@ Public Class PendingTransactionHandler
                         }
                     End If
 
-                    If Not String.IsNullOrEmpty(ExchangeApiKey) AndAlso T.exchangeProviderType <> eExchangeProviderType.Defi AndAlso exchangeID <> eExchangeType.None Then
+                    If Not String.IsNullOrEmpty(ExchangeApiKey) AndAlso T.exchangeProviderType <> eExchangeProviderType.Defi AndAlso Not forceDeFi(T) AndAlso exchangeID <> eExchangeType.None Then
                         ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                             .Credentials = New ExchangeService.ExchangeApi() With {
                                 .ApiKey = ExchangeApiKey,
@@ -3654,7 +3656,7 @@ Public Class PendingTransactionHandler
                     End If
 
                     If ExchangeInfo1 Is Nothing Then 'OrElse P.Anonymous <> eAnonymousType.None
-                        Select Case T.exchangeProviderType
+                        Select Case If(forceDeFi(T), eExchangeProviderType.Defi, T.exchangeProviderType)
                             Case eExchangeProviderType.SystemExchange, eExchangeProviderType.None
                                 ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                     .Exchange = If(exchangeID > ExchangeService.Exchange.None, exchangeID, Await GetSystemExchangeID().ConfigureAwait(False)),
@@ -3763,6 +3765,7 @@ Public Class PendingTransactionHandler
                         If Not balanceEnough Then
                             If pList.Count = 0 AndAlso T.LastError = "Transfer amount exceeds balance" Then
                                 T.errorDelaySeconds = 180
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, ExchangeTaskState.ExchangeTaskCreate).ConfigureAwait(False)
                                 Return False
                             End If
 
@@ -3918,6 +3921,11 @@ Public Class PendingTransactionHandler
                                 st = ExecutionTimeLogger.Start()
                                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.ExchangeTaskCreate, 0).ConfigureAwait(False)
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP1.SaveTransactionExchangeStateAsync({T.id})", st).ConfigureAwait(False)
+                                If T.exchangeProviderType <> eExchangeProviderType.Defi AndAlso forceDeFi(T) Then
+                                    Dim cfg = Await SessionBasket.GetDefaultDeFiSettings().ConfigureAwait(False)
+                                    T.allowedSlippage = cfg.AllowedSlippage
+                                    T.allowedRetries = cfg.AllowedRetries
+                                End If
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CheckPoint2({T.id})", stStep6).ConfigureAwait(False)
                                 st = ExecutionTimeLogger.Start()
                                 res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, P.destinationTransactionNote, nominatedCoin, P.Anonymous,
@@ -4138,6 +4146,10 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
+    Private Function forceDeFi(T As Transaction) As Boolean
+        Return If(reserveID = 6, True, False)
+    End Function
+
     Public Shared Async Function GetSystemExchangeID() As Task(Of ExchangeService.Exchange)
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsyncV2(CN, "spGetSystemExchangeID").ConfigureAwait(False)
         Return GlobalStaffing.Common.ConvertInteger(DT.Rows(0)("systemExchangeID"))
@@ -4201,7 +4213,7 @@ Public Class PendingTransactionHandler
                     End If
 
                     If newConfirmStatus = eTransactionStatus.Cancelled Then
-                        Await bp.CancelRefund().ConfigureAwait(False)
+                        Await bp.CancelRefund(True, True).ConfigureAwait(False)
                     Else
                         If bp.RT Is Nothing OrElse bp.RT.confirmStatus <> eTransactionStatus.Cancelled Then
                             Dim status = Await bp.Process().ConfigureAwait(False)
@@ -4413,7 +4425,7 @@ Public Class PendingTransactionHandler
 
                             ElseIf Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
                                 Dim bp As New BBTransactionProcessor(Customer, T, reserveID, Nothing, FiatCode, 0, False)
-                                Await bp.CancelRefund().ConfigureAwait(False)
+                                Await bp.CancelRefund(True, True).ConfigureAwait(False)
                             Else
                                 Await FakeRefund(T.id).ConfigureAwait(False)
                                 If fromCoin.IsNative Then
@@ -4577,7 +4589,10 @@ Public Class PendingTransactionHandler
                     End If
                     newConfirmStatus = eTransactionStatus.Cancelled
                     'check if anton didn't really take coins
-                    If String.IsNullOrEmpty(result.txID) Then
+                    If String.IsNullOrEmpty(T.fromWalletBB) = False Then
+                        Dim bp As New BBTransactionProcessor(Customer, T, reserveID, Nothing, FiatCode, 0, False)
+                        Await bp.CancelRefund(True, True).ConfigureAwait(False)
+                    ElseIf String.IsNullOrEmpty(result.txID) Then
                         If info.ip IsNot Nothing Then
                             If result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) (fromCoin.isBtcBlockchain AndAlso x.FromAddress = info.ip.entryWalletBTC OrElse fromCoin.isEthBlockchain AndAlso x.FromAddress.ToLower = info.ip.entryWallet.ToLower) AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
                                 Await Refund(T, fromCoin, info.ip).ConfigureAwait(False)
@@ -4707,8 +4722,13 @@ Public Class PendingTransactionHandler
                     End If
                     newConfirmStatus = eTransactionStatus.Cancelled
 
-                    ' write refund transaction with confirmStatus=2
-                    Await FakeRefund(T).ConfigureAwait(False)
+                    If String.IsNullOrEmpty(T.fromWalletBB) = False Then
+                        Dim bp As New BBTransactionProcessor(Customer, T, reserveID, Nothing, FiatCode, 0, False)
+                        Await bp.CancelRefund(True, True).ConfigureAwait(False)
+                    Else
+                        ' write refund transaction with confirmStatus=2
+                        Await FakeRefund(T).ConfigureAwait(False)
+                    End If
                     pList.Clear()
                     If fromCoin.IsNative Then
                         Dim s = result.OriginalStatus.WalletBalanceSettlements.FirstOrDefault(Function(x) x.Wallet.ToLower = Wfrom.address.ToLower AndAlso x.Coin.ToLower = fromCoin.CoinCode.ToLower AndAlso x.Network.ToLower = fromCoin.Network.ToLower)

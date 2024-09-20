@@ -449,9 +449,9 @@ Public Class BBTransactionProcessor
 
                                 ' burn BB sequence step(7)
 
-                                Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Burn, GetRequestID(T))
+                                Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Burn, GetRequestID(T)).ConfigureAwait(False)
                                 If existingBBCoinBook Is Nothing Then
-                                    Await BBCoinProcessor.RequestBurnCoin(GetRequestID(T), T.CustomerID, bbCoin.CoinCode, HandlerBase.bbWalletAddress, amountBB, If(TE Is Nothing, RT.txID, TE.TxID), T.id)
+                                    Await BBCoinProcessor.RequestBurnCoin(GetRequestID(T), T.CustomerID, bbCoin.CoinCode, HandlerBase.bbWalletAddress, amountBB, If(TE Is Nothing, RT.txID, TE.TxID), T.id).ConfigureAwait(False)
                                     Return eTransactionStatus.Processing
                                 End If
                                 If Not existingBBCoinBook.TaskID.HasValue OrElse existingBBCoinBook.TaskID = 0 Then
@@ -475,7 +475,7 @@ Public Class BBTransactionProcessor
                                 Return eTransactionStatus.Processing
                             Else
                                 ' wait burn BB sequence step(8)
-                                Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Burn, GetRequestID(T))
+                                Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Burn, GetRequestID(T)).ConfigureAwait(False)
                                 If BBCoinProcessor.IsFinished(existingBBCoinBook) AndAlso Not BBCoinProcessor.IsSuccessful(existingBBCoinBook) Then
                                     Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Burn bb coin failed").ConfigureAwait(False)
                                 End If
@@ -601,10 +601,20 @@ Public Class BBTransactionProcessor
         Return fee
     End Function
 
-    Public Async Function CancelRefund(Optional forceCancel As Boolean = False) As Task
+    Public Async Function CancelRefund(Optional forceCancel As Boolean = False, Optional forceMintOnCompleteRT As Boolean = False) As Task
         If RT IsNot Nothing Then
             If Not String.IsNullOrEmpty(RT.txID) OrElse RT.confirmStatus = eTransactionStatus.Processing OrElse RT.confirmStatus = eTransactionStatus.Complete Then
-                'TODO check what to do with completed/incompleted/pending reserve transaction
+                If T.exchangeTicketID > 0 AndAlso RT.confirmStatus = eTransactionStatus.Complete AndAlso forceCancel AndAlso forceMintOnCompleteRT Then
+                    'refund BB if Anton cancelled completed reserve transaction (reserve refunded already)
+                    Dim existingBBCoinBook = Await BBCoinProcessor.GetBBCoinBookByRequestID(eBBOpCode.Mint, "RefundBB" & T.id).ConfigureAwait(False)
+                    If existingBBCoinBook Is Nothing Then
+                        Await BBCoinProcessor.RequestMintCoin("RefundBB" & T.id, T.CustomerID, bbCoin.CoinCode, HandlerBase.bbWalletAddress, amountBB, "N/A", T.id).ConfigureAwait(False)
+                    End If
+                    If existingBBCoinBook Is Nothing OrElse existingBBCoinBook.ConfirmStatus <> eTransactionStatus.Complete Then Throw New WaitOperationException
+                    Await PendingTransactionHandler.RefundBB(Customer.themeURL, T, amountBB, bbCoin, FiatCode).ConfigureAwait(False)
+                    Return
+                End If
+                'TODO check what to do with incompleted/pending reserve transaction
             Else
                 RT.confirmStatus = 3
             End If

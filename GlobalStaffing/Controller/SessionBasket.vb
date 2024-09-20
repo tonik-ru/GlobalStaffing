@@ -9,6 +9,8 @@ Imports System.Threading
 Imports GlobalStaffingCrypto.Core
 Imports Org.BouncyCastle.Asn1.Ocsp
 Imports GlobalStaffing.DbAccess
+Imports System.Windows.Documents
+Imports System.Web.Mvc
 
 <Serializable()>
 Public Class SessionBasket
@@ -5366,5 +5368,61 @@ Public Class SessionBasket
             HMLastRead = Now
         End Using
         Return HandlerManagementD
+    End Function
+
+    Public Shared Async Function GetConfigAsync() As Task(Of Dictionary(Of String, Object))
+        Dim key As String = "configData"
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim ret = CType(cache.Retrieve(key, False), Dictionary(Of String, Object))
+        Dim doPoll = False
+        If ret IsNot Nothing Then Return ret
+        Try
+            cache.Insert("lock-" & key, sharedLock, New CreatePolicy(TimeSpan.FromSeconds(60)), False, False)
+            Try
+                Dim CN As SqlConnection = SessionBasket.CN
+                Using CN
+                    Dim DT = Await DB.ExecuteDTAsync(CN, "spGetConfig", Nothing).ConfigureAwait(False)
+                    ret = New Dictionary(Of String, Object)
+                    For Each C As DataColumn In DT.Columns
+                        ret.Add(C.ColumnName, DT.Rows(0)(C))
+                    Next
+                    cache.Insert(key, ret, New CreatePolicy(TimeSpan.FromSeconds(60), True), True, False)
+                End Using
+            Catch ex As Exception
+                Throw New Exception("Populate Cache Error", ex)
+            Finally
+                cache.Remove("lock-" & key)
+            End Try
+        Catch ex As Soss.Client.ObjectExistsException
+            doPoll = True
+        Catch ex As Exception
+            Throw New Exception("Error getting system config", ex)
+        End Try
+        If doPoll Then
+            ret = CType(Await PollForCachedObjAsync(key).ConfigureAwait(False), Dictionary(Of String, Object))
+        End If
+        Return ret
+    End Function
+
+    'Public Shared Async Function GetDefaultDeFiSlippage() As Task(Of Decimal)
+    '    Dim config = Await GetConfigAsync().ConfigureAwait(False)
+    '    Dim v As Object
+    '    config.TryGetValue("defiSlippage", v)
+    '    Return If(Convert.IsDBNull(v), 0.4D, CDec(v))
+
+    'End Function
+    'Public Shared Async Function GetDefaultDeFiRetries() As Task(Of Integer)
+    '    Dim config = Await GetConfigAsync().ConfigureAwait(False)
+    '    Dim v As Object
+    '    config.TryGetValue("defiRetries", v)
+    '    Return If(Convert.IsDBNull(v), 1, CInt(v))
+    'End Function
+
+    Public Shared Async Function GetDefaultDeFiSettings() As Task(Of (AllowedSlippage As Decimal, AllowedRetries As Integer))
+        Dim config = Await GetConfigAsync().ConfigureAwait(False)
+        Dim v1, v2 As Object
+        config.TryGetValue("defiSlippage", v1)
+        config.TryGetValue("defiRetries", v2)
+        Return New Tuple(Of Decimal, Integer)(If(Convert.IsDBNull(v1), 0.4D, CDec(v1)), If(Convert.IsDBNull(v2), 1, CInt(v2)))
     End Function
 End Class
