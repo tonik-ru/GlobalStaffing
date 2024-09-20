@@ -5423,6 +5423,6 @@ Public Class SessionBasket
         Dim v1, v2 As Object
         config.TryGetValue("defiSlippage", v1)
         config.TryGetValue("defiRetries", v2)
-        Return New Tuple(Of Decimal, Integer)(If(Convert.IsDBNull(v1), 0.4D, CDec(v1)), If(Convert.IsDBNull(v2), 1, CInt(v2)))
+        Return (If(Convert.IsDBNull(v1), 0.4D, CDec(v1)), If(Convert.IsDBNull(v2), 1, CInt(v2)))
     End Function
 End Class
