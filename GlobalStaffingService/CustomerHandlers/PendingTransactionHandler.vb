@@ -2291,7 +2291,7 @@ Public Class PendingTransactionHandler
             Dim detail = completedLst.LastOrDefault(Function(x) x.isGas = False AndAlso (x.Status.HasValue = False OrElse x.Status = True) AndAlso x.fromCoinCode.ToLower = toCoin.CoinCode.ToLower)
 #End Region
 
-            Dim TE As New TransferEvent(toCoin, If(detail IsNot Nothing, detail.txID, If(toCoin.isbbEthBlockchain, T.txIDBB, T.txID))) With {.RawTx = detail?.rawTx, .[To] = T.toAddress}
+            Dim TE As New TransferEvent(toCoin, If(toCoin.isbbEthBlockchain, T.txIDBB, T.txID)) With {.RawTx = detail?.rawTx, .[To] = T.toAddress}
             Dim feeAmount As Decimal = 0
             Dim iaDT As DataTable = Nothing
 #Region "Invest transactions procesing"
