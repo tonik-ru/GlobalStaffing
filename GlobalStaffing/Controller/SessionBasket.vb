@@ -7,10 +7,7 @@ Imports System.Numerics
 Imports GlobalStaffing.Core.CacheManager
 Imports System.Threading
 Imports GlobalStaffingCrypto.Core
-Imports Org.BouncyCastle.Asn1.Ocsp
 Imports GlobalStaffing.DbAccess
-Imports System.Windows.Documents
-Imports System.Web.Mvc
 
 <Serializable()>
 Public Class SessionBasket
@@ -5370,38 +5367,13 @@ Public Class SessionBasket
         Return HandlerManagementD
     End Function
 
-    Public Shared Async Function GetConfigAsync() As Task(Of Dictionary(Of String, Object))
-        Dim key As String = "configData"
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        Dim ret = CType(cache.Retrieve(key, False), Dictionary(Of String, Object))
-        Dim doPoll = False
-        If ret IsNot Nothing Then Return ret
-        Try
-            cache.Insert("lock-" & key, sharedLock, New CreatePolicy(TimeSpan.FromSeconds(60)), False, False)
-            Try
-                Dim CN As SqlConnection = SessionBasket.CN
-                Using CN
-                    Dim DT = Await DB.ExecuteDTAsync(CN, "spGetConfig", Nothing).ConfigureAwait(False)
-                    ret = New Dictionary(Of String, Object)
-                    For Each C As DataColumn In DT.Columns
-                        ret.Add(C.ColumnName, DT.Rows(0)(C))
-                    Next
-                    cache.Insert(key, ret, New CreatePolicy(TimeSpan.FromSeconds(60), True), True, False)
-                End Using
-            Catch ex As Exception
-                Throw New Exception("Populate Cache Error", ex)
-            Finally
-                cache.Remove("lock-" & key)
-            End Try
-        Catch ex As Soss.Client.ObjectExistsException
-            doPoll = True
-        Catch ex As Exception
-            Throw New Exception("Error getting system config", ex)
-        End Try
-        If doPoll Then
-            ret = CType(Await PollForCachedObjAsync(key).ConfigureAwait(False), Dictionary(Of String, Object))
-        End If
-        Return ret
+    Public Shared Function GetConfigAsync() As Task(Of Dictionary(Of String, Object))
+        Return _cache.GetOrAddWithPollingAsync("configData", Async Function()
+                                                                 Using CN
+                                                                     Dim dt = Await DB.ExecuteDTAsync(CN, "spGetConfig", Nothing).ConfigureAwait(False)
+                                                                     Return dt.Columns.Cast(Of DataColumn).ToDictionary(Function(x) x.ColumnName, Function(x) dt.Rows(0)(x))
+                                                                 End Using
+                                                             End Function, 1)
     End Function
 
     'Public Shared Async Function GetDefaultDeFiSlippage() As Task(Of Decimal)
