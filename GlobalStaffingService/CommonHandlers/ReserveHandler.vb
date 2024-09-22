@@ -775,7 +775,7 @@ Public Class ReserveHandler
                 .PoolId = p.ID,
                 .Network = token.Network,
                 .ReserveRuleId = 0,
-                .SendFullAmount = True,
+                .SendFullAmount = (w.PendingBalance = 0),
                 .TransferReason = eTransferReason.ReserveConsolidation,
                 .ToWallet = cWallet
             }
