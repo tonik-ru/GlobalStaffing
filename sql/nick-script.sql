@@ -4,6 +4,13 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('users') and name='testingLevel')
 	ALTER TABLE users ADD testingLevel tinyint NULL
 GO
+
+if not exists(select top 1 1 from sys.columns where object_id=object_id('config') and name='defiSlippage')
+	ALTER TABLE config ADD defiSlippage decimal null, defiRetries tinyint  null
+GO
+update config set defiSlippage=0.4, defiRetries=1
+GO
+
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transferEvents') and name = 'customerID')
 	ALTER TABLE transferEvents ADD customerID int null
 GO
@@ -4567,12 +4574,15 @@ begin
 		from nftIncomeDistribution d with (nolock) inner join nftIncome i with (nolock) on i.id = d.nftIncomeId 
 		where d.id = @nftIncomeDistributionIdForFee
 end
-else if @saveLevel = 2 -- error and status only
+else if @saveLevel = 2 -- error and status plus exchangeState only
 begin 
 	UPDATE [dbo].[transactions]
 		SET 
       [confirmStatus] = isnull(@confirmStatus,[confirmStatus])
       ,[confirmDate] = isnull(@confirmDate,[confirmDate])
+	  ,exchangeState = isnull(@exchangeState,exchangeState)
+	  ,exchangeStateDate = CASE WHEN (exchangeState = ISNULL(@exchangeState, exchangeState) OR ( @exchangeState IS NULL AND exchangeState IS NULL )) THEN exchangeStateDate ELSE GETDATE() END
+	  ,exchangeTicketID = isnull(@exchangeTicketID,exchangeTicketID)
 	  ,lastError =@lastError
 	  ,lastErrorDate = case when @lastError is null then null else getdate() end
 	WHERE id = @id
