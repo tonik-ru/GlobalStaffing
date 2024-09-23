@@ -829,10 +829,12 @@ Public Class restTransactions
         End If
 
         Dim cache As Soss.Client.NamedCache = Soss.Client.CacheFactory.GetCache(SessionBasket.CacheName)
-        Dim key = $"estimate-{ActiveCustomer.ID}-{SessionBasket.CurrentVisitor.User.ID}"
-        Dim estimateIDkey As String = CType(cache.Retrieve(key, False), String)
-        If String.IsNullOrEmpty(estimateIDkey) Then
+        Dim estimateKey = $"estimate-{ActiveCustomer.ID}-{SessionBasket.CurrentVisitor.User.ID}"
+        Dim estimateID As String = CType(cache.Retrieve(estimateKey, False), String)
+        If String.IsNullOrEmpty(estimateID) Then
             Throw New gsException("Estimate for this request already expired or missing")
+        ElseIf estimateID <> req.estimateID Then
+            Throw New gsException("Estimate ID doesn't match for this request")
         End If
 
 
@@ -1436,7 +1438,7 @@ Public Class restTransactions
             SessionBasket.ResetAvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
         End If
 
-        cache.Remove(estimateIDkey)
+        cache.Remove(estimateKey)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

@@ -36,6 +36,7 @@
 
     Public Property largeAmountDirective As eLargeAmountDirective
     Public Property startRecovery As Boolean
+    Public Property estimateID As String
 End Class
 
 Public Enum eScheduleFrequency
