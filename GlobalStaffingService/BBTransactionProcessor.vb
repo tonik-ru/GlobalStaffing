@@ -360,6 +360,13 @@ Public Class BBTransactionProcessor
                         'If pool IsNot Nothing Then
                         'Dim rw = pool.Wallets.FirstOrDefault(Function(x) x.address.ToLower = RT.fromWallet.ToLower)
                         If rw IsNot Nothing Then
+                            Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(rw.address, rCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, rCoin.Decimals))
+                            If bal < rtAmount Then
+                                RT.confirmStatus = eTransactionStatus.Cancelled
+                                RT.confirmDate = Now
+                                Await RT.SaveAsync(CN).ConfigureAwait(False)
+                                Return eTransactionStatus.Pending
+                            End If
                             'Replenish source wallet with eth for gas if needed before sending coins
                             If PendingTransactionHandler.IsEthReplenishmentAvailable(Customer.themeURL, rCoin) Then
                                 Dim ethamount As Decimal = If(rCoin.IsNative, rtAmount, 0)

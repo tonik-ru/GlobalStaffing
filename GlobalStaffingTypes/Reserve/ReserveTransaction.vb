@@ -35,6 +35,7 @@ Public Class ReserveTransaction
     Public Property burnTaskID As Integer
 
     Public Async Function SaveAsync(CN As SqlConnection) As Task(Of Boolean)
+        If amount <= 0 Then Throw New ZeroAmountException($"{If(amount < 0, "Negative", "Zero")} amount of reserve transaction is not allowed")
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@id", id))
         If customerID > 0 Then pList.Add(New SqlParameter("@customerID", customerID))
