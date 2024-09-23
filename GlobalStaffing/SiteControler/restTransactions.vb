@@ -1431,14 +1431,14 @@ Public Class restTransactions
                 End If
             End If
 
+            cache.Remove(estimateKey)
+
             If appFrom.coldStorageID <> "" Then
                 SessionBasket.GetTransactionForSign(ActiveCustomer.ID) = Nothing
             End If
             Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(fiatAmount), transactionID, "", holdPayment)
             SessionBasket.ResetAvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
         End If
-
-        cache.Remove(estimateKey)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
