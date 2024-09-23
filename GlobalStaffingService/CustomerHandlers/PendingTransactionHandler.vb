@@ -3827,7 +3827,6 @@ Public Class PendingTransactionHandler
                                         Exit For
                                     End If
                                 Next
-                                RefundAddress = bp.RT.fromWallet
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP1.BBProcessEnd({T.id})", st).ConfigureAwait(False)
                                 If status = eTransactionStatus.Cancelled Then
                                     Await SaveErrorInTransaction(T, If(String.IsNullOrWhiteSpace(bp.LastError), "Unexpected error", bp.LastError))
@@ -3908,7 +3907,6 @@ Public Class PendingTransactionHandler
                                         fromAmount = bp.rtAmount
                                         feeToApply = 0
                                     End If
-                                    RefundAddress = bp.RT.fromWallet
                                 End If
 
                                 Dim speed As GlobalStaffingCrypto.ExchangeService.ExchangeUrgency
@@ -3929,6 +3927,12 @@ Public Class PendingTransactionHandler
                                     Dim cfg = Await SessionBasket.GetDefaultDeFiSettings().ConfigureAwait(False)
                                     T.allowedSlippage = cfg.AllowedSlippage
                                     T.allowedRetries = cfg.AllowedRetries
+                                End If
+                                If bbFromCoin IsNot Nothing Then
+                                    Dim refundWallet = Await ReservePoolMgr.GetPreferredPoolWallet(reserveID, T.fromCoinCode, T.fromNetwork).ConfigureAwait(False)
+                                    If refundWallet IsNot Nothing Then
+                                        RefundAddress = refundWallet.address
+                                    End If
                                 End If
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CheckPoint2({T.id})", stStep6).ConfigureAwait(False)
                                 st = ExecutionTimeLogger.Start()
