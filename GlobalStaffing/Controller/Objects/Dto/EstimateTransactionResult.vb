@@ -35,4 +35,6 @@
 
     Public Property exchangeProviderType As eExchangeProviderType
     Public Property exchangeProviderAppID As Integer
+
+    Public Property estimateID As String
 End Class

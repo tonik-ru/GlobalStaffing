@@ -10,6 +10,7 @@ Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml.LoadFunctions
 Imports Org.BouncyCastle.Ocsp
 Imports PlaidApiClient.Models
+Imports Soss.Client
 Imports Twilio.Http
 
 Public Class restTransactions
@@ -827,6 +828,13 @@ Public Class restTransactions
             Throw New gsException("DiFi does not support 'Receiving' route")
         End If
 
+        Dim cache As Soss.Client.NamedCache = Soss.Client.CacheFactory.GetCache(SessionBasket.CacheName)
+        Dim key = $"estimate-{ActiveCustomer.ID}-{SessionBasket.CurrentVisitor.User.ID}"
+        Dim estimateIDkey As String = CType(cache.Retrieve(key, False), String)
+        If String.IsNullOrEmpty(estimateIDkey) Then
+            Throw New gsException("Estimate for this request already expired or missing")
+        End If
+
 
         Dim CoinFrom = ActiveCustomer.AllCoins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode & "-" & WalletFrom.Network OrElse (x.Key = "USDC-ETH" AndAlso WalletFrom.Type = eAccountType.Exchange)).Value 'wyre account (Exchange) need to extract USDC
         Dim CoinTo As GlobalStaffingCrypto.CryptoCoin
@@ -1333,7 +1341,7 @@ Public Class restTransactions
                         ElseIf P Is pTFA Then
                             newParamList.Add(New SqlParameter(pTFA.ParameterName, newFiat))
                             newParamList.Add(New SqlParameter(pTA.ParameterName, newToCoinAmount))
-                        ElseIf P Is ptA Then
+                        ElseIf P Is pTA Then
                             Continue For
                         Else
                             newParamList.Add(New SqlParameter(P.ParameterName, P.Value))
@@ -1427,6 +1435,8 @@ Public Class restTransactions
             Notifications.SendPaymentNotification(Profile.Name, FormatCurrency(fiatAmount), transactionID, "", holdPayment)
             SessionBasket.ResetAvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
         End If
+
+        cache.Remove(estimateIDkey)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
@@ -1913,6 +1923,12 @@ Public Class restTransactions
             If Profile IsNot Nothing AndAlso (Profile.Type = eDestinationProfileType.SpritzBill OrElse Profile.Type = eDestinationProfileType.SpritzBank) Then
                 output.newFromAmount = fees.InputAmount
             End If
+
+            output.estimateID = Guid.NewGuid.ToString
+
+            Dim cache As Soss.Client.NamedCache = Soss.Client.CacheFactory.GetCache(SessionBasket.CacheName)
+            Dim key = $"estimate-{ActiveCustomer.ID}-{SessionBasket.CurrentVisitor.User.ID}"
+            cache.Insert(key, output.estimateID, New CreatePolicy(10, True), True, False)
 
         End If
 
