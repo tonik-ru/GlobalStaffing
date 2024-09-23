@@ -3743,6 +3743,8 @@ Public Class PendingTransactionHandler
                     End If
                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CheckPoint1({T.id})", stStep6).ConfigureAwait(False)
                     st = ExecutionTimeLogger.Start()
+                    Dim RefundAddress = If(ServiceFee > 0, RefundWallet, T.fromAddress)
+
                     Dim balanceEnough = (fromWallet Is Nothing OrElse (fromCoin.AmountToDecimal(Await GetBalanceAsync(If(bbFromCoin IsNot Nothing AndAlso info?.it Is Nothing, T.fromWalletBB, fromWallet.address), If(bbFromCoin IsNot Nothing AndAlso info?.it Is Nothing, bbFromCoin, fromCoin)).ConfigureAwait(False)) >= fromAmount * CDec(Math.Pow(10, If(bbFromCoin, fromCoin).Decimals))))
                     If balanceEnough = False AndAlso bbFromCoin IsNot Nothing AndAlso T.Details.FirstOrDefault(Function(x) x.toWallet = bbWalletAddress AndAlso x.fromAmount > 0) IsNot Nothing Then
                         balanceEnough = True
@@ -3825,6 +3827,7 @@ Public Class PendingTransactionHandler
                                         Exit For
                                     End If
                                 Next
+                                RefundAddress = bp.RT.fromWallet
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP1.BBProcessEnd({T.id})", st).ConfigureAwait(False)
                                 If status = eTransactionStatus.Cancelled Then
                                     Await SaveErrorInTransaction(T, If(String.IsNullOrWhiteSpace(bp.LastError), "Unexpected error", bp.LastError))
@@ -3905,6 +3908,7 @@ Public Class PendingTransactionHandler
                                         fromAmount = bp.rtAmount
                                         feeToApply = 0
                                     End If
+                                    RefundAddress = bp.RT.fromWallet
                                 End If
 
                                 Dim speed As GlobalStaffingCrypto.ExchangeService.ExchangeUrgency
@@ -3930,7 +3934,7 @@ Public Class PendingTransactionHandler
                                 st = ExecutionTimeLogger.Start()
                                 res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(wa, toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, P.destinationTransactionNote, nominatedCoin, P.Anonymous,
                                     ExchangeInfo1, taskID, P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
-                                    speed, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, If(ServiceFee > 0, RefundWallet, T.fromAddress),
+                                    speed, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo, RefundAddress,
                                     fromAmount, If(Spritz1000, "MATIC", T.Network), cardProvider, iwa, feeToApply, T.allowedSlippage, T.allowedRetries, T.maxAmountOverride, T.estimateCoinAmount).ConfigureAwait(False)
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP2.ExchangeV2({T.id})", st).ConfigureAwait(False)
                             Catch ex As Exception
