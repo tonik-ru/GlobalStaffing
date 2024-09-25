@@ -175,7 +175,7 @@ Public Class PendingTransactionHandler
 
                     If (T.confirmStatus = eTransactionStatus.Pending OrElse
                         T.confirmStatus = eTransactionStatus.Step6) AndAlso
-                        Not Await CheckTransactionQueue(T).ConfigureAwait(False) Then Continue While
+                        Not Await CheckTransactionQueue(T, txs).ConfigureAwait(False) Then Continue While
 
                     If T.fromAmount = -100 Then
                         Dim txWait = txs.FirstOrDefault(Function(x)
@@ -337,14 +337,15 @@ Public Class PendingTransactionHandler
             Return True
         End If
     End Function
-    Private Async Function CheckTransactionQueue(T As Transaction) As Task(Of Boolean)
-        Dim key As String = (T.fromAddress & "-" & T.fromNetwork).ToLower
-        If walletsInProgress.ContainsKey(key) AndAlso walletsInProgress(key) <> T.id Then
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Waiting in queue for transaction {walletsInProgress(key)}").ConfigureAwait(False)
-            Return False
-        Else
-            Return True
-        End If
+    Private Async Function CheckTransactionQueue(T As Transaction, txs As List(Of Transaction)) As Task(Of Boolean)
+        Return Not txs.Any(Function(x) x.id < T.id AndAlso x.confirmStatus <> eTransactionStatus.Complete AndAlso x.confirmStatus <> eTransactionStatus.Cancelled AndAlso x.confirmStatus <> eTransactionStatus.SentToDestination)
+        'Dim key As String = (T.fromAddress & "-" & T.fromNetwork).ToLower
+        'If walletsInProgress.ContainsKey(key) AndAlso walletsInProgress(key) <> T.id Then
+        '    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Waiting in queue for transaction {walletsInProgress(key)}").ConfigureAwait(False)
+        '    Return False
+        'Else
+        '    Return True
+        'End If
     End Function
 
     Private Sub MarkTransactionForQueue(T As Transaction)
