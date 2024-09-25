@@ -518,19 +518,19 @@ Public Class restCommon
                 }
 
 
-            If output.ErrorCode = "60601" Then
-                output.ErrorText = "Canada Phone number could not be validated at this time. Contact us for further assistance"
-            ElseIf output.ErrorCode <> "" Then
-                output.ErrorText = "Phone number could not be validated. Try again later or contact us for further assistance"
-            End If
-            If output.Type = "voip" AndAlso output.CarrierName <> "" Then
-                output.CarrierName = "voip; " & output.CarrierName
-            ElseIf output.Type <> "mobile" Then
-                output.ErrorText = "Not a valid mobile phone number. Please put a valid number and try again"
-            End If
-            If output.CarrierName = "" Then
-                output.ErrorText = "Burner numbers are not allowed"
-            End If
+            'If output.ErrorCode = "60601" Then
+            '    output.ErrorText = "Canada Phone number could not be validated at this time. Contact us for further assistance"
+            'ElseIf output.ErrorCode <> "" Then
+            '    output.ErrorText = "Phone number could not be validated. Try again later or contact us for further assistance"
+            'End If
+            'If output.Type = "voip" AndAlso output.CarrierName <> "" Then
+            '    output.CarrierName = "voip; " & output.CarrierName
+            'ElseIf output.Type <> "mobile" Then
+            '    output.ErrorText = "Not a valid mobile phone number. Please put a valid number and try again"
+            'End If
+            'If output.CarrierName = "" Then
+            '    output.ErrorText = "Burner numbers are not allowed"
+            'End If
 
             Return output
 
