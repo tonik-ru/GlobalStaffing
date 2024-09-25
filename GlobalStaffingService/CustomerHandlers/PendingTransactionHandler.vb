@@ -338,14 +338,15 @@ Public Class PendingTransactionHandler
         End If
     End Function
     Private Async Function CheckTransactionQueue(T As Transaction, txs As List(Of Transaction)) As Task(Of Boolean)
-        If txs.Any(Function(x) x.id < T.id AndAlso
+        Dim tx = txs.FirstOrDefault(Function(x) x.id < T.id AndAlso
                        T.fromAddress.ToLower = x.fromAddress.ToLower AndAlso
                        T.fromNetwork.ToLower = x.fromNetwork.ToLower AndAlso
                        T.fromCoinCode.ToLower = x.fromCoinCode.ToLower AndAlso
                        x.confirmStatus <> eTransactionStatus.Complete AndAlso
                        x.confirmStatus <> eTransactionStatus.Cancelled AndAlso
-                       x.confirmStatus <> eTransactionStatus.SentToDestination) Then
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Waiting in queue for transaction {walletsInProgress(key)}").ConfigureAwait(False)
+                       x.confirmStatus <> eTransactionStatus.SentToDestination)
+        If tx IsNot Nothing Then
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Waiting in queue for transaction {walletsInProgress(tx.id)}").ConfigureAwait(False)
             Return False
         Else
             Return True
