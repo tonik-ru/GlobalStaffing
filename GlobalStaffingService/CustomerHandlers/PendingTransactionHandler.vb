@@ -175,14 +175,14 @@ Public Class PendingTransactionHandler
 
                     If (T.confirmStatus = eTransactionStatus.Pending OrElse
                         T.confirmStatus = eTransactionStatus.Step6) AndAlso
-                        Not Await CheckTransactionQueue(T, txs).ConfigureAwait(False) Then Continue While
+                        Not Await CheckTransactionQueue(T, txs.OrderBy(Function(x) x.id).ToList()).ConfigureAwait(False) Then Continue While
 
                     If T.fromAmount = -100 Then
                         Dim txWait = txs.FirstOrDefault(Function(x)
                                                             Return x.fromAddress.ToLower = T.fromAddress.ToLower AndAlso
                                                             x.id < T.id AndAlso
                                                             x.fromCoinCode.ToLower = T.fromCoinCode.ToLower AndAlso
-                                                            x.Network.ToLower = T.Network.ToLower AndAlso
+                                                            x.fromNetwork.ToLower = T.fromNetwork.ToLower AndAlso
                                                             x.confirmStatus <> eTransactionStatus.Cancelled AndAlso
                                                             x.confirmStatus <> eTransactionStatus.Complete AndAlso
                                                             x.confirmStatus <> eTransactionStatus.SentToDestination
@@ -346,7 +346,7 @@ Public Class PendingTransactionHandler
                        x.confirmStatus <> eTransactionStatus.Cancelled AndAlso
                        x.confirmStatus <> eTransactionStatus.SentToDestination)
         If tx IsNot Nothing Then
-            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Waiting in queue for transaction {walletsInProgress(tx.id)}").ConfigureAwait(False)
+            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Waiting in queue for transaction {tx.id}").ConfigureAwait(False)
             Return False
         Else
             Return True
