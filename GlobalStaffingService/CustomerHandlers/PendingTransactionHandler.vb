@@ -340,7 +340,7 @@ Public Class PendingTransactionHandler
     Private Async Function CheckTransactionQueue(T As Transaction, txs As List(Of Transaction)) As Task(Of Boolean)
         If txs.Any(Function(x) x.id < T.id AndAlso
                        T.fromAddress.ToLower = x.fromAddress.ToLower AndAlso
-                       T.Network.ToLower = x.Network.ToLower AndAlso
+                       T.fromNetwork.ToLower = x.fromNetwork.ToLower AndAlso
                        T.fromCoinCode.ToLower = x.fromCoinCode.ToLower AndAlso
                        x.confirmStatus <> eTransactionStatus.Complete AndAlso
                        x.confirmStatus <> eTransactionStatus.Cancelled AndAlso
