@@ -11,14 +11,14 @@ jobs:
     name: Build Dashboard
     steps:
       - name: Checkout
-        uses: actions/checkout@v4.1.6
+        uses: actions/checkout@main
 
       - name: Build Dashboard
         run: npm install && npm run build
 
       # Save build output as artifact
       - name: Archive production artifacts
-        uses: actions/upload-artifact@v4.3.3
+        uses: actions/upload-artifact@main
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
@@ -35,13 +35,13 @@ jobs:
         node-version: [20.x]
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@v4.1.7
+        uses: actions/download-artifact@main
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
 
       - name: Publish MD
-        uses: cloudflare/pages-action@1
+        uses: cloudflare/pages-action@main
         with:
           apiToken: ${{ secrets.MD_CF_API }}
           accountId: ${{ secrets.MD_CF_ID }}
@@ -61,13 +61,13 @@ jobs:
         node-version: [20.x]
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@v4.1.7
+        uses: actions/download-artifact@main
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
 
       - name: Publish ZEPHYRMINING
-        uses: cloudflare/pages-action@1
+        uses: cloudflare/pages-action@main
         with:
           apiToken: ${{ secrets.ZEPHYRMINING_CF_API }}
           accountId: ${{ secrets.ZEPHYRMINING_CF_ID }}
@@ -87,13 +87,13 @@ jobs:
         node-version: [20.x]
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@v4.1.7
+        uses: actions/download-artifact@main
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
 
       - name: Publish EZB
-        uses: cloudflare/pages-action@1
+        uses: cloudflare/pages-action@main
         with:
           apiToken: ${{ secrets.EZB_CF_API }}
           accountId: ${{ secrets.EZB_CF_ID }}
@@ -113,13 +113,13 @@ jobs:
         node-version: [20.x]
     steps:
       - name: Download built assets
-        uses: actions/download-artifact@v4.1.7
+        uses: actions/download-artifact@main
         with:
           name: built-assets
           path: .svelte-kit/cloudflare
 
       - name: Publish AD
-        uses: cloudflare/pages-action@1
+        uses: cloudflare/pages-action@main
         with:
           apiToken: ${{ secrets.AD_CF_API }}
           accountId: ${{ secrets.AD_CF_ID }}
