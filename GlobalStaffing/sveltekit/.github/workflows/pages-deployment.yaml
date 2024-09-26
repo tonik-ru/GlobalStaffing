@@ -14,8 +14,6 @@ jobs:
         uses: actions/checkout@v4.1.6
 
       - name: Build Dashboard
-        env:
-          PUBLIC_SENTRY_DSN: ${{ secrets.PUBLIC_SENTRY_DSN }}
         run: npm install && npm run build
 
       # Save build output as artifact
