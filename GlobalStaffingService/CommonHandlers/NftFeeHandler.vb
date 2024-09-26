@@ -52,9 +52,9 @@ Public Class NftFeeHandler
                 For Each rNFT As DataRow In rC.GetChildRows("nfts")
                     Dim assets = rNFT.GetChildRows("assets").Select(Function(x) New asset() With {.MinerName = x("minerName").ToString.ToLower, .MinerPower = x("minerPower"), .SerialNumber = x("SerialNumber"), .OutputTH = Val(x("OutputTH").ToString)}).ToList
 
-                    'If rNFT("id") <> 154 Then
-                    '    Continue For
-                    'End If
+                    If rNFT("id") <> 165 Then
+                        Continue For
+                    End If
 
                     'skip NFT if no assets assigned to it
                     If assets.Count = 0 Then
@@ -301,7 +301,7 @@ Public Class NftFeeHandler
                                                                     'units might of been down prev hour, and ramping up
                                                                     Dim avgR = rNFT.GetChildRows("avgHash").Max(Function(z) CDec(z("stamp")))
                                                                     If avgR = 0 OrElse latestUnits.hashrate > avgR * 3 Then
-                                                                        Throw New gsException($"Abnormar hashrate spike detected {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}]")
+                                                                        Throw New gsException($"Abnormar hashrate spike detected {newdt.ToShortDateString} hour: {countH} [nft:{rNFT("id")}] avg: {Math.Floor(avgR)} reported: {Math.Floor(latestUnits.hashrate)}")
                                                                     End If
                                                                 End If
                                                             End If

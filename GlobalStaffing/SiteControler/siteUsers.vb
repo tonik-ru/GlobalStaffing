@@ -1417,7 +1417,9 @@ Public Class siteUsers
         End If
     End Function
 
-    Public Shared Function CreateNewCustomer(UserID As Integer, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal, Tag As String, ThemeUrl As String, phone As String) As NewCustomerInfo
+    Public Shared Function CreateNewCustomer(UserID As Integer, Name As String, ServiceFee As Decimal, TaxFee As Decimal, ExchangeFee As Decimal, Tag As String, ThemeUrl As String, phoneCountry As String,
+                                             Optional company As String = "", Optional address1 As String = "", Optional address2 As String = "", Optional city As String = "", Optional state As String = "",
+                                             Optional zip As String = "", Optional country As String = "", Optional phone As String = "", Optional mining As Boolean = False) As NewCustomerInfo
         'WASNT MOVED TO REST YET
 
         Dim Theme = SessionBasket.CurrentTheme(ThemeUrl)
@@ -1441,7 +1443,7 @@ Public Class siteUsers
         Dim privateAddressID As Integer
         Dim publicAddressID As Integer
         Dim appID As Integer
-        Dim reserveId As Integer = GetReserveId(Theme, phone)
+        Dim reserveId As Integer = GetReserveId(Theme, phoneCountry)
         Dim tmpCustomer = GetFakeCustomer(reserveId)
 
         Dim output As New NewCustomerInfo
@@ -1529,6 +1531,31 @@ Public Class siteUsers
         params.Add(New SqlParameter("@bbWallet", bbWallet.Address))
         params.Add(New SqlParameter("@bbSecretKeyID", bbWallet.EncodedKey))
 
+        If company <> "" Then params.Add(New SqlParameter("@company", company))
+        If address1 <> "" Then params.Add(New SqlParameter("@address1", address1))
+        If address2 <> "" Then params.Add(New SqlParameter("@address2", address2))
+        If city <> "" Then params.Add(New SqlParameter("@city", city))
+        If state <> "" Then params.Add(New SqlParameter("@state", state))
+        If zip <> "" Then params.Add(New SqlParameter("@zip", zip))
+        If country <> "" Then params.Add(New SqlParameter("@country", country))
+        If phone <> "" Then params.Add(New SqlParameter("@phone", phone))
+
+        If mining Then
+            params.Add(New SqlParameter("@allowSystemExchange", 1))
+
+            Dim key As Byte()
+            ReDim key(32)
+            Dim generator = System.Security.Cryptography.RandomNumberGenerator.Create()
+            generator.GetBytes(key)
+
+            params.Add(New SqlParameter("@MerchantApiKey", Guid.NewGuid.ToString))
+            params.Add(New SqlParameter("@merchantApiSecret", Convert.ToBase64String(key)))
+
+
+            Dim basket = WalletPoolMgr.GetWalletsV2Async(coin, tmpCustomer).GetAwaiter().GetResult().First(Function(x) String.Compare(x.Wallet.network, coin.Network) = 0)
+            params.Add(New SqlParameter("@miningHostingWallet", basket.Address))
+            params.Add(New SqlParameter("@miningHostingPrivateKeyID", basket.EncodedKey))
+        End If
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         output.CustomerID = DT.Rows(0).Item("id")
@@ -1639,6 +1666,10 @@ Public Class siteUsers
         params.Add(New SqlParameter("@investAPR", 7))
         params.Add(New SqlParameter("@appID", appID))
         DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+
+        If mining Then
+
+        End If
 
         If output.entryWallet.Provider = eNetworkProvider.Wyre Then
             Dim wcwSvc = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()

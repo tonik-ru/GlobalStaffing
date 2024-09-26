@@ -8689,8 +8689,10 @@ ALTER proc [dbo].[spSaveCustomer]
 @reserveId INT = 0,
 @bbWallet NVARCHAR(50) = NULL,
 @bbSecretKeyID NVARCHAR(512) = NULL,
-@allowSystemExchange bit = null
+@allowSystemExchange bit = null,
 
+@miningHostingWallet nvarchar(50) = null, --new mining facility
+@miningHostingPrivateKeyID nvarchar(500) = null
 as
 
 declare @errMes varchar(200)
@@ -8912,6 +8914,56 @@ begin
 
 	insert into destinationProfile(customerID,addressID,profileType,name,destinationWallet,toCoinCode,createDate,incomingWallet)      
 	select @bbaMasterUserID,@bbaAddressID,1,'client Primary - ' + @name,@entryWallet,'USDC',getdate(),@entryWallet
+
+
+	if isnull(@miningHostingWallet,'') != ''
+	begin
+		declare @nftAddress int, @nftProfile int, @nftThemeID int
+		
+		insert into customerAddress(customerID, company, name,createDate,type) 
+		select @id,'nft Distribution','nft Distribution',getdate(),1
+
+		select @nftAddress = SCOPE_IDENTITY()
+
+		insert into destinationProfile(customerID,addressID,profileType,name,toCoinCode,createDate,preferredNetwork)      
+		select @id,@nftAddress,1,'nft Distribution','BTC',getdate(),'BTC'
+
+		select @nftProfile = SCOPE_IDENTITY()
+
+		INSERT INTO [dbo].[theme]
+			([id],[name],[url],[profitShareCustomerID],[profitShareCustomerAmount],[profitShareFriendAmount],[smsAccount],[smsToken],[smsPhone],[emailServer],[emailAddress],[emailUsername],[emailPassword]
+			,[masterWyreApiKey],[masterWyreApiSecret],[masterCustomerID],[ethReplenishAddress],[ethReplenishKeyId],[ethReplenishProfileId],[ethReplenishAddressReserve],[ethReplenishKeyIdReserve],[ethInterReplenishAddress]
+			,[ethInterReplenishKeyId],[ethInterReplenishProfileId],[trxReplenishAddress],[trxReplenishKeyId],[trxReplenishProfileId],[ethRefundReplenishAddress],[ethRefundReplenishKeyId],[reserveReplenishProfileIDETH]
+			,[reserveReplenishProfileIDUSDC],[reserveReplenishProfileIDUSDT],[reserveReplenishProfileIDBTC],[nftDistributionProfileID],[consolidationCustomerId],[consolidationProfileId],[cloudFlareEmail]
+			,[cloudFlareAPI],[cloudFlareAccountID],[recaptchaServer],[recaptchaClient],[serviceAppGroupID],[feeServiceAppGroupID])
+		select [id],@name,@name+'.mintingdome.com',[profitShareCustomerID],[profitShareCustomerAmount],[profitShareFriendAmount],[smsAccount],[smsToken],[smsPhone],[emailServer],[emailAddress],[emailUsername],[emailPassword]
+			,[masterWyreApiKey],[masterWyreApiSecret],@id,[ethReplenishAddress],[ethReplenishKeyId],[ethReplenishProfileId],[ethReplenishAddressReserve],[ethReplenishKeyIdReserve],[ethInterReplenishAddress]
+			,[ethInterReplenishKeyId],[ethInterReplenishProfileId],[trxReplenishAddress],[trxReplenishKeyId],[trxReplenishProfileId],[ethRefundReplenishAddress],[ethRefundReplenishKeyId],[reserveReplenishProfileIDETH]
+			,[reserveReplenishProfileIDUSDC],[reserveReplenishProfileIDUSDT],[reserveReplenishProfileIDBTC],@nftProfile,[consolidationCustomerId],[consolidationProfileId],[cloudFlareEmail]
+			,[cloudFlareAPI],[cloudFlareAccountID],[recaptchaServer],[recaptchaClient],[serviceAppGroupID],[feeServiceAppGroupID]
+		from theme
+		where id = 6 --ezb
+
+		select @nftThemeID = SCOPE_IDENTITY()
+
+		update customer set themeID = @nftThemeID where id = @id 
+
+		insert into customerAppGroup (customerID)
+		select @id
+
+		select @groupID = SCOPE_IDENTITY()
+
+		insert into customerApp (customerID,name,bankName,  bankID,SecretKeyID, createDate, groupID,useIntermediate,cleargas,network,bbWallet,bbSecretKeyID, providerId)
+		select @id, 'Gross Services','USDC', @miningHostingWallet, @miningHostingPrivateKeyID, getdate(), @groupID,0,2,'ETH', @miningHostingWallet, @miningHostingPrivateKeyID, 0
+
+		select @appID = SCOPE_IDENTITY()
+
+		insert into customerAccount (customerID, typeid, appGroupID, name, updateBy, updateDate,favorite,checkBalance )
+		select @id,2, @groupID, 'Gross Services', @updateBy, getdate(),1,1  
+
+		insert into customerNftLocation (customerID,name,hostingSpaces,state,country,powerTypeID)
+		select @id,@name,100,@state,@country,1
+	end
 end
 else
 begin

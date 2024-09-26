@@ -1516,7 +1516,7 @@ Public Class SiteController
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
     Public Function createNewCustomer(<FromBody> req As CreateNewCustomerInput) As HttpResponseMessage
-        Return restUsers.CreateNewCustomer(Request, req.Name, req.ServiceFee, req.TaxFee, req.ExchangeFee, req.Tag)
+        Return restUsers.CreateNewCustomer(Request, req.Name, req.ServiceFee, req.TaxFee, req.ExchangeFee, req.Tag, req.company, req.address1, req.address2, req.city, req.state, req.zip, req.country, req.phone, req.mining)
     End Function
 
 
