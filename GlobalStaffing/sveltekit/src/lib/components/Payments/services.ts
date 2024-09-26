@@ -20,6 +20,7 @@ import { profileArchive, profileRemove } from '$lib/components/AddressBook/servi
 import { Approvals } from '$lib/components/Header/services';
 import { getAllParams } from '$lib/services/utilities/urls';
 import { goto } from '$app/navigation';
+import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -160,6 +161,7 @@ class PaymentMethods extends PaymentMethodsObjects {
 			coinCode: '',
 			network: ''
 		},
+		estimateID: "",
 		direction: 1,
 		gurantee: false,
 		fromAmount: null,
@@ -1618,6 +1620,7 @@ export class Payments {
 
 			_PaymentsInterface.ui.allowCreateTransaction = true;
 			_PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None;
+			_PaymentsInterface.transactionInput.estimateID = res.estimateID;
 
 			const _accountsIncludingSub = get(accountsIncludingSub);
 			const fromAccount = _accountsIncludingSub.find((i) => i.id === _PaymentsInterface.transactionInput.fromAccountID);
@@ -1752,12 +1755,18 @@ export class Payments {
 			const res = await response.json();
 			const _ui = _PaymentsInterface.ui;
 
+			await bbaLoaderComponent({open:true});
+
 			if (res && res.authentication && res.authentication.success) {
 				success = true;
 				_ui.transactionSuccess = true;
 				_ui.wizardCloseText = 'Close';
 				_ui.accountsNeedsReloading = true;
 				
+				_PaymentsInterface.ui = _ui;
+				_PaymentsInterface.objects.transactionConfirmationData = { ..._PaymentsInterface.objects.transactionSettings, ...res };
+				await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
+
 				if (this.isInvoice) {
 					let _Invoices = new Invoices();
 					await _Invoices.sendSelectedPaymentMethod({
@@ -1777,6 +1786,7 @@ export class Payments {
 					await getSessionSettings({ notifications: true });
 					await approvals.getApprovals(true);
 				}
+
 			} else {
 				success = false;
 				_ui.transactionSuccess = false;
@@ -1802,6 +1812,8 @@ export class Payments {
 				{ object: 'objects', key: 'authOpen', value: authOpen }
 			];
 			await multiUpdateStore.update();
+			await bbaLoaderComponent({open:false});
+			
 		} else if (response !== undefined) {
 			const res: iCreateTransactionResult = await response?.json();
 			if (res.errors && Array.isArray(res.errors) && res.errors[0]?.ID === 'confirmation') {

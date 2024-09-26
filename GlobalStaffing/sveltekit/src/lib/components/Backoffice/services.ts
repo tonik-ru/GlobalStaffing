@@ -23,7 +23,16 @@ class SuperUser {
 		ServiceFee: 0,
 		TaxFee: 0,
 		ExchangeFee: 0,
-		Tag: ''
+		Tag: '',
+		company: '',
+		address1: '',
+		address2: '',
+		city: '',
+		state: '',
+		zip: '',
+		country: '',
+		phone: '',
+		mining: false
 	};
 }
 
@@ -314,7 +323,6 @@ export class Backoffice {
 
 	newCustomerCreate = async () => {
 		const _BackofficeSuperUser = get(BackofficeSuperUser);
-		debugger;
 		const response = await fetch.POSTJSON('createNewCustomer', _BackofficeSuperUser.newCustomer as CreateNewCustomerInput);
 		let res;
 		if (response.ok) {

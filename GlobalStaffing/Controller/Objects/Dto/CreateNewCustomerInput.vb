@@ -14,5 +14,5 @@
     Public Property zip As String
     Public Property country As String
     Public Property phone As String
-    Public Property mining As Boolean
+    Public Property mining As Boolean 'mining facility?
 End Class

@@ -186,6 +186,15 @@
 </svelte:head>
 
 {#if appStarted}
+	<!-- <button
+		type="button"
+		on:click={() => {
+			throw new Error('Sentry Frontend Error');
+		}}
+	>
+		Throw error
+	</button>; -->
+
 	<ReloadPrompt />
 	<HelloBar />
 	<BBALoader />

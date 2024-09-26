@@ -147,6 +147,8 @@
 		}
 
 		sendPasskeyModal = false;
+
+		open = false;
 	};
 
 	const handleNoPasskeys = async () => {

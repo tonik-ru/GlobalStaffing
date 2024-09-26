@@ -101,6 +101,7 @@
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\PDLwSlackProofService.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\signingClient.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\signKeysService.ts" />
+    <TypeScriptCompile Include="src\lib\services\sentry.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\browsersupport.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\converter.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\data.ts" />

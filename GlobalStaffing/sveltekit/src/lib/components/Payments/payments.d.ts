@@ -20,6 +20,7 @@ declare global {
 		maxCoinCurrency: number;
 		totalCoinCurrency: number;
 		feeDetails: Record<string, number>;
+		estimateID: string;
 		etaTicks: number;
 		etaText: string;
 		availableNetworks: any[];

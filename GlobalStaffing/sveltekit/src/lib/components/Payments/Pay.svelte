@@ -19,6 +19,7 @@
 	import type { Payments } from './services';
 	import { Dates } from '$lib/services/utilities/dates';
 	import PaymentWizardLoader from '../loaders/components/PaymentWizardLoader.svelte';
+	import { Validate } from '$lib/services/utilities/validate';
 
 	export let payments: Payments;
 	export let startingSourceID: number = 0;
@@ -68,8 +69,16 @@
 		runA11yKeyup(e, payments.paySomeoneNew);
 	};
 
-	const handleKeyUp2 = (arg1: any, arg2: any) => (e: any) => {
-		runA11yKeyup(e, arg1, arg2);
+	const handleRecentPayeeSelect = async (recipient) => {
+		debugger;
+		$PaymentsInterface.recipient.id = recipient.id;
+		$PaymentsInterface.recipient.name = recipient.name;
+		const valid = Validate('wiz_transfer');
+		if (valid) {
+			await payments.navigate(true);
+		} else {
+			showRecentPayees = false;
+		}
 	};
 </script>
 
@@ -120,20 +129,12 @@
 					{#if showRecentPayees}
 						<div class="d-flex flex-column b-1 p-2 b-r mt-1 mb-3">
 							<Label text="Recent Paid Addresses" className="px-2 pt-1" />
-							<div class="d-flex flex-column gap-1">
+							<div class="d-flex flex-column gap-2 gap-lg-1">
 								{#each recentPayees as recipient}
 									<div
-										class="d-flex jc-between ai-c h-default p-2 b-r c-p recentPayee"
-										on:click={() => {
-											$PaymentsInterface.recipient.id = recipient.id;
-											$PaymentsInterface.recipient.name = recipient.name;
-											payments.navigate(true);
-										}}
-										on:keypress={() => {
-											$PaymentsInterface.recipient.id = recipient.id;
-											$PaymentsInterface.recipient.name = recipient.name;
-											payments.navigate(true);
-										}}
+										class="d-flex jc-between ai-c h-default p-2 b-r c-p recentPayee m-b-1"
+										on:click={() => handleRecentPayeeSelect(recipient)}
+										on:keypress={() => handleRecentPayeeSelect(recipient)}
 										role="button"
 										tabindex="0"
 									>
@@ -380,7 +381,12 @@
 		right: 0;
 	}
 
-	.recentPayee:hover > div {
-		opacity: 1 !important;
+	/* ==========================================================================
+   DESKTOP ONLY
+   ========================================================================== */
+	@media (min-width: 992px) {
+		.recentPayee:hover > div {
+			opacity: 1 !important;
+		}
 	}
 </style>

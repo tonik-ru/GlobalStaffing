@@ -2045,6 +2045,7 @@ declare global {
 			coinCode: string;
 			network: string;
 		};
+		estimateID:string;
 		direction: number;
 		gurantee: boolean;
 		fromAmount: number | undefined | null;

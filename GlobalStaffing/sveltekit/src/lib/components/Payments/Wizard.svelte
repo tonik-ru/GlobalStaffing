@@ -373,7 +373,7 @@
 		/>
 	{/if}
 
-	{#if $PaymentsInterface.objects.authOpen}
+	{#if $PaymentsInterface.objects.authOpen && !$PaymentsInterface.ui.transactionSuccess}
 		<AuthCheck bind:open={$PaymentsInterface.objects.authOpen} bind:data={$PaymentsInterface.transactionInput.authentication} on:submit={async () => await payments.createTransaction(true)} />
 	{/if}
 
