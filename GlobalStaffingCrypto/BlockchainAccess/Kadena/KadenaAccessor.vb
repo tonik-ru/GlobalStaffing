@@ -116,6 +116,7 @@ Namespace BlockchainAccess.Kadena
                 If ex.Message.Contains("Transaction already exists on chain") Then
                     Return TE
                 End If
+                Throw
             End Try
             Return TE
         End Function
