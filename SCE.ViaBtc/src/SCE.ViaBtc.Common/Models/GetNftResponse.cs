@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ActiveUp.Net.Groupware.vCalendar;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -33,6 +34,9 @@ namespace SCE.ViaBtc.Common.Models
         public string accountName { get; set; }
         public string minimalPaymentAmount { get; set; }
         public string coinCode { get; set; }
+
+        public int hashrateDividePower { get; set; }
+        public string hashratePresentation { get; set; }
     }
 
     //public enum eNFTHarvestDataType
