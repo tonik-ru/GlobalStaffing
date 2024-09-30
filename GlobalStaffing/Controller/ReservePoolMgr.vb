@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Runtime.CompilerServices
 Imports System.Threading.Tasks
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.Core.CacheManager
@@ -324,7 +325,7 @@ Public Class ReservePoolMgr
         End Using
     End Function
 
-    Public Shared Sub CacheWallet(W As ReserveWallet)
+    Public Shared Sub CacheWallet(W As ReserveWallet, <CallerFilePath> Optional CallerFilename As String = Nothing, <CallerLineNumber> Optional CallerLineNum As Integer = 0, <CallerMemberName> Optional CallerName As String = Nothing)
         Dim cache = CacheFactory.GetCache(CacheName)
 
         Dim key = $"reserveWallet-{W.ID}"
@@ -336,7 +337,7 @@ Public Class ReservePoolMgr
         metadata.IndexCollection(1) = New IndexValue(W.coinCode.ToLower())
         cache.SetMetadata(key, metadata, True)
 
-        _log?.Info("ReservePoolMgr.CacheWallet", $"{W}")
+        _log?.Info("ReservePoolMgr.CacheWallet", $"{W}, Block: {W.BalanceBlock}{Environment.NewLine}{vbTab}{CallerName} in {CallerFilename}:line {CallerLineNum}")
     End Sub
 
     Public Shared Async Function SetWalletBalanceV2(W As ReserveWallet, NewBalance As Decimal) As Task(Of Boolean)
