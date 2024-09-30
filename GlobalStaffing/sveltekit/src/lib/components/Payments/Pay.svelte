@@ -139,8 +139,11 @@
 										tabindex="0"
 									>
 										<div class="d-flex flex-column gap-1 fs90">
-											<span class="t-6 lh-sm">
+											<span class="t-6 lh-sm d-flex gap-1 ai-c jc-s">
 												{recipient.name}
+												{#if recipient.tag}
+													<span class="bg-default br-100 fs80 lh-1 p-1 tt-c">{recipient.tag}</span>
+												{/if}
 											</span>
 											<div class="d-flex gap-1 fs90 lh-1">
 												<span class="">Last paid {Dates.TimeAgo(recipient.lastTransactionDt)}</span>

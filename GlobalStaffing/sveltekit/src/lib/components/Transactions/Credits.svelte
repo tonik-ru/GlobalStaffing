@@ -4,17 +4,11 @@
 	import { device } from '$lib/services/utilities/general';
 	import _ from '$lib/services/utilities/languages';
 	import { Transactions, TransactionsInterface, transactionDetailsInit } from './services';
-	import { ReportsInterface } from '../Reports/services';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { Regex } from '$lib/services/utilities/regex';
 	import { cTransactionType, eAccountType } from '$lib/services/misc/types';
 	import { goto } from '$app/navigation';
 	import ActivityDetails from './ActivityDetails.svelte';
-	// import VirtualList from 'svelte-tiny-virtual-list';
-	// import GridMinimal from '../elements/DataGrid/GridMinimal.svelte';
-	// import Cell from '../elements/DataGrid/Cell.svelte';
-	// import Row from '../elements/DataGrid/Row.svelte';
-	// import ActivityCreditsGrid from './elements/ActivityCreditsGrid.svelte';
 
 	const core = new Transactions();
 
@@ -306,7 +300,15 @@
 
 		<!-- <ActivityCreditsGrid items={$TransactionsInterface.debitTransactions} /> -->
 
-		<Grid search dynamicHeaders={$TransactionsInterface.debitGridHeaders} componentClass="tlf" mobileFlex={false} tabletColumnsIndex="0,1,2,3,4,5,11" mobileColumnsIndex="0,1,2,11">
+		<Grid
+			search
+			dynamicHeaders={$TransactionsInterface.debitGridHeaders}
+			componentClass={$device.desktop ? 'tlf' : ''}
+			mobileFlex={false}
+			tabletColumnsIndex="0,1,2,3,4,5,11"
+			mobileColumnsIndex="0,1,2,11"
+			allowToggle={false}
+		>
 			{#each $TransactionsInterface.debitTransactions as item}
 				<div class="g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)} role="button" tabindex="0">
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}

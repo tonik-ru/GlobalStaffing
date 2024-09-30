@@ -1030,6 +1030,7 @@ export class Payments {
 			if (_PaymentsInterface.recipient.id == -1) {
 				_PaymentsInterface.ui.newRecipient = true;
 			}
+
 			const recipient = await this.recipientGet(_PaymentsInterface.ui.newRecipient ? -1 : _PaymentsInterface.recipient.id);
 			// const recipientExists = recipient && recipient.recipients && recipient.recipients.length;
 			let activeProfiles:iProfileViewFull[] = [];
@@ -1296,6 +1297,7 @@ export class Payments {
 					}
 				}
 
+				debugger
 				if (!selectedProfile) {
 					// PROFILE NOT CLICKED, BUT !ONLY ONE! SO SYSTEM WILL AUTO SELECT PROFILE AND PROCEED
 					const recipientProfiles = _PaymentsInterface.recipient.data.recipients[0].profilesFull ?? [];
@@ -1395,6 +1397,18 @@ export class Payments {
 
 			_PaymentsInterface = await this.wizardPayAccountsSetup(_PaymentsInterface);
 		};
+
+		if (_SpritzApp.ui.step === eSpritzUI.SelectApp) {
+			if (_SpritzApp.id <= 0 && _SpritzApp.spritzApps.length) {
+				const firstSpritzApp = _SpritzApp.spritzApps[0];
+				if (firstSpritzApp) {
+					_SpritzApp.id = firstSpritzApp.id;
+				}
+			} else {
+				proceed = false;
+				keepStep = true;
+			}
+		}
 
 		if (_PaymentsInterface.ui.newRecipient || _PaymentsInterface.ui.editRecipient) {
 			// FROM INITIAL STEP 2, NOT FROM DESTINATION LIST->EDIT

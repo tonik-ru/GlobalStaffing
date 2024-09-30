@@ -33,6 +33,7 @@
 		semiCompact = false,
 		selectable = false,
 		sortable = false,
+		allowToggle = true,
 		sortingID: string | number | undefined = undefined,
 		sortDecending = false,
 		noApiSorting: boolean = false,
@@ -709,19 +710,12 @@
 			if (pinColumnIndex && pinColumnIndex.includes(i)) {
 				pinnedLeftValues[i] = node.offsetLeft;
 			}
-
-			// if (pinLast) {
-			// 	if (i === parseInt(pinLast) && refInner) {
-			// 		pinLastLeft = refInner.offsetWidth - node.offsetWidth;
-			// 	}
-			// }
 		});
 	};
 </script>
 
 <svelte:window on:resize={resetWindow} on:scroll={windowScroll} on:touchend={() => (touchendX = 0)} />
 
-<!-- svelte-ignore a11y-click-events-have-key-events -->
 <div
 	{id}
 	bind:this={ref}
@@ -729,12 +723,15 @@
 		? 'compact'
 		: ''} {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
 	class:isTable={allowHorizontalScroll || (!flex && !col && ($device.desktop || !mobileFlex))}
-	class:mTbl_tgl={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsIndex && mobileColumnsClass}
+	class:mTbl_tgl={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsIndex && mobileColumnsClass && allowToggle}
 	class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
 	class:shadow-ticket={$device.desktop && kind != 'minimal'}
 	class:bg-none={flex || mobileFlex}
 	class:semiCompact
-	on:click={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass ? handleTableClick : undefined}
+	on:click={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass && allowToggle ? handleTableClick : undefined}
+	on:keyup={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass && allowToggle ? handleTableClick : undefined}
+	tabindex="0"
+	role="button"
 >
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
@@ -777,7 +774,8 @@
 						{#if header && Object.keys(header).length && header.visible !== false}
 							<div
 								use:getHeaderLeft={i}
-								class="g-c {thClass} {col ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerClassKey] ? header[headerClassKey] : ''} {pinLast && i === Object.keys(dynamicHeaders).length - 1
+								class="g-c nowrap {thClass} {col ? `col-${header.col}` : ''} grid_hcell_{i} {header[headerClassKey] ? header[headerClassKey] : ''} {pinLast &&
+								i === Object.keys(dynamicHeaders).length - 1
 									? 'p-s l-r'
 									: ''}"
 								style={pinColumnIndex && pinColumnIndex.includes(i) ? `left:${pinnedLeftValues[i]}px;` : '' + `min-width:${minTHWidth}px;`}
@@ -788,6 +786,9 @@
 								class:grid_hcell_last={i === dynamicHeaders.length - 1}
 								class:action={header[headerTextKey]?.toLowerCase() === 'action' || thClass.indexOf('action') > -1 || header[headerClassKey]?.indexOf('action') > -1}
 								on:click={!noApiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
+								on:keyup={!noApiSorting && sortable && header.id ? () => (header ? handleSorting(header.id) : undefined) : undefined}
+								role="button"
+								tabindex="0"
 							>
 								{#if header.component}
 									{#if header.component == 'CheckboxBasic'}

@@ -81,7 +81,14 @@
 		{/if}
 		{#if $permissions.pay}
 			<div class="d-flex ms-auto ai-c jc-c gap-2">
-				<span data-tip="Edit Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => editProfileFunction(profileData.id)}>
+				<span
+					data-tip="Edit Profile"
+					class="c-p lh-1"
+					role="button"
+					tabindex="0"
+					on:click|preventDefault|stopPropagation={() => editProfileFunction(profileData.id)}
+					on:keyup={() => editProfileFunction(profileData.id)}
+				>
 					<SvgIcon icon="pencil-square-o" size={18} />
 				</span>
 				<span
@@ -90,10 +97,18 @@
 					role="button"
 					tabindex="0"
 					on:click|preventDefault|stopPropagation={() => archiveProfileFunction(profileData)}
+					on:keyup={() => archiveProfileFunction(profileData)}
 				>
 					<SvgIcon icon={profileData.active ? 'archive' : 'ccw'} size={16} />
 				</span>
-				<span data-tip="Remove Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => removeProfileFunction(profileData)}>
+				<span
+					data-tip="Remove Profile"
+					class="c-p lh-1"
+					role="button"
+					tabindex="0"
+					on:click|preventDefault|stopPropagation={() => removeProfileFunction(profileData)}
+					on:keyup={() => removeProfileFunction(profileData)}
+				>
 					<SvgIcon icon="trash-o" size={18} className="text-danger" />
 				</span>
 			</div>

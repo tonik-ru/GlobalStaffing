@@ -3,7 +3,7 @@
 	import 'external-svg-loader';
 	import type { AfterNavigate, BeforeNavigate } from '@sveltejs/kit';
 	import { ModalHandler, HelloBar } from '$lib/services/elements';
-	import { themeID, themeData, route, fetchPendingEndpoints } from '$lib/services/utilities/stores';
+	import { themeID, themeData, route, fetchPendingEndpoints, accountInformation } from '$lib/services/utilities/stores';
 	import { device, isProduction, assets } from '$lib/services/utilities/general';
 	import Theme from '$lib/services/misc/themes';
 	import Storage from '$lib/services/utilities/storage';
@@ -16,6 +16,7 @@
 	import { DownloadMPCKeyInterface } from '$lib/components/Accounts/services';
 	import { MPCSystemInterface, MPCRecoverInterface, MPCWalletCreateInterface, MPCRecoverAdminInterface } from '$lib/components/MPC/services';
 	import { AnnouncementsInterface } from '$lib/components/Header/services';
+	import { sentryInit, sentrySetTag } from '$lib/services/sentry';
 
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
 	import { onBSClose, onBSOpen } from '$lib/components/modals/BSHandler.svelte';
@@ -82,6 +83,15 @@
 					if (activeElement.role == 'button' || activeElement.nodeName == 'A') activeElement.style.outline = 'none';
 				}
 			});
+		}
+
+		if (isProduction) {
+			await sentryInit();
+			/* Sentry Log */
+			sentrySetTag('appV', String(process.env.__AppVersion__));
+			sentrySetTag('customername', `${$accountInformation.cid} - ${$accountInformation.customerName}`);
+			sentrySetTag('username', `${$accountInformation.uid} - ${$accountInformation.firstName}`);
+			/* End Sentry Log */
 		}
 	});
 

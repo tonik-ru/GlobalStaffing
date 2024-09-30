@@ -97,33 +97,38 @@ export class Approvals {
 		let _AnnouncementsInterface = get(AnnouncementsInterface);
 		const response = await fetch.POSTJSONSILENT('getTransactionApprovals', {}, {cache:true, cacheMaxAgeSeconds:5, forceNewCache:purgeCache});
 		if (response.ok) {
-			const a:ServerAPI.Transactions.processTransactionSignatureResponse[] = await response.json();
-			const _AccountsInterface = get(AccountsInterface);
-
-			const _MPCSystemInterface = get(MPCSystemInterface);
-			const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map(i=>i.split(/partyKeys-\d+-/)[1]);
-			if (a?.length) {
-				for (let approval of a) {
-					const mID:Transactions.TransactionViewDash|undefined = _AccountsInterface.objects.transactions.pending.find(i=>i.id === number(approval.transactionID));
-					if (mID) {
-						const aID = mID.fromAccountID;
-						const acc = _AccountsInterface.objects.accounts.find(i=>i.id === aID);
-						const coldID = acc ? acc.coldStorageID : "";
-						approval._coldStorage = coldID;
-						approval._coldKeyAvailable = acc?.coldStorageID ? mpcAvailableKeys.includes(coldID): false;
-						approval._accountID = acc ? acc.id : 0;
-						continue;
+			try {
+				const a:ServerAPI.Transactions.processTransactionSignatureResponse[] = await response.json();
+				if (a) {
+					const _AccountsInterface = get(AccountsInterface);
+		
+					const _MPCSystemInterface = get(MPCSystemInterface);
+					const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map(i=>i.split(/partyKeys-\d+-/)[1]);
+					if (a?.length) {
+						for (let approval of a) {
+							const mID:Transactions.TransactionViewDash|undefined = _AccountsInterface.objects.transactions.pending.find(i=>i.id === number(approval.transactionID));
+							if (mID) {
+								const aID = mID.fromAccountID;
+								const acc = _AccountsInterface.objects.accounts.find(i=>i.id === aID);
+								const coldID = acc ? acc.coldStorageID : "";
+								approval._coldStorage = coldID;
+								approval._coldKeyAvailable = acc?.coldStorageID ? mpcAvailableKeys.includes(coldID): false;
+								approval._accountID = acc ? acc.id : 0;
+								continue;
+							}
+						}
+						res = a;
+						_AnnouncementsInterface.approvals.data = a.filter(i=>i.action === eApprovalType.Admin && (!i._coldStorage || (i._coldStorage && !i._coldKeyAvailable)));
+						_AnnouncementsInterface.mpcSignatures.data = a.filter(i=>i.action === eApprovalType.MPCSign || (i._coldStorage && i._coldKeyAvailable) || i.action === eApprovalType.Recovery);
+						await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
+					} else {
+						_AnnouncementsInterface = new Announcements();
+						await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
+		
 					}
 				}
-				res = a;
-				_AnnouncementsInterface.approvals.data = a.filter(i=>i.action === eApprovalType.Admin && (!i._coldStorage || (i._coldStorage && !i._coldKeyAvailable)));
-				_AnnouncementsInterface.mpcSignatures.data = a.filter(i=>i.action === eApprovalType.MPCSign || (i._coldStorage && i._coldKeyAvailable) || i.action === eApprovalType.Recovery);
-				await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
-			} else {
-
-				_AnnouncementsInterface = new Announcements();
-				await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
-
+				
+			} catch (error) {
 			}
 		}
 

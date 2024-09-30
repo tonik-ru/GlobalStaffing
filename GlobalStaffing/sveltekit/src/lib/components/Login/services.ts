@@ -2,7 +2,7 @@ import { writable, get } from 'svelte/store';
 import fetch, { fetchCache } from '$lib/services/utilities/fetch';
 import Storage from '$lib/services/utilities/storage';
 import { UpdateStore, themeID, storeUpdate, userAccounts, captchaKey } from '$lib/services/utilities/stores';
-import { device } from '$lib/services/utilities/general';
+import { device, isProduction } from '$lib/services/utilities/general';
 import { collectFingerprint } from '$lib/services/utilities/fingerprint';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
 import topPageLoader from '../loaders/topPageLoader';
@@ -20,6 +20,7 @@ import { page } from '$app/stores';
 import { eLoginStates, eLoginStatus } from '$lib/services/misc/types';
 import { checkBiometrics, newBiometrics } from '../Settings/services';
 import { RecurringModals } from '../modals/recurringModals';
+import { sentrySetTag } from '$lib/services/sentry';
 
 // let invitationKey = '';
 // let reset2faKey = '';
@@ -793,6 +794,14 @@ export class Login {
 				}
 
 				_account = get(accountInformation);
+
+				/* Sentry Log */
+				if (isProduction) {
+					sentrySetTag('customername', `${_account.cid} - ${_account.customerName}`);
+					sentrySetTag('username', `${_account.uid} - ${_account.firstName}`);
+				}
+				/* End Sentry Log */
+
 				if (window.location.search.indexOf('getKYC') > -1) {
 					await storeUpdate(LoginInterface, _LoginInterface, { replace: true });
 					// loadState will check for user logged in so session needs to be checked before

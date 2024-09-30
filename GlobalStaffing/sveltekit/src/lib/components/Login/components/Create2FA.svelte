@@ -31,7 +31,7 @@
 					<Label text="Step 1" className="mb-1 AlignCenter" />
 					<h6 class="db w100 mb-3">Get the Authenticator App</h6>
 
-					<img class="w75 mb-4" src="{assets}/content/images/google-auth.png" alt="Google Authenticator Logo" />
+					<img class="w50 mb-4" src="{assets}/content/images/google-auth.png" alt="Google Authenticator Logo" />
 
 					<div class="dt wa AlignCenter">
 						<Link className="fl cl me-1" href="https://apps.apple.com/us/app/google-authenticator/id388497605" target="_new">
@@ -46,14 +46,14 @@
 					<Label text="Step 2" className="mb-1 AlignCenter" />
 					<h6 class="db w100">Scan this QR code</h6>
 					{#if isSafe(() => $LoginInterface.objects.loginObj.data.url)}
-						<img class="w80 AlignCenter" src={$LoginInterface.objects.loginObj.data.url} alt="Authenticator QR Code" />
+						<img class="w60 AlignCenter" src={$LoginInterface.objects.loginObj.data.url} alt="Authenticator QR Code" />
 					{/if}
 
-					{#if showManual2FA}
-						<span class="fs100 mt-1 mb-2 db t-6">Enter the code manually</span>
+					{#if showManual2FA && $LoginInterface.objects?.loginObj?.data?.entryKey}
+						<span class="fs100 mt-1 mb-2 db t-6">Enter the code manually:</span>
 						<div class="d-flex gap-2 ai-c jc-c">
 							<!-- <Input value={$LoginInterface.objects.loginObj.data.entryKey} componentClass="round text-center t-6" selectAll readOnly /> -->
-							<span class="t-6 fs80 nowrap">{$LoginInterface.objects.loginObj.data.entryKey}</span>
+							<span class="t-6 fs80 nowrap" style="user-select:all !important;">{$LoginInterface.objects.loginObj.data.entryKey}</span>
 							<Button icon="clipboard" size="sm" kind="default" clipboard={$LoginInterface.objects.loginObj.data.entryKey} />
 						</div>
 					{:else}

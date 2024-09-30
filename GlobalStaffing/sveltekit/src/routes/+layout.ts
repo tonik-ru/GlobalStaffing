@@ -21,7 +21,6 @@ import { isProduction } from '$lib/services/utilities/general';
 import Storage from '$lib/services/utilities/storage';
 import { version } from '$app/environment';
 import { getAllParams } from '$lib/services/utilities/urls';
-// import { sentryInit } from '$lib/services/sentry';
 
 export const ssr = false;
 export const prerender = false;
@@ -46,9 +45,6 @@ const redirects = () => {
 type mobileView = 'page' | 'modal';
 
 export const load = async ({ params }) => {
-
-	// sentryInit();
-
 	storage.setCookie('appV', version, 60 * 60 * 24);
 	const _route = get(route);
 	_route.params = await updateRouteParams(location.search, false);
