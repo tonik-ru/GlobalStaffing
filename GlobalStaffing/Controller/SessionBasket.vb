@@ -5397,4 +5397,43 @@ Public Class SessionBasket
         config.TryGetValue("defiRetries", v2)
         Return (If(Convert.IsDBNull(v1), 0.4D, CDec(v1)), If(Convert.IsDBNull(v2), 1, CInt(v2)))
     End Function
+
+    Public Shared Function GetKDAChains() As List(Of String)
+        Dim key As String = "KDAChains"
+
+        Dim List As List(Of String) = Nothing
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        List = CType(cache.Retrieve(key, False), List(Of String))
+
+        If List IsNot Nothing Then Return List
+
+        Try
+            cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+            Try
+                Dim CN As SqlConnection = SessionBasket.CN
+                Using CN
+                    Dim DT = DB.ExecuteDT(CN, "spGetKDAChains", Nothing)
+                    List = DT.Select.Select(Function(x) x("chain").ToString()).ToList
+                    If List.Count = 0 Then
+                        List.Add("0")
+                    End If
+                    cache.Insert(key, List, New CreatePolicy(1440, True), True, False)
+                End Using
+
+            Catch ex As Exception
+                Throw New Exception("Populate Cache Error", ex)
+            Finally
+                cache.Remove("lock-" & key)
+            End Try
+        Catch ex As Soss.Client.ObjectExistsException
+            List = CType(PollForCachedObj(key), List(Of String))
+        Catch ex As Exception
+            Throw New Exception("Error getting Themes", ex)
+        End Try
+
+        Return List
+
+    End Function
 End Class

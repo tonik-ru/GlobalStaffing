@@ -137,34 +137,36 @@ namespace PoolWithdrawal.Services
 
         private async Task<List<string>> GetKDAChains()
         {
-            if (_kdaChains != null) return _kdaChains;
-            var accessor = BlockchainAccessorFactory.GetKadenaAccessor(null);
-            await accessor.InitClient(false).ConfigureAwait(false);
-            var kdaChains = accessor.GetChainVariants();
-            if (kdaChains != null && kdaChains.Any())
-            {
-                _kdaChains = kdaChains;
-            }
-            else
-            {
-                _kdaChains = Enumerable.Range(0, 20)
-                               .Select(num => num.ToString())
-                               .ToList();
-            }
-            return _kdaChains;
+            return SessionBasket.GetKDAChains();
+            //return new string[] {"0", "2"}.ToList();
+            //if (_kdaChains != null) return _kdaChains;
+            //var accessor = BlockchainAccessorFactory.GetKadenaAccessor(null);
+            //await accessor.InitClient(false).ConfigureAwait(false);
+            //var kdaChains = accessor.GetChainVariants();
+            //if (kdaChains != null && kdaChains.Any())
+            //{
+            //    _kdaChains = kdaChains;
+            //}
+            //else
+            //{
+            //    _kdaChains = Enumerable.Range(0, 20)
+            //                   .Select(num => num.ToString())
+            //                   .ToList();
+            //}
+            //return _kdaChains;
         }
 
         protected async Task<BlockchainDetail> GetTransactionDetailsAsync(string txId, CryptoCoin cryptoCoin)
         {
             if (cryptoCoin.CoinCode == "KDA")
-                return await GetKadenaTransactionDeteilsASync(txId, cryptoCoin).ConfigureAwait(false);
+                return await GetKadenaTransactionDetailsAsync(txId, cryptoCoin).ConfigureAwait(false);
             else
                 return await Crypto.GetTransactionDetailsAsync(txId, cryptoCoin).ConfigureAwait(false);
         }
 
         private readonly SemaphoreSlim _kadenaSemaphore = new SemaphoreSlim(3);
 
-        private async Task<BlockchainDetail> GetKadenaTransactionDeteilsASync(string txId, CryptoCoin cryptoCoin)
+        private async Task<BlockchainDetail> GetKadenaTransactionDetailsAsync(string txId, CryptoCoin cryptoCoin)
         {
             BlockchainDetail transDetails = null;
             var cts = new CancellationTokenSource();
