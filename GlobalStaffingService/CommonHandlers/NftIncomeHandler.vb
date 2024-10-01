@@ -267,7 +267,7 @@ Public Class NftIncomeHandler
         Dim DT = Await DB.ExecuteDTAsync(CN, "spGetLatestPoolDeposits", Nothing)
 
         'recordd new deposits
-        For Each N In nfts
+        For Each N In nfts.Where(Function(x) {171, 176, 179, 180, 184, 186, 187}.Contains(x.id) = False).ToArray()
             Try
                 Dim row = DT.Select($"nftid={N.id}").FirstOrDefault
                 Dim startDt As DateTime = #1/1/2024#
