@@ -366,6 +366,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include=".env" />
+    <Content Include=".env.sentry-build-plugin" />
     <Content Include=".eslintignore" />
     <Content Include=".eslintrc.cjs" />
     <Content Include=".github\workflows\pages-deployment.yaml" />
