@@ -2,7 +2,7 @@ import { eNFTHarvestDataType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore, accountInformation, allTokens, accounts } from '$lib/services/utilities/stores';
+import { MultiUpdateStore, UpdateStore, accountInformation, allTokens, accounts, storeUpdate } from '$lib/services/utilities/stores';
 import { removeItemFromArray, generatePDFfromBlob, generateCSVFile, generateExcelFile } from '$lib/services/utilities/general';
 import { URLParams, getAllParams, getEntries } from '$lib/services/utilities/urls';
 import Papa from 'papaparse';
@@ -258,13 +258,23 @@ export class Miners {
 			if (response.ok) {
 				const res: iGetNFTAssetResult = await response.json();
 				await this.spreadAPIData(res);
-	
-				this.setURL();
+				await this.setURL();
 			}
-	
 			await this.loadUserTags();
 		}, timeout);
 	};
+
+	initialLoadAssets = async () => {
+		const _MinersInterface = get(MinersInterface);
+		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._MinersInterface.search.apiParameters });
+		if (response.ok) {
+			const res: iGetNFTAssetResult = await response.json();
+			await this.spreadAPIData(res);
+			await this.setURL();
+		}
+		await this.loadUserTags();
+	}
+
 
 	reinitCheckedRows = async () => {
 		const _MinersInterface = get(MinersInterface);

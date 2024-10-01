@@ -281,26 +281,31 @@ html.no_flexgap .gap-y-5 > * + * {
 .topPageLoader {
 	position: fixed;
 	width: 100vw;
-	height: 4px;
+	height: 6px;
 	z-index: 99999;
 	top: 0;
 	left: 0;
 	background-color: transparent;
 	backface-visibility: hidden;
 	perspective: 1000;
-	box-shadow: 0 0 20px rgb(255 255 255);
+	border-radius: 5px;
 }
 .topPageLoader::before {
 	content: '';
 	display: block;
-	height: 4px;
+	height: 6px;
 	width: 100%;
 	margin: 0;
 	position: fixed;
 	z-index: 9999;
 	top: 0;
 	left: 0;
-	background-color: #2f70f7;
+	border-radius: 5px;
+	background: rgb(47,112,247);
+	background: -moz-linear-gradient(262deg, rgba(47,112,247,1) 0%, rgba(140,0,255,1) 100%);
+	background: -webkit-linear-gradient(262deg, rgba(47,112,247,1) 0%, rgba(140,0,255,1) 100%);
+	background: linear-gradient(262deg, rgba(47,112,247,1) 0%, rgba(140,0,255,1) 100%);
+	filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#2f70f7",endColorstr="#8c00ff",GradientType=1);
 	-webkit-animation: running-progress 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 	animation: running-progress 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }

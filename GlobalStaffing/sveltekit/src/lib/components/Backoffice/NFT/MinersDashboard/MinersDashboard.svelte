@@ -81,7 +81,7 @@
 
 	onMount(async () => {
 		await core.getURL();
-		let assets = await core.loadAssets();
+		let assets = await core.initialLoadAssets();
 
 		tippyIntance = delegate('body', {
 			target: '[data-t]',
