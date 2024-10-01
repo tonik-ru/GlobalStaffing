@@ -57,7 +57,7 @@
             name = ""
         End If
         description = R("description").ToString
-        If Common.ConvertDate(R("lastErrorDate")) > Common.ConvertDate(R("confirmDate")) AndAlso confirmStatus <> eTransactionStatus.Complete AndAlso confirmStatus <> eTransactionStatus.Cancelled AndAlso confirmStatus < eTransactionStatus.Pending Then
+        If Common.ConvertDate(R("lastErrorDate")) >= Common.ConvertDate(R("confirmDate")) AndAlso confirmStatus <> eTransactionStatus.Complete AndAlso confirmStatus <> eTransactionStatus.Cancelled AndAlso confirmStatus >= eTransactionStatus.Pending Then
             lastError = Left(R("lastError").ToString, 200)
 
             If InfoErrors.FirstOrDefault(Function(x) InStr(lastError, x, CompareMethod.Text) > 0) IsNot Nothing Then

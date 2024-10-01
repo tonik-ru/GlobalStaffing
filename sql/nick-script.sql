@@ -2186,6 +2186,8 @@ as
 	declare @msg varchar(100), @timestamp datetime
 	set @timeStamp=getdate()
 
+	declare @serials table (serial nvarchar(100))
+	declare @assetsIDs table (id int)
 
 	declare @aIDtags table (id int) 
 	declare @aIDtags2 table (id int) 
@@ -2194,6 +2196,15 @@ as
 
 	declare @nids table (id int)
 	declare @aids table (id int, nftID int, activeStatus tinyint, currentHashrate bigint, avgHashrate bigint, upTimeMinutes int)
+
+	if @serialNumbers is not null
+		insert into @serials (serial)
+		select value from string_split(@serialNumbers,',')
+
+	if @assets is not null
+		insert into @assetsIDs (id)
+		select cast(value as int) from string_split(@assets,',')
+
 
 	if @tagIDs is not null
 	begin
@@ -2278,13 +2289,15 @@ as
 		left join customerNftAssetLock l on a.id = l.assetID 
 		left join helpDeskTasks task on a.id = task.assetID and task.createDate > dateadd(month,-2,getdate()) and task.platformID = 1
 		left join helpDeskTasks ticket on a.id = ticket.assetID and ticket.createDate > dateadd(month,-2,getdate()) and ticket.platformID != 1
+		left join @serials serials on serials.serial = a.serialNumber 
+		left join @assetsIDs aIds on aIds.id = a.id
 	where
 		a.deleteDate is null
 		and (@serialNum is null or a.serialNumber = @serialNum)
 		and (@id is null or n.id = @id)
 		and (@tokenID is null or n.contractTokenID = @tokenID)
 		and (@name is null or n.name = @name)
-		and (@serialNumbers is null or a.serialNumber in (select value from string_split(@serialNumbers,',')))
+		and (@serialNumbers is null or serials.serial is not null)
 		and (@appID is null or app.appID = @appID)
 		and (@depositCustomerID is null or n.customerID = @depositCustomerID)
 		and (@ownerCustomerID is null or app.customerID = @ownerCustomerID)
@@ -2295,7 +2308,7 @@ as
 		and (@models is  null or a.name in (select value from string_split(@models,',')))
 		and (@clientApps is null or n.id in (select nftID from customerNftDepositApps where appID in (select cast(value as int) from string_split(@clientApps,','))))
 		and (@assetID is null or a.id = @assetID)
-		and (@assets is null or a.id in (select cast(value as int) from string_split(@assets,',')))
+		and (@assets is null or aIds.id is not null)
 		and (@activeStatus is null or isnull(activeStatus,0) in (select cast(value as int) from string_split(@activeStatus,',')))
 		and (@searchType is null 
 				or (@searchType in(0,1) and (a.name like @searchPhrase + '%' or a.brand like @searchPhrase + '%'))
@@ -8732,7 +8745,9 @@ begin
 				,feeAnonymous,feeAnonymousMin,feeAnonymousMax,feeAnonymousType,feeCard,feeCardType
 				,feeWithdrawCB,feeWithdrawCBType,feeWithdrawCBMin,feeWithdrawCBMax,feeWithdrawSWusdc,feeWithdrawSWusdcType,feeWithdrawSWusdcMin,feeWithdrawSWusdcMax
 				,feeWithdrawSWoth,feeWithdrawSWothType,feeWithdrawSWothMin,feeWithdrawSWothMax,feeExchangeSpread
-				,maxEthGasPrice,[language],allowSystemExchange)
+				,maxEthGasPrice,[language],allowSystemExchange
+				,company,address1,address2,city,state,zip,country,phone,merchantApiKey,merchantApiSecret
+)
 	select @name,
 		@serviceFee,
 		@taxFee,
@@ -8782,6 +8797,7 @@ begin
 		@maxEthGasPrice,
 		@language,
 		@allowSystemExchange
+		,@company,@address1,@address2,@city,@state,@zip,@country,@phone,@merchantApiKey,@merchantApiSecret
 
 	select @id = SCOPE_IDENTITY()
 
@@ -8930,13 +8946,15 @@ begin
 
 		select @nftProfile = SCOPE_IDENTITY()
 
+		select @nftThemeID = max(id) + 1 from theme
+
 		INSERT INTO [dbo].[theme]
 			([id],[name],[url],[profitShareCustomerID],[profitShareCustomerAmount],[profitShareFriendAmount],[smsAccount],[smsToken],[smsPhone],[emailServer],[emailAddress],[emailUsername],[emailPassword]
 			,[masterWyreApiKey],[masterWyreApiSecret],[masterCustomerID],[ethReplenishAddress],[ethReplenishKeyId],[ethReplenishProfileId],[ethReplenishAddressReserve],[ethReplenishKeyIdReserve],[ethInterReplenishAddress]
 			,[ethInterReplenishKeyId],[ethInterReplenishProfileId],[trxReplenishAddress],[trxReplenishKeyId],[trxReplenishProfileId],[ethRefundReplenishAddress],[ethRefundReplenishKeyId],[reserveReplenishProfileIDETH]
 			,[reserveReplenishProfileIDUSDC],[reserveReplenishProfileIDUSDT],[reserveReplenishProfileIDBTC],[nftDistributionProfileID],[consolidationCustomerId],[consolidationProfileId],[cloudFlareEmail]
 			,[cloudFlareAPI],[cloudFlareAccountID],[recaptchaServer],[recaptchaClient],[serviceAppGroupID],[feeServiceAppGroupID])
-		select [id],@name,@name+'.mintingdome.com',[profitShareCustomerID],[profitShareCustomerAmount],[profitShareFriendAmount],[smsAccount],[smsToken],[smsPhone],[emailServer],[emailAddress],[emailUsername],[emailPassword]
+		select @nftThemeID,@name,@name+'.mintingdome.com',[profitShareCustomerID],[profitShareCustomerAmount],[profitShareFriendAmount],[smsAccount],[smsToken],[smsPhone],[emailServer],[emailAddress],[emailUsername],[emailPassword]
 			,[masterWyreApiKey],[masterWyreApiSecret],@id,[ethReplenishAddress],[ethReplenishKeyId],[ethReplenishProfileId],[ethReplenishAddressReserve],[ethReplenishKeyIdReserve],[ethInterReplenishAddress]
 			,[ethInterReplenishKeyId],[ethInterReplenishProfileId],[trxReplenishAddress],[trxReplenishKeyId],[trxReplenishProfileId],[ethRefundReplenishAddress],[ethRefundReplenishKeyId],[reserveReplenishProfileIDETH]
 			,[reserveReplenishProfileIDUSDC],[reserveReplenishProfileIDUSDT],[reserveReplenishProfileIDBTC],@nftProfile,[consolidationCustomerId],[consolidationProfileId],[cloudFlareEmail]
@@ -8944,9 +8962,7 @@ begin
 		from theme
 		where id = 6 --ezb
 
-		select @nftThemeID = SCOPE_IDENTITY()
-
-		update customer set themeID = @nftThemeID where id = @id 
+		update customer set themeID = @nftThemeID, notificationChatID = -4240273965 where id = @id 
 
 		insert into customerAppGroup (customerID)
 		select @id

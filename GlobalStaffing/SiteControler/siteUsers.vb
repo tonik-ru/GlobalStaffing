@@ -1667,9 +1667,6 @@ Public Class siteUsers
         params.Add(New SqlParameter("@appID", appID))
         DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
 
-        If mining Then
-
-        End If
 
         If output.entryWallet.Provider = eNetworkProvider.Wyre Then
             Dim wcwSvc = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()
