@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { LayoutData } from './../$types';
 	import { contentTheme } from '$lib/services/utilities/general';
-	import { themeID } from '$lib/services/utilities/stores';
+	import { themeID, accountInformation } from '$lib/services/utilities/stores';
 	import { onMount } from 'svelte';
 	import Header from '$lib/components/Header/Header.svelte';
 	import { page } from '$app/stores';
@@ -16,17 +16,19 @@
 	let isMounted = false;
 	const transactions = new Transactions();
 	onMount(async () => {
-		if (!$accounts.length) {
-			await getAccounts({ cache: true, loader: false });
+		if ($accountInformation.isLoggedIn) {
+			if (!$accounts.length) {
+				await getAccounts({ cache: true, loader: false });
+			}
+			if (!$accountsIncludingSub.length) {
+				$accountsIncludingSub = (await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true })) || [];
+			}
+			if ($accounts.find((a) => a.coldStorageID)) {
+				const mpc = new MPCInterface();
+				await mpc.precofig(true);
+			}
+			await transactions.dashboardRecentTransactions({ clearCache: true });
 		}
-		if (!$accountsIncludingSub.length) {
-			$accountsIncludingSub = (await getAccounts({ forceRerender: false, loader: false, returnIncludingSubAccounts: true, cache: true })) || [];
-		}
-		if ($accounts.find((a) => a.coldStorageID)) {
-			const mpc = new MPCInterface();
-			await mpc.precofig(true);
-		}
-		await transactions.dashboardRecentTransactions({ clearCache: true });
 		isMounted = true;
 	});
 </script>

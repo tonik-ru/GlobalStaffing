@@ -1,3 +1,4 @@
+import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
 import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
@@ -110,31 +111,38 @@ export default defineConfig({
 		// drop: production ? [ 'debugger'] : []
 	},
 	build: {
-		emptyOutDir: true,
-		// rollupOptions: {
-		// 	external: ['xml-js']
-		// },
-		chunkSizeWarningLimit: 1000,
-	},
+        emptyOutDir: true,
+
+        // rollupOptions: {
+        // 	external: ['xml-js']
+        // },
+        chunkSizeWarningLimit: 1000,
+
+        sourcemap: true
+    },
 	plugins: [
-		deleteViteConfigBackups(),
-		sveltekit(),
-		ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
+        deleteViteConfigBackups(),
+        sveltekit(),
+        ViteWebfontDownload(['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap'], {
 			injectAsStyleTag: true,
 			async: true
 		}),
-		viteCommonjs(),
-		viteStaticCopy({
+        viteCommonjs(),
+        viteStaticCopy({
 			targets: viteStaticCopyTargets
 		}),
-		{
+        {
 			name: 'postbuild-commands',
 			closeBundle: async () => {
 				deleteOldSprites();
 				buildSprite();
 			}
-		}
-	],
+		},
+        sentryVitePlugin({
+            org: "minting-dome",
+            project: "javascript-svelte"
+        })
+    ],
 	ssr: {
 		noExternal: ['imask', 'svelte-qrcode']
 	},

@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "5.14",
+	"version": "5.16",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -59,6 +59,7 @@
 		"@ionic/core": "8.1.2",
 		"@operato/pull-to-refresh": "1.17.9",
 		"@sentry/svelte": "8.2.1",
+		"@sentry/vite-plugin": "^2.22.4",
 		"@sumsub/websdk": "1.4.1",
 		"@toast-ui/chart": "4.6.1",
 		"@types/ua-parser-js": "0.7.39",

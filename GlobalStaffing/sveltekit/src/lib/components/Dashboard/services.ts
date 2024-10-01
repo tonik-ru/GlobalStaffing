@@ -1432,10 +1432,14 @@ export const getNFTPerformance = async (coinCode: string, selectedDateRange:stri
 	await storeUpdate(NFTPerformance, {generating:true}, { replace: false });
 	const response = await fetch.POSTJSONSILENT('GetNFTPerfornace', { coinCode:coinCode, fromDate:fromDate, toDate:toDate }, { cache: true, cacheMaxAgeSeconds: 10000 });
 	if (response.ok) {
-		const data = await response.json();
-		data.key = coinCode + fromDate + toDate;
-		data.generating = false;
-		await storeUpdate(NFTPerformance, data, { replace: true });
-		return data;
+		try {
+			const data = await response.json();
+			data.key = coinCode + fromDate + toDate;
+			data.generating = false;
+			await storeUpdate(NFTPerformance, data, { replace: true });
+			return data;
+		} catch (error) {
+			throw new Error('GetNFTPerfornace api response bad');
+		}
 	}
 }

@@ -8,10 +8,12 @@ import { URLParams, getAllParams, getEntries } from '$lib/services/utilities/url
 import Papa from 'papaparse';
 
 import { ModalCreate } from '../../../modals/modalHandler';
+import { RecurringModals } from '$lib/components/modals/recurringModals';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
 const modal = new ModalCreate();
+const recurringModals = new RecurringModals();
 
 const MinersMethods: iMinersMethods = {
 	ui: {
@@ -695,30 +697,28 @@ export class Miners {
 							const response = await fetch.POSTJSON('saveNFTAssetBulk', { columns, rows });
 
 							if (response.ok) {
-								const res: iSaveNFTAssetBulkResult = await response.json();
-								res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter((i: string) => i != '') : undefined;
-
-								if (res && res.errors && res.errors.length) {
-									modal.modalKind = 'error';
-									modal.modalTitle = 'Error Processing';
-									modal.modalText = res.errors.map((i: iDataItem) => i.Value).join(', ');
-									modal.modalOpen = true;
-									modal.create();
-								} else {
-									modal.modalKind = 'success';
-									modal.modalTitle = 'CSV Processed Successfully';
-									modal.modalText = res.matchNotFound ? 'The following serial numbers were not found or updated: ' + res.matchNotFound.join(', ') : undefined;
-									modal.modalOpen = true;
-									modal.create();
-
-									const miners = new Miners();
-									miners.loadAssets(true);
+								try {
+									const res: iSaveNFTAssetBulkResult = await response.json();
+									res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter((i: string) => i != '') : undefined;
+	
+									if (res && res.errors && res.errors.length) {
+										await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
+									} else {
+										await recurringModals.hellobar_success({open:true, type:'success', title:'CSV Uploaded Successfully'});
+										modal.modalKind = 'success';
+										modal.modalTitle = 'CSV Processed Successfully';
+										modal.modalText = res.matchNotFound ? 'The following serial numbers were not found or updated: ' + res.matchNotFound.join(', ') : undefined;
+										modal.modalOpen = true;
+										await modal.create();
+	
+										const miners = new Miners();
+										miners.loadAssets(true);
+									}
+								} catch (error) {
+									throw new Error('Error Processing ');	
 								}
 							} else {
-								modal.modalKind = 'error';
-								modal.modalTitle = 'Error Processing';
-								modal.modalOpen = true;
-								modal.create();
+								await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
 							}
 						}
 					});

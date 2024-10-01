@@ -980,6 +980,7 @@
 		padding: 0 9px;
 		height: auto;
 		vertical-align: middle;
+		text-transform: capitalize;
 	}
 	:global(.isTable .g-h .action) {
 		width: 5%;

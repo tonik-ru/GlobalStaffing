@@ -54,13 +54,17 @@ export class Reports {
 	init = async () => {
 		const request = await fetch.POSTJSONSILENT('getReports', {});
 		if (request.ok) {
-			const reports = await request.json();
-			if (reports && reports.length > 0) {
-				updateStore.store = ReportsInterface;
-				updateStore.object = 'reports';
-				updateStore.key = 'types';
-				updateStore.value = reports;
-				updateStore.update();
+			try {
+				const reports = await request.json();
+				if (reports && reports.length > 0) {
+					updateStore.store = ReportsInterface;
+					updateStore.object = 'reports';
+					updateStore.key = 'types';
+					updateStore.value = reports;
+					updateStore.update();
+				}
+			} catch (error) {
+				throw new Error('Error parsing reports getReports response. Bad response.');
 			}
 		}
 	};

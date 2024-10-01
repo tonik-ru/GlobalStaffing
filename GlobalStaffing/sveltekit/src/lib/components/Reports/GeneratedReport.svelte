@@ -45,10 +45,9 @@
 {#if isMounted}
 	{#if $ReportsInterface.generatedReports}
 		<div class=" d-flex jc-between ai-c gap-1 mt-3 bg-lightgrey p-3 b-r">
-			{#if !passGenerateData}
+			{#if !passGenerateData && $ReportsInterface.reports.types[$ReportsInterface.reports.buildType] && $ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']}
 				<div>
 					<h6 class="mb-0 lh-1">{$ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']} Report</h6>
-					<!-- <span class="t-6 lh-1 fs90">{$ReportsInterface.reports.types[$ReportsInterface.reports.buildType]['name']}</span> -->
 				</div>
 			{/if}
 
@@ -82,7 +81,7 @@
 					let:index
 				>
 					{#if item && item.Values}
-						<div class="g-r-vr g-r" on:click={() => (!$device.desktop ? handleVLRefresh() : '')} on:keyup={() => (!$device.desktop ? handleVLRefresh() : '')}>
+						<div class="g-r-vr g-r" on:click={() => (!$device.desktop ? handleVLRefresh() : '')} on:keyup={() => (!$device.desktop ? handleVLRefresh() : '')} role="button" tabindex="0">
 							{#each item.Values as column}
 								<div class="g-c {item.Type == '2' ? 't-6 fs110' : ''} {column.Value == '' ? 'emptyVal' : ''}">
 									{#if column.DataType}
