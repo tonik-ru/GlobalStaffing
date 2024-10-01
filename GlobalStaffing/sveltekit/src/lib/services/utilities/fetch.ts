@@ -275,7 +275,11 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	await storeUpdate(latestFetchStatus, -1, { replace: true });
 	const lastErrorID = get(fetchAPIErrorID);
 	const _fetchPendingEndpoints = get(fetchPendingEndpoints);
-	if (lastErrorID === actionName) return;
+	if (lastErrorID === actionName) {
+		return {
+			ok: false
+		};
+	} 
 	// TODO: Figure out how to prevent multiple fetches of the same endpoint if endpoint pending, BUT BE CAREFUL WITH MPC BROADCASTS!!!!!!
 	//|| _fetchPendingEndpoints.includes(actionName)
 
@@ -374,6 +378,11 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 							topPageLoader({ open: false });
 						}
 					}
+					if (run === undefined) {
+						run = {
+							ok: false
+						};
+					}
 					return;
 				}
 
@@ -451,6 +460,12 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		} else {
 			topPageLoader({ open: false });
 		}
+	}
+
+	if (run === undefined) {
+		run = {
+			ok: false
+		};
 	}
 	return run;
 };

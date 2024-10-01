@@ -2,6 +2,7 @@
 	import { Modal, Label, TicketsGroup, Ticket, SvgIcon, Dropdown, Button, Input, Progress } from '$lib/services/elements';
 	import { TransferRulesInterface } from './services';
 	import { TransferRulesClass } from './TransferRules.svelte';
+	import { device } from '$lib/services/utilities/general';
 	import { accountsIncludingSub } from '$lib/services/utilities/stores';
 	import { eTransferRulesMode } from './services';
 	import { onMount } from 'svelte';
@@ -116,8 +117,9 @@
 						{#each $TransferRulesInterface.ui.Distributions as distribution, i}
 							<div class="d-flex mb-1 gap-1">
 								<Dropdown
-									className="wfc w20"
+									className="w20 minw20 maxw20"
 									disabled={i > 0}
+									hideArrow={!$device.desktop}
 									items={[
 										{ text: 'Account', value: 1 },
 										{ text: 'Profile', value: 2 }
@@ -135,7 +137,8 @@
 										search
 										placeholder="Select Destination Wallet"
 										accounts={$accountsIncludingSub}
-										className="flex-1"
+										hideArrow={!$device.desktop}
+										className="w55 minW55 maxW55"
 										itemsConstructor="text:displayNameShort,value:GroupID"
 										bind:selectedValue={distribution.appGroupID}
 									/>
@@ -145,7 +148,8 @@
 										search
 										placeholder="Select Destination Profile"
 										items={$TransferRulesInterface.dictionary.profiles}
-										className="flex-1"
+										className="w55 minW55 maxW55"
+										hideArrow={!$device.desktop}
 										itemsConstructor="text:mergedName,value:id"
 										itemAddonSubText="toAddress"
 										itemFunction1Icon="pencil-square-o"
@@ -162,9 +166,10 @@
 								{#if $TransferRulesInterface.ui._distributionsCount > 1}
 									<Input
 										placeholder="Amount"
-										className="w14"
+										className={$device.desktop ? 'w15 minW15 maxW15' : 'w18 minW18 maxW18 '}
 										componentClass="t-6"
 										format="%"
+										max={100}
 										disabled={$TransferRulesInterface.ui.Distributions.length === 1}
 										bind:valueUnmasked={distribution.percentage}
 										onInput={() => TransferRulesClass.checkDistributionPercentages(true)}
