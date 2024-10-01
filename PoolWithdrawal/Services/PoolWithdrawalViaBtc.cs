@@ -21,12 +21,20 @@ namespace PoolWithdrawal.Services
         {
             var totalResult = new List<PoolWithdrawalItem>();
             var page = 1;
-            ViaBtcDto viaBtcObjResp;
+            ViaBtcDto viaBtcObjResp=null;
             do
             {
                 var st = ExecutionTimeLogger.Start();
-                viaBtcObjResp = await GetWithdrawHistory(page, harvestData.accessKey);
-                await ExecutionTimeLogger.Stop($"PoolWithdrawalViaBtc.GetPoolWithdrawalAsync p:{page}", st).ConfigureAwait(false);
+                try
+                {
+                    viaBtcObjResp = await GetWithdrawHistory(page, harvestData.accessKey).ConfigureAwait(false);
+                }
+                finally
+                {
+                    ExecutionTimeLogger.Stop($"PoolWithdrawalViaBtc.GetPoolWithdrawalAsync{(viaBtcObjResp==null?"(interrupted/failed)":"")} p:{page}", st).ConfigureAwait(false).GetAwaiter().GetResult();
+                }
+                
+                
                 if (viaBtcObjResp.data.data != null)
                     totalResult.AddRange(viaBtcObjResp.data.data.Select(x => new PoolWithdrawalItem
                     {
@@ -41,7 +49,7 @@ namespace PoolWithdrawal.Services
                 page++;
             } while (viaBtcObjResp.data.has_next);
 
-            return await ComposeResult(harvestData, from, to, totalResult);
+            return await ComposeResult(harvestData, from, to, totalResult).ConfigureAwait(false);
         }
 
         private async Task<ViaBtcDto> GetWithdrawHistory(int page, string accessKey)
@@ -49,12 +57,12 @@ namespace PoolWithdrawal.Services
             return await Retry(async () =>
             {
                 var url = $"res/observer/wallet/withdraw/history?page={page}&limit=100&access_key={accessKey}"; // limit 50 by default but it allowed more for now
-                var clientResp = await ClientCall(url);
+                var clientResp = await ClientCall(url).ConfigureAwait(false);
                 var viaBtcObjResp = JsonConvert.DeserializeObject<ViaBtcDto>(clientResp);
                 if (viaBtcObjResp.message.ToLower() != "ok")
                     throw new Exception(GenerateRequestErrorMsg(url, clientResp));
                 return viaBtcObjResp;
-            });
+            }).ConfigureAwait(false);
         }
     }
 }

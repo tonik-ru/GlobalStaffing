@@ -1,5 +1,6 @@
 ﻿Option Strict On
 
+Imports System.CodeDom
 Imports System.Data.SqlClient
 Imports System.Web.Compilation
 Imports GlobalStaffing
@@ -11,6 +12,7 @@ Imports GlobalStaffingCrypto
 Imports GlobalStaffingService.Dto
 Imports Org.BouncyCastle.Asn1
 Imports Org.BouncyCastle.Ocsp
+Imports PoolWithdrawal.Model
 
 <WorkingPeriod(60, 360)>
 Public Class NftIncomeHandler
@@ -255,6 +257,9 @@ Public Class NftIncomeHandler
     End Function
 
     Private Async Function GetPoolDeposits() As Task
+        Dim runID = Logger.newID()
+        Dim st = ExecutionTimeLogger.Start()
+        Await ExecutionTimeLogger.Stop($"NftIncomeHandler.GetPoolDeposits.{runID} started", st).ConfigureAwait(False)
         Dim DS = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
 
         Dim nfts = DS.Tables("nft").Select("").Select(Function(x) New AccountNFT(x, "USD", False)).ToList
@@ -280,7 +285,12 @@ Public Class NftIncomeHandler
                     End If
                 End If
 
-                Dim poolData = (Await PoolWithdrawal.PoolWithdrawalService.GetPoolWithdrawalAsync(N.harvestList, Logger, startDt).ConfigureAwait(False)).Pools
+                Dim poolData As List(Of PoolWithdrawalData) = Nothing
+                Try
+                    poolData = (Await PoolWithdrawal.PoolWithdrawalService.GetPoolWithdrawalAsync(N.harvestList, Logger, startDt).ConfigureAwait(False)).Pools
+                Finally
+                    ExecutionTimeLogger.Stop($"NftIncomeHandler.GetPoolWithdrawalAsync.{runID}{If(poolData Is Nothing, "(interrupted/failed)", "")} {N.name} id={N.id}", st).ConfigureAwait(False).GetAwaiter().GetResult()
+                End Try
                 For Each P In poolData
                     For Each W In P.WithdrawalItems
                         Select Case W.Coin.ToUpper
@@ -327,7 +337,7 @@ Public Class NftIncomeHandler
 
             If lastDeposit.AddMinutes(avgDelay * 1.4) < Now Then
                 msg = $"Pool deposit is delayed or missing - Last successful deposit: {lastDeposit}.  Package: {nftID}"
-            ElseIf lastDeposit.AddMinutes(60) < now AndAlso lastDepositProcessed < #1/1/2024# Then
+            ElseIf lastDeposit.AddMinutes(60) < Now AndAlso lastDepositProcessed < #1/1/2024# Then
                 msg = $"Pool deposit detected but not processed.  Package: {nftID}"
             End If
 
@@ -359,6 +369,7 @@ Public Class NftIncomeHandler
             End If
 
         Next
+        Await ExecutionTimeLogger.Stop($"NftIncomeHandler.GetPoolDeposits.{runID} finished", st).ConfigureAwait(False)
     End Function
 
     Private Sub AddNotification(dn As DurationNotification)

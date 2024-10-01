@@ -27,12 +27,19 @@ namespace PoolWithdrawal.Services
             do
             {
                 var page = 1;
-                AntpoolDto antpoolObjResp;
+                AntpoolDto antpoolObjResp = null;
                 do
                 {
                     var st = ExecutionTimeLogger.Start();
-                    antpoolObjResp = await GetWithdrawHistory(page, harvestData.accountName, curCoin, harvestData.userID);
-                    await ExecutionTimeLogger.Stop($"PoolWithdrawalAntpool.GetWithdrawHistory {harvestData.accountName}, p:{page}", st).ConfigureAwait(false);
+                    try
+                    {
+                        antpoolObjResp = await GetWithdrawHistory(page, harvestData.accountName, curCoin, harvestData.userID).ConfigureAwait(false);
+                    }
+                    finally
+                    {
+                        ExecutionTimeLogger.Stop($"PoolWithdrawalAntpool.GetWithdrawHistory{(antpoolObjResp==null?"(interrupted/failed)":"")} {harvestData.accountName}, p:{page}", st).ConfigureAwait(false).GetAwaiter().GetResult();
+                    }
+
                     if (antpoolObjResp == null)
                         break;
                     if (coinList == null) coinList = antpoolObjResp.data?.auxCoinList;
@@ -64,7 +71,7 @@ namespace PoolWithdrawal.Services
 
             } while (!string.IsNullOrWhiteSpace(curCoin));
 
-            return await ComposeResult(harvestData, from, to, totalResult);
+            return await ComposeResult(harvestData, from, to, totalResult).ConfigureAwait(false);
         }
 
         private async Task<AntpoolDto> GetWithdrawHistory(int page, string accessKey, string coinCode, string userId)
@@ -80,12 +87,12 @@ namespace PoolWithdrawal.Services
                 var url = $"auth/v3/observer/api/pay?accessKey={accessKey}&coinType={coinCode}&observerUserId={userId}&pageNum={page}&pageSize=80";
                 if (!string.IsNullOrWhiteSpace(mergeCoinType))
                     url += $"&mergeCoinType={mergeCoinType}";
-                var clientResp = await ClientCall(url);
+                var clientResp = await ClientCall(url).ConfigureAwait(false);
                 var viaBtcObjResp = JsonConvert.DeserializeObject<AntpoolDto>(clientResp);
                 if (!string.IsNullOrWhiteSpace(viaBtcObjResp.msg))
                     throw new Exception(GenerateRequestErrorMsg(url, clientResp));
                 return viaBtcObjResp;
-            });
+            }).ConfigureAwait(false);
         }
     }
 }

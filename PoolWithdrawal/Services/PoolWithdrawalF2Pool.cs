@@ -67,8 +67,16 @@ namespace PoolWithdrawal.Services
             foreach (var item in coinCurrencies)
             {
                 var st = ExecutionTimeLogger.Start();
-                var f2poolObjResp = await GetWithdrawHistory(item, harvestData.accessKey, harvestData.userID);
-                await ExecutionTimeLogger.Stop($"PoolWithdrawalF2Pool.GetPoolWithdrawalAsync {item}", st).ConfigureAwait(false);
+                F2PoolDto f2poolObjResp = null;
+                try
+                {
+                    f2poolObjResp = await GetWithdrawHistory(item, harvestData.accessKey, harvestData.userID).ConfigureAwait(false);
+                }
+                finally
+                {
+                    ExecutionTimeLogger.Stop($"PoolWithdrawalF2Pool.GetPoolWithdrawalAsync {item}", st).ConfigureAwait(false).GetAwaiter().GetResult();
+                }
+
                 if (f2poolObjResp.data == null)
                     continue;
                 totalResult.AddRange(f2poolObjResp.data.Select(x => new PoolWithdrawalItem
@@ -81,14 +89,14 @@ namespace PoolWithdrawal.Services
                 }));
             }
 
-            return await ComposeResult(harvestData, from, to, totalResult, FixKadenaTxid);
+            return await ComposeResult(harvestData, from, to, totalResult, FixKadenaTxid).ConfigureAwait(false);
         }
 
         private async Task FixKadenaTxid(List<PoolWithdrawalItem> list)
         {
             var tasks = list.Where(x => x.Coin.Equals("kda", StringComparison.InvariantCultureIgnoreCase)).Select(async item =>
             {
-                var redirectLnk = await ClientGetRedirection($"kadena-kernel/{item.TxId}");
+                var redirectLnk = await ClientGetRedirection($"kadena-kernel/{item.TxId}").ConfigureAwait(false);
                 var uri = new Uri(redirectLnk);
                 if (uri.Segments.Length < 3)
                     return;
@@ -98,7 +106,7 @@ namespace PoolWithdrawal.Services
                     return;
                 item.TxId = txid;
             });
-            await Task.WhenAll(tasks);
+            await Task.WhenAll(tasks).ConfigureAwait(false);
         }
 
         private async Task<F2PoolDto> GetWithdrawHistory(string currency,string accessKey, string userId)
@@ -106,12 +114,12 @@ namespace PoolWithdrawal.Services
             return await Retry(async () =>
             {
                 var url = $"mining-user-{currency}/{accessKey}?user_name={userId}&params=user_name={userId}&currency_code={currency}&account={userId}&action=load_payout_history_outcome";
-                var clientResp = await ClientCall(url);
+                var clientResp = await ClientCall(url).ConfigureAwait(false);
                 var viaBtcObjResp = JsonConvert.DeserializeObject<F2PoolDto>(clientResp);
                 if (viaBtcObjResp.status.ToLower() != "ok")
                     throw new Exception(GenerateRequestErrorMsg(url, clientResp));
                 return viaBtcObjResp;
-            });
+            }).ConfigureAwait(false);
         }
     }
 }
