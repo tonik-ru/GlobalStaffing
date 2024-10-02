@@ -596,8 +596,8 @@ Public Class SessionBasket
     Private Shared Function GetTransferRulesDSImp(customerId As Integer) As DataSet
         Dim pl = ParametersList.Create("@customerID", customerId)
 
-        Using CN
-            Dim ds = DB.ExecuteDS(CN, "spGetCustomerTransferRules", pl)
+        Using cn2 = CN
+            Dim ds = DB.ExecuteDS(cn2, "spGetCustomerTransferRules", pl)
             ds.RemotingFormat = SerializationFormat.Binary
             ds.Tables(0).TableName = "rule"
             ds.Tables(1).TableName = "target"
@@ -5369,8 +5369,8 @@ Public Class SessionBasket
 
     Public Shared Function GetConfigAsync() As Task(Of Dictionary(Of String, Object))
         Return _cache.GetOrAddWithPollingAsync("configData", Async Function()
-                                                                 Using CN
-                                                                     Dim dt = Await DB.ExecuteDTAsync(CN, "spGetConfig", Nothing).ConfigureAwait(False)
+                                                                 Using cn2 = CN
+                                                                     Dim dt = Await DB.ExecuteDTAsync(cn2, "spGetConfig", Nothing).ConfigureAwait(False)
                                                                      Return dt.Columns.Cast(Of DataColumn).ToDictionary(Function(x) x.ColumnName, Function(x) dt.Rows(0)(x))
                                                                  End Using
                                                              End Function, 1)
@@ -5398,42 +5398,14 @@ Public Class SessionBasket
         Return (If(Convert.IsDBNull(v1), 0.4D, CDec(v1)), If(Convert.IsDBNull(v2), 1, CInt(v2)))
     End Function
 
-    Public Shared Function GetKDAChains() As List(Of String)
-        Dim key As String = "KDAChains"
-
-        Dim List As List(Of String) = Nothing
-
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        List = CType(cache.Retrieve(key, False), List(Of String))
-
-        If List IsNot Nothing Then Return List
-
-        Try
-            cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
-
-            Try
-                Dim CN As SqlConnection = SessionBasket.CN
-                Using CN
-                    Dim DT = DB.ExecuteDT(CN, "spGetKDAChains", Nothing)
-                    List = DT.Select.Select(Function(x) x("chain").ToString()).ToList
-                    If List.Count = 0 Then
-                        List.Add("0")
-                    End If
-                    cache.Insert(key, List, New CreatePolicy(1440, True), True, False)
-                End Using
-
-            Catch ex As Exception
-                Throw New Exception("Populate Cache Error", ex)
-            Finally
-                cache.Remove("lock-" & key)
-            End Try
-        Catch ex As Soss.Client.ObjectExistsException
-            List = CType(PollForCachedObj(key), List(Of String))
-        Catch ex As Exception
-            Throw New Exception("Error getting Themes", ex)
-        End Try
-
-        Return List
-
+    Public Shared Function GetKDAChains() As Task(Of List(Of String))
+        Return _cache.GetOrAddWithPollingAsync("KDAChains", Async Function()
+                                                                Using cn2 = CN
+                                                                    Dim dt = Await DB.ExecuteDTAsyncV2(cn2, "spGetKDAChains").ConfigureAwait(False)
+                                                                    Dim list = dt.Select().Select(Function(x) x("chain").ToString()).ToList()
+                                                                    If list.Count = 0 Then list.Add("0")
+                                                                    Return list
+                                                                End Using
+                                                            End Function, 60)
     End Function
 End Class

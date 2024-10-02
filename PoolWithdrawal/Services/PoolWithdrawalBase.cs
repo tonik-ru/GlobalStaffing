@@ -135,7 +135,7 @@ namespace PoolWithdrawal.Services
             await Task.WhenAll(tasks).ConfigureAwait(false);
         }
 
-        private async Task<List<string>> GetKDAChains()
+        private Task<List<string>> GetKDAChains()
         {
             return SessionBasket.GetKDAChains();
             //return new string[] {"0", "2"}.ToList();
