@@ -5406,6 +5406,6 @@ Public Class SessionBasket
                                                                     If list.Count = 0 Then list.Add("0")
                                                                     Return list
                                                                 End Using
-                                                            End Function, 60)
+                                                            End Function, 1440)
     End Function
 End Class
