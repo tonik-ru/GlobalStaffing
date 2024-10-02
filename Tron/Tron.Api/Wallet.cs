@@ -51,6 +51,14 @@ namespace Tron.Api
             return r2;
         }
 
+        public async Task<TriggerConstantContractResult> EstimateTRC20Transfer(string contractAddress, string toAddress, long amount)
+        {
+            var paramStr = AbiUtils.Encode(new AbiParam("address", toAddress), new AbiParam("uint256", amount));
+
+            var r2 = await apiClient.EstimateTRC20Transfer(ownerAddress, contractAddress, paramStr).ConfigureAwait(false);
+            return r2;
+        }
+
         public async Task<BroadcastTransactionResult> TransferTRC20(string contractAddress, string toAddress, long amount, ulong fee)
         {
             var ptx = await PrepareTransferTRC20(contractAddress, toAddress, amount, fee).ConfigureAwait(false);

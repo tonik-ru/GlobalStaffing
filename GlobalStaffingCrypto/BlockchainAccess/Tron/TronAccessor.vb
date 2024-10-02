@@ -2,6 +2,7 @@
 Imports System.Numerics
 Imports System.Threading
 Imports GlobalStaffingCrypto.BlockchainAccess.Model
+Imports Newtonsoft.Json.Linq
 Imports Tron.Api
 Imports Tron.Api.Model
 
@@ -88,11 +89,13 @@ Namespace BlockchainAccess
                 Dim w = GetWallet(privateKey)
                 Dim pt As PreparedTransaction
                 If Not String.IsNullOrEmpty(coin.ContractAddress) Then
-                    'for USDT transfers we need 31895 energy, but i noticed one tx with greater energy
-                    'so lets multiply by 3
-                    'update 2024-02-10. energy consumption goes up. x4 - is a workaround, before we code real estimate
-                    Dim gasLimit2 = EstimateTransfer(coin.CoinCode) * 4
+                    Dim estRes = Await w.EstimateTRC20Transfer(coin.ContractAddress, toAddress, CLng(amount))
+                    If estRes.constant_result Is Nothing OrElse estRes.result.message IsNot Nothing Then Throw New ApplicationException("Failed to estimate gas")
+                    Dim gasLimit2 = estRes.energy_used * _feePerEnergy * 1.2D
+                    'Dim gasLimit2 = EstimateTransfer(coin.CoinCode) * 4
                     pt = Await w.PrepareTransferTRC20(coin.ContractAddress, toAddress, CLng(amount), CULng(gasLimit2)).ConfigureAwait(False)
+                    Dim ptJO = DirectCast(pt.transaction.raw_data, JObject)
+
                 Else
                     pt = Await w.PrepareTransfer(toAddress, CLng(amount)).ConfigureAwait(False)
                 End If

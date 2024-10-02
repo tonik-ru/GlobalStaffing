@@ -66,6 +66,22 @@ namespace Tron.Api
             return bi.LongValue;
         }
 
+        public Task<TriggerConstantContractResult> EstimateTRC20Transfer(string ownerAddress, string contractAddress, string paramStr)
+        {
+            var ca = AddressUtils.ConvertAddressTo42(contractAddress);
+            var oa = AddressUtils.ConvertAddressTo42(ownerAddress);
+
+            var ccr = new CallContractRequest
+            {
+                contract_address = ca,
+                owner_address = oa,
+                function_selector = "transfer(address,uint256)",
+                parameter = paramStr,
+            };
+            var req = new RestRequest($"/wallet/triggerconstantcontract", Method.POST);
+            return ExecuteRequest<TriggerConstantContractResult>(req, ccr);
+        }
+
         public Task<TriggerContractResult> TransferTRC20(string ownerAddress, string contractAddress, string paramStr, ulong feeLimit)
         {
             //var paramStr = AbiUtils.Encode(new AbiParam("address", toAddress), new AbiParam("uint256", amount));

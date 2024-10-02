@@ -77,6 +77,8 @@ namespace Tron.Api.Model
     {
         public string[] constant_result { get; set; }
         public ResultStatus result { get; set; }
+        public ulong energy_penalty { get; set; }
+        public ulong energy_used { get; set; }
     }
 
     public class ResultStatus
