@@ -31,21 +31,24 @@
 	$: series = [] as any;
 	$: categories = [] as any;
 	const prepareData = async () => {
-		const data = await getNFTPerformance(selectedCoin, selectedDateRange);
-		console.log('%csrclibcomponentsDashboardcomponentsNFTPerformanceChart.svelte:26 data', 'color: #007acc;', data);
-		if (Object.keys($NFTPerformance?.coins).length > 0) {
-			const coin = $NFTPerformance?.coins[selectedCoin];
-			dataExists = true;
-			series = {
-				Profit: coin.map((i) => i.profit),
-				[selectedCoin + ' Rate']: coin.map((i) => i.rate),
-				Units_bar: coin.map((i) => i.units)
-			};
-			categories = coin.map((i) => new Date(i.dt).toLocaleDateString());
-		} else {
-			hide = true;
+		try {
+			const data = await getNFTPerformance(selectedCoin, selectedDateRange);
+			if ($NFTPerformance && $NFTPerformance.coins && Object.keys($NFTPerformance?.coins).length) {
+				const coin = $NFTPerformance?.coins[selectedCoin];
+				dataExists = true;
+				series = {
+					Profit: coin.map((i) => i.profit),
+					[selectedCoin + ' Rate']: coin.map((i) => i.rate),
+					Units_bar: coin.map((i) => i.units)
+				};
+				categories = coin.map((i) => new Date(i.dt).toLocaleDateString());
+			} else {
+				hide = true;
+			}
+			storage.setCookie(`cid${$accountInformation.cid}_nftperfchart_dash`, selectedCoin, 1204800);
+		} catch (error) {
+			throw new Error("NFT performance chart couldn't be loaded NFTPerformanceChart.svelte");
 		}
-		storage.setCookie(`cid${$accountInformation.cid}_nftperfchart_dash`, selectedCoin, 1204800);
 	};
 
 	$: change = 0;
