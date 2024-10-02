@@ -90,7 +90,8 @@ Namespace BlockchainAccess
                 If Not String.IsNullOrEmpty(coin.ContractAddress) Then
                     'for USDT transfers we need 31895 energy, but i noticed one tx with greater energy
                     'so lets multiply by 3
-                    Dim gasLimit2 = EstimateTransfer(coin.CoinCode) * 3
+                    'update 2024-02-10. energy consumption goes up. x4 - is a workaround, before we code real estimate
+                    Dim gasLimit2 = EstimateTransfer(coin.CoinCode) * 4
                     pt = Await w.PrepareTransferTRC20(coin.ContractAddress, toAddress, CLng(amount), CULng(gasLimit2)).ConfigureAwait(False)
                 Else
                     pt = Await w.PrepareTransfer(toAddress, CLng(amount)).ConfigureAwait(False)
