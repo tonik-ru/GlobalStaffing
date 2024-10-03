@@ -85,7 +85,7 @@
 			});
 		}
 
-		if (isProduction) {
+		if (isProduction && !location.hostname.includes('globaltest')) {
 			await sentryInit();
 			/* Sentry Log */
 			sentrySetTag('appV', String(process.env.__AppVersion__));

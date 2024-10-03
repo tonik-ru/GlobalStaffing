@@ -381,7 +381,7 @@
 						</div>
 						<div class="g-c trans_fromFiat">
 							{#if item.fromAmount && item.toAmount}
-								<span class="db fs90 nowrap">
+								<span class="db fs90">
 									<Currency amount={item.fromAmount} coinCode={item.fromCoinCode} />
 								</span>
 								<span class="db fs80">
@@ -393,7 +393,7 @@
 						</div>
 						<div class="g-c trans_toFiat">
 							{#if item.fromAmount && item.toAmount}
-								<span class="db fs90 nowrap">
+								<span class="db fs90">
 									<Currency amount={item.toAmount} coinCode={item.toCoinCode} />
 								</span>
 								<span class="db fs80">
@@ -403,7 +403,6 @@
 								--
 							{/if}
 						</div>
-						<!-- <div class="g-c trans_toCoinCode nowrap fs90" /> -->
 						<div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div>
 
 						<div class="g-c action text-end">

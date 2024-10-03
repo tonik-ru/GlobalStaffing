@@ -129,8 +129,8 @@
 					}}
 					items={[
 						{ text: 'Wallet', value: eAccountType.IncomeWallet, icon: 'app/wallet2' },
-						{ text: 'API Connector', value: eAccountType.Exchange, icon: 'plug' },
-						{ text: 'Bank Connector', value: eAccountType.Bank, icon: 'bank' }
+						{ text: 'API Connector', value: eAccountType.Exchange, icon: 'plug', disabled: true },
+						{ text: 'Bank Connector', value: eAccountType.Bank, icon: 'bank', disabled: true }
 					]}
 				/>
 			</div>
