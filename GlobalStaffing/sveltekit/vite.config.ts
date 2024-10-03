@@ -98,6 +98,7 @@ viteStaticCopyTargets.push(...themeBuildProcess(appVersionND, domains));
 export default defineConfig({
 	clearScreen: false,
 	server: {
+		hmr:false,
 		port: 5555,
 		watch: {
 			ignored: ['**/static/**', '**/src/assets/**']
@@ -138,10 +139,10 @@ export default defineConfig({
 				buildSprite();
 			}
 		},
-        sentryVitePlugin({
+        production ? sentryVitePlugin({
             org: "minting-dome",
             project: "javascript-svelte"
-        })
+        }) : null
     ],
 	ssr: {
 		noExternal: ['imask', 'svelte-qrcode']

@@ -25,6 +25,7 @@ import { getAllParams } from '$lib/services/utilities/urls';
 export const ssr = false;
 export const prerender = false;
 
+debugger
 const updateRouteParams = async (params?, store = true) => {
 	let p = getAllParams(true, params ? params : undefined);
 	if (store) {
@@ -72,7 +73,6 @@ export const load = async ({ params }) => {
 	await updateRouteParams(location.search);
 
 	_permissions = get(permissions);
-
 	return {
 		wide: false,
 		permissions: _permissions,
