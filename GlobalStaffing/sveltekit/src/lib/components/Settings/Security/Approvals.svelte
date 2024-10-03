@@ -163,6 +163,7 @@
 						<Dropdown
 							id="approveBy1a"
 							itemsConstructor="text:firstName,value:id"
+							disabled={$SettingsInterface.states.approvalEdit}
 							search
 							required
 							items={$SettingsInterface.data.approvalRules.users}
@@ -170,37 +171,39 @@
 						/>
 
 						<div class="mt-1 d-flex gap-1 flex-column">
-							{#if optionalApprovalUsers[1][1]}
+							{#if optionalApprovalUsers[1][1] || ($SettingsInterface.objects.approval.ApproveBy1b && $SettingsInterface.states.approvalEdit)}
 								<div class="d-flex gap-1">
 									<Dropdown
 										id="ApproveBy1b"
 										size="sm"
+										disabled={$SettingsInterface.states.approvalEdit}
 										itemsConstructor="text:firstName,value:id"
 										search
 										required
 										items={$SettingsInterface.data.approvalRules.users}
 										bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy1b}
 									/>
-									<Button icon="trash-o" size="sm" kind="default" onClick={() => removeOptionalApprover(1, 1)} />
+									<Button disabled={$SettingsInterface.states.approvalEdit} icon="trash-o" size="sm" kind="default" onClick={() => removeOptionalApprover(1, 1)} />
 								</div>
 							{/if}
-							{#if optionalApprovalUsers[1][2]}
+							{#if optionalApprovalUsers[1][2] || ($SettingsInterface.objects.approval.ApproveBy1c && $SettingsInterface.states.approvalEdit)}
 								<div class="d-flex gap-1">
 									<Dropdown
 										id="ApproveBy1c"
 										size="sm"
+										disabled={$SettingsInterface.states.approvalEdit}
 										itemsConstructor="text:firstName,value:id"
 										search
 										required
 										items={$SettingsInterface.data.approvalRules.users}
 										bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy1c}
 									/>
-									<Button icon="trash-o" size="sm" kind="default" onClick={() => removeOptionalApprover(1, 2)} />
+									<Button disabled={$SettingsInterface.states.approvalEdit} icon="trash-o" size="sm" kind="default" onClick={() => removeOptionalApprover(1, 2)} />
 								</div>
 							{/if}
 
 							{#if optionalApprovalUsers[1][1] === false || optionalApprovalUsers[1][2] === false}
-								<Button icon="add-plus" kind="default" size="xs" iconSize={10} text="Optional Approver" onClick={() => addOptionalApprover(1)} />
+								<Button disabled={$SettingsInterface.states.approvalEdit} icon="add-plus" kind="default" size="xs" iconSize={10} text="Optional Approver" onClick={() => addOptionalApprover(1)} />
 							{/if}
 						</div>
 					</div>
@@ -211,6 +214,7 @@
 								<Button
 									icon="trash-o"
 									kind="transparent"
+									disabled={$SettingsInterface.states.approvalEdit}
 									className="me-2 p-1"
 									iconSize={10}
 									size={20}
@@ -230,6 +234,7 @@
 						<Dropdown
 							id="approveBy2a"
 							itemsConstructor="text:firstName,value:id"
+							disabled={$SettingsInterface.states.approvalEdit}
 							search
 							placeholder="Disabled"
 							on:select={() => coreApprovals.resetUsers()}
@@ -239,37 +244,39 @@
 						/>
 
 						<div class="mt-1 d-flex gap-1 flex-column">
-							{#if optionalApprovalUsers[2][1]}
+							{#if optionalApprovalUsers[2][1] || ($SettingsInterface.objects.approval.ApproveBy2b && $SettingsInterface.states.approvalEdit)}
 								<div class="d-flex gap-1">
 									<Dropdown
 										id="ApproveBy2b"
 										size="sm"
+										disabled={$SettingsInterface.states.approvalEdit}
 										itemsConstructor="text:firstName,value:id"
 										search
 										required
 										items={$SettingsInterface.data.approvalRules.users}
 										bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy2b}
 									/>
-									<Button icon="trash-o" size="sm" kind="default" onClick={() => removeOptionalApprover(2, 1)} />
+									<Button disabled={$SettingsInterface.states.approvalEdit} icon="trash-o" size="sm" kind="default" onClick={() => removeOptionalApprover(2, 1)} />
 								</div>
 							{/if}
-							{#if optionalApprovalUsers[2][2]}
+							{#if optionalApprovalUsers[2][2] || ($SettingsInterface.objects.approval.ApproveBy2c && $SettingsInterface.states.approvalEdit)}
 								<div class="d-flex gap-1">
 									<Dropdown
 										id="ApproveBy2c"
 										size="sm"
+										disabled={$SettingsInterface.states.approvalEdit}
 										itemsConstructor="text:firstName,value:id"
 										search
 										required
 										items={$SettingsInterface.data.approvalRules.users}
 										bind:selectedValue={$SettingsInterface.objects.approval.ApproveBy2c}
 									/>
-									<Button icon="trash-o" size="sm" kind="default" onClick={() => removeOptionalApprover(2, 2)} />
+									<Button disabled={$SettingsInterface.states.approvalEdit} icon="trash-o" size="sm" kind="default" onClick={() => removeOptionalApprover(2, 2)} />
 								</div>
 							{/if}
 
 							{#if optionalApprovalUsers[2][1] === false || optionalApprovalUsers[2][2] === false}
-								<Button icon="add-plus" kind="default" size="xs" iconSize={10} text="Optional Approver" onClick={() => addOptionalApprover(2)} />
+								<Button disabled={$SettingsInterface.states.approvalEdit} icon="add-plus" kind="default" size="xs" iconSize={10} text="Optional Approver" onClick={() => addOptionalApprover(2)} />
 							{/if}
 						</div>
 					</div>
@@ -280,6 +287,7 @@
 								<Button
 									icon="trash-o"
 									kind="transparent"
+									disabled={$SettingsInterface.states.approvalEdit}
 									className="me-2 p-1"
 									iconSize={10}
 									size={20}
@@ -294,6 +302,7 @@
 						<Dropdown
 							id="approveBy3"
 							itemsConstructor="text:firstName,value:id"
+							disabled={$SettingsInterface.states.approvalEdit}
 							search
 							placeholder="Disabled"
 							on:select={() => coreApprovals.resetUsers()}
@@ -309,6 +318,7 @@
 								<Button
 									icon="trash-o"
 									kind="transparent"
+									disabled={$SettingsInterface.states.approvalEdit}
 									className="me-2 p-1"
 									iconSize={10}
 									size={20}
@@ -322,6 +332,7 @@
 						</div>
 						<Dropdown
 							id="approveBy4"
+							disabled={$SettingsInterface.states.approvalEdit}
 							itemsConstructor="text:firstName,value:id"
 							search
 							placeholder="Disabled"

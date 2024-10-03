@@ -3,7 +3,6 @@
 	import { PaymentsInterface, SpritzApp } from '../services';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
-
 </script>
 
 <div class="col-12 d-flex flex-column">
@@ -56,7 +55,7 @@
 		<!-- wizard successful message-->
 		<h4 class="mt-3 mb-4 AlignCenter">Payment Successful</h4>
 
-		<div class="AlignCenter mb-4">
+		<div class="AlignCenter mb-3">
 			<Label text="Recipient Information" className="AlignCenter mb-0" />
 			<span class="fs110 t-6 db w100 text-center">{$PaymentsInterface.recipient.data.recipients[0].name}</span>
 			{#if $PaymentsInterface.ui.isSpritz}
@@ -64,6 +63,9 @@
 				<span class="fs70 t-4 db w100 text-center">{$PaymentsInterface.profile.data.description}</span>
 			{:else if $PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}
 				<span class="fs85 t-6 db w100 text-center">{$PaymentsInterface.objects.transactionConfirmationData.profile.toAddress}</span>
+			{/if}
+			{#if $PaymentsInterface.objects.transactionConfirmationData.transactionID}
+				<span class="AlignCenter mb-2">Transaction ID: {$PaymentsInterface.objects.transactionConfirmationData.transactionID}</span>
 			{/if}
 		</div>
 
