@@ -129,9 +129,12 @@ Public Class BBTransactionProcessor
                      rtList = list.Where(Function(x) x.confirmStatus <> eTransactionStatus.Cancelled AndAlso x.confirmStatus <> eTransactionStatus.Complete).ToList
                      If rtList.Count > 0 Then
                          RT = rtList.First
-                     ElseIf list.Count > 0 AndAlso list.Last.confirmStatus = eTransactionStatus.Complete Then
-                         rtList.Add(list.Last)
-                         RT = list.Last
+                     Else
+                         list = list.Where(Function(x) x.confirmStatus = eTransactionStatus.Complete).OrderBy(Function(x) x.id).ToList()
+                         If list.Count > 0 AndAlso list.Last.confirmStatus = eTransactionStatus.Complete Then
+                             rtList.Add(list.Last)
+                             RT = list.Last
+                         End If
                      End If
                      If RT IsNot Nothing Then
                          If String.IsNullOrEmpty(toAddress) Then
