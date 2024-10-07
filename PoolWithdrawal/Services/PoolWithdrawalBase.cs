@@ -11,6 +11,7 @@ using System.Security.Policy;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using PoolDeposits.Model;
 
 namespace PoolWithdrawal.Services
 {
@@ -23,13 +24,17 @@ namespace PoolWithdrawal.Services
         protected static List<CryptoCoin> _coins = null;
         protected static List<string> _kdaChains = null;
         protected readonly ILogger _logger;
+        protected readonly RateLimiter.TimeLimiter _timeConstraint;
 
         public PoolWithdrawalBase(string baseUrl, ILogger logger)
         {
             _logger = logger;
             _baseUrl = baseUrl;
             _webClient = new WebClient { BaseAddress = _baseUrl };
+            _timeConstraint = RateLimiter.TimeLimiter.GetFromMaxCountByInterval(GetRateLimits.Requests, GetRateLimits.Interval);
         }
+
+        protected virtual RequestLimits GetRateLimits => new RequestLimits { Interval = TimeSpan.FromSeconds(5), Requests = 5 };
 
         protected async Task<CryptoCoin> GetCryptoCoin(string coin)
         {
@@ -47,29 +52,29 @@ namespace PoolWithdrawal.Services
 
         protected async Task<string> ClientCall(string url)
         {
-            return await Retry(() => _webClient.DownloadStringTaskAsync(url)).ConfigureAwait(false);
+            return await Retry(() => _timeConstraint.Perform(() => _webClient.DownloadStringTaskAsync(url))).ConfigureAwait(false);
         }
 
-        protected async Task<string> ClientGetRedirection(string url)
-        {
-            return await Retry(async () =>
-            {
-                var request = (HttpWebRequest)WebRequest.Create($"{_baseUrl.TrimEnd('/')}/{url.TrimStart('/')}");
-                request.Method = "GET";
-                request.AllowAutoRedirect = false;
+        //protected async Task<string> ClientGetRedirection(string url)
+        //{
+        //    return await Retry(async () =>
+        //    {
+        //        var request = (HttpWebRequest)WebRequest.Create($"{_baseUrl.TrimEnd('/')}/{url.TrimStart('/')}");
+        //        request.Method = "GET";
+        //        request.AllowAutoRedirect = false;
 
-                using (var response = ((HttpWebResponse)await request.GetResponseAsync().ConfigureAwait(false)))
-                {
-                    if (response.StatusCode == HttpStatusCode.Found || response.StatusCode == HttpStatusCode.Redirect)
-                    {
-                        string location = response.Headers["Location"];
-                        return location;
-                    }
-                    else
-                        return null;
-                }
-            }).ConfigureAwait(false);
-        }
+        //        using (var response = ((HttpWebResponse)await request.GetResponseAsync().ConfigureAwait(false)))
+        //        {
+        //            if (response.StatusCode == HttpStatusCode.Found || response.StatusCode == HttpStatusCode.Redirect)
+        //            {
+        //                string location = response.Headers["Location"];
+        //                return location;
+        //            }
+        //            else
+        //                return null;
+        //        }
+        //    }).ConfigureAwait(false);
+        //}
 
         protected async Task<T> Retry<T>(Func<Task<T>> func)
         {
@@ -135,9 +140,17 @@ namespace PoolWithdrawal.Services
             await Task.WhenAll(tasks).ConfigureAwait(false);
         }
 
-        private Task<List<string>> GetKDAChains()
+        private async Task<List<string>> GetKDAChains()
         {
-            return SessionBasket.GetKDAChains();
+            try
+            {
+                return await SessionBasket.GetKDAChains();
+            }
+            catch (Exception ex)
+            {
+                _logger.Info("PoolWithdrawalBase.GetKDAChains", $"Cant get KDAChains, will used 0 chain. Error: {ex}");
+            }
+            return new List<string> { "0" };
             //return new string[] {"0", "2"}.ToList();
             //if (_kdaChains != null) return _kdaChains;
             //var accessor = BlockchainAccessorFactory.GetKadenaAccessor(null);
@@ -227,11 +240,15 @@ namespace PoolWithdrawal.Services
             }
         }
 
-        protected async Task<PoolWithdrawalData> ComposeResult(NFTHarvestData harvestData, DateTime? from, DateTime? to, List<PoolWithdrawalItem> totalResult, Func<List<PoolWithdrawalItem>, Task> beforeFillBlockchain = null)
+        protected virtual Task BeforeFillBlockchain(List<PoolWithdrawalItem> list)
+        {
+            return Task.CompletedTask;
+        }
+
+        protected async Task<PoolWithdrawalData> ComposeResult(NFTHarvestData harvestData, DateTime? from, DateTime? to, List<PoolWithdrawalItem> totalResult)
         {
             var res = GetSortedAndRanged(totalResult, from, to).ToList();
-            if (beforeFillBlockchain != null)
-                await beforeFillBlockchain.Invoke(res).ConfigureAwait(false);
+            await BeforeFillBlockchain(res).ConfigureAwait(false);
             await FillWithBlockchain(res).ConfigureAwait(false);
             return new PoolWithdrawalData { PoolType = harvestData.type, WithdrawalItems = res };
         }

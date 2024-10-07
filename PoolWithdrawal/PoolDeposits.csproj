@@ -34,6 +34,9 @@
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="RateLimiter, Version=1.1.1.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\RateLimiter.1.1.1\lib\net45\RateLimiter.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Numerics" />
@@ -49,6 +52,7 @@
     <Compile Include="Model\DTO\F2Pool\F2PoolDto.cs" />
     <Compile Include="Model\DTO\ViaBtc\ViaBtcDto.cs" />
     <Compile Include="Model\GetPoolWithdrawalResponse.cs" />
+    <Compile Include="Model\RequestLimits.cs" />
     <Compile Include="Services\IPoolWithdrawal.cs" />
     <Compile Include="Services\PoolWithdrawalAntpool.cs" />
     <Compile Include="Services\PoolWithdrawalBase.cs" />

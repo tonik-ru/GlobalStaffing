@@ -89,25 +89,65 @@ namespace PoolWithdrawal.Services
                 }));
             }
 
-            return await ComposeResult(harvestData, from, to, totalResult, FixKadenaTxid).ConfigureAwait(false);
+            return await ComposeResult(harvestData, from, to, totalResult);
         }
 
-        private async Task FixKadenaTxid(List<PoolWithdrawalItem> list)
+        protected override Task BeforeFillBlockchain(List<PoolWithdrawalItem> list)
         {
-            var tasks = list.Where(x => x.Coin.Equals("kda", StringComparison.InvariantCultureIgnoreCase)).Select(async item =>
-            {
-                var redirectLnk = await ClientGetRedirection($"kadena-kernel/{item.TxId}").ConfigureAwait(false);
-                var uri = new Uri(redirectLnk);
-                if (uri.Segments.Length < 3)
-                    return;
-                var txid = uri.Segments[uri.Segments.Length - 1];
-                txid = txid.TrimEnd('=');
-                if (string.IsNullOrWhiteSpace(txid))
-                    return;
-                item.TxId = txid;
-            });
-            await Task.WhenAll(tasks).ConfigureAwait(false);
+            FixKadenaTxid(list);
+            return base.BeforeFillBlockchain(list);
         }
+
+        private void FixKadenaTxid(List<PoolWithdrawalItem> list)
+        {
+            foreach (var item in list.Where(x => x.Coin.Equals("kda", StringComparison.InvariantCultureIgnoreCase)))
+            {
+                try
+                {
+                    byte[] byteData = HexStringToBytes(item.TxId);
+
+                    string base64UrlSafe = Convert.ToBase64String(byteData)
+                                            .TrimEnd('=')
+                                            .Replace('+', '-')
+                                            .Replace('/', '_');
+                    item.TxId = base64UrlSafe;
+                }
+                catch (Exception ex)
+                {
+                    _logger.Info("PoolWithdrawalF2Pool.FixKadenaTxid", $"Can't decode txid [{item.TxId}] error: {ex}");
+                }
+            }
+        }
+
+        static byte[] HexStringToBytes(string hex)
+        {
+            int length = hex.Length;
+            byte[] bytes = new byte[length / 2];
+
+            for (int i = 0; i < length; i += 2)
+            {
+                bytes[i / 2] = Convert.ToByte(hex.Substring(i, 2), 16);
+            }
+
+            return bytes;
+        }
+
+        //private async Task FixKadenaTxidByUrl(List<PoolWithdrawalItem> list)
+        //{
+        //    var tasks = list.Where(x => x.Coin.Equals("kda", StringComparison.InvariantCultureIgnoreCase)).Select(async item =>
+        //    {
+        //        var redirectLnk = await ClientGetRedirection($"kadena-kernel/{item.TxId}").ConfigureAwait(false);
+        //        var uri = new Uri(redirectLnk);
+        //        if (uri.Segments.Length < 3)
+        //            return;
+        //        var txid = uri.Segments[uri.Segments.Length - 1];
+        //        txid = txid.TrimEnd('=');
+        //        if (string.IsNullOrWhiteSpace(txid))
+        //            return;
+        //        item.TxId = txid;
+        //    });
+        //    await Task.WhenAll(tasks).ConfigureAwait(false);
+        //}
 
         private async Task<F2PoolDto> GetWithdrawHistory(string currency,string accessKey, string userId)
         {
