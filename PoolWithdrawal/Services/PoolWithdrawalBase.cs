@@ -150,7 +150,7 @@ namespace PoolWithdrawal.Services
             {
                 _logger.Info("PoolWithdrawalBase.GetKDAChains", $"Cant get KDAChains, will used 0 chain. Error: {ex}");
             }
-            return new List<string> { "0" };
+            return new List<string> { "0", "2" };
             //return new string[] {"0", "2"}.ToList();
             //if (_kdaChains != null) return _kdaChains;
             //var accessor = BlockchainAccessorFactory.GetKadenaAccessor(null);

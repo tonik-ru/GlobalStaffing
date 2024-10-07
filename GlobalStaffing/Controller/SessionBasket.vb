@@ -5402,7 +5402,7 @@ Public Class SessionBasket
         Return _cache.GetOrAddWithPollingAsync("KDAChains", Async Function()
                                                                 Using cn2 = CN
                                                                     Dim dt = Await DB.ExecuteDTAsyncV2(cn2, "spGetKDAChains").ConfigureAwait(False)
-                                                                    Dim list = dt.Select().Select(Function(x) x("chain").ToString()).ToList()
+                                                                    Dim list = dt.Select().Select(Function(x) x(0).ToString()).ToList()
                                                                     If list.Count = 0 Then list.Add("0")
                                                                     Return list
                                                                 End Using
