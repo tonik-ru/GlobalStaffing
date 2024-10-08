@@ -98,7 +98,7 @@ viteStaticCopyTargets.push(...themeBuildProcess(appVersionND, domains));
 export default defineConfig({
 	clearScreen: false,
 	server: {
-		hmr:false,
+		hmr:true,
 		port: 5555,
 		watch: {
 			ignored: ['**/static/**', '**/src/assets/**']

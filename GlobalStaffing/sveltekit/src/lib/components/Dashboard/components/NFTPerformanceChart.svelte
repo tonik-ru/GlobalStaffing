@@ -47,6 +47,7 @@
 			}
 			storage.setCookie(`cid${$accountInformation.cid}_nftperfchart_dash`, selectedCoin, 1204800);
 		} catch (error) {
+			hide = true;
 			throw new Error("NFT performance chart couldn't be loaded NFTPerformanceChart.svelte");
 		}
 	};

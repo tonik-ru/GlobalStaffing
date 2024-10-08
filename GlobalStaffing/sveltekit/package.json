@@ -1,6 +1,6 @@
 {
 	"name": "bbasvelte4",
-	"version": "5.188",
+	"version": "5.189",
 	"private": true,
 	"scripts": {
 		"dev": "vite dev",
@@ -14,7 +14,10 @@
 		"format": "prettier --write .",
 		"test:integration": "playwright test",
 		"test:unit": "vitest",
-		"icons:viewer": "vite build --config vite.config.iconsViewer.js && sirv iconsViewer --port 5556"
+		"icons:viewer": "vite build --config vite.config.iconsViewer.js && sirv iconsViewer --port 5556",
+		"test:chrome": "npx playwright test --headed --browser=chromium",
+		"test:firefox": "npx playwright test --headed --browser=firefox",
+		"test:safari": "npx playwright test --headed --browser=webkit"
 	},
 	"devDependencies": {
 		"@originjs/vite-plugin-commonjs": "1.0.3",
