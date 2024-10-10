@@ -101,10 +101,12 @@
 	if (typeof preset == 'string') preset = preset.toLowerCase();
 
 	const addLitePickerClass = () => {
-		const style = document.createElement('style');
-		style.setAttribute('id', litePickerClass);
-		style.innerHTML = `.${litePickerClass} { left: ${pickerContainerRef.getBoundingClientRect().left}px !important; top: ${pickerContainerRef.getBoundingClientRect().bottom + 2}px !important; }`;
-		document.getElementsByTagName('head')[0].appendChild(style);
+		if (pickerContainerRef) {
+			const style = document.createElement('style');
+			style.setAttribute('id', litePickerClass);
+			style.innerHTML = `.${litePickerClass} { left: ${pickerContainerRef.getBoundingClientRect().left}px !important; top: ${pickerContainerRef.getBoundingClientRect().bottom + 2}px !important; }`;
+			document.getElementsByTagName('head')[0].appendChild(style);
+		}
 	};
 
 	const removeLitePickerClass = () => {
@@ -230,9 +232,13 @@
 		}
 
 		if (!isChangeNeeded) {
-			sPickerRef.click();
+			if (sPickerRef) {
+				sPickerRef.click();
+			}
 		} else {
-			ePickerRef.click();
+			if (ePickerRef) {
+				ePickerRef.click();
+			}
 		}
 	};
 
@@ -240,12 +246,8 @@
 		if (hide && new Date(startDate).getTime() > new Date(endDate).getTime()) {
 			[startDate, endDate] = [endDate, startDate];
 		}
-
-		// sDate = startDate;
-		// eDate = endDate;
-
-		if (sMask) sMask.value = startDate;
-		if (eMask) eMask.value = endDate;
+		if (sMask) sMask.value = String(startDate ?? '');
+		if (eMask) eMask.value = String(endDate ?? '');
 	};
 
 	const changeYearMonthSelect = () => {
@@ -468,7 +470,7 @@
 	{#if label}
 		<Label text={label} {tip} />
 	{/if}
-	<div class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-2" bind:this={pickerContainerRef} on:click={() => (interacted = true)}>
+	<div class="d-flex flex-row jc-c ai-c b-1 b-r bg-input gap-2" bind:this={pickerContainerRef} on:click={() => (interacted = true)} on:keyup={() => (interacted = true)} role="button" tabindex="0">
 		<input tabindex="0" id={startPickerId} class="daterange-input form-control b-0 {componentClass} {size}" bind:this={sPickerRef} bind:value={sDate} />
 		<input class="litepicker-input" bind:this={startPickerRef} bind:value={startDate} />
 		<span class="bg-input">-</span>

@@ -8,6 +8,7 @@
 	import Header from '$lib/components/Header/Header.svelte';
 	import { goto } from '$app/navigation';
 	import SettingsContentShell from '$lib/layouts/SettingsContentShell.svelte';
+	import { eTestingLevel } from '$lib/services/misc/types';
 
 	export let data: LayoutData;
 	let activePath: string;
@@ -72,6 +73,14 @@
 										title: 'Workers',
 										route: '/backoffice/mining/workers',
 										routeName: 'workers',
+										icon: 'shield',
+										iconSize: 16
+									},
+									{
+										title: 'Workers v2',
+										route: '/backoffice/mining/workers2',
+										visibility: $permissions.testingLevel === eTestingLevel.Alpha,
+										routeName: 'workers2',
 										icon: 'shield',
 										iconSize: 16
 									},
