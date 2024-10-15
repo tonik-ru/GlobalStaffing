@@ -15081,7 +15081,7 @@ select 'affected' = @affected, 'waiting' = @waiting , 'customerID' = @customerID
 select * from transactionsApproval where ruleid = @waiting and transactionID = @transationID 
 GO
 
-create or alter proc spSaveBalanceTrackingV2
+create or ALTER proc [dbo].[spSaveBalanceTrackingV2]
 @data nvarchar(max) = null
 as
 
@@ -15118,8 +15118,8 @@ FROM OPENJSON(@data)
 		doGoognessCheck tinyint)
 
 update @input set
-	isGood = 1
-where isnull(blockchainBalance,0) = isnull(dbBalance,0) or isnull(blockchainBalance,0) = (isnull(dbBalance,0)+isnull(dbPending,0))
+	isGood = case when isnull(blockchainBalance,0) = isnull(dbBalance,0) or isnull(blockchainBalance,0) = (isnull(dbBalance,0)+isnull(dbPending,0)) then 1 else 0 end
+
 
 update @input set 
 	accountID = acc.id

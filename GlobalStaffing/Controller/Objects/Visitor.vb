@@ -266,7 +266,7 @@ Public Class Visitor
 
     Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String, InviteID As Integer, lauc As String, lld As String, lad As String, biometric As AuthenticatorAssertionRawResponse) As DataItem
         If String.IsNullOrEmpty(Fingerprint) Then
-            Throw New gsException("Browser identification is missing")
+            Throw New gsExceptionEx("Browser identification is missing", "browser", "")
         End If
         If Len(Password) > 20 Then
             Throw New gsException("Password is not valid")
