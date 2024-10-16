@@ -56,7 +56,7 @@
 	});
 
 	onDestroy(async () => {
-		if (payments) {
+		if (payments && !$PaymentsInterface.ui.isInvoice) {
 			await payments.resetWizard($PaymentsInterface.ui.wizardType, false, false);
 		}
 		setTimeout(() => {
