@@ -25,7 +25,8 @@
 		Link,
 		Context,
 		HoverMenu,
-		Tabs
+		Tabs,
+		QuickEditInline
 	} from '$lib/services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
@@ -572,6 +573,7 @@
 						</div>
 					{/if}
 					{#if userTableItemsVisibility.address}
+						<!-- <div class="g-c align-vm fs90"><QuickEditInline>{item.address}</QuickEditInline></div> -->
 						<div class="g-c align-vm fs90">{item.address}</div>
 					{/if}
 					{#if userTableItemsVisibility.internal}
