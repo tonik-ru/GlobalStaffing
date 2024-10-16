@@ -5,6 +5,7 @@ Imports System.Threading.Tasks
 Imports System.Web.Helpers
 Imports System.Web.Script.Serialization
 Imports GlobalStaffing
+Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.DbAccess
 Imports Microsoft.Ajax.Utilities
 Imports OfficeOpenXml.LoadFunctions
@@ -370,12 +371,14 @@ Public Class restTransactions
         If inv.totalValue < amountFiat OrElse amountFiat <= 0 Then
             Throw New gsException("Invalid Amount")
         End If
+        Dim config As New ConfigService
+        Dim exchangeID As ExchangeService.Exchange = config.GetSystemExchangeID.GetAwaiter.GetResult()
 
         Dim r As New ExchangeService.CreateExchangeTaskRequestV2 With {
             .Addresses = Nothing,
             .ClientId = inv.toCustomerID,
             .ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
-                                .Exchange = ExchangeService.Exchange.Binance,
+                                .Exchange = exchangeID,
                                 .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
                             },
             .AnonymousExchangeInfo = Nothing,
@@ -1405,30 +1408,30 @@ Public Class restTransactions
                 PrivateInvoice.Save(CN, 1, transactionID, ActiveCustomer.ID)
             End If
             If req.invoicePublicURL <> "" Then
-                Dim inv = LoadInvoices(0, req.invoicePublicURL, Nothing)(0)
+                'Dim inv = LoadInvoices(0, req.invoicePublicURL, Nothing)(0)
 
-                If inv.settleDate <= #1/1/2000# Then
-                    params.Clear()
-                    params.Add(New SqlParameter("@id", inv.id))
-                    params.Add(New SqlParameter("@customerID", 0))
-                    params.Add(New SqlParameter("@deletePaymentMethods", 1))
-                    DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
+                'If inv.settleDate <= #1/1/2000# Then
+                '    params.Clear()
+                '    params.Add(New SqlParameter("@id", inv.id))
+                '    params.Add(New SqlParameter("@customerID", 0))
+                '    params.Add(New SqlParameter("@deletePaymentMethods", 1))
+                '    DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
 
-                    params.Clear()
-                    params.Add(New SqlParameter("@id", inv.id))
-                    params.Add(New SqlParameter("@customerID", 0))
-                    params.Add(New SqlParameter("@deleteItems", 0))
-                    params.Add(New SqlParameter("@taskID", 0))
-                    DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
+                '    params.Clear()
+                '    params.Add(New SqlParameter("@id", inv.id))
+                '    params.Add(New SqlParameter("@customerID", 0))
+                '    params.Add(New SqlParameter("@deleteItems", 0))
+                '    params.Add(New SqlParameter("@taskID", 0))
+                '    DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
 
-                    params.Clear()
-                    params.Add(New SqlParameter("@id", -1))
-                    params.Add(New SqlParameter("@invoiceID", inv.id))
-                    params.Add(New SqlParameter("@coinCode", CoinTo.CoinCode))
-                    params.Add(New SqlParameter("@network", CoinTo.Network))
-                    params.Add(New SqlParameter("@amount", ToAmount))
-                    DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", params.ToArray)
-                End If
+                '    params.Clear()
+                '    params.Add(New SqlParameter("@id", -1))
+                '    params.Add(New SqlParameter("@invoiceID", inv.id))
+                '    params.Add(New SqlParameter("@coinCode", CoinTo.CoinCode))
+                '    params.Add(New SqlParameter("@network", CoinTo.Network))
+                '    params.Add(New SqlParameter("@amount", ToAmount))
+                '    DB.ExecuteDT(CN, "spSaveInvoicePaymentMethod", params.ToArray)
+                'End If
             End If
 
             cache.Remove(estimateKey)
