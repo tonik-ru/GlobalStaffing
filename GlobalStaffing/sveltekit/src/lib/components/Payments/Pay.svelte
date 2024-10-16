@@ -33,12 +33,17 @@
 	$: recentPayees = [] as iAddress[];
 	$: showRecentPayees = false;
 
-	onMount(() => {
+	onMount(async () => {
 		handleSourceAccounts();
 		if (startingSourceID) {
 			$PaymentsInterface.transactionInput.fromAccountID = startingSourceID;
 			startingSourceID = 0;
 		}
+
+		// if ($PaymentsInterface.ui.isInvoice) {
+		// 	await payments.wizardLoading(true, true);
+		// 	await payments.handleType($PaymentsInterface.ui.wizardType, true);
+		// }
 
 		dispatch('load');
 		isMounted = true;
@@ -112,7 +117,7 @@
 							</span>
 							<span class="db fs80 text-muted lh-sm mb-2">Type a new recipient's name or select existing from the list</span>
 						</div>
-						{#if recentPayees.length}
+						{#if recentPayees.length && !$PaymentsInterface.ui.isInvoice}
 							<div>
 								<Button
 									kind="white"

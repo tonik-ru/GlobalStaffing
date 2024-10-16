@@ -520,6 +520,7 @@ export class Payments {
 			_PaymentsInterface = get(PaymentsInterface);
 			savePaymentsInterfaceStore = true;
 		}
+
 		_PaymentsInterface.ui.wizardActionText = 'Continue';
 		if (
 			!_PaymentsInterface.ui.ignoreRecipient &&
@@ -1104,6 +1105,7 @@ export class Payments {
 	};
 	PAY_INVOICE_profileHandle = async (_PaymentsInterface: PaymentMethods, recipient: iGetRecipientsResult) => {
 		// INVOICE MODE - FIND PROFILE WITH MATCHING WALLET ADDRESS OR MAKE A NEW ONE
+		await this.wizardLoading(true,true);
 		const matchedProfile = recipient.recipients.length
 			? recipient.recipients[0].profilesFull.find((i) => i.toAddress === this.invoiceInterface.objects.loadedInvoice?.invoices[0].toWalletAddress)
 			: undefined;
@@ -1127,6 +1129,7 @@ export class Payments {
 				editProfile: _PaymentsInterface.ui.editProfile,
 				withdrawAppID: _PaymentsInterface.objects.withdrawAppID
 			});
+			await this.wizardLoading(true,true);
 		}
 		_PaymentsInterface.ui.wizardSkipSteps.push(2);
 
@@ -1142,6 +1145,7 @@ export class Payments {
 				_PaymentsInterface = await this.wizardPayAccountsSetup(_PaymentsInterface);
 			}
 		}
+		await this.wizardLoading(false,false);
 		return { _PaymentsInterface };
 	};
 	PAY_process_step2 = async (_PaymentsInterface: PaymentMethods, proceed: boolean, keepStep: boolean) => {
@@ -1161,6 +1165,7 @@ export class Payments {
 			const _recipient = PaymentsInterfaceRecipient.data;
 			const stepProfileHandle = await this.PAY_INVOICE_profileHandle(_PaymentsInterface, _recipient);
 			_PaymentsInterface = stepProfileHandle._PaymentsInterface;
+			_PaymentsInterface.ui.newRecipient = false;
 			return { _PaymentsInterface, proceed, keepStep };
 		}
 
