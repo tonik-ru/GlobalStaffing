@@ -284,6 +284,20 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If superUser OrElse P.AllowReportTransactions Then
+            Dim R = New Report With {.id = 15, .name = "Conversion Losses"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Coin", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem)})
+            R.creterias(0).dataValues.AddRange(ActiveCustomer.AllCoins.Where(Function(x) x.Value.isCredit = False AndAlso x.Value.isBBNetwork = False AndAlso x.Value.isStableCoin = False).Select(Function(z)
+                                                                                                                                                                                                      Return New LookupItem() With {.ID = z.Value.CoinCode, .Value = z.Value.CoinCode}
+                                                                                                                                                                                                   End Function).ToList)
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
+            R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -646,6 +660,21 @@ Public Class restReports
 
                 Dim dt As DataTable = DB.ExecuteDT(CN, "spGetNftPoolDeposits", params.ToArray)
                 breakdownList.Add(dt.Select())
+            Case 15 'conversion losses
+                Dim coinCodes = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 3).value
+
+                params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
+                If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
+                If toDt <> "" Then params.Add(New SqlParameter("@toDt", toDt))
+                If coinCodes <> "" Then params.Add(New SqlParameter("@fromCoin", coinCodes))
+
+                Dim dt As DataTable = DB.ExecuteDT(CN, "spGetReportConversionLosses", params.ToArray)
+                breakdownList.Add(dt.Select())
+
+                groupCols.AddRange(New String() {"fromCoinCode"})
+                aggregateColsAvg.AddRange(New String() {"Loss %"})
         End Select
 
 
@@ -991,6 +1020,10 @@ Public Class restReports
             Return ""
         End If
 
+        Dim hiddenSumColumns As New List(Of String)
+        hiddenSumColumns.AddRange(aggregateColsAvg.Where(Function(x) Not aggregateColsSum.Contains(x)))
+        aggregateColsSum.AddRange(hiddenSumColumns)
+
         Dim serializer As New XmlSerializer(GetType(List(Of DataItem)))
 
         For Each list In breakdownList
@@ -1077,16 +1110,19 @@ Public Class restReports
                     If aggregateValsSum.Count > 0 Then
                         If i = list.Count - 1 OrElse nextValue <> currentValue Then
                             Dim gRow = New ExportRow With {.Values = New List(Of ExportValue), .Type = eExportRowType.Footer}
+                            Dim sumColumnFound As Boolean = False
                             For Each C As DataColumn In item.Table.Columns
-                                If aggregateColsSum.Contains(C.ColumnName) Then
+                                If aggregateColsSum.Contains(C.ColumnName) AndAlso hiddenSumColumns.Contains(C.ColumnName) = False Then
                                     gRow.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = C.DataType.ToString, .Value = aggregateValsSum(C.ColumnName)})
+                                    sumColumnFound = True
                                 Else
                                     gRow.Values.Add(New ExportValue With {.ColumnName = C.ColumnName, .DataType = "System.String", .Value = ""})
                                 End If
                             Next
                             If gRow.Values(0).Value = "" Then gRow.Values(0).Value = "Total"
-                            s.Items.Add(gRow)
-
+                            If sumColumnFound Then
+                                s.Items.Add(gRow)
+                            End If
 
                             If aggregateValsAvg.Count > 0 Then
                                 gRow = New ExportRow With {.Values = New List(Of ExportValue), .Type = eExportRowType.Footer}

@@ -15296,3 +15296,23 @@ as
 		select txID, confirmDate dt, coinCode code, 1 type from reserveTransactions) t
 		where type=1 and code = 'KDA' and dt > DATEADD(w,-2,GETDATE()) and dbo.fGetKDAChain(txID) is not null
 GO
+
+create or alter proc spGetReportConversionLosses
+	@fromCoin nvarchar(50) = null ,
+	@fromDt datetime,
+	@toDt datetime,
+	@customerID int
+as
+select id,createDate, fromCoinCode, toCoinCode, fromAmountFiat, toAmountFiat, 
+	'Loss $' = cast(fromAmountFiat - toAmountFiat as decimal(7,2) ), 
+	'Loss %' = cast((fromAmountFiat - toAmountFiat) *100 / fromAmountFiat as decimal(7,2))
+from transactions
+where customerID = @customerID 
+and createDate > @fromDt 
+and createDate < dateadd(day,1,@todt)
+and fromCoinCode != toCoinCode 
+and fromAmountFiat > 0
+and confirmStatus = 2
+and (@fromCoin is null or fromCoinCode in (select value from string_split(@fromCoin,',')))
+order by fromCoinCode, id
+GO
