@@ -15,7 +15,6 @@
 	let coreInvoices = new Invoices();
 
 	onMount(async () => {
-		console.log($route.params);
 		let invoiceID: string = $route.params.url ? ($route.params.url as string) : '';
 		if (!invoiceID) {
 			return gotoAdvanced('/invoices');
@@ -42,7 +41,12 @@
 			{#if $InvoicesInterface.objects.loadedInvoice.invoices.length}
 				<div class="d-flex mb-3 flex-column flex-md-row ai-c jc-between">
 					<div class="d-flex flex-column">
-						<h5 class="t-6 fl cl">Invoice #{$InvoicesInterface.objects.loadedInvoice.invoices[0].id}</h5>
+						<div class="d-flex gap-2 ai-c jc-c">
+							{#if $permissions.isLoggedIn}
+								<Button text="Back" kind="default" size="xs" iconSize={6} iconSizeH={6} icon="arrow-left" onClick={() => gotoAdvanced('/invoices')} />
+							{/if}
+							<h5 class="t-6 fl cl m0 p0">Invoice #{$InvoicesInterface.objects.loadedInvoice.invoices[0].id}</h5>
+						</div>
 						{#if $InvoicesInterface.objects.loadedInvoice.invoices[0].memo}
 							<span>{$InvoicesInterface.objects.loadedInvoice.invoices[0].memo}</span>
 						{/if}

@@ -2,6 +2,7 @@
 	import _ from '$lib/services/utilities/languages';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { Dates } from '$lib/services/utilities/dates';
+	import { permissions } from '$lib/services/utilities/permissions';
 	import { Button, Context, Grid, Label, Link, Device, ModalHandler, Ticket } from '$lib/services/elements';
 	import Invoice from './Invoice.svelte';
 	import InvoiceStatus from './InvoiceStatus.svelte';
@@ -12,6 +13,8 @@
 	import MissingData from '../MissingData.svelte';
 	import InvoiceLoader from '../loaders/InvoiceLoader.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
+	import { goto } from '$app/navigation';
+	import { gotoAdvanced } from '$lib/services/utilities/urls';
 
 	const invoices = new Invoices();
 
@@ -22,7 +25,10 @@
 	});
 
 	const viewInvoice = (id: string | number) => {
-		window.open('/invoice?url=' + id, '_blank');
+		// goto('/invoice?url=' + id);
+		console.log('%csrclibcomponentsInvoicesInvoices.svelte:29 id', 'color: #007acc;', id);
+		gotoAdvanced('/invoice', { url: id });
+		// window.open('/invoice?url=' + id, $permissions.isLoggedIn ? '_self' : '_blank');
 	};
 
 	const invoiceURL = (id: string | number) => {

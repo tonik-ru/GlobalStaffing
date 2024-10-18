@@ -96,7 +96,7 @@
 	});
 
 	beforeNavigate(async ({ willUnload, to, type, delta, cancel }) => {
-		console.log('beforeNavigate');
+		await updateRouteParams({ params: to?.url.search ?? '', navigation: { to: to, type: type } as AfterNavigate });
 		if (location?.search) {
 			// SVELTE BUG! to.url.search decodes .search!!!! report to svelte
 			await updateRouteParams({ params: location.search, navigation: { to: to, type: type, delta: delta, cancel: cancel } as BeforeNavigate });
