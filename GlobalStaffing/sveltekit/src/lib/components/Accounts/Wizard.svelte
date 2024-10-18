@@ -150,9 +150,11 @@
 							revealAdvanced = false;
 							$AccountsInterface.account.coins = [];
 						}}
+						iconPosition="right"
+						iconSize={26}
 						items={[
 							{ text: 'New Wallet', value: eWalletType.DEFAULT_WALLET },
-							{ text: 'New MPC (Cold) Wallet', value: eWalletType.COLD_WALLET },
+							{ text: 'New MPC Wallet', icon: 'cold-badge', value: eWalletType.COLD_WALLET },
 							{ text: 'Monitor Wallet', value: eWalletType.MONITOR_WALLET }
 							// { text: 'Import Wallet', value: walletType.IMPORT_WALLET, disabled: true },
 						]}

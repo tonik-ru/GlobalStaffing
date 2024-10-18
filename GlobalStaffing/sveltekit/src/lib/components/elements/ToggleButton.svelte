@@ -38,7 +38,7 @@
 		preserveSelectedValue = false,
 		allowDeselect = false,
 		coins = false,
-		iconPosition: 'left' | '' = nav ? 'left' : 'left', //left
+		iconPosition: 'left' | 'right' | '' = 'left',
 		iconSize: number = nav ? 18 : 22,
 		hideIcons: boolean = false,
 		maxShowItems: number = 0,
@@ -639,7 +639,7 @@
 							on:click={() => handleSelect(item)}
 							on:keyup
 						>
-							{#if item.icon && !coins && !hideIcons}
+							{#if item.icon && !coins && !hideIcons && iconPosition != 'right'}
 								<SvgIcon icon={item.icon} size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize} className={iconPosition == 'left' ? '' : 'mb-2'} />
 							{/if}
 							{#if coins}
@@ -657,6 +657,9 @@
 										<span class="db w100 clear subtext t-4 fs90 mt-1">{item[itemSubKey]}</span>
 									{/if}
 								</span>
+							{/if}
+							{#if item.icon && !coins && !hideIcons && iconPosition == 'right'}
+								<SvgIcon icon={item.icon} size={item.size ? ($device.mobile ? item.size - 4 : item.size) : $device.mobile ? iconSize - 4 : iconSize} className="ms-1" />
 							{/if}
 
 							<!-- ADDON -->

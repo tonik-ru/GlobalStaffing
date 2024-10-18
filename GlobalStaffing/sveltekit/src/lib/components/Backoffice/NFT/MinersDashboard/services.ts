@@ -578,20 +578,26 @@ export class Miners {
 		}
 	};
 
-	getOwners = (nfts: iAccountNFT[] = [], assets: iAccountNFTAsset[], assetIndex: number) => {
-		let ownersArray: iNFTOwner[] = [];
-		const nftOwners: iAccountNFT[] = nfts.filter((nft: iAccountNFT) => nft.id == assets[assetIndex].nftID);
-		assets[assetIndex].owners = [];
-		if (nftOwners.length > 0 && nftOwners[0].owners && nftOwners[0].owners.length > 0) {
-			assets[assetIndex].owners = nftOwners[0].owners;
-			ownersArray = assets[assetIndex].owners;
-
-			assets[assetIndex]._poolURLsContext = [];
-			for (let pool of nftOwners[0].poolURLs) {
-				assets[assetIndex]._poolURLsContext.push({ text: eNFTHarvestDataType[pool.ID], value: pool.ID, onClick: () => window.open(pool.Value, '_blank') });
-			}
+	getOwners = (nfts: iAccountNFT[] = [], assets: iAccountNFTAsset[], assetIndex: number): iNFTOwner[] => {
+		const asset = assets[assetIndex];
+		const nftOwner = nfts.find((nft: iAccountNFT) => nft.id === asset.nftID);
+		if (nftOwner?.owners?.length) {
+			asset.owners = nftOwner.owners;
+			
+			asset._poolURLsContext = Array.isArray(nftOwner.poolURLs)
+				? nftOwner.poolURLs.map(pool => ({
+					text: eNFTHarvestDataType[pool.ID],
+					value: pool.ID,
+					onClick: () => window.open(pool.Value, '_blank')
+				}))
+				: [];
+			
+			return nftOwner.owners;
 		}
-		return ownersArray;
+		
+		asset.owners = [];
+		asset._poolURLsContext = [];
+		return [];
 	};
 
 	showDetails = async (index: number, id: number) => {

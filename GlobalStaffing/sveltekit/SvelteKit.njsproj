@@ -854,6 +854,7 @@
     <Content Include="src\assets\content\icons\clipboard.svg" />
     <Content Include="src\assets\content\icons\close-white.svg" />
     <Content Include="src\assets\content\icons\close.svg" />
+    <Content Include="src\assets\content\icons\cold-badge.svg" />
     <Content Include="src\assets\content\icons\commenting-o.svg" />
     <Content Include="src\assets\content\icons\credit.svg" />
     <Content Include="src\assets\content\icons\cross.svg" />
