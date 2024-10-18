@@ -19,7 +19,7 @@ Public Class CommonBalanceTrackingHandler
             Dim results = Await Task.WhenAll(tasks).ConfigureAwait(False)
 
             Dim formatSettings As New Newtonsoft.Json.JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:mm:ss"}
-            Dim json As String = Newtonsoft.Json.JsonConvert.SerializeObject(results.Where(Function(x) x.Data IsNot Nothing).Select(Function(x) x.Data), formatSettings)
+            Dim json As String = Newtonsoft.Json.JsonConvert.SerializeObject(results.Where(Function(x) x?.Data IsNot Nothing).Select(Function(x) x.Data), formatSettings)
             Dim dtSave = Await DB.ExecuteDTAsyncV2(CN, "spSaveBalanceTrackingV2", {New SqlParameter("@data", json)}).ConfigureAwait(False)
             dtSave.Select().ToList.ForEach(Sub(x)
                                                Dim appID = GlobalStaffing.Common.ConvertInteger(x("appID"))
@@ -93,7 +93,7 @@ Public Class CommonBalanceTrackingHandler
                 lostGoodnessCache.Remove(res.appID)
             End If
         Catch ex As Exception
-            ex.ToString()
+            Logger.Log($"CommonBalanceTrackingHandler.CheckApp appID:{R?("appID")}", ex)
             res = Nothing
         End Try
         Return New BalanceTrackingResult With {.isGood = isGood, .address = address, .Coin = coin, .Data = res}
