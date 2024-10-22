@@ -290,8 +290,18 @@ Public Class restReports
             R.creterias(0).dataValues.AddRange(ActiveCustomer.AllCoins.Where(Function(x) x.Value.isCredit = False AndAlso x.Value.isBBNetwork = False AndAlso x.Value.isStableCoin = False).Select(Function(z)
                                                                                                                                                                                                       Return New LookupItem() With {.ID = z.Value.CoinCode, .Value = z.Value.CoinCode}
                                                                                                                                                                                                    End Function).ToList)
-            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1)})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1), .required = True})
             R.creterias.Add(New ReportCriteria With {.id = 3, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today})
+
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+
+            output.Add(R)
+        End If
+
+        If superUser OrElse P.AllowReportTransactions Then
+            Dim R = New Report With {.id = 16, .name = "Gas Account Activity"}
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1), .required = True})
+            R.creterias.Add(New ReportCriteria With {.id = 2, .name = "To", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = Today, .required = True})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
 
@@ -675,6 +685,15 @@ Public Class restReports
 
                 groupCols.AddRange(New String() {"fromCoinCode"})
                 aggregateColsAvg.AddRange(New String() {"Loss %"})
+            Case 16 'gas account activity
+                Dim fromDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 1).value
+                Dim toDt = req.Report.creterias.FirstOrDefault(Function(x) x.id = 2).value
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFees", New SqlClient.SqlParameter() {
+                                                    New SqlClient.SqlParameter("@customerID", ActiveCustomer.ID),
+                                                    New SqlClient.SqlParameter("@fromDt", fromDt),
+                                                    New SqlClient.SqlParameter("@toDt", CDate(toDt).AddDays(1))})
+                breakdownList.Add(DT.Select())
         End Select
 
 
