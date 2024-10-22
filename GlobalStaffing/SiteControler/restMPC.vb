@@ -70,6 +70,7 @@ Public Class RestMPC
         r.MessageToSign = sr.MessageToSign
         r.TxDetails = sr.Details
         r.IsTxDetailsReady = True
+        r.TransactionId = req.TransactionId
 
         Return OK(request, r)
     End Function

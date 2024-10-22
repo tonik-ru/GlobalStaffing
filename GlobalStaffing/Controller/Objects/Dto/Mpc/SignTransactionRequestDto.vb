@@ -8,6 +8,7 @@
         Public Property IsTxDetailsReady As Boolean
         Public Property MessageToSign As String
         Public Property TxDetails As String
+        Public Property TransactionId As Integer
     End Class
 
     Public Class SignTransactionRequestDto
