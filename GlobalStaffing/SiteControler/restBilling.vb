@@ -23,12 +23,12 @@ Public Class restBilling
 
         Dim output As New GetTransactionFeesResult
         output.transactions = DT.Select.Take(40).Select(Function(x) New TransactionFee() With {.type = x("type").ToString,
-            .transactionID = x("transactionID"),
-            .amount = x("amount"),
-            .createDate = x("createDate"),
-            .description = x("description"),
-            .name = x("name"),
-            .transAmount = x("transAmount")}).ToList
+            .transactionID = Common.ConvertInteger(x("transactionID")),
+            .amount = Common.ConvertDecimal(x("amount")),
+            .createDate = Common.ConvertDate(x("createDate")),
+            .description = x("description").ToString,
+            .name = x("name").ToString,
+            .transAmount = Common.ConvertDecimal(x("transAmount"))}).ToList
 
         output.feeReplenishAmount = ActiveCustomer.feeReplenishAmount
 

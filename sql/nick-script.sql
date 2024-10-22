@@ -4955,24 +4955,45 @@ begin
 end
 else
 	select distinct
-		amount,
-		transactionID,
-		'createDate' = fees.dt, 
-		'fromAmountFiat' = fees.transactionAmount, 
-		'fromCoinCode' = isnull(t.fromCoinCode,''),
-		'type' = isnull(t.type,0),
-		'toWallet' = isnull(t.toWallet,''),
-		t.createDate,
-		'name' = case when t.type != 9 then p.name 
+		'type' = case 
+					when amount > 0 then 'Credit'
+					when t.type = 9 and fees.transactionAmount > 0 then 'Archive'
+					when t.type = 1 then 'Incoming' when t.type = 4 then 'Exchange Fees' when t.type in (5,6) then 'Vendor' when t.type = 8 then 'Refund' else 'Other'
+				end
+				+ 
+				case 
+					when t.type != 9 and len(t.toWallet) > 0 and t.towallet not like 'card:%' and t.towallet not like 'DebitCard:%' then ' ( ' + right(toWallet,4) + ')'
+					else ''
+				end
+		,transactionID
+		,amount
+		,'createDate' = fees.dt
+		,'transAmount' = case 
+					when amount > 0 then 0
+					when t.type = 9 and fees.transactionAmount > 0 then 0
+					else fees.transactionAmount
+				end
+		,'name' = case 
+					when amount > 0 then 'Fee Replenishment'
+					when t.type = 9 and fees.transactionAmount > 0 then  case 
+																			when w2.id is not null then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+																			when w1.id is not null then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4)))
+																		else 'unknown'
+					end
+					when t.type != 9 then p.name 
 					when w1.id is not null then 'To'
 					when w2.id is not null then 'From'
 					else 'unknown'
 				end,
-		'description' = case when t.type != 9 then left(p.description,20)
-							when w2.id is not null then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
-							when w1.id is not null then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4)))
-							else 'unknown'
-					end
+		'description' = case 
+					when amount > 0 then ''
+					when t.type = 9 and fees.transactionAmount > 0 then ''
+					when t.type != 9 then left(p.description,20)
+					when w2.id is not null then isnull(ca2.name, ltrim(w2.name + ' ' + right(w2.bankID,4)))
+					when w1.id is not null then isnull(ca1.name, ltrim(w1.name + ' ' + right(w1.bankID,4)))
+					else 'unknown'
+				end
+		,'transactionDate' = t.createDate 
 	from ( 
 			select 'dt' = max(f.createdate),
 				'amount' = sum(f.amount),
