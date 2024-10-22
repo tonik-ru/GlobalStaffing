@@ -10,5 +10,11 @@ Namespace BlockchainAccess.Bells
             Me.Network = BellsAltCoin.Bellscoin.Instance.Mainnet
         End Sub
 
+        Protected Overrides Sub Init()
+            _nativeCoin = New CryptoCoin With {.CoinCode = "BEL", .Decimals = 8, .Network = "BEL"}
+
+            MyBase.Init()
+        End Sub
+
     End Class
 End Namespace
