@@ -359,7 +359,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 
 		// Slow down fetches in development for a more realistic QA experience
 		if (!isProduction) {
-			const randomSleep = Math.floor(Math.random() * 200) + 500;
+			const randomSleep = Math.floor(Math.random() * 200) + 300;
 			await sleep(randomSleep);
 		}
 

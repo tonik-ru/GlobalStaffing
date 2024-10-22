@@ -25,7 +25,6 @@ import { getAllParams } from '$lib/services/utilities/urls';
 export const ssr = false;
 export const prerender = false;
 
-debugger
 const updateRouteParams = async (params?, store = true) => {
 	let p = getAllParams(true, params ? params : undefined);
 	if (store) {

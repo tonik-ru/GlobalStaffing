@@ -229,6 +229,7 @@ declare global {
 				profileID: number;
 				toCoinCode?: string;
 				toNetwork?: string;
+				direction?: number;
 		  })
 		| {
 				fromCoinCode: string;
@@ -237,5 +238,6 @@ declare global {
 				toCoinCode: string;
 				toNetwork: string;
 				toAccountID?: number;
+				direction?: number;
 		  };
 }

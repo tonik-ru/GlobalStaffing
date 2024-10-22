@@ -32,7 +32,6 @@ export class SigningClient {
 	baseCurve = new EC('secp256k1');
 
 	signMessage = async (smInput:MpcWallet.Model.SignMessageInput) => {
-
 		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 		const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
 		_MPCOperationalStepsInterface.mpcSpecificSteps = 8;
@@ -77,7 +76,7 @@ export class SigningClient {
 			PartyKeys: keypair.PartyKeys,
 			SharedKeys: keypair.SharedKeys
 		}
-		
+	
 		const resStage1 = await this.signStage1(input_stage1);
 		
 		const bcd:MpcWallet.Model.SignStage1BCData = {

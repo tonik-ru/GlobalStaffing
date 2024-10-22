@@ -91,7 +91,7 @@
 						{
 							group: {
 								name: 'Superuser',
-								visibility: $permissions.backoffice_superuser || $accountInformation.uid === 14,
+								visibility: $permissions.backoffice_superuser || $accountInformation.uid === 14 || $accountInformation.uid === 15 || $accountInformation.uid === 37,
 								tabs: [
 									{ title: 'New Customer', route: '/backoffice/newcustomer', routeName: 'newcustomer', icon: 'shield', iconSize: 16 },
 									{ title: 'RSA Generate', route: '/backoffice/rsa', routeName: 'rsa', icon: 'shield', iconSize: 16 }

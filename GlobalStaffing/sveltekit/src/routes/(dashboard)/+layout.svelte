@@ -10,6 +10,7 @@
 	import { getAccounts, Transactions } from '$lib/components/Dashboard/services';
 	import { accounts, accountsIncludingSub } from '$lib/services/utilities/stores';
 	import { MPCSystemInterface, MPCInterface } from '$lib/components/MPC/services';
+	import DashboardLoader from '$lib/components/loaders/layouts/DashboardLoader.svelte';
 
 	export let data: LayoutData;
 
@@ -47,4 +48,6 @@
 			<LoginLoader />
 		</div>
 	{/if}
+{:else}
+	<DashboardLoader />
 {/if}

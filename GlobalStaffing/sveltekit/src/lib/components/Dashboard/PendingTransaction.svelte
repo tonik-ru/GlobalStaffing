@@ -38,12 +38,12 @@
 	>
 		{#key $AccountsInterface.objects.transactions?.timestamp}
 			<div class="d-flex flex-row w100 ai-c justify-content-lg-between gap-1">
-				<div class="d-flex flex-column w100 overflow-h flex-1">
+				<div class="d-flex flex-column w100 overflow-h flex-shrink-1 flex-1">
 					<div class="lh-1 mb-1">
 						<span class="text-muted fs80 lh-1">{FormatString.Date(data.createDate)}</span>
 						<span class="text-muted fs80 lh-1"> | {data.outgoing || data.type === eTransactionType.Transfer ? data.fromAccountName : data.toAccountName}</span>
 					</div>
-					<span class="fs85 mfs80 t-4 lh-1 nowrap overflow-h d-flex ai-c jc-s gap-1">
+					<span class="fs85 mfs80 t-4 lh-1 nowrap overflow-h flex-shrink-1 d-flex ai-c jc-s gap-1">
 						<div class="d-flex ai-c jc-c p-1 bg-whitesmoke b-r">
 							{#if data.type !== eTransactionType.Transfer}
 								<SvgIcon icon="arrowup-strong" size={9} data-tip={data.outgoing ? 'Outgoing' : 'Incoming'} className="opacity-75 {data.outgoing ? '' : 'r180'}" />

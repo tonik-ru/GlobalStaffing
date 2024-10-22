@@ -287,7 +287,7 @@ export class KeygenClient {
 
 		} catch (error) {
 			await logServer(`Error in generateKeypairs: ${error}`, "generateKeypairs");
-			throw new Error(`Error in generateKeypairs: ${error}`);	
+			throw error;
 		}
 
 		

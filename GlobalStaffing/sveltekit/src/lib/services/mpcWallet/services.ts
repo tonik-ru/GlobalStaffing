@@ -4,12 +4,9 @@ import { KeygenClient } from './services/keygenClient';
 import { sleep } from '../utilities/general';
 import * as bigintConversion from 'bigint-conversion';
 import { accountInformation, storeUpdate } from '../utilities/stores';
-import * as paillierBigint from 'paillier-bigint';
-import { BigInteger } from './services/bigInt';
 import { SigningClient } from './services/signingClient';
-import { arrayBufferToBase64, base64ToUint8Array, bigintToUint8Array, hexStringToArrayBuffer, hex2bin } from '../utilities/converter';
+import { arrayBufferToBase64, base64ToUint8Array, hexStringToArrayBuffer } from '../utilities/converter';
 import { AesEncryptor } from './services/aesEncryptor';
-import { MPCKeysExport } from '$lib/components/MPC/services';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 
 export const sharesList: Writable<any[]> = writable([]);
@@ -51,7 +48,7 @@ export class MpcWallet {
 			await storeUpdate(keysList, [])
 			return keys;
 		} catch (error) {
-			throw new Error(`Error creating MPC Wallet: ${error}`);
+			throw error;
 		}
 	}
 
@@ -63,7 +60,8 @@ export class MpcWallet {
 		for (let i = 0; i < 1; i++) {
 			const k = partyNums[i];
 			const messageBytes = hexStringToArrayBuffer(r.MessageToSign)// bigintToUint8Array(messageBytes_bigint);
-			await this.signMessageWorker(p.uuid, k, keyID, messageBytes, recoveryKey );
+			debugger
+			await this.signMessageWorker(p.uuid, k, keyID, messageBytes, r.TransactionId, recoveryKey );
 			// setTimeout(() => {
 				
 			// }, 1 + i * 1000);
@@ -122,7 +120,7 @@ export class MpcWallet {
 			const k = partyNums[i];
 			setTimeout(() => {
 				const message = bigintConversion.textToBuf("12345678901234567890123456789012");
-				this.signMessageWorker(p.uuid, k, "e85eb127-a32f-43d6-b697-1f2878d008ba", new Uint8Array(message) );
+				this.signMessageWorker(p.uuid, k, "e85eb127-a32f-43d6-b697-1f2878d008ba", new Uint8Array(message), 1234 );
 			}, 1 + i * 1000);
 		}
 
@@ -161,12 +159,12 @@ export class MpcWallet {
 				await this.createKeyGenClientWorker(p, i);
 			} else {
 				recurringModals.error({title: "Problem Creating Your Wallet", text: "There was a problem creating your wallet. Please try again.", onCloseRun: () => window.location.reload()});
-				throw new Error(`Error creating keygen client: ${error}`);
+				throw error;
 			}
 		}
 	};
 
-	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array, recoveryKey?:string) => {
+	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array, transactionID:number, recoveryKey?:string) => {
 		let storedKey;
 		if (recoveryKey) {
 			storedKey = JSON.parse(recoveryKey);
@@ -182,8 +180,8 @@ export class MpcWallet {
 				storedKey = JSON.parse(storedKey);
 			}
 		}
-debugger
-		// const storedKey = storage.get(key);
+
+		let signingAttempt = 0;
 		if (storedKey && typeof storedKey !== "string") {
 			const smInput:MpcWallet.Model.SignMessageInput = {
 				uuid: uuid,
@@ -193,14 +191,30 @@ debugger
 			const string = storedKey.PartyKeys.dk;
 
 			const sign = new SigningClient();
-			const signed = await sign.signMessage(smInput);
+			let signed : MpcWallet.Model.SignatureRecid = {} as MpcWallet.Model.SignatureRecid;
+			while (signingAttempt < 3) {
+				try {
+					if (signingAttempt > 0) {
+						await sleep(1000);
+					}
+					signed = await sign.signMessage(smInput);
+					break; // If successful, exit the loop
+				} catch (error) {
+					signingAttempt += 1;
+					console.log('%csrc\lib\services\mpcWallet\services.ts:203 signingAttempt', 'color: #007acc;', signingAttempt);
+					if (signingAttempt === 3) {
+						// If all attempts fail, show error and throw the original error
+						await recurringModals.hellobar_error({open:true,type:"error", title:"There was a problem signing your transaction. Please try again or contact support."});
+						throw error; // This will propagate the original error
+					}
+				}
+			}
 
 			const ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
 			ls.push(signed);
 
 			this.resetLists();
 			return signed;
-
 		} else {
 			await recurringModals.hellobar_error({open:true,type:"error", title:"Key not found", message: `${keyID ?? recoveryKey}`});
 			throw new Error(`Key not found ${keyID ?? recoveryKey}`);

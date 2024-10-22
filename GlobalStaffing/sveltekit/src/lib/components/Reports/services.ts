@@ -2,7 +2,7 @@ import { eFileTypes } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
-import { MultiUpdateStore, UpdateStore } from '$lib/services/utilities/stores';
+import { MultiUpdateStore, storeUpdate, UpdateStore } from '$lib/services/utilities/stores';
 import { generatePDFfromBlob, generateCSVFile, generateExcelFile } from '$lib/services/utilities/general';
 import { ModalCreate } from '../modals/modalHandler';
 
@@ -61,7 +61,7 @@ export class Reports {
 					updateStore.object = 'reports';
 					updateStore.key = 'types';
 					updateStore.value = reports;
-					updateStore.update();
+					await updateStore.update();
 				}
 			} catch (error) {
 				throw new Error('Error parsing reports getReports response. Bad response.');
@@ -79,7 +79,7 @@ export class Reports {
 
 		multiUpdateStore.store = ReportsInterface;
 		multiUpdateStore.set = [{ object: 'generatedReports', value: _ReportsMethods.generatedReports }];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 
 		const reportTypeIndex = _ReportsInterface.reports.buildType;
 
@@ -88,7 +88,9 @@ export class Reports {
 			{ object: 'reports.buildUI', value: _ReportsInterface.reports.types[reportTypeIndex] },
 			{ object: 'reports', value: _ReportsInterface.reports }
 		];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
+
+		return _ReportsInterface;
 	};
 
 	generate = async (passBuildUI?: passBuild) => {
@@ -123,15 +125,17 @@ export class Reports {
 				{ object: 'generatedReports', value: resParsed },
 				{ object: 'ui.loading', value: false }
 			];
-			multiUpdateStore.update();
+			await multiUpdateStore.update();
 		} else {
 			multiUpdateStore.store = ReportsInterface;
 			multiUpdateStore.set = [{ object: 'ui.loading', value: false }];
+			await multiUpdateStore.update();
 		}
 	};
 
 	download = async () => {
 		const _ReportsInterface = get(ReportsInterface);
+		debugger
 		const request = await fetch.POSTJSON('runReport', { responseType: _ReportsInterface.reports.downloadType, Report: _ReportsInterface.reports.buildUI });
 		if (request.ok) {
 			const res = await request.json(),
@@ -154,4 +158,18 @@ export class Reports {
 		updateStore.value = _ReportsMethods;
 		updateStore.update();
 	};
+}
+
+export const reportsGasExternalDownload = async (from:string, to:string) => {
+	let _ReportsInterface = get(ReportsInterface);
+	const reports = new Reports();
+	await reports.init();
+	_ReportsInterface = get(ReportsInterface);
+	const gasTypeIndex = _ReportsInterface.reports.types.findIndex(i=>i.id === 16);
+	_ReportsInterface.reports.buildType = gasTypeIndex;
+	_ReportsInterface = await reports.buildUI();
+	_ReportsInterface.reports.buildUI.creterias[0].value = from;
+	_ReportsInterface.reports.buildUI.creterias[1].value = to;
+
+	await reports.download();
 }

@@ -804,6 +804,7 @@ declare global {
 				IsTxDetailsReady:boolean;
 				MessageToSign:string;
 				TxDetails:string;
+				TransactionId:number;
 			}
 
 			interface mpcRecoveryDetails {

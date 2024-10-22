@@ -5,7 +5,7 @@
 	import { Billing, SettingsInterface } from './services';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { escrow, accounts } from '$lib/services/utilities/stores';
-	import { LOCATION_ORIGIN } from '$lib/services/utilities/urls';
+	import { reportsGasExternalDownload } from '$lib/components/Reports/services';
 	import { getSessionSettings } from '$lib/main-shared';
 	import { Accounts } from '../Dashboard/services';
 	import { Payments, PaymentsInterface } from '../Payments/services';
@@ -46,10 +46,11 @@
 
 	const downloadHistory = async () => {
 		if (df && de) {
-			let date = df + '-' + de;
-			// let url = window.location.href + "?date=" + date;
-			let url = LOCATION_ORIGIN + '/v0/Billing?date=' + encodeURIComponent(date);
-			window.open(url, '_blank');
+			await reportsGasExternalDownload(df, de);
+			// let date = df + '-' + de;
+			// // let url = window.location.href + "?date=" + date;
+			// let url = LOCATION_ORIGIN + '/v0/Billing?date=' + encodeURIComponent(date);
+			// window.open(url, '_blank');
 		}
 	};
 

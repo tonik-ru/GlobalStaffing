@@ -615,7 +615,8 @@ export class Payments {
 							toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
 							toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
 							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
-							toAccountID: _PaymentsInterface.transactionInput.toAccountID
+							toAccountID: _PaymentsInterface.transactionInput.toAccountID,
+							direction: _PaymentsInterface.transactionInput.direction
 						};
 
 						_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
@@ -634,6 +635,18 @@ export class Payments {
 							return;
 						}
 					} else if (activeStep == 3) {
+						const availableExchangeProvidersInput = {
+							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
+							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
+							toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
+							toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
+							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
+							toAccountID: _PaymentsInterface.transactionInput.toAccountID,
+							direction: _PaymentsInterface.transactionInput.direction
+						};
+
+						_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
+						estimate = await this.estimateAmount(false, true);
 						if (!estimate) {
 							return;
 						}
@@ -676,6 +689,16 @@ export class Payments {
 						proceed = step2.proceed;
 						keepStep = step2.keepStep;
 					} else if (activeStep == 3) {
+						const availableExchangeProvidersInput = {
+							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
+							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
+							toCoinCode: _PaymentsInterface.transactionInput.toCoin.coinCode,
+							toNetwork: _PaymentsInterface.transactionInput.toCoin.network,
+							fromAccountID: _PaymentsInterface.transactionInput.fromAccountID,
+							profileID: _PaymentsInterface.profile.id,
+							direction: _PaymentsInterface.transactionInput.direction
+						};
+						_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
 						estimate = await this.estimateAmount(false, true);
 						if (!estimate || !estimate.toAmount) return await this.stopNavigate();
 						
@@ -2621,6 +2644,8 @@ export class Payments {
 				AvailableExchangeProvidersInput.fromNetwork = fromAccountCoin.network;
 			}
 		}
+
+		AvailableExchangeProvidersInput.direction = _PaymentsInterface.transactionInput.direction;
 
 		await this.wizardLoading();
 		const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 10 });
