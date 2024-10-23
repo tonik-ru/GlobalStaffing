@@ -15,6 +15,7 @@ Namespace Biz.Services.Rates
         Private _cs As CoinService
         Private _enUsCulture As Globalization.CultureInfo = Globalization.CultureInfo.GetCultureInfo("en-US")
         Private _syncObj As SemaphoreSlim = New SemaphoreSlim(1, 1)
+        Private _ignoreCoins As HashSet(Of String) = New HashSet(Of String) From {"BEL"}
 
         Public Sub New()
             cache = ServiceFactory.GetJsonCache()
@@ -50,7 +51,7 @@ Namespace Biz.Services.Rates
             Dim lstCoins = Await _cs.GetAllItems().ConfigureAwait(False)
             Dim knownCoins = lstCoins.ToDictionary(Function(x) x.Code)
 
-            Dim knownSymbols = data.symbols.Where(Function(x) knownCoins.ContainsKey(x.baseAsset) AndAlso knownCoins.ContainsKey(x.quoteAsset) AndAlso x.status <> "BREAK").ToList()
+            Dim knownSymbols = data.symbols.Where(Function(x) knownCoins.ContainsKey(x.baseAsset) AndAlso knownCoins.ContainsKey(x.quoteAsset) AndAlso x.status <> "BREAK" AndAlso Not _ignoreCoins.Contains(x.baseAsset) AndAlso Not _ignoreCoins.Contains(x.quoteAsset)).ToList()
             Dim res = New SymbolsList()
             res.Symbols = knownSymbols.Select(Function(x) New SymbolInfo With {.symbol = x.symbol, .baseAsset = x.baseAsset, .quoteAsset = x.quoteAsset}).ToList()
             'res.SymbolsByKey = res.Symbols.ToDictionary(Function(x) CreatePairKey(x.baseAsset, x.quoteAsset))
