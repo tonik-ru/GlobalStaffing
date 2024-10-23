@@ -50,10 +50,13 @@ Public Class LiabilityFundsHandler
     Private Async Function ProcessPool(p As ReservePool) As Task
         If p.ID = 2 Then Return
 
-        If _pendingConsolidations.Any(Function(x) x.ReserveId = p.ID) Then
-            Logger.Info("LiabilityFundsHandler", $"Pool {p.ID} has pending consolidation transaction. Skipping")
-            Return
-        End If
+        For Each pct In _pendingConsolidations
+            Dim amountUsd = Await CoinRates.GetAmountFromCoinAsync(pct.FromCoinCode, "USD", pct.Amount)
+            If amountUsd > 200 Then
+                Logger.Info("LiabilityFundsHandler", $"Pool {p.ID} has pending consolidation transaction. Skipping")
+                Return
+            End If
+        Next
 
         Dim bbRest = Await ReservePoolMgr.LoadBBMintedAmountRests()
         Dim coinLiabilities = New List(Of CoinLiability)()
