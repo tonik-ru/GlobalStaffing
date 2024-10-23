@@ -831,13 +831,15 @@ Public Class restTransactions
             Throw New gsException("DiFi does not support 'Receiving' route")
         End If
 
-        Dim cache As Soss.Client.NamedCache = Soss.Client.CacheFactory.GetCache(SessionBasket.CacheName)
-        Dim estimateKey = $"estimate-{ActiveCustomer.ID}-{SessionBasket.CurrentVisitor.User.ID}"
-        Dim estimateID As String = CType(cache.Retrieve(estimateKey, False), String)
-        If String.IsNullOrEmpty(estimateID) Then
-            Throw New gsException("Estimate for this request already expired or missing")
-        ElseIf estimateID <> req.estimateID Then
-            Throw New gsException("Estimate ID doesn't match for this request")
+        If Not req.startRecovery Then
+            Dim cache As Soss.Client.NamedCache = Soss.Client.CacheFactory.GetCache(SessionBasket.CacheName)
+            Dim estimateKey = $"estimate-{ActiveCustomer.ID}-{SessionBasket.CurrentVisitor.User.ID}"
+            Dim estimateID As String = CType(cache.Retrieve(estimateKey, False), String)
+            If String.IsNullOrEmpty(estimateID) Then
+                Throw New gsException("Estimate for this request already expired or missing")
+            ElseIf estimateID <> req.estimateID Then
+                Throw New gsException("Estimate ID doesn't match for this request")
+            End If
         End If
 
 
