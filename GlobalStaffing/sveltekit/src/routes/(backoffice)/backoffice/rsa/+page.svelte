@@ -10,6 +10,7 @@
 	$: rsaPublic = '';
 	$: rsaPrivate = '';
 	$: pass = '';
+	$: rsaDecryptTest = '';
 	const handleRSAGenerate = async () => {
 		const imp = await import('$lib/services/mpcWallet/services/dataEncryptorService');
 		const module = new imp.RSA();
@@ -27,6 +28,17 @@
 		}
 		// debugger;
 		// await test();
+	};
+
+	const handleDecryptTest = async () => {
+		try {
+			let result = '';
+			if (pass) {
+				const AES = new AesEncryptor();
+				result = await AES.decryptKey(rsaDecryptTest, pass);
+			}
+			console.log('%csrc\routes(backoffice)\backoffice\rsa+page.svelte:32 result', 'color: #007acc;', result);
+		} catch (error) {}
 	};
 
 	const test = async () => {
@@ -69,4 +81,7 @@
 		<span class="t-6 fs110">Private</span>
 		<textarea class="form-control fs80" readonly bind:value={rsaPrivate} style="height:250px;" />
 	</div>
+
+	<!-- <textarea name="test" id="test" bind:value={rsaDecryptTest}></textarea>
+	<Button text="Decrypt" onClick={handleDecryptTest} /> -->
 </div>
