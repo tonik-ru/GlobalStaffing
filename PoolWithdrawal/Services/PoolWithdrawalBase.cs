@@ -25,6 +25,11 @@ namespace PoolWithdrawal.Services
         protected static List<string> _kdaChains = null;
         protected readonly ILogger _logger;
         protected readonly RateLimiter.TimeLimiter _timeConstraint;
+        private static readonly HashSet<string> _skippedCoins = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "bells"
+        };
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTime> _unknownCoinsErrors = new System.Collections.Concurrent.ConcurrentDictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
 
         public PoolWithdrawalBase(string baseUrl, ILogger logger)
         {
@@ -112,12 +117,26 @@ namespace PoolWithdrawal.Services
             return $"Error in response!\r\nRequest url: {_baseUrl}{reqUrl}\r\nRespose JSON: {respJson}";
         }
 
-        protected async Task FillWithBlockchain(List<PoolWithdrawalItem> items)
+        public async Task FillWithBlockchain(List<PoolWithdrawalItem> items)
         {
             var tasks = items.Select(async item =>
             {
                 var cryptoCoin = await GetCryptoCoin(item.Coin).ConfigureAwait(false);
-                if (cryptoCoin == null) return;
+                if (cryptoCoin == null)
+                {
+                    if (_skippedCoins.Contains(item.Coin))
+                    {
+                        item.Confirmations = -1; // small kludge to avoid unconfirmed date in spGetLatestPoolDeposits
+                    }
+                    else
+                    {
+                        if (_unknownCoinsErrors.TryGetValue(item.Coin, out var errorDate) && errorDate.AddDays(1) > DateTime.Now) // log error about unknown coinCode
+                            return;
+                        _logger?.Info("PoolWithdrawalBase.FillWithBlockchain", $"Unknown Coin code: {item.Coin}");
+                        _unknownCoinsErrors[item.Coin] = DateTime.Now;
+                    }
+                    return;
+                }
                 var txId = item.TxId;
                 var st = ExecutionTimeLogger.Start();
                 BlockchainDetail transDetails = null;

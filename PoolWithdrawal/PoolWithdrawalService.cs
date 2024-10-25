@@ -44,5 +44,13 @@ namespace PoolWithdrawal
 
             return new GetPoolWithdrawalResponse { Pools = result };
         }
+
+        public async static Task FillWithBlockchain(List<PoolWithdrawalItem> items, ILogger logger = null)
+        {
+            if (items == null || !items.Any())
+                return;
+            var pool = new PoolWithdrawalViaBtc(logger); // it can be any class derived from PoolWithdrawalBase
+            await pool.FillWithBlockchain(items);
+        }
     }
 }

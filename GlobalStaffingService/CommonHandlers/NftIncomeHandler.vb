@@ -271,9 +271,9 @@ Public Class NftIncomeHandler
             Try
                 Dim row = DT.Select($"nftid={N.id}").FirstOrDefault
                 Dim startDt As DateTime = #1/1/2024#
+                Dim dt2 = GlobalStaffing.Common.ConvertDate(row?("notConfirmDate")) ' the latest unconfirmed date within week
                 If row IsNot Nothing Then
                     Dim dt1 = GlobalStaffing.Common.ConvertDate(row("confirmDate"))
-                    Dim dt2 = GlobalStaffing.Common.ConvertDate(row("notConfirmDate"))
                     If dt1 > dt2 Then
                         If N.harvestList.Count > 1 Then
                             startDt = dt1.AddHours(-6) 'in case one pool is later then another
@@ -314,6 +314,38 @@ Public Class NftIncomeHandler
                         Await DB.ExecuteNonQueryAsync(CN, "spSavePoolDeposit", pList.ToArray()).ConfigureAwait(False)
                     Next
                 Next
+
+                ' update uncorfirmed transactions
+                If dt2 <> DateTime.MinValue Then ' it will contain data if unconfirmed transactions in the last 7 days
+                    Dim pList As New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@nftID", N.id))
+                    pList.Add(New SqlParameter("@uncorfirmed", 1))
+                    pList.Add(New SqlParameter("@fromDate", Date.Today.AddDays(-7))) ' we will receive the latest unconfirmed trxs values within a week, but we will also be able to process them sequentially if we use the t2 variable.
+
+                    Dim dtUncorfirmed = Await DB.ExecuteDTAsync(CN, "spGetPoolDeposit", pList.ToArray()).ConfigureAwait(False)
+
+                    Dim uncorfirmedTrs = dtUncorfirmed.Select().Select(Function(x)
+                                                                           Return New PoolWithdrawal.Model.PoolWithdrawalItem With {
+                                                                           .TxId = GlobalStaffing.Common.ConvertString(x("txID")),
+                                                                           .Coin = GlobalStaffing.Common.ConvertString(x("coinCode"))
+                                                                           }
+                                                                       End Function).ToList()
+
+                    Await PoolWithdrawal.PoolWithdrawalService.FillWithBlockchain(uncorfirmedTrs, Logger).ConfigureAwait(False)
+
+                    For Each item In uncorfirmedTrs.Where(Function(x) x.Confirmations <> 0)
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@nftID", N.id))
+                        pList.Add(New SqlParameter("@txID", item.TxId))
+                        If Not String.IsNullOrEmpty(item.FromAddress) Then
+                            pList.Add(New SqlParameter("@fromAddress", item.FromAddress))
+                        End If
+                        pList.Add(New SqlParameter("@confirmations", item.Confirmations))
+
+                        Await DB.ExecuteNonQueryAsync(CN, "spSavePoolDeposit", pList.ToArray()).ConfigureAwait(False)
+                    Next
+                End If
+
                 Await Task.Delay(500).ConfigureAwait(False)
             Catch ex As Exception
                 Logger.Log("NftIncomeHandler", $"Error saving pool deposit: {N.id} -  {ex.ToString }")
