@@ -851,8 +851,14 @@ Public Class EthBase
             coin = coins.FirstOrDefault(Function(x) x.IsNative)
             If coin IsNot Nothing Then
                 If Not T.value.IsZero Then
+                    Dim amount As Decimal
+                    Try
+                        amount = CDec(T.value)
+                    Catch ex As OverflowException
+                        amount = Decimal.MaxValue
+                    End Try
                     Dim ev As New TransferEvent With {
-                        .Amount = CDec(T.value),
+                        .Amount = amount,
                         .BlockDate = TimeZoneInfo.ConvertTime(T.blockTime, TimeZoneInfo.Utc, TimeZoneInfo.Local),
                         .BlockNumber = T.blockHeight,
                         .Coin = coin,
@@ -868,9 +874,15 @@ Public Class EthBase
                 End If
                 If T.calls?.Count > 0 Then
                     For Each C In T.calls
+                        Dim amount As Decimal
+                        Try
+                            amount = CDec(C.value)
+                        Catch ex As OverflowException
+                            amount = Decimal.MaxValue
+                        End Try
                         If Not C.value.IsZero Then
                             Dim ev As New TransferEvent With {
-                                .Amount = CDec(C.value),
+                                .Amount = amount,
                                 .BlockDate = TimeZoneInfo.ConvertTime(T.blockTime, TimeZoneInfo.Utc, TimeZoneInfo.Local),
                                 .BlockNumber = T.blockHeight,
                                 .Coin = coin,
