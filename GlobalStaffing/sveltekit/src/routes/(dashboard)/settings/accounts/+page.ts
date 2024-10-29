@@ -5,7 +5,7 @@ const core = new Accounts();
 
 export const load = (async () => {
 	return {
-		title: 'Manage Wallets & Apps',
+		title: 'Manage Wallets',
 		mobileView: 'modal',
 		action: {
 			text: 'New',

@@ -164,12 +164,14 @@
 		}}
 		keepOpen={false}
 	>
-		<EditDestination
-			bind:profile={$ProfileInterface.profile}
-			bind:NewRecipient={$ProfileInterface.recipient}
-			reinitializePayments
-			reinitializePaymentsType={$ProfileInterface.ui.newProfile ? 'new' : 'edit'}
-		/>
+		<div class="row g-3">
+			<EditDestination
+				bind:profile={$ProfileInterface.profile}
+				bind:NewRecipient={$ProfileInterface.recipient}
+				reinitializePayments
+				reinitializePaymentsType={$ProfileInterface.ui.newProfile ? 'new' : 'edit'}
+			/>
+		</div>
 	</Modal>
 {/if}
 

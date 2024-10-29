@@ -2972,7 +2972,7 @@ export class Payments {
 	getDestinationWalletOrigins = async () => {
 		const _PaymentsInterface = get(PaymentsInterface);
 		if (_PaymentsInterface.objects.destinationWalletOrigins.length) return _PaymentsInterface.objects.destinationWalletOrigins;
-		const response = await fetch.POSTJSONSILENT('getDestinationWalletOrigins', {}, { cache: true, cacheMaxAgeSeconds: 60 * 30 });
+		const response = await fetch.POSTJSONSILENT('getDestinationWalletOrigins', {}, { cache: true, cacheMaxAgeSeconds: 60 * 60 });
 		let r = [];
 		if (response.ok) {
 			const res = await response.json();

@@ -110,7 +110,7 @@
 								tabs: [
 									{
 										name: 'Wallets',
-										title: 'Manage Wallets & Apps',
+										title: 'Manage Wallets',
 										route: '/settings/accounts',
 										routeName: 'accounts',
 										icon: 'checking',

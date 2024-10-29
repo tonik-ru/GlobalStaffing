@@ -11,6 +11,9 @@
 	import { onMount } from 'svelte';
 	import { NewProfile, PaymentsInterface } from '../services';
 	import { recipientGet } from '$lib/components/Invoices/services';
+	import WalletLoader from '$lib/components/loaders/components/WalletLoader.svelte';
+	import PaymentWizardLoader from '$lib/components/loaders/components/PaymentWizardLoader.svelte';
+	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 
 	export let profile: iProfileViewFull;
 	export let NewRecipient: iAddress;
@@ -56,4 +59,8 @@
 	{:else}
 		<span class="text-center fs110 t-6 db mb-3">Unsupported destination type</span>
 	{/if}
+{:else}
+	<PaymentWizardLoader />
+	<ActivityLoader height="240" />
+	<!-- <WalletLoader /> -->
 {/if}

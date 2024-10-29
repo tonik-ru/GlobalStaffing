@@ -130,18 +130,14 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 			} else {
 				location.replace('/login');
 			}
-			// await goto('/login?sessionexpired=1')
 		} else {
 			if (config.force) {
 				location.replace('/login');
-				// await goto("/login");
 			} else {
 				location.replace('/login');
-				// await goto("/login");
 			}
 		}
 	}
-	// fullPageLoader(false);
 	await bbaLoaderComponent({ open: false });
 };
 

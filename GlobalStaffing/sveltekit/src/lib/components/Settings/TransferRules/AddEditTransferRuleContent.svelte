@@ -19,6 +19,7 @@
 	let confirmProfileRemove = false;
 
 	onMount(async () => {
+		await TransferRulesClass.createAppsDictionary(true);
 		isMounted = true;
 	});
 
@@ -287,11 +288,13 @@
 		}}
 		keepOpen={false}
 	>
-		<EditDestination
-			bind:profile={$ProfileInterface.profile}
-			bind:NewRecipient={$ProfileInterface.recipient}
-			reinitializePayments
-			reinitializePaymentsType={$ProfileInterface.ui.newProfile ? 'new' : 'edit'}
-		/>
+		<div class="row">
+			<EditDestination
+				bind:profile={$ProfileInterface.profile}
+				bind:NewRecipient={$ProfileInterface.recipient}
+				reinitializePayments
+				reinitializePaymentsType={$ProfileInterface.ui.newProfile ? 'new' : 'edit'}
+			/>
+		</div>
 	</Modal>
 {/if}

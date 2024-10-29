@@ -278,45 +278,6 @@
 									{/if} -->
 
 									<EditDestination bind:profile={$NewProfile} bind:NewRecipient={$NewRecipient} />
-
-									{#if !$PaymentsInterface.ui.ignoreRecipient && $PaymentsInterface.recipient?.data?.recipients?.length && $PaymentsInterface.recipient?.data?.recipients[0]?.tag !== 'spritz'}
-										<SectionReveal text="Advanced Options" size="lg" className="mt-3" bind:reveal={$PaymentsInterface.ui.newProfileAdvanced}>
-											<div class="row g-3">
-												<div class="col-12">
-													<Input
-														label="Description"
-														tip="Optional description information for your own bookkeeping, which will be visible on transaction detail."
-														bind:value={$NewProfile.description}
-													/>
-												</div>
-												<!-- {#if $NewProfile.type == eDestinationTypes.Wire && $PaymentsInterface.objects.wireApps.length == 1}
-													<div class="col-12">
-														<Label text="API Connector" className="m0" />
-														<span class="db lh-1 fs80 text-muted mb-2">Wire transfer will be sent through selected API Connector</span>
-														<Dropdown
-															placeholder="Select App"
-															preselectItem
-															items={$PaymentsInterface.objects.wireApps}
-															itemsConstructor="text:name,value:id"
-															bind:selectedValue={$PaymentsInterface.objects.withdrawAppID}
-														/>
-													</div>
-												{/if} -->
-												{#if $NewProfile.type === eDestinationTypes.Wallet || $NewProfile.type === eDestinationTypes.Withdraw}
-													<div class="col-12">
-														<Label text="Destination Address Origin (optional)" className="" />
-
-														<Dropdown
-															placeholder="Address Origin"
-															items={$PaymentsInterface.objects.destinationWalletOrigins}
-															itemsConstructor="text:Value,value:ID"
-															bind:selectedValue={$NewProfile.destinationWalletOriginID}
-														/>
-													</div>
-												{/if}
-											</div>
-										</SectionReveal>
-									{/if}
 								</div>
 							{:else if $PaymentsInterface.ui.selectDestination}
 								<Label text="Recipient's payment destinations" />
