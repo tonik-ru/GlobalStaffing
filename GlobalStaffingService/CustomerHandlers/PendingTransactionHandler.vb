@@ -3408,6 +3408,16 @@ Public Class PendingTransactionHandler
                             End If
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.FindToAddress({T.id})", st).ConfigureAwait(False)
                         End If
+                        If String.IsNullOrEmpty(T.toWalletBB) Then
+                            T.toWalletBB = wal.BBaddress
+                            Dim pl As New List(Of SqlParameter) From {
+                                New SqlParameter("@id", T.id),
+                                New SqlParameter("@customerID", CustomerID),
+                                New SqlParameter("@createBy", DBNull.Value),
+                                New SqlParameter("@toWalletBB", T.toWalletBB)
+                            }
+                            Await ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pl).ConfigureAwait(False)
+                        End If
                         'if we didn't update toAddress, try resolve master address for wyre
                         'for consolidation we already have correct address
                         'NO MORE WYRE
