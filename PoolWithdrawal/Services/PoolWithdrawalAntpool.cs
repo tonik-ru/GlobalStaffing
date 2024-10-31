@@ -33,7 +33,7 @@ namespace PoolWithdrawal.Services
                     var st = ExecutionTimeLogger.Start();
                     try
                     {
-                        antpoolObjResp = await GetWithdrawHistory(page, harvestData.accountName, curCoin, harvestData.userID).ConfigureAwait(false);
+                        antpoolObjResp = await GetWithdrawHistory(page, harvestData.accountName, curCoin, harvestData.userID, harvestData.coinCode).ConfigureAwait(false);
                     }
                     finally
                     {
@@ -74,7 +74,7 @@ namespace PoolWithdrawal.Services
             return await ComposeResult(harvestData, from, to, totalResult).ConfigureAwait(false);
         }
 
-        private async Task<AntpoolDto> GetWithdrawHistory(int page, string accessKey, string coinCode, string userId)
+        private async Task<AntpoolDto> GetWithdrawHistory(int page, string accessKey, string coinCode, string userId, string mainCoin)
         {
             return await Retry(async () =>
             {
@@ -84,7 +84,8 @@ namespace PoolWithdrawal.Services
                     coinCode = "LTC";
                     mergeCoinType = "DOC";
                 }
-                var url = $"auth/v3/observer/api/pay?accessKey={accessKey}&coinType={coinCode}&observerUserId={userId}&pageNum={page}&pageSize=80";
+                var url = $"auth/v3/observer/api/pay?accessKey={accessKey}&coinType={mainCoin}&observerUserId={userId}&pageNum={page}&pageSize=80&mergeCoinType={coinCode}";
+                //url = $"auth/v3/observer/api/pay?accessKey={accessKey}&coinType={coinCode}&observerUserId={userId}&pageNum={page}&pageSize=80";
                 if (!string.IsNullOrWhiteSpace(mergeCoinType))
                     url += $"&mergeCoinType={mergeCoinType}";
                 var clientResp = await ClientCall(url).ConfigureAwait(false);
