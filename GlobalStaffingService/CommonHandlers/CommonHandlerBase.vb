@@ -3,6 +3,7 @@ Imports System.Data.SqlClient
 Imports System.Threading
 Imports GlobalStaffing
 Imports GlobalStaffing.Core
+Imports GlobalStaffing.Core.CacheManager
 Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingService.HandlerBase
 Imports GlobalStaffingService.Model
@@ -114,15 +115,30 @@ Public MustInherit Class CommonHandlerBase
             '    End If
             'Catch
             'End Try
-       Catch ex As Exception
+        Catch ex As Exception
             Logger.Log(hi.Type.Name, ex)
             LastRun(type) = Stopwatch.GetTimestamp() - period / 2
             hi.LastRunDate = DateTime.Now - New TimeSpan(period / 2)
         End Try
     End Function
-
+    Private Shared __cachedCustomers As List(Of Customer)
+    Public Shared Property CachedCustomers As List(Of Customer)
+        Get
+            Dim ret = __cachedCustomers
+            Threading.Thread.MemoryBarrier()
+            Return ret
+        End Get
+        Set(value As List(Of Customer))
+            Threading.Thread.MemoryBarrier()
+            __cachedCustomers = value
+        End Set
+    End Property
     Protected Shared ReadOnly Property LastRun As New Dictionary(Of String, Long)
     Protected Shared ReadOnly Property LastDateRun As New Dictionary(Of String, Date)
+
+    Shared Sub New()
+        CachedCustomers = Biz.Services.ServiceFactory.GetCustomerService().GetAll()
+    End Sub
 
     Protected Sub New()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -151,9 +167,16 @@ Public MustInherit Class CommonHandlerBase
     End Function
 
     Protected Async Function LoadCustomers(customerIDs As String) As Task(Of DataSet)
+        Using cn2 = CN
+            Return Await LoadCustomers(cn2, customerIDs).ConfigureAwait(False)
+        End Using
+    End Function
+    Protected Shared Async Function LoadCustomers(CN As SqlConnection, customerIDs As String) As Task(Of DataSet)
         Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@getAll", 0))
-        pList.Add(New SqlParameter("@ids", customerIDs))
+        If Not String.IsNullOrEmpty(customerIDs) Then
+            pList.Add(New SqlParameter("@getAll", 0))
+            pList.Add(New SqlParameter("@ids", customerIDs))
+        End If
         Dim ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", pList.ToArray).ConfigureAwait(False)
         ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
         ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))

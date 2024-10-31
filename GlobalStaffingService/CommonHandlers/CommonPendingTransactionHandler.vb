@@ -16,6 +16,7 @@ Public Class CommonPendingTransactionHandler
 
     Private lastException As Exception
     Private lastExceptionCount As Integer
+    Private Shared pausedTransactionIDs As New HashSet(Of Integer)
     Public Shared Function ReadyToRun() As Boolean
         Dim r = SessionBasket.IsNewTransactionWaiting
         'ExecutionTimeLogger.Log($"IsNewTransactionWaiting({r})", TimeSpan.Zero).GetAwaiter.GetResult()
@@ -61,16 +62,11 @@ Public Class CommonPendingTransactionHandler
                                     End Sub)
                 Await ExecutionTimeLogger.Stop($"InsertTransactions", st).ConfigureAwait(False)
                 st = ExecutionTimeLogger.Start()
-                pList.Clear()
-                pList.Add(New SqlParameter("@getAll", 0))
-                pList.Add(New SqlParameter("@ids", customerIDs))
-                Dim dsCust = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", pList.ToArray).ConfigureAwait(False)
-                dsCust.Relations.Add(New DataRelation("CustomerCoins", dsCust.Tables(0).Columns("id"), dsCust.Tables(1).Columns("customerID")))
-                dsCust.Relations.Add(New DataRelation("CustomerAccounts", dsCust.Tables(0).Columns("id"), dsCust.Tables(2).Columns("customerID")))
-                dsCust.Relations.Add(New DataRelation("LastBlocks", dsCust.Tables(0).Columns("id"), dsCust.Tables(4).Columns("customerID")))
+                Dim dsCust = Await LoadCustomers(customerIDs).ConfigureAwait(False)
                 Await ExecutionTimeLogger.Stop("SQL:GetCustomers", st).ConfigureAwait(False)
                 If ids.Count > 0 Then
                     ids.ForEach(Sub(x)
+                                    If isTransactionPaused(x.id) Then Return
                                     Task.Run(Async Sub()
                                                  Dim st1 = ExecutionTimeLogger.Start()
                                                  Dim instance As PendingTransactionHandler = Nothing
@@ -237,4 +233,18 @@ Public Class CommonPendingTransactionHandler
                             End Sub)
         Return retVal
     End Function
+
+    Friend Shared Function isTransactionPaused(id As Integer) As Boolean
+        Return pausedTransactionIDs.Contains(id)
+    End Function
+
+    Public Shared Sub TransactionSetPause(id As Integer, isPaused As Boolean)
+        If isPaused Then
+            pausedTransactionIDs.Add(id)
+            ExecutionTimeLogger.Log($"Transaction {id} set paused", TimeSpan.Zero)
+        Else
+            pausedTransactionIDs.Remove(id)
+            ExecutionTimeLogger.Log($"Transaction {id} set unpaused", TimeSpan.Zero)
+        End If
+    End Sub
 End Class

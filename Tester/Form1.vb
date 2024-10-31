@@ -266,7 +266,7 @@ Public Class Form1
         ' IZKBbf5FjMtBSmrXvLffT7ozRXO/DYjyUa/PLRJuMLFjbLsoyqyco8GZPjPk5Qfw5wlma/LWaISDqgDqxihIr3EYyUf2PKISuKG5YpRzNx1QjwJwcKxBnwJa0esHacunWPWcjmtRH7sJHBL0fj9LdxD+YG3kU3glg1yUtPf3xOOtyH0tg/FHKCLwudE8JX/qOgPzLRtAU2pwKNB3A0etXw==
 
         'Task.Run(Async Sub() Await TransactionProcessor.RunAsync().ConfigureAwait(False))
-        TransactionProcessor.ExitRequested = True
+        'TransactionProcessor.ExitRequested = True
 
         'Await ExecuteSteps(168169).ConfigureAwait(False)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonAgreementHandler))
@@ -303,13 +303,9 @@ Public Class Form1
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyAgreementHandler))
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.InvoicePaymentMapper))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 346)
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommonConsistencyChekingHandler))
         'Await FloatingWalletHandler.RunAsync().ConfigureAwait(False)
         'Await Bitcoin.GetLastBlockAsync().ConfigureAwait(False)
-        Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), 66).ConfigureAwait(False)
-        'Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler)).ConfigureAwait(False)
-        'Await ConsistencyCheckingHandler.CheckTransaction(383, 147065).ConfigureAwait(False)
-        'Await ConsistencyCheckingHandler.CheckCustomer(27).ConfigureAwait(False)
-        'Await DebugConsistency().ConfigureAwait(False)
         'Await CheckFees().ConfigureAwait(False)
         'Await CheckFeesIntermediate().ConfigureAwait(False)
         'Await CheckSendwyre().ConfigureAwait(False)
@@ -718,12 +714,6 @@ Public Class Form1
 
     End Function
 
-    Private Async Function DebugConsistency() As Task
-        Dim i As Integer
-        For i = 2 To 200
-            Await HandlerBase.RunAsync(GetType(GlobalStaffingService.ConsistencyCheckingHandler), i).ConfigureAwait(False)
-        Next
-    End Function
 
     Private Async Function CheckFeesIntermediate() As Task
         Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -1654,7 +1644,7 @@ END CATCH
     End Sub
 
     Private Sub Form1_Closing(sender As Object, e As CancelEventArgs) Handles Me.Closing
-        TransactionProcessor.ExitRequested = True
+        'TransactionProcessor.ExitRequested = True
     End Sub
 
     Private Sub btnSetExchangeTaskState_Click(sender As Object, e As EventArgs) Handles btnSetExchangeTaskState.Click

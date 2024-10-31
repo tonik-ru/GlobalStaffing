@@ -2,6 +2,7 @@
 Imports System.Runtime.InteropServices
 Imports System.Threading
 Imports System.Web
+Imports GlobalStaffing
 Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffingService.Model
 Imports VaultClient
@@ -10,6 +11,8 @@ Public Class Service1
 
     Public ExitRequested As Boolean
     Protected mainThread As Thread
+    Private Shared ServicePaused As Boolean
+    Protected Shared HandlerManagement As IReadOnlyDictionary(Of String, Boolean)
 
     Const SIMULTANEOUSLY_RUNNING_HANDLERS As Integer = 20
     Const SIMULTANEOUSLY_RUNNING_TASKS As Integer = 500
@@ -43,7 +46,6 @@ Public Class Service1
         ExitRequested = False
         HandlerBase.ExitRequested = False
         CommonHandlerBase.ExitRequested = False
-        TransactionProcessor.ExitRequested = False
         Dim p = System.Diagnostics.Process.GetCurrentProcess()
         p.ProcessorAffinity() = (p.ProcessorAffinity().ToInt64() And (-4))
 
@@ -64,7 +66,6 @@ Public Class Service1
         ExitRequested = True
         HandlerBase.ExitRequested = True
         CommonHandlerBase.ExitRequested = True
-        TransactionProcessor.ExitRequested = True
         RemoveHandler AppDomain.CurrentDomain.UnhandledException, AddressOf AppDomainUnhandledException
     End Sub
 
@@ -105,13 +106,6 @@ Public Class Service1
 
             handlers.Add(hi)
         Next
-
-        Dim tp = HandlerInfoFactory.CreateHandlerInfo(GetType(TransactionProcessor))
-        tp.InstanceStarter = Function() TransactionProcessor.RunAsync()
-        tp.ReadyToRun = Function(x)
-                            Return False
-                        End Function
-        handlers.Add(tp)
 
         Return handlers
     End Function
@@ -177,6 +171,11 @@ Public Class Service1
             Dim handlersToRun As New Queue(Of HandlerInfo)
             Dim runningHandlers As New List(Of HandlerInfo)
             While Not ExitRequested
+                If ServicePaused Then
+                    Thread.Sleep(100)
+                    Continue While
+                End If
+                HandlerManagement = SessionBasket.HandlerManagement().GetAwaiter().GetResult()
                 For Each h In handlers
                     If isHandlerPaused(h.Type.FullName) Then Continue For
 
@@ -294,14 +293,20 @@ Public Class Service1
     End Function
 
     Friend Shared Function isHandlerPaused(handler As String) As Boolean
-        Dim hm = GlobalStaffing.SessionBasket.HandlerManagement.Result
-        If hm IsNot Nothing Then
+        If HandlerManagement Is Nothing Then
+            HandlerManagement = GlobalStaffing.SessionBasket.HandlerManagement.GetAwaiter().GetResult()
+        End If
+        If HandlerManagement IsNot Nothing Then
             Dim retVal As Boolean
-            If hm.TryGetValue(handler, retVal) Then
+            If HandlerManagement.TryGetValue(handler, retVal) Then
                 Return retVal
             End If
             Return False
         End If
         Return False
+    End Function
+
+    Friend Shared Async Function ServiceSetPause(isPaused As Boolean) As Task
+        ServicePaused = isPaused
     End Function
 End Class

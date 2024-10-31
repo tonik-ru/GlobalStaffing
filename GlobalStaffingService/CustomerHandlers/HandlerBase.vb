@@ -660,6 +660,26 @@ Public MustInherit Class HandlerBase
 
     End Class
 
+    Protected Shared Function FindWallet(C As Customer, A As String, coinCode As String, network As String) As CustomerAccount
+        If C Is Nothing OrElse String.IsNullOrEmpty(A) Then
+            Return Nothing
+        End If
+
+        Dim W = C.Wallets.FirstOrDefault(Function(x)
+                                             If A.StartsWith("accID:") Then
+                                                 Return x.ID = A.Replace("accID:", "")
+                                             Else
+                                                 Return x.address.ToLower() = A.ToLower() AndAlso x.CoinCode.ToLower() = coinCode.ToLower() AndAlso x.network.ToLower() = network.ToLower()
+                                             End If
+                                         End Function)
+        If W IsNot Nothing Then Return W
+        Dim App = C.Apps.SelectMany(Function(x) x.Archives.Where(Function(y) y.bankID.ToLower() = A.ToLower() AndAlso y.bankName.ToLower() = coinCode.ToLower() AndAlso y.Network.ToLower() = network.ToLower())).FirstOrDefault()
+        If App Is Nothing Then Return Nothing
+        W = C.Wallets.FirstOrDefault(Function(x) x.appGroupID = App.groupID)?.Clone(App)
+        Return W
+
+    End Function
+
     Protected Function FindWallet(address As String, coinCode As String, network As String) As CustomerAccount
         If String.IsNullOrEmpty(address) Then
             Return Nothing
@@ -682,6 +702,46 @@ Public MustInherit Class HandlerBase
         Finally
             SubTask.Exit()
         End Try
+    End Function
+
+    Protected Shared Async Function FindFromWalletAsync(C As Customer, t As Transaction) As Task(Of CustomerAccount)
+        Dim reservePool = Await ReservePoolMgr.ReservePoolAsync(C.ReserveID, t.fromCoinCode, t.fromNetwork).ConfigureAwait(False)
+        Dim w = reservePool.Wallets.Where(Function(x) x.address.ToLower() = t.fromAddress.ToLower()).FirstOrDefault()
+        If w Is Nothing AndAlso t.fromNetwork = CryptoCoin.NetworkWyre Then
+            Dim acc = Await FindWalletFromWyre(C, t).ConfigureAwait(False)
+            Return acc
+        End If
+
+        Dim wFrom As CustomerAccount = Nothing
+
+        If w IsNot Nothing Then
+            wFrom = New CustomerAccount With
+            {
+                .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = w.privateKeyID, .Network = w.network, .useIntermediate = eChoice.No, .ProviderData = w.WalletData},
+                .CoinCode = t.fromCoinCode,
+                .typeID = eAccountType.StorageWallet,
+                .customerID = t.CustomerID
+            }
+        End If
+
+        If wFrom Is Nothing Then
+            Dim rwService = Biz.Services.ServiceFactory.GetReserveWalletService()
+            Dim wi = Await rwService.Find(t.fromAddress, t.fromCoinCode, t.fromNetwork)
+            If wi IsNot Nothing Then
+                wFrom = New CustomerAccount With
+                {
+                    .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = wi.PrivateKeyId, .Network = wi.Network, .useIntermediate = eChoice.No},
+                    .CoinCode = t.fromCoinCode,
+                    .typeID = eAccountType.StorageWallet,
+                    .customerID = t.CustomerID
+                }
+                If wi.ReserveId <> C.ReserveID Then
+                    wFrom.customerID = (Await ReservePoolMgr.LoadReservePoolByIdAsync(wi.ReserveId).ConfigureAwait(False)).MasterCustomerId
+                End If
+            End If
+        End If
+
+        Return wFrom
     End Function
 
     Protected Async Function FindFromWalletAsync(t As Transaction) As Task(Of CustomerAccount)
@@ -724,6 +784,23 @@ Public MustInherit Class HandlerBase
         Return wFrom
     End Function
 
+    Protected Shared Async Function FindWalletFromWyre(C As Customer, t As Transaction) As Task(Of CustomerAccount)
+        Dim wcws = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()
+        Dim w = Await wcws.FindWalletByAddress(t.fromAddress)
+        If w Is Nothing Then Return Nothing
+
+        'set Network='WYRE', because App has network='ETH'
+        Dim wFrom = New CustomerAccount With
+        {
+            .App = New CustomerApp() With {.bankID = t.fromAddress, .Network = CryptoCoin.NetworkWyre, .useIntermediate = eChoice.No, .Provider = eNetworkProvider.Wyre},
+            .CoinCode = t.fromCoinCode,
+            .typeID = eAccountType.StorageWallet,
+            .Provider = eNetworkProvider.Wyre,
+            .customerID = t.CustomerID
+        }
+        Return wFrom
+    End Function
+
     Protected Async Function FindWalletFromWyre(t As Transaction) As Task(Of CustomerAccount)
         Dim wcws = Biz.Services.ServiceFactory.GetWyreCustomerWalletService()
         Dim w = Await wcws.FindWalletByAddress(t.fromAddress)
@@ -741,6 +818,19 @@ Public MustInherit Class HandlerBase
         Return wFrom
     End Function
 
+    Protected Shared Function FindWalletFromInvoice(C As Customer, t As Transaction) As CustomerAccount
+        Dim p = C.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = t.fromAddress.ToLower)
+        If p Is Nothing Then Return Nothing
+
+        Dim Wfrom = New CustomerAccount With
+        {
+            .App = New CustomerApp() With {.bankID = t.fromAddress, .secretKeyID = p.secretKeyID, .Network = p.network, .useIntermediate = eChoice.No},
+            .CoinCode = t.fromCoinCode,
+            .typeID = eAccountType.StorageWallet
+        }
+        Return Wfrom
+    End Function
+
     Protected Function FindWalletFromInvoice(t As Transaction) As CustomerAccount
         Dim p = Customer.InvoiceForwardWallets.FirstOrDefault(Function(x) x.walletAddress.ToLower = t.fromAddress.ToLower)
         If p Is Nothing Then Return Nothing
@@ -754,78 +844,65 @@ Public MustInherit Class HandlerBase
         Return Wfrom
     End Function
 
-    Public Async Function GetTransactionPath(
-                                             handler As HandlerBase,
-                                             T As Transaction,
-                                             Optional P As DestinationProfile = Nothing,
-                                             Optional Wfrom As CustomerAccount = Nothing,
-                                             Optional Wto As CustomerAccount = Nothing,
-                                             Optional fromCoin As CryptoCoin = Nothing,
-                                             Optional toCoin As CryptoCoin = Nothing,
-                                             Optional Anonymous As eAnonymousType = eAnonymousType.None
-                                             ) As Task(Of TransactionPath)
+    Public Shared Async Function GetTransactionPath(T As Transaction) As Task(Of TransactionPath)
         Dim ret As New TransactionPath
+        Dim cList = CommonHandlerBase.CachedCustomers
+        Dim Customer = cList.FirstOrDefault(Function(x) x.ID = T.CustomerID)
 
         Dim customerService = Biz.Services.ServiceFactory.GetCustomerService()
+        Dim Coins = Await CommonHandlerBase.GetCoinList().ConfigureAwait(False)
 
         Try
-            If P Is Nothing Then
-                P = handler.Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+            If Customer.Profiles Is Nothing Then
+                Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(Customer.ID).ConfigureAwait(False)
+                Customer.Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
             End If
-            ret.P = P
+            ret.P = Customer.Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+            Dim Wfrom = FindWallet(Customer, T.fromAddress, T.fromCoinCode, T.fromNetwork)
+            If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
+                Wfrom = FindFromWalletAsync(Customer, T).GetAwaiter().GetResult
+            End If
+            If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
+                Wfrom = FindWalletFromInvoice(Customer, T)
+            End If
             If Wfrom Is Nothing Then
-                Wfrom = handler.FindWallet(T.fromAddress, T.fromCoinCode, T.fromNetwork)
-                If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
-                    Wfrom = handler.FindFromWalletAsync(T).GetAwaiter().GetResult
-                End If
-                If Wfrom Is Nothing AndAlso T.type = eTransactionType.ForwardIncoming Then
-                    Wfrom = handler.FindWalletFromInvoice(T)
-                End If
-                If Wfrom Is Nothing Then
-                    Throw New Exception("Customer: " & T.CustomerID & ". From Wallet not found - " & T.fromAddress)
-                End If
+                Throw New Exception("Customer: " & T.CustomerID & ". From Wallet not found - " & T.fromAddress)
+            End If
 
-            End If
             ret.Wfrom = Wfrom
-            If Wto Is Nothing Then
-                Wto = handler.FindWallet(T.toAddress, T.toCoinCode, T.Network)
+            ret.Wto = FindWallet(Customer, T.toAddress, T.toCoinCode, T.Network)
+            Dim fromCoin As CryptoCoin, toCoin As CryptoCoin
+            If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
+                fromCoin = Coins.FindCoin(Wfrom.bbCoinCode, "BB")
+            Else
+                fromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
             End If
-            ret.Wto = Wto
-            If fromCoin Is Nothing Then
-                If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
-                    fromCoin = handler.Coins.FindCoin(Wfrom.bbCoinCode, "BB")
-                Else
-                    fromCoin = handler.Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
-                End If
-                If fromCoin Is Nothing AndAlso Wfrom.typeID = eAccountType.Exchange AndAlso Wfrom.App.exchangeID = ExchangeService.Exchange.SendWyre Then
-                    fromCoin = handler.Coins.FindCoin("USDC", "ETH")
-                ElseIf fromCoin Is Nothing Then
-                    Throw New Exception("Customer: " & T.CustomerID & ". From Coin was not found")
-                End If
+            If fromCoin Is Nothing AndAlso Wfrom.typeID = eAccountType.Exchange AndAlso Wfrom.App.exchangeID = ExchangeService.Exchange.SendWyre Then
+                fromCoin = Coins.FindCoin("USDC", "ETH")
+            ElseIf fromCoin Is Nothing Then
+                Throw New Exception("Customer: " & T.CustomerID & ". From Coin was not found")
             End If
             ret.fromCoin = fromCoin
 
             ret.isSameReservePool = True
 
-            If toCoin Is Nothing Then
-                Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
-                If wal IsNot Nothing Then
-                    toCoin = CoinList.FindCoin(wal.BBcoinCode, "BB")
-                    If toCoin Is Nothing Then ' if no BB support on this account then execute on regular blockchain
-                        toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
-                        If toCoin Is Nothing Then
-                            toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
-                        End If
-                    End If
-
-                    Dim toCustomer = Await customerService.GetById(wal.CustomerID).ConfigureAwait(False)
-                    ret.isSameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer) AndAlso Customer.ReserveID = toCustomer.ReserveID)
-                Else
+            Dim wal = Await WalletPoolMgr.bbWallet(T.toAddress, T.toCoinCode).ConfigureAwait(False)
+            If wal IsNot Nothing Then
+                toCoin = Coins.FindCoin(wal.BBcoinCode, "BB")
+                If toCoin Is Nothing Then ' if no BB support on this account then execute on regular blockchain
                     toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
                     If toCoin Is Nothing Then
                         toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
                     End If
                 End If
+                Dim toCustomer = Await customerService.GetById(wal.CustomerID).ConfigureAwait(False)
+                ret.isSameReservePool = (ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) = ReservePoolMgr.IsWyreReserveNeeded(toCustomer) AndAlso Customer.ReserveID = toCustomer.ReserveID)
+            Else
+                toCoin = Coins.FindCoin(T.toCoinCode, T.Network)
+                If toCoin Is Nothing Then
+                    toCoin = New CryptoCoin With {.CoinCode = T.toCoinCode, .Network = T.Network}
+                End If
+                ret.isSameReservePool = True
             End If
 
             'for consolidation we use direct WYRE transaction, like ETH does. network will be WYRE
@@ -835,9 +912,7 @@ Public MustInherit Class HandlerBase
                 AndAlso (Not isSameCoinTransfer Or Not ret.isSameReservePool))
 
             ret.toCoin = toCoin
-            If Anonymous = eAnonymousType.None Then
-                Anonymous = P.Anonymous
-            End If
+            Dim Anonymous = ret.P.Anonymous
             If T.type = eTransactionType.VendorAutoPay AndAlso
             String.Equals(T.txID, "n/a", StringComparison.InvariantCultureIgnoreCase) AndAlso
             T.toAddress = "Burn" Then
@@ -853,23 +928,23 @@ Public MustInherit Class HandlerBase
                 Anonymous = eAnonymousType.None
             ElseIf Wfrom?.typeID = eAccountType.InterestWalet Then
                 ret.Path = eTransactionPath.InvestingWithdrawal
-            ElseIf Wto?.typeID = eAccountType.InterestWalet Then
+            ElseIf ret.Wto?.typeID = eAccountType.InterestWalet Then
                 ret.Path = eTransactionPath.InvestingDeposit
-            ElseIf Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
+            ElseIf Wfrom.IsWalletSource AndAlso (ret.Wto Is Nothing OrElse ret.Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
                 toCoin.Network.ToLower <> "sol" AndAlso
                 ((fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower) OrElse (Not ret.isSameReservePool AndAlso fromCoin.isbbEthBlockchain() AndAlso fromCoin.CoinCode.ToLower() = toCoin.CoinCode.ToLower())) AndAlso
                 Anonymous = eAnonymousType.None AndAlso
-                P.exchangeSplit <= 1 AndAlso
-                P.Type = eDestinationProfileType.Wallet AndAlso
+                ret.P.exchangeSplit <= 1 AndAlso
+                (ret.P.Type = eDestinationProfileType.Wallet OrElse (ret.P.Type = eDestinationProfileType.Withdraw AndAlso ret.P.withdrawAppID = 0)) AndAlso
                 Not forceExchange AndAlso
                 T.fromNetwork.ToLower = T.Network.ToLower Then
                 ret.Path = eTransactionPath.BBSameBaseCoin
             ElseIf (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
                 ((T.fromCoinCode.ToLower = T.toCoinCode.ToLower AndAlso T.fromNetwork.ToLower = T.Network.ToLower) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower AndAlso T.fromNetwork.ToLower = T.Network.ToLower)) AndAlso
                 Anonymous = eAnonymousType.None AndAlso
-                P.Type = eDestinationProfileType.Wallet AndAlso
-                P.exchangeSplit <= 1 AndAlso
-                (Wto Is Nothing OrElse Wto.IsWalletSource)) AndAlso
+                (ret.P.Type = eDestinationProfileType.Wallet OrElse (ret.P.Type = eDestinationProfileType.Withdraw AndAlso ret.P.withdrawAppID = 0)) AndAlso
+                ret.P.exchangeSplit <= 1 AndAlso
+                (ret.Wto Is Nothing OrElse ret.Wto.IsWalletSource)) AndAlso
                 Not forceExchange Then
                 ret.Path = eTransactionPath.SameCoin
             ElseIf (
@@ -878,9 +953,9 @@ Public MustInherit Class HandlerBase
                     String.IsNullOrEmpty(T.fromWalletBB) AndAlso ' option to use Wfrom.bbAddress instead of T.fromWalletBB
                     T.transactionSpeed > eTransferSpeed.Urgent
                 )) AndAlso
-                ((P.Type <> eDestinationProfileType.SpritzBill AndAlso
-                    P.Type <> eDestinationProfileType.SpritzBank AndAlso
-                    P.Type <> eDestinationProfileType.SpritzCard) OrElse T.fromAmountFiat > 1000) AndAlso
+                ((ret.P.Type <> eDestinationProfileType.SpritzBill AndAlso
+                    ret.P.Type <> eDestinationProfileType.SpritzBank AndAlso
+                    ret.P.Type <> eDestinationProfileType.SpritzCard) OrElse T.fromAmountFiat > 1000) AndAlso
                     (
                         Wfrom.typeID = eAccountType.Exchange OrElse
                         Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
@@ -896,7 +971,7 @@ Public MustInherit Class HandlerBase
                 '    (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
                 '    (Wfrom.App.useIntermediate = eChoice.Auto AndAlso Anonymous = eAnonymousType.None) OrElse
                 '    T.type = eTransactionType.Transfer OrElse T.type = eTransactionType.Consolidation) Then
-                If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso P.Type = eDestinationProfileType.Wallet AndAlso
+                If Not String.IsNullOrEmpty(T.fromWalletBB) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso ret.P.Type = eDestinationProfileType.Wallet AndAlso
                     Anonymous <> eAnonymousType.Monero AndAlso T.exchangeTicketID = 0 Then
                     ret.Path = eTransactionPath.BBExchangedOnReserve
                 Else

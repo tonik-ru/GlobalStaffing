@@ -253,9 +253,11 @@
     <Compile Include="CommonHandlers\Antpool\Responses.vb" />
     <Compile Include="CommonHandlers\CoinRateHandler.vb" />
     <Compile Include="CommonHandlers\CoinRateProviders\CoinRateDto.vb" />
+    <Compile Include="CommonHandlers\CommandHandler.vb" />
     <Compile Include="CommonHandlers\CommonAgreementHandler.vb" />
     <Compile Include="CommonHandlers\CommonBalanceTrackingHandler.vb" />
     <Compile Include="CommonHandlers\CommonBBCoinProcessorHandler.vb" />
+    <Compile Include="CommonHandlers\CommonConsistencyChekingHandler.vb" />
     <Compile Include="CommonHandlers\CommonDepositSchedule.vb" />
     <Compile Include="CommonHandlers\CommonIncomingTransactionHandler.vb" />
     <Compile Include="CommonHandlers\CommonPendingTransactionHandler.vb" />
@@ -298,7 +300,6 @@
     <Compile Include="CommonHandlers\DailyProxyHandler.vb" />
     <Compile Include="Attributes\DailyStartTimeAttribute.vb" />
     <Compile Include="CustomerHandlers\ArchiveAppHandler.vb" />
-    <Compile Include="CustomerHandlers\ConsistencyCheckingHandler.vb" />
     <Compile Include="CustomerHandlers\CustomerHandler.vb" />
     <Compile Include="CustomerHandlers\CustomerHandlerData.vb" />
     <Compile Include="CustomerHandlers\InterestWalletHandler.vb" />
@@ -358,7 +359,6 @@
     <Compile Include="CustomerHandlers\TempWalletHandler.vb" />
     <Compile Include="Attributes\WorkingPeriodAttribute.vb" />
     <Compile Include="TaskNotReadyException.vb" />
-    <Compile Include="TransactionProcessor.vb" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="My Project\Resources.resx">

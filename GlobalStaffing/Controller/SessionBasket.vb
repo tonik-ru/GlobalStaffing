@@ -5355,16 +5355,20 @@ Public Class SessionBasket
     Private Shared HMSync As New SemaphoreSlim(1, 1)
 
     Public Shared Async Function HandlerManagement() As Task(Of IReadOnlyDictionary(Of String, Boolean))
-        If HandlerManagementD IsNot Nothing AndAlso HMLastRead.AddMinutes(2) > Now Then Return HandlerManagementD
-
         Using Await HMSync.UseWaitAsync().ConfigureAwait(False)
             If HandlerManagementD IsNot Nothing AndAlso HMLastRead.AddMinutes(2) > Now Then Return HandlerManagementD
-
             Dim handlerManagementDT = Await DB.ExecuteDTAsync(CN, "spGetHandlerManagement", New SqlParameter() {}).ConfigureAwait(False)
             HandlerManagementD = handlerManagementDT.Select().ToDictionary(Function(x) x("handler").ToString, Function(x) Common.ConvertBoolean(x("isPaused")))
             HMLastRead = Now
         End Using
         Return HandlerManagementD
+    End Function
+
+    Public Shared Async Function WriteHandlerManagement(handler As String, isPaused As Boolean) As Task
+        Using Await HMSync.UseWaitAsync().ConfigureAwait(False)
+            Await DB.ExecuteNonQueryAsync(CN, "spSaveHandlerManagement", New SqlParameter() {New SqlParameter("@handler", handler), New SqlParameter("@isPaused", If(isPaused, 1, 0))}).ConfigureAwait(False)
+            HMLastRead = Date.MinValue
+        End Using
     End Function
 
     Public Shared Function GetConfigAsync() As Task(Of Dictionary(Of String, Object))

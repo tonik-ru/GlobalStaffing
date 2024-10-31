@@ -117,6 +117,12 @@ Public Class Customer
     Public Property kycBlockReason As String
     Public Property kycBlockLevel As Integer
 
+    Public Property Plaids As List(Of PlaidAccount)
+    Public Property PlaidTokens As List(Of PlaidToken)
+    Public Property Profiles As List(Of DestinationProfile)
+    Public Property Apps As List(Of CustomerApp)
+    Public Property Wallets As List(Of CustomerAccount)
+
     Public Sub New()
     End Sub
     Public Sub New(ID As Integer)

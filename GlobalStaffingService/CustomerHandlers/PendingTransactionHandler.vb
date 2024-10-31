@@ -319,6 +319,11 @@ Public Class PendingTransactionHandler
             Return True
         End If
 
+        If CommonPendingTransactionHandler.isTransactionPaused(T.id) Then
+            Await ExecutionTimeLogger.Log($"Transaction has paused tID: {T.id}", TimeSpan.Zero).ConfigureAwait(False)
+            Return True
+        End If
+
         If T.ExchangeState = ExchangeTaskState.ColdStorageAwaitingRestart Then
             Await ExecutionTimeLogger.Log($"ColdStorageAwaitingRestart ({T.id})", TimeSpan.Zero).ConfigureAwait(False)
             Return True
@@ -976,6 +981,7 @@ Public Class PendingTransactionHandler
         Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Pending
         Dim cancelingReason As String = Nothing
         Dim themeURL As String = Customer.themeURL
+        Dim tPath = Await GetTransactionPath(T).ConfigureAwait(False)
         Try
 #Region "Search wallets and profile"
 #Region "Search for walletsInProgress and profile"
@@ -1447,15 +1453,7 @@ Public Class PendingTransactionHandler
 #Region "Step1 processing"
                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CheckPoint1({T.id})", stStep1).ConfigureAwait(False)
                         'send from reserves without conversion (to outside or to a different pool)
-                        If newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
-                        Wfrom.IsWalletSource AndAlso (Wto Is Nothing OrElse Wto.IsWalletSource) AndAlso Not String.IsNullOrEmpty(T.toAddress) AndAlso
-                        toCoin.Network.ToLower <> "sol" AndAlso
-                        ((fromCoin.isbbEthBlockchain AndAlso toCoin.bbCoinCode.ToLower = fromCoin.CoinCode.ToLower) OrElse (Not isSameReservePool AndAlso fromCoin.isbbEthBlockchain() AndAlso fromCoin.CoinCode.ToLower() = toCoin.CoinCode.ToLower())) AndAlso
-                        Anonymous = eAnonymousType.None AndAlso
-                        P.exchangeSplit <= 1 AndAlso
-                        P.Type = eDestinationProfileType.Wallet AndAlso
-                        Not forceExchange AndAlso
-                        T.fromNetwork.ToLower = T.Network.ToLower Then
+                        If tPath.Path = eTransactionPath.BBSameBaseCoin OrElse tPath.Path = eTransactionPath.BBBurn Then
 #Region "Send from BB wallet using reserve to non-BB wallet"
                             st = ExecutionTimeLogger.Start()
                             Dim bal = CDec(Await GetBalanceAsync(Wfrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
@@ -1487,14 +1485,7 @@ Public Class PendingTransactionHandler
                             End If
 #End Region
                             'simple SendAsync
-                        ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
-                                (Wfrom.isCredit OrElse Wfrom.IsWalletSource AndAlso
-                                ((T.fromCoinCode.ToLower = T.toCoinCode.ToLower AndAlso T.fromNetwork.ToLower = T.Network.ToLower) OrElse (toCoin.CoinCode.ToLower = fromCoin.bbCoinCode.ToLower AndAlso T.fromNetwork.ToLower = T.Network.ToLower)) AndAlso
-                                Anonymous = eAnonymousType.None AndAlso
-                                P.Type = eDestinationProfileType.Wallet AndAlso
-                                P.exchangeSplit <= 1 AndAlso
-                                (Wto Is Nothing OrElse Wto.IsWalletSource)) AndAlso
-                                Not forceExchange Then
+                        ElseIf tPath.Path = eTransactionPath.SameCoin Then
 #Region "Send simple transaction (means no exchanges or intermediate, just simple transfer from one wallet to another in the same network)"
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CheckPoint2({T.id})", stStep1).ConfigureAwait(False)
                             If SessionBasket.TransactionCancelPending(T.id) Then
@@ -1585,25 +1576,7 @@ Public Class PendingTransactionHandler
                             End If
 #End Region
                             'Send coins to destination wallet
-                        ElseIf newConfirmStatus <> eTransactionStatus.Cancelled AndAlso
-                            (
-                                T.exchangeProviderType <> eExchangeProviderType.Defi OrElse
-                                (
-                                    String.IsNullOrEmpty(T.fromWalletBB) AndAlso ' option to use Wfrom.bbAddress instead of T.fromWalletBB
-                                    T.transactionSpeed > eTransferSpeed.Urgent
-                                )
-                            ) AndAlso
-                            ((P.Type <> eDestinationProfileType.SpritzBill AndAlso
-                            P.Type <> eDestinationProfileType.SpritzBank AndAlso
-                            P.Type <> eDestinationProfileType.SpritzCard) OrElse T.fromAmountFiat > 1000) AndAlso
-                            (
-                                Wfrom.typeID = eAccountType.Exchange OrElse
-                                Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
-                                (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
-                                (Wfrom.App.useIntermediate = eChoice.Auto AndAlso Anonymous = eAnonymousType.None) OrElse
-                                T.type = eTransactionType.Transfer OrElse
-                                T.type = eTransactionType.Consolidation
-                            ) Then
+                        ElseIf tPath.Path = eTransactionPath.ExchangedOnService OrElse tPath.Path = eTransactionPath.BBExchangedOnReserve Then
 #Region "Send with exchange (through Binance, immediate non-BB DeFi or using 'free' reserves)"
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CheckPoint3({T.id})", stStep1).ConfigureAwait(False)
@@ -1725,7 +1698,7 @@ Public Class PendingTransactionHandler
                             End If
 #End Region
 #End Region
-                        ElseIf newConfirmStatus <> eTransactionStatus.Cancelled Then 'If T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
+                        ElseIf tPath.Path = eTransactionPath.Intermediate Then 'If T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
 #Region "Send using intermediate routes including any DeFi (except immediate non-BB DeFi) or Spritz"
 
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CheckPoint4({T.id})", stStep1).ConfigureAwait(False)
@@ -1895,6 +1868,9 @@ Public Class PendingTransactionHandler
                                 End If
                             End If
 #End Region
+                        Else
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Unexpected transaction path: {tPath.Path}").ConfigureAwait(False)
+                            Return False
                         End If
 #End Region
                     End If
@@ -1982,7 +1958,7 @@ Public Class PendingTransactionHandler
                                                 .AmountUSD = coinFiat,
                                                 .Coin = coinCode,
                                                 .ExchangeAccountId = 0,
-                                                .FeeType = ExchangeService.FeeType.TESSystem}}, isDeFiPoolSpread:=isDeFiPoolSpread).ConfigureAwait(False)
+                                                .FeeType = ExchangeService.FeeType.TESSystem}}, isDeFiPoolSpread:=isDeFiPoolSpread, isBB:=String.IsNullOrEmpty(T.fromWalletBB)).ConfigureAwait(False)
 
 
     End Function
@@ -3014,7 +2990,7 @@ Public Class PendingTransactionHandler
         Return DT.Rows(0).Item("id")
     End Function
 
-    Friend Shared Async Function InsertTransactionFeeDetailsAsync(feeID As Integer, T As Transaction, ReserveID As Integer, fiatGrossAmount As Decimal, Fees As IEnumerable(Of ExchangeService.Fee), Optional isDeFiPoolSpread As Boolean = False) As Task
+    Friend Shared Async Function InsertTransactionFeeDetailsAsync(feeID As Integer, T As Transaction, ReserveID As Integer, fiatGrossAmount As Decimal, Fees As IEnumerable(Of ExchangeService.Fee), Optional isDeFiPoolSpread As Boolean = False, Optional isBB As Boolean = False) As Task
         If Fees Is Nothing Then
             Return
         End If
@@ -3036,7 +3012,7 @@ Public Class PendingTransactionHandler
                 Dim amount As Decimal = list.Sum(Function(x) x.AmountUSD)
                 If type = ExchangeService.FeeType.TESSystem Then
                     For Each fee In list
-                        Await SaveSpreadBook(T.id, T.exchangeTicketID, T.ThemeId, ReserveID, CN, fee.Coin, fee.AmountCoin, fee.AmountUSD, fee.ExchangeAccountId, If(isDeFiPoolSpread, eSpreadBookEntryType.DeFiPending, eSpreadBookEntryType.Pending)).ConfigureAwait(False)
+                        Await SaveSpreadBook(T.id, T.exchangeTicketID, T.ThemeId, ReserveID, CN, fee.Coin, fee.AmountCoin, fee.AmountUSD, fee.ExchangeAccountId, If(isBB AndAlso isDeFiPoolSpread, eSpreadBookEntryType.Income, If(isDeFiPoolSpread, eSpreadBookEntryType.DeFiPending, eSpreadBookEntryType.Pending))).ConfigureAwait(False)
                     Next
                 Else
                     If type = ExchangeService.FeeType.ReplenishmentWithdrawal Then
@@ -3890,12 +3866,12 @@ Public Class PendingTransactionHandler
                                 newConfirmStatus = eTransactionStatus.Step7
                             End If
                         End If
-                        If newConfirmStatus <> eTransactionStatus.Step7 AndAlso T.exchangeTicketID > 0 Then
+                        If newConfirmStatus <> eTransactionStatus.Step7 AndAlso T.exchangeTicketID > 0 AndAlso String.IsNullOrEmpty(T.fromWallet.App.ColdStorageID) Then
                             st = ExecutionTimeLogger.Start()
                             Await GlobalStaffingCrypto.Crypto.CancelTask(T.exchangeTicketID).ConfigureAwait(False)
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP1.CancelTask({T.id})", st).ConfigureAwait(False)
                         End If
-                        If newConfirmStatus <> eTransactionStatus.Step7 Then
+                        If newConfirmStatus <> eTransactionStatus.Step7 AndAlso (T.exchangeTicketID = 0 OrElse String.IsNullOrEmpty(T.fromWallet.App.ColdStorageID)) Then
 
                             Try
                                 Dim taskID As String = "T" + T.id.ToString()
@@ -4063,7 +4039,7 @@ Public Class PendingTransactionHandler
                                             End If
                                         End If
                                         st = ExecutionTimeLogger.Start()
-                                        Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, fromWallet.privateKeyID, fromWallet.signerKeyID, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), gasSpeed, Nothing, False, False, "fundbinance", gasLimit, originalFromAmount = -100).ConfigureAwait(False)
+                                        Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, fromWallet.privateKeyID, fromWallet.signerKeyID, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), gasSpeed, Nothing, False, False, "FundExchange", gasLimit, originalFromAmount = -100).ConfigureAwait(False)
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP2.SendAsync({T.id})", st).ConfigureAwait(False)
                                         If te Is Nothing OrElse te.LastError IsNot Nothing Then
                                             If info?.ip IsNot Nothing Then
@@ -5056,6 +5032,14 @@ Public Class PendingTransactionHandler
                 Catch ex As Exception
                     Logger.Log("PendingTransactionHandler.runAsync ProcessStep8 customerID: " & CustomerID & " / tID: " & T.id, ex)
                 End Try
+            End If
+
+            If newConfirmStatus = eTransactionStatus.Complete OrElse newConfirmStatus = eTransactionStatus.Cancelled Then
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
+                If String.IsNullOrEmpty(T.toAddress) = False Then
+                    GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
+                End If
+
             End If
 
             Return (newConfirmStatus = eTransactionStatus.Processing)
