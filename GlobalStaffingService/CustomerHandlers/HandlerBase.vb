@@ -858,6 +858,11 @@ Public MustInherit Class HandlerBase
                 Customer.Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
             End If
             ret.P = Customer.Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+            If ret.P Is Nothing Then
+                GlobalStaffing.SessionBasket.ResetProfilesForCustomer(T.CustomerID)
+                Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(Customer.ID).ConfigureAwait(False)
+                Customer.Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
+            End If
             Dim Wfrom = FindWallet(Customer, T.fromAddress, T.fromCoinCode, T.fromNetwork)
             If Wfrom Is Nothing AndAlso T.type = eTransactionType.Consolidation Then
                 Wfrom = FindFromWalletAsync(Customer, T).GetAwaiter().GetResult

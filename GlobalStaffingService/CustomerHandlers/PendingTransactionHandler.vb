@@ -3218,6 +3218,7 @@ Public Class PendingTransactionHandler
                             Await FakeRefund(T).ConfigureAwait(False)
                         End If
                     End If
+                    GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
                     cancelingReason = "Transaction was cancelled by user"
                     newConfirmStatus = eTransactionStatus.Cancelled
                 Else
