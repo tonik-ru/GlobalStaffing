@@ -167,7 +167,7 @@ Public MustInherit Class CommonHandlerBase
     End Function
 
     Protected Async Function LoadCustomers(customerIDs As String) As Task(Of DataSet)
-        Using cn2 = CN
+        Using cn2 = New SqlConnection(CN.ConnectionString)
             Return Await LoadCustomers(cn2, customerIDs).ConfigureAwait(False)
         End Using
     End Function

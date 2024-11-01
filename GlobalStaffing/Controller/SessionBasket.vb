@@ -596,7 +596,7 @@ Public Class SessionBasket
     Private Shared Function GetTransferRulesDSImp(customerId As Integer) As DataSet
         Dim pl = ParametersList.Create("@customerID", customerId)
 
-        Using cn2 = CN
+        Using cn2 = New SqlConnection(CN.ConnectionString)
             Dim ds = DB.ExecuteDS(cn2, "spGetCustomerTransferRules", pl)
             ds.RemotingFormat = SerializationFormat.Binary
             ds.Tables(0).TableName = "rule"
@@ -5373,7 +5373,7 @@ Public Class SessionBasket
 
     Public Shared Function GetConfigAsync() As Task(Of Dictionary(Of String, Object))
         Return _cache.GetOrAddWithPollingAsync("configData", Async Function()
-                                                                 Using cn2 = CN
+                                                                 Using cn2 = New SqlConnection(CN.ConnectionString)
                                                                      Dim dt = Await DB.ExecuteDTAsync(cn2, "spGetConfig", Nothing).ConfigureAwait(False)
                                                                      Return dt.Columns.Cast(Of DataColumn).ToDictionary(Function(x) x.ColumnName, Function(x) dt.Rows(0)(x))
                                                                  End Using
@@ -5404,7 +5404,7 @@ Public Class SessionBasket
 
     Public Shared Function GetKDAChains() As Task(Of List(Of String))
         Return _cache.GetOrAddWithPollingAsync("KDAChains", Async Function()
-                                                                Using cn2 = CN
+                                                                Using cn2 = New SqlConnection(CN.ConnectionString)
                                                                     Dim dt = Await DB.ExecuteDTAsyncV2(cn2, "spGetKDAChains").ConfigureAwait(False)
                                                                     Dim list = dt.Select().Select(Function(x) x(0).ToString()).ToList()
                                                                     If list.Count = 0 Then list.Add("0")
