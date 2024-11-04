@@ -23,6 +23,11 @@ namespace NonKycApi
         public string Childticker { get; set; }
     }
 
+    public partial class Asset
+    {
+        public string CreatedAt { get; set; }
+    }
+
     public partial class Error1
     {
         [Newtonsoft.Json.JsonProperty("code", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
