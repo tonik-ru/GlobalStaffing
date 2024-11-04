@@ -49,6 +49,8 @@ Public Class appTransferRule
             Return True
         ElseIf frequencyID = eFrequency.SemiMonthly AndAlso lastRun.AddDays(1) < Today AndAlso (lastRun.Month = Today.Month AndAlso (lastRun.Day = 1 OrElse lastRun.Day = 15)) Then
             Return True
+        ElseIf frequencyID = eFrequency.EndOfMonth AndAlso lastRun.AddDays(1) < Today AndAlso (lastRun.Month <> Today.Month AndAlso Today.AddDays(1).Month <> Today.Month AndAlso Now.Hour > 23) Then
+            Return True
         Else
             Return False
         End If
@@ -108,5 +110,6 @@ Public Class appTransferRule
         Daily = 1
         Monthly = 2
         SemiMonthly = 3
+        EndOfMonth = 4
     End Enum
 End Class
