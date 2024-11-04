@@ -284,7 +284,7 @@ Public Class ReservePoolMgr
         End If
 
         If needLoadFromDb Then
-            output = Await LoadReservePoolByIdAsync(ID)
+            output = Await LoadReservePoolByIdNoCacheAsync(ID)
             CacheReservePoolRules(output)
 
             cache.Insert(poolKey, True, New CreatePolicy(180, True), True, False)
