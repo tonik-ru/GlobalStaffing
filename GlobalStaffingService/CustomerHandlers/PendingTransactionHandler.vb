@@ -1713,6 +1713,7 @@ Public Class PendingTransactionHandler
                                     P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard Then
                                     st = ExecutionTimeLogger.Start()
                                     info = Await PrepareDeFi(T, iCoin, amount).ConfigureAwait(False)
+                                    T.IntermediateInfo = info
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.PrepareDeFi({T.id})", st).ConfigureAwait(False)
                                     If info Is Nothing Then
                                         Return True
@@ -1725,6 +1726,7 @@ Public Class PendingTransactionHandler
                                 Else
                                     st = ExecutionTimeLogger.Start()
                                     info = Await PrepareIntermediate(T, iCoin, P, amount).ConfigureAwait(False)
+                                    T.IntermediateInfo = info
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.PrepareIntermediate({T.id})", st).ConfigureAwait(False)
                                     If info Is Nothing Then
                                         Return True
@@ -3101,6 +3103,9 @@ Public Class PendingTransactionHandler
     Private Async Function FindIntermediateProfile(T As Transaction) As Task(Of IntermediateInfo)
         SubTask.Enter("FindIntermediateProfile")
         Try
+            If (T.IntermediateInfo?.it IsNot Nothing) Then ' we believe that intermediate transaction has already be filled in
+                Return T.IntermediateInfo
+            End If
             Dim ret As New IntermediateInfo
             Dim dtit = Await GetIntermediateTransaction(T.id).ConfigureAwait(False)
             ret.it = Nothing
@@ -3137,6 +3142,7 @@ Public Class PendingTransactionHandler
                     End If
                 End If
             End If
+            T.IntermediateInfo = ret
             Return ret
         Finally
             SubTask.Exit()

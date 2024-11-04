@@ -201,6 +201,8 @@
     Public Property versionStamp As Long
     Public Property fromWallet As CustomerAccount
 
+    Public Property IntermediateInfo As IntermediateInfo
+
     Public ReadOnly Property isDefi As Boolean
         Get
             Return exchangeProviderType = eExchangeProviderType.Defi
