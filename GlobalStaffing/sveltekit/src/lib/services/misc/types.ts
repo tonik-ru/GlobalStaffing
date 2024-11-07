@@ -477,5 +477,6 @@ export enum eFrequency {
 	PerTransaction = 0,
 	Daily = 1,
 	Monthly = 2,
-	SemiMonthly = 3
+	SemiMonthly = 3,
+	EndOfMonth = 4
 }

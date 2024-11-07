@@ -231,18 +231,25 @@
 				</div>
 			{:else if $TransferRulesInterface.ui.mode === eTransferRulesMode.DistributeByPercentage}
 				{#key $TransferRulesInterface.ui._distributionsCount}
-					<div class="col-12">
+					<div class="col-12 mb-4">
 						<Label text="Frequency" />
 						<Dropdown
-							className="mb-4"
+							className=""
 							items={[
 								{ text: 'Per-Transaction', value: eFrequency.PerTransaction },
 								{ text: 'Daily', value: eFrequency.Daily },
 								{ text: 'Monthly', value: eFrequency.Monthly },
-								{ text: 'Semi-Monthly', value: eFrequency.SemiMonthly }
+								{ text: 'Semi-Monthly', value: eFrequency.SemiMonthly },
+								{ text: 'End of Month', value: eFrequency.EndOfMonth }
 							]}
 							bind:selectedValue={$TransferRulesInterface.ui.frequencyID}
 						/>
+						{#if $TransferRulesInterface.ui.frequencyID === eFrequency.EndOfMonth}
+							<span class="fs90 db mt-2 t-4 d-flex ai-c gap-1">
+								<SvgIcon icon="info" size={14} />
+								The rule triggers at the 12th hour of the last day of the month.</span
+							>
+						{/if}
 					</div>
 					<div class="col-12">
 						<Label

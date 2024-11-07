@@ -90,6 +90,21 @@
 						},
 						{
 							group: {
+								name: 'Assets Management',
+								visibility: $accountInformation.uid === 14 || $accountInformation.uid === 37,
+								tabs: [
+									{
+										title: 'Assets Table',
+										route: '/backoffice/assets',
+										routeName: 'assets',
+										icon: 'shield',
+										iconSize: 16
+									}
+								]
+							}
+						},
+						{
+							group: {
 								name: 'Superuser',
 								visibility: $permissions.backoffice_superuser || $accountInformation.uid === 14 || $accountInformation.uid === 15 || $accountInformation.uid === 37,
 								tabs: [
