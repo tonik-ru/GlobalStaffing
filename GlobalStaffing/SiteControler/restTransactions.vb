@@ -1332,10 +1332,16 @@ Public Class restTransactions
                 Dim pTFA = params.FirstOrDefault(Function(x) x.ParameterName.ToLower = "@toamountfiat")
 
                 Dim leftAmount = pFFA.Value
-
+                Dim splitCount = 0
                 Do While leftAmount > 0
+                    splitCount += 1
                     Dim newParamList As New List(Of SqlParameter)
                     Dim newFiat = Math.Min(largeAmountLimit, leftAmount)
+                    If newFiat = leftAmount Then
+                        Dim fee = splitCount * 1.5D * GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Immediate)
+                        If newFiat <= fee Then Exit Do
+                        newFiat -= fee
+                    End If
                     Dim newFromCoinAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinFrom.CoinCode, ActiveCustomer.fiatCode, newFiat).GetAwaiter.GetResult)
                     Dim newToCoinAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromFiatAsync(CoinTo.CoinCode, ActiveCustomer.fiatCode, newFiat).GetAwaiter.GetResult)
 
