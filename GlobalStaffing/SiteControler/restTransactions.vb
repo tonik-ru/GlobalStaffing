@@ -1337,7 +1337,7 @@ Public Class restTransactions
                     splitCount += 1
                     Dim newParamList As New List(Of SqlParameter)
                     Dim newFiat = Math.Min(largeAmountLimit, leftAmount)
-                    If newFiat = leftAmount Then
+                    If newFiat = leftAmount AndAlso CoinFrom.IsNative Then
                         Dim fee = splitCount * 1.5D * GasMgr.NetworkFeeV2(CoinFrom, eTransferSpeed.Immediate)
                         If newFiat <= fee Then Exit Do
                         newFiat -= fee
