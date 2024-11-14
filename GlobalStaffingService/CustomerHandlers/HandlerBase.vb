@@ -872,7 +872,13 @@ Public MustInherit Class HandlerBase
                 Wfrom = FindWalletFromInvoice(Customer, T)
             End If
             If Wfrom Is Nothing Then
-                Throw New Exception("Customer: " & T.CustomerID & ". From Wallet not found - " & T.fromAddress)
+                customerService.ClearCache()
+                CommonHandlerBase.CachedCustomers = customerService.GetAll()
+                Customer = CommonHandlerBase.CachedCustomers.FirstOrDefault(Function(x) x.ID = T.CustomerID)
+                Wfrom = FindWallet(Customer, T.fromAddress, T.fromCoinCode, T.fromNetwork)
+                If Wfrom Is Nothing Then
+                    Throw New Exception("Customer: " & T.CustomerID & ". From Wallet not found - " & T.fromAddress)
+                End If
             End If
 
             ret.Wfrom = Wfrom

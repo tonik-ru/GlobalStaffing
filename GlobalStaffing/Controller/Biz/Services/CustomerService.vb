@@ -30,6 +30,11 @@ Namespace Biz.Services
             Return Await DB.ExecuteDSAsyncV2(CN, "spGetCustomers", ParametersList.Create("getAll", 1).Add("id", id)).ConfigureAwait(False)
         End Function
 
+        Public Sub ClearCache()
+            Dim key = "AllCustomers"
+            cache.Remove(key)
+        End Sub
+
         Public Async Function GetAllAsync() As Task(Of List(Of Customer))
             Dim key = "AllCustomers"
             Dim ds = Await cache.GetOrAddWithPollingAsync(key, Async Function() Await GetAllImpAsync().ConfigureAwait(False), cacheTimeoutMinutes).ConfigureAwait(False)
