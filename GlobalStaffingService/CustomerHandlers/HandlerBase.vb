@@ -967,7 +967,7 @@ Public MustInherit Class HandlerBase
                 )) AndAlso
                 ((ret.P.Type <> eDestinationProfileType.SpritzBill AndAlso
                     ret.P.Type <> eDestinationProfileType.SpritzBank AndAlso
-                    ret.P.Type <> eDestinationProfileType.SpritzCard) OrElse T.fromAmountFiat > 1000) AndAlso
+                    ret.P.Type <> eDestinationProfileType.SpritzCard) OrElse (T.fromAmountFiat > 1000 AndAlso String.IsNullOrEmpty(Wfrom.App.ColdStorageID)) AndAlso
                     (
                         Wfrom.typeID = eAccountType.Exchange OrElse
                         Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
