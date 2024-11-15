@@ -1795,7 +1795,6 @@ Public Class PendingTransactionHandler
                                 End If
                                 Return False
                             ElseIf newConfirmStatus <> eTransactionStatus.Cancelled Then
-                                newConfirmStatus = eTransactionStatus.ProcessingInt
                                 amount = Math.Ceiling(amount * CDec(Math.Pow(10, fromCoin.Decimals)))
                                 'Send coins to intermediate wallet
                                 Dim reserve As Decimal = 0
@@ -1843,6 +1842,7 @@ Public Class PendingTransactionHandler
                                     End If
                                     Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
                                 End If
+                                newConfirmStatus = eTransactionStatus.ProcessingInt
                                 T.txID = te.TxID
                                 If te.Amount > 0 Then
                                     If pList.FirstOrDefault(Function(x) x.ParameterName = "@fromAmount") Is Nothing Then pList.Add(New SqlParameter("@fromAmount", te.Amount / CDec(Math.Pow(10, fromCoin.Decimals))))
