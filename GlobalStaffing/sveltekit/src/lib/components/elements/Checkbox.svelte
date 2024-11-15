@@ -14,6 +14,7 @@
 		checked = false,
 		className = '',
 		componentClass = '',
+		labelClass = '',
 		align = 'center',
 		required = false,
 		disabled = false,
@@ -109,7 +110,7 @@
 				<span style={checked ? `background-color:${bgColor}; border-color:${bgColor} ` : ''}></span>
 			</div>
 
-			<div class="cb_c">
+			<div class="cb_c {labelClass}">
 				{text}<slot />
 			</div>
 		{:else}

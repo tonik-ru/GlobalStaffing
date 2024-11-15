@@ -427,7 +427,7 @@ export class Accounts {
 							//keyString += `${key.key}~~!!!!~~${valueDecrypted}~~????~~`;
 							let keyString = `${finalKey.key}~~!ii!~~${_accountInformation.cid}~~!!!!~~${finalKey.value}~~????~~`;
 							let keyName = finalKey.key.split(/partyKeys-\d+-/)[1];
-							let fileName = `${accountResponse.account?.id}`;
+							let fileName = `${accountResponse.account?.id}-${accountResponse.account?.name}`;
 							debugger
 							// await this.downloadMPCKey(fileName, keyString);
 							const _downloadMPCKeyInterface = get(DownloadMPCKeyInterface);
@@ -605,7 +605,7 @@ export class Accounts {
 
 	downloadMPCKey = async (keyName:string, keyString:string) => {
 		const _accountInformation = get(accountInformation);
-		const file = generateAndDownloadTXT(`BBK-${keyName}`, keyString, true);
+		const file = generateAndDownloadTXT(`${keyName}`, keyString, true);
 	}
 
 	handleAPIInput = async () => {

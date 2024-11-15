@@ -6,7 +6,7 @@
 
 -->
 <script lang="ts">
-	import { SvgIcon, ModalHandler, Device } from '$lib/services/elements';
+	import { SvgIcon, Device, Modal } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 
 	export let className = '';
@@ -41,9 +41,9 @@
 </div>
 
 {#if openModal}
-	<ModalHandler {title} {text} kind="" message open={true} on:close={() => (openModal = false)}>
+	<Modal {title} {text} kind="" modalClass="z11" message open={true} on:close={() => (openModal = false)}>
 		<slot />
-	</ModalHandler>
+	</Modal>
 {/if}
 
 <style>

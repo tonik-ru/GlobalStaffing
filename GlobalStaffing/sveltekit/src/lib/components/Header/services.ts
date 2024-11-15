@@ -114,6 +114,7 @@ export class Approvals {
 								approval._coldStorage = coldID;
 								approval._coldKeyAvailable = acc?.coldStorageID ? mpcAvailableKeys.includes(coldID): false;
 								approval._accountID = acc ? acc.id : 0;
+								approval._accountName = acc ? acc.name : '';
 								continue;
 							}
 						}

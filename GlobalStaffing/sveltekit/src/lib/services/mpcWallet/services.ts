@@ -44,7 +44,7 @@ export class MpcWallet {
 				await sleep(1000);
 				k = get(keysList);
 			}
-			const keys = await this.storeKeys(k, p, true, true);
+			const keys = await this.storeKeys(k, p, true, true, false);
 			await storeUpdate(keysList, [])
 			return keys;
 		} catch (error) {
@@ -100,7 +100,7 @@ export class MpcWallet {
 			k = get(keysList);
 		}
 
-		await this.storeKeys(k, p, true, true);
+		await this.storeKeys(k, p, true, true, false);
 
 		return k;
 
@@ -221,7 +221,7 @@ export class MpcWallet {
 		}
 	}
 
-	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams, compress:boolean, encode:boolean) => {
+	storeKeys = async (keys:MpcWallet.Model.PartyKeyPair[], p: MpcWallet.Model.GenerateKeyParams, compress:boolean, encode:boolean, storeLocal:boolean) => {
 		const r:{key:string,value:string}[] = [];
 		for (let key of keys) {
 			const name = `partyKeys-3-${p.uuid}`;
@@ -234,8 +234,10 @@ export class MpcWallet {
 			if (encode) {
 				value = await this.encryptKeyLocal(value);
 			}
-			storage.set(name, value);
-			storage.setLocalForage(name, value);
+			if (storeLocal) {
+				storage.set(name, value);
+				storage.setLocalForage(name, value);
+			}
 			r.push({key: name, value: value});
 		}
 		return r;

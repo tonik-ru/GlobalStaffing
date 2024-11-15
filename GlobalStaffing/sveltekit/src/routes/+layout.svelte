@@ -27,7 +27,7 @@
 	import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
 	import MpcGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
 	import NoKeyAvailableImport from '$lib/components/MPC/NoKeyAvailableImport.svelte';
-	import DownloadMpcKeys from '$lib/components/MPC/DownloadMPCKeys.svelte';
+	import DownloadMPCKeysRich from '$lib/components/MPC/DownloadMPCKeysRich.svelte';
 	import MPCRecovery from '$lib/components/MPC/MPCRecovery.svelte';
 	import MPCRecoveryAdmin from '$lib/components/MPC/MPCRecoveryAdmin.svelte';
 	import ApprovalsModal from '$lib/components/Header/ApprovalsModal.svelte';
@@ -46,6 +46,7 @@
 		webName = '';
 
 	const appHTMLLoader = document.getElementById('lds-ellipsis');
+	const BODY = document.body;
 	appHTMLLoader?.remove();
 
 	onMount(async () => {
@@ -154,6 +155,12 @@
 			pull();
 		}
 	});
+
+	$: if ($route.allowScroll) {
+		BODY.classList.remove('noScroll');
+	} else {
+		BODY.classList.add('noScroll');
+	}
 </script>
 
 <svelte:head>
@@ -245,8 +252,9 @@
 	{#if $MPCSystemInterface?.signature?.importKeyNeeded}
 		<NoKeyAvailableImport bind:open={$MPCSystemInterface.signature.importKeyNeeded} />
 	{/if}
+
 	{#if $DownloadMPCKeyInterface.open}
-		<DownloadMpcKeys bind:open={$DownloadMPCKeyInterface.open} />
+		<DownloadMPCKeysRich bind:open={$DownloadMPCKeyInterface.open} />
 	{/if}
 	{#if $MPCRecoverInterface.open}
 		<MPCRecovery bind:open={$MPCRecoverInterface.open} />

@@ -2103,6 +2103,9 @@ img.img-40 {
 .z10 {
 	z-index: 10;
 }
+.z11 {
+	z-index: 11 !important;
+}
 
 /* colors */
 
@@ -2167,6 +2170,7 @@ body .bg-none {
 	background-size: 20px 20px;
 	background-position: -19px -19px;
 }
+
 
 body .bg-blur,
 body .bg-blur-light {

@@ -1446,7 +1446,7 @@
     <Content Include="src\assets\content\icons\nopack\unused\email-ver.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\equal.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\exclamation-triangle.svg" />
-    <Content Include="src\assets\content\icons\nopack\unused\file-o.svg" />
+    <Content Include="src\assets\content\icons\file.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\files.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\folder-o.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\gift-full.svg" />
@@ -1547,6 +1547,7 @@
     <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />
     <Content Include="src\lib\components\loaders\components\PaymentWizardLoader.svelte" />
     <Content Include="src\lib\components\MPC\DownloadMPCKeys.svelte" />
+    <Content Include="src\lib\components\MPC\DownloadMPCKeysRich.svelte" />
     <Content Include="src\lib\components\MPC\ImportKeys.svelte" />
     <Content Include="src\lib\components\MPC\MPCRecovery.svelte" />
     <Content Include="src\lib\components\MPC\MPCRecoveryAdmin.svelte" />

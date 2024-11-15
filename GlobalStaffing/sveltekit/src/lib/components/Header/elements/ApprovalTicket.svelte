@@ -79,19 +79,24 @@
 					/>
 				</div>
 			{/if}
-			{#if approval.action === eApprovalType.MPCSign || (approval._coldStorage && approval.action !== eApprovalType.Recovery)}
-				<span class="fs65 t-6 p-a db nowrap ns" style="right:0; bottom:-17px;">
-					<SvgIcon icon="key" size={11} className="text-warning" />
-					Requires a signing key
-				</span>
-			{:else if approval.action === eApprovalType.Recovery}
-				<span class="fs65 t-6 p-a db nowrap ns" style="right:0; bottom:-17px;">
-					<SvgIcon icon="key" size={11} className="text-warning" />
-					Administrators Approval
-				</span>
-			{/if}
 		</div>
 	</div>
+	{#if approval.action === eApprovalType.MPCSign || (approval._coldStorage && approval.action !== eApprovalType.Recovery)}
+		<span class="ns fs80 text-center db t-6 lh-1 p-2 b-r bg-default">
+			<SvgIcon icon="key" size={11} className="text-warning" />
+			<!-- Requires a private key. -->
+			{#if approval._coldKeyAvailable}
+				Private key stored on this device will be used to sign the transaction.
+			{:else}
+				You will need to provide your private key to sign the transaction.
+			{/if}
+		</span>
+	{:else if approval.action === eApprovalType.Recovery}
+		<span class="">
+			<SvgIcon icon="key" size={11} className="text-warning" />
+			Administrators Approval
+		</span>
+	{/if}
 
 	{#if size === 'lg'}
 		<div class="d-flex gap-0 ai-c mw100 flex-row mt-3">

@@ -2,6 +2,7 @@
 	import type { PageData } from './$types';
 	import { Button } from '$lib/services/elements';
 	import { FeldmanVssService } from '$lib/services/mpcWallet/services/feldmanVssService';
+	import DownloadMPCKeysRich from '$lib/components/MPC/DownloadMPCKeysRich.svelte';
 
 	export let data: PageData;
 
@@ -51,6 +52,8 @@
 	$: encrypted = '';
 	$: decrypted = '';
 </script>
+
+<DownloadMPCKeysRich open={true} />
 
 <div class="d-flex gap-1 mb-4">
 	<Button text="Generate Key" onClick={() => handleMPCGenerate(0)} disabled={mpcGenerating} />

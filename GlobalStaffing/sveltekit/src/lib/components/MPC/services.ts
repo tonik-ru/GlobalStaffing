@@ -82,7 +82,7 @@ export class MPCKeysExport {
 		let fileName = `BBKBulk-${new Date().getTime()}`
 		if (selectedKeys.length === 1) {
 			const accID = _accounts.find((a) => a.coldStorageID === selectedKeys[0].key.split(/partyKeys-\d+-/)[1]);
-			fileName = `BBK-${accID?.id}`;
+			fileName = `${accID?.id}-${accID?.name}`;
 		}
 			
 		const file = generateAndDownloadTXT(fileName, keyString, true);
@@ -95,7 +95,7 @@ export class MPCKeysImport {
 
 	
 
-	importKeys = async (keys:any[], announceResult=true, seekKey:string = "", importedByFile=true) => {
+	importKeys = async (keys:any[], announceResult=true, seekKey:string = "", importedByFile=true, storeKey=false) => {
 		const storage = new Storage();
 		const approvals = new Approvals();
 		const _MPCKeysImportInterface = get(MPCKeysImportInterface);
@@ -112,12 +112,6 @@ export class MPCKeysImport {
 			} else {
 				k = key;
 			}
-			// let decryptedKeys;
-			// try {
-			// 	decryptedKeys = await AES.decryptKey(k, _MPCKeysImportInterface.bbkPass);
-			// } catch (error) {
-			// 	recurringModals.error({title:"Wrong Password", text:"Please enter the correct password to decrypt the keys."});
-			// }
 			
 			const keysArray = k.split('~~????~~');
 			await MPCKeysStorageSync();
@@ -137,13 +131,13 @@ export class MPCKeysImport {
 					continue;
 				}
 				givenKeyPairNames.push(keyPairName.replace(/partyKeys-\d+-/, ""));
+			
 				const keyExists = storage.get(keyPairName);
-				// let keyEncoded = keyPair[1];
-				// keyEncoded = await mpcWallet.compressKey_LZMA(keyEncoded);
-				// keyEncoded = await mpcWallet.encryptKeyLocal(keyEncoded);
 				if (!keyExists ) {
-					storage.set(keyPairName, keyPair[1]);
-					await storage.setLocalForage(keyPairName, keyPair[1]);
+					if (storeKey) {
+						storage.set(keyPairName, keyPair[1]);
+						await storage.setLocalForage(keyPairName, keyPair[1]);
+					}
 				} else {
 					keysAlreadyExist += 1;
 				}
@@ -162,10 +156,10 @@ export class MPCKeysImport {
 			if (seekKey) {
 				if (givenKeyPairNames.includes(seekKey)) {
 					r = true;
-					await recurringModals.hellobar_success({open:true, type:'success', title:'Keys Imported', message:'The keys have been successfully imported.'});
+					await recurringModals.hellobar_success({open:true, type:'success', title:'Key Matched', message:'Proceeding with transaction.'});
 				} else {
 					r = false;
-					await recurringModals.hellobar_success({open:true, type:'warning', title:'No Keys Imported', message:`Required key not found in the imported keys.`});
+					await recurringModals.hellobar_success({open:true, type:'warning', title:'Key Mismatch', message:`Required key not provided.`});
 				}
 				
 			}

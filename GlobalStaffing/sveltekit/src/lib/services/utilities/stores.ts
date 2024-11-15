@@ -194,6 +194,7 @@ class routeObject {
 	params: Record<string, number | string> = {};
 	isPublic = false;
 	page: null | undefined | string = '';
+	allowScroll = true;
 	modalComponent: routeObjectModalComponent = {
 		modals: 0,
 		fullscreenModals: 0

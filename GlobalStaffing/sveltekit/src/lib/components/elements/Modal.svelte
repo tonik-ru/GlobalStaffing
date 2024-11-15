@@ -67,6 +67,7 @@
 		differentiateCloseClick: boolean = false, // click close will be handled differently from "close" event, with a separate dispatch of "clickclose" event
 		validate: any = '', // ID or Class or parent to validate elements in OR true/false to detect parent automatically
 		keepOpen = true,
+		modalClass: string = '',
 		className: string = '',
 		componentClass: string = '',
 		contentClass: string = '',
@@ -529,7 +530,7 @@
 			<div
 				{id}
 				in:fade|global={{ duration: 80 }}
-				class="bbModal {fullSize ? 'full' : ''} kind-{kind}"
+				class="bbModal {fullSize ? 'full' : ''} kind-{kind} {modalClass}"
 				bind:this={ref}
 				data-count={modals}
 				data-caller={caller || undefined}

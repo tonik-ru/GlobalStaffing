@@ -1,0 +1,175 @@
+<script lang="ts">
+	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
+	import { onMount, onDestroy } from 'svelte';
+	import { Button, Checkbox, SvgIcon, Tip } from '$lib/services/elements';
+	import { cancelMPCSignature } from '$lib/components/Transactions/services';
+	import { DownloadMPCKeyInterface, DownloadMPCKey } from '../Accounts/services';
+	import { Accounts } from '../Accounts/services';
+	import { fly, fade } from 'svelte/transition';
+	import { route } from '$lib/services/utilities/stores';
+	import { device } from '$lib/services/utilities/general';
+	export let open = false;
+
+	let textArea;
+	$: doneAccepted = false;
+
+	$: if (open) {
+		$route.allowScroll = false;
+	} else {
+		$route.allowScroll = true;
+	}
+
+	const handleTextAreaFocus = () => {
+		textArea.select();
+	};
+
+	const handleDownload = async () => {
+		const accounts = new Accounts();
+		await accounts.downloadMPCKey($DownloadMPCKeyInterface.fileName, $DownloadMPCKeyInterface.keyString);
+	};
+
+	const handleClose = () => {
+		open = false;
+		$DownloadMPCKeyInterface = new DownloadMPCKey();
+	};
+
+	let modalContainer: HTMLElement;
+	let modalContent: HTMLElement;
+	let useTopAlignment = false;
+
+	const updateAlignment = () => {
+		if (modalContainer && modalContent) {
+			const windowHeight = window.innerHeight;
+			const contentHeight = modalContent.offsetHeight;
+			useTopAlignment = contentHeight > windowHeight;
+		}
+	};
+
+	onMount(() => {
+		window.addEventListener('resize', updateAlignment);
+		// Initial check after content is rendered
+		setTimeout(updateAlignment, 0);
+	});
+
+	onDestroy(() => {
+		$route.allowScroll = true;
+		window.removeEventListener('resize', updateAlignment);
+	});
+</script>
+
+{#if open}
+	<div
+		bind:this={modalContainer}
+		transition:fade={{ duration: 100 }}
+		class="mpcgenloader protectkeys d-flex ai-c flex-column gap-1 p-r ns bg-blur floating overflow-auto overflow-x-h"
+		class:jc-c={!useTopAlignment}
+		class:jc-s={useTopAlignment}
+	>
+		<div bind:this={modalContent} transition:fly={{ y: 100, duration: 500 }} class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket flex-shrink-0">
+			<div class="d-flex flex-column jc-s gap-1 bg-blur b-r z3 p-4">
+				<h4 class="d-flex gap-2 ai-c flex-column flex-md-row text-center text-md-start mmt-3 mmb-4">
+					<SvgIcon icon="check-circle-green" size={$device.desktop ? 24 : 42} />Your New MPC Wallet Has Been Created
+				</h4>
+				<span class="t-6 fs100 db mt-2 mmb-3">Your private key is essential for signing transactions and accessing your wallet. </span>
+				<!-- <span class="t-6 fs110 db mt-1">Your BBK private key is essential for signing transactions and accessing your wallet. </span> -->
+				<!-- <h6 class="fs100">Make sure to save and keep your <u class="">BBK private key safe!</u></h6> -->
+				<!-- <span class="t-4 fs110 lh-sm text-center mb-3 mt-2" style="max-width:350px">Your <b>{$DownloadMPCKeyInterface?.account?.account?.name ?? 'new'}</b> wallet is ready.</span> -->
+				<!-- <span class="t-4 fs110 lh-sm text-center mb-3" style="max-width:300px">Keep your personal keys safe for easy recovery or device transfers.</span> -->
+				<div class="fs100 d-flex flex-column gap-1 mmb-3" style="max-width: 700px">
+					<span
+						>Please store your private key securely, as you’ll need it for all future transactions. You can save it in a secure vault app (e.g., 1Password) or download it as a .BBK file, a specially
+						encrypted file type recognized and read only by your wallet.</span
+					>
+					<!-- <span class="mt-2 fs90">Optionally, you can mark this device as trusted during your first transaction, which will store your key securely on your device for future easy access.</span> -->
+				</div>
+				<div class="d-flex w100 flex-column gap-2 mt-3 bg-blur-light b-r z3 p-4">
+					<span class=" t-6 db mb-1 d-flex flex-column flex-md-row gap-1 ai-c lh-1">
+						<span class="d-flex gap-1 ai-c mmb-2">
+							<Tip title="Identifier Name" text="The identifier name combines your wallet ID with a name you choose for your wallet, helping you identify the correct key during the signing process.">
+								<div class="d-flex flex-column gap-3">
+									<span class="db"
+										>If you are storing your private key in a secure vault, ensure you also save the identifier name to easily locate the right key, especially if you manage multiple keys.</span
+									>
+									<span class="db">If you are storing your private key as a BBK file, the file name will be the identifier name.</span>
+
+									<span class="db">If you change your wallet name, it's recommended to update the identifier name in your secure vault or rename the BBK file to match.</span>
+								</div>
+							</Tip>
+							Identifier Name:
+						</span>
+						<span class="user-select-all t-4 mfs110 mmb-2">{$DownloadMPCKeyInterface.fileName}</span>
+					</span>
+					<div class="d-flex flex-column flex-md-row flex-column-reverse gap-3 bt-1 pt-3">
+						<div class="flex-1 d-flex flex-column gap-1">
+							<!-- <div class="bg-default b-r px-2 py-1 t-6 fs90 d-flex flex-row align-items-center justify-content-between">
+								<span>Option A</span>
+								<span class="fs80">Store in a vault</span>
+							</div> -->
+							<span class="t-6 fs90 db mb-2 text-center text-md-start">Your Private Key</span>
+							<textarea bind:this={textArea} class="form-control w100 fs80" readonly style="height:155px; max-width:350px; max-height:155px;" on:focus={handleTextAreaFocus}
+								>{$DownloadMPCKeyInterface.keyString}</textarea
+							>
+							<!-- <Button text="Copy to clipboard" clipboard={$DownloadMPCKeyInterface.keyString} kind="transparent" className="p-0 m-0" size="xxs" icon="clipboard" /> -->
+						</div>
+						<!-- <span class="d-b text-center w100 text-muted t-4 fs80 mb-1">OR</span> -->
+						<div class="flex-1 d-flex flex-column gap-1">
+							<span class="t-6 fs90 db mb-2 text-center text-md-start">Ways to store your key</span>
+							<!-- <div class="bg-default b-r px-2 py-1 t-6 fs90 d-flex flex-row align-items-center justify-content-between">
+								<span>Option B</span>
+								<span class="fs80">Download file</span>
+							</div> -->
+							<Button text="Copy to Clipboard" iconAlign="left" className="" clipboard={$DownloadMPCKeyInterface.keyString} kind="primary wire" icon="clipboard" />
+							<span class="t-6 fs70 db lh-1 text-center text-muted">OR</span>
+							<Button text="Download as File (BBK)" icon="file" kind="primary wire" onClick={handleDownload} />
+							<span class="t-4 mt-1 fs80 db lh-sm text-center">For extra security, it is recommended to store the private key in a secure vault and download the file.</span>
+						</div>
+					</div>
+				</div>
+				<div class="mt-3" style="max-width: 700px">
+					<span class="t-6 fs120 db mt-1 mb-2">How will I use my key?</span>
+					<span class="db">Each time you interact with your wallet, you will need to provide your private key, either by pasting it from your secure vault or uploading the BBK file.</span>
+					<span class="db mt-2 fs90 lh-sm">
+						Optionally, you can mark your device as trusted when providing your private key, securely storing it on the device for easier and faster future access.</span
+					>
+				</div>
+				<div class="mt-3 d-flex ai-c jc-c flex-column gap-3">
+					<div class="maxW40 mmaxW100">
+						<Checkbox bind:checked={doneAccepted} className="fs80" labelClass="lh-sm" text="I have securely stored my key, understand its use, and accept the risks of losing it." />
+					</div>
+					<Button text="Done" className="btn-w1 {$device.desktop ? '' : 'w100'}" kind="primary" size={$device.desktop ? 'sm' : 'lg'} onClick={handleClose} disabled={!doneAccepted} />
+				</div>
+			</div>
+			<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={8} speed="100s" />
+		</div>
+	</div>
+{/if}
+
+<style>
+	/* desktop only media */
+	@media (min-width: 992px) {
+		:global(.mpcgenloader .keyimported:hover .dropfilebox) {
+			opacity: 0.7;
+		}
+	}
+
+	:global(.mpcgenloader.protectkeys.floating:before) {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		width: 100%;
+		height: 100%;
+		content: '';
+		opacity: 0.1;
+		background: linear-gradient(10deg, #f79533, #003cff, #00bbff, #a166ab, #5073b8, #5100ff, #07b39b, #6fba82);
+
+		animation: animatedgradient 7s ease alternate infinite !important;
+		-webkit-animation: animatedgradient 7s ease alternate infinite !important;
+		background-size: 300% 300%;
+	}
+
+	.mpcgenloader {
+		padding: 1rem 0; /* Add some padding to prevent content from touching the edges when aligned to top */
+	}
+</style>
