@@ -1551,6 +1551,8 @@ Public Class restTransactions
             ElseIf req.direction = eTransferDirection.Receiving Then
                 defiAvailable = False
             ElseIf fromNetwork.ToUpper = "TRX" OrElse toNetwork.ToUpper = "TRX" _
+                    OrElse fromNetwork.ToUpper = "LTC" OrElse toNetwork.ToUpper = "LTC" _
+                    OrElse fromNetwork.ToUpper = "DOGE" OrElse toNetwork.ToUpper = "DOGE" _
                     OrElse fromNetwork.ToUpper = "ETC" OrElse toNetwork.ToUpper = "ETC" _
                     OrElse fromNetwork.ToUpper = "KDA" OrElse toNetwork.ToUpper = "KDA" _
                     OrElse fromNetwork.ToUpper = "BEL" OrElse toNetwork.ToUpper = "BEL" _
