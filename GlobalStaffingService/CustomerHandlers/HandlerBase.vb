@@ -965,10 +965,7 @@ Public MustInherit Class HandlerBase
                     String.IsNullOrEmpty(T.fromWalletBB) AndAlso ' option to use Wfrom.bbAddress instead of T.fromWalletBB
                     T.transactionSpeed > eTransferSpeed.Urgent
                 )) AndAlso
-                ((ret.P.Type <> eDestinationProfileType.SpritzBill AndAlso
-                    ret.P.Type <> eDestinationProfileType.SpritzBank AndAlso
-                    ret.P.Type <> eDestinationProfileType.SpritzCard) OrElse T.fromAmountFiat > 1000) AndAlso
-                    (
+                (
                         Wfrom.typeID = eAccountType.Exchange OrElse
                         Not String.IsNullOrEmpty(T.fromWalletBB) OrElse
                         (Anonymous = eAnonymousType.None AndAlso Wfrom.App.useIntermediate = eChoice.No) OrElse
