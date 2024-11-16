@@ -2352,6 +2352,7 @@ Public Class restTransactions
         If req.approved = False Then
             Dim mrs = Biz.Services.ServiceFactory.GetMpcRequestsService()
             mrs.RemoveTxSigningRequest(req.transactionID)
+            SessionBasket.GetTransactionForSign(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
         End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
