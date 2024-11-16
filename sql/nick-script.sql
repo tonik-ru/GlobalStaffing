@@ -12792,7 +12792,7 @@ BEGIN
 
 IF isnull(@id,0) <= 0 AND @txID	IS NOT NULL
 BEGIN
-	SELECT @id = d.id FROM dbo.transactionDetails d with (nolock) WHERE d.txID = @txID AND d.network = @network AND d.toWallet = @toWallet AND d.fromWallet = @fromWallet and d.status <> 1
+	SELECT @id = d.id FROM dbo.transactionDetails d with (nolock) WHERE d.txID = @txID and (isnull(@txID,'') != '' or d.transactionID = @transactionID) AND d.network = @network AND d.toWallet = @toWallet AND d.fromWallet = @fromWallet and isnull(d.status,0) <> 1
 	IF @id IS NULL AND @updateOnly = 1
 		RETURN
 END

@@ -699,6 +699,7 @@ Public Class restTransactions
                     End Try
                 End If
             End If
+            SessionBasket.GetTransactionForSign(ActiveCustomer.ID) = Nothing
         End If
 
         If req.ChangeNote Then

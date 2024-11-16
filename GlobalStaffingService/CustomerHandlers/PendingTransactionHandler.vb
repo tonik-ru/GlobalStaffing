@@ -245,6 +245,8 @@ Public Class PendingTransactionHandler
                         Catch ex As SigningAbortedException
                             Logger.Info("PendingTransactionHandler.RunTransactionAsync", $"SigningAbortedException({T.id})", True)
                             AbortSigningTransaction(T.id).GetAwaiter().GetResult()
+                            SaveLastError(T, ex).GetAwaiter.GetResult()
+                            SessionBasket.GetTransactionForSign(T.CustomerID) = Nothing
                         Catch ex As Exception
                             If ex.Message.Contains("Sending Fees") Then
                                 Return
