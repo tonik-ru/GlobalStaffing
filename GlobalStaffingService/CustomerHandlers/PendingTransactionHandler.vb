@@ -1713,7 +1713,7 @@ Public Class PendingTransactionHandler
                                     P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard Then
                                     st = ExecutionTimeLogger.Start()
                                     info = Await PrepareDeFi(T, iCoin, amount).ConfigureAwait(False)
-                                    T.IntermediateInfo = info
+                                    'T.IntermediateInfo = info
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.PrepareDeFi({T.id})", st).ConfigureAwait(False)
                                     If info Is Nothing Then
                                         Return True
@@ -1726,7 +1726,7 @@ Public Class PendingTransactionHandler
                                 Else
                                     st = ExecutionTimeLogger.Start()
                                     info = Await PrepareIntermediate(T, iCoin, P, amount).ConfigureAwait(False)
-                                    T.IntermediateInfo = info
+                                    'T.IntermediateInfo = info
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.PrepareIntermediate({T.id})", st).ConfigureAwait(False)
                                     If info Is Nothing Then
                                         Return True
