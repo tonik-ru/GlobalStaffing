@@ -47,9 +47,8 @@ function paddedBigintToHex(value: bigint): string {
 	// Convert to hex and remove '0x' prefix if present
 	let hex = value.toString(16).replace(/^0x/, '');
 	
-	// Ensure each byte is represented by two characters
-	const bytes = hex.match(/.{1,2}/g) || [];
-	return bytes.map(byte => byte.padStart(2, '0')).join('');
+	// Pad to 64 characters if shorter
+	return hex.padStart(64, '0');
 }
 
 export const MPCTransactionSign = async (TransactionId:number, keyID:string, recoveryKey?:string) => {
@@ -99,7 +98,7 @@ export const MPCTransactionSign = async (TransactionId:number, keyID:string, rec
 					const sig = mpc[0] ?? undefined;
 					if (sig) {
 						// const test = paddedBigintToHex(10n).padStart(64, '0');
-						const prepSignature = `${paddedBigintToHex(sig.r).padStart(64, '0')}${paddedBigintToHex(sig.s).padStart(64, '0')}0${sig.recid}`;
+						const prepSignature = `${paddedBigintToHex(sig.r)}${paddedBigintToHex(sig.s)}0${sig.recid}`;
 						debugger
 						const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', {TransactionId: TransactionId, SessionUuid:res.SessionUuid, ExtSignature: prepSignature});
 						if (finish.ok) {

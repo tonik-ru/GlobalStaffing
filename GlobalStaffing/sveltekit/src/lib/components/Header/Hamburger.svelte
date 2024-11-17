@@ -244,11 +244,11 @@
 				{/if} -->
 			</div>
 
-			<Label text="Help" className="w100" />
+			<!-- <Label text="Help" className="w100" />
 
 			<div class="hamMenuGrid">
 				<Card delay={100} icon="mc-users" onKeyup={handleKeyUp2('/helpdesk')} onClick={() => handleGoTo('/helpdesk')} menuTitle="Help Desk" />
-			</div>
+			</div> -->
 
 			{#if $permissions.backoffice_superuser}
 				<Label text="Superuser" className="w100 mt-4 dti" />
