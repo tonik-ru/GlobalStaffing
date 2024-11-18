@@ -35,7 +35,7 @@
 		clearTimeout(hscTmr);
 		hscTmr = setTimeout(
 			async () => {
-				await payments.estimateAmount(true);
+				await payments.estimateAmountWithLoader(true);
 				convertSlippageToAmount($PaymentsInterface.transactionInput.allowedSlippage, $PaymentsInterface.objects.transactionSettings.transferEstimate.fromAmountFiat);
 				hscValue = $PaymentsInterface.transactionInput.allowedSlippage;
 			},
@@ -110,7 +110,7 @@
 									className="p-0"
 									style="height:17px;"
 									onClick={async () => {
-										await payments.estimateAmount(true);
+										await payments.estimateAmountWithLoader(true);
 										convertSlippageToAmount;
 									}}
 								/>
@@ -195,7 +195,7 @@
 									className="p-0"
 									style="height:17px;"
 									onClick={async () => {
-										await payments.estimateAmount(true);
+										await payments.estimateAmountWithLoader(true);
 										convertSlippageToAmount;
 									}}
 								/>
@@ -227,7 +227,7 @@
 							required
 							bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderType}
 							on:select={async () => {
-								await payments.estimateAmount(true, false);
+								await payments.estimateAmountWithLoader(true, false);
 								convertSlippageToAmount;
 							}}
 						/>
@@ -278,7 +278,7 @@
 								required
 								bind:selectedValue={$PaymentsInterface.transactionInput.allowedRetries}
 								on:select={async () => {
-									await payments.estimateAmount(true);
+									await payments.estimateAmountWithLoader(true);
 									convertSlippageToAmount;
 								}}
 							/>
@@ -301,7 +301,7 @@
 								itemSelectedKey="Selected"
 								required
 								bind:selectedValue={$PaymentsInterface.transactionInput.exchangeProviderAppID}
-								on:select={() => payments.estimateAmount(true)}
+								on:select={() => payments.estimateAmountWithLoader(true)}
 							/>
 						</td>
 					</tr>
@@ -340,7 +340,7 @@
 										{ text: 'Immediate', value: 10 }
 									]}
 									bind:selectedValue={$PaymentsInterface.transactionInput.speed}
-									on:select={() => payments.estimateAmount(true)}
+									on:select={() => payments.estimateAmountWithLoader(true)}
 								/>
 								<!-- {#if $PaymentsInterface.transactionInput.speed == 3}
 								Fast

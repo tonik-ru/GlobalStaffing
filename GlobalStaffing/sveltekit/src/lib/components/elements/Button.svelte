@@ -216,7 +216,7 @@
 			}
 			loading = true;
 			Promise.resolve(onClick()).then(() => {
-				if (ref) {
+				if (ref && ref.style && rW) {
 					ref.style.width = rW;
 				}
 				loading = false;

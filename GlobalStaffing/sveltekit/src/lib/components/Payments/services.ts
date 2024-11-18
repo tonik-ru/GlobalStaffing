@@ -400,6 +400,7 @@ export class Payments {
 	};
 
 	prefillAmount = async (prefill: number) => {
+		await this.wizardLoading(true, false);
 		const _PaymentsInterface = get(PaymentsInterface);
 		if (prefill === 100) {
 			_PaymentsInterface.transactionInput.prefill = prefill;
@@ -422,6 +423,7 @@ export class Payments {
 			updateStore.value = _PaymentsInterface.transactionInput;
 			await updateStore.update();
 		}
+		await this.wizardLoading(false);
 	};
 
 	clearPrefill = async () => {
@@ -609,6 +611,7 @@ export class Payments {
 						}
 						_PaymentsInterface.objects.availableAssets = await this.extractAssets();
 					} else if (activeStep == 2) {
+						await this.wizardLoading(true, true);
 						const availableExchangeProvidersInput = {
 							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
 							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
@@ -621,11 +624,11 @@ export class Payments {
 
 						_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
 						estimate = await this.estimateAmount(false, true);
+						await this.wizardLoading(false);
 						if (!estimate || !estimate.toAmount) return;
 
 						_PaymentsInterface.objects.transactionSettings.transferEstimate = estimate;
 						_PaymentsInterface.transactionInput.fees = estimate.fromFeesFiat;
-
 						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'fail') {
 							proceed = false;
 							modal.modalKind = 'error';
@@ -635,6 +638,7 @@ export class Payments {
 							return;
 						}
 					} else if (activeStep == 3) {
+						await this.wizardLoading(true, true);
 						const availableExchangeProvidersInput = {
 							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
 							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
@@ -644,9 +648,7 @@ export class Payments {
 							toAccountID: _PaymentsInterface.transactionInput.toAccountID,
 							direction: _PaymentsInterface.transactionInput.direction
 						};
-
-						// _PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
-						// estimate = await this.estimateAmount(false, true);
+						await this.wizardLoading(false);
 						if (!estimate) {
 							return await this.stopNavigate();
 						}
@@ -689,6 +691,7 @@ export class Payments {
 						proceed = step2.proceed;
 						keepStep = step2.keepStep;
 					} else if (activeStep == 3) {
+						await this.wizardLoading(true, true);
 						const availableExchangeProvidersInput = {
 							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
 							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
@@ -700,6 +703,7 @@ export class Payments {
 						};
 						_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
 						estimate = await this.estimateAmount(false, true);
+						await this.wizardLoading(false);
 						if (!estimate || !estimate.toAmount) return await this.stopNavigate();
 						
 						const step3 = await this.PAY_process_step3(_PaymentsInterface, estimate, proceed);
@@ -722,6 +726,7 @@ export class Payments {
 					} else if (activeStep == 2) {
 						await this.WITHDRAW_process_step2(_PaymentsInterface);
 					} else if (activeStep == 3) {
+						await this.wizardLoading(true, true);
 						const availableExchangeProvidersInput = {
 							fromCoinCode: _PaymentsInterface.transactionInput.fromCoin.coinCode,
 							fromNetwork: _PaymentsInterface.transactionInput.fromCoin.network,
@@ -732,6 +737,7 @@ export class Payments {
 						_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
 						_PaymentsInterface = (await this.WITHDRAW_prepare_step3(_PaymentsInterface))._PaymentsInterface;
 						estimate = await this.estimateAmount(true, true);
+						await this.wizardLoading(false);
 						if (!estimate || !estimate.toAmount) return await this.stopNavigate();
 					} else if (activeStep == 4) {
 						const step4 = await this.PAY_process_step4(_PaymentsInterface, estimate, proceed);
@@ -1653,7 +1659,6 @@ export class Payments {
 
 	estimateAmount = async (updateStore = false, initial = false) => {
 		const _PaymentsInterface = get(PaymentsInterface);
-		await this.wizardLoading();
 		const response = await fetch.POSTJSON('EstimateTransaction', { transaction: _PaymentsInterface.transactionInput });
 		let res = {} as tEstimateTransactionResult;
 		if (response.ok) {
@@ -1695,9 +1700,16 @@ export class Payments {
 			_PaymentsInterface.ui.allowCreateTransaction = false;
 			await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
 		}
-		await this.wizardLoading(false);
 		return res;
 	};
+
+	estimateAmountWithLoader = async (updateStore = false, initial = false) => {
+		debugger
+		await this.wizardLoading(true, false);
+		const res = await this.estimateAmount(updateStore, initial);
+		await this.wizardLoading(false);
+		return res;
+	}
 
 	confirmFees = async () => {
 		updateStore.store = PaymentsInterface;
@@ -1768,7 +1780,7 @@ export class Payments {
 							const _PaymentsInterface = get(PaymentsInterface);
 							_PaymentsInterface.transactionInput.fromAmount = suggestDeFiAmount;
 							await storeUpdate(PaymentsInterface, _PaymentsInterface, {replace:true});
-							await this.estimateAmount(true);
+							await this.estimateAmountWithLoader(true);
 							await this.createTransaction(false);
 						};
 					} else {
@@ -2650,7 +2662,6 @@ export class Payments {
 
 		AvailableExchangeProvidersInput.direction = _PaymentsInterface.transactionInput.direction;
 
-		await this.wizardLoading();
 		const response = await fetch.POSTJSONSILENT('AvailableExchangeProviders', AvailableExchangeProvidersInput, { cache: true, cacheMaxAgeSeconds: 10 });
 		let res = {} as tAvailableExchangeProvidersResult;
 		if (response.ok) {
@@ -2669,7 +2680,6 @@ export class Payments {
 
 			await storeUpdate(PaymentsInterface, _PaymentsInterface);
 		}
-		await this.wizardLoading(false);
 		return _PaymentsInterface;
 	};
 

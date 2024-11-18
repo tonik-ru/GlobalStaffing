@@ -102,19 +102,19 @@
 {#if $bbaLoader.config.open && $fetchPendingCount > 0}
 	<div in:fade|global={{ delay: 80, duration: 500 }} out:fade|global={{ delay: 80, duration: 300 }} class="loadingAnimation">
 		{#if $bbaLoader.config.showMessage}
-			<span class="message" in:fade|global={{ delay: 80, duration: 300 }}>
+			<span class="message" in:fade|global={{ delay: 800, duration: 300 }}>
 				{dictHelp.hdontworryminute}
 			</span>
 		{/if}
 
-		{#if $bbaLoader.config.showReload && !$device.desktop}
+		<!-- {#if $bbaLoader.config.showReload && !$device.desktop}
 			<span class="p-f transform-x--50" style="left:50%; bottom:20%"
 				><button class="btn btn-sm btn-default" on:click={() => window.location.reload()}>
 					<SvgIcon icon="refresh" size={12} />
 					Reload
 				</button></span
 			>
-		{/if}
+		{/if} -->
 	</div>
 {/if}
 
