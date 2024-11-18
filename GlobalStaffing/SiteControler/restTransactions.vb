@@ -2451,6 +2451,19 @@ Public Class restTransactions
             output.nextUpdate = 30
         End If
 
+
+        Dim lastOutgoing = output.transactions.Where(Function(x) x.outgoing = True AndAlso (x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Cancelled)).FirstOrDefault
+        Dim lastIncoming = output.transactions.Where(Function(x) x.outgoing = False AndAlso (x.confirmStatus = eTransactionStatus.Complete OrElse x.confirmStatus = eTransactionStatus.Cancelled)).FirstOrDefault
+
+        If lastOutgoing IsNot Nothing Then
+            output.lastOutgoingDate = lastOutgoing.confirmDate
+            output.lastOutgoingAccointID = lastOutgoing.fromAccountID
+        End If
+        If lastIncoming IsNot Nothing Then
+            output.lastIncomingDate = lastIncoming.confirmDate
+            output.lastIncomingAccountID = lastIncoming.toAccountID
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res

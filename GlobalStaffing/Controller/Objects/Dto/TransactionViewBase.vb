@@ -6,6 +6,7 @@
     Public Property fromAccountID As Integer
     Public Property fromAccountName As String
     Public Property toAccountName As String
+    Public Property toAccountID As Integer
     Public Property description As String
     Public Property outgoing As Boolean
     Public Property confirmStatus As eTransactionStatus
@@ -50,6 +51,7 @@
         fromAccountName = R("fromAccountName").ToString
         fromAccountID = GlobalStaffing.Common.ConvertInteger(R("fromAccountID"))
         toAccountName = R("toAccountName").ToString
+        toAccountID = GlobalStaffing.Common.ConvertInteger(R("toAccountID"))
 
         If R.Table.Columns.Contains("name") Then
             name = GlobalStaffing.Common.ConvertString(R("name"))
