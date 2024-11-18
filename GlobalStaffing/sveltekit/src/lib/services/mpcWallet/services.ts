@@ -250,6 +250,7 @@ export class MpcWallet {
 
 	grabKeys = async (partyNum:number, keyID: string, parse=true, keyPair?:{name:string, key:string}) => {
 		const key = `partyKeys-3-${keyID}`;
+		debugger
 		let storedKey:string|null = keyPair?.key ? keyPair.key : storage.get(key);
 		if (!storedKey) {
 			storedKey = await storage.getLocalForage(key);

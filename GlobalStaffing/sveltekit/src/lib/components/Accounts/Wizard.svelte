@@ -8,7 +8,7 @@
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '$lib/services/utilities/general';
 	import { eAccountType, eWalletType } from '$lib/services/misc/types';
-	import { MPCWalletCreateInterface } from '$lib/components/MPC/services';
+	import { AccountInterfaceMPCRecoveryWarning } from './services';
 
 	export let open = false,
 		// data: any = {},
@@ -428,6 +428,32 @@
 			{/if}
 		</div>
 	</svelte:component>
+{/if}
+
+{#if $AccountInterfaceMPCRecoveryWarning.open}
+	<ModalHandler
+		bind:open={$AccountInterfaceMPCRecoveryWarning.open}
+		title="Non-Recoverable Wallet Selected"
+		kind="warning"
+		actionText={$AccountsInterface.account.mpcRecovery.available ? 'Continue With Recoverable' : 'Continue With Non-Recoverable'}
+		on:submit={() => accounts.create(advancedMode, { mpc: { term_skip_recovery_feature: !$AccountsInterface.account.mpcRecovery.available } })}
+	>
+		<p>You've chosen not to opt-in for the Recoverable MPC Wallet feature. Please be aware that if you lose access to your wallet keys, your funds may be permanently unrecoverable.</p>
+		<p>
+			The Recoverable MPC Wallet allows administrators to assist in key recovery, ensuring you never lose access to your assets. Without this option, full responsibility for securing your keys rests
+			with you.
+		</p>
+		<div class="d-flex flex-column gap-2">
+			<span class="fs100 t-6">Would you like to change your selection?</span>
+			<ToggleSwitch
+				label="Recoverable Funds"
+				subText="Optional"
+				tip="A Recoverable MPC Wallet is a feature that ensures you never lose access to your funds, even if you misplace your wallet keys. By choosing this option, you'll have the added security of knowing that if you ever lose your keys, two administrators can help you recover your wallet and access your funds. This means you don’t have to worry about permanently losing your money due to lost keys. Opting for a Recoverable MPC Wallet provides peace of mind and an extra layer of security for your digital assets."
+				bind:checked={$AccountsInterface.account.mpcRecovery.available}
+				on:check={() => {}}
+			/>
+		</div>
+	</ModalHandler>
 {/if}
 
 {#if $AccountsInterface.objects.modal.open}

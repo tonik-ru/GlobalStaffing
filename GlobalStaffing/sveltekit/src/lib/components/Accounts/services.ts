@@ -115,7 +115,7 @@ export const MPCTransactionSign = async (TransactionId:number, keyID:string, rec
 			}
 		} else {
 			await sleep(2000);
-			return await MPCTransactionSign(TransactionId, keyID, recoveryKey);
+			return await MPCTransactionSign(TransactionId, keyID, recoveryKey, keyPair);
 		}
 	} else {
 		_MPCSystemInterface.signature.signingInProgress = false;
@@ -205,6 +205,11 @@ class AccountsMethods {
 export const VisibleAccountsCount = writable(0);
 export const AccountsInterface = writable(new AccountsMethods());
 
+class AccountCreateMPCRecoveryWarning {
+	open: boolean = false;
+}
+export const AccountInterfaceMPCRecoveryWarning = writable(new AccountCreateMPCRecoveryWarning());
+
 class AccountsManagePage {
 	ui = {
 		// w_count: 0,
@@ -291,13 +296,18 @@ export const AppSettingsInterface = writable(new AppSettingsMethod());
 const modal = new ModalCreate();
 let handleAPIInput_tmr: NodeJS.Timeout;
 
-
+class createAccountParams {
+	mpc = {
+		term_skip_recovery_feature: false
+	}
+}
 export class Accounts {
 	init = async () => {
 		await getForwardToAccounts();
 	};
 
-	create = async (advancedMode = false) => {
+	create = async (advancedMode = false, params: createAccountParams = new createAccountParams()) => {
+		debugger
 		let _AccountsInterface = get(AccountsInterface);
 		const passObj:AddressBook.AccountMethods_CreateAccount = { ..._AccountsInterface.account };
 		// WALLET
@@ -377,7 +387,18 @@ export class Accounts {
 		}  | undefined= undefined;
 		if (_AccountsInterface.ui.createType == eWalletType.COLD_WALLET) {
 			try {
-				debugger
+				
+				
+				if (!params.mpc.term_skip_recovery_feature) {
+					const _AccountInterfaceMPCRecoveryWarning = get(AccountInterfaceMPCRecoveryWarning);
+					if (!_AccountsInterface.account.mpcRecovery.available) {
+						_AccountInterfaceMPCRecoveryWarning.open = true;
+						await storeUpdate(AccountInterfaceMPCRecoveryWarning, _AccountInterfaceMPCRecoveryWarning, {replace:true});
+						return;
+					}
+				}
+
+
 				generateColdWallet = (await this.createColdWallet("ETH", passObj));
 				const sess = generateColdWallet.r
 				if (generateColdWallet && sess) {
