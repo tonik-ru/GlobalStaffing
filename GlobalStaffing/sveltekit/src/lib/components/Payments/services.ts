@@ -645,10 +645,10 @@ export class Payments {
 							direction: _PaymentsInterface.transactionInput.direction
 						};
 
-						_PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
-						estimate = await this.estimateAmount(false, true);
+						// _PaymentsInterface = await this.availableExchangeProviders(availableExchangeProvidersInput);
+						// estimate = await this.estimateAmount(false, true);
 						if (!estimate) {
-							return;
+							return await this.stopNavigate();
 						}
 						if (estimate && estimate.feeConfirmations && estimate.feeConfirmations.result == 'confirm' && !_PaymentsInterface.objects.transactionSettings.feesConfirmed) {
 							proceed = false;
@@ -708,6 +708,7 @@ export class Payments {
 						proceed = step3.proceed;
 					} else if (activeStep == 4) {
 						_PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None;
+						if (!estimate || !estimate.toAmount) return await this.stopNavigate();
 						const step4 = await this.PAY_process_step4(_PaymentsInterface, estimate, proceed);
 						_PaymentsInterface = step4._PaymentsInterface;
 						estimate = step4.estimate;
