@@ -19,7 +19,6 @@
 	import { assets } from '$lib/services/utilities/general';
 	import { Approvals, AnnouncementsInterface } from '../Header/services';
 	import money from '$lib/money.mp3';
-	import { clear } from 'localforage';
 
 	const core = new Transactions();
 	const approvals = new Approvals();
@@ -27,12 +26,10 @@
 	let miningComponent: ComponentType;
 	let isMounted = false;
 
-	// let refreshInterval: number;
 	let refreshTimer: NodeJS.Timeout;
 	let previousTransactions: iDashboardTransactions | undefined = undefined;
 
 	let tempFindMiningWallet: iAccountView3 = {} as iAccountView3;
-	$: approvalsCombined = $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length;
 
 	onMount(async () => {
 		if (!$accountsIncludingSub.length) {
@@ -63,6 +60,7 @@
 				let updateAccounts = false;
 				updateAccounts = transactions.recent.length !== previousTransactions.recent.length || transactions.recent[0]?.id !== previousTransactions.recent[0]?.id ? true : false;
 				updateAccounts = transactions.pending.length !== previousTransactions.pending.length || transactions.pending[0]?.id !== previousTransactions.pending[0]?.id ? true : updateAccounts;
+				updateAccounts = transactions.lastOutgoingDate !== previousTransactions.lastOutgoingDate || transactions.lastIncomingDate !== previousTransactions.lastIncomingDate ? true : updateAccounts;
 				updateAccounts =
 					transactions.firstItem?.id === previousTransactions.firstItem?.id &&
 					transactions.firstItem?.confirmStatus === eTransactionStatus.Cancelled &&
@@ -70,19 +68,14 @@
 						? true
 						: updateAccounts;
 
-				// let pendingApprovalorSignTransactions = transactions.pending.map((i) => i.confirmStatus === eTransactionStatus.AdminConfirmation);
-				// if (pendingApprovalorSignTransactions.length && pendingApprovalorSignTransactions.length < approvalsCombined) {
-				// 	updateAccounts = true;
-				// }
-
 				/* REFRESH DASHBOARD ACCOUNTS IF NEW TRANSACTION FOUND */
 				if (updateAccounts) {
 					console.log('updateAccounts');
 					await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });
 					await approvals.getApprovals(true);
-					if (!isProduction) {
-						playNotificationSound();
-					}
+				}
+				if (transactions.lastIncomingDate > previousTransactions.lastIncomingDate) {
+					playNotificationSound();
 				}
 			}
 			previousTransactions = transactions;

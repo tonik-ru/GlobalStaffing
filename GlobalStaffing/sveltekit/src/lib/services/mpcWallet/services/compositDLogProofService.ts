@@ -46,10 +46,7 @@ export class CompositDLogProofService {
 		const ni_bigint = bigintConversion.hexToBigint(statement.ni);
 
 		const test = BI.gcd(g_bigint, n_bigint) === BigInt(1);
-		// if (!test) {
-		// 	debugger;
-		// }
-
+		
 		this.assert(() => n_bigint > BigInt(2) ** BigInt(CompositDLogProofService.K), `${note}-v1`);
 		this.assert(() => BI.gcd(g_bigint, n_bigint) === BigInt(1), `${note}-v2`); // Implement gcd accordingly
 		this.assert(() => BI.gcd(ni_bigint, n_bigint) === BigInt(1), `${note}-v3`);

@@ -279,8 +279,7 @@ export class Transactions {
 
 		updateStore.store = TransactionsInterface;
 		updateStore.value = _TransactionsInterface;
-		updateStore.update();
-		debugger;
+		await updateStore.update();
 		const response = await fetch.POSTJSONSILENT('GetTransactions', sendObj);
 		if (response.ok) {
 			const data = await response.json();
@@ -370,7 +369,7 @@ export class Transactions {
 		_TransactionsInterface.ui.resultsLoading = false;
 		updateStore.store = TransactionsInterface;
 		updateStore.value = _TransactionsInterface;
-		updateStore.update();
+		await updateStore.update();
 
 		if (type === 2) {
 			await this.switchAccount();
@@ -405,7 +404,7 @@ export class Transactions {
 		updateStore.object = 'reports';
 		updateStore.key = 'buildType';
 		updateStore.value = index;
-		updateStore.update();
+		await updateStore.update();
 
 		await reports.buildUI();
 
@@ -506,7 +505,7 @@ export class Transactions {
 		updateStore.store = TransactionsInterface;
 		updateStore.object = 'ui';
 		updateStore.value = _TransactionsInterface.ui;
-		updateStore.update();
+		await updateStore.update();
 		// return window.history.pushState(null, null, `${param ? `?id=${param}` : ``}`);
 		await this.setURL();
 	};
@@ -518,7 +517,7 @@ export class Transactions {
 			{ object: 'modal.notes', value: notes },
 			{ object: 'modal.open', value: true }
 		];
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 	};
 
 	saveTransaction = async () => {
@@ -542,9 +541,9 @@ export class Transactions {
 			});
 			updateStore.store = TransactionsInterface;
 			updateStore.value = _TransactionsInterface;
-			updateStore.update();
+			await updateStore.update();
 			modal.modalOpen = true;
-			modal.create();
+			await modal.create();
 		}
 		bbaLoaderComponent({ open: false });
 	};
@@ -576,20 +575,20 @@ export class Transactions {
 			});
 			updateStore.store = TransactionsInterface;
 			updateStore.value = _TransactionsInterface;
-			updateStore.update();
+			await updateStore.update();
 			modal.modalKind = 'success';
 			modal.modalTitle = 'Successfully approved!';
 			modal.modalOpen = true;
-			modal.create();
+			await modal.create();
 		}
 		bbaLoaderComponent({ open: false });
 	};
 
-	closeModal = () => {
+	closeModal = async () => {
 		updateStore.store = TransactionsInterface;
 		updateStore.object = 'modal.open';
 		updateStore.value = false;
-		updateStore.update();
+		await updateStore.update();
 	};
 
 	cancelTransaction = async (id: number, search=true) => {
@@ -614,7 +613,7 @@ export class Transactions {
 			});
 			updateStore.store = TransactionsInterface;
 			updateStore.value = _TransactionsInterface;
-			updateStore.update();
+			await updateStore.update();
 
 			if (search) {
 				this.search(2);
@@ -629,14 +628,14 @@ export class Transactions {
 		return removedSuccessfully;
 	};
 
-	checkAllRows = (checked: boolean) => {
+	checkAllRows = async (checked: boolean) => {
 		const _TransactionsInterface = get(TransactionsInterface);
 		_TransactionsInterface.quickBooksCheckedRows.forEach((item: any) => {
 			item.checked = checked;
 		});
 		updateStore.store = TransactionsInterface;
 		updateStore.value = _TransactionsInterface;
-		updateStore.update();
+		await updateStore.update();
 	};
 
 	getReceipt = async (id: number, groupItems = true) => {

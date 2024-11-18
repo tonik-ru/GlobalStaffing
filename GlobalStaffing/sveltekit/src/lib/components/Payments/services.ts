@@ -1824,7 +1824,9 @@ export class Payments {
 					await _Transactions.dashboardRecentTransactions({ clearCache: true });
 					const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
 					await getSessionSettings({ notifications: true });
-					await approvals.getApprovals(true);
+					setTimeout(async () => {
+						await approvals.getApprovals(true);
+					}, 1000);
 				}
 
 			} else {

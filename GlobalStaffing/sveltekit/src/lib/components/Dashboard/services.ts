@@ -13,7 +13,7 @@ import { ModalCreate } from '../modals/modalHandler';
 import { HelpdeskInterface } from '../Helpdesk/services';
 import { TransactionsInterface } from '../Transactions/services';
 import { FormatString, round } from '$lib/services/utilities/format';
-import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInterface, getApp, MPCTransactionSign } from '../Accounts/services';
+import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInterface, getApp } from '../Accounts/services';
 import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 import { RecurringModals } from '../modals/recurringModals';
 import { goto } from '$app/navigation';
@@ -60,7 +60,11 @@ const AccountsMethods: iAccountsMethods2 = {
 			firstItem: {} as Transactions.TransactionViewDash,
 			transactionsExist: false,
 			timestamp: 0,
-			nextUpdate: 30
+			nextUpdate: 30,
+			lastOutgoingDate: new Date(),
+			lastIncomingDate: new Date(),
+			lastOutgoingAccountID: 0,
+			lastIncomingAccountID: 0
 		},
 		// machinesPendingBalance: {},
 		machinesPendingBalances: {},
@@ -1045,7 +1049,11 @@ export class Transactions {
 			transactionsExist: false,
 			processed: false,
 			timestamp: new Date().valueOf(),
-			nextUpdate: 30
+			nextUpdate: 30,
+			lastOutgoingDate: new Date(),
+			lastIncomingDate: new Date(),
+			lastOutgoingAccountID: 0,
+			lastIncomingAccountID: 0
 		};
 		if (config.walletAddress) {
 			toDate = new Date();
@@ -1073,6 +1081,10 @@ export class Transactions {
 
 			tObject.transactionsExist = false;
 			tObject.nextUpdate = transactions.nextUpdate;
+			tObject.lastOutgoingDate = transactions.lastOutgoingDate;
+			tObject.lastIncomingDate = transactions.lastIncomingDate;
+			tObject.lastOutgoingAccountID = transactions.lastOutgoingAccountID;
+			tObject.lastIncomingAccountID = transactions.lastIncomingAccountID;
 			for (const transaction of transactions.transactions) {
 				if (transaction.confirmStatus === 2 || transaction.confirmStatus === 3) {
 					tObject.recent.push(transaction);

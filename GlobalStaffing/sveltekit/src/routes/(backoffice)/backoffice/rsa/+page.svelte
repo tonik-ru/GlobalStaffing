@@ -26,8 +26,6 @@
 			const eRSAPrivate = await AES.encryptKey(rsaPrivate, pass);
 			rsaPrivate = arrayBufferToBase64(eRSAPrivate);
 		}
-		// debugger;
-		// await test();
 	};
 
 	const handleDecryptTest = async () => {

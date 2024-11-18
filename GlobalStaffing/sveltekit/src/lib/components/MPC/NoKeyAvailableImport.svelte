@@ -37,12 +37,13 @@
 	const handleImport = async () => {
 		const keys = droppedFileEvent ? droppedFileEvent.acceptedFiles ?? [] : [mpcKeyByClip.trim()];
 		if (!keys.length) return;
+		debugger;
 		const imported = await _MPCKeysImport.importKeys(keys, false, $MPCSystemInterface.signature.importSeekKey, droppedFileEvent ? true : false, trustDevice);
-		if (imported) {
+		if (imported?.imported) {
 			const _Approvals = new Approvals();
 			open = false;
 			$MPCSystemInterface.signature.importKeyNeeded = open;
-			await _Approvals.approve(true, $MPCSystemInterface.signature.signingItem.transactionID, eApprovalType.MPCSign);
+			await _Approvals.approve(true, $MPCSystemInterface.signature.signingItem.transactionID, eApprovalType.MPCSign, trustDevice, imported.keyPair);
 		}
 	};
 

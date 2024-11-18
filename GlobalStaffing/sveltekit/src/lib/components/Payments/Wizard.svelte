@@ -186,7 +186,6 @@
 						]}
 				bind:activeStep={$PaymentsInterface.ui.wizardGlobalStepsBar}
 			/>
-
 			{#if $PaymentsInterface.ui.transactionSuccess && ($AnnouncementsInterface.approvals.data.length || $AnnouncementsInterface.mpcSignatures.data.length)}
 				<div in:fly|global={{ y: 50, duration: 400, delay: 500 }} class="approvalNotice w100 {$device.desktop ? '' : 'px-3'}">
 					<div class="d-flex w100 flex-row tn_msg b-r c-p ai-c jc-c mt-4" on:click={() => ($AnnouncementsInterface.approvals.states.modalOpen = true)}>

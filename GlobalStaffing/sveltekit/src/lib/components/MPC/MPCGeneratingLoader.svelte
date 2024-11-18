@@ -16,7 +16,7 @@
 		if (type === 'signing' && $MPCSystemInterface.signature.transactionID) {
 			await cancelMPCSignature($MPCSystemInterface.signature.transactionID);
 		} else {
-			window.location.reload();
+			window.location.href = '/';
 		}
 	};
 </script>

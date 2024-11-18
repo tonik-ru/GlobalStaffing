@@ -151,7 +151,6 @@ type ScrollToConfig = {
 export const jumpTo = (target: number | string | HTMLElement, config: ScrollToConfig = {}) => {
 	const { offset = 0, smooth = true } = config;
 	let targetPosition = 0;
-	// debugger;
 	if (typeof target === 'number') {
 		targetPosition = target;
 	} else if (typeof target === 'object' && target !== null) {

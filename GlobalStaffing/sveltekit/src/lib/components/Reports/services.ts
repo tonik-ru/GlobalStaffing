@@ -135,7 +135,6 @@ export class Reports {
 
 	download = async () => {
 		const _ReportsInterface = get(ReportsInterface);
-		debugger
 		const request = await fetch.POSTJSON('runReport', { responseType: _ReportsInterface.reports.downloadType, Report: _ReportsInterface.reports.buildUI });
 		if (request.ok) {
 			const res = await request.json(),

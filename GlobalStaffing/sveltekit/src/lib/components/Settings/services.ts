@@ -881,7 +881,6 @@ export class Approvals {
 		if (typeof _SettingsInterface.objects.approval.AmountFiat == 'string') {
 			_SettingsInterface.objects.approval.AmountFiat = number(_SettingsInterface.objects.approval.AmountFiat);
 		}
-debugger
 		const response = await fetch.POST('saveApprovalRules', _SettingsInterface.objects.approval, false);
 		if (response.ok) {
 			const res = await response.json();
@@ -955,7 +954,6 @@ export class Billing {
 	};
 
 	saveReplenishFeeAmount = async (amount: number, fromAccountID: number, fromAccountBalanceFiat: number) => {
-		debugger;
 		const valid = await Validate('replenishModal');
 		if (!valid || !amount || !fromAccountID) return;
 

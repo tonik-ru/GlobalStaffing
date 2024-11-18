@@ -147,7 +147,6 @@
 		approvalsAvailableByTransactionID = [];
 		const _approvals: number[] = $AnnouncementsInterface.approvals.data.map((i) => i.transactionID);
 		const _signatures: number[] = $AnnouncementsInterface.mpcSignatures.data.map((i) => i.transactionID);
-		debugger;
 		approvalsAvailableByTransactionID.push(..._approvals);
 		approvalsAvailableByTransactionID.push(..._signatures);
 	};

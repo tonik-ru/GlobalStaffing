@@ -27,7 +27,6 @@
 	});
 
 	const authSubmit = (name: string) => {
-		// debugger;
 		if (name === 'saveEmailSecret') {
 			coreSettings.saveEmailSecret();
 		} else if (name === 'changePassword') {
@@ -40,13 +39,6 @@
 			coreSettings.resetQuestions();
 		}
 	};
-
-	// const biometric_create = async () => {
-
-	// 	const credential = await navigator.credentials.create({
-	// 	publicKey: publicKeyCredentialCreationOptions
-	// });
-	// }
 </script>
 
 {#if isMounted}

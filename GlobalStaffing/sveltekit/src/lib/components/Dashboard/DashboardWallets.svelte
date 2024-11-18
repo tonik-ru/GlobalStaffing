@@ -1,18 +1,19 @@
 <script lang="ts">
 	import { Context, Link, SvgIcon, Button, Input, Device, Currency, Modal } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
-	import { device, isProduction } from '$lib/services/utilities/general';
+	import { device } from '$lib/services/utilities/general';
 	import { deleteParams, gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
 	import { accounts, accountsIncludingSub, route } from '$lib/services/utilities/stores';
 	import WalletGroupLoader from '../loaders/components/WalletMenuLoader.svelte';
 	import { scale, type TransitionConfig } from 'svelte/transition';
 	import { Accounts, getAccounts, AccountsInterface, TotalBalanceViewInterface } from './services';
+	import { headerInterface } from '$lib/components/Header/services';
 	import { onMount } from 'svelte';
 	import AccountDetails from './AccountDetails.svelte';
 	import { AccountsManagePageInterface, AppSettingsInterface } from '../Accounts/services';
 	import Wizard from '../Accounts/Wizard.svelte';
 	import { page } from '$app/stores';
-	import { goto, afterNavigate } from '$app/navigation';
+	import { afterNavigate } from '$app/navigation';
 	import { calculatePercentDifference } from '$lib/services/utilities/math';
 	import EditAccount from '../Accounts/EditAccount.svelte';
 	import EditApp from '../Accounts/EditApp.svelte';
@@ -23,7 +24,6 @@
 	import DeFiBadge from './components/DeFiBadge.svelte';
 	import ColdBadge from './components/ColdBadge.svelte';
 	import BBBadge from './components/BBBadge.svelte';
-	// import NFTPerformanceChart from './components/NFTPerformanceChart.svelte';
 
 	let core = new Accounts(),
 		_sortable: Sortable,
@@ -61,7 +61,7 @@
 		}
 
 		if ($route.params[reservedURLParameters.accounts_wizard_key] == reservedURLParameters.accounts_wizard_value.wallet) {
-			openWizard = true;
+			$headerInterface.ui.openWizard = true;
 		}
 		if ($route.params[reservedURLParameters.account_id_key]) {
 			let id = Number($route.params[reservedURLParameters.account_id_key]);
@@ -82,8 +82,7 @@
 		balanceFilterRef: Input,
 		sortResults: (number | iAccountView3)[] | undefined,
 		unmaskTmr: NodeJS.Timeout,
-		cAnim = 0,
-		openWizard = false;
+		cAnim = 0;
 
 	$: if (!$AccountsInterface.ui.dashSettings) {
 		accountSmallList = false;
@@ -196,15 +195,14 @@
 	};
 
 	const handleNewAccount = () => {
-		openWizard = true;
+		$headerInterface.ui.openWizard = true;
 	};
 
 	afterNavigate(() => {
-		if (!openWizard && $route.params[reservedURLParameters.accounts_wizard_key] == reservedURLParameters.accounts_wizard_value.wallet) {
-			openWizard = true;
+		if (!$headerInterface.ui.openWizard && $route.params[reservedURLParameters.accounts_wizard_key] == reservedURLParameters.accounts_wizard_value.wallet) {
+			$headerInterface.ui.openWizard = true;
 		}
 	});
-	let showPane = false;
 
 	const handleClick = (e: UI.mouseEventH, sub: iAccountView3) => {
 		if (!$AccountsInterface.ui.dashSettings) {
@@ -222,8 +220,8 @@
 	};
 </script>
 
-{#if openWizard}
-	<Wizard bind:open={openWizard} />
+{#if $headerInterface.ui.openWizard}
+	<Wizard bind:open={$headerInterface.ui.openWizard} />
 {/if}
 
 {#if isMounted}

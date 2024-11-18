@@ -432,6 +432,10 @@ declare global {
 		interface GetTransactionsRecentResult {
 			transactions: TransactionViewDash[];
 			nextUpdate: number;
+			lastOutgoingDate: Date;
+			lastIncomingDate: Date;
+			lastOutgoingAccountID: number;
+			lastIncomingAccountID: number;
 		}
 
 		interface iGetTransactionsResult {
@@ -1933,6 +1937,10 @@ declare global {
 		processed: boolean;
 		timestamp: number;
 		nextUpdate: number;
+		lastOutgoingDate: Date;
+		lastIncomingDate: Date;
+		lastOutgoingAccountID: number;
+		lastIncomingAccountID: number;
 	}
 
 	interface iAccountsMethods2Objects {

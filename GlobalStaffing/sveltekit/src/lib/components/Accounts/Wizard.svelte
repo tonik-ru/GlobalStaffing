@@ -75,6 +75,8 @@
 </script>
 
 {#if isMounted}
+	<!-- {onMountURLParameter}
+		{onDestroyURLParameter} -->
 	<svelte:component
 		this={Modal}
 		bind:open
@@ -87,8 +89,6 @@
 		hideSubTitle={!$device.desktop}
 		forceCloseOtherModals
 		contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
-		{onMountURLParameter}
-		{onDestroyURLParameter}
 		on:submit={() => accounts.create(advancedMode)}
 		on:open={() => accounts.init()}
 	>

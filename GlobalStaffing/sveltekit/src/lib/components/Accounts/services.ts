@@ -15,6 +15,7 @@ import { isProduction } from '$lib/services/utilities/general';
 import { generateAndDownloadTXT } from '$lib/services/utilities/general';
 import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
 import { MPCOperationalStepsInterface } from '$lib/components/MPC/services';
+import { headerInterface } from '$lib/components/Header/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -51,7 +52,7 @@ function paddedBigintToHex(value: bigint): string {
 	return hex.padStart(64, '0');
 }
 
-export const MPCTransactionSign = async (TransactionId:number, keyID:string, recoveryKey?:string) => {
+export const MPCTransactionSign = async (TransactionId:number, keyID:string, recoveryKey?:string, keyPair?:{name:string, key:string}) => {
 	const _MPCSystemInterface = get(MPCSystemInterface);
 	_MPCSystemInterface.signature.signingInProgress = true;
 	_MPCSystemInterface.signature.transactionID = TransactionId;
@@ -88,7 +89,7 @@ export const MPCTransactionSign = async (TransactionId:number, keyID:string, rec
 					uuid: res.SessionUuid
 				}
 				
-				const mpc = await mpcWallet.sign(p, res, keyID, recoveryKey);
+				const mpc = await mpcWallet.sign(p, res, keyID, recoveryKey, keyPair);
 
 				_MPCSystemInterface.signature.signingInProgress = false;
 				await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
@@ -297,7 +298,7 @@ export class Accounts {
 	};
 
 	create = async (advancedMode = false) => {
-		const _AccountsInterface = get(AccountsInterface);
+		let _AccountsInterface = get(AccountsInterface);
 		const passObj:AddressBook.AccountMethods_CreateAccount = { ..._AccountsInterface.account };
 		// WALLET
 		if (passObj.type == eAccountType.IncomeWallet) {
@@ -427,7 +428,6 @@ export class Accounts {
 							let keyString = `${finalKey.key}~~!ii!~~${_accountInformation.cid}~~!!!!~~${finalKey.value}~~????~~`;
 							let keyName = finalKey.key.split(/partyKeys-\d+-/)[1];
 							let fileName = `${accountResponse.account?.id}-${accountResponse.account?.name}`;
-							debugger
 							// await this.downloadMPCKey(fileName, keyString);
 							const _downloadMPCKeyInterface = get(DownloadMPCKeyInterface);
 							_downloadMPCKeyInterface.open = true;
@@ -437,12 +437,14 @@ export class Accounts {
 							_downloadMPCKeyInterface.account = accountResponse;
 							await storeUpdate(DownloadMPCKeyInterface, _downloadMPCKeyInterface, {replace:true});
 						}
-			
+						_AccountsInterface = await this.resetWizard();
+						await storeUpdate(headerInterface, {ui:{openWizard:false}});
+					} else {
+						// await recurringModals.hellobar_success({open:true, type:'success', title:`${_AccountsInterface.ui.wizardTitle} Created`});
+						_AccountsInterface.objects.modal.open = true;
+						_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
 					}
 
-					// await recurringModals.hellobar_success({open:true, type:'success', title:`${_AccountsInterface.ui.wizardTitle} Created`});
-					_AccountsInterface.objects.modal.open = true;
-					_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
 				}
 			} else {
 				// await recurringModals.hellobar_success({open:true, type:'success', title:`${_AccountsInterface.ui.wizardTitle} Created`});
@@ -452,7 +454,7 @@ export class Accounts {
 
 			updateStore.store = AccountsInterface;
 			updateStore.value = _AccountsInterface;
-			updateStore.update();
+			await updateStore.update();
 
 			if (advancedMode) {
 				await this.initManagePage(true);
@@ -559,12 +561,13 @@ export class Accounts {
 
 		multiUpdateStore.store = AccountsInterface;
 		multiUpdateStore.set = _AccountsMethods;
-		multiUpdateStore.update();
+		await multiUpdateStore.update();
 
 		if (type && type > 0) {
 			// tab switch only
 			await this.init();
 		}
+		return _AccountsMethods;
 	};
 
 	createColdWallet = async (network:"ETH", account:AddressBook.AccountMethods_CreateAccount) => {

@@ -25,7 +25,6 @@ export function keyToXmlString(key, includePrivateParameters = false) {
 		}
 	}
 
-	// debugger
 	let xmlStr = `<PaillierKeyValue>`;
 	xmlStr += `<N>${arrayBufferToBase64(bigintToUint8Array(key.publicKey.n))}</N>`;
 	xmlStr += `<G>${arrayBufferToBase64(bigintToUint8Array(key.publicKey.g))}</G>`;

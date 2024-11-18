@@ -35,6 +35,14 @@ class ApprovalMethods {
 };
 export const AnnouncementsInterface = writable(new Announcements());
 
+class Header {
+	ui = {
+		openWizard: false,
+		startingType: 0
+	}
+}
+export const headerInterface = writable(new Header());
+
 export const switchCustomer = async (id: string) => {
 	let obj: string[] = [];
 	if (storedRecents) {
@@ -95,7 +103,7 @@ export class Approvals {
 	getApprovals = async (purgeCache=false, type?:eApprovalType) => {
 		let res:ServerAPI.Transactions.processTransactionSignatureResponse[] = [];
 		let _AnnouncementsInterface = get(AnnouncementsInterface);
-		const response = await fetch.POSTJSONSILENT('getTransactionApprovals', {}, {cache:true, cacheMaxAgeSeconds:5, forceNewCache:purgeCache});
+		const response = await fetch.POSTJSONSILENT('getTransactionApprovals', {}, {cache:true, cacheMaxAgeSeconds:2, forceNewCache:purgeCache});
 		if (response.ok) {
 			try {
 				const a:ServerAPI.Transactions.processTransactionSignatureResponse[] = await response.json();
@@ -137,7 +145,7 @@ export class Approvals {
 	};
 
 	approveTmr: NodeJS.Timeout | undefined = undefined;
-	approve = async (e: boolean, transactionID: number, action:eApprovalType) => {
+	approve = async (e: boolean, transactionID: number, action:eApprovalType, trustDevice:boolean=false, keyPair?:{name:string, key:string}) => {
 		const tx = new Transactions();
 		const _AnnouncementsInterface = get(AnnouncementsInterface);
 		let item:ServerAPI.Transactions.processTransactionSignatureResponse = _AnnouncementsInterface.approvals.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
@@ -173,13 +181,14 @@ export class Approvals {
 				_MPCSystemInterface.signature.importKeyNeeded = false;
 				await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 
-				if (item._coldKeyAvailable) {
+				// TODO: ADD LOGIC TO WORK WITH NON-TRUSTED DEVICE - SO NO KEY IN STORAGE BUT IMPORTED AT THE TIME OF SIGNING
+				if (item._coldKeyAvailable || (!trustDevice && keyPair?.name)) {
 					const response = await fetch.POSTJSON('processTransactionSignature', postData);
 					if (response.ok) {
 						await getSessionSettings({ notifications: true });
 						await tx.dashboardRecentTransactions({ clearCache: true });
 						await this.getApprovals(true);
-						const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage);
+						const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage, "", keyPair);
 						if (sign === true) {
 							await _HelloBar.open({ open: true, title: `Transaction Signed`, message:  'Transaction has been signed successfully.', type: 'success' });
 							await getSessionSettings({ notifications: true });

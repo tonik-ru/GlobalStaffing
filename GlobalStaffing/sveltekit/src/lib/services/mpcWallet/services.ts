@@ -53,15 +53,14 @@ export class MpcWallet {
 	}
 
 	
-	sign = async (p: MpcWallet.Model.GenerateKeyParams, r:ServerAPI.MPC.TransactionSigningDetailsResponseDto, keyID:string, recoveryKey?:string) => {
+	sign = async (p: MpcWallet.Model.GenerateKeyParams, r:ServerAPI.MPC.TransactionSigningDetailsResponseDto, keyID:string, recoveryKey?:string, keyPair?:{name:string, key:string}) => {
 		this.resetLists();
 		const partyNums = [3]; // change back to [1, 3]
 
 		for (let i = 0; i < 1; i++) {
 			const k = partyNums[i];
 			const messageBytes = hexStringToArrayBuffer(r.MessageToSign)// bigintToUint8Array(messageBytes_bigint);
-			debugger
-			await this.signMessageWorker(p.uuid, k, keyID, messageBytes, r.TransactionId, recoveryKey );
+			await this.signMessageWorker(p.uuid, k, keyID, messageBytes, r.TransactionId, recoveryKey, keyPair );
 			// setTimeout(() => {
 				
 			// }, 1 + i * 1000);
@@ -164,13 +163,19 @@ export class MpcWallet {
 		}
 	};
 
-	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array, transactionID:number, recoveryKey?:string) => {
+	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array, transactionID:number, recoveryKey?:string, keyPair?:{name:string, key:string}) => {
 		let storedKey;
+		debugger
 		if (recoveryKey) {
 			storedKey = JSON.parse(recoveryKey);
 		} else {
 			const key = `partyKeys-${partyNum}-${keyID}`;
-			storedKey = await this.grabKeys(partyNum, keyID);
+			try {	
+				storedKey = await this.grabKeys(partyNum, keyID, true, keyPair);
+			} catch (error) {
+				await recurringModals.hellobar_error({open:true,type:"error", title:"Private key not found. Please try again using the correct key."});
+				throw error;
+			}
 			if (typeof storedKey === "string") {
 				var base64regex = /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;
 				const isBase64 = base64regex.test(storedKey);
@@ -243,9 +248,9 @@ export class MpcWallet {
 		return r;
 	}
 
-	grabKeys = async (partyNum:number, keyID: string, parse=true) => {
+	grabKeys = async (partyNum:number, keyID: string, parse=true, keyPair?:{name:string, key:string}) => {
 		const key = `partyKeys-3-${keyID}`;
-		let storedKey:string|null = storage.get(key);
+		let storedKey:string|null = keyPair?.key ? keyPair.key : storage.get(key);
 		if (!storedKey) {
 			storedKey = await storage.getLocalForage(key);
 			if (storedKey) {

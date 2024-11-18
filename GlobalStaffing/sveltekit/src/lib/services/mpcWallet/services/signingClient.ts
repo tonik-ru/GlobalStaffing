@@ -55,7 +55,6 @@ export class SigningClient {
 
 		await bs.mpcBroadcast(signupData.PartyNum, 'round0', signupData.SessionUuid, signupData.PartyUuid, keypair.PartyNum);
 		const round0_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round0', signupData.SessionUuid, signupData.PartyUuid);
-		debugger
 		let j = 0;
 		const signers_vec:number[] = [];
 

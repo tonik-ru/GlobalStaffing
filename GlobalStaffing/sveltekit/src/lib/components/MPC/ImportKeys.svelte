@@ -15,7 +15,7 @@
 
 	const handleImport = async () => {
 		const imported = await core.importKeys(importedKeys);
-		if (imported) {
+		if (imported?.imported) {
 			$MPCKeysImportInterface.open = false;
 			$MPCKeysImportInterface.bbkPass = '';
 		}

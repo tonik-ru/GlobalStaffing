@@ -269,7 +269,6 @@
 	const close = async (click = false) => {
 		if (closeTriggered) return;
 		closeTriggered = true;
-		debugger;
 		modals -= 1;
 		if (modals < 0) modals = 0;
 		if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) fullscreenModals -= 1;

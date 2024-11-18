@@ -1,12 +1,10 @@
 <script lang="ts">
 	import { eApprovalType } from '$lib/services/misc/types';
 	import _ from '$lib/services/utilities/languages';
-	import { Modal, Grid, Input, Dropdown, Button, Label, ToggleButton, Device, Context } from '$lib/services/elements';
-	import { createEventDispatcher, onMount, onDestroy } from 'svelte';
+	import { Modal } from '$lib/services/elements';
+	import { onMount, onDestroy } from 'svelte';
 	import { Approvals, AnnouncementsInterface } from './services';
-	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 	import { device } from '$lib/services/utilities/general';
-	import { FormatString } from '$lib/services/utilities/format';
 	import ApprovalTicket from '$lib/components/Header/elements/ApprovalTicket.svelte';
 
 	export let open = false;

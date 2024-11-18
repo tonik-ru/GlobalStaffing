@@ -2,11 +2,11 @@
 	import { createEventDispatcher } from 'svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { transactionDetailsInit } from '$lib/components/Transactions/services';
+	import { device } from '$lib/services/utilities/general';
 	import { Dates } from '$lib/services/utilities/dates';
-	import { Button, Context } from '$lib/services/elements';
+	import { Button } from '$lib/services/elements';
 	import { type Approvals } from '$lib/components/Header/services';
 	import { eApprovalType } from '$lib/services/misc/types';
-	import { accountInformation } from '$lib/services/utilities/stores';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
 
 	export let approval: ServerAPI.Transactions.processTransactionSignatureResponse;
@@ -64,15 +64,15 @@
 			{#if size === 'sm'}
 				<div class="d-flex gap-0 ai-c flex-row approveRejectBtns">
 					<Button
-						text={approval.action === eApprovalType.MPCSign ? 'Sign' : 'Approve'}
-						size="xs"
+						text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval._coldStorage && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
+						size="sm"
 						className="w100 fs80 px-2 py-1 btr0 bbr0 lh-1 cbtnappr"
 						onClick={() => approve(true, approval, approval.action)}
 					/>
 					<!-- <Context /> -->
 					<Button
 						text={approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'Cancel' : 'Reject'}
-						size="xs"
+						size="sm"
 						kind="default"
 						className="px-1 py-1 fs80 w100 btl0 bbl0 lh-1 cbtnappr"
 						onClick={() => approve(false, approval, approval.action)}
@@ -82,13 +82,13 @@
 		</div>
 	</div>
 	{#if approval.action === eApprovalType.MPCSign || (approval._coldStorage && approval.action !== eApprovalType.Recovery)}
-		<span class="ns fs80 text-center db t-6 lh-1 p-2 b-r bg-default">
-			<SvgIcon icon="key" size={11} className="text-warning" />
+		<span class="ns fs80 t-6 lh-sm p-2 b-r bg-default mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
+			<SvgIcon icon="key" size={$device.desktop ? 11 : 16} className="text-warning" />
 			<!-- Requires a private key. -->
 			{#if approval._coldKeyAvailable}
-				Private key stored on this device will be used to sign the transaction.
+				Your imported private key will be used to sign this transaction
 			{:else}
-				You will need to provide your private key to sign the transaction.
+				Private key will be required to sign this transaction
 			{/if}
 		</span>
 	{:else if approval.action === eApprovalType.Recovery}
@@ -109,10 +109,10 @@
 <!-- svelte-ignore css-unused-selector -->
 <style>
 	:global(.approveRejectBtns .cbtnappr) {
-		height: 23px;
-		min-height: 23px;
-		min-width: 55px;
-		width: 55px;
+		height: 28px;
+		min-height: 28px;
+		min-width: 80px;
+		width: 80px;
 		font-size: 11px !important;
 	}
 

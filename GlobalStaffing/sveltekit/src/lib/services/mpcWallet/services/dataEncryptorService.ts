@@ -61,9 +61,6 @@ export class DataEncryptorService {
 
         const rsaKey = await this.importPrivateKey(privateKey);
         const decrypted = await this.rsaDecrypt(rsaKey, encryptedData);
-        // const decryptedData = await AES.decrypt(new Uint8Array(aesKey), encryptedData);
-        // debugger
-
         return new Uint8Array(decrypted);
     }
 

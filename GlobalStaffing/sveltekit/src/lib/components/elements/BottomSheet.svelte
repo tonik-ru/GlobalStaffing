@@ -44,8 +44,6 @@
 	let prevSelectedValue = undefined;
 	let destroyed = false;
 	let requestVersion = 1;
-	let body = document.body,
-		htmlTag = document.documentElement;
 
 	const dispatch = createEventDispatcher();
 
@@ -54,6 +52,8 @@
 	onDestroy(async () => {
 		dispatch('close');
 	});
+
+	export let fullHeight: boolean = false;
 
 	const showPane = async () => {
 		requestVersion += 1;
@@ -74,7 +74,15 @@
 			buttonDestroy: true,
 			bottomClose: true,
 			modules: [BackdropModule, FitHeightModule],
-			fitHeight: true,
+			fitHeight: !fullHeight,
+			initialBreak: fullHeight ? 'top' : undefined,
+			breaks: fullHeight
+				? {
+						top: { enabled: true, height: window.innerHeight - 50 },
+						middle: { enabled: false, height: 400 },
+						bottom: { enabled: false, height: 100 }
+					}
+				: {},
 			zStack: {
 				pushElements: ['#bba'],
 				cardYOffset: 0,

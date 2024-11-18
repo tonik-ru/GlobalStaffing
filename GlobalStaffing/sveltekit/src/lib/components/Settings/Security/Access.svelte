@@ -27,7 +27,6 @@
 	});
 
 	const authSubmit = (name: string) => {
-		// debugger;
 		if (name === 'saveEmailSecret') {
 			coreSettings.saveEmailSecret();
 		} else if (name === 'changePassword') {
@@ -110,10 +109,7 @@
 	<h5 class="mt-5 mb-4">Extra Security</h5>
 
 	{#if $SettingsInterface.data.loggedUser}
-
 		<div class="db dmaxW60">
-
-		
 			<div class="mb-4 ns">
 				<div class="d-flex flex-row gap-2 ai-c">
 					<span class="lh-1 t-6 d-flex flex-column">
@@ -211,7 +207,6 @@
 					</span>
 				</div>
 			</div>
-
 		</div>
 
 		<hr class="mt-5 mb-5" />

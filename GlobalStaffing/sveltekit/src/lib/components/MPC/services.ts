@@ -92,9 +92,6 @@ export class MPCKeysExport {
 export class MPCKeysImport {
     open: boolean = false;
 	bbkPass: string = '';
-
-	
-
 	importKeys = async (keys:any[], announceResult=true, seekKey:string = "", importedByFile=true, storeKey=false) => {
 		const storage = new Storage();
 		const approvals = new Approvals();
@@ -103,6 +100,8 @@ export class MPCKeysImport {
 		const AES = new AesEncryptor();
 		const mpcModule = await import('$lib/services/mpcWallet/services');
 		const mpcWallet = new mpcModule.MpcWallet();
+		let keyPairName = '';
+		let keyPair = [""];
 		let r = false;
 		for (let key of keys) {
 			let k:string = "";
@@ -119,12 +118,14 @@ export class MPCKeysImport {
 			let incorrectCustomer = 0;
 			let keysAlreadyExist = 0;
 			let givenKeyPairNames: string[] = [];
-			for (let key of keysArray) {
-				const keyPair = key.split('~~!!!!~~');
+			for (let keyParsed of keysArray) {
+				if (keyParsed) {
+					keyPair = keyParsed.split('~~!!!!~~');
+				}
 				if (!keyPair[0]) {
 					continue;
 				}
-				const keyPairName = keyPair[0].split("~~!ii!~~")[0];
+				keyPairName = keyPair[0].split("~~!ii!~~")[0];
 				const keyCMatch = Number(keyPair[0].split("~~!ii!~~")[1]) ?? -1;
 				if (_accountInformation.cid !== keyCMatch) {
 					incorrectCustomer += 1;
@@ -169,7 +170,7 @@ export class MPCKeysImport {
 		const _MPCInterface = get(MPCSystemInterface);
 		await _MPCInterface.precofig(true);
 		await approvals.getApprovals();
-		return r;
+		return {imported:r, keyPair: {name:keyPairName, key: keyPair[1]}};
 	}
 }
 
