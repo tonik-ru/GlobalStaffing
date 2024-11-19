@@ -2498,6 +2498,8 @@ Public Class restTransactions
         End If
 
         Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetTransactions", params.ToArray)
+        DS.Tables(0).TableName = "Transaction"
+        DS.Tables(2).TableName = "Approval"
         'Try
         '    DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("transactionID")))
         'Catch ex As Exception

@@ -62,6 +62,7 @@ Public Class TransactionView1
     Public Property blockchainURL As String
     Public Property sourceBlockchainURL As String
     Public Property destinationBlockchainURL As String
+    Public Property approvals As List(Of DataItem)
 
     Public Sub New()
     End Sub
@@ -243,6 +244,67 @@ Public Class TransactionView1
                 typeName = [Enum].GetName(GetType(eTransactionType), type)
         End Select
 
+
+        Dim dtApr = R.Table.DataSet.Tables.Item("Approval")
+        If dtApr IsNot Nothing AndAlso dtApr.Rows.Count > 0 Then
+            Dim rApr = dtApr.Rows(0)
+            If rApr("approveBy1Date").ToString <> "" Then
+                approvals = New List(Of DataItem)
+
+                Dim U As DataRow
+                If rApr("approveBy1aID").ToString <> "" Then
+                    U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy1aID").ToString}").FirstOrDefault
+                ElseIf rApr("approveBy1bID").ToString <> "" Then
+                    U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy1bID").ToString}").FirstOrDefault
+                ElseIf rApr("approveBy1cID").ToString <> "" Then
+                    U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy1cID").ToString}").FirstOrDefault
+                End If
+                If U IsNot Nothing Then
+                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = rApr("approveBy1Date").ToString})
+                Else
+                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = rApr("approveBy1Date").ToString})
+                End If
+            End If
+            If rApr("approveBy2Date").ToString <> "" Then
+                Dim U As DataRow
+                If rApr("approveBy2aID").ToString <> "" Then
+                    U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy2aID").ToString}").FirstOrDefault
+                ElseIf rApr("approveBy2bID").ToString <> "" Then
+                    U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy2bID").ToString}").FirstOrDefault
+                ElseIf rApr("approveBy2cID").ToString <> "" Then
+                    U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy2cID").ToString}").FirstOrDefault
+                End If
+                If U IsNot Nothing Then
+                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = rApr("approveBy2Date").ToString})
+                Else
+                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = rApr("approveBy2Date").ToString})
+                End If
+            End If
+            If rApr("approveBy3Date").ToString <> "" Then
+                Dim U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy3ID").ToString}").FirstOrDefault
+                If U IsNot Nothing Then
+                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = rApr("approveBy3Date").ToString})
+                Else
+                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = rApr("approveBy3Date").ToString})
+                End If
+            End If
+            If rApr("approveBy4Date").ToString <> "" Then
+                Dim U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy4ID").ToString}").FirstOrDefault
+                If U IsNot Nothing Then
+                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = rApr("approveBy4Date").ToString})
+                Else
+                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = rApr("approveBy4Date").ToString})
+                End If
+            End If
+            If rApr("approveBy5Date").ToString <> "" Then
+                Dim U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy5ID").ToString}").FirstOrDefault
+                If U IsNot Nothing Then
+                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = rApr("approveBy5Date").ToString})
+                Else
+                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = rApr("approveBy5Date").ToString})
+                End If
+            End If
+        End If
 
         'externalPublicInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPublicInvoiceID"))
         'externalSalesInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalSalesInvoiceID"))
