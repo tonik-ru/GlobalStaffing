@@ -202,6 +202,7 @@
     Public Property fromWallet As CustomerAccount
 
     Public Property IntermediateInfo As IntermediateInfo
+    Public Property Outdated As Boolean
 
     Public ReadOnly Property isDefi As Boolean
         Get

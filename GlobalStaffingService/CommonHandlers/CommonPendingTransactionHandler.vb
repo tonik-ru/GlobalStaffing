@@ -108,6 +108,9 @@ Public Class CommonPendingTransactionHandler
                                                  End If
 
                                                  HandlerStopped(x.id)
+                                                 If x.Outdated Then
+                                                     SessionBasket.IsNewTransactionWaiting = True ' set the flag to process immediately
+                                                 End If
 
                                                  Service1.DecrementWorkingThreads(x.CustomerID)
 
@@ -200,13 +203,20 @@ Public Class CommonPendingTransactionHandler
                                                        Transactions.Add(id, New GlobalStaffing.Transaction(cn, R))
                                                        output.Add($"{id.ToString} added")
                                                    Else
-                                                       ' don't update if handler was started already
-                                                       If Handlers.ContainsKey(id) = False OrElse (Transactions(id).confirmStatus < 0 AndAlso CInt(R("confirmStatus")) > 0) Then
-                                                           ' we come here only on first run after CommonPendingTransactionHandler was paused and then ran again
-                                                           Transactions(id).Update(R)
-                                                           output.Add($"{id.ToString} updated")
+                                                       If Transactions(id).versionStamp < GlobalStaffing.Common.ConvertLong(R("versionStamp")) Then
+                                                           Transactions(id).Outdated = True
+                                                           NeedRefresh(id) = True ' outdated transaction will be removed when Handler processes NeedRefresh, it will be added next run
+                                                           output.Add($"{id.ToString} outdated")
                                                        Else
-                                                           output.Add($"{id.ToString} skipped")
+                                                           ' don't update if handler was started already
+                                                           If Handlers.ContainsKey(id) = False OrElse (Transactions(id).confirmStatus < 0 AndAlso CInt(R("confirmStatus")) > 0) Then
+                                                               ' we come here only on first run after CommonPendingTransactionHandler was paused and then ran again
+                                                               ' also we can come here if transaction was outdated we removed it and added again
+                                                               Transactions(id).Update(R)
+                                                               output.Add($"{id.ToString} updated")
+                                                           Else
+                                                               output.Add($"{id.ToString} skipped")
+                                                           End If
                                                        End If
                                                    End If
                                                Next
