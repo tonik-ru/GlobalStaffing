@@ -3982,6 +3982,7 @@ Public Class PendingTransactionHandler
                             st = ExecutionTimeLogger.Start()
                             Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionExchangeStateAsync(T, ExchangeTaskState.GotExchangeTask, res.TaskID).ConfigureAwait(False)
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP2.SaveTransactionExchangeStateAsync({T.id})", st).ConfigureAwait(False)
+                            T.exchangeTicketID = res.TaskID
                             pList.Clear()
                         End If
 
