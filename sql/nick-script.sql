@@ -1140,11 +1140,11 @@ BEGIN
 				@amountFiatPending = sum(isnull(fromAmountFiat,0)),
 				@amountCoinPending = sum(isnull(fromAmount,0)),
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3,8) or @includePending=2 and confirmStatus not in (-2,-1,2,3,8) ) and (confirmStatusBB is null or confirmStatusBB <>2) and fromCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3,8) or @includePending=2 and confirmStatus not in (-2,-1,2,3,8)) and (confirmStatusBB is null or confirmStatusBB <>2) and fromCoinCode = @coinCode 
 
 			select
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
-			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress  and confirmStatus not in (2,3) and toCoinCode = @coinCode
+			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3) or @includePending=2 and confirmStatus not in (-2,-1,2,3)) and toCoinCode = @coinCode
 		end
 	end
 	else if @typeID = 3 --saving interest
@@ -1183,11 +1183,11 @@ BEGIN
 				@dt = createDate  
 			from customerAccountBankBalance with(nolock) where accountID = @accountID and (currency = @coinCode or (currency='USD' and @coinCode='USDC')) order by id desc
 
-		if @includePending = 1
+		if @includePending > 0
 			select 
 				@amountFiatPending = sum(isnull(fromAmountFiat,0) + isnull(estimateFee,0)) ,
 				@amountCoinPending=sum(isnull(fromAmount,0)) 
-			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus not in (2,3)  and fromCoinCode = @coinCode 
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3) or @includePending=2 and confirmStatus not in (-2,-1,2,3)) and fromCoinCode = @coinCode 
 	end
 	else
 	begin

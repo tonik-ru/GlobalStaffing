@@ -260,9 +260,9 @@ Public Class TransactionView1
                     U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy1cID").ToString}").FirstOrDefault
                 End If
                 If U IsNot Nothing Then
-                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = rApr("approveBy1Date").ToString})
+                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = $"{U("fname").ToString} {U("lname").ToString}", .Value2 = rApr("approveBy1Date").ToString})
                 Else
-                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = rApr("approveBy1Date").ToString})
+                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = $"{U("fname").ToString} {U("lname").ToString}", .Value2 = rApr("approveBy1Date").ToString})
                 End If
             End If
             If rApr("approveBy2Date").ToString <> "" Then
@@ -275,33 +275,33 @@ Public Class TransactionView1
                     U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy2cID").ToString}").FirstOrDefault
                 End If
                 If U IsNot Nothing Then
-                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = rApr("approveBy2Date").ToString})
+                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = $"{U("fname").ToString} {U("lname").ToString}", .Value2 = rApr("approveBy2Date").ToString})
                 Else
-                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = rApr("approveBy2Date").ToString})
+                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = $"{U("fname").ToString} {U("lname").ToString}", .Value2 = rApr("approveBy2Date").ToString})
                 End If
             End If
             If rApr("approveBy3Date").ToString <> "" Then
                 Dim U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy3ID").ToString}").FirstOrDefault
                 If U IsNot Nothing Then
-                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = rApr("approveBy3Date").ToString})
+                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = $"{U("fname").ToString} {U("lname").ToString}", .Value2 = rApr("approveBy3Date").ToString})
                 Else
-                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = rApr("approveBy3Date").ToString})
+                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = $"{U("fname").ToString} {U("lname").ToString}", .Value2 = rApr("approveBy3Date").ToString})
                 End If
             End If
             If rApr("approveBy4Date").ToString <> "" Then
                 Dim U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy4ID").ToString}").FirstOrDefault
                 If U IsNot Nothing Then
-                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = rApr("approveBy4Date").ToString})
+                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = $"{U("fname").ToString} {U("lname").ToString}", .Value2 = rApr("approveBy4Date").ToString})
                 Else
-                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = rApr("approveBy4Date").ToString})
+                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = $"{U("fname").ToString} {U("lname").ToString}", .Value2 = rApr("approveBy4Date").ToString})
                 End If
             End If
             If rApr("approveBy5Date").ToString <> "" Then
                 Dim U = SessionBasket.Users.Tables("User").Select($"id={rApr("approveBy5ID").ToString}").FirstOrDefault
                 If U IsNot Nothing Then
-                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = rApr("approveBy5Date").ToString})
+                    approvals.Add(New DataItem() With {.ID = U("id").ToString, .Value = $"{U("fname").ToString} {U("lname").ToString}", .Value2 = rApr("approveBy5Date").ToString})
                 Else
-                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = rApr("approveBy5Date").ToString})
+                    approvals.Add(New DataItem() With {.ID = "unknown", .Value = $"{U("fname").ToString} {U("lname").ToString}", .Value2 = rApr("approveBy5Date").ToString})
                 End If
             End If
         End If

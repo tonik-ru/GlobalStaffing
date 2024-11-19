@@ -3041,6 +3041,11 @@ Public Class SessionBasket
         If fromAppO.Provider = eNetworkProvider.Wyre Then
             RequestRequired = True
         End If
+        If exchangeProviderType = eExchangeProviderType.Defi Then
+            RequestRequired = True
+            reservePoolExists = False
+            reserveWallet = Nothing
+        End If
 
         If NeedSameAssetExchange OrElse ((InputCoin.CoinCode <> OutputCoin.CoinCode OrElse InputCoin.Network <> OutputCoin.Network) AndAlso
                 Not (FromAccount.IsBB AndAlso reservePoolExists)) Then
