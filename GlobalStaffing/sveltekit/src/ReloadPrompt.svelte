@@ -1,9 +1,11 @@
 <script context="module" lang="ts">
+	// Fetch the latest Service Worker registration
 	export const getReg = async () => {
 		console.log('getReg: Fetching service worker registrations');
-		const registration = await navigator.serviceWorker.getRegistrations();
-		const _registration: ServiceWorkerRegistration = registration.length ? registration[registration.length - 1] : ({} as ServiceWorkerRegistration);
+		const registrations = await navigator.serviceWorker.getRegistrations();
+		const _registration: ServiceWorkerRegistration = registrations.length ? registrations[registrations.length - 1] : ({} as ServiceWorkerRegistration);
 
+		// Send a message to the active service worker with app version
 		if (_registration.active) {
 			_registration.active.postMessage({
 				type: 'STORE_VERSION',
@@ -15,10 +17,12 @@
 		return _registration;
 	};
 
+	// Trigger a manual update of the Service Worker if one is waiting
 	export const externalUpdatePWA = async () => {
 		console.log('externalUpdatePWA: Starting update check');
 		const registration: ServiceWorkerRegistration = await getReg();
 		let latest = true;
+
 		if (registration && registration.waiting) {
 			console.log('externalUpdatePWA: Update available, triggering refresh');
 			latest = false;
@@ -27,6 +31,7 @@
 				window.location.href = window.location.href;
 			}, 500);
 		}
+
 		console.log('externalUpdatePWA: Completed with latest =', latest);
 		return latest;
 	};
@@ -46,13 +51,16 @@
 	let invokeTmr: NodeJS.Timeout;
 	let updateColor = '#4f98fc';
 
+	// Trigger update flow for Service Worker
 	export const invokeServiceWorkerUpdateFlow = async () => {
 		console.log('invokeServiceWorkerUpdateFlow: Starting update flow');
 		try {
 			const registration = await getReg();
-			if (registration && registration.waiting) {
+			if (registration && (registration.waiting || registration.active?.state === 'redundant')) {
 				console.log('invokeServiceWorkerUpdateFlow: Update available, triggering refresh');
-				registration.waiting.postMessage('SKIP_WAITING');
+				if (registration.waiting) {
+					registration.waiting.postMessage('SKIP_WAITING');
+				}
 				clearTimeout(invokeTmr);
 				invokeTmr = setTimeout(() => {
 					storage.setCookie('pwaUpdated', '1', 120);
@@ -67,37 +75,50 @@
 		showNotification = false;
 	};
 
-	let swTmr;
+	let updateDebounceTimer: NodeJS.Timeout;
+	let swTmr: NodeJS.Timeout;
 	let autoUpdate = false;
 	$: appUpdated = false;
 	$: showNotification = false;
 
+	// Add debounced update function
+	const debouncedUpdate = async () => {
+		clearTimeout(updateDebounceTimer);
+		updateDebounceTimer = setTimeout(async () => {
+			await checkUpdate();
+		}, 1000);
+	};
+
+	// Update onMount to use debounced update
 	onMount(async () => {
 		if (isProduction) {
 			await new Promise((resolve) => setTimeout(resolve, 5000));
 			console.log('check for update');
-			appUpdated = storage.getCookie('pwaUpdated') === '1' ? true : false;
+			appUpdated = storage.getCookie('pwaUpdated') === '1';
 			await check();
 
 			clearInterval(swTmr);
 			swTmr = setInterval(
 				async () => {
 					console.log('check for update');
-					await checkUpdate();
+					await debouncedUpdate();
 				},
 				1000 * 60 * 0.5
 			);
 		}
 	});
 
+	// Update onDestroy to clear both timers
 	onDestroy(() => {
 		clearInterval(swTmr);
+		clearTimeout(updateDebounceTimer);
 	});
 
+	// Check for Service Worker updates
 	const checkUpdate = async () => {
 		console.log('checkUpdate: Starting update check');
 		if ('serviceWorker' in navigator) {
-			appUpdated = storage.getCookie('pwaUpdated') === '1' ? true : false;
+			appUpdated = storage.getCookie('pwaUpdated') === '1';
 			const _registration = await getReg();
 			if (_registration && typeof _registration.update === 'function') {
 				try {
@@ -134,30 +155,27 @@
 		}
 	};
 
+	// Monitor and manage Service Worker state changes
 	let checkTmr: NodeJS.Timeout;
 	let checkTmr2: NodeJS.Timeout;
 	const check = async () => {
 		console.log('check: Starting service worker check');
-		appUpdated = storage.getCookie('pwaUpdated') === '1' ? true : false;
+		appUpdated = storage.getCookie('pwaUpdated') === '1';
 		if ('serviceWorker' in navigator) {
 			const _registration = await getReg();
 			if (_registration) {
 				console.log('check: Registration found, checking for updates');
 
-				// Check immediate state
 				if (_registration.installing || _registration.waiting) {
 					showNotification = true;
 					updateColor = '#21da50';
 				}
 
-				// Listen for future updates
 				if (typeof _registration.addEventListener === 'function') {
 					_registration.addEventListener('updatefound', () => {
 						const newWorker = _registration.installing;
 						if (newWorker) {
-							console.log('New service worker state:', newWorker.state);
 							newWorker.addEventListener('statechange', () => {
-								console.log('Service worker state changed:', newWorker.state);
 								if (newWorker.state === 'installed') {
 									showNotification = true;
 									updateColor = '#f13939';
@@ -169,7 +187,6 @@
 
 				let refreshing = false;
 
-				// detect controller change and refresh the page
 				navigator.serviceWorker.addEventListener('controllerchange', () => {
 					if (!refreshing) {
 						clearTimeout(checkTmr2);
@@ -187,7 +204,6 @@
 						if (_LoginInterface && _LoginInterface.screens.login && _LoginInterface.state === eLoginStates.Login && !_LoginInterface.ui.loginAttempted) {
 							autoUpdate = true;
 						}
-						console.log('_LoginInterface', _LoginInterface, autoUpdate);
 						if (autoUpdate) {
 							await invokeServiceWorkerUpdateFlow();
 						}
