@@ -100,7 +100,13 @@
 
 	{#if size === 'lg'}
 		<div class="d-flex gap-0 ai-c mw100 flex-row mt-3">
-			<Button text={approval.action === eApprovalType.MPCSign ? 'Sign' : 'Approve'} icon="check-black" size="sm" className="w100 btr0 bbr0" onClick={() => approve(true, approval, approval.action)} />
+			<Button
+				text={approval.action === eApprovalType.MPCSign ? 'Sign' : approval._coldStorage && approval.action !== eApprovalType.Recovery ? 'Approve & Sign' : 'Approve'}
+				icon="check-black"
+				size="sm"
+				className="w100 btr0 bbr0"
+				onClick={() => approve(true, approval, approval.action)}
+			/>
 			<Button text="Reject" iconSize={14} iconClass="text-danger" icon="close" size="sm" kind="default" className="w100 btl0 bbl0" onClick={() => approve(false, approval, approval.action)} />
 		</div>
 	{/if}

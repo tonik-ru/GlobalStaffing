@@ -137,7 +137,7 @@
 			<span class="bg-default p-2 br-100 mb-3 db">Required Private Key: "{account.id}-{account.name}"</span>
 		{/if}
 		<div class="input-group">
-			<label for="keyPair">Key Pair:</label>
+			<label for="keyPair">Key:</label>
 			<input type="text" id="keyPair" bind:value={keyPair} placeholder="Enter MPC wallet key pair" class="w-100 mb-2" />
 		</div>
 		<div class="input-group">

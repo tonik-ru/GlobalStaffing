@@ -19,6 +19,8 @@ const ASSETS = [
 // 	return true;
 // });
 
+let storedVersion: string | null = null;
+
 self.addEventListener('install', (event: any) => {
 	// Create a new cache and add all files to it
 	async function addFilesToCache() {
@@ -45,6 +47,13 @@ self.addEventListener('error', function (e) {
 self.addEventListener('message', (event) => {
 	if (event.data === 'SKIP_WAITING') {
 		self.skipWaiting();
+	} else if (event.data.type === 'STORE_VERSION') {
+		storedVersion = event.data.version;
+	} else if (event.data.type === 'GET_VERSION') {
+		event.source?.postMessage({
+			type: 'VERSION_INFO',
+			version: storedVersion
+		});
 	}
 });
 

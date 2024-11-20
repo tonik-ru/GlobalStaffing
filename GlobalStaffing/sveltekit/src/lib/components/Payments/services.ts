@@ -1839,7 +1839,7 @@ export class Payments {
 					await getSessionSettings({ notifications: true });
 					setTimeout(async () => {
 						await approvals.getApprovals(true);
-					}, 1000);
+					}, 500);
 				}
 
 			} else {

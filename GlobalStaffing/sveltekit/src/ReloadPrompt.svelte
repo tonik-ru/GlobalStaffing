@@ -3,6 +3,14 @@
 		console.log('getReg: Fetching service worker registrations');
 		const registration = await navigator.serviceWorker.getRegistrations();
 		const _registration: ServiceWorkerRegistration = registration.length ? registration[registration.length - 1] : ({} as ServiceWorkerRegistration);
+
+		if (_registration.active) {
+			_registration.active.postMessage({
+				type: 'STORE_VERSION',
+				version: process.env.__AppVersionND__
+			});
+		}
+
 		console.log('getReg: Retrieved registration:', _registration);
 		return _registration;
 	};
@@ -93,18 +101,23 @@
 			const _registration = await getReg();
 			if (_registration && typeof _registration.update === 'function') {
 				try {
-					// Force check for updates
 					await _registration.update();
 
-					// Check waiting state first
 					if (_registration.waiting) {
-						console.log('checkUpdate: Update ready and waiting');
-						showNotification = true;
-						updateColor = '#f13939';
-						return;
+						_registration.waiting.postMessage({ type: 'GET_VERSION' });
+
+						navigator.serviceWorker.addEventListener('message', (event) => {
+							if (event.data.type === 'VERSION_INFO') {
+								const swVersion = event.data.version;
+								if (swVersion !== process.env.__AppVersionND__) {
+									console.log('checkUpdate: Update ready and waiting');
+									showNotification = true;
+									updateColor = '#f13939';
+								}
+							}
+						});
 					}
 
-					// If no waiting worker, watch for installing
 					if (_registration.installing) {
 						_registration.installing.addEventListener('statechange', (event) => {
 							if (_registration.waiting) {
@@ -174,6 +187,7 @@
 						if (_LoginInterface && _LoginInterface.screens.login && _LoginInterface.state === eLoginStates.Login && !_LoginInterface.ui.loginAttempted) {
 							autoUpdate = true;
 						}
+						console.log('_LoginInterface', _LoginInterface, autoUpdate);
 						if (autoUpdate) {
 							await invokeServiceWorkerUpdateFlow();
 						}

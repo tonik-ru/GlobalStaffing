@@ -104,17 +104,28 @@ export class Approvals {
 		let res:ServerAPI.Transactions.processTransactionSignatureResponse[] = [];
 		let _AnnouncementsInterface = get(AnnouncementsInterface);
 		const response = await fetch.POSTJSONSILENT('getTransactionApprovals', {}, {cache:true, cacheMaxAgeSeconds:2, forceNewCache:purgeCache});
+		let getTransactionsRanInLast2Seconds = false;
 		if (response.ok) {
 			try {
 				const a:ServerAPI.Transactions.processTransactionSignatureResponse[] = await response.json();
 				if (a) {
-					const _AccountsInterface = get(AccountsInterface);
+					let _AccountsInterface = get(AccountsInterface);
 		
 					const _MPCSystemInterface = get(MPCSystemInterface);
 					const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map(i=>i.split(/partyKeys-\d+-/)[1]);
 					if (a?.length) {
 						for (let approval of a) {
-							const mID:Transactions.TransactionViewDash|undefined = _AccountsInterface.objects.transactions.pending.find(i=>i.id === number(approval.transactionID));
+							let mID:Transactions.TransactionViewDash|undefined = _AccountsInterface.objects.transactions.pending.find(i=>i.id === number(approval.transactionID));
+							if (!mID && !getTransactionsRanInLast2Seconds) {
+								const tx = new Transactions();
+								await tx.dashboardRecentTransactions({ clearCache: true });
+								_AccountsInterface = get(AccountsInterface);
+								mID = _AccountsInterface.objects.transactions.pending.find(i=>i.id === number(approval.transactionID));
+								getTransactionsRanInLast2Seconds = true;
+								setTimeout(()=>{
+									getTransactionsRanInLast2Seconds = false;
+								}, 2000);
+							}
 							if (mID) {
 								const aID = mID.fromAccountID;
 								const acc = _AccountsInterface.objects.accounts.find(i=>i.id === aID);
@@ -207,8 +218,12 @@ export class Approvals {
 				await cancelTransaction(item.transactionID);
 			}
 		} else {
-			const mpcRecoveryAdmin = new MPCRecoveryAdmin();
-			await mpcRecoveryAdmin.startMPCRecoveryAdmin(postData.transactionID, item.recovery);
+			if (e) {
+				const mpcRecoveryAdmin = new MPCRecoveryAdmin();
+				await mpcRecoveryAdmin.startMPCRecoveryAdmin(postData.transactionID, item.recovery);
+			} else {
+				await cancelTransaction(postData.transactionID);
+			}
 		}
 	};
 }
