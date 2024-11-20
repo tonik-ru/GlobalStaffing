@@ -167,6 +167,8 @@ Public Class TransactionView1
                         allowCancel = False
                     End If
                 End If
+            Case eTransactionStatus.AdminConfirmation, eTransactionStatus.mpcSign
+                allowCancel = True
             Case Else
                 allowCancel = cancelBy = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(type) AndAlso reserveCount = 0 And type <> eTransactionType.VendorAutoPay
         End Select
