@@ -22,12 +22,12 @@ Namespace Biz.Services.Rates
             cache = ServiceFactory.GetJsonCache()
             Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
 
+            _providers.Add(RateProviderType.TES)
             _providers.Add(RateProviderType.Binance)
             _providers.Add(RateProviderType.GateIo)
-            _providers.Add(RateProviderType.TES)
         End Sub
 
-        Dim busdLikeCoins As String() = {"", "USD", "WATT", "WCR", "WCP", "USDC"} ' "BBWATT", "BBWCR", "BBWCP"
+        Dim busdLikeCoins As String() = {"", "USD", "WATT", "WCR", "WCP"} ' "BBWATT", "BBWCR", "BBWCP"
         Private Function NormalizeCoin(coinCode As String) As String
             coinCode = coinCode.ToUpper()
             If coinCode.StartsWith("BB") Then coinCode = coinCode.Substring(2)
@@ -131,7 +131,10 @@ Namespace Biz.Services.Rates
             Dim provData = Await provider.GetAllPairs().ConfigureAwait(False)
             Dim res = New SymbolsList()
             res.Symbols = provData.Symbols.ToList()
-            res.SymbolsByKey = res.Symbols.ToDictionary(Function(x) CreatePairKey(x.baseAsset, x.quoteAsset))
+            res.SymbolsByKey = New Dictionary(Of String, SymbolInfo)()
+            For Each x In res.Symbols
+                res.SymbolsByKey(CreatePairKey(x.baseAsset, x.quoteAsset)) = x
+            Next
             Return res
         End Function
 

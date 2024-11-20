@@ -1,4 +1,8 @@
 ﻿Namespace Objects.Dto.Mpc
+    Public Class TestGetTransactionSigningDetailsV2RequestDto
+        Public Property FromAddress As String
+    End Class
+
     Public Class GetTransactionSigningDetailsRequestDto
         Public Property TransactionId As Integer
     End Class

@@ -30,7 +30,7 @@ Namespace Biz.Services.Rates
         Private Async Function GetAllPairsImp() As Task(Of SymbolsList)
             Dim client = ServiceFactory.GetTokensExchangeService()
 
-            Dim allRates = Await client.GetRatesAsync(New ExchangeService.GetRatesRequest With {.Exchange = ExchangeService.Exchange.Nonkyc}).ConfigureAwait(False)
+            Dim allRates = Await client.GetRatesAsync(New ExchangeService.GetRatesRequest With {.Exchange = ExchangeService.Exchange.None}).ConfigureAwait(False)
 
             Dim lstCoins = Await _cs.GetAllItems().ConfigureAwait(False)
             Dim knownCoins = lstCoins.ToDictionary(Function(x) x.Code)
@@ -47,7 +47,7 @@ Namespace Biz.Services.Rates
 
             Dim lstPairs = Await GetAllPairs().ConfigureAwait(False)
 
-            Dim allRates = Await client.GetRatesAsync(New ExchangeService.GetRatesRequest With {.Exchange = ExchangeService.Exchange.Nonkyc}).ConfigureAwait(False)
+            Dim allRates = Await client.GetRatesAsync(New ExchangeService.GetRatesRequest With {.Exchange = ExchangeService.Exchange.None}).ConfigureAwait(False)
             Dim allPairs = lstPairs.Symbols.ToDictionary(Function(x) x.symbol)
 
             Dim validRates = allRates.Rates.Where(Function(x) allPairs.ContainsKey(x.Symbol)).ToList()

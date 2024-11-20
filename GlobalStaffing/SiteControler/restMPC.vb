@@ -6,7 +6,6 @@ Imports System.Windows.Documents
 Imports GlobalStaffing.Biz.Services
 Imports GlobalStaffing.Objects.Dto.Mpc
 Imports GlobalStaffingCrypto.Core
-Imports Org.BouncyCastle.Ocsp
 Imports Soss.Client
 
 Public Class RestMPC
@@ -75,6 +74,45 @@ Public Class RestMPC
         Return OK(request, r)
     End Function
 
+    Public Shared Function TestGetTransactionSigningDetailsV2(request As HttpRequestMessage, req As TestGetTransactionSigningDetailsV2RequestDto) As HttpResponseMessage
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+
+        Dim rnd = New Random()
+
+        Dim apps = GlobalStaffing.SessionBasket.Apps(59).Select().Select(Function(x) New CustomerApp(x, "")).ToList()
+        Dim a1 = apps.Where(Function(x) x.bankID = req.FromAddress).First()
+
+        Dim coin = SessionBasket.AllCoins().GetAwaiter().GetResult().FindCoin(a1.bankName)
+        Dim amount = CDec(Math.Truncate(rnd.NextDouble() * Math.Pow(10, 6)) / Math.Pow(10, 4))
+
+
+        Dim te = GlobalStaffingCrypto.Crypto.PrepareSendAsync(req.FromAddress, Nothing, Nothing, req.FromAddress, coin, amount * CDec(Math.Pow(10, coin.Decimals)), Nothing, Nothing, Nothing, New Nethereum.Hex.HexTypes.HexBigInteger(75000)).GetAwaiter().GetResult()
+        te.IsColdStorage = True
+        te.TransactionId = -1
+        te.Amount = amount
+
+        Try
+            Dim privateKey = a1.SecretKey
+            te = GlobalStaffingCrypto.Crypto.SignTransaction(coin, privateKey, te).GetAwaiter().GetResult()
+        Catch ex As NotSignedYetException
+            If ex.MpcSignatureData IsNot Nothing Then
+                ex.MpcSignatureData.FromAddress = req.FromAddress
+                te.MpcSignatureData = ex.MpcSignatureData
+                mrs.RegisterTxSigningRequest(ex.MpcSignatureData)
+            End If
+        End Try
+
+        Dim sr = te.MpcSignatureData
+        Dim r = New TransactionSigningDetailsResponseDto()
+        r.SessionUuid = sr.SessionUuid
+        r.MessageToSign = sr.MessageToSign
+        r.TxDetails = sr.Details
+        r.IsTxDetailsReady = True
+        r.TransactionId = -1
+
+        Return OK(request, r)
+    End Function
+
     Public Shared Function StartTransactionSigning(request As HttpRequestMessage, req As SignTransactionRequestDto) As HttpResponseMessage
         Dim mrs = ServiceFactory.GetMpcRequestsService()
         Dim sr As MpcSignatureData = Nothing
@@ -133,6 +171,37 @@ Public Class RestMPC
         Return OK(request)
     End Function
 
+    Public Shared Function TestStartTransactionSigningV2(request As HttpRequestMessage, req As SignTransactionRequestDto) As HttpResponseMessage
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        Dim sr As MpcSignatureData = Nothing
+        Try
+            sr = mrs.GetTxSigningRequest(req.TransactionId, True)
+        Catch ex As NotSignedYetException
+        End Try
+
+        If sr Is Nothing OrElse sr.SessionUuid <> req.SessionUuid Then
+            Throw New ApplicationException("Invalid SessionUuid")
+        End If
+
+        sr.ClientStartedSigning = True
+        mrs.RegisterTxSigningRequest(sr, True)
+
+        Dim apps = GlobalStaffing.SessionBasket.Apps(59).Select().Select(Function(x) New CustomerApp(x, "")).ToList()
+        Dim a1 = apps.Where(Function(x) x.bankID = sr.FromAddress).First()
+
+        Task.Run(Async Function()
+                     Dim client = ApiClientFactory.GetSignerApiClient()
+                     Await client.StartSignMessageAsync(New SignerApi.SignMessageRequestDto With {
+                                                          .BlockchainType = SignerApi.BlockchainType.Ethereum,
+                                                          .SecretKey = a1.SecretKey,
+                                                          .WalletType = SignerApi.WalletType.MPC,
+                                                          .Message = sr.MessageToSign,
+                                                          .Uuid = sr.SessionUuid}).ConfigureAwait(False)
+                 End Function)
+
+        Return OK(request)
+    End Function
+
     Public Shared Function FinishTransactionSigning(request As HttpRequestMessage, req As FinishTransactionSigningRequestDto) As HttpResponseMessage
         Dim mrs = ServiceFactory.GetMpcRequestsService()
         Dim sr As MpcSignatureData = Nothing
@@ -168,6 +237,32 @@ Public Class RestMPC
         sr.ExtSignature = req.ExtSignature
         sr.ErrorMessage = req.ErrorMessage
         mrs.RegisterTxSigningRequest(sr, True)
+        Return OK(request)
+    End Function
+
+    Public Shared Function TestFinishTransactionSigningV2(request As HttpRequestMessage, req As FinishTransactionSigningRequestDto) As HttpResponseMessage
+        Dim mrs = ServiceFactory.GetMpcRequestsService()
+        Dim sr As MpcSignatureData = Nothing
+        Try
+            sr = mrs.GetTxSigningRequest(req.TransactionId, True)
+        Catch ex As NotSignedYetException
+        End Try
+
+        If sr Is Nothing OrElse req.SessionUuid <> sr.SessionUuid Then
+            Throw New gsException("Invalid SessionUuid")
+        End If
+
+        sr.ClientFinishedSigning = True
+        sr.ExtSignature = req.ExtSignature
+        sr.ErrorMessage = req.ErrorMessage
+        mrs.RemoveTxSigningRequest(req.TransactionId)
+
+        Dim client = ApiClientFactory.GetSignerApiClient()
+        Dim sm = client.GetSignedMessageAsync(New SignerApi.GetSignedMessageRequestDto With {.SessionUuid = req.SessionUuid}).GetAwaiter().GetResult()
+
+        If req.ExtSignature <> sm.RawSignature Then
+            Throw New gsExceptionEx($"Invalid Signature", ObjectMapper.Stringify(New With {.ExpectedSignature = sm.RawSignature, .Received = req.ExtSignature}), Nothing)
+        End If
         Return OK(request)
     End Function
 
