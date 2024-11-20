@@ -315,6 +315,7 @@
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\workers\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\newcustomer\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\playground\" />
+    <Folder Include="src\routes\%28backoffice%29\backoffice\playground\mpctest\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\reports\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\rsa\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\transactions\" />
@@ -1846,6 +1847,7 @@
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\newcustomer\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\playground\+page.svelte" />
+    <Content Include="src\routes\%28backoffice%29\backoffice\playground\mpctest\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\reports\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\rsa\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\transactions\+page.svelte" />

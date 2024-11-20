@@ -394,6 +394,7 @@ declare global {
 			gasStatus: eTransactionStatus;
 
 			Account: iAccountView1;
+			approvals: iDataItem[];
 
 			processState: number;
 			processStateText: tProcessStateText;

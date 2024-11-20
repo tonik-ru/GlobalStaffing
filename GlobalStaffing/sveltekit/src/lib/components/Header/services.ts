@@ -175,6 +175,7 @@ export class Approvals {
 			_MPCSystemInterface.signature.signingItem = item;
 			_MPCSystemInterface.signature.importSeekKey = '';
 			_MPCSystemInterface.signature.importKeyNeeded = false;
+			_MPCSystemInterface.signature.signingRequestedByUser = true;
 
 			if (e && (responseApprove?.ok || action === eApprovalType.MPCSign)) {
 

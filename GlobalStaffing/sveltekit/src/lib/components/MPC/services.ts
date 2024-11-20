@@ -33,6 +33,7 @@ export class MPCInterface {
 		transactionID: 0,
 		keysAvailable: [] as string[],
 		signingInProgress: false,
+		signingRequestedByUser: false,
 		signingStartedWaitingTransactionDetails: false,
 		importKeyNeeded:false,
 		importSeekKey : '',
@@ -327,3 +328,13 @@ export const MPCSystemInterface = writable(new MPCInterface);
 export const MPCOperationalStepsInterface = writable(new MPCGenerateSteps);
 export const MPCRecoverInterface = writable(new MPCRecovery);
 export const MPCRecoverAdminInterface = writable(new MPCRecoveryAdmin);
+
+
+export const MPCImportPrivateKeyModal = async (account:iAccountView3) => {
+	const _MPCSystemInterface = get(MPCSystemInterface);
+	_MPCSystemInterface.signature.importKeyNeeded = true;
+	_MPCSystemInterface.signature.signingRequestedByUser = false;
+	_MPCSystemInterface.signature.signingItem._accountID = account.id;
+	_MPCSystemInterface.signature.signingItem._accountName = account.name;
+	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+}

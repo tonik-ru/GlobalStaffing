@@ -28,8 +28,8 @@
 
 {#if data}
 	<div
-		class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-100'} bg-default px-3 py-2 flex-column c-p p-r {className}"
-		use:hoverClass={{ delay: 80 }}
+		class="trans_p d-flex {expand ? 'inDetails b-r' : 'br-15'} bg-default px-3 py-2 flex-column c-p p-r {className}"
+		use:hoverClass={{ delay: 0 }}
 		class:active={expand}
 		on:click={() => transactionDetailsInit(data.id)}
 		on:keyup={() => transactionDetailsInit(data.id)}
@@ -113,7 +113,7 @@
 					progress={getProgress()}
 				/>
 			</InView>
-			<div class="d-flex jc-between ai-c transactionExtras">
+			<div class="d-flex jc-between ai-c _transactionExtras fs85">
 				<div class="mt-2">
 					<span class="fs90 text-muted db lh-1">Status: <span class="t-6">{data.processStateText}</span></span>
 					<!-- <span class="fs80 text-muted db lh-1 mt-1">ID: {data.ID}</span> -->
@@ -135,7 +135,7 @@
 		transition: padding 0.1s ease;
 	}
 	:global(.trans_p:not(.inDetails).hover, .trans_p:not(.inDetails).active) {
-		border-radius: 23px !important;
+		/* border-radius: 23px !important; */
 		padding-right: 30px !important;
 		background: var(--bg-default-hover);
 	}

@@ -44,7 +44,7 @@ export const getApp = async (appID: number) => {
 	return app;
 };
 
-function paddedBigintToHex(value: bigint): string {
+export function paddedBigintToHex(value: bigint): string {
 	// Convert to hex and remove '0x' prefix if present
 	let hex = value.toString(16).replace(/^0x/, '');
 	
@@ -55,6 +55,7 @@ function paddedBigintToHex(value: bigint): string {
 export const MPCTransactionSign = async (TransactionId:number, keyID:string, recoveryKey?:string, keyPair?:{name:string, key:string}) => {
 	const _MPCSystemInterface = get(MPCSystemInterface);
 	_MPCSystemInterface.signature.signingInProgress = true;
+	_MPCSystemInterface.signature.signingRequestedByUser = true;
 	_MPCSystemInterface.signature.transactionID = TransactionId;
 	_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
 
@@ -90,7 +91,7 @@ export const MPCTransactionSign = async (TransactionId:number, keyID:string, rec
 				}
 				
 				const mpc = await mpcWallet.sign(p, res, keyID, recoveryKey, keyPair);
-
+				debugger
 				_MPCSystemInterface.signature.signingInProgress = false;
 				await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
 
@@ -100,7 +101,6 @@ export const MPCTransactionSign = async (TransactionId:number, keyID:string, rec
 					if (sig) {
 						// const test = paddedBigintToHex(10n).padStart(64, '0');
 						const prepSignature = `${paddedBigintToHex(sig.r)}${paddedBigintToHex(sig.s)}0${sig.recid}`;
-						debugger
 						const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', {TransactionId: TransactionId, SessionUuid:res.SessionUuid, ExtSignature: prepSignature});
 						if (finish.ok) {
 							r = true;

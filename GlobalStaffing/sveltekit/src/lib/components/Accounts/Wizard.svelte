@@ -439,10 +439,7 @@
 		on:submit={() => accounts.create(advancedMode, { mpc: { term_skip_recovery_feature: !$AccountsInterface.account.mpcRecovery.available } })}
 	>
 		<p>You've chosen not to opt-in for the Recoverable MPC Wallet feature. Please be aware that if you lose access to your wallet keys, your funds may be permanently unrecoverable.</p>
-		<p>
-			The Recoverable MPC Wallet allows administrators to assist in key recovery, ensuring you never lose access to your assets. Without this option, full responsibility for securing your keys rests
-			with you.
-		</p>
+		<p>The Recoverable MPC Wallet allows administrators to assist in key recovery, ensuring you never lose access to your assets.</p>
 		<div class="d-flex flex-column gap-2">
 			<span class="fs100 t-6">Would you like to change your selection?</span>
 			<ToggleSwitch

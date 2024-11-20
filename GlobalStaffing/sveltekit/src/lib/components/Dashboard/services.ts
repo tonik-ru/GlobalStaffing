@@ -17,7 +17,7 @@ import { Accounts as AccountSettings, accountEdit, appSettings, AppSettingsInter
 import { TransferRules } from '$lib/components/Settings/TransferRules/services';
 import { RecurringModals } from '../modals/recurringModals';
 import { goto } from '$app/navigation';
-import { MPCKeysDelete, MPCKeysStorageSync, MPCWalletRecoverInit } from '$lib/components/MPC/services';
+import { MPCImportPrivateKeyModal, MPCKeysDelete, MPCKeysStorageSync, MPCWalletRecoverInit } from '$lib/components/MPC/services';
 import { Approvals } from '../Header/services';
 
 const data = new Data();
@@ -928,6 +928,7 @@ export class Accounts {
 				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
 				: null,
 				!advancedMode ? {text: "Manage All Wallets", value:1, onClick: ()=> goto('/settings/accounts')} : null,
+			a.coldStorageID ? { text: 'Import Private Key', value: `1`, onClick: () => MPCImportPrivateKeyModal(a) } : null,
 			a.coldStorageID && a.recoveryAvailable ? {text: "Recover Wallet", value:a.id, onClick: ()=> MPCWalletRecoverInit(a)} : null,
 			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
 		];

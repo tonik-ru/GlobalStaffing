@@ -1912,6 +1912,12 @@ img.img-40 {
 .b-r-br10 {
 	border-bottom-right-radius: 10px !important;
 }
+.br-10 {
+	border-radius: 10px;
+}
+.br-15 {
+	border-radius: 15px;
+}
 .br-100 {
 	border-radius: 100px;
 }

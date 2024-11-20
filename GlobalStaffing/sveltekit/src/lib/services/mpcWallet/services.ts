@@ -72,9 +72,11 @@ export class MpcWallet {
 			ls = get(localSigs);
 		}
 
-		console.log(`🗝️ Signed`, ls);
+		const _ls = ls;
+		await storeUpdate(localSigs, []);
+		console.log(`🗝️ Signed`, _ls);
 
-		return ls;
+		return _ls;
 	}
 
 	test3_GenKeys = async () => {

@@ -1916,7 +1916,6 @@ export class Payments {
 	};
 
 	resetWizard = async (type?: number, reinit = true, keepSources = false) => {
-		debugger
 		const _PaymentsMethods = new PaymentMethods();
 		if (type != undefined) {
 			_PaymentsMethods.ui.wizardType = type;
@@ -3150,7 +3149,6 @@ export class Payments {
 
 	onCloseWizard = async () => {
 		const _PaymentsInterface = get(PaymentsInterface);
-debugger
 		// CLEAR WAITING STATUS IF NOT PAID/CLOSED WIZARD BEFORE GETTING TO SUCCESS PAGE
 		if (this.isInvoice && !_PaymentsInterface.ui.transactionSuccess) {
 			let _Invoices = new Invoices();

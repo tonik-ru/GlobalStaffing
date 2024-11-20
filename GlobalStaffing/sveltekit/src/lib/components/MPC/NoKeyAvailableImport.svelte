@@ -7,6 +7,8 @@
 	import { fly, fade } from 'svelte/transition';
 	import { Approvals } from '$lib/components/Header/services';
 	import { eApprovalType } from '$lib/services/misc/types';
+	import { RecurringModals } from '../modals/recurringModals';
+	import { helloBar } from '../elements/services';
 
 	export let open = false;
 
@@ -15,7 +17,8 @@
 	$: allowProceed = mpcKeyByClip.trim().length > 0;
 	$: droppedFile = '';
 	$: droppedFileEvent = undefined as any;
-	$: trustDevice = false;
+	$: trustDevice = $MPCSystemInterface.signature.signingRequestedByUser ? false : true; // not signingRequestedByUser means user is importing key on his own from accounts area
+
 	const dropped = (e?) => {
 		const keys = e ? e?.acceptedFiles ?? [] : [mpcKeyByClip.trim()];
 		if (e) {
@@ -40,10 +43,16 @@
 		debugger;
 		const imported = await _MPCKeysImport.importKeys(keys, false, $MPCSystemInterface.signature.importSeekKey, droppedFileEvent ? true : false, trustDevice);
 		if (imported?.imported) {
-			const _Approvals = new Approvals();
-			open = false;
-			$MPCSystemInterface.signature.importKeyNeeded = open;
-			await _Approvals.approve(true, $MPCSystemInterface.signature.signingItem.transactionID, eApprovalType.MPCSign, trustDevice, imported.keyPair);
+			if ($MPCSystemInterface.signature.signingRequestedByUser) {
+				const _Approvals = new Approvals();
+				open = false;
+				$MPCSystemInterface.signature.importKeyNeeded = open;
+				await _Approvals.approve(true, $MPCSystemInterface.signature.signingItem.transactionID, eApprovalType.MPCSign, trustDevice, imported.keyPair);
+			} else {
+				open = false;
+				handleCancel();
+				await $helloBar.open({ title: 'Key imported', type: 'success', open: true });
+			}
 		}
 	};
 
@@ -82,10 +91,18 @@
 					</div>
 				{/if}
 				<div class="mt-3 w100 d-flex flex-column gap-2 ai-c text-center">
-					<Checkbox bind:checked={trustDevice} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
-					<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, we will store your key on this device for faster future access.</span>
-
-					<Button kind="primary" disabled={!allowProceed} text="Proceed" size="lg" className="w100" onClick={() => handleImport()} />
+					{#if $MPCSystemInterface.signature.signingRequestedByUser}
+						<Checkbox bind:checked={trustDevice} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
+						<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, we will store your key on this device for faster future access.</span>
+					{/if}
+					<Button
+						kind="primary"
+						disabled={!allowProceed}
+						text={$MPCSystemInterface.signature.signingRequestedByUser ? 'Proceed' : 'Import'}
+						size="lg"
+						className="w100"
+						onClick={() => handleImport()}
+					/>
 					<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
 				</div>
 			</div>

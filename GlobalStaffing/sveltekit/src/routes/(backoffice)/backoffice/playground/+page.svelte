@@ -17,25 +17,25 @@
 
 	let mpcGenerating = false;
 
-	const handleMPCGenerate = async (type: 0 | 1) => {
-		mpcGenerating = true;
-		import('$lib/services/mpcWallet/services').then(async (module) => {
-			const mpcWallet = new module.MpcWallet();
-			if (type === 0) {
-				await mpcWallet.test3_GenKeys();
-			}
-			mpcGenerating = false;
-		});
-	};
+	// const handleMPCGenerate = async (type: 0 | 1) => {
+	// 	mpcGenerating = true;
+	// 	import('$lib/services/mpcWallet/services').then(async (module) => {
+	// 		const mpcWallet = new module.MpcWallet();
+	// 		if (type === 0) {
+	// 			await mpcWallet.test3_GenKeys();
+	// 		}
+	// 		mpcGenerating = false;
+	// 	});
+	// };
 
-	const handleMPCSign = async () => {
-		mpcGenerating = true;
-		import('$lib/services/mpcWallet/services').then(async (module) => {
-			const mpcWallet = new module.MpcWallet();
-			await mpcWallet.test4_Sign();
-			mpcGenerating = false;
-		});
-	};
+	// const handleMPCSign = async () => {
+	// 	mpcGenerating = true;
+	// 	import('$lib/services/mpcWallet/services').then(async (module) => {
+	// 		const mpcWallet = new module.MpcWallet();
+	// 		await mpcWallet.test4_Sign();
+	// 		mpcGenerating = false;
+	// 	});
+	// };
 
 	const grabKeyTest = async () => {
 		mpcGenerating = true;
@@ -56,8 +56,8 @@
 <DownloadMPCKeysRich open={true} />
 
 <div class="d-flex gap-1 mb-4">
-	<Button text="Generate Key" onClick={() => handleMPCGenerate(0)} disabled={mpcGenerating} />
-	<Button text="Sign Key" onClick={handleMPCSign} disabled={mpcGenerating} />
+	<!-- <Button text="Generate Key" onClick={() => handleMPCGenerate(0)} disabled={mpcGenerating} />
+	<Button text="Sign Key" onClick={handleMPCSign} disabled={mpcGenerating} /> -->
 	<Button text="Grab Key Test" onClick={grabKeyTest} disabled={mpcGenerating} />
 </div>
 

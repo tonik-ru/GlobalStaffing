@@ -247,6 +247,12 @@
 											<td>1 {account.coins[0].coinCodeDisplay} = ~{FormatString.Currency(account.balanceFiat / account.coins[0].balanceCoin)}</td>
 										</tr>
 									{/if}
+									{#if account.coldStorageID}
+										<tr>
+											<td>Key Identifier</td>
+											<td><span class="bg-default p-1 px-2 br-100 lh-sm fs90">{account.id}-{account.name}</span></td>
+										</tr>
+									{/if}
 									{#if $DashboardAccountsInterface.objects.machinesPendingBalances && $DashboardAccountsInterface.objects.machinesPendingBalances[account.coins[0].coinCode]}
 										<tr>
 											<td>Pending Balance</td>

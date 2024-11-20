@@ -1,20 +1,25 @@
 <script context="module" lang="ts">
 	export const getReg = async () => {
+		console.log('getReg: Fetching service worker registrations');
 		const registration = await navigator.serviceWorker.getRegistrations();
 		const _registration: ServiceWorkerRegistration = registration.length ? registration[registration.length - 1] : ({} as ServiceWorkerRegistration);
+		console.log('getReg: Retrieved registration:', _registration);
 		return _registration;
 	};
 
 	export const externalUpdatePWA = async () => {
+		console.log('externalUpdatePWA: Starting update check');
 		const registration: ServiceWorkerRegistration = await getReg();
 		let latest = true;
 		if (registration && registration.waiting) {
+			console.log('externalUpdatePWA: Update available, triggering refresh');
 			latest = false;
 			registration.waiting.postMessage('SKIP_WAITING');
 			setTimeout(() => {
 				window.location.href = window.location.href;
 			}, 500);
 		}
+		console.log('externalUpdatePWA: Completed with latest =', latest);
 		return latest;
 	};
 </script>
@@ -34,15 +39,22 @@
 	let updateColor = '#4f98fc';
 
 	export const invokeServiceWorkerUpdateFlow = async () => {
-		const registration: ServiceWorkerRegistration = await getReg();
-		if (registration && registration.waiting) {
-			// let waiting Service Worker know it should became active
-			registration.waiting.postMessage('SKIP_WAITING');
-			clearTimeout(invokeTmr);
-			invokeTmr = setTimeout(() => {
-				storage.setCookie('pwaUpdated', '1', 120);
-				window.location.href = window.location.href;
-			}, 500);
+		console.log('invokeServiceWorkerUpdateFlow: Starting update flow');
+		try {
+			const registration = await getReg();
+			if (registration && registration.waiting) {
+				console.log('invokeServiceWorkerUpdateFlow: Update available, triggering refresh');
+				registration.waiting.postMessage('SKIP_WAITING');
+				clearTimeout(invokeTmr);
+				invokeTmr = setTimeout(() => {
+					storage.setCookie('pwaUpdated', '1', 120);
+					window.location.href = window.location.href;
+				}, 500);
+			} else {
+				console.log('invokeServiceWorkerUpdateFlow: No update waiting');
+			}
+		} catch (error) {
+			console.error('Error in update flow:', error);
 		}
 		showNotification = false;
 	};
@@ -65,7 +77,7 @@
 					console.log('check for update');
 					await checkUpdate();
 				},
-				1000 * 60 * 3
+				1000 * 60 * 0.5
 			);
 		}
 	});
@@ -75,11 +87,36 @@
 	});
 
 	const checkUpdate = async () => {
+		console.log('checkUpdate: Starting update check');
 		if ('serviceWorker' in navigator) {
 			appUpdated = storage.getCookie('pwaUpdated') === '1' ? true : false;
 			const _registration = await getReg();
-			if (_registration && typeof _registration.update !== 'undefined') {
-				_registration.update();
+			if (_registration && typeof _registration.update === 'function') {
+				try {
+					// Force check for updates
+					await _registration.update();
+
+					// Check waiting state first
+					if (_registration.waiting) {
+						console.log('checkUpdate: Update ready and waiting');
+						showNotification = true;
+						updateColor = '#f13939';
+						return;
+					}
+
+					// If no waiting worker, watch for installing
+					if (_registration.installing) {
+						_registration.installing.addEventListener('statechange', (event) => {
+							if (_registration.waiting) {
+								console.log('checkUpdate: Update now ready and waiting');
+								showNotification = true;
+								updateColor = '#f13939';
+							}
+						});
+					}
+				} catch (error) {
+					console.error('Error checking for updates:', error);
+				}
 			}
 		}
 	};
@@ -87,32 +124,30 @@
 	let checkTmr: NodeJS.Timeout;
 	let checkTmr2: NodeJS.Timeout;
 	const check = async () => {
+		console.log('check: Starting service worker check');
 		appUpdated = storage.getCookie('pwaUpdated') === '1' ? true : false;
 		if ('serviceWorker' in navigator) {
 			const _registration = await getReg();
 			if (_registration) {
-				// ensure the case when the updatefound event was missed is also handled
-				// by re-invoking the prompt when there's a waiting Service Worker
-				if (_registration.waiting) {
+				console.log('check: Registration found, checking for updates');
+
+				// Check immediate state
+				if (_registration.installing || _registration.waiting) {
 					showNotification = true;
 					updateColor = '#21da50';
 				}
 
-				// detect Service Worker update available and wait for it to become installed
-				if (_registration && typeof _registration.addEventListener !== 'undefined') {
+				// Listen for future updates
+				if (typeof _registration.addEventListener === 'function') {
 					_registration.addEventListener('updatefound', () => {
-						if (_registration.installing) {
-							// wait until the new Service worker is actually installed (ready to take over)
-							_registration.installing.addEventListener('statechange', () => {
-								if (_registration.waiting) {
-									// if there's an existing controller (previous Service Worker), show the prompt
-									if (navigator.serviceWorker.controller) {
-										showNotification = true;
-										updateColor = '#f13939';
-									} else {
-										// otherwise it's the first install, nothing to do
-										console.log('Service Worker initialized for the first time');
-									}
+						const newWorker = _registration.installing;
+						if (newWorker) {
+							console.log('New service worker state:', newWorker.state);
+							newWorker.addEventListener('statechange', () => {
+								console.log('Service worker state changed:', newWorker.state);
+								if (newWorker.state === 'installed') {
+									showNotification = true;
+									updateColor = '#f13939';
 								}
 							});
 						}
