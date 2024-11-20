@@ -700,6 +700,7 @@ Public Class restTransactions
                 End If
             End If
             SessionBasket.GetTransactionForSign(ActiveCustomer.ID) = Nothing
+            SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
         End If
 
         If req.ChangeNote Then
