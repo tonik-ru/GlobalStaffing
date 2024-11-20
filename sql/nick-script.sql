@@ -4371,6 +4371,9 @@ begin
 	if @extConfirmStatus = 2 and @confirmStatus != 2
 		THROW 50000,'UVE:Completed Transaction cannot be changed',1 
 
+	if @extConfirmStatus = 3 and @confirmStatus != 3
+		THROW 50000,'UVE:Cancelled Transaction cannot be changed',1 
+
 	if @extConfirmStatus != 3 and @confirmStatus = 3 and @type = 6
 		THROW 50000,'UVE:Vendor Forced Transactions cannot be cancelled',1 
 
