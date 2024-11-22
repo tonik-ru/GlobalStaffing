@@ -82,7 +82,7 @@ Public Class RestMPC
         Dim apps = GlobalStaffing.SessionBasket.Apps(59).Select().Select(Function(x) New CustomerApp(x, "")).ToList()
         Dim a1 = apps.Where(Function(x) x.bankID = req.FromAddress).First()
 
-        Dim coin = SessionBasket.AllCoins().GetAwaiter().GetResult().FindCoin(a1.bankName)
+        Dim coin = SessionBasket.AllCoins().GetAwaiter().GetResult().FindCoin(a1.bankName, a1.Network)
         Dim amount = CDec(Math.Truncate(rnd.NextDouble() * Math.Pow(10, 6)) / Math.Pow(10, 4))
 
 
