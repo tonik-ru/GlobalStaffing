@@ -1028,7 +1028,7 @@ Public Class PendingTransactionHandler
 #End Region
 #Region "Check for balance error"
             st = ExecutionTimeLogger.Start()
-            If Wfrom.appID > 0 AndAlso Await CheckBalanceIssues(Wfrom).ConfigureAwait(False) Then
+            If Wfrom.appID > 0 AndAlso Not String.IsNullOrEmpty(Wfrom.bbAddress) AndAlso Await CheckBalanceIssues(Wfrom).ConfigureAwait(False) Then
                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Balance error").ConfigureAwait(False)
                 Return False
             End If
@@ -5342,6 +5342,8 @@ Public Class PendingTransactionHandler
                             Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                             'TODO ask Nick if we need status cancelled notification here
                             Throw New Exception("Error on process fee replenisment transaction in SendAsync", te?.LastError)
+                        Else
+                            txID = te.TxID
                         End If
                     End If
 
@@ -5350,7 +5352,7 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@confirmDate", Now))
-                    'pList.Add(New SqlParameter("@txID", te.TxID))
+                    pList.Add(New SqlParameter("@txID", txID))
                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Processing))
                     pList.Add(New SqlParameter("@fromAmount", amount))
                     pList.Add(New SqlParameter("@toAmount", amount))
