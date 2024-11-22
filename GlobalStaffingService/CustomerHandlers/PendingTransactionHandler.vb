@@ -5274,7 +5274,7 @@ Public Class PendingTransactionHandler
             Dim dsTx = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@id", tID)}).ConfigureAwait(False)
             dsTx.Relations.Add(New DataRelation("Details", dsTx.Tables(0).Columns("id"), dsTx.Tables(1).Columns("transactionID")))
             Dim txRows = dsTx.Tables(0).Select()
-            If txRows.Length > 0 Then Await CommonPendingTransactionHandler.InsertTransactions(txRows).ConfigureAwait(False)
+            'If txRows.Length > 0 Then Await CommonPendingTransactionHandler.InsertTransactions(txRows).ConfigureAwait(False)
             Dim txs = txRows.Select(Function(x) New Transaction(CN, x))
             If txs.Count > 0 Then
                 fT = txs.First
