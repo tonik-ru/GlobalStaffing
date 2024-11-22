@@ -39,6 +39,13 @@ Namespace BlockchainAccess.Kaspa
             Me.RestUrl = restUrl
             _nativeCoin = New CryptoCoin With {.CoinCode = "KAS", .Decimals = 8, .Network = "KAS"}
             _rc = GetRestClient()
+
+            Dim fee = 1000D
+            _recommendedFeeRate.Add("recommended", fee)
+            _recommendedFeeRate.Add("safeLow", fee)
+            _recommendedFeeRate.Add("average", fee)
+            _recommendedFeeRate.Add("fast", fee)
+            _recommendedFeeRate.Add("fastest", fee)
         End Sub
 
         Protected Function GetRestClient() As KaspaRestClient
