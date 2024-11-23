@@ -55,8 +55,8 @@ Public Class CommonBalanceTrackingHandler
             'res.accountID = Nothing
             res.lastTxID = GlobalStaffing.Common.ConvertInteger(R("lastTxID"))
             res.dbBalance = GlobalStaffing.Common.ConvertDecimal(R("amountCoin"))
-            res.dbPending = GlobalStaffing.Common.ConvertDecimal(R("amountCoinPending")) +
-                GlobalStaffing.Common.ConvertDecimal(R("toAmountCoinPending"))
+            res.dbPending = GlobalStaffing.Common.ConvertDecimal(R("amountCoinPending")) '+
+            'GlobalStaffing.Common.ConvertDecimal(R("toAmountCoinPending"))
             address = GlobalStaffing.Common.ConvertString(R("bankID"))
             Dim coinCode As String = GlobalStaffing.Common.ConvertString(R("coinCode"))
             Dim network As String = GlobalStaffing.Common.ConvertString(R("network"))
