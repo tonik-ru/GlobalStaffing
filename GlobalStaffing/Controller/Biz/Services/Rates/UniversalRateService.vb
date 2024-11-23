@@ -27,7 +27,7 @@ Namespace Biz.Services.Rates
             _providers.Add(RateProviderType.GateIo)
         End Sub
 
-        Dim busdLikeCoins As String() = {"", "USD", "WATT", "WCR", "WCP"} ' "BBWATT", "BBWCR", "BBWCP"
+        Dim busdLikeCoins As String() = {"", "USD", "WATT", "WCR", "WCP", "USDC"} ' "BBWATT", "BBWCR", "BBWCP"
         Private Function NormalizeCoin(coinCode As String) As String
             coinCode = coinCode.ToUpper()
             If coinCode.StartsWith("BB") Then coinCode = coinCode.Substring(2)
