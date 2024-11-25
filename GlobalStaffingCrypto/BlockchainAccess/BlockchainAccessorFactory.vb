@@ -110,6 +110,19 @@ Namespace BlockchainAccess
             Return New Bells.BellsAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
         End Function
 
+        Public Shared Function GetLkyAccessor() As Luckycoin.LuckyAccessor
+            Dim reader = New System.Configuration.AppSettingsReader()
+            Dim nodeUrl = reader.GetValue("LkyUrl", "")
+            Dim rpcUrl = reader.GetValue("LkyRpcUrl", "http://66.216.18.211:19580/")
+            Dim rpcUsername = reader.GetValue("LkyRpcUsername", "bitcorenodetest")
+            Dim rpcPassword = reader.GetValue("LkyRpcPassword", "local321")
+            Dim insightUrl = reader.GetValue("InsightLkyUrl", "http://66.216.18.211:3011/api/LKY/mainnet/")
+            Dim defaultFeeRate = reader.GetValue("LkySelectFeeRate", "fast")
+
+            Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
+            Return New Luckycoin.LuckyAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+        End Function
+
         Public Shared Function GetKadenaAccessor(chain As String) As Kadena.KadenaAccessor
             Return New Kadena.KadenaAccessor(chain)
         End Function

@@ -1512,6 +1512,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         BEL = 22
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        LKY = 23
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -1620,6 +1623,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         BEL = 18
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        LKY = 19
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -11136,6 +11142,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetPairs", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetPairsResponse")>  _
         Function GetPairsAsync(ByVal req As ExchangeService.GetPairsRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetPairsResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/TestCall", ReplyAction:="http://tempuri.org/ITokensExchangeService/TestCallResponse")>  _
+        Sub TestCall()
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/TestCall", ReplyAction:="http://tempuri.org/ITokensExchangeService/TestCallResponse")>  _
+        Function TestCallAsync() As System.Threading.Tasks.Task
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -11551,6 +11563,14 @@ Namespace ExchangeService
         
         Public Function GetPairsAsync(ByVal req As ExchangeService.GetPairsRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetPairsResult) Implements ExchangeService.ITokensExchangeService.GetPairsAsync
             Return MyBase.Channel.GetPairsAsync(req)
+        End Function
+        
+        Public Sub TestCall() Implements ExchangeService.ITokensExchangeService.TestCall
+            MyBase.Channel.TestCall
+        End Sub
+        
+        Public Function TestCallAsync() As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.TestCallAsync
+            Return MyBase.Channel.TestCallAsync
         End Function
     End Class
 End Namespace

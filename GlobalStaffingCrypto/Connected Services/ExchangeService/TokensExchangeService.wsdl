@@ -322,6 +322,12 @@
   <wsdl:message name="ITokensExchangeService_GetPairs_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetPairsResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_TestCall_InputMessage">
+    <wsdl:part name="parameters" element="tns:TestCall" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_TestCall_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TestCallResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -514,6 +520,10 @@
     <wsdl:operation name="GetPairs">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetPairs" message="tns:ITokensExchangeService_GetPairs_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetPairsResponse" message="tns:ITokensExchangeService_GetPairs_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TestCall">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/TestCall" message="tns:ITokensExchangeService_TestCall_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/TestCallResponse" message="tns:ITokensExchangeService_TestCall_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -944,6 +954,15 @@
     </wsdl:operation>
     <wsdl:operation name="GetPairs">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetPairs" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TestCall">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/TestCall" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>
