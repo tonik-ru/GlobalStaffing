@@ -10,12 +10,15 @@ export class BroadcastService {
 			let val: MpcWallet.Dealer.mpcPollForBroadcastsResult = { value: null };
 
 			while (!val || val?.value === null) {
-				const response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
-				val = await response.json();
-				if (val?.value === null) {
-					await sleep(3000);
+				const response:Response = await fetch.POSTJSONSILENT('mpcPollForBroadcasts', { PartyUuid: partyUuid, Party: i, SessionUuid: senderUuid, Round: round });
+				if (response.ok) {
+					val = await response.json();
+					if (val?.value === null) {
+						await sleep(3000);
+					}
+				} else {
+					return response;
 				}
-				
 			}
 
 			if (val.value) {
@@ -166,20 +169,24 @@ export class BroadcastService {
 			} 
 		}
 
-		const response = await fetch.POSTJSONSILENT('mpcBroadcast', { PartyUuid: partyUuid, PartyFrom: partyNum, SessionUuid: senderUuid, Round: round, Data: JSON.stringify(dataSend, replacer) });
-		let r = false;
+		const response:Response = await fetch.POSTJSONSILENT('mpcBroadcast', { PartyUuid: partyUuid, PartyFrom: partyNum, SessionUuid: senderUuid, Round: round, Data: JSON.stringify(dataSend, replacer) });
+		let r:boolean|Response = false;
 		if (response.ok) {
 			r = true;
+		} else {
+			r = response;
 		}
 		return r;
 	};
 
 	mpcSendP2P = async (PartyFrom: number, PartyTo: number, Round: string, Data: any, PartyUuid: string, SessionUuid: string) => {
 		const DataString = JSON.stringify(Data, replacer);
-		const response = await fetch.POSTJSONSILENT('mpcSendP2P', { PartyFrom: PartyFrom, PartyTo: PartyTo, Round: Round, Data: DataString, PartyUuid: PartyUuid, SessionUuid:SessionUuid});
-		let r =false;
+		const response:Response = await fetch.POSTJSONSILENT('mpcSendP2P', { PartyFrom: PartyFrom, PartyTo: PartyTo, Round: Round, Data: DataString, PartyUuid: PartyUuid, SessionUuid:SessionUuid});
+		let r:boolean|Response = false;
 		if (response.ok) {
 			r = true
+		} else {
+			r = response;
 		}
 		return r;
 	};

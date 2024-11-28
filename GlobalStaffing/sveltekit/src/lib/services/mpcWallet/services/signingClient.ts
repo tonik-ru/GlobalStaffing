@@ -32,405 +32,445 @@ export class SigningClient {
 	baseCurve = new EC('secp256k1');
 
 	signMessage = async (smInput:MpcWallet.Model.SignMessageInput) => {
-		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-		const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
-		_MPCOperationalStepsInterface.mpcSpecificSteps = 8;
-		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 1;
-		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Preparing Signature";
-		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		try {	
+			// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+			const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
+			_MPCOperationalStepsInterface.mpcSpecificSteps = 8;
+			_MPCOperationalStepsInterface.mpcSpecificActiveStep = 1;
+			_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Preparing Signature";
+			await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+			// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-		const signupService = await fetch.POSTJSON('mpcSignup', { SessionUuid: smInput.uuid });
-		const signupData: MpcWallet.Dealer.PartySignupDto = await signupService.json();
+			const signupService: Response = await fetch.POSTJSON('mpcSignup', { SessionUuid: smInput.uuid });
+			if (signupService.ok) {
 
-		const bs = new BroadcastService();
+				const signupData: MpcWallet.Dealer.PartySignupDto = await signupService.json();
 
-		const keypair = smInput.partyKeyPair;
+				const bs = new BroadcastService();
 
-		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 2;
-		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 1/6";
-		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				const keypair = smInput.partyKeyPair;
 
-		await bs.mpcBroadcast(signupData.PartyNum, 'round0', signupData.SessionUuid, signupData.PartyUuid, keypair.PartyNum);
-		const round0_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round0', signupData.SessionUuid, signupData.PartyUuid);
-		let j = 0;
-		const signers_vec:number[] = [];
+				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 2;
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 1/6";
+				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-		for (let i = 1; i <= keypair.KeyParameters.Threshold + 1; i++) {
-			if (i === signupData.PartyNum) {
-				signers_vec.push(smInput.partyKeyPair.PartyNum - 1);
-			} else {
-				const signerJ = parseInt(round0_ans_vec[j]);
-				signers_vec.push(signerJ - 1);
-				j++;
-			}
-		}
+				const round0_broadcast = await bs.mpcBroadcast(signupData.PartyNum, 'round0', signupData.SessionUuid, signupData.PartyUuid, keypair.PartyNum);
+				if (round0_broadcast instanceof Response && round0_broadcast.error) {
+					return round0_broadcast;
+				}
+				const round0_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round0', signupData.SessionUuid, signupData.PartyUuid);
+				if (round0_ans_vec instanceof Response && round0_ans_vec.error) {
+					return round0_ans_vec;
+				}
+				let j = 0;
+				const signers_vec:number[] = [];
 
-		const input_stage1:MpcWallet.Model.SignStage1Input = {
-			VssScheme: keypair.VssSchemes[signers_vec[signupData.PartyNum - 1]],
-			Index: signers_vec[signupData.PartyNum - 1],
-			Sl: signers_vec,
-			PartyKeys: keypair.PartyKeys,
-			SharedKeys: keypair.SharedKeys
-		}
-	
-		const resStage1 = await this.signStage1(input_stage1);
-		
-		const bcd:MpcWallet.Model.SignStage1BCData = {
-			Bc1: resStage1.bc1,
-			MA: resStage1.ma,
-			g_w_i: resStage1.signKeys.g_w_i,
-		}
+				for (let i = 1; i <= keypair.KeyParameters.Threshold + 1; i++) {
+					if (i === signupData.PartyNum) {
+						signers_vec.push(smInput.partyKeyPair.PartyNum - 1);
+					} else {
+						const signerJ = parseInt(round0_ans_vec[j]);
+						signers_vec.push(signerJ - 1);
+						j++;
+					}
+				}
 
-		bcd.g_w_i = ECtoHex(bcd.g_w_i);
-		
-		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 3;
-		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 2/6";
-		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-
-		await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, bcd);
-		const round1_ans_vec:MpcWallet.Model.SignStage1BCData[] = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round1', signupData.SessionUuid, signupData.PartyUuid);
-		
-		let round1_ans_vecComb:any = get(signVerify0List)
-		const merged0List:any[] = mergeUniqueVerifyLI(round1_ans_vecComb, round1_ans_vec, signupData.PartyNum);
-		signVerify0List.set(merged0List);
-		// while (Object.keys(round1_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
-		while (Object.keys(round1_ans_vecComb).length < 1) {
-			await sleep(500);
-			round1_ans_vecComb = get(signVerify0List);
-		}
-
-		// TEST OK
-		j = 0;
-		const bc1_vec:MpcWallet.Model.SignBroadcastPhase1[] = [];
-		const m_a_vec:MpcWallet.Model.MessageA[] = [];
-		const g_w_i_vec:EC[] = [];
-		
-		for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
-			if (i === signupData.PartyNum) {
-				bc1_vec.push(resStage1.bc1);
-				g_w_i_vec.push(resStage1.signKeys.g_w_i);
-				m_a_vec.push(resStage1.ma.A);
-			} else {
-				const round1_ans_vecCombFindNonIndex = Object.keys(round1_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
-				const pbcd:MpcWallet.Model.SignStage1BCData = round1_ans_vecComb[round1_ans_vecCombFindNonIndex[0]][0];
-				// const pbcd:MpcWallet.Model.SignStage1BCData = round1_ans_vec[j];
-				bc1_vec.push(pbcd.Bc1);
-				const pk = this.baseCurve.keyFromPublic(pbcd.g_w_i, 'hex').getPublic();
-				g_w_i_vec.push(pk);
-				m_a_vec.push(pbcd.MA.A);
-				j++;
-			}
-		}
-
-		if (signers_vec.length !== bc1_vec.length) {
-			await logServer("Invalid number of signers", "SigningClient.signMessage");
-			throw new Error("Invalid number of signers");
-		}
-
-		const inputStage2 :MpcWallet.Model.SignStage2Input = {
-			mAs: m_a_vec,
-			gammaI: resStage1.signKeys.gamma_i,
-			wi: resStage1.signKeys.w_i,
-			eKs: keypair.PaillierKeys,
-			index: signupData.PartyNum - 1,
-			lTtag: signers_vec.length,
-			ls: signers_vec
-		}
-
-		const beta_vec: string[] = [];
-		const ni_vec: string[] = [];
-		
-		const resStage2 = await this.signStage2(inputStage2);
-
-		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 4;
-		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 3/6";
-		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-
-		j = 0;
-		for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
-			if (i === signupData.PartyNum) {
-				continue;
-			}
-
-			beta_vec.push(resStage2.GammaIs[j].Secret);
-			ni_vec.push(resStage2.WIs[j].Secret);
-		
-			const c_b_messageb_gammai = resStage2.GammaIs[j].MsgB;
-			const c_b_messageb_wi = resStage2.WIs[j].MsgB;
-
-			const msgData = {
-				GammaI: c_b_messageb_gammai,
-				Wi: c_b_messageb_wi
-			};
-			// Send the message via P2P
-			await bs.mpcSendP2P(signupData.PartyNum, i, "round2", msgData, signupData.PartyUuid, signupData.SessionUuid);
-			j++;
-		}
-		
-		const round2_ans_vec:any[] = await bs.pollForP2P(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', signupData.PartyUuid, signupData.SessionUuid, undefined);
-	
-		let round2_ans_vecComb:any = get(signVerifyList)
-		const mergedList:any[] = mergeUniqueVerifyLI(round2_ans_vecComb, round2_ans_vec, signupData.PartyNum);
-		signVerifyList.set(mergedList);
-		// while (Object.keys(round2_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
-		while (Object.keys(round2_ans_vecComb).length < 1) {
-			await sleep(500);
-			round2_ans_vecComb = get(signVerifyList);
-		}
-
-
-		const m_b_gamma_rec_vec:MpcWallet.Model.MessageB[] = [];
-		const m_b_w_rec_vec:MpcWallet.Model.MessageB[] = [];
-		// TEST OK LINE BY LINE, SAME RANDOMS
-		
-		for (let i = 0; i < smInput.partyKeyPair.KeyParameters.Threshold; i++) {
-		
-			// const round2_ans_vecCombFindNonIndex = Object.keys(round2_ans_vecComb).filter((key) => key !== signupData.PartyNum.toString());
-			// const l_mb = round2_ans_vecComb[round2_ans_vecCombFindNonIndex[0]];
-			const l_mb:any = round2_ans_vec;
-
-			if (!l_mb) {
-				await logServer("round2_ans_vecCombFindNonIndex missing", "SigningClient.signMessage");
-				throw new Error("round2_ans_vecCombFindNonIndex missing");
-			}
-			m_b_gamma_rec_vec.push(l_mb.GammaI);
-			m_b_w_rec_vec.push(l_mb.Wi);
-		}
-
-		const SignStage3Input: MpcWallet.Model.SignStage3Input = {
-			dk_s: keypair.PartyKeys.dk,
-			k_i_s: resStage1.signKeys.k_i,
-			m_b_gamma_s: m_b_gamma_rec_vec,
-			m_b_w_s: m_b_w_rec_vec,
-			index_s: signupData.PartyNum - 1,
-			ttag_s: signers_vec.length,
-			g_w_i_s: g_w_i_vec
-		}
-
-		// let existingVerifyList:any[] = get(signVerifyList)
-		// const mergedList:any[] = mergeUniqueVerifyLI(existingVerifyList, SignStage3Input);
-		// signVerifyList.set(mergedList);
-
-		// while (existingVerifyList.length < keypair.KeyParameters.Threshold + 1) {
-		// 	await sleep(500);
-		// 	existingVerifyList = get(signVerifyList);
-		// 	console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:154 existingVerifyList', 'color: #007acc;', existingVerifyList);
-		// }
-		
-		const resStage3 = await this.signStage3(SignStage3Input);
-		const alpha_vec:bigint[] = [];
-		const miu_vec:bigint[] = [];
-		j = 0;
-		for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
-			if (i === signupData.PartyNum) continue;
-			alpha_vec.push(resStage3.AlphaGammas[j]);
-			miu_vec.push(resStage3.AlphaWs[j]);
-			j++;
-		}
-
-		const inputStage4:MpcWallet.Model.SignStage4Input = {
-			Alphas: alpha_vec,
-			Betas: beta_vec,
-			Mius: miu_vec,
-			Nis: ni_vec,
-			SignKeys: resStage1.signKeys
-		}		
-
-		const resStage4 = await this.signStage4(inputStage4);
-		const bcData:MpcWallet.Model.SignStage4BCData = {
-			Decom1: resStage1.decom1,
-			DeltaI: BNtoHex(resStage4.DeltaI)
-		}
-		bcData.Decom1.GGammaI = ECtoHex(bcData.Decom1.GGammaI);
-
-		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 5;
-		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 4/6";
-		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-
-		await bs.mpcBroadcast(signupData.PartyNum, 'round4', signupData.SessionUuid, signupData.PartyUuid, bcData);
-
-		const round4_ans_vec:any[] = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round4', signupData.SessionUuid, signupData.PartyUuid);
-		
-		// DO WHILE HERE
-		let round4_ans_vecComb:any = get(signVerify1List)
-		const merged1List:any[] = mergeUniqueVerifyLI(round4_ans_vecComb, round4_ans_vec, signupData.PartyNum);
-		signVerify1List.set(merged1List);
-		// while (Object.keys(round4_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
-		while (Object.keys(round4_ans_vecComb).length < 1) {
-			await sleep(500);
-			round4_ans_vecComb = get(signVerify1List);
-		}
-		
-		const delta_i_vec:BN[] = [];
-		const decom1_vec:MpcWallet.Model.SignDecommitPhase1[] = [];
-		j = 0;
-		for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
-			if (i === signupData.PartyNum) {
-				delta_i_vec.push(resStage4.DeltaI);
-				decom1_vec.push(resStage1.decom1);
-			} else {
-				// const round4_ans_vecCombFindNonIndex = Object.keys(round4_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
-				// const bcData:MpcWallet.Model.SignStage4BCData = round4_ans_vecComb[round4_ans_vecCombFindNonIndex[0]][0];
-				const bcData:MpcWallet.Model.SignStage4BCData = round4_ans_vec[j];
-				delta_i_vec.push(hexToBN(bcData.DeltaI));
-				decom1_vec.push(bcData.Decom1);
-				j++;
-			}
-		}
-
-		const delta_inv_l = SKS.phase3_reconstruct_delta(delta_i_vec);
-		const inputStage5:MpcWallet.Model.SignStage5Input = {
-			MBGammas: m_b_gamma_rec_vec,
-			DeltaInv: delta_inv_l,
-			Decoms: decom1_vec,
-			Bc1s: bc1_vec,
-			Index: signupData.PartyNum - 1,
-			SignKeys: resStage1.signKeys,
-			SSTag: signers_vec.length
-		}
-
-		signVerifyList.set({});
-		const resStage5 = await this.signStage5(inputStage5);
-		
-		const resStage5Send = {
-			R: resStage5.R = ECtoHex(resStage5.R),
-			RDash: ECtoHex(resStage5.RDash)
-		}
-
-
-		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 6;
-		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 5/6";
-		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-		
-		await bs.mpcBroadcast(signupData.PartyNum, 'round5', signupData.SessionUuid, signupData.PartyUuid, resStage5Send);
-		const round5_ans_vec = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round5', signupData.SessionUuid, signupData.PartyUuid);
-
-		// DO WHILE HERE
-		let round5_ans_vecComb:any = get(signVerifyList)
-		const mergedList2:any[] = mergeUniqueVerifyLI(round5_ans_vecComb, round5_ans_vec, signupData.PartyNum);
-		signVerifyList.set(mergedList2);
-
-		// while (Object.keys(round5_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
-		while (Object.keys(round5_ans_vecComb).length < 1) {
-			await sleep(500);
-			round5_ans_vecComb = get(signVerifyList);
-		}
-
-		const r_vec:EC[] = [];
-		const r_dash_vec:EC[] = [];
-		j = 0;
-		for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
+				const input_stage1:MpcWallet.Model.SignStage1Input = {
+					VssScheme: keypair.VssSchemes[signers_vec[signupData.PartyNum - 1]],
+					Index: signers_vec[signupData.PartyNum - 1],
+					Sl: signers_vec,
+					PartyKeys: keypair.PartyKeys,
+					SharedKeys: keypair.SharedKeys
+				}
 			
-			if (i === signupData.PartyNum) {
-				r_vec.push(hexToEC(resStage5.R));
-				r_dash_vec.push(resStage5.RDash);
-			} else {
-				// const round5_ans_vecCombFindNonIndex = Object.keys(round5_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
-				// const r1:any = round5_ans_vecComb[round5_ans_vecCombFindNonIndex[0]][0];
-				const r1:any = round5_ans_vec[j];
-				r_vec.push(this.baseCurve.keyFromPublic(r1.R, 'hex').getPublic());
-				r_dash_vec.push(this.baseCurve.keyFromPublic(r1.RDash, 'hex').getPublic());
-				j++;
-			}
-		}
-		
-		const message_bn = uint8ArrayToBigint(smInput.message); //bigintConversion.bufToBigint(smInput.message); 
-		const inputStage6:MpcWallet.Model.SignStage6Input = {
-			RDashs: r_dash_vec,
-			R: hexToEC(resStage5.R),
-			MA: resStage1.ma.A,
-			EK: keypair.PaillierKeys[signers_vec[signupData.PartyNum - 1]],
-			KI: resStage1.signKeys.k_i,
-			Randomness: resStage1.ma.Randomness,
-			PartyKeys: keypair.PartyKeys,
-			H1H2NTildes: keypair.H1H2NTildes,
-			Index: signupData.PartyNum - 1,
-			S: signers_vec,
-			Sigma: resStage4.SigmaI,
-			YSum: hexToEC(keypair.YSum),
-			SignKey: resStage1.signKeys,
-			Message: message_bn
-		}
-
-		const resStage6 = await this.signStage6(inputStage6);
-
-		const resStage6Send = {
-			R: ECtoHex(resStage6.LocalSig.R),
-			m: bigintConversion.bigintToHex(resStage6.LocalSig.m),
-			r: BNtoHex(resStage6.LocalSig.r),
-			s_i: BNtoHex(resStage6.LocalSig.s_i),
-			y: ECtoHex(resStage6.LocalSig.y)
-		}
-
-		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 7;
-		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 6/6";
-		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-
-		await bs.mpcBroadcast(signupData.PartyNum, 'round6', signupData.SessionUuid, signupData.PartyUuid, resStage6Send);
-		const round6_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round6', signupData.SessionUuid, signupData.PartyUuid);
-		const local_sig_vec: MpcWallet.Model.LocalSignature[] = [];
-
-		let round6_ans_vecComb:any = get(signVerify2List)
-		const mergedList3:any[] = mergeUniqueVerifyLI(round6_ans_vecComb, round6_ans_vec, signupData.PartyNum);
-		signVerify2List.set(mergedList3);
-
-		// while (Object.keys(round6_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
-		while (Object.keys(round6_ans_vecComb).length < 1) {
-			await sleep(500);
-			round6_ans_vecComb = get(signVerify2List);
-		}
-		
-		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-		_MPCOperationalStepsInterface.mpcSpecificActiveStep = 8;
-		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Signing Transaction";
-		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-
-		j = 0;
-		for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
-			
-			if (i === signupData.PartyNum) {
-				resStage6.LocalSig.m = new BN(resStage6.LocalSig.m);
-				local_sig_vec.push(resStage6.LocalSig);
-			} else {
-				// const round6_ans_vecCombFindNonIndex = Object.keys(round6_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
-				// const local_sig:MpcWallet.Model.LocalSignature = round6_ans_vecComb[round6_ans_vecCombFindNonIndex[0]][0];
-				const local_sig:MpcWallet.Model.LocalSignature = round6_ans_vec[j];
+				const resStage1 = await this.signStage1(input_stage1);
 				
-				local_sig.r = hexToBN(local_sig.r);
-				local_sig.R = hexToEC(local_sig.R);
-				local_sig.s_i = hexToBN(local_sig.s_i);
-				local_sig.m = new BN(bigintConversion.hexToBigint(local_sig.m)); //hexToBN(local_sig.m); 
-				local_sig.y = hexToEC(local_sig.y);
-				local_sig_vec.push(local_sig);
+				const bcd:MpcWallet.Model.SignStage1BCData = {
+					Bc1: resStage1.bc1,
+					MA: resStage1.ma,
+					g_w_i: resStage1.signKeys.g_w_i,
+				}
+
+				bcd.g_w_i = ECtoHex(bcd.g_w_i);
+				
+				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 3;
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 2/6";
+				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
+				const round1_broadcast = await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, bcd);
+				if (round1_broadcast instanceof Response && round1_broadcast.error) {
+					return round1_broadcast;
+				}
+				const round1_ans_vec:MpcWallet.Model.SignStage1BCData[]|Response = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round1', signupData.SessionUuid, signupData.PartyUuid);
+				if (round1_ans_vec instanceof Response) {
+					return round1_ans_vec;
+				}
+				
+				let round1_ans_vecComb:any = get(signVerify0List)
+				const merged0List:any[] = mergeUniqueVerifyLI(round1_ans_vecComb, round1_ans_vec, signupData.PartyNum);
+				signVerify0List.set(merged0List);
+				// while (Object.keys(round1_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+				while (Object.keys(round1_ans_vecComb).length < 1) {
+					await sleep(500);
+					round1_ans_vecComb = get(signVerify0List);
+				}
+
+				// TEST OK
+				j = 0;
+				const bc1_vec:MpcWallet.Model.SignBroadcastPhase1[] = [];
+				const m_a_vec:MpcWallet.Model.MessageA[] = [];
+				const g_w_i_vec:EC[] = [];
+				
+				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
+					if (i === signupData.PartyNum) {
+						bc1_vec.push(resStage1.bc1);
+						g_w_i_vec.push(resStage1.signKeys.g_w_i);
+						m_a_vec.push(resStage1.ma.A);
+					} else {
+						const round1_ans_vecCombFindNonIndex = Object.keys(round1_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
+						const pbcd:MpcWallet.Model.SignStage1BCData = round1_ans_vecComb[round1_ans_vecCombFindNonIndex[0]][0];
+						// const pbcd:MpcWallet.Model.SignStage1BCData = round1_ans_vec[j];
+						bc1_vec.push(pbcd.Bc1);
+						const pk = this.baseCurve.keyFromPublic(pbcd.g_w_i, 'hex').getPublic();
+						g_w_i_vec.push(pk);
+						m_a_vec.push(pbcd.MA.A);
+						j++;
+					}
+				}
+
+				if (signers_vec.length !== bc1_vec.length) {
+					await logServer("Invalid number of signers", "SigningClient.signMessage");
+					throw new Error("Invalid number of signers");
+				}
+
+				const inputStage2 :MpcWallet.Model.SignStage2Input = {
+					mAs: m_a_vec,
+					gammaI: resStage1.signKeys.gamma_i,
+					wi: resStage1.signKeys.w_i,
+					eKs: keypair.PaillierKeys,
+					index: signupData.PartyNum - 1,
+					lTtag: signers_vec.length,
+					ls: signers_vec
+				}
+
+				const beta_vec: string[] = [];
+				const ni_vec: string[] = [];
+				
+				const resStage2 = await this.signStage2(inputStage2);
+
+				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 4;
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 3/6";
+				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
+				j = 0;
+				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
+					if (i === signupData.PartyNum) {
+						continue;
+					}
+
+					beta_vec.push(resStage2.GammaIs[j].Secret);
+					ni_vec.push(resStage2.WIs[j].Secret);
+				
+					const c_b_messageb_gammai = resStage2.GammaIs[j].MsgB;
+					const c_b_messageb_wi = resStage2.WIs[j].MsgB;
+
+					const msgData = {
+						GammaI: c_b_messageb_gammai,
+						Wi: c_b_messageb_wi
+					};
+					// Send the message via P2P
+					const round2_send = await bs.mpcSendP2P(signupData.PartyNum, i, "round2", msgData, signupData.PartyUuid, signupData.SessionUuid);
+					if (round2_send instanceof Response && round2_send.error) {
+						return round2_send;
+					}
+					j++;
+				}
+				
+				const round2_ans_vec:any[] = await bs.pollForP2P(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', signupData.PartyUuid, signupData.SessionUuid, undefined);
+			
+				let round2_ans_vecComb:any = get(signVerifyList)
+				const mergedList:any[] = mergeUniqueVerifyLI(round2_ans_vecComb, round2_ans_vec, signupData.PartyNum);
+				signVerifyList.set(mergedList);
+				// while (Object.keys(round2_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+				while (Object.keys(round2_ans_vecComb).length < 1) {
+					await sleep(500);
+					round2_ans_vecComb = get(signVerifyList);
+				}
+
+
+				const m_b_gamma_rec_vec:MpcWallet.Model.MessageB[] = [];
+				const m_b_w_rec_vec:MpcWallet.Model.MessageB[] = [];
+				// TEST OK LINE BY LINE, SAME RANDOMS
+				
+				for (let i = 0; i < smInput.partyKeyPair.KeyParameters.Threshold; i++) {
+				
+					// const round2_ans_vecCombFindNonIndex = Object.keys(round2_ans_vecComb).filter((key) => key !== signupData.PartyNum.toString());
+					// const l_mb = round2_ans_vecComb[round2_ans_vecCombFindNonIndex[0]];
+					const l_mb:any = round2_ans_vec;
+
+					if (!l_mb) {
+						await logServer("round2_ans_vecCombFindNonIndex missing", "SigningClient.signMessage");
+						throw new Error("round2_ans_vecCombFindNonIndex missing");
+					}
+					m_b_gamma_rec_vec.push(l_mb.GammaI);
+					m_b_w_rec_vec.push(l_mb.Wi);
+				}
+
+				const SignStage3Input: MpcWallet.Model.SignStage3Input = {
+					dk_s: keypair.PartyKeys.dk,
+					k_i_s: resStage1.signKeys.k_i,
+					m_b_gamma_s: m_b_gamma_rec_vec,
+					m_b_w_s: m_b_w_rec_vec,
+					index_s: signupData.PartyNum - 1,
+					ttag_s: signers_vec.length,
+					g_w_i_s: g_w_i_vec
+				}
+
+				// let existingVerifyList:any[] = get(signVerifyList)
+				// const mergedList:any[] = mergeUniqueVerifyLI(existingVerifyList, SignStage3Input);
+				// signVerifyList.set(mergedList);
+
+				// while (existingVerifyList.length < keypair.KeyParameters.Threshold + 1) {
+				// 	await sleep(500);
+				// 	existingVerifyList = get(signVerifyList);
+				// 	console.log('%csrc\lib\services\mpcWallet\services\signingClient.ts:154 existingVerifyList', 'color: #007acc;', existingVerifyList);
+				// }
+				
+				const resStage3 = await this.signStage3(SignStage3Input);
+				const alpha_vec:bigint[] = [];
+				const miu_vec:bigint[] = [];
+				j = 0;
+				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
+					if (i === signupData.PartyNum) continue;
+					alpha_vec.push(resStage3.AlphaGammas[j]);
+					miu_vec.push(resStage3.AlphaWs[j]);
+					j++;
+				}
+
+				const inputStage4:MpcWallet.Model.SignStage4Input = {
+					Alphas: alpha_vec,
+					Betas: beta_vec,
+					Mius: miu_vec,
+					Nis: ni_vec,
+					SignKeys: resStage1.signKeys
+				}		
+
+				const resStage4 = await this.signStage4(inputStage4);
+				const bcData:MpcWallet.Model.SignStage4BCData = {
+					Decom1: resStage1.decom1,
+					DeltaI: BNtoHex(resStage4.DeltaI)
+				}
+				bcData.Decom1.GGammaI = ECtoHex(bcData.Decom1.GGammaI);
+
+				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 5;
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 4/6";
+				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
+				const round4_broadcast = await bs.mpcBroadcast(signupData.PartyNum, 'round4', signupData.SessionUuid, signupData.PartyUuid, bcData);
+				if (round4_broadcast instanceof Response) {
+					return round4_broadcast;
+				}
+				const round4_ans_vec:any[]|Response = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round4', signupData.SessionUuid, signupData.PartyUuid);
+				if (round4_ans_vec instanceof Response) {
+					return round4_ans_vec;
+				}
+				// DO WHILE HERE
+				let round4_ans_vecComb:any = get(signVerify1List)
+				const merged1List:any[] = mergeUniqueVerifyLI(round4_ans_vecComb, round4_ans_vec, signupData.PartyNum);
+				signVerify1List.set(merged1List);
+				// while (Object.keys(round4_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+				while (Object.keys(round4_ans_vecComb).length < 1) {
+					await sleep(500);
+					round4_ans_vecComb = get(signVerify1List);
+				}
+				
+				const delta_i_vec:BN[] = [];
+				const decom1_vec:MpcWallet.Model.SignDecommitPhase1[] = [];
+				j = 0;
+				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
+					if (i === signupData.PartyNum) {
+						delta_i_vec.push(resStage4.DeltaI);
+						decom1_vec.push(resStage1.decom1);
+					} else {
+						// const round4_ans_vecCombFindNonIndex = Object.keys(round4_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
+						// const bcData:MpcWallet.Model.SignStage4BCData = round4_ans_vecComb[round4_ans_vecCombFindNonIndex[0]][0];
+						const bcData:MpcWallet.Model.SignStage4BCData = round4_ans_vec[j];
+						delta_i_vec.push(hexToBN(bcData.DeltaI));
+						decom1_vec.push(bcData.Decom1);
+						j++;
+					}
+				}
+
+				const delta_inv_l = SKS.phase3_reconstruct_delta(delta_i_vec);
+				const inputStage5:MpcWallet.Model.SignStage5Input = {
+					MBGammas: m_b_gamma_rec_vec,
+					DeltaInv: delta_inv_l,
+					Decoms: decom1_vec,
+					Bc1s: bc1_vec,
+					Index: signupData.PartyNum - 1,
+					SignKeys: resStage1.signKeys,
+					SSTag: signers_vec.length
+				}
+
+				signVerifyList.set({});
+				const resStage5 = await this.signStage5(inputStage5);
+				
+				const resStage5Send = {
+					R: resStage5.R = ECtoHex(resStage5.R),
+					RDash: ECtoHex(resStage5.RDash)
+				}
+
+
+				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 6;
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 5/6";
+				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				
+				const round5_broadcast = await bs.mpcBroadcast(signupData.PartyNum, 'round5', signupData.SessionUuid, signupData.PartyUuid, resStage5Send);
+				if (round5_broadcast instanceof Response) {
+					return round5_broadcast;
+				}
+				const round5_ans_vec = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round5', signupData.SessionUuid, signupData.PartyUuid);
+				if (round5_ans_vec instanceof Response) {
+					return round5_ans_vec;
+				}
+
+				// DO WHILE HERE
+				let round5_ans_vecComb:any = get(signVerifyList)
+				const mergedList2:any[] = mergeUniqueVerifyLI(round5_ans_vecComb, round5_ans_vec, signupData.PartyNum);
+				signVerifyList.set(mergedList2);
+
+				// while (Object.keys(round5_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+				while (Object.keys(round5_ans_vecComb).length < 1) {
+					await sleep(500);
+					round5_ans_vecComb = get(signVerifyList);
+				}
+
+				const r_vec:EC[] = [];
+				const r_dash_vec:EC[] = [];
+				j = 0;
+				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
+					
+					if (i === signupData.PartyNum) {
+						r_vec.push(hexToEC(resStage5.R));
+						r_dash_vec.push(resStage5.RDash);
+					} else {
+						// const round5_ans_vecCombFindNonIndex = Object.keys(round5_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
+						// const r1:any = round5_ans_vecComb[round5_ans_vecCombFindNonIndex[0]][0];
+						const r1:any = round5_ans_vec[j];
+						r_vec.push(this.baseCurve.keyFromPublic(r1.R, 'hex').getPublic());
+						r_dash_vec.push(this.baseCurve.keyFromPublic(r1.RDash, 'hex').getPublic());
+						j++;
+					}
+				}
+				
+				const message_bn = uint8ArrayToBigint(smInput.message); //bigintConversion.bufToBigint(smInput.message); 
+				const inputStage6:MpcWallet.Model.SignStage6Input = {
+					RDashs: r_dash_vec,
+					R: hexToEC(resStage5.R),
+					MA: resStage1.ma.A,
+					EK: keypair.PaillierKeys[signers_vec[signupData.PartyNum - 1]],
+					KI: resStage1.signKeys.k_i,
+					Randomness: resStage1.ma.Randomness,
+					PartyKeys: keypair.PartyKeys,
+					H1H2NTildes: keypair.H1H2NTildes,
+					Index: signupData.PartyNum - 1,
+					S: signers_vec,
+					Sigma: resStage4.SigmaI,
+					YSum: hexToEC(keypair.YSum),
+					SignKey: resStage1.signKeys,
+					Message: message_bn
+				}
+
+				const resStage6 = await this.signStage6(inputStage6);
+
+				const resStage6Send = {
+					R: ECtoHex(resStage6.LocalSig.R),
+					m: bigintConversion.bigintToHex(resStage6.LocalSig.m),
+					r: BNtoHex(resStage6.LocalSig.r),
+					s_i: BNtoHex(resStage6.LocalSig.s_i),
+					y: ECtoHex(resStage6.LocalSig.y)
+				}
+
+				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 7;
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 6/6";
+				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
+				const round6_broadcast = await bs.mpcBroadcast(signupData.PartyNum, 'round6', signupData.SessionUuid, signupData.PartyUuid, resStage6Send);
+				if (round6_broadcast instanceof Response) {
+					return round6_broadcast;
+				}
+				const round6_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round6', signupData.SessionUuid, signupData.PartyUuid);
+				if (round6_ans_vec instanceof Response) {
+					return round6_ans_vec;
+				}
+				const local_sig_vec: MpcWallet.Model.LocalSignature[] = [];
+
+				let round6_ans_vecComb:any = get(signVerify2List)
+				const mergedList3:any[] = mergeUniqueVerifyLI(round6_ans_vecComb, round6_ans_vec, signupData.PartyNum);
+				signVerify2List.set(mergedList3);
+
+				// while (Object.keys(round6_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
+				while (Object.keys(round6_ans_vecComb).length < 1) {
+					await sleep(500);
+					round6_ans_vecComb = get(signVerify2List);
+				}
+				
+				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 8;
+				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Signing Transaction";
+				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+
+				j = 0;
+				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
+					
+					if (i === signupData.PartyNum) {
+						resStage6.LocalSig.m = new BN(resStage6.LocalSig.m);
+						local_sig_vec.push(resStage6.LocalSig);
+					} else {
+						// const round6_ans_vecCombFindNonIndex = Object.keys(round6_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
+						// const local_sig:MpcWallet.Model.LocalSignature = round6_ans_vecComb[round6_ans_vecCombFindNonIndex[0]][0];
+						const local_sig:MpcWallet.Model.LocalSignature = round6_ans_vec[j];
+						
+						local_sig.r = hexToBN(local_sig.r);
+						local_sig.R = hexToEC(local_sig.R);
+						local_sig.s_i = hexToBN(local_sig.s_i);
+						local_sig.m = new BN(bigintConversion.hexToBigint(local_sig.m)); //hexToBN(local_sig.m); 
+						local_sig.y = hexToEC(local_sig.y);
+						local_sig_vec.push(local_sig);
+					}
+				}
+
+				const inputStage7:MpcWallet.Model.SignStage7Input = {
+					LocalSignatures: local_sig_vec,
+					ysum: hexToEC(keypair.YSum)
+				}
+
+				
+				const resStage7 = await this.signStage7(inputStage7);
+				resStage7.LocalSig.r = BNtoBigInt(resStage7.LocalSig.r);
+				resStage7.LocalSig.s = BNtoBigInt(resStage7.LocalSig.s);
+				return resStage7.LocalSig;
+
+			} else {
+				return signupService;
 			}
+		} catch (error) {
+			throw (error)
 		}
-
-		const inputStage7:MpcWallet.Model.SignStage7Input = {
-			LocalSignatures: local_sig_vec,
-			ysum: hexToEC(keypair.YSum)
-		}
-
-		
-		const resStage7 = await this.signStage7(inputStage7);
-		resStage7.LocalSig.r = BNtoBigInt(resStage7.LocalSig.r);
-		resStage7.LocalSig.s = BNtoBigInt(resStage7.LocalSig.s);
-		return resStage7.LocalSig;
 	} 
-
 
 	signStage1 = async (input:MpcWallet.Model.SignStage1Input) => {
 		const pIservice = new PartyIService();

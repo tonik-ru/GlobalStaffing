@@ -53,75 +53,80 @@ export function paddedBigintToHex(value: bigint): string {
 }
 
 export const MPCTransactionSign = async (TransactionId:number, keyID:string, recoveryKey?:string, keyPair?:{name:string, key:string}) => {
-	const _MPCSystemInterface = get(MPCSystemInterface);
-	_MPCSystemInterface.signature.signingInProgress = true;
-	_MPCSystemInterface.signature.signingRequestedByUser = true;
-	_MPCSystemInterface.signature.transactionID = TransactionId;
-	_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
-
-	// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-	const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
-	_MPCOperationalStepsInterface.prepareStepsActive = 1;
-	_MPCOperationalStepsInterface.prepareStepsTotal = 2;
-	_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Preparing Transaction";
-	await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
-	// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
-
-	_MPCSystemInterface.signature.signingInProgress = true;
-	_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
-	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
-
-	await sleep(2000);
-
-	const mpcStartSign = await fetch.POSTJSONSILENT(isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', { TransactionId: TransactionId });
-	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
-	if (mpcStartSign.ok) {
-		const res:ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartSign.json();
-		console.log('%csrc\lib\components\Accounts\services.ts:54 res', 'color: #007acc;', res);
-		if (res.IsTxDetailsReady) {	
-			const startTransactionSigning = await fetch.POSTJSONSILENT(isProduction ? 'mpcStartTransactionSigning' : 'mpcTestStartTransactionSigning', { TransactionId: TransactionId, SessionUuid:res.SessionUuid });
-			if (startTransactionSigning.ok) {
-				// const signStartRes = await startTransactionSigning.json();
-				const module = await import('$lib/services/mpcWallet/services');
-				const mpcWallet = new module.MpcWallet();
-				const p: MpcWallet.Model.GenerateKeyParams = {
-					shareCount: 3,
-					threshold: 1,
-					uuid: res.SessionUuid
-				}
-				
-				const mpc = await mpcWallet.sign(p, res, keyID, recoveryKey, keyPair);
-				debugger
-				_MPCSystemInterface.signature.signingInProgress = false;
-				await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
-
-				let r = false;
-				if (mpc) {
-					const sig = mpc[0] ?? undefined;
-					if (sig) {
-						// const test = paddedBigintToHex(10n).padStart(64, '0');
-						const prepSignature = `${paddedBigintToHex(sig.r)}${paddedBigintToHex(sig.s)}0${sig.recid}`;
-						const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', {TransactionId: TransactionId, SessionUuid:res.SessionUuid, ExtSignature: prepSignature});
-						if (finish.ok) {
-							r = true;
-						}
-					}
-				}
-				return r;
-			} else {
-				_MPCSystemInterface.signature.signingInProgress = false;
-				_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
-				await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
-			}
-		} else {
-			await sleep(2000);
-			return await MPCTransactionSign(TransactionId, keyID, recoveryKey, keyPair);
-		}
-	} else {
-		_MPCSystemInterface.signature.signingInProgress = false;
+	try {
+		const _MPCSystemInterface = get(MPCSystemInterface);
+		_MPCSystemInterface.signature.signingInProgress = true;
+		_MPCSystemInterface.signature.signingRequestedByUser = true;
+		_MPCSystemInterface.signature.transactionID = TransactionId;
+		_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
+	
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
+		_MPCOperationalStepsInterface.prepareStepsActive = 1;
+		_MPCOperationalStepsInterface.prepareStepsTotal = 2;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Preparing Transaction";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+	
+		_MPCSystemInterface.signature.signingInProgress = true;
 		_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
 		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
 	
+		await sleep(2000);
+	
+		const mpcStartSign = await fetch.POSTJSONSILENT(isProduction ? 'mpcGetTransactionSigningDetails' : 'mpcTestGetTransactionSigningDetails', { TransactionId: TransactionId });
+		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+		if (mpcStartSign.ok) {
+			const res:ServerAPI.MPC.TransactionSigningDetailsResponseDto = await mpcStartSign.json();
+			console.log('%csrc\lib\components\Accounts\services.ts:54 res', 'color: #007acc;', res);
+			if (res.IsTxDetailsReady) {	
+				const startTransactionSigning = await fetch.POSTJSONSILENT(isProduction ? 'mpcStartTransactionSigning' : 'mpcTestStartTransactionSigning', { TransactionId: TransactionId, SessionUuid:res.SessionUuid });
+				if (startTransactionSigning.ok) {
+					// const signStartRes = await startTransactionSigning.json();
+					const module = await import('$lib/services/mpcWallet/services');
+					const mpcWallet = new module.MpcWallet();
+					const p: MpcWallet.Model.GenerateKeyParams = {
+						shareCount: 3,
+						threshold: 1,
+						uuid: res.SessionUuid
+					}
+					
+					const mpc = await mpcWallet.sign(p, res, keyID, recoveryKey, keyPair);
+					_MPCSystemInterface.signature.signingInProgress = false;
+					await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+	
+					let r = false;
+					if (Array.isArray(mpc) && mpc.length > 0 && !(mpc[0] instanceof Response)) {
+						const sig = mpc[0] ?? undefined;
+						if (sig) {
+							// const test = paddedBigintToHex(10n).padStart(64, '0');
+							const prepSignature = `${paddedBigintToHex(sig.r)}${paddedBigintToHex(sig.s)}0${sig.recid}`;
+							const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', {TransactionId: TransactionId, SessionUuid:res.SessionUuid, ExtSignature: prepSignature});
+							if (finish.ok) {
+								r = true;
+							}
+						}
+					}
+					return r;
+				} else {
+					_MPCSystemInterface.signature.signingInProgress = false;
+					_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
+					await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+					throw new Error('Failed to start transaction signing');
+				}
+			} else {
+				await sleep(2000);
+				return await MPCTransactionSign(TransactionId, keyID, recoveryKey, keyPair);
+			}
+		} else {
+			_MPCSystemInterface.signature.signingInProgress = false;
+			_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
+			await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+			throw new Error('Failed fetching transaction details');
+		
+		}
+	} catch (error) {
+		throw error;
 	}
 }
 

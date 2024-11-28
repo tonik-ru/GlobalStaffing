@@ -46,6 +46,7 @@ import {
 	eApprovalType
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
+import type { APIError } from '$lib/services/utilities/fetch';
 
 declare interface Window {
 	onSubmit: () => void;
@@ -54,6 +55,9 @@ declare interface Window {
 declare global {
 	interface Dictionary<T> {
 		[Key: string]: T;
+	}
+	interface Response {
+		error?: APIError;
 	}
 
 	namespace Session {
@@ -393,7 +397,7 @@ declare global {
 			feeStatus: eTransactionStatus;
 			gasStatus: eTransactionStatus;
 
-			Account: iAccountView1;
+			Account: iAccountView1 & { coldStorageID?: string, _coldKeyAvailable?: boolean };
 			approvals: iDataItem[];
 
 			processState: number;

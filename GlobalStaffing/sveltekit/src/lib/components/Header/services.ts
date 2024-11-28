@@ -9,9 +9,9 @@ import { getSessionSettings } from '$lib/main-shared';
 import { HelloBar } from '$lib/components/elements/services';
 import { eApprovalType } from '$lib/services/misc/types';
 import { number } from '$lib/services/utilities/format';
-import { MPCRecovery, MPCRecoveryAdmin, MPCSystemInterface } from '$lib/components/MPC/services';
+import { MPCRecovery, MPCRecoveryAdmin, MPCSystemInterface, MPCSystemInterfaceReset } from '$lib/components/MPC/services';
 import { MPCTransactionSign } from '$lib/components/Accounts/services';
-import { cancelTransaction } from '$lib/components/Transactions//services';
+import { cancelMPCSignature, cancelTransaction } from '$lib/components/Transactions//services';
 	
 
 const storage = new Storage();
@@ -189,30 +189,39 @@ export class Approvals {
 			_MPCSystemInterface.signature.signingRequestedByUser = true;
 
 			if (e && (responseApprove?.ok || action === eApprovalType.MPCSign)) {
-
-				_MPCSystemInterface.signature.importKeyNeeded = false;
-				await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-
-				// TODO: ADD LOGIC TO WORK WITH NON-TRUSTED DEVICE - SO NO KEY IN STORAGE BUT IMPORTED AT THE TIME OF SIGNING
-				if (item._coldKeyAvailable || (!trustDevice && keyPair?.name)) {
-					const response = await fetch.POSTJSON('processTransactionSignature', postData);
-					if (response.ok) {
-						await getSessionSettings({ notifications: true });
-						await tx.dashboardRecentTransactions({ clearCache: true });
-						await this.getApprovals(true);
-						const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage, "", keyPair);
-						if (sign === true) {
-							await _HelloBar.open({ open: true, title: `Transaction Signed`, message:  'Transaction has been signed successfully.', type: 'success' });
+				try {
+					_MPCSystemInterface.signature.importKeyNeeded = false;
+					await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+	
+					if (item._coldKeyAvailable || (!trustDevice && keyPair?.name)) {
+						const response = await fetch.POSTJSON('processTransactionSignature', postData);
+						if (response.ok) {
 							await getSessionSettings({ notifications: true });
 							await tx.dashboardRecentTransactions({ clearCache: true });
 							await this.getApprovals(true);
+							const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage, "", keyPair);
+							if (sign === true) {
+								await _HelloBar.open({ open: true, title: `Transaction Signed`, message:  'Transaction has been signed successfully.', type: 'success' });
+								await getSessionSettings({ notifications: true });
+								await tx.dashboardRecentTransactions({ clearCache: true });
+								await this.getApprovals(true);
+							} else {
+								await MPCSystemInterfaceReset();
+								await cancelMPCSignature(item.transactionID, false);
+								await this.getApprovals(true);
+							}
 						}
+					} else {
+						const _MPCSystemInterface = get(MPCSystemInterface);
+						_MPCSystemInterface.signature.importKeyNeeded = true;
+						_MPCSystemInterface.signature.importSeekKey = item._coldStorage;
+						return await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 					}
-				} else {
-					const _MPCSystemInterface = get(MPCSystemInterface);
-					_MPCSystemInterface.signature.importKeyNeeded = true;
-					_MPCSystemInterface.signature.importSeekKey = item._coldStorage;
-					return await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+				} catch (error) {
+					await MPCSystemInterfaceReset();
+					await cancelMPCSignature(item.transactionID, false);
+					await this.getApprovals(true);
+					throw error;
 				}
 			} else if (!e && action === eApprovalType.MPCSign) {
 				await cancelTransaction(item.transactionID);

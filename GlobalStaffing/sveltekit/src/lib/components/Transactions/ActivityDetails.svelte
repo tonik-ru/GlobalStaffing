@@ -506,9 +506,13 @@
 							}}
 						/>
 						{#if isColdTransaction}
-							<span class="fs75 t-6 db nowrap ns mb-2">
-								<SvgIcon icon="key" size={11} className="text-warning" />
-								Requires a signature
+							<span class="ns fs80 t-6 lh-sm mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
+								<SvgIcon icon="key" size={$device.desktop ? 11 : 16} className="text-warning" />
+								{#if $TransactionDetailsInterface.transaction.Account?._coldKeyAvailable}
+									Your imported private key will be used to sign this transaction
+								{:else}
+									Private key will be required to sign this transaction
+								{/if}
 							</span>
 						{/if}
 					{/if}

@@ -277,7 +277,8 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 	const _fetchPendingEndpoints = get(fetchPendingEndpoints);
 	if (lastErrorID === actionName) {
 		return {
-			ok: false
+			ok: false,
+			error: new APIError('Server Error', 500, actionName)
 		};
 	} 
 	// TODO: Figure out how to prevent multiple fetches of the same endpoint if endpoint pending, BUT BE CAREFUL WITH MPC BROADCASTS!!!!!!
@@ -352,7 +353,8 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		});
 	}
 
-	let run;
+	let run: Response;
+	let runClone: any;
 
 	if (!serveCache) {
 		fetchCount += 1;
@@ -365,8 +367,12 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 
 		await storeUpdate(fetchPendingCount, fetchCount, { replace: true });
 		run = await fetch(actionName, config);
-		// console.log(actionName);
 		const contentType = run.headers.get('content-type');
+		const contentLength = run.headers?.get('content-length');
+		const resIsJSON = contentType?.indexOf('application/json') !== -1 || false;
+		const isEmpty = contentLength === '0' || contentLength === null;
+		runClone = !isEmpty ? await run.clone().json() : await run.clone().text();
+		
 		if (contentType && contentType.indexOf('application/json') !== -1) {
 			if (!run.ok) {
 				if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type')?.startsWith('application/json')) {
@@ -380,14 +386,15 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 					}
 					if (run === undefined) {
 						run = {
-							ok: false
-						};
+							ok: false,
+							error: new APIError('Server Error', 500, actionName, runClone)
+						} as Response;
 					}
 					return;
 				}
 
 				const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
-				const resIsJSON = contentType.indexOf('application/json') !== -1;
+				
 				const error = resIsJSON ? await run.clone().json() : await run.clone().text(); // clone response so initial function receives unfulfilled promise
 				console.log('Fetch error', error);
 				if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
@@ -451,7 +458,7 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		run = {
 			ok: true,
 			json: async () => await promise()
-		};
+		} as Response;
 	}
 
 	if (!hideAnyLoader) {
@@ -464,8 +471,11 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 
 	if (run === undefined) {
 		run = {
-			ok: false
-		};
+			ok: false,
+			error: new APIError('Server Error', 500, actionName, runClone)
+		} as Response;
+	} else if (run?.ok === false) {
+		run.error = new APIError('Server Error', 500, actionName, runClone);
 	}
 	return run;
 };
@@ -530,7 +540,7 @@ const sessionErrorsHandler = async (error: any, options?: fetchOptions) => {
 					fetchAPIErrorID.update((n) => '');
 				};
 			}
-			modal.create();
+			await modal.create();
 		} else {
 			await storeUpdate(fetchAPIErrorID, '', { replace: true });
 		}
@@ -634,6 +644,19 @@ function mapData(data: any) {
 }
 
 export default new Fetch();
+
+export class APIError extends Error {
+	constructor(
+	  message: string, 
+	  public readonly statusCode: number,
+	  public readonly endpoint: string,
+	  public readonly responseData?: any
+	) {
+	  super(message);
+	  this.name = 'APIError';
+	}
+  }
+  
 
 /*
 Public Enum eStatus

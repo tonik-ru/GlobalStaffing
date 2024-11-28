@@ -8,6 +8,7 @@ import { SigningClient } from './services/signingClient';
 import { arrayBufferToBase64, base64ToUint8Array, hexStringToArrayBuffer } from '../utilities/converter';
 import { AesEncryptor } from './services/aesEncryptor';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
+import { cancelMPCSignature } from '$lib/components/Transactions/services';
 
 export const sharesList: Writable<any[]> = writable([]);
 export const keysList: Writable<MpcWallet.Model.PartyKeyPair[]> = writable([]);
@@ -55,15 +56,17 @@ export class MpcWallet {
 	
 	sign = async (p: MpcWallet.Model.GenerateKeyParams, r:ServerAPI.MPC.TransactionSigningDetailsResponseDto, keyID:string, recoveryKey?:string, keyPair?:{name:string, key:string}) => {
 		this.resetLists();
-		const partyNums = [3]; // change back to [1, 3]
+		const partyNums = [3];
 
 		for (let i = 0; i < 1; i++) {
 			const k = partyNums[i];
-			const messageBytes = hexStringToArrayBuffer(r.MessageToSign)// bigintToUint8Array(messageBytes_bigint);
-			await this.signMessageWorker(p.uuid, k, keyID, messageBytes, r.TransactionId, recoveryKey, keyPair );
-			// setTimeout(() => {
-				
-			// }, 1 + i * 1000);
+			const messageBytes = hexStringToArrayBuffer(r.MessageToSign);
+			try {
+				await this.signMessageWorker(p.uuid, k, keyID, messageBytes, r.TransactionId, recoveryKey, keyPair );
+			} catch (error) {
+				await cancelMPCSignature(r.TransactionId, false);
+				throw error;
+			}
 		}
 
 		let ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
@@ -167,7 +170,6 @@ export class MpcWallet {
 
 	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array, transactionID:number, recoveryKey?:string, keyPair?:{name:string, key:string}) => {
 		let storedKey;
-		debugger
 		if (recoveryKey) {
 			storedKey = JSON.parse(recoveryKey);
 		} else {
@@ -195,30 +197,34 @@ export class MpcWallet {
 				message: message,
 				partyKeyPair: storedKey
 			}
-			const string = storedKey.PartyKeys.dk;
-
 			const sign = new SigningClient();
-			let signed : MpcWallet.Model.SignatureRecid = {} as MpcWallet.Model.SignatureRecid;
+			let signed : MpcWallet.Model.SignatureRecid | Response = {} as MpcWallet.Model.SignatureRecid;
 			while (signingAttempt < 3) {
 				try {
 					if (signingAttempt > 0) {
 						await sleep(1000);
 					}
 					signed = await sign.signMessage(smInput);
-					break; // If successful, exit the loop
+					if (signed instanceof Response && signed.error) {
+						signingAttempt = 99;
+					}
+					break;
 				} catch (error) {
+					debugger
 					signingAttempt += 1;
 					console.log('%csrc\lib\services\mpcWallet\services.ts:203 signingAttempt', 'color: #007acc;', signingAttempt);
-					if (signingAttempt === 3) {
-						// If all attempts fail, show error and throw the original error
+					if (error === "Server Error") {
+						signingAttempt = 99;
+						return "Server Error";
+					}
+					if (signingAttempt >= 3) {
 						await recurringModals.hellobar_error({open:true,type:"error", title:"There was a problem signing your transaction. Please try again or contact support."});
-						throw error; // This will propagate the original error
+						throw error;
 					}
 				}
 			}
-
 			const ls:MpcWallet.Model.SignatureRecid[] = get(localSigs);
-			ls.push(signed);
+			ls.push(signed as MpcWallet.Model.SignatureRecid);
 
 			this.resetLists();
 			return signed;
@@ -252,7 +258,6 @@ export class MpcWallet {
 
 	grabKeys = async (partyNum:number, keyID: string, parse=true, keyPair?:{name:string, key:string}) => {
 		const key = `partyKeys-3-${keyID}`;
-		debugger
 		let storedKey:string|null = keyPair?.key ? keyPair.key : storage.get(key);
 		if (!storedKey) {
 			storedKey = await storage.getLocalForage(key);

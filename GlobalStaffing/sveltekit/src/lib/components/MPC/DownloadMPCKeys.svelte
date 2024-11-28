@@ -1,8 +1,6 @@
 <script lang="ts">
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
-	import { onMount, onDestroy } from 'svelte';
-	import { Button, Link } from '$lib/services/elements';
-	import { cancelMPCSignature } from '$lib/components/Transactions/services';
+	import { Button } from '$lib/services/elements';
 	import { DownloadMPCKeyInterface, DownloadMPCKey } from '../Accounts/services';
 	import { Accounts } from '../Accounts/services';
 	import { fly, fade } from 'svelte/transition';

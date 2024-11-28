@@ -338,3 +338,8 @@ export const MPCImportPrivateKeyModal = async (account:iAccountView3) => {
 	_MPCSystemInterface.signature.signingItem._accountName = account.name;
 	await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
 }
+
+export const MPCSystemInterfaceReset = async () => {
+	await storeUpdate(MPCSystemInterface, new MPCInterface(), {replace:true});
+	await storeUpdate(MPCOperationalStepsInterface, new MPCGenerateSteps(), {replace:true});
+}

@@ -701,12 +701,14 @@ export const cancelTransaction = async (id:number, search:boolean=false) => {
 	return true
 };
 
-export const cancelMPCSignature = async (transactionID: number) => {
+export const cancelMPCSignature = async (transactionID: number,reload:boolean=true) => {
 	const approvals = new Approvals();
 	const _MPCSystemInterface = get(MPCSystemInterface);
 	const postData = { transactionID: transactionID, approved: false };
 	const response = await fetch.POSTJSON('processTransactionSignature', postData);
-	window.location.reload();
+	if (reload) {
+		window.location.reload();
+	}
 	// TODO: Implement withot refresh phase 2
 	// await activityDetailsRefresh(transactionID);
 	// await approvals.getApprovals(true);
@@ -732,6 +734,20 @@ export const transactionDetailsInit = async (id: number) => {
 	// storeUpdate(TransactionDetailsInterface, { open: true, transaction: { id: id } as Transactions.iTransactionView1 });
 	const getTransaction = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 8 });
 	const transaction = getTransaction.transactions[0] ?? ({} as Transactions.iTransactionView1);
+	
+	// Account - get MPC info if available
+	const account = transaction.Account;
+	if (account?.id) {
+		const _accounts = get(accountsIncludingSub);
+		const detailedAccount = _accounts.find(i=>i.id === account.id);
+		if (detailedAccount?.coldStorageID) {
+			transaction.Account.coldStorageID = detailedAccount.coldStorageID;
+			const _MPCSystemInterface = get(MPCSystemInterface);
+			const mpcAvailableKeys = _MPCSystemInterface.signature.keysAvailable.map(i=>i.split(/partyKeys-\d+-/)[1]);
+			transaction.Account._coldKeyAvailable = mpcAvailableKeys.includes(detailedAccount.coldStorageID) ?? false;
+		}
+	}
+
 	await storeUpdate(TransactionDetailsInterface, { open: true, transaction: transaction });
 };
 export const TransactionDetailsInterface = writable(new TransactionDetails());
