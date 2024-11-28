@@ -38,8 +38,10 @@ export class MpcWallet {
 	createMPCWallet = async (p: MpcWallet.Model.GenerateKeyParams) => {
 		try {
 			this.resetLists();
-			const partyKey = this.createKeyGenClientWorker(p);
-	
+			const partyKey = await this.createKeyGenClientWorker(p);
+			if (partyKey instanceof Response) {
+				return partyKey;
+			}
 			let k:MpcWallet.Model.PartyKeyPair[] = get(keysList);
 			while (k.length < 1) {
 				await sleep(1000);
@@ -147,6 +149,11 @@ export class MpcWallet {
 			const kgs = new KeygenClient();
 			const partyKeys = await kgs.generateKeypairs(p);
 	
+			if (partyKeys instanceof Response) {
+				this.createKeyTry = 99;
+				return partyKeys;
+			}
+
 			if (i !== undefined) {
 				console.log(`🗝️ Party Key ${i+1}`, partyKeys, p.uuid);
 			}

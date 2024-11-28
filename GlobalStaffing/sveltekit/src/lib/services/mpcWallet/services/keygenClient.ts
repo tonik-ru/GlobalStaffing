@@ -17,7 +17,7 @@ const AES = new AesEncryptor();
 export class KeygenClient {
 	baseCurve = new EC('secp256k1');
 
-	generateKeypairs = async (p: MpcWallet.Model.GenerateKeyParams): Promise<MpcWallet.Model.PartyKeyPair> => {
+	generateKeypairs = async (p: MpcWallet.Model.GenerateKeyParams): Promise<MpcWallet.Model.PartyKeyPair|Response> => {
 
 		try {
 			
@@ -29,7 +29,10 @@ export class KeygenClient {
 			await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 			// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-			const signupService = await fetch.POSTJSON('mpcSignup', { SessionUuid: p.uuid });
+			const signupService: Response = await fetch.POSTJSON('mpcSignup', { SessionUuid: p.uuid });
+			if (signupService.error) {
+				return signupService;
+			}
 			const signupData: MpcWallet.Dealer.PartySignupDto = await signupService.json();
 			// const signupData: MpcWallet.Dealer.PartySignupDto = { partyNum: 1, uuid: p.uuid }; //signupService.SignupKeygen(new Dealer.Dto.PartySignupRequestDto { Uuid = gkp.Uuid });
 			const bs = new BroadcastService();
@@ -45,8 +48,14 @@ export class KeygenClient {
 			await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 			// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-			await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, { bc_com1_l: resStage1.bc_com1_l });
+			const round1_broadcast =await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, { bc_com1_l: resStage1.bc_com1_l });
+			if (round1_broadcast instanceof Response) {
+				return round1_broadcast;
+			}
 			const round1_ans_vec = await bs.pollForBroadcastsRound1(signupData.PartyNum, p.shareCount, 'round1', signupData.SessionUuid, signupData.PartyUuid, "keygen-round1");
+			if (round1_ans_vec instanceof Response) {
+				return round1_ans_vec;
+			}
 
 			let round1_ans_vecComb:any = get(signVerify0List)
 			
@@ -68,8 +77,14 @@ export class KeygenClient {
 			await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 			// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 			
-			await bs.mpcBroadcast(signupData.PartyNum, 'round2', signupData.SessionUuid, signupData.PartyUuid, { decom1_l: resStage1.decom1_l });
+			const round2_broadcast = await bs.mpcBroadcast(signupData.PartyNum, 'round2', signupData.SessionUuid, signupData.PartyUuid, { decom1_l: resStage1.decom1_l });
+			if (round2_broadcast instanceof Response) {
+				return round2_broadcast;
+			}
 			const round2_ans_vec = await bs.pollForBroadcastsRound2(signupData.PartyNum, p.shareCount, 'round2', signupData.SessionUuid, signupData.PartyUuid, "keygen-round2");
+			if (round2_ans_vec instanceof Response) {
+				return round2_ans_vec;
+			}
 			
 			let round2_ans_vecComb:any = get(signVerify1List)
 			const merged1List:any[] = mergeDictionaries(round2_ans_vecComb, round2_ans_vec);
@@ -138,7 +153,10 @@ export class KeygenClient {
 					const plaintext = new Uint8Array(bigintConversion.bigintToBuf(resStage2.secretShares[i - 1]));
 					const { ciphertext, iv } = await AES.encrypt(key_i, plaintext);
 					const base64 = arrayBufferToBase64(ciphertext);
-					await bs.mpcSendP2P(signupData.PartyNum, i, 'round3', { Ciphertext: base64}, p.uuid, signupData.SessionUuid);
+					const round3_send = await bs.mpcSendP2P(signupData.PartyNum, i, 'round3', { Ciphertext: base64}, p.uuid, signupData.SessionUuid);
+					if (round3_send instanceof Response) {
+						return round3_send;
+					}
 					// TEST OK !!!
 				}
 
@@ -190,7 +208,13 @@ export class KeygenClient {
 			// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS		
 			
 			let bsr4 = await bs.mpcBroadcast(signupData.PartyNum, 'round4', signupData.SessionUuid, signupData.PartyUuid, resStage2.vssScheme );
+			if (bsr4 instanceof Response) {
+				return bsr4;
+			}
 			const round4_ans_vec = await bs.pollForBroadcastsRound4(signupData.PartyNum, p.shareCount, 'round4', signupData.SessionUuid, signupData.PartyUuid);
+			if (round4_ans_vec instanceof Response) {
+				return round4_ans_vec;
+			}
 			
 			let round4_ans_vecComb:any = get(signVerify2List)
 			const merged3List:any = mergeDictionaries(round4_ans_vecComb, round4_ans_vec);
@@ -239,8 +263,13 @@ export class KeygenClient {
 			// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS	
 			
 			let bsr5 = await bs.mpcBroadcast(signupData.PartyNum, 'round5', signupData.SessionUuid, signupData.PartyUuid, resStage3.dLogProof);
+			if (bsr5 instanceof Response) {	
+				return bsr5;
+			}
 			const round5_ans_vec = await bs.keyGenPollForBroadcastsRound5(signupData.PartyNum, p.shareCount, 'round5', signupData.SessionUuid, signupData.PartyUuid);
-			
+			if (round5_ans_vec instanceof Response) {
+				return round5_ans_vec;
+			}
 			// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 			_MPCOperationalStepsInterface.mpcSpecificActiveStep = 7;
 			_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Encrypting Key";

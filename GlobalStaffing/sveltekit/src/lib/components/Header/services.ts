@@ -42,6 +42,9 @@ class Header {
 	}
 }
 export const headerInterface = writable(new Header());
+export const headerInterfaceWizardClose = async () => {
+	await storeUpdate(headerInterface, {"ui.openWizard":false}, {replace:false});
+}
 
 export const switchCustomer = async (id: string) => {
 	let obj: string[] = [];

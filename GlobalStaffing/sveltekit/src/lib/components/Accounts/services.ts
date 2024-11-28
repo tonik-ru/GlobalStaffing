@@ -9,13 +9,13 @@ import { getAccounts, ForwardToGroupName } from '../Dashboard/services';
 import { LOCATION_API, URLParams } from '$lib/services/utilities/urls';
 import { ModalCreate } from '../modals/modalHandler';
 import { RecurringModals } from '../modals/recurringModals';
-import { MPCWalletCreateInterface, MPCGenerate, MPCSystemInterface } from '$lib/components/MPC/services';
+import { MPCWalletCreateInterface, MPCGenerate, MPCSystemInterface, MPCSystemInterfaceReset, MPCWalletCreateInterfaceReset } from '$lib/components/MPC/services';
 import * as bigintConversion from 'bigint-conversion';
 import { isProduction } from '$lib/services/utilities/general';
 import { generateAndDownloadTXT } from '$lib/services/utilities/general';
 import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
 import { MPCOperationalStepsInterface } from '$lib/components/MPC/services';
-import { headerInterface } from '$lib/components/Header/services';
+import { headerInterface, headerInterfaceWizardClose } from '$lib/components/Header/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -312,7 +312,6 @@ export class Accounts {
 	};
 
 	create = async (advancedMode = false, params: createAccountParams = new createAccountParams()) => {
-		debugger
 		let _AccountsInterface = get(AccountsInterface);
 		const passObj:AddressBook.AccountMethods_CreateAccount = { ..._AccountsInterface.account };
 		// WALLET
@@ -389,7 +388,7 @@ export class Accounts {
 		let generateColdWallet:{
 			r: ServerAPI.MPC.CreateWalletResponseDto | undefined;
 			mpc: Storage.LocalStorage[];
-		}  | undefined= undefined;
+		}  | undefined | Response = undefined;
 		if (_AccountsInterface.ui.createType == eWalletType.COLD_WALLET) {
 			try {
 				
@@ -403,13 +402,22 @@ export class Accounts {
 					}
 				}
 
-
-				generateColdWallet = (await this.createColdWallet("ETH", passObj));
-				const sess = generateColdWallet.r
-				if (generateColdWallet && sess) {
-					passObj.coldStorageID = sess.SessionUuid;
-					// passObj.mpcSessionID = generateColdWallet.SessionUuid;
-					passObj.forceOriginalBlockchain = true;
+				generateColdWallet = await this.createColdWallet("ETH", passObj);
+				if (generateColdWallet instanceof Response) {
+					await recurringModals.hellobar_success({open:true, type:'error', title:'Error', message:'Problem generating MPC wallet. Please try again or contact support.'});
+					await this.resetWizard();
+					await headerInterfaceWizardClose();
+					await MPCSystemInterfaceReset();
+					await MPCWalletCreateInterfaceReset();
+					return generateColdWallet;
+				}
+				if (generateColdWallet !== undefined) {
+					const sess = generateColdWallet.r
+					if (generateColdWallet && sess) {
+						passObj.coldStorageID = sess.SessionUuid;
+						// passObj.mpcSessionID = generateColdWallet.SessionUuid;
+						passObj.forceOriginalBlockchain = true;
+					}
 				}
 
 				const _MPCWalletCreateInterface = new MPCGenerate();
@@ -603,7 +611,7 @@ export class Accounts {
 		const mpcStartWalletCreation = await fetch.POSTJSON('mpcStartWalletCreation', {Network:network, EnableRecovery:recoverable});
 		await storeUpdate(MPCWalletCreateInterface, { generating: true });
 		let r: ServerAPI.MPC.CreateWalletResponseDto|undefined;
-		let mpc: Storage.LocalStorage[] = []
+		let mpc: Storage.LocalStorage[]|Response = []
 		if (mpcStartWalletCreation.ok) {
 			const res:ServerAPI.MPC.CreateWalletResponseDto = await mpcStartWalletCreation.json();
 			r = res;
@@ -617,6 +625,9 @@ export class Accounts {
 					const module = await import('$lib/services/mpcWallet/services');
 					const mpcWallet = new module.MpcWallet();
 					mpc = await mpcWallet.createMPCWallet(p);
+					if (mpc instanceof Response) {
+						return mpc;
+					}
 					console.log('%csrc\lib\components\Accounts\services.ts:519 mpc', 'color: #007acc;', mpc);
 				} catch (error) {
 					await recurringModals.hellobar_success({open:true, type:'error', title:'Error', message:'Problem generating MPC wallet. Please try again or contact support.'});
@@ -628,7 +639,7 @@ export class Accounts {
 			SessionUuid: r?.SessionUuid ?? ""
 		};
 		await storeUpdate(MPCWalletCreateInterface, pass);
-		return {r,mpc};
+		return {r,mpc: mpc as Storage.LocalStorage[]};
 	}
 
 	downloadMPCKey = async (keyName:string, keyString:string) => {
@@ -1108,11 +1119,11 @@ export class Accounts {
 		updateStore.update();
 	};
 
-	showWizard = () => {
+	showWizard = (show=true) => {
 		updateStore.store = AccountsManagePageInterface;
 		updateStore.object = 'ui';
 		updateStore.key = 'showWizard';
-		updateStore.value = true;
+		updateStore.value = show;
 		updateStore.update();
 	};
 

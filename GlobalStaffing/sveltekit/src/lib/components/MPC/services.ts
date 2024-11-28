@@ -343,3 +343,7 @@ export const MPCSystemInterfaceReset = async () => {
 	await storeUpdate(MPCSystemInterface, new MPCInterface(), {replace:true});
 	await storeUpdate(MPCOperationalStepsInterface, new MPCGenerateSteps(), {replace:true});
 }
+
+export const MPCWalletCreateInterfaceReset = async () => {
+	await storeUpdate(MPCWalletCreateInterface, new MPCGenerate(), {replace:true});
+}
