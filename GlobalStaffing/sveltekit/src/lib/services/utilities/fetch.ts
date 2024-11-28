@@ -371,8 +371,23 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		const contentLength = run.headers?.get('content-length');
 		const resIsJSON = contentType?.indexOf('application/json') !== -1 || false;
 		const isEmpty = contentLength === '0' || contentLength === null;
-		runClone = !isEmpty ? await run.clone().json() : await run.clone().text();
 		
+		try {
+			try {
+				runClone = await run.clone().json();
+			} catch (error) {
+				runClone = await run.clone().text();
+			}
+			debugger
+			// runClone = !isEmpty ? 
+			// 	(resIsJSON ? await run.clone().json() : await run.clone().text()) 
+			// 	: await run.clone().text();
+		} catch (e) {
+			debugger
+			console.error('Failed to parse response:', e);
+			runClone = await run.clone().text(); // fallback to raw text
+		}
+
 		if (contentType && contentType.indexOf('application/json') !== -1) {
 			if (!run.ok) {
 				if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type')?.startsWith('application/json')) {

@@ -309,6 +309,7 @@ Public Class RestMPC
 
     Public Shared Function Broadcast(request As HttpRequestMessage, req As SendBroadcastRequestDto) As HttpResponseMessage
         _ds.Broadcast(req)
+        'Throw New ApplicationException("Invalid")
         Return OK(request)
     End Function
 
