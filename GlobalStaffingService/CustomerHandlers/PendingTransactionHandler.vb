@@ -3885,12 +3885,12 @@ Public Class PendingTransactionHandler
                                 newConfirmStatus = eTransactionStatus.Step7
                             End If
                         End If
-                        If newConfirmStatus <> eTransactionStatus.Step7 AndAlso T.exchangeTicketID > 0 AndAlso String.IsNullOrEmpty(T.fromWallet.App.ColdStorageID) Then
+                        If newConfirmStatus <> eTransactionStatus.Step7 AndAlso T.exchangeTicketID > 0 AndAlso String.IsNullOrEmpty(T.fromWallet?.App.ColdStorageID) Then
                             st = ExecutionTimeLogger.Start()
                             Await GlobalStaffingCrypto.Crypto.CancelTask(T.exchangeTicketID).ConfigureAwait(False)
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP1.CancelTask({T.id})", st).ConfigureAwait(False)
                         End If
-                        If newConfirmStatus <> eTransactionStatus.Step7 AndAlso (T.exchangeTicketID = 0 OrElse String.IsNullOrEmpty(T.fromWallet.App.ColdStorageID)) Then
+                        If newConfirmStatus <> eTransactionStatus.Step7 AndAlso (T.exchangeTicketID = 0 OrElse String.IsNullOrEmpty(T.fromWallet?.App.ColdStorageID)) Then
 
                             Try
                                 Dim taskID As String = "T" + T.id.ToString()
