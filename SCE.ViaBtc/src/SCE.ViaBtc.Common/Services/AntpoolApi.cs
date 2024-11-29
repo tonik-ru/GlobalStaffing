@@ -560,6 +560,7 @@ namespace SCE.ViaBtc.Common.Services
             var logPrefix = $"[{_serviceName}][{nameof(RefreshToken)}]";
 
             ViaBtcUser user = null;
+            var wasBusy = false;
             try
             {
                 var setting = LocalConfig.Instance.GetSettings();
@@ -580,7 +581,11 @@ namespace SCE.ViaBtc.Common.Services
             catch (ServiceException exc)
             {
                 if (exc.IsBusyException)
+                {
                     _logger?.LogTrace($"{logPrefix} the user is busy, so it does not require an update");
+                    wasBusy = true;
+                    return;
+                }
                 else if (exc.IsNotValidTokenException) // we will not clutter the logs
                     return;
                 else
@@ -593,7 +598,7 @@ namespace SCE.ViaBtc.Common.Services
             }
             finally
             {
-                if (user != null) user.IsBusy = false;
+                if (user != null && !wasBusy) user.IsBusy = false;
             }
         }
 

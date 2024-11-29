@@ -272,9 +272,12 @@ namespace SCE.ViaBtc.Common.Services
 
         private async Task<HttpResponseMessage> SendRequest(string url, HttpRequestMessage requestBody)
         {
-            using (var client = new HttpClient())
+            var handler = new HttpClientHandler();
+            handler.CookieContainer = new System.Net.CookieContainer();
+            handler.CookieContainer.Add(new Uri(BaseUrl), new System.Net.Cookie("Token", _token));
+
+            using (var client = new HttpClient(handler))
             {
-                client.DefaultRequestHeaders.Add("token", _token);
                 requestBody.RequestUri = new Uri(BaseUrl + url);
                 var response = await client.SendAsync(requestBody).ConfigureAwait(false);
                 return response;

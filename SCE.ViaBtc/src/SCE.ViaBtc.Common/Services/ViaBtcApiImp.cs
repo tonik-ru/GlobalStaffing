@@ -257,7 +257,9 @@ namespace SCE.ViaBtc.Common.Services
                 else
                 {
                     bool processed = false;
-                    if (RequestTimes(user).LastEmailRequestTime > RequestTimes(user).LastEmailReceiveTime && ReferenceEquals(a, allAddresses.First())) // this case if email recieved too late and it's firt loop
+                    if (DateTime.Now - RequestTimes(user).LastEmailRequestTime < TimeSpan.FromMinutes(10) 
+                        && RequestTimes(user).LastEmailRequestTime > RequestTimes(user).LastEmailReceiveTime 
+                        && ReferenceEquals(a, allAddresses.First())) // this case if email recieved too late and it's firt loop
                     {
                         try
                         {
