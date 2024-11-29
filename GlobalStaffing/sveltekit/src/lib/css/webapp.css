@@ -2502,6 +2502,14 @@ select[readonly] {
 	padding-left: 20px !important;
 	padding-right: 20px !important;
 }
+.btn-xs.btn-w1 {
+	padding-left: 10px !important;
+	padding-right: 10px !important;
+}
+.btn-xs.btn-w2 {
+	padding-left: 15px !important;
+	padding-right: 15px !important;
+}
 
 .btn svg {
 	width: 14px;

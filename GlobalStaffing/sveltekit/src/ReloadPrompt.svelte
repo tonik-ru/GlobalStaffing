@@ -103,7 +103,7 @@
 					console.log('check for update');
 					await debouncedUpdate();
 				},
-				1000 * 60 * 0.5
+				1000 * 60 * 3
 			);
 		}
 	});

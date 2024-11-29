@@ -31,6 +31,7 @@
 	$: if ($TransactionDetailsInterface.transaction.fromAccountID) {
 		const fromAccount = $accounts.find((i) => i.id === $TransactionDetailsInterface.transaction.fromAccountID);
 		if (fromAccount) {
+			console.log('%csrclibcomponentsTransactionsActivityDetails.svelte:34 fromAccount', 'color: #007acc;', fromAccount);
 			isColdTransaction = fromAccount.coldStorageID ? true : false;
 		}
 	}
@@ -426,6 +427,30 @@
 					</table>
 				</div>
 
+				{#if $TransactionDetailsInterface.transaction?.approvals?.length}
+					<div class="d-flex flex-column mb-2">
+						<Label text="Transaction Approvals" className="mb-2" />
+						<div class="d-flex flex-column gap-1">
+							<table class="fs85 grid">
+								<thead>
+									<tr>
+										<th class="text-muted">Approved By</th>
+										<th class="text-muted">User ID</th>
+										<th class="text-muted">Date</th>
+									</tr>
+								</thead>
+								{#each $TransactionDetailsInterface.transaction.approvals as approval}
+									<tr>
+										<td>{approval.Value}</td>
+										<td>{approval.ID}</td>
+										<td>{FormatString.DateWithTime(approval.Value2)}</td>
+									</tr>
+								{/each}
+							</table>
+						</div>
+					</div>
+				{/if}
+
 				{#if $TransactionDetailsInterface.transaction.externalPrivateInvoiceID}
 					<div>
 						<Label text={$TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails ? 'Download Receipt' : 'Receipt'} className="mb-2" />
@@ -458,63 +483,65 @@
 						<Label text="Transaction Actions" />
 					{/if}
 
-					{#if $TransactionDetailsInterface.transaction.allowExpedite}
-						{#if !expedited}
-							<Button
-								icon="arrow-point-right"
-								iconSize={11}
-								text="Expedite Transaction"
-								data-tip="Push this transaction through immediately (higher rates may apply)"
-								kind="default round"
-								size="sm"
-								className="btn-w1"
-								onClick={expedite}
-							/>
-						{:else}
-							<span class="t-6 fs90">Expedite triggered. Transaction will complete soon.</span>
+					<div class="d-flex flex-row gap-1 flex-wrap">
+						{#if $TransactionDetailsInterface.transaction.allowExpedite}
+							{#if !expedited}
+								<Button
+									icon="arrow-point-right"
+									iconSize={11}
+									text="Expedite Transaction"
+									data-tip="Push this transaction through immediately (higher rates may apply)"
+									kind="default"
+									size="xs"
+									className="btn-w1"
+									onClick={expedite}
+								/>
+							{:else}
+								<span class="t-6 fs90">Expedite triggered. Transaction will complete soon.</span>
+							{/if}
 						{/if}
-					{/if}
-					{#if $TransactionDetailsInterface.transaction.allowSlippage}
-						<Button icon="percentage" text="Change Slippage" kind="default round" size="sm" iconSize={11} className="btn-w1" onClick={() => _Transactions.initChangeSlippage()} />
-					{/if}
+						{#if $TransactionDetailsInterface.transaction.allowSlippage}
+							<Button icon="percentage" text="Change Slippage" kind="default round" size="sm" iconSize={11} className="btn-w1" onClick={() => _Transactions.initChangeSlippage()} />
+						{/if}
 
-					{#if isColdTransaction}
-						{#if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending}
+						{#if isColdTransaction}
+							{#if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending}
+								<Button
+									icon="close"
+									text="Cancel Signature"
+									kind="default"
+									size="xs"
+									iconSize={11}
+									className="btn-w1"
+									onClick={() => {
+										cancelMPCSignature($TransactionDetailsInterface.transaction.id);
+									}}
+								/>
+							{/if}
+						{/if}
+						{#if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation && approvalsAvailableByTransactionID.includes($TransactionDetailsInterface.transaction.id)}
 							<Button
-								icon="close"
-								text="Cancel Signature"
-								kind="default round"
-								size="sm"
+								icon="check-black"
+								text="Approve Transaction"
+								kind="default"
+								size="xs"
 								iconSize={11}
 								className="btn-w1"
 								onClick={() => {
-									cancelMPCSignature($TransactionDetailsInterface.transaction.id);
+									handleApproval($TransactionDetailsInterface.transaction);
 								}}
 							/>
 						{/if}
-					{/if}
-					{#if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation && approvalsAvailableByTransactionID.includes($TransactionDetailsInterface.transaction.id)}
-						<Button
-							icon="check-black"
-							text="Approve Transaction"
-							kind="default round"
-							size="sm"
-							iconSize={11}
-							className="btn-w1"
-							onClick={() => {
-								handleApproval($TransactionDetailsInterface.transaction);
-							}}
-						/>
-						{#if isColdTransaction}
-							<span class="ns fs80 t-6 lh-sm mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
-								<SvgIcon icon="key" size={$device.desktop ? 11 : 16} className="text-warning" />
-								{#if $TransactionDetailsInterface.transaction.Account?._coldKeyAvailable}
-									Your imported private key will be used to sign this transaction
-								{:else}
-									Private key will be required to sign this transaction
-								{/if}
-							</span>
-						{/if}
+					</div>
+					{#if isColdTransaction && $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation && approvalsAvailableByTransactionID.includes($TransactionDetailsInterface.transaction.id)}
+						<span class="ns fs80 t-6 lh-sm mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
+							<SvgIcon icon="key" size={$device.desktop ? 11 : 16} className="text-warning" />
+							{#if $TransactionDetailsInterface.transaction.Account?._coldKeyAvailable}
+								Your imported private key will be used to sign this transaction
+							{:else}
+								Private key will be required to sign this transaction
+							{/if}
+						</span>
 					{/if}
 				</div>
 			</div>
@@ -567,5 +594,18 @@
 	}
 	.activity_details_tbl tr td:first-of-type {
 		padding-right: 15px;
+	}
+
+	.grid th {
+		background: rgb(255, 255, 255);
+		padding: 3px 5px;
+		border-bottom: 1px solid var(--border-color);
+	}
+	.grid tr td {
+		background: var(--bg-whitesmoke);
+		padding: 3px 5px;
+	}
+	.grid tr:nth-of-type(even) td {
+		background: var(--table-zebra-even);
 	}
 </style>

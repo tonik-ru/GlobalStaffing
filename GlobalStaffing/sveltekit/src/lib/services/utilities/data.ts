@@ -46,36 +46,40 @@ export default class Data {
 	}
 
 	download = async (actionName: string, arg?: any, options?: opt) => {
-		let res: any = undefined;
-		let response: any;
-		const postConfig = [actionName, arg ? arg : {}];
-		if (options && options.cache) {
-			postConfig.push({ cache: options.cache ? true : false, cacheMaxAgeSeconds: options.cacheMaxAgeSeconds, forceNewCache: options.forceNewCache ? true : false });
-		}
-
-		if (options && options.loader) {
-			response = await fetch.POSTJSON(...postConfig);
-		} else {
-			response = await fetch.POSTJSONSILENT(...postConfig);
-		}
-
-		if (typeof response !== undefined && response?.ok) {
-			const r = await response.json();
-
-			const store = options && options.store != undefined && options.store == false ? false : true;
-			if (store && options && options.storageName) {
-				window[options.storageName] = options.scope ? r[options.scope] : r;
-				storage.set(options.storageName, JSON.stringify(options.scope ? r[options.scope] : r));
-			} else if (store) {
-				window[actionName] = options && options.scope ? r[options.scope] : r;
-				storage.set(actionName, JSON.stringify(options && options.scope ? r[options.scope] : r));
+		try {
+			let res: any = undefined;
+			let response: any;
+			const postConfig = [actionName, arg ? arg : {}];
+			if (options && options.cache) {
+				postConfig.push({ cache: options.cache ? true : false, cacheMaxAgeSeconds: options.cacheMaxAgeSeconds, forceNewCache: options.forceNewCache ? true : false });
 			}
-			if (options && options.scope) {
-				res = r[options.scope];
+	
+			if (options && options.loader) {
+				response = await fetch.POSTJSON(...postConfig);
 			} else {
-				res = r;
+				response = await fetch.POSTJSONSILENT(...postConfig);
 			}
+	
+			if (typeof response !== undefined && response?.ok) {
+				const r = await response.json();
+	
+				const store = options && options.store != undefined && options.store == false ? false : true;
+				if (store && options && options.storageName) {
+					window[options.storageName] = options.scope ? r[options.scope] : r;
+					storage.set(options.storageName, JSON.stringify(options.scope ? r[options.scope] : r));
+				} else if (store) {
+					window[actionName] = options && options.scope ? r[options.scope] : r;
+					storage.set(actionName, JSON.stringify(options && options.scope ? r[options.scope] : r));
+				}
+				if (options && options.scope) {
+					res = r[options.scope];
+				} else {
+					res = r;
+				}
+			}
+			return res;
+		} catch (error) {
+			throw error;
 		}
-		return res;
 	};
 }

@@ -11,6 +11,7 @@
 		showMessage?: boolean;
 		showReload?: boolean;
 		timeout?: number;
+		identifier?: string;
 	};
 
 	let loaderTimer: NodeJS.Timeout;
@@ -93,18 +94,23 @@
 
 <script lang="ts">
 	import _ from '$lib/services/utilities/languages';
-	import SvgIcon from '../elements/SvgIcon.svelte';
-	import { device } from '$lib/services/utilities/general';
+	import { device, isProduction } from '$lib/services/utilities/general';
+	import { permissions } from '$lib/services/utilities/permissions';
+	import { eTestingLevel } from '$lib/services/misc/types';
+	import { page } from '$app/stores';
 
 	const dictHelp: any = window['dictHelp'] ?? "Don't worry, this may take a minute.";
 </script>
 
 {#if $bbaLoader.config.open && $fetchPendingCount > 0}
-	<div in:fade|global={{ delay: 80, duration: 500 }} out:fade|global={{ delay: 80, duration: 300 }} class="loadingAnimation">
+	<div in:fade|global={{ delay: 80, duration: 500 }} out:fade|global={{ delay: 80, duration: 300 }} class="loadingAnimation bbaLoader_comp">
 		{#if $bbaLoader.config.showMessage}
 			<span class="message" in:fade|global={{ delay: 800, duration: 300 }}>
 				{dictHelp.hdontworryminute}
 			</span>
+		{/if}
+		{#if !isProduction || ($page.url.hostname.includes('stage') && $permissions.testingLevel === eTestingLevel.Beta) || $permissions.testingLevel === eTestingLevel.Alpha}
+			<span class="beta-message fs80 db mt-2 position-fixed">Staging identifier: {$bbaLoader.config.identifier ?? 'General'} Pending Count: {$fetchPendingCount}</span>
 		{/if}
 
 		<!-- {#if $bbaLoader.config.showReload && !$device.desktop}
@@ -164,5 +170,8 @@
 		display: block;
 		font-weight: 600;
 		text-shadow: 0px 3px 23px rgba(12, 25, 68, 0.4);
+	}
+	:global(html[data-theme='dark']) .message {
+		color: #ffffff7d;
 	}
 </style>

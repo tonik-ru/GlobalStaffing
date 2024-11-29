@@ -12,7 +12,7 @@
 
 	const handleLoad = () => {
 		// fullPageLoader(false);
-		bbaLoaderComponent({ open: false });
+		bbaLoaderComponent({ open: false, identifier: 'embed' });
 	};
 </script>
 

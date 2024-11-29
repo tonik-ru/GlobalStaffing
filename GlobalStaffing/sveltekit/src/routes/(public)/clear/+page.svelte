@@ -6,7 +6,7 @@
 	export let data: PageData;
 
 	// fullPageLoader(true);
-	bbaLoaderComponent({ open: true });
+	bbaLoaderComponent({ open: true, identifier: 'clear' });
 </script>
 
 <DashboardLoader />

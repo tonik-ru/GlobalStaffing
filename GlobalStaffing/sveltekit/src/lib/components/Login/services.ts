@@ -109,7 +109,7 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 
 	if (config.allowPublic) {
 		// fullPageLoader(false);
-		await bbaLoaderComponent({ open: false });
+		await bbaLoaderComponent({ open: false, identifier: 'logoff' });
 		if (_route.isPublic) return; // PREVENT LOGOUT ON PUBLIC PAGE INVOICE VIEW (CAUSES REDIRECT ISSUES)
 	}
 
@@ -117,7 +117,7 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	if (account && account.loginStatus !== eLoginStatus.Success && !config.force && !config.refresh) return;
 
 	// fullPageLoader(true);
-	await bbaLoaderComponent({ open: true });
+	await bbaLoaderComponent({ open: true, identifier: 'logoff' });
 
 	if (config.refresh) {
 		if (config.auto) {
@@ -138,12 +138,12 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 			}
 		}
 	}
-	await bbaLoaderComponent({ open: false });
+	await bbaLoaderComponent({ open: false, identifier: 'logoff' });
 };
 
 export const switchUser = async () => {
 	// fullPageLoader(true);
-	await bbaLoaderComponent({ open: true });
+	await bbaLoaderComponent({ open: true, identifier: 'switchUser' });
 	const passObj: PassObj = {};
 	passObj['lauc'] = storage.getCookie('lauc');
 	passObj['lld'] = storage.getCookie('lld');
@@ -152,7 +152,7 @@ export const switchUser = async () => {
 	// await storeSessionSettings();
 	clearSession();
 	// fullPageLoader(false);
-	await bbaLoaderComponent({ open: false });
+	await bbaLoaderComponent({ open: false, identifier: 'switchUser' });
 	if (!location.pathname.toLowerCase().startsWith('/login')) {
 		location.replace('/login');
 		// goto('/login'); // issues with stores clearance, just do full refresh for now
@@ -180,7 +180,7 @@ export const runCaptcha = async () => {
 			captchaKey.set(_captchaKey);
 		}
 	}
-	await bbaLoaderComponent({ open: true });
+	await bbaLoaderComponent({ open: true, identifier: 'runCaptcha' });
 	const recaptcha = await load(_captchaKey);
 	let token = '';
 	try {
@@ -190,7 +190,7 @@ export const runCaptcha = async () => {
 		// 	_RecurringModals.error({ title: 'Captcha Error', text: `Please try again.`, onCloseRun: () => location.reload() });
 		// }
 	}
-	await bbaLoaderComponent({ open: false });
+	await bbaLoaderComponent({ open: false, identifier: 'runCaptcha' });
 	return token;
 };
 

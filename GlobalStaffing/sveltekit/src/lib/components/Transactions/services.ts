@@ -523,7 +523,7 @@ export class Transactions {
 	saveTransaction = async () => {
 		this.closeModal();
 		// fullPageLoader();
-		bbaLoaderComponent({ open: true });
+		await bbaLoaderComponent({ open: true, identifier: 'saveTransaction' });
 		const _TransactionsInterface = get(TransactionsInterface);
 		const { transactionID, notes } = _TransactionsInterface.modal;
 		const response = await fetch.POSTJSONSILENT('SaveTransaction', {
@@ -545,12 +545,12 @@ export class Transactions {
 			modal.modalOpen = true;
 			await modal.create();
 		}
-		bbaLoaderComponent({ open: false });
+		await bbaLoaderComponent({ open: false, identifier: 'saveTransaction' });
 	};
 
 	saveQBOStatus = async (status: string | number, id = '') => {
 		// fullPageLoader();
-		bbaLoaderComponent({ open: true });
+		await bbaLoaderComponent({ open: true, identifier: 'saveQBOStatus' });
 		const _TransactionsInterface = get(TransactionsInterface);
 		let selectedIDs;
 		if (id != '') {
@@ -581,7 +581,7 @@ export class Transactions {
 			modal.modalOpen = true;
 			await modal.create();
 		}
-		bbaLoaderComponent({ open: false });
+		await bbaLoaderComponent({ open: false, identifier: 'saveQBOStatus' });
 	};
 
 	closeModal = async () => {
@@ -593,7 +593,7 @@ export class Transactions {
 
 	cancelTransaction = async (id: number, search=true) => {
 		// fullPageLoader();
-		bbaLoaderComponent({ open: true });
+		await bbaLoaderComponent({ open: true, identifier: 'cancelTransaction' });
 		const response = await fetch.POSTJSONSILENT('SaveTransaction', {
 			ID: id,
 			Cancel: true
@@ -623,7 +623,7 @@ export class Transactions {
 			// modal.create();
 			await recurringModals.hellobar_success({ open: true, type: 'success', title: 'Transaction Cancelled' });
 		}
-		bbaLoaderComponent({ open: false });
+		await bbaLoaderComponent({ open: false, identifier: 'cancelTransaction' });
 
 		return removedSuccessfully;
 	};

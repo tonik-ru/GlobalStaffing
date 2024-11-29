@@ -1804,106 +1804,111 @@ export class Payments {
 		const response = await fetch.POSTJSON('CreateTransaction', _PaymentsInterface.transactionInput, {cache:false, errorHandler:{customErrorHandler:true}});
 		let success = false;
 
-		if (response?.ok) {
-			const res = await response.json();
-			const _ui = _PaymentsInterface.ui;
-
-			await bbaLoaderComponent({open:true});
-
-			if (res && res.authentication && res.authentication.success) {
-				success = true;
-				_ui.transactionSuccess = true;
-				_ui.wizardCloseText = 'Close';
-				_ui.accountsNeedsReloading = true;
+		try {
+			if (response?.ok) {
+				const res = await response.json();
+				const _ui = _PaymentsInterface.ui;
+	
+				await bbaLoaderComponent({open:true, identifier: 'createTransaction' });
+	
+				if (res && res.authentication && res.authentication.success) {
+					success = true;
+					_ui.transactionSuccess = true;
+					_ui.wizardCloseText = 'Close';
+					_ui.accountsNeedsReloading = true;
+					
+					_PaymentsInterface.ui = _ui;
+					_PaymentsInterface.objects.transactionConfirmationData = { ..._PaymentsInterface.objects.transactionSettings, ...res };
+					await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
+	
+					if (this.isInvoice) {
+						let _Invoices = new Invoices();
+						await _Invoices.sendSelectedPaymentMethod({
+							publicID: this.invoiceObject.publicURL,
+							coinCode: _PaymentsInterface.transactionInput.coinCurrency.coinCode,
+							network: _PaymentsInterface.transactionInput.coinCurrency.network,
+							walletAddress: _PaymentsInterface.transactionInput.toAddress
+						});
+						await _Invoices.loadInvoiceByPublicID(this.invoiceObject.publicURL);
+					}
+					
+					if (_PaymentsInterface.ui.accountsNeedsReloading) {
+						const approvals = new Approvals();
+						const _Transactions = new Transactions();
+						await _Transactions.dashboardRecentTransactions({ clearCache: true });
+						const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
+						await getSessionSettings({ notifications: true });
+						setTimeout(async () => {
+							await approvals.getApprovals(true);
+						}, 500);
+					}
+	
+				} else {
+					success = false;
+					_ui.transactionSuccess = false;
+				}
+	
+				await this.wizardLoading(false);
+				const _PaymentsMethods = new PaymentMethods();
+	
+				let authOpen = true;
+				if (success) {
+					authOpen = false;
+				}
+	
+				// _PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None;
+	
+				multiUpdateStore.store = PaymentsInterface;
+				multiUpdateStore.set = [
+					success ? { object: 'objects.transactionConfirmationData', value: { ..._PaymentsInterface.objects.transactionSettings, ...res } } : null,
+					success ? { object: 'transactionInput', value: _PaymentsMethods.transactionInput } : null,
+					success ? { object: 'objects', key: 'transactionSettings', value: _PaymentsMethods.objects.transactionSettings } : null,
+					success ? { object: 'ui', value: _ui } : null,
+					!success && res.authentication ? { object: 'transactionInput', key: 'authentication', value: res.authentication } : null,
+					{ object: 'objects', key: 'authOpen', value: authOpen }
+				];
+				await multiUpdateStore.update();
+				await bbaLoaderComponent({open:false, identifier: 'createTransaction' });
 				
-				_PaymentsInterface.ui = _ui;
-				_PaymentsInterface.objects.transactionConfirmationData = { ..._PaymentsInterface.objects.transactionSettings, ...res };
-				await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
-
-				if (this.isInvoice) {
-					let _Invoices = new Invoices();
-					await _Invoices.sendSelectedPaymentMethod({
-						publicID: this.invoiceObject.publicURL,
-						coinCode: _PaymentsInterface.transactionInput.coinCurrency.coinCode,
-						network: _PaymentsInterface.transactionInput.coinCurrency.network,
-						walletAddress: _PaymentsInterface.transactionInput.toAddress
-					});
-					await _Invoices.loadInvoiceByPublicID(this.invoiceObject.publicURL);
-				}
-				
-				if (_PaymentsInterface.ui.accountsNeedsReloading) {
-					const approvals = new Approvals();
-					const _Transactions = new Transactions();
-					await _Transactions.dashboardRecentTransactions({ clearCache: true });
-					const _accounts = await getAccounts({ forceRerender: true, loader: true, cache: true, forceNewCache: true });
-					await getSessionSettings({ notifications: true });
-					setTimeout(async () => {
-						await approvals.getApprovals(true);
-					}, 500);
-				}
-
-			} else {
-				success = false;
-				_ui.transactionSuccess = false;
-			}
-
-			await this.wizardLoading(false);
-			const _PaymentsMethods = new PaymentMethods();
-
-			let authOpen = true;
-			if (success) {
-				authOpen = false;
-			}
-
-			// _PaymentsInterface.transactionInput.largeAmountDirective = eLargeAmountDirective.None;
-
-			multiUpdateStore.store = PaymentsInterface;
-			multiUpdateStore.set = [
-				success ? { object: 'objects.transactionConfirmationData', value: { ..._PaymentsInterface.objects.transactionSettings, ...res } } : null,
-				success ? { object: 'transactionInput', value: _PaymentsMethods.transactionInput } : null,
-				success ? { object: 'objects', key: 'transactionSettings', value: _PaymentsMethods.objects.transactionSettings } : null,
-				success ? { object: 'ui', value: _ui } : null,
-				!success && res.authentication ? { object: 'transactionInput', key: 'authentication', value: res.authentication } : null,
-				{ object: 'objects', key: 'authOpen', value: authOpen }
-			];
-			await multiUpdateStore.update();
-			await bbaLoaderComponent({open:false});
-			
-		} else if (response !== undefined) {
-			const res: iCreateTransactionResult = await response?.json();
-			if (res.errors && Array.isArray(res.errors) && res.errors[0]?.ID === 'confirmation') {
-				const warningModal = _PaymentsInterface.modals.transactionDirectiveConfirmation;
-				warningModal.modalOpen = true;
-				if (res.errors[0]?.Value) {
-					warningModal.modalText = res.errors[0]?.Value;
-				}
-				_PaymentsInterface.modals.transactionDirectiveConfirmation = warningModal;
-				await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
-			} else if (response.status >= 200 && response.status <= 300) {
-				if (res.errors?.length) {
-					let title = res.errors[0].Value ?? 'Error';
-					let text = res.errors[0].Value2 ?? res.errors[0].Value ? '' : 'An error occurred while processing the transaction. Please try again.';
-					await recurringModals.error({ title: title, text: text });
-				} else if (Array.isArray(res) && res[0]?.ID) {
+			} else if (response !== undefined) {
+				const res: iCreateTransactionResult = await response?.json();
+				if (res.errors && Array.isArray(res.errors) && res.errors[0]?.ID === 'confirmation') {
+					const warningModal = _PaymentsInterface.modals.transactionDirectiveConfirmation;
+					warningModal.modalOpen = true;
+					if (res.errors[0]?.Value) {
+						warningModal.modalText = res.errors[0]?.Value;
+					}
+					_PaymentsInterface.modals.transactionDirectiveConfirmation = warningModal;
+					await storeUpdate(PaymentsInterface, _PaymentsInterface, { replace: true });
+				} else if (response.status >= 200 && response.status <= 300) {
+					if (res.errors?.length) {
+						let title = res.errors[0].Value ?? 'Error';
+						let text = res.errors[0].Value2 ?? res.errors[0].Value ? '' : 'An error occurred while processing the transaction. Please try again.';
+						await recurringModals.error({ title: title, text: text });
+					} else if (Array.isArray(res) && res[0]?.ID) {
+						const errorTextLong = res[0].Value.length > 80 ? true: false;
+						let title = res[0].Value && !errorTextLong ? res[0].Value : 'Error';
+						let text = errorTextLong ? res[0]?.Value : res[0]?.Value2 ?? res[0]?.Value ? '' : 'An error occurred while processing the transaction. Please try again.';
+						await recurringModals.error({ title: title, text: text });
+					}
+				} else if (Array.isArray(res) && res[0]?.ID === 'abort') {
 					const errorTextLong = res[0].Value.length > 80 ? true: false;
 					let title = res[0].Value && !errorTextLong ? res[0].Value : 'Error';
-					let text = errorTextLong ? res[0]?.Value : res[0]?.Value2 ?? res[0]?.Value ? '' : 'An error occurred while processing the transaction. Please try again.';
+					let text = errorTextLong ? res[0].Value : res.errors[0].Value2 ?? res.errors[0].Value ? '' : 'An error occurred while processing the transaction. Please try again.';
 					await recurringModals.error({ title: title, text: text });
+				} else {
+					await recurringModals.hellobar_success({open:true,type:"error", title: 'Transaction Error', message: 'An error occurred while processing the transaction. Please try again.' });
 				}
-			} else if (Array.isArray(res) && res[0]?.ID === 'abort') {
-				const errorTextLong = res[0].Value.length > 80 ? true: false;
-				let title = res[0].Value && !errorTextLong ? res[0].Value : 'Error';
-				let text = errorTextLong ? res[0].Value : res.errors[0].Value2 ?? res.errors[0].Value ? '' : 'An error occurred while processing the transaction. Please try again.';
-				await recurringModals.error({ title: title, text: text });
-			} else {
-				await recurringModals.hellobar_success({open:true,type:"error", title: 'Transaction Error', message: 'An error occurred while processing the transaction. Please try again.' });
-			}
-			if (Array.isArray(res) && res.length) {
-				// SERVER ERRORED (ERRORS LIKE CODE ALREADY USED ETC)
-				multiUpdateStore.store = PaymentsInterface;
-				multiUpdateStore.set = [{ object: 'transactionInput', key: 'authentication', value: {} }];
-				await multiUpdateStore.update();
-			}
+				if (Array.isArray(res) && res.length) {
+					// SERVER ERRORED (ERRORS LIKE CODE ALREADY USED ETC)
+					multiUpdateStore.store = PaymentsInterface;
+					multiUpdateStore.set = [{ object: 'transactionInput', key: 'authentication', value: {} }];
+					await multiUpdateStore.update();
+				}
+			}			
+		} catch (error) {
+			await bbaLoaderComponent({ open: false, identifier: 'createTransaction' });
+			throw new Error(`Error creating transaction: ${error}`);
 		}
 
 		const _PaymentsInterface_afterUpdate = get(PaymentsInterface);

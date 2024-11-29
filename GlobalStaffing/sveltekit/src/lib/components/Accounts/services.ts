@@ -430,69 +430,76 @@ export class Accounts {
 
 		}
 
-		await bbaLoaderComponent({ open: true });
+		await bbaLoaderComponent({ open: true, identifier: 'createAccount' });
 
-		const response = await fetch.POSTJSON('saveApp', { data: passObj, ...createAccount });
-		if (response.ok) {
-			// IF NOT WALLET ACCOUNT (WALLETS ACCOUNT DON'T NEED RUNNING saveAccount SEPARATLY, SERVER DOES IT AUTOMATICALLY BASED ON API FLAG )
-			if (passObj.type != eAccountType.IncomeWallet || (passObj.type == eAccountType.IncomeWallet && _AccountsInterface.ui.createType != 1)) {
-				// NOT NEW WALLET (ALL OTHERS AND IMPORT/MONITOR WALLET)
-				const appResponse: iSaveAppResult = await response.json();
-
-				// CREATE ACCOUNT FOR JUST CREATED APP
-				const accountObj: iSaveAccountRequestDataObject = {
-					id: -1,
-					type: _AccountsInterface.account.type == eAccountType.IncomeWallet ? 2 : _AccountsInterface.account.type,
-					appID: appResponse.app.id,
-					name: appResponse.app.name,
-					favorite: _AccountsInterface.account.favorite,
-					exchangeID: appResponse.app.exchangeID,
-					status: 2
-				};
-
-				const accountRes = await fetch.POSTJSON('saveAccount', { data: accountObj });
-
-				if (accountRes.ok && _AccountsInterface.objects.modal) {
-					const accountResponse:ServerAPI.Accounts.SaveAccount = await accountRes.json();
-					if (_AccountsInterface.ui.createType == eWalletType.COLD_WALLET && generateColdWallet) {
-						const _accountInformation = get(accountInformation);
-						// DOWNLOAD COLDSTORAGE WALLET KEYS
-						for (let finalKey of generateColdWallet?.mpc) {
-							//keyString += `${key.key}~~!!!!~~${valueDecrypted}~~????~~`;
-							let keyString = `${finalKey.key}~~!ii!~~${_accountInformation.cid}~~!!!!~~${finalKey.value}~~????~~`;
-							let keyName = finalKey.key.split(/partyKeys-\d+-/)[1];
-							let fileName = `${accountResponse.account?.id}-${accountResponse.account?.name}`;
-							// await this.downloadMPCKey(fileName, keyString);
-							const _downloadMPCKeyInterface = get(DownloadMPCKeyInterface);
-							_downloadMPCKeyInterface.open = true;
-							_downloadMPCKeyInterface.fileName = fileName;
-							_downloadMPCKeyInterface.keyName = keyName;
-							_downloadMPCKeyInterface.keyString = keyString;
-							_downloadMPCKeyInterface.account = accountResponse;
-							await storeUpdate(DownloadMPCKeyInterface, _downloadMPCKeyInterface, {replace:true});
+		try {
+			const response = await fetch.POSTJSON('saveApp', { data: passObj, ...createAccount });
+			if (response.ok) {
+				// IF NOT WALLET ACCOUNT (WALLETS ACCOUNT DON'T NEED RUNNING saveAccount SEPARATLY, SERVER DOES IT AUTOMATICALLY BASED ON API FLAG )
+				if (passObj.type != eAccountType.IncomeWallet || (passObj.type == eAccountType.IncomeWallet && _AccountsInterface.ui.createType != 1)) {
+					// NOT NEW WALLET (ALL OTHERS AND IMPORT/MONITOR WALLET)
+					const appResponse: iSaveAppResult = await response.json();
+	
+					// CREATE ACCOUNT FOR JUST CREATED APP
+					const accountObj: iSaveAccountRequestDataObject = {
+						id: -1,
+						type: _AccountsInterface.account.type == eAccountType.IncomeWallet ? 2 : _AccountsInterface.account.type,
+						appID: appResponse.app.id,
+						name: appResponse.app.name,
+						favorite: _AccountsInterface.account.favorite,
+						exchangeID: appResponse.app.exchangeID,
+						status: 2
+					};
+	
+					const accountRes = await fetch.POSTJSON('saveAccount', { data: accountObj });
+	
+					if (accountRes.ok && _AccountsInterface.objects.modal) {
+						const accountResponse:ServerAPI.Accounts.SaveAccount = await accountRes.json();
+						if (_AccountsInterface.ui.createType == eWalletType.COLD_WALLET && generateColdWallet) {
+							const _accountInformation = get(accountInformation);
+							// DOWNLOAD COLDSTORAGE WALLET KEYS
+							for (let finalKey of generateColdWallet?.mpc) {
+								//keyString += `${key.key}~~!!!!~~${valueDecrypted}~~????~~`;
+								let keyString = `${finalKey.key}~~!ii!~~${_accountInformation.cid}~~!!!!~~${finalKey.value}~~????~~`;
+								let keyName = finalKey.key.split(/partyKeys-\d+-/)[1];
+								let fileName = `${accountResponse.account?.id}-${accountResponse.account?.name}`;
+								// await this.downloadMPCKey(fileName, keyString);
+								const _downloadMPCKeyInterface = get(DownloadMPCKeyInterface);
+								_downloadMPCKeyInterface.open = true;
+								_downloadMPCKeyInterface.fileName = fileName;
+								_downloadMPCKeyInterface.keyName = keyName;
+								_downloadMPCKeyInterface.keyString = keyString;
+								_downloadMPCKeyInterface.account = accountResponse;
+								await storeUpdate(DownloadMPCKeyInterface, _downloadMPCKeyInterface, {replace:true});
+							}
+							_AccountsInterface = await this.resetWizard();
+							await storeUpdate(headerInterface, {ui:{openWizard:false}});
+						} else {
+							// await recurringModals.hellobar_success({open:true, type:'success', title:`${_AccountsInterface.ui.wizardTitle} Created`});
+							_AccountsInterface.objects.modal.open = true;
+							_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
 						}
-						_AccountsInterface = await this.resetWizard();
-						await storeUpdate(headerInterface, {ui:{openWizard:false}});
-					} else {
-						// await recurringModals.hellobar_success({open:true, type:'success', title:`${_AccountsInterface.ui.wizardTitle} Created`});
-						_AccountsInterface.objects.modal.open = true;
-						_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
+	
 					}
-
+				} else {
+					// await recurringModals.hellobar_success({open:true, type:'success', title:`${_AccountsInterface.ui.wizardTitle} Created`});
+					_AccountsInterface.objects.modal.open = true;
+					_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
 				}
-			} else {
-				// await recurringModals.hellobar_success({open:true, type:'success', title:`${_AccountsInterface.ui.wizardTitle} Created`});
-				_AccountsInterface.objects.modal.open = true;
-				_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
+	
+				updateStore.store = AccountsInterface;
+				updateStore.value = _AccountsInterface;
+				await updateStore.update();
+				
+				if (advancedMode) {
+					await this.initManagePage(true);
+				}
+				await bbaLoaderComponent({ open: false, identifier: 'createAccount' });
 			}
-
-			updateStore.store = AccountsInterface;
-			updateStore.value = _AccountsInterface;
-			await updateStore.update();
-
-			if (advancedMode) {
-				await this.initManagePage(true);
-			}
+			
+		} catch (error) {
+			await bbaLoaderComponent({ open: false, identifier: 'createAccount' });
+			throw new Error(`Error creating account: ${error}`);
 		}
 	};
 
