@@ -676,6 +676,7 @@ Public Class ReservePoolMgr
         Using Await cache.UseLockAsync($"lock-{key}", 100, 5000).ConfigureAwait(False)
             If cache.Contains(key) Then Return False
 
+            _log?.Info("ForceRunReserveHandler", $"{coinCode}@{network} txid: {txId}, amount: {amountCoin}")
             Dim rca = New ReserveConversionAmount With
             {
                 .TokenId = token.Id,
