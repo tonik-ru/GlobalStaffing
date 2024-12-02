@@ -897,7 +897,7 @@ export class Accounts {
 		const items = [
 			a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => gotoAdvanced('/transfer', { d: a.id }) } : null,
 			(a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'bankconnector') && !a.multiCoin && !a.nftStore && a.typeAccount != 'apiconnector'
-				? { text: 'Account Activity', value: '0', onClick: () => accountActivity(a) }
+				? { text: 'Wallet Activity', value: '0', onClick: () => accountActivity(a) }
 				: null,
 			a.isPaymentAllowed && a.balanceFiat > 0 ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(a.id) } : null,
 			a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(a.id) } : null,
@@ -923,14 +923,14 @@ export class Accounts {
 				? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) }
 				: null,
 			{},
-			!a.isCreditAccount ? { text: 'Edit Account', value: a.id, onClick: () => accountEdit(a) } : null,
+			!a.isCreditAccount ? { text: 'Edit Wallet', value: a.id, onClick: () => accountEdit(a) } : null,
 			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length
 				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
 				: null,
 				!advancedMode ? {text: "Manage All Wallets", value:1, onClick: ()=> goto('/settings/accounts')} : null,
 			a.coldStorageID ? { text: 'Import Private Key', value: `1`, onClick: () => MPCImportPrivateKeyModal(a) } : null,
 			a.coldStorageID && a.recoveryAvailable ? {text: "Recover Wallet", value:a.id, onClick: ()=> MPCWalletRecoverInit(a)} : null,
-			a.isRemoveAllowed ? { text: 'Delete Account', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
+			a.isRemoveAllowed ? { text: 'Delete Wallet', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
 		];
 
 		return items;
@@ -940,7 +940,7 @@ export class Accounts {
 		const sub = account;
 		const items = [
 			// sub.typeAccount != "apiconnector" ? {text: "Account Overview", value: "0", onClick: () => core.details(sub)} : null,
-			sub.typeAccount != 'apiconnector' ? { text: 'Account Activity', value: '0', onClick: () => accountActivity(sub) } : null,
+			sub.typeAccount != 'apiconnector' ? { text: 'Wallet Activity', value: '0', onClick: () => accountActivity(sub) } : null,
 			sub.isPaymentAllowed && sub.balanceFiat > 0 ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(sub.id) } : null,
 			sub.isDepositAllowed ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(sub) } : null,
 			sub.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(sub.id) } : null,
@@ -963,8 +963,7 @@ export class Accounts {
 				? { text: 'Set Auto-Transfer', value: sub.id, onClick: () => this.TransferRules.newTransferRule(sub) }
 				: null,
 
-			// { text: 'Edit Account', value: sub.id, onClick: () => accountEdit(sub) }, // disabling for subaccounts
-			sub.isRemoveAllowed ? { text: 'Delete Account', value: sub.id, onClick: () => this.deleteApp(sub, advancedMode), class: 'text-danger' } : null
+			sub.isRemoveAllowed ? { text: 'Delete Wallet', value: sub.id, onClick: () => this.deleteApp(sub, advancedMode), class: 'text-danger' } : null
 		];
 		return items;
 	};

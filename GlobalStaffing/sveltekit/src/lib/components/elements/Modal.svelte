@@ -861,7 +861,7 @@
 	}
 
 	.OBoxWrapper.full .OBFoot {
-		padding-bottom: 30px;
+		padding-bottom: 50px;
 	}
 
 	:global(.OBoxWrapper.full .OBFoot button.btn-primary, .OBoxWrapper.full .OBFoot button.btn-danger, .OBoxWrapper.full .OBFoot button.btn-success) {
