@@ -98,7 +98,7 @@ Public Class RestMPC
             If ex.MpcSignatureData IsNot Nothing Then
                 ex.MpcSignatureData.FromAddress = req.FromAddress
                 te.MpcSignatureData = ex.MpcSignatureData
-                mrs.RegisterTxSigningRequest(ex.MpcSignatureData)
+                mrs.RegisterTxSigningRequest(ex.MpcSignatureData, True)
             End If
         End Try
 
