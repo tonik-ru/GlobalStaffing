@@ -66,9 +66,12 @@
 			const core = new MPCKeysImport();
 			const imported = await core.importKeys([keyPair], false, '', false, false);
 
+			debugger;
+
 			// Step 4: Regular signing process
 			const signature = await mpcWallet.sign(p, response, account.coldStorageID, '', imported.keyPair);
 
+			let signed = false;
 			if (Array.isArray(signature) && signature.length) {
 				const sig = signature[0] ?? undefined;
 				if (sig) {
@@ -83,11 +86,14 @@
 					});
 
 					const finishRespResponse = finishResp && finishResp?.status !== 200 ? await finishResp.json() : undefined;
+					if (finishResp && finishResp?.status === 200) {
+						signed = true;
+					}
 
 					if (!finishResp || finishResp?.status !== 200) throw new Error(`Failed to finish transaction signing ${JSON.stringify(finishRespResponse)}`);
 				}
 			}
-			return true;
+			return signed;
 		} catch (error) {
 			console.error('Signing test failed:', error);
 			return error instanceof Error ? error : new Error('Unknown error occurred');
@@ -125,54 +131,52 @@
 	}
 </script>
 
-<div class="container">
-	<h2>MPC Bulk Testing</h2>
+<h2>MPC Bulk Testing</h2>
 
-	<div class="input-section mb-4">
-		<div class="input-group">
-			<label for="walletAddress">Wallet Address:</label>
-			<input type="text" id="walletAddress" bind:value={walletAddress} placeholder="Enter MPC wallet address" class="w-100 mb-2" on:input={() => findAccount(walletAddress)} />
-		</div>
-		{#if account}
-			<span class="bg-default p-2 br-100 mb-3 db">Required Private Key: "{account.id}-{account.name}"</span>
-		{/if}
-		<div class="input-group">
-			<label for="keyPair">Key:</label>
-			<input type="text" id="keyPair" bind:value={keyPair} placeholder="Enter MPC wallet key pair" class="w-100 mb-2" />
-		</div>
-		<div class="input-group">
-			<label for="testCount">Number of Tests:</label>
-			<input type="number" id="testCount" bind:value={testCount} min="1" max="1000" class="w-100 mb-2" />
-		</div>
-		<Button text="Start Bulk Test" onClick={runBulkTest} disabled={testing} />
+<div class="input-section mb-4">
+	<div class="input-group">
+		<label for="walletAddress">Wallet Address:</label>
+		<input type="text" id="walletAddress" bind:value={walletAddress} placeholder="Enter MPC wallet address" class="w-100 mb-2" on:input={() => findAccount(walletAddress)} />
 	</div>
-
-	{#if testing}
-		<div class="progress-info mb-4">
-			<p>Testing wallet: {walletAddress}</p>
-			<p>Current test: {currentTest}/{testCount}</p>
-		</div>
+	{#if account}
+		<span class="bg-default p-2 br-100 mb-3 db">Required Private Key: "{account.id}-{account.name}"</span>
 	{/if}
-
-	{#key results}
-		<div class="results">
-			<h3>Test Results</h3>
-			<span>All tests: {results.length} / Success: {results.filter((r) => r.success).length} / Failed: {results.filter((r) => !r.success).length}</span>
-			<div class="results-grid">
-				{#each results as result}
-					<div class="result-item overflow-auto" class:success={result.success} class:error={!result.success}>
-						<p>Wallet: {result.walletAddress}</p>
-						<p>Test: {result.testNumber}</p>
-						<p>Status: {result.success ? 'Success' : 'Failed'}</p>
-						{#if result.error}
-							<p class="error-message">Error: {result.error}</p>
-						{/if}
-					</div>
-				{/each}
-			</div>
-		</div>
-	{/key}
+	<div class="input-group">
+		<label for="keyPair">Key:</label>
+		<input type="text" id="keyPair" bind:value={keyPair} placeholder="Enter MPC wallet key pair" class="w-100 mb-2" />
+	</div>
+	<div class="input-group">
+		<label for="testCount">Number of Tests:</label>
+		<input type="number" id="testCount" bind:value={testCount} min="1" max="1000" class="w-100 mb-2" />
+	</div>
+	<Button text="Start Bulk Test" onClick={runBulkTest} disabled={testing} />
 </div>
+
+{#if testing}
+	<div class="progress-info mb-4">
+		<p>Testing wallet: {walletAddress}</p>
+		<p>Current test: {currentTest}/{testCount}</p>
+	</div>
+{/if}
+
+{#key results}
+	<div class="results">
+		<h3>Test Results</h3>
+		<span>All tests: {results.length} / Success: {results.filter((r) => r.success).length} / Failed: {results.filter((r) => !r.success).length}</span>
+		<div class="results-grid">
+			{#each results as result}
+				<div class="result-item overflow-auto" class:success={result.success} class:error={!result.success}>
+					<p>Wallet: {result.walletAddress}</p>
+					<p>Test: {result.testNumber}</p>
+					<p>Status: {result.success ? 'Success' : 'Failed'}</p>
+					{#if result.error}
+						<p class="error-message">Error: {result.error}</p>
+					{/if}
+				</div>
+			{/each}
+		</div>
+	</div>
+{/key}
 
 <style>
 	.container {

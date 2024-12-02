@@ -720,6 +720,7 @@ export const cancelMPCSignature = async (transactionID: number,reload:boolean=tr
 }
 class TransactionDetails {
 	open: boolean = false;
+	loading: boolean = true;
 	transaction: Transactions.iTransactionView1 = {} as Transactions.iTransactionView1;
 	// timestamp: Date = new Date();
 
@@ -731,6 +732,7 @@ class TransactionDetails {
 	};
 }
 export const transactionDetailsInit = async (id: number) => {
+	await storeUpdate(TransactionDetailsInterface, { open: true, loading: true });
 	// storeUpdate(TransactionDetailsInterface, { open: true, transaction: { id: id } as Transactions.iTransactionView1 });
 	const getTransaction = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 8 });
 	const transaction = getTransaction.transactions[0] ?? ({} as Transactions.iTransactionView1);
@@ -748,7 +750,7 @@ export const transactionDetailsInit = async (id: number) => {
 		}
 	}
 
-	await storeUpdate(TransactionDetailsInterface, { open: true, transaction: transaction });
+	await storeUpdate(TransactionDetailsInterface, { open: true, transaction: transaction, loading: false });
 };
 export const TransactionDetailsInterface = writable(new TransactionDetails());
 export const TransactionDetailsInterfaceUpdater = writable(0);

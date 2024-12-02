@@ -381,12 +381,10 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				} catch (error) {
 					runClone = await run.clone().text();
 				}
-				debugger
 				// runClone = !isEmpty ? 
 				// 	(resIsJSON ? await run.clone().json() : await run.clone().text()) 
 				// 	: await run.clone().text();
 			} catch (e) {
-				debugger
 				console.error('Failed to parse response:', e);
 				runClone = await run.clone().text(); // fallback to raw text
 			}

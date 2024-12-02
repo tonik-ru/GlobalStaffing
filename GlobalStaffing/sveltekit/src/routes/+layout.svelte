@@ -231,7 +231,7 @@
 			<div class="pull-to-refresh-ios__blade" />
 		</div>
 
-		<bba-content class:d-flex={!$device.desktop} class:flex-column={!$device.desktop} use:pullManage scroll-y class="pull-to-refresh-ios__main">
+		<bba-content class:d-flex={!$device.desktop} class:flex-column={!$device.desktop} use:pullManage scroll-y class="pull-to-refresh-ios__main bba_content">
 			<slot data-sveltekit-noscroll />
 		</bba-content>
 

@@ -12,6 +12,8 @@
 	import AccountDetails from '$lib/components/Dashboard/AccountDetails.svelte';
 	import { Approvals, AnnouncementsInterface } from '../Header/services';
 	import { cancelTransaction } from '$lib/components/Transactions/services';
+	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
+	import LineLoader from '$lib/components/loaders/LineLoader.svelte';
 
 	const dispatch = createEventDispatcher();
 
@@ -177,375 +179,382 @@
 			dispatch('close');
 		}}
 	>
-		<div slot="subtitle" class="d-flex flex-column ai-c jc-c w100 mt-3 mt-lg-0 pb-2 pb-lg-0" style="margin-bottom:2px">
+		<div slot="subtitle" class="d-flex flex-column gap-3 ai-c jc-c w100 mt-3 mt-lg-0 pb-2 pb-lg-0" style="margin-bottom:2px">
 			{#key $TransactionDetailsInterfaceUpdater}
 				{#if $device.desktop}
-					<h4>Transaction Details</h4>
+					<h4 class="mb-0">Transaction Details</h4>
 				{/if}
-				<TransactionStatus transaction={$TransactionDetailsInterface.transaction} bind:returnStatusType className="mt-2 mb-3" />
-				<Progress
-					className="trans_p_prog mt-4 mt-lg-3"
-					animated
-					confirmStatus={$TransactionDetailsInterface.transaction.confirmStatus}
-					progress={$TransactionDetailsInterface.transaction.processState}
-				/>
-			{/key}
-		</div>
-		{#key $TransactionDetailsInterfaceUpdater}
-			<div class="d-flex flex-column gap-3 p-2 p-lg-0">
-				<div class="d-flex flex-column">
-					{#if $TransactionDetailsInterface.transaction.typeName}
-						<h4 class="mb-4">
-							{$TransactionDetailsInterface.transaction.typeName}
-						</h4>
-					{/if}
-					<span class="fs150 t-6 mb-1 lh-1">
-						{#if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
-							<span class="d-flex flex-row ai-c">
-								{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
-									{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
-										{$TransactionDetailsInterface.transaction.type !== eTransactionType.Transfer ? '-' : ''}{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
-									{:else}
-										{$TransactionDetailsInterface.transaction.type !== eTransactionType.Transfer ? '-' : ''}{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, {
-											currency: $TransactionDetailsInterface.transaction.fromCoinCode,
-											forceCrypto: true,
-											showCurrency: false
-										})}
-										<SvgIcon coinCode={$TransactionDetailsInterface.transaction.fromCoinCode} className="ms-1" />
-									{/if}
-								{:else if $TransactionDetailsInterface.transaction.toAmountFiat && $TransactionDetailsInterface.transaction.fromAmountFiat}
-									{$TransactionDetailsInterface.transaction.type !== eTransactionType.Transfer ? '-' : ''}{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
-								{/if}
-							</span>
-						{:else if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
-							<span class="d-flex flex-row ai-c">
-								{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true, showCurrency: false })}
-								<SvgIcon coinCode={$TransactionDetailsInterface.transaction.toCoinCode} className="ms-1" />
-							</span>
-						{:else if $TransactionDetailsInterface.transaction.toAmountFiat && $TransactionDetailsInterface.transaction.fromAmountFiat}
-							{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
-						{/if}
-					</span>
-					{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
-						<span class="fs90 mb-2 lh-1">
-							{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
-								DUST ({$TransactionDetailsInterface.transaction.fromCoinCode})
-							{:else}
-								~{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
-							{/if}
-						</span>
-					{/if}
-					<span class="fs110 t-6 mb-0 mt-2">
-						<span class="">
-							{$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer ? 'To' : 'From'}
-						</span>
-						{#if $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
-							<Link
-								text={$TransactionDetailsInterface.transaction.description ? $TransactionDetailsInterface.transaction.description : $TransactionDetailsInterface.transaction.name}
-								onClick={() =>
-									accountDetails(
-										$TransactionDetailsInterface.transaction.description ? $TransactionDetailsInterface.transaction.toGroupID : $TransactionDetailsInterface.transaction.id,
-										$TransactionDetailsInterface.transaction.description ? true : false
-									)}
-							/>
-						{:else if $TransactionDetailsInterface.transaction.name}
-							<Link text={$TransactionDetailsInterface.transaction.name} onClick={() => gotoAdvanced('/settings/recipients')} />
-						{:else if $TransactionDetailsInterface.transaction.outgoing}
-							<Link text={$TransactionDetailsInterface.transaction.toAddress} href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
-						{:else}
-							<Link text={$TransactionDetailsInterface.transaction.fromAddress} href={$TransactionDetailsInterface.transaction.blockchainURL} target="_blank" />
-						{/if}
-					</span>
-					<span>
-						{#if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
-							<WalletAddress
-								address={$TransactionDetailsInterface.transaction.toAddress}
-								coinCode={$TransactionDetailsInterface.transaction.toCoinCode}
-								network={$TransactionDetailsInterface.transaction.network}
-								shorten
-							/>
-						{:else}
-							<WalletAddress
-								address={$TransactionDetailsInterface.transaction.fromAddress}
-								coinCode={$TransactionDetailsInterface.transaction.fromCoinCode}
-								network={$TransactionDetailsInterface.transaction.network}
-								shorten
-							/>
-						{/if}
-					</span>
-
-					<!-- {#if $TransactionDetailsInterface.transaction.description }
-					<Label text="Description" className="mb-0 mt-2" />
-					<span class="fs85">{$TransactionDetailsInterface.transaction.description}</span>
-				{/if} -->
-
-					{#if $TransactionDetailsInterface.transaction.notes}
-						<Label text="Note" className="mb-0 mt-2" />
-						<span class="fs85">{$TransactionDetailsInterface.transaction.notes}</span>
-					{/if}
-				</div>
-
-				<div class="d-flex flex-column">
-					<span class="t-6">
-						{$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer ? 'From' : 'To'}
-						{#if $TransactionDetailsInterface?.transaction?.Account?.name}
-							<Link text={$TransactionDetailsInterface?.transaction?.Account?.name} onClick={() => accountDetails($TransactionDetailsInterface.transaction.Account.id, false)} />
-						{:else if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
-							<Link text={$TransactionDetailsInterface.transaction.fromAddress} href={$TransactionDetailsInterface.transaction.blockchainURL} target="_blank" />
-						{:else}
-							<Link text={$TransactionDetailsInterface.transaction.toAddress} href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
-						{/if}
-					</span>
-					<WalletAddress
-						address={$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer
-							? $TransactionDetailsInterface.transaction.fromAddress
-							: $TransactionDetailsInterface.transaction.toAddress}
-						coinCode={$TransactionDetailsInterface.transaction?.Account?.coins[0]?.coinCode}
-						network={$TransactionDetailsInterface.transaction?.Account?.coins[0]?.network}
-						shorten
-					/>
-				</div>
-
-				{#if $TransactionDetailsInterface.transaction.detailError || $TransactionDetailsInterface.transaction.lastError}
-					<Note
-						title={transactionNoteTitle}
-						text={$TransactionDetailsInterface.transaction.lastError ? $TransactionDetailsInterface.transaction.lastError : $TransactionDetailsInterface.transaction.detailError}
-						kind={transactionNoteType}
-					/>
-				{/if}
-
-				<div>
-					<Label text="Details" className="mb-0" />
-					<table class="fs85 activity_details_tbl">
-						{#if $TransactionDetailsInterface.transaction.description}
-							<tr>
-								<td class="text-muted">Description</td>
-								<td>{$TransactionDetailsInterface.transaction.description}</td>
-							</tr>
-						{/if}
-						<tr>
-							<td class="text-muted">Transaction ID:</td>
-							<td>
-								{$TransactionDetailsInterface.transaction.id}
-							</td>
-						</tr>
-						<tr>
-							<td class="text-muted">Create Date:</td>
-							<td>
-								{FormatString.DateWithTime($TransactionDetailsInterface.transaction.createDate)}
-							</td>
-						</tr>
-						<tr>
-							<td class="text-muted">Transaction Date:</td>
-							<td>
-								{#if $TransactionDetailsInterface.transaction.confirmDate}
-									{FormatString.DateWithTime($TransactionDetailsInterface.transaction.confirmDate)}
-								{:else}
-									--
-								{/if}
-							</td>
-						</tr>
-						<tr>
-							<td class="text-muted">Transaction Speed:</td>
-							<td>
-								{eTransferSpeed[$TransactionDetailsInterface.transaction.transactionSpeed]}
-							</td>
-						</tr>
-						{#if $TransactionDetailsInterface.transaction.timeToComplete !== 0}
-							<tr>
-								<td class="text-muted">{returnStatusType === 'pending' ? 'Estimate Completion' : 'Complete Time'}:</td>
-								<td>
-									{ticksToTime($TransactionDetailsInterface.transaction.timeToComplete)}
-								</td>
-							</tr>
-						{/if}
-
-						{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
-							<tr>
-								<td class="text-muted">From Amount:</td>
-								<td>
-									{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
-										DUST ({$TransactionDetailsInterface.transaction.fromCoinCode})
-									{:else}
-										{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, { currency: $TransactionDetailsInterface.transaction.fromCoinCode, forceCrypto: true })}
-									{/if}
-								</td>
-							</tr>
-							<tr>
-								<td class="text-muted">To Amount:</td>
-								<td>
-									{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}
-								</td>
-							</tr>
-						{/if}
-						<!-- {#if $TransactionDetailsInterface.transaction.estimateCoinAmount}
-							<tr>
-								<td class="text-muted">Estimated Receiving Amount:</td>
-								<td>
-									{$TransactionDetailsInterface.transaction.estimateCoinAmount}
-								</td>
-							</tr>
-						{/if} -->
-						<tr>
-							<td class="text-muted">Network:</td>
-							<td>
-								{$TransactionDetailsInterface.transaction.network}
-							</td>
-						</tr>
-						<tr>
-							<td class="text-muted">Estimated Fee:</td>
-							<td>
-								{FormatString.Currency($TransactionDetailsInterface.transaction.estimateFee)}
-							</td>
-						</tr>
-						{#if $TransactionDetailsInterface.transaction.cancelBy}
-							<tr>
-								<td class="text-muted">Cancelled By:</td>
-								<td>
-									{$TransactionDetailsInterface.transaction.cancelBy}
-								</td>
-							</tr>
-						{/if}
-						<tr>
-							<td class="text-muted">Running Balance:</td>
-							<td>
-								{FormatString.Currency($TransactionDetailsInterface.transaction.runningBalance)}
-							</td>
-						</tr>
-						<tr>
-							<td class="text-muted">Destination:</td>
-							<td>
-								<Link text="Go To Blockchain" href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
-							</td>
-						</tr>
-						<tr>
-							<td class="text-muted">Source:</td>
-							<td>
-								<Link text="Go To Blockchain" href={$TransactionDetailsInterface.transaction.sourceBlockchainURL} target="_blank" />
-							</td>
-						</tr>
-					</table>
-				</div>
-
-				{#if $TransactionDetailsInterface.transaction?.approvals?.length}
-					<div class="d-flex flex-column mb-2">
-						<Label text="Transaction Approvals" className="mb-2" />
-						<div class="d-flex flex-column gap-1">
-							<table class="fs85 grid">
-								<thead>
-									<tr>
-										<th class="text-muted">Approved By</th>
-										<th class="text-muted">User ID</th>
-										<th class="text-muted">Date</th>
-									</tr>
-								</thead>
-								{#each $TransactionDetailsInterface.transaction.approvals as approval}
-									<tr>
-										<td>{approval.Value}</td>
-										<td>{approval.ID}</td>
-										<td>{FormatString.DateWithTime(approval.Value2)}</td>
-									</tr>
-								{/each}
-							</table>
-						</div>
+				{#if $TransactionDetailsInterface.loading}
+					<div class="d-flex flex-column ai-c jc-c w100 mt-4 mb-2 mt-lg-0 pb-2 pb-lg-0 maxW50">
+						<LineLoader />
+					</div>
+				{:else}
+					<TransactionStatus transaction={$TransactionDetailsInterface.transaction} bind:returnStatusType className="" />
+					<div class="w100 d-flex flex-column ai-c jc-c">
+						<Progress className="trans_p_prog " animated confirmStatus={$TransactionDetailsInterface.transaction.confirmStatus} progress={$TransactionDetailsInterface.transaction.processState} />
 					</div>
 				{/if}
-
-				{#if $TransactionDetailsInterface.transaction.externalPrivateInvoiceID}
-					<div>
-						<Label text={$TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails ? 'Download Receipt' : 'Receipt'} className="mb-2" />
-						<div class="d-flex flex-row gap-3">
-							<Link
-								text={$TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails ? 'Simple Receipt' : 'Download Receipt'}
-								icon="pdf"
-								iconSize={14}
-								onClick={async () => {
-									processReceipt($TransactionDetailsInterface.transaction.externalPrivateInvoiceID, true);
-								}}
-							/>
-
-							{#if $TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails}
+			{/key}
+		</div>
+		{#if $TransactionDetailsInterface.loading}
+			<ActivityLoader />
+		{:else}
+			{#key $TransactionDetailsInterfaceUpdater}
+				<div class="d-flex flex-column gap-3 p-2 p-lg-0">
+					<div class="d-flex flex-column">
+						{#if $TransactionDetailsInterface.transaction.typeName}
+							<h4 class="mb-4">
+								{$TransactionDetailsInterface.transaction.typeName}
+							</h4>
+						{/if}
+						<span class="fs150 t-6 mb-1 lh-1">
+							{#if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
+								<span class="d-flex flex-row ai-c">
+									{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
+										{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
+											{$TransactionDetailsInterface.transaction.type !== eTransactionType.Transfer ? '-' : ''}{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
+										{:else}
+											{$TransactionDetailsInterface.transaction.type !== eTransactionType.Transfer ? '-' : ''}{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, {
+												currency: $TransactionDetailsInterface.transaction.fromCoinCode,
+												forceCrypto: true,
+												showCurrency: false
+											})}
+											<SvgIcon coinCode={$TransactionDetailsInterface.transaction.fromCoinCode} className="ms-1" />
+										{/if}
+									{:else if $TransactionDetailsInterface.transaction.toAmountFiat && $TransactionDetailsInterface.transaction.fromAmountFiat}
+										{$TransactionDetailsInterface.transaction.type !== eTransactionType.Transfer ? '-' : ''}{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmountFiat)}
+									{/if}
+								</span>
+							{:else if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
+								<span class="d-flex flex-row ai-c">
+									{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true, showCurrency: false })}
+									<SvgIcon coinCode={$TransactionDetailsInterface.transaction.toCoinCode} className="ms-1" />
+								</span>
+							{:else if $TransactionDetailsInterface.transaction.toAmountFiat && $TransactionDetailsInterface.transaction.fromAmountFiat}
+								{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
+							{/if}
+						</span>
+						{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
+							<span class="fs90 mb-2 lh-1">
+								{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
+									DUST ({$TransactionDetailsInterface.transaction.fromCoinCode})
+								{:else}
+									~{FormatString.Currency($TransactionDetailsInterface.transaction.toAmountFiat)}
+								{/if}
+							</span>
+						{/if}
+						<span class="fs110 t-6 mb-0 mt-2">
+							<span class="">
+								{$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer ? 'To' : 'From'}
+							</span>
+							{#if $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
 								<Link
-									text="Detailed Receipt"
+									text={$TransactionDetailsInterface.transaction.description ? $TransactionDetailsInterface.transaction.description : $TransactionDetailsInterface.transaction.name}
+									onClick={() =>
+										accountDetails(
+											$TransactionDetailsInterface.transaction.description ? $TransactionDetailsInterface.transaction.toGroupID : $TransactionDetailsInterface.transaction.id,
+											$TransactionDetailsInterface.transaction.description ? true : false
+										)}
+								/>
+							{:else if $TransactionDetailsInterface.transaction.name}
+								<Link text={$TransactionDetailsInterface.transaction.name} onClick={() => gotoAdvanced('/settings/recipients')} />
+							{:else if $TransactionDetailsInterface.transaction.outgoing}
+								<Link text={$TransactionDetailsInterface.transaction.toAddress} href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
+							{:else}
+								<Link text={$TransactionDetailsInterface.transaction.fromAddress} href={$TransactionDetailsInterface.transaction.blockchainURL} target="_blank" />
+							{/if}
+						</span>
+						<span>
+							{#if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
+								<WalletAddress
+									address={$TransactionDetailsInterface.transaction.toAddress}
+									coinCode={$TransactionDetailsInterface.transaction.toCoinCode}
+									network={$TransactionDetailsInterface.transaction.network}
+									shorten
+								/>
+							{:else}
+								<WalletAddress
+									address={$TransactionDetailsInterface.transaction.fromAddress}
+									coinCode={$TransactionDetailsInterface.transaction.fromCoinCode}
+									network={$TransactionDetailsInterface.transaction.network}
+									shorten
+								/>
+							{/if}
+						</span>
+
+						<!-- {#if $TransactionDetailsInterface.transaction.description }
+						<Label text="Description" className="mb-0 mt-2" />
+						<span class="fs85">{$TransactionDetailsInterface.transaction.description}</span>
+					{/if} -->
+
+						{#if $TransactionDetailsInterface.transaction.notes}
+							<Label text="Note" className="mb-0 mt-2" />
+							<span class="fs85">{$TransactionDetailsInterface.transaction.notes}</span>
+						{/if}
+					</div>
+
+					<div class="d-flex flex-column">
+						<span class="t-6">
+							{$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer ? 'From' : 'To'}
+							{#if $TransactionDetailsInterface?.transaction?.Account?.name}
+								<Link text={$TransactionDetailsInterface?.transaction?.Account?.name} onClick={() => accountDetails($TransactionDetailsInterface.transaction.Account.id, false)} />
+							{:else if $TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer}
+								<Link text={$TransactionDetailsInterface.transaction.fromAddress} href={$TransactionDetailsInterface.transaction.blockchainURL} target="_blank" />
+							{:else}
+								<Link text={$TransactionDetailsInterface.transaction.toAddress} href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
+							{/if}
+						</span>
+						<WalletAddress
+							address={$TransactionDetailsInterface.transaction.outgoing || $TransactionDetailsInterface.transaction.type === eTransactionType.Transfer
+								? $TransactionDetailsInterface.transaction.fromAddress
+								: $TransactionDetailsInterface.transaction.toAddress}
+							coinCode={$TransactionDetailsInterface.transaction?.Account?.coins[0]?.coinCode}
+							network={$TransactionDetailsInterface.transaction?.Account?.coins[0]?.network}
+							shorten
+						/>
+					</div>
+
+					{#if $TransactionDetailsInterface.transaction.detailError || $TransactionDetailsInterface.transaction.lastError}
+						<Note
+							title={transactionNoteTitle}
+							text={$TransactionDetailsInterface.transaction.lastError ? $TransactionDetailsInterface.transaction.lastError : $TransactionDetailsInterface.transaction.detailError}
+							kind={transactionNoteType}
+						/>
+					{/if}
+
+					<div>
+						<Label text="Details" className="mb-0" />
+						<table class="fs85 activity_details_tbl">
+							{#if $TransactionDetailsInterface.transaction.description}
+								<tr>
+									<td class="text-muted">Description</td>
+									<td>{$TransactionDetailsInterface.transaction.description}</td>
+								</tr>
+							{/if}
+							<tr>
+								<td class="text-muted">Transaction ID:</td>
+								<td>
+									{$TransactionDetailsInterface.transaction.id}
+								</td>
+							</tr>
+							<tr>
+								<td class="text-muted">Create Date:</td>
+								<td>
+									{FormatString.DateWithTime($TransactionDetailsInterface.transaction.createDate)}
+								</td>
+							</tr>
+							<tr>
+								<td class="text-muted">Transaction Date:</td>
+								<td>
+									{#if $TransactionDetailsInterface.transaction.confirmDate}
+										{FormatString.DateWithTime($TransactionDetailsInterface.transaction.confirmDate)}
+									{:else}
+										--
+									{/if}
+								</td>
+							</tr>
+							<tr>
+								<td class="text-muted">Transaction Speed:</td>
+								<td>
+									{eTransferSpeed[$TransactionDetailsInterface.transaction.transactionSpeed]}
+								</td>
+							</tr>
+							{#if $TransactionDetailsInterface.transaction.timeToComplete !== 0}
+								<tr>
+									<td class="text-muted">{returnStatusType === 'pending' ? 'Estimate Completion' : 'Complete Time'}:</td>
+									<td>
+										{ticksToTime($TransactionDetailsInterface.transaction.timeToComplete)}
+									</td>
+								</tr>
+							{/if}
+
+							{#if $TransactionDetailsInterface.transaction.toAmount && $TransactionDetailsInterface.transaction.fromAmount}
+								<tr>
+									<td class="text-muted">From Amount:</td>
+									<td>
+										{#if $TransactionDetailsInterface.transaction.fromAmount === -100}
+											DUST ({$TransactionDetailsInterface.transaction.fromCoinCode})
+										{:else}
+											{FormatString.Currency($TransactionDetailsInterface.transaction.fromAmount, { currency: $TransactionDetailsInterface.transaction.fromCoinCode, forceCrypto: true })}
+										{/if}
+									</td>
+								</tr>
+								<tr>
+									<td class="text-muted">To Amount:</td>
+									<td>
+										{FormatString.Currency($TransactionDetailsInterface.transaction.toAmount, { currency: $TransactionDetailsInterface.transaction.toCoinCode, forceCrypto: true })}
+									</td>
+								</tr>
+							{/if}
+							<!-- {#if $TransactionDetailsInterface.transaction.estimateCoinAmount}
+								<tr>
+									<td class="text-muted">Estimated Receiving Amount:</td>
+									<td>
+										{$TransactionDetailsInterface.transaction.estimateCoinAmount}
+									</td>
+								</tr>
+							{/if} -->
+							<tr>
+								<td class="text-muted">Network:</td>
+								<td>
+									{$TransactionDetailsInterface.transaction.network}
+								</td>
+							</tr>
+							<tr>
+								<td class="text-muted">Estimated Fee:</td>
+								<td>
+									{FormatString.Currency($TransactionDetailsInterface.transaction.estimateFee)}
+								</td>
+							</tr>
+							{#if $TransactionDetailsInterface.transaction.cancelBy}
+								<tr>
+									<td class="text-muted">Cancelled By:</td>
+									<td>
+										{$TransactionDetailsInterface.transaction.cancelBy}
+									</td>
+								</tr>
+							{/if}
+							<tr>
+								<td class="text-muted">Running Balance:</td>
+								<td>
+									{FormatString.Currency($TransactionDetailsInterface.transaction.runningBalance)}
+								</td>
+							</tr>
+							<tr>
+								<td class="text-muted">Destination:</td>
+								<td>
+									<Link text="Go To Blockchain" href={$TransactionDetailsInterface.transaction.destinationBlockchainURL} target="_blank" />
+								</td>
+							</tr>
+							<tr>
+								<td class="text-muted">Source:</td>
+								<td>
+									<Link text="Go To Blockchain" href={$TransactionDetailsInterface.transaction.sourceBlockchainURL} target="_blank" />
+								</td>
+							</tr>
+						</table>
+					</div>
+
+					{#if $TransactionDetailsInterface.transaction?.approvals?.length}
+						<div class="d-flex flex-column mb-2">
+							<Label text="Transaction Approvals" className="mb-2" />
+							<div class="d-flex flex-column gap-1">
+								<table class="fs85 grid">
+									<thead>
+										<tr>
+											<th class="text-muted">Approved By</th>
+											<th class="text-muted">User ID</th>
+											<th class="text-muted">Date</th>
+										</tr>
+									</thead>
+									{#each $TransactionDetailsInterface.transaction.approvals as approval}
+										<tr>
+											<td>{approval.Value}</td>
+											<td>{approval.ID}</td>
+											<td>{FormatString.DateWithTime(approval.Value2)}</td>
+										</tr>
+									{/each}
+								</table>
+							</div>
+						</div>
+					{/if}
+
+					{#if $TransactionDetailsInterface.transaction.externalPrivateInvoiceID}
+						<div>
+							<Label text={$TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails ? 'Download Receipt' : 'Receipt'} className="mb-2" />
+							<div class="d-flex flex-row gap-3">
+								<Link
+									text={$TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails ? 'Simple Receipt' : 'Download Receipt'}
 									icon="pdf"
 									iconSize={14}
 									onClick={async () => {
-										processReceipt($TransactionDetailsInterface.transaction.externalPrivateInvoiceID, false);
+										processReceipt($TransactionDetailsInterface.transaction.externalPrivateInvoiceID, true);
 									}}
 								/>
-							{/if}
-						</div>
-					</div>
-				{/if}
 
-				<div class="d-flex flex-column gap-1 ai-s">
-					{#if $TransactionDetailsInterface.transaction.allowExpedite || $TransactionDetailsInterface.transaction.allowSlippage || (isColdTransaction && ($TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending || $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation))}
-						<Label text="Transaction Actions" />
+								{#if $TransactionDetailsInterface.transaction.externalPrivateInvoiceDetails}
+									<Link
+										text="Detailed Receipt"
+										icon="pdf"
+										iconSize={14}
+										onClick={async () => {
+											processReceipt($TransactionDetailsInterface.transaction.externalPrivateInvoiceID, false);
+										}}
+									/>
+								{/if}
+							</div>
+						</div>
 					{/if}
 
-					<div class="d-flex flex-row gap-1 flex-wrap">
-						{#if $TransactionDetailsInterface.transaction.allowExpedite}
-							{#if !expedited}
-								<Button
-									icon="arrow-point-right"
-									iconSize={11}
-									text="Expedite Transaction"
-									data-tip="Push this transaction through immediately (higher rates may apply)"
-									kind="default"
-									size="xs"
-									className="btn-w1"
-									onClick={expedite}
-								/>
-							{:else}
-								<span class="t-6 fs90">Expedite triggered. Transaction will complete soon.</span>
-							{/if}
-						{/if}
-						{#if $TransactionDetailsInterface.transaction.allowSlippage}
-							<Button icon="percentage" text="Change Slippage" kind="default round" size="sm" iconSize={11} className="btn-w1" onClick={() => _Transactions.initChangeSlippage()} />
+					<div class="d-flex flex-column gap-1 ai-s">
+						{#if $TransactionDetailsInterface.transaction.allowExpedite || $TransactionDetailsInterface.transaction.allowSlippage || (isColdTransaction && ($TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending || $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation))}
+							<Label text="Transaction Actions" />
 						{/if}
 
-						{#if isColdTransaction}
-							{#if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending}
+						<div class="d-flex flex-row gap-1 flex-wrap">
+							{#if $TransactionDetailsInterface.transaction.allowExpedite}
+								{#if !expedited}
+									<Button
+										icon="arrow-point-right"
+										iconSize={11}
+										text="Expedite Transaction"
+										data-tip="Push this transaction through immediately (higher rates may apply)"
+										kind="default"
+										size="xs"
+										className="btn-w1"
+										onClick={expedite}
+									/>
+								{:else}
+									<span class="t-6 fs90">Expedite triggered. Transaction will complete soon.</span>
+								{/if}
+							{/if}
+							{#if $TransactionDetailsInterface.transaction.allowSlippage}
+								<Button icon="percentage" text="Change Slippage" kind="default round" size="sm" iconSize={11} className="btn-w1" onClick={() => _Transactions.initChangeSlippage()} />
+							{/if}
+
+							{#if isColdTransaction}
+								{#if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.Pending}
+									<Button
+										icon="close"
+										text="Cancel Signature"
+										kind="default"
+										size="xs"
+										iconSize={11}
+										className="btn-w1"
+										onClick={() => {
+											cancelMPCSignature($TransactionDetailsInterface.transaction.id);
+										}}
+									/>
+								{/if}
+							{/if}
+							{#if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation && approvalsAvailableByTransactionID.includes($TransactionDetailsInterface.transaction.id)}
 								<Button
-									icon="close"
-									text="Cancel Signature"
+									icon="check-black"
+									text="Approve Transaction"
 									kind="default"
 									size="xs"
 									iconSize={11}
 									className="btn-w1"
 									onClick={() => {
-										cancelMPCSignature($TransactionDetailsInterface.transaction.id);
+										handleApproval($TransactionDetailsInterface.transaction);
 									}}
 								/>
 							{/if}
-						{/if}
-						{#if $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation && approvalsAvailableByTransactionID.includes($TransactionDetailsInterface.transaction.id)}
-							<Button
-								icon="check-black"
-								text="Approve Transaction"
-								kind="default"
-								size="xs"
-								iconSize={11}
-								className="btn-w1"
-								onClick={() => {
-									handleApproval($TransactionDetailsInterface.transaction);
-								}}
-							/>
+						</div>
+						{#if isColdTransaction && $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation && approvalsAvailableByTransactionID.includes($TransactionDetailsInterface.transaction.id)}
+							<span class="ns fs80 t-6 lh-sm mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
+								<SvgIcon icon="key" size={$device.desktop ? 11 : 16} className="text-warning" />
+								{#if $TransactionDetailsInterface.transaction.Account?._coldKeyAvailable}
+									Your imported private key will be used to sign this transaction
+								{:else}
+									Private key will be required to sign this transaction
+								{/if}
+							</span>
 						{/if}
 					</div>
-					{#if isColdTransaction && $TransactionDetailsInterface.transaction.confirmStatus === eTransactionStatus.AdminConfirmation && approvalsAvailableByTransactionID.includes($TransactionDetailsInterface.transaction.id)}
-						<span class="ns fs80 t-6 lh-sm mt-1 d-flex flex-row gap-2 justify-content-start justify-content-md-center align-items-center">
-							<SvgIcon icon="key" size={$device.desktop ? 11 : 16} className="text-warning" />
-							{#if $TransactionDetailsInterface.transaction.Account?._coldKeyAvailable}
-								Your imported private key will be used to sign this transaction
-							{:else}
-								Private key will be required to sign this transaction
-							{/if}
-						</span>
-					{/if}
 				</div>
-			</div>
-		{/key}
+			{/key}
+		{/if}
 	</Modal>
 {/if}
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Input, Button, Context, Dropdown, Progress, Grid, TicketsGrid, SectionReveal, Label, Text, Currency, Daterange } from '$lib/services/elements';
+	import { Input, Button, Context, Dropdown, Progress, Grid, TicketsGrid, SectionReveal, Label, Text, Currency, Daterange, VirtualList } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
 	import _ from '$lib/services/utilities/languages';
@@ -9,7 +9,6 @@
 	import { cTransactionType, eAccountType } from '$lib/services/misc/types';
 	import { goto } from '$app/navigation';
 	import ActivityDetails from './ActivityDetails.svelte';
-
 	const core = new Transactions();
 
 	let vl;
@@ -309,8 +308,19 @@
 			mobileColumnsIndex="0,1,2,11"
 			allowToggle={false}
 		>
-			{#each $TransactionsInterface.debitTransactions as item}
-				<div class="g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)} role="button" tabindex="0">
+			<VirtualList
+				bind:this={vl}
+				items={$TransactionsInterface.debitTransactions}
+				extraLoadOffset={300}
+				itemClass="ffff"
+				activeItemClass="ffff2"
+				className="g-r c-p"
+				topElementClass="g-r"
+				bottomElementClass="g-r"
+				let:item
+				let:index
+			>
+				<div role="button" tabindex="0" class="ffff g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
 						<div class="g-c trans_name fs90">
 							<div class="fs80">
@@ -325,29 +335,28 @@
 								{/if}
 							</span>
 						</div>
+
 						{#if $TransactionsInterface.debit.headerRules.showInvoice}
 							<div class="g-c trans_invoice">{item.invoice}</div>
 						{/if}
 						{#if $TransactionsInterface.debit.headerRules.showPO}
 							<div class="g-c trans_po">{item.po}</div>
 						{/if}
+
+						<!-- Description column -->
 						<div class="g-c trans_desc fs90">
 							<div class="d-flex flex-column lh-sm" style="max-width: 250px;">
 								{#if item.description !== ''}
 									{#if item.agreement !== ''}
 										{item.name}
-
 										<span class="muted smaller">{item.description}</span>
-
 										<span class="muted smaller">{item.agreement}</span>
 									{:else}
 										{item.name}
-
 										<span class="muted smaller">{item.description}</span>
 									{/if}
 								{:else if item.agreement !== ''}
 									{item.name}
-
 									<span class="muted smaller">{item.agreement}</span>
 								{:else}
 									{item.name}
@@ -358,6 +367,8 @@
 								{/if}
 							</div>
 						</div>
+
+						<!-- Status column -->
 						<div class="g-c trans_status">
 							<div class="d-flex flex-column wfc">
 								<span class="db lh-sm fs75 text-muted">
@@ -371,7 +382,7 @@
 										text="Cancel"
 										kind="default"
 										size={10}
-										className=" d-inline-flex align-self-start mt-1 ha px-1 py-2 fs90 t-4"
+										className="d-inline-flex align-self-start mt-1 ha px-1 py-2 fs90 t-4"
 										icon="close"
 										iconSize={8}
 										onClick={() => core.cancelTransaction(item.id)}
@@ -379,6 +390,8 @@
 								{/if}
 							</div>
 						</div>
+
+						<!-- From Amount column -->
 						<div class="g-c trans_fromFiat">
 							{#if item.fromAmount && item.toAmount}
 								<span class="db fs90">
@@ -391,6 +404,8 @@
 								--
 							{/if}
 						</div>
+
+						<!-- To Amount column -->
 						<div class="g-c trans_toFiat">
 							{#if item.fromAmount && item.toAmount}
 								<span class="db fs90">
@@ -403,8 +418,13 @@
 								--
 							{/if}
 						</div>
-						<div class="g-c trans_balance">{FormatString.Currency(item.runningBalance)}</div>
 
+						<!-- Balance column -->
+						<div class="g-c trans_balance">
+							{FormatString.Currency(item.runningBalance)}
+						</div>
+
+						<!-- Actions column -->
 						<div class="g-c action text-end">
 							<div class="d-flex ai-c jc-e">
 								<Context
@@ -430,7 +450,7 @@
 						<div class="g-c">{FormatString.Currency(item.amount)}</div>
 					{/if}
 				</div>
-			{/each}
+			</VirtualList>
 		</Grid>
 	{/if}
 </div>

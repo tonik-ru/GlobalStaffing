@@ -109,7 +109,7 @@
 				{dictHelp.hdontworryminute}
 			</span>
 		{/if}
-		{#if !isProduction || ($page.url.hostname.includes('stage') && $permissions.testingLevel === eTestingLevel.Beta) || $permissions.testingLevel === eTestingLevel.Alpha}
+		{#if !isProduction || ($page.url.hostname.includes('stage') && ($permissions.testingLevel === eTestingLevel.Beta || $permissions.testingLevel === eTestingLevel.Alpha))}
 			<span class="beta-message fs80 db mt-2 position-fixed">Staging identifier: {$bbaLoader.config.identifier ?? 'General'} Pending Count: {$fetchPendingCount}</span>
 		{/if}
 

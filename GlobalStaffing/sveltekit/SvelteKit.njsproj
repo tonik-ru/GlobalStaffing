@@ -129,6 +129,7 @@
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers2\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\newcustomer\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\playground\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\playground\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\reports\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\rsa\+page.ts" />
@@ -1846,6 +1847,7 @@
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\workers2\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\newcustomer\+page.svelte" />
+    <Content Include="src\routes\%28backoffice%29\backoffice\playground\+layout.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\playground\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\playground\mpctest\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\reports\+page.svelte" />

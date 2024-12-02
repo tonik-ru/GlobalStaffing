@@ -303,6 +303,7 @@ export class PartyIService {
 	}
 
 	createSignKeys = async (privateKeys:MpcWallet.Model.PartyPrivate, vssScheme:MpcWallet.Model.VerifiableSS, index:number, s:number[]): Promise<MpcWallet.Model.SignKeys> => {
+		debugger
 		const li = this.map_share_to_new_params(vssScheme.Parameters, index, s);
 		const bn = new BN(bigintConversion.hexToBigint(privateKeys.x_i));
         const w_i = li.mul(bn).mod(this.baseCurve.curve.n);

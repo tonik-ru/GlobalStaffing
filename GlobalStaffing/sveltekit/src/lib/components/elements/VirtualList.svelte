@@ -2,6 +2,7 @@
 	type T = $$Generic;
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { onMount, tick, createEventDispatcher, onDestroy } from 'svelte';
+	import { device } from '$lib/services/utilities/general';
 
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id = 'bbVL-' + randomN;
@@ -210,6 +211,9 @@
 	};
 
 	onMount(async () => {
+		if (parentElement === window && !$device.desktop) {
+			parentElement = document.querySelector('.bba_content');
+		}
 		await getRows();
 		if (typeof parentElement == 'string') {
 			let parent;

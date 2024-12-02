@@ -196,8 +196,20 @@ export class MpcWallet {
 				storedKey = JSON.parse(storedKey);
 			}
 		}
-
 		let signingAttempt = 0;
+
+		// quick key validity check
+		let validKey = false;
+		debugger
+		if (storedKey && Array.isArray(storedKey.VssSchemes) && storedKey.VssSchemes[0].Parameters !== undefined) {
+			validKey = true;
+		}
+		if (!validKey) {
+			signingAttempt = 99;
+			return "Invalid Key";
+		}
+
+		
 		if (storedKey && typeof storedKey !== "string") {
 			const smInput:MpcWallet.Model.SignMessageInput = {
 				uuid: uuid,
