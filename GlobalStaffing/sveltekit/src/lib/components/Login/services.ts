@@ -1,7 +1,7 @@
 import { writable, get } from 'svelte/store';
 import fetch, { fetchCache } from '$lib/services/utilities/fetch';
 import Storage from '$lib/services/utilities/storage';
-import { UpdateStore, themeID, storeUpdate, userAccounts, captchaKey } from '$lib/services/utilities/stores';
+import { UpdateStore, themeID, storeUpdate, userAccounts, captchaKey, clearAccountInformation } from '$lib/services/utilities/stores';
 import { device, isProduction } from '$lib/services/utilities/general';
 import { collectFingerprint } from '$lib/services/utilities/fingerprint';
 import { bbaLoaderComponent } from '../loaders/BBALoader.svelte';
@@ -66,6 +66,7 @@ export const clearSession = async (auto: boolean | string = false) => {
 
 const clearStores = async () => {
 	captchaKey.set('');
+	await clearAccountInformation();
 };
 
 export const forceuserLogoff = async () => {
@@ -105,7 +106,7 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	passObj['switch'] = false;
 
 	await fetch.POSTJSON('usersLogoff', passObj);
-	clearSession(config.auto);
+	await clearSession(config.auto);
 
 	if (config.allowPublic) {
 		// fullPageLoader(false);

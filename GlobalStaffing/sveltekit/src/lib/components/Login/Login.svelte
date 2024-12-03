@@ -27,6 +27,7 @@
 	import PasskeyGet from './components/PasskeyGet.svelte';
 	import Portal from 'svelte-portal';
 	import SpinLoader from '../loaders/SpinLoader.svelte';
+	import { helloBar } from '../elements/services';
 
 	export let URL = {} as LoginURLObject;
 	const core = new Login();
@@ -79,11 +80,13 @@
 				} else if ($accountInformation.systemState == 2) {
 					// todo: show error on the login page and login form
 					await core.waitingUI();
-					alert('System Offline');
+					await $helloBar.open({ open: true, message: 'System Offline', type: 'error' });
+					// alert('System Offline');
 				} else {
 					if ($accountInformation.customerState == 2) {
 						await core.waitingUI();
-						alert('Account is locked/hold');
+						await $helloBar.open({ open: true, message: 'Account is locked / on hold', type: 'error' });
+						// alert('Account is locked/hold');
 					}
 				}
 			}

@@ -76,6 +76,9 @@
 								data-tip="Use Passkeys to log into your account"
 								style="opacity:1 !important;"
 								on:click={() => core.sendPasskey(core.user)}
+								on:keyup={() => core.sendPasskey(core.user)}
+								role="button"
+								tabindex="0"
 								class:disabled={!core.user}
 							>
 								<SvgIcon icon="biometric" className="text-default" />

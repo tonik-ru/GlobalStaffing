@@ -74,6 +74,10 @@ export const accountInformation = derived(sessionSettings, ($sessionSettings: Se
 	return newObj;
 });
 
+export const clearAccountInformation = async () => {
+    await storeUpdate(sessionSettings, new SessionSettingsInitial());
+};
+
 class SessionStore {
 	testingLevel = 0;
 }
