@@ -492,9 +492,11 @@ const sessionErrorsHandler = async (error: any, options?: fetchOptions) => {
 	if (!error) return;
 	if (error.Message) {
 		if (error.Message.toLowerCase() === 'session expired') {
-			redirectToLogin(true);
+			await userLogoff({ auto: true });
+			// redirectToLogin(true);
 		} else if (error.Message.toLowerCase() === 'account kyc block') {
-			redirectToLogin(true);
+			await userLogoff({ auto: true });
+			// redirectToLogin(true);
 		} else if (error.Message.toLowerCase() === 'not allowed') {
 			modal.modalKind = '';
 			modal.modalOpen = true;

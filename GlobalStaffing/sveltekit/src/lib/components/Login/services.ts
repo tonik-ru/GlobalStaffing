@@ -86,6 +86,7 @@ type userLogoffConfig = {
 };
 
 export const userLogoff = async (config: userLogoffConfig = { auto: false, refresh: true, force: false, allowPublic: true }) => {
+	const _accountInformation = get(accountInformation);
 	const url = location.pathname;
 	const _page = get(page);
 	const _route = get(route);
@@ -120,12 +121,17 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	// fullPageLoader(true);
 	await bbaLoaderComponent({ open: true, identifier: 'logoff' });
 
+	if (config.auto) {
+		const preserveSessionAndUrlCookie = `${_accountInformation.cid}-${url}`;
+		storage.setCookie('bba_rses', preserveSessionAndUrlCookie, 60 * 60 * 24);
+		if (!_page || (_page && _page.route && _page.route.id && _page.route.id.indexOf('(public)') < 0)) {
+			storage.setCookie('ral', preserveSessionAndUrlCookie, config.auto === 'expired' ? 60 * 60 * 5 : 60 * 60 * 3);
+		}
+	}
+
+
 	if (config.refresh) {
 		if (config.auto) {
-			const locationStore = location.href;
-			if (!_page || (_page && _page.route && _page.route.id && _page.route.id.indexOf('(public)') < 0)) {
-				storage.setCookie('ral', locationStore, config.auto === 'expired' ? 60 * 60 * 5 : 60 * 60 * 3);
-			}
 			if (config.auto === 'expired') {
 				location.replace('/login?sessionexpired=1');
 			} else {
@@ -839,7 +845,7 @@ export class Login {
 
 					/* try recover previous session location or requested path location */
 					if (gotoDashboard) {
-						return this.gotoDashboard();
+						return this.gotoDashboard(_account.cid);
 					}
 				}
 			}
@@ -901,11 +907,15 @@ export class Login {
 	};
 
 
-	gotoDashboard = async () => {
+	gotoDashboard = async (cid?: number) => {
 		const ral = storage.getCookie('ral');
 		if (ral) {
 			storage.deleteCookie('ral');
-			location.replace(ral);
+			const ral_cid = ral.split('-')[0];
+			const ral_pathname = ral.split('-')[1];
+			if (ral && (!cid || (cid && cid === Number(ral_cid)))) {
+				location.replace(ral_pathname);
+			}
 		} else {
 			goto('/');
 		}
