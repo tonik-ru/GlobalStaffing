@@ -1067,7 +1067,7 @@ export class Transactions {
 		}
 
 		const sendObj: Transactions.GetTransactionsInput = config.walletAddress
-			? { walletAddress: config.walletAddress, fromDate: fromDate, toDate: toDate, coinCode: config.coinCode }
+			? { walletAddress: config.walletAddress, fromDate: fromDate, toDate: toDate, coinCode: config.coinCode, qboSyncStatus: -1 }
 			: { recentOnly: true };
 
 		const errorHandle = config.onErrorClose ? { onErrorClose: config.onErrorClose } : undefined;

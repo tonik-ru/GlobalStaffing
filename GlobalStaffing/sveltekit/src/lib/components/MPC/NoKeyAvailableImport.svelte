@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import { Button, Dropzone, SvgIcon, Checkbox } from '$lib/services/elements';
 	import { MPCSystemInterface, MPCKeysImport, MPCInterface } from './services';
@@ -14,7 +15,14 @@
 	$: allowProceed = mpcKeyByClip.trim().length > 0;
 	$: droppedFile = '';
 	$: droppedFileEvent = undefined as any;
-	$: trustDevice = $MPCSystemInterface.signature.signingRequestedByUser ? false : true; // not signingRequestedByUser means user is importing key on his own from accounts area
+	$: trustDevice = false;
+
+	onMount(() => {
+		if ($MPCSystemInterface.signature.signingRequestedByUser) {
+			// not signingRequestedByUser means user is importing key on his own from accounts area
+			trustDevice = false;
+		}
+	});
 
 	const dropped = (e?) => {
 		const keys = e ? e?.acceptedFiles ?? [] : [mpcKeyByClip.trim()];
@@ -89,7 +97,7 @@
 				{/if}
 				<div class="mt-3 w100 d-flex flex-column gap-2 ai-c text-center">
 					{#if $MPCSystemInterface.signature.signingRequestedByUser}
-						<Checkbox bind:checked={trustDevice} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
+						<Checkbox bind:checked={trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
 						<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, we will store your key on this device for faster future access.</span>
 					{/if}
 					<Button

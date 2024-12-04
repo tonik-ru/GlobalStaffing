@@ -24,10 +24,12 @@ const recurringModals = new RecurringModals();
 
 export const getTransactionDetails = async (id: number, config: Fetch.Cache): Promise<Transactions.iGetTransactionsResult> => {
 	const _config = { cache: true, cacheMaxAgeSeconds: 20, forceNewCache: false, ...config };
-	const request = await fetch.POSTJSONSILENT('GetTransactions', { id: id } as Transactions.GetTransactionsInput, _config);
 	let r: Transactions.iGetTransactionsResult = {} as Transactions.iGetTransactionsResult;
-	if (request?.ok) {
-		r = await request.json();
+	if (id) {
+		const request = await fetch.POSTJSONSILENT('GetTransactions', { id: id, qboSyncStatus: -1 } as Transactions.GetTransactionsInput, _config);
+		if (request?.ok) {
+			r = await request.json();
+		}
 	}
 	return r;
 };

@@ -31,6 +31,8 @@ export const hexToEC = (hex:string) => {
 export class SigningClient {
 	baseCurve = new EC('secp256k1');
 
+	signupData: MpcWallet.Dealer.PartySignupDto = {} as MpcWallet.Dealer.PartySignupDto;
+
 	signMessage = async (smInput:MpcWallet.Model.SignMessageInput) => {
 		try {	
 			// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
@@ -41,26 +43,26 @@ export class SigningClient {
 			await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 			// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-			const signupService: Response = await fetch.POSTJSON('mpcSignup', { SessionUuid: smInput.uuid });
-			if (signupService.ok) {
+			let signupService: Response | undefined = undefined;
+			if (!this.signupData?.PartyNum) {
+				signupService = await fetch.POSTJSON('mpcSignup', { SessionUuid: smInput.uuid });
+				this.signupData = await signupService?.json() as MpcWallet.Dealer.PartySignupDto;
+			}
 
-				const signupData: MpcWallet.Dealer.PartySignupDto = await signupService.json();
-
+			if (this.signupData?.PartyNum) {
 				const bs = new BroadcastService();
-
 				const keypair = smInput.partyKeyPair;
-
 				// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 				_MPCOperationalStepsInterface.mpcSpecificActiveStep = 2;
 				_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Validating Signature 1/6";
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-				const round0_broadcast = await bs.mpcBroadcast(signupData.PartyNum, 'round0', signupData.SessionUuid, signupData.PartyUuid, keypair.PartyNum);
+				const round0_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round0', this.signupData.SessionUuid, this.signupData.PartyUuid, keypair.PartyNum);
 				if (round0_broadcast instanceof Response && round0_broadcast.error) {
 					return round0_broadcast;
 				}
-				const round0_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round0', signupData.SessionUuid, signupData.PartyUuid);
+				const round0_ans_vec:any = await bs.pollForBroadcasts(this.signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round0', this.signupData.SessionUuid, this.signupData.PartyUuid);
 				if (round0_ans_vec instanceof Response && round0_ans_vec.error) {
 					return round0_ans_vec;
 				}
@@ -68,7 +70,7 @@ export class SigningClient {
 				const signers_vec:number[] = [];
 
 				for (let i = 1; i <= keypair.KeyParameters.Threshold + 1; i++) {
-					if (i === signupData.PartyNum) {
+					if (i === this.signupData.PartyNum) {
 						signers_vec.push(smInput.partyKeyPair.PartyNum - 1);
 					} else {
 						const signerJ = parseInt(round0_ans_vec[j]);
@@ -78,8 +80,8 @@ export class SigningClient {
 				}
 
 				const input_stage1:MpcWallet.Model.SignStage1Input = {
-					VssScheme: keypair.VssSchemes[signers_vec[signupData.PartyNum - 1]],
-					Index: signers_vec[signupData.PartyNum - 1],
+					VssScheme: keypair.VssSchemes[signers_vec[this.signupData.PartyNum - 1]],
+					Index: signers_vec[this.signupData.PartyNum - 1],
 					Sl: signers_vec,
 					PartyKeys: keypair.PartyKeys,
 					SharedKeys: keypair.SharedKeys
@@ -101,17 +103,17 @@ export class SigningClient {
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-				const round1_broadcast = await bs.mpcBroadcast(signupData.PartyNum, 'round1', signupData.SessionUuid, signupData.PartyUuid, bcd);
+				const round1_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round1', this.signupData.SessionUuid, this.signupData.PartyUuid, bcd);
 				if (round1_broadcast instanceof Response && round1_broadcast.error) {
 					return round1_broadcast;
 				}
-				const round1_ans_vec:MpcWallet.Model.SignStage1BCData[]|Response = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round1', signupData.SessionUuid, signupData.PartyUuid);
+				const round1_ans_vec:MpcWallet.Model.SignStage1BCData[]|Response = await bs.pollForBroadcasts(this.signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round1', this.signupData.SessionUuid, this.signupData.PartyUuid);
 				if (round1_ans_vec instanceof Response) {
 					return round1_ans_vec;
 				}
 				
 				let round1_ans_vecComb:any = get(signVerify0List)
-				const merged0List:any[] = mergeUniqueVerifyLI(round1_ans_vecComb, round1_ans_vec, signupData.PartyNum);
+				const merged0List:any[] = mergeUniqueVerifyLI(round1_ans_vecComb, round1_ans_vec, this.signupData.PartyNum);
 				signVerify0List.set(merged0List);
 				// while (Object.keys(round1_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
 				while (Object.keys(round1_ans_vecComb).length < 1) {
@@ -126,12 +128,12 @@ export class SigningClient {
 				const g_w_i_vec:EC[] = [];
 				
 				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
-					if (i === signupData.PartyNum) {
+					if (i === this.signupData.PartyNum) {
 						bc1_vec.push(resStage1.bc1);
 						g_w_i_vec.push(resStage1.signKeys.g_w_i);
 						m_a_vec.push(resStage1.ma.A);
 					} else {
-						const round1_ans_vecCombFindNonIndex = Object.keys(round1_ans_vecComb).filter((key) => key === signupData.PartyNum.toString());
+						const round1_ans_vecCombFindNonIndex = Object.keys(round1_ans_vecComb).filter((key) => key === this.signupData.PartyNum.toString());
 						const pbcd:MpcWallet.Model.SignStage1BCData = round1_ans_vecComb[round1_ans_vecCombFindNonIndex[0]][0];
 						// const pbcd:MpcWallet.Model.SignStage1BCData = round1_ans_vec[j];
 						bc1_vec.push(pbcd.Bc1);
@@ -152,7 +154,7 @@ export class SigningClient {
 					gammaI: resStage1.signKeys.gamma_i,
 					wi: resStage1.signKeys.w_i,
 					eKs: keypair.PaillierKeys,
-					index: signupData.PartyNum - 1,
+					index: this.signupData.PartyNum - 1,
 					lTtag: signers_vec.length,
 					ls: signers_vec
 				}
@@ -170,7 +172,7 @@ export class SigningClient {
 
 				j = 0;
 				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
-					if (i === signupData.PartyNum) {
+					if (i === this.signupData.PartyNum) {
 						continue;
 					}
 
@@ -185,17 +187,17 @@ export class SigningClient {
 						Wi: c_b_messageb_wi
 					};
 					// Send the message via P2P
-					const round2_send = await bs.mpcSendP2P(signupData.PartyNum, i, "round2", msgData, signupData.PartyUuid, signupData.SessionUuid);
+					const round2_send = await bs.mpcSendP2P(this.signupData.PartyNum, i, "round2", msgData, this.signupData.PartyUuid, this.signupData.SessionUuid);
 					if (round2_send instanceof Response && round2_send.error) {
 						return round2_send;
 					}
 					j++;
 				}
 				
-				const round2_ans_vec:any[] = await bs.pollForP2P(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', signupData.PartyUuid, signupData.SessionUuid, undefined);
+				const round2_ans_vec:any[] = await bs.pollForP2P(this.signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round2', this.signupData.PartyUuid, this.signupData.SessionUuid, undefined);
 			
 				let round2_ans_vecComb:any = get(signVerifyList)
-				const mergedList:any[] = mergeUniqueVerifyLI(round2_ans_vecComb, round2_ans_vec, signupData.PartyNum);
+				const mergedList:any[] = mergeUniqueVerifyLI(round2_ans_vecComb, round2_ans_vec, this.signupData.PartyNum);
 				signVerifyList.set(mergedList);
 				// while (Object.keys(round2_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
 				while (Object.keys(round2_ans_vecComb).length < 1) {
@@ -227,7 +229,7 @@ export class SigningClient {
 					k_i_s: resStage1.signKeys.k_i,
 					m_b_gamma_s: m_b_gamma_rec_vec,
 					m_b_w_s: m_b_w_rec_vec,
-					index_s: signupData.PartyNum - 1,
+					index_s: this.signupData.PartyNum - 1,
 					ttag_s: signers_vec.length,
 					g_w_i_s: g_w_i_vec
 				}
@@ -247,7 +249,7 @@ export class SigningClient {
 				const miu_vec:bigint[] = [];
 				j = 0;
 				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
-					if (i === signupData.PartyNum) continue;
+					if (i === this.signupData.PartyNum) continue;
 					alpha_vec.push(resStage3.AlphaGammas[j]);
 					miu_vec.push(resStage3.AlphaWs[j]);
 					j++;
@@ -274,17 +276,17 @@ export class SigningClient {
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-				const round4_broadcast = await bs.mpcBroadcast(signupData.PartyNum, 'round4', signupData.SessionUuid, signupData.PartyUuid, bcData);
+				const round4_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round4', this.signupData.SessionUuid, this.signupData.PartyUuid, bcData);
 				if (round4_broadcast instanceof Response) {
 					return round4_broadcast;
 				}
-				const round4_ans_vec:any[]|Response = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round4', signupData.SessionUuid, signupData.PartyUuid);
+				const round4_ans_vec:any[]|Response = await bs.pollForBroadcasts(this.signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round4', this.signupData.SessionUuid, this.signupData.PartyUuid);
 				if (round4_ans_vec instanceof Response) {
 					return round4_ans_vec;
 				}
 				// DO WHILE HERE
 				let round4_ans_vecComb:any = get(signVerify1List)
-				const merged1List:any[] = mergeUniqueVerifyLI(round4_ans_vecComb, round4_ans_vec, signupData.PartyNum);
+				const merged1List:any[] = mergeUniqueVerifyLI(round4_ans_vecComb, round4_ans_vec, this.signupData.PartyNum);
 				signVerify1List.set(merged1List);
 				// while (Object.keys(round4_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
 				while (Object.keys(round4_ans_vecComb).length < 1) {
@@ -296,7 +298,7 @@ export class SigningClient {
 				const decom1_vec:MpcWallet.Model.SignDecommitPhase1[] = [];
 				j = 0;
 				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
-					if (i === signupData.PartyNum) {
+					if (i === this.signupData.PartyNum) {
 						delta_i_vec.push(resStage4.DeltaI);
 						decom1_vec.push(resStage1.decom1);
 					} else {
@@ -315,7 +317,7 @@ export class SigningClient {
 					DeltaInv: delta_inv_l,
 					Decoms: decom1_vec,
 					Bc1s: bc1_vec,
-					Index: signupData.PartyNum - 1,
+					Index: this.signupData.PartyNum - 1,
 					SignKeys: resStage1.signKeys,
 					SSTag: signers_vec.length
 				}
@@ -335,18 +337,18 @@ export class SigningClient {
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 				
-				const round5_broadcast = await bs.mpcBroadcast(signupData.PartyNum, 'round5', signupData.SessionUuid, signupData.PartyUuid, resStage5Send);
+				const round5_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round5', this.signupData.SessionUuid, this.signupData.PartyUuid, resStage5Send);
 				if (round5_broadcast instanceof Response) {
 					return round5_broadcast;
 				}
-				const round5_ans_vec = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round5', signupData.SessionUuid, signupData.PartyUuid);
+				const round5_ans_vec = await bs.pollForBroadcasts(this.signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round5', this.signupData.SessionUuid, this.signupData.PartyUuid);
 				if (round5_ans_vec instanceof Response) {
 					return round5_ans_vec;
 				}
 
 				// DO WHILE HERE
 				let round5_ans_vecComb:any = get(signVerifyList)
-				const mergedList2:any[] = mergeUniqueVerifyLI(round5_ans_vecComb, round5_ans_vec, signupData.PartyNum);
+				const mergedList2:any[] = mergeUniqueVerifyLI(round5_ans_vecComb, round5_ans_vec, this.signupData.PartyNum);
 				signVerifyList.set(mergedList2);
 
 				// while (Object.keys(round5_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
@@ -360,7 +362,7 @@ export class SigningClient {
 				j = 0;
 				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
 					
-					if (i === signupData.PartyNum) {
+					if (i === this.signupData.PartyNum) {
 						r_vec.push(hexToEC(resStage5.R));
 						r_dash_vec.push(resStage5.RDash);
 					} else {
@@ -378,12 +380,12 @@ export class SigningClient {
 					RDashs: r_dash_vec,
 					R: hexToEC(resStage5.R),
 					MA: resStage1.ma.A,
-					EK: keypair.PaillierKeys[signers_vec[signupData.PartyNum - 1]],
+					EK: keypair.PaillierKeys[signers_vec[this.signupData.PartyNum - 1]],
 					KI: resStage1.signKeys.k_i,
 					Randomness: resStage1.ma.Randomness,
 					PartyKeys: keypair.PartyKeys,
 					H1H2NTildes: keypair.H1H2NTildes,
-					Index: signupData.PartyNum - 1,
+					Index: this.signupData.PartyNum - 1,
 					S: signers_vec,
 					Sigma: resStage4.SigmaI,
 					YSum: hexToEC(keypair.YSum),
@@ -407,18 +409,18 @@ export class SigningClient {
 				await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
 				// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
 
-				const round6_broadcast = await bs.mpcBroadcast(signupData.PartyNum, 'round6', signupData.SessionUuid, signupData.PartyUuid, resStage6Send);
+				const round6_broadcast = await bs.mpcBroadcast(this.signupData.PartyNum, 'round6', this.signupData.SessionUuid, this.signupData.PartyUuid, resStage6Send);
 				if (round6_broadcast instanceof Response) {
 					return round6_broadcast;
 				}
-				const round6_ans_vec:any = await bs.pollForBroadcasts(signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round6', signupData.SessionUuid, signupData.PartyUuid);
+				const round6_ans_vec:any = await bs.pollForBroadcasts(this.signupData.PartyNum, keypair.KeyParameters.Threshold + 1, 'round6', this.signupData.SessionUuid, this.signupData.PartyUuid);
 				if (round6_ans_vec instanceof Response) {
 					return round6_ans_vec;
 				}
 				const local_sig_vec: MpcWallet.Model.LocalSignature[] = [];
 
 				let round6_ans_vecComb:any = get(signVerify2List)
-				const mergedList3:any[] = mergeUniqueVerifyLI(round6_ans_vecComb, round6_ans_vec, signupData.PartyNum);
+				const mergedList3:any[] = mergeUniqueVerifyLI(round6_ans_vecComb, round6_ans_vec, this.signupData.PartyNum);
 				signVerify2List.set(mergedList3);
 
 				// while (Object.keys(round6_ans_vecComb).length < keypair.KeyParameters.Threshold + 1) {
@@ -436,7 +438,7 @@ export class SigningClient {
 				j = 0;
 				for (let i = 1; i < smInput.partyKeyPair.KeyParameters.Threshold + 2; i++) {
 					
-					if (i === signupData.PartyNum) {
+					if (i === this.signupData.PartyNum) {
 						resStage6.LocalSig.m = new BN(resStage6.LocalSig.m);
 						local_sig_vec.push(resStage6.LocalSig);
 					} else {
@@ -465,7 +467,11 @@ export class SigningClient {
 				return resStage7.LocalSig;
 
 			} else {
-				return signupService;
+				if (signupService) {
+					return signupService;
+				} else {
+					return new Response("Server Error");
+				}
 			}
 		} catch (error) {
 			throw (error)
