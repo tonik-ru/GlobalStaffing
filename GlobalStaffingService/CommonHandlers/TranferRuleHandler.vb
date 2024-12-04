@@ -6,16 +6,21 @@ Imports GlobalStaffing.DbAccess
 Imports GlobalStaffingCrypto
 Imports Microsoft.Win32.SafeHandles
 
-<WorkingPeriod(300)>
+<WorkingPeriod(5)>
 Public Class TranferRuleHandler
     Inherits CommonHandlerBase
+
+    Private lastRan As DateTime = DateTime.MinValue
+
     Protected Overrides Async Function RunAsync() As Task
-        'If Now.Hour < 1 OrElse (Now.Hour = 1 AndAlso Now.Minute < 30) Then
-        '    Return 'don't process between 12am and 1:30am.. viaBTC stats might not be ready yet and nftFeeHandler is not running until 1:20am
-        'End If
+        If lastRan.AddMinutes(5) > Now Then
+            Return
+        End If
+
+        Dim runAgain As Boolean = False
 
         Dim params As New List(Of SqlParameter)
-        'params.Add(New SqlParameter("@ruleid", 54))
+        'params.Add(New SqlParameter("@ruleid", 43))
 
         Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomerTransferRules", params.ToArray)
         DS.Tables(0).TableName = "rule"
@@ -64,11 +69,16 @@ Public Class TranferRuleHandler
 
             Dim availableBalance As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(If(monitoredCoin.isBBNetwork, monitoredApp.bbWallet, monitoredApp.bankID), monitoredCoin)) / CDec(Math.Pow(10, monitoredCoin.Decimals))
             Dim availableBalanceFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(monitoredCoin.CoinCode, "USD", availableBalance)
+            Dim amountOverride As Boolean = False
 
             If rule.maxBalanceFiat < availableBalanceFiat Then
                 If rule.transferAmountFiat > 0 Then
                     outAmountUSD = rule.transferAmountFiat
                     outAmountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, outAmountUSD)
+
+                    If outAmountUSD * 2 < availableBalanceFiat Then
+                        amountOverride = True
+                    End If
                 ElseIf rule.maxBalanceFiat = 0 Then
                     outAmountUSD = availableBalanceFiat
                     outAmountCoin = -100
@@ -92,7 +102,7 @@ Public Class TranferRuleHandler
                 Continue For
             End If
 
-            Dim amountOverride As Boolean = False
+
 
             If outAmountUSD > 0 Then
                 For Each D In rule.Distributions
@@ -235,9 +245,13 @@ Public Class TranferRuleHandler
 
             If Not amountOverride Then
                 Await MarkRuleChecked(rule)
+                runAgain = True
             End If
         Next
 
+        If Not runAgain Then
+            lastRan = Now
+        End If
     End Function
 
     Private Async Function MakeInvoice(CustomerID As Integer, addressID As Integer, TransactionID As Integer, invoiceLine As String, amountUSD As Decimal) As Task(Of Boolean)

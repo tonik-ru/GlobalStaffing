@@ -1145,6 +1145,11 @@ BEGIN
 			select
 				@toAmountCoinPending = sum(isnull(toAmount,0))	
 			from transactions with(nolock) where customerID = @customerID and toWallet = @walletAddress and (@includePending=1 and confirmStatus not in (2,3) or @includePending=2 and confirmStatus not in (-2,-1,2,3)) and toCoinCode = @coinCode
+
+			if @includePending = 2
+			select
+				@amountCoin = @amountCoin + sum(isnull(fromAmount,0))
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus =-1 and fromCoinCode = @coinCode 
 		end
 	end
 	else if @typeID = 3 --saving interest
@@ -5683,7 +5688,7 @@ ALTER proc [dbo].[spGetTransactions]
 @fromDt datetime = null,
 @toDt datetime = null,
 @profileID int = null,
-@status int = null,
+@status nvarchar(max) = null,
 @invoice int = null,
 @scheduleID int = null,
 @parentTransactionID int = null,
@@ -5691,7 +5696,7 @@ ALTER proc [dbo].[spGetTransactions]
 @toWallet nvarchar(50) = null,
 @archived bit = null,
 @id int = null,
-@walletAddress nvarchar(100) = null,
+@walletAddress nvarchar(max) = null,
 @coinCode nvarchar(30) = null,
 @multiCoin bit = null,
 @ids nvarchar(max) = null,
@@ -5705,12 +5710,18 @@ as
 	declare @groups table (groupID int)
 	if @walletAddress is not null and @customerID > 0
 	begin
+		declare @wallets table (address nvarchar(200))
+		insert into @wallets select * from string_split(@walletAddress,',')
+
 		if @multiCoin = 1
-			insert into @groups select groupID from customerApp WITH(NOLOCK) where customerid = @customerID and (bankID = @walletAddress or bbWallet = @walletAddress) and bankName = isnull(@coinCode,bankName)
+			insert into @groups select groupID from customerApp WITH(NOLOCK) where customerid = @customerID and (bankID in (select address from @wallets) or bbWallet in (select address from @wallets)) and bankName = isnull(@coinCode,bankName)
 		else
-			insert into @groups select groupID from customerApp WITH(NOLOCK) where customerid = @customerID and bankID = @walletAddress and bankName = isnull(@coinCode,bankName)
+			insert into @groups select groupID from customerApp WITH(NOLOCK) where customerid = @customerID and bankID in (select address from @wallets) and bankName = isnull(@coinCode,bankName)
 	end
 	
+	declare @statuses table (status int)
+	insert into @statuses select cast(value as int) from string_split(@status,',')
+
 	if @recCount is null and @recentOnly = 1
 		select @recCount = 30
 	else if @recCount is null
@@ -5753,7 +5764,7 @@ as
 			and (@fromDt is null or t.createDate >= @fromDt or (@includeRefunds =1 and t.createDate is null))
 			and (@toDt is null or t.createDate <= dateadd(day,1,@toDt))
 			and (@profileID is null or t.destinationProfileID = @profileID)
-			and (@status is null or (@status <> -1 and t.confirmStatus = @status) or (@status = -1 
+			and (@status is null or (@status <> '-1' and t.confirmStatus in (select status from @statuses)) or (@status = '-1' 
 																						and t.confirmStatus in(1,4,5,6,7,8,9) 
 																						))
 			and (@scheduleID is null or t.scheduleID = @scheduleID) 
@@ -6133,7 +6144,7 @@ as
 		from transactionDetails d WITH(NOLOCK) inner join transactions t WITH(NOLOCK) on t.id = d.transactionID 
 			inner join customer c on c.id = t.customerID
 		where (@customerID = -1 or t.customerid = @customerID)
-			and (@status is null or (@status <> -1 and confirmStatus = @status or (@status = -1 
+			and (@status is null or (@status <> '-1' and confirmStatus in (select status from @statuses) or (@status = '-1' 
 																						and t.confirmStatus in(1,4,5,6,7,8,9) 
 																						) or @id is not null))
 			and (@type =-1 or (@type =8 and t.type =8))

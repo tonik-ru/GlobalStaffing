@@ -88,13 +88,13 @@ Public Class restReports
 
         If superUser OrElse P.AllowInvoices OrElse P.AllowInternalInvoices Then
             Dim R = New Report With {.id = 3, .name = "Activity"}
-            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
-            R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "0", .Value = "All"})
+            R.creterias.Add(New ReportCriteria With {.id = 1, .name = "Wallet", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = "", .dataValues = New List(Of LookupItem), .required = False})
+            'R.creterias(0).dataValues.Add(New LookupItem() With {.ID = "", .Value = "All", .Selected = True})
             For Each A In ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.StorageWallet)
                 If A.subAccounts.Count > 0 Then
-                    R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.subAccounts(0).ID, .Value = A.DisplayName})
+                    R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.subAccounts(0).Address, .Value = A.DisplayName})
                 Else
-                    R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.ID, .Value = A.DisplayName})
+                    R.creterias(0).dataValues.Add(New LookupItem() With {.ID = A.Address, .Value = A.DisplayName})
                 End If
             Next
             R.creterias.Add(New ReportCriteria With {.id = 2, .name = "From", .dataType = ReportCriteria.eCriteriaDataType.Date, .value = New DateTime(Today.Year, 1, 1), .required = False})
@@ -111,12 +111,20 @@ Public Class restReports
             For Each row As DataRow In SessionBasket.Profiles.Rows
                 creteria.dataValues.Add(New LookupItem() With {.ID = row("id"), .Value = row("name") & If(row("description").ToString <> "", " (" & row("description").ToString & ")", "")})
             Next
-            R.creterias.Add(New ReportCriteria With {.id = 6, .name = "Status", .dataType = ReportCriteria.eCriteriaDataType.SingleSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
+            R.creterias.Add(New ReportCriteria With {.id = 6, .name = "Status", .dataType = ReportCriteria.eCriteriaDataType.MultiSelect, .value = 0, .dataValues = New List(Of LookupItem), .required = False})
             creteria = R.creterias.Last
-            creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
+            'creteria.dataValues.Add(New LookupItem() With {.ID = "0", .Value = "Any"})
+            Dim status As New Dictionary(Of String, String)
             For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionStatuses
-                creteria.dataValues.Add(New LookupItem() With {.ID = type.Key, .Value = type.Value})
+                If type.Key = 0 Then Continue For
+                If status.ContainsKey(type.Value) Then
+                    status(type.Value) &= "," & type.Key
+                Else
+                    status.Add(type.Value, type.Key)
+                End If
             Next
+            creteria.dataValues.AddRange(status.Select(Function(x) New LookupItem() With {.ID = x.Value, .Value = x.Key}))
+
             R.creterias.Add(New ReportCriteria With {.id = 7, .name = "Transaction ID", .dataType = ReportCriteria.eCriteriaDataType.Text, .value = "", .required = False})
 
             R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
@@ -432,14 +440,15 @@ Public Class restReports
                 If String.IsNullOrEmpty(txID) Then
                     txID = 0
                 End If
-                If wallet <> "0" AndAlso Not String.IsNullOrEmpty(wallet) Then
-                    wallet = ActiveCustomer.Accounts.FindAccount(CInt(wallet)).Address
-                Else
-                    wallet = "0"
-                End If
+                'If wallet <> "0" AndAlso Not String.IsNullOrEmpty(wallet) Then
+                '    wallet = ActiveCustomer.Accounts.FindAccount(CInt(wallet)).Address
+                'Else
+                '    wallet = "0"
+                'End If
+
                 params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
                 params.Add(New SqlParameter("@type", If(type > 0, type, -1)))
-                If wallet <> "0" Then params.Add(New SqlParameter("@walletAddress", wallet))
+                If wallet <> "" Then params.Add(New SqlParameter("@walletAddress", wallet))
                 If fromDt <> "" Then params.Add(New SqlParameter("@fromDt", fromDt))
                 If toDt <> "" Then params.Add(New SqlParameter("@toDt", toDt))
                 If profile > 0 Then params.Add(New SqlParameter("@profileID", profile))
