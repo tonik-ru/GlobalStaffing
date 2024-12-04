@@ -1148,8 +1148,9 @@ BEGIN
 
 			if @includePending = 2
 			select
-				@amountCoin = @amountCoin + sum(isnull(fromAmount,0))
-			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus =-1 and fromCoinCode = @coinCode 
+				@amountCoin = @amountCoin + 
+				 isnull((select sum(isnull(fromAmount,0))
+			from transactions with(nolock) where customerID = @customerID and fromWallet = @walletAddress and confirmStatus =-1 and fromCoinCode = @coinCode),0) 
 		end
 	end
 	else if @typeID = 3 --saving interest
