@@ -11,4 +11,5 @@
     Public Property status As eStatus
     Public Property usedCount As Integer
 
+    Public Property mode As GetNFTAssetInput.eMode
 End Class

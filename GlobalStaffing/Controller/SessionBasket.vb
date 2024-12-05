@@ -908,7 +908,7 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Property NFTTagsRaw() As DataSet
+    Public Shared Property NFTTagsRaw(mode As GetNFTAssetInput.eMode) As DataSet
         Get
             Dim output As DataSet
             output = CType(Web.HttpContext.Current.Items("_NFTTagsRaw"), DataSet)
@@ -916,7 +916,7 @@ Public Class SessionBasket
                 Return output
             End If
 
-            Dim key As String = "nfttags" & CurrentVisitor.ActiveCustomer.ID
+            Dim key As String = $"nfttags-{mode}-{CurrentVisitor.ActiveCustomer.ID}"
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             Dim DS = CType(cache.Retrieve(key, False), DataSet)
 
@@ -929,7 +929,11 @@ Public Class SessionBasket
                         Using CN
                             Dim params As New List(Of SqlParameter)
 
-                            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                            If mode = GetNFTAssetInput.eMode.Manager Then
+                                params.Add(New SqlParameter("@depositCustomerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                            Else
+                                params.Add(New SqlParameter("@ownerCustomerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                            End If
                             DS = DB.ExecuteDS(CN, "spGetNFTTags", params.ToArray)
                             DS.Tables(0).TableName = "tags"
                             DS.Tables(1).TableName = "brands"
@@ -958,13 +962,13 @@ Public Class SessionBasket
         End Get
         Set(value As DataSet)
             If value Is Nothing Then
-                Dim key As String = "nfttags" & CurrentVisitor.ActiveCustomer.ID
+                Dim key As String = $"nfttags-{mode}-{CurrentVisitor.ActiveCustomer.ID}"
                 Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
                 cache.Remove(key)
             End If
         End Set
     End Property
-    Public Shared Function NFTTags(brands As List(Of String), models As List(Of String), locations As List(Of String), clients As List(Of Integer)) As List(Of AccountNFTAssetTagCategory)
+    Public Shared Function NFTTags(mode As GetNFTAssetInput.eMode, brands As List(Of String), models As List(Of String), locations As List(Of String), clients As List(Of Integer)) As List(Of AccountNFTAssetTagCategory)
         Dim output As List(Of AccountNFTAssetTagCategory)
 
         Dim brandsCount = brands?.Count
@@ -972,12 +976,12 @@ Public Class SessionBasket
         Dim locationsCount = locations?.Count
         Dim clientsCount = clients?.Count
 
-        output = CType(Web.HttpContext.Current.Items($"_nfttags:{brandsCount}:{modelsCount}:{locationsCount}:{clientsCount}"), List(Of AccountNFTAssetTagCategory))
+        output = CType(Web.HttpContext.Current.Items($"_nfttags: {brandsCount}:{modelsCount}:{locationsCount}:{clientsCount}"), List(Of AccountNFTAssetTagCategory))
         If output IsNot Nothing Then
             Return output
         End If
 
-        Dim DS = NFTTagsRaw
+        Dim DS = NFTTagsRaw(mode)
 
         output = New List(Of AccountNFTAssetTagCategory)
         output.Add(New AccountNFTAssetTagCategory With {

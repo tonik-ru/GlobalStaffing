@@ -10411,8 +10411,23 @@ as
 GO
 
 ALTER proc [dbo].[spGetNFTTags]
-@customerID int
+@depositCustomerID int = null,
+@ownerCustomerID int = null
 as
+
+declare @nftIDs table (id int, locationID int)
+
+if @depositCustomerID is not null
+	insert into @nftIDs 
+	select id, locationID from customerNft where customerid = @depositCustomerID 
+else if @ownerCustomerID is not null
+	insert into @nftIDs 
+	select n.id, n.locationID  
+	from customerNft n
+		inner join customerAppNft app on n.id = app.nftID 
+	where app.customerid = @ownerCustomerID 
+
+
 select 
 	t.id,
 	t.tag,
@@ -10422,23 +10437,22 @@ select
 	t.dueDate,
 	'count' = count( * )
 from nftTags t left join nftTag ta on t.id = ta.assetID 
-where t.customerID = @customerID 
+where (t.customerID = @depositCustomerID or t.customerID = @ownerCustomerID)
 group by t.id, t.tag,t.displayOrder,t.color,t.icon,t.dueDate
 order by isnull(t.displayOrder,100000), t.tag 
 
 select distinct a.brand 
-from customerNftAsset a inner join customerNft n on n.id = a.nftID 
-where n.customerID = @customerID and isnull(brand,'') != '' 
+from customerNftAsset a inner join @nftIDs n on n.id = a.nftID 
+where isnull(brand,'') != '' 
 order by brand
 
 select distinct a.brand,a.name 
-from customerNftAsset a inner join customerNft n on n.id = a.nftID 
-where n.customerID = @customerID and isnull(a.name,'') != '' 
+from customerNftAsset a inner join @nftIDs n on n.id = a.nftID 
+where isnull(a.name,'') != '' 
 order by name
 
 select loc.id,loc.name 
-from customerNftLocation loc  left join customerNft n on loc.id = n.locationID 
-where n.customerID = @customerID
+from customerNftLocation loc  left join @nftIDs n on loc.id = n.locationID 
 order by name
 
 --select distinct app.id, app.name from customerApp app inner join customerNft n on n.depositAppID = app.id order by app.name 
@@ -10450,7 +10464,7 @@ from customerApp app
 	inner join customerNftLocation loc on loc.id = n.locationID 
 	inner join customer c on c.id = an.customerID 
 	inner join users u on c.masterUserID = u.id 
-where n.customerID = @customerID 
+where n.customerID = @depositCustomerID 
 order by 2
 GO
 

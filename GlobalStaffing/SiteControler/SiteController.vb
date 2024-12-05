@@ -1178,8 +1178,8 @@ Public Class SiteController
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
-    Public Function getNFTAssetTags() As HttpResponseMessage
-        Return restNFT.GetNFTAssetTags(Request)
+    Public Function getNFTAssetTags(<FromBody> req As getNFTAssetTagsInput) As HttpResponseMessage
+        Return restNFT.GetNFTAssetTags(Request, req)
     End Function
 
     <HttpPost>

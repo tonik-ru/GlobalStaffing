@@ -24,6 +24,8 @@
     Public Property itemPerPage As Integer
     Public Property pageNumber As Integer
 
+    Public Property mode As eMode
+
     Public Function CompareCode() As String
         Return searchType & "~" &
             searchPhrase & "~" &
@@ -37,7 +39,8 @@
             If(activeStatus Is Nothing, "", String.Join(",", activeStatus.ToArray)) & "~" &
             lockState & "~" &
             taskState & "~" &
-            includeStats
+            includeStats & "~" &
+            mode
     End Function
     Public Function ShallowCompare(x As GetNFTAssetInput) As Boolean
         If x.searchType <> searchType Then
@@ -76,6 +79,9 @@
         If x.includeStats <> includeStats Then
             Return False
         End If
+        If x.mode <> mode Then
+            Return False
+        End If
 
         Return True
     End Function
@@ -106,6 +112,11 @@
         LockedByMe = 2
         LockedByAny = 3
         LockedByNotMe = 4
+    End Enum
+
+    Public Enum eMode
+        Manager = 0
+        Owner = 1
     End Enum
 End Class
 
