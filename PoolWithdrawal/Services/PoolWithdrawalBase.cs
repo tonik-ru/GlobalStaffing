@@ -41,10 +41,21 @@ namespace PoolWithdrawal.Services
 
         protected virtual RequestLimits GetRateLimits => new RequestLimits { Interval = TimeSpan.FromSeconds(5), Requests = 5 };
 
+        private static readonly SemaphoreSlim _coinsLocker = new SemaphoreSlim(1, 1);
         protected async Task<CryptoCoin> GetCryptoCoin(string coin)
         {
             if (_coins == null)
-                _coins = await SessionBasket.AllCoins().ConfigureAwait(false);
+            {
+                try
+                {
+                    await _coinsLocker.WaitAsync().ConfigureAwait(false);
+                    _coins = await SessionBasket.AllCoins().ConfigureAwait(false);
+                }
+                finally
+                {
+                    _coinsLocker.Release();
+                }
+            }
             return _coins.FirstOrDefault(x => string.Equals(coin, x.CoinCode, StringComparison.InvariantCultureIgnoreCase));
         }
 

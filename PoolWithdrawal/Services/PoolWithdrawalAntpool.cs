@@ -84,9 +84,11 @@ namespace PoolWithdrawal.Services
                     coinCode = "LTC";
                     mergeCoinType = "DOC";
                 }
-                var url = $"auth/v3/observer/api/pay?accessKey={accessKey}&coinType={mainCoin}&observerUserId={userId}&pageNum={page}&pageSize=80&mergeCoinType={coinCode}";
+                else
+                    mergeCoinType = coinCode;
+                var url = $"auth/v3/observer/api/pay?accessKey={accessKey}&coinType={mainCoin}&observerUserId={userId}&pageNum={page}&pageSize=80";
                 //url = $"auth/v3/observer/api/pay?accessKey={accessKey}&coinType={coinCode}&observerUserId={userId}&pageNum={page}&pageSize=80";
-                if (!string.IsNullOrWhiteSpace(mergeCoinType))
+                if (!string.IsNullOrWhiteSpace(mergeCoinType) && mergeCoinType != mainCoin)
                     url += $"&mergeCoinType={mergeCoinType}";
                 var clientResp = await ClientCall(url).ConfigureAwait(false);
                 var viaBtcObjResp = JsonConvert.DeserializeObject<AntpoolDto>(clientResp);
