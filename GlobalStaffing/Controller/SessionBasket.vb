@@ -3567,6 +3567,8 @@ Public Class SessionBasket
                                     asset = ExchangeService.Asset.BEL
                                 Case "lky"
                                     asset = ExchangeService.Asset.LKY
+                                Case "kas"
+                                    asset = ExchangeService.Asset.KAS
                                 Case Else
                                     asset = ExchangeService.Asset.ERC20Token
                             End Select
