@@ -186,6 +186,9 @@ Namespace Biz.Services.Rates
             Dim route = Await FindExchangeRoute(fromCoinCode, toCoinCode).ConfigureAwait(False)
             Dim prov = route(0).Provider
             Dim allRates As Dictionary(Of String, Decimal) = Nothing
+            If dt.HasValue AndAlso DateTime.Now - dt.Value < TimeSpan.FromHours(1) Then
+                dt = Nothing
+            End If
             If Not dt.HasValue Then
                 allRates = Await GetRatesDict(prov).ConfigureAwait(False)
             End If
