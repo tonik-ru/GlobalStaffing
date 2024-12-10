@@ -331,6 +331,11 @@ Public Class PendingTransactionHandler
             Return True
         End If
 
+        If CommonPendingTransactionHandler.RunningTransactions.Contains(T.id) = False Then
+            Await ExecutionTimeLogger.Log($"Transaction missed in running list tID: {T.id}", TimeSpan.Zero).ConfigureAwait(False)
+            Return True
+        End If
+
         Return False
     End Function
 

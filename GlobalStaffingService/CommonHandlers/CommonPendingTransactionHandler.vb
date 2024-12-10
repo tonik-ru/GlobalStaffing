@@ -182,6 +182,12 @@ Public Class CommonPendingTransactionHandler
     Protected Shared tLock As New SemaphoreSlim(1, 1)
     'Protected Shared dicNeedRefresh As New Dictionary(Of Integer, Boolean)
 
+    Public Shared ReadOnly Property RunningTransactions As List(Of Integer)
+        Get
+            Return Transactions.Select(Function(x) x.Key).ToList
+        End Get
+    End Property
+
     Friend Shared Property NeedRefresh(transactionID As Integer) As Boolean
         Get
             Return SessionBasket.ServiceTransactionRefresh(transactionID)
