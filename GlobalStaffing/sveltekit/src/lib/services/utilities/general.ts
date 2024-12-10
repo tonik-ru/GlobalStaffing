@@ -238,6 +238,74 @@ export const fastCompare = (a: any, b: any) => {
 	return equals;
 };
 
+interface HoverElementOptions {
+	disabled?: boolean;
+	setMaxWidth?: boolean;
+	delay?: number;
+	enabled?: boolean;
+  }
+  
+  export const hoverElement = (node: any, options: HoverElementOptions = { disabled: false, setMaxWidth: false, delay: 0, enabled: true }) => {
+	if (!options.enabled) return;
+	const _DeviceMethods = get(device);
+	
+	if (_DeviceMethods.desktop) {
+	  let tmr: NodeJS.Timeout | undefined;
+	  
+	  const nodeMouseOver = (event: any) => {
+		if (options.disabled) return;
+		if (event?.target?.classList.contains('hc_ignore') || event?.target?.closest('.hc_ignore')) {
+		  return;
+		}
+  
+		if (options.setMaxWidth) {
+			node.style.maxWidth = node.clientWidth + 'px';
+			for (let i = 0; i < node.children.length; i++) {
+			  const el: any = node.children[i];
+			  el.style.maxWidth = el.clientWidth + 'px';
+			}
+		  }
+		  node.dispatchEvent(new CustomEvent('in'));
+		  node.classList.add('active', 'hover');
+	  };
+  
+	  const nodeMouseLeave = () => {
+		if (options.disabled) return;
+		if (options.setMaxWidth) {
+			node.style.maxWidth = '';
+			for (let i = 0; i < node.children.length; i++) {
+			  const el: any = node.children[i];
+			  el.style.maxWidth = '';
+			}
+		  }
+		  node.dispatchEvent(new CustomEvent('out'));
+		  node.classList.remove('active', 'hover');
+	  };
+  
+	  node.addEventListener('mouseover', nodeMouseOver);
+	  node.addEventListener('mouseleave', nodeMouseLeave);
+  
+	  return {
+		destroy() {
+		  node.removeEventListener('mouseover', nodeMouseOver);
+		  node.removeEventListener('mouseleave', nodeMouseLeave);
+		}
+	  };
+	} else {
+	  // Mobile/tablet behavior
+	  const nodeClick = (event: any) => {
+		node.dispatchEvent(new CustomEvent('in'));
+	  };
+	  node.addEventListener('click', nodeClick);
+  
+	  return {
+		destroy() {
+		  node.removeEventListener('click', nodeClick);
+		}
+	  };
+	}
+  };
+
 interface hcOptions {
 	disabled?: boolean;
 	setMaxWidth?: boolean;
@@ -273,9 +341,6 @@ export const hover = (node: any, config = { enabled: true }) => {
 		node.addEventListener('mouseleave', nodeMouseLeave);
 
 		return {
-			// update(test) {
-			// 	console.log(test);
-			// },
 			destroy() {
 				node.removeEventListener('mouseover', nodeMouseOver);
 				node.removeEventListener('mouseleave', nodeMouseLeave);
@@ -284,12 +349,6 @@ export const hover = (node: any, config = { enabled: true }) => {
 	} else {
 		const nodeCLick = (event: any) => {
 			node.dispatchEvent(new CustomEvent('in'));
-			// if (!node.classList.contains('active')) {
-			// 	node.classList.add('active');
-			// } else {
-			// 	node.dispatchEvent(new CustomEvent('out'));
-			// 	node.classList.remove('active');
-			// }
 		};
 		node.addEventListener('click', nodeCLick);
 

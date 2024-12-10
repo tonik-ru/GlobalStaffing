@@ -32,11 +32,11 @@
 		{/if}
 	</div>
 	{#key tabs.length}
-		<div class="d-flex panel_tabs fs95 p-r">
+		<div id="panel-tabs" class="d-flex panel_tabs fs95 p-r">
 			<Tabs sub full={false} {tabs} bind:activePath on:select={handleTabNav} />
 		</div>
 	{/key}
-	<div class="p-3 mt-3">
+	<div id="panel-content" class="p-3 mt-3">
 		<slot />
 	</div>
 </div>

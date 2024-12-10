@@ -9,6 +9,7 @@
 	import { cTransactionType, eAccountType } from '$lib/services/misc/types';
 	import { goto } from '$app/navigation';
 	import ActivityDetails from './ActivityDetails.svelte';
+	// import ActivityCreditsGrid from '$lib/components/Transactions/elements/ActivityCreditsGrid.svelte';
 	const core = new Transactions();
 
 	let vl;

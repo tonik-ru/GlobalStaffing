@@ -68,7 +68,7 @@
 
 <style>
 	.progress {
-		background-color: white;
+		background-color: var(--bg-white);
 		position: relative;
 	}
 	.progress-animation {

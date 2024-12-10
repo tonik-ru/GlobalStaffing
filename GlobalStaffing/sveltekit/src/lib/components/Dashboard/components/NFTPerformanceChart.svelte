@@ -33,8 +33,18 @@
 	const prepareData = async () => {
 		try {
 			const data = await getNFTPerformance(selectedCoin, selectedDateRange);
-			if ($NFTPerformance && $NFTPerformance.coins && Object.keys($NFTPerformance?.coins).length) {
+			if (!$NFTPerformance) {
+				hide = true;
+				return;
+			}
+
+			if ($NFTPerformance.coins && Object.keys($NFTPerformance?.coins).length) {
 				const coin = $NFTPerformance?.coins[selectedCoin];
+				if (!coin) {
+					hide = true;
+					return;
+				}
+
 				dataExists = true;
 				series = {
 					Profit: coin.map((i) => i.profit),
@@ -47,8 +57,12 @@
 			}
 			storage.setCookie(`cid${$accountInformation.cid}_nftperfchart_dash`, selectedCoin, 1204800);
 		} catch (error) {
+			console.error('NFT Performance Chart Error:', error);
 			hide = true;
-			throw new Error("NFT performance chart couldn't be loaded NFTPerformanceChart.svelte");
+			// Only throw if we're in development
+			if (!isProduction) {
+				throw new Error("NFT performance chart couldn't be loaded NFTPerformanceChart.svelte");
+			}
 		}
 	};
 

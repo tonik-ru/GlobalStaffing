@@ -7,6 +7,8 @@ import { removeItemFromArray, generatePDFfromBlob, generateCSVFile, generateExce
 import { URLParams, getAllParams, getEntries } from '$lib/services/utilities/urls';
 import Papa from 'papaparse';
 
+import type { Header } from '$lib/components/elements/DataGrid/GridMinimal.svelte';
+
 import { ModalCreate } from '../../../modals/modalHandler';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 
@@ -119,7 +121,7 @@ const MinersMethods: iMinersMethods = {
 
 export const MinersInterface = writable(clone(MinersMethods));
 
-export const AssetsData = writable({});
+// export const AssetsData = writable({});
 export const Assets: Writable<iAccountNFTAsset[]> = writable([] as iAccountNFTAsset[]);
 export const NFTs: Writable<iAccountNFT[]> = writable([]);
 
@@ -197,8 +199,7 @@ export class Miners {
 	};
 
 	spreadAPIData = async (response: iGetNFTAssetResult) => {
-		if (!response) return;
-		/* testing if this is ok with performance */
+		if (!response) return {} as iGetNFTAssetResult;
 		if (response.assets && response.assets.length && response.nfts) {
 			const nftsByID = Object.assign({}, ...response.nfts.map((x: iAccountNFT) => ({ [x.id]: x }))) as Record<number, iAccountNFT>;
 			for (const asset of response.assets) {
@@ -211,9 +212,7 @@ export class Miners {
 				}
 			}
 		}
-		/* testing if this is ok with performance */
-
-		Assets.update((value) => (value = response.assets));
+		await storeUpdate(Assets, response.assets, { replace: true });
 
 		const _MinersInterface = get(MinersInterface);
 		await this.reinitCheckedRows();
@@ -242,10 +241,12 @@ export class Miners {
 		];
 		await multiUpdateStore.update();
 
-		NFTs.update((value) => (value = response.nfts));
-		delete response['assets'];
-		delete response['nfts'];
-		AssetsData.update((value) => (value = response));
+		await storeUpdate(NFTs, response.nfts, { replace: true });
+		// delete response['assets'];
+		// delete response['nfts'];
+		// await storeUpdate(AssetsData, response, { replace: true });
+
+		return response;
 	};
 
 	loadAssetTimeout: NodeJS.Timeout | undefined;
@@ -267,12 +268,14 @@ export class Miners {
 	initialLoadAssets = async () => {
 		const _MinersInterface = get(MinersInterface);
 		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._MinersInterface.search.apiParameters });
+		let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 		if (response.ok) {
-			const res: iGetNFTAssetResult = await response.json();
-			await this.spreadAPIData(res);
+			let res: iGetNFTAssetResult = await response.json();
+			data = await this.spreadAPIData(res);
 			await this.setURL();
 		}
 		await this.loadUserTags();
+		return data;
 	}
 
 
@@ -1246,5 +1249,36 @@ export class Dashboard {
 			updateStore.value = res;
 			updateStore.update();
 		}
+	};
+}
+
+class AssetsManagementInterfaceMethods {
+	assets: iAccountNFTAsset[] = [];
+	headerItems: Header[] = [];
+}
+
+export const AssetsManagementInterface: Writable<AssetsManagementInterfaceMethods> = writable(new AssetsManagementInterfaceMethods());
+export class AssetsManagement {
+
+	initialize = async () => {
+		const miners = new Miners();
+		const assets = (await miners.initialLoadAssets()).assets ?? [];
+		const headerItems = this.constructHeaderItems();
+
+		await storeUpdate(AssetsManagementInterface, { assets, headerItems } satisfies AssetsManagementInterfaceMethods, { replace: true });
+
+	};
+
+	constructHeaderItems = (): Header[] => {
+		const headerItems: Header[] = [
+			{ key: 'name', text: 'Name', pinned: false, visible: true, width: 250 },
+			{ key: 'output', text: 'Output', pinned: false, visible: true, width: 200 },
+			{ key: 'address', text: 'Address', pinned: false, visible: true, width: 200 },
+			{ key: 'internal', text: 'Internal', pinned: false, visible: true, width: 200 },
+			{ key: 'current', text: 'Current', pinned: false, visible: true, width: 200 },
+			{ key: 'average', text: 'Average', pinned: false, visible: true, width: 200 },
+			{ key: 'uptime', text: 'Uptime', pinned: false, visible: true, width: 200 }
+		];
+		return headerItems;
 	};
 }

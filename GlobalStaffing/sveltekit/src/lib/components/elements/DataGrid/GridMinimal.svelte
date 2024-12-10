@@ -1,12 +1,431 @@
-<script lang="ts">
-	type T = $$Generic;
-	export let items: Array<T>;
-	export let gutter: 1 | 2 | 3 | 4 | 5 = 5;
-	export let className = '';
+<script context="module" lang="ts">
+	export type Header = {
+		key: string;
+		text: string;
+		pinned: boolean;
+		visible: boolean;
+		width?: number | string;
+		class?: string;
+	};
 </script>
 
-<div class="bbDG2 {className}">
-	{#each items as item, i}
-		<slot {item} />
-	{/each}
+<script lang="ts">
+	import VirtualList from 'svelte-tiny-virtual-list';
+	import { Checkbox, SvgIcon } from '$lib/services/elements';
+	import { hoverElement } from '$lib/services/utilities/general';
+	import { onMount, onDestroy } from 'svelte';
+	import { device } from '$lib/services/utilities/general';
+	import { route } from '$lib/services/utilities/stores';
+	import { createEventDispatcher } from 'svelte';
+
+	type T = $$Generic;
+
+	export let items: Array<T>;
+	export let headerItems: Array<Header>;
+	export let itemHeight = 33;
+	export let expandedItemHeight = 300;
+	export let containerHeight = 800;
+	// export let gutter: 1 | 2 | 3 | 4 | 5 = 5;
+	export let tableClassName = '';
+	export let headerClassName = '';
+
+	const dispatch = createEventDispatcher();
+
+	$: pinnedHeaders = headerItems.filter((header) => header.pinned);
+	$: unpinnedHeaders = headerItems.filter((header) => !header.pinned);
+	$: hoverIndex = -1;
+	$: gridHeight = containerHeight;
+
+	let gridHeader;
+	let lastClickedCheckbox: number | undefined = undefined;
+	let shiftIsHeld = false;
+
+	// Add shift key tracking
+	const handleKeyDown = (e: KeyboardEvent) => {
+		if (e.key === 'Shift') shiftIsHeld = true;
+	};
+
+	const handleKeyUp = (e: KeyboardEvent) => {
+		if (e.key === 'Shift') shiftIsHeld = false;
+	};
+
+	onMount(() => {
+		$route.allowScroll = false;
+		// gridWidth = gridHeader.clientWidth;
+		setGridHeight();
+		gridClickEventsRegister();
+		window.addEventListener('keydown', handleKeyDown);
+		window.addEventListener('keyup', handleKeyUp);
+	});
+
+	onDestroy(() => {
+		$route.allowScroll = true;
+		window.removeEventListener('keydown', handleKeyDown);
+		window.removeEventListener('keyup', handleKeyUp);
+	});
+
+	const setGridHeight = () => {
+		// gridHeight = 100;
+		// const panelContent = document.querySelector('#bbGridMin') as HTMLElement;
+		// gridHeight = panelContent.clientHeight - gridHeader.clientHeight - 25;
+	};
+	function togglePin(header: Header) {
+		header.pinned = !header.pinned;
+		// Trigger reactivity by reassigning the array
+		headerItems = [...headerItems];
+	}
+	$: editTarget = { row: -1, cellKey: '' };
+	const gridClickEventsRegister = () => {
+		const handleDocumentClick = (e: MouseEvent) => {
+			const target = e.target as HTMLElement;
+			const target_row = target.closest('.grid-row') as HTMLElement;
+			const target_cell = target.closest('.grid-cell') as HTMLElement;
+			if (target_row && target_cell) {
+				focusCell(Number(target_row?.dataset.index) ?? -1, target_cell?.dataset.key ?? '');
+			} else {
+				editTarget = { row: -1, cellKey: '' };
+			}
+		};
+
+		document.addEventListener('click', handleDocumentClick);
+
+		return {
+			destroy: () => {
+				document.removeEventListener('click', handleDocumentClick);
+			}
+		};
+	};
+	const focusCell = (rowIndex: number, cellKey: string) => {
+		editTarget = { row: rowIndex, cellKey };
+		setTimeout(() => {
+			const cell = document.querySelector(`.grid-row[data-index="${rowIndex}"] .grid-cell[data-key="${cellKey}"] input`);
+			if (cell) {
+				(cell as HTMLInputElement).focus();
+				(cell as HTMLInputElement).select();
+			}
+		});
+	};
+	const handleTabNavigation = (e: KeyboardEvent, currentRow: number, currentCellKey: string) => {
+		if (e.key === 'Tab') {
+			e.preventDefault();
+
+			// Get all visible headers in order (pinned first, then unpinned)
+			const allHeaders = [...pinnedHeaders, ...unpinnedHeaders];
+
+			// Find current cell index
+			const currentCellIndex = allHeaders.findIndex((h) => h.key === currentCellKey);
+
+			// Calculate next position
+			let nextRow = currentRow;
+			let nextCellIndex = currentCellIndex + (e.shiftKey ? -1 : 1);
+
+			// If we've gone past the last cell, move to next row
+			if (nextCellIndex >= allHeaders.length) {
+				nextRow++;
+				nextCellIndex = 0;
+			}
+			// If we've gone before the first cell, move to previous row
+			else if (nextCellIndex < 0) {
+				nextRow--;
+				nextCellIndex = allHeaders.length - 1;
+			}
+
+			// Check if the next row exists
+			if (nextRow >= 0 && nextRow < items.length) {
+				focusCell(nextRow, allHeaders[nextCellIndex].key);
+			}
+		} else if (e.key == 'Escape') {
+			editTarget = { row: -1, cellKey: '' };
+		}
+	};
+	let scrollBar: any;
+	const createScrollBar = (node: HTMLElement) => {
+		if ($device.desktop || $device.tablet) {
+			import('smooth-scrollbar').then((module) => {
+				module.default.attachStyle();
+				scrollBar = new module.default(node, {
+					alwaysShowTracks: true,
+					continuousScrolling: true,
+					plugins: {
+						horizontalScroll: {
+							events: [/wheel/]
+						}
+					}
+				});
+
+				// Add horizontal scroll with shift + wheel
+				node.addEventListener(
+					'wheel',
+					(e: WheelEvent) => {
+						if (e.shiftKey) {
+							e.preventDefault();
+							const delta = Math.abs(e.deltaY) * (e.deltaY > 0 ? 0.5 : -0.5);
+							scrollBar.scrollLeft += delta;
+						}
+					},
+					{ passive: false }
+				);
+			});
+		}
+
+		return {
+			destroy() {
+				if (scrollBar) {
+					node.removeEventListener('wheel', () => {});
+					scrollBar.destroy();
+				}
+			}
+		};
+	};
+	function handleScrollPosition(node: HTMLElement) {
+		const checkPosition = () => {
+			const rect = node.getBoundingClientRect();
+			const bottomReached = rect.bottom <= window.innerHeight;
+			node.classList.toggle('scrollbar-at-bottom', bottomReached);
+		};
+
+		window.addEventListener('scroll', checkPosition);
+		window.addEventListener('resize', checkPosition);
+
+		// Initial check
+		checkPosition();
+
+		return {
+			destroy() {
+				window.removeEventListener('scroll', checkPosition);
+				window.removeEventListener('resize', checkPosition);
+			}
+		};
+	}
+	const handleCheckboxClick = (index: number, checked: boolean) => {
+		if (shiftIsHeld && lastClickedCheckbox !== undefined) {
+			const start = Math.min(lastClickedCheckbox, index);
+			const end = Math.max(lastClickedCheckbox, index);
+
+			const rangeToUpdate = items.slice(start, end + 1);
+
+			for (let item of rangeToUpdate) {
+				item['checked'] = checked;
+			}
+
+			// Force reactivity
+			items = [...items];
+		}
+
+		lastClickedCheckbox = index;
+	};
+</script>
+
+<div id="bbGridMin" class="grid-container {tableClassName}">
+	<!-- Header Row -->
+
+	<!-- Virtualized Body -->
+	<VirtualList width="100%" height="99%" {items} itemCount={items.length} itemSize={itemHeight} expandItemSize={expandedItemHeight} mode="div">
+		<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
+			<!-- Pinned Headers -->
+			<div class="pinned-columns">
+				<div class="grid-tick ns d-flex align-items-center justify-content-center">
+					<Checkbox size="sm" />
+				</div>
+				{#each pinnedHeaders as header (header.key)}
+					<div class="grid-cell {header.class}" style="width: {header.width}px;">
+						<div>
+							{header.text}
+						</div>
+						<span on:click={() => togglePin(header)}>
+							<SvgIcon size={20} icon="pin-set" />
+						</span>
+					</div>
+				{/each}
+			</div>
+			<!-- Unpinned Headers -->
+			<div class="unpinned-columns">
+				{#each unpinnedHeaders as header (header.key)}
+					<div class="grid-cell {header.class}" style="width: {header.width}px;">
+						<div>
+							{header.text}
+						</div>
+						<span class="cursor-pointer" on:click={() => togglePin(header)}>
+							<SvgIcon className="text-muted-light" size={20} icon="pin-set" />
+						</span>
+					</div>
+				{/each}
+			</div>
+		</div>
+
+		<div data-index={index} slot="item" let:index let:style {style} class="grid-row" use:hoverElement={{ enabled: true, delay: 0 }} on:in={() => (hoverIndex = index)} on:out={() => (hoverIndex = -1)}>
+			<!-- Pinned Columns -->
+			<div class="pinned-columns">
+				<div class="grid-tick ns">
+					{#if hoverIndex === index || items[index]['checked']}
+						<Checkbox
+							size="sm"
+							checked={items[index]['checked']}
+							on:change={() => {
+								items[index]['checked'] = !items[index]['checked'];
+								handleCheckboxClick(index, items[index]['checked']);
+								items = [...items];
+							}}
+						/>
+					{:else}
+						<span>{index + 1}</span>
+					{/if}
+				</div>
+				{#each pinnedHeaders as header (header.key)}
+					<div data-key={header.key} class="grid-cell {header.class}" style="width: {header.width}px;">
+						<div>
+							{items[index][header.key]}
+						</div>
+					</div>
+				{/each}
+			</div>
+			<!-- Unpinned Columns -->
+			<div class="unpinned-columns">
+				{#each unpinnedHeaders as header (header.key)}
+					<div data-key={header.key} class="grid-cell {header.class}" style="width: {header.width}px;" role="cell" tabindex="0">
+						{#if editTarget.row === index && editTarget.cellKey === header.key}
+							<input class="editCellInput form-control" bind:value={items[index][header.key]} on:keydown={(e) => handleTabNavigation(e, index, header.key)} />
+						{:else}
+							<div>
+								{items[index][header.key]}
+							</div>
+						{/if}
+					</div>
+				{/each}
+			</div>
+		</div>
+	</VirtualList>
 </div>
+
+<style>
+	.grid-container {
+		position: sticky;
+		overflow: hidden;
+		overflow-x: auto;
+		min-width: 0;
+		height: -webkit-fill-available !important;
+		border-right: 1px solid #e8eaed;
+		border-top-left-radius: 8px;
+		border-top-right-radius: 8px;
+		border-bottom-left-radius: 8px;
+		border-bottom-right-radius: 8px;
+		margin-bottom: 20px;
+	}
+	.grid-header {
+		display: flex;
+		position: sticky;
+		top: 0;
+		background: #f7f8f9;
+		z-index: 2;
+		min-width: 100%;
+		border-bottom: 1px solid #e8eaed;
+		width: fit-content;
+		font-size: 0.7rem;
+		text-transform: uppercase;
+		font-weight: 600;
+		color: #656f7d;
+		height: 34px;
+	}
+	.grid-header .grid-cell {
+		background: #f7f8f9;
+	}
+	.grid-header .grid-cell > div {
+		padding: 2px 4px;
+		font-size: 0.75rem;
+	}
+	.grid-header .grid-tick {
+		background: #f7f8f9;
+	}
+	.pinned-columns,
+	.unpinned-columns {
+		display: flex;
+		overflow-x: visible;
+	}
+	.pinned-columns {
+		position: sticky;
+		left: 0;
+		z-index: 2;
+	}
+	.unpinned-columns {
+		overflow-x: visible;
+		flex: 1;
+	}
+	.grid-row {
+		display: flex;
+		min-width: 100%;
+		width: fit-content;
+		border-bottom: 1px solid #e8eaed;
+	}
+	.grid-row:last-of-type {
+		border-bottom-right-radius: 8px;
+		border-bottom-left-radius: 8px;
+	}
+	.grid-row .pinned-columns {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+	}
+	.grid-row .unpinned-columns {
+		display: flex;
+		flex: 1;
+	}
+	.grid-cell {
+		display: flex;
+		overflow-x: visible;
+		flex-direction: row;
+		justify-content: start;
+		align-items: center;
+		border-right: 1px solid #e8eaed;
+		background: var(--bg-white);
+	}
+	.grid-cell > div {
+		padding: 2px 4px;
+		font-size: 0.85rem;
+	}
+
+	.grid-tick {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		font-size: 11px;
+		line-height: 12px;
+		background: white;
+	}
+
+	.editCellInput {
+		width: 100%;
+		min-width: 50px;
+	}
+	.editCellInput.form-control {
+		padding: 2px 4px;
+		height: 30px;
+		border-radius: 2px;
+		font-size: 0.85rem;
+	}
+
+	/* ==========================================================================
+   DESKTOP ONLY
+   ========================================================================== */
+	@media (min-width: 992px) {
+		.grid-row.hover {
+			background-color: #f0f2ff;
+		}
+	}
+
+	:global(#bbGridMin .scrollbar-track-x) {
+		position: fixed !important;
+		bottom: 0 !important;
+		left: var(--left) !important;
+		width: var(--width) !important;
+		background: white !important;
+		box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+		transition: transform 0.3s ease;
+	}
+
+	:global(#bbGridMin .grid-container.scrollbar-at-bottom .scrollbar-track-x) {
+		position: absolute !important;
+		bottom: 0 !important;
+		transform: none !important;
+	}
+</style>

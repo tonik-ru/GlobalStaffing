@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import MinersDashboard from '$lib/components/Backoffice/NFT/MinersDashboard/MinersDashboard.svelte';
+	import MinersDashboard2 from '$lib/components/Backoffice/NFT/MinersDashboard/MinersDashboard2.svelte';
 
 	export let data: PageData;
 </script>
 
-<MinersDashboard />
+<MinersDashboard2 />

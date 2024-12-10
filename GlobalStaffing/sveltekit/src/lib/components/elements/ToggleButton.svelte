@@ -148,11 +148,9 @@
 	};
 
 	const updateActive = (where) => {
-		// console.log(where);
-
-		for (let item of items) {
+		for (let item of items || []) {
 			if (selectedValueArray.length > 0) {
-				for (let selectedValueArrayItem of selectedValueArray as any) {
+				for (let selectedValueArrayItem of selectedValueArray || []) {
 					if (selectedValueArrayItem && selectedValueArrayItem[itemValueKey] === item[itemValueKey]) {
 						item._active = true;
 						if (selectedValue2 && selectedValueArrayItem[itemValue2Key] !== item[itemValue2Key]) {

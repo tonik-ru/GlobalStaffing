@@ -61,9 +61,13 @@
 			if (_child.length == 0) _child = _element && _element.querySelectorAll(`${child}`); // node type selected
 			_child &&
 				_child.forEach((element) => {
-					if (element.textContent && element.textContent.toLowerCase().indexOf(searchString.toLowerCase()) >= 0) {
-						element.classList.remove('dn-i');
-						hasResult.push(1);
+					if (element?.textContent && searchString) {
+						if (element.textContent.toLowerCase().includes(searchString.toLowerCase())) {
+							element.classList.remove('dn-i');
+							hasResult.push(1);
+						} else {
+							element.classList.add('dn-i');
+						}
 					} else {
 						element.classList.add('dn-i');
 					}

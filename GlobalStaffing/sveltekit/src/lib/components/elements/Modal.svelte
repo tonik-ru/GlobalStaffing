@@ -541,8 +541,10 @@
 				{/if}
 				{#if allowTopClose && fullSize && $device.desktop}
 					<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} role="button" tabindex="0" on:keyup={handleKeyUp} on:click={() => close(true)}>
-						<SvgIcon icon="close.svg" size={21} />
-						<span class="text-center db lh-1 my-2 text-muted t-6">esc</span>
+						<div>
+							<SvgIcon icon="close.svg" size={14} />
+						</div>
+						<span class="text-center db lh-1 my-2 text-muted t-6">[esc]</span>
 					</div>
 				{/if}
 				<!-- in:fade={{ duration: 100 }} -->
@@ -874,6 +876,17 @@
 		top: 0px;
 		z-index: 9;
 		padding: 10px;
+	}
+	.OBClose > div {
+		background: var(--text-color);
+		color: var(--bg-white);
+		padding: 10px;
+		border-radius: 50%;
+		width: 30px;
+		height: 30px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 	.bbModal.full .OBClose {
 		top: 10px;

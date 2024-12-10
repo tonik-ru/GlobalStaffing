@@ -435,7 +435,7 @@
 						</table>
 					</div>
 
-					{#if $TransactionDetailsInterface.transaction?.approvals?.length}
+					{#if $TransactionDetailsInterface.transaction?.approvals && $TransactionDetailsInterface.transaction.approvals.length}
 						<div class="d-flex flex-column mb-2">
 							<Label text="Transaction Approvals" className="mb-2" />
 							<div class="d-flex flex-column gap-1">
@@ -606,7 +606,7 @@
 	}
 
 	.grid th {
-		background: rgb(255, 255, 255);
+		background: var(--bg-white);
 		padding: 3px 5px;
 		border-bottom: 1px solid var(--border-color);
 	}

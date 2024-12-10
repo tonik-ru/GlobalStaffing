@@ -110,9 +110,11 @@
 				<span style={checked ? `background-color:${bgColor}; border-color:${bgColor} ` : ''}></span>
 			</div>
 
-			<div class="cb_c {labelClass}">
-				{text}<slot />
-			</div>
+			{#if text || $$slots.default}
+				<div class="cb_c {labelClass}">
+					{text}<slot />
+				</div>
+			{/if}
 		{:else}
 			{text}<slot />
 		{/if}

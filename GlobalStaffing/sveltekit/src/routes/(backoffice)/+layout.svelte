@@ -7,7 +7,8 @@
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import Header from '$lib/components/Header/Header.svelte';
 	import { goto } from '$app/navigation';
-	import SettingsContentShell from '$lib/layouts/SettingsContentShell.svelte';
+	// import SettingsContentShell from '$lib/layouts/SettingsContentShell.svelte';
+	import BackofficeContentShell from '$lib/layouts/BackofficeContentShell.svelte';
 	import { eTestingLevel } from '$lib/services/misc/types';
 
 	export let data: LayoutData;
@@ -21,9 +22,9 @@
 {#if $permissions.isLoggedIn}
 	<Header wide={true} />
 
-	<div class="container-fluid p-0 flex-1 d-flex flex-column">
-		<div class="d-flex flex-row flex-1 {$device.desktop ? 'pe-3' : ''}">
-			<div class="{$device.desktop ? '' : 'w100'} " style={$device.desktop ? 'width:250px; min-width:250px' : ''}>
+	<div class="container-fluid p-0 flex-1 d-flex flex-column bt-1">
+		<div class="d-flex flex-row flex-1 {$device.desktop ? '' : ''}">
+			<div class="{$device.desktop ? 'br-1' : 'w100'} " style={$device.desktop ? 'width:250px; min-width:250px' : ''}>
 				<Tabs
 					side
 					minimal
@@ -119,15 +120,15 @@
 					on:select={handleTabNav}
 					noAccessRedirect="/noaccess"
 				>
-					<SettingsContentShell bind:title={$page.data.title} tabs={$page.data.tabs} action={$page.data.action}>
+					<BackofficeContentShell bind:title={$page.data.title} tabs={$page.data.tabs} action={$page.data.action}>
 						<slot />
-					</SettingsContentShell>
+					</BackofficeContentShell>
 				</Tabs>
 			</div>
 			{#if $device.desktop}
-				<SettingsContentShell bind:title={$page.data.title} style="width:calc(100% - 250px)" action={$page.data.action}>
+				<BackofficeContentShell bind:title={$page.data.title} style="width:calc(100% - 250px)" action={$page.data.action} contentPadding={$page.data.contentPadding ?? 3}>
 					<slot />
-				</SettingsContentShell>
+				</BackofficeContentShell>
 			{/if}
 		</div>
 	</div>
