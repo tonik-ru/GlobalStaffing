@@ -35,8 +35,10 @@
 	$: unpinnedHeaders = headerItems.filter((header) => !header.pinned);
 	$: hoverIndex = -1;
 	$: gridHeight = containerHeight;
+	$: focusedCell = { row: -1, cellKey: '' };
 
-	let gridHeader;
+	let gridContainer: HTMLElement;
+	let gridHeader: HTMLElement;
 	let lastClickedCheckbox: number | undefined = undefined;
 	let shiftIsHeld = false;
 
@@ -80,10 +82,13 @@
 			const target = e.target as HTMLElement;
 			const target_row = target.closest('.grid-row') as HTMLElement;
 			const target_cell = target.closest('.grid-cell') as HTMLElement;
+
 			if (target_row && target_cell) {
 				focusCell(Number(target_row?.dataset.index) ?? -1, target_cell?.dataset.key ?? '');
 			} else {
+				// Clear both edit mode and highlight when clicking outside
 				editTarget = { row: -1, cellKey: '' };
+				focusedCell = { row: -1, cellKey: '' };
 			}
 		};
 
@@ -97,6 +102,7 @@
 	};
 	const focusCell = (rowIndex: number, cellKey: string) => {
 		editTarget = { row: rowIndex, cellKey };
+		focusedCell = { row: rowIndex, cellKey };
 		setTimeout(() => {
 			const cell = document.querySelector(`.grid-row[data-index="${rowIndex}"] .grid-cell[data-key="${cellKey}"] input`);
 			if (cell) {
@@ -105,37 +111,25 @@
 			}
 		});
 	};
-	const handleTabNavigation = (e: KeyboardEvent, currentRow: number, currentCellKey: string) => {
+	const handleKeyboardNavigation = (e: KeyboardEvent, currentRow: number, currentCellKey: string) => {
 		if (e.key === 'Tab') {
 			e.preventDefault();
-
-			// Get all visible headers in order (pinned first, then unpinned)
 			const allHeaders = [...pinnedHeaders, ...unpinnedHeaders];
-
-			// Find current cell index
 			const currentCellIndex = allHeaders.findIndex((h) => h.key === currentCellKey);
-
-			// Calculate next position
 			let nextRow = currentRow;
 			let nextCellIndex = currentCellIndex + (e.shiftKey ? -1 : 1);
 
-			// If we've gone past the last cell, move to next row
 			if (nextCellIndex >= allHeaders.length) {
 				nextRow++;
 				nextCellIndex = 0;
-			}
-			// If we've gone before the first cell, move to previous row
-			else if (nextCellIndex < 0) {
+			} else if (nextCellIndex < 0) {
 				nextRow--;
 				nextCellIndex = allHeaders.length - 1;
 			}
 
-			// Check if the next row exists
 			if (nextRow >= 0 && nextRow < items.length) {
 				focusCell(nextRow, allHeaders[nextCellIndex].key);
 			}
-		} else if (e.key == 'Escape') {
-			editTarget = { row: -1, cellKey: '' };
 		}
 	};
 	let scrollBar: any;
@@ -214,9 +208,101 @@
 
 		lastClickedCheckbox = index;
 	};
+
+	// Add this function to handle grid-level keyboard events
+	const handleGridKeydown = (e: KeyboardEvent) => {
+		// Handle arrow keys only if not in an input field
+		if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) && !(e.target instanceof HTMLInputElement)) {
+			e.preventDefault();
+			e.stopPropagation();
+
+			const allHeaders = [...pinnedHeaders, ...unpinnedHeaders];
+			const currentCellIndex = allHeaders.findIndex((h) => h.key === focusedCell.cellKey);
+			let nextRow = focusedCell.row === -1 ? 0 : focusedCell.row;
+			let nextCellIndex = currentCellIndex === -1 ? 0 : currentCellIndex;
+
+			switch (e.key) {
+				case 'ArrowUp':
+					nextRow = Math.max(0, nextRow - 1);
+					break;
+				case 'ArrowDown':
+					nextRow = Math.min(items.length - 1, nextRow + 1);
+					break;
+				case 'ArrowLeft':
+					nextCellIndex = Math.max(0, nextCellIndex - 1);
+					break;
+				case 'ArrowRight':
+					nextCellIndex = Math.min(allHeaders.length - 1, nextCellIndex + 1);
+					break;
+			}
+
+			focusedCell = {
+				row: nextRow,
+				cellKey: allHeaders[nextCellIndex].key
+			};
+
+			// Ensure the focused cell is visible
+			ensureCellVisibility(nextRow, allHeaders[nextCellIndex].key);
+		} else if (e.key === 'Enter' && focusedCell.row !== -1 && focusedCell.cellKey !== '') {
+			e.preventDefault();
+			e.stopPropagation();
+
+			if (editTarget.row === -1) {
+				// Enter edit mode and focus the cell
+				editTarget = { row: focusedCell.row, cellKey: focusedCell.cellKey };
+				focusCell(focusedCell.row, focusedCell.cellKey);
+			} else {
+				// Exit edit mode but maintain focus
+				editTarget = { row: -1, cellKey: '' };
+				setTimeout(() => {
+					gridContainer.focus();
+				});
+			}
+		} else if (e.key === 'Escape') {
+			e.preventDefault();
+			e.stopPropagation();
+
+			if (editTarget.row !== -1) {
+				// Exit edit mode but maintain highlight
+				editTarget = { row: -1, cellKey: '' };
+				setTimeout(() => {
+					gridContainer.focus();
+				});
+			} else {
+				// Clear highlight
+				focusedCell = { row: -1, cellKey: '' };
+			}
+		}
+	};
+
+	const ensureCellVisibility = (rowIndex: number, cellKey: string) => {
+		const gridContainer = document.querySelector('.virtual-list-wrapper');
+		const cell = document.querySelector(`.grid-row[data-index="${rowIndex}"] .grid-cell[data-key="${cellKey}"]`);
+
+		if (gridContainer && cell) {
+			const containerRect = gridContainer.getBoundingClientRect();
+			const cellRect = cell.getBoundingClientRect();
+
+			if (cellRect.top < containerRect.top) {
+				// Scroll up
+				gridContainer.scrollTop -= containerRect.top - cellRect.top + 100;
+			} else if (cellRect.bottom > containerRect.bottom) {
+				// Scroll down
+				gridContainer.scrollTop += cellRect.bottom - containerRect.bottom - 100;
+			}
+
+			if (cellRect.left < containerRect.left) {
+				// Scroll left
+				gridContainer.scrollLeft -= containerRect.left - cellRect.left + 100;
+			} else if (cellRect.right > containerRect.right) {
+				// Scroll right
+				gridContainer.scrollLeft += cellRect.right - containerRect.right - 100;
+			}
+		}
+	};
 </script>
 
-<div id="bbGridMin" class="grid-container {tableClassName}">
+<div bind:this={gridContainer} id="bbGridMin" class="grid-container {tableClassName}" tabindex="0" on:keydown={handleGridKeydown} tabIndex={0} role="grid">
 	<!-- Header Row -->
 
 	<!-- Virtualized Body -->
@@ -253,7 +339,19 @@
 			</div>
 		</div>
 
-		<div data-index={index} slot="item" let:index let:style {style} class="grid-row" use:hoverElement={{ enabled: true, delay: 0 }} on:in={() => (hoverIndex = index)} on:out={() => (hoverIndex = -1)}>
+		<div
+			data-index={index}
+			slot="item"
+			let:index
+			let:style
+			{style}
+			class="grid-row"
+			use:hoverElement={{ enabled: true, delay: 0 }}
+			on:mouseenter={() => (hoverIndex = index)}
+			on:mouseleave={() => (hoverIndex = -1)}
+			role="cell"
+			tabindex={0}
+		>
 			<!-- Pinned Columns -->
 			<div class="pinned-columns">
 				<div class="grid-tick ns">
@@ -282,9 +380,16 @@
 			<!-- Unpinned Columns -->
 			<div class="unpinned-columns">
 				{#each unpinnedHeaders as header (header.key)}
-					<div data-key={header.key} class="grid-cell {header.class}" style="width: {header.width}px;" role="cell" tabindex="0">
+					<div
+						data-key={header.key}
+						class="grid-cell {header.class} {focusedCell.row === index && focusedCell.cellKey === header.key ? 'focused' : ''}"
+						style="width: {header.width}px;"
+						role="cell"
+						tabindex="0"
+						on:keydown={(e) => handleKeyboardNavigation(e, index, header.key)}
+					>
 						{#if editTarget.row === index && editTarget.cellKey === header.key}
-							<input class="editCellInput form-control" bind:value={items[index][header.key]} on:keydown={(e) => handleTabNavigation(e, index, header.key)} />
+							<input class="editCellInput form-control" bind:value={items[index][header.key]} on:keydown={(e) => handleKeyboardNavigation(e, index, header.key)} />
 						{:else}
 							<div>
 								{items[index][header.key]}
@@ -408,7 +513,7 @@
    DESKTOP ONLY
    ========================================================================== */
 	@media (min-width: 992px) {
-		.grid-row.hover {
+		:global(#bbGridMin .grid-row.hover) {
 			background-color: #f0f2ff;
 		}
 	}
@@ -427,5 +532,15 @@
 		position: absolute !important;
 		bottom: 0 !important;
 		transform: none !important;
+	}
+
+	.grid-cell.focused {
+		outline: 2px solid #2196f3;
+		outline-offset: -2px;
+		background-color: rgba(33, 150, 243, 0.1);
+	}
+
+	.grid-container:focus {
+		outline: none;
 	}
 </style>
