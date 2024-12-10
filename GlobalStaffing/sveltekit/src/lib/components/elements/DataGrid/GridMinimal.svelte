@@ -300,6 +300,29 @@
 			}
 		}
 	};
+
+	// Add sort state tracking
+	type SortDirection = 'asc' | 'desc' | null;
+	let sortState: { key: string; direction: SortDirection } = { key: '', direction: null };
+
+	function toggleSort(header: Header) {
+		if (sortState.key === header.key) {
+			// Toggle direction
+			sortState.direction = sortState.direction === 'asc' ? 'desc' : 'asc';
+		} else {
+			// New column, start with ascending
+			sortState = { key: header.key, direction: 'asc' };
+		}
+
+		// Sort the items
+		items = [...items].sort((a, b) => {
+			if (sortState.direction === 'asc') {
+				return a[header.key] > b[header.key] ? 1 : -1;
+			} else {
+				return a[header.key] < b[header.key] ? 1 : -1;
+			}
+		});
+	}
 </script>
 
 <div bind:this={gridContainer} id="bbGridMin" class="grid-container {tableClassName}" tabindex="0" on:keydown={handleGridKeydown} tabIndex={0} role="grid">
@@ -318,9 +341,19 @@
 						<div>
 							{header.text}
 						</div>
-						<span on:click={() => togglePin(header)}>
-							<SvgIcon size={20} icon="pin-set" />
-						</span>
+						<div class="header-actions">
+							<span class="cursor-pointer" on:click={() => toggleSort(header)}>
+								<SvgIcon
+									className="text-muted-light"
+									size={sortState.key === header.key ? (sortState.direction === 'asc' ? 11 : 11) : 8}
+									icon={sortState.key === header.key ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
+									class={sortState.key === header.key ? (sortState.direction === 'asc' ? 'text-primary' : 'text-primary') : 'text-muted-light'}
+								/>
+							</span>
+							<span class="cursor-pointer" on:click={() => togglePin(header)}>
+								<SvgIcon className="text-primary" size={20} icon="pin-set" />
+							</span>
+						</div>
 					</div>
 				{/each}
 			</div>
@@ -331,9 +364,18 @@
 						<div>
 							{header.text}
 						</div>
-						<span class="cursor-pointer" on:click={() => togglePin(header)}>
-							<SvgIcon className="text-muted-light" size={20} icon="pin-set" />
-						</span>
+						<div class="header-actions">
+							<span class="cursor-pointer" on:click={() => toggleSort(header)}>
+								<SvgIcon
+									className="text-muted-light"
+									size={sortState.key === header.key ? (sortState.direction === 'asc' ? 11 : 11) : 8}
+									icon={sortState.key === header.key ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
+								/>
+							</span>
+							<span class="cursor-pointer" on:click={() => togglePin(header)}>
+								<SvgIcon className="text-muted-light" size={20} icon="pin-set" />
+							</span>
+						</div>
 					</div>
 				{/each}
 			</div>
@@ -524,7 +566,7 @@
    DESKTOP ONLY
    ========================================================================== */
 	@media (min-width: 992px) {
-		:global(#bbGridMin .grid-row.hover) {
+		:global(#bbGridMin .grid-row.hover, #bbGridMin .grid-row.hover .grid-cell, #bbGridMin .grid-row.hover .grid-tick) {
 			background-color: #f0f2ff;
 		}
 	}
@@ -553,5 +595,15 @@
 
 	.grid-container:focus {
 		outline: none;
+	}
+
+	.header-actions {
+		display: flex;
+		gap: 4px;
+		margin-left: auto;
+	}
+
+	.grid-cell {
+		justify-content: space-between;
 	}
 </style>

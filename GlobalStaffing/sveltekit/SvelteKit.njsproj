@@ -1477,7 +1477,7 @@
     <Content Include="src\assets\content\icons\nopack\unused\saving-1.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\saving.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\sign-in.svg" />
-    <Content Include="src\assets\content\icons\nopack\unused\sort.svg" />
+    <Content Include="src\assets\content\icons\sort.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\speed-average.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\speed-fast.svg" />
     <Content Include="src\assets\content\icons\nopack\unused\speed-slow.svg" />
