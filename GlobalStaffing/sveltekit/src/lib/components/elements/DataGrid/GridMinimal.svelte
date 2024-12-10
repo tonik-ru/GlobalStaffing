@@ -366,14 +366,25 @@
 							}}
 						/>
 					{:else}
-						<span>{index + 1}</span>
+						<span class="text-muted-light fs90">{index + 1}</span>
 					{/if}
 				</div>
 				{#each pinnedHeaders as header (header.key)}
-					<div data-key={header.key} class="grid-cell {header.class}" style="width: {header.width}px;">
-						<div>
-							{items[index][header.key]}
-						</div>
+					<div
+						data-key={header.key}
+						class="grid-cell {header.class} {focusedCell.row === index && focusedCell.cellKey === header.key ? 'focused' : ''}"
+						style="width: {header.width}px;"
+						role="cell"
+						tabindex="0"
+						on:keydown={(e) => handleKeyboardNavigation(e, index, header.key)}
+					>
+						{#if editTarget.row === index && editTarget.cellKey === header.key}
+							<input class="editCellInput form-control" bind:value={items[index][header.key]} on:keydown={(e) => handleKeyboardNavigation(e, index, header.key)} />
+						{:else}
+							<div>
+								{items[index][header.key]}
+							</div>
+						{/if}
 					</div>
 				{/each}
 			</div>
@@ -537,7 +548,7 @@
 	.grid-cell.focused {
 		outline: 2px solid #2196f3;
 		outline-offset: -2px;
-		background-color: rgba(33, 150, 243, 0.1);
+		background-color: rgb(236, 246, 255);
 	}
 
 	.grid-container:focus {
