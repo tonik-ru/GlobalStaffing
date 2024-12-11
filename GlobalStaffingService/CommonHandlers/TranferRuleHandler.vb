@@ -81,7 +81,7 @@ Public Class TranferRuleHandler
                     End If
                 ElseIf rule.maxBalanceFiat = 0 Then
                     outAmountUSD = availableBalanceFiat
-                    outAmountCoin = -100
+                    outAmountCoin = availableBalance
                 Else
                     outAmountUSD = Math.Floor(availableBalanceFiat - rule.maxBalanceFiat)
                     outAmountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, outAmountUSD)

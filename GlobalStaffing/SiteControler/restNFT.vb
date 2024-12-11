@@ -1063,30 +1063,46 @@ Public Class restNFT
             params.Add(New SqlParameter("@id", A.id))
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
             If A.nftID > 0 Then params.Add(New SqlParameter("@nftID", A.nftID))
-            If A.name <> "" Then params.Add(New SqlParameter("@name", A.name))
-            If A.serialNumber <> "" Then params.Add(New SqlParameter("@serialNumber", A.serialNumber))
-            If A.internalName <> "" Then params.Add(New SqlParameter("@internalName", A.internalName))
-            If A.description <> "" Then params.Add(New SqlParameter("@description", A.description))
+            If A.name <> "" AndAlso A.name <> "null" Then params.Add(New SqlParameter("@name", A.name))
+            If A.serialNumber <> "" AndAlso A.serialNumber <> "null" Then params.Add(New SqlParameter("@serialNumber", A.serialNumber))
+            If A.internalName <> "" Then params.Add(New SqlParameter("@internalName", If(A.internalName = "null", DBNull.Value, A.internalName)))
+            If A.description <> "" Then params.Add(New SqlParameter("@description", If(A.description = "null", DBNull.Value, A.description)))
             If A.power > 0 Then params.Add(New SqlParameter("@power", A.power))
             If A.OutputTH > 0 Then params.Add(New SqlParameter("@output", A.OutputTH))
-            If A.psuSerialNumber <> "" Then params.Add(New SqlParameter("@psuSerialNumber", A.psuSerialNumber))
-            If A.ipAddress <> "" Then params.Add(New SqlParameter("@ipAddress", A.ipAddress))
-            If A.macAddress <> "" Then params.Add(New SqlParameter("@macAddress", A.macAddress))
-            If A.address <> "" Then params.Add(New SqlParameter("@address", A.address))
+            If A.psuSerialNumber <> "" Then params.Add(New SqlParameter("@psuSerialNumber", If(A.psuSerialNumber = "null", DBNull.Value, A.psuSerialNumber)))
+            If A.ipAddress <> "" Then params.Add(New SqlParameter("@ipAddress", If(A.ipAddress = "null", DBNull.Value, A.ipAddress)))
+            If A.macAddress <> "" Then params.Add(New SqlParameter("@macAddress", If(A.macAddress = "null", DBNull.Value, A.macAddress)))
+            If A.address <> "" Then params.Add(New SqlParameter("@address", If(A.address = "null", DBNull.Value, A.address)))
             If A.brand <> "" Then params.Add(New SqlParameter("@brand", A.brand))
             If A.hostingType > 0 Then params.Add(New SqlParameter("@hostingType", A.hostingType))
-            If A.sellerWarrantyDate > #1/1/2000# Then params.Add(New SqlParameter("@sellerWarrantyDate", A.sellerWarrantyDate))
-            If A.manufWarrantyDate > #1/1/2000# Then params.Add(New SqlParameter("@manufWarrantyDate", A.manufWarrantyDate))
-            If A.errorID > 0 Then params.Add(New SqlParameter("@errorID", A.errorID))
-            If A.stageID > 0 Then params.Add(New SqlParameter("@stageID", A.stageID))
+            If A.sellerWarrantyDate > #1/1/2000# Then
+                params.Add(New SqlParameter("@sellerWarrantyDate", A.sellerWarrantyDate))
+            ElseIf A.sellerWarrantyDate = #1/1/2000# Then
+                params.Add(New SqlParameter("@sellerWarrantyDate", DBNull.Value))
+            End If
+            If A.manufWarrantyDate > #1/1/2000# Then
+                params.Add(New SqlParameter("@manufWarrantyDate", A.manufWarrantyDate))
+            ElseIf A.manufWarrantyDate = #1/1/2000# Then
+                params.Add(New SqlParameter("@manufWarrantyDate", DBNull.Value))
+            End If
+            params.Add(New SqlParameter("@errorID", A.errorID))
+            params.Add(New SqlParameter("@stageID", A.stageID))
             If A.managementID <> "" Then params.Add(New SqlParameter("@managementID", A.managementID))
             If A.unitCost <> 0 Then params.Add(New SqlParameter("@unitCost", A.unitCost))
-            If A.unitCostFinal <> 0 Then params.Add(New SqlParameter("@unitCostFinal", A.unitCostFinal))
-            If A.purchaseDate > #1/1/2000# Then params.Add(New SqlParameter("@purchaseDate", A.purchaseDate))
-            If A.shipDate > #1/1/2000# Then params.Add(New SqlParameter("@shipDate", A.shipDate))
-            If A.purchasePO <> "" Then params.Add(New SqlParameter("@purchasePO", A.purchasePO))
-            If A.poID <> "" Then params.Add(New SqlParameter("@poID", A.poID))
-            If A.soID <> "" Then params.Add(New SqlParameter("@soID", A.soID))
+            params.Add(New SqlParameter("@unitCostFinal", A.unitCostFinal))
+            If A.purchaseDate > #1/1/2000# Then
+                params.Add(New SqlParameter("@purchaseDate", A.purchaseDate))
+            ElseIf A.purchaseDate = #1/1/2000# Then
+                params.Add(New SqlParameter("@purchaseDate", DBNull.Value))
+            End If
+            If A.shipDate > #1/1/2000# Then
+                params.Add(New SqlParameter("@shipDate", A.shipDate))
+            ElseIf A.shipDate = #1/1/2000# Then
+                params.Add(New SqlParameter("@shipDate", DBNull.Value))
+            End If
+            If A.purchasePO <> "" Then params.Add(New SqlParameter("@purchasePO", If(A.purchasePO = "null", DBNull.Value, A.purchasePO)))
+            If A.poID <> "" Then params.Add(New SqlParameter("@poID", If(A.poID = "null", DBNull.Value, A.poID)))
+            If A.soID <> "" Then params.Add(New SqlParameter("@soID", If(A.soID = "null", DBNull.Value, A.soID)))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
 
@@ -1278,6 +1294,7 @@ Public Class restNFT
             dsNFT.Tables(2).TableName = "details"
             dsNFT.Tables(3).TableName = "customer"
 
+            Dim t = GetType(AccountNFTAsset)
             For Each row In dsNFT.Tables("details").Rows
                 Dim asset = subjects.FirstOrDefault(Function(x) String.Compare(x.serialNumber, row("serialNumber").ToString, True) = 0)
                 If asset IsNot Nothing Then
@@ -1286,28 +1303,33 @@ Public Class restNFT
                     subjects.Add(asset)
 
                     Dim data = req.rows.FirstOrDefault(Function(x) String.Compare(x(colSerial), asset.serialNumber, True) = 0)
-                    If colAddress >= 0 Then asset.address = data(colAddress)
-                    If colDescription >= 0 Then asset.description = data(colDescription)
-                    If colInternal >= 0 Then asset.internalName = data(colInternal)
-                    If colIP >= 0 Then asset.ipAddress = data(colIP)
-                    If colMac >= 0 Then asset.macAddress = data(colMac)
-                    If colPSU >= 0 Then asset.psuSerialNumber = data(colPSU)
-                    If colHostingType >= 0 AndAlso data(colHostingType) <> "" Then asset.hostingType = CInt(data(colHostingType))
-                    If colSellerWarrantyDate > 0 AndAlso data(colSellerWarrantyDate) <> "" Then asset.sellerWarrantyDate = CDate(data(colSellerWarrantyDate))
-                    If colManufWarrantyDate > 0 AndAlso data(colManufWarrantyDate) <> "" Then asset.manufWarrantyDate = CDate(data(colManufWarrantyDate))
-                    If colErrorID > 0 AndAlso data(colErrorID) <> "" Then asset.errorID = data(colErrorID)
-                    If colStageID > 0 AndAlso data(colStageID) <> "" Then asset.stageID = data(colStageID)
-                    If colunitCost > 0 Then asset.unitCost = data(colunitCost)
-                    If colunitCostFinal > 0 AndAlso data(colunitCostFinal) <> "" Then asset.unitCostFinal = data(colunitCostFinal)
-                    If colpurchaseDate > 0 AndAlso data(colpurchaseDate) <> "" Then asset.purchaseDate = data(colpurchaseDate)
-                    If colpurchasePO > 0 Then asset.purchasePO = data(colpurchasePO)
-                    If colpoID > 0 Then asset.poID = data(colpoID)
-                    If colsoID > 0 Then asset.soID = data(colsoID)
-                    If colshipDate > 0 AndAlso data(colshipDate) <> "" Then asset.shipDate = data(colshipDate)
-                    If colManagementID > 0 Then asset.managementID = data(colManagementID)
+                    Try
+                        asset.address = ParseInput(data, asset.address, colAddress, t.GetProperty("address"), False)
+                        asset.description = ParseInput(data, asset.description, colDescription, t.GetProperty("description"), False)
+                        asset.internalName = ParseInput(data, asset.internalName, colInternal, t.GetProperty("internalName"), False)
+                        asset.ipAddress = ParseInput(data, asset.ipAddress, colIP, t.GetProperty("ipAddress"), False)
+                        asset.macAddress = ParseInput(data, asset.macAddress, colMac, t.GetProperty("macAddress"), False)
+                        asset.psuSerialNumber = ParseInput(data, asset.psuSerialNumber, colPSU, t.GetProperty("psuSerialNumber"), False)
+                        asset.hostingType = ParseInput(data, asset.hostingType, colHostingType, t.GetProperty("hostingType"), True)
+                        asset.sellerWarrantyDate = ParseInput(data, asset.sellerWarrantyDate, colSellerWarrantyDate, t.GetProperty("sellerWarrantyDate"), False)
+                        asset.manufWarrantyDate = ParseInput(data, asset.manufWarrantyDate, colManufWarrantyDate, t.GetProperty("manufWarrantyDate"), False)
+                        asset.errorID = ParseInput(data, asset.errorID, colErrorID, t.GetProperty("errorID"), False)
+                        asset.stageID = ParseInput(data, asset.stageID, colStageID, t.GetProperty("stageID"), False)
+                        asset.unitCost = ParseInput(data, asset.unitCost, colunitCost, t.GetProperty("unitCost"), True)
+                        asset.unitCostFinal = ParseInput(data, asset.unitCostFinal, colunitCostFinal, t.GetProperty("unitCostFinal"), False)
+                        asset.purchaseDate = ParseInput(data, asset.purchaseDate, colpurchaseDate, t.GetProperty("purchaseDate"), False)
+                        asset.purchasePO = ParseInput(data, asset.purchasePO, colpurchasePO, t.GetProperty("purchasePO"), False)
+                        asset.poID = ParseInput(data, asset.poID, colpoID, t.GetProperty("poID"), False)
+                        asset.soID = ParseInput(data, asset.soID, colsoID, t.GetProperty("soID"), False)
+                        asset.shipDate = ParseInput(data, asset.shipDate, colshipDate, t.GetProperty("shipDate"), False)
+                        asset.managementID = ParseInput(data, asset.managementID, colManagementID, t.GetProperty("managementID"), True)
 
-                    asset.id = row("assetID")
-                    asset.status = eStatus.Updated
+                        asset.id = row("assetID")
+                        asset.status = eStatus.Updated
+                    Catch ex As gsException
+                        output.skipped += 1
+                        output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})
+                    End Try
                 End If
             Next
 
@@ -1326,6 +1348,39 @@ Public Class restNFT
         Return res
     End Function
 
+    Private Shared Function ParseInput(Source As List(Of String), OriginalValue As Object, index As Integer, prop As Reflection.PropertyInfo, required As Boolean) As Object
+        Dim dataType As Type = prop.PropertyType
+        If index <= 0 Then
+            Return OriginalValue
+        ElseIf Source(index).trim = "" Then
+            Return OriginalValue
+        ElseIf Source(index).Trim.ToLower = "empty" OrElse Source(index).Trim.ToLower = "null" Then
+            If required Then
+                Throw New gsException($"{prop.Name} - Data cannot be blank")
+            End If
+            Select Case dataType.Name
+                Case "String"
+                    Return "null"
+                Case "DateTime"
+                    Return #1/1/2000#
+                Case Else
+                    Return 0
+            End Select
+        End If
+
+        Try
+            Select Case dataType.Name
+                Case "String"
+                    Return Source(index)
+                Case "DateTime"
+                    Return CDate(Source(index))
+                Case Else
+                    Return CDec(Source(index))
+            End Select
+        Catch ex As Exception
+            Throw New gsException($"Data {Source(index)} cannot be converted to {dataType.Name}")
+        End Try
+    End Function
     Public Shared Function GetNFTAssetDetails(Request As HttpRequestMessage, req As GetNFTAssetDetailsInput) As HttpResponseMessage
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, True, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, (New Integer() {req.assetID}).ToList, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
