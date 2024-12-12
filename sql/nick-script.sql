@@ -167,6 +167,23 @@ begin
 end
 go
 
+if NOT EXISTS (SELECT * FROM sys.objects t WHERE t.object_id=OBJECT_ID('customView')) 
+begin
+	CREATE TABLE dbo.customView
+		(
+		id int NOT NULL IDENTITY (1, 1),
+		name nvarchar(50) NULL,
+		userID int NULL,
+		viewType int NULL,
+		viewData xml NULL,
+		createDate datetime NULL,
+		deleteDate datetime NULL
+		)  ON [PRIMARY]
+		 TEXTIMAGE_ON [PRIMARY]
+	ALTER TABLE dbo.customView ADD CONSTRAINT PK_customView PRIMARY KEY CLUSTERED (id) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	ALTER TABLE dbo.customView ADD CONSTRAINT FK_customView_users FOREIGN KEY (userID) REFERENCES dbo.users (id) ON UPDATE  NO ACTION ON DELETE  NO ACTION 
+end
+
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApp') and name='coldStorageData')
 begin
 
@@ -15565,4 +15582,35 @@ as
 	-- 9
 	select b.* from spreadBook b
 		inner join @ids as ids on b.transactionID = ids.id 
+GO
+
+create or alter proc spGetCustomView
+@userId int
+as
+
+select * from customView where userid = @userId and deletedate is null
+GO
+
+create or alter proc spSaveCustomView
+@id int,
+@name nvarchar(50),
+@userID int,
+@viewType int,
+@viewData xml
+as
+
+if @name = ''
+	update customView set deleteDate = getdate() where id = @id
+else if @id < 0
+begin
+	insert into customView (name,userID,viewType,viewData,createDate)
+	select @name,@userid,@viewType,@viewData,getdate()
+
+	select @id = SCOPE_IDENTITY()
+end
+else
+	update customView set
+		name = @name,
+		viewData = @viewData 
+	where id = @id
 GO

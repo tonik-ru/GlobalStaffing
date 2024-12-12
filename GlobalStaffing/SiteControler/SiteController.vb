@@ -1194,6 +1194,19 @@ Public Class SiteController
         Return restNFT.SaveNFTAssetTagOrder(Request, req)
     End Function
 
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getCustomViews(<FromBody> req As GetCustomViewsInput) As HttpResponseMessage
+        Return restNFT.GetCustomViews(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function saveCustomView(<FromBody> req As CustomView) As HttpResponseMessage
+        Return restNFT.SaveCustomView(Request, req)
+    End Function
+
+
 #End Region
 
 #Region "MPC"

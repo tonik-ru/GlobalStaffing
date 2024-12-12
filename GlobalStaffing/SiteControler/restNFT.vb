@@ -1461,6 +1461,7 @@ Public Class restNFT
         Dim dtFitlers = DS.Tables("filters")
 
         output.searchTags = New List(Of AccountNFTAssetTagCategory)
+
         output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Brands",
                                               .Tags = dtFitlers.Select("type=1", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
                                                                                                                                    .tag = x("value").ToString,
@@ -1483,6 +1484,13 @@ Public Class restNFT
                                                                                                                                     .tag2 = x("tag2").ToString,
                                                                                                                                     .parent = x("parent").ToString}).ToList})
         End If
+
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Packages",
+                                              .Tags = DS.Tables("nft").Select().Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
+                                                                                                                                   .tag = x("name").ToString,
+                                                                                                                                   .tag2 = "",
+                                                                                                                                   .parent = ""}).ToList})
+
         output.totalItems = assets.Count
         output.totalPages = Math.Ceiling(CDec(output.totalItems) / CDec(req.itemPerPage))
         output.currentPage = req.pageNumber
@@ -1618,10 +1626,6 @@ Public Class restNFT
         Next
 
 
-
-
-
-
         Dim breakdown As New List(Of DataRow())
         breakdown.Add(DT.Select.ToArray)
         Dim output As String = ""
@@ -1644,5 +1648,44 @@ Public Class restNFT
         Return res
     End Function
 
+    Public Shared Function GetCustomViews(Request As HttpRequestMessage, req As GetCustomViewsInput) As HttpResponseMessage
+        Dim DT = SessionBasket.CustomViews
 
+        Dim output As New GetCustomViewsResult
+        output.views = DT.Select.Select(Function(x) New CustomView(x)).ToList
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function SaveCustomView(Request As HttpRequestMessage, req As CustomView) As HttpResponseMessage
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim xmlData As String = ""
+        Dim emptyNamespaces = New XmlSerializerNamespaces({XmlQualifiedName.Empty})
+        Dim xmlserializer = New XmlSerializer(GetType(List(Of NFTHarvestData)))
+        Using strignWriter = New IO.StringWriter
+            Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
+            Using writer = XmlWriter.Create(strignWriter, writerSettings)
+                XmlSerializer.Serialize(writer, req.data, emptyNamespaces)
+                xmlData = strignWriter.ToString()
+            End Using
+        End Using
+
+        Dim params As List(Of SqlParameter)
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", req.id))
+        params.Add(New SqlParameter("@name", req.name))
+        params.Add(New SqlParameter("@userid", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@viewType", req.viewType))
+        params.Add(New SqlParameter("@viewData", xmlData))
+
+        DB.ExecuteDT(CN, "spSaveCustomView", params.ToArray)
+
+        SessionBasket.CustomViews = Nothing
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
 End Class

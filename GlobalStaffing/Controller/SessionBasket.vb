@@ -5312,6 +5312,52 @@ Public Class SessionBasket
         Return List
     End Function
 
+    Public Shared Property CustomViews() As DataTable
+        Get
+            Dim key As String = "customViews-" & SessionBasket.CurrentVisitor.User.ID
+
+            Dim List As DataTable = Nothing
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            List = CType(cache.Retrieve(key, False), DataTable)
+
+            If List IsNot Nothing Then Return List
+
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        List = DB.ExecuteDT(CN, "spGetCustomView", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID)})
+                        cache.Insert(key, List, New CreatePolicy(360, True), True, False)
+                    End Using
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                List = CType(PollForCachedObj(key), DataTable)
+            Catch ex As Exception
+                Throw New Exception("Error getting CustomViews", ex)
+            End Try
+
+            Return List
+
+        End Get
+        Set(value As DataTable)
+            Dim key As String = "customViews-" & SessionBasket.CurrentVisitor.User.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(360, True), True, False)
+            End If
+        End Set
+    End Property
+
     Public Shared Function IsLocalAccess() As Boolean
         Dim x As String = CType(Web.HttpContext.Current.Items("IsLocalAccess"), String)
         If String.IsNullOrEmpty(x) Then
