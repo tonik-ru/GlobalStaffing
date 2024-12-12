@@ -70,8 +70,9 @@ Namespace Biz.Services
                 DB.HackSafe(pList.ToArray())
             End If
             If T IsNot Nothing Then
-                If pList.Any(Function(x) x.ParameterName = "@lastError") Then
-                    T.errorDelaySeconds = errorDelay(T.LastError)
+                Dim le = pList.FirstOrDefault(Function(x) x.ParameterName = "@lastError")
+                If le IsNot Nothing Then
+                    T.errorDelaySeconds = errorDelay(le.Value.ToString())
                 End If
                 Dim row As DataRow = T.dt.Select($"id={T.id}").FirstOrDefault()
                 If row IsNot Nothing AndAlso pList.Count < 7 AndAlso
@@ -199,8 +200,8 @@ Namespace Biz.Services
                 Return 180
             ElseIf errText.ToLower.Contains("exception") Then
                 Return 60
-            ElseIf errText.Contains("Transfer amount exceeds balance") Then
-                Return 60
+            ElseIf errText.Contains("Account already has pending tasks") Then
+                Return 10
             Else
                 Return 0
             End If

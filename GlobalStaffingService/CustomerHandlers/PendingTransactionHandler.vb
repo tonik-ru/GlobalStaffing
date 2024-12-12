@@ -1719,16 +1719,14 @@ Public Class PendingTransactionHandler
                                 If T.exchangeProviderType = eExchangeProviderType.Defi OrElse
                                     P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard Then
                                     st = ExecutionTimeLogger.Start()
-                                    info = Await PrepareDeFi(T, iCoin, amount).ConfigureAwait(False)
+                                    Dim feeAmount = Await ApplySystemFee(T, fromCoin, toCoin, info.wallet.reserveID <> reserveID).ConfigureAwait(False)
+                                    Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.ApplySystemFee({T.id})", st).ConfigureAwait(False)
+                                    st = ExecutionTimeLogger.Start()
+                                    info = Await PrepareDeFi(T, iCoin, amount - feeAmount).ConfigureAwait(False)
                                     'T.IntermediateInfo = info
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.PrepareDeFi({T.id})", st).ConfigureAwait(False)
                                     If info Is Nothing Then
                                         Return True
-                                    End If
-                                    If T.exchangeProviderType = eExchangeProviderType.Defi Then
-                                        st = ExecutionTimeLogger.Start()
-                                        Await ApplySystemFee(T, fromCoin, toCoin, info.wallet.reserveID <> reserveID).ConfigureAwait(False)
-                                        Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.ApplySystemFee({T.id})", st).ConfigureAwait(False)
                                     End If
                                 Else
                                     st = ExecutionTimeLogger.Start()
@@ -1916,15 +1914,16 @@ Public Class PendingTransactionHandler
         End Try
     End Function
 
-    Public Async Function ApplySystemFee(T As Transaction, fromCoin As CryptoCoin, toCoin As CryptoCoin, Optional isDeFiPoolSpread As Boolean = False) As Task
+    Public Async Function ApplySystemFee(T As Transaction, fromCoin As CryptoCoin, toCoin As CryptoCoin, Optional isDeFiPoolSpread As Boolean = False) As Task(Of Decimal)
         Dim coinAmount As Decimal
         Dim coinCode As String
         'Check if fee applicable
-        If SystemFee = 0 OrElse T.fromCoinCode.ToLower = T.toCoinCode.ToLower Then Return
+        If SystemFee = 0 OrElse T.fromCoinCode.ToLower = T.toCoinCode.ToLower Then Return 0
         'Check if fee applied already
         Dim DT = Await DB.ExecuteDTAsyncV2(CN, "spGetSpreads", {New SqlParameter("@transactionID", T.id)}).ConfigureAwait(False)
         If DT.Rows.Count > 0 Then
-            Return
+            coinAmount = GlobalStaffing.Common.ConvertDecimal(DT.Rows(0)("coinAmount"))
+            Return coinAmount
         End If
         'fee not applied yet
 
@@ -1969,7 +1968,7 @@ Public Class PendingTransactionHandler
                                                 .ExchangeAccountId = 0,
                                                 .FeeType = ExchangeService.FeeType.TESSystem}}, isDeFiPoolSpread:=isDeFiPoolSpread, isBB:=String.IsNullOrEmpty(T.fromWalletBB)).ConfigureAwait(False)
 
-
+        Return coinAmount
     End Function
 
     Private Async Function PrepareDeFi(T As Transaction, iCoin As CryptoCoin, outputAmount As Decimal) As Task(Of IntermediateInfo)
@@ -3969,8 +3968,8 @@ Public Class PendingTransactionHandler
 
                         If res Is Nothing Then
                             If pList.FirstOrDefault(Function(x) x.ParameterName = "@lastError")?.Value.ToString = T.LastError Then
-                                T.errorDelaySeconds = 60
                                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, T.LastError, ExchangeTaskState.ExchangeTaskCreate).ConfigureAwait(False)
+                                If T.errorDelaySeconds = 0 Then T.errorDelaySeconds = 60
                                 Return True
                             End If
 
@@ -4394,9 +4393,12 @@ Public Class PendingTransactionHandler
                         'check if anton didn't really take coins
                         If String.IsNullOrEmpty(result.txID) Then
                             If info.ip IsNot Nothing Then
-                                If result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) (coin.isBtcBlockchain AndAlso x.FromAddress = info.ip.entryWalletBTC OrElse coin.isEthBlockchain AndAlso x.FromAddress.ToLower = info.ip.entryWallet.ToLower) AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
+                                If result.Transactions Is Nothing OrElse
+                                    (result.Transactions.FirstOrDefault(Function(x) (coin.isBtcBlockchain AndAlso x.FromAddress = info.ip.entryWalletBTC OrElse coin.isEthBlockchain AndAlso x.FromAddress.ToLower = info.ip.entryWallet.ToLower) AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing) Then
                                     Await Refund(T, coin, info.ip).ConfigureAwait(False)
                                     Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                                Else
+                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "The coins have sent to exchange service. Wait for refund").ConfigureAwait(False)
                                 End If
                             ElseIf info.it IsNot Nothing Then
                                 ' refund defi transaction
@@ -4404,8 +4406,14 @@ Public Class PendingTransactionHandler
                                 Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(info.wallet.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                                 If bal >= info.it.amount Then
                                     Await Refund(T, coin, info.wallet, info.it.amount).ConfigureAwait(False)
+                                Else
+                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "The coins have spent from defi wallet. Refund isn't possible").ConfigureAwait(False)
                                 End If
+                            Else
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Missing refund possible. Point #1").ConfigureAwait(False)
                             End If
+                        Else
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "The coins have sent to exchange service. Wait for refund").ConfigureAwait(False)Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "The coins have sent to exchange service. Wait for refund").ConfigureAwait(False)
                         End If
                     Else
                         If result.SentToDestination AndAlso Not String.IsNullOrEmpty(result.txID) Then
@@ -4444,6 +4452,8 @@ Public Class PendingTransactionHandler
                                 Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(info.wallet.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                                 If bal >= refundAmount Then
                                     Await Refund(T, coin, info.wallet, refundAmount).ConfigureAwait(False)
+                                Else
+                                    Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "The coins have spent from defi wallet. Refund isn't possible").ConfigureAwait(False)
                                 End If
 
                             ElseIf Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
@@ -4472,6 +4482,8 @@ Public Class PendingTransactionHandler
                                     Await SendChangeToReserve(info.ip, reserveCoin).ConfigureAwait(False)
                                 End If
                             End If
+                        Else
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Missing refund possible. Point #2").ConfigureAwait(False)
                         End If
                     ElseIf result.SentToDestination AndAlso Not String.IsNullOrEmpty(result.txID) Then
                         newConfirmStatus = eTransactionStatus.SentToDestination
@@ -4620,6 +4632,8 @@ Public Class PendingTransactionHandler
                             If result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) (fromCoin.isBtcBlockchain AndAlso x.FromAddress = info.ip.entryWalletBTC OrElse fromCoin.isEthBlockchain AndAlso x.FromAddress.ToLower = info.ip.entryWallet.ToLower) AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
                                 Await Refund(T, fromCoin, info.ip).ConfigureAwait(False)
                                 Await SendChangeToReserve(info.ip, fromCoin).ConfigureAwait(False)
+                            Else
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "The coins have sent to exchange service. Wait for refund").ConfigureAwait(False)
                             End If
                         ElseIf info.it IsNot Nothing Then
                             Dim refundAmount = info.it.amount
@@ -4634,8 +4648,14 @@ Public Class PendingTransactionHandler
                             Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(info.wallet.address, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
                             If bal >= refundAmount Then
                                 Await Refund(T, fromCoin, info.wallet, refundAmount).ConfigureAwait(False)
+                            Else
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "The coins have spent from defi wallet. Refund isn't possible").ConfigureAwait(False)
                             End If
+                        Else
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Missing refund possible. Point #3").ConfigureAwait(False)
                         End If
+                    Else
+                        Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "The coins have sent to exchange service. Wait for refund").ConfigureAwait(False)
                     End If
                 Else
                     If result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then

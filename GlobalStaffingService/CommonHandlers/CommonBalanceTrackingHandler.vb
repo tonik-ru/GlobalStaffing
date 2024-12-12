@@ -25,7 +25,7 @@ Public Class CommonBalanceTrackingHandler
                                                Dim appID = GlobalStaffing.Common.ConvertInteger(x("appID"))
                                                Dim R = results.FirstOrDefault(Function(rs) rs.Data.appID = appID)
                                                If R Is Nothing Then Return
-                                               If R.isGood OrElse lostGoodnessCache(appID).AddMinutes(8) < Now Then
+                                               If R.isGood OrElse lostGoodnessCache.ContainsKey(appID) = False OrElse lostGoodnessCache(appID).AddMinutes(8) < Now Then
                                                    If R.Data.doGoodnessCheck AndAlso CInt(x("changed")) > 0 AndAlso CInt(x("isGood")) = 0 Then
                                                        Dim message As String = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & " - Wallet balance changed to unsync. customerID: " & R.Data.customerID & ", accID: " & If(Convert.IsDBNull(x("accountID")), "", x("accountID").ToString) & ", appID: " & appID & ", address: " & R.address & ", coin: " & R.Coin.CoinCode
                                                        If R.Data.blockchainBalance < (R.Data.dbBalance + R.Data.dbPending) Then
