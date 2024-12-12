@@ -4413,7 +4413,7 @@ Public Class PendingTransactionHandler
                                 Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "Missing refund possible. Point #1").ConfigureAwait(False)
                             End If
                         Else
-                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "The coins have sent to exchange service. Wait for refund").ConfigureAwait(False)Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "The coins have sent to exchange service. Wait for refund").ConfigureAwait(False)
+                            Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, "The coins have sent to exchange service. Wait for refund").ConfigureAwait(False)
                         End If
                     Else
                         If result.SentToDestination AndAlso Not String.IsNullOrEmpty(result.txID) Then
