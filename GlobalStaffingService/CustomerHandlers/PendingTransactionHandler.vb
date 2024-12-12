@@ -2675,9 +2675,10 @@ Public Class PendingTransactionHandler
                 resetCache = True
                 Dim txdetails = Await GlobalStaffingCrypto.Crypto.GetTransactionDetailsAsync(TE.TxID, coin, CryptoExtDataHelper.CreateExtData(Customer)).ConfigureAwait(False)
                 Dim gasUsedFiat As Decimal = Await FeeHelper.GetGasFiat(txdetails, coin, FiatCode).ConfigureAwait(False)
+                Dim intermediateAmount = coin.AmountToDecimal(txdetails.amount) / CDec(Math.Pow(10, coin.Decimals))
 
                 If coin.IsNative Then
-                    T.fromAmount = coin.AmountToDecimal(txdetails.amount) / CDec(Math.Pow(10, coin.Decimals)) + FeeHelper.GetGasAmount(txdetails, coin)
+                    T.fromAmount = intermediateAmount + FeeHelper.GetGasAmount(txdetails, coin)
                     pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
                 Else
                     Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat, eTransactrionFeeType.Transaction, TE.TxID, 0).ConfigureAwait(False)
@@ -2687,7 +2688,7 @@ Public Class PendingTransactionHandler
                     If info.ip IsNot Nothing Then
                         Await Refund(T, coin, info.ip).ConfigureAwait(False)
                     Else
-                        Await Refund(T, coin, info.wallet).ConfigureAwait(False)
+                        Await Refund(T, coin, info.wallet, intermediateAmount).ConfigureAwait(False)
                     End If
                     pList.Add(New SqlParameter("@lastError", "Transaction was cancelled by user"))
                     newConfirmStatus = eTransactionStatus.Cancelled
@@ -2769,7 +2770,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@fromCoinCode", T.toCoinCode))
             pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
             pList.Add(New SqlParameter("@fromAmount", T.toAmount))
-            pList.Add(New SqlParameter("@toAmount", refundAmount))
+            pList.Add(New SqlParameter("@toAmount", T.fromAmount))
             pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
             pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
             pList.Add(New SqlParameter("@type", eTransactionType.Refund))
@@ -3219,17 +3220,17 @@ Public Class PendingTransactionHandler
                         Dim coin = Coins.FindCoin(T.fromCoinCode, T.fromNetwork)
                         Await Refund(T, coin, info.ip).ConfigureAwait(False)
                         Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
-                    Else
+                    ElseIf info.it IsNot Nothing Then
                         If Not String.IsNullOrEmpty(T.txIDBB) Then
                             Dim bp As New BBTransactionProcessor(Customer, T, reserveID, "", FiatCode, 0, False)
                             If info.wallet IsNot Nothing Then
                                 Dim coin = Coins.FindCoin(T.fromCoinCode, T.fromNetwork)
-                                Await Refund(T, coin, info.wallet).ConfigureAwait(False)
+                                Await Refund(T, coin, info.wallet, info.it.amount).ConfigureAwait(False)
                             End If
                             Await bp.CancelRefund().ConfigureAwait(False)
-                        Else
-                            Await FakeRefund(T).ConfigureAwait(False)
                         End If
+                    Else
+                        Await FakeRefund(T).ConfigureAwait(False)
                     End If
                     GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
                     cancelingReason = "Transaction was cancelled by user"
@@ -4402,7 +4403,7 @@ Public Class PendingTransactionHandler
                                 'check if defi reserve wallet has enough balance 
                                 Dim bal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(info.wallet.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                                 If bal >= info.it.amount Then
-                                    Await Refund(T, coin, info.wallet).ConfigureAwait(False)
+                                    Await Refund(T, coin, info.wallet, info.it.amount).ConfigureAwait(False)
                                 End If
                             End If
                         End If
