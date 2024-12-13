@@ -41,6 +41,7 @@
             lockState & "~" &
             taskState & "~" &
             includeStats & "~" &
+            nftId & "~" &
             mode
     End Function
     Public Function ShallowCompare(x As GetNFTAssetInput) As Boolean

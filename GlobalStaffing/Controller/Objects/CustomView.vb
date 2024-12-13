@@ -29,7 +29,7 @@ Public Class CustomView
         Else
             'sample
             data = New List(Of CustomViewDetail)
-            data.Add(New CustomViewDetail With {.type = CustomViewDetail.eDetailType.Column, .target = "brand", .value1 = "asc"})
+            data.Add(New CustomViewDetail With {.type = CustomViewDetail.eDetailType.Column, .target = "brand", .sort = 1, .visible = False})
             data.Add(New CustomViewDetail With {.type = CustomViewDetail.eDetailType.Column, .target = "address", .value1 = "asc"})
             data.Add(New CustomViewDetail With {.type = CustomViewDetail.eDetailType.Filter, .target = "status", .value1 = "1"})
             data.Add(New CustomViewDetail With {.type = CustomViewDetail.eDetailType.Tag, .target = "repair", .value1 = "3"})
@@ -43,6 +43,8 @@ Public Class CustomViewDetail
     Public Property target As String
     Public Property value1 As String
     Public Property value2 As String
+    Public Property sort As Integer
+    Public Property visible As Boolean
 
 
     Public Enum eDetailType
