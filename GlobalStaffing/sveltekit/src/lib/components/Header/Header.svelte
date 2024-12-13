@@ -162,11 +162,11 @@
 		<Notifications />
 	{/if}
 	{#if $permissions.isLoggedIn}
-		{#if $device.desktop && $scrollY > 90}
+		{#if $device.desktop && $scrollY > 1}
 			<div class="hdrPh w100 p-r z1" />
 		{/if}
 		{#if $device.desktop}
-			<header class="w100 bg-blur d-flex ai-c {$scrollY < 90 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}" bind:this={refHeader}>
+			<header class="w100 bg-blur d-flex ai-c {$scrollY < 1 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}" bind:this={refHeader}>
 				{#if $device.desktop}
 					<div class="flex-1 ai-c jc-s d-flex">
 						<img
@@ -310,14 +310,14 @@
 		border-bottom: 1px solid var(--border-color-light);
 		padding: 12px 0;
 		z-index: 4;
-		transition: padding 0.3s ease;
+		transition: padding 0.1s ease;
 		height: 65px;
 	}
 	#bbHeader.wide header {
 		border-bottom: none;
 	}
 	#bbHeader header.sticky {
-		padding: 5px 0;
+		padding: 4px 0;
 		height: auto;
 		top: 0;
 	}
@@ -334,7 +334,7 @@
 		width: 100%;
 	}
 	#bbHeader header.sticky .bbLogo {
-		max-height: 26px;
+		max-height: 22px;
 	}
 
 	:global(body.ham .topNotice) {

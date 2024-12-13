@@ -1065,7 +1065,7 @@
 		<!-- data-sequential={sequential != '' ? sequential : undefined} -->
 		{#if selectedItem}
 			<span
-				class="d-flex gap-2 flex-row jc-s ai-c {size === 'xs' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-45'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p {elementClass}"
+				class="d-flex gap-2 flex-row jc-s ai-c {size === 'xs' || size === 'sm' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-45'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p {elementClass}"
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click={handleClick}
 				on:keyup
@@ -1111,19 +1111,21 @@
 
 				{#if !hideArrow}
 					<span class="p-a l-r z10 pe-3 text-default ni">
-						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' ? 12 : 16} />
+						<SvgIcon icon={open ? 'arrow-up' : 'arrow-down'} size={size === 'xs' || size === 'sm' ? 12 : 16} />
 					</span>
 				{/if}
 			</span>
 		{:else}
 			<span
-				class="{elementClass} d-flex flex-row ai-c p-r {size === 'xs' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-45'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p"
+				class="{elementClass} d-flex flex-row ai-c p-r {size === 'xs' || size === 'sm' ? `ps-2 ${hideArrow ? 'pe-2' : 'pe-45'}` : `ps-3 ${hideArrow ? 'pe-3' : 'pe-5'}`} c-p"
 				class:t-i={placeholder != ''}
 				class:text-muted={placeholder != ''}
 				style={height ? 'height:' + height + 'px' : undefined}
 				on:click|self={handleClick}
 				on:keyup
 				on:mousedown|self={handleMouseDown}
+				role="button"
+				tabindex="0"
 			>
 				<!-- {items && items.length > 0 ? (placeholder != '' ? placeholder : '') : placeholder != '' ? placeholder : ''} -->
 

@@ -454,7 +454,7 @@
 	:global(.bbTabs:not(.nav) .bbTab) {
 		color: var(--text-color);
 		text-decoration: none !important;
-		font-weight: 600;
+		font-weight: 500;
 	}
 
 	:global(.bbTabs:not(.nav):not(.minimal) .bbTab) {
@@ -504,7 +504,7 @@
 		margin-bottom: 10px;
 	}
 	.bbTab_gn:not(:first-of-type) {
-		margin-top: 25px;
+		margin-top: 15px;
 	}
 
 	/* ==========================================================================
@@ -541,7 +541,7 @@
 
 		/* SIDE TABS */
 		:global(.bbTabs.side, .bbTabs.side .bbTabsGroup) {
-			gap: 5px;
+			gap: 2px;
 		}
 		:global(.bbTabs.side) {
 			padding-right: 20px;
@@ -551,10 +551,10 @@
 			position: relative;
 			width: 100%;
 			float: none;
-			padding: 10px 12px;
+			padding: 7px 7px;
 			clear: both;
 			border: none;
-			font-size: 14px;
+			font-size: 13px;
 			border-radius: 5px;
 			background: var(--bg-white);
 			box-shadow: var(--shadow-ticket);
@@ -567,9 +567,7 @@
 		:global(.bbTabs.side.minimal .bbTab) {
 			background: none;
 			box-shadow: none;
-			padding: 8px 8px;
-		}
-		:global(.bbTabs.side.minimal .bbTab) {
+			padding: 5px 2px;
 		}
 
 		/* MINIMAL NOT SIDE */
@@ -638,7 +636,9 @@
 			top: 0;
 			left: 0;
 			z-index: 1;
-			transition: left 0.2s ease, width 0.15s ease;
+			transition:
+				left 0.2s ease,
+				width 0.15s ease;
 		}
 
 		/* PAGES AND SIDE->same-as-pages */

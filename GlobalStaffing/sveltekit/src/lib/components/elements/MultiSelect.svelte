@@ -28,6 +28,7 @@
 	type Config = {
 		itemTextKey: string;
 		itemValueKey: string;
+		item2TextKey?: string;
 		keepOpen?: boolean;
 		joinBy?: string;
 	};
@@ -408,7 +409,7 @@
 							{/if}
 							{#each items as item, i}
 								<span
-									class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}"
+									class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'} gap-1"
 									class:active={selectedArray.includes(item[config.itemValueKey]) ||
 										selectedArray.includes(number(item[config.itemValueKey])) ||
 										selectedArray.includes(String(item[config.itemValueKey]))}
@@ -436,6 +437,11 @@
 									<span class="wfc text-break" class:nowrap={$device.desktop}>
 										{item[config.itemTextKey]}
 									</span>
+									{#if config.item2TextKey}
+										<span class="wfc text-break fs80" class:nowrap={$device.desktop}>
+											-&nbsp;&nbsp;{item[config.item2TextKey]}
+										</span>
+									{/if}
 									<!-- 
 								{#if flags && codes && item['phoneCode']}
 									<span class="muted-light ms-2">+{item['phoneCode']}</span>
@@ -485,7 +491,7 @@
 				</span>
 				{#each items as item, i}
 					<span
-						class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'}"
+						class="gs_cm_item minW100 d-flex px-3 lh-sm gap-2 flex-row jc-s ai-c {$device.desktop ? 'wfc py-2' : 'py-3'} gap-1"
 						class:active={selectedArray.includes(item[config.itemValueKey]) || selectedArray.includes(number(item[config.itemValueKey])) || selectedArray.includes(String(item[config.itemValueKey]))}
 						data-value={item[config.itemValueKey]}
 						on:click={() => handleItemClick(item)}
@@ -508,9 +514,16 @@
 						</span>
 
 						<!-- GENERAL ITEM DISPLAY -->
-						<span class="wfc text-break" class:nowrap={$device.desktop}>
-							{item[config.itemTextKey]}
-						</span>
+						<div class="d-flex flex-column gap-0">
+							<span class="wfc text-break lh-sm" class:nowrap={$device.desktop}>
+								{item[config.itemTextKey]}
+							</span>
+							{#if config.item2TextKey}
+								<span class="wfc text-break fs80 lh-sm" class:nowrap={$device.desktop}>
+									{item[config.item2TextKey]}
+								</span>
+							{/if}
+						</div>
 						<!-- 
 					{#if flags && codes && item['phoneCode']}
 						<span class="muted-light ms-2">+{item['phoneCode']}</span>

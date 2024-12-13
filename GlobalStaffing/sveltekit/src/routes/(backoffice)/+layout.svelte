@@ -42,7 +42,7 @@
 										route: '/backoffice/reports',
 										routeName: 'reports',
 										icon: 'shield',
-										iconSize: 16,
+										iconSize: 14,
 										visibility: $permissions.reports
 									}
 								]
@@ -68,14 +68,14 @@
 										route: '/backoffice/mining',
 										routeName: 'mining',
 										icon: 'shield',
-										iconSize: 16
+										iconSize: 14
 									},
 									{
 										title: 'Workers',
 										route: '/backoffice/mining/workers',
 										routeName: 'workers',
 										icon: 'shield',
-										iconSize: 16
+										iconSize: 14
 									},
 									{
 										title: 'Workers v2',
@@ -83,7 +83,7 @@
 										visibility: $permissions.testingLevel === eTestingLevel.Alpha,
 										routeName: 'workers2',
 										icon: 'shield',
-										iconSize: 16
+										iconSize: 14
 									},
 									{
 										title: 'Workers v3',
@@ -91,9 +91,9 @@
 										visibility: $permissions.testingLevel === eTestingLevel.Alpha,
 										routeName: 'workers3',
 										icon: 'shield',
-										iconSize: 16
+										iconSize: 14
 									},
-									{ title: 'Credits', route: '/backoffice/mining/credits', routeName: 'credits', icon: 'shield', iconSize: 16 }
+									{ title: 'Credits', route: '/backoffice/mining/credits', routeName: 'credits', icon: 'shield', iconSize: 14 }
 								]
 							}
 						},
@@ -102,8 +102,8 @@
 								name: 'Superuser',
 								visibility: $permissions.backoffice_superuser || $accountInformation.uid === 14 || $accountInformation.uid === 15 || $accountInformation.uid === 37,
 								tabs: [
-									{ title: 'New Customer', route: '/backoffice/newcustomer', routeName: 'newcustomer', icon: 'shield', iconSize: 16 },
-									{ title: 'RSA Generate', route: '/backoffice/rsa', routeName: 'rsa', icon: 'shield', iconSize: 16 }
+									{ title: 'New Customer', route: '/backoffice/newcustomer', routeName: 'newcustomer', icon: 'shield', iconSize: 14 },
+									{ title: 'RSA Generate', route: '/backoffice/rsa', routeName: 'rsa', icon: 'shield', iconSize: 14 }
 									// { title: 'Flagged Accounts', route: '/backoffice/transactions', routeName: 'transactions', icon: 'shield', iconSize: 16 }
 								]
 							}
@@ -118,7 +118,7 @@
 										route: '/backoffice/playground',
 										routeName: 'playground',
 										icon: 'shield',
-										iconSize: 16
+										iconSize: 14
 									}
 								]
 							}

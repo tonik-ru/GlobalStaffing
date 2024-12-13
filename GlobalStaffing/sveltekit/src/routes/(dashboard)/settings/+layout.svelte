@@ -72,24 +72,24 @@
 							group: {
 								name: 'Account Settings',
 								tabs: [
-									{ title: 'Personal', name: 'Personal', route: '/settings/personal/user', routeName: 'user', icon: 'user-full', iconSize: 16 },
-									{ title: 'Security', name: 'Security', route: '/settings/security/access', routeName: 'access', icon: 'shield', iconSize: 16 },
-									{ title: 'Users Control', name: 'Users', route: '/settings/users', routeName: 'users', icon: 'payees', visibility: Boolean($permissions.users), iconSize: 16 },
-									{ title: 'Notifications', route: '/settings/notifications', routeName: 'notifications', icon: 'commenting-o', iconSize: 16 },
-									{ title: 'Gas Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'gas', iconSize: 16 },
+									{ title: 'Personal', name: 'Personal', route: '/settings/personal/user', routeName: 'user', icon: 'user-full', iconSize: 14 },
+									{ title: 'Security', name: 'Security', route: '/settings/security/access', routeName: 'access', icon: 'shield', iconSize: 14 },
+									{ title: 'Users Control', name: 'Users', route: '/settings/users', routeName: 'users', icon: 'payees', visibility: Boolean($permissions.users), iconSize: 14 },
+									{ title: 'Notifications', route: '/settings/notifications', routeName: 'notifications', icon: 'commenting-o', iconSize: 14 },
+									{ title: 'Gas Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'gas', iconSize: 14 },
 									{
 										title: 'Billing Information',
 										route: '/settings/billing',
 										routeName: 'billing',
 										icon: 'shield',
-										iconSize: 16
+										iconSize: 14
 									},
 									{
 										title: 'Quickbooks',
 										route: '/settings/quickbooks',
 										routeName: 'quickbooks',
 										icon: 'shield',
-										iconSize: 16
+										iconSize: 14
 									}
 								]
 							}
@@ -98,8 +98,8 @@
 							group: {
 								name: 'Address Book',
 								tabs: [
-									{ title: 'Recipients', route: '/settings/recipients', routeName: 'recipients', visibility: Boolean($permissions.recipients), icon: 'payees', iconSize: 16 },
-									{ title: 'Customers', route: '/settings/customers', routeName: 'customers', visibility: Boolean($permissions.recipients), icon: 'payees', iconSize: 16 }
+									{ title: 'Recipients', route: '/settings/recipients', routeName: 'recipients', visibility: Boolean($permissions.recipients), icon: 'payees', iconSize: 14 },
+									{ title: 'Customers', route: '/settings/customers', routeName: 'customers', visibility: Boolean($permissions.recipients), icon: 'payees', iconSize: 14 }
 								]
 							}
 						},
@@ -115,7 +115,7 @@
 										routeName: 'accounts',
 										icon: 'checking',
 										visibility: Boolean($permissions.accounts),
-										iconSize: 16
+										iconSize: 14
 									},
 									{
 										name: 'Auto Transfer Rules',
@@ -124,7 +124,7 @@
 										routeName: 'transferrules',
 										icon: 'split',
 										visibility: Boolean($permissions.accounts),
-										iconSize: 16
+										iconSize: 14
 									},
 									{
 										title: 'Processing Gateway',
@@ -132,7 +132,7 @@
 										route: '/settings/gateway',
 										routeName: 'gateway',
 										icon: 'cart',
-										iconSize: 16,
+										iconSize: 14,
 										visibility: Boolean($accountInformation.isSuperUser)
 									}
 								]

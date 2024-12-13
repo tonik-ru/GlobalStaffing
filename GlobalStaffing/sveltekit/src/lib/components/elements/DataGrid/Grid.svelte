@@ -570,7 +570,7 @@
 					document.body.appendChild(cloneHdr);
 					cloneHdr.className += ' d-flex ai-c';
 					cloneHdr.style.width = ref.getBoundingClientRect().width + 'px';
-					cloneHdr.style.height = refGridHeader.offsetHeight + 'px';
+					cloneHdr.style.height = 30 + 'px';
 
 					let o_gc = hdr.querySelectorAll('.g-c') as NodeListOf<HTMLElement>,
 						clone_gc = cloneHdr.querySelectorAll('.g-c') as NodeListOf<HTMLElement>;

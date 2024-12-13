@@ -12,7 +12,7 @@
 
 	export let className = '',
 		componentClass = '',
-		width = 45,
+		width = 40,
 		side = 'left',
 		searchString = '',
 		expanded = false,

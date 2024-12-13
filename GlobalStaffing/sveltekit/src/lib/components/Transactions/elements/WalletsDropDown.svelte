@@ -5,6 +5,7 @@
 	import { getAccounts } from '../../Dashboard/services';
 
 	export let dataStore: any = [];
+	export let size: string = 'lg';
 	let items: any[] = [];
 	let isMounted = false;
 	onMount(async () => {
@@ -22,6 +23,7 @@
 		allowInitialRun
 		className="wfc minW20 mminW100"
 		search
+		{size}
 		forceDefault={[{ displayNameShort: 'All Wallets', id: 'all' }]}
 		{items}
 		itemsConstructor="text:displayNameShort,value:id,value2:address,value3:type"

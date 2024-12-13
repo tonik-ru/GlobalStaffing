@@ -68,6 +68,8 @@
 						} else {
 							element.classList.add('dn-i');
 						}
+					} else if (!searchString) {
+						element.classList.remove('dn-i');
 					} else {
 						element.classList.add('dn-i');
 					}

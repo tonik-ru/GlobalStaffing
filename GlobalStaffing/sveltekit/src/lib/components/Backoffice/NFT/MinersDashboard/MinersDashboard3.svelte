@@ -327,7 +327,7 @@
 	</div>
 
 	{#if filters}
-		<div class="d-flex gap-3 mt-4 mb-3 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
+		<div class="d-flex gap-3 mt-0 mb-3 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
 			{#if $MinersInterface.search.userTags[0].Tags.length}
 				<div>
 					<div class="d-flex flex-row jc-between ai-c mb-2">
@@ -346,7 +346,7 @@
 							/>
 						</div>
 					</div>
-					<div class="d-flex flex-row gap-1 flex-wrap bg-white b-r p-3 shadow-ticket">
+					<div class="d-flex flex-row gap-1 flex-wrap">
 						{#each $MinersInterface.search.userTags[0].Tags as tag}
 							<Checkbox pill size="xs" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} on:checked={() => core.loadAssets()}>
 								{#if tag.color}
@@ -364,14 +364,25 @@
 			<div class="row g-2 bg-default p-3 pb-4 b-r">
 				{#each $MinersInterface.search.tags as tag, i}
 					<div class="col-12 col-lg-3">
-						<MutliSelect
-							search
-							label={tag.Name}
-							items={tag.Tags}
-							config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
-							bind:selectedArray={$MinersInterface.search.apiParameters[tag.Name.toLowerCase()]}
-							on:select={() => core.loadAssets(false, 1000)}
-						/>
+						{#if tag.Name === 'Packages'}
+							<Dropdown
+								label="Package"
+								bind:selectedValue={$MinersInterface.search.apiParameters.nftId}
+								itemsConstructor="text:tag, value:id"
+								forceDefault={[{ tag: 'Any', id: 0 }]}
+								items={$MinersInterface.search.tags.find((t) => t.Name === 'Packages')?.Tags ?? []}
+								on:select={() => core.loadAssets(false, 1000)}
+							/>
+						{:else}
+							<MutliSelect
+								search
+								label={tag.Name}
+								items={tag.Tags}
+								config={{ itemTextKey: 'tag', itemValueKey: 'id', item2TextKey: 'tag2' }}
+								bind:selectedArray={$MinersInterface.search.apiParameters[tag.Name.toLowerCase()]}
+								on:select={() => core.loadAssets(false, 1000)}
+							/>
+						{/if}
 					</div>
 				{/each}
 

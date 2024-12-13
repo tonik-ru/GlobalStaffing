@@ -33,7 +33,7 @@
 </script>
 
 <div class="maxW70 mmaxW100">
-	<div class="row">
+	<div class="row g-2">
 		<div class="col col-12 col-lg-4 mb-2">
 			<Dropdown
 				label={_.GetLabel('Type')}
@@ -74,7 +74,7 @@
 		</div>
 	</div>
 	<SectionReveal bind:reveal={advanced} preventHide={$device.desktop} text="Additional Filters">
-		<div class="row">
+		<div class="row g-2">
 			<div class="col col-12 col-lg-4 mb-2">
 				<Dropdown
 					label={_.GetLabel('Vendor')}
@@ -128,7 +128,7 @@
 	</SectionReveal>
 </div>
 
-<Button text="Show Activity" kind="primary" size="lg" className="btn-w2 btn-glow trans_acBtn mw100 my-3" onClick={() => core.search(2)} />
+<Button text="Show Activity" kind="primary" size="md" className="btn-w2 btn-glow trans_acBtn mw100 my-3" onClick={() => core.search(2)} />
 
 <div class="my-3">
 	{#if $TransactionsInterface.ui.resultsLoading}

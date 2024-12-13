@@ -11,7 +11,8 @@ body {
 	opacity: 1 !important;
 	overflow-x: hidden;
 	overflow-y: auto;
-	font-family: 'Noto Sans', sans-serif !important;
+	font-family: "Noto Sans", sans-serif !important;
+  	font-optical-sizing: auto;
 }
 body > form {
 	height: 100%;
@@ -62,11 +63,11 @@ body.noScroll {
 	--loader-primary: #e6e7e9;
 	--loader-secondary: #f5f6f7;
 
-	--control-size: 52px;
+	--control-size: 45px;
 	--control-size-xs: 30px;
-	--control-size-sm: 40px;
-	--control-size-md: 45px;
-	--control-size-lg: 52px;
+	--control-size-sm: 33px;
+	--control-size-md: 40px;
+	--control-size-lg: 45px;
 	--control-size-xl: 55px;
 
 	--border-radius-large: 25px;
@@ -1445,6 +1446,7 @@ body .AlignCenter,
 .form-control {
 	height: var(--control-size);
 	border-radius: var(--border-radius);
+	font-size: 0.9rem;
 }
 .form-control.md {
 	height: var(--control-size-md);
@@ -1452,6 +1454,7 @@ body .AlignCenter,
 .btn {
 	height: var(--control-size);
 	border-radius: var(--border-radius);
+	font-weight: 500 !important;
 }
 .btn.iconOnly,
 .btn-circle {
@@ -1613,6 +1616,9 @@ h5 {
 
 .t-4 {
 	font-weight: 400 !important;
+}
+.t-5 {
+	font-weight: 500 !important;
 }
 .t-6 {
 	font-weight: 600 !important;
@@ -2443,8 +2449,8 @@ select[readonly] {
 }
 .btn-xs,
 .btn-group-xs > .btn {
-	padding: 0.25rem 0.4rem;
-	font-size: 0.8rem;
+	padding: 0.25rem 0.45rem;
+	font-size: 0.72rem;
 	line-height: 1.4;
 	border-radius: var(--border-radius);
 }

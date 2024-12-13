@@ -298,6 +298,9 @@
 	$: {
 		if (itemSelectedKey) {
 			itemsWPreselectData = items.filter((i: any) => i[itemSelectedKey]);
+			// if (itemsWPreselectData.length > 1) {
+			// 	itemsWPreselectData = itemsWPreselectData.slice(0, 1);
+			// }
 		}
 		let itemsChanged = false;
 

@@ -3144,6 +3144,16 @@ export class Payments {
 		const response = await _Accounts.availableNetworks(coinCode, false);
 
 		if (response) {
+			// sort response array by isDefault and A to Z
+			response.sort((a, b) => {
+				const aIsDefault = a.isDefault ?? false;
+				const bIsDefault = b.isDefault ?? false;
+			
+				if (aIsDefault && !bIsDefault) return -1;
+				if (!aIsDefault && bIsDefault) return 1;
+				return a.title.localeCompare(b.title);
+			});
+			console.log('%csrc\lib\components\Payments\services.ts:3147 response', 'color: #007acc;', response);
 			updateStore.store = PaymentsInterface;
 			updateStore.object = 'ui.profileAvailableNetworks';
 			updateStore.value = response;

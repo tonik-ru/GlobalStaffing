@@ -173,9 +173,9 @@
 	.button-sm,
 	:global(.btn > svg.sm) {
 		width: auto;
-		max-width: 15px;
-		height: 15px;
-		min-width: 15px;
+		max-width: 12px;
+		height: 12px;
+		min-width: 12px;
 	}
 	.button-sm.left,
 	.button-xs.left {

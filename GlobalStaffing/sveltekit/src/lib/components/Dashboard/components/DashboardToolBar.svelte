@@ -41,6 +41,8 @@
 					class:active={AccountsInterface.ui.filterredAssets.length > 0 && AccountsInterface.ui.filterredAssets.includes(asset.coinCode)}
 					on:click={() => core.filterAsset(asset.coinCode)}
 					on:keyup
+					role="button"
+					tabindex="0"
 				>
 					<span class="d-flex flex-row gap-1 ai-c">
 						<SvgIcon coinCode={asset.coinCode} showCoinCode={false} />

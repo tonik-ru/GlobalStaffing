@@ -1788,7 +1788,7 @@ declare global {
 				brands: string[];
 				models: string[];
 				clients: string[];
-				packages: string[];
+				nftId: number;
 				activeStatus: number[];
 				taskState: number;
 				sortColumn: number;

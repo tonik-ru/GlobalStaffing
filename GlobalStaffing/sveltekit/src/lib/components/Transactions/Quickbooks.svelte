@@ -32,7 +32,7 @@
 	</div>
 </div>
 
-<Button text={_.GetLabel('Search')} kind="primary" size="lg" className="btn-w2 my-3" onClick={() => core.search(3)} />
+<Button text={_.GetLabel('Search')} kind="primary" size="md" className="btn-w2 my-3" onClick={() => core.search(3)} />
 
 <div class="my-3">
 	{#if $TransactionsInterface.ui.resultsLoading}

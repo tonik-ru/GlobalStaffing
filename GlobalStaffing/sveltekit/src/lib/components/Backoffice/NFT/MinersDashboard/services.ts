@@ -79,7 +79,7 @@ const MinersMethods: iMinersMethods = {
 			tagIDs: [],
 			logicalOperator: 2, // [And] = 1 [Or] = 2 [Not] = 3
 			locations: [],
-			packages: [],
+			nftId: 0,
 			brands: [],
 			models: [],
 			clients: [],
@@ -138,6 +138,7 @@ export class Miners {
 		_URLParams.set('searchPhrase', _MinersInterface.search.apiParameters.searchPhrase);
 		_URLParams.set('searchType', _MinersInterface.search.apiParameters.searchType);
 		_URLParams.set('taskState', _MinersInterface.search.apiParameters.taskState);
+		_URLParams.set('nftId', _MinersInterface.search.apiParameters.nftId);
 		_URLParams.push();
 	};
 
@@ -230,6 +231,7 @@ export class Miners {
 			}
 			this.handleActiveRowWidth();
 		}
+		debugger
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [
 			// { object: 'ui.checkedRows', value: _MinersInterface.ui.checkedRows },

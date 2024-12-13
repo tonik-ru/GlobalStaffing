@@ -284,6 +284,7 @@
 	</div>
 
 	<!-- LIST OF ACCOUNTS-->
+
 	{#if $accounts.length > 0}
 		{#if !$device.desktop}
 			<div class="d-flex flex-row gap-1 jc-between ai-c px-3 mt-2">
@@ -293,7 +294,7 @@
 		{/if}
 		<div
 			id="accountsList"
-			class="d-flex {!$device.desktop ? 'gap-2 px-2' : 'gap-3'} flex-column accounts_w mb-4"
+			class="d-flex {!$device.desktop ? 'gap-2 px-2' : $AccountsInterface.ui.dashSettings ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4"
 			class:gap-0={$AccountsInterface.ui.dashSettings || $AccountsInterface.ui.largeList}
 			class:dashSettings={$AccountsInterface.ui.dashSettings}
 			class:ns={$AccountsInterface.ui.dashSettings}
@@ -362,7 +363,7 @@
 												{/if}
 
 												{#if a.transferRules?.length && !a.subAccounts?.length}
-													<span class="br-100 fs80 text-default t-6 lh-1 p-r" style="top:-2px" data-tip="Auto Transfer">
+													<span class="br-100 fs80 text-default t-5 lh-1 p-r" style="top:-2px" data-tip="Auto Transfer">
 														<SvgIcon icon="forward" className="text-success me-1" size={12} />
 													</span>
 												{/if}
@@ -371,7 +372,7 @@
 												{/if}
 											</span>
 										{/if}
-										<span class="t-6 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs85 lh-sm acc_name ai-c">
+										<span class="t-5 {!$AccountsInterface.ui.dashSettings ? 'fs100' : 'fs90'} mfs85 lh-sm acc_name ai-c">
 											{a.displayNameDashboard}
 											{#if $device.desktop}
 												<SvgIcon icon="arrow-right" className="accNameArrow" size={11} />
@@ -392,11 +393,7 @@
 												{/if}
 											</span>
 										{/if}
-										<span
-											class="d-flex fs125 mfs90 t-6 p0 m0 lh-sm"
-											class:fs100={$AccountsInterface.ui.dashSettings}
-											class:fs110={$AccountsInterface.ui.largeList && !$AccountsInterface.ui.dashSettings}
-										>
+										<span class="d-flex fs125 mfs90 t-6 p0 m0 lh-sm fs100">
 											{#if a.balanceLastError}
 												<SvgIcon icon="warning-black" className="text-warning" size={14} data-tip="Balance Error. Click for more information and help." />
 											{/if}

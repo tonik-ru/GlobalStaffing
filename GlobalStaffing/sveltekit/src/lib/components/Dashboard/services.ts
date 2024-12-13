@@ -449,17 +449,7 @@ export class Accounts {
 		const balanceFilter = uiStore.balanceFilter.isActive,
 			balanceFilterMod = uiStore.balanceFilter.filterMod,
 			balanceFilterAmount = uiStore.balanceFilter.filterAmount;
-
-		// a.favorite || dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
-		//     (dashSettings ||
-		//         (
-		//             (!balanceFilter || (balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) || (balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) || (balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
-		//             (!hideEmpty || (hideEmpty && a.balanceFiat != 0)) &&
-		//             (!filtering || (filterChecking && a.typeAccount == 'primarywallet') || (filterRegularAccount && a.typeAccount == 'wallet') || (filterRewards && a.typeAccount == 'rewardswallet') || (filterBankAccounts && a.typeAccount == 'bankconnector') || (filterConnectors && a.typeAccount == 'apiconnector') || (filterDebitCards && a.typeAccount == 'debitcard')) &&
-		//             (!filteringAssets || (a.coins && a.coins.length == 1 ? filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac) => ac.balanceCoin > 0 && filterredAssets.includes(ac.coinCode))))
-		//         )
-		// )
-
+			
 		if (
 			(a.favorite || uiStore.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
 			(uiStore.dashSettings ||
