@@ -2567,7 +2567,7 @@ as
 
 	if @includeHistory=1
 	begin
-		select h.id,h.assetID, h.changeType, h.createDate, 'createBy' = u.fname + ' ' + u.lname, notes, h.changeReason--, h.cost , h.fromAddress, h.toAddress, h.poNumber, h.salesNumber, h.shippingCost, h.taxCost, h.trackingNumber 
+		select h.id,h.assetID, h.changeType, h.createDate, 'createBy' = u.fname + ' ' + u.lname, notes, h.changeReason, h.oldValue,h.newValue--, h.cost , h.fromAddress, h.toAddress, h.poNumber, h.salesNumber, h.shippingCost, h.taxCost, h.trackingNumber 
 		from customerNftAssetHistory h inner join @aids ids on ids.id = h.assetID 
 			left join users u on u.id= h.createBy
 		where h.createDate > dateadd(month,-6,getdate())

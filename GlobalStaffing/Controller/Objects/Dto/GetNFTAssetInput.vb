@@ -10,6 +10,7 @@
     Public Property tagIDs As List(Of Integer)
     Public Property logicalOperator As eLogicalOperator
 
+    Public Property nftId As Integer
     Public Property locations As List(Of String)
     Public Property brands As List(Of String)
     Public Property models As List(Of String)

@@ -1,4 +1,5 @@
 ﻿Imports System.CodeDom
+Imports System.ComponentModel.DataAnnotations
 Imports System.Data.SqlClient
 Imports System.Globalization
 Imports System.Net.Http
@@ -1352,7 +1353,7 @@ Public Class restNFT
         Dim dataType As Type = prop.PropertyType
         If index <= 0 Then
             Return OriginalValue
-        ElseIf Source(index).trim = "" Then
+        ElseIf Source(index).Trim = "" Then
             Return OriginalValue
         ElseIf Source(index).Trim.ToLower = "empty" OrElse Source(index).Trim.ToLower = "null" Then
             If required Then
@@ -1422,9 +1423,9 @@ Public Class restNFT
         End If
         If basket Is Nothing Then
             If req.mode = GetNFTAssetInput.eMode.Manager Then
-                DS = SessionBasket.LoadNFTs(0, activeCustomerID, 0, req.includeStats, True, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState, req.taskState, 0)
+                DS = SessionBasket.LoadNFTs(0, activeCustomerID, 0, req.includeStats, True, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState, req.taskState, req.nftId)
             Else
-                DS = SessionBasket.LoadNFTs(activeCustomerID, 0, 0, req.includeStats, True, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState, req.taskState, 0)
+                DS = SessionBasket.LoadNFTs(activeCustomerID, 0, 0, req.includeStats, True, False, req.searchType, req.searchPhrase, req.tagIDs, req.logicalOperator, req.locations, req.brands, req.models, req.clients, req.assets, req.activeStatus, req.lockState, req.taskState, req.nftId)
             End If
 
             basket = New AccountNFTBasket With {.reqCode = req.CompareCode,
