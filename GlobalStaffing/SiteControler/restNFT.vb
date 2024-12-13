@@ -1469,29 +1469,29 @@ Public Class restNFT
         Else
             nftRows = SessionBasket.NFTLookup.Tables("holder").Select($"customerCustomerID={activeCustomerID}")
         End If
-        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Packages",
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Packages", .MultiSelect = False,
                                               .Tags = nftRows.Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
                                                                                                                                    .tag = x("name").ToString,
                                                                                                                                    .tag2 = "",
                                                                                                                                    .parent = ""}).ToList})
 
-        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Brands",
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Brands", .MultiSelect = True,
                                               .Tags = dtFitlers.Select("type=1", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
                                                                                                                                    .tag = x("value").ToString,
                                                                                                                                    .tag2 = x("tag2").ToString,
                                                                                                                                    .parent = x("parent").ToString}).ToList})
-        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Models",
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Models", .MultiSelect = True,
                                               .Tags = dtFitlers.Select("type=2", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
                                                                                                                                    .tag = x("value").ToString,
                                                                                                                                    .tag2 = x("tag2").ToString,
                                                                                                                                    .parent = x("parent").ToString}).ToList})
-        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Locations",
+        output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Locations", .MultiSelect = True,
                                               .Tags = dtFitlers.Select("type=3", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
                                                                                                                                    .tag = x("value").ToString,
                                                                                                                                    .tag2 = x("tag2").ToString,
                                                                                                                                    .parent = x("parent").ToString}).ToList})
         If req.mode = GetNFTAssetInput.eMode.Manager Then
-            output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Clients",
+            output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Clients", .MultiSelect = True,
                                                 .Tags = dtFitlers.Select("type=4", "value asc").Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
                                                                                                                                     .tag = x("value").ToString,
                                                                                                                                     .tag2 = x("tag2").ToString,
