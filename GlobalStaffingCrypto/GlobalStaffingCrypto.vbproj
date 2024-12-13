@@ -285,6 +285,8 @@
     <Compile Include="BlockchainAccess\Ethereum\EtcAccessor.vb" />
     <Compile Include="BlockchainAccess\Ethereum\EthAccessor.vb" />
     <Compile Include="BlockchainAccess\Ethereum\EthExternalServiceSigner.vb" />
+    <Compile Include="BlockchainAccess\Junkcoin\JunkcoinAccessor.vb" />
+    <Compile Include="BlockchainAccess\Junkcoin\JunkcoinAltCoin.vb" />
     <Compile Include="BlockchainAccess\Kadena\AddressChain.vb" />
     <Compile Include="BlockchainAccess\Kadena\KadenaAccessor.vb" />
     <Compile Include="BlockchainAccess\Kaspa\KaspaAccessor.vb" />

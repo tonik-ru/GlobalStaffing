@@ -21,6 +21,7 @@ Public Class CryptoCoin
     Public Const NetworkKas As String = "KAS"
     Public Const NetworkBel As String = "BEL"
     Public Const NetworkLky As String = "LKY"
+    Public Const NetworkJkc As String = "JKC"
 
     Private _CoinCode As String
     Public Property ContractAddress As String

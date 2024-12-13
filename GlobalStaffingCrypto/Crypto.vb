@@ -67,6 +67,7 @@ Public Class Crypto
         SafeRegisterAccessor(CryptoCoin.NetworkKas, Function() BlockchainAccessorFactory.GetKaspaAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkBel, Function() BlockchainAccessorFactory.GetBelAccessor())
         SafeRegisterAccessor(CryptoCoin.NetworkLky, Function() BlockchainAccessorFactory.GetLkyAccessor())
+        SafeRegisterAccessor(CryptoCoin.NetworkJkc, Function() BlockchainAccessorFactory.GetJkcAccessor())
         RegisterKadenaAccessors()
 
         'wyreApiKeyService = ServiceFactory.GetService(Of IWyreApiKeyService)()
@@ -744,7 +745,8 @@ Public Class Crypto
             source = New ExchangeService.WalletAccount With {
             .Address = fromWallet.address,
             .PrivateKey = fromWallet.privateKey,
-            .Blockchain = GetTesBlockchain(fromWallet.coin)
+            .Blockchain = GetTesBlockchain(fromWallet.coin),
+            .Network = fromWallet.coin.Network
             }
             Addresses.Add(New AddressInfo With {.Address = fromWallet.address, .Tag = fromWallet.Tag})
             FundsSource = FundsSource.Wallet
@@ -784,7 +786,7 @@ Public Class Crypto
             .WithdrawToBankExchangeInfo = If(withdrawToBank, withdrawToBankExchangeInfo, Nothing),
             .RefundAddress = RefundAddress,
             .RefundAmount = RefundAmount,
-            .FundsSourceInput = New FundsSourceInput With {.FundsSource = FundsSource, .Blockchain = GetTesBlockchain(fromCoin)},
+            .FundsSourceInput = New FundsSourceInput With {.FundsSource = FundsSource, .Blockchain = GetTesBlockchain(fromCoin), .Network = fromCoin.Network},
             .CardProvider = cardProvider,
             .IntermediateWyreAccount = iwa,
             .UseIntermediateWyreAccount = (iwa IsNot Nothing),
@@ -854,8 +856,9 @@ Public Class Crypto
             Case "lky"
                 ret.Asset = Asset.LKY
             Case Else
-                ret.Asset = Asset.ERC20Token
-                ret.ContractAddress = coin.ContractAddress
+                'ret.Asset = Asset.ERC20Token
+                'ret.ContractAddress = coin.ContractAddress
+                ret.CoinCode = coin.CoinCode
         End Select
         Return ret
     End Function

@@ -123,6 +123,19 @@ Namespace BlockchainAccess
             Return New Luckycoin.LuckyAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
         End Function
 
+        Public Shared Function GetJkcAccessor() As Luckycoin.LuckyAccessor
+            Dim reader = New System.Configuration.AppSettingsReader()
+            Dim nodeUrl = reader.GetValue("JkcUrl", "")
+            Dim rpcUrl = reader.GetValue("JkcRpcUrl", "http://66.216.18.211:19620/")
+            Dim rpcUsername = reader.GetValue("JkcRpcUsername", "bitcorenodetest")
+            Dim rpcPassword = reader.GetValue("JkcRpcPassword", "local321")
+            Dim insightUrl = reader.GetValue("InsightJkcUrl", "http://66.216.18.211:3014/api/JKC/mainnet/")
+            Dim defaultFeeRate = reader.GetValue("JkcSelectFeeRate", "fast")
+
+            Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
+            Return New Luckycoin.LuckyAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+        End Function
+
         Public Shared Function GetKadenaAccessor(chain As String) As Kadena.KadenaAccessor
             Return New Kadena.KadenaAccessor(chain)
         End Function

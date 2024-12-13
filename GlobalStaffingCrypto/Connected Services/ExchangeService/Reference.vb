@@ -1430,6 +1430,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Nonkyc = 13
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AnyCentralizedExchange = 14
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -1670,6 +1673,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExchangeTaskIdField As Integer
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private StateField As ExchangeService.ExchangeTaskState
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -1719,6 +1725,19 @@ Namespace ExchangeService
             End Set
         End Property
         
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property State() As ExchangeService.ExchangeTaskState
+            Get
+                Return Me.StateField
+            End Get
+            Set
+                If (Me.StateField.Equals(value) <> true) Then
+                    Me.StateField = value
+                    Me.RaisePropertyChanged("State")
+                End If
+            End Set
+        End Property
+        
         Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
         
         Protected Sub RaisePropertyChanged(ByVal propertyName As String)
@@ -1728,6 +1747,95 @@ Namespace ExchangeService
             End If
         End Sub
     End Class
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ExchangeTaskState", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum ExchangeTaskState As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        [New] = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        NewV2 = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        NewDirect = 2
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ReadyForDeposit = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingChildTasks = 5
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingClientWalletTask = 7
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ReadyForReplenishment = 8
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ReadyForWalletTransfer = 10
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        DirectBlockchainTx = 11
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        SendingToExchange = 15
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        MoneySentFromWallet = 20
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        MoneySentFromWalletNetConfirmed = 25
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        MoneyArrivedToExchange = 30
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ExchangeDone = 40
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ReadyForWithdrawal = 45
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        WithdrawnFromExchange = 50
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingConsolidation = 55
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingMoneyAtBankWithdrawalExchange = 57
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        MoneyArrivedToBankWithdrawalExchange = 60
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ExchangeDoneOnBankWithdrawalExchange = 65
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        WithdrawalToBankCreated = 70
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Refunding = 72
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingBitpayConfirmation = 75
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingDeFiConfirmation = 76
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingFees = 80
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Completed = 90
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Cancelled = 100
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Stuck = 200
+    End Enum
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -2368,6 +2476,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private FundsSourceField As ExchangeService.FundsSource
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NetworkField As String
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -2400,6 +2511,19 @@ Namespace ExchangeService
                 If (Me.FundsSourceField.Equals(value) <> true) Then
                     Me.FundsSourceField = value
                     Me.RaisePropertyChanged("FundsSource")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Network() As String
+            Get
+                Return Me.NetworkField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NetworkField, value) <> true) Then
+                    Me.NetworkField = value
+                    Me.RaisePropertyChanged("Network")
                 End If
             End Set
         End Property
@@ -2877,6 +3001,9 @@ Namespace ExchangeService
         Private AssetField As ExchangeService.Asset
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CoinCodeField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ContractAddressField As String
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -2898,6 +3025,19 @@ Namespace ExchangeService
                 If (Me.AssetField.Equals(value) <> true) Then
                     Me.AssetField = value
                     Me.RaisePropertyChanged("Asset")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property CoinCode() As String
+            Get
+                Return Me.CoinCodeField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.CoinCodeField, value) <> true) Then
+                    Me.CoinCodeField = value
+                    Me.RaisePropertyChanged("CoinCode")
                 End If
             End Set
         End Property
@@ -3725,95 +3865,6 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         ToAddress = 1
-    End Enum
-    
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
-     System.Runtime.Serialization.DataContractAttribute(Name:="ExchangeTaskState", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
-    Public Enum ExchangeTaskState As Integer
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        [New] = 0
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        NewV2 = 1
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        NewDirect = 2
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        ReadyForDeposit = 3
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        AwaitingChildTasks = 5
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        AwaitingClientWalletTask = 7
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        ReadyForReplenishment = 8
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        ReadyForWalletTransfer = 10
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        DirectBlockchainTx = 11
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        SendingToExchange = 15
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        MoneySentFromWallet = 20
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        MoneySentFromWalletNetConfirmed = 25
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        MoneyArrivedToExchange = 30
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        ExchangeDone = 40
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        ReadyForWithdrawal = 45
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        WithdrawnFromExchange = 50
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        AwaitingConsolidation = 55
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        AwaitingMoneyAtBankWithdrawalExchange = 57
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        MoneyArrivedToBankWithdrawalExchange = 60
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        ExchangeDoneOnBankWithdrawalExchange = 65
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        WithdrawalToBankCreated = 70
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Refunding = 72
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        AwaitingBitpayConfirmation = 75
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        AwaitingDeFiConfirmation = 76
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        AwaitingFees = 80
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Completed = 90
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Cancelled = 100
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Stuck = 200
     End Enum
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
