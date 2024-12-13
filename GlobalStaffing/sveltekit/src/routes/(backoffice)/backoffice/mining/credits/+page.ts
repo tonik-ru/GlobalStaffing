@@ -19,6 +19,6 @@ const handleIssueNewCredit = () => {
 export const load = (async () => {
 	return {
 		title: 'Credits',
-		action: { text: 'Issue Credit', callback: handleIssueNewCredit } as UI.Layout.Action
+		action: [{ text: 'Issue Credit', callback: handleIssueNewCredit }]
 	};
 }) satisfies PageLoad;

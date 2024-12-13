@@ -20,6 +20,6 @@ const uploadCSVOpen = () => {
 export const load = (async () => {
 	return {
 		title: 'Workers',
-		action: { text: 'Upload CSV', callback: uploadCSVOpen } as UI.Layout.Action
+		action: [{ text: 'Upload CSV', callback: uploadCSVOpen }]
 	};
 }) satisfies PageLoad;

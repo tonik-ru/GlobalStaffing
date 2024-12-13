@@ -25,10 +25,6 @@ const MinersMethods: iMinersMethods = {
 		techMode: true
 	},
 	miners: {
-		// data: {
-		//     assets: [],
-		//     nfts: []
-		// },
 		edit: {
 			edit: false,
 			editTags: false,
@@ -83,6 +79,7 @@ const MinersMethods: iMinersMethods = {
 			tagIDs: [],
 			logicalOperator: 2, // [And] = 1 [Or] = 2 [Not] = 3
 			locations: [],
+			packages: [],
 			brands: [],
 			models: [],
 			clients: [],
@@ -531,6 +528,7 @@ export class Miners {
 
 		if (assets.length) {
 			for (const asset of assets) {
+				const currentVersionStamp = asset.lock.VersionStamp ?? 0;
 				if (asset.lock.LockBy) {
 					asset.lock.LockBy = null;
 					asset.lock['status'] = 4;
@@ -549,6 +547,7 @@ export class Miners {
 						asset.lock['systemLock'] = undefined;
 					}
 				}
+				asset.lock['VersionStamp'] = currentVersionStamp;
 			}
 
 			const response = await fetch.POSTJSONSILENT('saveNFTAsset', { assets: assets });
@@ -574,7 +573,7 @@ export class Miners {
 						}
 						updateStore.store = Assets;
 						updateStore.value = _Assets;
-						updateStore.update();
+						await updateStore.update();
 					}
 				}
 			}
@@ -1009,6 +1008,9 @@ export class Miners {
 		}
 	};
 }
+
+export const exportAssetsModal = writable(false);
+
 
 const CreditsMethods: iCreditsMethods = {
 	ui: {

@@ -4,7 +4,7 @@
 	import { goto } from '$app/navigation';
 
 	export let title: string = '';
-	export let action: UI.Layout.Action | undefined = undefined;
+	export let action: UI.Layout.Action = [];
 	export let tabs: UI.tabs[] = [];
 
 	let activePath: string;
@@ -21,13 +21,13 @@
 				{title}
 			</span>
 		{/if}
-		{#if action !== undefined && action?.callback !== undefined}
+		{#if action?.length}
 			{#if $device.desktop}
-				<Button size="md" kind="primary" className="btn-w1 " text={action?.text} onClick={action?.callback} />
-				<!-- {:else}
-				<div class="d-flex w100 px-4 mt-4">
-					<Button size="lg" kind="primary wire" className="w100" text={action?.text} onClick={action?.callback} />
-				</div> -->
+				<div class="d-flex gap-1">
+					{#each action as action}
+						<Button size="xs" kind="primary" className="" text={action.text} onClick={action.callback} />
+					{/each}
+				</div>
 			{/if}
 		{/if}
 	</div>

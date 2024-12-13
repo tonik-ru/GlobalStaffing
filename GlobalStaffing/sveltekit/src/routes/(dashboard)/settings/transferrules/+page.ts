@@ -7,9 +7,6 @@ export const load = (async () => {
 	return {
 		title: 'Auto Transfer Rules',
 		mobileView: 'modal',
-		action: {
-			text: 'New',
-			callback: () => TransferRulesClass.newTransferRule()
-		} as UI.Layout.Action
+		action: [{ text: 'New', callback: () => TransferRulesClass.newTransferRule() }]
 	};
 }) satisfies PageLoad;

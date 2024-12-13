@@ -7,9 +7,6 @@ export const load = (async () => {
 	return {
 		title: 'Manage Wallets',
 		mobileView: 'modal',
-		action: {
-			text: 'New',
-			callback: () => core.showWizard()
-		} as UI.Layout.Action
+		action: [{ text: 'New', callback: () => core.showWizard() }]
 	};
 }) satisfies PageLoad;

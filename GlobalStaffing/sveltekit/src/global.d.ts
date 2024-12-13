@@ -736,7 +736,7 @@ declare global {
 			type Action = {
 				text: string;
 				callback: () => void | Promise<void>;
-			};
+			}[];
 		}
 
 		type menus = Record<string, string>;
@@ -1788,6 +1788,7 @@ declare global {
 				brands: string[];
 				models: string[];
 				clients: string[];
+				packages: string[];
 				activeStatus: number[];
 				taskState: number;
 				sortColumn: number;

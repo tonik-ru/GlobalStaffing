@@ -7,9 +7,6 @@ export const load = (async () => {
 	return {
 		title: 'Recipients',
 		mobileView: 'modal',
-		action: {
-			text: 'New',
-			callback: () => addressBook.newRecipient()
-		} as UI.Layout.Action
+		action: [{ text: 'New', callback: () => addressBook.newRecipient() }]
 	};
 }) satisfies PageLoad;

@@ -361,7 +361,20 @@
 				</div>
 			{/if}
 			<div class="row g-2 bg-default p-3 pb-4 b-r">
-				<div class="col-12 col-lg-3">
+				{#each $MinersInterface.search.tags as tag, i}
+					<div class="col-12 col-lg-3">
+						<MutliSelect
+							search
+							label={tag.Name}
+							items={tag.Tags}
+							config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
+							bind:selectedArray={$MinersInterface.search.apiParameters[tag.Name.toLowerCase()]}
+							on:select={() => core.loadAssets(false, 1000)}
+						/>
+					</div>
+				{/each}
+
+				<!-- <div class="col-12 col-lg-3">
 					<MutliSelect
 						search
 						label="Brands"
@@ -402,6 +415,17 @@
 						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
+
+				<div class="col-12 col-lg-3">
+					<MutliSelect
+						search
+						label="Clients"
+						items={$MinersInterface.search.tags[3].Tags}
+						config={{ itemTextKey: 'tag', itemValueKey: 'id' }}
+						bind:selectedArray={$MinersInterface.search.apiParameters.clients}
+						on:select={() => core.loadAssets(false, 1000)}
+					/>
+				</div> -->
 				<div class="col-12 col-lg-3">
 					<MutliSelect
 						label="Status"

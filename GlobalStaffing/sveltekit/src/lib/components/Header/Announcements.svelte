@@ -200,7 +200,7 @@
 </div>
 
 <style>
-	.bbAnnouncements .dot {
+	:global(.bbAnnouncements .dot) {
 		width: 16px;
 		height: 16px;
 		top: -2px;

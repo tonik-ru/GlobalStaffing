@@ -7,9 +7,6 @@ export const load = (async () => {
 	return {
 		title: 'Users',
 		mobileView: 'modal',
-		action: {
-			text: 'Invite',
-			callback: () => $UserSettings.openUser(1)
-		} as UI.Layout.Action
+		action: [{ text: 'Invite', callback: () => $UserSettings.openUser(1) }]
 	};
 }) satisfies PageLoad;

@@ -85,22 +85,15 @@
 										icon: 'shield',
 										iconSize: 16
 									},
-									{ title: 'Credits', route: '/backoffice/mining/credits', routeName: 'credits', icon: 'shield', iconSize: 16 }
-								]
-							}
-						},
-						{
-							group: {
-								name: 'Assets Management',
-								visibility: $accountInformation.uid === 14 || $accountInformation.uid === 37,
-								tabs: [
 									{
-										title: 'Assets Table',
-										route: '/backoffice/assets',
-										routeName: 'assets',
+										title: 'Workers v3',
+										route: '/backoffice/mining/workers3',
+										visibility: $permissions.testingLevel === eTestingLevel.Alpha,
+										routeName: 'workers3',
 										icon: 'shield',
 										iconSize: 16
-									}
+									},
+									{ title: 'Credits', route: '/backoffice/mining/credits', routeName: 'credits', icon: 'shield', iconSize: 16 }
 								]
 							}
 						},
@@ -112,6 +105,21 @@
 									{ title: 'New Customer', route: '/backoffice/newcustomer', routeName: 'newcustomer', icon: 'shield', iconSize: 16 },
 									{ title: 'RSA Generate', route: '/backoffice/rsa', routeName: 'rsa', icon: 'shield', iconSize: 16 }
 									// { title: 'Flagged Accounts', route: '/backoffice/transactions', routeName: 'transactions', icon: 'shield', iconSize: 16 }
+								]
+							}
+						},
+						{
+							group: {
+								name: 'Tester',
+								visibility: $permissions.testingLevel === eTestingLevel.Alpha,
+								tabs: [
+									{
+										title: 'Playground',
+										route: '/backoffice/playground',
+										routeName: 'playground',
+										icon: 'shield',
+										iconSize: 16
+									}
 								]
 							}
 						}

@@ -7,9 +7,6 @@ export const load = (async () => {
 	return {
 		title: 'Customers',
 		mobileView: 'modal',
-		action: {
-			text: 'New',
-			callback: () => customers.newCustomer()
-		} as UI.Layout.Action
+		action: [{ text: 'New', callback: () => customers.newCustomer() }]
 	};
 }) satisfies PageLoad;

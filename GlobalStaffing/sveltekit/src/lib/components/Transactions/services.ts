@@ -735,7 +735,6 @@ class TransactionDetails {
 }
 export const transactionDetailsInit = async (id: number) => {
 	await storeUpdate(TransactionDetailsInterface, { open: true, loading: true });
-	// storeUpdate(TransactionDetailsInterface, { open: true, transaction: { id: id } as Transactions.iTransactionView1 });
 	const getTransaction = await getTransactionDetails(id, { cache: true, cacheMaxAgeSeconds: 8 });
 	const transaction = getTransaction.transactions[0] ?? ({} as Transactions.iTransactionView1);
 	
