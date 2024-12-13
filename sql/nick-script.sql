@@ -2539,7 +2539,7 @@ as
 			and loc.hostingSpaces > 0
 		union
 
-		select distinct type=4,cast(c.id as varchar(20)), 'user' = u.fname + ' ' + u.lname, 'parent'='','tag2'=isnull(clientAdd.name,c.name  )
+		select distinct type=4,cast(c.id as varchar(20)), 'value' = isnull(clientAdd.name,c.name  ) , 'parent'='','tag2'=u.fname + ' ' + u.lname
 		from customerApp app 
 			inner join customerNftDepositApps dApps on dApps.depositAppID = app.id 
 			inner join customerNft n on n.id = dApps.nftID 
