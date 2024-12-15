@@ -691,6 +691,7 @@ Public Class Crypto
                 Dim acc As New ExchangeService.WalletAccount
                 acc.PrivateKey = W.privateKey
                 acc.Address = Crypto.GetWalletAddress(W.privateKey, toCoin)
+                acc.Network = W.coin.Network
                 'acc.AddressTag = W.Tag
                 IntermediateWallets.Add(acc)
                 Addresses.Add(New AddressInfo With {.Address = acc.Address, .Tag = W.Tag})
