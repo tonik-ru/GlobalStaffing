@@ -123,7 +123,7 @@ Namespace BlockchainAccess
             Return New Luckycoin.LuckyAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
         End Function
 
-        Public Shared Function GetJkcAccessor() As Luckycoin.LuckyAccessor
+        Public Shared Function GetJkcAccessor() As Junkcoin.JunkcoinAccessor
             Dim reader = New System.Configuration.AppSettingsReader()
             Dim nodeUrl = reader.GetValue("JkcUrl", "")
             Dim rpcUrl = reader.GetValue("JkcRpcUrl", "http://66.216.18.211:19620/")
@@ -133,7 +133,20 @@ Namespace BlockchainAccess
             Dim defaultFeeRate = reader.GetValue("JkcSelectFeeRate", "fast")
 
             Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
-            Return New Luckycoin.LuckyAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+            Return New Junkcoin.JunkcoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
+        End Function
+
+        Public Shared Function GetPepAccessor() As Pepcoin.PepcoinAccessor
+            Dim reader = New System.Configuration.AppSettingsReader()
+            Dim nodeUrl = reader.GetValue("PepUrl", "")
+            Dim rpcUrl = reader.GetValue("PepRpcUrl", "http://66.216.18.211:19590/")
+            Dim rpcUsername = reader.GetValue("PepRpcUsername", "bitcorenodetest")
+            Dim rpcPassword = reader.GetValue("PepRpcPassword", "local321")
+            Dim insightUrl = reader.GetValue("InsightPepUrl", "http://66.216.18.211:3012/api/PEP/mainnet/")
+            Dim defaultFeeRate = reader.GetValue("PepSelectFeeRate", "fast")
+
+            Dim bitcoreClient = ApiClientFactory.GetBitcoreClientFromUrl(insightUrl)
+            Return New Pepcoin.PepcoinAccessor(nodeUrl, rpcUrl, rpcUsername, rpcPassword, insightUrl, bitcoreClient, defaultFeeRate)
         End Function
 
         Public Shared Function GetKadenaAccessor(chain As String) As Kadena.KadenaAccessor
@@ -145,7 +158,7 @@ Namespace BlockchainAccess
             Dim nodeUrl = reader.GetValue("KaspaUrl", "http://66.216.18.211:16210")
             'Dim restUrl = reader.GetValue("KaspaRestUrl", "https://api.kaspa.org/")
             Dim restUrl = reader.GetValue("KaspaRestUrl", "http://66.216.18.211:3200")
-            Dim walletUrl = reader.GetValue("KaspaWalletUrl", "66.216.18.211:8182")
+            Dim walletUrl = reader.GetValue("KaspaWalletUrl", "172.20.250.153:8082")
             Return New KaspaAccessor(nodeUrl, restUrl, walletUrl)
         End Function
 

@@ -37,7 +37,7 @@ Namespace BlockchainAccess.AltNetworks
                 .SetName("jkc-main") _
                 .AddAlias("jkc-mainnet") _
                 .AddAlias("junkcoin-mainnet") _
-                .AddAlias("junkycoin-main") _
+                .AddAlias("junkcoin-main") _
                 .SetUriScheme("jkc")
 
             builder.SetMagic(CUInt(4223710939))
@@ -56,7 +56,7 @@ Namespace BlockchainAccess.AltNetworks
                     }) _
                 .SetBase58Bytes(Base58Type.PUBKEY_ADDRESS, New Byte() {&H2F}) _
                 .SetBase58Bytes(Base58Type.SCRIPT_ADDRESS, New Byte() {&H5}) _
-                .SetBase58Bytes(Base58Type.SECRET_KEY, New Byte() {&HB0}) _
+                .SetBase58Bytes(Base58Type.SECRET_KEY, New Byte() {&H90}) _
                 .SetBase58Bytes(Base58Type.EXT_PUBLIC_KEY, New Byte() {&H4, &H88, &HB2, &H1E}) _
                 .SetBase58Bytes(Base58Type.EXT_SECRET_KEY, New Byte() {&H4, &H88, &HAD, &HE4}) _
                 .SetBech32(Bech32Type.WITNESS_PUBKEY_ADDRESS, Encoders.Bech32("jkc")) _

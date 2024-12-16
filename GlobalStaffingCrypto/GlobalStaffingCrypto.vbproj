@@ -296,6 +296,8 @@
     <Compile Include="BlockchainAccess\Model\ConfirmationStatus.vb" />
     <Compile Include="BlockchainAccess\Model\CustomerCryptoWalletInfo.vb" />
     <Compile Include="BlockchainAccess\Model\TransactionStatus.vb" />
+    <Compile Include="BlockchainAccess\Pepcoin\PepcoinAccessor.vb" />
+    <Compile Include="BlockchainAccess\Pepcoin\PepcoinAltCoin.vb" />
     <Compile Include="BlockchainAccess\Signer\MpcKeyDataDto.vb" />
     <Compile Include="BlockchainAccess\Signer\SignerService.vb" />
     <Compile Include="BlockchainAccess\Stellar\ServerType.vb" />
