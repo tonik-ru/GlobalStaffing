@@ -480,3 +480,8 @@ export enum eFrequency {
 	SemiMonthly = 3,
 	EndOfMonth = 4
 }
+
+export enum eViewType {
+	None = 0,
+	MiningWorkers = 1
+}

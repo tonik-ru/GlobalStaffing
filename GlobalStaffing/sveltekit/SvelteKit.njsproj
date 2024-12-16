@@ -126,6 +126,7 @@
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\assets\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\credits\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\minting.d.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers3\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers2\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.ts" />
@@ -1549,6 +1550,8 @@
     <Content Include="src\lib\components\AssetsManagement\AssetsTable.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard3.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard2.svelte" />
+    <Content Include="src\lib\components\elements\DataGrid\GridEditable.svelte" />
+    <Content Include="src\lib\components\elements\DataGrid\GridMinimalVirtual.svelte" />
     <Content Include="src\lib\components\elements\QuickEditInline.svelte" />
     <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />
     <Content Include="src\lib\components\loaders\components\PaymentWizardLoader.svelte" />
@@ -1617,7 +1620,6 @@
     <Content Include="src\lib\components\elements\CustomValidator.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\Cell.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\Grid.svelte" />
-    <Content Include="src\lib\components\elements\DataGrid\GridMinimal.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\Row.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\RowGroup.svelte" />
     <Content Include="src\lib\components\elements\Daterange.svelte" />

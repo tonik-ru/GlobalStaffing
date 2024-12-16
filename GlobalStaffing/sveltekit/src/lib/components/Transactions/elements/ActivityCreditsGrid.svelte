@@ -1,5 +1,5 @@
 <script lang="ts">
-	import GridMinimal from '$lib/components/elements/DataGrid/GridMinimal.svelte';
+	import GridMinimal from '$lib/components/elements/DataGrid/GridEditable.svelte';
 	import { Row, Cell } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { cTransactionType } from '$lib/services/misc/types';

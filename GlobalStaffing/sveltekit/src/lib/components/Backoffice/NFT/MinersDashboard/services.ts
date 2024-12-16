@@ -1,4 +1,4 @@
-import { eNFTHarvestDataType } from '$lib/services/misc/types';
+import { eNFTHarvestDataType, eViewType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
@@ -7,7 +7,7 @@ import { removeItemFromArray, generatePDFfromBlob, generateCSVFile, generateExce
 import { URLParams, getAllParams, getEntries } from '$lib/services/utilities/urls';
 import Papa from 'papaparse';
 
-import type { Header } from '$lib/components/elements/DataGrid/GridMinimal.svelte';
+import type { Header } from '$lib/components/elements/DataGrid/GridEditable.svelte';
 
 import { ModalCreate } from '../../../modals/modalHandler';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
@@ -1266,6 +1266,7 @@ export class AssetsManagement {
 
 	initialize = async () => {
 		const miners = new Miners();
+		const customViews = await this.getCustomViews();
 		const assets = (await miners.initialLoadAssets()).assets ?? [];
 		const headerItems = this.constructHeaderItems();
 
@@ -1274,15 +1275,26 @@ export class AssetsManagement {
 	};
 
 	constructHeaderItems = (): Header[] => {
-		const headerItems: Header[] = [
-			{ key: 'name', text: 'Name', pinned: false, visible: true, width: 250 },
-			{ key: 'output', text: 'Output', pinned: false, visible: true, width: 200 },
-			{ key: 'address', text: 'Address', pinned: false, visible: true, width: 200 },
-			{ key: 'internal', text: 'Internal', pinned: false, visible: true, width: 200 },
-			{ key: 'current', text: 'Current', pinned: false, visible: true, width: 200 },
-			{ key: 'average', text: 'Average', pinned: false, visible: true, width: 200 },
-			{ key: 'uptime', text: 'Uptime', pinned: false, visible: true, width: 200 }
+		const systemHeaderItems: Header[] = [
+			{ key: 'name', text: 'Name', pinned: true, visible: true, width: 200 }
+			
 		];
-		return headerItems;
+		const userHeaderItems: Header[] = [
+			{ key: 'output', text: 'Output', pinned: false, visible: true},
+			{ key: 'address', text: 'Address', pinned: false, visible: true},
+			{ key: 'internal', text: 'Internal', pinned: false, visible: true },
+			{ key: 'current', text: 'Current', pinned: false, visible: true },
+			{ key: 'average', text: 'Average', pinned: false, visible: true },
+			{ key: 'uptime', text: 'Uptime', pinned: false, visible: true }
+		];
+		return [...systemHeaderItems, ...userHeaderItems];
 	};
+
+	getCustomViews = async () => {
+		const response = await fetch.POSTJSONSILENT('getCustomViews', {type: eViewType.MiningWorkers} as Workers.GetCustomViewsInput);
+		if (response.ok) {
+			const res: Workers.CustomView[] = await response.json();
+			return res;
+		}
+	}
 }

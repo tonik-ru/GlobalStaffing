@@ -38,7 +38,7 @@
 	import type Sortable from 'sortablejs';
 	import Storage from '$lib/services/utilities/storage';
 	// import VirtualList from 'svelte-tiny-virtual-list';
-	import GridMinimal from '$lib/components/elements/DataGrid/GridMinimal.svelte';
+	import GridEditable from '$lib/components/elements/DataGrid/GridEditable.svelte';
 	import { AssetsManagementInterface, AssetsManagement } from './services';
 
 	let isMounted = false;
@@ -52,7 +52,7 @@
 
 {#if isMounted}
 	{#if $AssetsManagementInterface.assets.length > 0}
-		<GridMinimal items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems}></GridMinimal>
+		<GridEditable items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems}></GridEditable>
 
 		<!-- <Grid
 			id="workersGrid"
