@@ -56,6 +56,12 @@
     Public Property minHashrate As Decimal
     Public Property hourHashrate As Decimal
 
+    Public Property hashratePresentation As String
+    Public Property hashrateDividePower As Integer
+    Public Property uiStyle As String
+    Public Property uiIcon As String
+    Public Property uiTip As String
+
     Public Sub New()
     End Sub
 
@@ -113,6 +119,23 @@
             .upTimeMinutes = upTimeMinutes
             .upTime = upTime
             .activeStatus = Common.ConvertInteger(R("activeStatus"))
+
+            If .upTimeMinutes <= 0 Then
+                uiStyle = "danger"
+            End If
+            If .activeStatus = 1 Then
+                uiIcon = "check-circle-green"
+                uiTip = "Running"
+            ElseIf .activeStatus = 2 Then
+                uiIcon = "warning-black"
+                uiTip = "Running partially"
+            ElseIf .activeStatus = 3 Then
+                uiIcon = "warning-black"
+                uiTip = "Interruptions detected"
+            ElseIf .activeStatus = 4 Then
+                uiIcon = "warning-red"
+                uiTip = "Down"
+            End If
 
             If R.Table.DataSet.Tables("history")?.Columns?.Contains("ct") Then 'only count available
                 Dim rows = R.GetChildRows("history")

@@ -1205,7 +1205,11 @@ Public Class SiteController
     Public Function saveCustomView(<FromBody> req As CustomView) As HttpResponseMessage
         Return restNFT.SaveCustomView(Request, req)
     End Function
-
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getTableColumns(<FromBody> req As GetTableColumnsInput) As HttpResponseMessage
+        Return restNFT.GetTableColumns(Request, req)
+    End Function
 
 #End Region
 

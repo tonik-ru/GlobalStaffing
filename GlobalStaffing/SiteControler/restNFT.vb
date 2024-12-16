@@ -1695,4 +1695,23 @@ Public Class restNFT
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
+
+    Public Shared Function GetTableColumns(Request As HttpRequestMessage, req As GetTableColumnsInput) As HttpResponseMessage
+        Dim output As New List(Of TableColumn)
+
+        output.Add(New TableColumn With {.displayName = "Name", .bindName = "name", .format = "", .visible = True, .dataType = "string", .frozen = True, .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Output", .bindName = "OutputTH", .format = "~x~ ~nft.presentaion~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Address", .bindName = "address", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Internal", .bindName = "internalName", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Current", .bindName = "currentHashrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Avg", .bindName = "avgHarshrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Uptime", .bindName = "upTime", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Status", .bindName = "status", .format = "~uiIcon~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Added", .bindName = "createDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = False, .allowSort = True})
+
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
 End Class

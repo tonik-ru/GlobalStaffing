@@ -607,6 +607,7 @@
     <Compile Include="Controller\Objects\Dto\getNFTAssetTagsInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTPerfornaceInput.vb" />
     <Compile Include="Controller\Objects\Dto\GetNFTPerfornaceResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetTableColumnsInput.vb" />
     <Compile Include="Controller\Objects\Dto\getTotalBalanceTimelineInput.vb" />
     <Compile Include="Controller\Objects\Dto\getTotalBalanceTimelineResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionApprovalsResult.vb" />
@@ -679,6 +680,7 @@
     <Compile Include="Controller\Objects\Dto\SaveCustomerStatusInput.vb" />
     <Compile Include="Controller\Objects\Dto\SpritzAccountInfo.vb" />
     <Compile Include="Controller\Objects\Dto\SpritzBillAccountDto.vb" />
+    <Compile Include="Controller\Objects\Dto\TableColumn.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewCredit.vb" />
     <Compile Include="Controller\Objects\Dto\TransactionViewBase.vb" />
     <Compile Include="Controller\Objects\Dto\UnblockUserInput.vb" />

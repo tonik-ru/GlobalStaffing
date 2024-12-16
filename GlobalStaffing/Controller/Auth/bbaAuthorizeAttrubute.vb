@@ -249,7 +249,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "gettickets", "getticketboards", "addticket", "createwyreuser", "getcustomersbyemail"
+                    Case "gettickets", "getticketboards", "addticket", "createwyreuser", "getcustomersbyemail", "gettablecolumns"
                         Return True
                     Case "savenft", "savenftwithdrawamount", "getnftdocument", "savenftdocument", "getnftstats", "getnfts", "savenftpaymentaccount", "getnftperfornace"
                         Return True
