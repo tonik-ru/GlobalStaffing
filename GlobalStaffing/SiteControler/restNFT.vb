@@ -1704,10 +1704,15 @@ Public Class restNFT
         output.Add(New TableColumn With {.displayName = "Address", .bindName = "address", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Internal", .bindName = "internalName", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Current", .bindName = "currentHashrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Avg", .bindName = "avgHarshrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Average", .bindName = "avgHarshrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Uptime", .bindName = "upTime", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Status", .bindName = "status", .format = "~uiIcon~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "PSU", .bindName = "psuSerialNumber", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Power", .bindName = "power", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Serial", .bindName = "serialNumber", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "IP", .bindName = "ipAddress", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Mac", .bindName = "macAddress", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Added", .bindName = "createDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Status", .bindName = "status", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
 
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

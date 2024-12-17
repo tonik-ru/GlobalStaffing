@@ -58,8 +58,8 @@
 
     Public Property hashratePresentation As String
     Public Property hashrateDividePower As Integer
-    Public Property uiStyle As String
-    Public Property uiIcon As String
+    Public Property uiStyle As String ' class UIStyles
+    Public Property uiIcon As String ' class UIIcons
     Public Property uiTip As String
 
     Public Sub New()
@@ -121,21 +121,21 @@
             .activeStatus = Common.ConvertInteger(R("activeStatus"))
 
             If .upTimeMinutes <= 0 Then
-                uiStyle = "danger"
+                .uiStyle = UIStyles.Danger
             End If
-            If .activeStatus = 1 Then
-                uiIcon = "check-circle-green"
-                uiTip = "Running"
-            ElseIf .activeStatus = 2 Then
-                uiIcon = "warning-black"
-                uiTip = "Running partially"
-            ElseIf .activeStatus = 3 Then
-                uiIcon = "warning-black"
-                uiTip = "Interruptions detected"
-            ElseIf .activeStatus = 4 Then
-                uiIcon = "warning-red"
-                uiTip = "Down"
-            End If
+            'If .activeStatus = 1 Then
+            '    .uiIcon = UIIcons.CheckGreen
+            '    .uiTip = "Running"
+            'ElseIf .activeStatus = 2 Then
+            '    .uiIcon = UIIcons.WarningBlack
+            '    .uiTip = "Running partially"
+            'ElseIf .activeStatus = 3 Then
+            '    .uiIcon = UIIcons.WarningBlack
+            '    .uiTip = "Interruptions detected"
+            'Else
+            '    .uiIcon = UIIcons.WarningRed
+            '    .uiTip = "Down"
+            'End If
 
             If R.Table.DataSet.Tables("history")?.Columns?.Contains("ct") Then 'only count available
                 Dim rows = R.GetChildRows("history")
@@ -244,6 +244,20 @@
         Process_of_reconnection_failed = 21
         Miner_disabled = 22
     End Enum
+
+    Public Class UIIcons
+        Public Const None As String = ""
+        Public Const CheckGreen As String = "check-circle-green"
+        Public Const WarningBlack As String = "warning-black"
+        Public Const WarningRed As String = "warning-red"
+    End Class
+
+    Public Class UIStyles
+        Public Const None As String = ""
+        Public Const Success As String = "success"
+        Public Const Warning As String = "warning"
+        Public Const Danger As String = "danger"
+    End Class
 
     Public Class compareByBrand
         Implements IEqualityComparer(Of AccountNFTAsset)
