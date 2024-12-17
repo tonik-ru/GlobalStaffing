@@ -6,7 +6,7 @@ Imports GlobalStaffingService.PriceTickerProviders
 Imports GlobalStaffingService.CoinRateProviders
 Imports GlobalStaffing.Biz.Services
 
-<WorkingPeriod(60, 20)>
+<WorkingPeriod(300, 20)>
 Public Class CoinRateHandler
     Inherits CommonHandlerBase
 
