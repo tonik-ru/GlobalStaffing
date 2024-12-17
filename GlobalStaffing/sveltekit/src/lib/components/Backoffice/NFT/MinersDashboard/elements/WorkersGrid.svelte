@@ -1,28 +1,17 @@
-<script context="module" lang="ts">
-	export type Header = {
-		key: string;
-		text: string;
-		pinned: boolean;
-		visible: boolean;
-		width?: number | string;
-		autoWidth?: number;
-		class?: string;
-	};
-</script>
-
 <script lang="ts">
-	import VirtualList from 'svelte-tiny-virtual-list';
 	import { Checkbox, SvgIcon } from '$lib/services/elements';
 	import { hoverElement } from '$lib/services/utilities/general';
 	import { onMount, onDestroy } from 'svelte';
 	import { device } from '$lib/services/utilities/general';
 	import { route } from '$lib/services/utilities/stores';
 	import { createEventDispatcher } from 'svelte';
+	import VirtualList from 'svelte-tiny-virtual-list';
+	import WorkersGridCellItem from './WorkersGridCellItem.svelte';
 
 	type T = $$Generic;
 
-	export let items: Array<T>;
-	export let headerItems: Array<Header>;
+	export let items: Array<iAccountNFTAsset>; // Array<T>
+	export let headerItems: Array<Workers.GetTableColumnsWorkers>;
 	export let itemHeight = 30;
 	export let expandedItemHeight = 300;
 	export let containerHeight = 800;
@@ -31,9 +20,8 @@
 	export let headerClassName = '';
 
 	const dispatch = createEventDispatcher();
-
-	$: pinnedHeaders = headerItems.filter((header) => header.pinned);
-	$: unpinnedHeaders = headerItems.filter((header) => !header.pinned);
+	$: pinnedHeaders = headerItems.filter((header) => header.frozen) as Workers.GetTableColumnsWorkers[];
+	$: unpinnedHeaders = headerItems.filter((header) => !header.frozen) as Workers.GetTableColumnsWorkers[];
 	$: hoverIndex = -1;
 	$: focusedCell = { row: -1, cellKey: '' };
 
@@ -74,7 +62,7 @@
 		const remainingHeaders = headerItems.filter((header) => !header.width);
 		const widthPerHeader = remainingWidth / remainingHeaders.length;
 		remainingHeaders.forEach((header) => {
-			header.autoWidth = widthPerHeader;
+			header._autoWidth = widthPerHeader;
 		});
 		headerItems = headerItems;
 		console.log('%csrclibcomponentselementsDataGridGridMinimalVirtual.svelte:79 headerItems', 'color: #007acc;', headerItems);
@@ -114,23 +102,31 @@
 	type SortDirection = 'asc' | 'desc' | null;
 	let sortState: { key: string; direction: SortDirection } = { key: '', direction: null };
 
-	function toggleSort(header: Header) {
-		if (sortState.key === header.key) {
-			// Toggle direction
+	function toggleSort(header: Workers.GetTableColumnsWorkers) {
+		if (sortState.key === header.bindName) {
 			sortState.direction = sortState.direction === 'asc' ? 'desc' : 'asc';
 		} else {
 			// New column, start with ascending
-			sortState = { key: header.key, direction: 'asc' };
+			sortState = { key: header.bindName, direction: 'asc' };
 		}
 
 		// Sort the items
 		items = [...items].sort((a, b) => {
 			if (sortState.direction === 'asc') {
-				return a[header.key] > b[header.key] ? 1 : -1;
+				return a[header.bindName] > b[header.bindName] ? 1 : -1;
 			} else {
-				return a[header.key] < b[header.key] ? 1 : -1;
+				return a[header.bindName] < b[header.bindName] ? 1 : -1;
 			}
 		});
+	}
+
+	function cellTooltip(item: iAccountNFTAsset, header: Workers.GetTableColumnsWorkers) {
+		if (header.format === '~uiIcon~' && item.uiTip) {
+			return item.uiTip;
+		} else if (item[header.bindName] && item[header.bindName].length > 15) {
+			return item[header.bindName];
+		}
+		return undefined;
 	}
 </script>
 
@@ -147,18 +143,18 @@
 						<Checkbox size="sm" />
 					</div>
 					<div class="grid-lock ns d-flex align-items-center justify-content-center"></div>
-					{#each pinnedHeaders as header (header.key)}
-						<div class="grid-cell {header.class}" style="width: {header.width ?? header.autoWidth ?? 100}px;">
+					{#each pinnedHeaders as header (header.bindName)}
+						<div class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;">
 							<div>
-								{header.text}
+								{header.displayName}
 							</div>
 							<div class="header-actions">
 								<span class="cursor-pointer" on:click={() => toggleSort(header)}>
 									<SvgIcon
 										className="text-muted-light"
-										size={sortState.key === header.key ? (sortState.direction === 'asc' ? 11 : 11) : 8}
-										icon={sortState.key === header.key ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
-										class={sortState.key === header.key ? (sortState.direction === 'asc' ? 'text-primary' : 'text-primary') : 'text-muted-light'}
+										size={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 11 : 11) : 8}
+										icon={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
+										class={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'text-primary' : 'text-primary') : 'text-muted-light'}
 									/>
 								</span>
 								<!-- <span class="cursor-pointer" on:click={() => togglePin(header)}>
@@ -170,17 +166,17 @@
 				</div>
 				<!-- Unpinned Headers -->
 				<div class="unpinned-columns">
-					{#each unpinnedHeaders as header (header.key)}
-						<div class="grid-cell {header.class}" style="width: {header.width ?? header.autoWidth ?? 100}px;">
+					{#each unpinnedHeaders as header (header.bindName)}
+						<div class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;">
 							<div>
-								{header.text}
+								{header.displayName}
 							</div>
 							<div class="header-actions">
 								<span class="cursor-pointer" on:click={() => toggleSort(header)}>
 									<SvgIcon
 										className="text-muted-light"
-										size={sortState.key === header.key ? (sortState.direction === 'asc' ? 11 : 11) : 8}
-										icon={sortState.key === header.key ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
+										size={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 11 : 11) : 8}
+										icon={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
 									/>
 								</span>
 								<!-- <span class="cursor-pointer" on:click={() => togglePin(header)}>
@@ -225,27 +221,23 @@
 					<div class="grid-lock ns">
 						<span class="text-muted-light fs90"><SvgIcon size={10} icon="lock" /></span>
 					</div>
-					{#each pinnedHeaders as header (header.key)}
-						<div data-key={header.key} class="grid-cell {header.class}" style="width: {header.width ?? header.autoWidth ?? 100}px;" role="cell" tabindex="0">
-							<div>
-								{items[index][header.key]}
-							</div>
+					{#each pinnedHeaders as header (header.bindName)}
+						<div data-key={header.bindName} class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;" role="cell" tabindex="0">
+							<WorkersGridCellItem {header} item={items[index]} />
 						</div>
 					{/each}
 				</div>
 				<!-- Unpinned Columns -->
 				<div class="unpinned-columns">
-					{#each unpinnedHeaders as header (header.key)}
+					{#each unpinnedHeaders as header (header.bindName)}
 						<div
-							data-key={header.key}
-							class="grid-cell {header.class} {focusedCell.row === index && focusedCell.cellKey === header.key ? 'focused' : ''}"
-							style="width: {header.width ?? header.autoWidth ?? 100}px;"
+							data-key={header.bindName}
+							class="grid-cell {focusedCell.row === index && focusedCell.cellKey === header.bindName ? 'focused' : ''}"
+							style="width: {header.width || header._autoWidth || 100}px;"
 							role="cell"
 							tabindex="0"
 						>
-							<div>
-								{items[index][header.key]}
-							</div>
+							<WorkersGridCellItem {header} item={items[index]} />
 						</div>
 					{/each}
 				</div>
@@ -341,10 +333,6 @@
 		border-right: 1px solid #e8eaed;
 		background: var(--bg-white);
 		min-width: 100px;
-	}
-	.grid-cell > div {
-		padding: 2px 4px;
-		font-size: 0.78rem;
 	}
 
 	.grid-tick {

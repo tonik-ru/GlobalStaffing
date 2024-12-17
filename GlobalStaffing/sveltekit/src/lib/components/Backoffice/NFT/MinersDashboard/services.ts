@@ -1258,37 +1258,49 @@ export class Dashboard {
 
 class AssetsManagementInterfaceMethods {
 	assets: iAccountNFTAsset[] = [];
-	headerItems: Header[] = [];
+	headerItems: Workers.GetTableColumnsWorkers[] = [];
 }
 
 export const AssetsManagementInterface: Writable<AssetsManagementInterfaceMethods> = writable(new AssetsManagementInterfaceMethods());
 export class AssetsManagement {
 
+	WORKERS_TABLE_COLUMNS: Workers.GetTableColumnsWorkers[] = [];
+
 	initialize = async () => {
 		const miners = new Miners();
+		this.WORKERS_TABLE_COLUMNS = await this.getTableColumns();
 		const customViews = await this.getCustomViews();
 		const assets = (await miners.initialLoadAssets()).assets ?? [];
-		const headerItems = this.constructHeaderItems();
+		const headerItems = this.WORKERS_TABLE_COLUMNS.filter((i) => i.visible);
 
 		await storeUpdate(AssetsManagementInterface, { assets, headerItems } satisfies AssetsManagementInterfaceMethods, { replace: true });
 
 	};
 
-	constructHeaderItems = (): Header[] => {
-		const systemHeaderItems: Header[] = [
-			{ key: 'name', text: 'Name', pinned: true, visible: true, width: 200 }
+	getTableColumns = async (): Promise<Workers.GetTableColumnsWorkers[]> => {
+		const response = await fetch.POSTJSONSILENT('getTableColumns', {type: eViewType.MiningWorkers} as Workers.GetCustomViewsInput, {cache:true, cacheMaxAgeSeconds:5});
+		if (response.ok) {
+			const res:Workers.GetTableColumnsWorkers[] = await response.json() as Workers.GetTableColumnsWorkers[];
+			return res;
+		}
+		return [];
+	}
+
+	// constructHeaderItems = (): Header[] => {
+	// 	const systemHeaderItems: Header[] = [
+	// 		{ key: 'name', text: 'Name', pinned: true, visible: true, width: 200 }
 			
-		];
-		const userHeaderItems: Header[] = [
-			{ key: 'output', text: 'Output', pinned: false, visible: true},
-			{ key: 'address', text: 'Address', pinned: false, visible: true},
-			{ key: 'internal', text: 'Internal', pinned: false, visible: true },
-			{ key: 'current', text: 'Current', pinned: false, visible: true },
-			{ key: 'average', text: 'Average', pinned: false, visible: true },
-			{ key: 'uptime', text: 'Uptime', pinned: false, visible: true }
-		];
-		return [...systemHeaderItems, ...userHeaderItems];
-	};
+	// 	];
+	// 	const userHeaderItems: Header[] = [
+	// 		{ key: 'output', text: 'Output', pinned: false, visible: true},
+	// 		{ key: 'address', text: 'Address', pinned: false, visible: true},
+	// 		{ key: 'internal', text: 'Internal', pinned: false, visible: true },
+	// 		{ key: 'current', text: 'Current', pinned: false, visible: true },
+	// 		{ key: 'average', text: 'Average', pinned: false, visible: true },
+	// 		{ key: 'uptime', text: 'Uptime', pinned: false, visible: true }
+	// 	];
+	// 	return [...systemHeaderItems, ...userHeaderItems];
+	// };
 
 	getCustomViews = async () => {
 		const response = await fetch.POSTJSONSILENT('getCustomViews', {type: eViewType.MiningWorkers} as Workers.GetCustomViewsInput);

@@ -30,9 +30,12 @@ delegate('body', {
 /* we can have multiple styled and selector */
 
 delegate('body', {
-	target: '[tippy-tooltip-interact]',
+	target: '[data-tip-interact]',
+	interactive: true,
+	delay: [0, 300], // Optional: delay hiding to allow mouse movement
+	hideOnClick: false, // Optional: prevent 
 	content: (reference) => {
-		return reference.getAttribute('tippy-tooltip-interact') || '';
+		return reference.getAttribute('data-tip-interact') || '';
 	},
 	animation: 'scale',
 });

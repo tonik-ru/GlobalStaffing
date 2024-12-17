@@ -788,6 +788,8 @@ declare global {
 			modalComponent?: any;
 			modalVersion?: string;
 		}
+
+		
 	}
 
 	namespace Fetch {
@@ -1262,6 +1264,10 @@ declare global {
 		tasks: Array<iAccountNFTAssetTask>;
 		tasksCount: number;
 		ticketCount: number;
+
+		uiIcon: string;
+		uiStyle: string;
+		uiTip: string;
 
 		forceSaveTags: boolean;
 		status: eStatus;

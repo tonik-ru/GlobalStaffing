@@ -41,7 +41,7 @@
 	import Storage from '$lib/services/utilities/storage';
 	import { exportAssetsModal } from './services';
 	import { AssetsManagementInterface, AssetsManagement } from './services';
-	import GridMinimalVirtual from '$lib/components/elements/DataGrid/GridMinimalVirtual.svelte';
+	import WorkersGrid from './elements/WorkersGrid.svelte';
 	import { route } from '$lib/services/utilities/stores';
 
 	const oldcore = new Miners();
@@ -459,7 +459,7 @@
 	</div>
 
 	{#if assets.length > 0}
-		<GridMinimalVirtual items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems}></GridMinimalVirtual>
+		<WorkersGrid items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems}></WorkersGrid>
 	{:else}
 		<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
 			<span class=" t-6">No workers found</span>

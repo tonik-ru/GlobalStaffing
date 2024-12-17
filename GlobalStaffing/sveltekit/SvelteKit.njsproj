@@ -263,6 +263,7 @@
     <Folder Include="src\lib\components\Backoffice\components\" />
     <Folder Include="src\lib\components\Backoffice\NFT\" />
     <Folder Include="src\lib\components\Backoffice\NFT\MinersDashboard\" />
+    <Folder Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\" />
     <Folder Include="src\lib\components\Backoffice\NFT\Mint\" />
     <Folder Include="src\lib\components\Dashboard\" />
     <Folder Include="src\lib\components\Dashboard\components\" />
@@ -1548,10 +1549,11 @@
     <Content Include="src\assets\content\images\modules\missingWallet%402x.png" />
     <Content Include="src\assets\content\images\nocache\circuit.gif" />
     <Content Include="src\lib\components\AssetsManagement\AssetsTable.svelte" />
+    <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\WorkersGridCellItem.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard3.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard2.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\GridEditable.svelte" />
-    <Content Include="src\lib\components\elements\DataGrid\GridMinimalVirtual.svelte" />
+    <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\WorkersGrid.svelte" />
     <Content Include="src\lib\components\elements\QuickEditInline.svelte" />
     <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />
     <Content Include="src\lib\components\loaders\components\PaymentWizardLoader.svelte" />

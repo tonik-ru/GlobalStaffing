@@ -13,6 +13,19 @@ declare global {
         interface GetCustomViewsInput {
             type: eViewType;
         }
+
+        interface GetTableColumnsWorkers {
+			allowEdit: boolean;
+			allowSort: boolean;
+			bindName: string;
+			dataType: string;
+			displayName: string;
+			format: string;
+			frozen: boolean;
+			visible: boolean;
+            width?:number;
+            _autoWidth?:number;
+		}
     }
 }
 
