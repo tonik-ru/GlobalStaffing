@@ -1700,7 +1700,7 @@ Public Class restNFT
         Dim output As New List(Of TableColumn)
 
         output.Add(New TableColumn With {.displayName = "Name", .bindName = "name", .format = "", .visible = True, .dataType = "string", .frozen = True, .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Output", .bindName = "OutputTH", .format = "~x~ ~nft.presentaion~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Output", .bindName = "OutputTH", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Address", .bindName = "address", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Internal", .bindName = "internalName", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Current", .bindName = "currentHashrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
