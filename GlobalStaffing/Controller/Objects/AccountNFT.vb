@@ -42,6 +42,8 @@ Public Class AccountNFT
                                                               a.hashrateValues = rows.Select(Function(z) Math.Round(CLng(z("hashrate")) / CDec(Math.Pow(10, 12)), 3)).ToList
                                                           End If
 
+                                                          a.locationName = location.name
+
                                                           Return a
                                                       End Function).ToList
             assetsCount = assets.Count
@@ -101,11 +103,19 @@ Public Class AccountNFT
     Public Sub New(R As DataRow, Owners As List(Of DataRow), includeAssets As Boolean)
         Me.New(R, Owners(0)("fiatCode").ToString, includeAssets)
         Me.owners = Owners.Select(Function(x) New NFTOwner With {.customerID = x("customerID"), .ownershipPercent = x("ownership"), .customerName = x("Name"), .userName = x("user").ToString, .nftName = R("Name").ToString, .nftDate = Common.ConvertDate(x("createDate"))}).ToList
+
+        assets.ForEach(Sub(a)
+                           a.clientName = Me.owners(0).customerName
+                       End Sub)
     End Sub
     Public Sub New(R As DataRow, Ownership As Integer, FiatCode As String, CustomerName As String, MappingID As Integer, paymentAccountID As Integer, includeAssets As Boolean)
         Me.New(R, FiatCode, includeAssets)
         owners = New List(Of NFTOwner)
         owners.Add(New NFTOwner With {.mappingID = MappingID, .ownershipPercent = Ownership, .customerName = CustomerName, .paymentAccountID = paymentAccountID, .nftName = R("Name").ToString, .nftDate = Common.ConvertDate(R("createDate"))})
+
+        assets.ForEach(Sub(a)
+                           a.clientName = Me.owners(0).customerName
+                       End Sub)
     End Sub
 End Class
 
