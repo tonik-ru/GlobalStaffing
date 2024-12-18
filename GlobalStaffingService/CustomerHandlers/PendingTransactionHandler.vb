@@ -5142,9 +5142,9 @@ Public Class PendingTransactionHandler
 
             Dim dt As DataTable = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
             ClearAnnouncementCache(T.CustomerID)
-            GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
+            GlobalStaffing.SessionBasket.ResetAvailableFunds(T.CustomerID, T.fromAddress, T.fromCoinCode)
             If String.IsNullOrEmpty(T.toAddress) = False Then
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(T.CustomerID, T.toAddress, T.toCoinCode)
             End If
 
             Dim tID = CInt(dt.Rows(0)("id"))
