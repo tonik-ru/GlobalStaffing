@@ -2948,9 +2948,6 @@ Public Class SessionBasket
         Dim output As New List(Of FeeInfo)
         Dim RequestRequired As Boolean = False
 
-        Dim outputAmountAsset As ExchangeService.Asset
-        Dim inputAsset As ExchangeService.Asset
-        Dim outputAsset As ExchangeService.Asset
         Dim toAddress As String = Nothing
         Dim NeedSameAssetExchange As Boolean = False
         Dim NeedWalletTransfer As Boolean = False
@@ -3264,9 +3261,9 @@ Public Class SessionBasket
                 End If
             End If
 
-            outputAsset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(OutputCoin).Asset
-            inputAsset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(InputCoin).Asset
-            outputAmountAsset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(OutputAmountCurrency).Asset
+            Dim outputAsset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(OutputCoin)
+            Dim inputAsset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(InputCoin)
+            Dim outputAmountAsset = GlobalStaffingCrypto.Crypto.CreateAssetInfo(OutputAmountCurrency)
             'Select Case (OutputCoin.CoinCode.ToLower)
             '    Case "btc"
             '        outputAsset = ExchangeService.Asset.BTC
@@ -3321,20 +3318,12 @@ Public Class SessionBasket
             Dim client As New ExchangeService.TokensExchangeServiceClient
             Dim req As New ExchangeService.EstimateTransferRequest With {
                     .Input = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Sending OrElse feetype = eFeeType.GlossBased, OutputAmount, 0),
-                                                                    .Asset = New ExchangeService.AssetInfo With {
-                                                                                                        .Asset = inputAsset,
-                                                                                                        .ContractAddress = InputCoin.ContractAddress}
-                                                                    },
+                                                                    .Asset = inputAsset},
                     .Output = New ExchangeService.AssetOutput With {.OutputAddress = toAddress,
                                                                     .Amount = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Receiving OrElse feetype = eFeeType.GlossBased, OutputAmount, -1),
-                                                                                                                    .Asset = New ExchangeService.AssetInfo With {
-                                                                                                                                            .Asset = outputAmountAsset,
-                                                                                                                                            .ContractAddress = OutputAmountCurrency.ContractAddress}
-                                                                    },
-                                                                    .NominatedIn = New ExchangeService.AssetInfo With {
-                                                                                                        .Asset = outputAsset,
-                                                                                                        .ContractAddress = OutputCoin.ContractAddress},
-                                                                                                        .Network = If(Spritz1000, "MATIC", Nothing)
+                                                                                                                    .Asset = outputAmountAsset},
+                                                                    .NominatedIn = outputAsset,
+                                                                    .Network = If(Spritz1000, "MATIC", Nothing)
                                                                     },
                     .ExchangeInfo = ExchangeInfo1,
                     .SecondExchangeInfo = ExchangeInfo2,
