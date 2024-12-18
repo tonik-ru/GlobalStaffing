@@ -126,6 +126,48 @@
 		}
 		return undefined;
 	}
+
+	// Add these new functions for resize handling
+	let resizing = false;
+	let resizeHeader: Workers.GetTableColumnsWorkers | null = null;
+	let startX = 0;
+	let startWidth = 0;
+
+	function handleResizeStart(e: MouseEvent, header: Workers.GetTableColumnsWorkers) {
+		resizing = true;
+		resizeHeader = header;
+		startX = e.pageX;
+		startWidth = header.width || header._autoWidth || 100;
+
+		// Add event listeners
+		window.addEventListener('mousemove', handleResizeMove);
+		window.addEventListener('mouseup', handleResizeEnd);
+	}
+
+	function handleResizeMove(e: MouseEvent) {
+		if (!resizing || !resizeHeader) return;
+
+		const diff = e.pageX - startX;
+		const newWidth = Math.max(60, startWidth + diff); // Minimum width of 60px
+
+		resizeHeader.width = newWidth;
+		resizeHeader._autoWidth = undefined; // Clear auto width
+		headerItems = [...headerItems]; // Trigger reactivity
+	}
+
+	function handleResizeEnd() {
+		resizing = false;
+		resizeHeader = null;
+		window.removeEventListener('mousemove', handleResizeMove);
+		window.removeEventListener('mouseup', handleResizeEnd);
+	}
+
+	// Add to onDestroy
+	onDestroy(() => {
+		$route.allowScroll = true;
+		window.removeEventListener('mousemove', handleResizeMove);
+		window.removeEventListener('mouseup', handleResizeEnd);
+	});
 </script>
 
 <div bind:this={gridContainer} id="bbGridMin" class="grid-container {tableClassName}" tabindex="0" tabIndex={0} role="grid">
@@ -159,6 +201,7 @@
 								<SvgIcon className="text-primary" size={20} icon="pin-set" />
 							</span> -->
 							</div>
+							<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
 						</div>
 					{/each}
 				</div>
@@ -181,6 +224,7 @@
 								<SvgIcon className="text-muted-light" size={20} icon="pin-set" />
 							</span> -->
 							</div>
+							<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
 						</div>
 					{/each}
 				</div>
@@ -335,6 +379,7 @@
 		border-right: 1px solid #e8eaed;
 		background: var(--bg-white);
 		min-width: 100px;
+		position: relative;
 	}
 	.grid-cell.data-icon-only {
 		min-width: 60px;
@@ -414,5 +459,31 @@
 
 	.grid-cell {
 		justify-content: space-between;
+	}
+
+	.resize-handle {
+		position: absolute;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		width: 4px;
+		cursor: col-resize;
+		transition: background-color 0.2s;
+		padding: 0 !important;
+	}
+
+	.resize-handle:hover {
+		background-color: #2196f3;
+	}
+
+	/* Add cursor styles for resizing state */
+	:global(body.resizing) {
+		cursor: col-resize;
+		user-select: none;
+	}
+
+	/* Prevent text selection while resizing */
+	.grid-container {
+		user-select: none;
 	}
 </style>
