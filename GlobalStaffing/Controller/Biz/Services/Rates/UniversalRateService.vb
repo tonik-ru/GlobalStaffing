@@ -17,6 +17,7 @@ Namespace Biz.Services.Rates
         Private _ratesMaxAge As TimeSpan = TimeSpan.FromMinutes(5)
         Private _intermediateAssets As String() = {"USDT", "ETH", "BTC"}
         Private _providers As List(Of RateProviderType) = New List(Of RateProviderType)()
+        Private _log As ILogger
 
         Public Sub New()
             cache = ServiceFactory.GetJsonCache()
@@ -25,6 +26,8 @@ Namespace Biz.Services.Rates
             _providers.Add(RateProviderType.TES)
             _providers.Add(RateProviderType.Binance)
             _providers.Add(RateProviderType.GateIo)
+
+            _log = ServiceFactory.GetLogger()
         End Sub
 
         Dim busdLikeCoins As String() = {"", "USD", "WATT", "WCR", "WCP", "USDC"} ' "BBWATT", "BBWCR", "BBWCP"
@@ -73,6 +76,8 @@ Namespace Biz.Services.Rates
         Private Async Function GetRatesDictImp(prov As RateProviderType) As Task(Of Dictionary(Of String, Decimal))
             Dim allRates = Await LoadRates(prov).ConfigureAwait(False)
             Dim ratesDict = CreateRatesDict(allRates)
+
+            _log?.Info("UniversalRateService", $"{prov} rates loaded")
             Return ratesDict
         End Function
 

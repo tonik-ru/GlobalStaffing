@@ -182,5 +182,9 @@ Namespace Biz.Services
         Public Shared Function GetMpcRequestsService() As MpcRequestsService
             Return GetService(Of MpcRequestsService)()
         End Function
+
+        Public Shared Function GetLogger() As ILogger
+            Return TryGetService(Of ILogger)()
+        End Function
     End Class
 End Namespace
