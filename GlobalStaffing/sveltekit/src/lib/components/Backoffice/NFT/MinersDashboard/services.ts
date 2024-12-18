@@ -1267,15 +1267,281 @@ export class AssetsManagement {
 	WORKERS_TABLE_COLUMNS: Workers.GetTableColumnsWorkers[] = [];
 
 	initialize = async () => {
-		const miners = new Miners();
 		this.WORKERS_TABLE_COLUMNS = await this.getTableColumns();
-		const customViews = await this.getCustomViews();
-		const assets = (await miners.initialLoadAssets()).assets ?? [];
+		await this.getCustomViews();
+		const assets = (await this.initialLoadAssets()).assets ?? [];
 		const headerItems = this.WORKERS_TABLE_COLUMNS.filter((i) => i.visible);
 
 		await storeUpdate(AssetsManagementInterface, { assets, headerItems } satisfies AssetsManagementInterfaceMethods, { replace: true });
-
 	};
+
+	initialLoadAssets = async () => {
+		const _MinersInterface = get(MinersInterface);
+		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._MinersInterface.search.apiParameters });
+		let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
+		if (response.ok) {
+			let res: iGetNFTAssetResult = await response.json();
+			data = await this.spreadAPIData(res);
+			// await this.setURL();
+		}
+		await this.loadUserTags();
+		return data;
+	}
+
+	loadAssetTimeout: NodeJS.Timeout | undefined;
+	loadAssets = async (refresh = false, timeout = 10) => {
+		if (this.loadAssetTimeout) clearTimeout(this.loadAssetTimeout);
+
+		// Create a promise that resolves after the specified timeout
+		const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+		// Wait for the delay before proceeding
+		await delay(timeout);
+
+		const _MinersInterface = get(MinersInterface);
+		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._MinersInterface.search.apiParameters, refresh });
+		let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
+
+		if (response.ok) {
+			const res: iGetNFTAssetResult = await response.json();
+			data = await this.spreadAPIData(res);
+		}
+
+		await this.loadUserTags();
+		await storeUpdate(AssetsManagementInterface, { assets: data.assets } as AssetsManagementInterfaceMethods, { replace: false });
+
+		return data;
+	};
+
+	handleAPIResponse = async (detail: CustomEvent<iGetNFTAssetResult>) => {
+		// this.setURL();
+		await this.spreadAPIData(detail.detail);
+	};
+
+	spreadAPIData = async (response: iGetNFTAssetResult) => {
+		if (!response) return {} as iGetNFTAssetResult;
+		if (response.assets && response.assets.length && response.nfts) {
+			const nftsByID = Object.assign({}, ...response.nfts.map((x: iAccountNFT) => ({ [x.id]: x }))) as Record<number, iAccountNFT>;
+			for (const asset of response.assets) {
+				const nft = nftsByID[asset.nftID];
+				if (nft) {
+					asset['_location'] = nft.location;
+					asset['_owners'] = nft.owners;
+					asset['_HashrateDividePower'] = nft.HashrateDividePower;
+					asset['_HashratePresentation'] = nft.HashratePresentation;
+				}
+			}
+		}
+		// await storeUpdate(Assets, response.assets, { replace: true });
+
+		const _MinersInterface = get(MinersInterface);
+		await this.reinitCheckedRows();
+
+		_MinersInterface.search.apiParameters.searchID = response.searchID;
+
+		const activeIDs: Array<number> = _MinersInterface.ui.activeRows;
+		if (activeIDs.length) {
+			for (const id of activeIDs) {
+				const assetIndex = response.assets?.findIndex((item: iAccountNFTAsset) => item.id == id);
+				if (assetIndex) {
+					if (assetIndex < 0) continue;
+					if (response.assets) {
+						response.assets[assetIndex].ui_active = true;
+						response.assets[assetIndex].owners = this.getOwners(response.nfts, response.assets, assetIndex);
+					}
+				}
+			}
+		}
+		multiUpdateStore.store = MinersInterface;
+		multiUpdateStore.set = [
+			{ object: 'search.tags', value: response.searchTags },
+			{ object: 'search.apiParameters', value: _MinersInterface.search.apiParameters }
+		];
+		await multiUpdateStore.update();
+
+		await storeUpdate(NFTs, response.nfts, { replace: true });
+
+		return response;
+	};
+
+	reinitCheckedRows = async () => {
+		const _MinersInterface = get(MinersInterface);
+		const _Assets: iAccountNFTAsset[] = get(Assets);
+		const checkedRows = _MinersInterface.ui.checkedRows.filter((i: iAccountNFTAsset) => i.checked);
+		const checkedRowsIDs = Array.from(checkedRows, (i: iAccountNFTAsset) => i.id);
+		_MinersInterface.ui.checkedRows = _Assets.map((item) => Object.assign({ id: item['id'], checked: checkedRowsIDs.includes(item['id']) ? true : false, lock: item['lock'], nftID: item['nftID'] })); // necessary for svelte value bind to work!
+
+		multiUpdateStore.store = MinersInterface;
+		multiUpdateStore.set = [{ object: 'ui.checkedRows', value: _MinersInterface.ui.checkedRows }];
+		await multiUpdateStore.update();
+
+		return _MinersInterface.ui.checkedRows;
+	};
+
+	clearFilters = () => {
+		const _MinersMethods = clone(MinersMethods);
+		const _MinersInterface = get(MinersInterface);
+		_MinersMethods.search.apiParameters.searchID = _MinersInterface.search.apiParameters.searchID;
+
+		multiUpdateStore.store = MinersInterface;
+		multiUpdateStore.set = [{ object: 'search.apiParameters', value: _MinersMethods.search.apiParameters }];
+		multiUpdateStore.update();
+		// this.setURL();
+		this.loadAssets();
+	};
+
+	saveMiner = async (bulk = false) => {
+		const _MinersInterface = get(MinersInterface);
+
+		let imagesData: string[] | undefined = undefined;
+		let assets: Partial<iAccountNFTAsset> | Partial<iAccountNFTAsset>[] | undefined = undefined;
+		if (!bulk) {
+			assets = _MinersInterface.miners.edit.data;
+			const images = _MinersInterface.miners.edit.newImages;
+			imagesData = undefined;
+			if (images && images.length > 0) {
+				imagesData = [];
+				for (const i of images) {
+					const img = i.blob.split(',')[1];
+					imagesData.push(encodeURIComponent(img));
+				}
+			}
+			if (_MinersInterface.miners.edit.removedImages.length) {
+				if (assets != undefined && !Array.isArray(assets) && assets['images']) {
+					for (const image of assets['images']) {
+						if (_MinersInterface.miners.edit.removedImages.includes(image.filename)) {
+							image['status'] = 4;
+						}
+					}
+				}
+			}
+		} else {
+			const selectedAssets: iAccountNFTAsset[] = await this.getBulkAssets();
+			const newAssetsData: iAccountNFTAsset[] = [];
+			for (const asset of selectedAssets) {
+				newAssetsData.push({ ...asset, ..._MinersInterface.miners.edit.data, status: 3 });
+			}
+			assets = newAssetsData;
+		}
+
+		const response = await fetch.POSTJSON('saveNFTAsset', { assets: bulk ? assets : [{ ...assets, imagesData, status: 3 }] });
+		if (response?.ok) {
+			await this.loadAssets(true);
+			await this.considerUnlocking();
+
+			const minerEdit = {
+				edit: false,
+				data: undefined,
+				bulk: false
+			};
+			multiUpdateStore.store = MinersInterface;
+			multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
+			await multiUpdateStore.update();
+
+			modal.modalKind = 'success';
+			modal.modalTitle = 'Worker Updated';
+			modal.modalOpen = true;
+			modal.create();
+		}
+	};
+	getBulkAssets = async () => {
+		const _Assets: iAccountNFTAsset[] = get(Assets);
+		const _MinersInterface = get(MinersInterface);
+		let selectedAssets: iAccountNFTAsset[] = _MinersInterface.ui.checkedRows.filter((a: iAccountNFTAsset) => a.checked === true);
+		const selectedAssetsIDs = Array.from(selectedAssets, (i: iAccountNFTAsset) => i.id);
+		return (selectedAssets = _Assets.filter((i: iAccountNFTAsset) => selectedAssetsIDs.includes(i.id)));
+	};
+
+	consideredLockIDs: number[] = [];
+	considerUnlocking = async () => {
+		const _MinersInterface: iMinersMethods = get(MinersInterface);
+		let ids: number[] = [];
+		if (_MinersInterface.miners.edit.bulk) {
+			const selectedAssets = await this.getBulkAssets();
+			ids = selectedAssets.map((i: iAccountNFTAsset) => i.id);
+		} else if (_MinersInterface.miners.edit.data && _MinersInterface.miners.edit.data.id) {
+			ids = [_MinersInterface.miners.edit.data.id];
+		}
+		ids = ids.filter((i: number) => this.consideredLockIDs.includes(i));
+
+		if (ids) {
+			await this.lockAsset(ids, true);
+			this.consideredLockIDs = [];
+		}
+	};
+	lockAsset = async (ID?: number[] | number, systemLock?: boolean) => {
+		const _accountInformation: Partial<Session.sessionSettingsResult> = get(accountInformation);
+		const _Assets: iAccountNFTAsset[] = get(Assets);
+
+		let IDarray: number[] = [];
+		if (ID) {
+			if (Array.isArray(ID)) {
+				IDarray = [...ID];
+			} else {
+				IDarray = [ID];
+			}
+		} else {
+			const selectedAssets = await this.getBulkAssets();
+			IDarray = selectedAssets.map((i: iAccountNFTAsset) => i.id);
+		}
+
+		const assets: iAccountNFTAsset[] = _Assets.filter((i: iAccountNFTAsset) => IDarray.includes(i.id));
+
+		if (assets.length) {
+			for (const asset of assets) {
+				const currentVersionStamp = asset.lock.VersionStamp ?? 0;
+				if (asset.lock.LockBy) {
+					asset.lock.LockBy = null;
+					asset.lock['status'] = 4;
+				} else {
+					asset.lock = {} as iAccountNFTAssetLock;
+					asset.lock.LockBy = {} as iLookupItem;
+					asset.lock.LockBy.ID = _accountInformation.uid ? _accountInformation.uid.toString() : '';
+					asset.lock['status'] = 3;
+				}
+				if (systemLock) {
+					asset.lock['systemLock'] = true;
+				} else {
+					if (asset.lock['systemLock'] !== undefined) {
+						delete asset.lock['systemLock'];
+					} else {
+						asset.lock['systemLock'] = undefined;
+					}
+				}
+				asset.lock['VersionStamp'] = currentVersionStamp;
+			}
+
+			const response = await fetch.POSTJSONSILENT('saveNFTAsset', { assets: assets });
+			if (response?.ok) {
+				const res: iSaveNFTAssetResult = await response.json();
+				if (res && res.assets) {
+					// UPDATE VERSIONS ON EXISTING EDITING ASSETS
+					const updateData: { lock: iAccountNFTAssetLock; id: number }[] = [];
+					const assetIDs: number[] = [];
+					for (const updatedAsset of res.assets) {
+						updateData.push({ lock: updatedAsset.lock, id: updatedAsset.id });
+						assetIDs.push(updatedAsset.id);
+					}
+
+					if (updateData.length) {
+						const _Assets: iAccountNFTAsset[] = get(Assets);
+
+						for (const newData of updateData) {
+							const matchAsset: iAccountNFTAsset = _Assets[_Assets.findIndex((i: iAccountNFTAsset) => i.id == newData.id)];
+							if (matchAsset) {
+								matchAsset.lock = newData.lock;
+							}
+						}
+						updateStore.store = Assets;
+						updateStore.value = _Assets;
+						await updateStore.update();
+					}
+				}
+			}
+		}
+	};
+
+	/////////////// TABLE ///////////////
 
 	getTableColumns = async (): Promise<Workers.GetTableColumnsWorkers[]> => {
 		const response = await fetch.POSTJSONSILENT('getTableColumns', {type: eViewType.MiningWorkers} as Workers.GetCustomViewsInput, {cache:true, cacheMaxAgeSeconds:5});
@@ -1293,22 +1559,6 @@ export class AssetsManagement {
 		return [];
 	}
 
-	// constructHeaderItems = (): Header[] => {
-	// 	const systemHeaderItems: Header[] = [
-	// 		{ key: 'name', text: 'Name', pinned: true, visible: true, width: 200 }
-			
-	// 	];
-	// 	const userHeaderItems: Header[] = [
-	// 		{ key: 'output', text: 'Output', pinned: false, visible: true},
-	// 		{ key: 'address', text: 'Address', pinned: false, visible: true},
-	// 		{ key: 'internal', text: 'Internal', pinned: false, visible: true },
-	// 		{ key: 'current', text: 'Current', pinned: false, visible: true },
-	// 		{ key: 'average', text: 'Average', pinned: false, visible: true },
-	// 		{ key: 'uptime', text: 'Uptime', pinned: false, visible: true }
-	// 	];
-	// 	return [...systemHeaderItems, ...userHeaderItems];
-	// };
-
 	getCustomViews = async () => {
 		const response = await fetch.POSTJSONSILENT('getCustomViews', {type: eViewType.MiningWorkers} as Workers.GetCustomViewsInput);
 		if (response.ok) {
@@ -1316,4 +1566,345 @@ export class AssetsManagement {
 			return res;
 		}
 	}
+
+	getOwners = (nfts: iAccountNFT[] = [], assets: iAccountNFTAsset[], assetIndex: number): iNFTOwner[] => {
+		const asset = assets[assetIndex];
+		const nftOwner = nfts.find((nft: iAccountNFT) => nft.id === asset.nftID);
+		if (nftOwner?.owners?.length) {
+			asset.owners = nftOwner.owners;
+			
+			asset._poolURLsContext = Array.isArray(nftOwner.poolURLs)
+				? nftOwner.poolURLs.map(pool => ({
+					text: eNFTHarvestDataType[pool.ID],
+					value: pool.ID,
+					onClick: () => window.open(pool.Value, '_blank')
+				}))
+				: [];
+			
+			return nftOwner.owners;
+		}
+		
+		asset.owners = [];
+		asset._poolURLsContext = [];
+		return [];
+	};
+
+	/////////////// TAGS ///////////////
+
+	loadUserTags = async () => {
+		const tags = await fetch.POSTJSONSILENT('getNFTAssetTags', {});
+		if (tags.ok) {
+			const resTags: iAccountNFTAssetTagCategory[] = await tags.json();
+
+			updateStore.store = MinersInterface;
+			updateStore.object = 'search.userTags';
+			updateStore.value = resTags;
+			updateStore.update();
+			return resTags;
+		}
+	};
+	updateTag = async (tag: iAccountNFTAssetTag) => {
+		if (!tag) return;
+
+		const updateTag = { ...tag, status: 3 };
+		const tags = await fetch.POSTJSON('saveNFTAssetTag', updateTag);
+		if (tags.ok) await this.loadUserTags();
+	};
+	sortTags = async (IDs: string[]) => {
+		const ids = IDs.length ? IDs : [];
+		const response = await fetch.POSTJSON('SaveNFTAssetTagOrder', { IDs: ids });
+
+		if (response.ok) {
+			// await this.loadUserTags();
+		}
+	};
+	addNewTag = async (tag: string, emoji: string, color: string, dueDate: string) => {
+		if (!tag) return;
+		const _MinersInterface: iMinersMethods = get(MinersInterface);
+		// let existingTags = _MinersInterface.miners.tags;
+		// if (existingTags.filter(t => t === tag).length > 0) return;
+		const newTag = { id: -1, tag: tag, icon: emoji, color: color, dueDate, status: 2 };
+
+		const tags = await fetch.POSTJSON('saveNFTAssetTag', newTag);
+		if (tags.ok) {
+			await this.loadUserTags();
+		}
+	};
+
+	deleteTag = async (tag: iAccountNFTAssetTag) => {
+		const deleteTag = { ID: tag.id, Value: '', status: 4 };
+		const tags = await fetch.POSTJSON('saveNFTAssetTag', deleteTag);
+		if (tags.ok) {
+			await this.loadUserTags();
+		}
+	};
+	assignTags = async (bulk = false) => {
+		const _MinersInterface = get(MinersInterface);
+		let passObj: Partial<iAccountNFTAsset>[] = [];
+		if (bulk) {
+			const selectedAssets: iAccountNFTAsset[] = await this.getBulkAssets();
+			const keptTags: iAccountNFTAssetTag[] | undefined = _MinersInterface.miners.edit.data?.tags;
+			let keptTagsIDs: string[] = [];
+			if (keptTags) keptTagsIDs = keptTags.map((i: iAccountNFTAssetTag) => i.id);
+
+			for (const asset of selectedAssets) {
+				// remove tags
+				const aTags: iAccountNFTAssetTag[] = [];
+				for (const tag of asset.tags) {
+					// keep only tags that were not removed (remove tags)
+					if (keptTagsIDs.length) {
+						if (keptTagsIDs.includes(tag.id)) {
+							aTags.push(tag);
+						}
+					}
+				}
+				asset.tags = aTags;
+
+				// assign tag
+				const currentTagsIDs = asset.tags.map((i: iAccountNFTAssetTag) => i.id);
+				for (const newTag of _MinersInterface.miners.edit.bulkAssignedTags) {
+					if (currentTagsIDs.length && currentTagsIDs.includes(newTag.id)) continue;
+					asset.tags.push(newTag);
+				}
+
+				asset['forceSaveTags'] = true;
+			}
+
+			passObj = selectedAssets;
+		} else {
+			if (_MinersInterface.miners.edit.data) {
+				passObj = [{ ..._MinersInterface.miners.edit.data, forceSaveTags: true }];
+			}
+		}
+		const response = await fetch.POSTJSON('saveNFTAsset', { assets: passObj });
+		if (response.ok) {
+			const minerEdit = {
+				edit: false,
+				data: undefined
+			};
+			multiUpdateStore.store = MinersInterface;
+			multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
+			await multiUpdateStore.update();
+
+			await this.loadAssets(true);
+		}
+	};
+
+	/////////////// CSV ///////////////
+
+	uploadCSV = async () => {
+		setTimeout(async () => {
+			const _MinersInterface = get(MinersInterface);
+			if (_MinersInterface.csv.files) {
+				for (let i = 0; i < _MinersInterface.csv.files.length; i++) {
+					const file = _MinersInterface.csv.files[i];
+					await Papa.parse(file, {
+						delimiter: '',
+						complete: async function (results: any) {
+							const columns = results.data[0];
+							const rows = results.data.slice(1);
+							const response = await fetch.POSTJSON('saveNFTAssetBulk', { columns, rows });
+
+							if (response.ok) {
+								try {
+									const res: iSaveNFTAssetBulkResult = await response.json();
+									res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter((i: string) => i != '') : undefined;
+	
+									if (res && res.errors && res.errors.length) {
+										await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
+									} else {
+										await recurringModals.hellobar_success({open:true, type:'success', title:'CSV Uploaded Successfully'});
+										modal.modalKind = 'success';
+										modal.modalTitle = 'CSV Processed Successfully';
+										modal.modalText = res.matchNotFound ? 'The following serial numbers were not found or updated: ' + res.matchNotFound.join(', ') : undefined;
+										modal.modalOpen = true;
+										await modal.create();
+	
+										const miners = new Miners();
+										miners.loadAssets(true);
+									}
+								} catch (error) {
+									throw new Error('Error Processing ');	
+								}
+							} else {
+								await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
+							}
+						}
+					});
+				}
+			}
+		}, 0);
+	};
+	exportAssets = async (type: number) => {
+		const _MinersInterface = get(MinersInterface);
+		const selectedAssets = _MinersInterface.ui.checkedRows.filter((a: iAccountNFTAsset) => a.checked === true);
+		const selectedAssetsIDs = Array.from(selectedAssets, (i: iAccountNFTAsset) => i.id);
+
+		const response = await fetch.POSTJSON('ExportNFTAssets', { assetIDs: [...selectedAssetsIDs], responseType: type });
+		if (response.ok) {
+			const res: string = await response.json();
+			// console.log(res);
+
+			if (type == 2) {
+				generatePDFfromBlob(res, 'Assets');
+			} else if (type == 3) {
+				generateCSVFile(res);
+			} else if (type == 4) {
+				generateCSVFile(res);
+			} else if (type == 5) {
+				generateExcelFile(res, 'Assets');
+			}
+		}
+	};
+
+	/////////////// OWNER ///////////////
+
+	saveOwner = async (confirmed = false) => {
+		const _MinersInterface = get(MinersInterface);
+		const _Assets = get(Assets);
+		const _NFTs: iAccountNFT[] = get(NFTs);
+		const affectedAssets = _MinersInterface.miners.owner.affectedAssets;
+		const assetIDs = affectedAssets.map((i: iAccountNFTAsset) => i.id);
+		let assetsNFTIDs = affectedAssets.map((i: iAccountNFTAsset) => i.nftID);
+		assetsNFTIDs = [...new Set(assetsNFTIDs)];
+		const newOwnerNFTID = _MinersInterface.miners.owner.nftID;
+		const newOwnerLocation: iAccountNFT | undefined = _NFTs.find((i: iAccountNFT) => i.id == newOwnerNFTID);
+		let newOwnerLocationID = 0;
+		if (newOwnerLocation) {
+			newOwnerLocationID = newOwnerLocation.location.id;
+		}
+		let locationMismatch = false;
+		const findNFTs: iAccountNFT[] = _NFTs.filter((i: iAccountNFT) => assetsNFTIDs.includes(i.id));
+		for (const n of findNFTs) {
+			if (n.location && n.location.id != newOwnerLocationID) {
+				locationMismatch = true;
+				break;
+			}
+		}
+
+		if (confirmed || !locationMismatch) {
+			const response = await fetch.POSTJSON('saveNFTClient', { assetIDs: assetIDs, customerID: _MinersInterface.miners.owner.customerID, nftID: newOwnerNFTID });
+			if (response.ok) {
+				modal.modalKind = 'success';
+				modal.modalTitle = 'Asset Moved to a New Owner';
+				modal.modalHTML = `<span class="nowrap">Asset was moved to new customer ID: ${_MinersInterface.miners.owner.customerID}, NFT ID: ${_MinersInterface.miners.owner.nftID}</span>`;
+				modal.modalProps = { width: 550, actionText: 'Close' };
+				modal.modalOpen = true;
+				modal.modalOnClose = () => {
+					multiUpdateStore.store = MinersInterface;
+					multiUpdateStore.set = [{ object: 'miners.owner.edit', value: false }];
+					multiUpdateStore.update();
+					this.loadAssets(true);
+				};
+				modal.create();
+			}
+		} else {
+			modal.modalKind = 'warning';
+			modal.modalOpen = true;
+			modal.modalTitle = 'Locations Warning';
+			modal.modalText = `Miners locations mismatch was detected while trying to move ownership. Please confirm to proceed with the moving process.`;
+			modal.modalOnSubmit = () => this.saveOwner(true);
+			modal.modalCloseOnSubmit = true;
+			modal.modalProps = { width: 450, actionText: 'Confirm' };
+			modal.create();
+		}
+	};
+
+	/////////////// ASANA ///////////////
+
+	assignAsana = async (ids?: Array<number>) => {
+		const _MinersInterface = get(MinersInterface);
+		const fields: { id: string; value: string }[] = [];
+		for (const field of _MinersInterface.asana.fields) {
+			fields.push({ id: field.ID, value: field.Name });
+		}
+		if (ids && ids.length) {
+			_MinersInterface.asana.apiParameters.assetIDs = ids;
+		}
+
+		const passObj = { ..._MinersInterface.asana.apiParameters, fields };
+
+		const response = await fetch.POSTJSON('saveAsanaTask', passObj);
+		if (response.ok) {
+			const res: iSaveAsanaTaskResult = await response.json();
+
+			const task = res.tasks && res.tasks.length ? res.tasks[0] : undefined;
+
+			this.loadAssets(true);
+
+			modal.modalKind = 'success';
+			modal.modalTitle = 'Asana task assigned';
+			if (task) {
+				modal.modalText = 'Asana Task ID: ' + task.id;
+				modal.modalHTML = `<a href='${task.url}' class='dt AlignCenter btn btn-default mt-3 round btn-sm' target='_blank'>Open Asana</a>`;
+			}
+			modal.modalOpen = true;
+			modal.modalOnClose = () => {
+				multiUpdateStore.store = MinersInterface;
+				multiUpdateStore.set = [{ object: 'asana.open', value: false }];
+				multiUpdateStore.update();
+			};
+			modal.create();
+		}
+	};
+	prepareAsanaProject = async (projectID: string | number | undefined) => {
+		const _MinersInterface = get(MinersInterface);
+		let fields: iCustomField[] = [];
+		let departmentID = '';
+		let departmentUsers: iUser[] = [];
+		let projectUsers: iUser[] = [];
+		for (const d of _MinersInterface.asana.data) {
+			projectLoop: for (const project of d['Projects']) {
+				if (project['ID'] == projectID) {
+					fields = project['Fields'];
+					departmentID = d['ID'];
+					projectUsers = d['Users'];
+					break projectLoop;
+				}
+			}
+			if (departmentID) {
+				departmentUsers = d['Users'];
+				break;
+			}
+		}
+
+		if (fields.length) {
+			multiUpdateStore.store = MinersInterface;
+			multiUpdateStore.set = [
+				{ object: 'asana.projectUsers', value: projectUsers },
+				{ object: 'asana.apiParameters.departmentID', value: departmentID },
+				{ object: 'asana.fields', value: fields },
+				{ object: 'asana.departmentUsers', value: departmentUsers },
+				{ object: 'asana.dataReady', value: departmentUsers.length ? true : false }
+			];
+			await multiUpdateStore.update();
+		}
+	};
+
+	/////////////// STATS ///////////////
+	showStats = async (asset?: iAccountNFTAsset) => {
+		const _MinersInterface = get(MinersInterface);
+		let assetIDs: number[] = [];
+		if (asset) {
+			assetIDs.push(asset.id);
+		} else {
+			const selectedAssets = await this.getBulkAssets();
+			assetIDs = selectedAssets.map((i: iAccountNFTAsset) => i.id);
+			if (!assetIDs.length) {
+				assetIDs = _MinersInterface.miners.stats.assetIDs;
+			}
+		}
+		const response = await fetch.POSTJSONSILENT('getNFTStatsByGroup', { type: _MinersInterface.miners.stats.type, assetIDs });
+		if (response.ok) {
+			const res: iGetNFTStatsResult = await response.json();
+			multiUpdateStore.store = MinersInterface;
+			multiUpdateStore.set = [
+				{ object: 'miners.stats.open', value: true },
+				{ object: 'miners.stats.data', value: res },
+				{ object: 'miners.stats.assetIDs', value: assetIDs }
+			];
+			await multiUpdateStore.update();
+		}
+	};
+
 }

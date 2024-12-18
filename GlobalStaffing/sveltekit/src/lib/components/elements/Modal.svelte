@@ -664,7 +664,7 @@
 								in:animateContent|global
 								bind:offsetHeight={obContentHeight}
 							>
-								<div class="w100">
+								<div class="w100" class:d-flex={!$device.desktop}>
 									{#if text || html}
 										<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
 											{text}
@@ -957,10 +957,6 @@
 		.m_bar_top {
 			height: 46px;
 		}
-
-		/* .hasMB .OBox {
-			padding-top: 3rem !important;
-		} */
 		.mobileNavBar {
 			height: 3rem;
 			min-height: 3rem;
@@ -981,9 +977,12 @@
 		.OBContent {
 			padding: 20px;
 			position: relative;
+			flex: 1;
 		}
 		.OBContent.mobilePage {
 			padding: 0;
+			flex: 1;
+			padding-bottom: 0px !important;
 		}
 
 		.OBoxWrapper.full,
@@ -991,28 +990,11 @@
 			max-height: 100dvh !important;
 			height: 100dvh !important;
 		}
-		/* .OBoxWrapper.full .OBox::after { CAUSING ISSUES!
-			content: '';
-			display: block;
-			width: 100%;
-			height: 50px;
-		} */
-
-		/* .OBoxWrapper.full .OBox > div {
-			flex: 1;
-			flex-shrink: 0;
-		} */
-
 		/* NEED THIS FOR MOBILE FULL SCREEN MODAL, DON'T REMOVE! */
 		.OBoxWrapper.full .OBContent,
 		.OBoxWrapper.hideOBContent {
-			padding-bottom: 100px !important;
+			padding-bottom: 100px;
 		}
-		/* .OBoxWrapper.full .OBox .OBContent {
-			flex: 100;
-			overflow-y: auto;
-			overflow-x: hidden;
-		} */
 
 		.OBoxWrapper.full .OBFoot {
 			position: sticky;

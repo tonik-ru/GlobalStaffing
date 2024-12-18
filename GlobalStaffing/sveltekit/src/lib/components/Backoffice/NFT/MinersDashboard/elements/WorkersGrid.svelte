@@ -17,6 +17,7 @@
 	export let tableClassName = '';
 	export let headerClassName = '';
 
+	let body: HTMLElement;
 	const dispatch = createEventDispatcher();
 	$: pinnedHeaders = headerItems.filter((header) => header.frozen) as Workers.GetTableColumnsWorkers[];
 	$: unpinnedHeaders = headerItems.filter((header) => !header.frozen) as Workers.GetTableColumnsWorkers[];
@@ -39,6 +40,7 @@
 	};
 
 	onMount(() => {
+		body = document.body;
 		$route.allowScroll = false;
 		handleHeaderResize();
 
@@ -100,7 +102,16 @@
 	type SortDirection = 'asc' | 'desc' | null;
 	let sortState: { key: string; direction: SortDirection } = { key: '', direction: null };
 
-	function toggleSort(header: Workers.GetTableColumnsWorkers) {
+	function toggleSort(header: Workers.GetTableColumnsWorkers, event?: MouseEvent) {
+		// Don't sort if we're resizing or if the click was on the resize handle
+		if (resizing || (event?.target as HTMLElement)?.classList.contains('resize-handle')) {
+			return;
+		}
+
+		// Remove any lingering drag styles
+		const headers = document.querySelectorAll('.grid-cell');
+		headers.forEach((header) => header.classList.remove('dragging', 'drag-over'));
+
 		if (sortState.key === header.bindName) {
 			sortState.direction = sortState.direction === 'asc' ? 'desc' : 'asc';
 		} else {
@@ -134,6 +145,8 @@
 	let startWidth = 0;
 
 	function handleResizeStart(e: MouseEvent, header: Workers.GetTableColumnsWorkers) {
+		e.stopPropagation();
+		body.classList.add('resizing');
 		resizing = true;
 		resizeHeader = header;
 		startX = e.pageX;
@@ -146,7 +159,6 @@
 
 	function handleResizeMove(e: MouseEvent) {
 		if (!resizing || !resizeHeader) return;
-
 		const diff = e.pageX - startX;
 		const newWidth = Math.max(60, startWidth + diff); // Minimum width of 60px
 
@@ -160,6 +172,7 @@
 		resizeHeader = null;
 		window.removeEventListener('mousemove', handleResizeMove);
 		window.removeEventListener('mouseup', handleResizeEnd);
+		body?.classList.remove('resizing');
 	}
 
 	// Add to onDestroy
@@ -168,6 +181,102 @@
 		window.removeEventListener('mousemove', handleResizeMove);
 		window.removeEventListener('mouseup', handleResizeEnd);
 	});
+
+	// Add these new variables for drag and drop
+	let draggedHeader: Workers.GetTableColumnsWorkers | null = null;
+	let dragOverHeader: Workers.GetTableColumnsWorkers | null = null;
+	let isDragging = false;
+
+	function handleDragStart(e: DragEvent, header: Workers.GetTableColumnsWorkers) {
+		if (!e.dataTransfer) return;
+		body?.classList.add('resizing');
+		// Prevent drag if we're trying to resize
+		if ((e.target as HTMLElement).classList.contains('resize-handle')) {
+			e.preventDefault();
+			return;
+		}
+
+		draggedHeader = header;
+		isDragging = true;
+		e.dataTransfer.effectAllowed = 'move';
+
+		// Add dragging class to header for styling
+		const headerEl = e.target as HTMLElement;
+		headerEl.classList.add('dragging');
+	}
+
+	function handleDragOver(e: DragEvent, header: Workers.GetTableColumnsWorkers) {
+		if (!draggedHeader || draggedHeader === header) return;
+		const t = e.target as HTMLElement;
+		const cell = t.closest('.grid-cell');
+		cell?.classList.add('drag-over');
+		const headerCellTexts = document.querySelectorAll('.headerCellText');
+		headerCellTexts.forEach((headerCellText) => headerCellText.classList.remove('dragging'));
+		e.preventDefault();
+		dragOverHeader = header;
+	}
+
+	function handleDragEnd(e: DragEvent) {
+		// Remove dragging class from all headers regardless of drag success
+		// const headers = document.querySelectorAll('.grid-cell');
+		// headers.forEach((header) => header.classList.remove('dragging', 'drag-over'));
+		const headerCellTexts = document.querySelectorAll('.headerCellText');
+		headerCellTexts.forEach((headerCellText) => {
+			headerCellText.classList.remove('dragging');
+			headerCellText.closest('.grid-cell')?.classList.remove('drag-over');
+		});
+		body?.classList.remove('resizing');
+		if (!draggedHeader || !dragOverHeader) {
+			isDragging = false;
+			draggedHeader = null;
+			dragOverHeader = null;
+			return;
+		}
+
+		// Determine if we're working with pinned or unpinned headers
+		const sourceArray = draggedHeader.frozen ? pinnedHeaders : unpinnedHeaders;
+		const targetArray = dragOverHeader.frozen ? pinnedHeaders : unpinnedHeaders;
+
+		// Get indices
+		const fromIndex = sourceArray.indexOf(draggedHeader);
+		const toIndex = targetArray.indexOf(dragOverHeader);
+
+		// Remove from source array
+		sourceArray.splice(fromIndex, 1);
+
+		// Add to target array
+		targetArray.splice(toIndex, 0, draggedHeader);
+
+		// Update frozen status if moving between pinned/unpinned
+		if (sourceArray !== targetArray) {
+			draggedHeader.frozen = dragOverHeader.frozen;
+		}
+
+		// Update headerItems to reflect the new order
+		headerItems = [...pinnedHeaders, ...unpinnedHeaders];
+
+		// Reset drag state
+		isDragging = false;
+		draggedHeader = null;
+		dragOverHeader = null;
+	}
+
+	function handleDragLeave(e: DragEvent, header: Workers.GetTableColumnsWorkers) {
+		if (dragOverHeader === header) {
+			dragOverHeader = null;
+		}
+		const t = e.target as HTMLElement;
+		const cell = t.closest('.grid-cell');
+		cell?.classList.remove('drag-over');
+	}
+
+	function handleHeaderClick(e: MouseEvent, header: Workers.GetTableColumnsWorkers) {
+		// Don't sort if clicking the resize handle
+		if ((e.target as HTMLElement).classList.contains('resize-handle')) {
+			return;
+		}
+		toggleSort(header, e);
+	}
 </script>
 
 <div bind:this={gridContainer} id="bbGridMin" class="grid-container {tableClassName}" tabindex="0" tabIndex={0} role="grid">
@@ -185,11 +294,18 @@
 					<div class="grid-lock ns d-flex align-items-center justify-content-center"></div>
 					{#each pinnedHeaders as header (header.bindName)}
 						<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
-							<div>
+							<div
+								class="headerCellText flex-1"
+								draggable="true"
+								on:dragstart={(e) => handleDragStart(e, header)}
+								on:dragover={(e) => handleDragOver(e, header)}
+								on:dragleave={(e) => handleDragLeave(e, header)}
+								on:dragend={handleDragEnd}
+							>
 								{header.displayName}
 							</div>
-							<div class="header-actions">
-								<span class="cursor-pointer" on:click={() => toggleSort(header)}>
+							<div class="header-actions" on:click={(e) => handleHeaderClick(e, header)}>
+								<span class="cursor-pointer">
 									<SvgIcon
 										className="text-muted-light"
 										size={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 11 : 11) : 8}
@@ -197,9 +313,6 @@
 										class={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'text-primary' : 'text-primary') : 'text-muted-light'}
 									/>
 								</span>
-								<!-- <span class="cursor-pointer" on:click={() => togglePin(header)}>
-								<SvgIcon className="text-primary" size={20} icon="pin-set" />
-							</span> -->
 							</div>
 							<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
 						</div>
@@ -209,20 +322,25 @@
 				<div class="unpinned-columns">
 					{#each unpinnedHeaders as header (header.bindName)}
 						<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
-							<div>
+							<div
+								class="headerCellText flex-1"
+								draggable="true"
+								on:dragstart={(e) => handleDragStart(e, header)}
+								on:dragover={(e) => handleDragOver(e, header)}
+								on:dragleave={(e) => handleDragLeave(e, header)}
+								on:dragend={handleDragEnd}
+							>
 								{header.displayName}
 							</div>
-							<div class="header-actions">
-								<span class="cursor-pointer" on:click={() => toggleSort(header)}>
+							<div class="header-actions" on:click={(e) => handleHeaderClick(e, header)}>
+								<span class="cursor-pointer">
 									<SvgIcon
 										className="text-muted-light"
 										size={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 11 : 11) : 8}
 										icon={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
+										class={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'text-primary' : 'text-primary') : 'text-muted-light'}
 									/>
 								</span>
-								<!-- <span class="cursor-pointer" on:click={() => togglePin(header)}>
-								<SvgIcon className="text-muted-light" size={20} icon="pin-set" />
-							</span> -->
 							</div>
 							<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
 						</div>
@@ -266,6 +384,13 @@
 					{#each pinnedHeaders as header (header.bindName)}
 						<div data-key={header.bindName} class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;" role="cell" tabindex="0">
 							<WorkersGridCellItem {header} item={items[index]} />
+							{#if Array.isArray(items[index].tags) && items[index].tags.length}
+								<div class="cell-tags">
+									{#each items[index].tags as tag}
+										<span class="dn-i">{tag.tag}</span>
+									{/each}
+								</div>
+							{/if}
 						</div>
 					{/each}
 				</div>
@@ -455,6 +580,7 @@
 		display: flex;
 		gap: 4px;
 		margin-left: auto;
+		cursor: pointer;
 	}
 
 	.grid-cell {
@@ -479,11 +605,88 @@
 	/* Add cursor styles for resizing state */
 	:global(body.resizing) {
 		cursor: col-resize;
-		user-select: none;
+		user-select: none !important;
 	}
 
 	/* Prevent text selection while resizing */
 	.grid-container {
+	}
+
+	.headerCellText {
+		cursor: grab;
+	}
+
+	.grid-cell.dragging {
+		opacity: 0.5;
+		cursor: grabbing;
+	}
+
+	.grid-cell.drag-over {
+		border-left: 2px solid #2196f3;
+	}
+
+	.resize-handle {
+		cursor: col-resize;
+	}
+
+	/* Override cursor for resize handle */
+	.grid-cell:hover .resize-handle {
+		cursor: col-resize;
+	}
+
+	/* Override cursor for resize handle */
+	.resize-handle {
+		cursor: col-resize !important; /* Use !important to ensure it takes precedence */
+	}
+
+	/* Ensure resize handle area doesn't show grab cursor */
+	.grid-header .grid-cell:hover .resize-handle {
+		cursor: col-resize !important;
+	}
+
+	.grid-cell.dragging {
+		opacity: 0.5;
+		cursor: grabbing !important;
+	}
+
+	.headerCellText {
+		cursor: grab;
+		padding: 2px 4px;
+	}
+
+	.headerCellText.dragging {
+		opacity: 0.5;
+		cursor: grabbing !important;
+	}
+
+	/* Remove duplicate cursor styles */
+	.grid-cell {
+		position: relative;
+		/* remove cursor styles from here */
+	}
+
+	.resize-handle {
+		position: absolute;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		width: 4px;
+		cursor: col-resize !important;
+		transition: background-color 0.2s;
+		padding: 0 !important;
+	}
+
+	.resize-handle:hover {
+		background-color: #2196f3;
+	}
+
+	/* Clean up duplicate styles */
+	.grid-cell.drag-over {
+		border-left: 2px solid #2196f3;
+	}
+
+	:global(body.resizing) {
+		cursor: col-resize;
 		user-select: none;
 	}
 </style>

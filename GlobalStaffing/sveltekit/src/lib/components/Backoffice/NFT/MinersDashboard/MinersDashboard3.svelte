@@ -44,10 +44,10 @@
 	import WorkersGrid from './elements/WorkersGrid.svelte';
 	import { route } from '$lib/services/utilities/stores';
 
-	const oldcore = new Miners();
+	// const oldcore = new Miners();
 	// let data = new Data();
 
-	$: assets = $Assets as iAccountNFTAsset[];
+	// $: assets = $Assets as iAccountNFTAsset[];
 
 	let editTags = false;
 	let filters = false;
@@ -65,22 +65,6 @@
 	}
 	$: checkedRowsCount = checkedRows.length;
 
-	$: userTableItemsVisibility = {
-		output: true,
-		address: true,
-		internal: true,
-		current: true,
-		average: true,
-		uptime: true,
-		PSU: false,
-		power: false,
-		serial: false,
-		IP: false,
-		mac: false,
-		status: true,
-		tasks: true
-	};
-
 	const storage = new Storage();
 	let isMounted = false;
 	let core = new AssetsManagement();
@@ -89,27 +73,6 @@
 		$route.allowScroll = false;
 		await core.initialize();
 		isMounted = true;
-
-		// await core.getURL();
-		// let assets = await core.initialLoadAssets();
-
-		// tippyIntance = delegate('body', {
-		// 	target: '[data-t]',
-		// 	content: (reference: any) => {
-		// 		return reference.getAttribute('data-t');
-		// 	},
-		// 	theme: 'translucent',
-		// 	animation: false,
-		// 	interactive: false,
-		// 	allowHTML: true,
-		// 	appendTo: document.body
-		// });
-
-		// if (storage.getCookie('userTableItemsVisibility')) {
-		// 	userTableItemsVisibility = JSON.parse(storage.getCookie('userTableItemsVisibility'));
-		// }
-
-		// mounted = true;
 	});
 
 	onDestroy(() => {
@@ -119,29 +82,15 @@
 		}
 	});
 
-	afterNavigate(async (event) => {
-		// if (event?.route?.mode == 'popState') {
-		// 	core.clearFilters();
-		// }
-	});
-
 	let tagUpdateTmr: NodeJS.Timeout;
 	const handleTagUpdate = async (tag: iAccountNFTAssetTag) => {
 		clearTimeout(tagUpdateTmr);
 		tagUpdateTmr = setTimeout(() => {
-			oldcore.updateTag(tag);
+			core.updateTag(tag);
 		}, 300);
 	};
 
-	const handleDetailsClick = async (event: UI.mouseEventH, i: number, id: number) => {
-		if (!event) return;
-		let target = event.target;
-		if ((target as Element).classList.contains('bbCB_b') || (target as Element).closest('.bbCB_b')) return;
-		await oldcore.showDetails(i, id);
-	};
-
-	let start: number, end: number, _sortable: Sortable, sortResults: any;
-
+	let _sortable: Sortable, sortResults: any;
 	const enableSortable = () => {
 		if (editTags) {
 			import('sortablejs').then((module) => {
@@ -173,7 +122,7 @@
 										if (dataId) ids.push(dataId);
 									});
 									if (ids.length > 0) {
-										sortResults = await oldcore.sortTags(ids);
+										sortResults = await core.sortTags(ids);
 									}
 								}
 							}
@@ -210,62 +159,21 @@
 				}
 			}
 			console.log(extractRanged);
-			oldcore.reinitCheckedRows();
+			core.reinitCheckedRows();
 		}
 		lastClickedCheckbox = index;
-	};
-
-	const handleKeydown = (event: UI.keyboardEventW) => {
-		if (event.key === 'Shift') {
-			shiftIsHeld = true;
-		} else {
-			shiftIsHeld = false;
-		}
-	};
-	const handleKeyup = (event: UI.keyboardEventW) => {
-		if (event.key === 'Shift') {
-			shiftIsHeld = false;
-		}
-	};
-
-	const handleClick = (event: UI.mouseEventH, index: number, id: number) => {
-		handleDetailsClick(event, index, id);
-	};
-
-	const handleSpanKeyUp = (e: UI.keyboardEventH, deleteTag: (tag: iAccountNFTAssetTag) => void, tag: iAccountNFTAssetTag) => {
-		runA11yKeyup(e, deleteTag, tag);
-	};
-
-	const getFilteredTagsByDueDate = (item: iAccountNFTAsset) => {
-		return item.tags.filter((i: iAccountNFTAssetTag) => i.dueDate && !i.dueDate.startsWith('000'));
-	};
-
-	const getFilteredTagsByIcon = (item: iAccountNFTAsset) => {
-		return item.tags.filter((i: iAccountNFTAssetTag) => i.icon);
-	};
-
-	const getFilteredTagsByColor = (item: iAccountNFTAsset) => {
-		return item.tags.filter((i: iAccountNFTAssetTag) => i.color);
-	};
-
-	const handleUserTableItemsVisibility = () => {
-		storage.setCookie('userTableItemsVisibility', JSON.stringify(userTableItemsVisibility), 365);
 	};
 </script>
 
 {#if isMounted}
 	<div class="d-flex jc-e mb-3 gap-2">
-		<!-- {#if checkedRowsCount > 0}
-			<Button text="Download" size="lg" className="btn-glow btn-w2" onClick={() => (exportAssetsModal = true)} />
-		{/if} -->
 		{#if $permissions.NFTEdit}
 			<label id="w_csvFilelbl" for="w_csvFile">
-				<!-- <span class="btn btn-lg btn-primary btn-glow btn-w2">Upload CSV</span> -->
 				<input
 					id="w_csvFile"
 					type="file"
 					class="dn-i"
-					on:change={() => oldcore.uploadCSV()}
+					on:change={() => core.uploadCSV()}
 					bind:files={$MinersInterface.csv.files}
 					accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
 				/>
@@ -280,11 +188,11 @@
 			bind:selectedCategory={$MinersInterface.search.apiParameters.searchType}
 			api="getNFTAsset"
 			apiPayload={$MinersInterface.search.apiParameters}
-			on:apiReponse={(detail) => oldcore.handleAPIResponse(detail)}
+			on:apiReponse={(detail) => core.handleAPIResponse(detail)}
 		/>
 
 		<div class="d-flex ms-auto gap-1 flex-1 jc-e ai-c">
-			{#if checkedRowsCount}
+			<!-- {#if checkedRowsCount}
 				<div class="d-flex me-2">
 					{#if $permissions.NFTEdit}
 						<Button
@@ -301,7 +209,7 @@
 					<Button icon="nopack/asana" kind="transparent" data-tip="Assign Asana Task" onClick={() => oldcore.viewAsana()} />
 					<Button icon="equalizer" kind="transparent" data-tip="Stats" onClick={() => oldcore.showStats()} />
 				</div>
-			{/if}
+			{/if} -->
 
 			<Button text="Filters" size="sm" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" onClick={() => (filters = !filters)} />
 			{#if $permissions.NFTEdit}
@@ -328,7 +236,7 @@
 					{ text: 10000, value: 10000 }
 				]}
 				bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
-				on:select={() => oldcore.loadAssets()}
+				on:select={() => core.loadAssets()}
 			/>
 
 			<!-- <Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} /> -->
@@ -357,7 +265,7 @@
 					</div>
 					<div class="d-flex flex-row gap-1 flex-wrap">
 						{#each $MinersInterface.search.userTags[0].Tags as tag}
-							<Checkbox pill size="xs" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} on:checked={() => oldcore.loadAssets()}>
+							<Checkbox pill size="xs" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} on:checked={() => core.loadAssets()}>
 								{#if tag.color}
 									<span class="db" style="background-color:{tag.color};width:10px;height:10px;border-radius:10px"></span>
 								{/if}
@@ -380,7 +288,7 @@
 								itemsConstructor="text:tag, value:id"
 								forceDefault={[{ tag: 'Any', id: 0 }]}
 								items={$MinersInterface.search.tags.find((t) => t.Name === 'Packages')?.Tags ?? []}
-								on:select={() => oldcore.loadAssets(false, 1000)}
+								on:select={() => core.loadAssets(false, 1000)}
 							/>
 						{:else}
 							<MutliSelect
@@ -389,7 +297,7 @@
 								items={tag.Tags}
 								config={{ itemTextKey: 'tag', itemValueKey: 'id', item2TextKey: 'tag2' }}
 								bind:selectedArray={$MinersInterface.search.apiParameters[tag.Name.toLowerCase()]}
-								on:select={() => oldcore.loadAssets(false, 1000)}
+								on:select={() => core.loadAssets(false, 1000)}
 							/>
 						{/if}
 					</div>
@@ -405,7 +313,7 @@
 						]}
 						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
 						bind:selectedArray={$MinersInterface.search.apiParameters.activeStatus}
-						on:select={() => oldcore.loadAssets(false, 1000)}
+						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
 				<div class="col-12 col-lg-3">
@@ -419,7 +327,7 @@
 						]}
 						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
 						bind:selectedArray={$MinersInterface.search.apiParameters.lockState}
-						on:select={() => oldcore.loadAssets(false, 1000)}
+						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
 				<div class="col-12 col-lg-3">
@@ -432,7 +340,7 @@
 							{ text: 'Open Tasks', value: 2 },
 							{ text: 'Closed Tasks', value: 3 }
 						]}
-						on:select={() => oldcore.loadAssets(false, 1000)}
+						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
 			</div>
@@ -440,12 +348,12 @@
 	{/if}
 
 	<div class="d-flex flex-row">
-		<span class="fs80 t-6 align-self-center mb-1">Found: {assets.length}</span>
+		<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
 		<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
 
 		<div class="ms-auto d-flex gap-1">
-			<Button text="Clear Filters" icon="trash-o" iconSize={9} size={10} kind="default round" className="fs80 px-2" onClick={() => oldcore.clearFilters()} />
-			<HoverMenu title="Customize Workers Grid" click items={[]}>
+			<Button text="Clear Filters" icon="trash-o" iconSize={9} size={10} kind="default round" className="fs80 px-2" onClick={() => core.clearFilters()} />
+			<!-- <HoverMenu title="Customize Workers Grid" click items={[]}>
 				<svelte:fragment slot="trigger">
 					<Button text="Customize" icon="table" iconSize={10} size={10} kind="default round" className="fs80 px-2" />
 				</svelte:fragment>
@@ -454,16 +362,16 @@
 						<Checkbox text={column} bind:checked={userTableItemsVisibility[column]} size="sm" className="text-capitalize" on:change={handleUserTableItemsVisibility} />
 					{/each}
 				</svelte:fragment>
-			</HoverMenu>
+			</HoverMenu> -->
 		</div>
 	</div>
 
-	{#if assets.length > 0}
+	{#if $AssetsManagementInterface.assets}
 		<WorkersGrid items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems}></WorkersGrid>
 	{:else}
 		<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
 			<span class=" t-6">No workers found</span>
-			<Link className="t-4" onClick={() => oldcore.clearFilters()} class="ms-2">Clear Filters</Link>
+			<Link className="t-4" onClick={() => core.clearFilters()} class="ms-2">Clear Filters</Link>
 		</div>
 	{/if}
 {:else}
@@ -474,9 +382,9 @@
 	<Modal
 		bind:open={$MinersInterface.miners.edit.edit}
 		title="Edit Worker{$MinersInterface.miners.edit.bulk && checkedRowsCount > 1 ? 's' : ''}"
-		on:submit={() => oldcore.saveMiner($MinersInterface.miners.edit.bulk)}
+		on:submit={() => core.saveMiner($MinersInterface.miners.edit.bulk)}
 		differentiateCloseClick
-		on:clickclose={() => oldcore.considerUnlocking()}
+		on:clickclose={() => core.considerUnlocking()}
 	>
 		<div id="w_dzone" class="row g-3">
 			<div class="col-12">
@@ -531,9 +439,9 @@
 		title="Assign/Unassign Tags"
 		width={650}
 		kind="crystal"
-		on:submit={() => oldcore.assignTags($MinersInterface.miners.edit.bulk ? true : false)}
+		on:submit={() => core.assignTags($MinersInterface.miners.edit.bulk ? true : false)}
 		differentiateCloseClick
-		on:clickclose={() => oldcore.considerUnlocking()}
+		on:clickclose={() => core.considerUnlocking()}
 	>
 		<div class="row g-3">
 			<div class="col-12">
@@ -572,7 +480,7 @@
 {/if}
 
 {#if editTags}
-	<Modal bind:open={editTags} title="Edit Tags" keepOpen={false} message singleAction on:close={() => oldcore.loadAssets()} kind="crystal" centerAlign={false} width={700}>
+	<Modal bind:open={editTags} title="Edit Tags" keepOpen={false} message singleAction on:close={() => core.loadAssets()} kind="crystal" centerAlign={false} width={700}>
 		<div class="d-flex flex-row gap-1 mb-3">
 			<ColorSelector bind:selectedColor={newColor} className="align-self-center" />
 			<div class="w15 p-r">
@@ -590,7 +498,7 @@
 			<Button
 				text="Add Tag"
 				onClick={() => {
-					oldcore.addNewTag(newTag, newEmoji, newColor, newDate);
+					core.addNewTag(newTag, newEmoji, newColor, newDate);
 					newTag = '';
 					newEmoji = '';
 					newColor = '';
@@ -619,7 +527,7 @@
 						style="min-width:130px"
 						onInput={() => handleTagUpdate(tag)}
 					/>
-					<span class="c-p p-2" role="button" tabindex="0" on:keyup={(event) => handleSpanKeyUp(event, oldcore.deleteTag, tag)} on:click={() => oldcore.deleteTag(tag)}>
+					<span class="c-p p-2" role="button" tabindex="0" on:click={() => core.deleteTag(tag)}>
 						<SvgIcon icon="trash-o" size={18} />
 					</span>
 					<!-- <span class="btn btn-default" on:click={() => core.deleteTag(tag)}><SvgIcon icon="trash-o" size={18} className="text-danger m0 p0" /></span> -->
@@ -714,7 +622,7 @@
 		width={600}
 		icon="nopack/asana"
 		validate
-		on:submit={() => oldcore.assignAsana()}
+		on:submit={() => core.assignAsana()}
 		iconSize={30}
 	>
 		<div class="d-flex flex-column gap-2 flex-wrap">
@@ -727,7 +635,7 @@
 				allowInitialRun
 				className={$MinersInterface.asana.fields && $MinersInterface.asana.fields.length ? 'mb-4' : ''}
 				bind:selectedValue={$MinersInterface.asana.apiParameters.projectID}
-				on:select={() => oldcore.prepareAsanaProject($MinersInterface.asana.apiParameters.projectID)}
+				on:select={() => core.prepareAsanaProject($MinersInterface.asana.apiParameters.projectID)}
 			/>
 			{#if $MinersInterface.asana.apiParameters.projectID !== undefined}
 				<Dropdown
@@ -756,7 +664,7 @@
 {/if}
 
 {#if $exportAssetsModal}
-	<Modal bind:open={$exportAssetsModal} title="Assets Export" kind="crystal" actionText="Download" width={400} on:submit={() => oldcore.exportAssets(exportAssetstType)}>
+	<Modal bind:open={$exportAssetsModal} title="Assets Export" kind="crystal" actionText="Download" width={400} on:submit={() => core.exportAssets(exportAssetstType)}>
 		<div class="d-flex flex-column gap-2 flex-wrap">
 			<span class="t-6">
 				{#if checkedRowsCount}
@@ -781,7 +689,7 @@
 {/if}
 
 {#if $MinersInterface.miners.owner.edit}
-	<Modal bind:open={$MinersInterface.miners.owner.edit} title="Change Owner" kind="crystal" actionText="Change" width={400} validate on:submit={() => oldcore.saveOwner()}>
+	<Modal bind:open={$MinersInterface.miners.owner.edit} title="Change Owner" kind="crystal" actionText="Change" width={400} validate on:submit={() => core.saveOwner()}>
 		<div class="d-flex flex-column gap-2 flex-wrap">
 			<Dropdown
 				label="New Owner"
@@ -811,7 +719,7 @@
 				{ text: 'Daily', value: 2, icon: 'graph' }
 			]}
 			bind:selectedValue={$MinersInterface.miners.stats.type}
-			on:select={() => oldcore.showStats()}
+			on:select={() => core.showStats()}
 		/>
 
 		{#key $MinersInterface.miners.stats.data?.categories}
@@ -828,11 +736,3 @@
 		{/key}
 	</Modal>
 {/if}
-
-<svelte:window on:resize={() => oldcore.handleActiveRowWidth()} on:keydown={(e) => handleKeydown(e)} on:keyup={(e) => handleKeyup(e)} />
-
-<style>
-	.ffff.active > .g-c {
-		background: var(--bg-whitesmoke);
-	}
-</style>
