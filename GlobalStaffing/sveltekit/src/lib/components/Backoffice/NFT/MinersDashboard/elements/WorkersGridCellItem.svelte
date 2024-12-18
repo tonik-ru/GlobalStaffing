@@ -29,6 +29,7 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		position: relative;
+		white-space: nowrap;
 	}
 	.wg-c-item:hover {
 		width: max-content;

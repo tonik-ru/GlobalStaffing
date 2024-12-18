@@ -1281,6 +1281,13 @@ export class AssetsManagement {
 		const response = await fetch.POSTJSONSILENT('getTableColumns', {type: eViewType.MiningWorkers} as Workers.GetCustomViewsInput, {cache:true, cacheMaxAgeSeconds:5});
 		if (response.ok) {
 			const res:Workers.GetTableColumnsWorkers[] = await response.json() as Workers.GetTableColumnsWorkers[];
+
+			for (const column of res) {
+				if (column.bindName === 'status') {
+					column.width = 60;
+				}
+			}
+
 			return res;
 		}
 		return [];

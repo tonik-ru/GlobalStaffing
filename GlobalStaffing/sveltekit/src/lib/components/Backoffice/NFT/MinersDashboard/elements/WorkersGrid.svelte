@@ -14,8 +14,6 @@
 	export let headerItems: Array<Workers.GetTableColumnsWorkers>;
 	export let itemHeight = 30;
 	export let expandedItemHeight = 300;
-	export let containerHeight = 800;
-	// export let gutter: 1 | 2 | 3 | 4 | 5 = 5;
 	export let tableClassName = '';
 	export let headerClassName = '';
 
@@ -144,7 +142,7 @@
 					</div>
 					<div class="grid-lock ns d-flex align-items-center justify-content-center"></div>
 					{#each pinnedHeaders as header (header.bindName)}
-						<div class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;">
+						<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
 							<div>
 								{header.displayName}
 							</div>
@@ -167,7 +165,7 @@
 				<!-- Unpinned Headers -->
 				<div class="unpinned-columns">
 					{#each unpinnedHeaders as header (header.bindName)}
-						<div class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;">
+						<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
 							<div>
 								{header.displayName}
 							</div>
@@ -233,6 +231,7 @@
 						<div
 							data-key={header.bindName}
 							class="grid-cell {focusedCell.row === index && focusedCell.cellKey === header.bindName ? 'focused' : ''}"
+							class:data-icon-only={header.format === '~icon~'}
 							style="width: {header.width || header._autoWidth || 100}px;"
 							role="cell"
 							tabindex="0"
@@ -282,6 +281,9 @@
 	.grid-header .grid-cell {
 		background: var(--bg-white);
 		min-width: 100px;
+	}
+	.grid-header .grid-cell.data-icon-only {
+		min-width: 60px;
 	}
 	.grid-header .grid-cell > div {
 		padding: 2px 4px;
@@ -333,6 +335,9 @@
 		border-right: 1px solid #e8eaed;
 		background: var(--bg-white);
 		min-width: 100px;
+	}
+	.grid-cell.data-icon-only {
+		min-width: 60px;
 	}
 
 	.grid-tick {
