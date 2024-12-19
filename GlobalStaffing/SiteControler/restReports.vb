@@ -316,6 +316,12 @@ Public Class restReports
             output.Add(R)
         End If
 
+        If superUser Then
+            Dim R = New Report With {.id = 17, .name = "System Custody"}
+            R.actions.Add(New ReportAction With {.id = 1, .name = "Generate"})
+            output.Add(R)
+        End If
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
@@ -702,6 +708,9 @@ Public Class restReports
                                                     New SqlClient.SqlParameter("@customerID", ActiveCustomer.ID),
                                                     New SqlClient.SqlParameter("@fromDt", fromDt),
                                                     New SqlClient.SqlParameter("@toDt", CDate(toDt).AddDays(1))})
+                breakdownList.Add(DT.Select())
+            Case 17 'System Custody
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetCoinBalances", Nothing)
                 breakdownList.Add(DT.Select())
         End Select
 

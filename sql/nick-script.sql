@@ -5725,16 +5725,40 @@ ALTER proc [dbo].[spGetTransactions]
 as
 	SET ARITHABORT ON
 
+declare @P_id int = null,
+		@P_customerID int,
+		@P_type int
+--@P_fromDt datetime = null,
+--@P_toDt datetime = null,
+--@P_profileID int = null,
+--@P_status nvarchar(max) = null,
+--@P_invoice int = null,
+--@P_scheduleID int = null,
+--@P_parentTransactionID int = null,
+--@P_exchangeTicketID int = null,
+--@P_toWallet nvarchar(50) = null,
+--@P_archived bit = null,
+--@P_walletAddress nvarchar(max) = null,
+--@P_coinCode nvarchar(30) = null,
+--@P_multiCoin bit = null,
+--@P_ids nvarchar(max) = null,
+--@P_recCount int = null,
+--@P_recentOnly bit = null,
+--@P_webCall bit = null,
+--@P_includeRefunds bit = null
+
+SELECT @P_id = @id, @P_customerID = @customerID, @P_type = @type
+
 	declare @groups table (groupID int)
-	if @walletAddress is not null and @customerID > 0
+	if @walletAddress is not null and @P_customerID > 0
 	begin
 		declare @wallets table (address nvarchar(200))
 		insert into @wallets select * from string_split(@walletAddress,',')
 
 		if @multiCoin = 1
-			insert into @groups select groupID from customerApp WITH(NOLOCK) where customerid = @customerID and (bankID in (select address from @wallets) or bbWallet in (select address from @wallets)) and bankName = isnull(@coinCode,bankName)
+			insert into @groups select groupID from customerApp WITH(NOLOCK) where customerid = @P_customerID and (bankID in (select address from @wallets) or bbWallet in (select address from @wallets)) and bankName = isnull(@coinCode,bankName)
 		else
-			insert into @groups select groupID from customerApp WITH(NOLOCK) where customerid = @customerID and bankID in (select address from @wallets) and bankName = isnull(@coinCode,bankName)
+			insert into @groups select groupID from customerApp WITH(NOLOCK) where customerid = @P_customerID and bankID in (select address from @wallets) and bankName = isnull(@coinCode,bankName)
 	end
 	
 	declare @statuses table (status int)
@@ -5746,11 +5770,11 @@ as
 		select @recCount = 2000
 
 	declare @apps table (id int primary key, groupID int, bankName nvarchar(50), name nvarchar(100), bankID nvarchar(100),lockedType int)
-	if @customerID > 0
+	if @P_customerID > 0
 		insert @apps 
 		select max(id), groupID, bankName, name,bankID,lockedType
 		from customerApp WITH(NOLOCK)
-		where customerid = @customerID 
+		where customerid = @P_customerID 
 			and deleteDate is null
 			and archiveDate is null
 			and network != ''
@@ -5762,23 +5786,23 @@ as
 	if @ids is not null
 		insert @idTable 
 		select convert(int, value) from string_split(@ids,',')
-	else if @id is not null
+	else if @P_id is not null
 		insert @idTable 
-		select @id
+		select @P_id
 	else if @recentOnly = 1
 		insert into @idTable 
 		select t.id
 		from transactions t WITH(NOLOCK)
-		where t.customerid = @customerID
+		where t.customerid = @P_customerID
 		and t.createDate >= @fromDt
 	else
 		insert into @idTable 
 		select t.id
 		from transactions t WITH(NOLOCK)
 			left join @apps w2 on t.toGroupID = w2.groupID and (w2.bankName is null or t.toCoinCode = w2.bankName)
-		where (@customerID = -1 or t.customerid = @customerID) 
-			and (@type=-1 or t.[type] = @type)
-			and (@type not in (8,10) or t.destinationProfileID >0 or @includeRefunds =1)
+		where (@P_customerID = -1 or t.customerid = @P_customerID) 
+			and (@P_type=-1 or t.[type] = @P_type)
+			and (@P_type not in (8,10) or t.destinationProfileID >0 or @includeRefunds =1)
 			and (@fromDt is null or t.createDate >= @fromDt or (@includeRefunds =1 and t.createDate is null))
 			and (@toDt is null or t.createDate <= dateadd(day,1,@toDt))
 			and (@profileID is null or t.destinationProfileID = @profileID)
@@ -5799,7 +5823,7 @@ as
 					or (@invoice=6 and t.[externalPublicInvoiceID] is null )
 					or (@invoice=7 and t.[externalPrivateInvoiceID] is null )
 				)
-			and (@id is null or t.id = @id)
+			and (@P_id is null or t.id = @P_id)
 			and (@walletAddress is null or t.fromGroupID in (select groupID from @groups) or t.toGroupID in (select groupID from @groups))
 			and (@ids is null or t.id in (select id from @idTable))
 			and (@walletAddress is null or t.type != 1 or isnull(w2.lockedType,0) !=7 or isnull(t.fromWalletBB,'') != '' )
@@ -6161,11 +6185,11 @@ as
 		select d.*, c.fiatCode, c.themeID 
 		from transactionDetails d WITH(NOLOCK) inner join transactions t WITH(NOLOCK) on t.id = d.transactionID 
 			inner join customer c on c.id = t.customerID
-		where (@customerID = -1 or t.customerid = @customerID)
+		where (@P_customerID = -1 or t.customerid = @P_customerID)
 			and (@status is null or (@status <> '-1' and confirmStatus in (select status from @statuses) or (@status = '-1' 
 																						and t.confirmStatus in(1,4,5,6,7,8,9) 
-																						) or @id is not null))
-			and (@type =-1 or (@type =8 and t.type =8))
+																						) or @P_id is not null))
+			and (@P_type =-1 or (@P_type =8 and t.type =8))
 			and (@status is not null or t.id = @id)
 			and @walletAddress is null
 			and @fromDt is null
@@ -6176,7 +6200,7 @@ as
 			and @exchangeTicketID is null
 		order by d.id 
 
-	if @webCall = 1 and @id > 0
+	if @webCall = 1 and @P_id > 0
 		select * from transactionsApproval where transactionID = @id
 	else
 		select 'id'=null where 1=0
