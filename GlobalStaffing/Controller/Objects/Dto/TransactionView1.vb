@@ -197,11 +197,11 @@ Public Class TransactionView1
         If fromCoinCode.ToUpper.StartsWith("BB") AndAlso toCoinCode.ToUpper.StartsWith("BB") Then
             sourceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, "BB", fromCoinCode, "", fromAddress, fromAddress)
             destinationBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, "BB", toCoinCode, "", toAddress, toAddress)
-            blockchainURL = $"https://explorer.chimpion.io/tx/{txIDBB}/token-transfers"
+            blockchainURL = $"https://144.168.49.239:4000/tx/{txIDBB}/token-transfers"
         ElseIf fromWalletBB <> "" AndAlso toWalletBB <> "" Then
             sourceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, network, fromCoinCode, "bb", fromWalletBB, fromWalletBB)
             destinationBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, network, fromCoinCode, "bb", toWalletBB, toWalletBB)
-            blockchainURL = $"https://explorer.chimpion.io/tx/{txIDBB}/token-transfers"
+            blockchainURL = $"https://144.168.49.239:4000/tx/{txIDBB}/token-transfers"
         Else
             If fromWalletBB <> "" Then
                 sourceBlockchainURL = restCommon.BlockchainURL(GlobalStaffing.Account.eBlockChain.Internal, 0, Common.ConvertString(R("fromNetwork")), fromCoinCode, "bb", fromWalletBB, fromWalletBB)

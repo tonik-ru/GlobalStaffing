@@ -294,7 +294,7 @@ Public Class restCommon
 
         If CoinCode.StartsWith("BB") Then
             If Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
-                Return "https://explorer.chimpion.io/address/" & address & If(Balance > 0, "/token-transfers", "/transactions")
+                Return "https://144.168.49.239:4000/" & address & If(Balance > 0, "/token-transfers", "/transactions")
             End If
         ElseIf CoinCode = "BTC" Then
             If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
@@ -304,7 +304,7 @@ Public Class restCommon
                     Return "https://www.blockchain.com/btc/address/" & address
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
-                Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+                Return "https://144.168.49.239:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
             End If
         ElseIf CoinCode = "DOGE" Then
             If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
@@ -314,7 +314,7 @@ Public Class restCommon
                     Return "https://dogechain.info/address/" & address
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
-                Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+                Return "https://144.168.49.239:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
             End If
         ElseIf CoinCode = "LTC" Then
             If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
@@ -324,7 +324,7 @@ Public Class restCommon
                     Return "https://explorer.btc.com/ltc/address/" & address
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
-                Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+                Return "https://144.168.49.239:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
             End If
         ElseIf CoinCode = "KAS" Then
             If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
@@ -334,7 +334,7 @@ Public Class restCommon
                     Return "https://explorer.kaspa.org/addresses/" & address
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
-                Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+                Return "https://144.168.49.239:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
             End If
         ElseIf Network = "TRX" Then
             If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
@@ -344,7 +344,7 @@ Public Class restCommon
                     Return "https://tronscan.org/#/address/" & address
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
-                Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+                Return "https://144.168.49.239:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
             End If
         ElseIf Network = "KDA" Then
             If (Type = Account.eBlockChain.External AndAlso address <> bbAddress) OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode = "") Then
@@ -354,7 +354,7 @@ Public Class restCommon
                     Return $"https://explorer.chainweb.com/mainnet/account/{address}?token=coin"
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
-                Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+                Return "https://144.168.49.239:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
             End If
 
         Else
@@ -365,7 +365,7 @@ Public Class restCommon
                     Return "https://etherscan.io/address/" & address
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
-                Return "https://explorer.chimpion.io/address/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
+                Return "https://144.168.49.239:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")
             End If
         End If
 

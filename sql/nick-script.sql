@@ -5722,7 +5722,8 @@ ALTER proc [dbo].[spGetTransactions]
 @recentOnly bit = null,
 @webCall bit = null,
 @includeRefunds bit = null
-as
+WITH RECOMPILE
+AS
 	SET ARITHABORT ON
 
 declare @P_id int = null,
@@ -7773,7 +7774,7 @@ begin
 						inner join customerAccount a on aSelf.groupID = a.appGroupID 
 				where a.id = @id and aOth.deleteDate is null)
 		update customerAccount set
-			name = isnull(@name,name),
+			--name = isnull(@name,name),
 			favorite = isnull(@favorite,favorite),
 			checkBalance = isnull(@checkBalance,checkBalance),
 			displayOrder = isnull(@displayOrder,displayOrder),
