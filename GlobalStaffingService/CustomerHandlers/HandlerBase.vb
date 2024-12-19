@@ -883,11 +883,13 @@ Public MustInherit Class HandlerBase
 
             ret.Wfrom = Wfrom
             ret.Wto = FindWallet(Customer, T.toAddress, T.toCoinCode, T.Network)
-            Dim fromCoin As CryptoCoin, toCoin As CryptoCoin
+            Dim fromCoin As CryptoCoin, toCoin As CryptoCoin, reserveCoin As CryptoCoin
             If Not String.IsNullOrEmpty(Wfrom.bbCoinCode) Then
                 fromCoin = Coins.FindCoin(Wfrom.bbCoinCode, "BB")
+                reserveCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
             Else
                 fromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
+                reserveCoin = fromCoin
             End If
             If fromCoin Is Nothing AndAlso Wfrom.typeID = eAccountType.Exchange AndAlso Wfrom.App.exchangeID = ExchangeService.Exchange.SendWyre Then
                 fromCoin = Coins.FindCoin("USDC", "ETH")
@@ -964,6 +966,10 @@ Public MustInherit Class HandlerBase
                 (
                     String.IsNullOrEmpty(T.fromWalletBB) AndAlso ' option to use Wfrom.bbAddress instead of T.fromWalletBB
                     T.transactionSpeed > eTransferSpeed.Urgent
+                ) OrElse
+                (
+                    (Not String.IsNullOrEmpty(Wfrom.bbAddress) OrElse Not Wfrom.App.autoReplinish) AndAlso
+                    reserveCoin.IsNative
                 )) AndAlso
                     ret.P.Type <> eDestinationProfileType.SpritzBill AndAlso
                     ret.P.Type <> eDestinationProfileType.SpritzBank AndAlso

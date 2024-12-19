@@ -148,7 +148,7 @@ Public Class CommonIncomingTransactionHandler
             Await RemoveEvent(T).ConfigureAwait(False)
             Return
         End If
-
+        Dim toAddress As String, toCoin As String = If(bbCoin IsNot Nothing, eCoin.CoinCode, T.Coin.CoinCode)
         pList.Clear()
         pList.Add(New SqlParameter("@id", -1))
         pList.Add(New SqlParameter("@customerID", C.CustomerID))
@@ -180,9 +180,11 @@ Public Class CommonIncomingTransactionHandler
             Dim w = C.Wallets.FirstOrDefault(Function(x) If(String.IsNullOrEmpty(x.bbAddress), x.address.ToLower, x.bbAddress.ToLower) = T.To.ToLower AndAlso x.CoinCode.ToLower = eCoin.CoinCode.ToLower AndAlso x.network.ToLower = eCoin.Network.ToLower)
             If w IsNot Nothing Then
                 pList.Add(New SqlParameter("@toWallet", w.address))
+                toAddress = w.address
             Else
                 Dim newWallet = Await CreateWalletForCoin(C, eCoin, T.To, Nothing).ConfigureAwait(False)
                 pList.Add(New SqlParameter("@toWallet", newWallet))
+                toAddress = newWallet
             End If
         Else
             If T.From.Contains(","c) Then
@@ -200,11 +202,13 @@ Public Class CommonIncomingTransactionHandler
             End If
             If w IsNot Nothing Then
                 pList.Add(New SqlParameter("@toWallet", T.To))
+                toAddress = T.To
             Else
                 If C.Apps.
                         Where(Function(z) z.bankName.ToLower = T.Coin.CoinCode.ToLower AndAlso z.Network.ToLower = T.Coin.Network.ToLower).
                         SelectMany(Function(x) x.Archives.Select(Function(y) y.bankID.ToLower())).Contains(T.To.ToLower()) Then
                     pList.Add(New SqlParameter("@toWallet", T.To))
+                    toAddress = T.To
                 Else
                     pList.Clear()
                     Return
@@ -405,6 +409,8 @@ Public Class CommonIncomingTransactionHandler
         If newID > 0 Then
             Await RemoveEvent(T).ConfigureAwait(False)
         End If
+
+        SessionBasket.ResetAvailableFunds(C.CustomerID, toAddress, toCoin)
 
     End Function
 
