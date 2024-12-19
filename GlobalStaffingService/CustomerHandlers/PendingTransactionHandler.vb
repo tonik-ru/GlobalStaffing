@@ -1719,7 +1719,7 @@ Public Class PendingTransactionHandler
                                 If T.exchangeProviderType = eExchangeProviderType.Defi OrElse
                                     P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard Then
                                     st = ExecutionTimeLogger.Start()
-                                    Dim feeAmount = Await ApplySystemFee(T, fromCoin, toCoin, info.wallet.reserveID <> reserveID).ConfigureAwait(False)
+                                    Dim feeAmount = Await ApplySystemFee(T, fromCoin, toCoin, False).ConfigureAwait(False)
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.ApplySystemFee({T.id})", st).ConfigureAwait(False)
                                     st = ExecutionTimeLogger.Start()
                                     info = Await PrepareDeFi(T, iCoin, amount - feeAmount).ConfigureAwait(False)
