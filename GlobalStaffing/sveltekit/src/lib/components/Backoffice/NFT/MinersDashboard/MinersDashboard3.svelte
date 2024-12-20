@@ -367,7 +367,10 @@
 	</div>
 
 	{#if $AssetsManagementInterface.assets}
-		<WorkersGrid items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems}></WorkersGrid>
+		<WorkersGrid
+			items={$AssetsManagementInterface.assets}
+			headerItems={$AssetsManagementInterface.headerItems}
+		></WorkersGrid>
 	{:else}
 		<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
 			<span class=" t-6">No workers found</span>
