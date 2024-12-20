@@ -283,7 +283,7 @@
 
 <div bind:this={gridContainer} id="bbGridMin" class="grid-container {tableClassName}" tabindex="0" tabIndex={0} role="grid">
 	{#if isMounted}
-		<VirtualList2 {items} rowHeight={itemHeight} height="100%">
+		<VirtualList2 {items} {itemHeight} height="100%">
 			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
 				<div class="pinned-columns">
 					<div class="grid-tick ns d-flex align-items-center justify-content-center">
