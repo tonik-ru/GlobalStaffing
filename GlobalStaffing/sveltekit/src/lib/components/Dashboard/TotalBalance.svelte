@@ -93,7 +93,7 @@
 {#if isMounted}
 	<div class="d-flex ai-c jc-c flex-column">
 		<div class="d-flex flex-column ai-c mb-4">
-			<span class="fs130 t-6">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+			<span class="fs130 t-6">{FormatString.Currency($AccountsInterface.objects.accountsTotalIncludingHidden)}</span>
 			<span class="text-muted fs90">Current Total Balance</span>
 		</div>
 
@@ -138,7 +138,7 @@
 					{:else}
 						<div class="p-a fs90 z2 d-flex flex-column jc-c ai-c transform-xy--50" style="top:50%; left:50%;">
 							<span>Total</span>
-							<span class="fs110 t-6">{FormatString.Currency($AccountsInterface.objects.accountsTotal)}</span>
+							<span class="fs110 t-6">{FormatString.Currency($AccountsInterface.objects.accountsTotalIncludingHidden)}</span>
 						</div>
 					{/if}
 				{/if}

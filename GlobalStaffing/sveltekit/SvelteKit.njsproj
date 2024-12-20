@@ -167,6 +167,7 @@
     <TypeScriptCompile Include="src\routes\%28public%29\clear\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\farewell\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28public%29\invoice\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28public%29\mpctest\+page.ts" />
     <TypeScriptCompile Include="src\routes\+layout.ts" />
     <TypeScriptCompile Include="src\routes\v0\[slug]\+page.ts" />
     <TypeScriptCompile Include="src\service-worker.ts" />
@@ -370,6 +371,7 @@
     <Folder Include="src\routes\%28public%29\clear\" />
     <Folder Include="src\routes\%28public%29\farewell\" />
     <Folder Include="src\routes\%28public%29\invoice\" />
+    <Folder Include="src\routes\%28public%29\mpctest\" />
     <Folder Include="src\routes\v0\" />
     <Folder Include="src\routes\v0\[slug]\" />
     <Folder Include="static\" />
@@ -1916,6 +1918,7 @@
     <Content Include="src\routes\%28public%29\clear\+page.svelte" />
     <Content Include="src\routes\%28public%29\farewell\+page.svelte" />
     <Content Include="src\routes\%28public%29\invoice\+page.svelte" />
+    <Content Include="src\routes\%28public%29\mpctest\+page.svelte" />
     <Content Include="src\routes\+error.svelte" />
     <Content Include="src\routes\+layout.svelte" />
     <Content Include="src\routes\v0\+layout.svelte" />

@@ -69,7 +69,7 @@
 	});
 </script>
 
-<div class="bbaInView" bind:this={element}>
+<div class="bbaInView" bind:this={element} {...$$restProps}>
 	{#if promise}
 		{#if promiseFinished}
 			<slot {isInView} />

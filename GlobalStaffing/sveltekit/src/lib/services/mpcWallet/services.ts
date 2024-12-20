@@ -56,7 +56,7 @@ export class MpcWallet {
 	}
 
 	
-	sign = async (p: MpcWallet.Model.GenerateKeyParams, r:ServerAPI.MPC.TransactionSigningDetailsResponseDto, keyID:string, recoveryKey?:string, keyPair?:{name:string, key:string}) => {
+	sign = async (p: MpcWallet.Model.GenerateKeyParams, r:ServerAPI.MPC.TransactionSigningDetailsResponseDto, keyID:string, recoveryKey?:string, keyPair?:{name:string, key:string, cid?:string}) => {
 		this.resetLists();
 		const partyNums = [3];
 
@@ -175,7 +175,7 @@ export class MpcWallet {
 		}
 	};
 
-	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array, transactionID:number, recoveryKey?:string, keyPair?:{name:string, key:string}) => {
+	signMessageWorker = async (uuid:string, partyNum:number, keyID: string, message:Uint8Array, transactionID:number, recoveryKey?:string, keyPair?:{name:string, key:string, cid?:string}) => {
 		let storedKey;
 		if (recoveryKey) {
 			storedKey = JSON.parse(recoveryKey);
@@ -277,7 +277,7 @@ export class MpcWallet {
 		return r;
 	}
 
-	grabKeys = async (partyNum:number, keyID: string, parse=true, keyPair?:{name:string, key:string}) => {
+	grabKeys = async (partyNum:number, keyID: string, parse=true, keyPair?:{name:string, key:string, cid?:string}) => {
 		const key = `partyKeys-3-${keyID}`;
 		let storedKey:string|null = keyPair?.key ? keyPair.key : storage.get(key);
 		if (!storedKey) {
@@ -288,7 +288,7 @@ export class MpcWallet {
 		}
 		let partyKey:MpcWallet.Model.PartyKeyPair | string = "";
 		if (storedKey) {
-			storedKey = await this.decryptKeyLocal(storedKey);
+			storedKey = await this.decryptKeyLocal(storedKey, keyPair?.cid);
 			storedKey = await this.decompressKey_LZMA(storedKey);
 			partyKey = parse ? JSON.parse(storedKey) as MpcWallet.Model.PartyKeyPair : storedKey as string;
 			return partyKey;
@@ -329,12 +329,18 @@ export class MpcWallet {
 		return encodedString;
 	}
 
-	decryptKeyLocal = async (message:string) => {
+	decryptKeyLocal = async (message:string, cid?:string) => {
 		if (!message) {
 			throw new Error("Key is required");
 		}
-		const _accountInformation = get(accountInformation);
-		const decoded = await AES.decryptKey(message, String(_accountInformation.cid));
+		let c = "";
+		if (!cid) {
+			const _accountInformation = get(accountInformation);
+			c = String(_accountInformation.cid);
+		} else {
+			c = cid;
+		}
+		const decoded = await AES.decryptKey(message, String(c));
 		// const fixedKey = message.replace(keyPart, decoded);
 		return decoded;
 	}

@@ -298,10 +298,6 @@
 									<div class="d-flex {$device.desktop ? 'ms-auto  gap-2 ai-c' : 'ai-c jc-c'} gap-2 flex-column-reverse flex-lg-row">
 										<div class="d-flex gap-2 gap-lg-1 me-2">
 											<Button icon="edit-full" kind="white h-white" size="xs" data-tip="Edit Account" onClick={() => accountEdit(account)} />
-											<!-- {#if account && account.typeAccount != 'apiconnector'}
-											<Button size={$device.desktop ? 'xs' : 'sm'} icon="checking" data-tip="Account Activity" kind="white h-white" onClick={() => (account ? accountActivity(account) : undefined)} />
-										{/if} -->
-
 											{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 												{#if account.isBB}
 													<Button size="xs" kind="white h-white" data-tip="Internal Blockchain" icon="cube" onClick={() => window.open(blockchainInternalURL, '_blank')} />

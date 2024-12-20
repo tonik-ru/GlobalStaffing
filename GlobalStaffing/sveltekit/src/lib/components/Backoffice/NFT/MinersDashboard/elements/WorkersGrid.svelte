@@ -5,8 +5,10 @@
 	import { device } from '$lib/services/utilities/general';
 	import { route } from '$lib/services/utilities/stores';
 	import { createEventDispatcher } from 'svelte';
-	import VirtualList from 'svelte-tiny-virtual-list';
+	// import VirtualList from 'svelte-tiny-virtual-list';
 	import WorkersGridCellItem from './WorkersGridCellItem.svelte';
+	import VirtualList2 from '$lib/components/elements/VirtualList2.svelte';
+	import VirtualScroll from 'svelte-virtual-scroll-list';
 
 	type T = $$Generic;
 
@@ -280,13 +282,9 @@
 </script>
 
 <div bind:this={gridContainer} id="bbGridMin" class="grid-container {tableClassName}" tabindex="0" tabIndex={0} role="grid">
-	<!-- Header Row -->
-
 	{#if isMounted}
-		<!-- Virtualized Body -->
-		<VirtualList width="100%" height="100%" {items} itemCount={items.length} itemSize={itemHeight} expandItemSize={expandedItemHeight} mode="div">
+		<VirtualList2 {items} rowHeight={itemHeight} height="100%">
 			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
-				<!-- Pinned Headers -->
 				<div class="pinned-columns">
 					<div class="grid-tick ns d-flex align-items-center justify-content-center">
 						<Checkbox size="sm" />
@@ -318,7 +316,6 @@
 						</div>
 					{/each}
 				</div>
-				<!-- Unpinned Headers -->
 				<div class="unpinned-columns">
 					{#each unpinnedHeaders as header (header.bindName)}
 						<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
@@ -361,7 +358,6 @@
 				role="cell"
 				tabindex={0}
 			>
-				<!-- Pinned Columns -->
 				<div class="pinned-columns">
 					<div class="grid-tick ns">
 						{#if hoverIndex === index || items[index]['checked']}
@@ -394,7 +390,6 @@
 						</div>
 					{/each}
 				</div>
-				<!-- Unpinned Columns -->
 				<div class="unpinned-columns">
 					{#each unpinnedHeaders as header (header.bindName)}
 						<div
@@ -410,7 +405,135 @@
 					{/each}
 				</div>
 			</div>
-		</VirtualList>
+
+			<!-- <div slot="item" let:items let:index>
+				Item {index}
+			</div> -->
+		</VirtualList2>
+
+		<!-- <VirtualList2 width="100%" height="100%" itemCount={items.length} itemSize={itemHeight}>
+			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
+				<div class="pinned-columns">
+					<div class="grid-tick ns d-flex align-items-center justify-content-center">
+						<Checkbox size="sm" />
+					</div>
+					<div class="grid-lock ns d-flex align-items-center justify-content-center"></div>
+					{#each pinnedHeaders as header (header.bindName)}
+						<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
+							<div
+								class="headerCellText flex-1"
+								draggable="true"
+								on:dragstart={(e) => handleDragStart(e, header)}
+								on:dragover={(e) => handleDragOver(e, header)}
+								on:dragleave={(e) => handleDragLeave(e, header)}
+								on:dragend={handleDragEnd}
+							>
+								{header.displayName}
+							</div>
+							<div class="header-actions" on:click={(e) => handleHeaderClick(e, header)}>
+								<span class="cursor-pointer">
+									<SvgIcon
+										className="text-muted-light"
+										size={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 11 : 11) : 8}
+										icon={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
+										class={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'text-primary' : 'text-primary') : 'text-muted-light'}
+									/>
+								</span>
+							</div>
+							<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
+						</div>
+					{/each}
+				</div>
+				<div class="unpinned-columns">
+					{#each unpinnedHeaders as header (header.bindName)}
+						<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
+							<div
+								class="headerCellText flex-1"
+								draggable="true"
+								on:dragstart={(e) => handleDragStart(e, header)}
+								on:dragover={(e) => handleDragOver(e, header)}
+								on:dragleave={(e) => handleDragLeave(e, header)}
+								on:dragend={handleDragEnd}
+							>
+								{header.displayName}
+							</div>
+							<div class="header-actions" on:click={(e) => handleHeaderClick(e, header)}>
+								<span class="cursor-pointer">
+									<SvgIcon
+										className="text-muted-light"
+										size={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 11 : 11) : 8}
+										icon={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
+										class={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'text-primary' : 'text-primary') : 'text-muted-light'}
+									/>
+								</span>
+							</div>
+							<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
+						</div>
+					{/each}
+				</div>
+			</div>
+
+			<div
+				data-index={index}
+				slot="item"
+				let:index
+				let:style
+				{style}
+				class="grid-row"
+				use:hoverElement={{ enabled: true, delay: 0 }}
+				on:mouseenter={() => (hoverIndex = index)}
+				on:mouseleave={() => (hoverIndex = -1)}
+				role="cell"
+				tabindex={0}
+			>
+				<div class="pinned-columns">
+					<div class="grid-tick ns">
+						{#if hoverIndex === index || items[index]['checked']}
+							<Checkbox
+								size="sm"
+								checked={items[index]['checked']}
+								on:change={() => {
+									items[index]['checked'] = !items[index]['checked'];
+									handleCheckboxClick(index, items[index]['checked']);
+									items = [...items];
+								}}
+							/>
+						{:else}
+							<span class="text-muted-light fs90">{index + 1}</span>
+						{/if}
+					</div>
+					<div class="grid-lock ns">
+						<span class="text-muted-light fs90"><SvgIcon size={10} icon="lock" /></span>
+					</div>
+					{#each pinnedHeaders as header (header.bindName)}
+						<div data-key={header.bindName} class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;" role="cell" tabindex="0">
+							<WorkersGridCellItem {header} item={items[index]} />
+							{#if Array.isArray(items[index].tags) && items[index].tags.length}
+								<div class="cell-tags">
+									{#each items[index].tags as tag}
+										<span class="dn-i">{tag.tag}</span>
+									{/each}
+								</div>
+							{/if}
+						</div>
+					{/each}
+				</div>
+				<div class="unpinned-columns">
+					{#each unpinnedHeaders as header (header.bindName)}
+						<div
+							data-key={header.bindName}
+							class="grid-cell {focusedCell.row === index && focusedCell.cellKey === header.bindName ? 'focused' : ''}"
+							class:data-icon-only={header.format === '~icon~'}
+							style="width: {header.width || header._autoWidth || 100}px;"
+							role="cell"
+							tabindex="0"
+						>
+							<WorkersGridCellItem {header} item={items[index]} />
+						</div>
+					{/each}
+				</div>
+			</div>
+		</VirtualList2> -->
 	{/if}
 </div>
 
@@ -542,8 +665,8 @@
 	}
 
 	/* ==========================================================================
-   DESKTOP ONLY
-   ========================================================================== */
+	 DESKTOP ONLY
+	 ========================================================================== */
 	@media (min-width: 992px) {
 		:global(#bbGridMin .grid-row.hover, #bbGridMin .grid-row.hover .grid-cell, #bbGridMin .grid-row.hover .grid-tick, #bbGridMin .grid-row.hover .grid-lock) {
 			background-color: #f0f2ff;
