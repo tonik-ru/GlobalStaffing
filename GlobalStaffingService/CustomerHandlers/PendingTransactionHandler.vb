@@ -185,7 +185,8 @@ Public Class PendingTransactionHandler
                                                             x.fromNetwork.ToLower = T.fromNetwork.ToLower AndAlso
                                                             x.confirmStatus <> eTransactionStatus.Cancelled AndAlso
                                                             x.confirmStatus <> eTransactionStatus.Complete AndAlso
-                                                            x.confirmStatus <> eTransactionStatus.SentToDestination
+                                                            x.confirmStatus <> eTransactionStatus.SentToDestination AndAlso
+                                                            T.type <> eTransactionType.ServiceReplenish
                                                         End Function)
                         If txWait IsNot Nothing Then
                             Await SaveErrorInTransaction(T, $"Waiting in queue for transaction {txWait.id}")
@@ -356,7 +357,8 @@ Public Class PendingTransactionHandler
                        T.fromCoinCode.ToLower = x.fromCoinCode.ToLower AndAlso
                        x.confirmStatus <> eTransactionStatus.Complete AndAlso
                        x.confirmStatus <> eTransactionStatus.Cancelled AndAlso
-                       x.confirmStatus <> eTransactionStatus.SentToDestination)
+                       x.confirmStatus <> eTransactionStatus.SentToDestination AndAlso
+                       T.type <> eTransactionType.ServiceReplenish)
         If tx IsNot Nothing Then
             Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionLastErrorAsync(T, $"Waiting in queue for transaction {tx.id}").ConfigureAwait(False)
             Return False
