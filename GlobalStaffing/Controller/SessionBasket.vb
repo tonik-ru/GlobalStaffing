@@ -4110,7 +4110,9 @@ Public Class SessionBasket
                 End Try
             End If
 
-            Web.HttpContext.Current.Items(key) = output
+            If Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items(key) = output
+            End If
             Return output
         End Get
         Set(value As DataTable)
@@ -4121,7 +4123,9 @@ Public Class SessionBasket
             Else
                 cache.Insert(key, value, New CreatePolicy(10, True), True, False)
             End If
-            Web.HttpContext.Current.Items(key) = Nothing
+            If Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items(key) = Nothing
+            End If
         End Set
     End Property
 
