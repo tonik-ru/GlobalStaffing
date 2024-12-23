@@ -108,6 +108,7 @@ Public Class MpcSignatureData
     Public Property ExtSignature As String
     Public Property ErrorMessage As String
     Public Property FromAddress As String
+    Public Property CreateDate As DateTime
 End Class
 
 Public Enum eTransferEventDirection

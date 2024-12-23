@@ -29,7 +29,7 @@ Namespace Biz.Services
             End If
 
             Dim cKey = $"MPC-Sign-Request-{sr.TransactionId}"
-            cache.Insert(cKey, sr, New CreatePolicy(50, True), True, False)
+            cache.Insert(cKey, sr, New CreatePolicy(6, True), True, False)
         End Sub
 
         Public Function GetTxSigningRequest(transactionId As Integer, Optional Test As Boolean = False) As MpcSignatureData
