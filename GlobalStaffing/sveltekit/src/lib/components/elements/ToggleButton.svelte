@@ -474,7 +474,7 @@
 		// console.log(selectedValue,  lastSelectDispactValue);
 		if ((ready && ref?.ariaValueText === String(selectedValue)) || (disabled && !forceInitialRunIfDisabled)) return;
 		let sendSelect = true;
-		if (selectedValue && $$props.selectedValue === selectedValue && !forceInitialRun) {
+		if ((selectedValue || selectedValue === 0) && $$props.selectedValue === selectedValue && !forceInitialRun) {
 			sendSelect = false;
 		}
 		if (sendSelect) {

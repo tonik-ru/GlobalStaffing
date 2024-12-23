@@ -737,6 +737,12 @@ declare global {
 				text: string;
 				callback: () => void | Promise<void>;
 			}[];
+			type TitleComponent = {
+				component: 'ToggleButton' | 'Toggle';
+				values: { text: string; value?: string | number; value2?: string | number }[];
+				callback: (value: string | number | undefined) => void | Promise<void>;
+				selectedValue?: string | number | undefined;
+			};
 		}
 
 		type menus = Record<string, string>;
@@ -1802,6 +1808,7 @@ declare global {
 				itemPerPage: number;
 				pageNumber: undefined;
 				lockState: number[]; // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
+				mode: 0 | 1; // Manager = 0 / Owner = 1
 			};
 			apiResponse: undefined;
 		};

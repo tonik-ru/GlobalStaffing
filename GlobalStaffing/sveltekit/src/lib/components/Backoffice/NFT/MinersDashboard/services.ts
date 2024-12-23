@@ -89,7 +89,8 @@ const MinersMethods: iMinersMethods = {
 			sortDecending: true,
 			itemPerPage: 10000,
 			pageNumber: undefined,
-			lockState: [] // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4
+			lockState: [], // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4,
+			mode: 0
 		},
 		apiResponse: undefined
 	},
@@ -1256,9 +1257,48 @@ export class Dashboard {
 	};
 }
 
-class AssetsManagementInterfaceMethods {
+export class AssetsManagementInterfaceMethods {
 	assets: iAccountNFTAsset[] = [];
 	headerItems: Workers.GetTableColumnsWorkers[] = [];
+	checkedRows: iAccountNFTAsset[] = [];
+
+	ui= {
+		activeRows: [] as number[]
+	};
+
+	search = {
+		userTags: [],
+		tags: [],
+		categories: [
+			{ text: 'Name', value: 1 },
+			{ text: 'Output', value: 2 },
+			{ text: 'Address', value: 3 },
+			{ text: 'IP', value: 4 },
+			{ text: 'Internal Name', value: 5 },
+			{ text: 'Serial Number', value: 9 }
+		],
+		apiParameters: {
+			searchID: "",
+			searchType: 0,
+			searchPhrase: '',
+			tagIDs: [],
+			logicalOperator: 2, // [And] = 1 [Or] = 2 [Not] = 3
+			locations: [],
+			nftId: 0,
+			brands: [],
+			models: [],
+			clients: [],
+			activeStatus: [],
+			taskState: 0,
+			sortColumn: 0,
+			sortDecending: true,
+			itemPerPage: 10000,
+			pageNumber: undefined,
+			lockState: [], // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4,
+			mode: 0 as 0 | 1
+		},
+		apiResponse: undefined
+	}
 }
 
 export const AssetsManagementInterface: Writable<AssetsManagementInterfaceMethods> = writable(new AssetsManagementInterfaceMethods());
@@ -1272,12 +1312,12 @@ export class AssetsManagement {
 		const assets = (await this.initialLoadAssets()).assets ?? [];
 		const headerItems = this.WORKERS_TABLE_COLUMNS.filter((i) => i.visible);
 
-		await storeUpdate(AssetsManagementInterface, { assets, headerItems } satisfies AssetsManagementInterfaceMethods, { replace: true });
+		await storeUpdate(AssetsManagementInterface, { assets, headerItems }, { replace: false });
 	};
 
 	initialLoadAssets = async () => {
-		const _MinersInterface = get(MinersInterface);
-		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._MinersInterface.search.apiParameters });
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters });
 		let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 		if (response.ok) {
 			let res: iGetNFTAssetResult = await response.json();
@@ -1298,8 +1338,8 @@ export class AssetsManagement {
 		// Wait for the delay before proceeding
 		await delay(timeout);
 
-		const _MinersInterface = get(MinersInterface);
-		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._MinersInterface.search.apiParameters, refresh });
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, refresh });
 		let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 
 		if (response.ok) {
@@ -1315,7 +1355,8 @@ export class AssetsManagement {
 
 	handleAPIResponse = async (detail: CustomEvent<iGetNFTAssetResult>) => {
 		// this.setURL();
-		await this.spreadAPIData(detail.detail);
+		const data = await this.spreadAPIData(detail.detail);
+		await storeUpdate(AssetsManagementInterface, { assets: data.assets } as AssetsManagementInterfaceMethods, { replace: false });
 	};
 
 	spreadAPIData = async (response: iGetNFTAssetResult) => {
@@ -1334,12 +1375,12 @@ export class AssetsManagement {
 		}
 		// await storeUpdate(Assets, response.assets, { replace: true });
 
-		const _MinersInterface = get(MinersInterface);
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		await this.reinitCheckedRows();
 
-		_MinersInterface.search.apiParameters.searchID = response.searchID;
+		_AssetsManagementInterface.search.apiParameters.searchID = response.searchID;
 
-		const activeIDs: Array<number> = _MinersInterface.ui.activeRows;
+		const activeIDs: Array<number> = _AssetsManagementInterface.ui.activeRows;
 		if (activeIDs.length) {
 			for (const id of activeIDs) {
 				const assetIndex = response.assets?.findIndex((item: iAccountNFTAsset) => item.id == id);
@@ -1352,10 +1393,10 @@ export class AssetsManagement {
 				}
 			}
 		}
-		multiUpdateStore.store = MinersInterface;
+		multiUpdateStore.store = AssetsManagementInterface;
 		multiUpdateStore.set = [
 			{ object: 'search.tags', value: response.searchTags },
-			{ object: 'search.apiParameters', value: _MinersInterface.search.apiParameters }
+			{ object: 'search.apiParameters', value: _AssetsManagementInterface.search.apiParameters }
 		];
 		await multiUpdateStore.update();
 
@@ -1551,6 +1592,7 @@ export class AssetsManagement {
 			for (const column of res) {
 				if (column.bindName === 'status') {
 					column.width = 60;
+					column.frozen = true;
 				}
 			}
 
@@ -1596,10 +1638,10 @@ export class AssetsManagement {
 		if (tags.ok) {
 			const resTags: iAccountNFTAssetTagCategory[] = await tags.json();
 
-			updateStore.store = MinersInterface;
+			updateStore.store = AssetsManagementInterface;
 			updateStore.object = 'search.userTags';
 			updateStore.value = resTags;
-			updateStore.update();
+			await updateStore.update();
 			return resTags;
 		}
 	};
@@ -1736,15 +1778,13 @@ export class AssetsManagement {
 		}, 0);
 	};
 	exportAssets = async (type: number) => {
-		const _MinersInterface = get(MinersInterface);
-		const selectedAssets = _MinersInterface.ui.checkedRows.filter((a: iAccountNFTAsset) => a.checked === true);
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		const selectedAssets = _AssetsManagementInterface.assets.filter((a: iAccountNFTAsset) => a.checked === true);
 		const selectedAssetsIDs = Array.from(selectedAssets, (i: iAccountNFTAsset) => i.id);
 
 		const response = await fetch.POSTJSON('ExportNFTAssets', { assetIDs: [...selectedAssetsIDs], responseType: type });
 		if (response.ok) {
 			const res: string = await response.json();
-			// console.log(res);
-
 			if (type == 2) {
 				generatePDFfromBlob(res, 'Assets');
 			} else if (type == 3) {

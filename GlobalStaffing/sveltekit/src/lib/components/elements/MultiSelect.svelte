@@ -437,7 +437,7 @@
 									<span class="wfc text-break" class:nowrap={$device.desktop}>
 										{item[config.itemTextKey]}
 									</span>
-									{#if config.item2TextKey}
+									{#if config.item2TextKey && item[config.item2TextKey]}
 										<span class="wfc text-break fs80" class:nowrap={$device.desktop}>
 											-&nbsp;&nbsp;{item[config.item2TextKey]}
 										</span>

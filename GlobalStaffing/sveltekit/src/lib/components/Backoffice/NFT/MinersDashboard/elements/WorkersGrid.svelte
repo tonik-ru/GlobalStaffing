@@ -47,18 +47,23 @@
 		handleHeaderResize();
 
 		isMounted = true;
+
+		document.addEventListener('keydown', handleKeyDown);
+		document.addEventListener('keyup', handleKeyUp);
 	});
 
 	onDestroy(() => {
 		$route.allowScroll = true;
+		document.removeEventListener('keydown', handleKeyDown);
+		document.removeEventListener('keyup', handleKeyUp);
 	});
 
 	const handleHeaderResize = () => {
-		console.log('%csrclibcomponentselementsDataGridGridMinimalVirtual.svelte:66 "resize"', 'color: #007acc;', 'resize');
 		const gridWidth = gridContainer.clientWidth;
 		const staticColsWidth = 70;
 
 		const headerItemsWithWidth = headerItems.filter((header) => header.width);
+		console.log('%csrclibcomponentsBackofficeNFTMinersDashboardelementsWorkersGrid.svelte:66 headerItemsWithWidth', 'color: #007acc;', headerItemsWithWidth);
 		const totalWidth = headerItemsWithWidth.reduce((acc, header) => acc + (header.width as number), 0) + staticColsWidth;
 		const remainingWidth = gridWidth - totalWidth;
 		const remainingHeaders = headerItems.filter((header) => !header.width);
@@ -67,7 +72,6 @@
 			header._autoWidth = widthPerHeader;
 		});
 		headerItems = headerItems;
-		console.log('%csrclibcomponentselementsDataGridGridMinimalVirtual.svelte:79 headerItems', 'color: #007acc;', headerItems);
 	};
 
 	let resizeTimeout: NodeJS.Timeout | undefined;
@@ -82,21 +86,26 @@
 	// 	headerItems = [...headerItems];
 	// }
 
+	const handleCheckboxClickAll = () => {
+		const areAllChecked = items.every((item) => item['checked']);
+		items.forEach((item) => {
+			item['checked'] = !areAllChecked;
+		});
+		console.log('%csrclibcomponentsBackofficeNFTMinersDashboardelementsWorkersGrid.svelte:93 "asdads"', 'color: #007acc;', 'asdads');
+		items = [...items];
+	};
+
 	const handleCheckboxClick = (index: number, checked: boolean) => {
 		if (shiftIsHeld && lastClickedCheckbox !== undefined) {
 			const start = Math.min(lastClickedCheckbox, index);
 			const end = Math.max(lastClickedCheckbox, index);
-
 			const rangeToUpdate = items.slice(start, end + 1);
-
 			for (let item of rangeToUpdate) {
 				item['checked'] = checked;
 			}
-
 			// Force reactivity
 			items = [...items];
 		}
-
 		lastClickedCheckbox = index;
 	};
 
@@ -287,7 +296,7 @@
 			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
 				<div class="pinned-columns">
 					<div class="grid-tick ns d-flex align-items-center justify-content-center">
-						<Checkbox size="sm" />
+						<Checkbox size="sm" on:change={() => handleCheckboxClickAll()} />
 					</div>
 					<div class="grid-lock ns d-flex align-items-center justify-content-center"></div>
 					{#each pinnedHeaders as header (header.bindName)}
@@ -366,8 +375,8 @@
 								checked={items[index]['checked']}
 								on:change={() => {
 									items[index]['checked'] = !items[index]['checked'];
-									handleCheckboxClick(index, items[index]['checked']);
-									items = [...items];
+									handleCheckboxClick(index, items[index]['checked'] ?? false);
+									// items = [...items];
 								}}
 							/>
 						{:else}
@@ -378,7 +387,7 @@
 						<span class="text-muted-light fs90"><SvgIcon size={10} icon="lock" /></span>
 					</div>
 					{#each pinnedHeaders as header (header.bindName)}
-						<div data-key={header.bindName} class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;" role="cell" tabindex="0">
+						<div data-key={header.bindName} class:data-icon-only={header.format === '~icon~'} class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;" role="cell" tabindex="0">
 							<WorkersGridCellItem {header} item={items[index]} />
 							{#if Array.isArray(items[index].tags) && items[index].tags.length}
 								<div class="cell-tags">
@@ -628,6 +637,9 @@
 		background: var(--bg-white);
 		min-width: 100px;
 		position: relative;
+	}
+	.pinned-columns .grid-cell:last-of-type {
+		border-right: 2px solid #e8eaed;
 	}
 	.grid-cell.data-icon-only {
 		min-width: 60px;

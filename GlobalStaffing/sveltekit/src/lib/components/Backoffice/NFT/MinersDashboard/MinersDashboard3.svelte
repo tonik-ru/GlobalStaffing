@@ -55,13 +55,13 @@
 	let newTag = '';
 	let newColor = '';
 	let newDate = '';
-	let tippyIntance: DelegateInstance<Props>[] = [];
+	// let tippyIntance: DelegateInstance<Props>[] = [];
 
 	let exportAssetstType = 3;
 	let checkedRows: iAccountNFTAsset[];
 
 	$: {
-		checkedRows = $MinersInterface.ui.checkedRows.filter((i: iAccountNFTAsset) => i.checked);
+		checkedRows = $AssetsManagementInterface.assets.filter((i: iAccountNFTAsset) => i.checked);
 	}
 	$: checkedRowsCount = checkedRows.length;
 
@@ -77,9 +77,9 @@
 
 	onDestroy(() => {
 		$route.allowScroll = true;
-		if (tippyIntance.length > 0) {
-			tippyIntance[0].destroy();
-		}
+		// if (tippyIntance.length > 0) {
+		// 	tippyIntance[0].destroy();
+		// }
 	});
 
 	let tagUpdateTmr: NodeJS.Timeout;
@@ -137,57 +137,17 @@
 			sortResults = undefined;
 		}
 	};
-
-	let lastClickedCheckbox: number | undefined = undefined;
-	let shiftIsHeld = false;
-	const handleRowCheckboxClicks = (index: number, checked: boolean) => {
-		console.log('click');
-		if (shiftIsHeld && lastClickedCheckbox !== undefined) {
-			let extractRanged: iAccountNFTAsset[] = [];
-			if (lastClickedCheckbox < index) {
-				extractRanged = $MinersInterface.ui.checkedRows.slice(lastClickedCheckbox, index + 1);
-			} else {
-				extractRanged = $MinersInterface.ui.checkedRows.slice(index, lastClickedCheckbox + 1);
-			}
-			if (extractRanged.length) {
-				for (let rA of extractRanged) {
-					if (checked) {
-						rA.checked = true;
-					} else {
-						rA.checked = false;
-					}
-				}
-			}
-			console.log(extractRanged);
-			core.reinitCheckedRows();
-		}
-		lastClickedCheckbox = index;
-	};
 </script>
 
 {#if isMounted}
-	<div class="d-flex jc-e mb-3 gap-2">
-		{#if $permissions.NFTEdit}
-			<label id="w_csvFilelbl" for="w_csvFile">
-				<input
-					id="w_csvFile"
-					type="file"
-					class="dn-i"
-					on:change={() => core.uploadCSV()}
-					bind:files={$MinersInterface.csv.files}
-					accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-				/>
-			</label>
-		{/if}
-	</div>
-	<div class="d-flex gap-1 mb-2">
+	<div class="d-flex gap-1 mb-2 px-3 pt-2">
 		<Search
 			className="w35"
-			searchCategories={$MinersInterface.search.categories}
-			bind:searchString={$MinersInterface.search.apiParameters.searchPhrase}
-			bind:selectedCategory={$MinersInterface.search.apiParameters.searchType}
+			searchCategories={$AssetsManagementInterface.search.categories}
+			bind:searchString={$AssetsManagementInterface.search.apiParameters.searchPhrase}
+			bind:selectedCategory={$AssetsManagementInterface.search.apiParameters.searchType}
 			api="getNFTAsset"
-			apiPayload={$MinersInterface.search.apiParameters}
+			apiPayload={$AssetsManagementInterface.search.apiParameters}
 			on:apiReponse={(detail) => core.handleAPIResponse(detail)}
 		/>
 
@@ -235,7 +195,7 @@
 					{ text: 1000, value: 1000 },
 					{ text: 10000, value: 10000 }
 				]}
-				bind:selectedValue={$MinersInterface.search.apiParameters.itemPerPage}
+				bind:selectedValue={$AssetsManagementInterface.search.apiParameters.itemPerPage}
 				on:select={() => core.loadAssets()}
 			/>
 
@@ -245,7 +205,7 @@
 
 	{#if filters}
 		<div class="d-flex gap-3 mt-0 mb-3 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
-			{#if $MinersInterface.search.userTags[0].Tags.length}
+			{#if $AssetsManagementInterface.search?.userTags?.length && $AssetsManagementInterface.search.userTags[0].Tags.length}
 				<div>
 					<div class="d-flex flex-row jc-between ai-c mb-2">
 						<Label text="User Tags" className="m0 p0" />
@@ -259,13 +219,13 @@
 									{ text: 'OR', value: 2 },
 									{ text: 'NOT', value: 3 }
 								]}
-								bind:selectedValue={$MinersInterface.search.apiParameters.logicalOperator}
+								bind:selectedValue={$AssetsManagementInterface.search.apiParameters.logicalOperator}
 							/>
 						</div>
 					</div>
 					<div class="d-flex flex-row gap-1 flex-wrap">
-						{#each $MinersInterface.search.userTags[0].Tags as tag}
-							<Checkbox pill size="xs" name="userTags" bind:group={$MinersInterface.search.apiParameters.tagIDs} value={tag.id} on:checked={() => core.loadAssets()}>
+						{#each $AssetsManagementInterface.search.userTags[0].Tags as tag}
+							<Checkbox pill size="xs" name="userTags" bind:group={$AssetsManagementInterface.search.apiParameters.tagIDs} value={tag.id} on:checked={() => core.loadAssets()}>
 								{#if tag.color}
 									<span class="db" style="background-color:{tag.color};width:10px;height:10px;border-radius:10px"></span>
 								{/if}
@@ -279,15 +239,15 @@
 				</div>
 			{/if}
 			<div class="row g-2 bg-default p-3 pb-4 b-r">
-				{#each $MinersInterface.search.tags as tag, i}
+				{#each $AssetsManagementInterface.search.tags as tag, i}
 					<div class="col-12 col-lg-3">
 						{#if tag.Name === 'Packages'}
 							<Dropdown
 								label="Package"
-								bind:selectedValue={$MinersInterface.search.apiParameters.nftId}
+								bind:selectedValue={$AssetsManagementInterface.search.apiParameters.nftId}
 								itemsConstructor="text:tag, value:id"
 								forceDefault={[{ tag: 'Any', id: 0 }]}
-								items={$MinersInterface.search.tags.find((t) => t.Name === 'Packages')?.Tags ?? []}
+								items={$AssetsManagementInterface.search.tags.find((t) => t.Name === 'Packages')?.Tags ?? []}
 								on:select={() => core.loadAssets(false, 1000)}
 							/>
 						{:else}
@@ -296,7 +256,7 @@
 								label={tag.Name}
 								items={tag.Tags}
 								config={{ itemTextKey: 'tag', itemValueKey: 'id', item2TextKey: 'tag2' }}
-								bind:selectedArray={$MinersInterface.search.apiParameters[tag.Name.toLowerCase()]}
+								bind:selectedArray={$AssetsManagementInterface.search.apiParameters[tag.Name.toLowerCase()]}
 								on:select={() => core.loadAssets(false, 1000)}
 							/>
 						{/if}
@@ -312,7 +272,7 @@
 							{ text: 'Not Running', value: 4 }
 						]}
 						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
-						bind:selectedArray={$MinersInterface.search.apiParameters.activeStatus}
+						bind:selectedArray={$AssetsManagementInterface.search.apiParameters.activeStatus}
 						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
@@ -326,14 +286,14 @@
 							{ text: 'Locked by others', value: 4 }
 						]}
 						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
-						bind:selectedArray={$MinersInterface.search.apiParameters.lockState}
+						bind:selectedArray={$AssetsManagementInterface.search.apiParameters.lockState}
 						on:select={() => core.loadAssets(false, 1000)}
 					/>
 				</div>
 				<div class="col-12 col-lg-3">
 					<Dropdown
 						label="Tasks"
-						bind:selectedValue={$MinersInterface.search.apiParameters.taskState}
+						bind:selectedValue={$AssetsManagementInterface.search.apiParameters.taskState}
 						items={[
 							{ text: 'Any', value: 0 },
 							{ text: 'No Tasks', value: 1 },
@@ -347,10 +307,9 @@
 		</div>
 	{/if}
 
-	<div class="d-flex flex-row">
+	<div class="d-flex flex-row px-3">
 		<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
 		<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
-
 		<div class="ms-auto d-flex gap-1">
 			<Button text="Clear Filters" icon="trash-o" iconSize={9} size={10} kind="default round" className="fs80 px-2" onClick={() => core.clearFilters()} />
 			<!-- <HoverMenu title="Customize Workers Grid" click items={[]}>
@@ -365,17 +324,26 @@
 			</HoverMenu> -->
 		</div>
 	</div>
-
 	{#if $AssetsManagementInterface.assets}
-		<WorkersGrid
-			items={$AssetsManagementInterface.assets}
-			headerItems={$AssetsManagementInterface.headerItems}
-		></WorkersGrid>
+		<WorkersGrid bind:items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems}></WorkersGrid>
 	{:else}
 		<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
 			<span class=" t-6">No workers found</span>
 			<Link className="t-4" onClick={() => core.clearFilters()} class="ms-2">Clear Filters</Link>
 		</div>
+	{/if}
+	{#if $permissions.NFTEdit}
+		<label id="w_csvFilelbl" for="w_csvFile">
+			<!-- <span class="btn btn-lg btn-primary btn-glow btn-w2">Upload CSV</span> -->
+			<input
+				id="w_csvFile"
+				type="file"
+				class="dn-i"
+				on:change={() => core.uploadCSV()}
+				bind:files={$MinersInterface.csv.files}
+				accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+			/>
+		</label>
 	{/if}
 {:else}
 	<ActivityLoader />
@@ -673,7 +641,7 @@
 				{#if checkedRowsCount}
 					Export {checkedRowsCount} selected assets
 				{:else}
-					Export all assets ({assets.length})
+					Export all assets ({$AssetsManagementInterface.assets.length})
 				{/if}
 			</span>
 			<Dropdown

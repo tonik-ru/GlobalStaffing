@@ -86,10 +86,9 @@
 										iconSize: 14
 									},
 									{
-										title: 'Workers v3',
-										route: '/backoffice/mining/workers3',
-										visibility: $permissions.testingLevel === eTestingLevel.Alpha,
-										routeName: 'workers3',
+										title: 'Assets Management',
+										route: '/backoffice/mining/assets',
+										routeName: 'assets',
 										icon: 'shield',
 										iconSize: 14
 									},
@@ -128,13 +127,19 @@
 					on:select={handleTabNav}
 					noAccessRedirect="/noaccess"
 				>
-					<BackofficeContentShell bind:title={$page.data.title} tabs={$page.data.tabs} action={$page.data.action}>
+					<BackofficeContentShell titleComponent={$page.data.titleComponent} bind:title={$page.data.title} tabs={$page.data.tabs} action={$page.data.action}>
 						<slot />
 					</BackofficeContentShell>
 				</Tabs>
 			</div>
 			{#if $device.desktop}
-				<BackofficeContentShell bind:title={$page.data.title} style="width:calc(100% - 250px)" action={$page.data.action} contentPadding={$page.data.contentPadding ?? 3}>
+				<BackofficeContentShell
+					bind:title={$page.data.title}
+					titleComponent={$page.data.titleComponent}
+					style="width:calc(100% - 250px)"
+					action={$page.data.action}
+					contentPadding={$page.data.contentPadding ?? 3}
+				>
 					<slot />
 				</BackofficeContentShell>
 			{/if}

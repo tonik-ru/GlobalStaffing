@@ -127,7 +127,7 @@
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\credits\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\minting.d.ts" />
-    <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers3\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\assets\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers2\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\newcustomer\+page.ts" />
@@ -316,7 +316,7 @@
     <Folder Include="src\routes\%28backoffice%29\backoffice\assets\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\credits\" />
-    <Folder Include="src\routes\%28backoffice%29\backoffice\mining\workers3\" />
+    <Folder Include="src\routes\%28backoffice%29\backoffice\mining\assets\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\workers2\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\workers\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\newcustomer\" />
@@ -1854,7 +1854,7 @@
     <Content Include="src\routes\%28backoffice%29\backoffice\assets\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\credits\+page.svelte" />
-    <Content Include="src\routes\%28backoffice%29\backoffice\mining\workers3\+page.svelte" />
+    <Content Include="src\routes\%28backoffice%29\backoffice\mining\assets\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\workers2\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\workers\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\newcustomer\+page.svelte" />
