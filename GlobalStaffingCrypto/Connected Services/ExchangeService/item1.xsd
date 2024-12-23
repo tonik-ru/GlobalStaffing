@@ -1619,4 +1619,16 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="PairInfoDto" nillable="true" type="tns:PairInfoDto" />
+  <xs:complexType name="GetMaximumExchangeAmountRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetMaximumExchangeAmountRequest" nillable="true" type="tns:GetMaximumExchangeAmountRequest" />
+  <xs:complexType name="GetMaximumExchangeAmountResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AmountUsd" type="xs:decimal" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetMaximumExchangeAmountResult" nillable="true" type="tns:GetMaximumExchangeAmountResult" />
 </xs:schema>

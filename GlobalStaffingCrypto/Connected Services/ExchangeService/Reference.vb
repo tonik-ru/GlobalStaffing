@@ -10900,6 +10900,100 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetMaximumExchangeAmountRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetMaximumExchangeAmountRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeInfoField As ExchangeService.ExchangeAccountAuth
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeInfo() As ExchangeService.ExchangeAccountAuth
+            Get
+                Return Me.ExchangeInfoField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ExchangeInfoField, value) <> true) Then
+                    Me.ExchangeInfoField = value
+                    Me.RaisePropertyChanged("ExchangeInfo")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="GetMaximumExchangeAmountResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class GetMaximumExchangeAmountResult
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AmountUsdField As Decimal
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property AmountUsd() As Decimal
+            Get
+                Return Me.AmountUsdField
+            End Get
+            Set
+                If (Me.AmountUsdField.Equals(value) <> true) Then
+                    Me.AmountUsdField = value
+                    Me.RaisePropertyChanged("AmountUsd")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -11199,6 +11293,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/TestCall", ReplyAction:="http://tempuri.org/ITokensExchangeService/TestCallResponse")>  _
         Function TestCallAsync() As System.Threading.Tasks.Task
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetMaximumExchangeAmount", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetMaximumExchangeAmountResponse")>  _
+        Function GetMaximumExchangeAmount(ByVal req As ExchangeService.GetMaximumExchangeAmountRequest) As ExchangeService.GetMaximumExchangeAmountResult
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetMaximumExchangeAmount", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetMaximumExchangeAmountResponse")>  _
+        Function GetMaximumExchangeAmountAsync(ByVal req As ExchangeService.GetMaximumExchangeAmountRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetMaximumExchangeAmountResult)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -11622,6 +11722,14 @@ Namespace ExchangeService
         
         Public Function TestCallAsync() As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.TestCallAsync
             Return MyBase.Channel.TestCallAsync
+        End Function
+        
+        Public Function GetMaximumExchangeAmount(ByVal req As ExchangeService.GetMaximumExchangeAmountRequest) As ExchangeService.GetMaximumExchangeAmountResult Implements ExchangeService.ITokensExchangeService.GetMaximumExchangeAmount
+            Return MyBase.Channel.GetMaximumExchangeAmount(req)
+        End Function
+        
+        Public Function GetMaximumExchangeAmountAsync(ByVal req As ExchangeService.GetMaximumExchangeAmountRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetMaximumExchangeAmountResult) Implements ExchangeService.ITokensExchangeService.GetMaximumExchangeAmountAsync
+            Return MyBase.Channel.GetMaximumExchangeAmountAsync(req)
         End Function
     End Class
 End Namespace
