@@ -1842,8 +1842,9 @@ declare global {
 
 	interface iSaveNFTAssetBulkResult {
 		errors: iDataItem[];
-		matchFound: string[];
-		matchNotFound: string[] | undefined;
+		matchFound: string[] | null;
+		matchNotFound: string[] | null;
+		skipped: number;
 		totalEntries: number;
 	}
 

@@ -26,7 +26,7 @@
 		Context,
 		HoverMenu,
 		Tabs,
-		QuickEditInline
+		Note
 	} from '$lib/services/elements';
 	import { Miners, MinersInterface, Assets } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
@@ -340,13 +340,45 @@
 				type="file"
 				class="dn-i"
 				on:change={() => core.uploadCSV()}
-				bind:files={$MinersInterface.csv.files}
+				bind:files={$AssetsManagementInterface.csv.files}
 				accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
 			/>
 		</label>
 	{/if}
 {:else}
 	<ActivityLoader />
+{/if}
+
+{#if $AssetsManagementInterface.ui.csvImportError?.open}
+	<Modal bind:open={$AssetsManagementInterface.ui.csvImportError.open} title="CSV Import Report" kind="crystal" message width={800}>
+		{#if $AssetsManagementInterface.ui.csvImportError.response}
+			<div class="d-flex flex-row gap-4 jc-c">
+				<div class="d-flex flex-column gap-1 jc-c ai-c">
+					<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportError.response.totalEntries}</h3>
+					<span class="fs90">Total Entries</span>
+				</div>
+				<div class="d-flex flex-column gap-1 jc-c ai-c">
+					<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportError.response.skipped}</h3>
+					<span class="fs90">Skipped</span>
+				</div>
+				<div class="d-flex flex-column gap-1 jc-c ai-c">
+					<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportError.response.matchFound?.join(', ') ?? '0'}</h3>
+					<span class="fs90">Match Found</span>
+				</div>
+				<div class="d-flex flex-column gap-1 jc-c ai-c">
+					<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportError.response.matchNotFound?.join(', ') ?? '0'}</h3>
+					<span class="fs90">Match Not Found</span>
+				</div>
+			</div>
+			{#if $AssetsManagementInterface.ui.csvImportError.response?.errors?.length}
+				<div class="d-flex flex-column gap-2 mt-3">
+					{#each $AssetsManagementInterface.ui.csvImportError.response?.errors as error}
+						<Note title={error.ID} text={error.Value} kind="danger" shortenMessage />
+					{/each}
+				</div>
+			{/if}
+		{/if}
+	</Modal>
 {/if}
 
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && ($MinersInterface.miners.edit.data || $MinersInterface.miners.edit.bulk)}
@@ -479,7 +511,7 @@
 		</div>
 		<br />
 		<div class="d-flex flex-column gap-1 ns" id="tags">
-			{#each $MinersInterface.search.userTags[0].Tags as tag}
+			{#each $AssetsManagementInterface.search.userTags[0].Tags as tag}
 				<div data-id={tag.id} class="d-flex flex-row gap-1 ai-c">
 					<span class="c-p p-2">
 						<SvgIcon icon="bars" size={18} />

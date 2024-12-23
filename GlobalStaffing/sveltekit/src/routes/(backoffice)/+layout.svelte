@@ -78,14 +78,6 @@
 										iconSize: 14
 									},
 									{
-										title: 'Workers v2',
-										route: '/backoffice/mining/workers2',
-										visibility: $permissions.testingLevel === eTestingLevel.Alpha,
-										routeName: 'workers2',
-										icon: 'shield',
-										iconSize: 14
-									},
-									{
 										title: 'Assets Management',
 										route: '/backoffice/mining/assets',
 										routeName: 'assets',

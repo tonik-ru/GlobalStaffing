@@ -1,14 +1,17 @@
 <script lang="ts">
-	import { SvgIcon } from '$lib/services/elements';
+	import { SvgIcon, Link } from '$lib/services/elements';
 	export let text: string = '';
 	export let title: string = '';
 	export let kind: 'danger' | 'warning' | 'info' | 'success' | 'primary' = 'primary';
 	export let className: string = '';
 	export let showBackground: boolean = true;
 	export let customIcon: string = '';
+	export let shortenMessage: boolean = false;
+	export let shortenAt: number = 150;
 
 	let kindIcon = 'warning-red';
 	let kindClass = '';
+	let showAllText = false;
 
 	if (kind === 'warning') {
 		kindIcon = 'warning-black';
@@ -33,7 +36,18 @@
 			<span class="t-6 lh-1" class:lh-sm={text}>{title}</span>
 		{/if}
 		<span class="lh-sm fs90" class:fs90={title}>
-			{text}
+			{#if !shortenMessage || showAllText}
+				{text}
+			{:else}
+				{text.slice(0, shortenAt)}
+				{#if text.length > shortenAt}
+					...
+					<Link text="Show More" size="xs" kind="primary" className="ms-1 dib" onClick={() => (showAllText = true)} />
+				{/if}
+			{/if}
+			{#if showAllText && text.length > shortenAt}
+				<Link text="Show Less" size="xs" kind="primary" className="ms-1 dib" onClick={() => (showAllText = false)} />
+			{/if}
 		</span>
 	</div>
 </div>

@@ -2,6 +2,9 @@
 	import { SvgIcon } from '$lib/services/elements';
 	export let item: iAccountNFTAsset;
 	export let header: Workers.GetTableColumnsWorkers;
+
+	let formatXPosition = header?.format?.includes('~x~') ? (header.format.split(' ')[0] === '~x~' ? 'left' : 'right') : null;
+	let formatExtract = (header?.format?.includes('~x~') ? header.format.split('~x~')[1].split('~')[1].split('~')[0] : '') ?? '';
 </script>
 
 <div class="wg-c-item" role="cell" tabindex="0">
@@ -18,7 +21,16 @@
 			<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
 		{/if}
 	{:else}
-		{item[header.bindName]}
+		<span>
+			{item[header.bindName]}
+			{#if formatExtract}
+				<span class=" fs80">
+					{#if formatXPosition === 'left'}
+						{item[formatExtract]}
+					{/if}
+				</span>
+			{/if}
+		</span>
 	{/if}
 </div>
 

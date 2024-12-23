@@ -720,7 +720,7 @@ export class Miners {
 							if (response.ok) {
 								try {
 									const res: iSaveNFTAssetBulkResult = await response.json();
-									res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter((i: string) => i != '') : undefined;
+									res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter((i: string) => i != '') : null;
 	
 									if (res && res.errors && res.errors.length) {
 										await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
@@ -1263,7 +1263,11 @@ export class AssetsManagementInterfaceMethods {
 	checkedRows: iAccountNFTAsset[] = [];
 
 	ui= {
-		activeRows: [] as number[]
+		activeRows: [] as number[],
+		csvImportError: {
+			open: false,
+			response: undefined as iSaveNFTAssetBulkResult | undefined
+		}
 	};
 
 	search = {
@@ -1298,6 +1302,10 @@ export class AssetsManagementInterfaceMethods {
 			mode: 0 as 0 | 1
 		},
 		apiResponse: undefined
+	};
+
+	csv = {
+		files: undefined as FileList | undefined
 	}
 }
 
@@ -1331,26 +1339,24 @@ export class AssetsManagement {
 	loadAssetTimeout: NodeJS.Timeout | undefined;
 	loadAssets = async (refresh = false, timeout = 10) => {
 		if (this.loadAssetTimeout) clearTimeout(this.loadAssetTimeout);
+		
+		return new Promise((resolve) => {
+			this.loadAssetTimeout = setTimeout(async () => {
+				const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+				const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, refresh });
+				let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 
-		// Create a promise that resolves after the specified timeout
-		const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+				if (response.ok) {
+					const res: iGetNFTAssetResult = await response.json();
+					data = await this.spreadAPIData(res);
+				}
 
-		// Wait for the delay before proceeding
-		await delay(timeout);
+				await this.loadUserTags();
+				await storeUpdate(AssetsManagementInterface, { assets: data.assets } as AssetsManagementInterfaceMethods, { replace: false });
 
-		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
-		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, refresh });
-		let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
-
-		if (response.ok) {
-			const res: iGetNFTAssetResult = await response.json();
-			data = await this.spreadAPIData(res);
-		}
-
-		await this.loadUserTags();
-		await storeUpdate(AssetsManagementInterface, { assets: data.assets } as AssetsManagementInterfaceMethods, { replace: false });
-
-		return data;
+				resolve(data);
+			}, timeout);
+		});
 	};
 
 	handleAPIResponse = async (detail: CustomEvent<iGetNFTAssetResult>) => {
@@ -1419,16 +1425,15 @@ export class AssetsManagement {
 		return _MinersInterface.ui.checkedRows;
 	};
 
-	clearFilters = () => {
-		const _MinersMethods = clone(MinersMethods);
-		const _MinersInterface = get(MinersInterface);
-		_MinersMethods.search.apiParameters.searchID = _MinersInterface.search.apiParameters.searchID;
+	clearFilters = async () => {
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		const assetsManangementMethods = new AssetsManagementInterfaceMethods();
+		assetsManangementMethods.search.apiParameters.searchID = _AssetsManagementInterface.search.apiParameters.searchID;
+		_AssetsManagementInterface.search = assetsManangementMethods.search;
 
-		multiUpdateStore.store = MinersInterface;
-		multiUpdateStore.set = [{ object: 'search.apiParameters', value: _MinersMethods.search.apiParameters }];
-		multiUpdateStore.update();
+		await storeUpdate(AssetsManagementInterface, _AssetsManagementInterface, { replace: true });
 		// this.setURL();
-		this.loadAssets();
+		await this.loadAssets();
 	};
 
 	saveMiner = async (bulk = false) => {
@@ -1736,10 +1741,10 @@ export class AssetsManagement {
 
 	uploadCSV = async () => {
 		setTimeout(async () => {
-			const _MinersInterface = get(MinersInterface);
-			if (_MinersInterface.csv.files) {
-				for (let i = 0; i < _MinersInterface.csv.files.length; i++) {
-					const file = _MinersInterface.csv.files[i];
+			const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+			if (_AssetsManagementInterface.csv.files) {
+				for (let i = 0; i < _AssetsManagementInterface.csv.files.length; i++) {
+					const file = _AssetsManagementInterface.csv.files[i];
 					await Papa.parse(file, {
 						delimiter: '',
 						complete: async function (results: any) {
@@ -1750,10 +1755,13 @@ export class AssetsManagement {
 							if (response.ok) {
 								try {
 									const res: iSaveNFTAssetBulkResult = await response.json();
-									res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter((i: string) => i != '') : undefined;
+									res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter((i: string) => i != '') : null;
 	
 									if (res && res.errors && res.errors.length) {
 										await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
+										multiUpdateStore.store = AssetsManagementInterface;
+										multiUpdateStore.set = [{ object: 'ui.csvImportError', value: { open: true, response: res } }];
+										await multiUpdateStore.update();
 									} else {
 										await recurringModals.hellobar_success({open:true, type:'success', title:'CSV Uploaded Successfully'});
 										modal.modalKind = 'success';
@@ -1770,6 +1778,9 @@ export class AssetsManagement {
 								}
 							} else {
 								await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
+								multiUpdateStore.store = AssetsManagementInterface;
+								multiUpdateStore.set = [{ object: 'ui.csvImportError', value: { open: true } }];
+								await multiUpdateStore.update();
 							}
 						}
 					});
@@ -1777,6 +1788,9 @@ export class AssetsManagement {
 			}
 		}, 0);
 	};
+
+
+
 	exportAssets = async (type: number) => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		const selectedAssets = _AssetsManagementInterface.assets.filter((a: iAccountNFTAsset) => a.checked === true);
