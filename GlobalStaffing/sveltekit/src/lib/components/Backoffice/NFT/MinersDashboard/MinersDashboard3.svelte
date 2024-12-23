@@ -40,9 +40,10 @@
 	import type Sortable from 'sortablejs';
 	import Storage from '$lib/services/utilities/storage';
 	import { exportAssetsModal } from './services';
-	import { AssetsManagementInterface, AssetsManagement } from './services';
+	import { AssetsManagementInterface, AssetsManagement, AssetDetailInterface, AssetDetails } from './services';
 	import WorkersGrid from './elements/WorkersGrid.svelte';
 	import { route } from '$lib/services/utilities/stores';
+	import AssetDetailsPanel from './elements/AssetDetailsPanel.svelte';
 
 	// const oldcore = new Miners();
 	// let data = new Data();
@@ -68,6 +69,7 @@
 	const storage = new Storage();
 	let isMounted = false;
 	let core = new AssetsManagement();
+	let coreDetails = new AssetDetails();
 
 	onMount(async () => {
 		$route.allowScroll = false;
@@ -136,6 +138,10 @@
 			}
 			sortResults = undefined;
 		}
+	};
+
+	const handleRowClick = (index: number) => {
+		coreDetails.openDetails(index);
 	};
 </script>
 
@@ -325,7 +331,7 @@
 		</div>
 	</div>
 	{#if $AssetsManagementInterface.assets}
-		<WorkersGrid bind:items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems}></WorkersGrid>
+		<WorkersGrid bind:items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems} on:rowClick={(e) => handleRowClick(e.detail)}></WorkersGrid>
 	{:else}
 		<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
 			<span class=" t-6">No workers found</span>
@@ -347,6 +353,10 @@
 	{/if}
 {:else}
 	<ActivityLoader />
+{/if}
+
+{#if $AssetDetailInterface.open}
+	<AssetDetailsPanel />
 {/if}
 
 {#if $AssetsManagementInterface.ui.csvImportError?.open}

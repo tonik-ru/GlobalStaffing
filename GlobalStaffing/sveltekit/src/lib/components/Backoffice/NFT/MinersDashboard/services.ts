@@ -715,6 +715,7 @@ export class Miners {
 						complete: async function (results: any) {
 							const columns = results.data[0];
 							const rows = results.data.slice(1);
+							
 							const response = await fetch.POSTJSON('saveNFTAssetBulk', { columns, rows });
 
 							if (response.ok) {
@@ -1748,8 +1749,9 @@ export class AssetsManagement {
 					await Papa.parse(file, {
 						delimiter: '',
 						complete: async function (results: any) {
-							const columns = results.data[0];
-							const rows = results.data.slice(1);
+							let columns = results.data[0];
+							let rows = results.data.slice(1);
+							debugger
 							const response = await fetch.POSTJSON('saveNFTAssetBulk', { columns, rows });
 
 							if (response.ok) {
@@ -1798,7 +1800,7 @@ export class AssetsManagement {
 
 		const response = await fetch.POSTJSON('ExportNFTAssets', { assetIDs: [...selectedAssetsIDs], responseType: type });
 		if (response.ok) {
-			const res: string = await response.json();
+			let res: string = await response.json();
 			if (type == 2) {
 				generatePDFfromBlob(res, 'Assets');
 			} else if (type == 3) {
@@ -1962,3 +1964,23 @@ export class AssetsManagement {
 	};
 
 }
+
+export class AssetDetails {
+	open: boolean = false;
+	id: number | undefined;
+	asset: iAccountNFTAsset | undefined;
+
+	openDetails = async(id: number) => {
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		this.id = id;
+		this.asset = _AssetsManagementInterface.assets.find((i: iAccountNFTAsset) => i.id == id);
+		this.open = true;
+		await storeUpdate(AssetDetailInterface, this, {replace:true});
+
+	};
+
+	clear = async () => {
+		await storeUpdate(AssetDetailInterface, new AssetDetails(), {replace:true});
+	};
+}
+export const AssetDetailInterface: Writable<AssetDetails> = writable(new AssetDetails());

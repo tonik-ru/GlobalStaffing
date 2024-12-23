@@ -288,6 +288,10 @@
 		}
 		toggleSort(header, e);
 	}
+
+	const handleRowClick = (index: number) => {
+		dispatch('rowClick', index);
+	};
 </script>
 
 <div bind:this={gridContainer} id="bbGridMin" class="grid-container {tableClassName}" tabindex="0" tabIndex={0} role="grid">
@@ -364,6 +368,7 @@
 				use:hoverElement={{ enabled: true, delay: 0 }}
 				on:mouseenter={() => (hoverIndex = index)}
 				on:mouseleave={() => (hoverIndex = -1)}
+				on:click={() => handleRowClick(index)}
 				role="cell"
 				tabindex={0}
 			>
