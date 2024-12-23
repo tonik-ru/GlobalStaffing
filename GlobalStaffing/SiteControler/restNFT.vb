@@ -1704,7 +1704,7 @@ Public Class restNFT
         output.Add(New TableColumn With {.displayName = "Address", .bindName = "address", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Internal", .bindName = "internalName", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Current", .bindName = "currentHashrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Average", .bindName = "avgHarshrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Average", .bindName = "avgHashrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Uptime", .bindName = "upTime", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "PSU", .bindName = "psuSerialNumber", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Power", .bindName = "power", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
