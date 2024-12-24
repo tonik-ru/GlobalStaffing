@@ -4,8 +4,8 @@ Imports VaultClient
 
 Public Class WalletPoolMgr
     Private Shared sharedLock As New Object
-    Public Const CacheName As String = "globalStaffing"
-    Public Const CacheNameBB As String = "globalStaffingBBwallet"
+    Public Const CacheName As String = "globalStaffing_pool"
+    'Public Const CacheNameBB As String = "globalStaffingBBwallet"
 
     Public Const minWallets As Integer = 120
     Public Const minAge As Integer = 5400 ' 90 min

@@ -12,7 +12,7 @@ Imports SumSub.Enums
 Public Class ReservePoolMgr
     Private Shared sharedLock As New Object
     Private Shared _consolidationCustomerId As Integer
-    Public Const CacheName As String = "globalStaffing"
+    Public Const CacheName As String = "globalStaffing_reserve"
 
     Private Shared cache As NamedCache = CacheFactory.GetCache(CacheName)
     Private Shared _jsCache As NamedCache = ServiceFactory.GetJsonCache()

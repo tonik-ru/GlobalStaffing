@@ -12,6 +12,9 @@ Imports GlobalStaffing.DbAccess
 <Serializable()>
 Public Class SessionBasket
     Public Const CacheName As String = "globalStaffing"
+    Public Const CacheNameApps As String = "globalStaffing_apps"
+    Public Const CacheNamePlaids As String = "globalStaffing_plaids"
+    Public Const CacheNameProfiles As String = "globalStaffing_profiles"
     Public Const visitorCacheMinutes As Integer = 45
     Public Const tokenCacheMinutes As Integer = 20
     Public Const useIntermediateThreshold As Decimal = 15000
@@ -491,7 +494,7 @@ Public Class SessionBasket
             Dim DS As DataSet
 
             Dim key As String = "Apps" & CustomerID
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheNameApps)
             DS = CType(cache.Retrieve(key, False), DataSet)
 
             If DS Is Nothing Then
@@ -531,7 +534,7 @@ Public Class SessionBasket
         End Get
         Set(value As DataTable)
             Dim key As String = "Apps" & CustomerID
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheNameApps)
             If value Is Nothing Then
                 cache.Remove(key)
                 WalletPoolMgr.bbWalletReset()
@@ -1118,7 +1121,7 @@ Public Class SessionBasket
             Dim DS As DataSet
 
             Dim key As String = "Plaids" & CustomerID
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheNamePlaids)
             DS = CType(cache.Retrieve(key, False), DataSet)
 
             If DS Is Nothing Then
@@ -1155,7 +1158,7 @@ Public Class SessionBasket
         End Get
         Set(value As DataSet)
             Dim key As String = "Plaids" & CustomerID
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheNamePlaids)
             If value Is Nothing Then
                 cache.Remove(key)
             Else
@@ -1175,7 +1178,7 @@ Public Class SessionBasket
         Try
 
             Dim key As String = "profiles" & CustomerID
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheNameProfiles)
             DS = TryCast(cache.Retrieve(key, False), DataSet)
 
             If DS Is Nothing Then
@@ -1218,7 +1221,7 @@ Public Class SessionBasket
 
     Public Shared Sub ResetProfilesForCustomer(CustomerID As Integer)
         Dim key As String = "profiles" & CustomerID
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheNameProfiles)
         cache.Remove(key)
     End Sub
     Public Shared Property Profiles() As DataTable
@@ -1240,7 +1243,7 @@ Public Class SessionBasket
             Return DT
         End Get
         Set(value As DataTable)
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheNameProfiles)
             If value Is Nothing Then
                 ResetProfilesForCustomer(CurrentVisitor.ActiveCustomer.ID)
                 If HttpContext.Current IsNot Nothing Then
