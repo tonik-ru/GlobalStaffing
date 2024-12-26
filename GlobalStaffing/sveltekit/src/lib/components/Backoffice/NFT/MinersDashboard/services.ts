@@ -3,7 +3,7 @@ import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountInformation, allTokens, accounts, storeUpdate } from '$lib/services/utilities/stores';
-import { removeItemFromArray, generatePDFfromBlob, generateCSVFile, generateExcelFile } from '$lib/services/utilities/general';
+import { removeItemFromArray, generatePDFfromBlob, generateCSVFile, generateExcelFile, isProduction } from '$lib/services/utilities/general';
 import { URLParams, getAllParams, getEntries } from '$lib/services/utilities/urls';
 import Papa from 'papaparse';
 
@@ -2005,9 +2005,11 @@ export class AssetDetails {
 			const res: iGetNFTStatsResult = await response.json();
 
 			// make sample data
-			res.categories = ["2024-12-23", "2024-12-24"];
-			res.activeMinerData = [1,2];
-			res.hashrateData = [100,200];
+			if (!isProduction) {
+				res.categories = ["2024-12-23", "2024-12-24"];
+				res.activeMinerData = [1,2];
+				res.hashrateData = [100,200];
+			}
 
 			_AssetDetailInterface.stats.data = res;
 			await storeUpdate(AssetDetailInterface, _AssetDetailInterface, {replace:false});

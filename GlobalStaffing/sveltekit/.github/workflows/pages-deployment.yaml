@@ -14,7 +14,11 @@ jobs:
         uses: actions/checkout@main
 
       - name: Build Dashboard
-        run: npm install && npm run build
+        run: |
+          npm cache clean --force
+          rm -rf node_modules package-lock.json
+          npm install
+          npm run build
 
       # Save build output as artifact
       - name: Archive production artifacts

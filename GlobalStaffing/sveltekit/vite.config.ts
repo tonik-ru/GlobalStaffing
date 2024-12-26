@@ -91,7 +91,10 @@ process.argv.forEach((val, index) => {
 // { preserveTimestamps: true, src: './src/sw.js', dest: './' }, // auto destroying old sw.js for older clients that need to switch to service-worker.js file
 const viteStaticCopyTargets: any[] = [
 	{ preserveTimestamps: true, src: './src/web.config', dest: './' },
-	{ preserveTimestamps: true, src: 'src/assets/content', dest: './assets/' },
+	{ preserveTimestamps: true, src: 'src/assets/content/flags', dest: './assets/content/' },
+	{ preserveTimestamps: true, src: 'src/assets/content/images', dest: './assets/content/' },
+	{ preserveTimestamps: true, src: 'src/assets/content/icons/icons', dest: './assets/content/icons/' },
+	{ preserveTimestamps: true, src: 'src/assets/content/icons/nopack', dest: './assets/content/icons/' },
 	{ preserveTimestamps: true, src: 'src/assets/css', dest: './assets/' }
 ];
 viteStaticCopyTargets.push(...themeBuildProcess(appVersionND, domains));

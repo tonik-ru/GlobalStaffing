@@ -1,6 +1,57 @@
 <script lang="ts">
-	const LOCALHOST = 'https://www.globaltest.com';
+	import { onMount } from 'svelte';
+	import VirtualList from './elements/VirtualList2.svelte';
+
+	const LOCALHOST = 'http://localhost:5555';
 	const iconFiles: any = process.env.ICON_FILES;
+	const ITEM_WIDTH = 75; // Width of each icon cell
+	const ROW_HEIGHT = 130; // Fixed row height including padding
+
+	let containerHeight: number;
+	let containerWidth: number;
+	let searchQuery = '';
+	let filteredIcons: string[] = [];
+	let searchTimeout: NodeJS.Timeout;
+	let rows: string[][] = [];
+
+	// Calculate rows based on container width
+	$: {
+		if (containerWidth) {
+			const itemsPerRow = Math.max(1, Math.floor((containerWidth - 40) / ITEM_WIDTH)); // -40 for padding
+			rows = [];
+			for (let i = 0; i < filteredIcons.length; i += itemsPerRow) {
+				rows.push(filteredIcons.slice(i, i + itemsPerRow));
+			}
+		}
+	}
+
+	function searchIcons(query: string, icons: string[]): string[] {
+		if (!query.trim()) return icons;
+
+		// Split the search query into individual terms
+		const terms = query.toLowerCase().trim().split(/\s+/);
+
+		return icons.filter((file: string) => {
+			const iconPath = file.toLowerCase();
+			// Check if all search terms are present in the icon path
+			return terms.every((term) => iconPath.includes(term));
+		});
+	}
+
+	$: {
+		// Debounced search
+		if (searchTimeout) clearTimeout(searchTimeout);
+		searchTimeout = setTimeout(() => {
+			filteredIcons = searchIcons(searchQuery, iconFiles);
+		}, 300);
+	}
+
+	onMount(() => {
+		filteredIcons = iconFiles;
+		return () => {
+			if (searchTimeout) clearTimeout(searchTimeout);
+		};
+	});
 
 	function handleMouseOver(event: any) {
 		event.currentTarget.classList.remove('mouseOff');
@@ -12,57 +63,29 @@
 		event.currentTarget.classList.add('mouseOff');
 	}
 
-	function handleClick(iconFile: any) {
+	function handleClick(iconFile: string) {
 		const iconName = iconFile.replace('src/assets/content/icons/', '').replace('.svg', '');
 		if (navigator.clipboard) {
-			let note: any = document.getElementById('note');
+			let note: HTMLElement | null = document.getElementById('note');
 			if (!note) return;
 			navigator.clipboard.writeText(iconName).then(
 				() => {
-					note.style.display = '';
+					if (note) note.style.display = '';
 				},
-				(err) => {
-					note.style.display = '';
+				() => {
+					if (note) note.style.display = '';
 				}
 			);
 			setTimeout(() => {
-				note.style.display = 'none';
+				if (note) note.style.display = 'none';
 			}, 3000);
 		} else {
 			alert("Browser doesn't support clipboard");
 		}
 	}
 
-	let visibleIcons = new Set();
-
-	// Create intersection observer
-	function createObserver(element: HTMLElement, iconFile: string) {
-		const observer = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((entry) => {
-					if (entry.isIntersecting) {
-						visibleIcons = visibleIcons.add(iconFile);
-						observer.unobserve(element); // Stop observing once visible
-					}
-				});
-			},
-			{
-				rootMargin: '50px' // Start loading slightly before they come into view
-			}
-		);
-
-		observer.observe(element);
-		return observer;
-	}
-
-	// Use action to setup observer
-	function intersectionObserver(element: HTMLElement, iconFile: string) {
-		const observer = createObserver(element, iconFile);
-		return {
-			destroy() {
-				observer.unobserve(element);
-			}
-		};
+	function getIconName(iconFile: string) {
+		return iconFile.replace('src/assets/content/icons/', '');
 	}
 </script>
 
@@ -74,23 +97,28 @@
 	<div class="desc">
 		<h1>BBA Icons Package</h1>
 		<p class="lead">Click on icons to copy path and name for use in BBA's "SvgIcon" components.</p>
-		<img src="http://127.0.0.1:5557/build/external-link.svg" alt="" />
-	</div>
-	<div class="icon-list">
-		<div class="icon-results">
-			{#each iconFiles as iconFile}
-				<span class="icon-results__cell" use:intersectionObserver={iconFile} on:click={() => handleClick(iconFile)} on:mouseover={handleMouseOver} on:mouseleave={handleMouseLeave} on:keyup>
-					{#if visibleIcons.has(iconFile)}
-						<img src={`${LOCALHOST}/${iconFile.replace('src/', '')}`} alt={`${iconFile.replace('src/assets/content/icons/', '')}`} />
-						<span class="wb-all">
-							{iconFile.replace('src/assets/content/icons/', '')}
-						</span>
-					{:else}
-						<div class="icon-placeholder"></div>
-					{/if}
-				</span>
-			{/each}
+		<div class="search-container">
+			<input type="text" bind:value={searchQuery} placeholder="Search icons..." class="search-input" aria-label="Search icons" />
+			{#if filteredIcons.length === 0}
+				<p class="no-results">No icons found matching "{searchQuery}"</p>
+			{:else}
+				<p class="results-count">{filteredIcons.length} icons found</p>
+			{/if}
 		</div>
+	</div>
+	<div class="icon-list" bind:clientHeight={containerHeight} bind:clientWidth={containerWidth}>
+		<VirtualList items={rows} itemHeight={ROW_HEIGHT}>
+			<div slot="item" let:item={row} class="icon-row" style="height: {ROW_HEIGHT}px">
+				{#each row as iconFile (iconFile)}
+					<div class="icon-results__cell" on:click={() => handleClick(iconFile)} on:mouseover={handleMouseOver} on:mouseleave={handleMouseLeave}>
+						<img class="icon-image" src={`${LOCALHOST}/${iconFile}`} alt={getIconName(iconFile)} loading="lazy" />
+						<span class="wb-all">
+							{getIconName(iconFile)}
+						</span>
+					</div>
+				{/each}
+			</div>
+		</VirtualList>
 	</div>
 </div>
 
@@ -103,17 +131,50 @@
 		margin: 100px auto;
 		text-align: center;
 	}
+	.search-container {
+		margin: 20px auto;
+		max-width: 500px;
+	}
+	.search-input {
+		width: 100%;
+		padding: 12px 20px;
+		font-size: 16px;
+		border: 2px solid #ddd;
+		border-radius: 8px;
+		outline: none;
+		transition: border-color 0.3s;
+	}
+	.search-input:focus {
+		border-color: #4a90e2;
+	}
+	.no-results {
+		color: #666;
+		margin-top: 10px;
+		font-style: italic;
+	}
+	.results-count {
+		color: #666;
+		margin-top: 10px;
+		font-size: 14px;
+	}
 	.icon-list {
 		box-sizing: border-box;
 		margin: 50px auto;
-		padding-left: 30px;
-		padding-right: 30px;
+		padding-left: 20px;
+		padding-right: 20px;
+		height: 70vh;
+		overflow-y: auto;
+		position: relative;
 	}
-	.icon-results {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
-		grid-auto-rows: minmax(70px, auto);
-		grid-gap: 0.5em;
+	.icon-row {
+		display: flex;
+		flex-direction: row;
+		justify-content: flex-start;
+		align-items: flex-start;
+		gap: 8px;
+		width: 100%;
+		box-sizing: border-box;
+		padding: 10px 0;
 	}
 	.icon-results__cell {
 		display: inline-flex;
@@ -125,45 +186,24 @@
 		border-radius: 8px;
 		border: 2px solid transparent;
 		box-sizing: border-box;
+		width: 75px;
+		height: 110px;
+		padding: 8px 4px;
 	}
-	.icon-results__cell img {
+	.icon-results__cell:hover {
+		background-color: rgba(0, 0, 0, 0.05);
+		border-color: #4a90e2;
+	}
+	.icon-image {
 		width: 50px;
 		height: 50px;
+		background: #eee;
+		border-radius: 4px;
+		object-fit: contain;
 	}
 	.wb-all {
 		word-break: break-all;
-	}
-	:global(.icon-results__cell.mouseOver) {
-		display: none;
-		animation-name: shadowIn;
-		animation-duration: 0.3s;
-		animation-fill-mode: forwards;
-	}
-	:global(.icon-results__cell.mouseOff),
-	:global(.icon-results__cell) {
-		animation-name: shadowOut;
-		animation-duration: 0.6s;
-		animation-fill-mode: forwards;
-	}
-	@keyframes shadowIn {
-		from {
-			box-shadow: 0;
-		}
-		to {
-			box-shadow:
-				0px 3px 6px 0px rgba(0, 0, 0, 0.1),
-				0px 1px 3px 0px rgba(0, 0, 0, 0.08);
-		}
-	}
-	@keyframes shadowOut {
-		from {
-			box-shadow:
-				0px 3px 6px 0px rgba(0, 0, 0, 0.1),
-				0px 1px 3px 0px rgba(0, 0, 0, 0.08);
-		}
-
-		to {
-			box-shadow: 0;
-		}
+		font-size: 12px;
+		margin-top: 8px;
 	}
 </style>
