@@ -1460,6 +1460,119 @@ Public Class PendingTransactionHandler
                         End If
 #End Region
 #Region "Step1 processing"
+                        Dim exchangeInfo As ExchangeService.ExchangeAccountAuth = Nothing
+                        If Not String.IsNullOrEmpty(Wfrom.App?.ColdStorageID) Then
+                            Dim Spritz1000 As Boolean = Spritz1000 = T.fromAmountFiat >= SessionBasket.SpritzPolygonThreshold AndAlso (P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzCard)
+                            Dim forceMasterWyre = NeedUseWyreForTransaction(T, Wfrom)
+                            Dim exchangeID = Await GetSystemExchangeID().ConfigureAwait(False)
+                            Dim ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified
+                            If String.IsNullOrEmpty(ExchangeApiKey) AndAlso Not forceMasterWyre Then
+                                ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                            End If
+                            If P.Type = eDestinationProfileType.Withdraw Then
+                                exchangeID = P.withdrawExchangeID
+                            ElseIf (P.Type = eDestinationProfileType.SpritzBank AndAlso Not Spritz1000) OrElse
+                                (P.Anonymous = eAnonymousType.None AndAlso (P.Type = eDestinationProfileType.BitPay OrElse P.Type = eDestinationProfileType.BitRefill OrElse P.Type = eDestinationProfileType.SpritzBill) AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso Not forceMasterWyre) Then
+                                exchangeID = eExchangeType.None
+                            End If
+                            If fromCoin.isKasBlockchain OrElse toCoin.isKasBlockchain OrElse exchangeID = ExchangeService.Exchange.GateIo Then
+                                exchangeID = ExchangeService.Exchange.GateIo
+                            End If
+
+                            If P.withdrawExchangeID > ExchangeService.Exchange.None AndAlso
+                                    Not String.IsNullOrEmpty(P.withdrawApiKey) Then
+                                exchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                    .Credentials = New ExchangeService.ExchangeApi With {
+                                        .ApiKey = P.withdrawApiKey,
+                                        .ApiSecret = P.withdrawSecretKey,
+                                        .Email = "profile-" & P.ID
+                                    },
+                                    .Exchange = P.withdrawExchangeID,
+                                    .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                                    .Proxy = If(String.IsNullOrEmpty(P.withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = P.withdrawProxy})
+                                }
+                            End If
+                            If Not String.IsNullOrEmpty(ExchangeApiKey) AndAlso T.exchangeProviderType <> eExchangeProviderType.Defi AndAlso Not forceDeFi(T) AndAlso exchangeID <> eExchangeType.None Then
+                                exchangeInfo = New ExchangeService.ExchangeAccountAuth With
+                                {
+                                    .Credentials = New ExchangeService.ExchangeApi() With
+                                    {
+                                        .ApiKey = ExchangeApiKey,
+                                        .ApiSecret = ExchangeSecretKey
+                                    },
+                                    .Exchange = exchangeID,
+                                    .ExchangeAccountToUse = ExchangeAccountToUse,
+                                    .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxy), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy}, Nothing),
+                                    .PoolId = reserveID
+                                }
+                            End If
+                            If forceMasterWyre Then
+                                exchangeInfo = ReservePoolMgr.GetMasterWyreExchangeAcc(themeURL)
+                            End If
+                            If (P.Type = eDestinationProfileType.BitPay OrElse
+                                P.Type = eDestinationProfileType.BitRefill OrElse
+                                (Not Spritz1000 AndAlso (P.Type = eDestinationProfileType.SpritzBill OrElse P.Type = eDestinationProfileType.SpritzBank OrElse P.Type = eDestinationProfileType.SpritzCard))) AndAlso
+                                fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None AndAlso Not forceMasterWyre Then
+
+                                exchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                                            .Exchange = ExchangeService.Exchange.None
+                                                            }
+                            End If
+                            If exchangeInfo Is Nothing Then 'OrElse P.Anonymous <> eAnonymousType.None
+                                Select Case If(forceDeFi(T), eExchangeProviderType.Defi, T.exchangeProviderType)
+                                    Case eExchangeProviderType.SystemExchange, eExchangeProviderType.None
+                                        exchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                    .Exchange = If(exchangeID > ExchangeService.Exchange.None, exchangeID, Await GetSystemExchangeID().ConfigureAwait(False)),
+                                    .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel,
+                                    .PoolId = reserveID
+                                }
+                                    Case eExchangeProviderType.Defi
+                                        exchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                    .Exchange = ExchangeService.Exchange.DeFiAuto,
+                                    .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel,
+                                    .PoolId = reserveID
+                                }
+                                    Case eExchangeProviderType.UserExchange
+                                        Dim exchApp = Apps.FirstOrDefault(Function(x) x.ID = T.exchangeProviderAppID)
+                                        If exchApp Is Nothing Then
+                                            Throw New Exception("Exchange App is not available")
+                                        Else
+                                            exchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                        .Exchange = exchApp.exchangeID,
+                                        .Credentials = New ExchangeService.ExchangeApi() With {
+                                            .ApiKey = exchApp.apiKey,
+                                            .ApiSecret = exchApp.SecretKey
+                                        },
+                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                                        .Proxy = If(Not String.IsNullOrEmpty(exchApp.proxy), New ExchangeService.ProxyAccount With {.RawData = exchApp.proxy}, Nothing)
+                                    }
+                                        End If
+                                End Select
+                            End If
+                            If Wfrom IsNot Nothing AndAlso Wfrom.typeID = eAccountType.Exchange Then
+                                exchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                    .Credentials = New ExchangeService.ExchangeApi With {
+                                        .ApiKey = Wfrom.App.apiKey,
+                                        .ApiSecret = Wfrom.App.SecretKey,
+                                        .Email = Wfrom.App.Tag
+                                        },
+                                    .Exchange = Wfrom.App.exchangeID,
+                                    .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                                    .Proxy = If(Not String.IsNullOrEmpty(Wfrom.App.proxy), New ExchangeService.ProxyAccount With {.RawData = Wfrom.App.proxy}, Nothing)
+                                }
+                            ElseIf Wto IsNot Nothing AndAlso Wto.typeID = eAccountType.Exchange Then
+                                exchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                    .Credentials = New ExchangeService.ExchangeApi With {
+                                        .ApiKey = Wto.App.apiKey,
+                                        .ApiSecret = Wto.App.SecretKey,
+                                        .Email = Wto.App.Tag
+                                        },
+                                    .Exchange = Wto.App.exchangeID,
+                                    .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                                    .Proxy = If(Not String.IsNullOrEmpty(Wto.App.proxy), New ExchangeService.ProxyAccount With {.RawData = Wto.App.proxy}, Nothing)
+                                }
+                            End If
+                        End If
                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CheckPoint1({T.id})", stStep1).ConfigureAwait(False)
                         'send from reserves without conversion (to outside or to a different pool)
                         If tPath.Path = eTransactionPath.BBSameBaseCoin OrElse tPath.Path = eTransactionPath.BBBurn Then
@@ -1585,7 +1698,7 @@ Public Class PendingTransactionHandler
                             End If
 #End Region
                             'Send coins to destination wallet
-                        ElseIf tPath.Path = eTransactionPath.ExchangedOnService OrElse tPath.Path = eTransactionPath.BBExchangedOnReserve Then
+                        ElseIf (tPath.Path = eTransactionPath.ExchangedOnService OrElse tPath.Path = eTransactionPath.BBExchangedOnReserve) AndAlso (String.IsNullOrEmpty(Wfrom.App.ColdStorageID) OrElse Await isExchangeServiceFree(T, exchangeInfo).ConfigureAwait(False)) Then
 #Region "Send with exchange (through Binance, immediate non-BB DeFi or using 'free' reserves)"
                             'OrElse Wfrom.typeID <> eAccountType.IncomeWallet)
                             Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CheckPoint3({T.id})", stStep1).ConfigureAwait(False)
@@ -1914,6 +2027,12 @@ Public Class PendingTransactionHandler
             End Try
             SubTask.Exit()
         End Try
+    End Function
+
+    Private Async Function isExchangeServiceFree(T As Transaction, ei As ExchangeService.ExchangeAccountAuth) As Task(Of Boolean)
+        Dim am = Await GlobalStaffingCrypto.Crypto.GetExchangeServiceMaximumAmount(ei).ConfigureAwait(False)
+        Dim fiat = Await CoinRates.ConvertAmountAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
+        Return am >= fiat
     End Function
 
     Public Async Function ApplySystemFee(T As Transaction, fromCoin As CryptoCoin, toCoin As CryptoCoin, Optional isDeFiPoolSpread As Boolean = False) As Task(Of Decimal)
@@ -3968,7 +4087,16 @@ Public Class PendingTransactionHandler
                                     fromAmount, If(Spritz1000, "MATIC", T.Network), cardProvider, iwa, feeToApply, T.allowedSlippage, T.allowedRetries, T.maxAmountOverride, T.estimateCoinAmount).ConfigureAwait(False)
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP2.ExchangeV2({T.id})", st).ConfigureAwait(False)
                             Catch ex As Exception
-                                If ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
+                                If info.it Is Nothing AndAlso Not String.IsNullOrEmpty(wFrom.App?.ColdStorageID) AndAlso ex.ToString.IndexOf("Account already has pending tasks for") > 0 Then
+                                    pList.Clear()
+                                    pList.Add(New SqlParameter("@id", T.id))
+                                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                    pList.Add(New SqlParameter("@confirmDate", Now))
+                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
+                                    pList.Add(New SqlParameter("@lastError", "Restarted from Step1 due to busy exchange service and MPC transaction")) ' can see this in SQL Audit
+                                    T.confirmStatus = eTransactionStatus.Pending
+                                ElseIf ex.ToString.IndexOf("Timestamp for this request is outside of the recvWindow") > 0 Then
                                     'need to retry
                                     Return False
                                 ElseIf res IsNot Nothing AndAlso String.IsNullOrEmpty(res.LastError) = False Then
@@ -3977,6 +4105,10 @@ Public Class PendingTransactionHandler
                                     pList.Add(New SqlParameter("@lastError", ex.Message))
                                 End If
                             End Try
+                            If T.confirmStatus = eTransactionStatus.Pending Then
+                                Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionAsync(T, pList).ConfigureAwait(False)
+                                Return False
+                            End If
                         End If
 
                         If res Is Nothing Then

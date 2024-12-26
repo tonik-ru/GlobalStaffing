@@ -1083,6 +1083,15 @@ Public Class Crypto
         Dim accessor = ResolveChainAccessor(coin, extData)
         Return Await accessor.SignTransaction(coin, privateKey, te).ConfigureAwait(False)
     End Function
+
+    Public Shared Async Function GetExchangeServiceMaximumAmount(ExchangeInfo As ExchangeService.ExchangeAccountAuth) As Task(Of Decimal)
+        Dim client As New ExchangeService.TokensExchangeServiceClient()
+        Dim req As New ExchangeService.GetMaximumExchangeAmountRequest()
+        req.ExchangeInfo = ExchangeInfo
+        Dim res = Await client.GetMaximumExchangeAmountAsync(req).ConfigureAwait(False)
+        Return res.AmountUsd
+    End Function
+
 End Class
 
 <Serializable>
