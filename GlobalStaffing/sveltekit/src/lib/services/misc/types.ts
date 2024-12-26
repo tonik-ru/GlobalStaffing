@@ -485,3 +485,16 @@ export enum eViewType {
 	None = 0,
 	MiningWorkers = 1
 }
+
+export enum eSearchType {
+	Any = 0,
+	Name = 1,
+	OutputTH = 2,
+	Address = 3,
+	IP = 4,
+	InternalName = 5,
+	CurrentTH = 6,
+	DailyTH = 7,
+	Uptime = 8,
+	Serial = 9
+}

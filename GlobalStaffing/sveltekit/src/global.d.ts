@@ -1289,6 +1289,7 @@ declare global {
 		_poolURLsContext: iContextItem[];
 		_HashrateDividePower: number;
 		_HashratePresentation: string;
+		_index: number;
 	}
 
 	interface iNFTOwner {

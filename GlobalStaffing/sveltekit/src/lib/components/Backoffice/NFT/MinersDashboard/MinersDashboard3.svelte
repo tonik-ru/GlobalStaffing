@@ -44,6 +44,7 @@
 	import WorkersGrid from './elements/WorkersGrid.svelte';
 	import { route } from '$lib/services/utilities/stores';
 	import AssetDetailsPanel from './elements/AssetDetailsPanel.svelte';
+	import MobileNotAvailable from '$lib/components/MobileNotAvailable.svelte';
 
 	// const oldcore = new Miners();
 	// let data = new Data();
@@ -65,6 +66,8 @@
 		checkedRows = $AssetsManagementInterface.assets.filter((i: iAccountNFTAsset) => i.checked);
 	}
 	$: checkedRowsCount = checkedRows.length;
+	$: paneWidth = 0;
+	$: activeRowAssetID = 0;
 
 	const storage = new Storage();
 	let isMounted = false;
@@ -142,23 +145,25 @@
 
 	const handleRowClick = (index: number) => {
 		coreDetails.openDetails(index);
+		activeRowAssetID = $AssetsManagementInterface.assets[index].id;
 	};
 </script>
 
-{#if isMounted}
-	<div class="d-flex gap-1 mb-2 px-3 pt-2">
-		<Search
-			className="w35"
-			searchCategories={$AssetsManagementInterface.search.categories}
-			bind:searchString={$AssetsManagementInterface.search.apiParameters.searchPhrase}
-			bind:selectedCategory={$AssetsManagementInterface.search.apiParameters.searchType}
-			api="getNFTAsset"
-			apiPayload={$AssetsManagementInterface.search.apiParameters}
-			on:apiReponse={(detail) => core.handleAPIResponse(detail)}
-		/>
+{#if $device.desktop}
+	{#if isMounted}
+		<div class="d-flex gap-1 mb-2 px-3 pt-2">
+			<Search
+				className="w35"
+				searchCategories={$AssetsManagementInterface.search.categories}
+				bind:searchString={$AssetsManagementInterface.search.apiParameters.searchPhrase}
+				bind:selectedCategory={$AssetsManagementInterface.search.apiParameters.searchType}
+				api="getNFTAsset"
+				apiPayload={$AssetsManagementInterface.search.apiParameters}
+				on:apiReponse={(detail) => core.handleAPIResponse(detail)}
+			/>
 
-		<div class="d-flex ms-auto gap-1 flex-1 jc-e ai-c">
-			<!-- {#if checkedRowsCount}
+			<div class="d-flex ms-auto gap-1 flex-1 jc-e ai-c">
+				<!-- {#if checkedRowsCount}
 				<div class="d-flex me-2">
 					{#if $permissions.NFTEdit}
 						<Button
@@ -177,148 +182,148 @@
 				</div>
 			{/if} -->
 
-			<Button text="Filters" size="sm" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" onClick={() => (filters = !filters)} />
-			{#if $permissions.NFTEdit}
-				<Button
-					text="Tags"
-					kind={editTags ? 'primary' : 'default'}
-					icon="tag"
+				<Button text="Filters" size="sm" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" onClick={() => (filters = !filters)} />
+				{#if $permissions.NFTEdit}
+					<Button
+						text="Tags"
+						kind={editTags ? 'primary' : 'default'}
+						icon="tag"
+						size="sm"
+						iconSize="sm"
+						onClick={() => {
+							editTags = !editTags;
+							enableSortable();
+						}}
+					/>
+				{/if}
+				<Dropdown
+					className="wfc ms-2"
 					size="sm"
-					iconSize="sm"
-					onClick={() => {
-						editTags = !editTags;
-						enableSortable();
-					}}
+					items={[
+						{ text: 50, value: 50 },
+						{ text: 100, value: 100 },
+						{ text: 300, value: 300 },
+						{ text: 1000, value: 1000 },
+						{ text: 10000, value: 10000 }
+					]}
+					bind:selectedValue={$AssetsManagementInterface.search.apiParameters.itemPerPage}
+					on:select={() => core.loadAssets()}
 				/>
-			{/if}
-			<Dropdown
-				className="wfc ms-2"
-				size="sm"
-				items={[
-					{ text: 50, value: 50 },
-					{ text: 100, value: 100 },
-					{ text: 300, value: 300 },
-					{ text: 1000, value: 1000 },
-					{ text: 10000, value: 10000 }
-				]}
-				bind:selectedValue={$AssetsManagementInterface.search.apiParameters.itemPerPage}
-				on:select={() => core.loadAssets()}
-			/>
 
-			<!-- <Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} /> -->
-		</div>
-	</div>
-
-	{#if filters}
-		<div class="d-flex gap-3 mt-0 mb-3 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
-			{#if $AssetsManagementInterface.search?.userTags?.length && $AssetsManagementInterface.search.userTags[0].Tags.length}
-				<div>
-					<div class="d-flex flex-row jc-between ai-c mb-2">
-						<Label text="User Tags" className="m0 p0" />
-						<div class="d-flex flex-row gap-2 ai-c">
-							<span class="fs80 t-6 text-muted">Tags Operator</span>
-							<Dropdown
-								size="xs"
-								className="wa minW15"
-								items={[
-									{ text: 'AND', value: 1 },
-									{ text: 'OR', value: 2 },
-									{ text: 'NOT', value: 3 }
-								]}
-								bind:selectedValue={$AssetsManagementInterface.search.apiParameters.logicalOperator}
-							/>
-						</div>
-					</div>
-					<div class="d-flex flex-row gap-1 flex-wrap">
-						{#each $AssetsManagementInterface.search.userTags[0].Tags as tag}
-							<Checkbox pill size="xs" name="userTags" bind:group={$AssetsManagementInterface.search.apiParameters.tagIDs} value={tag.id} on:checked={() => core.loadAssets()}>
-								{#if tag.color}
-									<span class="db" style="background-color:{tag.color};width:10px;height:10px;border-radius:10px"></span>
-								{/if}
-								{tag.icon ? tag.icon + ' ' : ''}{tag.tag}
-								{#if tag.dueDate && !tag.dueDate.startsWith('000')}
-									<SvgIcon icon="time" size={14} className="ms-1 me-0" data-tip={FormatString.Date(tag.dueDate)} />
-								{/if}
-							</Checkbox>
-						{/each}
-					</div>
-				</div>
-			{/if}
-			<div class="row g-2 bg-default p-3 pb-4 b-r">
-				{#each $AssetsManagementInterface.search.tags as tag, i}
-					<div class="col-12 col-lg-3">
-						{#if tag.Name === 'Packages'}
-							<Dropdown
-								label="Package"
-								bind:selectedValue={$AssetsManagementInterface.search.apiParameters.nftId}
-								itemsConstructor="text:tag, value:id"
-								forceDefault={[{ tag: 'Any', id: 0 }]}
-								items={$AssetsManagementInterface.search.tags.find((t) => t.Name === 'Packages')?.Tags ?? []}
-								on:select={() => core.loadAssets(false, 1000)}
-							/>
-						{:else}
-							<MutliSelect
-								search
-								label={tag.Name}
-								items={tag.Tags}
-								config={{ itemTextKey: 'tag', itemValueKey: 'id', item2TextKey: 'tag2' }}
-								bind:selectedArray={$AssetsManagementInterface.search.apiParameters[tag.Name.toLowerCase()]}
-								on:select={() => core.loadAssets(false, 1000)}
-							/>
-						{/if}
-					</div>
-				{/each}
-				<div class="col-12 col-lg-3">
-					<MutliSelect
-						label="Status"
-						items={[
-							{ text: 'Running', value: 1 },
-							{ text: 'Partially Running', value: 2 },
-							{ text: 'Running with Interruptions', value: 3 },
-							{ text: 'Not Running', value: 4 }
-						]}
-						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
-						bind:selectedArray={$AssetsManagementInterface.search.apiParameters.activeStatus}
-						on:select={() => core.loadAssets(false, 1000)}
-					/>
-				</div>
-				<div class="col-12 col-lg-3">
-					<MutliSelect
-						label="Locks"
-						items={[
-							{ text: 'Not Locked', value: 1 },
-							{ text: 'Locked', value: 3 },
-							{ text: 'Locked by me', value: 2 },
-							{ text: 'Locked by others', value: 4 }
-						]}
-						config={{ itemTextKey: 'text', itemValueKey: 'value' }}
-						bind:selectedArray={$AssetsManagementInterface.search.apiParameters.lockState}
-						on:select={() => core.loadAssets(false, 1000)}
-					/>
-				</div>
-				<div class="col-12 col-lg-3">
-					<Dropdown
-						label="Tasks"
-						bind:selectedValue={$AssetsManagementInterface.search.apiParameters.taskState}
-						items={[
-							{ text: 'Any', value: 0 },
-							{ text: 'No Tasks', value: 1 },
-							{ text: 'Open Tasks', value: 2 },
-							{ text: 'Closed Tasks', value: 3 }
-						]}
-						on:select={() => core.loadAssets(false, 1000)}
-					/>
-				</div>
+				<!-- <Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} /> -->
 			</div>
 		</div>
-	{/if}
 
-	<div class="d-flex flex-row px-3">
-		<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
-		<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
-		<div class="ms-auto d-flex gap-1">
-			<Button text="Clear Filters" icon="trash-o" iconSize={9} size={10} kind="default round" className="fs80 px-2" onClick={() => core.clearFilters()} />
-			<!-- <HoverMenu title="Customize Workers Grid" click items={[]}>
+		{#if filters}
+			<div class="d-flex gap-3 mt-0 mb-3 flex-column" in:fly={{ y: -50, duration: 150, opacity: 0 }}>
+				{#if $AssetsManagementInterface.search?.userTags?.length && $AssetsManagementInterface.search.userTags[0].Tags.length}
+					<div>
+						<div class="d-flex flex-row jc-between ai-c mb-2">
+							<Label text="User Tags" className="m0 p0" />
+							<div class="d-flex flex-row gap-2 ai-c">
+								<span class="fs80 t-6 text-muted">Tags Operator</span>
+								<Dropdown
+									size="xs"
+									className="wa minW15"
+									items={[
+										{ text: 'AND', value: 1 },
+										{ text: 'OR', value: 2 },
+										{ text: 'NOT', value: 3 }
+									]}
+									bind:selectedValue={$AssetsManagementInterface.search.apiParameters.logicalOperator}
+								/>
+							</div>
+						</div>
+						<div class="d-flex flex-row gap-1 flex-wrap">
+							{#each $AssetsManagementInterface.search.userTags[0].Tags as tag}
+								<Checkbox pill size="xs" name="userTags" bind:group={$AssetsManagementInterface.search.apiParameters.tagIDs} value={tag.id} on:checked={() => core.loadAssets()}>
+									{#if tag.color}
+										<span class="db" style="background-color:{tag.color};width:10px;height:10px;border-radius:10px"></span>
+									{/if}
+									{tag.icon ? tag.icon + ' ' : ''}{tag.tag}
+									{#if tag.dueDate && !tag.dueDate.startsWith('000')}
+										<SvgIcon icon="time" size={14} className="ms-1 me-0" data-tip={FormatString.Date(tag.dueDate)} />
+									{/if}
+								</Checkbox>
+							{/each}
+						</div>
+					</div>
+				{/if}
+				<div class="row g-2 bg-default p-3 pb-4 b-r">
+					{#each $AssetsManagementInterface.search.tags as tag, i}
+						<div class="col-12 col-lg-3">
+							{#if tag.Name === 'Packages'}
+								<Dropdown
+									label="Package"
+									bind:selectedValue={$AssetsManagementInterface.search.apiParameters.nftId}
+									itemsConstructor="text:tag, value:id"
+									forceDefault={[{ tag: 'Any', id: 0 }]}
+									items={$AssetsManagementInterface.search.tags.find((t) => t.Name === 'Packages')?.Tags ?? []}
+									on:select={() => core.loadAssets(false, 1000)}
+								/>
+							{:else}
+								<MutliSelect
+									search
+									label={tag.Name}
+									items={tag.Tags}
+									config={{ itemTextKey: 'tag', itemValueKey: 'id', item2TextKey: 'tag2' }}
+									bind:selectedArray={$AssetsManagementInterface.search.apiParameters[tag.Name.toLowerCase()]}
+									on:select={() => core.loadAssets(false, 1000)}
+								/>
+							{/if}
+						</div>
+					{/each}
+					<div class="col-12 col-lg-3">
+						<MutliSelect
+							label="Status"
+							items={[
+								{ text: 'Running', value: 1 },
+								{ text: 'Partially Running', value: 2 },
+								{ text: 'Running with Interruptions', value: 3 },
+								{ text: 'Not Running', value: 4 }
+							]}
+							config={{ itemTextKey: 'text', itemValueKey: 'value' }}
+							bind:selectedArray={$AssetsManagementInterface.search.apiParameters.activeStatus}
+							on:select={() => core.loadAssets(false, 1000)}
+						/>
+					</div>
+					<div class="col-12 col-lg-3">
+						<MutliSelect
+							label="Locks"
+							items={[
+								{ text: 'Not Locked', value: 1 },
+								{ text: 'Locked', value: 3 },
+								{ text: 'Locked by me', value: 2 },
+								{ text: 'Locked by others', value: 4 }
+							]}
+							config={{ itemTextKey: 'text', itemValueKey: 'value' }}
+							bind:selectedArray={$AssetsManagementInterface.search.apiParameters.lockState}
+							on:select={() => core.loadAssets(false, 1000)}
+						/>
+					</div>
+					<div class="col-12 col-lg-3">
+						<Dropdown
+							label="Tasks"
+							bind:selectedValue={$AssetsManagementInterface.search.apiParameters.taskState}
+							items={[
+								{ text: 'Any', value: 0 },
+								{ text: 'No Tasks', value: 1 },
+								{ text: 'Open Tasks', value: 2 },
+								{ text: 'Closed Tasks', value: 3 }
+							]}
+							on:select={() => core.loadAssets(false, 1000)}
+						/>
+					</div>
+				</div>
+			</div>
+		{/if}
+
+		<div class="d-flex flex-row px-3">
+			<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
+			<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
+			<div class="ms-auto d-flex gap-1">
+				<Button text="Clear Filters" icon="trash-o" iconSize={9} size={10} kind="default round" className="fs80 px-2" onClick={() => core.clearFilters()} />
+				<!-- <HoverMenu title="Customize Workers Grid" click items={[]}>
 				<svelte:fragment slot="trigger">
 					<Button text="Customize" icon="table" iconSize={10} size={10} kind="default round" className="fs80 px-2" />
 				</svelte:fragment>
@@ -328,35 +333,40 @@
 					{/each}
 				</svelte:fragment>
 			</HoverMenu> -->
+			</div>
 		</div>
-	</div>
-	{#if $AssetsManagementInterface.assets}
-		<WorkersGrid bind:items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems} on:rowClick={(e) => handleRowClick(e.detail)}></WorkersGrid>
+		{#if $AssetsManagementInterface.assets}
+			<div class="d-flex flex-column flex-1 flex-grow-1 h-100 p-0" style="width: calc(100% - {paneWidth}px); height:100%;">
+				<WorkersGrid bind:items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems} on:rowClick={(e) => handleRowClick(e.detail)} bind:activeRowAssetID
+				></WorkersGrid>
+			</div>
+		{:else}
+			<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
+				<span class=" t-6">No workers found</span>
+				<Link className="t-4" onClick={() => core.clearFilters()} class="ms-2">Clear Filters</Link>
+			</div>
+		{/if}
+		{#if $permissions.NFTEdit}
+			<label id="w_csvFilelbl" for="w_csvFile">
+				<!-- <span class="btn btn-lg btn-primary btn-glow btn-w2">Upload CSV</span> -->
+				<input
+					id="w_csvFile"
+					type="file"
+					class="dn-i"
+					on:change={() => core.uploadCSV()}
+					bind:files={$AssetsManagementInterface.csv.files}
+					accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+				/>
+			</label>
+		{/if}
+		{#if $AssetDetailInterface.open}
+			<AssetDetailsPanel bind:width={paneWidth} on:close={() => (activeRowAssetID = 0)} />
+		{/if}
 	{:else}
-		<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
-			<span class=" t-6">No workers found</span>
-			<Link className="t-4" onClick={() => core.clearFilters()} class="ms-2">Clear Filters</Link>
-		</div>
-	{/if}
-	{#if $permissions.NFTEdit}
-		<label id="w_csvFilelbl" for="w_csvFile">
-			<!-- <span class="btn btn-lg btn-primary btn-glow btn-w2">Upload CSV</span> -->
-			<input
-				id="w_csvFile"
-				type="file"
-				class="dn-i"
-				on:change={() => core.uploadCSV()}
-				bind:files={$AssetsManagementInterface.csv.files}
-				accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-			/>
-		</label>
+		<ActivityLoader />
 	{/if}
 {:else}
-	<ActivityLoader />
-{/if}
-
-{#if $AssetDetailInterface.open}
-	<AssetDetailsPanel />
+	<MobileNotAvailable />
 {/if}
 
 {#if $AssetsManagementInterface.ui.csvImportError?.open}
@@ -391,7 +401,7 @@
 	</Modal>
 {/if}
 
-{#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && ($MinersInterface.miners.edit.data || $MinersInterface.miners.edit.bulk)}
+<!-- {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && ($MinersInterface.miners.edit.data || $MinersInterface.miners.edit.bulk)}
 	<Modal
 		bind:open={$MinersInterface.miners.edit.edit}
 		title="Edit Worker{$MinersInterface.miners.edit.bulk && checkedRowsCount > 1 ? 's' : ''}"
@@ -443,7 +453,7 @@
 			{/if}
 		</div>
 	</Modal>
-{/if}
+{/if} -->
 
 {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.editTags && $MinersInterface.miners.edit.data}
 	<Modal
@@ -719,7 +729,7 @@
 	</Modal>
 {/if}
 
-{#if $MinersInterface.miners.stats.open}
+<!-- {#if $MinersInterface.miners.stats.open}
 	<Modal bind:open={$MinersInterface.miners.stats.open} title="Asset Stats" kind="crystal" message width={900}>
 		<ToggleButton
 			nav
@@ -748,4 +758,4 @@
 			</div>
 		{/key}
 	</Modal>
-{/if}
+{/if} -->

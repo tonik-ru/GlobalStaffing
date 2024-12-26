@@ -26,15 +26,16 @@
 
 	/* Element options */
 	export let items: (iContextItem | null)[] = [];
+	export let itemsIconSize: number | undefined = undefined;
 	export let keepOpen = false; // if true it will keep context menu open when item is clicked
 	export let activate = false; // will toggle active class on item when clicked
 	export let single = false; // works with activate prop, it will only allow one item to be active at a time
 	export let className: string = '';
 	export let contextClass: string = '';
 	export let icon = 'menu-dots';
-	export let iconSize = 'xxs';
+	export let iconSize: string | number = 'xxs';
 	export let kind: '' | 'default' | 'white' | 'transparent' = ''; // white
-	export let size: '' | 'sm' | 'xs' = ''; //sm
+	export let size: '' | 'sm' | 'xs' | 'xxs' = ''; //sm
 	export let title = '';
 	/* End element options */
 
@@ -121,6 +122,34 @@
 		context.style.top = position + 'px';
 	};
 
+	const setMenuRightPosition = (context: HTMLElement, position: number) => {
+		context.style.right = position + 'px';
+	};
+	const setMenuLeftPosition = (context: HTMLElement, position: number) => {
+		context.style.left = position + 'px';
+	};
+
+	const getRelativePosition = (element: HTMLElement, parent: HTMLElement | Window): { left: number; top: number; bottom: number; right: number } => {
+		const elementRect = element.getBoundingClientRect();
+
+		if (parent instanceof Window) {
+			return {
+				left: window.innerWidth - elementRect.left,
+				top: window.innerHeight - elementRect.top,
+				bottom: window.innerHeight - elementRect.bottom,
+				right: window.innerWidth - elementRect.right
+			};
+		}
+		const parentRect = parent.getBoundingClientRect();
+
+		return {
+			left: elementRect.left - parentRect.left,
+			top: elementRect.top - parentRect.top,
+			bottom: parentRect.bottom - elementRect.bottom,
+			right: parentRect.right - elementRect.right
+		};
+	};
+
 	const handleOpen = (target: EventTarget | null) => {
 		open = ref?.contains(target as Node) ? !open : false;
 		if (!open) return;
@@ -132,14 +161,37 @@
 		if ($device.desktop) {
 			setTimeout(() => {
 				let context: HTMLElement | null = (target as Element).querySelector('.gs_cmw');
+				if (!context) return;
 				let contextPosition = context?.getBoundingClientRect();
 
-				if (contextPosition && context?.offsetHeight && window.innerHeight < contextPosition.top + context.offsetHeight) {
-					// let topPosition = (window.innerHeight + window.scrollY) - (contextPosition.top + context.offsetHeight);
-					let topPosition = window.innerHeight - (contextPosition.top + context.offsetHeight);
-					setMenuTopPosition(context, topPosition);
+				let parent: Window | HTMLElement = window as Window;
+				const parentElement = document.getElementById('bbGridMin');
+				if (parentElement) parent = parentElement as HTMLElement;
+				debugger;
+				const { left, top, bottom, right } = getRelativePosition(context, parent);
+
+				if (bottom < 0) {
+					context.style.top = Number(context.style.top) + bottom + 'px';
 				}
-			}, 50);
+				if (left < 0) {
+					context.style.left = (ref?.offsetWidth ?? 0) + 'px';
+				}
+
+				// const parentHeight: number = Number(parentElement ? parent.offsetHeight : (parent as Window).innerHeight);
+				// const parentWidth: number = Number(parentElement ? parent.offsetWidth : (parent as Window).innerWidth);
+				// const parentPositionLeft: number = Number(parentElement ? parent.offsetLeft : 0);
+				// const parentPositionTop: number = Number(parentElement ? parent.offsetTop : 0);
+				// if (contextPosition && context.offsetHeight && parentHeight < contextPosition.top + context.offsetHeight) {
+				// 	let topPosition = parentHeight - (contextPosition.top + context.offsetHeight);
+				// 	setMenuTopPosition(context, topPosition);
+				// }
+				// debugger;
+				// console.log('%csrclibcomponentselementsContext.svelte:158 context.offsetLeft', 'color: #007acc;', context.offsetLeft);
+				// if (contextPosition && context.offsetLeft < 0) {
+				// 	// let rightPosition = parentWidth - (contextPosition.left + context.offsetWidth);
+				// 	setMenuLeftPosition(context, ref?.offsetWidth ?? 0);
+				// }
+			}, 2);
 		} else {
 			handleBSOpen();
 		}
@@ -202,9 +254,15 @@
 		class:active={open}
 		class:hasTitle={title || className.includes('hasTitle')}
 		on:click|self|stopPropagation|preventDefault={handleClick}
+		role="button"
+		tabindex="0"
 		{...$$restProps}
 	>
-		<SvgIcon icon={open && replaceCloseIcon ? 'close' : icon} size={open && replaceCloseIcon ? 'xxxxxs' : iconSize} className="ns ni" />
+		<SvgIcon
+			icon={open && replaceCloseIcon ? 'close' : icon}
+			size={open && replaceCloseIcon ? (typeof iconSize === 'number' ? iconSize - 2 : 'xxxxxs') : typeof iconSize === 'number' ? iconSize : 'xs'}
+			className="ns ni"
+		/>
 		{#if open && $device.desktop}
 			<div class="gs_cmw d-flex flex-column animated animated-fast ai-s {contextClass}">
 				{#if title}
@@ -219,10 +277,10 @@
 							{#if Object.keys(item).length == 0}
 								<hr />
 							{:else}
-								<span class="gs_cm_item px-3 py-2 lh-sm {item.class}" on:click={item.onClick || undefined} on:keyup>
+								<span class="gs_cm_item px-3 py-2 lh-sm {item.class}" on:click={item.onClick || undefined} on:keyup role="button" tabindex="0">
 									<!-- yangqs -->
 									{#if item.icon}
-										<SvgIcon icon={item.icon} size="xs" />
+										<SvgIcon icon={item.icon} size={itemsIconSize ?? 'xs'} />
 									{/if}
 									{item.text}
 								</span>
@@ -243,10 +301,10 @@
 						{#if Object.keys(item).length == 0}
 							<hr />
 						{:else}
-							<span class="gs_cm_item px-3 py-3 lh-sm {item.class}" on:click={item.onClick || undefined} on:keyup>
+							<span class="gs_cm_item px-3 py-3 lh-sm {item.class}" on:click={item.onClick || undefined} on:keyup role="button" tabindex="0">
 								<!-- yangqs -->
 								{#if item.icon}
-									<SvgIcon icon={item.icon} size="xs" />
+									<SvgIcon icon={item.icon} size={itemsIconSize ?? 'xs'} />
 								{/if}
 								{item.text}
 							</span>
@@ -426,6 +484,12 @@
 		border-radius: var(--border-radius);
 		width: 28px !important;
 		min-width: 28px !important;
+	}
+	:global(.bbContext.xxs) {
+		height: 20px !important;
+		border-radius: var(--border-radius);
+		width: 20px !important;
+		min-width: 20px !important;
 	}
 
 	/* desktop only */

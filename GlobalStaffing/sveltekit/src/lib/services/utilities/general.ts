@@ -24,7 +24,8 @@ export const genericClickableElements = {
 	bbTextArea: 'bbTextArea',
 	bbToggle: 'bbToggle',
 	bbTicket: 'bbTicket',
-	bbButton: 'btn'
+	bbButton: 'btn',
+	bbCheckbox: 'bbCB'
 };
 
 export const protectGenericClickableElements = (node: Event) => {

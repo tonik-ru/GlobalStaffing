@@ -96,7 +96,6 @@
 				pointRadius: 0, // Hide points by default
 				pointHoverRadius: 8 // Show points at this radius on hover
 			});
-			debugger;
 		} else if (typeof series === 'object') {
 			const array = Object.keys(series);
 

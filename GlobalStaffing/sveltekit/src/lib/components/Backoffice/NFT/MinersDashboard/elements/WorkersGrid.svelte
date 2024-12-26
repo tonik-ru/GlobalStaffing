@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { Checkbox, SvgIcon } from '$lib/services/elements';
-	import { hoverElement } from '$lib/services/utilities/general';
+	import { Checkbox, SvgIcon, Context } from '$lib/services/elements';
+	import { hoverElement, protectGenericClickableElements } from '$lib/services/utilities/general';
 	import { onMount, onDestroy } from 'svelte';
-	import { device } from '$lib/services/utilities/general';
 	import { route } from '$lib/services/utilities/stores';
 	import { createEventDispatcher } from 'svelte';
 	// import VirtualList from 'svelte-tiny-virtual-list';
 	import WorkersGridCellItem from './WorkersGridCellItem.svelte';
 	import VirtualList2 from '$lib/components/elements/VirtualList2.svelte';
-	import VirtualScroll from 'svelte-virtual-scroll-list';
+	// import VirtualScroll from 'svelte-virtual-scroll-list';
+	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 
 	type T = $$Generic;
 
@@ -18,6 +18,7 @@
 	export let expandedItemHeight = 300;
 	export let tableClassName = '';
 	export let headerClassName = '';
+	export let activeRowAssetID = 0;
 
 	let body: HTMLElement;
 	const dispatch = createEventDispatcher();
@@ -31,6 +32,7 @@
 	let gridHeader: HTMLElement;
 	let lastClickedCheckbox: number | undefined = undefined;
 	let shiftIsHeld = false;
+	let isSelectingText = false;
 
 	// Add shift key tracking
 	const handleKeyDown = (e: KeyboardEvent) => {
@@ -50,12 +52,14 @@
 
 		document.addEventListener('keydown', handleKeyDown);
 		document.addEventListener('keyup', handleKeyUp);
+		document.addEventListener('selectionchange', handleSelectingText);
 	});
 
 	onDestroy(() => {
 		$route.allowScroll = true;
 		document.removeEventListener('keydown', handleKeyDown);
 		document.removeEventListener('keyup', handleKeyUp);
+		document.removeEventListener('selectionchange', handleSelectingText);
 	});
 
 	const handleHeaderResize = () => {
@@ -109,33 +113,28 @@
 		lastClickedCheckbox = index;
 	};
 
-	// Add sort state tracking
-	type SortDirection = 'asc' | 'desc' | null;
-	let sortState: { key: string; direction: SortDirection } = { key: '', direction: null };
+	// Sorting
+	const headerContextItems = (header: Workers.GetTableColumnsWorkers) => {
+		return [
+			{ text: 'Sort Ascending', icon: 'sort-amount-asc', onClick: () => toggleSort(header, 'asc') },
+			{ text: 'Sort Descending', icon: 'sort-amount-desc', onClick: () => toggleSort(header, 'desc') },
+			{ text: 'Clear Sort', icon: 'trash-o', onClick: () => toggleSort(header) }
+		];
+	};
 
-	function toggleSort(header: Workers.GetTableColumnsWorkers, event?: MouseEvent) {
-		// Don't sort if we're resizing or if the click was on the resize handle
-		if (resizing || (event?.target as HTMLElement)?.classList.contains('resize-handle')) {
-			return;
-		}
-
-		// Remove any lingering drag styles
-		const headers = document.querySelectorAll('.grid-cell');
-		headers.forEach((header) => header.classList.remove('dragging', 'drag-over'));
-
-		if (sortState.key === header.bindName) {
-			sortState.direction = sortState.direction === 'asc' ? 'desc' : 'asc';
-		} else {
-			// New column, start with ascending
-			sortState = { key: header.bindName, direction: 'asc' };
-		}
+	function toggleSort(header: Workers.GetTableColumnsWorkers, direction?: 'asc' | 'desc') {
+		// const headers = document.querySelectorAll('.grid-cell');
+		// headers.forEach((header) => header.classList.remove('dragging', 'drag-over'));
 
 		// Sort the items
 		items = [...items].sort((a, b) => {
-			if (sortState.direction === 'asc') {
+			if (direction === 'asc') {
 				return a[header.bindName] > b[header.bindName] ? 1 : -1;
-			} else {
+			} else if (direction === 'desc') {
 				return a[header.bindName] < b[header.bindName] ? 1 : -1;
+			} else {
+				// sort by original order
+				return a._index - b._index;
 			}
 		});
 	}
@@ -186,13 +185,6 @@
 		body?.classList.remove('resizing');
 	}
 
-	// Add to onDestroy
-	onDestroy(() => {
-		$route.allowScroll = true;
-		window.removeEventListener('mousemove', handleResizeMove);
-		window.removeEventListener('mouseup', handleResizeEnd);
-	});
-
 	// Add these new variables for drag and drop
 	let draggedHeader: Workers.GetTableColumnsWorkers | null = null;
 	let dragOverHeader: Workers.GetTableColumnsWorkers | null = null;
@@ -228,9 +220,6 @@
 	}
 
 	function handleDragEnd(e: DragEvent) {
-		// Remove dragging class from all headers regardless of drag success
-		// const headers = document.querySelectorAll('.grid-cell');
-		// headers.forEach((header) => header.classList.remove('dragging', 'drag-over'));
 		const headerCellTexts = document.querySelectorAll('.headerCellText');
 		headerCellTexts.forEach((headerCellText) => {
 			headerCellText.classList.remove('dragging');
@@ -281,21 +270,32 @@
 		cell?.classList.remove('drag-over');
 	}
 
-	function handleHeaderClick(e: MouseEvent, header: Workers.GetTableColumnsWorkers) {
-		// Don't sort if clicking the resize handle
-		if ((e.target as HTMLElement).classList.contains('resize-handle')) {
-			return;
-		}
-		toggleSort(header, e);
-	}
+	// function handleHeaderClick(e: MouseEvent, header: Workers.GetTableColumnsWorkers) {
+	// 	// Don't sort if clicking the resize handle
+	// 	if ((e.target as HTMLElement).classList.contains('resize-handle')) {
+	// 		return;
+	// 	}
+	// 	toggleSort(header, e);
+	// }
 
-	const handleRowClick = (index: number) => {
-		dispatch('rowClick', index);
+	const handleRowClick = (node: Event, index: number) => {
+		const s = isSelectingText ?? false;
+		setTimeout(() => {
+			if (node.type === 'click' && !s && protectGenericClickableElements(node)) {
+				dispatch('rowClick', index);
+			}
+		}, 250);
+	};
+
+	const handleSelectingText = (node: Event) => {
+		const selection = window.getSelection();
+		isSelectingText = (selection && selection.toString().length > 0) || false;
+		return isSelectingText;
 	};
 </script>
 
 <div bind:this={gridContainer} id="bbGridMin" class="grid-container {tableClassName}" tabindex="0" tabIndex={0} role="grid">
-	{#if isMounted}
+	{#if isMounted && items.length}
 		<VirtualList2 {items} {itemHeight} height="100%">
 			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
 				<div class="pinned-columns">
@@ -312,17 +312,14 @@
 								on:dragover={(e) => handleDragOver(e, header)}
 								on:dragleave={(e) => handleDragLeave(e, header)}
 								on:dragend={handleDragEnd}
+								role="cell"
+								tabindex="0"
 							>
 								{header.displayName}
 							</div>
-							<div class="header-actions" on:click={(e) => handleHeaderClick(e, header)}>
+							<div class="header-actions">
 								<span class="cursor-pointer">
-									<SvgIcon
-										className="text-muted-light"
-										size={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 11 : 11) : 8}
-										icon={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
-										class={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'text-primary' : 'text-primary') : 'text-muted-light'}
-									/>
+									<Context items={headerContextItems(header)} size="xxs" icon="arrow-down" iconSize={10} itemsIconSize={12} className="bg-transparent p-0" kind="transparent" />
 								</span>
 							</div>
 							<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
@@ -339,17 +336,14 @@
 								on:dragover={(e) => handleDragOver(e, header)}
 								on:dragleave={(e) => handleDragLeave(e, header)}
 								on:dragend={handleDragEnd}
+								role="cell"
+								tabindex="0"
 							>
 								{header.displayName}
 							</div>
-							<div class="header-actions" on:click={(e) => handleHeaderClick(e, header)}>
+							<div class="header-actions">
 								<span class="cursor-pointer">
-									<SvgIcon
-										className="text-muted-light"
-										size={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 11 : 11) : 8}
-										icon={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
-										class={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'text-primary' : 'text-primary') : 'text-muted-light'}
-									/>
+									<Context items={headerContextItems(header)} size="xxs" icon="arrow-down" iconSize={10} itemsIconSize={12} className="bg-transparent" kind="transparent" />
 								</span>
 							</div>
 							<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
@@ -366,9 +360,11 @@
 				{style}
 				class="grid-row"
 				use:hoverElement={{ enabled: true, delay: 0 }}
+				class:rowActive={activeRowAssetID === items[index].id}
 				on:mouseenter={() => (hoverIndex = index)}
 				on:mouseleave={() => (hoverIndex = -1)}
-				on:click={() => handleRowClick(index)}
+				on:click={(e) => handleRowClick(e, index)}
+				on:keyup={(e) => handleRowClick(e, index)}
 				role="cell"
 				tabindex={0}
 			>
@@ -548,6 +544,12 @@
 				</div>
 			</div>
 		</VirtualList2> -->
+	{:else if !items.length && isMounted}
+		<span class="w100 db text-center t-6">No data found</span>
+	{:else}
+		<div class="d-flex flex-column gap-2">
+			<ActivityLoader />
+		</div>
 	{/if}
 </div>
 
@@ -560,13 +562,14 @@
 		overflow-x: auto;
 		min-width: 0;
 		height: -webkit-fill-available !important;
+		height: 100%;
 		border-right: 1px solid #e8eaed;
 		border-bottom: 1px solid #e8eaed;
 		border-top-left-radius: 8px;
 		border-top-right-radius: 8px;
 		border-bottom-left-radius: 8px;
 		border-bottom-right-radius: 8px;
-		margin-bottom: 20px;
+		margin-bottom: 0;
 	}
 	.grid-header {
 		display: flex;
@@ -685,8 +688,20 @@
 	 DESKTOP ONLY
 	 ========================================================================== */
 	@media (min-width: 992px) {
-		:global(#bbGridMin .grid-row.hover, #bbGridMin .grid-row.hover .grid-cell, #bbGridMin .grid-row.hover .grid-tick, #bbGridMin .grid-row.hover .grid-lock) {
+		:global(
+				#bbGridMin .grid-row.hover,
+				#bbGridMin .grid-row.hover .grid-cell,
+				#bbGridMin .grid-row.hover .grid-tick,
+				#bbGridMin .grid-row.hover .grid-lock,
+				#bbGridMin .grid-row.rowActive .grid-cell,
+				#bbGridMin .grid-row.rowActive .grid-tick,
+				#bbGridMin .grid-row.rowActive .grid-lock
+			) {
 			background-color: #f0f2ff;
+		}
+		:global(#bbGridMin .grid-row.rowActive .grid-cell, #bbGridMin .grid-row.rowActive .grid-tick, #bbGridMin .grid-row.rowActive .grid-lock) {
+			border-top: 1px solid rgba(53, 53, 134, 0.267);
+			border-bottom: 1px solid rgba(53, 53, 134, 0.267);
 		}
 	}
 
@@ -718,7 +733,7 @@
 
 	.header-actions {
 		display: flex;
-		gap: 4px;
+		padding: 0 !important;
 		margin-left: auto;
 		cursor: pointer;
 	}

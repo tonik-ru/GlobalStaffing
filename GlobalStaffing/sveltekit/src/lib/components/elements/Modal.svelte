@@ -28,7 +28,7 @@
 	import { fade, scale, fly } from 'svelte/transition';
 	import { expoOut, quartInOut } from 'svelte/easing';
 	import _ from '$lib/services/utilities/languages';
-	import { onDestroy, onMount, afterUpdate } from 'svelte';
+	import { onDestroy, onMount, afterUpdate, tick } from 'svelte';
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { Button, SvgIcon } from '$lib/services/elements';
 	import { createEventDispatcher } from 'svelte';
@@ -136,7 +136,15 @@
 
 	$: scrolling = modalHeight > $viewportSize.height || obContentHeight > $viewportSize.height;
 
-	let prevStep = -1;
+	$: showCloseButton =
+		(((closeButtonText !== actionText && !hidePrimaryButton) || hidePrimaryButton) &&
+			!hideCloseButton &&
+			((!mobileBarClose && !mobileBarBack && !$device.desktop) || $device.desktop || (!$device.desktop && !fullSize)) &&
+			(!singleAction || (singleAction && hidePrimaryButton))) ||
+		$$props.hideCloseButton === false;
+
+	$: showFooter = allowFootSlot || !hidePrimaryButton || showCloseButton;
+
 	afterUpdate(async () => {
 		if (!open) {
 			if (fullSize || kind == 'full' || kind == 'crystal' || (kind == 'page' && !$device.desktop)) {
@@ -190,6 +198,7 @@
 
 	let isMounted = false;
 	onMount(async () => {
+		await tick();
 		closeTriggered = false;
 		if (forceCloseOtherModals) {
 			handleForceCloseOthers();
@@ -217,7 +226,8 @@
 		isMounted = true;
 	});
 
-	afterNavigate((path) => {
+	afterNavigate(async (path) => {
+		await tick();
 		if (open && onDestroyURLParameter) {
 			let key = Object.keys(onDestroyURLParameter)[0];
 			if (!$route.params[key]) {
@@ -227,6 +237,7 @@
 	});
 
 	onDestroy(async () => {
+		await tick();
 		document.removeEventListener('click', documentClick, true);
 		document.removeEventListener('keydown', escKeyClose, true);
 		document.removeEventListener(
@@ -579,7 +590,7 @@
 						{#if mobileNavBar && !$device.desktop}
 							<div class="mobileNavBar bg-blur d-flex flex-row ai-c jc-c ai-c p-r gap-1 p-s z10 top-0 w100">
 								{#if mobileBarClose || mobileBarBack}
-									<div class="m_n_b_bb d-flex ai-c jc-c p-a" on:keyup on:click={handleMobileBarBackClose}>
+									<div class="m_n_b_bb d-flex ai-c jc-c p-a" on:keyup on:click={handleMobileBarBackClose} role="button" tabindex="0">
 										{#if mobileBarBack}
 											<SvgIcon icon="arrow-full-left" size={16} className="bba-primary" />
 										{:else if mobileBarClose}
@@ -664,7 +675,7 @@
 								in:animateContent|global
 								bind:offsetHeight={obContentHeight}
 							>
-								<div class="w100" class:d-flex={!$device.desktop}>
+								<div class="w100" class:d-flex={!$device.desktop} class:flex-column={!$device.desktop}>
 									{#if text || html}
 										<div class="fs110 text-break" class:mb-3={hasSlots} class:text-center={widget}>
 											{text}
@@ -681,36 +692,37 @@
 						{/if}
 						<!-- OB FOOT -->
 
-						<div
-							in:animateContent|global
-							class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-lg-4 py-3 py-lg-3' : ''} {footClass}"
-							class:flex-dc={widget || fullSize}
-							class:mt-3={fullSize && $device.desktop && !hideContent}
-							class:bg-blur={fullSize && !$device.desktop}
-						>
-							{#if allowFootSlot}
-								<slot name="footSlot" />
-							{/if}
-							{#if !hidePrimaryButton}
-								<Button
-									kind={actionKind}
-									text={actionText}
-									size="lg mbtn-xl"
-									disabled={disabledAction}
-									onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : !validate && !postURL ? submit : undefined) : undefined}
-									postURL={postURL || undefined}
-									postJSON={postJSON || undefined}
-									postData={postData || undefined}
-									validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
-									on:submit={submit}
-								/>
-							{/if}
+						{#if showFooter}
+							<div
+								in:animateContent|global
+								class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-lg-4 py-3 py-lg-3' : ''} {footClass}"
+								class:flex-dc={widget || fullSize}
+								class:mt-3={fullSize && $device.desktop && !hideContent}
+								class:bg-blur={fullSize && !$device.desktop}
+							>
+								{#if allowFootSlot}
+									<slot name="footSlot" />
+								{/if}
+								{#if !hidePrimaryButton}
+									<Button
+										kind={actionKind}
+										text={actionText}
+										size="lg mbtn-xl"
+										disabled={disabledAction}
+										onClick={!postURL ? (singleAction && message && !validate ? () => close(true) : !validate && !postURL ? submit : undefined) : undefined}
+										postURL={postURL || undefined}
+										postJSON={postJSON || undefined}
+										postData={postData || undefined}
+										validate={validate && typeof validate == 'boolean' ? 'bbModal' + randomN : validate || undefined}
+										on:submit={submit}
+									/>
+								{/if}
 
-							<!-- {#if ((!singleAction || hidePrimaryButton) && !hideCloseButton && ((!mobileBarTitle && $device.desktop) || $device.desktop)) || (!$device.desktop && !fullSize && (singleAction || hidePrimaryButton || postURL || validate) && closeButtonText !== actionText)} -->
-							{#if (((closeButtonText !== actionText && !hidePrimaryButton) || hidePrimaryButton) && !hideCloseButton && ((!mobileBarClose && !mobileBarBack && !$device.desktop) || $device.desktop || (!$device.desktop && !fullSize)) && (!singleAction || (singleAction && hidePrimaryButton))) || $$props.hideCloseButton === false}
-								<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
-							{/if}
-						</div>
+								{#if showCloseButton}
+									<Button kind="default" className={widget || fullSize ? 'round' : ''} size={widget || fullSize ? 'sm' : 'lg'} text={closeButtonText} onClick={() => close(true)} />
+								{/if}
+							</div>
+						{/if}
 					</div>
 				</div>
 			</div>

@@ -10,6 +10,7 @@ import { compilerIcons } from 'vite-plugin-svg-icons';
 import { ViteWebfontDownload } from 'vite-plugin-webfont-dl';
 import { themeBuildProcess } from './src/lib/services/misc/themes';
 import domains from './domains.json';
+import util from 'util';
 
 dns.setDefaultResultOrder('verbatim'); // changes dev 127.0.0.1 to localhost -- dev recaptcha doesn't work with 127.0.0.1
 
@@ -62,7 +63,7 @@ function buildSprite(): Plugin | undefined {
 	const options: any = {};
 	console.log('build sprite');
 	compilerIcons(cache, options, {
-		iconDirs: [path.resolve(process.cwd(), 'src/assets/content/icons')],
+		iconDirs: [path.resolve(process.cwd(), 'src/assets/content/icons/icons')],
 		symbolId: '[name]'
 	})
 		.then((response: any) => {

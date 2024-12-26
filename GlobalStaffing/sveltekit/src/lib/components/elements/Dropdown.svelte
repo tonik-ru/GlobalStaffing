@@ -1299,7 +1299,7 @@
 		top: calc(100% + 2px);
 		position: absolute !important;
 		width: 100%;
-		min-width: 200px;
+		min-width: 200px !important;
 		max-height: 300px;
 		box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12);
 		user-select: none;

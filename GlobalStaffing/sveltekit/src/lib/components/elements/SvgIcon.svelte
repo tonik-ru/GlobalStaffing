@@ -45,7 +45,10 @@
 	}
 
 	//subfolder icons can be used by mentioning folder name like icon="crypto/btc"
-	let _source = coinCode == '' ? `${assets}/content/icons/` : `${assets}/content/icons/crypto/`;
+	let _source = coinCode == '' ? `${assets}/content/icons/icons` : `${assets}/content/icons/icons/crypto/`;
+	if (!coinCode && icon && icon.indexOf('nopack/') > -1) {
+		_source = `${assets}/content/icons/`;
+	}
 </script>
 
 {#if (_icon || coinCode) && (!fiatHide || (fiatHide && !isFiat))}
