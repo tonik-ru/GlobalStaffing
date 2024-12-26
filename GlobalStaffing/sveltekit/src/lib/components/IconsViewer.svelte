@@ -1,5 +1,5 @@
 <script lang="ts">
-	const LOCALHOST = 'https://www.globaltest.com'
+	const LOCALHOST = 'https://www.globaltest.com';
 	const iconFiles: any = process.env.ICON_FILES;
 
 	function handleMouseOver(event: any) {
@@ -32,6 +32,38 @@
 			alert("Browser doesn't support clipboard");
 		}
 	}
+
+	let visibleIcons = new Set();
+
+	// Create intersection observer
+	function createObserver(element: HTMLElement, iconFile: string) {
+		const observer = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (entry.isIntersecting) {
+						visibleIcons = visibleIcons.add(iconFile);
+						observer.unobserve(element); // Stop observing once visible
+					}
+				});
+			},
+			{
+				rootMargin: '50px' // Start loading slightly before they come into view
+			}
+		);
+
+		observer.observe(element);
+		return observer;
+	}
+
+	// Use action to setup observer
+	function intersectionObserver(element: HTMLElement, iconFile: string) {
+		const observer = createObserver(element, iconFile);
+		return {
+			destroy() {
+				observer.unobserve(element);
+			}
+		};
+	}
 </script>
 
 <div id="note" style="display:none; position:fixed; top:0; left:0; width:100%; background:green; color:white; text-align:center; padding:10px; font-size:15px; font-weight:bold;">
@@ -47,10 +79,15 @@
 	<div class="icon-list">
 		<div class="icon-results">
 			{#each iconFiles as iconFile}
-				<!-- svelte-ignore a11y-mouse-events-have-key-events -->
-				<span class="icon-results__cell" on:click={() => handleClick(iconFile)} on:mouseover={handleMouseOver} on:mouseleave={handleMouseLeave} on:keyup>
-					<img src={`${LOCALHOST}/${iconFile.replace('src/', '')}`} alt={`${iconFile.replace('src/assets/content/icons/', '')}`} />
-					<span class="wb-all">{iconFile.replace('src/assets/content/icons/', '')}</span>
+				<span class="icon-results__cell" use:intersectionObserver={iconFile} on:click={() => handleClick(iconFile)} on:mouseover={handleMouseOver} on:mouseleave={handleMouseLeave} on:keyup>
+					{#if visibleIcons.has(iconFile)}
+						<img src={`${LOCALHOST}/${iconFile.replace('src/', '')}`} alt={`${iconFile.replace('src/assets/content/icons/', '')}`} />
+						<span class="wb-all">
+							{iconFile.replace('src/assets/content/icons/', '')}
+						</span>
+					{:else}
+						<div class="icon-placeholder"></div>
+					{/if}
 				</span>
 			{/each}
 		</div>
@@ -113,12 +150,16 @@
 			box-shadow: 0;
 		}
 		to {
-			box-shadow: 0px 3px 6px 0px rgba(0, 0, 0, 0.1), 0px 1px 3px 0px rgba(0, 0, 0, 0.08);
+			box-shadow:
+				0px 3px 6px 0px rgba(0, 0, 0, 0.1),
+				0px 1px 3px 0px rgba(0, 0, 0, 0.08);
 		}
 	}
 	@keyframes shadowOut {
 		from {
-			box-shadow: 0px 3px 6px 0px rgba(0, 0, 0, 0.1), 0px 1px 3px 0px rgba(0, 0, 0, 0.08);
+			box-shadow:
+				0px 3px 6px 0px rgba(0, 0, 0, 0.1),
+				0px 1px 3px 0px rgba(0, 0, 0, 0.08);
 		}
 
 		to {
