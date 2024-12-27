@@ -131,7 +131,7 @@
 		<SvgIcon icon="bell-o" size={18} className="c-p {$device.mobile ? 'bg-panels-text' : ''}" />
 	</span>
 	{#if $device.desktop && showMenu}
-		<div class="bbAnn_w b-r bg-white shadow-menu p0 p-a z5 align-self-start d-flex flex-column" in:fly={{ y: inFly, duration: inDuration, easing: quadIn }}>
+		<div class="bbAnn_w b-r bg-frame shadow-menu p0 p-a z5 align-self-start d-flex flex-column" in:fly={{ y: inFly, duration: inDuration, easing: quadIn }}>
 			<div class="d-flex flex-row ai-c jc-between">
 				<h6 class="p-3 m-0">Notifications</h6>
 				{#if list && list.length}

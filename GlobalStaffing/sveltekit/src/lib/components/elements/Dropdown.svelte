@@ -1145,7 +1145,7 @@
 			</span>
 		{/if}
 		{#if open && $device.desktop}
-			<div class="gs_cmw d-flex flex-column wfc" class:search={search && items?.length > 10} in:ddAnimate>
+			<div class="gs_cmw d-flex flex-column" class:search={search && items?.length > 10} in:ddAnimate>
 				{#if loading}
 					<SpinLoader delay={false} className="AlignCenter my-2" />
 				{:else}
@@ -1269,6 +1269,9 @@
 		height: var(--control-size);
 		user-select: none;
 	}
+	.bbDropDown.active > span {
+		border-color: var(--border-color-active);
+	}
 
 	:global(.bbDropDown.xl > span) {
 		height: var(--control-size-xl) !important;
@@ -1293,13 +1296,13 @@
 
 	.gs_cmw {
 		background: var(--input-bg);
-		min-width: 100% !important;
+		min-width: 200px;
+		/* min-width: 100% !important; */
 		right: 0;
 		left: 0;
 		top: calc(100% + 2px);
 		position: absolute !important;
 		width: 100%;
-		min-width: 200px !important;
 		max-height: 300px;
 		box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12);
 		user-select: none;

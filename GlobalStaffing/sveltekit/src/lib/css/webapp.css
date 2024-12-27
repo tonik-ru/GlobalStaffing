@@ -25,6 +25,115 @@ body > form {
 	color: white;
 }
 
+/*
+    ***********
+    ***********
+    ***********
+*** ALL DEVICES ***
+    ***********
+    ***********
+    ***********
+*/
+
+:root {
+	--body-bg: #f9f9f9;
+	--text-color: #1e1f21;
+	--text-muted: #6a768b;
+	--text-muted-dark: #566175;
+	--text-muted-light: #a3acbd;
+	--link-color: #214ee2;
+	--link-hover-color: #0056b3;
+	--color-primary: #214ee2;
+	--color-danger: #dc3545;
+	--color-success: #28a745;
+	--color-warning: #ffc107;
+	--color-muted: #6a768b;
+	--bg-frame: #fff;
+	--bg-white: #fff;
+	--bg-whitesmoke: #f8f9fb;
+	--bg-primary: #214ee2;
+	--bg-primary-rgb: 28, 96, 214;
+	--bg-primary-text: white;
+	--bg-primary-hover: #1c407b;
+	--bg-primary-hover-text: white;
+	--bg-default: #eef1f6;
+	--bg-default-hover: #e1e3e5;
+	--bg-default-hover-text: #1e1f21;
+	--default-wire-border: #e1e3e5;
+	--bg-danger-text: white;
+	--bg-danger-light: #fb0d0d29;
+	--bg-warning-text: #1e1f21;
+	--bg-success-text: white;
+	--bg-success-light: #0dfb1129;
+	--tabs-color-default: #515b6c;
+	--tabs-color-active: #214ee2;
+	--header-bg-primary: #0c244c;
+	--header-bg-secondary: #1e4b99;
+	--header-bg-mobile: #18489a;
+	--hamburger-bg: #18489a;
+	--hamburger-boxbg: #0000006e;
+	--hamburger-icons-primary: #c2dcff69;
+	--table-th-bg: #edeef1;
+	--table-th-border-color: #dfe2ef;
+	--table-th-text-color: #6a7286;
+	--table-zebra-even: #fcfcfc;
+	--menu-button-bg: #eef1f6;
+	--menu-button-bg-hover: #d3d6e0;
+	--dropdown-option-select-bg: #91b99a;
+	--ticket-border-hover: #91b99a;
+	--border-color: #d7dce2;
+	--border-color-hover: #bac4d2;
+	--border-color-light: #e7e7e7;
+	--border-color-dark: #9aa1a9;
+	--border-color-dark-hover: #5d6773;
+	--border-color-active: #bdc4cd;
+	--outline-color: #80bdff;
+	--btn-glow: 0 4px 14px rgba(71, 138, 213, 0.48);
+	--hb-bg: #5130ca;
+	--hb-msg-bg: #2f1493;
+	--hb-msg-text: #fff;
+	--icon-fill-primary: #4471dc;
+	--icon-fill-primary-alt: #1a3157;
+	--icon-fill-accent: #f9be18;
+	--bg-panels: #214ee2;
+	--bg-panels-text: white;
+	--bg-balance-box: linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.02) 100%);
+}
+
+[data-theme='dark'] {
+	--text-muted-dark: #8e949f;
+	--body-bg: #1b1b1e;
+	--text-color: #dfe1e3d8;
+	--bg-default: #060607;
+	--bg-default-hover: #030304;
+	--bg-default-hover-text: #e1e3e5;
+	--default-wire-border: #5a5d607e;
+	--bg-frame: #121213;
+	--bg-white: #242428;
+	--bg-whitesmoke: #2b2b32;
+	--border-color: #2a2a31;
+	--border-color-light: #26262e;
+	--border-color-active: #a9adb2;
+	--link-color: #3c7eef;
+	--menu-button-bg: #464954;
+	--menu-button-bg-hover: #030304;
+	--table-th-bg: #1a1a1e;
+	--table-th-border-color: #111112;
+	--table-th-text-color: #757982;
+	--table-zebra-even: #16161a;
+	--icon-fill-primary: #4471dc;
+	--icon-fill-primary-alt: #1a3157;
+	--icon-fill-accent: #f9be18;
+	--bg-panels: #060d1a;
+	--bg-panels-text: white;
+}
+
+/* IMPORTANT FOR PROPER LOAD WITHOUT FLASHING */
+#bba {
+	opacity: 1 !important;
+	transition: opacity 0.3s ease;
+}
+
 body {
 	background: var(--body-bg);
 	font-size: 14px;
@@ -54,6 +163,9 @@ body.noScroll {
 	--bba-primary-text: white;
 	--bba-primary-hover: #1c407b;
 	--bba-primary-hover-text: white;
+	--primary-light: #e7f3fb;
+	--primary-light-hover: #ceeaff;
+	--primary-light-border: #93cdff;
 	--bg-disabled: #e9ecef;
 	--loader-bg: rgba(255, 255, 255, 0.7);
 	--loaderSpinnerC1: #000;
@@ -76,14 +188,17 @@ body.noScroll {
 }
 
 [data-theme='dark'] {
-	--bg-disabled: #212025;
+	--primary-light: #44b4ff12;
+	--primary-light-hover: #1891ed3e;
+	--primary-light-border: #117cd97d;
+	--bg-disabled: #1c1b1f;
 	--loader-bg: rgba(0, 0, 0, 0.692);
 	--loaderSpinnerC1: #fff;
 	--loaderSpinnerC2: rgba(255, 255, 255, 0.2);
 
-	--input-bg: #1b1b24;
-	--loader-primary: #272633;
-	--loader-secondary: #373647;
+	--input-bg: #141417;
+	--loader-primary: #22222798;
+	--loader-secondary:rgba(40, 40, 45, 0.559);
 }
 
 button,
@@ -2143,6 +2258,9 @@ body .bg-none {
 .bg-white {
 	background: var(--bg-white) !important;
 }
+.bg-frame {
+	background: var(--bg-frame) !important;
+}
 .bg-whitesmoke {
 	background: var(--bg-whitesmoke) !important;
 }
@@ -2150,7 +2268,7 @@ body .bg-none {
 	background: #f8f9fa;
 }
 [data-theme='dark'] .bg-lightgrey {
-	background: #1b1a24;
+	background: #1e1d20;
 }
 .bg-grey {
 	background: #e5e8ec;
@@ -2193,7 +2311,7 @@ body .bg-blur-light {
 } /* adds in webapp_low */
 [data-theme='dark'] body .bg-blur,
 [data-theme='dark'] body .bg-blur-light {
-	background: rgb(20 19 27 / 82%) !important;
+	background: rgba(23, 23, 24, 0.82) !important;
 }
 .bg-panels {
 	background: var(--bg-panels) !important;
@@ -2755,13 +2873,13 @@ html.no-touch .btn.white.wire:hover {
 }
 
 .btn-primary.light {
-	background: #e7f3fb;
-	border: 1px solid #93cdff;
+	background: var(--primary-light);
+	border: 1px solid var(--primary-light-border);
 	color: var(--link-color);
 }
 .btn-primary.light:hover,
 .btn-primary.light.active {
-	background: #ceeaff;
+	background: var(--primary-light-hover);
 }
 
 .form-select {
@@ -2987,7 +3105,7 @@ html.no-touch .link-icon.animate:hover svg {
 /* data styles */
 /*grid*/
 .grid_regular {
-	background: var(--bg-white);
+	background: var(--bg-frame);
 	margin-bottom: 40px;
 	display: block;
 	width: 100%;
@@ -3254,4 +3372,255 @@ table.pr0 th:last-of-type {
 .badge-bba-primary {
 	background: var(--bba-primary);
 	color: var(--bba-primary-text) !important;
+}
+
+/* DEFAULTS */
+
+.form-control:focus {
+	border-color: #80bdff;
+	box-shadow: none;
+}
+.modRadioCards > input[type='radio']:checked + label {
+	border-color: #91b99a;
+}
+
+/* states */
+.switch_tabs.mobDDActive .h-primary:hover,
+.switch_tabs.mobDDActive .h-primary.active {
+	background: none !important;
+}
+.h-primary-fill:hover {
+	fill: #214ee2 !important;
+	color: #214ee2 !important;
+}
+
+svg.text-danger {
+	fill: var(--color-danger) !important;
+}
+svg.text-success {
+	fill: var(--color-success) !important;
+}
+svg.text-warning {
+	fill: var(--color-warning) !important;
+}
+
+td > span.muted.smaller {
+	background: #efefef;
+	color: #525252;
+}
+
+input.match_context_dd,
+input.form-control.match_context_dd {
+	border: 1px solid #ced4da;
+	background: white;
+}
+
+/* HEADER */
+.hamTgl > span {
+	background: white;
+}
+.hamOverlay {
+	background: #00000033;
+}
+
+.custom-checkbox input:checked + label::before {
+	color: #fff;
+	border-color: #214ee2;
+	background-color: #214ee2;
+}
+
+/* *********** PAGES & COMPONENTS *********** */
+.homeBnr {
+	background: #110d42;
+}
+
+/* data styles */
+/*grid*/
+.grid_regular table th,
+table.styled th {
+	border-top: 1px solid var(--table-th-border-color);
+	border-bottom: 1px solid var(--table-th-border-color);
+	background: var(--table-th-bg);
+	color: var(--table-th-text-color);
+}
+.grid_regular table th a,
+table.styled th a {
+	color: var(--link-color);
+}
+/* modv2 table */
+table.modv2 > thead > tr > th {
+	border-top: 1px solid var(--table-th-border-color);
+	border-bottom: 1px solid var(--table-th-border-color);
+	background: var(--table-th-bg);
+	color: var(--table-th-text-color);
+}
+
+/* content */
+.content_title.wMod span.wModWrp b {
+	color: var(--text-color);
+}
+
+/*pay bill 2fa confirmation*/
+.payeeInfo_cp .payeeInfo_w,
+.payeeInfo_cp .payeeInfo_wn,
+.payeeInfo_cp .payeeInfo_wd,
+.payeeInfo_cp .payeeInfo_a,
+.paybill-close {
+	color: var(--text-color);
+}
+
+/* gift cards */
+.divCards .gcBox:hover,
+.divCards .gcBox.active {
+	border-color: var(--color-primary);
+}
+
+/* login */
+.btn.signup_btn {
+	background: White !important;
+	border-color: white !important;
+	color: #214ee2 !important;
+	box-shadow: 0 4px 7px -2px rgba(0, 0, 0, 0.09);
+}
+.loginCompanyList li label:hover,
+.loginCompanyListPinned li label:hover {
+	border-color: #91b99a;
+}
+.loginCompanyList li input[type='radio']:checked + label,
+.loginCompanyListPinned li input[type='radio']:checked + label {
+	border-color: #91b99a;
+}
+
+.qrDepoAddressTtl a:hover {
+	color: #214ee2;
+}
+
+/* DASHBOARD WALLETS */
+.walletBox .title-bar {
+	color: var(--text-color);
+}
+
+/* EXTRAS */
+.dp:before {
+	background: #214ee2;
+}
+
+/* ==========================================================================
+   MOBILE ONLY
+   ========================================================================== */
+@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
+}
+
+/* ==========================================================================
+   DEKSTOP ONLY
+   ========================================================================== */
+@media (min-width: 992px) {
+	.nav_item > a {
+		color: white;
+	}
+	body.desktop .nav_item:hover > a {
+		background: #153872;
+		color: white;
+	}
+	.main_nav .nav_itemMega .dropdown-item:hover,
+	.main_nav .nav_itemMega .dropdown-item:focus {
+		color: #214ee2;
+	}
+	.main_nav .nav_itemMega .dropdown-item:focus {
+		color: white;
+		background: #214ee2;
+	}
+
+	body.desktop .nav_item:hover .hamTgl > span {
+		background: white;
+	}
+
+	.hdr_logo img {
+		width: 100%;
+		max-width: 179px;
+	}
+
+	header .divAvailableFunds a.hdr_depo_icn:hover {
+		background: #214ee2;
+		border-color: #214ee2;
+		color: white;
+	}
+
+	header .hdr_userName {
+		color: #b1c0e8;
+	}
+	header .hdr_userName a {
+		color: white;
+	}
+	header .divAvailableFunds {
+		color: white;
+	}
+	header .divAvailableFunds a {
+		color: white;
+	}
+	header .divAvailableFunds a.hdr_depo_icn {
+		background: none;
+		color: white;
+		border: 1px solid white;
+	}
+
+	.userHdr_switch {
+		background: #ffffff21;
+	}
+
+	.hdr_userName > a.userHdr_switch,
+	header .hdr_userName > a.userHdr_switch,
+	.hdr_userName > a.userHdr_logout,
+	header .hdr_userName > a.userHdr_logout {
+		color: #b1c0e8;
+	}
+	.hdr_userName > a.userHdr_switch:hover,
+	.hdr_userName > a.userHdr_logout:hover {
+		background: #214ee2;
+		color: white;
+	}
+	.hdr_userName > a.userHdr_logout:hover {
+		background: #c13737;
+		color: white;
+	}
+}
+
+/* ==========================================================================
+   DESKTOP AND TABLETS ONLY
+   ========================================================================== */
+@media (min-width: 768px) {
+	/* login */
+	.gs-logo-login img {
+		width: 100%;
+		max-width: 200px;
+	}
+
+	a.hamTgl {
+		background: #1a3d78;
+	}
+	a.hamTgl:hover {
+		background: #20356a;
+	}
+}
+
+/* ==========================================================================
+   MOBILE AND TABLET ONLY
+   ========================================================================== */
+@media (max-width: 991px) {
+	body {
+		background: var(--body-bg);
+	}
+	header .hdr_logo img {
+		width: 100%;
+		max-width: 120px;
+	}
+	/* login */
+	.gs-logo-login img {
+		width: 100%;
+		max-width: 130px;
+	}
+	.gs-logo-login.lg img {
+		width: 100%;
+		max-width: 180px;
+	}
 }

@@ -123,7 +123,7 @@
 	const handleKeyUp = (e: any) => runA11yKeyup(e, clearSearch);
 </script>
 
-<div bind:this={ref} class="bbSearch d-flex {className}" style={maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''}>
+<div bind:this={ref} class="bbSearch d-flex {className}" style={maxWidth && isExpanded ? 'width:' + maxWidth + 'px' : ''} {...$$restProps}>
 	{#if searchCategories.length > 0}
 		<Dropdown
 			className="wfc"

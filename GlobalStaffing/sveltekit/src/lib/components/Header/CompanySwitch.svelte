@@ -118,7 +118,7 @@
 				in:fly={{ y: 25, duration: 200, easing: quadIn }}
 				on:mouseenter={subMenuEnter}
 				on:mouseleave={subMenuLeave}
-				class="bbSubMenu b-r bg-white shadow-menu p0 p-a z5 wfc align-self-start d-flex flex-column"
+				class="bbSubMenu b-r bg-frame shadow-menu p0 p-a z5 wfc align-self-start d-flex flex-column"
 				style="top:110%;right:0px"
 			>
 				{#if switchComponent}

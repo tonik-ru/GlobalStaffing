@@ -106,7 +106,7 @@
 		/* margin-right: 10px; */
 		width: 42px;
 		height: 24px;
-		background: var(--border-color);
+		background: var(--bg-default);
 		border: 1px solid var(--border-color);
 		border-radius: 50px;
 		transition: all 0.18s ease-in-out;

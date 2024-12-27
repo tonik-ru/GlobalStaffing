@@ -140,14 +140,14 @@
 				{/each}
 			</div>
 		</div>
-		<div class="bg-white p-3 ss">
+		<div class="bg-frame p-3 ss">
 			<div class="row mb-4">
 				<div class="col-12">
 					{#each $InvoicesInterface.data?.workingData?.invoices as invoice}
 						{#each invoice.items as item, i}
 							{#if item && item.status != 4}
 								<!--4 means deleted-->
-								<div class="d-flex flex-row gap-0 bg-white mb-3 b-r">
+								<div class="d-flex flex-row gap-0 bg-frame mb-3 b-r">
 									<div class="d-flex w100">
 										<div class="flex-1">
 											<div class="row g-0">

@@ -563,19 +563,19 @@
 		min-width: 0;
 		height: -webkit-fill-available !important;
 		height: 100%;
-		border-right: 1px solid #e8eaed;
-		border-bottom: 1px solid #e8eaed;
+		border-right: 1px solid var(--border-color);
+		border-bottom: 1px solid var(--border-color);
 		margin-bottom: 0;
 	}
 	.grid-header {
 		display: flex;
 		position: sticky;
 		top: 0;
-		background: var(--bg-white);
+		background: var(--bg-frame);
 		z-index: 2;
 		min-width: 100%;
-		border-bottom: 1px solid #e8eaed;
-		border-top: 1px solid #e8eaed;
+		border-bottom: 1px solid var(--border-color);
+		border-top: 1px solid var(--border-color);
 		width: fit-content;
 		font-size: 0.7rem;
 		font-weight: 600;
@@ -583,7 +583,7 @@
 		height: 34px;
 	}
 	.grid-header .grid-cell {
-		background: var(--bg-white);
+		background: var(--bg-frame);
 		min-width: 100px;
 	}
 	.grid-header .grid-cell.data-icon-only {
@@ -595,7 +595,7 @@
 	}
 	.grid-header .grid-tick,
 	.grid-header .grid-lock {
-		background: var(--bg-white);
+		background: var(--bg-frame);
 	}
 	.pinned-columns,
 	.unpinned-columns {
@@ -615,7 +615,7 @@
 		display: flex;
 		min-width: 100%;
 		width: fit-content;
-		border-bottom: 1px solid #e8eaed;
+		border-bottom: 1px solid var(--border-color);
 	}
 	.grid-row:last-of-type {
 		border-bottom-right-radius: 8px;
@@ -636,13 +636,13 @@
 		flex-direction: row;
 		justify-content: start;
 		align-items: center;
-		border-right: 1px solid #e8eaed;
-		background: var(--bg-white);
+		border-right: 1px solid var(--border-color);
+		background: var(--bg-frame);
 		min-width: 100px;
 		position: relative;
 	}
 	.pinned-columns .grid-cell:last-of-type {
-		border-right: 2px solid #e8eaed;
+		border-right: 2px solid var(--border-color);
 	}
 	.grid-cell.data-icon-only {
 		min-width: 60px;
@@ -655,7 +655,7 @@
 		width: 30px;
 		font-size: 11px;
 		line-height: 12px;
-		background: white;
+		background: var(--bg-frame);
 	}
 
 	.grid-lock {
@@ -665,7 +665,7 @@
 		width: 20px;
 		font-size: 11px;
 		line-height: 12px;
-		background: white;
+		background: var(--bg-frame);
 	}
 
 	.editCellInput {
@@ -692,11 +692,11 @@
 				#bbGridMin .grid-row.rowActive .grid-tick,
 				#bbGridMin .grid-row.rowActive .grid-lock
 			) {
-			background-color: #f0f2ff;
+			background-color: var(--primary-light); /* f0f2ff*/
 		}
 		:global(#bbGridMin .grid-row.rowActive .grid-cell, #bbGridMin .grid-row.rowActive .grid-tick, #bbGridMin .grid-row.rowActive .grid-lock) {
-			border-top: 1px solid rgba(53, 53, 134, 0.267);
-			border-bottom: 1px solid rgba(53, 53, 134, 0.267);
+			border-top: 1px solid var(--primary-light-border); /* rgba(53, 53, 134, 0.267) */
+			border-bottom: 1px solid var(--primary-light-border); /* rgba(53, 53, 134, 0.267) */
 		}
 	}
 

@@ -671,7 +671,7 @@
 								class:flex-jc={widget}
 								class:pt0={(title || icon) && !fullSize}
 								class:mt-4={fullSize && !hideSubTitle && (title || $$slots.subtitle)}
-								class:bg-white={look == 'crystal'}
+								class:bg-frame={look == 'crystal'}
 								in:animateContent|global
 								bind:offsetHeight={obContentHeight}
 							>
@@ -809,7 +809,7 @@
 		position: fixed;
 	}
 	.OBox {
-		background-color: var(--bg-white);
+		background-color: var(--bg-frame);
 	}
 	.OBoxWrapper.full .OBox {
 		width: 100%;
@@ -830,7 +830,7 @@
 	}
 	.OBoxWrapper:not(.full) .OBFoot {
 		padding: 25px;
-		background-color: var(--bg-whitesmoke);
+		background-color: var(--bg-framesmoke);
 	}
 	.widget .OBFoot {
 		background-color: none;
@@ -851,7 +851,7 @@
 
 	/* full page modal version */
 	.OBBG.full {
-		background: var(--bg-white);
+		background: var(--bg-frame);
 	}
 
 	.OBoxWrapper.full {
@@ -891,7 +891,7 @@
 	}
 	.OBClose > div {
 		background: var(--text-color);
-		color: var(--bg-white);
+		color: var(--bg-frame);
 		padding: 10px;
 		border-radius: 50%;
 		width: 30px;
@@ -1018,7 +1018,7 @@
 	/* MOBILE */
 	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 		.OBoxWrapper.full {
-			background: var(--bg-white);
+			background: var(--bg-frame);
 		}
 	}
 </style>

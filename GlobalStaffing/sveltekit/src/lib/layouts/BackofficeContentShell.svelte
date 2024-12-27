@@ -17,7 +17,7 @@
 	};
 </script>
 
-<div class="flex-1 position-relative {$device.desktop ? 'd-flex flex-column bg-white' : ''}" {...$$restProps}>
+<div class="flex-1 position-relative {$device.desktop ? 'd-flex flex-column bg-frame' : ''}" {...$$restProps}>
 	<div class="d-flex flex-grow-0 fs110 t-6 jc-between ai-c panel_title {$device.desktop ? (tabs.length ? 'px-3 tabs' : 'bb-1 p-3 py-2') : ''}">
 		{#if $device.desktop}
 			<div class="d-flex gap-3">
@@ -44,7 +44,7 @@
 			<Tabs sub full={false} {tabs} bind:activePath on:select={handleTabNav} />
 		</div>
 	{/key}
-	<div id="panel-content" class="d-flex flex-column flex-1 flex-grow-1 h-100 p-{contentPadding}">
+	<div id="panel-content" class="d-flex flex-column flex-1 flex-grow-1 h-100 p-{contentPadding} position-relative">
 		<slot />
 	</div>
 </div>

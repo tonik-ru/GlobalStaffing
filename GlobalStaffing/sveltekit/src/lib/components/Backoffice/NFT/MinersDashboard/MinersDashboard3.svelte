@@ -63,7 +63,7 @@
 	let checkedRows: iAccountNFTAsset[];
 
 	$: {
-		checkedRows = $AssetsManagementInterface.assets.filter((i: iAccountNFTAsset) => i.checked);
+		checkedRows = $AssetsManagementInterface?.assets?.filter((i: iAccountNFTAsset) => i.checked) ?? [];
 	}
 	$: checkedRowsCount = checkedRows.length;
 	$: paneWidth = 0;
@@ -151,9 +151,10 @@
 
 {#if $device.desktop}
 	{#if isMounted}
-		<div class="d-flex gap-1 mb-2 px-3 pt-2">
+		<div class="d-flex gap-1 mb-2 px-3 pt-2" style="width: calc(100% - {paneWidth}px);">
 			<Search
-				className="w35"
+				className="w25"
+				style="min-width:250px"
 				searchCategories={$AssetsManagementInterface.search.categories}
 				bind:searchString={$AssetsManagementInterface.search.apiParameters.searchPhrase}
 				bind:selectedCategory={$AssetsManagementInterface.search.apiParameters.searchType}
@@ -182,7 +183,7 @@
 				</div>
 			{/if} -->
 
-				<Button text="Filters" size="sm" kind={filters ? 'primary' : 'default'} icon="filter" iconSize="sm" onClick={() => (filters = !filters)} />
+				<Button text="Filters" size="sm" kind={filters ? 'primary light' : 'default wire'} icon="outline/filter-plus" iconSize="sm" onClick={() => (filters = !filters)} />
 				{#if $permissions.NFTEdit}
 					<Button
 						text="Tags"
@@ -196,7 +197,7 @@
 						}}
 					/>
 				{/if}
-				<Dropdown
+				<!-- <Dropdown
 					className="wfc ms-2"
 					size="sm"
 					items={[
@@ -208,7 +209,7 @@
 					]}
 					bind:selectedValue={$AssetsManagementInterface.search.apiParameters.itemPerPage}
 					on:select={() => core.loadAssets()}
-				/>
+				/> -->
 
 				<!-- <Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} /> -->
 			</div>
@@ -321,9 +322,9 @@
 		<div class="d-flex flex-row px-3">
 			<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
 			<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
-			<div class="ms-auto d-flex gap-1">
-				<Button text="Clear Filters" icon="trash-o" iconSize={9} size={10} kind="default round" className="fs80 px-2" onClick={() => core.clearFilters()} />
-				<!-- <HoverMenu title="Customize Workers Grid" click items={[]}>
+			<!-- <div class="ms-auto d-flex gap-1"> -->
+			<!-- <Button text="Clear Filters" icon="trash-o" iconSize={9} size={10} kind="default round" className="fs80 px-2" onClick={() => core.clearFilters()} /> -->
+			<!-- <HoverMenu title="Customize Workers Grid" click items={[]}>
 				<svelte:fragment slot="trigger">
 					<Button text="Customize" icon="table" iconSize={10} size={10} kind="default round" className="fs80 px-2" />
 				</svelte:fragment>
@@ -333,7 +334,7 @@
 					{/each}
 				</svelte:fragment>
 			</HoverMenu> -->
-			</div>
+			<!-- </div> -->
 		</div>
 		{#if $AssetsManagementInterface.assets}
 			<div class="d-flex flex-column flex-1 flex-grow-1 h-100 p-0" style="width: calc(100% - {paneWidth}px); height:100%;">
