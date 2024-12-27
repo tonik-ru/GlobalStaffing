@@ -64,6 +64,8 @@ body.noScroll {
 	--loader-secondary: #f5f6f7;
 
 	--control-size: 45px;
+	--control-size-xxxs: 22px;
+	--control-size-xxs: 25px;
 	--control-size-xs: 30px;
 	--control-size-sm: 33px;
 	--control-size-md: 40px;
@@ -1475,11 +1477,11 @@ body .AlignCenter,
 }
 .btn-xxs,
 .btn-group-xxs > .btn {
-	height: var(--control-size-xs);
+	height: var(--control-size-xxs);
 }
 .btn-xxxs,
 .btn-group-xxxs > .btn {
-	height: var(--control-size-xs);
+	height: var(--control-size-xxxs);
 }
 .btn.big {
 	height: var(--control-size-xl);
@@ -1712,6 +1714,7 @@ img {
 hr {
 	background: var(--border-color);
 	opacity: 0.7;
+	min-height: 1px;
 }
 
 svg.svg-10 {
@@ -2248,7 +2251,7 @@ body .bg-blur-light {
 .svg-success-circle:before {
 	content: '';
 	position: absolute;
-	background: url(/assets/content/icons/check-circle-green.svg) center center no-repeat;
+	background: url(/assets/content/icons/icons/check-circle-green.svg) center center no-repeat;
 	background-size: contain;
 	width: 24px;
 	height: 24px;
@@ -2271,7 +2274,7 @@ body .bg-blur-light {
 *[data-ta-arrow]:after {
 	content: '';
 	display: block;
-	background: url(/assets/content/icons/arrow-down.svg) center center no-repeat;
+	background: url(/assets/content/icons/icons/arrow-down.svg) center center no-repeat;
 	background-size: 16px 16px;
 	position: absolute;
 	top: calc(50% - 8px);
@@ -2952,6 +2955,23 @@ html.no-touch .link-icon.animate:hover svg {
 	left: -10px;
 }
 
+/*table basic */
+.table-basic {
+	width: 100%;
+}
+.table-basic th {
+	background: var(--bg-white);
+	padding: 3px 5px;
+	border-bottom: 1px solid var(--border-color);
+}
+.table-basic tr td {
+	background: var(--bg-whitesmoke);
+	padding: 3px 5px;
+}
+.table-basic tr:nth-of-type(even) td {
+	background: var(--table-zebra-even);
+}
+
 /* data styles */
 /*grid*/
 .grid_regular {
@@ -2993,7 +3013,7 @@ table.styled thead th a {
 table.styled thead th a:after {
 	width: 16px;
 	height: 16px;
-	background: url(/assets/content/icons/sort-down.svg) center center no-repeat;
+	background: url(/assets/content/icons/icons/sort-down.svg) center center no-repeat;
 	background-size: 16px;
 	display: block;
 	content: '';

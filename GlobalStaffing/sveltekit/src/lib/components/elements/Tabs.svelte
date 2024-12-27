@@ -35,7 +35,7 @@
 	let dispatch = createEventDispatcher();
 	// let history = [];
 	let ref: any;
-	let _activeInternal: string | undefined = '';
+	export let _activeInternal: string | undefined = '';
 	// let initRoute: string | null = '';
 	let mobilePageModal = false;
 	let unwrappedTabs: Array<UI.tabs> = [];
@@ -669,7 +669,7 @@
 			display: block;
 			width: 18px;
 			height: 16px;
-			background: url('/assets/content/icons/arrow-right.svg') center center no-repeat;
+			background: url('/assets/content/icons/icons/arrow-right.svg') center center no-repeat;
 			background-size: 14px;
 			position: absolute;
 			top: calc(50% - 7px);

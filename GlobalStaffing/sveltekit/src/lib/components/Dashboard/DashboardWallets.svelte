@@ -614,12 +614,12 @@
 		position: absolute;
 		top: calc(50% - 8px);
 		left: 15px;
-		background: url('/assets/content/icons/checkbox-empty.svg') center center no-repeat;
+		background: url('/assets/content/icons/icons/checkbox-empty.svg') center center no-repeat;
 		background-size: 16px;
 		opacity: 0.4;
 	}
 	:global(.dashScope .gs_cm_item.active:before) {
-		background: url('/assets/content/icons/checkbox-full.svg') center center no-repeat;
+		background: url('/assets/content/icons/icons/checkbox-full.svg') center center no-repeat;
 		opacity: 0.8;
 	}
 

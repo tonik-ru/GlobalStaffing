@@ -308,7 +308,7 @@
 	:global(table.mobileTable > tbody > tr:not(.tempTR) > td:nth-child(1):before) {
 		content: '';
 		display: inline-block;
-		background: url('/assets/content/icons/arrow-down.svg') no-repeat;
+		background: url('/assets/content/icons/icons/arrow-down.svg') no-repeat;
 		background-position: 0px 3px;
 		width: 13px;
 		height: 14px;
@@ -317,7 +317,7 @@
 	:global(table.mobileTable > tbody > tr.toggled:not(.tempTR) > td:nth-child(1):before) {
 		content: '';
 		display: inline-block;
-		background: url('/assets/content/icons/arrow-up.svg') no-repeat;
+		background: url('/assets/content/icons/icons/arrow-up.svg') no-repeat;
 		background-position: 0px 3px;
 		width: 13px;
 		height: 14px;
@@ -383,7 +383,7 @@
 	:global(table > tbody > tr.clickable > td:last-child::after) {
 		content: '';
 		display: inline-block;
-		background: url('/assets/content/icons/arrow-down.svg') no-repeat;
+		background: url('/assets/content/icons/icons/arrow-down.svg') no-repeat;
 		background-position: 0px 3px;
 		width: 13px;
 		height: 14px;
@@ -392,7 +392,7 @@
 	:global(table > tbody > tr.toggled.clickable > td:last-child::after) {
 		content: '';
 		display: inline-block;
-		background: url('/assets/content/icons/arrow-up.svg') no-repeat;
+		background: url('/assets/content/icons/icons/arrow-up.svg') no-repeat;
 		background-position: 0px 3px;
 		width: 13px;
 		height: 14px;

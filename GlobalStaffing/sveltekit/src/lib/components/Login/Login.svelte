@@ -145,7 +145,6 @@
 			{$accountInformation.cid} -->
 			<img class="logo {$device.mobile ? 'my-2' : 'my-4'}" src={$themeData.darkMode ? `${contentTheme}/${$themeID}/logo-white.svg` : `${contentTheme}/${$themeID}/logo.svg`} alt="Logo" />
 		</div>
-
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
 			<div
 				class="loginPage_i maxW100 z2 w100 d-flex flex-column ai-c jc-c"

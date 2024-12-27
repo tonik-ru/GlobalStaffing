@@ -7,8 +7,6 @@ import { removeItemFromArray, generatePDFfromBlob, generateCSVFile, generateExce
 import { URLParams, getAllParams, getEntries } from '$lib/services/utilities/urls';
 import Papa from 'papaparse';
 
-import type { Header } from '$lib/components/elements/DataGrid/GridEditable.svelte';
-
 import { ModalCreate } from '../../../modals/modalHandler';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 
@@ -1260,6 +1258,7 @@ export class Dashboard {
 
 export class AssetsManagementInterfaceMethods {
 	assets: iAccountNFTAsset[] = [];
+	nfts: iAccountNFT[] = [];
 	headerItems: Workers.GetTableColumnsWorkers[] = [];
 	headerAllItems: Workers.GetTableColumnsWorkers[] = [];
 	checkedRows: iAccountNFTAsset[] = [];
@@ -1322,11 +1321,13 @@ export class AssetsManagement {
 	initialize = async () => {
 		this.WORKERS_TABLE_COLUMNS = await this.getTableColumns();
 		await this.getCustomViews();
-		const assets = (await this.initialLoadAssets()).assets ?? [];
+		const init = await this.initialLoadAssets();
+		const assets = init.assets ?? [];
+		const nfts = init.nfts ?? [];
 		const headerItems = this.WORKERS_TABLE_COLUMNS.filter((i) => i.visible);
 		const headerAllItems = this.WORKERS_TABLE_COLUMNS;
 
-		await storeUpdate(AssetsManagementInterface, { assets, headerItems, headerAllItems }, { replace: false });
+		await storeUpdate(AssetsManagementInterface, { assets, headerItems, headerAllItems, nfts }, { replace: false });
 	};
 
 	initialLoadAssets = async () => {
@@ -1415,7 +1416,8 @@ export class AssetsManagement {
 		];
 		await multiUpdateStore.update();
 
-		await storeUpdate(NFTs, response.nfts, { replace: true });
+		// await storeUpdate(NFTs, response.nfts, { replace: true });
+		// await storeUpdate(AssetsManagementInterface, { nfts: response.nfts } as AssetsManagementInterfaceMethods, { replace: false });
 
 		return response;
 	};
@@ -1445,62 +1447,31 @@ export class AssetsManagement {
 		await this.loadAssets();
 	};
 
-	saveMiner = async (asset: Partial<iAccountNFTAsset>) => {
-		// const _MinersInterface = get(MinersInterface);
+	saveMiner = async (asset: iAccountNFTAsset) => {
 
-		// let imagesData: string[] | undefined = undefined;
-		// let assets: Partial<iAccountNFTAsset> | Partial<iAccountNFTAsset>[] | undefined = undefined;
-		// if (!bulk) {
-		// 	assets = _MinersInterface.miners.edit.data;
-		// 	const images = _MinersInterface.miners.edit.newImages;
-		// 	imagesData = undefined;
-		// 	if (images && images.length > 0) {
-		// 		imagesData = [];
-		// 		for (const i of images) {
-		// 			const img = i.blob.split(',')[1];
-		// 			imagesData.push(encodeURIComponent(img));
-		// 		}
-		// 	}
-		// 	if (_MinersInterface.miners.edit.removedImages.length) {
-		// 		if (assets != undefined && !Array.isArray(assets) && assets['images']) {
-		// 			for (const image of assets['images']) {
-		// 				if (_MinersInterface.miners.edit.removedImages.includes(image.filename)) {
-		// 					image['status'] = 4;
-		// 				}
-		// 			}
-		// 		}
-		// 	}
-		// } else {
-		// 	const selectedAssets: iAccountNFTAsset[] = await this.getBulkAssets();
-		// 	const newAssetsData: iAccountNFTAsset[] = [];
-		// 	for (const asset of selectedAssets) {
-		// 		newAssetsData.push({ ...asset, ..._MinersInterface.miners.edit.data, status: 3 });
-		// 	}
-		// 	assets = newAssetsData;
-		// }
-
-		debugger
-
-		const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ...asset, status: 3 }] });
-		if (response?.ok) {
-			await this.loadAssets(true);
-			// await this.loadAssets(true);
-			// await this.considerUnlocking();
-
-			// const minerEdit = {
-			// 	edit: false,
-			// 	data: undefined,
-			// 	bulk: false
-			// };
-			// multiUpdateStore.store = MinersInterface;
-			// multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
-			// await multiUpdateStore.update();
-
-			// modal.modalKind = 'success';
-			// modal.modalTitle = 'Worker Updated';
-			// modal.modalOpen = true;
-			// modal.create();
+		if (asset.lock?.LockBy) {
+			const currentVersionStamp = asset.lock.VersionStamp ?? 0;
+			asset.lock.LockBy = null;
+			asset.lock['status'] = 4;
+			asset.lock['systemLock'] = undefined;
+			asset.lock['VersionStamp'] = currentVersionStamp;
 		}
+		const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ...asset, status: 3 }] });
+		let res: iSaveNFTAssetResult | undefined = undefined;
+		if (response?.ok) {
+			res = await response.json();
+			if (res && Array.isArray(res.assets)) {
+				const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+				for (const asset of res.assets) {
+					let i: number = _AssetsManagementInterface.assets.findIndex((i: iAccountNFTAsset) => i.id == asset.id);
+					if (i > -1) {
+						_AssetsManagementInterface.assets[i] = asset;
+					}
+				}
+				await storeUpdate(AssetsManagementInterface, { assets: _AssetsManagementInterface.assets } as AssetsManagementInterfaceMethods, { replace: false });
+			}
+		}
+		return res;
 	};
 	getBulkAssets = async () => {
 		const _Assets: iAccountNFTAsset[] = get(Assets);
@@ -1510,45 +1481,21 @@ export class AssetsManagement {
 		return (selectedAssets = _Assets.filter((i: iAccountNFTAsset) => selectedAssetsIDs.includes(i.id)));
 	};
 
-	consideredLockIDs: number[] = [];
-	considerUnlocking = async () => {
-		const _MinersInterface: iMinersMethods = get(MinersInterface);
-		let ids: number[] = [];
-		if (_MinersInterface.miners.edit.bulk) {
-			const selectedAssets = await this.getBulkAssets();
-			ids = selectedAssets.map((i: iAccountNFTAsset) => i.id);
-		} else if (_MinersInterface.miners.edit.data && _MinersInterface.miners.edit.data.id) {
-			ids = [_MinersInterface.miners.edit.data.id];
-		}
-		ids = ids.filter((i: number) => this.consideredLockIDs.includes(i));
 
-		if (ids) {
-			await this.lockAsset(ids, true);
-			this.consideredLockIDs = [];
-		}
-	};
-	lockAsset = async (ID?: number[] | number, systemLock?: boolean) => {
+	lockAsset = async (ID: number[], systemLock: boolean=false, lock:boolean = true) => {
 		const _accountInformation: Partial<Session.sessionSettingsResult> = get(accountInformation);
-		const _Assets: iAccountNFTAsset[] = get(Assets);
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		const assets = _AssetsManagementInterface.assets.filter((i: iAccountNFTAsset) => ID.includes(i.id));
 
-		let IDarray: number[] = [];
-		if (ID) {
-			if (Array.isArray(ID)) {
-				IDarray = [...ID];
-			} else {
-				IDarray = [ID];
-			}
-		} else {
-			const selectedAssets = await this.getBulkAssets();
-			IDarray = selectedAssets.map((i: iAccountNFTAsset) => i.id);
+		const getAllLocks = assets.filter((i: iAccountNFTAsset) => i.lock.LockBy);
+		if (getAllLocks.length === assets.length && lock) {
+			return;
 		}
-
-		const assets: iAccountNFTAsset[] = _Assets.filter((i: iAccountNFTAsset) => IDarray.includes(i.id));
 
 		if (assets.length) {
 			for (const asset of assets) {
 				const currentVersionStamp = asset.lock.VersionStamp ?? 0;
-				if (asset.lock.LockBy) {
+				if (!lock) {
 					asset.lock.LockBy = null;
 					asset.lock['status'] = 4;
 				} else {
@@ -1575,14 +1522,15 @@ export class AssetsManagement {
 				if (res && res.assets) {
 					// UPDATE VERSIONS ON EXISTING EDITING ASSETS
 					const updateData: { lock: iAccountNFTAssetLock; id: number }[] = [];
-					const assetIDs: number[] = [];
+					// const assetIDs: number[] = [];
 					for (const updatedAsset of res.assets) {
 						updateData.push({ lock: updatedAsset.lock, id: updatedAsset.id });
-						assetIDs.push(updatedAsset.id);
+						// assetIDs.push(updatedAsset.id);
 					}
 
 					if (updateData.length) {
-						const _Assets: iAccountNFTAsset[] = get(Assets);
+						const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+						const _Assets: iAccountNFTAsset[] = _AssetsManagementInterface.assets;
 
 						for (const newData of updateData) {
 							const matchAsset: iAccountNFTAsset = _Assets[_Assets.findIndex((i: iAccountNFTAsset) => i.id == newData.id)];
@@ -1590,9 +1538,7 @@ export class AssetsManagement {
 								matchAsset.lock = newData.lock;
 							}
 						}
-						updateStore.store = Assets;
-						updateStore.value = _Assets;
-						await updateStore.update();
+						await storeUpdate(AssetsManagementInterface, { assets: _Assets } as AssetsManagementInterfaceMethods, { replace: false });
 					}
 				}
 			}
@@ -1954,7 +1900,9 @@ export class AssetDetails {
 	open: boolean = false;
 	id: number | undefined;
 	asset: iAccountNFTAsset | undefined;
+	nft: iAccountNFT | undefined;
 	loading: boolean = false;
+	selectedTab: "Overview" | "Edit" | "History" = 'Overview';
 
 	stats: {
 		type: number;
@@ -1964,16 +1912,35 @@ export class AssetDetails {
 		data: undefined
 	};
 
-	openDetails = async(index: number) => {
+	openDetails = async(id: number) => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
-		this.asset = _AssetsManagementInterface.assets[index];
-		this.id = this.asset.id ?? 0;
+		this.asset = _AssetsManagementInterface.assets.find((i: iAccountNFTAsset) => i.id == id);
+		this.id = this.asset?.id ?? 0;
+		this.nft = _AssetsManagementInterface.nfts.find((i: iAccountNFT) => i.id == this.asset?.nftID);
 		this.open = true;
 		await storeUpdate(AssetDetailInterface, this, {replace:true});
 		await this.initTabs('Overview', this.asset);
 	};
 
+	// clearAsset = async () => {
+	// 	await storeUpdate(AssetDetailInterface, {asset:undefined, id:undefined}, {replace:false});
+	// };
+
+	refreshAsset = async (id: number) => {
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		this.asset = _AssetsManagementInterface.assets.find((i: iAccountNFTAsset) => i.id == id);
+		this.id = this.asset?.id ?? 0;
+		await storeUpdate(AssetDetailInterface, {asset:this.asset}, {replace:false});
+		return this.asset;
+	};
+
 	clear = async () => {
+		const _AssetDetailInterface = get(AssetDetailInterface) as AssetDetails;
+		const assetsManagement = new AssetsManagement();
+		const _AccountInformation = get(accountInformation);
+		if (_AssetDetailInterface.asset?.lock?.LockBy?.ID && Number(_AssetDetailInterface.asset?.lock?.LockBy?.ID) === _AccountInformation.uid && _AssetDetailInterface.id) {
+			await assetsManagement.lockAsset([_AssetDetailInterface.id], false, false);
+		}
 		await storeUpdate(AssetDetailInterface, new AssetDetails(), {replace:true});
 	};
 
@@ -1988,9 +1955,30 @@ export class AssetDetails {
 			await this.showStats(asset ??_AssetDetailInterface.asset);
 		} else if (tab === 'History') {
 			await this.showHistory(asset ??_AssetDetailInterface.asset);
+		} else if (tab === 'Edit') {
+			await this.editAsset(asset ??_AssetDetailInterface.asset);
 		}
 		await this.loadingUI(false);
 	};
+
+	editAsset = async (asset: iAccountNFTAsset | undefined) => {
+		if (!asset) return;
+		const _AssetManagement = new AssetsManagement();
+		await _AssetManagement.lockAsset([asset.id]);
+		await this.refreshAsset(asset.id);
+	};
+
+	saveAsset = async (asset: iAccountNFTAsset) => {
+		const _AssetsManagement = new AssetsManagement();
+		const res: iSaveNFTAssetResult | undefined = await _AssetsManagement.saveMiner(asset);
+		if (res && Array.isArray(res.assets)) {
+			const matchAsset = res.assets.find((i: iAccountNFTAsset) => i.id == asset.id);
+			if (matchAsset) {
+				await this.refreshAsset(matchAsset.id);
+				await storeUpdate(AssetDetailInterface, {selectedTab:'Overview'}, {replace:false});
+			}
+		}
+	}
 
 	/////////////// STATS ///////////////
 	showStats = async (asset: iAccountNFTAsset | undefined) => {

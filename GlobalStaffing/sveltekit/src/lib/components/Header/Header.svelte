@@ -369,8 +369,8 @@
 		height: 7px;
 		transition: all 0.2s ease;
 		background-color: var(--text-color);
-		-webkit-mask-image: url(/assets/content/icons/arrow-down.svg);
-		mask-image: url(/assets/content/icons/arrow-down.svg);
+		-webkit-mask-image: url(/assets/content/icons/icons/arrow-down.svg);
+		mask-image: url(/assets/content/icons/icons/arrow-down.svg);
 		mask-repeat: no-repeat;
 		-webkit-mask-repeat: no-repeat;
 	}

@@ -385,7 +385,7 @@
 						{/if}
 					</div>
 					<div class="grid-lock ns">
-						<span class="text-muted-light fs90"><SvgIcon size={10} icon="lock" /></span>
+						<span class="text-muted-light fs90"><SvgIcon size={10} class={items[index]?.lock?.LockBy ? 'text-warning' : ''} icon={items[index]?.lock?.LockBy ? 'lock' : 'unlock-alt'} /></span>
 					</div>
 					{#each pinnedHeaders as header (header.bindName)}
 						<div data-key={header.bindName} class:data-icon-only={header.format === '~icon~'} class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;" role="cell" tabindex="0">
@@ -565,10 +565,6 @@
 		height: 100%;
 		border-right: 1px solid #e8eaed;
 		border-bottom: 1px solid #e8eaed;
-		border-top-left-radius: 8px;
-		border-top-right-radius: 8px;
-		border-bottom-left-radius: 8px;
-		border-bottom-right-radius: 8px;
 		margin-bottom: 0;
 	}
 	.grid-header {
@@ -582,7 +578,6 @@
 		border-top: 1px solid #e8eaed;
 		width: fit-content;
 		font-size: 0.7rem;
-
 		font-weight: 600;
 		color: #656f7d;
 		height: 34px;

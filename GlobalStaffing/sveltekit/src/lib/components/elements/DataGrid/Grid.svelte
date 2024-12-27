@@ -247,7 +247,7 @@
 				if (sortableColumnsIndex.includes(i.toString())) {
 					const TH = THs[i] as HTMLElement;
 					TH.style.zIndex = (THs.length - i).toString();
-					TH.insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='${assets}/content/icons/sort-amount-asc.svg' alt='sort' /></span>`);
+					TH.insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='${assets}/content/icons/icons/sort-amount-asc.svg' alt='sort' /></span>`);
 				}
 			}
 		}
@@ -265,13 +265,13 @@
 			if (!thImg) return;
 
 			if (thImg.classList.contains('sort-asc')) {
-				thImg.setAttribute('src', `${assets}/content/icons/sort-amount-desc.svg`);
+				thImg.setAttribute('src', `${assets}/content/icons/icons/sort-amount-desc.svg`);
 				thImg.classList.remove('sort-asc');
 				thImg.classList.add('sort-desc');
 				// sort that column ascending
 				sortRows(_THs.indexOf(th), true);
 			} else {
-				thImg.setAttribute('src', `${assets}/content/icons/sort-amount-asc.svg`);
+				thImg.setAttribute('src', `${assets}/content/icons/icons/sort-amount-asc.svg`);
 				thImg.classList.add('sort-asc');
 				thImg.classList.remove('sort-desc');
 				// sort that column descending
@@ -1361,13 +1361,13 @@
 		top: calc(32% - 4px);
 		left: 4px;
 		position: absolute;
-		background: url('/assets/content/icons/arrow-down.svg') no-repeat;
+		background: url('/assets/content/icons/icons/arrow-down.svg') no-repeat;
 		background-position: 0px 3px;
 		width: 9px;
 		height: 9px;
 	}
 	:global(div.mTbl_tgl .g-r.active:not(.g-r-temp) .g-c:nth-child(1):before) {
-		background: url('/assets/content/icons/arrow-up.svg') no-repeat;
+		background: url('/assets/content/icons/icons/arrow-up.svg') no-repeat;
 	}
 
 	/*  mobile toggled row style */

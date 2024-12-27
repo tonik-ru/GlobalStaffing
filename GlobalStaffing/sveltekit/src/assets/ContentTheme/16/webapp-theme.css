@@ -10,7 +10,7 @@
 
 :root {
 	--body-bg: #f9f9f9;
-	--text-color: #13171e;
+	--text-color: #1e1f21;
 	--text-muted: #6a768b;
 	--text-muted-dark: #566175;
 	--text-muted-light: #a3acbd;
@@ -30,11 +30,11 @@
 	--bg-primary-hover-text: white;
 	--bg-default: #eef1f6;
 	--bg-default-hover: #e1e3e5;
-	--bg-default-hover-text: #13171e;
+	--bg-default-hover-text: #1e1f21;
 	--default-wire-border: #e1e3e5;
 	--bg-danger-text: white;
 	--bg-danger-light: #fb0d0d29;
-	--bg-warning-text: #13171e;
+	--bg-warning-text: #1e1f21;
 	--bg-success-text: white;
 	--bg-success-light: #0dfb1129;
 	--tabs-color-default: #515b6c;

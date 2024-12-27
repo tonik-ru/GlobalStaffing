@@ -21,7 +21,7 @@ export class sortTable {
 		if (THs.length) {
 			for (let i = 0; i < THs.length; i++) {
 				if (sortableColumnsIndex.includes(i.toString())) {
-					THs[i].insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='${assets}/content/icons/sort-amount-asc.svg' alt='sort' /></span>`);
+					THs[i].insertAdjacentHTML('beforeend', `<span class='sort-icon'><img class='sort-asc' src='${assets}/content/icons/icons/sort-amount-asc.svg' alt='sort' /></span>`);
 				}
 			}
 		}
@@ -35,13 +35,13 @@ export class sortTable {
 			if (!thImg) return;
 
 			if (thImg.classList.contains('sort-asc')) {
-				thImg.setAttribute('src', `${assets}/content/icons/sort-amount-desc.svg`);
+				thImg.setAttribute('src', `${assets}/content/icons/icons/sort-amount-desc.svg`);
 				thImg.classList.remove('sort-asc');
 				thImg.classList.add('sort-desc');
 				// sort that column ascending
 				this.sortRows(th.cellIndex + 1, true);
 			} else {
-				thImg.setAttribute('src', `${assets}/content/icons/sort-amount-asc.svg`);
+				thImg.setAttribute('src', `${assets}/content/icons/icons/sort-amount-asc.svg`);
 				thImg.classList.add('sort-asc');
 				thImg.classList.remove('sort-desc');
 				// sort that column descending
@@ -106,7 +106,7 @@ export class filterTable {
 				'beforeend',
 				`
             <div id="filter_popup" class="bg-white shadow-ticket gap-3 flex-column p-3" style="width: 310px; position: absolute; display: block;">
-                <span class="close" onclick="document.getElementById('filter_popup').style.display = 'none';"> <img class="p-a c-p" src='${assets}/content/icons/close.svg' alt='close' /></span>
+                <span class="close" onclick="document.getElementById('filter_popup').style.display = 'none';"> <img class="p-a c-p" src='${assets}/content/icons/icons/close.svg' alt='close' /></span>
                 <div class="d-flex flex-row gap-2">
 			        <div class="flex-1">
 			            <select class="form-control">
@@ -130,7 +130,7 @@ export class filterTable {
 		if (THs.length) {
 			for (let i = 0; i < THs.length; i++) {
 				if (filterColumns.includes(i.toString())) {
-					THs[i].insertAdjacentHTML('beforeend', `<span class='dots'><img class='c-p dots' src='${assets}/content/icons/menu-dots-straight.svg' alt='filter' /></span>`);
+					THs[i].insertAdjacentHTML('beforeend', `<span class='dots'><img class='c-p dots' src='${assets}/content/icons/icons/menu-dots-straight.svg' alt='filter' /></span>`);
 				}
 			}
 		}

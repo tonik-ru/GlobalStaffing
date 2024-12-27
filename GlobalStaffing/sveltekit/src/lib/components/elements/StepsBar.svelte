@@ -83,7 +83,7 @@
 		height: 19px;
 		top: -20px;
 		left: calc(50% - 10px);
-		background: url(/assets/content/icons/check-white.svg) center center no-repeat #77d351;
+		background: url(/assets/content/icons/icons/check-white.svg) center center no-repeat #77d351;
 		background-size: 11px 11px;
 	}
 	.bbStepsBar > span.done::after {

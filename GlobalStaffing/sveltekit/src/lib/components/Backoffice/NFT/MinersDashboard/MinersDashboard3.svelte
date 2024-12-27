@@ -144,8 +144,8 @@
 	};
 
 	const handleRowClick = (index: number) => {
-		coreDetails.openDetails(index);
 		activeRowAssetID = $AssetsManagementInterface.assets[index].id;
+		coreDetails.openDetails(activeRowAssetID);
 	};
 </script>
 
@@ -455,7 +455,7 @@
 	</Modal>
 {/if} -->
 
-{#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.editTags && $MinersInterface.miners.edit.data}
+<!-- {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.editTags && $MinersInterface.miners.edit.data}
 	<Modal
 		bind:open={$MinersInterface.miners.edit.editTags}
 		contentClass="p0"
@@ -500,7 +500,7 @@
 			</div>
 		</div>
 	</Modal>
-{/if}
+{/if} -->
 
 {#if editTags}
 	<Modal bind:open={editTags} title="Edit Tags" keepOpen={false} message singleAction on:close={() => core.loadAssets()} kind="crystal" centerAlign={false} width={700}>

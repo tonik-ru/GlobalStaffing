@@ -11,9 +11,9 @@ class SessionSettingsInitial implements Session.sessionSettingsResult {
 	currencyFormat = '$x';
 	theme = 2;
 	dictDt = '2022-11-15T14:28:22.6562044+01:00';
-	isLoggedIn = true;
-	isSuperUser = true;
-	isMasterUser = true;
+	isLoggedIn = false;
+	isSuperUser = false;
+	isMasterUser = false;
 	tokenDt = '2023-02-09T14:34:01Z';
 	customerName = 'XXX';
 	startDate = '2019-11-11T00:00:00';
@@ -37,10 +37,10 @@ class SessionSettingsInitial implements Session.sessionSettingsResult {
 	uKycId = 3;
 	uid = 0;
 	cid = 0;
-	kycApproved = true;
+	kycApproved = false;
 	kycSubmitted = false;
 	kycRejectReasons = null;
-	loginStatus = 200;
+	loginStatus = 0;
 	captchaNeeded = false;
 	advancedSettings = false;
 	publicTokens = [];

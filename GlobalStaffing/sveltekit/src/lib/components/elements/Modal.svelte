@@ -940,7 +940,7 @@
 	:global(.bbmodal_steps span.done:before) {
 		border-color: var(--color-success);
 		background-color: var(--color-success);
-		background-image: url(/assets/content/icons/check-white.svg);
+		background-image: url(/assets/content/icons/icons/check-white.svg);
 		background-repeat: no-repeat;
 		background-position: center center;
 		background-size: 11px;

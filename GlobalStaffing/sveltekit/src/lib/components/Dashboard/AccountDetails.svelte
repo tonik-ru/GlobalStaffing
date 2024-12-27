@@ -495,7 +495,7 @@
 																				{:else if isInView}
 																					<span
 																						class="d-block"
-																						style="width:40px; height:40px; background:url({assets}/content/icons/app/miner.png) center center no-repeat; background-size:contain; "
+																						style="width:40px; height:40px; background:url({assets}/content/icons/icons/app/miner.png) center center no-repeat; background-size:contain; "
 																					/>
 																				{/if}
 																			</div>
