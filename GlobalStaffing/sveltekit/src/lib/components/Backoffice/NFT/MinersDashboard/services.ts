@@ -230,7 +230,6 @@ export class Miners {
 			}
 			this.handleActiveRowWidth();
 		}
-		debugger
 		multiUpdateStore.store = MinersInterface;
 		multiUpdateStore.set = [
 			// { object: 'ui.checkedRows', value: _MinersInterface.ui.checkedRows },

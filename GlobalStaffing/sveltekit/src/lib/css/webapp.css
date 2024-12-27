@@ -2972,6 +2972,18 @@ html.no-touch .link-icon.animate:hover svg {
 	background: var(--table-zebra-even);
 }
 
+.table-basic.transparent th {
+	background: transparent;
+}
+.table-basic.transparent tr td {
+	background: transparent;
+}
+
+.table-basic.tiny tr td {
+	padding: 2px 2px;
+	line-height: 1.3;
+}
+
 /* data styles */
 /*grid*/
 .grid_regular {
