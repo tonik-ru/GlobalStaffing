@@ -1467,7 +1467,8 @@ Public Class restNFT
         If req.mode = GetNFTAssetInput.eMode.Manager Then
             nftRows = SessionBasket.NFTLookup.Tables("nft").Select($"hostCustomerID={activeCustomerID}")
         Else
-            nftRows = SessionBasket.NFTLookup.Tables("holder").Select($"customerCustomerID={activeCustomerID}")
+            Dim ids = SessionBasket.NFTLookup.Tables("holder").Select($"customerCustomerID={activeCustomerID}").AsEnumerable.Select(Function(x) x("nftID").ToString).ToArray
+            nftRows = SessionBasket.NFTLookup.Tables("nft").Select($"id in ({Join(ids, ",")})")
         End If
         output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Packages", .MultiSelect = False,
                                               .Tags = nftRows.Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
