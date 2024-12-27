@@ -246,6 +246,7 @@
     <Folder Include="src\assets\content\icons\icons\app\" />
     <Folder Include="src\assets\content\icons\icons\app\devices\" />
     <Folder Include="src\assets\content\icons\icons\crypto\" />
+    <Folder Include="src\assets\content\icons\icons\outline\" />
     <Folder Include="src\assets\content\icons\nopack\" />
     <Folder Include="src\assets\content\icons\nopack\multicolor\" />
     <Folder Include="src\assets\content\images\" />
@@ -1403,6 +1404,7 @@
     <Content Include="src\assets\content\icons\icons\minus.svg" />
     <Content Include="src\assets\content\icons\icons\network.svg" />
     <Content Include="src\assets\content\icons\icons\nftstore.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\filter-plus.svg" />
     <Content Include="src\assets\content\icons\icons\paperclip-1.svg" />
     <Content Include="src\assets\content\icons\icons\passport.svg" />
     <Content Include="src\assets\content\icons\icons\payees.svg" />
