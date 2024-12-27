@@ -795,7 +795,7 @@
 		z-index: 1;
 	}
 	.bbModal:not(.full) .OBBG {
-		background: #050a1396;
+		background: #18181db7;
 	}
 	.OBoxWrapper {
 		z-index: 2;
