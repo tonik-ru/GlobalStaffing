@@ -4,10 +4,11 @@
     Public dt As DataTable
 
     Public Sub New()
-
+        RestartMpcThroughIntermediate = False
     End Sub
     Public Sub New(CN As SqlClient.SqlConnection, R As DataRow)
         Update(R)
+        RestartMpcThroughIntermediate = False
     End Sub
 
     Public Sub Update(R As DataRow)
@@ -109,9 +110,9 @@
         exchangeProviderType = CType(Common.ConvertInteger(R("exchangeProviderType")), eExchangeProviderType)
         exchangeProviderAppID = Common.ConvertInteger(R("exchangeProviderAppID"))
         estimateCoinAmount = Common.ConvertDecimal(R("estimateCoinAmount"))
-
     End Sub
 
+    Public RestartMpcThroughIntermediate As Boolean
     Public Property CustomerID As Integer
     Public Property notificationChatID As String
     Public Property CustomerName As String
