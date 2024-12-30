@@ -17,6 +17,9 @@
 	import { BSCreate } from '../modals/modalHandler';
 	import { BottomSheet } from '$lib/services/elements';
 	import { onBSClose } from '../modals/BSHandler.svelte';
+	import { createEventDispatcher } from 'svelte';
+
+	const dispatch = createEventDispatcher();
 
 	class ItemsConstructor {
 		text: string = '';
@@ -40,9 +43,9 @@
 	/* End element options */
 
 	export let itemsConstructor = {} as ItemsConstructor;
+	export let selectedValue: string | number | undefined = '';
 
 	export const text: string = '';
-	export const value: string | number = '';
 	export const onClick = undefined;
 	export let replaceCloseIcon = true;
 
@@ -62,6 +65,16 @@
 			await handleBSClose();
 		}
 	});
+
+	const select = (item: iContextItem) => {
+		if (item?.value !== undefined) {
+			selectedValue = item.value;
+			dispatch('select', selectedValue);
+		}
+		if (item.onClick) {
+			item.onClick();
+		}
+	};
 
 	/* document event to detect clicks outside element, will close context menu */
 	const documentClick = (event: MouseEvent) => {
@@ -117,17 +130,17 @@
 		}
 	};
 
-	const setMenuTopPosition = (context: HTMLElement, position: number) => {
-		position -= 5; // adding 5px for showing shadow
-		context.style.top = position + 'px';
-	};
+	// const setMenuTopPosition = (context: HTMLElement, position: number) => {
+	// 	position -= 5; // adding 5px for showing shadow
+	// 	context.style.top = position + 'px';
+	// };
 
-	const setMenuRightPosition = (context: HTMLElement, position: number) => {
-		context.style.right = position + 'px';
-	};
-	const setMenuLeftPosition = (context: HTMLElement, position: number) => {
-		context.style.left = position + 'px';
-	};
+	// const setMenuRightPosition = (context: HTMLElement, position: number) => {
+	// 	context.style.right = position + 'px';
+	// };
+	// const setMenuLeftPosition = (context: HTMLElement, position: number) => {
+	// 	context.style.left = position + 'px';
+	// };
 
 	const getRelativePosition = (element: HTMLElement, parent: HTMLElement | Window): { left: number; top: number; bottom: number; right: number } => {
 		const elementRect = element.getBoundingClientRect();
@@ -277,7 +290,7 @@
 							{#if Object.keys(item).length == 0}
 								<hr />
 							{:else}
-								<span class="gs_cm_item px-3 py-2 lh-sm {item.class}" on:click={item.onClick || undefined} on:keyup role="button" tabindex="0">
+								<span class="gs_cm_item px-3 py-2 lh-sm {item.class} {item.disabled ? 'disabled' : ''}" on:click={() => select(item)} on:keyup={() => select(item)} role="button" tabindex="0">
 									<!-- yangqs -->
 									{#if item.icon}
 										<SvgIcon icon={item.icon} size={itemsIconSize ?? 'xs'} />
@@ -301,7 +314,7 @@
 						{#if Object.keys(item).length == 0}
 							<hr />
 						{:else}
-							<span class="gs_cm_item px-3 py-3 lh-sm {item.class}" on:click={item.onClick || undefined} on:keyup role="button" tabindex="0">
+							<span class="gs_cm_item px-3 py-3 lh-sm {item.class} {item.disabled ? 'disabled' : ''}" on:click={() => select(item)} on:keyup={() => select(item)} role="button" tabindex="0">
 								<!-- yangqs -->
 								{#if item.icon}
 									<SvgIcon icon={item.icon} size={itemsIconSize ?? 'xs'} />
@@ -398,7 +411,7 @@
 	:global(.gs_cm_title) {
 		display: block;
 		width: 100%;
-		padding: 15px 15px;
+		padding: 10px 15px;
 		margin-bottom: 10px;
 		font-size: 14px;
 		line-height: 14px;
@@ -473,7 +486,9 @@
 	:global(.bbContext.kind-default) {
 		background-color: var(--bg-default) !important;
 	}
-
+	:global(.bbContext.kind-transparent) {
+		background-color: transparent !important;
+	}
 	:global(.bbContext.sm) {
 		height: 30px;
 		border-radius: var(--border-radius);
@@ -498,8 +513,8 @@
 			background: var(--bg-primary-hover) !important;
 			color: var(--bg-primary-hover-text) !important;
 		}
-		.bbContext.kind-white:hover {
-			background-color: var(--menu-button-bg-hover);
+		:global(.bbContext.kind-white:hover, .bbContext.kind-transparent:hover) {
+			background-color: var(--menu-button-bg-hover) !important;
 		}
 
 		.bbContext:hover {

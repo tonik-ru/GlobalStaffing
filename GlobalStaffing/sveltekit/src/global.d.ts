@@ -1984,56 +1984,60 @@ declare global {
 		filteringAssets: boolean;
 	}
 
-	interface iAccountsMethods2UI extends iDashboardFilters {
-		dashSettings: boolean;
-		largeList: boolean;
-		rememberFilter: boolean;
-		balanceFilter: {
-			isActive: boolean;
-			filterMod: string;
-			filterAmount: number | undefined;
-		};
-		searchString: string;
-		receiptChoiceModal: boolean;
-	}
+	// interface iAccountsMethods2UI extends iDashboardFilters {
+	// 	dashSettings: boolean;
+	// 	largeList: boolean;
+	// 	rememberFilter: boolean;
+	// 	balanceFilter: {
+	// 		isActive: boolean;
+	// 		filterMod: string;
+	// 		filterAmount: number | undefined;
+	// 	};
+	// 	securityFilter: {
+	// 		items: { text: string; value: number }[];
+	// 		selectedValue: number;
+	// 	};
+	// 	searchString: string;
+	// 	receiptChoiceModal: boolean;
+	// }
 
-	interface iAccountsMethods2 {
-		ui: iAccountsMethods2UI;
-		objects: iAccountsMethods2Objects;
-		modals: {
-			NFTModal: {
-				modalOpen: boolean;
-				nftIndex: number;
-			};
-			modifyNFTPayments: {
-				open: boolean;
-				selectedID: number;
-				forwardToID: number;
-				owners: iNFTOwner[];
-				message: string;
-			};
-			HelpDeskModal: {
-				open: boolean;
-				action: string | undefined;
-				Id: number | undefined;
-			};
-			receiptModal: {
-				open: boolean;
-				type: string;
-				data: {
-					externalPrivateInvoiceID?: string | undefined;
-					externalPrivateInvoiceDetails?: boolean | undefined;
-				};
-				id: number | undefined;
-			};
-			editAccountModal: {
-				open: boolean;
-				type: string;
-				editType: string;
-				data: undefined;
-			};
-		};
-	}
+	// interface iAccountsMethods2 {
+	// 	ui: iAccountsMethods2UI;
+	// 	objects: iAccountsMethods2Objects;
+	// 	modals: {
+	// 		NFTModal: {
+	// 			modalOpen: boolean;
+	// 			nftIndex: number;
+	// 		};
+	// 		modifyNFTPayments: {
+	// 			open: boolean;
+	// 			selectedID: number;
+	// 			forwardToID: number;
+	// 			owners: iNFTOwner[];
+	// 			message: string;
+	// 		};
+	// 		HelpDeskModal: {
+	// 			open: boolean;
+	// 			action: string | undefined;
+	// 			Id: number | undefined;
+	// 		};
+	// 		receiptModal: {
+	// 			open: boolean;
+	// 			type: string;
+	// 			data: {
+	// 				externalPrivateInvoiceID?: string | undefined;
+	// 				externalPrivateInvoiceDetails?: boolean | undefined;
+	// 			};
+	// 			id: number | undefined;
+	// 		};
+	// 		editAccountModal: {
+	// 			open: boolean;
+	// 			type: string;
+	// 			editType: string;
+	// 			data: undefined;
+	// 		};
+	// 	};
+	// }
 
 	interface iDashboardBalanceFilter extends iDashboardFilters {
 		balanceFilter: boolean;
@@ -2214,6 +2218,7 @@ declare global {
 		class?: string;
 		value?: string | number;
 		icon?: string;
+		disabled?: boolean;
 		onClick?: (e?) => void;
 	}
 

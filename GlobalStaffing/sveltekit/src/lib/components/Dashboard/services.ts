@@ -1,4 +1,4 @@
-import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType, eTestingLevel } from '$lib/services/misc/types';
+import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType, eTestingLevel, eAccountsSortBy } from '$lib/services/misc/types';
 import { writable, get, type Writable } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import Data from '$lib/services/utilities/data';
@@ -29,34 +29,59 @@ const recurringModals = new RecurringModals();
 
 let accountsLength = 0;
 
-const AccountsMethods: iAccountsMethods2 = {
-	ui: {
+export class DashboardFilters {
+	filterredAssets: string[] = [];
+	filteringAssets: boolean = false;
+	rememberFilter: boolean = false;
+	balanceFilter = {
+		isActive: false,
+		filterMod: '>',
+		filterAmount: undefined as number | undefined
+	};	
+	walletTypesFilter = {
+		security: {
+			items: [
+				{text: 'All', value: -1},
+					{text: 'Cold Wallets', value: 0},
+					{text: 'Hot Wallets', value: 1},
+				],
+				selectedValue: -1
+			},
+			type: {
+				items: [
+					{text: 'All', value: -1},
+					{text: 'Active', value: 0},
+					{text: 'View Only', value: 1},
+				],
+			selectedValue: -1
+		}
+	};
+	sortBy: eAccountsSortBy = eAccountsSortBy.UserSort;
+	sortByDirection: 'asc' | 'desc' = 'desc';
+}
+
+export class AccountsMethods {
+	ui = {
 		dashSettings: false,
 		largeList: false,
-		filterredAssets: [],
-		filteringAssets: false,
-		rememberFilter: false,
-		balanceFilter: {
-			isActive: false,
-			filterMod: '>',
-			filterAmount: undefined
-		},
 		searchString: '',
-		receiptChoiceModal: false
-	},
-	objects: {
-		accounts: [],
+		receiptChoiceModal: false,
+		filters: new DashboardFilters()
+	};
+
+	objects = {
+		accounts: [] as iAccountView3[],
 		accountsTotal: 0,
 		accountsTotalIncludingHidden: 0,
 		accountsVersion: 0,
-		availableAccTypes: [],
-		availableAssets: [],
+		availableAccTypes: [] as string[],
+		availableAssets: [] as iAccountCoinView[],
 		details: false,
 		detailsData: {} as iAccountView3,
 		transactions: {
 			processed: false,
-			recent: [],
-			pending: [],
+			recent: [] as Transactions.TransactionViewDash[],
+			pending: [] as Transactions.TransactionViewDash[],
 			firstItem: {} as Transactions.TransactionViewDash,
 			transactionsExist: false,
 			timestamp: 0,
@@ -66,12 +91,12 @@ const AccountsMethods: iAccountsMethods2 = {
 			lastOutgoingAccountID: 0,
 			lastIncomingAccountID: 0
 		},
-		// machinesPendingBalance: {},
-		machinesPendingBalances: {},
+		machinesPendingBalances: {} as Record<string, { pendingBalance: number; pendingBalanceFiat: number }>,
 		detailsTransactions: undefined,
 		forwardToWallets: [] as iAccountView3[]
-	},
-	modals: {
+	};
+
+	modals = {
 		NFTModal: {
 			modalOpen: false,
 			nftIndex: 0
@@ -80,19 +105,19 @@ const AccountsMethods: iAccountsMethods2 = {
 			open: false,
 			selectedID: 0,
 			forwardToID: 0,
-			owners: [],
+			owners: [] as iNFTOwner[],
 			message: ''
 		},
 		HelpDeskModal: {
 			open: false,
-			action: undefined,
-			Id: undefined
+			action: undefined as string | undefined,
+			Id: undefined as number | undefined
 		},
 		receiptModal: {
 			open: false,
 			type: '',
 			data: {},
-			id: undefined
+			id: undefined as number | undefined
 		},
 		editAccountModal: {
 			open: false,
@@ -100,11 +125,13 @@ const AccountsMethods: iAccountsMethods2 = {
 			editType: '',
 			data: undefined
 		}
-	}
-};
+	};
+}
 
-export const AccountsInterface: Writable<iAccountsMethods2> = writable(clone(AccountsMethods));
+export const AccountsInterface: Writable<AccountsMethods> = writable(new AccountsMethods());
 export const VisibleAccountsCount: Writable<number> = writable(0);
+
+export const DashboardWallets: Writable<iAccountView3[]> = writable([]);
 
 export const MachinesData: Writable<iMachineData> = writable({} as iMachineData);
 export const NFTs: Writable<iAccountNFT[]> = writable([]);
@@ -200,7 +227,7 @@ export const processAccounts = async (accounts: iAccountView3[]) => {
 	_AccountsInterface.objects.accountsTotal = 0;
 	_AccountsInterface.objects.accountsTotalIncludingHidden = 0;
 
-	const _AccountsMethods = clone(AccountsMethods);
+	const _AccountsMethods = new AccountsMethods();
 
 	if (!_AccountsInterface.objects?.accounts) return;
 
@@ -441,30 +468,49 @@ export class Accounts {
 		}
 	};
 
-	showAccount = (a: iAccountView3, uiStore: iAccountsMethods2UI, index: number) => {
-		// a = account
-		if (!uiStore) return false;
+	showAccount = (a: iAccountView3, account: AccountsMethods, index: number) => {
+		if (!account) return false;
 		let visible = true;
 
-		const balanceFilter = uiStore.balanceFilter.isActive,
-			balanceFilterMod = uiStore.balanceFilter.filterMod,
-			balanceFilterAmount = uiStore.balanceFilter.filterAmount;
+		const balanceFilter = account.ui.filters.balanceFilter.isActive,
+			balanceFilterMod = account.ui.filters.balanceFilter.filterMod,
+			balanceFilterAmount = account.ui.filters.balanceFilter.filterAmount;
+		const walletTypeFilter = account.ui.filters.walletTypesFilter.type.selectedValue;
+		const securityFilter = account.ui.filters.walletTypesFilter.security.selectedValue;
 			
 		if (
-			(a.favorite || uiStore.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
-			(uiStore.dashSettings ||
+			(a.favorite || account.ui.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
+			(account.ui.dashSettings ||
 				((!balanceFilter ||
 					!balanceFilterAmount ||
 					(balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) ||
 					(balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) ||
 					(balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
 					// a.balanceFiat != 0 &&
-					(!uiStore.filteringAssets ||
-						(a.coins && a.coins.length == 1 ? uiStore.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac: iAccountCoinView) => uiStore.filterredAssets.includes(ac.coinCode))))))
+					(!account.ui.filters.filteringAssets ||
+						(a.coins && a.coins.length == 1 ? account.ui.filters.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac: iAccountCoinView) => account.ui.filters.filterredAssets.includes(ac.coinCode))))))
 		) {
 			a._ui_hidden = false;
 			visible = true;
 		} else {
+			a._ui_hidden = true;
+			visible = false;
+		}
+
+		// securityFilter
+		if (visible && securityFilter === 0 && !a.coldStorageID) {
+			a._ui_hidden = true;
+			visible = false;
+		} else if (visible && securityFilter === 1 && a.coldStorageID) {
+			a._ui_hidden = true;
+			visible = false;
+		}
+
+		// walletTypeFilter
+		if (visible && walletTypeFilter === 0 && !a.isPrivateKeyExists) {
+			a._ui_hidden = true;
+			visible = false;
+		} else if (visible && walletTypeFilter === 1 && a.isPrivateKeyExists) {
 			a._ui_hidden = true;
 			visible = false;
 		}
@@ -560,105 +606,163 @@ export class Accounts {
 			return hasResult.length;
 		}, 150);
 	};
-	filterAsset = (asset: string) => {
-		const _AccountsInterface: iAccountsMethods2 = get(AccountsInterface);
+	filterAsset = async (asset: string) => {
+		const _AccountsInterface: AccountsMethods = get(AccountsInterface);
 
-		_AccountsInterface.ui.filteringAssets = false; // helps retrigger svelte html condition
-		if (!_AccountsInterface.ui.filterredAssets.includes(asset)) {
-			_AccountsInterface.ui.filterredAssets.push(asset);
+		_AccountsInterface.ui.filters.filteringAssets = false; // helps retrigger svelte html condition
+		if (!_AccountsInterface.ui.filters.filterredAssets.includes(asset)) {
+			_AccountsInterface.ui.filters.filterredAssets.push(asset);
 		} else {
-			const index = _AccountsInterface.ui.filterredAssets.indexOf(asset);
+			const index = _AccountsInterface.ui.filters.filterredAssets.indexOf(asset);
 			if (index > -1) {
-				_AccountsInterface.ui.filterredAssets.splice(index, 1);
+				_AccountsInterface.ui.filters.filterredAssets.splice(index, 1);
 			}
 		}
 		// _AccountsInterface.ui.filterredAssets = _AccountsInterface.ui.filterredAssets; // yangqs
-		if (_AccountsInterface.ui.filterredAssets.length > 0) {
-			_AccountsInterface.ui.filteringAssets = true;
+		if (_AccountsInterface.ui.filters.filterredAssets.length > 0) {
+			_AccountsInterface.ui.filters.filteringAssets = true;
 		} else {
-			_AccountsInterface.ui.filteringAssets = false;
+			_AccountsInterface.ui.filters.filteringAssets = false;
 		}
 		// checkFiltering();
 		// console.log(_AccountsInterface.ui.filterredAssets);
 		updateStore.store = AccountsInterface;
 		updateStore.object = 'objects';
 		updateStore.value = _AccountsInterface.objects;
-		updateStore.update();
+		await updateStore.update();
 	};
 
-	getFilters = () => {
-		const hasFilter = storage.get(this.filterKey);
-		if (hasFilter) {
-			return JSON.parse(hasFilter);
-		}
-		return false;
-	};
-
-	saveFilters = () => {
-		const _AccountsInterface: iAccountsMethods2 = get(AccountsInterface);
-		const _filters: iDashboardBalanceFilter = {
-			filterredAssets: _AccountsInterface.ui.filterredAssets,
-			filteringAssets: _AccountsInterface.ui.filteringAssets,
-			balanceFilter: _AccountsInterface.ui.balanceFilter.isActive,
-			balanceFilterMod: _AccountsInterface.ui.balanceFilter.filterMod,
-			balanceFilterAmount: _AccountsInterface.ui.balanceFilter.filterAmount
-		};
-
-		storage.set(this.filterKey, JSON.stringify(_filters));
-	};
-
-	handleFilters = () => {
+	clearFilters = async () => {
 		const _AccountsInterface = get(AccountsInterface);
-		if (_AccountsInterface.ui.rememberFilter) {
-			this.saveFilters();
+		_AccountsInterface.ui.filters = new DashboardFilters();
+		storage.remove('dashFilters');
+		await storeUpdate(AccountsInterface, { ui: _AccountsInterface.ui }, { replace: false });
+	}
+
+	getStoredFilters = async () => {
+		const filters = storage.get('dashFilters') as String;
+		if (filters) {
+			return JSON.parse(filters as string) as DashboardFilters;
+		}
+		return undefined;
+	};
+
+	storeFilters = async () => {
+		const _AccountsInterface: AccountsMethods = get(AccountsInterface);
+		const storeFilters = _AccountsInterface.ui.filters.rememberFilter;
+		if (storeFilters) {
+			storage.set('dashFilters', JSON.stringify(_AccountsInterface.ui.filters));
 		} else {
-			this.removeFilters();
+			storage.remove('dashFilters');
 		}
 	};
 
-	setAllFilters = (existingFilters: iDashboardBalanceFilter) => {
-		const _AccountsInterface = get(AccountsInterface);
-		if (typeof existingFilters == 'object') {
-			_AccountsInterface.ui.filterredAssets = existingFilters.filterredAssets;
-			_AccountsInterface.ui.filteringAssets = existingFilters.filteringAssets;
-			_AccountsInterface.ui.balanceFilter.isActive = existingFilters.balanceFilter;
-			_AccountsInterface.ui.balanceFilter.filterMod = existingFilters.balanceFilterMod;
-			_AccountsInterface.ui.balanceFilter.filterAmount = existingFilters.balanceFilterAmount;
-			// if (balanceFilterRef) {
-			// 	balanceFilterRef.value = $AccountsInterface.ui.balanceFilter.filterAmount;
-			// }
-
-			updateStore.store = AccountsInterface;
-			updateStore.value = _AccountsInterface;
-			updateStore.update();
+	sortBy = async (sort?: eAccountsSortBy) => {
+		const _AccountsInterface: AccountsMethods = get(AccountsInterface);
+		let _DashboardWallets: iAccountView3[] = get(DashboardWallets);
+		if (sort !== undefined) {
+			const direction = _AccountsInterface.ui.filters.sortByDirection;
+			const currentSort = _AccountsInterface.ui.filters.sortBy;
+			if (currentSort === sort) {
+				_AccountsInterface.ui.filters.sortByDirection = direction === 'desc' ? 'asc' : 'desc';
+			} else {
+				_AccountsInterface.ui.filters.sortBy = sort;
+			}
+			await storeUpdate(AccountsInterface, { ui: _AccountsInterface.ui }, { replace: false });
 		}
+		sort = _AccountsInterface.ui.filters.sortBy;
+		const direction = _AccountsInterface.ui.filters.sortByDirection;
+		if (sort == eAccountsSortBy.Balance) {
+			_DashboardWallets.sort((a, b) => direction === 'desc' ? b.balanceFiat - a.balanceFiat : a.balanceFiat - b.balanceFiat);
+		} else if (sort == eAccountsSortBy.CreateDate) {
+			_DashboardWallets.sort((a, b) => direction === 'desc' ? b.id - a.id : a.id - b.id);
+		} else if (sort == eAccountsSortBy.FrequentlyUsed) {
+			_DashboardWallets.sort((a, b) => direction === 'desc' ? new Date(b.lastTransactionDate).getTime() - new Date(a.lastTransactionDate).getTime() : new Date(a.lastTransactionDate).getTime() - new Date(b.lastTransactionDate).getTime());
+		} else {
+			const _accounts = get(accounts);
+			_DashboardWallets = structuredClone(_accounts);
+		}
+
+		if (_AccountsInterface.ui.filters.rememberFilter) {
+			await this.storeFilters();
+		}
+		await storeUpdate(DashboardWallets, _DashboardWallets, { replace: true });
+
 	};
 
-	clearFilters = (scroll?: boolean) => {
-		const _AccountsInterface = get(AccountsInterface);
-		_AccountsInterface.ui.filterredAssets = [];
-		_AccountsInterface.ui.filteringAssets = false;
-		_AccountsInterface.ui.balanceFilter.isActive = false;
-		_AccountsInterface.ui.balanceFilter.filterMod = '>';
-		_AccountsInterface.ui.balanceFilter.filterAmount = undefined;
-		_AccountsInterface.ui.rememberFilter = false;
+	// getFilters = () => {
+	// 	const hasFilter = storage.get(this.filterKey);
+	// 	if (hasFilter) {
+	// 		return JSON.parse(hasFilter);
+	// 	}
+	// 	return false;
+	// };
 
-		updateStore.store = AccountsInterface;
-		updateStore.value = _AccountsInterface;
-		updateStore.update();
+	// saveFilters = () => {
+	// 	const _AccountsInterface: AccountsMethods = get(AccountsInterface);
+	// 	const _filters: iDashboardBalanceFilter = {
+	// 		filterredAssets: _AccountsInterface.ui.filterredAssets,
+	// 		filteringAssets: _AccountsInterface.ui.filteringAssets,
+	// 		balanceFilter: _AccountsInterface.ui.balanceFilter.isActive,
+	// 		balanceFilterMod: _AccountsInterface.ui.balanceFilter.filterMod,
+	// 		balanceFilterAmount: _AccountsInterface.ui.balanceFilter.filterAmount
+	// 	};
 
-		this.removeFilters();
+	// 	storage.set(this.filterKey, JSON.stringify(_filters));
+	// };
 
-		// TEMP SOLUTION
-		// retrigger search box if filters are cleared (on show all button case below accounts)
-		const searchInput = document.getElementById('recSearchA');
-		if (searchInput) {
-			searchInput.dispatchEvent(new CustomEvent('input'));
-		}
-		// TEMP SOLUTION
+	// handleFilters = () => {
+	// 	const _AccountsInterface = get(AccountsInterface);
+	// 	if (_AccountsInterface.ui.rememberFilter) {
+	// 		this.saveFilters();
+	// 	} else {
+	// 		this.removeFilters();
+	// 	}
+	// };
 
-		if (scroll) jumpTo(0);
-	};
+	// setAllFilters = (existingFilters: iDashboardBalanceFilter) => {
+	// 	const _AccountsInterface = get(AccountsInterface);
+	// 	if (typeof existingFilters == 'object') {
+	// 		_AccountsInterface.ui.filterredAssets = existingFilters.filterredAssets;
+	// 		_AccountsInterface.ui.filteringAssets = existingFilters.filteringAssets;
+	// 		_AccountsInterface.ui.balanceFilter.isActive = existingFilters.balanceFilter;
+	// 		_AccountsInterface.ui.balanceFilter.filterMod = existingFilters.balanceFilterMod;
+	// 		_AccountsInterface.ui.balanceFilter.filterAmount = existingFilters.balanceFilterAmount;
+	// 		// if (balanceFilterRef) {
+	// 		// 	balanceFilterRef.value = $AccountsInterface.ui.balanceFilter.filterAmount;
+	// 		// }
+
+	// 		updateStore.store = AccountsInterface;
+	// 		updateStore.value = _AccountsInterface;
+	// 		updateStore.update();
+	// 	}
+	// };
+
+	// clearFilters = (scroll?: boolean) => {
+	// 	const _AccountsInterface = get(AccountsInterface);
+	// 	_AccountsInterface.ui.filters.filter	redAssets = [];
+	// 	_AccountsInterface.ui.filters.filteringAssets = false;
+	// 	_AccountsInterface.ui.filters.balanceFilter.isActive = false;
+	// 	_AccountsInterface.ui.filters.balanceFilter.filterMod = '>';
+	// 	_AccountsInterface.ui.filters.balanceFilter.filterAmount = undefined;
+	// 	_AccountsInterface.ui.filters.rememberFilter = false;
+
+	// 	updateStore.store = AccountsInterface;
+	// 	updateStore.value = _AccountsInterface;
+	// 	updateStore.update();
+
+	// 	this.removeFilters();
+
+	// 	// TEMP SOLUTION
+	// 	// retrigger search box if filters are cleared (on show all button case below accounts)
+	// 	const searchInput = document.getElementById('recSearchA');
+	// 	if (searchInput) {
+	// 		searchInput.dispatchEvent(new CustomEvent('input'));
+	// 	}
+	// 	// TEMP SOLUTION
+
+	// 	if (scroll) jumpTo(0);
+	// };
 
 	removeFilters = () => {
 		storage.remove(this.filterKey);

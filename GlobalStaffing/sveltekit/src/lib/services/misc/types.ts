@@ -498,3 +498,10 @@ export enum eSearchType {
 	Uptime = 8,
 	Serial = 9
 }
+
+export enum eAccountsSortBy {
+	UserSort = -1,
+	Balance = 0,
+	CreateDate = 1,
+	FrequentlyUsed = 2
+}

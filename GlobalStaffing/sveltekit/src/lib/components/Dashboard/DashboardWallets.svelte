@@ -24,15 +24,20 @@
 	import DeFiBadge from './components/DeFiBadge.svelte';
 	import ColdBadge from './components/ColdBadge.svelte';
 	import BBBadge from './components/BBBadge.svelte';
+	import { DashboardFilters, DashboardWallets } from './services';
+	import Storage from '$lib/services/utilities/storage';
 
 	let core = new Accounts(),
 		_sortable: Sortable,
 		isMounted = false;
 
+	const storage = new Storage();
+
 	onMount(async () => {
 		if (!$accounts.length) {
 			await getAccounts({ cache: true });
 		}
+		$DashboardWallets = structuredClone($accounts);
 		if (!$accountsIncludingSub.length) {
 			await getAccounts({
 				forceRerender: false,
@@ -41,19 +46,13 @@
 				cache: true
 			});
 		}
-		let hasFilter = core.getFilters();
+		await core.getStoredFilters();
+		$AccountsInterface.ui.filters = { ...$AccountsInterface.ui.filters, ...((await core.getStoredFilters()) || new DashboardFilters()) };
+		await core.sortBy();
 		let autoHideZeroAccounts = false;
 
 		if ($accounts.length > 30) {
 			autoHideZeroAccounts = true;
-		}
-
-		if (hasFilter) {
-			$AccountsInterface.ui.rememberFilter = true;
-			if (hasFilter.balanceFilter && hasFilter.balanceFilterAmount) {
-				autoHideZeroAccounts = false;
-			}
-			core.setAllFilters(hasFilter);
 		}
 
 		if (autoHideZeroAccounts) {
@@ -88,9 +87,9 @@
 		accountSmallList = false;
 	}
 
-	$: if ($AccountsInterface.ui.balanceFilter.filterMod && $AccountsInterface.ui.rememberFilter) core.handleFilters();
+	$: if ($AccountsInterface.ui.filters && $AccountsInterface.ui.filters.rememberFilter) core.storeFilters();
 
-	$: anyFilter = $AccountsInterface.ui.filteringAssets || $AccountsInterface.ui.balanceFilter.isActive;
+	$: anyFilter = $AccountsInterface.ui.filters.filteringAssets || $AccountsInterface.ui.filters.balanceFilter.isActive;
 
 	const enableSortable = async () => {
 		$AccountsInterface.ui.dashSettings = !$AccountsInterface.ui.dashSettings;
@@ -150,19 +149,19 @@
 	const handleBalanceFilter = () => {
 		clearTimeout(unmaskTmr);
 		unmaskTmr = setTimeout(() => {
-			if ($AccountsInterface.ui.balanceFilter.filterAmount) {
-				$AccountsInterface.ui.balanceFilter.isActive = true;
+			if ($AccountsInterface.ui.filters.balanceFilter.filterAmount) {
+				$AccountsInterface.ui.filters.balanceFilter.isActive = true;
 			} else {
-				$AccountsInterface.ui.balanceFilter.isActive = false;
+				$AccountsInterface.ui.filters.balanceFilter.isActive = false;
 			}
-			core.handleFilters();
+			core.storeFilters();
 		}, 50);
 	};
 
 	const setAutoHideZeroAccounts = () => {
-		$AccountsInterface.ui.balanceFilter.isActive = true;
+		$AccountsInterface.ui.filters.balanceFilter.isActive = true;
 		if (balanceFilterRef) {
-			balanceFilterRef.value = $AccountsInterface.ui.balanceFilter.filterAmount;
+			balanceFilterRef.value = $AccountsInterface.ui.filters.balanceFilter.filterAmount;
 		}
 	};
 
@@ -285,7 +284,7 @@
 
 	<!-- LIST OF ACCOUNTS-->
 
-	{#if $accounts.length > 0}
+	{#if $DashboardWallets.length > 0}
 		{#if !$device.desktop}
 			<div class="d-flex flex-row gap-1 jc-between ai-c px-3 mt-2">
 				<span class="text-start fs130 t-6 w100 m0 lh-md px-0 py-3">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</span>
@@ -299,8 +298,8 @@
 			class:dashSettings={$AccountsInterface.ui.dashSettings}
 			class:ns={$AccountsInterface.ui.dashSettings}
 		>
-			{#each $accounts as a, i}
-				{#if core.showAccount(a, $AccountsInterface.ui, i)}
+			{#each $DashboardWallets as a, i}
+				{#if core.showAccount(a, $AccountsInterface, i)}
 					<div class="account_wrp">
 						<div
 							in:animateWallet
@@ -562,15 +561,6 @@
 					</div>
 				{/if}
 			{/each}
-
-			<!-- {#if $VisibleAccountsCount < $accounts.filter((a) => a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet').length}
-				<div class="d-flex flex-column gap-0 jc-c ai-c">
-					<p class="text-center fs80 text-muted-light t-6 mt-2 mb-2">
-						Showing {$VisibleAccountsCount} out of {$accounts.filter((a) => a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet').length} Wallets
-					</p>
-					<Button text="Show All" kind="default" size="xs" className="round btn-w1 AlignCenter" onClick={() => core.clearFilters(true)} />
-				</div>
-			{/if} -->
 		</div>
 	{:else if !isMounted}
 		<WalletGroupLoader />
