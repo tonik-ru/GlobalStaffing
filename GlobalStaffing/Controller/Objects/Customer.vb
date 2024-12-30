@@ -337,7 +337,8 @@ Public Class Customer
                         .startAmountCoin1month = Common.ConvertDecimal(rr("startAmountCoin1month")),
                         .endAmountFiat1month = Common.ConvertDecimal(rr("endAmountFiat1month")),
                         .endAmountCoin1month = Common.ConvertDecimal(rr("endAmountCoin1month")),
-                        .lastTransactionDate = Common.ConvertDate(rr("lastTransDt"))
+                        .lastTransactionDate = Common.ConvertDate(rr("lastTransDt")),
+                        .partOfTotal = Common.ConvertBoolean(rr("partOfTotal"))
                      }
                     If a.BalanceLastError.StartsWith("Balance out of sync") AndAlso Math.Abs(Val(Split(a.BalanceLastError, "Difference:")(1).Trim)) < 2 Then
                         a.BalanceLastError = ""

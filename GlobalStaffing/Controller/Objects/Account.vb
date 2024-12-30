@@ -37,6 +37,7 @@ Public Class Account
     Public Property nftStorage As Boolean
     Public Property subAccount As Boolean
     Public Property parentAccountID As Integer
+    Public Property partOfTotal As Boolean
     Public Property multiCoin As Boolean
     Public Property subAccounts As New List(Of Account)
     Public Property isCreditAccount As Boolean
@@ -365,6 +366,7 @@ Public Class Account
         Public Property nftStore As Boolean
         Public Property subAccount As Boolean
         Public Property parentAccountID As Integer
+        Public Property partOfTotal As Boolean
         Public Property multiCoin As Boolean
 
         Public Sub New()
@@ -385,6 +387,7 @@ Public Class Account
             nftStore = Source.nftStorage
             subAccount = Source.subAccount
             parentAccountID = Source.parentAccountID
+            partOfTotal = Source.partOfTotal
             multiCoin = Source.multiCoin
         End Sub
     End Class

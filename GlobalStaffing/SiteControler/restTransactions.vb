@@ -2249,6 +2249,7 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@name", "Credits"))
                 params.Add(New SqlParameter("@appID", appID))
                 params.Add(New SqlParameter("@favorite ", 1))
+                params.Add(New SqlParameter("@partOfTotal ", 1))
                 DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
 
                 SessionBasket.Apps(ActiveCustomer.ID) = Nothing
@@ -2293,7 +2294,8 @@ Public Class restTransactions
                 params.Add(New SqlParameter("@typeID", eAccountType.StorageWallet))
                 params.Add(New SqlParameter("@name", "Credits"))
                 params.Add(New SqlParameter("@appID", appID))
-                params.Add(New SqlParameter("@favorite ", 1))
+                params.Add(New SqlParameter("@favorite", 1))
+                params.Add(New SqlParameter("@partOfTotal", 1))
                 DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
 
                 SessionBasket.Apps(req.toCustomerID) = Nothing

@@ -164,6 +164,7 @@ Public Class restAccounts
             If req.data.plaidID > 0 Then params.Add(New SqlParameter("@plaidID", req.data.plaidID))
             params.Add(New SqlParameter("@autoInvest", If(req.data.autoInvest, 1, 0)))
             If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@favorite", If(req.data.favorite, 1, 0)))
+            If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@partOfTotal", If(req.data.partOfTotal, 1, 0)))
             If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@checkBalance", If(req.data.checkBalance, 1, 0)))
 
             DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
