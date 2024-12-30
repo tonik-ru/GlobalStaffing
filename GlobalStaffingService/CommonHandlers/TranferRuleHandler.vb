@@ -20,7 +20,7 @@ Public Class TranferRuleHandler
         Dim runAgain As Boolean = False
 
         Dim params As New List(Of SqlParameter)
-        'params.Add(New SqlParameter("@ruleid", 43))
+        'params.Add(New SqlParameter("@ruleid", 84))
 
         Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomerTransferRules", params.ToArray)
         DS.Tables(0).TableName = "rule"
@@ -73,11 +73,13 @@ Public Class TranferRuleHandler
 
             If rule.maxBalanceFiat < availableBalanceFiat Then
                 If rule.transferAmountFiat > 0 Then
-                    outAmountUSD = rule.transferAmountFiat
-                    outAmountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, outAmountUSD)
+                    If rule.transferAmountFiat <= availableBalanceFiat Then
+                        outAmountUSD = rule.transferAmountFiat
+                        outAmountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, outAmountUSD)
 
-                    If outAmountUSD * 2 < availableBalanceFiat Then
-                        amountOverride = True
+                        If outAmountUSD * 2 < availableBalanceFiat Then
+                            amountOverride = True
+                        End If
                     End If
                 ElseIf rule.maxBalanceFiat = 0 Then
                     outAmountUSD = availableBalanceFiat
@@ -170,7 +172,7 @@ Public Class TranferRuleHandler
                         params.Add(New SqlParameter("@fromAmountFiat", amountUSD))
                         params.Add(New SqlParameter("@fromAmount", amountCoin))
                         params.Add(New SqlParameter("@toAmountFiat", amountUSD))
-                        params.Add(New SqlParameter("@fromAmountFixed", 1))
+                        params.Add(New SqlParameter("@fromAmountFixed", DBNull.Value))
                         params.Add(New SqlParameter("@fromNetwork", monitoredApp.Network))
 
                         params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
@@ -226,7 +228,7 @@ Public Class TranferRuleHandler
                 params.Add(New SqlParameter("@fromAmountFiat", inAmountUSD))
                 params.Add(New SqlParameter("@fromAmount", inAmountCoin))
                 params.Add(New SqlParameter("@toAmountFiat", inAmountUSD))
-                params.Add(New SqlParameter("@fromAmountFixed", 1))
+                params.Add(New SqlParameter("@fromAmountFixed", DBNull.Value))
                 params.Add(New SqlParameter("@fromNetwork", fundApp.Network))
 
                 params.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))

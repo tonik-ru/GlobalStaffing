@@ -15020,7 +15020,7 @@ as
 
 if @status = 0 or exists(select 1 from transactionDetails where transactionID = @transationID and status != 1 and signStatus = 1 and dt < dateadd(minute,-10,getdate()))
 begin
-	if exists(select 1 from transactionDetails where transactionID = @transationID and signStatus > 1)
+	if exists(select 1 from transactionDetails where transactionID = @transationID and signStatus >= 10)
 		THROW 50000,'Signature process already started. Reset not allowed',1
 
 	update transactionDetails set status=1 where transactionID = @transationID and status != 1 and signStatus = 1

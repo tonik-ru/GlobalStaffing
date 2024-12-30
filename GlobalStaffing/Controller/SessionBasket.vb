@@ -524,7 +524,7 @@ Public Class SessionBasket
                         cache.Remove("lock-" & key)
                     End Try
                 Catch ex As Soss.Client.ObjectExistsException
-                    DS = CType(PollForCachedObj(key), DataSet)
+                    DS = CType(PollForCachedObj(key, CacheNameApps), DataSet)
                 Catch ex As Exception
                     Throw New Exception("Error getting Apps cid=" & CustomerID, ex)
                 End Try
@@ -1148,7 +1148,7 @@ Public Class SessionBasket
                         cache.Remove("lock-" & key)
                     End Try
                 Catch ex As Soss.Client.ObjectExistsException
-                    DS = CType(PollForCachedObj(key), DataSet)
+                    DS = CType(PollForCachedObj(key, CacheNamePlaids), DataSet)
                 Catch ex As Exception
                     Throw New Exception("Error getting Plaids", ex)
                 End Try
@@ -1208,7 +1208,7 @@ Public Class SessionBasket
                 Catch ex As Exception
                     Throw New Exception("Error getting Profiles. CustomerID: " & CustomerID, ex)
                 End Try
-                If doPoll Then DS = TryCast(Await PollForCachedObjAsync(key), DataSet)
+                If doPoll Then DS = TryCast(Await PollForCachedObjAsync(key, CacheNameProfiles), DataSet)
             End If
 
             Return DS
@@ -2413,12 +2413,14 @@ Public Class SessionBasket
         Return html
     End Function
 
-    Public Shared Function PollForCachedObj(key As String) As Object
+    Public Shared Function PollForCachedObj(key As String, Optional CacheNameFolder As String = "") As Object
         Const POLLING_ATTEMPTS As Integer = 300
         Const SLEEP_INTERVAL_MS As Integer = 100
 
+        If CacheNameFolder = "" Then CacheNameFolder = CacheName
+
         Dim obj As Object = Nothing
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheNameFolder)
 
         For i As Integer = 0 To POLLING_ATTEMPTS
             System.Threading.Thread.Sleep(SLEEP_INTERVAL_MS)
@@ -2433,12 +2435,15 @@ Public Class SessionBasket
         Return Nothing
     End Function
 
-    Public Shared Async Function PollForCachedObjAsync(key As String) As Threading.Tasks.Task(Of Object)
+    Public Shared Async Function PollForCachedObjAsync(key As String, Optional CacheNameFolder As String = "") As Threading.Tasks.Task(Of Object)
         Const POLLING_ATTEMPTS As Integer = 300
         Const SLEEP_INTERVAL_MS As Integer = 100
 
+        If CacheNameFolder = "" Then CacheNameFolder = CacheName
+
+
         Dim obj As Object = Nothing
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheNameFolder)
 
         For i As Integer = 0 To POLLING_ATTEMPTS
             Await Task.Delay(SLEEP_INTERVAL_MS).ConfigureAwait(False)
