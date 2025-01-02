@@ -218,7 +218,7 @@
 		</div>
 
 		{#if filters}
-			<Filters {core} {paneWidth} />
+			<Filters bind:open={filters} {core} {paneWidth} />
 		{/if}
 
 		<div class="d-flex flex-row px-3">
