@@ -1491,6 +1491,7 @@ export class AssetsManagement {
 	};
 
 
+
 	lockAsset = async (ID: number[], systemLock: boolean=false, lock:boolean = true) => {
 		const _accountInformation: Partial<Session.sessionSettingsResult> = get(accountInformation);
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
@@ -1984,6 +1985,7 @@ export class AssetDetails {
 
 	openDetails = async(id: number) => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		this.unlockAsset(this);
 		this.asset = _AssetsManagementInterface.assets.find((i: iAccountNFTAsset) => i.id == id);
 		this.id = this.asset?.id ?? 0;
 		this.nft = _AssetsManagementInterface.nfts.find((i: iAccountNFT) => i.id == this.asset?.nftID);
@@ -2004,13 +2006,17 @@ export class AssetDetails {
 		return this.asset;
 	};
 
-	clear = async () => {
-		const _AssetDetailInterface = get(AssetDetailInterface) as AssetDetails;
+	unlockAsset = async (asset?: AssetDetails | undefined) => {
+		const _AssetDetailInterface = asset ?? get(AssetDetailInterface) as AssetDetails;
 		const assetsManagement = new AssetsManagement();
 		const _AccountInformation = get(accountInformation);
 		if (_AssetDetailInterface.asset?.lock?.LockBy?.ID && Number(_AssetDetailInterface.asset?.lock?.LockBy?.ID) === _AccountInformation.uid && _AssetDetailInterface.id) {
 			await assetsManagement.lockAsset([_AssetDetailInterface.id], false, false);
 		}
+	}
+
+	clear = async () => {
+		await this.unlockAsset();
 		await storeUpdate(AssetDetailInterface, new AssetDetails(), {replace:true});
 	};
 
@@ -2022,13 +2028,14 @@ export class AssetDetails {
 		const _AssetDetailInterface = get(AssetDetailInterface) as AssetDetails;
 		await this.loadingUI();
 		if (tab === 'Overview') {
-			await this.loadingUI(false);
+			await this.loadingUI(false); // prevents waiting for showStats to finish
 			await this.showStats(asset ??_AssetDetailInterface.asset);
 		} else if (tab === 'History') {
 			await this.showHistory(asset ??_AssetDetailInterface.asset);
 		} else if (tab === 'Edit') {
 			await this.editAsset(asset ??_AssetDetailInterface.asset);
 		}
+		await storeUpdate(AssetDetailInterface, {selectedTab:tab}, {replace:false});
 		await this.loadingUI(false);
 	};
 

@@ -3,6 +3,7 @@ import { permissions } from '$lib/services/utilities/permissions';
 import { get } from 'svelte/store';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { exportAssetsModal, AssetsManagementInterface, AssetsManagementInterfaceMethods, AssetsManagement  } from '$lib/components/Backoffice/NFT/MinersDashboard/services';
+import { page } from '$app/stores';
 
 const _RecurringModals = new RecurringModals();
 
@@ -27,8 +28,11 @@ const titleComponentCallback = (value: 0 | 1) => {
 	assetsManagement.loadAssets();
 };
 
-export const load = (async () => {
+export const load = (async ({url}) => {
 	const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+	const urlParameters = url.searchParams;
+	const mode = Number(urlParameters.get('mode')) ?? 0;
+	_AssetsManagementInterface.search.apiParameters.mode = mode as 0 | 1;
 	return {
 		title: 'Assets Management',
 		titleComponent: {
