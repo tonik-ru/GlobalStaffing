@@ -1255,6 +1255,11 @@ export class Dashboard {
 	};
 }
 
+export class AssetManagementLoadingMethods {
+	loadingAssets: boolean = false;
+}
+
+export const AssetManagementLoading: Writable<AssetManagementLoadingMethods> = writable(new AssetManagementLoadingMethods());
 export class AssetsManagementInterfaceMethods {
 	assets: iAccountNFTAsset[] = [];
 	nfts: iAccountNFT[] = [];
@@ -1299,7 +1304,7 @@ export class AssetsManagementInterfaceMethods {
 			taskState: 0,
 			sortColumn: 0,
 			sortDecending: true,
-			itemPerPage: 10000,
+			itemPerPage: 100000,
 			pageNumber: undefined,
 			lockState: [], // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4,
 			mode: 0 as 0 | 1
@@ -1320,6 +1325,7 @@ export class AssetsManagement {
 	initialize = async () => {
 		this.WORKERS_TABLE_COLUMNS = await this.getTableColumns();
 		await this.getCustomViews();
+		await this.getURL();
 		const init = await this.initialLoadAssets();
 		const assets = init.assets ?? [];
 		const nfts = init.nfts ?? [];
@@ -1331,6 +1337,7 @@ export class AssetsManagement {
 
 	initialLoadAssets = async () => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		await storeUpdate(AssetManagementLoading, { loadingAssets: true } as AssetManagementLoadingMethods, { replace: true });
 		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters });
 		let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 		if (response.ok) {
@@ -1338,6 +1345,7 @@ export class AssetsManagement {
 			data = await this.spreadAPIData(res);
 			// await this.setURL();
 		}
+		await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
 		await this.loadUserTags();
 		return data;
 	}
@@ -1345,7 +1353,7 @@ export class AssetsManagement {
 	loadAssetTimeout: NodeJS.Timeout | undefined;
 	loadAssets = async (refresh = false, timeout = 10) => {
 		if (this.loadAssetTimeout) clearTimeout(this.loadAssetTimeout);
-		
+		await storeUpdate(AssetManagementLoading, { loadingAssets: true } as AssetManagementLoadingMethods, { replace: true });
 		return new Promise((resolve) => {
 			this.loadAssetTimeout = setTimeout(async () => {
 				const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
@@ -1359,8 +1367,9 @@ export class AssetsManagement {
 
 				await this.loadUserTags();
 				await storeUpdate(AssetsManagementInterface, { assets: data.assets } as AssetsManagementInterfaceMethods, { replace: false });
-
+				await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
 				resolve(data);
+				await this.setURL();
 			}, timeout);
 		});
 	};
@@ -1369,6 +1378,7 @@ export class AssetsManagement {
 		// this.setURL();
 		const data = await this.spreadAPIData(detail.detail);
 		await storeUpdate(AssetsManagementInterface, { assets: data.assets } as AssetsManagementInterfaceMethods, { replace: false });
+		await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
 	};
 
 	spreadAPIData = async (response: iGetNFTAssetResult) => {
@@ -1822,6 +1832,67 @@ export class AssetsManagement {
 		}
 	};
 
+	/////////////// URL ///////////////
+
+	setURL = async () => {
+		const _AssetsManagementInterface: AssetsManagementInterfaceMethods = get(AssetsManagementInterface);
+
+		const _URLParams: URLParams = new URLParams();
+
+		_URLParams.set('mode', _AssetsManagementInterface.search.apiParameters.mode);
+		_URLParams.set('brands', _AssetsManagementInterface.search.apiParameters.brands);
+		_URLParams.set('models', _AssetsManagementInterface.search.apiParameters.models);
+		_URLParams.set('locations', _AssetsManagementInterface.search.apiParameters.locations);
+		_URLParams.set('clients', _AssetsManagementInterface.search.apiParameters.clients);
+		_URLParams.set('activeStatus', _AssetsManagementInterface.search.apiParameters.activeStatus);
+		_URLParams.set('lockState', _AssetsManagementInterface.search.apiParameters.lockState);
+		_URLParams.set('tagIDs', _AssetsManagementInterface.search.apiParameters.tagIDs);
+		_URLParams.set('searchPhrase', _AssetsManagementInterface.search.apiParameters.searchPhrase);
+		_URLParams.set('searchType', _AssetsManagementInterface.search.apiParameters.searchType);
+		_URLParams.set('taskState', _AssetsManagementInterface.search.apiParameters.taskState);
+		_URLParams.set('nftId', _AssetsManagementInterface.search.apiParameters.nftId);
+		_URLParams.push();
+		return _URLParams.toString();
+	};
+
+	getURL = async () => {
+		const _AssetsManagementInterface: AssetsManagementInterfaceMethods = get(AssetsManagementInterface);
+
+		// const _URLParams: URLParams = new URLParams();
+		const params: any = getEntries();
+
+		if (params.length) {
+			for (const param of params) {
+				let paramKey = Object.keys(param)[0];
+				let filters = _AssetsManagementInterface.search.apiParameters[paramKey];
+				let parameters = Array.isArray(param) ? (param.length == 1 && param[0].indexOf(',') > -1 ? param[0].split(',') : param) : typeof param === 'object' ? param[Object.keys(param)[0]] : param;
+				if (typeof parameters === 'string') {
+					parameters = decodeURIComponent(parameters);
+				}
+				if (typeof parameters === 'string' && parameters.indexOf(',') > -1) parameters = parameters.split(','); // converts array's or objects value with commas into array
+				if (Array.isArray(filters)) {
+					if (filters.length) {
+						filters.push(parameters);
+					} else {
+						filters = Array.isArray(parameters) ? parameters : [parameters];
+					}
+				} else if ((typeof filters == 'string' || typeof filters == 'number') && typeof parameters === 'string') {
+					filters = parameters;
+				}
+				_AssetsManagementInterface.search.apiParameters[Object.keys(param)[0]] = filters;
+				console.log(filters);
+			}
+		} else {
+			const _AssetsManagementMethods = new AssetsManagementInterfaceMethods();
+			_AssetsManagementInterface.search.apiParameters = _AssetsManagementMethods.search.apiParameters;
+		}
+
+		multiUpdateStore.store = AssetsManagementInterface;
+		multiUpdateStore.set = [{ object: 'search.apiParameters', value: _AssetsManagementInterface.search.apiParameters }];
+		await multiUpdateStore.update();
+	};
+
+
 	/////////////// ASANA ///////////////
 
 	assignAsana = async (ids?: Array<number>) => {
@@ -1951,6 +2022,7 @@ export class AssetDetails {
 		const _AssetDetailInterface = get(AssetDetailInterface) as AssetDetails;
 		await this.loadingUI();
 		if (tab === 'Overview') {
+			await this.loadingUI(false);
 			await this.showStats(asset ??_AssetDetailInterface.asset);
 		} else if (tab === 'History') {
 			await this.showHistory(asset ??_AssetDetailInterface.asset);

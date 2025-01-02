@@ -163,7 +163,7 @@
 	{/if}
 	{#if $permissions.isLoggedIn}
 		{#if $device.desktop && $scrollY > 1}
-			<div class="hdrPh w100 p-r z1" />
+			<div class="hdrPh w100 p-r z1"></div>
 		{/if}
 		{#if $device.desktop}
 			<header class="w100 bg-blur d-flex ai-c {$scrollY < 1 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}" bind:this={refHeader}>
@@ -306,6 +306,9 @@
 {/if}
 
 <style>
+	#bbHeader {
+		height: 65px;
+	}
 	#bbHeader header {
 		border-bottom: 1px solid var(--border-color-light);
 		padding: 12px 0;

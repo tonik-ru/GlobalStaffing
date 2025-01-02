@@ -40,7 +40,7 @@
 	import type Sortable from 'sortablejs';
 	import Storage from '$lib/services/utilities/storage';
 	import { exportAssetsModal } from './services';
-	import { AssetsManagementInterface, AssetsManagement, AssetDetailInterface, AssetDetails } from './services';
+	import { AssetsManagementInterface, AssetsManagement, AssetDetailInterface, AssetDetails, AssetManagementLoading } from './services';
 	import WorkersGrid from './elements/WorkersGrid.svelte';
 	import { route } from '$lib/services/utilities/stores';
 	import AssetDetailsPanel from './elements/AssetDetailsPanel.svelte';
@@ -161,6 +161,7 @@
 				api="getNFTAsset"
 				apiPayload={$AssetsManagementInterface.search.apiParameters}
 				on:apiReponse={(detail) => core.handleAPIResponse(detail)}
+				on:apiSearchStart={() => ($AssetManagementLoading.loadingAssets = true)}
 			/>
 
 			<div class="d-flex ms-auto gap-1 flex-1 jc-e ai-c">
@@ -336,7 +337,9 @@
 			</HoverMenu> -->
 			<!-- </div> -->
 		</div>
-		{#if $AssetsManagementInterface.assets}
+		{#if $AssetManagementLoading.loadingAssets}
+			<ActivityLoader />
+		{:else if $AssetsManagementInterface.assets}
 			<div class="d-flex flex-column flex-1 flex-grow-1 h-100 p-0" style="width: calc(100% - {paneWidth}px); height:100%;">
 				<WorkersGrid bind:items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems} on:rowClick={(e) => handleRowClick(e.detail)} bind:activeRowAssetID
 				></WorkersGrid>

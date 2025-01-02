@@ -9,95 +9,11 @@
 */
 
 :root {
-	--body-bg: #f9f9f9;
-	--text-color: #1e1f21;
-	--text-muted: #6a768b;
-	--text-muted-dark: #566175;
-	--text-muted-light: #a3acbd;
-	--link-color: #214ee2;
-	--link-hover-color: #0056b3;
-	--color-primary: #214ee2;
-	--color-danger: #dc3545;
-	--color-success: #28a745;
-	--color-warning: #ffc107;
-	--color-muted: #6a768b;
-	--bg-white: #fff;
-	--bg-whitesmoke: #f8f9fb;
-	--bg-primary: #214ee2;
-	--bg-primary-rgb: 28, 96, 214;
-	--bg-primary-text: white;
-	--bg-primary-hover: #1c407b;
-	--bg-primary-hover-text: white;
-	--bg-default: #eef1f6;
-	--bg-default-hover: #e1e3e5;
-	--bg-default-hover-text: #1e1f21;
-	--default-wire-border: #e1e3e5;
-	--bg-danger-text: white;
-	--bg-danger-light: #fb0d0d29;
-	--bg-warning-text: #1e1f21;
-	--bg-success-text: white;
-	--bg-success-light: #0dfb1129;
-	--tabs-color-default: #515b6c;
-	--tabs-color-active: #214ee2;
-	--header-bg-primary: #0c244c;
-	--header-bg-secondary: #1e4b99;
-	--header-bg-mobile: #18489a;
-	--hamburger-bg: #18489a;
-	--hamburger-boxbg: #0000006e;
-	--hamburger-icons-primary: #c2dcff69;
-	--table-th-bg: #edeef1;
-	--table-th-border-color: #dfe2ef;
-	--table-th-text-color: #6a7286;
-	--table-zebra-even: #fcfcfc;
-	--menu-button-bg: #eef1f6;
-	--menu-button-bg-hover: #d3d6e0;
-	--dropdown-option-select-bg: #91b99a;
-	--ticket-border-hover: #91b99a;
-	--border-color: #d7dce2;
-	--border-color-hover: #bac4d2;
-	--border-color-light: #e7e7e7;
-	--border-color-dark: #9aa1a9;
-	--border-color-dark-hover: #5d6773;
-	--outline-color: #80bdff;
-	--btn-glow: 0 4px 14px rgba(71, 138, 213, 0.48);
-	--hb-bg: #5130ca;
-	--hb-msg-bg: #2f1493;
-	--hb-msg-text: #fff;
-
-	--icon-fill-primary: #4471dc;
-	--icon-fill-primary-alt: #1a3157;
-	--icon-fill-accent: #f9be18;
-
-	--bg-panels: #214ee2;
-	--bg-panels-text: white;
-
-	--bg-balance-box: linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.02) 100%);
+	--theme-bg: #f9f9f9;
 }
 
 [data-theme='dark'] {
-	--body-bg: #000000;
-	--text-color: #dfe1e3;
-	--bg-default: #20202a;
-	--bg-default-hover: #030304;
-	--bg-default-hover-text: #e1e3e5;
-	--bg-white: #272633;
-	--bg-whitesmoke: #1b1b24;
-	--border-color: #11111a;
-	--border-color-light: #2a2a38;
-	--link-color: #3c7eef;
-	--menu-button-bg: #464954;
-	--menu-button-bg-hover: #030304;
-	--table-th-bg: #1b1b24;
-	--table-th-border-color: #16171a;
-	--table-th-text-color: #6a7286;
-	--table-zebra-even: #201f2c;
-
-	--icon-fill-primary: #4471dc;
-	--icon-fill-primary-alt: #1a3157;
-	--icon-fill-accent: #f9be18;
-
-	--bg-panels: #060d1a;
-	--bg-panels-text: white;
+	--theme-bg: #000000;
 }
 
 /* IMPORTANT FOR PROPER LOAD WITHOUT FLASHING */

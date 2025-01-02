@@ -1,23 +1,19 @@
 <script lang="ts">
 	import { eAccountsSortBy } from '$lib/services/misc/types';
-	import { Context, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox } from '$lib/services/elements';
+	import { accounts } from '$lib/services/utilities/stores';
+	import { Context, SvgIcon, Button, SearchExpand, Input, Label, Dropdown, Device, Checkbox, Search } from '$lib/services/elements';
 	import { device } from '$lib/services/utilities/general';
 	import type { AccountsMethods } from '../services';
 	import type { Accounts } from '../services';
-
+	import { DashboardWalletsSearchFiltered } from '../services';
 	export let core: Accounts, AccountsInterface: AccountsMethods, anyFilter: boolean, balanceFilterRef: Input, handleBalanceFilter: any, enableSortable: VoidFunction;
 </script>
 
+<!-- <SearchExpand bind:searchString={AccountsInterface.ui.searchString} expanded={$device.desktop} element="accounts_w" child="account_wrp" side="right" maxWidth={250} /> -->
 <Device type="desktop">
-	<SearchExpand
-		on:complete={() => core.countVisibleAccounts()}
-		bind:searchString={AccountsInterface.ui.searchString}
-		expanded={$device.desktop}
-		element="accounts_w"
-		child="account_wrp"
-		side="right"
-		maxWidth={230}
-	/>
+	<SearchExpand bind:searchString={AccountsInterface.ui.searchString} bind:filteredItems={$DashboardWalletsSearchFiltered} expanded={$device.desktop} items={$accounts} side="right" maxWidth={250} />
+	<!-- on:complete={() => core.countVisibleAccounts()} -->
+	<!-- <Search bind:searchString={AccountsInterface.ui.searchString} /> -->
 </Device>
 
 <div class="d-flex flex-row {$device.desktop ? 'bg-white mbg-none p0 ss br-100' : ''} ">
@@ -95,11 +91,11 @@
 			<Checkbox text="Remember Filters" className="AlignCenter t-6" size="sm" on:checked={() => core.storeFilters()} bind:checked={AccountsInterface.ui.filters.rememberFilter} />
 		</div>
 	</Context>
-	<Context data-tip="Sort" icon="sort" kind="transparent" iconSize={14} className="btr0 bbr0 btl0 bbl0" bind:selectedValue={AccountsInterface.ui.filters.sortBy} on:select={() => core.sortBy()}>
+	<Context data-tip="Sort" icon="sort" kind="transparent" iconSize={14} className="btr0 bbr0 btl0 bbl0" bind:selectedValue={AccountsInterface.ui.sortBy} on:select={() => core.sortBy()}>
 		<div class="d-flex flex-column gap-1 w100 fs90 mfs100 px-2">
 			<div
 				class="d-flex flex-row w100 ai-c jc-between h-default px-3 py-3 py-md-1 b-r"
-				class:bg-default={AccountsInterface.ui.filters.sortBy == eAccountsSortBy.UserSort}
+				class:bg-default={AccountsInterface.ui.sortBy == eAccountsSortBy.UserSort}
 				on:click={() => core.sortBy(eAccountsSortBy.UserSort)}
 				on:keyup
 				role="button"
@@ -112,41 +108,41 @@
 			</div>
 			<div
 				class="d-flex flex-row w100 ai-c jc-between h-default px-3 py-3 py-md-1 b-r"
-				class:bg-default={AccountsInterface.ui.filters.sortBy == eAccountsSortBy.Balance}
+				class:bg-default={AccountsInterface.ui.sortBy == eAccountsSortBy.Balance}
 				on:click={() => core.sortBy(eAccountsSortBy.Balance)}
 				on:keyup
 				role="button"
 				tabindex="0"
 			>
 				<span>Balance</span>
-				{#if AccountsInterface.ui.filters.sortBy == eAccountsSortBy.Balance}
-					<SvgIcon icon={AccountsInterface.ui.filters.sortByDirection === 'desc' ? 'sort-amount-desc' : 'sort-amount-asc'} size={12} />
+				{#if AccountsInterface.ui.sortBy == eAccountsSortBy.Balance}
+					<SvgIcon icon={AccountsInterface.ui.sortByDirection === 'desc' ? 'sort-amount-desc' : 'sort-amount-asc'} size={12} />
 				{/if}
 			</div>
 			<div
 				class="d-flex flex-row w100 ai-c jc-between h-default px-3 py-3 py-md-1 b-r"
-				class:bg-default={AccountsInterface.ui.filters.sortBy == eAccountsSortBy.CreateDate}
+				class:bg-default={AccountsInterface.ui.sortBy == eAccountsSortBy.CreateDate}
 				on:click={() => core.sortBy(eAccountsSortBy.CreateDate)}
 				on:keyup
 				role="button"
 				tabindex="0"
 			>
 				<span>Create Date</span>
-				{#if AccountsInterface.ui.filters.sortBy == eAccountsSortBy.CreateDate}
-					<SvgIcon icon={AccountsInterface.ui.filters.sortByDirection === 'desc' ? 'sort-amount-desc' : 'sort-amount-asc'} size={12} />
+				{#if AccountsInterface.ui.sortBy == eAccountsSortBy.CreateDate}
+					<SvgIcon icon={AccountsInterface.ui.sortByDirection === 'desc' ? 'sort-amount-desc' : 'sort-amount-asc'} size={12} />
 				{/if}
 			</div>
 			<div
 				class="d-flex flex-row w100 ai-c jc-between h-default px-3 py-3 py-md-1 b-r"
-				class:bg-default={AccountsInterface.ui.filters.sortBy == eAccountsSortBy.FrequentlyUsed}
+				class:bg-default={AccountsInterface.ui.sortBy == eAccountsSortBy.FrequentlyUsed}
 				on:click={() => core.sortBy(eAccountsSortBy.FrequentlyUsed)}
 				on:keyup
 				role="button"
 				tabindex="0"
 			>
 				<span>Frequently Used</span>
-				{#if AccountsInterface.ui.filters.sortBy == eAccountsSortBy.FrequentlyUsed}
-					<SvgIcon icon={AccountsInterface.ui.filters.sortByDirection === 'desc' ? 'sort-amount-desc' : 'sort-amount-asc'} size={12} />
+				{#if AccountsInterface.ui.sortBy == eAccountsSortBy.FrequentlyUsed}
+					<SvgIcon icon={AccountsInterface.ui.sortByDirection === 'desc' ? 'sort-amount-desc' : 'sort-amount-asc'} size={12} />
 				{/if}
 			</div>
 		</div>

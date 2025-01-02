@@ -41,7 +41,7 @@ export class DashboardFilters {
 	walletTypesFilter = {
 		security: {
 			items: [
-				{text: 'All', value: -1},
+				{text: 'Cold & Hot Wallets', value: -1},
 					{text: 'Cold Wallets', value: 0},
 					{text: 'Hot Wallets', value: 1},
 				],
@@ -49,15 +49,14 @@ export class DashboardFilters {
 			},
 			type: {
 				items: [
-					{text: 'All', value: -1},
+					{text: 'Active & View Only', value: -1},
 					{text: 'Active', value: 0},
 					{text: 'View Only', value: 1},
 				],
 			selectedValue: -1
 		}
 	};
-	sortBy: eAccountsSortBy = eAccountsSortBy.UserSort;
-	sortByDirection: 'asc' | 'desc' = 'desc';
+	
 }
 
 export class AccountsMethods {
@@ -66,7 +65,9 @@ export class AccountsMethods {
 		largeList: false,
 		searchString: '',
 		receiptChoiceModal: false,
-		filters: new DashboardFilters()
+		filters: new DashboardFilters(),
+		sortBy : eAccountsSortBy.UserSort as eAccountsSortBy,
+		sortByDirection: 'desc' as 'asc' | 'desc'
 	};
 
 	objects = {
@@ -132,6 +133,8 @@ export const AccountsInterface: Writable<AccountsMethods> = writable(new Account
 export const VisibleAccountsCount: Writable<number> = writable(0);
 
 export const DashboardWallets: Writable<iAccountView3[]> = writable([]);
+export const DashboardWalletsSearchFiltered: Writable<iAccountView3[]> = writable([]);
+export const DashboardWalletsHiddenByIndex: Writable<number[]> = writable([]);
 
 export const MachinesData: Writable<iMachineData> = writable({} as iMachineData);
 export const NFTs: Writable<iAccountNFT[]> = writable([]);
@@ -468,27 +471,28 @@ export class Accounts {
 		}
 	};
 
-	showAccount = (a: iAccountView3, account: AccountsMethods, index: number) => {
-		if (!account) return false;
+	showAccount = (a: iAccountView3, AccountsInterface: AccountsMethods, index: number) => {
+		if (!a || !AccountsInterface) return false;
+		
 		let visible = true;
 
-		const balanceFilter = account.ui.filters.balanceFilter.isActive,
-			balanceFilterMod = account.ui.filters.balanceFilter.filterMod,
-			balanceFilterAmount = account.ui.filters.balanceFilter.filterAmount;
-		const walletTypeFilter = account.ui.filters.walletTypesFilter.type.selectedValue;
-		const securityFilter = account.ui.filters.walletTypesFilter.security.selectedValue;
+		const balanceFilter = AccountsInterface.ui.filters.balanceFilter.isActive,
+			balanceFilterMod = AccountsInterface.ui.filters.balanceFilter.filterMod,
+			balanceFilterAmount = AccountsInterface.ui.filters.balanceFilter.filterAmount;
+		const walletTypeFilter = AccountsInterface.ui.filters.walletTypesFilter.type.selectedValue;
+		const securityFilter = AccountsInterface.ui.filters.walletTypesFilter.security.selectedValue;
 			
 		if (
-			(a.favorite || account.ui.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
-			(account.ui.dashSettings ||
+			(a.favorite || AccountsInterface.ui.dashSettings || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet') &&
+			(AccountsInterface.ui.dashSettings ||
 				((!balanceFilter ||
 					!balanceFilterAmount ||
 					(balanceFilterMod == '<' && a.balanceFiat < balanceFilterAmount) ||
 					(balanceFilterMod == '>' && a.balanceFiat > balanceFilterAmount) ||
 					(balanceFilterMod == '=' && a.balanceFiat == balanceFilterAmount)) &&
 					// a.balanceFiat != 0 &&
-					(!account.ui.filters.filteringAssets ||
-						(a.coins && a.coins.length == 1 ? account.ui.filters.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac: iAccountCoinView) => account.ui.filters.filterredAssets.includes(ac.coinCode))))))
+					(!AccountsInterface.ui.filters.filteringAssets ||
+						(a.coins && a.coins.length == 1 ? AccountsInterface.ui.filters.filterredAssets.includes(a.coins[0].coinCode) : a.coins.some((ac: iAccountCoinView) => AccountsInterface.ui.filters.filterredAssets.includes(ac.coinCode))))))
 		) {
 			a._ui_hidden = false;
 			visible = true;
@@ -507,18 +511,21 @@ export class Accounts {
 		}
 
 		// walletTypeFilter
-		if (visible && walletTypeFilter === 0 && !a.isPrivateKeyExists) {
+		if (visible && walletTypeFilter === 0 && !a.isPrivateKeyExists && !a.multiCoin && !a.nftStore && !a.isBB) {
 			a._ui_hidden = true;
 			visible = false;
-		} else if (visible && walletTypeFilter === 1 && a.isPrivateKeyExists) {
+		} else if (visible && walletTypeFilter === 1 && (a.isPrivateKeyExists || a.multiCoin || a.nftStore || a.isBB)) {
 			a._ui_hidden = true;
 			visible = false;
 		}
 
-		if (accountsLength === index + 1) {
-			this.filteredAccountsMessage();
+		if (visible) {
+			// remove from hidden list	and make sure not to repeat index in the list
+			DashboardWalletsHiddenByIndex.update(prev => prev.filter(i => i !== index));
+		} else {
+			// add to hidden list and make sure not to repeat index in the list
+			DashboardWalletsHiddenByIndex.update(prev => prev.includes(index) ? prev : [...prev, index]);
 		}
-		this.countVisibleAccounts();
 
 		return visible;
 	};
@@ -586,26 +593,26 @@ export class Accounts {
 		}
 	};
 
-	countVisibleAccounts = () => {
-		const hasResult: number[] = [],
-			_element: HTMLElement | null = document.getElementById('accountsList'),
-			child = 'account_wrp';
-		let _child = _element && _element.querySelectorAll(`.${child}`);
+	// countVisibleAccounts = () => {
+	// 	const hasResult: number[] = [],
+	// 		_element: HTMLElement | null = document.getElementById('accountsList'),
+	// 		child = 'account_wrp';
+	// 	let _child = _element && _element.querySelectorAll(`.${child}`);
 
-		if (!_element) return;
-		if (_child && _child.length == 0) _child = _element && _element.querySelectorAll(`${child}`); // node type selected
-		_child &&
-			_child.forEach((element: Element) => {
-				if (!element.classList.contains('dn-i')) {
-					hasResult.push(1);
-				}
-			});
+	// 	if (!_element) return;
+	// 	if (_child && _child.length == 0) _child = _element && _element.querySelectorAll(`${child}`); // node type selected
+	// 	_child &&
+	// 		_child.forEach((element: Element) => {
+	// 			if (!element.classList.contains('dn-i')) {
+	// 				hasResult.push(1);
+	// 			}
+	// 		});
 
-		setTimeout(function () {
-			VisibleAccountsCount.set(hasResult.length);
-			return hasResult.length;
-		}, 150);
-	};
+	// 	setTimeout(function () {
+	// 		VisibleAccountsCount.set(hasResult.length);
+	// 		return hasResult.length;
+	// 	}, 150);
+	// };
 	filterAsset = async (asset: string) => {
 		const _AccountsInterface: AccountsMethods = get(AccountsInterface);
 
@@ -637,6 +644,7 @@ export class Accounts {
 		_AccountsInterface.ui.filters = new DashboardFilters();
 		storage.remove('dashFilters');
 		await storeUpdate(AccountsInterface, { ui: _AccountsInterface.ui }, { replace: false });
+		await storeUpdate(DashboardWalletsHiddenByIndex, []);
 	}
 
 	getStoredFilters = async () => {
@@ -661,17 +669,17 @@ export class Accounts {
 		const _AccountsInterface: AccountsMethods = get(AccountsInterface);
 		let _DashboardWallets: iAccountView3[] = get(DashboardWallets);
 		if (sort !== undefined) {
-			const direction = _AccountsInterface.ui.filters.sortByDirection;
-			const currentSort = _AccountsInterface.ui.filters.sortBy;
+			const direction = _AccountsInterface.ui.sortByDirection;
+			const currentSort = _AccountsInterface.ui.sortBy;
 			if (currentSort === sort) {
-				_AccountsInterface.ui.filters.sortByDirection = direction === 'desc' ? 'asc' : 'desc';
+				_AccountsInterface.ui.sortByDirection = direction === 'desc' ? 'asc' : 'desc';
 			} else {
-				_AccountsInterface.ui.filters.sortBy = sort;
+				_AccountsInterface.ui.sortBy = sort;
 			}
 			await storeUpdate(AccountsInterface, { ui: _AccountsInterface.ui }, { replace: false });
 		}
-		sort = _AccountsInterface.ui.filters.sortBy;
-		const direction = _AccountsInterface.ui.filters.sortByDirection;
+		sort = _AccountsInterface.ui.sortBy;
+		const direction = _AccountsInterface.ui.sortByDirection;
 		if (sort == eAccountsSortBy.Balance) {
 			_DashboardWallets.sort((a, b) => direction === 'desc' ? b.balanceFiat - a.balanceFiat : a.balanceFiat - b.balanceFiat);
 		} else if (sort == eAccountsSortBy.CreateDate) {
@@ -768,15 +776,15 @@ export class Accounts {
 		storage.remove(this.filterKey);
 	};
 
-	filteredAccountsMessage = async () => {
-		setTimeout(() => {
-			const _AccountsInterface = get(AccountsInterface);
-			const countVisible = _AccountsInterface.objects.accounts?.filter((a: iAccountView3) => !a._ui_hidden && (a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet'));
-			updateStore.store = VisibleAccountsCount;
-			updateStore.value = countVisible?.length;
-			updateStore.update();
-		}, 10);
-	};
+	// filteredAccountsMessage = async () => {
+	// 	setTimeout(() => {
+	// 		const _AccountsInterface = get(AccountsInterface);
+	// 		const countVisible = _AccountsInterface.objects.accounts?.filter((a: iAccountView3) => !a._ui_hidden && (a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet'));
+	// 		updateStore.store = VisibleAccountsCount;
+	// 		updateStore.value = countVisible?.length;
+	// 		updateStore.update();
+	// 	}, 10);
+	// };
 
 	loadMachineStats = async (nft: iAccountNFT, type: eNftContractType = eNftContractType.Daily) => {
 		let _MachinesData = get(MachinesData);

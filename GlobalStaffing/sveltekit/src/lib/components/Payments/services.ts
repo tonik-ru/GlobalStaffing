@@ -1969,7 +1969,7 @@ export class Payments {
 				isPush = true;
 			}
 			if (!isPush) continue;
-			if (a.balanceFiat > 1 && a.type !== 6) {
+			if (a.balanceFiat > 0.01 && a.type !== 6) {
 				// type 6 = debit card for fund card functionality
 				_PaymentsInterface.objects.fromAccounts.push(a);
 			}

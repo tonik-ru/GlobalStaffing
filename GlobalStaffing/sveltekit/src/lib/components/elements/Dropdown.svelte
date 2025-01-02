@@ -1310,6 +1310,9 @@
 		z-index: 4;
 		border-radius: 5px;
 	}
+	:global(html[data-theme='dark'] .gs_cmw) {
+		border: 1px solid var(--border-color);
+	}
 
 	.gs_cmw.search {
 		padding-top: 0px;

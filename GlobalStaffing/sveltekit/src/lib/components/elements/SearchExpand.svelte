@@ -17,6 +17,8 @@
 		searchString = '',
 		expanded = false,
 		maxWidth = 250,
+		items: any[] = [],
+		filteredItems: any[] = [],
 		totalVisible: number | null = null;
 
 	let ref: any,
@@ -72,9 +74,12 @@
 	>
 		<Search
 			on:complete
+			on:filtered
 			bind:totalVisible
+			bind:filteredItems
 			isExpanded={open}
 			{maxWidth}
+			{items}
 			bind:searchString
 			className="p-a bg-white ss br-100 {side == 'right' ? 'right' : 'left'} btn-white-default {componentClass}"
 			{...$$restProps}

@@ -3,13 +3,10 @@
 	import { SvgIcon, Dropdown, CheckboxBasic } from '$lib/services/elements';
 	import { device, src, assets } from '$lib/services/utilities/general';
 	import { sortTable, filterTable } from '$lib/services/utilities/tablehandler';
+	import { deepSearch } from '$lib/services/utilities/array';
 
 	type cellIndexType = {
-		[key: number]: {
-			class?: string;
-			width?: number;
-			unit?: 'px' | '%';
-		};
+		[key: number]: { searchFiltered; class?: string; width?: number; unit?: 'px' | '%' };
 	};
 
 	type tHeaderConfiguration = {
@@ -20,8 +17,8 @@
 	let randomN = Math.floor(Math.random() * 10000);
 	export let id: string = 'dg-' + randomN,
 		search: boolean | Array<number> = false, // [0,1,2] will only allow to search TD indexes from this array // empty [] will hide dropdown
-		searchItems: iUserViewCustomerAccess[] = [], // must be two way binding in parent, so result values can be rendered
-		searchResultItems: Array<any> = [],
+		searchItems: any[] = [],
+		searchResultItems: any[] = [],
 		className: string = '',
 		componentClass: string = '',
 		thClass: string = '',
@@ -54,6 +51,8 @@
 		filterColumns: string | string[] | undefined = undefined,
 		pinLast: boolean = false;
 	// pinLastLeft: number | null = null;
+	export let searchString = '',
+		isSearching = false;
 
 	let headerTextKey = 'text';
 	let headerTypeKey = 'type';
@@ -94,8 +93,6 @@
 	let ref: HTMLDivElement,
 		gridRows: HTMLElement,
 		THs: { text: string; value: number }[] = [],
-		searchString = '',
-		isSearching = false,
 		recSearchTmr: NodeJS.Timeout,
 		searchIsolate: number,
 		prevSortingID: string | number | undefined = undefined,
@@ -352,75 +349,42 @@
 
 	const searchTable = () => {
 		clearTimeout(recSearchTmr);
+		isSearching = true;
 		recSearchTmr = setTimeout(function () {
-			isSearching = true;
-
 			if (searchItems.length) {
-				let result: iUserViewCustomerAccess[] = []; // will initiate new search result for each search;
-				// checking value type, so its type of object
-				if (typeof searchItems[0] === 'object' && searchItems[0] !== null && searchString) {
-					searchItems.forEach((item) => {
-						innerSearch: for (var key in item) {
-							if (item.hasOwnProperty(key)) {
-								// matching in each field for that object
-								if (item && item[key] && item[key].toString().toLowerCase().indexOf(searchString.toLowerCase()) !== -1) {
-									result.push(item);
-									break innerSearch;
-								}
-							}
-						}
-					});
-					searchResultItems = result;
-				} else if (typeof searchItems[0] === 'string' && searchString) {
-					// else its array of raw values, its rare case for now
-					searchItems.forEach((item) => {
-						if (item.toString().toLowerCase().indexOf(searchString.toLowerCase()) !== -1) {
-							result.push(item);
-						}
-					});
-					searchResultItems = result;
-				}
-
-				if (searchString == '' || searchString == null) {
-					// resetting old original value to view all data
-					// searchItems = originalSearchItems;
-					searchResultItems = searchItems;
+				if (searchString) {
+					searchResultItems = searchItems.filter((item) => deepSearch(item, searchString));
+				} else {
+					searchResultItems = [];
 				}
 			} else {
-				var filter, table, tr: NodeListOf<HTMLElement>, td, i, txtValue;
-				filter = searchString.toUpperCase();
-				table = document.getElementById(id);
-				tr = table?.querySelectorAll('.g-r');
+				const filter = searchString.toUpperCase();
+				const table = document.getElementById(id);
+				const tr = table?.querySelectorAll('.g-r');
 				if (tr) {
 					// Loop through all table rows, and hide those who don't match the search query
-					for (i = 0; i < tr.length; i++) {
+					for (let i = 0; i < tr.length; i++) {
 						if (filter === '') {
 							tr[i]['style'].display = '';
 							continue;
 						}
+						let td;
 						if (searchIsolate && searchIsolate !== -100) {
 							td = [tr[i].querySelectorAll('.g-c')[searchIsolate]];
 						} else {
 							td = tr[i].querySelectorAll('.g-c');
 						}
-						var found = false;
+						let found = false;
 						tdsearch: for (let a = 0; a < td.length; a++) {
 							if (td[a]) {
-								txtValue = td[a].textContent || td[a].innerText;
+								const txtValue = td[a].textContent || td[a].innerText;
 								if (txtValue.toUpperCase().indexOf(filter) > -1) {
-									//tr[i].style.display = "";
 									found = true;
 									break tdsearch;
-								} else {
-									found = false;
 								}
 							}
 						}
-						if (found) {
-							tr[i]['style'].display = '';
-						} else {
-							tr[i]['style'].display = 'none';
-						}
+						tr[i]['style'].display = found ? '' : 'none';
 					}
 				}
 			}
@@ -736,9 +700,9 @@
 	{#if search && id}
 		<!-- id is mendatory for search feature -->
 		<div class="dgSearch d-flex flex-row gap-1 p-3" bind:this={refSearch}>
-			{#if !Array.isArray(search) || (Array.isArray(search) && search.length)}
+			<!-- {#if !Array.isArray(search) || (Array.isArray(search) && search.length)}
 				<Dropdown className="wfc minW20" forceDefault={[{ text: 'Any', value: -100 }]} bind:selectedValue={searchIsolate} items={THs} on:select={searchTable} />
-			{/if}
+			{/if} -->
 			<div class="flex-1 p-r z2 d-flex">
 				<span class="p-a z3 top-50 translate-middle-y ms-3" style="height:23px">
 					{#if isSearching}
@@ -945,7 +909,7 @@
 		width: 100%;
 	}
 	:global(.isTable .g-h) {
-		height: 50px;
+		height: 38px;
 		font-size: 14px;
 	}
 	:global(.isTable.compact .g-h) {
@@ -1013,20 +977,20 @@
 	/* TABLE AND DESKTOP */
 	@media (min-width: 768px) {
 		:global(.isTable .g-h .g-c:first-child) {
-			padding-left: 20px;
+			padding-left: 15px;
 		}
 		:global(.isTable .g-h .flex-column:last-child) {
-			padding-right: 20px;
+			padding-right: 15px;
 		}
 		:global(.isTable .g-r .g-c:first-child, .dynamic_h.hdr_stick .g-c:first-child) {
-			padding-left: 20px;
+			padding-left: 15px;
 		}
 		:global(.isTable .g-r .g-c:last-child, .dynamic_h.hdr_stick .g-c:last-child) {
-			padding-right: 20px;
+			padding-right: 15px;
 		}
 		:global(.isTable .g-c) {
 			display: table-cell;
-			padding: 17px 9px;
+			padding: 10px 10px;
 		}
 		:global(.isTable .g-r .g-c.action) {
 			padding-right: 5px;

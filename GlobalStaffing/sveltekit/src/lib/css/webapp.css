@@ -104,7 +104,7 @@ body > form {
 	--text-muted-dark: #8e949f;
 	--body-bg: #1b1b1e;
 	--text-color: #dfe1e3d8;
-	--bg-default: #060607;
+	--bg-default: #2a2a2f;
 	--bg-default-hover: #030304;
 	--bg-default-hover-text: #e1e3e5;
 	--default-wire-border: #5a5d607e;
@@ -124,7 +124,7 @@ body > form {
 	--icon-fill-primary: #4471dc;
 	--icon-fill-primary-alt: #1a3157;
 	--icon-fill-accent: #f9be18;
-	--bg-panels: #060d1a;
+	--bg-panels: #13161b;
 	--bg-panels-text: white;
 }
 

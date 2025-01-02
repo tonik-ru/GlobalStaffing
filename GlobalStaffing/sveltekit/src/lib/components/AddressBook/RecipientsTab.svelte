@@ -62,10 +62,31 @@
 		}
 		return cat;
 	};
+
+	let searchString = '';
+	let isSearching = false;
+	$: items = Array.isArray($AddressBookInterface?.recipients) ? $AddressBookInterface.recipients.filter((i) => !i._hidden) : [];
+	$: searchFiltered = [] as any[];
+	$: if (searchString && !isSearching) {
+		items = searchFiltered;
+	} else {
+		items = Array.isArray($AddressBookInterface?.recipients) ? $AddressBookInterface.recipients.filter((i) => !i._hidden) : [];
+	}
 </script>
 
 {#if $AddressBookInterface.states.isLoad && $AddressBookInterface.recipients && $AddressBookInterface.recipients.length > 0}
-	<Grid search sortable mobileColumnsIndex="0,6" className="mb-0" componentClass="tlf fs90" let:gridWidth>
+	<Grid
+		search
+		searchItems={$AddressBookInterface.recipients.filter((i) => !i._hidden)}
+		bind:searchResultItems={searchFiltered}
+		bind:searchString
+		bind:isSearching
+		sortable
+		mobileColumnsIndex="0,6"
+		className="mb-0"
+		componentClass="tlf fs90"
+		let:gridWidth
+	>
 		<div class="g-h">
 			<div class="g-c w30">Name</div>
 			<div class="g-c w30">Company</div>
@@ -76,9 +97,15 @@
 			<div class="g-c action" />
 		</div>
 
-		{#each $AddressBookInterface.recipients.filter((i) => !i._hidden) as recipient}
+		{#each items as recipient}
 			{#if isRecipientIAddress(recipient)}
-				<RowGroup data-anchor={recipient.id} name={recipient.name} toggle={recipient.profilesFull.length ? true : false} open={goToRecipient === recipient.id} height={false}>
+				<RowGroup
+					data-anchor={recipient.id}
+					name={recipient.name}
+					toggle={recipient.profilesFull.length ? true : false}
+					open={goToRecipient === recipient.id || searchFiltered?.find((i) => i.id === recipient.id) ? true : false}
+					height={false}
+				>
 					<svelte:fragment slot="cells">
 						{#if !recipient.profilesFull.length}
 							<div class="g-c mor3 flex-1 short t-6">
@@ -99,6 +126,8 @@
 						<div class="g-c action">
 							<div class="d-flex gap-1 jc-e">
 								<Context
+									size="xs"
+									iconSize={14}
 									items={[
 										{ text: 'Edit', onClick: () => addressBook.newRecipient(recipient.id) },
 										{ text: 'Clone', onClick: () => addressBook.newRecipient(recipient.id, true) },

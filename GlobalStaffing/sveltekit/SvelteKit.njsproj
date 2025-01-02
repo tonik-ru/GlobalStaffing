@@ -102,6 +102,7 @@
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\signingClient.ts" />
     <TypeScriptCompile Include="src\lib\services\mpcWallet\services\signKeysService.ts" />
     <TypeScriptCompile Include="src\lib\services\sentry.ts" />
+    <TypeScriptCompile Include="src\lib\services\utilities\array.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\browsersupport.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\converter.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\data.ts" />
@@ -123,7 +124,6 @@
     <TypeScriptCompile Include="src\lib\services\utilities\urls.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\validate.ts" />
     <TypeScriptCompile Include="src\registerSW.ts" />
-    <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\assets\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\credits\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28backoffice%29\backoffice\mining\minting.d.ts" />
@@ -314,7 +314,6 @@
     <Folder Include="src\routes\" />
     <Folder Include="src\routes\%28backoffice%29\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\" />
-    <Folder Include="src\routes\%28backoffice%29\backoffice\assets\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\credits\" />
     <Folder Include="src\routes\%28backoffice%29\backoffice\mining\assets\" />
@@ -1792,7 +1791,6 @@
     <Content Include="src\ReloadPrompt.svelte" />
     <Content Include="src\routes\%28backoffice%29\+layout.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\+page.svelte" />
-    <Content Include="src\routes\%28backoffice%29\backoffice\assets\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\credits\+page.svelte" />
     <Content Include="src\routes\%28backoffice%29\backoffice\mining\assets\+page.svelte" />

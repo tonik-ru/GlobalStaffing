@@ -65,11 +65,32 @@
 	const handleMouseEnter = (event: UI.mouseEventH) => rowActions(event, true);
 
 	const handleMouseLeave = (event: UI.mouseEventH) => rowActions(event, false);
+
+	let searchString = '';
+	let isSearching = false;
+	$: items = Array.isArray($AddressBookInterface?.customers) ? $AddressBookInterface.customers : [];
+	$: searchFiltered = [] as any[];
+	$: if (searchString && !isSearching) {
+		items = searchFiltered;
+	} else {
+		items = Array.isArray($AddressBookInterface?.customers) ? $AddressBookInterface.customers : [];
+	}
 </script>
 
 {#if isMounted}
 	{#if $AddressBookInterface.states.isLoad && $AddressBookInterface.customers.length}
-		<Grid search sortable mobileFlex={false} mobileColumnsIndex="0,6" componentClass="tlf fs90" className="mb-0">
+		<Grid
+			search
+			searchItems={$AddressBookInterface.customers}
+			bind:searchResultItems={searchFiltered}
+			bind:searchString
+			bind:isSearching
+			sortable
+			mobileFlex={false}
+			mobileColumnsIndex="0,6"
+			componentClass="tlf fs90"
+			className="mb-0"
+		>
 			<div class="g-h">
 				<div class="g-c w30">Name</div>
 				<div class="g-c">Recipient</div>
@@ -78,8 +99,8 @@
 				<div class="g-c action" />
 			</div>
 
-			{#each $AddressBookInterface.customers as customer}
-				<div class="g-r ai-c flex-wrap {customer.active ? '' : 'deactive'}" on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave}>
+			{#each items as customer}
+				<div class="g-r ai-c flex-wrap {customer.active ? '' : 'deactive'}" on:mouseenter={handleMouseEnter} on:mouseleave={handleMouseLeave} role="row" tabindex="0">
 					<div class="g-c mor3 flex-1 short">
 						{customer.name}
 					</div>

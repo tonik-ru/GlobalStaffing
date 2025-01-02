@@ -34,7 +34,7 @@
 <div bind:this={ref} class="row g-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''}" {...$$restProps} class:borderless class:singleCell on:click={onClick || undefined}>
 	{#if singleCell}
 		<div class=" col-12">
-			<div class="g-c_singleCell g-c d-flex flex-column flex-1 bg-white gap-1" style={singleCellWidth ? `width:${singleCellWidth}px` : ''}>
+			<div class="g-c_singleCell g-c d-flex flex-column flex-1 bg-white gap-1" style={singleCellWidth ? `width:${singleCellWidth - 15}px` : ''}>
 				<slot />
 			</div>
 		</div>
@@ -48,7 +48,7 @@
 		padding-left: 15px !important;
 	}
 	:global(.bbgp_indnt_2 .g-c:first-child) {
-		padding-left: 30px !important;
+		padding-left: 5px !important;
 	}
 	:global(.bbgp_indnt_3 .g-c:first-child) {
 		padding-left: 45px !important;

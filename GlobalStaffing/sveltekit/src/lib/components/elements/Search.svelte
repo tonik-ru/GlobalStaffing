@@ -9,12 +9,14 @@
 	import { SvgIcon, Input, Dropdown } from '$lib/services/elements';
 	import { runA11yKeyup } from '$lib/services/utilities/general';
 	import Fetch from '$lib/services/utilities/fetch';
+	import { deepSearch } from '$lib/services/utilities/array';
 	import { createEventDispatcher, onMount } from 'svelte';
 
 	export let className = '',
 		componentClass = '',
 		element: string = '',
 		child: string = '', // child elements class name
+		items: any[] = [],
 		size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' = 'md', // child elements class name
 		onFocus: any = undefined,
 		onBlur: any = undefined,
@@ -28,6 +30,8 @@
 		api = '',
 		apiPayload: any = undefined,
 		apiResponse = undefined;
+
+	export let filteredItems: any[] = [];
 
 	let isSearching = false,
 		hasResult: number[] = [],
@@ -54,6 +58,25 @@
 		recSearchTmr = setTimeout(() => {
 			isSearching = true;
 			hasResult = [];
+
+			// Handle items array search if provided
+			if (items.length > 0) {
+				if (searchString) {
+					filteredItems = items.filter((item) => deepSearch(item, searchString));
+					hasResult = new Array(filteredItems.length).fill(1);
+					dispatch('filtered', { items: filteredItems });
+				} else {
+					hasResult = [];
+					filteredItems = [];
+					dispatch('filtered', { items: [] });
+				}
+				isSearching = false;
+				totalVisible = hasResult.length;
+				dispatch('complete');
+				return;
+			}
+
+			// Original DOM-based search logic
 			let _element: HTMLElement = getElement(element);
 			if (!_element) return;
 			let _child = _element && _element.querySelectorAll<HTMLElement>(`.${child}`);
@@ -86,6 +109,7 @@
 	const handleAPISearch = async () => {
 		clearTimeout(recSearchTmr);
 		isSearching = true;
+		dispatch('apiSearchStart');
 		recSearchTmr = setTimeout(async () => {
 			let request = await Fetch.POSTJSONSILENT(api, apiPayload);
 			if (request.ok) {
@@ -102,6 +126,8 @@
 
 	const clearSearch = () => {
 		searchString = '';
+		filteredItems = [];
+		dispatch('filtered', { items: [] });
 		handleSearch();
 	};
 
@@ -111,6 +137,12 @@
 			clearSearch();
 		}
 	}
+
+	// $: if (searchString === '') {
+	// 	console.log('%csrclibcomponentselementsSearch.svelte:153 "empty"', 'color: #007acc;', 'empty');
+	// 	filteredItems = [];
+	// 	dispatch('filtered', { items: [] });
+	// }
 
 	const focusSearch = () => {
 		if (!ref) return;
