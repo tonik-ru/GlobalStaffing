@@ -722,7 +722,7 @@ Public Class PendingTransactionHandler
                             Await ExecutionTimeLogger.Stop($"SendAsync.CP1.SendTransaction({T.id})", st).ConfigureAwait(False)
                             te = Await GlobalStaffingCrypto.Crypto.SendTransaction(coin, privateKey, te, CryptoExtDataHelper.CreateExtData(T)).ConfigureAwait(False)
                         Catch ex As Exception
-                            If ex.ToString.IndexOf("nonce too low") > -1 Then
+                            If ex.ToString.IndexOf("nonce too low") > -1 OrElse ex.Message = "dust" Then
                                 nonceToLow = True
                             Else
                                 Throw

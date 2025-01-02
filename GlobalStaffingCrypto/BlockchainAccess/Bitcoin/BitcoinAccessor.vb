@@ -207,7 +207,7 @@ Namespace BlockchainAccess.Bitcoin
                     builder.AddCoin(C)
                     sentAmount += C.Amount.Satoshi
                     enoughFunds = True
-                    If sentAmount >= amount Then
+                    If (listCoins.Count < 10 OrElse Coins.Count = 0) AndAlso sentAmount >= amount Then
                         Try
                             t = builder.BuildTransaction(True)
                         Catch ex As NBitcoin.NotEnoughFundsException
