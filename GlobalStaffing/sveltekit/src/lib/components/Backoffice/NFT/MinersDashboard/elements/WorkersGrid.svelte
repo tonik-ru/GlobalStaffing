@@ -279,12 +279,17 @@
 	// }
 
 	const handleRowClick = (node: Event, index: number) => {
-		const s = isSelectingText ?? false;
+		let s = isSelectingText ?? false;
 		setTimeout(() => {
+			if (window && window.getSelection()?.toString()) {
+				s = true;
+			}
+			// ignore if double click
+			console.log('%csrclibcomponentsBackofficeNFTMinersDashboardelementsWorkersGrid.svelte:285 s', 'color: #007acc;', s);
 			if (node.type === 'click' && !s && protectGenericClickableElements(node)) {
 				dispatch('rowClick', index);
 			}
-		}, 250);
+		}, 200);
 	};
 
 	const handleSelectingText = (node: Event) => {
@@ -587,7 +592,7 @@
 		min-width: 100px;
 	}
 	.grid-header .grid-cell.data-icon-only {
-		min-width: 60px;
+		min-width: 65px;
 	}
 	.grid-header .grid-cell > div {
 		padding: 2px 4px;
@@ -605,7 +610,7 @@
 	.pinned-columns {
 		position: sticky;
 		left: 0;
-		z-index: 2;
+		z-index: 3;
 	}
 	.unpinned-columns {
 		overflow-x: visible;
@@ -645,7 +650,7 @@
 		border-right: 2px solid var(--border-color);
 	}
 	.grid-cell.data-icon-only {
-		min-width: 60px;
+		min-width: 65px;
 	}
 
 	.grid-tick {
@@ -705,7 +710,7 @@
 		bottom: 0 !important;
 		left: var(--left) !important;
 		width: var(--width) !important;
-		background: white !important;
+		background: var(--bg-frame) !important;
 		box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
 		transition: transform 0.3s ease;
 	}
@@ -730,6 +735,7 @@
 		display: flex;
 		padding: 0 !important;
 		margin-left: auto;
+		margin-right: 2px;
 		cursor: pointer;
 	}
 
@@ -746,6 +752,7 @@
 		cursor: col-resize;
 		transition: background-color 0.2s;
 		padding: 0 !important;
+		z-index: 2;
 	}
 
 	.resize-handle:hover {

@@ -31,10 +31,19 @@
 	});
 </script>
 
-<div bind:this={ref} class="row g-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''}" {...$$restProps} class:borderless class:singleCell on:click={onClick || undefined}>
+<div
+	bind:this={ref}
+	class="row g-r {className} {indentLevel ? `bbgp_indnt_${indentLevel}` : ''}"
+	{...$$restProps}
+	class:borderless
+	class:singleCell
+	on:click={onClick || undefined}
+	role="cell"
+	tabindex="0"
+>
 	{#if singleCell}
 		<div class=" col-12">
-			<div class="g-c_singleCell g-c d-flex flex-column flex-1 bg-white gap-1" style={singleCellWidth ? `width:${singleCellWidth - 15}px` : ''}>
+			<div class="g-c_singleCell g-c d-flex flex-column flex-1 bg-frame gap-1" style={singleCellWidth ? `width:${singleCellWidth - 15}px` : ''}>
 				<slot />
 			</div>
 		</div>

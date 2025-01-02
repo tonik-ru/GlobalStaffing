@@ -81,6 +81,9 @@
 						{#if tag.Name === 'Packages'}
 							<Dropdown
 								label="Package"
+								labelClass="fs80"
+								elementClass="fs90"
+								size="sm"
 								bind:selectedValue={$AssetsManagementInterface.search.apiParameters.nftId}
 								itemsConstructor="text:tag, value:id"
 								forceDefault={[{ tag: 'Any', id: 0 }]}
@@ -90,7 +93,10 @@
 						{:else}
 							<MutliSelect
 								search
+								size="sm"
 								label={tag.Name}
+								labelClass="fs80"
+								elementClass="fs90"
 								items={tag.Tags}
 								config={{ itemTextKey: 'tag', itemValueKey: 'id', item2TextKey: 'tag2' }}
 								bind:selectedArray={$AssetsManagementInterface.search.apiParameters[tag.Name.toLowerCase()]}
@@ -102,6 +108,9 @@
 				<div class="col-12 col-lg-3">
 					<MutliSelect
 						label="Status"
+						labelClass="fs80"
+						elementClass="fs90"
+						size="sm"
 						items={[
 							{ text: 'Running', value: 1 },
 							{ text: 'Partially Running', value: 2 },
@@ -116,6 +125,9 @@
 				<div class="col-12 col-lg-3">
 					<MutliSelect
 						label="Locks"
+						labelClass="fs80"
+						elementClass="fs90"
+						size="sm"
 						items={[
 							{ text: 'Not Locked', value: 1 },
 							{ text: 'Locked', value: 3 },
@@ -130,6 +142,9 @@
 				<div class="col-12 col-lg-3">
 					<Dropdown
 						label="Tasks"
+						labelClass="fs80"
+						elementClass="fs90"
+						size="sm"
 						bind:selectedValue={$AssetsManagementInterface.search.apiParameters.taskState}
 						items={[
 							{ text: 'Any', value: 0 },
@@ -145,10 +160,10 @@
 
 		{#if $AssetsManagementInterface.search?.userTags?.length && $AssetsManagementInterface.search.userTags[0].Tags.length}
 			<div class="d-flex flex-row gap-2 ai-c bg-whitesmoke p-3">
-				<span class="filterOperatorPlaceholder t-6 text-muted z">
+				<span class="filterOperatorPlaceholder text-muted z">
 					<Dropdown
 						size="xs"
-						elementClass="fs80 wa"
+						elementClass="fs80 wa t-6"
 						items={[
 							{ text: 'AND', value: 1 },
 							{ text: 'OR', value: 2 },

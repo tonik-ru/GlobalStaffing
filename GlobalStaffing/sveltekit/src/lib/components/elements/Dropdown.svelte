@@ -51,6 +51,7 @@
 		id = 'bbDD-' + randomN,
 		required: any = undefined,
 		label = '',
+		labelClass = '',
 		tip = '',
 		className: string = '',
 		height: number | undefined = undefined,
@@ -1038,7 +1039,7 @@
 
 <div class="bbDD d-flex flex-column {className != '' ? ' ' + className : ''}" style={style ? style : undefined}>
 	{#if label != ''}
-		<Label text={label} {tip} />
+		<Label text={label} {tip} className={labelClass} />
 	{/if}
 	<div
 		{id}

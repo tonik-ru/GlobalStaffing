@@ -31,6 +31,8 @@
 	{...$$restProps}
 	on:click={onClick || undefined}
 	on:click={toggle ? handleToggle : undefined}
+	role="cell"
+	tabindex="0"
 	style={`height:${height}px;`}
 	class:active={toggled}
 	class:borderless
@@ -48,7 +50,7 @@
 		</div>
 	{:else if $$slots.cells}
 		{#if toggle}
-			<div class="g-c bg-white" class:p-s={pin} class:l-l={pin}>
+			<div class="g-c bg-frame" class:p-s={pin} class:l-l={pin}>
 				<div class="bb_rowGroup_preinner align-vm ai-c d-flex ai-c ns flex-1 jc-between">
 					<div class="d-flex gap-1 ai-s flex-1 jc-between">
 						{name}

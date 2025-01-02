@@ -146,6 +146,28 @@
 
 					<hr class="mb-4" />
 
+					<div class="col-12 d-flex flex-column gap-1 mt-2">
+						<div class="d-flex flex-row jc-between ai-c mb-2">
+							<Label className="fs80 t-6 p-0" text="Tags" />
+							<Button
+								icon="tag"
+								text="Assign Tags"
+								className="p-1 fs80 t-6 zoom-09"
+								kind="default "
+								size="xxs"
+								iconSize={11}
+								onClick={() => coreManagement.initAssignTags($AssetDetailInterface.asset)}
+							/>
+						</div>
+						{#if $AssetDetailInterface.asset.tags.length}
+							<span>{$AssetDetailInterface.asset.tags.map((tag) => tag.tag).join(', ')}</span>
+						{:else}
+							<span>No tags assigned</span>
+						{/if}
+					</div>
+
+					<hr class="mb-4" />
+
 					{#if Array.isArray($AssetDetailInterface.nft?.owners)}
 						<div class="mb-3">
 							<div class="d-flex flex-row jc-between ai-c mb-2">

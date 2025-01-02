@@ -822,7 +822,7 @@
 
 	:global(.pinned) {
 		position: sticky;
-		background-color: var(--table-zebra-even);
+		/* background-color: var(--table-zebra-even); */
 	}
 
 	/* REMOVE AFTER ROUTER */
@@ -932,9 +932,9 @@
 		display: table-row;
 	}
 
-	:global(.isTable .g-r:nth-child(2n + 1)) {
+	/* :global(.isTable .g-r:nth-child(2n + 1)) {
 		background: var(--table-zebra-even);
-	}
+	} */
 
 	:global(.isTable .g-r .g-c) {
 		border-bottom: 1px solid var(--border-color-light);

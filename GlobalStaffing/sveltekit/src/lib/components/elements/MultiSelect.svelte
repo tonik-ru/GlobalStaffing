@@ -42,6 +42,7 @@
 	export let componentClass: string = '';
 	export let elementClass: string = '';
 	export let label: string = '';
+	export let labelClass: string = '';
 	export let tip: string = '';
 	export let id = 'bbMS-' + randomN;
 	export let size: string = '';
@@ -316,7 +317,7 @@
 {#if isMounted}
 	<div class="bbMS d-flex flex-column {className != '' ? ' ' + className : ''}">
 		{#if label != ''}
-			<Label text={label} {tip} />
+			<Label text={label} {tip} className={labelClass} />
 		{/if}
 		<div
 			{id}

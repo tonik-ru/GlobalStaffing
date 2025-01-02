@@ -185,10 +185,19 @@
 				</div>
 			{/if} -->
 
-				<Button id="filtersBtn" text="Filters" size="sm" kind={filters ? 'primary light' : 'default wire'} icon="outline/filter-plus" iconSize="sm" onClick={() => (filters = !filters)} />
+				<Button
+					id="filtersBtn"
+					text="Filters"
+					size="sm"
+					kind={filters || $AssetsManagementInterface.search.activeFilters ? 'primary light' : 'default wire'}
+					icon="outline/filter-plus"
+					iconSize="sm"
+					onClick={() => (filters = !filters)}
+				/>
 				{#if $permissions.NFTEdit}
 					<Button
 						text=""
+						tip="Edit Tags"
 						kind={!editTags ? 'default wire' : 'primary light'}
 						icon="tag"
 						size="sm"
@@ -224,22 +233,11 @@
 		<div class="d-flex flex-row px-3">
 			<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
 			<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
-			<!-- <div class="ms-auto d-flex gap-1"> -->
-			<!-- <Button text="Clear Filters" icon="trash-o" iconSize={9} size={10} kind="default round" className="fs80 px-2" onClick={() => core.clearFilters()} /> -->
-			<!-- <HoverMenu title="Customize Workers Grid" click items={[]}>
-				<svelte:fragment slot="trigger">
-					<Button text="Customize" icon="table" iconSize={10} size={10} kind="default round" className="fs80 px-2" />
-				</svelte:fragment>
-				<svelte:fragment slot="menu">
-					{#each Object.keys(userTableItemsVisibility) as column, i}
-						<Checkbox text={column} bind:checked={userTableItemsVisibility[column]} size="sm" className="text-capitalize" on:change={handleUserTableItemsVisibility} />
-					{/each}
-				</svelte:fragment>
-			</HoverMenu> -->
-			<!-- </div> -->
 		</div>
 		{#if $AssetManagementLoading.loadingAssets}
-			<ActivityLoader />
+			<div class="d-flex p-3">
+				<ActivityLoader />
+			</div>
 		{:else if $AssetsManagementInterface.assets}
 			<div class="d-flex flex-column flex-1 flex-grow-1 h-100 p-0" style="width: calc(100% - {paneWidth}px); height:100%;">
 				<WorkersGrid bind:items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems} on:rowClick={(e) => handleRowClick(e.detail)} bind:activeRowAssetID
@@ -268,7 +266,9 @@
 			<AssetDetailsPanel bind:width={paneWidth} on:close={() => (activeRowAssetID = 0)} />
 		{/if}
 	{:else}
-		<ActivityLoader />
+		<div class="d-flex p-3">
+			<ActivityLoader />
+		</div>
 	{/if}
 {:else}
 	<MobileNotAvailable />
@@ -360,20 +360,20 @@
 	</Modal>
 {/if} -->
 
-<!-- {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.editTags && $MinersInterface.miners.edit.data}
+{#if $AssetsManagementInterface.tags.edit}
 	<Modal
-		bind:open={$MinersInterface.miners.edit.editTags}
+		bind:open={$AssetsManagementInterface.tags.edit}
 		contentClass="p0"
 		title="Assign/Unassign Tags"
 		width={650}
 		kind="crystal"
-		on:submit={() => core.assignTags($MinersInterface.miners.edit.bulk ? true : false)}
+		on:submit={() => core.assignTags($AssetsManagementInterface.isBulkOperation ? true : false)}
 		differentiateCloseClick
-		on:clickclose={() => core.considerUnlocking()}
+		on:clickclose={() => alert('core.considerUnlocking()')}
 	>
 		<div class="row g-3">
 			<div class="col-12">
-				{#if $MinersInterface.miners.edit.bulk}
+				{#if $AssetsManagementInterface.isBulkOperation}
 					<Tabs
 						bind:activeComponent={$MinersInterface.ui.bulkAssignTagTab}
 						tabs={[
@@ -388,7 +388,7 @@
 						showSelectedTags={$MinersInterface.ui.bulkAssignTagTab == 'assign' ? false : true}
 						showLabels={false}
 						bind:selectedTags={$MinersInterface.miners.edit.data.tags}
-						bind:availableTags={$MinersInterface.search.userTags[0].Tags}
+						bind:availableTags={$AssetsManagementInterface.search.userTags[0].Tags}
 						bind:assignedTags={$MinersInterface.miners.edit.bulkAssignedTags}
 						tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
 						search={false}
@@ -396,8 +396,8 @@
 				{:else}
 					<Tags
 						className="p-4"
-						bind:selectedTags={$MinersInterface.miners.edit.data.tags}
-						bind:availableTags={$MinersInterface.search.userTags[0].Tags}
+						bind:selectedTags={$AssetsManagementInterface.tags.asset.tags}
+						bind:availableTags={$AssetsManagementInterface.search.userTags[0].Tags}
 						tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
 						search={false}
 					/>
@@ -405,7 +405,7 @@
 			</div>
 		</div>
 	</Modal>
-{/if} -->
+{/if}
 
 {#if editTags}
 	<Modal bind:open={editTags} title="Edit Tags" keepOpen={false} message singleAction on:close={() => core.loadAssets()} kind="crystal" centerAlign={false} width={700}>

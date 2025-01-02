@@ -1309,12 +1309,59 @@ export class AssetsManagementInterfaceMethods {
 			lockState: [], // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4,
 			mode: 0 as 0 | 1
 		},
+		activeFilters: false,
 		apiResponse: undefined
 	};
 
 	csv = {
 		files: undefined as FileList | undefined
+	};
+
+	isBulkOperation: boolean = false;
+
+	tags = {
+		edit: false,
+		asset: undefined as iAccountNFTAsset | undefined,
+		bulkTags: []
 	}
+
+	// miner: {
+	// 	edit: {
+	// 		edit: false,
+	// 		editTags: false,
+	// 		data: {
+	// 			description: '',
+	// 			internalName: '',
+	// 			address: '',
+	// 			ipAddress: '',
+	// 			macAddress: ''
+	// 		},
+	// 		existingImages: [],
+	// 		newImages: [],
+	// 		removedImages: [],
+	// 		bulk: false,
+	// 		bulkAssignedTags: []
+	// 	},
+	// 	history: {
+	// 		open: false,
+	// 		data: [],
+	// 		tasks: [],
+	// 		tickets: []
+	// 	},
+	// 	owner: {
+	// 		edit: false,
+	// 		customerID: 0,
+	// 		nftID: 0,
+	// 		listOfAllCustomers: [],
+	// 		affectedAssets: []
+	// 	},
+	// 	stats: {
+	// 		open: false,
+	// 		assetIDs: [],
+	// 		type: 1,
+	// 		data: undefined
+	// 	}
+	// },
 }
 
 export const AssetsManagementInterface: Writable<AssetsManagementInterfaceMethods> = writable(new AssetsManagementInterfaceMethods());
@@ -1343,7 +1390,7 @@ export class AssetsManagement {
 		if (response.ok) {
 			let res: iGetNFTAssetResult = await response.json();
 			data = await this.spreadAPIData(res);
-			// await this.setURL();
+			await this.getFiltersState();
 		}
 		await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
 		await this.loadUserTags();
@@ -1370,8 +1417,36 @@ export class AssetsManagement {
 				await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
 				resolve(data);
 				await this.setURL();
+				await this.getFiltersState();
 			}, timeout);
 		});
+	};
+
+	getFiltersState = async () => {
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		const newAssetsManagementInterface = new AssetsManagementInterfaceMethods();
+		const apiParameters = _AssetsManagementInterface.search.apiParameters;
+		const original_apiParameters = newAssetsManagementInterface.search.apiParameters;
+		const filtersArrays = Object.keys(apiParameters).filter((key) => apiParameters[key] instanceof Array).map((key) => apiParameters[key]);
+		const original_filtersArrays = Object.keys(original_apiParameters).filter((key) => original_apiParameters[key] instanceof Array).map((key) => original_apiParameters[key]);
+		const filtersArraysString = filtersArrays.join(',');
+		const original_filtersArraysString = original_filtersArrays.join(',');
+
+		// non array filters - custom picked filters
+		const active_packages_filter = apiParameters.nftId !== original_apiParameters.nftId;
+		const active_tasks_filter = apiParameters.taskState !== original_apiParameters.taskState;
+
+		if (filtersArraysString !== original_filtersArraysString || active_packages_filter || active_tasks_filter) {
+			_AssetsManagementInterface.search.activeFilters = true;
+		} else {
+			_AssetsManagementInterface.search.activeFilters = false;
+		}
+
+		await storeUpdate(AssetsManagementInterface, { search: _AssetsManagementInterface.search } as AssetsManagementInterfaceMethods, { replace: false });
+		//activeFilters
+		// compare if search.apiParameters is different from search.activeFilters
+
+		// await storeUpdate(AssetsManagementInterface, { search: _AssetsManagementInterface.search } as AssetsManagementInterfaceMethods, { replace: false });
 	};
 
 	handleAPIResponse = async (detail: CustomEvent<iGetNFTAssetResult>) => {
@@ -1564,8 +1639,8 @@ export class AssetsManagement {
 
 			for (const column of res) {
 				if (column.bindName === 'status') {
-					column.width = 60;
-					column.frozen = true;
+					column.width = 65;
+					column.frozen = false;
 				}
 			}
 
@@ -1652,6 +1727,12 @@ export class AssetsManagement {
 		if (tags.ok) {
 			await this.loadUserTags();
 		}
+	};
+	initAssignTags = async (asset: iAccountNFTAsset) => {
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		_AssetsManagementInterface.tags.edit = true;
+		_AssetsManagementInterface.tags.asset = asset;
+		await storeUpdate(AssetsManagementInterface, _AssetsManagementInterface, { replace: true });
 	};
 	assignTags = async (bulk = false) => {
 		const _MinersInterface = get(MinersInterface);

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { SvgIcon } from '$lib/services/elements';
+	import { FormatString } from '$lib/services/utilities/format';
 	export let item: iAccountNFTAsset;
 	export let header: Workers.GetTableColumnsWorkers;
 
@@ -21,8 +22,12 @@
 			<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
 		{/if}
 	{:else}
-		<span>
-			{item[header.bindName]}
+		<span class="fs95">
+			{#if header.dataType === 'datetime'}
+				{FormatString.DateWithTime(item[header.bindName])}
+			{:else}
+				{item[header.bindName]}
+			{/if}
 			{#if formatExtract}
 				<span class=" fs80">
 					{#if formatXPosition === 'left'}
@@ -46,7 +51,7 @@
 	.wg-c-item:hover {
 		width: max-content;
 		overflow: visible;
-		background-color: white;
+		background-color: var(--primary-light);
 		position: relative;
 		z-index: 3;
 	}

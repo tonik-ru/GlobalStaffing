@@ -614,7 +614,7 @@
 		background: var(--bg-whitesmoke);
 		padding: 3px 5px;
 	}
-	.grid tr:nth-of-type(even) td {
+	/* .grid tr:nth-of-type(even) td {
 		background: var(--table-zebra-even);
-	}
+	} */
 </style>

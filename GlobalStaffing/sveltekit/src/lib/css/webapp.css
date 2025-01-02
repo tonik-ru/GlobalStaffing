@@ -104,13 +104,13 @@ body > form {
 	--text-muted-dark: #8e949f;
 	--body-bg: #1b1b1e;
 	--text-color: #dfe1e3d8;
-	--bg-default: #2a2a2f;
-	--bg-default-hover: #030304;
+	--bg-default: #0c0c0e;
+	--bg-default-hover: #141418;
 	--bg-default-hover-text: #e1e3e5;
 	--default-wire-border: #5a5d607e;
 	--bg-frame: #121213;
 	--bg-white: #242428;
-	--bg-whitesmoke: #2b2b32;
+	--bg-whitesmoke: #1d1d20;
 	--border-color: #2a2a31;
 	--border-color-light: #26262e;
 	--border-color-active: #a9adb2;
@@ -188,7 +188,7 @@ body.noScroll {
 }
 
 [data-theme='dark'] {
-	--primary-light: #44b4ff12;
+	--primary-light: #161e24;
 	--primary-light-hover: #1891ed3e;
 	--primary-light-border: #117cd97d;
 	--bg-disabled: #1c1b1f;
@@ -1705,6 +1705,9 @@ h5 {
 }
 .fs100 {
 	font-size: 100% !important;
+}
+.fs95 {
+	font-size: 95% !important;
 }
 .fs90 {
 	font-size: 90% !important;
