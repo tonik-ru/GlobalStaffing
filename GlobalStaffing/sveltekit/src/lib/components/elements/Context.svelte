@@ -34,10 +34,11 @@
 	export let activate = false; // will toggle active class on item when clicked
 	export let single = false; // works with activate prop, it will only allow one item to be active at a time
 	export let className: string = '';
+	export let round = true;
 	export let contextClass: string = '';
 	export let icon = 'menu-dots';
 	export let iconSize: string | number = 'xxs';
-	export let kind: '' | 'default' | 'white' | 'transparent' = ''; // white
+	export let kind: '' | 'default' | 'white' | 'transparent' | 'default wire' | 'primary light' | 'primary' = ''; // white
 	export let size: '' | 'sm' | 'xs' | 'xxs' = ''; //sm
 	export let title = '';
 	/* End element options */
@@ -180,7 +181,6 @@
 				let parent: Window | HTMLElement = window as Window;
 				const parentElement = document.getElementById('bbGridMin');
 				if (parentElement) parent = parentElement as HTMLElement;
-				debugger;
 				const { left, top, bottom, right } = getRelativePosition(context, parent);
 
 				if (bottom < 0) {
@@ -265,6 +265,7 @@
 		bind:this={ref}
 		class="bbContext {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size}"
 		class:active={open}
+		class:round
 		class:hasTitle={title || className.includes('hasTitle')}
 		on:click|self|stopPropagation|preventDefault={handleClick}
 		role="button"
@@ -273,9 +274,10 @@
 	>
 		<SvgIcon
 			icon={open && replaceCloseIcon ? 'close' : icon}
-			size={open && replaceCloseIcon ? (typeof iconSize === 'number' ? iconSize - 2 : 'xxxxxs') : typeof iconSize === 'number' ? iconSize : 'xs'}
+			size={open && replaceCloseIcon ? (typeof iconSize === 'number' ? iconSize - 2 : 10) : typeof iconSize === 'number' ? iconSize : 18}
 			className="ns ni"
 		/>
+
 		{#if open && $device.desktop}
 			<div class="gs_cmw d-flex flex-column animated animated-fast ai-s {contextClass}">
 				{#if title}
@@ -340,10 +342,12 @@
 		position: relative;
 		width: var(--control-size-md);
 		height: var(--control-size-md);
-		border-radius: 50%;
 		cursor: pointer;
 		background: var(--menu-button-bg);
 		z-index: 2;
+	}
+	.bbContext.round {
+		border-radius: 50%;
 	}
 	.bbContext.transparent {
 		background: transparent;
@@ -437,19 +441,6 @@
 		margin: 6px 0;
 	}
 
-	.bbContext.small {
-		width: 30px;
-		height: 20px;
-		border-radius: 5px;
-	}
-
-	.bbContext.small .gs_cmw,
-	.bbContext.small .gs_sub_cmw {
-		width: auto;
-		min-width: 130px;
-		right: 30px;
-	}
-
 	:global(.gs_cm_item, .gs_cm_item > a, .gs_cm_ni, .gs_cm_title) {
 		color: var(--text-color) !important;
 	}
@@ -463,6 +454,15 @@
 	:global(.bbContext.btn-primary) {
 		background: var(--bg-primary) !important;
 	}
+	:global(.bbContext.kind-primary.light) {
+		background: var(--primary-light) !important;
+		border: 1px solid var(--primary-light-border) !important;
+		color: var(--link-color) !important;
+	}
+	:global(.bbContext.kind-primary.light.active) {
+		background: var(--primary-light-hover) !important;
+	}
+
 	:global(.bbContext.btn-primary *) {
 		color: var(--text-color) !important;
 	}
@@ -489,16 +489,25 @@
 	:global(.bbContext.kind-transparent) {
 		background-color: transparent !important;
 	}
+	:global(.bbContext.kind-default.wire) {
+		background: none !important;
+		border: 1px solid var(--default-wire-border);
+	}
+	:global(.bbContext.kind-default.wire.active) {
+		background: var(--bg-default-hover) !important;
+	}
 	:global(.bbContext.sm) {
-		height: 30px;
+		height: var(--control-size-sm) !important;
+		width: var(--control-size-sm) !important;
+		min-width: var(--control-size-sm) !important;
 		border-radius: var(--border-radius);
 	}
 
 	:global(.bbContext.xs) {
-		height: 28px !important;
+		height: var(--control-size-xs) !important;
 		border-radius: var(--border-radius);
-		width: 28px !important;
-		min-width: 28px !important;
+		width: var(--control-size-xs) !important;
+		min-width: var(--control-size-xs) !important;
 	}
 	:global(.bbContext.xxs) {
 		height: 20px !important;
@@ -513,8 +522,14 @@
 			background: var(--bg-primary-hover) !important;
 			color: var(--bg-primary-hover-text) !important;
 		}
+		:global(.bbContext.kind-default.wire:hover) {
+			background: var(--bg-default-hover) !important;
+		}
 		:global(.bbContext.kind-white:hover, .bbContext.kind-transparent:hover) {
 			background-color: var(--menu-button-bg-hover) !important;
+		}
+		:global(.bbContext.kind-primary.light:hover) {
+			background: var(--primary-light-hover) !important;
 		}
 
 		.bbContext:hover {
@@ -528,5 +543,9 @@
 		.gs_cm_item.active:hover {
 			letter-spacing: 0px;
 		}
+	}
+
+	/* mobile only */
+	@media only screen and (max-width: 991px) {
 	}
 </style>

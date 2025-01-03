@@ -641,7 +641,7 @@
 		flex-direction: row;
 		justify-content: start;
 		align-items: center;
-		border-right: 1px solid var(--border-color);
+		/* border-right: 1px solid var(--border-color); */
 		background: var(--bg-frame);
 		min-width: 100px;
 		position: relative;

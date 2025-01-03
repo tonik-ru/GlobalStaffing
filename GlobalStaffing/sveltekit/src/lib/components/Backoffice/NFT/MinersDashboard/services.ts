@@ -2231,3 +2231,19 @@ export class AssetDetails {
 	};
 }
 export const AssetDetailInterface: Writable<AssetDetails> = writable(new AssetDetails());
+
+export enum eBulkModes {
+	AssignTags = 1,
+	ChangeOwner = 2,
+	AssignAsanaTask = 3,
+	LockUnlock = 4,
+}
+export class BulkOperations {
+	bulkModes = [
+		{text:"Assign Tags", value:eBulkModes.AssignTags},
+		{text:"Change Owner", value:eBulkModes.ChangeOwner},
+		{text:"Assign Asana Task", value:eBulkModes.AssignAsanaTask},
+		{text:"Lock/Unlock", value:eBulkModes.LockUnlock}
+	]
+}
+export const BulkOperationsInterface: Writable<BulkOperations> = writable(new BulkOperations());

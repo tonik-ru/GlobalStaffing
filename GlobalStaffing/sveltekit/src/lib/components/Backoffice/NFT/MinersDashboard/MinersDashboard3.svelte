@@ -39,7 +39,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import type Sortable from 'sortablejs';
 	import Storage from '$lib/services/utilities/storage';
-	import { exportAssetsModal } from './services';
+	import { exportAssetsModal, BulkOperationsInterface } from './services';
 	import { AssetsManagementInterface, AssetsManagement, AssetDetailInterface, AssetDetails, AssetManagementLoading } from './services';
 	import WorkersGrid from './elements/WorkersGrid.svelte';
 	import { route } from '$lib/services/utilities/stores';
@@ -184,6 +184,12 @@
 					<Button icon="equalizer" kind="transparent" data-tip="Stats" onClick={() => oldcore.showStats()} />
 				</div>
 			{/if} -->
+
+				{#if checkedRows.length}
+					<div class="d-flex ai-c jc-c">
+						<Context data-tip="Bulk Edit Assets" kind="primary light" icon="edit-full" iconSize={14} round={false} size="sm" className="" items={$BulkOperationsInterface.bulkModes} />
+					</div>
+				{/if}
 
 				<Button
 					id="filtersBtn"
