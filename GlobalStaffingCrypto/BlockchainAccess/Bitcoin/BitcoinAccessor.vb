@@ -180,6 +180,8 @@ Namespace BlockchainAccess.Bitcoin
             Dim toA = BitcoinAddress.Create(toAddress, Network)
             Dim sentAmount As Decimal = 0
             Try
+
+                builder.DustPrevention = True
                 builder.AddKeys(key)
                 If fee Is Nothing Then
                     builder.SendEstimatedFees(New FeeRate(GetFeeRateByKey(feeRate)))

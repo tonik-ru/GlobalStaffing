@@ -260,7 +260,10 @@ Public Class AdjustTransactionHandler
                     End If
                 ElseIf D.dt.AddDays(3) > Now Then 'up to 3 days
                     If Not String.IsNullOrEmpty(D.signerKeyID) Then sk = Await GlobalStaffing.Common.GetVaultStringAsync(D.signerKeyID).ConfigureAwait(False)
-                    Dim teNew = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, pk, sk, te.To, te.Coin, te.Amount, "safeLow", D.txID, New HexBigInteger(te.Nonce)).ConfigureAwait(False)
+                    Dim teNew = Await GlobalStaffingCrypto.Crypto.PrepareSendAsync(te.From, pk, sk, te.To, te.Coin, te.Amount, "safeLow", D.txID, New HexBigInteger(te.Nonce), Nothing, Nothing, D.AllowDecrease).ConfigureAwait(False)
+                    If teNew.SignStatus <> eSignTransactionStatus.FullSigned Then
+                        Await GlobalStaffingCrypto.Crypto.SignTransaction(teNew.Coin, pk, teNew).ConfigureAwait(False)
+                    End If
                     Try
                         Await GlobalStaffingCrypto.Crypto.SendTransaction(te.Coin, pk, teNew).ConfigureAwait(False)
                     Catch ex As Exception
@@ -295,6 +298,7 @@ Public Class AdjustTransactionHandler
                         pList.Add(New SqlParameter("@skID", D.signerKeyID))
                         pList.Add(New SqlParameter("@network", D.Network))
                         pList.Add(New SqlParameter("@allowDecrease", D.AllowDecrease))
+                        pList.Add(New SqlParameter("@signStatus", teNew.SignStatus))
                         If String.IsNullOrEmpty(D.groupID) = False Then pList.Add(New SqlParameter("@groupID", D.groupID))
 
                         Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransactionDetail", pList.ToArray).ConfigureAwait(False)

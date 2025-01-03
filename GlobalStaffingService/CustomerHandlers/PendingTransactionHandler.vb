@@ -1327,7 +1327,8 @@ Public Class PendingTransactionHandler
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.EstimateFee3({T.id})", st).ConfigureAwait(False)
                                     Dim netFromCoin = Coins.FindCoin(Wfrom.CoinCode, Wfrom.network)
                                     Dim feeRates = GlobalStaffingCrypto.Crypto.GetRecommendedFeeRates(netFromCoin, CryptoExtDataHelper.CreateExtData(Customer))
-                                    Dim gasPrice = feeRates(If(T.transactionSpeed < eTransferSpeed.Urgent, "fast", "fastest"))
+                                    Dim speed = If(T.transactionSpeed < eTransferSpeed.Urgent, "fast", "fastest")
+                                    Dim gasPrice = feeRates(If(feeRates.ContainsKey("fast"), speed, speed + netFromCoin.Network))
                                     gasSpeed = $"Special{T.id}"
                                     feeRates(gasSpeed) = gasPrice
                                     estimatedGas = 2 * gas / CDec(Math.Pow(10, fromCoin.Decimals))
@@ -1528,7 +1529,7 @@ Public Class PendingTransactionHandler
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP2.GasReplenishment2({T.id})", st).ConfigureAwait(False)
                                     End If
                                     st = ExecutionTimeLogger.Start()
-                                    te = Await SendAsync(CN, T, 0, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, T.toAddress, fromCoin, sendAmount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount, originalFromAmount = -100 OrElse (fromCoin.IsNative AndAlso T.fromAmountFixed)).ConfigureAwait(False)
+                                    te = Await SendAsync(CN, T, 0, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, T.toAddress, fromCoin, sendAmount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount, fromCoin.IsNative AndAlso (originalFromAmount = -100 OrElse T.fromAmountFixed OrElse Not T.toAmountFixed)).ConfigureAwait(False)
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP2.SendAsync({T.id})", st).ConfigureAwait(False)
                                 End If
 
@@ -1818,7 +1819,7 @@ Public Class PendingTransactionHandler
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.ReplenishGas({T.id})", st).ConfigureAwait(False)
                                 End If
                                 st = ExecutionTimeLogger.Start()
-                                Dim te = Await SendAsync(CN, T, info.it.ID, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, info.wallet.address, fromCoin, sendAmount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount).ConfigureAwait(False)
+                                Dim te = Await SendAsync(CN, T, info.it.ID, 0, 0, T.fromAddress, Wfrom.PrivateKey, Wfrom.SignerKey, Wfrom.PrivateKeyID, Wfrom.SignerKeyID, info.wallet.address, fromCoin, sendAmount, gasSpeed, T.lostTxID, False, False, Nothing, gasAmount, fromCoin.IsNative AndAlso (originalFromAmount = -100 OrElse T.fromAmountFixed OrElse Not T.toAmountFixed)).ConfigureAwait(False)
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.SendAsync({T.id})", st).ConfigureAwait(False)
 
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
@@ -4097,7 +4098,7 @@ Public Class PendingTransactionHandler
                                             End If
                                         End If
                                         st = ExecutionTimeLogger.Start()
-                                        Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, fromWallet.privateKeyID, fromWallet.signerKeyID, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), gasSpeed, Nothing, False, False, "FundExchange", gasLimit, originalFromAmount = -100).ConfigureAwait(False)
+                                        Dim te = Await SendAsync(CN, T, 0, 0, 0, fromWallet.address, fromWallet.privateKey, fromWallet.signerKey, fromWallet.privateKeyID, fromWallet.signerKeyID, toAddress, fromWallet.coin, fromAmount * CDec(Math.Pow(10, fromWallet.coin.Decimals)), gasSpeed, Nothing, False, False, "FundExchange", gasLimit, fromWallet.coin.IsNative AndAlso (originalFromAmount = -100 OrElse T.fromAmountFixed OrElse Not T.toAmountFixed)).ConfigureAwait(False)
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.CP2.SendAsync({T.id})", st).ConfigureAwait(False)
                                         If te Is Nothing OrElse te.LastError IsNot Nothing Then
                                             If info?.ip IsNot Nothing Then
