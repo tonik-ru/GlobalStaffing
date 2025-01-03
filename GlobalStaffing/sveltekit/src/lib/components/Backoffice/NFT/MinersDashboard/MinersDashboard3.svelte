@@ -361,6 +361,8 @@
 {/if} -->
 
 {#if $AssetsManagementInterface.tags.edit}
+	<!-- differentiateCloseClick
+on:clickclose={() => alert('core.considerUnlocking()')} -->
 	<Modal
 		bind:open={$AssetsManagementInterface.tags.edit}
 		contentClass="p0"
@@ -368,8 +370,6 @@
 		width={650}
 		kind="crystal"
 		on:submit={() => core.assignTags($AssetsManagementInterface.isBulkOperation ? true : false)}
-		differentiateCloseClick
-		on:clickclose={() => alert('core.considerUnlocking()')}
 	>
 		<div class="row g-3">
 			<div class="col-12">
@@ -408,7 +408,7 @@
 {/if}
 
 {#if editTags}
-	<Modal bind:open={editTags} title="Edit Tags" keepOpen={false} message singleAction on:close={() => core.loadAssets()} kind="crystal" centerAlign={false} width={700}>
+	<Modal bind:open={editTags} title="Edit Tags" keepOpen={false} message singleAction on:close={() => core.loadAssets(true)} kind="crystal" centerAlign={false} width={700}>
 		<div class="d-flex flex-row gap-1 mb-3">
 			<ColorSelector bind:selectedColor={newColor} className="align-self-center" />
 			<div class="w15 p-r">
@@ -438,8 +438,8 @@
 		<div class="d-flex flex-column gap-1 ns" id="tags">
 			{#each $AssetsManagementInterface.search.userTags[0].Tags as tag}
 				<div data-id={tag.id} class="d-flex flex-row gap-1 ai-c">
-					<span class="c-p p-2">
-						<SvgIcon icon="bars" size={18} />
+					<span class="c-h p-2">
+						<SvgIcon icon="bars" size={14} className="text-muted" />
 					</span>
 					<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
 					<Input bind:value={tag.icon} size="sm" placeholder="Emoji" nativeAutocomplete={false} className="w15" onInput={() => handleTagUpdate(tag)} />
@@ -616,19 +616,19 @@
 	</Modal>
 {/if}
 
-{#if $MinersInterface.miners.owner.edit}
-	<Modal bind:open={$MinersInterface.miners.owner.edit} title="Change Owner" kind="crystal" actionText="Change" width={400} validate on:submit={() => core.saveOwner()}>
+{#if $AssetsManagementInterface.owner.edit}
+	<Modal bind:open={$AssetsManagementInterface.owner.edit} title="Change Owner" kind="crystal" actionText="Change" width={500} validate on:submit={() => core.saveOwner()}>
 		<div class="d-flex flex-column gap-2 flex-wrap">
 			<Dropdown
 				label="New Owner"
 				required
 				search
 				placeholder="Select new owner"
-				items={$MinersInterface.miners.owner.listOfAllCustomers}
-				itemsConstructor="text:tag,value:parent,value2:id"
+				items={$AssetsManagementInterface.owner.listOfAllCustomers}
+				itemsConstructor="text:tag,value:id,value2:parent"
 				itemAddonSubText="tag2"
-				bind:selectedValue={$MinersInterface.miners.owner.customerID}
-				bind:selectedValue2={$MinersInterface.miners.owner.nftID}
+				bind:selectedValue={$AssetsManagementInterface.owner.nftID}
+				bind:selectedValue2={$AssetsManagementInterface.owner.customerID}
 			/>
 		</div>
 	</Modal>

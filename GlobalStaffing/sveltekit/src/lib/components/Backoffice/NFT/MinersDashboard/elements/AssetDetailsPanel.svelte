@@ -8,6 +8,7 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	import { createEventDispatcher } from 'svelte';
 	import { accountInformation } from '$lib/services/utilities/stores';
+	import Dropdown from '$lib/components/elements/Dropdown.svelte';
 
 	export let width = 500;
 
@@ -92,6 +93,9 @@
 		document.body.style.cursor = '';
 		document.body.style.userSelect = '';
 	}
+
+	$: assetLockedByOtherUser = ($AssetDetailInterface.asset.lock.LockBy && $accountInformation?.uid !== Number($AssetDetailInterface.asset?.lock?.LockBy?.ID ?? 0)) || false;
+	$: historyViewFilter = -1;
 </script>
 
 {#if $AssetDetailInterface.open}
@@ -115,7 +119,7 @@
 				</div>
 			</div>
 			<div id="scrollablePane" class="d-flex p-3 flex-column position-relative">
-				{#if $AssetDetailInterface.asset.lock.LockBy && $accountInformation.uid !== Number($AssetDetailInterface.asset.lock.LockBy.ID ?? 0)}
+				{#if assetLockedByOtherUser}
 					<div class="d-flex flex-row gap-2 bg-default p-2 b-r mb-4 ai-c">
 						<SvgIcon size={20} icon="lock" class="text-warning" />
 						<div class="d-flex flex-column gap-1">
@@ -127,8 +131,8 @@
 				{#if $AssetDetailInterface.loading}
 					<ActivityLoader />
 				{:else if $AssetDetailInterface.selectedTab === 'Overview'}
-					<div class="row mb-3">
-						<div class="two-column-grid">
+					<div class="row mb-1">
+						<div class="two-column-grid fs90">
 							{#each $AssetsManagementInterface.headerAllItems as item}
 								<div class="detail-item">
 									<Label className="fs80 t-6 mb-0 p-0" text={item.displayName} />
@@ -146,34 +150,54 @@
 
 					<hr class="mb-4" />
 
-					<div class="col-12 d-flex flex-column gap-1 mt-2">
+					<div class="col-12 d-flex flex-column gap-1">
 						<div class="d-flex flex-row jc-between ai-c mb-2">
-							<Label className="fs80 t-6 p-0" text="Tags" />
+							<Label className="fs80 t-6 p-0 mt-0" text="Tags" />
 							<Button
 								icon="tag"
 								text="Assign Tags"
+								disabled={assetLockedByOtherUser}
+								data-tip={assetLockedByOtherUser ? 'Asset Locked' : 'Assign Tags'}
 								className="p-1 fs80 t-6 zoom-09"
-								kind="default "
+								kind="default wire"
 								size="xxs"
 								iconSize={11}
 								onClick={() => coreManagement.initAssignTags($AssetDetailInterface.asset)}
 							/>
 						</div>
+
 						{#if $AssetDetailInterface.asset.tags.length}
-							<span>{$AssetDetailInterface.asset.tags.map((tag) => tag.tag).join(', ')}</span>
+							<div class="d-flex flex-row gap-1 ai-c fs90 flex-wrap flex-break">
+								{#each $AssetDetailInterface.asset.tags as tag}
+									<span class="d-flex flex-row gap-1 ai-c text-truncate px-2 py-1 lh-1 br-100 t-6" style="background-color: {tag.color}; height:25px; color:White;">
+										<span class="fs90 lh-1">{tag.icon}</span>
+										<span class="text-truncate">{tag.tag}</span>
+									</span>
+								{/each}
+							</div>
 						{:else}
-							<span>No tags assigned</span>
+							<span class="text-muted fs80">No Tags Assigned</span>
 						{/if}
 					</div>
 
 					<hr class="mb-4" />
 
-					{#if Array.isArray($AssetDetailInterface.nft?.owners)}
-						<div class="mb-3">
-							<div class="d-flex flex-row jc-between ai-c mb-2">
-								<Label className="fs80 t-6 p-0" text="Ownerships" />
-								<Button icon="payees" text="Change Owner" className="p-1 fs80 t-6 zoom-09" kind="default " size="xxs" iconSize={11} onClick={() => alert('edit')} />
-							</div>
+					<div class="mb-3">
+						<div class="d-flex flex-row jc-between ai-c mb-2">
+							<Label className="fs80 t-6 p-0" text="Ownerships" />
+							<Button
+								icon="payees"
+								text="Change Owner"
+								disabled={assetLockedByOtherUser}
+								data-tip={assetLockedByOtherUser ? 'Asset Locked' : 'Change Owner'}
+								className="p-1 fs80 t-6 zoom-09"
+								kind="default wire"
+								size="xxs"
+								iconSize={11}
+								onClick={() => coreManagement.changeOwner($AssetDetailInterface.asset)}
+							/>
+						</div>
+						{#if Array.isArray($AssetDetailInterface.nft?.owners)}
 							<table class="table-basic fs80 w100">
 								<thead>
 									<tr>
@@ -194,9 +218,9 @@
 									{/each}
 								</tbody>
 							</table>
-						</div>
-						<hr class="mb-4" />
-					{/if}
+						{/if}
+					</div>
+					<hr class="mb-4" />
 
 					{#key $AssetDetailInterface.stats.data}
 						<div class="d-flex flex-column gap-2 w100">
@@ -225,7 +249,26 @@
 				{:else if $AssetDetailInterface.selectedTab === 'History'}
 					{#if Array.isArray($AssetDetailInterface.asset.history)}
 						<div class="d-flex flex-column gap-2">
-							{#each $AssetDetailInterface.asset.history.filter((item) => item.type !== 1 && item.type !== 2) as item}
+							<div>
+								<Dropdown
+									size="sm"
+									elementClass="fs90"
+									items={[
+										{ text: 'All', value: -1 },
+										{ text: 'Asset Data Changed', value: 5 },
+										{ text: 'Unknown Operation', value: 0 },
+										{ text: 'Asset Unlocked', value: 1 },
+										{ text: 'Asset Locked', value: 2 },
+										{ text: 'Tags Removed', value: 3 },
+										{ text: 'Tags Changed', value: 4 },
+										{ text: 'Custom Note', value: 6 },
+										{ text: 'Owner Changed', value: 7 },
+										{ text: 'Physical Move', value: 8 }
+									]}
+									bind:selectedValue={historyViewFilter}
+								/>
+							</div>
+							{#each $AssetDetailInterface.asset.history.filter((item) => (item.type !== 1 && item.type !== 2 && historyViewFilter === -1) || (historyViewFilter !== -1 && item.type === historyViewFilter)) as item}
 								<div class="d-flex flex-column gap-1 bg-default p-2 b-r">
 									<div class="d-flex flex-row jc-between ai-c gap-2">
 										<div class="d-flex flex-row gap-2 lh-1 jc-between w100">
@@ -233,9 +276,9 @@
 												{#if item.type === 0}
 													Unknown operation
 												{:else if item.type === 1}
-													Worker unlocked
+													Asset unlocked
 												{:else if item.type === 2}
-													Worker locked
+													Asset locked
 												{:else if item.type === 3}
 													Tags removed
 												{:else if item.type === 4}
@@ -251,20 +294,24 @@
 												{/if}
 											</span>
 
-											<span class="fs90 text-muted">{FormatString.Date(item.createDate)} by {item.createBy}</span>
+											<span class="fs80 text-muted">{FormatString.DateWithTime(item.createDate)} by {item.createBy}</span>
 										</div>
-										<Context
-											size="xxs"
-											iconSize={14}
-											kind="transparent"
-											items={[
-												{ text: 'Revert to old value', onClick: () => alert('Revert') },
-												{ text: 'Revert to new value', onClick: () => alert('Revert') }
-											]}
-										/>
+										{#if item.type === 5}
+											<Context
+												className={assetLockedByOtherUser ? 'disabled' : ''}
+												data-tip={assetLockedByOtherUser ? 'Asset Locked' : 'Revert History Options'}
+												size="xxs"
+												iconSize={14}
+												kind="transparent"
+												items={[
+													{ text: 'Revert to Old Value', onClick: () => coreManagement.revertHistory(item, item.oldValue) },
+													{ text: 'Revert to New Value', onClick: () => coreManagement.revertHistory(item, item.newValue) }
+												]}
+											/>
+										{/if}
 									</div>
 
-									<table class="table-basic transparent tiny fs90 w100">
+									<table class="table-basic transparent tiny fs85 w100">
 										<tr>
 											<td class="w5 nowrap text-muted">Field:</td>
 											<td>
@@ -322,6 +369,7 @@
 <style>
 	#scrollablePane {
 		overflow-y: auto;
+		min-height: 500px;
 	}
 	.assetDetailsPanel {
 		position: absolute;
@@ -331,6 +379,7 @@
 		min-width: 500px;
 		max-width: 1000px;
 		height: 100%;
+		min-height: 500px;
 		background-color: var(--bg-frame);
 		z-index: 3;
 		border-left: 2px solid var(--border-color);

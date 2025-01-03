@@ -1265,7 +1265,7 @@ declare global {
 		avgHashrate: number;
 		upTimeMinutes: number;
 		upTime: string;
-		history: Array<iAccountNFTAssetHistory>;
+		history: Array<iAccountNFTAssetHistory> | null;
 		historyCount: number;
 		tasks: Array<iAccountNFTAssetTask>;
 		tasksCount: number;

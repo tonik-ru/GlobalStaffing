@@ -1322,7 +1322,15 @@ export class AssetsManagementInterfaceMethods {
 	tags = {
 		edit: false,
 		asset: undefined as iAccountNFTAsset | undefined,
+		listOfAllCustomers: [] as iAccountNFTAssetTag[],
 		bulkTags: []
+	}
+
+	owner = {
+		edit: false,
+		assets: [] as iAccountNFTAsset[],
+		customerID: 0,
+		nftID: 0
 	}
 
 	// miner: {
@@ -1394,6 +1402,7 @@ export class AssetsManagement {
 		}
 		await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
 		await this.loadUserTags();
+		await this.resolveAssetDetails();
 		return data;
 	}
 
@@ -1418,42 +1427,32 @@ export class AssetsManagement {
 				resolve(data);
 				await this.setURL();
 				await this.getFiltersState();
+
+				await this.resolveAssetDetails();
 			}, timeout);
 		});
 	};
 
-	getFiltersState = async () => {
+	resolveAssetDetails = async () => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
-		const newAssetsManagementInterface = new AssetsManagementInterfaceMethods();
-		const apiParameters = _AssetsManagementInterface.search.apiParameters;
-		const original_apiParameters = newAssetsManagementInterface.search.apiParameters;
-		const filtersArrays = Object.keys(apiParameters).filter((key) => apiParameters[key] instanceof Array).map((key) => apiParameters[key]);
-		const original_filtersArrays = Object.keys(original_apiParameters).filter((key) => original_apiParameters[key] instanceof Array).map((key) => original_apiParameters[key]);
-		const filtersArraysString = filtersArrays.join(',');
-		const original_filtersArraysString = original_filtersArrays.join(',');
+		const _assetDetailInterface = get(AssetDetailInterface) as AssetDetails;
+		if (_assetDetailInterface.open && _assetDetailInterface.id) {
+			if (_AssetsManagementInterface.assets.findIndex((i: iAccountNFTAsset) => i.id === _assetDetailInterface.id) === -1) {
+				const newAssetDetailInterface = new AssetDetails();
+				await storeUpdate(AssetDetailInterface, newAssetDetailInterface, { replace: true });
+			} else {
+				await _assetDetailInterface.openDetails(_assetDetailInterface.id);
+			}
 
-		// non array filters - custom picked filters
-		const active_packages_filter = apiParameters.nftId !== original_apiParameters.nftId;
-		const active_tasks_filter = apiParameters.taskState !== original_apiParameters.taskState;
-
-		if (filtersArraysString !== original_filtersArraysString || active_packages_filter || active_tasks_filter) {
-			_AssetsManagementInterface.search.activeFilters = true;
-		} else {
-			_AssetsManagementInterface.search.activeFilters = false;
 		}
-
-		await storeUpdate(AssetsManagementInterface, { search: _AssetsManagementInterface.search } as AssetsManagementInterfaceMethods, { replace: false });
-		//activeFilters
-		// compare if search.apiParameters is different from search.activeFilters
-
-		// await storeUpdate(AssetsManagementInterface, { search: _AssetsManagementInterface.search } as AssetsManagementInterfaceMethods, { replace: false });
-	};
+	}
 
 	handleAPIResponse = async (detail: CustomEvent<iGetNFTAssetResult>) => {
 		// this.setURL();
 		const data = await this.spreadAPIData(detail.detail);
 		await storeUpdate(AssetsManagementInterface, { assets: data.assets } as AssetsManagementInterfaceMethods, { replace: false });
 		await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
+		await this.resolveAssetDetails();
 	};
 
 	spreadAPIData = async (response: iGetNFTAssetResult) => {
@@ -1504,6 +1503,29 @@ export class AssetsManagement {
 		// await storeUpdate(AssetsManagementInterface, { nfts: response.nfts } as AssetsManagementInterfaceMethods, { replace: false });
 
 		return response;
+	};
+
+	getFiltersState = async () => {
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		const newAssetsManagementInterface = new AssetsManagementInterfaceMethods();
+		const apiParameters = _AssetsManagementInterface.search.apiParameters;
+		const original_apiParameters = newAssetsManagementInterface.search.apiParameters;
+		const filtersArrays = Object.keys(apiParameters).filter((key) => apiParameters[key] instanceof Array).map((key) => apiParameters[key]);
+		const original_filtersArrays = Object.keys(original_apiParameters).filter((key) => original_apiParameters[key] instanceof Array).map((key) => original_apiParameters[key]);
+		const filtersArraysString = filtersArrays.join(',');
+		const original_filtersArraysString = original_filtersArrays.join(',');
+
+		// non array filters - custom picked filters
+		const active_packages_filter = apiParameters.nftId !== original_apiParameters.nftId;
+		const active_tasks_filter = apiParameters.taskState !== original_apiParameters.taskState;
+
+		if (filtersArraysString !== original_filtersArraysString || active_packages_filter || active_tasks_filter) {
+			_AssetsManagementInterface.search.activeFilters = true;
+		} else {
+			_AssetsManagementInterface.search.activeFilters = false;
+		}
+
+		await storeUpdate(AssetsManagementInterface, { search: _AssetsManagementInterface.search } as AssetsManagementInterfaceMethods, { replace: false });
 	};
 
 	reinitCheckedRows = async () => {
@@ -1564,8 +1586,6 @@ export class AssetsManagement {
 		const selectedAssetsIDs = Array.from(selectedAssets, (i: iAccountNFTAsset) => i.id);
 		return (selectedAssets = _Assets.filter((i: iAccountNFTAsset) => selectedAssetsIDs.includes(i.id)));
 	};
-
-
 
 	lockAsset = async (ID: number[], systemLock: boolean=false, lock:boolean = true) => {
 		const _accountInformation: Partial<Session.sessionSettingsResult> = get(accountInformation);
@@ -1629,6 +1649,16 @@ export class AssetsManagement {
 			}
 		}
 	};
+
+	revertHistory = async (item: iAccountNFTAssetHistory, value: string) => {
+		const _assetDetailInterface = get(AssetDetailInterface) as AssetDetails;
+		const asset = _assetDetailInterface.asset ?? undefined;
+		const bindName = item.notes?.split("field: ")[1] ?? "";
+		if (asset && bindName) {
+			asset[bindName] = value;
+			await _assetDetailInterface.saveAsset(asset);
+		}
+	}
 
 	/////////////// TABLE ///////////////
 
@@ -1735,7 +1765,7 @@ export class AssetsManagement {
 		await storeUpdate(AssetsManagementInterface, _AssetsManagementInterface, { replace: true });
 	};
 	assignTags = async (bulk = false) => {
-		const _MinersInterface = get(MinersInterface);
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		let passObj: Partial<iAccountNFTAsset>[] = [];
 		if (bulk) {
 			const selectedAssets: iAccountNFTAsset[] = await this.getBulkAssets();
@@ -1768,21 +1798,16 @@ export class AssetsManagement {
 
 			passObj = selectedAssets;
 		} else {
-			if (_MinersInterface.miners.edit.data) {
-				passObj = [{ ..._MinersInterface.miners.edit.data, forceSaveTags: true }];
+			if (_AssetsManagementInterface.tags.asset) {
+				passObj = [{ ..._AssetsManagementInterface.tags.asset, forceSaveTags: true }];
 			}
+			debugger
 		}
 		const response = await fetch.POSTJSON('saveNFTAsset', { assets: passObj });
 		if (response.ok) {
-			const minerEdit = {
-				edit: false,
-				data: undefined
-			};
-			multiUpdateStore.store = MinersInterface;
-			multiUpdateStore.set = [{ object: 'miners', key: 'edit', value: minerEdit }];
-			await multiUpdateStore.update();
-
 			await this.loadAssets(true);
+			const newAssetsManagementInterface = new AssetsManagementInterfaceMethods();
+			await storeUpdate(AssetsManagementInterface, {tags: newAssetsManagementInterface.tags }, { replace: false });
 		}
 	};
 
@@ -1863,22 +1888,43 @@ export class AssetsManagement {
 
 	/////////////// OWNER ///////////////
 
+	changeOwner = async (asset?: iAccountNFTAsset) => {
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		const response = await fetch.POSTJSONSILENT('getNFTClients', {}, {cache:true, cacheMaxAgeSeconds:100});
+		if (asset) {
+			_AssetsManagementInterface.owner.assets = [asset];
+		} else {
+			// BULK
+			// const selectedAssets = _MinersInterface.ui.checkedRows.filter((a: iAccountNFTAsset) => a.checked === true);
+			// _MinersInterface.miners.owner.affectedAssets = selectedAssets;
+		}
+		if (response.ok) {
+			const res: iAccountNFTAssetTag[] = await response.json();
+			multiUpdateStore.store = AssetsManagementInterface;
+			multiUpdateStore.set = [
+				{ object: 'owner.listOfAllCustomers', value: res },
+				{ object: 'owner.customerID', value: 0 },
+				{ object: 'owner.nftID', value: 0 },
+				{ object: 'owner.edit', value: true }
+			];
+			await multiUpdateStore.update();
+		}
+	};
+
 	saveOwner = async (confirmed = false) => {
-		const _MinersInterface = get(MinersInterface);
-		const _Assets = get(Assets);
-		const _NFTs: iAccountNFT[] = get(NFTs);
-		const affectedAssets = _MinersInterface.miners.owner.affectedAssets;
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		const affectedAssets = _AssetsManagementInterface.owner.assets;
 		const assetIDs = affectedAssets.map((i: iAccountNFTAsset) => i.id);
 		let assetsNFTIDs = affectedAssets.map((i: iAccountNFTAsset) => i.nftID);
 		assetsNFTIDs = [...new Set(assetsNFTIDs)];
-		const newOwnerNFTID = _MinersInterface.miners.owner.nftID;
-		const newOwnerLocation: iAccountNFT | undefined = _NFTs.find((i: iAccountNFT) => i.id == newOwnerNFTID);
+		const newOwnerNFTID = Number(_AssetsManagementInterface.owner.nftID) ?? 0;
+		const newOwnerLocation: iAccountNFT | undefined = _AssetsManagementInterface.nfts.find((i: iAccountNFT) => i.id === newOwnerNFTID);
 		let newOwnerLocationID = 0;
 		if (newOwnerLocation) {
 			newOwnerLocationID = newOwnerLocation.location.id;
 		}
 		let locationMismatch = false;
-		const findNFTs: iAccountNFT[] = _NFTs.filter((i: iAccountNFT) => assetsNFTIDs.includes(i.id));
+		const findNFTs: iAccountNFT[] = _AssetsManagementInterface.nfts.filter((i: iAccountNFT) => assetsNFTIDs.includes(i.id));
 		for (const n of findNFTs) {
 			if (n.location && n.location.id != newOwnerLocationID) {
 				locationMismatch = true;
@@ -1887,20 +1933,12 @@ export class AssetsManagement {
 		}
 
 		if (confirmed || !locationMismatch) {
-			const response = await fetch.POSTJSON('saveNFTClient', { assetIDs: assetIDs, customerID: _MinersInterface.miners.owner.customerID, nftID: newOwnerNFTID });
+			const response = await fetch.POSTJSON('saveNFTClient', { assetIDs: assetIDs, customerID: Number(_AssetsManagementInterface.owner.customerID) ?? 0, nftID: newOwnerNFTID });
 			if (response.ok) {
-				modal.modalKind = 'success';
-				modal.modalTitle = 'Asset Moved to a New Owner';
-				modal.modalHTML = `<span class="nowrap">Asset was moved to new customer ID: ${_MinersInterface.miners.owner.customerID}, NFT ID: ${_MinersInterface.miners.owner.nftID}</span>`;
-				modal.modalProps = { width: 550, actionText: 'Close' };
-				modal.modalOpen = true;
-				modal.modalOnClose = () => {
-					multiUpdateStore.store = MinersInterface;
-					multiUpdateStore.set = [{ object: 'miners.owner.edit', value: false }];
-					multiUpdateStore.update();
-					this.loadAssets(true);
-				};
-				modal.create();
+				const newAssetsManagementInterface = new AssetsManagementInterfaceMethods();
+				await storeUpdate(AssetsManagementInterface, {owner: newAssetsManagementInterface.owner}, {replace:false});
+				await recurringModals.hellobar_success({open:true, type:'success', title:`Asset moved to new customer`});
+				await this.loadAssets(true);
 			}
 		} else {
 			modal.modalKind = 'warning';
@@ -2129,11 +2167,16 @@ export class AssetDetails {
 
 	saveAsset = async (asset: iAccountNFTAsset) => {
 		const _AssetsManagement = new AssetsManagement();
+		if (asset.history && asset.history.length) {
+			asset.history = null;
+		}
 		const res: iSaveNFTAssetResult | undefined = await _AssetsManagement.saveMiner(asset);
+		debugger
 		if (res && Array.isArray(res.assets)) {
 			const matchAsset = res.assets.find((i: iAccountNFTAsset) => i.id == asset.id);
 			if (matchAsset) {
 				await this.refreshAsset(matchAsset.id);
+				await _AssetsManagement.resolveAssetDetails();
 				await storeUpdate(AssetDetailInterface, {selectedTab:'Overview'}, {replace:false});
 			}
 		}

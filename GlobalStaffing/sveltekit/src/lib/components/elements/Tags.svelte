@@ -186,14 +186,18 @@
 			{#if showSelectedTags && selectedTags.length}
 				<div class="d-flex flex-column gap-1">
 					{#if showLabels && showSelectedTags && assign && selectedTags.length}
-						<Label text="Selected Tags" />
+						<Label text="Assigned Tags" />
 					{/if}
 					<div class="d-flex flex-row flex-wrap gap-1">
 						{#each selectedTags as tag}
 							<span
-								class="btn btn-default round btn-{size} p1 fs90"
+								data-tip="Unassign Tag"
+								class="btn btn-default round btn-{size} p-0 ps-2 fs90 lh-1 d-flex ai-c"
 								style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}; color:${matchingTextColor(tag[itemColorKey])}` : ''}
 								on:click={() => handleTagRemove(tag)}
+								on:keyup={(e) => e.key === 'Enter' && handleTagRemove(tag)}
+								role="button"
+								tabindex="0"
 							>
 								{#if tagsConstructor}
 									{#if tag[itemIconKey]}
@@ -207,7 +211,9 @@
 									{tag}
 								{/if}
 								{#if remove}
-									<SvgIcon icon="close" size={6} className="ms-1 svg-10" />
+									<div class="bg-default text-default round d-flex ai-c jc-c ms-2 ps-1 pe-2" style="border-top-right-radius:50px; border-bottom-right-radius:50px; height:100%;">
+										<SvgIcon icon="close" size={10} className="" />
+									</div>
 								{/if}
 							</span>
 						{/each}
@@ -218,7 +224,7 @@
 			{#if assign && _availableTags.length && getAvailableFilteredTags().length > 0}
 				<div class="d-flex flex-column gap-1 {showSelectedTags && selectedTags.length ? 'mt-4' : ''}">
 					{#if showLabels}
-						<Label text="Available Tags" />
+						<Label text="Available Tags To Assign" />
 					{/if}
 					<div class="d-flex flex-row flex-wrap gap-1">
 						{#each _availableTags as tag}
@@ -228,6 +234,9 @@
 									class:active={tag._active}
 									style={tagsConstructor && tag[itemColorKey] && !tag._active ? `background-color:${tag[itemColorKey]}; color:${matchingTextColor(tag[itemColorKey])}` : ''}
 									on:click={() => handleTagSelect(tag)}
+									on:keyup={(e) => e.key === 'Enter' && handleTagSelect(tag)}
+									role="button"
+									tabindex="0"
 								>
 									{#if tagsConstructor}
 										{#if tag[itemIconKey]}

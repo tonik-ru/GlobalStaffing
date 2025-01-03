@@ -861,6 +861,8 @@
     <Content Include="src\assets\content\icons\icons\check.svg" />
     <Content Include="src\assets\content\icons\icons\checkbox-empty.svg" />
     <Content Include="src\assets\content\icons\icons\checkbox-full.svg" />
+    <Content Include="src\assets\content\icons\icons\checkbox-white-empty.svg" />
+    <Content Include="src\assets\content\icons\icons\checkbox-white-full.svg" />
     <Content Include="src\assets\content\icons\icons\checking.svg" />
     <Content Include="src\assets\content\icons\icons\clipboard.svg" />
     <Content Include="src\assets\content\icons\icons\close-white.svg" />

@@ -364,7 +364,6 @@
 		if (!items?.length && !accounts?.length && selectedValue) {
 			return;
 		}
-
 		if (selectedValue !== undefined && selectedValue === prevSelectedValue && selectedItem) {
 			const findItem = items.find((i) => i[itemValueKey] === selectedItem[itemValueKey]);
 			if (!findItem) {

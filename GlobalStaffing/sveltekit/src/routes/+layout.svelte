@@ -17,6 +17,7 @@
 	import { MPCSystemInterface, MPCRecoverInterface, MPCWalletCreateInterface, MPCRecoverAdminInterface } from '$lib/components/MPC/services';
 	import { AnnouncementsInterface } from '$lib/components/Header/services';
 	import { sentryInit, sentrySetTag } from '$lib/services/sentry';
+	import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme';
 
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
 	import { onBSClose, onBSOpen } from '$lib/components/modals/BSHandler.svelte';
@@ -50,6 +51,7 @@
 	appHTMLLoader?.remove();
 
 	onMount(async () => {
+		await readColorScheme();
 		if ($device.desktop) {
 			deviceName = 'd';
 		} else if ($device.mobile) {
@@ -194,6 +196,7 @@
 		<meta name="msapplication-navbutton-color" content={$themeData.statusBarColor} />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-status-bar-style" content={$themeData.statusBarColor} />
+		<meta name="color-scheme" content={$themeData.darkMode ? 'dark' : 'light'} />
 		<!-- <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /> -->
 		<!-- END PWA COLORS AND ICONS -->
 	{/if}

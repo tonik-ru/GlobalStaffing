@@ -342,6 +342,13 @@
 		opacity: 0.8;
 	}
 
+	:global(html[data-theme='dark'] .dashScope .gs_cm_item:before) {
+		background: url('/assets/content/icons/icons/checkbox-white-empty.svg') center center no-repeat;
+	}
+	:global(html[data-theme='dark'] .dashScope .gs_cm_item.active:before) {
+		background: url('/assets/content/icons/icons/checkbox-white-full.svg') center center no-repeat;
+	}
+
 	:global(.dash_setBtn) {
 		width: var(--control-size-md);
 		min-width: var(--control-size-md) !important;
