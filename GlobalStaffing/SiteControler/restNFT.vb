@@ -1330,6 +1330,9 @@ Public Class restNFT
 
                         asset.id = row("assetID")
                         asset.status = eStatus.Updated
+
+                        asset.lock.status = eStatus.Updated
+                        asset.lock.systemLock = True
                     Catch ex As gsException
                         output.skipped += 1
                         output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Serial: {asset.serialNumber} - {ex.Message}"})

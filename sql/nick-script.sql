@@ -3079,18 +3079,18 @@ begin
 		(
 			select id.accID, max(confirmDate) dt
 			from @accountIDs id inner join transactions t on fromGroupID = id.groupID
-			where id.typeID in (1,2)
+			where id.typeID in (1,2) and t.type not in (1)
 			group by id.accID 
 		) as dd on ids.accID = dd.accID 
 
 	update @accountIDs set 
-		lastTransDt = dd.dt 
+		lastTransDt = case when lastTransDt < dd.dt then dd.dt else lastTransDt end 
 	from @accountIDs ids 
 		inner join 
 		(
 			select id.accID, max(confirmDate) dt
 			from @accountIDs id inner join transactions t on toGroupID = id.groupID
-			where id.typeID in (1,2)
+			where id.typeID in (1,2) and t.type in (1,9)
 			group by id.accID 
 		) as dd on ids.accID = dd.accID 
 end
