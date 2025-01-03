@@ -1503,6 +1503,7 @@
     <Content Include="src\lib\components\elements\QuickEditInline.svelte" />
     <Content Include="src\lib\components\Header\elements\ApprovalTicket.svelte" />
     <Content Include="src\lib\components\loaders\components\PaymentWizardLoader.svelte" />
+    <Content Include="src\lib\components\MobileNotAvailable.svelte" />
     <Content Include="src\lib\components\MPC\DownloadMPCKeys.svelte" />
     <Content Include="src\lib\components\MPC\DownloadMPCKeysRich.svelte" />
     <Content Include="src\lib\components\MPC\ImportKeys.svelte" />
