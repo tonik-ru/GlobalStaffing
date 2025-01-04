@@ -124,43 +124,8 @@ function svgSpritePlugin(): Plugin {
 			const baseIconDir = path.resolve(process.cwd(), 'src/assets/content/icons/icons');
 			const outputPath = path.resolve(process.cwd(), 'src/assets/sprites.svg');
 
-			// Watch the icons directories
-			const iconDirs = [
-				path.resolve(process.cwd(), 'src/assets/content/icons/icons')
-			];
-
-			// Watch for changes
-			iconDirs.forEach(dir => {
-				if (!fs.existsSync(dir)) return;
-
-				const watcher = fs.watch(dir, { recursive: true }, async (eventType, filename) => {
-					if (filename && filename.endsWith('.svg')) {
-						console.log(`Detected change in SVG file: ${filename}`);
-						// Add a small delay to ensure file operations are complete
-						setTimeout(async () => {
-							try {
-								// Check if the file exists before regenerating
-								const filePath = path.join(dir, filename);
-								if (fs.existsSync(filePath)) {
-									console.log(`Regenerating sprites for new/modified file: ${filePath}`);
-									await generateSprites(baseIconDir, outputPath, server);
-								} else {
-									console.log(`File ${filePath} no longer exists, skipping regeneration`);
-								}
-							} catch (err) {
-								console.error('Error during sprite regeneration:', err);
-							}
-						}, 500); // Increased delay to ensure file is fully written
-					}
-				});
-
-				// Clean up watcher on server close
-				if (server.httpServer) {
-					server.httpServer.on('close', () => {
-						watcher.close();
-					});
-				}
-			});
+			// Generate sprites once on server start
+			generateSprites(baseIconDir, outputPath, server);
 		},
 
 		async closeBundle() {

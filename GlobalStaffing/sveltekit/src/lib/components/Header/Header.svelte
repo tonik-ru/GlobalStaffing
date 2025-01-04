@@ -307,7 +307,7 @@
 
 <style>
 	#bbHeader {
-		height: 65px;
+		min-height: 65px;
 	}
 	#bbHeader header {
 		border-bottom: 1px solid var(--border-color-light);
