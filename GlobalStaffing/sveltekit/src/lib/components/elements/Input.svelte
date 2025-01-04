@@ -969,10 +969,15 @@
 					acMobileModalComponent = res.default;
 					acMobileModalOpen = true;
 				});
+				while (!acModalPlaceholder) {
+					await new Promise((resolve) => setTimeout(resolve, 10));
+				}
 				let refH = refWrapper.clientHeight;
 				refWrapper.style.minHeight = refH + 'px';
-				acModalPlaceholder.appendChild(refInnerWrapper);
-				acModalPlaceholder.appendChild(acRef);
+				if (acModalPlaceholder) {
+					acModalPlaceholder.appendChild(refInnerWrapper);
+					acModalPlaceholder.appendChild(acRef);
+				}
 				acOpen = true;
 				if (!acResults.length) {
 					acResults = autoComplete;

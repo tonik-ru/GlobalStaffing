@@ -79,6 +79,9 @@
 
 	$: if ($AccountsInterface.ui.filters && $AccountsInterface.ui.filters.rememberFilter) core.storeFilters();
 	$: anyFilter = $AccountsInterface.ui.filters.filteringAssets || $AccountsInterface.ui.filters.balanceFilter.isActive;
+	$: if ($accounts) {
+		$DashboardWallets = structuredClone($accounts);
+	}
 
 	let searchTriggerTmr: NodeJS.Timeout;
 	let isSearching = false;
