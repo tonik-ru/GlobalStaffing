@@ -8,5 +8,6 @@
     Public Property allowEdit As Boolean
     Public Property visible As Boolean
     Public Property width As Integer
+    Public Property group As String
 
 End Class

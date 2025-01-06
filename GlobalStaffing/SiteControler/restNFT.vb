@@ -1390,7 +1390,7 @@ Public Class restNFT
     End Function
     Public Shared Function GetNFTAssetDetails(Request As HttpRequestMessage, req As GetNFTAssetDetailsInput) As HttpResponseMessage
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, req.includeStats, True, True, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, (New Integer() {req.assetID}).ToList, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
+        Dim DS = SessionBasket.LoadNFTs(0, 0, 0, req.includeStats, True, True, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, (New Integer() {req.assetID}).ToList, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
 
         Dim nfts = DS.Tables("nft").Select().Select(Function(x) New AccountNFT(x, x.GetChildRows("customers").ToList, True)).ToList
         Dim assets = nfts.SelectMany(Function(x) x.assets).ToList
@@ -1710,30 +1710,30 @@ Public Class restNFT
     Public Shared Function GetTableColumns(Request As HttpRequestMessage, req As GetTableColumnsInput) As HttpResponseMessage
         Dim output As New List(Of TableColumn)
 
-        output.Add(New TableColumn With {.displayName = "Name", .bindName = "name", .format = "", .visible = True, .dataType = "string", .frozen = True, .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Output", .bindName = "OutputTH", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Address", .bindName = "address", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Description", .bindName = "description", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Internal", .bindName = "internalName", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Current", .bindName = "currentHashrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Average", .bindName = "avgHashrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Uptime", .bindName = "upTime", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "PSU", .bindName = "psuSerialNumber", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Power", .bindName = "power", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Serial", .bindName = "serialNumber", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "IP", .bindName = "ipAddress", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Mac", .bindName = "macAddress", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Added", .bindName = "createDate", .format = "date", .visible = True, .dataType = "datetime", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Location", .bindName = "locationName", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Client", .bindName = "clientName", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Status", .bindName = "activeStatus", .format = "~icon~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Cost", .bindName = "unitCost", .format = "currency", .visible = False, .dataType = "number", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Final Cost", .bindName = "unitCostFinal", .format = "currency", .visible = False, .dataType = "number", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Purchased", .bindName = "purchaseDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Purchase PO", .bindName = "purchasePO", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "PO id", .bindName = "poID", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "SO id", .bindName = "soID", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Shipped", .bindName = "shipDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Name", .group = "Unit", .bindName = "name", .format = "", .visible = True, .dataType = "string", .frozen = True, .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Output", .group = "Unit", .bindName = "OutputTH", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Address", .group = "Location", .bindName = "address", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Description", .group = "Unit", .bindName = "description", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Internal", .group = "Unit", .bindName = "internalName", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Current", .group = "Location", .bindName = "currentHashrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Average", .group = "Location", .bindName = "avgHashrate", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Uptime", .group = "Location", .bindName = "upTime", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "PSU", .group = "Unit", .bindName = "psuSerialNumber", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Power", .group = "Unit", .bindName = "power", .format = "", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Serial", .group = "Unit", .bindName = "serialNumber", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "IP", .group = "Location", .bindName = "ipAddress", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Mac", .group = "Unit", .bindName = "macAddress", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Added", .group = "Unit", .bindName = "createDate", .format = "date", .visible = True, .dataType = "datetime", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Location", .group = "Location", .bindName = "locationName", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Client", .group = "Organization", .bindName = "clientName", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Status", .group = "Location", .bindName = "activeStatus", .format = "~icon~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Cost", .group = "Organization", .bindName = "unitCost", .format = "currency", .visible = False, .dataType = "number", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Final Cost", .group = "Organization", .bindName = "unitCostFinal", .format = "currency", .visible = False, .dataType = "number", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Purchased", .group = "Organization", .bindName = "purchaseDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Purchase PO", .group = "Organization", .bindName = "purchasePO", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "PO id", .group = "Organization", .bindName = "poID", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "SO id", .group = "Organization", .bindName = "soID", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Shipped", .group = "Organization", .bindName = "shipDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
 
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
