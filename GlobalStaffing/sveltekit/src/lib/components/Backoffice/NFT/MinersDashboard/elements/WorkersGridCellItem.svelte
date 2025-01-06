@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SvgIcon } from '$lib/services/elements';
+	import { SvgIcon, Status } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	export let item: iAccountNFTAsset;
 	export let header: Workers.GetTableColumnsWorkers;
@@ -8,18 +8,22 @@
 	let formatExtract = (header?.format?.includes('~x~') ? header.format.split('~x~')[1].split('~')[1].split('~')[0] : '') ?? '';
 </script>
 
-<div class="wg-c-item" role="cell" tabindex="0">
-	{#if header.bindName === 'status'}
+<div class="wg-c-item {header.format === '~icon~' || header.bindName === 'name' ? 'd-flex flex-row gap-1 ai-c' : ''}" role="cell" tabindex="0">
+	{#if header.bindName === 'activeStatus'}
 		{#if item.activeStatus == 0}
 			--
 		{:else if item.activeStatus == 1}
-			<SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" />
+			<Status kind="success" text="ACTIVE" tip="Machine is running" className="fs80" />
+			<!-- <SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" /> -->
 		{:else if item.activeStatus == 2}
-			<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" />
+			<Status kind="warning" text="PARTIAL" tip="Machine is running partially" className="fs80" />
+			<!-- <SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" /> -->
 		{:else if item.activeStatus == 3}
-			<SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" />
+			<Status kind="warning" text="INTERUPT" tip="Machine is running - interruption detected" className="fs80" />
+			<!-- <SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" /> -->
 		{:else}
-			<SvgIcon size={16} icon="warning-red" data-tip="Machine is down" />
+			<Status kind="error" text="DOWN" tip="Machine is down" className="fs80" />
+			<!-- <SvgIcon size={16} icon="warning-red" data-tip="Machine is down" /> -->
 		{/if}
 	{:else}
 		<span class="fs95">
@@ -37,6 +41,20 @@
 			{/if}
 		</span>
 	{/if}
+	{#if header.bindName === 'name'}
+		{#if Array.isArray(item.tags) && item.tags.length}
+			<div class="cell-tags d-flex flex-row ms-auto">
+				{#each item.tags as tag, index}
+					{#if index < 4}
+						<span class="cell-tag d-flex ai-c jc-c" data-tip={tag.tag} style="background-color: {tag.color};">{tag.icon}</span>
+					{/if}
+					{#if index === 4}
+						<span class="text-muted-light fs90">...</span>
+					{/if}
+				{/each}
+			</div>
+		{/if}
+	{/if}
 </div>
 
 <style>
@@ -46,10 +64,12 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		position: relative;
+		width: 100%;
 		white-space: nowrap;
 	}
 	.wg-c-item:hover {
 		width: max-content;
+		min-width: 100%;
 		overflow: visible;
 		background-color: var(--primary-light);
 		position: relative;
@@ -66,5 +86,15 @@
 		z-index: 1000;
 		pointer-events: none;
 		top: -100%;
+	}
+
+	.cell-tag {
+		width: 13px;
+		height: 13px;
+		border-radius: 50px;
+		font-size: 8px;
+		text-align: center;
+		border: 1px solid #30313c49;
+		margin-right: 2px;
 	}
 </style>

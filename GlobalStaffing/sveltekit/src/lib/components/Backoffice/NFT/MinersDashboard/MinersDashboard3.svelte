@@ -187,7 +187,9 @@
 
 				{#if checkedRows.length}
 					<div class="d-flex ai-c jc-c">
-						<Context data-tip="Bulk Edit Assets" kind="primary light" icon="edit-full" iconSize={14} round={false} size="sm" className="" items={$BulkOperationsInterface.bulkModes} />
+						<Context kind="primary light" icon="edit-full" iconSize={14} round={false} size="sm" className="" items={$BulkOperationsInterface.bulkModes}
+							><div slot="customButton" class="t-6 fs90">Bulk Change Selected ({checkedRowsCount})</div></Context
+						>
 					</div>
 				{/if}
 
@@ -236,10 +238,12 @@
 			<Filters bind:open={filters} {core} {paneWidth} />
 		{/if}
 
-		<div class="d-flex flex-row px-3">
-			<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
-			<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
-		</div>
+		{#if $AssetsManagementInterface?.assets?.length}
+			<div class="d-flex flex-row px-3">
+				<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
+				<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
+			</div>
+		{/if}
 		{#if $AssetManagementLoading.loadingAssets}
 			<div class="d-flex p-3">
 				<ActivityLoader />

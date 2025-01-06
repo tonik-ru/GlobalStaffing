@@ -263,7 +263,7 @@
 {#if isMounted}
 	<div
 		bind:this={ref}
-		class="bbContext {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size}"
+		class="bbContext {className != '' ? ' ' + className : ''} {kind ? 'kind-' + kind : ''} {size} {$$slots.customButton ? 'customButton' : ''}"
 		class:active={open}
 		class:round
 		class:hasTitle={title || className.includes('hasTitle')}
@@ -272,11 +272,15 @@
 		tabindex="0"
 		{...$$restProps}
 	>
-		<SvgIcon
-			icon={open && replaceCloseIcon ? 'close' : icon}
-			size={open && replaceCloseIcon ? (typeof iconSize === 'number' ? iconSize - 2 : 10) : typeof iconSize === 'number' ? iconSize : 18}
-			className="ns ni"
-		/>
+		{#if $$slots.customButton}
+			<slot name="customButton" />
+		{:else}
+			<SvgIcon
+				icon={open && replaceCloseIcon ? 'close' : icon}
+				size={open && replaceCloseIcon ? (typeof iconSize === 'number' ? iconSize - 2 : 10) : typeof iconSize === 'number' ? iconSize : 18}
+				className="ns ni"
+			/>
+		{/if}
 
 		{#if open && $device.desktop}
 			<div class="gs_cmw d-flex flex-column animated animated-fast ai-s {contextClass}">
@@ -345,6 +349,18 @@
 		cursor: pointer;
 		background: var(--menu-button-bg);
 		z-index: 2;
+	}
+	.bbContext.customButton {
+		width: auto !important;
+		padding-left: 7px;
+		padding-right: 7px;
+	}
+	:global(.bbContext.customButton div[slot='customButton']) {
+		white-space: nowrap;
+	}
+	:global(.bbContext.customButton div[slot='customButton'], .bbContext.customButton div[slot='customButton'] *) {
+		user-select: none;
+		pointer-events: none;
 	}
 	.bbContext.round {
 		border-radius: 50%;

@@ -4,6 +4,8 @@ import { get } from 'svelte/store';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { exportAssetsModal, AssetsManagementInterface, AssetsManagementInterfaceMethods, AssetsManagement  } from '$lib/components/Backoffice/NFT/MinersDashboard/services';
 import { page } from '$app/stores';
+import { accounts } from '$lib/services/utilities/stores';
+import { getAccounts } from '$lib/components/Dashboard/services';
 
 const _RecurringModals = new RecurringModals();
 
@@ -30,9 +32,18 @@ const titleComponentCallback = (value: 0 | 1) => {
 
 export const load = (async ({url}) => {
 	const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+	let _accounts = get(accounts);
+	if (!_accounts.length) {
+		_accounts = await getAccounts({ cache: true });
+	}
+	const _nftAccount = _accounts.find((account) => account.nftStore);
 	const urlParameters = url.searchParams;
-	const mode = Number(urlParameters.get('mode')) ?? 0;
+	let mode = Number(urlParameters.get('mode')) ?? 0;
+	if (_nftAccount) {
+		mode = 1;
+	}
 	_AssetsManagementInterface.search.apiParameters.mode = mode as 0 | 1;
+
 	return {
 		title: 'Assets Management',
 		titleComponent: {

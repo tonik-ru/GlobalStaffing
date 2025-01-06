@@ -87,6 +87,7 @@ import RegexMatch from '$lib/components/elements/RegexMatch.svelte';
 import QR from '$lib/components/elements/QR.svelte';
 
 import QuickEditInline from '$lib/components/elements/QuickEditInline.svelte';
+import Status from '$lib/components/elements/Status.svelte';
 // import Boundary from '$lib/services/misc/Boundary/DefaultBoundary';
 
 export {
@@ -164,5 +165,6 @@ export {
 	Swiper,
 	HelloBar,
 	QR,
-	QuickEditInline
+	QuickEditInline,
+	Status
 };

@@ -218,7 +218,7 @@ export class MpcWallet {
 			}
 			const sign = new SigningClient();
 			let signed : MpcWallet.Model.SignatureRecid | Response = {} as MpcWallet.Model.SignatureRecid;
-			while (signingAttempt < 4) {
+			while (signingAttempt < 1) {
 				try {
 					if (signingAttempt > 0) {
 						await sleep(1000);

@@ -1597,6 +1597,7 @@ export class AssetsManagement {
 			return;
 		}
 
+		let r: iAccountNFTAsset[] | undefined = undefined;
 		if (assets.length) {
 			for (const asset of assets) {
 				const currentVersionStamp = asset.lock.VersionStamp ?? 0;
@@ -1644,11 +1645,15 @@ export class AssetsManagement {
 							}
 						}
 						await storeUpdate(AssetsManagementInterface, { assets: _Assets } as AssetsManagementInterfaceMethods, { replace: false });
+						r =_Assets;
 					}
 				}
 			}
 		}
+		return r;
 	};
+
+	ASSETDETAIL = new AssetDetails();
 
 	revertHistory = async (item: iAccountNFTAssetHistory, value: string) => {
 		const _assetDetailInterface = get(AssetDetailInterface) as AssetDetails;
@@ -1656,7 +1661,10 @@ export class AssetsManagement {
 		const bindName = item.notes?.split("field: ")[1] ?? "";
 		if (asset && bindName) {
 			asset[bindName] = value;
+			const newAssets = await this.lockAsset([asset.id], true, true);
+			asset.lock = newAssets ? newAssets[0].lock ?? asset.lock : asset.lock;
 			await _assetDetailInterface.saveAsset(asset);
+			await this.lockAsset([asset.id], true, false);
 		}
 	}
 
@@ -1668,9 +1676,9 @@ export class AssetsManagement {
 			const res:Workers.GetTableColumnsWorkers[] = await response.json() as Workers.GetTableColumnsWorkers[];
 
 			for (const column of res) {
-				if (column.bindName === 'status') {
+				if (column.bindName === 'activeStatus') {
 					column.width = 65;
-					column.frozen = false;
+					column.frozen = true;
 				}
 			}
 

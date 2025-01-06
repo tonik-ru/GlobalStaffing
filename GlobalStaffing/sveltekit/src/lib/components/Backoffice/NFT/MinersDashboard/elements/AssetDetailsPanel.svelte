@@ -169,7 +169,10 @@
 						{#if $AssetDetailInterface.asset.tags.length}
 							<div class="d-flex flex-row gap-1 ai-c fs90 flex-wrap flex-break">
 								{#each $AssetDetailInterface.asset.tags as tag}
-									<span class="d-flex flex-row gap-1 ai-c text-truncate px-2 py-1 lh-1 br-100 t-6" style="background-color: {tag.color}; height:25px; color:White;">
+									<span
+										class="d-flex flex-row gap-1 ai-c text-truncate px-2 py-1 lh-1 br-100 t-6"
+										style="background-color: {tag.color || 'var(--bg-default)'}; height:25px; color: {tag.color ? 'white' : 'var(--text-color)'};"
+									>
 										<span class="fs90 lh-1">{tag.icon}</span>
 										<span class="text-truncate">{tag.tag}</span>
 									</span>

@@ -1726,7 +1726,7 @@ Public Class restNFT
         output.Add(New TableColumn With {.displayName = "Added", .bindName = "createDate", .format = "date", .visible = True, .dataType = "datetime", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Location", .bindName = "locationName", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Client", .bindName = "clientName", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Status", .bindName = "status", .format = "~icon~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Status", .bindName = "activeStatus", .format = "~icon~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
 
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

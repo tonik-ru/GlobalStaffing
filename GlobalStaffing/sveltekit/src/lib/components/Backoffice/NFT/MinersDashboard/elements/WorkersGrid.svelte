@@ -128,14 +128,39 @@
 
 		// Sort the items
 		items = [...items].sort((a, b) => {
-			if (direction === 'asc') {
-				return a[header.bindName] > b[header.bindName] ? 1 : -1;
-			} else if (direction === 'desc') {
-				return a[header.bindName] < b[header.bindName] ? 1 : -1;
-			} else {
-				// sort by original order
-				return a._index - b._index;
+			// Get the values to compare
+			const aVal = a[header.bindName];
+			const bVal = b[header.bindName];
+
+			// Handle null/undefined values
+			if (aVal == null && bVal == null) return 0;
+			if (aVal == null) return direction === 'asc' ? -1 : 1;
+			if (bVal == null) return direction === 'asc' ? 1 : -1;
+
+			// Handle numbers and numeric strings
+			const aNum = Number(aVal);
+			const bNum = Number(bVal);
+			if (!isNaN(aNum) && !isNaN(bNum)) {
+				return direction === 'asc' ? aNum - bNum : bNum - aNum;
 			}
+
+			// Handle dates
+			if (aVal instanceof Date && bVal instanceof Date) {
+				return direction === 'asc' ? aVal.getTime() - bVal.getTime() : bVal.getTime() - aVal.getTime();
+			}
+
+			// Handle strings (case-insensitive)
+			const aStr = String(aVal).toLowerCase();
+			const bStr = String(bVal).toLowerCase();
+
+			if (direction === 'asc') {
+				return aStr.localeCompare(bStr);
+			} else if (direction === 'desc') {
+				return bStr.localeCompare(aStr);
+			}
+
+			// If no direction specified, sort by original order
+			return a._index - b._index;
 		});
 	}
 
@@ -395,13 +420,6 @@
 					{#each pinnedHeaders as header (header.bindName)}
 						<div data-key={header.bindName} class:data-icon-only={header.format === '~icon~'} class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;" role="cell" tabindex="0">
 							<WorkersGridCellItem {header} item={items[index]} />
-							{#if Array.isArray(items[index].tags) && items[index].tags.length}
-								<div class="cell-tags">
-									{#each items[index].tags as tag}
-										<span class="dn-i">{tag.tag}</span>
-									{/each}
-								</div>
-							{/if}
 						</div>
 					{/each}
 				</div>

@@ -54,8 +54,7 @@
 	};
 
 	$: {
-		recentPayees = $PaymentsInterface.objects.recipients.filter((i) => !i.lastTransactionDt.startsWith('000'));
-		// filter out recipients that have profiles with  lastTransactionDt starting with 000
+		recentPayees = $PaymentsInterface.objects.recipients.filter((i) => !i.lastTransactionDt.startsWith('000') && i.name !== 'Generic');
 
 		recentPayees = recentPayees.filter((i) => {
 			i.profilesFull = i.profilesFull.filter((j) => !j.lastTransaction.startsWith('000'));
