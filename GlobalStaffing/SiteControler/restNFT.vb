@@ -1727,6 +1727,13 @@ Public Class restNFT
         output.Add(New TableColumn With {.displayName = "Location", .bindName = "locationName", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Client", .bindName = "clientName", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Status", .bindName = "activeStatus", .format = "~icon~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Cost", .bindName = "unitCost", .format = "currency", .visible = False, .dataType = "number", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Final Cost", .bindName = "unitCostFinal", .format = "currency", .visible = False, .dataType = "number", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Purchased", .bindName = "purchaseDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Purchase PO", .bindName = "purchasePO", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "PO id", .bindName = "poID", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "SO id", .bindName = "soID", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Shipped", .bindName = "shipDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
 
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
