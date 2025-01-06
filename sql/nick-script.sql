@@ -9239,17 +9239,17 @@ as
 	inner join @subject s on s.ID=p.id
 	left join customerApp a on a.id = p.withdrawAppID  
 	left join proxyZoneItem zi on zi.id = a.proxyID 
-	left join (select destinationProfileID, max(t.createDate) 'dt', count(*)  'ct'
+	left join (select destinationProfileID, max(t.createDate) 'dt', count(*)  'ct', max(t.id) 'id'
 				from transactions t inner join @subject s on s.ID=t.destinationProfileID 
 				where t.createDate < getdate()
-				and t.type in (5,6,7)
+				and t.type in (5,6,9)
 				group by t.destinationProfileID) as trans on p.id = trans.destinationProfileID  
 	left join (select destinationProfileID, count(*) 'ct' 
 				from transactionSchedule ss  inner join @subject s on s.ID=ss.destinationProfileID 
 				where ss.deleteDate is null
 				and isnull(ss.endDate,getdate()) >= cast(getdate() as date)
 				group by destinationProfileID) as schedules on p.id = schedules.destinationProfileID 
-	left join transactions t on t.destinationProfileID = trans.destinationProfileID and t.createDate = trans.dt and t.confirmStatus = 2 and t.type in (5,6,9)
+	left join transactions t on t.id = trans.id
 	left join proxyZoneItem ziSale on ziSale.id = p.accountingCompanySaleProxyID 
 	left join customerAddress aPr on apr.id = p.addressID 
 	left join customerAddress aPu on apu.id = p.publicAddressID 
@@ -11667,8 +11667,11 @@ as
 		[ZIL coin] varchar(50),
 		[KDA coin] varchar(50),
 		[KAS coin] varchar(50),
+		[max Output] varchar(50),
+		[location] varchar(50),
 		[poolURLxml] xml,
 		poolURL varchar(3000)
+
 	)
 
 	if @breakPackages is null
@@ -11750,6 +11753,8 @@ as
 			,'ZIL coin' = format(isnull(max(incoming.ZILcoin),0) ,'###,###,###,##0.00')
 			,'KDA coin' = format(isnull(max(incoming.KDAcoin),0) ,'###,###,###,##0.00')
 			,'KAS coin' = format(isnull(max(incoming.KAScoin),0) ,'###,###,###,##0.00')
+			,null
+			,null
 			,null
 			,null
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
@@ -11897,12 +11902,14 @@ as
 			,'ZIL coin' = format(isnull(max(incoming.ZILcoin),0) ,'###,###,###,##0.00')
 			,'KDA coin' = format(isnull(max(incoming.KDAcoin),0) ,'###,###,###,##0.00')
 			,'KAS coin' = format(isnull(max(incoming.KAScoin),0) ,'###,###,###,##0.00')
-			,
-			(
+			,'Max Output' = format(isnull(max(algo.output),0) ,'###,###,###,##0.0000')
+			,'Location' = max(loc.name)
+			,(
 				select harvestData from customerNFT where id = n.id
 			)
 			,null
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
+				inner join customerNftLocation loc on loc.id = n.locationID 
 				inner join customerApp appC on appC.id = appN.appID 
 				inner join (select inc.tokenId, 'createDate' = cast(dateadd(hour,-8, inc.createDate) as date)
 								,'toAmountFiat' = sum(tInc.toAmountFiat)
@@ -11937,7 +11944,7 @@ as
 								and cast(dateadd(hour,-8, tInc.createDate) as date)< dateadd(day,1,@endDate)
 							group by inc.tokenId, cast(dateadd(hour,-8, inc.createDate) as date)
 							) as incoming on incoming.tokenId = n.id
-				inner join (select nftID, max(algorithm) 'algorithm' 
+				inner join (select nftID, max(algorithm) 'algorithm', sum(output) 'output' 
 								from customerNftAsset 
 								where deleteDate is null 
 								and (isnull(@nftids,'') = '' or nftid in (select id from @ids) )
@@ -12034,6 +12041,7 @@ as
 			case when @showFullBreakdown = 1 or @showEtchash = 1 then ',[breakdown ETC], [breakdown ZIL], [ETC/usd], [ZIL/usd], [ETC coin], [ZIL coin] ' else ' ' end +
 			case when @showFullBreakdown = 1 or @showKDA = 1 then ',[breakdown KDA], [KDA/usd], [KDA coin] ' else ' ' end +
 			case when @showFullBreakdown = 1 or @showKAS = 1 then ',[breakdown KAS], [KAS/usd], [KAS coin] ' else ' ' end +
+			case when @breakPackages = 1 then ',[max Output], [location] ' else ' ' end +
 			case when @breakPackages is null then '' else ',poolURL	' end +
 			'from #temp t
 			order by dt' + case when @breakPackages is null then '' else ', package' end

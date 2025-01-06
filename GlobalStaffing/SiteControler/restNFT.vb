@@ -1474,7 +1474,11 @@ Public Class restNFT
             nftRows = SessionBasket.NFTLookup.Tables("nft").Select($"hostCustomerID={activeCustomerID}")
         Else
             Dim ids = SessionBasket.NFTLookup.Tables("holder").Select($"customerCustomerID={activeCustomerID}").AsEnumerable.Select(Function(x) x("nftID").ToString).ToArray
-            nftRows = SessionBasket.NFTLookup.Tables("nft").Select($"id in ({Join(ids, ",")})")
+            If ids IsNot Nothing AndAlso ids.Count > 0 Then
+                nftRows = SessionBasket.NFTLookup.Tables("nft").Select($"id in ({Join(ids, ",")})")
+            Else
+                nftRows = New DataRow() {}
+            End If
         End If
         output.searchTags.Add(New AccountNFTAssetTagCategory With {.Name = "Packages", .MultiSelect = False,
                                               .Tags = nftRows.Select(Function(x) New AccountNFTAssetTag() With {.id = x("id").ToString,
