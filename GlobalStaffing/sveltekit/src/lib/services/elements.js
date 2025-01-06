@@ -88,6 +88,7 @@ import QR from '$lib/components/elements/QR.svelte';
 
 import QuickEditInline from '$lib/components/elements/QuickEditInline.svelte';
 import Status from '$lib/components/elements/Status.svelte';
+import Accordion from '$lib/components/elements/Accordion.svelte';
 // import Boundary from '$lib/services/misc/Boundary/DefaultBoundary';
 
 export {
@@ -166,5 +167,6 @@ export {
 	HelloBar,
 	QR,
 	QuickEditInline,
-	Status
+	Status,
+	Accordion
 };

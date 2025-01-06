@@ -1498,6 +1498,7 @@
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard3.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\MinersDashboard2.svelte" />
     <Content Include="src\lib\components\Dashboard\Wallet.svelte" />
+    <Content Include="src\lib\components\elements\Accordion.svelte" />
     <Content Include="src\lib\components\elements\DataGrid\GridEditable.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\WorkersGrid.svelte" />
     <Content Include="src\lib\components\elements\QuickEditInline.svelte" />

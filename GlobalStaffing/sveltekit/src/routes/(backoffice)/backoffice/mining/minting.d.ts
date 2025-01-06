@@ -18,6 +18,7 @@ declare global {
 			allowEdit: boolean;
 			allowSort: boolean;
 			bindName: string;
+			group: string;
 			dataType: string;
 			displayName: string;
 			format: string;

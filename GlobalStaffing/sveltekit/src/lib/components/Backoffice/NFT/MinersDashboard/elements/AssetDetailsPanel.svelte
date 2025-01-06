@@ -3,12 +3,13 @@
 	import Storage from '$lib/services/utilities/storage';
 	import { get } from 'svelte/store';
 	import { AssetDetailInterface, AssetDetails, AssetsManagementInterface, AssetsManagement, AssetsManagementInterfaceMethods } from '../services';
-	import { Tabs, Button, Label, Charts, Input, Context, SvgIcon } from '$lib/services/elements';
+	import { Tabs, Button, Label, Charts, Input, Context, SvgIcon, Accordion } from '$lib/services/elements';
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { createEventDispatcher } from 'svelte';
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import Dropdown from '$lib/components/elements/Dropdown.svelte';
+	import WorkersGridCellItem from './WorkersGridCellItem.svelte';
 
 	export let width = 500;
 
@@ -96,6 +97,13 @@
 
 	$: assetLockedByOtherUser = ($AssetDetailInterface.asset.lock.LockBy && $accountInformation?.uid !== Number($AssetDetailInterface.asset?.lock?.LockBy?.ID ?? 0)) || false;
 	$: historyViewFilter = -1;
+	$: overviewItemsByGroup = $AssetsManagementInterface.headerAllItems.reduce((acc, item) => {
+		if (item.group) {
+			acc[item.group] = acc[item.group] || [];
+			acc[item.group].push(item);
+		}
+		return acc;
+	}, {});
 </script>
 
 {#if $AssetDetailInterface.open}
@@ -131,22 +139,27 @@
 				{#if $AssetDetailInterface.loading}
 					<ActivityLoader />
 				{:else if $AssetDetailInterface.selectedTab === 'Overview'}
-					<div class="row mb-1">
-						<div class="two-column-grid fs90">
-							{#each $AssetsManagementInterface.headerAllItems as item}
-								<div class="detail-item">
-									<Label className="fs80 t-6 mb-0 p-0" text={item.displayName} />
-									<span>{$AssetDetailInterface.asset[item.bindName] || '--'}</span>
+					<div class="d-flex flex-column gap-1 mb-2">
+						{#each Object.keys(overviewItemsByGroup) as group}
+							<Accordion id={`bbastmng-overview-${group}`} title={group}>
+								<div class="two-column-grid fs90">
+									{#each overviewItemsByGroup[group] as item}
+										<div class="detail-item">
+											<Label className="fs80 t-6 mb-0 p-0" text={item.displayName} />
+											<WorkersGridCellItem renderTags={false} partOfGrid={false} item={$AssetDetailInterface.asset} header={item} />
+											<!-- <span>{$AssetDetailInterface.asset[item.bindName] || '--'}</span> -->
+										</div>
+									{/each}
 								</div>
-							{/each}
-						</div>
-						{#if $AssetDetailInterface.asset.description}
-							<div class="col-12 d-flex flex-column gap-1 mt-2">
-								<Label text="Description" />
-								<span>{$AssetDetailInterface.asset.description}</span>
-							</div>
-						{/if}
+							</Accordion>
+						{/each}
 					</div>
+					{#if $AssetDetailInterface.asset.description}
+						<div class="col-12 d-flex flex-column gap-1 mt-2">
+							<Label text="Description" />
+							<span>{$AssetDetailInterface.asset.description}</span>
+						</div>
+					{/if}
 
 					<hr class="mb-4" />
 
@@ -242,7 +255,13 @@
 						{#each read_AssetsManagementInterface.headerAllItems.sort((a, b) => (a.allowEdit ? -1 : 1)).sort((a, b) => (a.allowEdit ? -1 : 1)) as item}
 							<div class="" class:col-6={widerPane} class:col-12={!widerPane}>
 								<!-- <span class="fs80 t-6 text-muted">{item.displayName}</span> -->
-								<Input label={item.displayName} disabled={!item.allowEdit} type="text" size="sm" bind:value={editedAsset[item.bindName]} />
+								<Input
+									label={item.displayName}
+									disabled={!item.allowEdit}
+									type={item.format === 'date' ? 'date' : item.format === 'currency' ? 'currency' : 'text'}
+									size="sm"
+									bind:value={editedAsset[item.bindName]}
+								/>
 							</div>
 						{/each}
 					</div>

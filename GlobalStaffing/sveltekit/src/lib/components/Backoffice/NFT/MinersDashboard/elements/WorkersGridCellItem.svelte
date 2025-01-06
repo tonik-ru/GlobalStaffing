@@ -3,12 +3,14 @@
 	import { FormatString } from '$lib/services/utilities/format';
 	export let item: iAccountNFTAsset;
 	export let header: Workers.GetTableColumnsWorkers;
+	export let partOfGrid = true;
+	export let renderTags = true;
 
 	let formatXPosition = header?.format?.includes('~x~') ? (header.format.split(' ')[0] === '~x~' ? 'left' : 'right') : null;
 	let formatExtract = (header?.format?.includes('~x~') ? header.format.split('~x~')[1].split('~')[1].split('~')[0] : '') ?? '';
 </script>
 
-<div class="wg-c-item {header.format === '~icon~' || header.bindName === 'name' ? 'd-flex flex-row gap-1 ai-c' : ''}" role="cell" tabindex="0">
+<div class="wg-c-item {header.format === '~icon~' || header.bindName === 'name' ? 'd-flex flex-row gap-1 ai-c' : ''}" class:notGrid={!partOfGrid} role="cell" tabindex="0">
 	{#if header.bindName === 'activeStatus'}
 		{#if item.activeStatus == 0}
 			--
@@ -27,8 +29,16 @@
 		{/if}
 	{:else}
 		<span class="fs95">
-			{#if header.dataType === 'datetime'}
+			{#if header.format === 'date' && item[header.bindName].startsWith('000')}
+				{#if !partOfGrid}
+					--
+				{/if}
+			{:else if header.dataType === 'datetime'}
 				{FormatString.DateWithTime(item[header.bindName])}
+			{:else if header.format === 'date' && header.dataType === 'datetime'}
+				{FormatString.Date(item[header.bindName])}
+			{:else if header.format === 'currency'}
+				{FormatString.Currency(item[header.bindName])}
 			{:else}
 				{item[header.bindName]}
 			{/if}
@@ -41,7 +51,7 @@
 			{/if}
 		</span>
 	{/if}
-	{#if header.bindName === 'name'}
+	{#if renderTags && header.bindName === 'name'}
 		{#if Array.isArray(item.tags) && item.tags.length}
 			<div class="cell-tags d-flex flex-row ms-auto">
 				{#each item.tags as tag, index}
@@ -59,6 +69,8 @@
 
 <style>
 	.wg-c-item {
+	}
+	.wg-c-item:not(.notGrid) {
 		padding: 2px 4px;
 		font-size: 0.78rem;
 		overflow: hidden;
@@ -67,7 +79,7 @@
 		width: 100%;
 		white-space: nowrap;
 	}
-	.wg-c-item:hover {
+	.wg-c-item:not(.notGrid):hover {
 		width: max-content;
 		min-width: 100%;
 		overflow: visible;
@@ -75,17 +87,9 @@
 		position: relative;
 		z-index: 3;
 	}
-
-	.custom-tooltip {
-		position: absolute;
-		background: rgba(0, 0, 0, 0.8);
-		color: white;
-		padding: 5px 10px;
-		border-radius: 4px;
-		font-size: 12px;
-		z-index: 1000;
-		pointer-events: none;
-		top: -100%;
+	.wg-c-item:not(.notGrid):hover > span {
+		background-color: var(--primary-light);
+		padding-right: 5px;
 	}
 
 	.cell-tag {
