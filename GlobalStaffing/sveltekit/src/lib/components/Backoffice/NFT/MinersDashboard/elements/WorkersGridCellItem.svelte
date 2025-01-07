@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { SvgIcon, Status } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
+	import ActiveStatus from './ActiveStatus.svelte';
 	export let item: iAccountNFTAsset;
 	export let header: Workers.GetTableColumnsWorkers;
 	export let partOfGrid = true;
@@ -12,21 +13,7 @@
 
 <div class="wg-c-item {header.format === '~icon~' || header.bindName === 'name' ? 'd-flex flex-row gap-1 ai-c' : ''}" class:notGrid={!partOfGrid} role="cell" tabindex="0">
 	{#if header.bindName === 'activeStatus'}
-		{#if item.activeStatus == 0}
-			--
-		{:else if item.activeStatus == 1}
-			<Status kind="success" text="ACTIVE" tip="Machine is running" className="fs80" />
-			<!-- <SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" /> -->
-		{:else if item.activeStatus == 2}
-			<Status kind="warning" text="PARTIAL" tip="Machine is running partially" className="fs80" />
-			<!-- <SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" /> -->
-		{:else if item.activeStatus == 3}
-			<Status kind="warning" text="INTERUPT" tip="Machine is running - interruption detected" className="fs80" />
-			<!-- <SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" /> -->
-		{:else}
-			<Status kind="error" text="DOWN" tip="Machine is down" className="fs80" />
-			<!-- <SvgIcon size={16} icon="warning-red" data-tip="Machine is down" /> -->
-		{/if}
+		<ActiveStatus {item} {header} />
 	{:else}
 		<span class="fs95">
 			{#if header.format === 'date' && item[header.bindName].startsWith('000')}

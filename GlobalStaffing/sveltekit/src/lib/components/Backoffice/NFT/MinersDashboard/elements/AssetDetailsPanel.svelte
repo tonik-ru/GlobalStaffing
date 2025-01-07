@@ -3,13 +3,14 @@
 	import Storage from '$lib/services/utilities/storage';
 	import { get } from 'svelte/store';
 	import { AssetDetailInterface, AssetDetails, AssetsManagementInterface, AssetsManagement, AssetsManagementInterfaceMethods } from '../services';
-	import { Tabs, Button, Label, Charts, Input, Context, SvgIcon, Accordion } from '$lib/services/elements';
+	import { Tabs, Button, Label, Charts, Input, Context, SvgIcon, Accordion, Status } from '$lib/services/elements';
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { createEventDispatcher } from 'svelte';
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import Dropdown from '$lib/components/elements/Dropdown.svelte';
 	import WorkersGridCellItem from './WorkersGridCellItem.svelte';
+	import ActiveStatus from './ActiveStatus.svelte';
 
 	export let width = 500;
 
@@ -139,7 +140,16 @@
 				{#if $AssetDetailInterface.loading}
 					<ActivityLoader />
 				{:else if $AssetDetailInterface.selectedTab === 'Overview'}
-					<div class="d-flex flex-column gap-1 mb-2">
+					<div class="d-flex flex-column gap-2 mb-2">
+						<div class="d-flex jc-between ai-c">
+							<div class="d-flex flex-column gap-1 lh-1">
+								<span class="fs110 t-6">{$AssetDetailInterface.asset.name}</span>
+								<span class="fs85 text-muted">Current Output: {$AssetDetailInterface.asset.currentHashrate} {$AssetDetailInterface.asset.hashratePresentation}</span>
+							</div>
+							<div>
+								<ActiveStatus className="d-flex ms-auto p-2" item={$AssetDetailInterface.asset} header={{ bindName: 'activeStatus' }} />
+							</div>
+						</div>
 						{#each Object.keys(overviewItemsByGroup) as group}
 							<Accordion id={`bbastmng-overview-${group}`} title={group}>
 								<div class="two-column-grid fs90">
