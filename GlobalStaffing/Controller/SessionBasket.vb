@@ -3331,7 +3331,7 @@ Public Class SessionBasket
                                                                     .Amount = New ExchangeService.AssetAmount With {.Amount = If(Direction = eTransferDirection.Receiving OrElse feetype = eFeeType.GlossBased, OutputAmount, -1),
                                                                                                                     .Asset = outputAmountAsset},
                                                                     .NominatedIn = outputAsset,
-                                                                    .Network = If(Spritz1000, "MATIC", Nothing)
+                                                                    .Network = If(Spritz1000, "MATIC", OutputCoin.Network)
                                                                     },
                     .ExchangeInfo = ExchangeInfo1,
                     .SecondExchangeInfo = ExchangeInfo2,
