@@ -1708,15 +1708,17 @@ export class AssetsManagement {
 
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		const headerItems = _AssetsManagementInterface.headerItems;
-		customView.id = 1;
+		customView.id = -1;
 		customView.name = 'Test';
 		customView.viewType = eViewType.MiningWorkers;
 		customView.data = headerItems.map((item) => ({ type: eDetailType.Column, target: item.bindName, value1: item.width ? String(item.width) : '', value2: '', sort: 0, visible: true }));
 		customView.createDate = new Date().toISOString();
 		const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
 		if (response.ok) {
-			const res: Workers.CustomView[] = await response.json();
-			return res;
+			
+			return true;
+		} else {
+			return false;
 		}
 	}
 
