@@ -1,4 +1,4 @@
-import { eViewType } from "$lib/services/misc/types";
+import { eViewType, eDetailType } from "$lib/services/misc/types";
 
 declare global {
     namespace Workers {
@@ -13,7 +13,16 @@ declare global {
         interface GetCustomViewsInput {
             type: eViewType;
         }
-
+        
+        interface CustomViewDetail {
+            type: eDetailType;
+            target: string;
+            value1: string;
+            value2: string;
+            sort: number;
+            visible: boolean;
+        }
+        
         interface GetTableColumnsWorkers {
 			allowEdit: boolean;
 			allowSort: boolean;

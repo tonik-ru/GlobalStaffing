@@ -14,7 +14,7 @@
 	<Status kind="warning" text="PARTIAL" tip="Machine is running partially" className="fs80 {className}" />
 	<!-- <SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running partially" /> -->
 {:else if item.activeStatus == 3}
-	<Status kind="warning" text="INTERUPT" tip="Machine is running - interruption detected" className="fs80 {className}" />
+	<Status kind="warning" text="INTERRUPT" tip="Machine is running - interruption detected" className="fs80 {className}" />
 	<!-- <SvgIcon size={16} icon="warning-black" className="text-warning" data-tip="Machine is running - interruption detected" /> -->
 {:else}
 	<Status kind="error" text="DOWN" tip="Machine is down" className="fs80 {className}" />

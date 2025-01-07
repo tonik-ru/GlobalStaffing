@@ -95,6 +95,7 @@
 			core.updateTag(tag);
 		}, 300);
 	};
+	let editTagsInteracted = false;
 
 	let _sortable: Sortable, sortResults: any;
 	const enableSortable = () => {
@@ -186,9 +187,9 @@
 			{/if} -->
 
 				{#if checkedRows.length}
-					<div class="d-flex ai-c jc-c">
-						<Context kind="primary light" icon="edit-full" iconSize={14} round={false} size="sm" className="" items={$BulkOperationsInterface.bulkModes}
-							><div slot="customButton" class="t-6 fs90">Bulk Change Selected ({checkedRowsCount})</div></Context
+					<div class="d-flex ai-c jc-c mx-auto">
+						<Context kind="primary light" icon="edit-full" iconSize={14} round={false} size="xs" className="" items={$BulkOperationsInterface.bulkModes}
+							><div slot="customButton" class="t-6 fs90">Bulk Actions</div></Context
 						>
 					</div>
 				{/if}
@@ -197,16 +198,16 @@
 					id="filtersBtn"
 					text="Filters"
 					size="sm"
-					kind={filters || $AssetsManagementInterface.search.activeFilters ? 'primary light' : 'default wire'}
+					kind={filters || $AssetsManagementInterface.search.activeFilters ? 'primary light' : 'white'}
 					icon="outline/filter-plus"
 					iconSize="sm"
 					onClick={() => (filters = !filters)}
 				/>
 				{#if $permissions.NFTEdit}
 					<Button
-						text=""
+						text="Tags"
 						tip="Edit Tags"
-						kind={!editTags ? 'default wire' : 'primary light'}
+						kind={!editTags ? 'white' : 'primary light'}
 						icon="tag"
 						size="sm"
 						iconSize="sm"
@@ -216,6 +217,7 @@
 						}}
 					/>
 				{/if}
+				<Button text="Save View" kind="default wire" size="sm" iconSize="sm" className="fs90" onClick={() => core.saveCustomView()} />
 				<!-- <Dropdown
 					className="wfc ms-2"
 					size="sm"
@@ -241,7 +243,7 @@
 		{#if $AssetsManagementInterface?.assets?.length}
 			<div class="d-flex flex-row px-3">
 				<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
-				<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: {checkedRowsCount}</span>
+				<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: <span class="text-primary">{checkedRowsCount}</span></span>
 			</div>
 		{/if}
 		{#if $AssetManagementLoading.loadingAssets}
@@ -418,7 +420,22 @@ on:clickclose={() => alert('core.considerUnlocking()')} -->
 {/if}
 
 {#if editTags}
-	<Modal bind:open={editTags} title="Edit Tags" keepOpen={false} message singleAction on:close={() => core.loadAssets(true)} kind="crystal" centerAlign={false} width={700}>
+	<Modal
+		bind:open={editTags}
+		title="Edit Tags"
+		keepOpen={false}
+		message
+		singleAction
+		on:close={() => {
+			if (editTagsInteracted) {
+				core.loadAssets(true);
+				editTagsInteracted = false;
+			}
+		}}
+		kind="crystal"
+		centerAlign={false}
+		width={700}
+	>
 		<div class="d-flex flex-row gap-1 mb-3">
 			<ColorSelector bind:selectedColor={newColor} className="align-self-center" />
 			<div class="w15 p-r">
@@ -441,6 +458,7 @@ on:clickclose={() => alert('core.considerUnlocking()')} -->
 					newEmoji = '';
 					newColor = '';
 					newDate = '';
+					editTagsInteracted = true;
 				}}
 			/>
 		</div>
@@ -465,7 +483,15 @@ on:clickclose={() => alert('core.considerUnlocking()')} -->
 						style="min-width:130px"
 						onInput={() => handleTagUpdate(tag)}
 					/>
-					<span class="c-p p-2" role="button" tabindex="0" on:click={() => core.deleteTag(tag)}>
+					<span
+						class="c-p p-2"
+						role="button"
+						tabindex="0"
+						on:click={() => {
+							core.deleteTag(tag);
+							editTagsInteracted = true;
+						}}
+					>
 						<SvgIcon icon="trash-o" size={18} />
 					</span>
 					<!-- <span class="btn btn-default" on:click={() => core.deleteTag(tag)}><SvgIcon icon="trash-o" size={18} className="text-danger m0 p0" /></span> -->

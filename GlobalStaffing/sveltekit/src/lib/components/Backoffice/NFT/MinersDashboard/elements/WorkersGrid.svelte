@@ -164,15 +164,6 @@
 		});
 	}
 
-	function cellTooltip(item: iAccountNFTAsset, header: Workers.GetTableColumnsWorkers) {
-		if (header.format === '~uiIcon~' && item.uiTip) {
-			return item.uiTip;
-		} else if (item[header.bindName] && item[header.bindName].length > 15) {
-			return item[header.bindName];
-		}
-		return undefined;
-	}
-
 	// Add these new functions for resize handling
 	let resizing = false;
 	let resizeHeader: Workers.GetTableColumnsWorkers | null = null;

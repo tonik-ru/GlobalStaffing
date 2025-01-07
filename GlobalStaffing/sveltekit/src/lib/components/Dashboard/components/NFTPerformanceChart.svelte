@@ -121,7 +121,7 @@
 						onChartClick={() => (fullsize = !fullsize)}
 					/>
 
-					{#if window?.location.host.startsWith('stage.')}
+					<!-- {#if window?.location.host.startsWith('stage.')}
 						{#key change}
 							Testing User:
 							<Charts
@@ -154,7 +154,7 @@
 							B<input class="flex-1 wa minW5" bind:value={B} on:keyup={() => (change = change += 1)} />
 							C<input class="flex-1 wa minW5" bind:value={C} on:keyup={() => (change = change += 1)} />
 						</div>
-					{/if}
+					{/if} -->
 				</div>
 			{/key}
 		{:else}

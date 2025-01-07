@@ -1,4 +1,4 @@
-import { eNFTHarvestDataType, eViewType, eSearchType } from '$lib/services/misc/types';
+import { eNFTHarvestDataType, eViewType, eSearchType, eDetailType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
@@ -1287,7 +1287,9 @@ export class AssetsManagementInterfaceMethods {
 			{ text: 'Serial Number', value: eSearchType.Serial },
 			{ text: 'Current TH', value: eSearchType.CurrentTH },
 			{ text: 'Daily TH', value: eSearchType.DailyTH },
-			{ text: 'Uptime', value: eSearchType.Uptime }
+			{ text: 'Uptime', value: eSearchType.Uptime },
+			{text: 'PO', value: eSearchType.PO},
+			{text: 'SO', value: eSearchType.SO}
 		],
 		apiParameters: {
 			searchID: "",
@@ -1695,6 +1697,23 @@ export class AssetsManagement {
 
 	getCustomViews = async () => {
 		const response = await fetch.POSTJSONSILENT('getCustomViews', {type: eViewType.MiningWorkers} as Workers.GetCustomViewsInput);
+		if (response.ok) {
+			const res: Workers.CustomView[] = await response.json();
+			return res;
+		}
+	}
+
+	saveCustomView = async () => {
+		const customView = {} as Workers.CustomView;
+
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		const headerItems = _AssetsManagementInterface.headerItems;
+		customView.id = 1;
+		customView.name = 'Test';
+		customView.viewType = eViewType.MiningWorkers;
+		customView.data = headerItems.map((item) => ({ type: eDetailType.Column, target: item.bindName, value1: item.width ? String(item.width) : '', value2: '', sort: 0, visible: true }));
+		customView.createDate = new Date().toISOString();
+		const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
 		if (response.ok) {
 			const res: Workers.CustomView[] = await response.json();
 			return res;

@@ -486,6 +486,13 @@ export enum eViewType {
 	MiningWorkers = 1
 }
 
+export enum eDetailType {
+	None = 0,
+	Column = 1,
+	Filter = 2,
+	Tag = 3
+}
+
 export enum eSearchType {
 	Any = 0,
 	Name = 1,
@@ -496,7 +503,9 @@ export enum eSearchType {
 	CurrentTH = 6,
 	DailyTH = 7,
 	Uptime = 8,
-	Serial = 9
+	Serial = 9,
+	PO = 10,
+	SO = 11
 }
 
 export enum eAccountsSortBy {
