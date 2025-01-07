@@ -1699,7 +1699,7 @@ Public Class restNFT
         params.Add(New SqlParameter("@viewType", req.viewType))
         params.Add(New SqlParameter("@viewData", xmlData))
 
-        DB.ExecuteDT(CN, "spSaveCustomView", params.ToArray)
+        DB.ExecuteDT(CN, "spSaveCustomView", params.ToArray, True)
 
         SessionBasket.CustomViews = Nothing
 
