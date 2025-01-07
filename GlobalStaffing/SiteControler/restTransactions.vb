@@ -1701,7 +1701,11 @@ Public Class restTransactions
                     fees.Choosen = False
 
                     fees = allFees.FirstOrDefault(Function(x) x.Network = override.ID)
-                    fees.Choosen = True
+                    Try
+                        fees.Choosen = True
+                    Catch ex As Exception
+                        Throw New gsException($"{WalletFrom.Network} > {req.transaction.toNetwork} is not avaialable at this time")
+                    End Try
 
                     allFees.Sort()
                 End If

@@ -99,6 +99,8 @@
         DailyTH = 7
         Uptime = 8
         Serial = 9
+        PO = 10
+        SO = 11
     End Enum
 
     Public Enum eLogicalOperator

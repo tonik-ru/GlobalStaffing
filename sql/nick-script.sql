@@ -2343,6 +2343,8 @@ as
 				or (@searchType in(0,4) and (a.ipAddress like @searchPhrase + '%' or a.macAddress like @searchPhrase + '%'))
 				or (@searchType in(0,5) and a.internalName like @searchPhrase + '%')
 				or (@searchType in(0,9) and (a.serialNumber like @searchPhrase + '%' or a.psuSerialNumber like @searchPhrase + '%'))
+				or (@searchType in(0,10) and a.poID like @searchPhrase + '%')
+				or (@searchType in(0,11) and a.soID like @searchPhrase + '%')
 			)
 		and (@lockState is null
 				or (@lockState = 1 and l.assetID is null) --not locked
@@ -2507,11 +2509,11 @@ as
 			inner join customerNft n on n.id = a.nftID 
 			inner join customerAppNft app on n.id = app.nftID 
 		where isnull(brand,'') != ''
-			and n.customerID = @depositCustomerID
-			and (@models is  null or a.name in (select value from string_split(@models,',')))
-			and (@locations is null or n.locationID in (select cast(value as int) from string_split(@locations,',')))
+			and (@depositCustomerID is null or n.customerID = @depositCustomerID)
 			and (@ownerCustomerID is null or app.customerID = @ownerCustomerID)
 			and (@ownerCustomerIDs is null or app.customerID in (select value from string_split(@ownerCustomerIDs,',')))
+			and (@models is  null or a.name in (select value from string_split(@models,',')))
+			and (@locations is null or n.locationID in (select cast(value as int) from string_split(@locations,',')))
 			and a.deleteDate is null
 		union
 
@@ -2520,11 +2522,11 @@ as
 			inner join customerNft n on n.id = a.nftID 
 			inner join customerAppNft app on n.id = app.nftID 
 		where isnull(brand,'') != ''
-			and n.customerID = @depositCustomerID
-			and (@brands is null or a.brand in (select value from string_split(@brands,',')))
-			and (@locations is null or n.locationID in (select cast(value as int) from string_split(@locations,',')))
+			and (@depositCustomerID is null or n.customerID = @depositCustomerID)
 			and (@ownerCustomerID is null or app.customerID = @ownerCustomerID)
 			and (@ownerCustomerIDs is null or app.customerID in (select value from string_split(@ownerCustomerIDs,',')))
+			and (@brands is null or a.brand in (select value from string_split(@brands,',')))
+			and (@locations is null or n.locationID in (select cast(value as int) from string_split(@locations,',')))
 			and a.deleteDate is null
 		union
 
@@ -2533,11 +2535,12 @@ as
 			inner join customerNft n on n.id = a.nftID 
 			inner join customerAppNft app on n.id = app.nftID 
 			inner join customerNftLocation loc on loc.id = n.locationID  
-		where n.customerID = @depositCustomerID
-			and (@brands is null or a.brand in (select value from string_split(@brands,',')))
-			and (@models is  null or a.name in (select value from string_split(@models,',')))
+		where 
+			(@depositCustomerID is null or n.customerID = @depositCustomerID)
 			and (@ownerCustomerID is null or app.customerID = @ownerCustomerID)
 			and (@ownerCustomerIDs is null or app.customerID in (select value from string_split(@ownerCustomerIDs,',')))
+			and (@brands is null or a.brand in (select value from string_split(@brands,',')))
+			and (@models is  null or a.name in (select value from string_split(@models,',')))
 			and a.deleteDate is null
 			and loc.hostingSpaces > 0
 		union
@@ -2554,7 +2557,10 @@ as
 			left join customerApp clientApp on clientApp.id = an.appID 
 			left join destinationProfile clientP on clientP.customerID = @depositCustomerID and clientP.incomingWallet = clientApp.bankID 
 			left join customerAddress clientAdd on clientAdd.id = clientP.addressID 
-		where n.customerID = @depositCustomerID
+		where 
+			(@depositCustomerID is null or n.customerID = @depositCustomerID)
+			and (@ownerCustomerID is null or app.customerID = @ownerCustomerID)
+
 			and (@brands is null or a.brand in (select value from string_split(@brands,',')))
 			and (@models is  null or a.name in (select value from string_split(@models,',')))
 			and (@locations is null or n.locationID in (select cast(value as int) from string_split(@locations,',')))
