@@ -155,7 +155,7 @@
 		<div class="d-flex gap-1 mb-2 px-3 pt-2" style="width: calc(100% - {paneWidth}px);">
 			<Search
 				className="w25"
-				style="min-width:250px"
+				style="min-width:280px"
 				searchCategories={$AssetsManagementInterface.search.categories}
 				bind:searchString={$AssetsManagementInterface.search.apiParameters.searchPhrase}
 				bind:selectedCategory={$AssetsManagementInterface.search.apiParameters.searchType}

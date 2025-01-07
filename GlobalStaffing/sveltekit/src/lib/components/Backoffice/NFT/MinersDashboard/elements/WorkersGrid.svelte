@@ -721,6 +721,10 @@
 			border-top: 1px solid var(--primary-light-border); /* rgba(53, 53, 134, 0.267) */
 			border-bottom: 1px solid var(--primary-light-border); /* rgba(53, 53, 134, 0.267) */
 		}
+
+		.grid-header:hover .grid-cell {
+			outline: 1px solid var(--border-color);
+		}
 	}
 
 	:global(#bbGridMin .scrollbar-track-x) {

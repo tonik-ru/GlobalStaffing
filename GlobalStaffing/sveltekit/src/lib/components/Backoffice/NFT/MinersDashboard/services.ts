@@ -1398,12 +1398,12 @@ export class AssetsManagement {
 		if (response.ok) {
 			let res: iGetNFTAssetResult = await response.json();
 			data = await this.spreadAPIData(res);
-			if (data?.assets?.length) {
-				data.assets[0].activeStatus = 1;
-				data.assets[1].activeStatus = 2;
-				data.assets[2].activeStatus = 3;
-				data.assets[3].activeStatus = 4;
-			}
+			// if (data?.assets?.length) {
+			// 	data.assets[0].activeStatus = 1;
+			// 	data.assets[1].activeStatus = 2;
+			// 	data.assets[2].activeStatus = 3;
+			// 	data.assets[3].activeStatus = 4;
+			// }
 			await this.getFiltersState();
 		}
 		await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
