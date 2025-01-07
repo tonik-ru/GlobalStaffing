@@ -1492,6 +1492,7 @@
     <Content Include="src\assets\content\images\modules\missingWallet%402x.png" />
     <Content Include="src\assets\content\images\nocache\circuit.gif" />
     <Content Include="src\lib\components\AssetsManagement\AssetsTable.svelte" />
+    <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\ActiveStatus.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\AssetDetailsPanel.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\Filters.svelte" />
     <Content Include="src\lib\components\Backoffice\NFT\MinersDashboard\elements\WorkersGridCellItem.svelte" />
