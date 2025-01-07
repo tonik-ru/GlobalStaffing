@@ -1682,7 +1682,7 @@ Public Class restNFT
 
         Dim xmlData As String = ""
         Dim emptyNamespaces = New XmlSerializerNamespaces({XmlQualifiedName.Empty})
-        Dim xmlserializer = New XmlSerializer(GetType(List(Of NFTHarvestData)))
+        Dim xmlserializer = New XmlSerializer(GetType(List(Of CustomViewDetail)))
         Using strignWriter = New IO.StringWriter
             Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
             Using writer = XmlWriter.Create(strignWriter, writerSettings)

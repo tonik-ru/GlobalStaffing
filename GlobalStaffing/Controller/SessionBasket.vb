@@ -15,6 +15,8 @@ Public Class SessionBasket
     Public Const CacheNameApps As String = "globalStaffing_apps"
     Public Const CacheNamePlaids As String = "globalStaffing_plaids"
     Public Const CacheNameProfiles As String = "globalStaffing_profiles"
+    Public Const CacheNameAvail As String = "globalStaffing_available"
+    Public Const CacheNameNotification As String = "globalStaffing_notification"
     Public Const visitorCacheMinutes As Integer = 45
     Public Const tokenCacheMinutes As Integer = 20
     Public Const useIntermediateThreshold As Decimal = 15000
@@ -1486,12 +1488,12 @@ Public Class SessionBasket
 
     Public Shared Sub ResetAvailableFunds(CustomerID As Integer, WalletAddress As String, CoinCode As String)
         Dim key As String = "AvailableFunds" & CustomerID & "-" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheNameAvail)
         cache.Remove(key)
     End Sub
     Public Shared Sub SetAvailableFunds(CustomerID As Integer, AccountID As Integer, WalletAddress As String, CoinCode As String, usdAmount As Decimal, coinAmount As Decimal)
         Dim key As String = "AvailableFunds" & CustomerID & "-" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheNameAvail)
 
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@id", -1))
@@ -1542,7 +1544,7 @@ Public Class SessionBasket
         End If
 
 
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheNameAvail)
         Item = CType(cache.Retrieve(key, False), WalletBalance)
 
         If Item Is Nothing Then
@@ -1589,7 +1591,7 @@ Public Class SessionBasket
                     cache.Remove("lock-" & key)
                 End Try
             Catch ex As Soss.Client.ObjectExistsException
-                Item = CType(PollForCachedObj(key), WalletBalance)
+                Item = CType(PollForCachedObj(key, CacheNameAvail), WalletBalance)
             Catch ex As Exception
                 Throw New Exception("Error getting AvailableFunds", ex)
             End Try
@@ -3356,7 +3358,7 @@ Public Class SessionBasket
             'Dim gas = GasMgr.NetworkFee(InputCoin.CoinCode, Speed) * transfers
             Dim network As DataItem = SessionBasket.AvailableNetworks(OutputCoin.CoinCode).FirstOrDefault(Function(x) x.Value3 = "True")
             If network Is Nothing AndAlso (RequestRequired = True OrElse reservePoolExists = False) Then
-                Throw New Exception("Output coin network wasn't found")
+                Throw New gsException("Output coin network wasn't found")
             End If
             If network Is Nothing Then
                 response.Results = New ExchangeService.EstimateTransferResponse() {}
@@ -4561,7 +4563,7 @@ Public Class SessionBasket
                 Return output
             End If
 
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheNameNotification)
             output = CType(cache.Retrieve(key, False), DataTable)
 
             If output Is Nothing Then
@@ -4583,7 +4585,7 @@ Public Class SessionBasket
                         cache.Remove("lock-" & key)
                     End Try
                 Catch ex As Soss.Client.ObjectExistsException
-                    output = CType(PollForCachedObj(key), DataTable)
+                    output = CType(PollForCachedObj(key, CacheNameNotification), DataTable)
                 Catch ex As Exception
                     Throw New Exception("Error getting Notifications", ex)
                 End Try
@@ -4597,7 +4599,7 @@ Public Class SessionBasket
         End Get
         Set(value As DataTable)
             Dim key As String = "Notifications" & CustomerID
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheNameNotification)
 
             If value Is Nothing Then
                 cache.Remove(key)
@@ -4624,7 +4626,7 @@ Public Class SessionBasket
                 Return output
             End If
 
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheNameNotification)
             output = CType(cache.Retrieve(key, False), DataSet)
 
             If output Is Nothing Then
@@ -4648,9 +4650,9 @@ Public Class SessionBasket
                         cache.Remove("lock-" & key)
                     End Try
                 Catch ex As Soss.Client.ObjectExistsException
-                    output = CType(PollForCachedObj(key), DataSet)
+                    output = CType(PollForCachedObj(key, CacheNameNotification), DataSet)
                 Catch ex As Exception
-                    Throw New Exception("Error getting Notifications", ex)
+                    Throw New Exception("Error getting NotificationDetails", ex)
                 End Try
             End If
 
@@ -4662,7 +4664,7 @@ Public Class SessionBasket
         End Get
         Set(value As DataSet)
             Dim key As String = "NotificationDetails" & CustomerID
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheNameNotification)
 
             If value Is Nothing Then
                 cache.Remove(key)
