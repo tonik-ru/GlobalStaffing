@@ -1272,6 +1272,25 @@ Public Class SiteController
     Public Function mpcTestFinishTransactionSigningV2(<FromBody> req As FinishTransactionSigningRequestDto) As HttpResponseMessage
         Return RestMPC.TestFinishTransactionSigningV2(Request, req)
     End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function mpcKeyValidationGetMessage(<FromBody> req As KeyValidationGetMessageRequestDto) As HttpResponseMessage
+        Return RestMPC.KeyValidationGetMessage(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function mpcKeyValidationStartSigning(<FromBody> req As SignTransactionRequestDto) As HttpResponseMessage
+        Return RestMPC.KeyValidationStartSigning(Request, req)
+    End Function
+
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function mpcKeyValidationFinishSigning(<FromBody> req As FinishTransactionSigningRequestDto) As HttpResponseMessage
+        Return RestMPC.KeyValidationFinishSigning(Request, req)
+    End Function
+
 #End Region
 
 #Region "MPCDealerFproxy"

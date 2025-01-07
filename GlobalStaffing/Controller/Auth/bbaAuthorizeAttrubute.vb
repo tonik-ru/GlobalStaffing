@@ -22,7 +22,8 @@ Namespace Controller.Auth
                 methodName = DirectCast(actionContext.ActionDescriptor, System.Web.Http.Controllers.ReflectedHttpActionDescriptor).ActionName
                 Select Case methodName.ToLower
                     Case "estimatetransaction", "createtransaction", "saveaccount", "saveaccountbulk", "saveapp", "savetransferrule", "saveapprovalrules", "savetransaction", "saveschedule", "createcredit", "getcustomersforcredit", "availableexchangeproviders",
-                         "mpcstartwalletcreation", "mpcgettransactionsigningdetails", "mpcstarttransactionsigning", "mpcfinishtransactionsigning", "processtransactionapproval", "processtransactionsignature", "processtransactionrecovery"
+                         "mpcstartwalletcreation", "mpcgettransactionsigningdetails", "mpcstarttransactionsigning", "mpcfinishtransactionsigning", "processtransactionapproval", "processtransactionsignature", "processtransactionrecovery",
+                         "mpckeyvalidationgetmessage", "mpckeyvalidationstartsigning", "mpckeyvalidationfinishsigning"
                         'strict access
                         If p.IsInRole("customer") AndAlso p.IsInRole("kycCustomer") Then
                             goodToGo = True
@@ -89,7 +90,8 @@ Namespace Controller.Auth
                         Return True
                     Case "saveaccount", "saveaccountbulk", "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp", "wyrebankpaymentmethod", "walletexport", "saveaccountsortorder",
                          "savetransferrule", "gettransferrule", "createspritzuser", "refreshspritzuser", "requestspritzuserkey",
-                         "mpcstartwalletcreation", "mpcgettransactionsigningdetails", "mpcstarttransactionsigning", "mpcfinishtransactionsigning"
+                         "mpcstartwalletcreation", "mpcgettransactionsigningdetails", "mpcstarttransactionsigning", "mpcfinishtransactionsigning",
+                         "mpckeyvalidationgetmessage", "mpckeyvalidationstartsigning", "mpckeyvalidationfinishsigning"
                         'accounts new
                         If p.IsInRole("AllowTransfer") Then
                             Return True

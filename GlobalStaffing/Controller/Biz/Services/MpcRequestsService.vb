@@ -1,6 +1,5 @@
 ﻿Option Strict On
 Imports GlobalStaffing.Core.CacheManager
-Imports Org.BouncyCastle.Ocsp
 Imports Soss.Client
 
 Namespace Biz.Services
@@ -44,6 +43,26 @@ Namespace Biz.Services
 
         Public Sub RemoveTxSigningRequest(transactionId As Integer)
             Dim cKey = $"MPC-Sign-Request-{transactionId}"
+            cache.Remove(cKey)
+        End Sub
+
+        Public Sub RegisterTxSigningRequestByUuid(sr As MpcSignatureData, Optional Test As Boolean = False)
+            If Not Test AndAlso SessionBasket.ServiceTransactionRefresh(sr.TransactionId) Then
+                Throw New NotSignedYetException()
+            End If
+
+            Dim cKey = $"MPC-Sign-Request-{sr.SessionUuid}"
+            cache.Insert(cKey, sr, New CreatePolicy(6, True), True, False)
+        End Sub
+
+        Public Function GetTxSigningRequestByUuid(sessionUuid As String) As MpcSignatureData
+            Dim cKey = $"MPC-Sign-Request-{sessionUuid}"
+            Dim r = cache.Get(Of MpcSignatureData)(cKey)
+            Return r
+        End Function
+
+        Public Sub RemoveTxSigningRequestByUuid(sessionUuid As String)
+            Dim cKey = $"MPC-Sign-Request-{sessionUuid}"
             cache.Remove(cKey)
         End Sub
     End Class
