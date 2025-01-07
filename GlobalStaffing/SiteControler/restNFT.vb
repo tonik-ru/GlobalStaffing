@@ -1710,7 +1710,7 @@ Public Class restNFT
     Public Shared Function GetTableColumns(Request As HttpRequestMessage, req As GetTableColumnsInput) As HttpResponseMessage
         Dim output As New List(Of TableColumn)
 
-        output.Add(New TableColumn With {.displayName = "Name", .group = "Unit", .bindName = "name", .format = "", .visible = True, .dataType = "string", .frozen = True, .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Name", .group = "", .bindName = "name", .format = "", .visible = True, .dataType = "string", .frozen = True, .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Output", .group = "Unit", .bindName = "OutputTH", .format = "~x~ ~hashratePresentation~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Address", .group = "Location", .bindName = "address", .format = "", .visible = True, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Description", .group = "Unit", .bindName = "description", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
@@ -1726,7 +1726,7 @@ Public Class restNFT
         output.Add(New TableColumn With {.displayName = "Added", .group = "Unit", .bindName = "createDate", .format = "date", .visible = True, .dataType = "datetime", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Location", .group = "Location", .bindName = "locationName", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Client", .group = "Organization", .bindName = "clientName", .format = "", .visible = True, .dataType = "string", .allowEdit = False, .allowSort = True})
-        output.Add(New TableColumn With {.displayName = "Status", .group = "Location", .bindName = "activeStatus", .format = "~icon~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Status", .group = "", .bindName = "activeStatus", .format = "~icon~", .visible = True, .dataType = "number", .allowEdit = False, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Cost", .group = "Organization", .bindName = "unitCost", .format = "currency", .visible = False, .dataType = "number", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Final Cost", .group = "Organization", .bindName = "unitCostFinal", .format = "currency", .visible = False, .dataType = "number", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Purchased", .group = "Organization", .bindName = "purchaseDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
