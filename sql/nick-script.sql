@@ -15663,3 +15663,25 @@ else
 		viewData = @viewData 
 	where id = @id
 GO
+
+create or alter proc spGetNftAvailView
+as
+select c.id
+	,'manager' = case when man.customerID > 0 then 1 else 0 end
+	,'owner' = case when own.customerID  > 0 then 1 else 0 end
+from customer c
+	left join (select distinct customerID 
+				from customerNft n 
+				inner join customerNftAsset a on n.id = a.nftID
+				where n.startDate <= getdate()
+				and n.harvestData is not null
+				and a.deleteDate is null) as man on c.id = man.customerID 
+	left join (
+				select distinct app.customerID 
+				from customerNft n 
+				inner join customerNftAsset a on n.id = a.nftID	
+				inner join customerAppNft app on n.id = app.nftID
+				where n.startDate <= getdate()
+				and n.harvestData is not null
+				and a.deleteDate is null) as own on c.id = own.customerID 
+order by id 

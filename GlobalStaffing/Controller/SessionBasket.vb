@@ -5474,4 +5474,15 @@ Public Class SessionBasket
                                                                 End Using
                                                             End Function, 1440)
     End Function
+
+    Public Shared Function GetNftAvailView() As DataTable
+        Return _cache.GetOrAddWithPolling("nftAvailView", Function()
+                                                              Using cn2 = New SqlConnection(CN.ConnectionString)
+                                                                  Dim dt = DB.ExecuteDT(cn2, "spGetNftAvailView", Nothing)
+                                                                  dt.RemotingFormat = SerializationFormat.Binary
+
+                                                                  Return dt
+                                                              End Using
+                                                          End Function, 1)
+    End Function
 End Class

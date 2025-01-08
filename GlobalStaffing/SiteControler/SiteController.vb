@@ -1210,6 +1210,12 @@ Public Class SiteController
     Public Function getTableColumns(<FromBody> req As GetTableColumnsInput) As HttpResponseMessage
         Return restNFT.GetTableColumns(Request, req)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function availableNftView(<FromBody> req As AvailableNftViewInput) As HttpResponseMessage
+        Return restNFT.AvailableNftView(Request, req)
+    End Function
+
 
 #End Region
 

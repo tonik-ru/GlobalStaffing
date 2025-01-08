@@ -1043,7 +1043,7 @@ Public Class restNFT
             If req.type = eGetNFTStatsType.Daily Then
                 output.categories.Add(CDate(R("stamp")).ToString("MMM dd"))
             Else
-                output.categories.Add(CDate(R("stamp")).ToString("ddd HH"))
+                output.categories.Add(CDate(R("stamp")).ToString("ddd hh tt"))
             End If
 
             output.hashrateData.Add(R("hashrate") * multiplier)
@@ -1735,6 +1735,21 @@ Public Class restNFT
         output.Add(New TableColumn With {.displayName = "SO id", .group = "Organization", .bindName = "soID", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Shipped", .group = "Organization", .bindName = "shipDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
 
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function AvailableNftView(Request As HttpRequestMessage, req As AvailableNftViewInput) As HttpResponseMessage
+        Dim DT = SessionBasket.GetNftAvailView
+        Dim output As New AvailableNftViewResult
+
+        Dim r = DT.Select($"id={req.customerID }").FirstOrDefault
+        If r IsNot Nothing Then
+            output.ManagerView = (r("manager").ToString = "1")
+            output.ownerView = (r("owner").ToString = "1")
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
