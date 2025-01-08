@@ -15684,4 +15684,4 @@ from customer c
 				where n.startDate <= getdate()
 				and n.harvestData is not null
 				and a.deleteDate is null) as own on c.id = own.customerID 
-order by id 
+where man.customerID > 0 or own.customerID  > 0
