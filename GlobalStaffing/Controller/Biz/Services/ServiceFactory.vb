@@ -44,6 +44,7 @@ Namespace Biz.Services
             RegisterSingletonService(Of MpcRequestsService)()
 
             RegisterSingletonService(Of AuthnService)()
+            RegisterSingletonService(Of WalletDetailsService)()
 
             jsonCache = CacheFactory.GetCache($"{SessionBasket.CacheName}_js")
             jsonCache.SetCustomSerialization(AddressOf JsonCacheSerializer.Serialize, AddressOf JsonCacheSerializer.Deserialize)
@@ -185,6 +186,10 @@ Namespace Biz.Services
 
         Public Shared Function GetLogger() As ILogger
             Return TryGetService(Of ILogger)()
+        End Function
+
+        Public Shared Function GetWalletDetailsService() As WalletDetailsService
+            Return GetService(Of WalletDetailsService)()
         End Function
     End Class
 End Namespace

@@ -18,7 +18,7 @@ Imports NBitcoin.Altcoins.HashX11
 
 Namespace BlockchainAccess.Bitcoin
     Public Class BitcoinAccessor
-        Implements IBlockchainAccess
+        Implements IBlockchainAccess, IGetWalletTransactions
 
         Protected _nodeUrl As String
         Protected _rpcUrl As String
@@ -404,6 +404,18 @@ Namespace BlockchainAccess.Bitcoin
                     Return Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(url), 3).ConfigureAwait(False)
                 End Using
             End Using
+        End Function
+
+        Protected Async Function LoadWalletTxs(walletAddress As String) As Task(Of AddressInfoDto)
+            Dim url = _insightUrl + "address/" + walletAddress + "/info"
+
+            Dim data As String
+            Using wc As New WebClient()
+                Using Await _nodeAccessLimit.UseWaitAsync().ConfigureAwait(False)
+                    data = Await Executor.ExecuteWithRetryAsync(Function() wc.DownloadStringTaskAsync(url), 3).ConfigureAwait(False)
+                End Using
+            End Using
+            Return JToken.Parse(data).ToObject(Of AddressInfoDto)()
         End Function
 
         Protected _getBlockCountDt As DateTime
@@ -1048,6 +1060,12 @@ Namespace BlockchainAccess.Bitcoin
 
         Public Function GetWaitAdjustCancelled() As Boolean Implements IBlockchainAccess.GetWaitAdjustCancelled
             Return True
+        End Function
+
+        Public Async Function GetWalletTransactionsAsync(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails) Implements IGetWalletTransactions.GetWalletTransactionsAsync
+            If coins.FirstOrDefault(Function(x) IsValidCoin(x)) Is Nothing Then Return New WalletDetails()
+            Dim trxData = Await LoadWalletTxs(walletAddress)
+            Return New WalletDetails({trxData})
         End Function
     End Class
 End Namespace

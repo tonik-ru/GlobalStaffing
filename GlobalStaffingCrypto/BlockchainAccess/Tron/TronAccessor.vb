@@ -8,7 +8,7 @@ Imports Tron.Api.Model
 
 Namespace BlockchainAccess
     Public Class TronAccessor
-        Implements IBlockchainAccess
+        Implements IBlockchainAccess, IIsContractAddress
 
         Private _wallet As Wallet
         'Private blockStateManager As BlockStateManager
@@ -234,7 +234,39 @@ Namespace BlockchainAccess
                 .Distinct() _
                 .ToArray()
 
-            Dim txs = Await _txLoader.GetTransactions(addressList.ToArray(), contractAddresses, startBlock, endBlock).ConfigureAwait(False)
+            Dim txs As IEnumerable(Of TxLogInfo)
+            If startDate = DateTime.MinValue AndAlso startBlock = 0 Then
+                Dim wtxs = New List(Of TxLogInfo)
+                Dim maxTrsxCnt = 100
+                Dim processedContracts As New HashSet(Of String)
+
+                For Each address In addressList
+                    For Each coin In coins
+                        Dim addrTrxs As New List(Of TxLogInfo)
+                        If String.IsNullOrWhiteSpace(coin.ContractAddress) Then
+                            Dim curAddrTrxs = Await _txLoader.GetTransactionsByWallet(address, maxTrsxCnt).ConfigureAwait(False)
+                            addrTrxs.AddRange(curAddrTrxs)
+                            If addrTrxs.Count >= maxTrsxCnt Then
+                                curAddrTrxs = Await _txLoader.GetTransactionsByWallet(address, 1, True).ConfigureAwait(False)
+                                addrTrxs.AddRange(curAddrTrxs)
+                            End If
+                        ElseIf Not processedContracts.Contains(coin.ContractAddress) Then
+                            Dim curAddrTrxs = Await _txLoader.GetContractTransactionsByWallet(address, coin.ContractAddress, maxTrsxCnt).ConfigureAwait(False)
+                            processedContracts.Add(coin.ContractAddress)
+                            addrTrxs.AddRange(curAddrTrxs)
+                            If addrTrxs.Count >= maxTrsxCnt Then
+                                curAddrTrxs = Await _txLoader.GetContractTransactionsByWallet(address, coin.ContractAddress, 1, True).ConfigureAwait(False)
+                                addrTrxs.AddRange(curAddrTrxs)
+                            End If
+                        End If
+                        wtxs.AddRange(addrTrxs)
+                    Next
+                Next
+                txs = wtxs
+            Else
+                txs = Await _txLoader.GetTransactions(addressList.ToArray(), contractAddresses, startBlock, endBlock).ConfigureAwait(False)
+            End If
+
             Dim res = New List(Of TransferEvent)()
             For Each tx In txs
                 Dim te = ConvertTxToTransferEvent(coins, tx)
@@ -388,6 +420,10 @@ Namespace BlockchainAccess
 
         Public Function GetWaitAdjustCancelled() As Boolean Implements IBlockchainAccess.GetWaitAdjustCancelled
             Return True
+        End Function
+
+        Public Async Function IsContractAddress(address As String) As Task(Of Boolean) Implements IIsContractAddress.IsContractAddress
+            Return Await _wallet.IsContract(address).ConfigureAwait(False)
         End Function
     End Class
 End Namespace

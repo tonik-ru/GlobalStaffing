@@ -194,6 +194,31 @@ namespace Tron.Api
             return GetNativeTransactions(decodedAddresses, blockNum);
         }
 
+        public async Task<List<TxLogInfo>> GetTRC20TransactionsByWallet(string addresses, string contractAddress, int limit = 100, bool orderAsc = false)
+        {
+            var res = new List<TxLogInfo>();
+            if (string.IsNullOrWhiteSpace(contractAddress)) return res;
+            var txs = await apiClient.GetContractTransactionsByWallet(addresses, contractAddress, limit, orderAsc);
+            if (!txs.success)
+                throw new Exception($"Error while getting tron transaction: {txs.error}");
+            if (txs.data == null)
+                return res;
+            foreach (var tx in txs.data)
+            {
+                long.TryParse(tx.value, out var amount);
+                res.Add(new TxLogInfo
+                {
+                    FromAddress = tx.from,
+                    ToAddress = tx.to,
+                    Amount = amount,
+                    ContractAddress = tx.token_info?.address,
+                    Timestamp = tx.block_timestamp.ToLocalTime(),
+                    TxId = tx.transaction_id,
+                });
+            }
+            return res;
+        }
+
         public async Task<List<TxLogInfo>> GetTRC20Transactions(HashSet<string> decodedAddresses, HashSet<string> contractAddresses, ulong blockNum)
         {
             var res = new List<TxLogInfo>();
@@ -225,6 +250,48 @@ namespace Tron.Api
             }
             return res;
         }
+
+        public async Task<List<TxLogInfo>> GetNativeTransactionsByWallet(string address, int limit = 100, bool orderAsc = false)
+        {
+            var result = new List<TxLogInfo>();
+            GetTransactionsByWalletResponse txs = null;
+            var maxRequests = 5;
+            do
+            {
+                txs = txs == null
+                    ? await apiClient.GetTransactionsByWallet(address, limit < 100 ? 100 : limit, orderAsc) // since not all transactions are suitable for us, we will request a minimum of 100
+                    : await apiClient.GetTransactionsByNextLink(txs.meta.links.next);
+
+                if (!txs.success)
+                    throw new Exception($"Error while getting transactions: {txs.error}");
+
+                if (txs.data == null || txs.data.Length == 0)
+                    return result;
+
+                foreach (var tx in txs.data)
+                {
+                    if (tx.raw_data?.contract == null) continue;
+
+                    foreach (var contract in tx.raw_data.contract)
+                    {
+                        if (contract.type == "TransferContract")
+                        {
+                            result.Add(ConvertToTxLogInfo(tx, contract, tx.blockNumber, tx.block_timestamp));
+                            if (result.Count >= limit)
+                                break;
+                        }
+                    }
+
+                    if (result.Count >= limit)
+                        break;
+                }
+                maxRequests--;
+            }
+            while (maxRequests > 0 && result.Count < limit && !string.IsNullOrWhiteSpace(txs?.meta?.links?.next));
+
+            return result;
+        }
+
 
         public async Task<TransactionLogs> GetNativeTransactions(HashSet<string> decodedAddresses, ulong blockNum)
         {
@@ -295,6 +362,12 @@ namespace Tron.Api
             var r = await apiClient.GetBlockByNum(blockNum);
             OnBlockLoaded(blockNum, r.block_header.raw_data.timestamp);
             return r.block_header.raw_data.timestamp;
+        }
+
+        public async Task<bool> IsContract(string address)
+        {
+            var r = await apiClient.GetContractInfo(address);
+            return address == r?.smart_contract?.contract_address;
         }
 
         public Task<ChainParams> GetChainParameters()

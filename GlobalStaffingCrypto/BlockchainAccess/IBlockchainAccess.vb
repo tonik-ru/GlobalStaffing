@@ -37,4 +37,12 @@ Namespace BlockchainAccess
     Public Interface IAddressVariants
         Function GetAddressVariants(address As String) As List(Of String)
     End Interface
+
+    Public Interface IIsContractAddress
+        Function IsContractAddress(address As String) As Task(Of Boolean)
+    End Interface
+
+    Public Interface IGetWalletTransactions
+        Function GetWalletTransactionsAsync(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails)
+    End Interface
 End Namespace

@@ -24,6 +24,14 @@ Namespace BlockchainAccess
             Me._wallet = wallet
         End Sub
 
+        Public Async Function GetTransactionsByWallet(address As String, Optional limit As Integer = 100, Optional orderAsc As Boolean = False) As Task(Of IEnumerable(Of TxLogInfo))
+            Return Await _wallet.GetNativeTransactionsByWallet(address, limit, orderAsc).ConfigureAwait(False)
+        End Function
+
+        Public Async Function GetContractTransactionsByWallet(address As String, contractAddress As String, Optional limit As Integer = 100, Optional orderAsc As Boolean = False) As Task(Of IEnumerable(Of TxLogInfo))
+            Return Await _wallet.GetTRC20TransactionsByWallet(address, contractAddress, limit, orderAsc).ConfigureAwait(False)
+        End Function
+
         Public Async Function GetTransactions(addresses As String(), contractAddresses As String(), startBlock As ULong, endBlock As ULong) As Task(Of IEnumerable(Of TxLogInfo))
             Dim hsAddresses = If(addresses IsNot Nothing, New HashSet(Of String)(addresses), New HashSet(Of String)())
             Dim hsContracts = If(contractAddresses IsNot Nothing, New HashSet(Of String)(contractAddresses), New HashSet(Of String)())

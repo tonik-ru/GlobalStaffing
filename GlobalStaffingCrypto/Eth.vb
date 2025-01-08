@@ -1,4 +1,5 @@
 ﻿Imports System.Net
+Imports System.Net.Http
 Imports System.Numerics
 Imports System.Threading
 Imports GlobalStaffingCrypto
@@ -56,6 +57,8 @@ Public Class EthBase
     Protected web3 As Web3
     Protected network As String
 
+    Protected _etherscanApiSecret As String
+
     Public ReadOnly Property RecommendedGasPrices As Dictionary(Of String, Decimal)
         Get
             Return _RecommendedGasPrice
@@ -102,6 +105,11 @@ Public Class EthBase
 
         web3 = New Web3(Url, Nothing, AuthenticationHeader)
         network = "ETH"
+
+        Try
+            _etherscanApiSecret = CStr(reader.GetValue("etherscanApiSecret", GetType(String)))
+        Catch
+        End Try
     End Sub
 
     Friend Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
@@ -498,6 +506,146 @@ Public Class EthBase
         Dim results = Await Task.WhenAll(tasks).ConfigureAwait(False)
         results.ToList.ForEach(Sub(x) TransferEvents.AddRange(x))
         Return TransferEvents
+    End Function
+
+    Private Async Function GetBBWalletInfo(hc As HttpClient, address As String, coin As CryptoCoin) As Task(Of AddressInfoDto)
+        Dim url = $"{LongTimeNodeURL}api/ETH/mainnet/address/{address}/info"
+        If String.IsNullOrEmpty(coin.ContractAddress) Then
+            url += "?type=eth"
+        Else
+            url += $"?type=erc20&contractAddress={coin.ContractAddress}"
+        End If
+
+        Dim data As String
+        Dim timestamp = Stopwatch.GetTimestamp()
+        Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            Dim st = ExecutionTimeLogger.Start()
+            data = Await Executor.ExecuteWithRetryAsync(Function() hc.GetStringAsync(url), 3).ConfigureAwait(False)
+            Await ExecutionTimeLogger.Stop("Eth.GetBBWalletInfo", st).ConfigureAwait(False)
+        Catch ex As Exception
+            Throw New Exception("Error in GetBBWalletInfo elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}", ex)
+        Finally
+            NodeHeavyAccessLimit.Release(1)
+        End Try
+
+        If LogTransactionsFromNode Then
+            Dim txt = Now.ToString("yyyy-MM-dd HH-mm-ss.fff") + " " + url + vbCrLf + data + vbCrLf + vbCrLf
+            Await NodeTransactionLogSync.WaitAsync()
+            Try
+                IO.File.AppendAllText("c:\log\NodeTransaction.log", txt)
+            Catch
+            Finally
+                NodeTransactionLogSync.Release()
+            End Try
+        End If
+
+        Dim trsData = JToken.Parse(data).ToObject(Of AddressInfoDto)()
+        Return trsData
+    End Function
+
+    Private Async Function GetEtherscanWalletInfo(hc As HttpClient, address As String, coin As CryptoCoin) As Task(Of AddressInfoDto)
+        Dim client = New EtherscanClient(_etherscanApiSecret, hc)
+        Dim data As EtherscanTransactionDto
+        Dim firstTrx As TransactionResultDto
+        Dim trxCountIn = 0, trxCountOut = 0
+        Dim timestamp = Stopwatch.GetTimestamp()
+        Try
+            Dim st = ExecutionTimeLogger.Start()
+            If String.IsNullOrEmpty(coin.ContractAddress) Then
+                data = Await client.GetNormalTransactions(address, 1, 100)
+            Else
+                data = Await client.GetERC20Transactions(address, coin.ContractAddress, 1, 100)
+            End If
+
+            If data.result.Count >= 100 Then
+                Dim firstTrxData As EtherscanTransactionDto
+                If String.IsNullOrEmpty(coin.ContractAddress) Then
+                    firstTrxData = Await client.GetNormalTransactions(address, 1, 1, True)
+                Else
+                    firstTrxData = Await client.GetERC20Transactions(address, coin.ContractAddress, 1, 1, True)
+                End If
+
+                If firstTrxData.result?.Count > 0 Then
+                    firstTrx = firstTrxData.result(0)
+                    data.result.Add(firstTrx)
+                Else
+                    firstTrx = data?.result.FirstOrDefault()
+                End If
+            Else
+                firstTrx = data?.result.FirstOrDefault()
+            End If
+
+            Await ExecutionTimeLogger.Stop("Eth.GetEtherscanWalletInfo", st).ConfigureAwait(False)
+        Catch ex As Exception
+            Throw New Exception("Error in GetEtherscanWalletInfo elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds, ex)
+        End Try
+
+        Dim firstIn As TxDataDto = Nothing
+        Dim firstOut As TxDataDto = Nothing
+        Dim lastIn As TxDataDto = Nothing
+        Dim lastOut As TxDataDto = Nothing
+
+        For i As Integer = 0 To data.result.Count - 1
+            Dim txData = data.result(i)
+            If IsIncome(address, txData.to) OrElse String.IsNullOrWhiteSpace(txData.to) Then ' first contract transaction has empty to address
+                trxCountIn += 1
+                If If(firstIn?.date, Date.MaxValue) > txData.timeStamp Then
+                    firstIn = TxResDtoToTxDataDto(txData)
+                End If
+                If If(lastIn?.date, Date.MinValue) < txData.timeStamp Then
+                    lastIn = TxResDtoToTxDataDto(txData)
+                End If
+            Else
+                trxCountOut += 1
+                If If(firstOut?.date, Date.MaxValue) > txData.timeStamp Then
+                    firstOut = TxResDtoToTxDataDto(txData)
+                End If
+                If If(lastOut?.date, Date.MinValue) < txData.timeStamp Then
+                    lastOut = TxResDtoToTxDataDto(txData)
+                End If
+            End If
+        Next
+
+        Return New AddressInfoDto() With {
+                .balance = New Balance With {.balance = Await GetBalanceAsync(address, coin)},
+                .firstTxIn = firstIn,
+                .firstTxOut = firstOut,
+                .lastTxIn = lastIn,
+                .lastTxOut = lastOut,
+                .transactionsCount = data.result.Count,
+                .txsInCount = trxCountIn,
+                .txsOutCount = trxCountOut
+            }
+    End Function
+
+    Private Function TxResDtoToTxDataDto(txResDto As TransactionResultDto) As TxDataDto
+        Return New TxDataDto With {.[date] = txResDto.timeStamp, .txid = txResDto.hash, .blockHeight = ULong.Parse(txResDto.blockNumber), .amount = txResDto.value}
+    End Function
+
+    Public Function IsIncome(address As String, toAddress As String) As Boolean
+        Return address.EnsureHexPrefix.ToLower = toAddress.EnsureHexPrefix.ToLower
+    End Function
+
+    Public Async Function GetWalletTransactionsAsync(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails)
+        Dim address = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(walletAddress).EnsureHexPrefix
+
+        Dim trsDatas As New List(Of AddressInfoDto)
+        Dim hc As New HttpClient
+        hc.DefaultRequestHeaders.Add(HttpRequestHeader.ContentType.ToString(), "application/json")
+        For Each coin In coins
+            Dim trsData As AddressInfoDto = Nothing
+            If coin.isBBNetwork Then
+                trsData = Await GetBBWalletInfo(hc, address, coin).ConfigureAwait(False)
+            Else
+                trsData = Await GetEtherscanWalletInfo(hc, address, coin).ConfigureAwait(False)
+            End If
+            trsData.coin = coin
+            trsDatas.Add(trsData)
+        Next
+        hc.Dispose()
+
+        Return New WalletDetails(trsDatas)
     End Function
 
     Private Function FindStartBlock(startDate As Date) As Task(Of BigInteger)
@@ -2102,6 +2250,17 @@ Public Class EthBase
         Dim gas = Await EstimateGasAsync(privateKey, toAddress, coin, amount).ConfigureAwait(False)
         Dim price = RecommendedGasPrices(If(String.IsNullOrEmpty(speed), defaultGasSpeed, speed))
         Return New BigInteger(CDec(gas) * price)
+    End Function
+
+    Public Async Function IsContractAddressAsync(address As String) As Task(Of Boolean)
+        Try
+            Dim code As String = Await web3.Eth.GetCode.SendRequestAsync(address)
+
+            Return Not String.IsNullOrEmpty(code) AndAlso code <> "0x"
+        Catch ex As Exception
+            Console.WriteLine($"Error when determining if the address is the contract: {ex}")
+            Return False
+        End Try
     End Function
 End Class
 

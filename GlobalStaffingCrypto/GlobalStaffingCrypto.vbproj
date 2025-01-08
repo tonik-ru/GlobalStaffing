@@ -284,6 +284,10 @@
     <Compile Include="BlockchainAccess\Ethereum\BBAccessor.vb" />
     <Compile Include="BlockchainAccess\Ethereum\EtcAccessor.vb" />
     <Compile Include="BlockchainAccess\Ethereum\EthAccessor.vb" />
+    <Compile Include="BlockchainAccess\Ethereum\Etherscan\DTO\EtherscanBaseResponse.vb" />
+    <Compile Include="BlockchainAccess\Ethereum\Etherscan\DTO\JsonConverters.vb" />
+    <Compile Include="BlockchainAccess\Ethereum\Etherscan\DTO\Transaction.vb" />
+    <Compile Include="BlockchainAccess\Ethereum\Etherscan\EthersacnClient.vb" />
     <Compile Include="BlockchainAccess\Ethereum\EthExternalServiceSigner.vb" />
     <Compile Include="BlockchainAccess\Junkcoin\JunkcoinAccessor.vb" />
     <Compile Include="BlockchainAccess\Junkcoin\JunkcoinAltCoin.vb" />
@@ -369,6 +373,7 @@
     <Compile Include="Utils\ExecutionTimeLogger.vb" />
     <Compile Include="Utils\TimeHelper.vb" />
     <Compile Include="WalletAccount.vb" />
+    <Compile Include="WalletDetails.vb" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="My Project\Resources.resx">

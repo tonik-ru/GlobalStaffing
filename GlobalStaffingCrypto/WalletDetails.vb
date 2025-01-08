@@ -1,0 +1,89 @@
+﻿Option Strict On
+Imports System.Numerics
+Imports System.Text.Json.Serialization
+<Serializable>
+Public Class WalletDetails
+    Property IsContract As Boolean ' up
+    Property FirstTxDate As Date ' up
+    Property Coins As List(Of WalletCoinDetails)
+    Property IncomingTransactionCount As Integer ' up
+    Property OutcomingTransactionCount As Integer ' up
+    Public Property ErrorMessage As String
+    Sub New()
+
+    End Sub
+
+    Sub New(addressInfosDto As IEnumerable(Of AddressInfoDto))
+        Coins = New List(Of WalletCoinDetails)
+        Dim firstDate = Date.MaxValue
+
+        For Each trsData In addressInfosDto
+            Dim coin = trsData.coin
+
+            Dim lstti = New TransactionInfo()
+            Dim lasttxDto As TxDataDto = Nothing
+            If If(trsData.lastTxIn?.date, Date.MinValue) > If(trsData.lastTxOut?.date, Date.MinValue) Then
+                lasttxDto = trsData.lastTxIn
+                lstti.IsIncoming = True
+            Else
+                lasttxDto = trsData.lastTxOut
+                lstti.IsIncoming = False
+            End If
+            If firstDate > If(trsData.firstTxIn?.date, Date.MaxValue) Then
+                firstDate = trsData.firstTxIn.date
+            End If
+            If firstDate > If(trsData.firstTxOut?.date, Date.MaxValue) Then
+                firstDate = trsData.firstTxOut.date
+            End If
+            If lasttxDto IsNot Nothing Then
+                lstti.Date = lasttxDto.date
+                lstti.Amount = lasttxDto.amount
+            End If
+
+            IncomingTransactionCount += trsData.txsInCount
+            OutcomingTransactionCount += trsData.txsOutCount
+            Coins.Add(New WalletCoinDetails With {.Balance = trsData.balance.balance, .Coin = coin, .LastTransactionInfo = lstti})
+        Next
+        If firstDate < Date.MaxValue Then FirstTxDate = firstDate
+    End Sub
+End Class
+
+<Serializable>
+Public Class WalletCoinDetails
+    Property Coin As CryptoCoin
+    Property Balance As BigInteger
+    Property LastTransactionInfo As TransactionInfo
+End Class
+
+<Serializable>
+Public Class TransactionInfo
+    Property Amount As BigInteger
+    Property [Date] As Date
+    Property IsIncoming As Boolean
+End Class
+
+Public Class AddressInfoDto
+    <JsonIgnore>
+    Public Property coin As CryptoCoin
+    Public Property transactionsCount As Integer
+    Public Property firstTxIn As TxDataDto
+    Public Property firstTxOut As TxDataDto
+    Public Property lastTxIn As TxDataDto
+    Public Property lastTxOut As TxDataDto
+    Public Property txsInCount As Integer
+    Public Property txsOutCount As Integer
+    Public Property balance As Balance
+End Class
+
+Public Class TxDataDto
+    Public Property [date] As Date
+    Public Property txid As String
+    Public Property blockHeight As ULong
+    Public Property amount As BigInteger
+End Class
+
+Public Class Balance
+    Public Property confirmed As Integer
+    Public Property unconfirmed As Integer
+    Public Property balance As BigInteger
+End Class

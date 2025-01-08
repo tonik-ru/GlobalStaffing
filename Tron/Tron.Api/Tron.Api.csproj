@@ -92,6 +92,9 @@
     <Compile Include="Model\EncodedFunctionNames.cs" />
     <Compile Include="Model\Enums.cs" />
     <Compile Include="Model\BlockTransactions.cs" />
+    <Compile Include="Model\GetContractInfoResponse.cs" />
+    <Compile Include="Model\GetContractTransactionsByWalletResponse.cs" />
+    <Compile Include="Model\GetTransactionsByWalletResponse.cs" />
     <Compile Include="Model\JsonNetSerializer.cs" />
     <Compile Include="Model\MillisecondsEpochConverter.cs" />
     <Compile Include="Model\PreparedTransaction.cs" />

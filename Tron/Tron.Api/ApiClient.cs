@@ -47,7 +47,7 @@ namespace Tron.Api
             //TODO! fix this. investigate, why we may get r.result.result==false for wallet with funds, but on stuck node
             if (!r.result.result)
                 throw new ApplicationException("Unknown wallet");
-                //return 0;
+            //return 0;
             var bytes = Utils.FromHexToByteArray(r.constant_result[0]);
             var bi = new BigInteger(bytes);
             return bi.LongValue;
@@ -128,6 +128,38 @@ namespace Tron.Api
             var tx = new { num = blockHeight };
             var req = new RestRequest($"/wallet/getblockbynum", Method.POST);
             return ExecuteRequest<BlockInfo>(req, tx);
+        }
+
+        public Task<GetTransactionsByWalletResponse> GetTransactionsByWallet(string walletAddress, int limit = 100, bool orderAsc = false)
+        {
+            var req = new RestRequest($"/v1/accounts/{walletAddress}/transactions?limit={limit}&only_confirmed=true&search_internal=false&{GetOrderQuery(orderAsc)}", Method.GET);
+            return ExecuteRequest<GetTransactionsByWalletResponse>(req);
+        }
+
+        public Task<GetTransactionsByWalletResponse> GetTransactionsByNextLink(string nextUrl)
+        {
+            Uri uri = new Uri(nextUrl);
+            string relativeUri = uri.PathAndQuery;
+            var req = new RestRequest(relativeUri, Method.GET);
+            return ExecuteRequest<GetTransactionsByWalletResponse>(req);
+        }
+
+        public Task<GetContractTransactionsByWalletResponse> GetContractTransactionsByWallet(string walletAddress, string contractAddress, int limit = 100, bool orderAsc = false)
+        {
+            var req = new RestRequest($"/v1/accounts/{walletAddress}/transactions/trc20?contract_address={contractAddress}&limit={limit}&only_confirmed=true&{GetOrderQuery(orderAsc)}", Method.GET);
+            return ExecuteRequest<GetContractTransactionsByWalletResponse>(req);
+        }
+
+        private string GetOrderQuery(bool orderAsc)
+        {
+            return $"order_by={(orderAsc ? "block_timestamp,asc" : "block_timestamp,desc")}";
+        }
+
+        public Task<GetContractInfoResponse> GetContractInfo(string address)
+        {
+            var tx = new { value = address, visible = true };
+            var req = new RestRequest($"/wallet/getcontractinfo", Method.POST);
+            return ExecuteRequest<GetContractInfoResponse>(req, tx);
         }
 
         public Task<Transaction2> GetTransactionById(string txId)
