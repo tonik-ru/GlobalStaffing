@@ -1371,6 +1371,7 @@
     <Content Include="src\assets\content\icons\icons\crypto\zilla.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\zrx.svg" />
     <Content Include="src\assets\content\icons\icons\cube.svg" />
+    <Content Include="src\assets\content\icons\icons\customize.svg" />
     <Content Include="src\assets\content\icons\icons\dark.svg" />
     <Content Include="src\assets\content\icons\icons\document.svg" />
     <Content Include="src\assets\content\icons\icons\dot.svg" />

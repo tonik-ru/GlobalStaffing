@@ -84,11 +84,11 @@
 		resizeTimeout = setTimeout(handleHeaderResize, 100);
 	};
 
-	// function togglePin(header: Header) {
-	// 	header.pinned = !header.pinned;
-	// 	// Trigger reactivity by reassigning the array
-	// 	headerItems = [...headerItems];
-	// }
+	function toggleVisible(header: Workers.GetTableColumnsWorkers) {
+		header.visible = !header.visible;
+		headerItems = [...headerItems];
+		console.log('%csrclibcomponentsBackofficeNFTMinersDashboardelementsWorkersGrid.svelte:118 headerItems', 'color: #007acc;', headerItems);
+	}
 
 	const handleCheckboxClickAll = () => {
 		const areAllChecked = items.every((item) => item['checked']);
@@ -116,6 +116,7 @@
 	// Sorting
 	const headerContextItems = (header: Workers.GetTableColumnsWorkers) => {
 		return [
+			{ text: header.visible ? 'Hide Column' : 'Show Column', icon: 'eye', onClick: () => toggleVisible(header) },
 			{ text: 'Sort Ascending', icon: 'sort-amount-asc', onClick: () => toggleSort(header, 'asc') },
 			{ text: 'Sort Descending', icon: 'sort-amount-desc', onClick: () => toggleSort(header, 'desc') },
 			{ text: 'Clear Sort', icon: 'trash-o', onClick: () => toggleSort(header) }
@@ -269,6 +270,7 @@
 
 		// Update headerItems to reflect the new order
 		headerItems = [...pinnedHeaders, ...unpinnedHeaders];
+		console.log('%csrclibcomponentsBackofficeNFTMinersDashboardelementsWorkersGrid.svelte:272 headerItems', 'color: #007acc;', headerItems);
 
 		// Reset drag state
 		isDragging = false;
@@ -324,50 +326,54 @@
 					</div>
 					<div class="grid-lock ns d-flex align-items-center justify-content-center"></div>
 					{#each pinnedHeaders as header (header.bindName)}
-						<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
-							<div
-								class="headerCellText flex-1"
-								draggable="true"
-								on:dragstart={(e) => handleDragStart(e, header)}
-								on:dragover={(e) => handleDragOver(e, header)}
-								on:dragleave={(e) => handleDragLeave(e, header)}
-								on:dragend={handleDragEnd}
-								role="cell"
-								tabindex="0"
-							>
-								{header.displayName}
+						{#if header.visible}
+							<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
+								<div
+									class="headerCellText flex-1"
+									draggable="true"
+									on:dragstart={(e) => handleDragStart(e, header)}
+									on:dragover={(e) => handleDragOver(e, header)}
+									on:dragleave={(e) => handleDragLeave(e, header)}
+									on:dragend={handleDragEnd}
+									role="cell"
+									tabindex="0"
+								>
+									{header.displayName}
+								</div>
+								<div class="header-actions">
+									<span class="cursor-pointer">
+										<Context items={headerContextItems(header)} size="xxs" icon="arrow-down" iconSize={10} itemsIconSize={12} className="bg-transparent p-0" kind="transparent" />
+									</span>
+								</div>
+								<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
 							</div>
-							<div class="header-actions">
-								<span class="cursor-pointer">
-									<Context items={headerContextItems(header)} size="xxs" icon="arrow-down" iconSize={10} itemsIconSize={12} className="bg-transparent p-0" kind="transparent" />
-								</span>
-							</div>
-							<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
-						</div>
+						{/if}
 					{/each}
 				</div>
 				<div class="unpinned-columns">
 					{#each unpinnedHeaders as header (header.bindName)}
-						<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
-							<div
-								class="headerCellText flex-1"
-								draggable="true"
-								on:dragstart={(e) => handleDragStart(e, header)}
-								on:dragover={(e) => handleDragOver(e, header)}
-								on:dragleave={(e) => handleDragLeave(e, header)}
-								on:dragend={handleDragEnd}
-								role="cell"
-								tabindex="0"
-							>
-								{header.displayName}
+						{#if header.visible}
+							<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
+								<div
+									class="headerCellText flex-1"
+									draggable="true"
+									on:dragstart={(e) => handleDragStart(e, header)}
+									on:dragover={(e) => handleDragOver(e, header)}
+									on:dragleave={(e) => handleDragLeave(e, header)}
+									on:dragend={handleDragEnd}
+									role="cell"
+									tabindex="0"
+								>
+									{header.displayName}
+								</div>
+								<div class="header-actions">
+									<span class="cursor-pointer">
+										<Context items={headerContextItems(header)} size="xxs" icon="arrow-down" iconSize={10} itemsIconSize={12} className="bg-transparent" kind="transparent" />
+									</span>
+								</div>
+								<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
 							</div>
-							<div class="header-actions">
-								<span class="cursor-pointer">
-									<Context items={headerContextItems(header)} size="xxs" icon="arrow-down" iconSize={10} itemsIconSize={12} className="bg-transparent" kind="transparent" />
-								</span>
-							</div>
-							<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
-						</div>
+						{/if}
 					{/each}
 				</div>
 			</div>
@@ -408,23 +414,27 @@
 						<span class="text-muted-light fs90"><SvgIcon size={10} class={items[index]?.lock?.LockBy ? 'text-warning' : ''} icon={items[index]?.lock?.LockBy ? 'lock' : 'unlock-alt'} /></span>
 					</div>
 					{#each pinnedHeaders as header (header.bindName)}
-						<div data-key={header.bindName} class:data-icon-only={header.format === '~icon~'} class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;" role="cell" tabindex="0">
-							<WorkersGridCellItem {header} item={items[index]} />
-						</div>
+						{#if header.visible}
+							<div data-key={header.bindName} class:data-icon-only={header.format === '~icon~'} class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;" role="cell" tabindex="0">
+								<WorkersGridCellItem {header} item={items[index]} />
+							</div>
+						{/if}
 					{/each}
 				</div>
 				<div class="unpinned-columns">
 					{#each unpinnedHeaders as header (header.bindName)}
-						<div
-							data-key={header.bindName}
-							class="grid-cell {focusedCell.row === index && focusedCell.cellKey === header.bindName ? 'focused' : ''}"
-							class:data-icon-only={header.format === '~icon~'}
-							style="width: {header.width || header._autoWidth || 100}px;"
-							role="cell"
-							tabindex="0"
-						>
-							<WorkersGridCellItem {header} item={items[index]} />
-						</div>
+						{#if header.visible}
+							<div
+								data-key={header.bindName}
+								class="grid-cell {focusedCell.row === index && focusedCell.cellKey === header.bindName ? 'focused' : ''}"
+								class:data-icon-only={header.format === '~icon~'}
+								style="width: {header.width || header._autoWidth || 100}px;"
+								role="cell"
+								tabindex="0"
+							>
+								<WorkersGridCellItem {header} item={items[index]} />
+							</div>
+						{/if}
 					{/each}
 				</div>
 			</div>

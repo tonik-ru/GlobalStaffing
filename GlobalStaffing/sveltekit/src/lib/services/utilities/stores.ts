@@ -1,5 +1,6 @@
 import { writable, derived, type Writable } from 'svelte/store';
 import { eTestingLevel } from '../misc/types';
+import { get } from 'svelte/store';
 
 // GENERAL STORES
 class SessionSettingsInitial implements Session.sessionSettingsResult {
@@ -48,31 +49,38 @@ class SessionSettingsInitial implements Session.sessionSettingsResult {
 	testingLevel = eTestingLevel.None;
 }
 export const sessionSettings = writable<Session.sessionSettingsResult>(new SessionSettingsInitial());
-export const accountInformation = derived(sessionSettings, ($sessionSettings: Session.sessionSettingsResult) => {
-	const newObj = {
-		uid: $sessionSettings.uid,
-		cid: $sessionSettings.cid,
-		emailAddress: $sessionSettings.emailAddress,
-		customerName: $sessionSettings.customerName,
-		customerState: $sessionSettings.customerState,
-		firstName: $sessionSettings.firstName,
-		isLoggedIn: $sessionSettings.isLoggedIn,
-		isSuperUser: $sessionSettings.isSuperUser,
-		isMasterUser: $sessionSettings.isMasterUser,
-		kycLevel: $sessionSettings.kycLevel,
-		kycApproved: $sessionSettings.kycApproved,
-		kycSubmitted: $sessionSettings.kycSubmitted,
-		kycRejectReasons: $sessionSettings.kycRejectReasons,
-		loginStatus: $sessionSettings.loginStatus,
-		systemState: $sessionSettings.systemState,
-		captchaNeeded: $sessionSettings.captchaNeeded,
-		publicInvoice: $sessionSettings.publicInvoice,
-		accountingToken: $sessionSettings.accountingToken,
-		reserveID: $sessionSettings.reserveID,
-		testingLevel: $sessionSettings.testingLevel
-	};
-	return newObj;
-});
+export const accountInformationObject = (sessionSettings:Session.sessionSettingsResult) => {
+	return {
+		uid: sessionSettings.uid,
+		cid: sessionSettings.cid,
+		emailAddress: sessionSettings.emailAddress,
+		customerName: sessionSettings.customerName,
+		customerState: sessionSettings.customerState,
+		firstName: sessionSettings.firstName,
+		isLoggedIn: sessionSettings.isLoggedIn,
+		isSuperUser: sessionSettings.isSuperUser,
+		isMasterUser: sessionSettings.isMasterUser,
+		kycLevel: sessionSettings.kycLevel,
+		kycApproved: sessionSettings.kycApproved,
+		kycSubmitted: sessionSettings.kycSubmitted,
+		kycRejectReasons: sessionSettings.kycRejectReasons,
+		loginStatus: sessionSettings.loginStatus,
+		systemState: sessionSettings.systemState,
+		captchaNeeded: sessionSettings.captchaNeeded,
+		publicInvoice: sessionSettings.publicInvoice,
+		accountingToken: sessionSettings.accountingToken,
+		reserveID: sessionSettings.reserveID,
+		testingLevel: sessionSettings.testingLevel
+	}
+
+}
+export const accountInformation = writable(accountInformationObject(get(sessionSettings)));
+export const updateAccountInformation = async () => {
+	const _sessionSettings: Session.sessionSettingsResult = get(sessionSettings);
+	const r = accountInformationObject(_sessionSettings);
+	await storeUpdate(accountInformation, r);
+	return r ? r : undefined;
+}
 
 export const clearAccountInformation = async () => {
     await storeUpdate(sessionSettings, new SessionSettingsInitial());

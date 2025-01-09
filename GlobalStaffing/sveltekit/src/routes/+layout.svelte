@@ -36,7 +36,6 @@
 
 	import type { LayoutData } from './$types';
 	export let data: LayoutData;
-
 	const storage = new Storage();
 	let modalOpen = false,
 		appStarted = false,

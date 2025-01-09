@@ -40,12 +40,13 @@
 	import type Sortable from 'sortablejs';
 	import Storage from '$lib/services/utilities/storage';
 	import { exportAssetsModal, BulkOperationsInterface } from './services';
-	import { AssetsManagementInterface, AssetsManagement, AssetDetailInterface, AssetDetails, AssetManagementLoading } from './services';
+	import { AssetsManagementInterface, AssetsManagement, AssetDetailInterface, AssetDetails, AssetManagementLoading, CustomizeGridInterface } from './services';
 	import WorkersGrid from './elements/WorkersGrid.svelte';
 	import { route } from '$lib/services/utilities/stores';
 	import AssetDetailsPanel from './elements/AssetDetailsPanel.svelte';
 	import MobileNotAvailable from '$lib/components/MobileNotAvailable.svelte';
 	import Filters from './elements/Filters.svelte';
+	import CustomizePanel from './elements/CustomizePanel.svelte';
 
 	// const oldcore = new Miners();
 	// let data = new Data();
@@ -175,7 +176,7 @@
 {#if $device.desktop}
 	{#if isMounted}
 		{#if $AssetsManagementInterface.customViews.length}
-			<div class="d-flex gap-0 px-3 ns bg-frame pb-1 bb-1 w100" style="z-index:2; margin-top: -7px; position: relative;">
+			<div class="d-flex gap-0 px-3 ns bg-frame pb-1 bb-1 w100" style="z-index:2; margin-top: -3px; position: relative;">
 				{#each $AssetsManagementInterface.customViews as customView}
 					<div
 						class="customViewTab wfc position-relative d-flex ai-c jc-c px-2 py-2 h-default c-p gap-1 b-r"
@@ -210,6 +211,9 @@
 				{/each}
 				<div class="ms-2">
 					<Button icon="add-plus" data-tip="Add Custom View" kind="default" size="xxs" iconSize={11} onClick={() => core.newCustomView()} />
+				</div>
+				<div class="ms-auto">
+					<Button icon="customize" text="Customize Grid" kind="default wire" size="xxs" iconSize={11} onClick={() => ($CustomizeGridInterface.open = true)} />
 				</div>
 			</div>
 		{/if}
@@ -304,18 +308,19 @@
 			{/if}
 
 			{#if $AssetsManagementInterface?.assets?.length}
-				<div class="d-flex flex-row px-3">
+				<div class="d-flex flex-row px-3 w100 jc-between">
 					<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
 					<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: <span class="text-primary">{checkedRowsCount}</span></span>
 				</div>
 			{/if}
+
 			{#if $AssetManagementLoading.loadingAssets}
 				<div class="d-flex p-3">
 					<ActivityLoader />
 				</div>
 			{:else if $AssetsManagementInterface.assets}
 				<div class="d-flex flex-column flex-1 flex-grow-1 h-100 p-0" style="width: calc(100% - {paneWidth}px); height:100%;">
-					<WorkersGrid bind:items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems} on:rowClick={(e) => handleRowClick(e.detail)} bind:activeRowAssetID
+					<WorkersGrid bind:items={$AssetsManagementInterface.assets} bind:headerItems={$AssetsManagementInterface.headerItems} on:rowClick={(e) => handleRowClick(e.detail)} bind:activeRowAssetID
 					></WorkersGrid>
 				</div>
 			{:else}
@@ -339,6 +344,9 @@
 			{/if}
 			{#if $AssetDetailInterface.open}
 				<AssetDetailsPanel bind:width={paneWidth} on:close={() => (activeRowAssetID = 0)} />
+			{/if}
+			{#if $CustomizeGridInterface.open}
+				<CustomizePanel on:close={() => ($CustomizeGridInterface.open = false)} />
 			{/if}
 		</div>
 	{:else}

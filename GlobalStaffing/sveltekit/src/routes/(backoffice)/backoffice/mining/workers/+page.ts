@@ -17,7 +17,8 @@ const uploadCSVOpen = () => {
 	}
 };
 
-export const load = (async () => {
+export const load = (async ({url, parent}) => {
+	await parent();
 	return {
 		title: 'Workers',
 		action: [{ text: 'Upload CSV', callback: uploadCSVOpen }]

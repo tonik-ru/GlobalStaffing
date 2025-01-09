@@ -16,7 +16,8 @@ const handleIssueNewCredit = () => {
 	}
 };
 
-export const load = (async () => {
+export const load = (async ({url, parent}) => {
+	await parent();
 	return {
 		title: 'Credits',
 		action: [{ text: 'Issue Credit', callback: handleIssueNewCredit }]

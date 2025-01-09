@@ -2,7 +2,7 @@ import type { LayoutLoad } from './$types';
 import { handleInit } from '$lib/main-shared';
 // import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme'; // yangqs
 import Theme from '$lib/services/misc/themes';
-import { themeID, themeData, accountsIncludingSub, route, storeUpdate, accountInformation, domains } from '$lib/services/utilities/stores';
+import { themeID, themeData, accountsIncludingSub, route, storeUpdate, accountInformation, domains, updateAccountInformation } from '$lib/services/utilities/stores';
 import { updateStatusBarColor } from '$lib/services/misc/statusBarColor.js';
 import { browserSupportClasses } from '$lib/services/utilities/browsersupport';
 import { get } from 'svelte/store';
@@ -44,7 +44,7 @@ const redirects = () => {
 
 type mobileView = 'page' | 'modal';
 
-export const load = async ({ params }) => {
+export const load = async () => {
 	storage.setCookie('appV', version, 60 * 60 * 24);
 	const _route = get(route);
 	_route.params = await updateRouteParams(location.search, false);
@@ -54,9 +54,8 @@ export const load = async ({ params }) => {
 	if (isProduction) {
 		redirects();
 	}
-	// await readColorScheme(); // yangqs
 	await handleInit();
-
+	
 	if (_permissions.isLoggedIn) {
 		let _accountsIncludingSub = get(accountsIncludingSub);
 		if (!_accountsIncludingSub.length) {

@@ -2,8 +2,8 @@ import type { LayoutLoad } from './$types';
 import { permissions } from '$lib/services/utilities/permissions';
 import { get } from 'svelte/store';
 
-export const load = (async (a) => {
-	const parent = await a.parent();
+export const load = (async ({url, parent}) => {
+	await parent();
 	const _permissions = get(permissions);
 	return {
 		mobileView: 'modal',

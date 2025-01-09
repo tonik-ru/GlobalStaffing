@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import Data from '$lib/services/utilities/data';
+import fetch from '$lib/services/utilities/fetch';
 import { get } from 'svelte/store';
 import { resolveDomain } from '$lib/services/utilities/urls';
 import Storage from '$lib/services/utilities/storage';
 import _ from '$lib/services/utilities/languages';
-import { sessionSettings, escrow, storeUpdate, latestLoginStatus, pendingInvoices } from '$lib/services/utilities/stores';
+import { sessionSettings, escrow, storeUpdate, latestLoginStatus, pendingInvoices, updateAccountInformation } from '$lib/services/utilities/stores';
 import { refreshToken, startSessionExpireCountdown, getToken } from '$lib/services/utilities/fetch';
 import { clearSession, userLogoff } from '$lib/components/Login/services';
 import { isProduction } from '$lib/services/utilities/general';
@@ -18,74 +19,82 @@ let autoLogoff: boolean | 'expired' = false;
 export const getSessionSettings = async (payload?: Partial<Session.getSessionSettingsPayload>): Promise<Session.sessionSettingsResult | undefined> => {
 	try {
 		const requestObj: Partial<Session.getSessionSettingsPayload> = payload ? payload : { notifications: true };
-	if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
-		// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT
-		clearInterval(refreshTmr);
-		await userLogoff({ auto: false, refresh: true, force: true });
-		return undefined;
-	}
-	const set: Session.sessionSettingsResult = await _data.download('sessionSettings', requestObj, {
-		cache: false,
-		loader:false
-	});
-	if (typeof set != 'object' || set == undefined) return undefined; // could be 520 CF error or similar, ignore
-	if (set && set.headerMenu) {
-		await updatePermissions(set);
-	}
-
-	if (set && set.tokenDt && !set.tokenDt.startsWith('000')) {
-		const dateNow = new Date().getTime();
-		let tokenDate = 0;
-		const sidDt = storage.get('sidDt');
-		if (sidDt && sidDt != 'undefined') {
-			tokenDate = new Date(sidDt).getTime();
-		} else {
-			tokenDate = new Date(set.tokenDt).getTime();
+		if (requestObj && Object.keys(requestObj).length === 0 && Object.getPrototypeOf(requestObj) === Object.prototype) {
+			// DETECTS BAD SS REQUEST, SUSPICIOUS - LOGOUT
+			clearInterval(refreshTmr);
+			await userLogoff({ auto: false, refresh: true, force: true });
+			return undefined;
 		}
+		// const set: Session.sessionSettingsResult = await _data.download('sessionSettings', requestObj, {
+		// 	cache: false,
+		// 	loader:false
+		// });
+		const request = await fetch.POSTJSONSILENT('sessionSettings', requestObj, {cache:false});
+		if (request.ok) {
 
-		autoLogoff = autoLogoff === 'expired' ? 'expired' : true;
-
-		// SESSION EXPIRATION TIMER IF LOGGED IN
-		if (set.loginStatus === eLoginStatus.Success) {
-			let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
-			if (resultInMinutes < 3 && resultInMinutes > 0) {
-				await refreshToken();
-			} else if (resultInMinutes < 0 && !location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
-				tokenDate = new Date(set.tokenDt).getTime();
-				resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
-				if (resultInMinutes < 0) {
-					clearInterval(refreshTmr);
-					userLogoff({ auto: autoLogoff });
+			const set = await request.json();
+			if (typeof set != 'object' || set == undefined) return undefined; // could be 520 CF error or similar, ignore
+			if (set && set.headerMenu) {
+				await updatePermissions(set);
+			}
+		
+			if (set && set.tokenDt && !set.tokenDt.startsWith('000')) {
+				const dateNow = new Date().getTime();
+				let tokenDate = 0;
+				const sidDt = storage.get('sidDt');
+				if (sidDt && sidDt != 'undefined') {
+					tokenDate = new Date(sidDt).getTime();
 				} else {
-					await refreshToken();
+					tokenDate = new Date(set.tokenDt).getTime();
+				}
+		
+				autoLogoff = autoLogoff === 'expired' ? 'expired' : true;
+		
+				// SESSION EXPIRATION TIMER IF LOGGED IN
+				if (set.loginStatus === eLoginStatus.Success) {
+					let resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
+					if (resultInMinutes < 3 && resultInMinutes > 0) {
+						await refreshToken();
+					} else if (resultInMinutes < 0 && !location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
+						tokenDate = new Date(set.tokenDt).getTime();
+						resultInMinutes = Math.round((tokenDate - dateNow) / 60000);
+						if (resultInMinutes < 0) {
+							clearInterval(refreshTmr);
+							userLogoff({ auto: autoLogoff });
+						} else {
+							await refreshToken();
+						}
+					}
+				} else {
+					clearInterval(refreshTmr);
+					if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
+						userLogoff({ auto: autoLogoff });
+					}
+				}
+			} else if (set && ((set.tokenDt && set.tokenDt.startsWith('000')) || !set.isLoggedIn)) {
+				const sid = storage.get('sid');
+		
+				if (sid && sid != 'undefined') {
+					storage.remove('sid');
+					storage.deleteCookie('sid');
+					clearInterval(refreshTmr);
+					userLogoff({ auto: autoLogoff, allowPublic: true });
+				} else {
+					await getToken();
 				}
 			}
-		} else {
-			clearInterval(refreshTmr);
-			if (!location.pathname.toLowerCase().startsWith('/login') && !location.pathname.toLowerCase().startsWith('/register')) {
-				userLogoff({ auto: autoLogoff });
+			if (requestObj && requestObj.escrow) {
+				escrow.update((value) => (value = set.escrow));
 			}
-		}
-	} else if (set && ((set.tokenDt && set.tokenDt.startsWith('000')) || !set.isLoggedIn)) {
-		const sid = storage.get('sid');
-
-		if (sid && sid != 'undefined') {
-			storage.remove('sid');
-			storage.deleteCookie('sid');
-			clearInterval(refreshTmr);
-			userLogoff({ auto: autoLogoff, allowPublic: true });
+			if (set) {
+				sessionSettings.update((value) => (value = set));
+				await storeUpdate(latestLoginStatus, set.loginStatus);
+				}
+				return set;
+			
 		} else {
-			await getToken();
+			return undefined;
 		}
-	}
-	if (requestObj && requestObj.escrow) {
-		escrow.update((value) => (value = set.escrow));
-	}
-	if (set) {
-		sessionSettings.update((value) => (value = set));
-		await storeUpdate(latestLoginStatus, set.loginStatus);
-		}
-		return set;
 	} catch (error) {
 		console.error('Failed to get session settings:', error);
 		return undefined;
@@ -101,6 +110,14 @@ export const handleInit = async () => {
 		announcements: true,
 		pendingInvoices: true
 	});
+	
+	let accountInformation = await updateAccountInformation();
+	while (accountInformation === undefined) {
+		await new Promise(resolve => setTimeout(resolve, 100));
+		accountInformation = await updateAccountInformation();
+		console.log('%csrc\routes\+layout.ts:59 accountInformation', 'color: #007acc;', accountInformation);
+	}
+	console.log('%csrc\routes\+layout.ts:59 accountInformation', 'color: #007acc;', accountInformation);
 
 	// HANDLE ANNOUNCEMENTS
 	if (settings) {

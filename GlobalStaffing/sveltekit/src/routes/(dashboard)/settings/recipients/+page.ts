@@ -3,7 +3,8 @@ import { AddressBook } from '$lib/components/AddressBook/services';
 
 const addressBook = new AddressBook();
 
-export const load = (async () => {
+export const load = (async ({url, parent}) => {
+	await parent();
 	return {
 		title: 'Recipients',
 		mobileView: 'modal',

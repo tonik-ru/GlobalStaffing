@@ -2,7 +2,7 @@
 	import { onMount, onDestroy, tick } from 'svelte';
 	import Storage from '$lib/services/utilities/storage';
 	import { get } from 'svelte/store';
-	import { AssetDetailInterface, AssetDetails, AssetsManagementInterface, AssetsManagement, AssetsManagementInterfaceMethods } from '../services';
+	import { AssetDetailInterface, AssetDetails, AssetsManagementInterface, AssetsManagement, AssetsManagementInterfaceMethods, CustomizeGrid } from '../services';
 	import { Tabs, Button, Label, Charts, Input, Context, SvgIcon, Accordion, Status } from '$lib/services/elements';
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 	import { FormatString } from '$lib/services/utilities/format';
@@ -16,6 +16,7 @@
 
 	const core = new AssetDetails();
 	const coreManagement = new AssetsManagement();
+	const coreCustomize = new CustomizeGrid();
 	let isMounted = false;
 	let isResizing = false;
 	let startX = 0;
@@ -45,6 +46,7 @@
 	];
 
 	onMount(async () => {
+		await coreCustomize.clear();
 		width = Number(storage.getCookie('assetDetailsPanelWidth')) || 500;
 		editedAsset = structuredClone($AssetDetailInterface.asset);
 		await tick();

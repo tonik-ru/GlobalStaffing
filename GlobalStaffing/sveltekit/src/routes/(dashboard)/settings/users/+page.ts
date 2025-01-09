@@ -3,7 +3,8 @@ import { UserSettings } from '$lib/components/Settings/services';
 
 const $UserSettings = new UserSettings();
 
-export const load = (async () => {
+export const load = (async ({url, parent}) => {
+	await parent();
 	return {
 		title: 'Users',
 		mobileView: 'modal',

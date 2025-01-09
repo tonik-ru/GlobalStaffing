@@ -1389,6 +1389,16 @@ export class AssetsManagement {
 	CUSTOMVIEWS: Workers.CustomView[] = [];
 	LOCALSTORAGE_ASSETS_MANAGEMENT_INTERFACE: string = 'astmng_config';
 
+	accountInformation: Partial<Session.sessionSettingsResult> = get(accountInformation);
+	
+	availableNftView = async () => {
+		const response = await fetch.POSTJSONSILENT('availableNftView', {customerID:this.accountInformation.cid}, {cache:true, cacheMaxAgeSeconds:1});
+		if (response.ok) {
+			const res = await response.json();
+			return res;
+		}
+	}
+
 	initialize = async () => {
 		this.WORKERS_TABLE_COLUMNS = await this.getTableColumns();
 		this.CUSTOMVIEWS = await this.getCustomViews();
@@ -1708,7 +1718,7 @@ debugger
 		return [];
 	}
 
-	getCustomViews = async () => {
+	getCustomViews = async (selectID?: number) => {
 		const response = await fetch.POSTJSONSILENT('getCustomViews', {type: eViewType.MiningWorkers} as Workers.GetCustomViewsInput);
 		let r;
 		let cvID = -1;
@@ -1729,10 +1739,15 @@ debugger
 				cvName = views[0].name;
 			}
 
-			const customViews = storage.get(this.LOCALSTORAGE_ASSETS_MANAGEMENT_INTERFACE) ?? "";
-			const customViews_json = customViews ? JSON.parse(customViews) : {};
-			cvID = customViews_json?.activeCustomView?.id ?? cvID;
-			cvName = customViews_json?.activeCustomView?.name ?? cvName;
+			if (!selectID) {
+				const customViews = storage.get(this.LOCALSTORAGE_ASSETS_MANAGEMENT_INTERFACE) ?? "";
+				const customViews_json = customViews ? JSON.parse(customViews) : {};
+				cvID = customViews_json?.activeCustomView?.id ?? cvID;
+				cvName = customViews_json?.activeCustomView?.name ?? cvName;
+			} else {
+				cvID = selectID;
+				cvName = views.find((i: Workers.CustomView) => i.id === selectID)?.name ?? cvName;
+			}
 			await storeUpdate(AssetsManagementInterface, {customViews: views, activeCustomView: {id: cvID, name: cvName}} as AssetsManagementInterfaceMethods, {replace: false});
 			r = views;
 		}
@@ -1752,7 +1767,7 @@ debugger
 		}
 		const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
 		if (response.ok) {
-			this.CUSTOMVIEWS = await this.getCustomViews();
+			this.CUSTOMVIEWS = await this.getCustomViews(customView.id);
 			return true;
 		} else {
 			return false;
@@ -2383,3 +2398,14 @@ export class BulkOperations {
 	]
 }
 export const BulkOperationsInterface: Writable<BulkOperations> = writable(new BulkOperations());
+
+
+export class CustomizeGrid {
+	open: boolean = false;
+
+	clear = async () => {
+		await storeUpdate(CustomizeGridInterface, new CustomizeGrid(), { replace: true });
+	};
+}
+export const CustomizeGridInterface: Writable<CustomizeGrid> = writable(new CustomizeGrid());
+

@@ -5,11 +5,10 @@ import { get } from 'svelte/store';
 export const ssr = false;
 export const prerender = false;
 
-export const load = (async (a) => {
+export const load = (async ({url, parent}) => {
+	await parent();
 	
 	const _permissions = get(permissions);
-
-	const parent = await a.parent();
 	return  {
 		permissions: _permissions,
 		wide: false,
