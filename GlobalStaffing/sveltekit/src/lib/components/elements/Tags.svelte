@@ -153,6 +153,12 @@
 
 	const handleTagRemove = (tag: any) => {
 		if (!remove) return;
+		const tagExists = availableTags.find((t: any) => t[itemValueKey] == tag[itemValueKey] && t.id === tag.id) ? true : false;
+		if (!tagExists) {
+			alert("User can't remove this tag");
+			return;
+		}
+
 		var index = selectedTags.indexOf(tag);
 		if (index !== -1) {
 			selectedTags.splice(index, 1);

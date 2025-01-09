@@ -1,12 +1,12 @@
 ﻿Imports System.Xml.Serialization
 
-<Serializable()>
+'<Serializable()>
 Public Class CustomView
-    Public id As Integer
-    Public name As String
-    Public viewType As eViewType
-    Public data As List(Of CustomViewDetail)
-    Public createDate As DateTime
+    Public Property id As Integer
+    Public Property name As String
+    Public Property viewType As eViewType
+    Public Property data As List(Of CustomViewDetail)
+    Public Property createDate As DateTime
 
     Public Enum eViewType
         None = 0
@@ -37,7 +37,7 @@ Public Class CustomView
     End Sub
 End Class
 
-<Serializable()>
+'<Serializable()>
 Public Class CustomViewDetail
     Public Property type As eDetailType
     Public Property target As String

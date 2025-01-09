@@ -3,10 +3,15 @@
 	export let item: iAccountNFTAsset;
 	export let header: Partial<Workers.GetTableColumnsWorkers>;
 	export let className: string = '';
+	export let isInGrid: boolean = true;
 </script>
 
 {#if item.activeStatus == 0}
-	--
+	{#if isInGrid}
+		--
+	{:else}
+		<span class="text-muted fs85 ns">Status not available</span>
+	{/if}
 {:else if item.activeStatus == 1}
 	<Status kind="success" text="ACTIVE" tip="Machine is running" className="fs80 {className}" />
 	<!-- <SvgIcon size={16} icon="check-circle-green" data-tip="Machine is running" /> -->

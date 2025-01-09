@@ -18,9 +18,9 @@ declare global {
             type: eDetailType;
             target: string;
             value1: string;
-            value2: string;
-            sort: number;
-            visible: boolean;
+            value2?: string;
+            sort?: number;
+            visible?: boolean;
         }
         
         interface GetTableColumnsWorkers {

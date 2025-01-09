@@ -177,7 +177,6 @@
 		resizeHeader = header;
 		startX = e.pageX;
 		startWidth = header.width || header._autoWidth || 100;
-
 		// Add event listeners
 		window.addEventListener('mousemove', handleResizeMove);
 		window.addEventListener('mouseup', handleResizeEnd);
@@ -186,7 +185,7 @@
 	function handleResizeMove(e: MouseEvent) {
 		if (!resizing || !resizeHeader) return;
 		const diff = e.pageX - startX;
-		const newWidth = Math.max(60, startWidth + diff); // Minimum width of 60px
+		const newWidth = Number(Math.max(60, startWidth + diff).toFixed(0));
 
 		resizeHeader.width = newWidth;
 		resizeHeader._autoWidth = undefined; // Clear auto width

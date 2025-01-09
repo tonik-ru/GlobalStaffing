@@ -96,7 +96,9 @@
 		document.body.style.userSelect = '';
 	}
 
+	$: assetLocked = $AssetDetailInterface?.asset?.lock?.LockBy ? true : false;
 	$: assetLockedByOtherUser = ($AssetDetailInterface.asset.lock.LockBy && $accountInformation?.uid !== Number($AssetDetailInterface.asset?.lock?.LockBy?.ID ?? 0)) || false;
+	$: assetLockedByMe = ($AssetDetailInterface.asset.lock.LockBy && $accountInformation?.uid === Number($AssetDetailInterface.asset?.lock?.LockBy?.ID ?? 0)) || false;
 	$: historyViewFilter = -1;
 	$: overviewItemsByGroup = $AssetsManagementInterface.headerAllItems.reduce((acc, item) => {
 		if (item.group) {
@@ -124,7 +126,15 @@
 					on:select={() => core.initTabs($AssetDetailInterface.selectedTab)}
 				/>
 				<div class="position-absolute l-t50 end-0 pe-3">
-					<Button icon="close" kind="transparent" size="sm" onClick={() => core.clear()} />
+					<Button
+						icon={assetLocked ? 'lock' : 'unlock-alt'}
+						data-tip={assetLocked ? 'Unlock Asset' : 'Lock Asset'}
+						kind="transparent"
+						className={assetLocked ? 'text-warning' : 'text-muted'}
+						size="sm"
+						onClick={() => coreManagement.lockAsset([$AssetDetailInterface.asset.id], false, !assetLocked)}
+					/>
+					<Button icon="close" data-tip="Close Details" kind="transparent" iconSize={14} size="sm" onClick={() => core.clear()} />
 				</div>
 			</div>
 			<div id="scrollablePane" class="d-flex p-3 flex-column position-relative">
@@ -148,7 +158,7 @@
 									<span class="fs85 text-muted">Current Output: {$AssetDetailInterface.asset.currentHashrate} {$AssetDetailInterface.asset.hashratePresentation}</span>
 								</div>
 								<div>
-									<ActiveStatus className="d-flex ms-auto p-2" item={$AssetDetailInterface.asset} header={{ bindName: 'activeStatus' }} />
+									<ActiveStatus className="d-flex ms-auto p-2" item={$AssetDetailInterface.asset} header={{ bindName: 'activeStatus' }} isInGrid={false} />
 								</div>
 							</div>
 						{/if}
@@ -178,17 +188,19 @@
 					<div class="col-12 d-flex flex-column gap-1">
 						<div class="d-flex flex-row jc-between ai-c mb-2">
 							<Label className="fs80 t-6 p-0 mt-0" text="Tags" />
-							<Button
-								icon="tag"
-								text="Assign Tags"
-								disabled={assetLockedByOtherUser}
-								data-tip={assetLockedByOtherUser ? 'Asset Locked' : 'Assign Tags'}
-								className="p-1 fs80 t-6 zoom-09"
-								kind="default wire"
-								size="xxs"
-								iconSize={11}
-								onClick={() => coreManagement.initAssignTags($AssetDetailInterface.asset)}
-							/>
+							{#if Array.isArray($AssetsManagementInterface.search?.userTags[0]?.Tags) && $AssetsManagementInterface.search.userTags[0].Tags.length}
+								<Button
+									icon="tag"
+									text="Change Tags"
+									disabled={assetLockedByOtherUser}
+									data-tip={assetLockedByOtherUser ? 'Asset Locked' : 'Assign/Unassign Tags'}
+									className="p-1 fs80 t-6 zoom-09"
+									kind="default wire"
+									size="xxs"
+									iconSize={11}
+									onClick={() => coreManagement.initAssignTags($AssetDetailInterface.asset)}
+								/>
+							{/if}
 						</div>
 
 						{#if $AssetDetailInterface.asset.tags.length}
@@ -250,18 +262,32 @@
 					</div>
 					<hr class="mb-4" />
 
-					{#key $AssetDetailInterface.stats.data}
-						<div class="d-flex flex-column gap-2 w100">
-							<Label text="Active Units" />
-							<div class="flex-1">
-								<Charts categories={$AssetDetailInterface.stats.data?.categories} canvas100WidthHeight series={$AssetDetailInterface.stats.data?.activeMinerData} height={150} title="Active Units" />
-							</div>
-							<Label text="Average Hash Rate" />
-							<div class="flex-1">
-								<Charts categories={$AssetDetailInterface.stats.data?.categories} canvas100WidthHeight series={$AssetDetailInterface.stats.data?.hashrateData} height={150} title="Hash Rate" />
-							</div>
-						</div>
-					{/key}
+					{#if $AssetDetailInterface.stats.loading}
+						<ActivityLoader />
+					{:else}
+						{#key $AssetDetailInterface.stats.data}
+							{#if Array.isArray($AssetDetailInterface.stats.data?.hashrateData) && $AssetDetailInterface.stats.data?.hashrateData.length}
+								<div class="d-flex flex-column gap-2 w100 mb-4">
+									<Label text="Active Units" />
+									<div class="flex-1">
+										<Charts
+											categories={$AssetDetailInterface.stats.data?.categories}
+											canvas100WidthHeight
+											series={$AssetDetailInterface.stats.data?.activeMinerData}
+											height={150}
+											title="Active Units"
+										/>
+									</div>
+									<Label text="Average Hash Rate" />
+									<div class="flex-1">
+										<Charts categories={$AssetDetailInterface.stats.data?.categories} canvas100WidthHeight series={$AssetDetailInterface.stats.data?.hashrateData} height={150} title="Hash Rate" />
+									</div>
+								</div>
+							{:else}
+								<span class="text-muted fs80">No chart data available</span>
+							{/if}
+						{/key}
+					{/if}
 				{:else if $AssetDetailInterface.selectedTab === 'Edit'}
 					<div class="row g-2 flex-1" style="padding-bottom:30px">
 						{#each read_AssetsManagementInterface.headerAllItems.sort((a, b) => (a.allowEdit ? -1 : 1)).sort((a, b) => (a.allowEdit ? -1 : 1)) as item}
@@ -403,7 +429,7 @@
 <style>
 	#scrollablePane {
 		overflow-y: auto;
-		min-height: 500px;
+		min-height: 250px;
 	}
 	.assetDetailsPanel {
 		position: absolute;
@@ -413,7 +439,7 @@
 		min-width: 500px;
 		max-width: 1000px;
 		height: 100%;
-		min-height: 500px;
+		min-height: 250px;
 		background-color: var(--bg-frame);
 		z-index: 3;
 		border-left: 2px solid var(--border-color);

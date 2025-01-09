@@ -149,25 +149,88 @@
 		activeRowAssetID = $AssetsManagementInterface.assets[index].id;
 		coreDetails.openDetails(activeRowAssetID);
 	};
+
+	const handleCustomViewRename = (customView: Workers.CustomView & { _rename: boolean }) => {
+		if (customView.id === $AssetsManagementInterface.activeCustomView.id) {
+			customView._rename = true;
+			setTimeout(() => {
+				const el = document.getElementById(`cvname-${customView.id}`);
+				if (el && el instanceof HTMLInputElement) {
+					el.focus();
+					el.select();
+				}
+			}, 50);
+		}
+	};
+
+	const handleCustomViewRenameSave = async (customView: Workers.CustomView & { _rename: boolean }) => {
+		const currentName = core.CUSTOMVIEWS.find((v) => v.id === customView.id)?.name;
+		debugger;
+		if (currentName !== customView.name) {
+			await core.saveCustomView(customView);
+		}
+	};
 </script>
 
 {#if $device.desktop}
 	{#if isMounted}
-		<div class="d-flex gap-1 mb-2 px-3 pt-2" style="width: calc(100% - {paneWidth}px);">
-			<Search
-				className="w25"
-				style="min-width:280px"
-				searchCategories={$AssetsManagementInterface.search.categories}
-				bind:searchString={$AssetsManagementInterface.search.apiParameters.searchPhrase}
-				bind:selectedCategory={$AssetsManagementInterface.search.apiParameters.searchType}
-				api="getNFTAsset"
-				apiPayload={$AssetsManagementInterface.search.apiParameters}
-				on:apiReponse={(detail) => core.handleAPIResponse(detail)}
-				on:apiSearchStart={() => ($AssetManagementLoading.loadingAssets = true)}
-			/>
+		{#if $AssetsManagementInterface.customViews.length}
+			<div class="d-flex gap-0 px-3 ns bg-frame pb-1 bb-1 w100" style="z-index:2; margin-top: -7px; position: relative;">
+				{#each $AssetsManagementInterface.customViews as customView}
+					<div
+						class="customViewTab wfc position-relative d-flex ai-c jc-c px-2 py-2 h-default c-p gap-1 b-r"
+						class:active={customView.id === $AssetsManagementInterface.activeCustomView.id}
+						class:editing={customView._rename}
+						on:click={() => core.customViewSelect(customView.id)}
+						on:keyup={(e) => {
+							if (e.key === 'Enter') {
+								core.customViewSelect(customView.id);
+							}
+						}}
+						role="button"
+						tabindex={0}
+					>
+						<SvgIcon icon="document" size={12} />
+						{#if customView._rename}
+							<input
+								id={`cvname-${customView.id}`}
+								type="text"
+								bind:value={customView.name}
+								on:blur={() => {
+									handleCustomViewRenameSave(customView);
+									customView._rename = false;
+								}}
+								class="form-control px-1 t-6 py-1 lh-1 fs90 position-absolute"
+								style="height:28px; width: 100px; left: 0; top: 0;"
+							/>
+						{:else}
+							<span class="t-6 fs80 lh-1" on:click={() => handleCustomViewRename(customView)}>{customView.name}</span>
+						{/if}
+					</div>
+				{/each}
+				<div class="ms-2">
+					<Button icon="add-plus" data-tip="Add Custom View" kind="default" size="xxs" iconSize={11} onClick={() => core.newCustomView()} />
+				</div>
+			</div>
+		{/if}
 
-			<div class="d-flex ms-auto gap-1 flex-1 jc-e ai-c">
-				<!-- {#if checkedRowsCount}
+		<div class="position-relative d-flex flex-column flex-1 flex-grow-1 h-100 p-0" style="width:100%; height:100%; min-width:100%; min-height:100%;">
+			<div class="d-flex gap-1 mb-1 px-3 pt-2" style="width: calc(100% - {paneWidth}px);">
+				<Search
+					className="w25"
+					size="sm"
+					style="min-width:280px"
+					searchCategories={$AssetsManagementInterface.search.categories}
+					bind:searchString={$AssetsManagementInterface.search.apiParameters.searchPhrase}
+					bind:selectedCategory={$AssetsManagementInterface.search.apiParameters.searchType}
+					api="getNFTAsset"
+					apiPayload={$AssetsManagementInterface.search.apiParameters}
+					on:apiReponse={(detail) => core.handleAPIResponse(detail)}
+					on:apiSearchStart={() => ($AssetManagementLoading.loadingAssets = true)}
+				/>
+
+				<div class="d-flex ms-auto gap-1 flex-1 jc-e ai-c">
+					<!-- {#if checkedRowsCount}
 				<div class="d-flex me-2">
 					{#if $permissions.NFTEdit}
 						<Button
@@ -186,39 +249,39 @@
 				</div>
 			{/if} -->
 
-				{#if checkedRows.length}
-					<div class="d-flex ai-c jc-c mx-auto">
-						<Context kind="primary light" icon="edit-full" iconSize={14} round={false} size="xs" className="" items={$BulkOperationsInterface.bulkModes}
-							><div slot="customButton" class="t-6 fs90">Bulk Actions</div></Context
-						>
-					</div>
-				{/if}
+					{#if checkedRows.length}
+						<div class="d-flex ai-c jc-c mx-auto">
+							<Context kind="primary light" icon="edit-full" iconSize={14} round={false} size="xs" className="" items={$BulkOperationsInterface.bulkModes}
+								><div slot="customButton" class="t-6 fs90">Bulk Actions</div></Context
+							>
+						</div>
+					{/if}
 
-				<Button
-					id="filtersBtn"
-					text="Filters"
-					size="sm"
-					kind={filters || $AssetsManagementInterface.search.activeFilters ? 'primary light' : 'white'}
-					icon="outline/filter-plus"
-					iconSize="sm"
-					onClick={() => (filters = !filters)}
-				/>
-				{#if $permissions.NFTEdit}
 					<Button
-						text="Tags"
-						tip="Edit Tags"
-						kind={!editTags ? 'white' : 'primary light'}
-						icon="tag"
+						id="filtersBtn"
+						text="Filters"
 						size="sm"
+						kind={filters || $AssetsManagementInterface.search.activeFilters ? 'primary light' : 'white'}
+						icon="outline/filter-plus"
 						iconSize="sm"
-						onClick={() => {
-							editTags = !editTags;
-							enableSortable();
-						}}
+						onClick={() => (filters = !filters)}
 					/>
-				{/if}
-				<Button text="Save View" kind="default wire" size="sm" iconSize="sm" className="fs90" onClick={() => core.saveCustomView()} />
-				<!-- <Dropdown
+					{#if $permissions.NFTEdit}
+						<Button
+							text="Tags"
+							tip="Edit Tags"
+							kind={!editTags ? 'white' : 'primary light'}
+							icon="tag"
+							size="sm"
+							iconSize="sm"
+							onClick={() => {
+								editTags = !editTags;
+								enableSortable();
+							}}
+						/>
+					{/if}
+					<Button text="Save View" kind="default wire" size="sm" iconSize="sm" className="fs90" onClick={() => core.saveCustomView()} />
+					<!-- <Dropdown
 					className="wfc ms-2"
 					size="sm"
 					items={[
@@ -232,51 +295,52 @@
 					on:select={() => core.loadAssets()}
 				/> -->
 
-				<!-- <Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} /> -->
+					<!-- <Button icon="minimize" kind="default" iconSize={24} onClick={() => (compactView = !compactView)} /> -->
+				</div>
 			</div>
+
+			{#if filters}
+				<Filters bind:open={filters} {core} {paneWidth} />
+			{/if}
+
+			{#if $AssetsManagementInterface?.assets?.length}
+				<div class="d-flex flex-row px-3">
+					<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
+					<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: <span class="text-primary">{checkedRowsCount}</span></span>
+				</div>
+			{/if}
+			{#if $AssetManagementLoading.loadingAssets}
+				<div class="d-flex p-3">
+					<ActivityLoader />
+				</div>
+			{:else if $AssetsManagementInterface.assets}
+				<div class="d-flex flex-column flex-1 flex-grow-1 h-100 p-0" style="width: calc(100% - {paneWidth}px); height:100%;">
+					<WorkersGrid bind:items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems} on:rowClick={(e) => handleRowClick(e.detail)} bind:activeRowAssetID
+					></WorkersGrid>
+				</div>
+			{:else}
+				<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
+					<span class=" t-6">No workers found</span>
+					<Link className="t-4" onClick={() => core.clearFilters()} class="ms-2">Clear Filters</Link>
+				</div>
+			{/if}
+			{#if $permissions.NFTEdit}
+				<label id="w_csvFilelbl" for="w_csvFile">
+					<!-- <span class="btn btn-lg btn-primary btn-glow btn-w2">Upload CSV</span> -->
+					<input
+						id="w_csvFile"
+						type="file"
+						class="dn-i"
+						on:change={() => core.uploadCSV()}
+						bind:files={$AssetsManagementInterface.csv.files}
+						accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+					/>
+				</label>
+			{/if}
+			{#if $AssetDetailInterface.open}
+				<AssetDetailsPanel bind:width={paneWidth} on:close={() => (activeRowAssetID = 0)} />
+			{/if}
 		</div>
-
-		{#if filters}
-			<Filters bind:open={filters} {core} {paneWidth} />
-		{/if}
-
-		{#if $AssetsManagementInterface?.assets?.length}
-			<div class="d-flex flex-row px-3">
-				<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
-				<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: <span class="text-primary">{checkedRowsCount}</span></span>
-			</div>
-		{/if}
-		{#if $AssetManagementLoading.loadingAssets}
-			<div class="d-flex p-3">
-				<ActivityLoader />
-			</div>
-		{:else if $AssetsManagementInterface.assets}
-			<div class="d-flex flex-column flex-1 flex-grow-1 h-100 p-0" style="width: calc(100% - {paneWidth}px); height:100%;">
-				<WorkersGrid bind:items={$AssetsManagementInterface.assets} headerItems={$AssetsManagementInterface.headerItems} on:rowClick={(e) => handleRowClick(e.detail)} bind:activeRowAssetID
-				></WorkersGrid>
-			</div>
-		{:else}
-			<div class="d-flex flex-column gap-1 bg-white shadow_s b-r p-3 ai-c jc-c text-center fs90">
-				<span class=" t-6">No workers found</span>
-				<Link className="t-4" onClick={() => core.clearFilters()} class="ms-2">Clear Filters</Link>
-			</div>
-		{/if}
-		{#if $permissions.NFTEdit}
-			<label id="w_csvFilelbl" for="w_csvFile">
-				<!-- <span class="btn btn-lg btn-primary btn-glow btn-w2">Upload CSV</span> -->
-				<input
-					id="w_csvFile"
-					type="file"
-					class="dn-i"
-					on:change={() => core.uploadCSV()}
-					bind:files={$AssetsManagementInterface.csv.files}
-					accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-				/>
-			</label>
-		{/if}
-		{#if $AssetDetailInterface.open}
-			<AssetDetailsPanel bind:width={paneWidth} on:close={() => (activeRowAssetID = 0)} />
-		{/if}
 	{:else}
 		<div class="d-flex p-3">
 			<ActivityLoader />
@@ -700,3 +764,22 @@ on:clickclose={() => alert('core.considerUnlocking()')} -->
 		{/key}
 	</Modal>
 {/if} -->
+
+<style>
+	.customViewTab.active {
+		background: none !important;
+	}
+	.customViewTab.editing {
+		width: 100px !important;
+	}
+	.customViewTab.active:after {
+		content: '';
+		position: absolute;
+		bottom: -5px;
+		left: 0;
+		width: 100%;
+		height: 3px;
+		border-radius: 2px;
+		background-color: var(--text-color);
+	}
+</style>

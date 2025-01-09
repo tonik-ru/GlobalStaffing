@@ -92,7 +92,7 @@
 				borderColor: borderColors[0],
 				tension: 0.4,
 				index: 0,
-				yAxisID: `y`,
+				yAxisID: 'y0',
 				pointRadius: 0, // Hide points by default
 				pointHoverRadius: 8 // Show points at this radius on hover
 			});
@@ -128,8 +128,8 @@
 						fill: fillLines
 							? {
 									target: 'origin',
-									above: generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientAbove, // Use gradient above the origin
-									below: generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientBelow // Use gradient below the origin
+									above: generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientAbove,
+									below: generateGradient(borderColors[i] ?? 'rgba(0, 100, 255, 1)').gradientBelow
 								}
 							: false,
 						borderColor: borderColors[i] ?? 'rgba(0, 100, 255, 1)',
@@ -137,9 +137,9 @@
 						tension: 0.3,
 						backgroundColor: type === 'bar' ? borderColors[i] : undefined,
 						hoverBackgroundColor: type === 'bar' ? hoverborderColors[i] : undefined,
-						yAxisID: type === 'bar' ? 'bar' : `y${i ?? ''}`,
-						pointRadius: 0, // Hide points by default
-						pointHoverRadius: 6 // Show points at this radius on hover
+						yAxisID: chartDataset.length === 0 ? 'y0' : type === 'bar' ? 'bar' : `y${i}`,
+						pointRadius: 0,
+						pointHoverRadius: 6
 					});
 				}
 			}
@@ -150,9 +150,9 @@
 				display: showXScale,
 				ticks: {
 					precision: 1,
-					color: 'rgba(150,150,150,0.5)', // Font color for ticks
+					color: 'rgba(150,150,150,0.5)',
 					font: {
-						size: 10 // Font size for ticks
+						size: 10
 					}
 				},
 				grid: { color: 'rgba(0,0,0,0.05)' }
@@ -164,52 +164,75 @@
 			setScales.y0 = {
 				display: showYScales && (Object.keys(seriesKeys).length <= 0 || Boolean(Object.values(seriesKeys)[0])),
 				ticks: {
-					precision: 1,
-					color: borderColors[0] ?? 'rgba(0,0,0,0.5)', // Font color for ticks
+					precision: 4,
+					stepSize: 0.001,
+					color: borderColors[0] ?? 'rgba(0,0,0,0.5)',
 					font: {
-						size: 10 // Font size for ticks
+						size: 10
+					}
+				},
+				min: 0,
+				suggestedMax:
+					Math.max(
+						...Object.values(series)
+							.flat()
+							.filter((n): n is number => typeof n === 'number')
+					) * 1.1,
+				grid: { color: 'rgba(0,0,0,0.05)' }
+			};
+			if (Object.keys(seriesKeys).length > 1) {
+				setScales.y1 = {
+					type: 'linear',
+					display: showYScales && Boolean(Object.values(seriesKeys)[1]),
+					position: 'right',
+					ticks: {
+						precision: 1,
+						color: borderColors[1] ?? 'rgba(0,0,0,0.5)',
+						font: {
+							size: 10
+						}
+					},
+					min: 0,
+					grid: {
+						drawOnChartArea: false,
+						color: 'rgba(0,0,0,0.05)'
+					}
+				};
+			}
+			if (Object.keys(series).some((key) => key.includes('_bar'))) {
+				setScales.bar = {
+					type: 'linear',
+					display: showYScales && Boolean(Object.values(seriesKeys)[2]),
+					position: 'right',
+					ticks: {
+						precision: 1,
+						color: borderColors[2] ?? 'rgba(0,0,0,0.5)',
+						font: {
+							size: 10
+						}
+					},
+					max: barMax ? barMax * 3 : undefined,
+					min: 0,
+					grid: {
+						drawOnChartArea: false,
+						color: 'rgba(0,0,0,0.05)'
+					}
+				};
+			}
+		} else {
+			showLabel = false;
+			setScales.y0 = {
+				display: showYScales,
+				ticks: {
+					precision: 4,
+					color: 'rgba(0,0,0,0.5)',
+					font: {
+						size: 10
 					}
 				},
 				min: 0,
 				grid: { color: 'rgba(0,0,0,0.05)' }
 			};
-			setScales.y1 = {
-				type: 'linear',
-				display: showYScales && (Object.keys(seriesKeys).length <= 0 || Boolean(Object.values(seriesKeys)[1])),
-				position: 'right',
-				ticks: {
-					precision: 1,
-					color: borderColors[1] ?? 'rgba(0,0,0,0.5)', // Font color for ticks
-					font: {
-						size: 10 // Font size for ticks
-					}
-				},
-				min: 0,
-				grid: {
-					drawOnChartArea: false,
-					color: 'rgba(0,0,0,0.05)'
-				}
-			};
-			setScales.bar = {
-				type: 'linear',
-				display: showYScales && (Object.keys(seriesKeys).length <= 0 || Boolean(Object.values(seriesKeys)[2])), // TODO instead of 2 look for _bar
-				position: 'right',
-				ticks: {
-					precision: 1,
-					color: borderColors[2] ?? 'rgba(0,0,0,0.5)', // Font color for ticks
-					font: {
-						size: 10 // Font size for ticks
-					}
-				},
-				max: barMax ? barMax * 3 : undefined,
-				min: 0,
-				grid: {
-					drawOnChartArea: false,
-					color: 'rgba(0,0,0,0.05)'
-				}
-			};
-		} else {
-			showLabel = false;
 		}
 
 		// console.log(lineOptions);
@@ -428,6 +451,15 @@
 
 		return KalmanFilter;
 	})();
+
+	// Add helper function
+	function calculateStepSize(data: number[] | Record<string, number[]>): number | undefined {
+		if (Array.isArray(data)) {
+			const numbers = data.filter((n): n is number => typeof n === 'number');
+			return numbers.length > 0 && Math.min(...numbers) < 0.01 ? 0.001 : undefined;
+		}
+		return undefined;
+	}
 </script>
 
 <canvas bind:this={refCanvas} id="test" class="bbCharts b-r {size} {className} {canvas100WidthHeight ? 'canvas100WidthHeight' : ''} {onChartClick ? 'c-p' : ''}" {height} />

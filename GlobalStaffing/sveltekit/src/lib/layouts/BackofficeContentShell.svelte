@@ -39,11 +39,13 @@
 			{/if}
 		{/if}
 	</div>
-	{#key tabs.length}
-		<div id="panel-tabs" class="d-flex panel_tabs fs95 p-r flex-grow-0">
-			<Tabs sub full={false} {tabs} bind:activePath on:select={handleTabNav} />
-		</div>
-	{/key}
+	{#if tabs.length}
+		{#key tabs.length}
+			<div id="panel-tabs" class="d-flex panel_tabs fs95 p-r flex-grow-0">
+				<Tabs sub full={false} {tabs} bind:activePath on:select={handleTabNav} />
+			</div>
+		{/key}
+	{/if}
 	<div id="panel-content" class="d-flex flex-column flex-1 flex-grow-1 h-100 p-{contentPadding} position-relative">
 		<slot />
 	</div>
