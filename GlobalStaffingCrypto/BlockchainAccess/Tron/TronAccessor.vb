@@ -3,12 +3,13 @@ Imports System.Numerics
 Imports System.Threading
 Imports GlobalStaffingCrypto.BlockchainAccess.Model
 Imports Newtonsoft.Json.Linq
+Imports Org.BouncyCastle.Crypto
 Imports Tron.Api
 Imports Tron.Api.Model
 
 Namespace BlockchainAccess
     Public Class TronAccessor
-        Implements IBlockchainAccess, IIsContractAddress
+        Implements IBlockchainAccess, IIsContractAddress, IGetWalletTransactions
 
         Private _wallet As Wallet
         'Private blockStateManager As BlockStateManager
@@ -234,39 +235,7 @@ Namespace BlockchainAccess
                 .Distinct() _
                 .ToArray()
 
-            Dim txs As IEnumerable(Of TxLogInfo)
-            If startDate = DateTime.MinValue AndAlso startBlock = 0 Then
-                Dim wtxs = New List(Of TxLogInfo)
-                Dim maxTrsxCnt = 100
-                Dim processedContracts As New HashSet(Of String)
-
-                For Each address In addressList
-                    For Each coin In coins
-                        Dim addrTrxs As New List(Of TxLogInfo)
-                        If String.IsNullOrWhiteSpace(coin.ContractAddress) Then
-                            Dim curAddrTrxs = Await _txLoader.GetTransactionsByWallet(address, maxTrsxCnt).ConfigureAwait(False)
-                            addrTrxs.AddRange(curAddrTrxs)
-                            If addrTrxs.Count >= maxTrsxCnt Then
-                                curAddrTrxs = Await _txLoader.GetTransactionsByWallet(address, 1, True).ConfigureAwait(False)
-                                addrTrxs.AddRange(curAddrTrxs)
-                            End If
-                        ElseIf Not processedContracts.Contains(coin.ContractAddress) Then
-                            Dim curAddrTrxs = Await _txLoader.GetContractTransactionsByWallet(address, coin.ContractAddress, maxTrsxCnt).ConfigureAwait(False)
-                            processedContracts.Add(coin.ContractAddress)
-                            addrTrxs.AddRange(curAddrTrxs)
-                            If addrTrxs.Count >= maxTrsxCnt Then
-                                curAddrTrxs = Await _txLoader.GetContractTransactionsByWallet(address, coin.ContractAddress, 1, True).ConfigureAwait(False)
-                                addrTrxs.AddRange(curAddrTrxs)
-                            End If
-                        End If
-                        wtxs.AddRange(addrTrxs)
-                    Next
-                Next
-                txs = wtxs
-            Else
-                txs = Await _txLoader.GetTransactions(addressList.ToArray(), contractAddresses, startBlock, endBlock).ConfigureAwait(False)
-            End If
-
+            Dim txs = Await _txLoader.GetTransactions(addressList.ToArray(), contractAddresses, startBlock, endBlock).ConfigureAwait(False)
             Dim res = New List(Of TransferEvent)()
             For Each tx In txs
                 Dim te = ConvertTxToTransferEvent(coins, tx)
@@ -424,6 +393,77 @@ Namespace BlockchainAccess
 
         Public Async Function IsContractAddress(address As String) As Task(Of Boolean) Implements IIsContractAddress.IsContractAddress
             Return Await _wallet.IsContract(address).ConfigureAwait(False)
+        End Function
+
+        Public Async Function GetWalletTransactionsAsync(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails) Implements IGetWalletTransactions.GetWalletTransactionsAsync
+            Dim trsDatas = New List(Of AddressInfoDto)
+            Dim maxTrsxCnt = 100
+            Dim processedContracts As New HashSet(Of String)
+
+            Dim trxCountIn = 0, trxCountOut = 0
+
+            For Each coin In coins
+                Dim addrTrxs As New List(Of TxLogInfo)
+                If String.IsNullOrWhiteSpace(coin.ContractAddress) Then
+                    Dim curAddrTrxs = Await _txLoader.GetTransactionsByWallet(walletAddress, maxTrsxCnt).ConfigureAwait(False)
+                    addrTrxs.AddRange(curAddrTrxs)
+                    If addrTrxs.Count >= maxTrsxCnt Then
+                        curAddrTrxs = Await _txLoader.GetTransactionsByWallet(walletAddress, 1, True).ConfigureAwait(False)
+                        addrTrxs.AddRange(curAddrTrxs)
+                    End If
+                ElseIf Not processedContracts.Contains(coin.ContractAddress) Then
+                    Dim curAddrTrxs = Await _txLoader.GetContractTransactionsByWallet(walletAddress, coin.ContractAddress, maxTrsxCnt).ConfigureAwait(False)
+                    processedContracts.Add(coin.ContractAddress)
+                    addrTrxs.AddRange(curAddrTrxs)
+                    If addrTrxs.Count >= maxTrsxCnt Then
+                        curAddrTrxs = Await _txLoader.GetContractTransactionsByWallet(walletAddress, coin.ContractAddress, 1, True).ConfigureAwait(False)
+                        addrTrxs.AddRange(curAddrTrxs)
+                    End If
+                End If
+
+                Dim firstIn As TxDataDto = Nothing
+                Dim firstOut As TxDataDto = Nothing
+                Dim lastIn As TxDataDto = Nothing
+                Dim lastOut As TxDataDto = Nothing
+
+                For i As Integer = 0 To addrTrxs.Count - 1
+                    Dim txData = addrTrxs(i)
+                    If String.Equals(walletAddress, txData.ToAddress, StringComparison.OrdinalIgnoreCase) Then ' is income
+                        trxCountIn += 1
+                        If If(firstIn?.date, Date.MaxValue) > txData.Timestamp Then
+                            firstIn = TxResDtoToTxDataDto(txData)
+                        End If
+                        If If(lastIn?.date, Date.MinValue) < txData.Timestamp Then
+                            lastIn = TxResDtoToTxDataDto(txData)
+                        End If
+                    Else
+                        trxCountOut += 1
+                        If If(firstOut?.date, Date.MaxValue) > txData.Timestamp Then
+                            firstOut = TxResDtoToTxDataDto(txData)
+                        End If
+                        If If(lastOut?.date, Date.MinValue) < txData.Timestamp Then
+                            lastOut = TxResDtoToTxDataDto(txData)
+                        End If
+                    End If
+                Next
+                trsDatas.Add(New AddressInfoDto() With {
+                        .balance = New Balance With {.balance = Await GetBalanceAsync(walletAddress, coin)},
+                        .firstTxIn = firstIn,
+                        .firstTxOut = firstOut,
+                        .lastTxIn = lastIn,
+                        .lastTxOut = lastOut,
+                        .transactionsCount = addrTrxs.Count,
+                        .txsInCount = trxCountIn,
+                        .txsOutCount = trxCountOut,
+                        .coin = coin
+                    })
+            Next
+
+            Return New WalletDetails(trsDatas)
+        End Function
+
+        Private Function TxResDtoToTxDataDto(txResDto As TxLogInfo) As TxDataDto
+            Return New TxDataDto With {.[date] = txResDto.Timestamp, .txid = txResDto.TxId, .blockHeight = txResDto.BlockNum, .amount = txResDto.Amount}
         End Function
     End Class
 End Namespace

@@ -891,65 +891,39 @@ Public Class Crypto
     End Function
 
     Public Shared Async Function GetWalletDetails(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails)
-        Dim retValue As New WalletDetails With {.Coins = New List(Of WalletCoinDetails)}
+        Dim retValue As New WalletDetails With {.Coins = New List(Of WalletCoinDetails), .IsSuccess = True}
+        If coins Is Nothing OrElse Not coins.Any() Then Return retValue
         Try
-            Dim ba = ResolveChainAccessor(coins.First())
-
             Dim natCoin = coins.FirstOrDefault(Function(x) x.IsNative)
 
-            If natCoin IsNot Nothing Then ' if there is no native coin so it couldn't be a contract
-                Dim ica = TryCast(ResolveChainAccessor(natCoin), IIsContractAddress)
-
-                If (ica IsNot Nothing) Then
-                    Try
-                        retValue.IsContract = Await ica.IsContractAddress(walletAddress)
-                    Catch
-                        retValue.ErrorMessage = "Failed to determine whether the address is a contract"
-                    End Try
-                Else
-                    retValue.ErrorMessage = "Can not determine whether the address is a contract"
-                End If
+            Dim ica = TryCast(ResolveChainAccessor(coins.First()), IIsContractAddress)
+            If (ica IsNot Nothing) Then
+                Try
+                    retValue.IsContract = Await ica.IsContractAddress(walletAddress)
+                Catch
+                    retValue.ErrorMessage = "Failed to determine whether the address is a contract"
+                    retValue.IsSuccess = False
+                End Try
+            Else
+                retValue.ErrorMessage = "Can not determine whether the address is a contract"
             End If
 
             Dim coinList = If(retValue.IsContract, {natCoin}.ToList(), coins)
 
-            Dim gwt = TryCast(ResolveChainAccessor(If(natCoin, coins.First())), IGetWalletTransactions)
+            Dim gwt = TryCast(ResolveChainAccessor(coins.First()), IGetWalletTransactions)
             If (gwt IsNot Nothing) Then
                 Dim wInfo = Await gwt.GetWalletTransactionsAsync(walletAddress, coinList)
                 wInfo.IsContract = retValue.IsContract
+                wInfo.ErrorMessage = retValue.ErrorMessage
+                wInfo.IsSuccess = retValue.IsSuccess
                 retValue = wInfo
             Else
-                Dim lst = Await ba.GetAllTransactionsAsync({walletAddress}, coinList, DateTime.MinValue).ConfigureAwait(False)
-                If lst.Count > 0 Then
-                    lst = lst.OrderBy(Function(x) x.BlockDate).ToList()
-                    Dim groupedTrx = lst.GroupBy(Function(x) x.Coin.CoinCode)
-
-                    Dim incomeCount = lst.Where(Function(x) String.Equals(x.To, walletAddress, StringComparison.OrdinalIgnoreCase) AndAlso
-                                                  Not String.Equals(x.From, walletAddress, StringComparison.OrdinalIgnoreCase)).Count()
-
-                    Dim outcomeCount = lst.Where(Function(x) String.Equals(x.From, walletAddress, StringComparison.OrdinalIgnoreCase) AndAlso
-                                                  Not String.Equals(x.To, walletAddress, StringComparison.OrdinalIgnoreCase)).Count()
-
-                    retValue.FirstTxDate = lst.First().BlockDate
-                    retValue.IncomingTransactionCount = incomeCount
-                    retValue.OutcomingTransactionCount = outcomeCount
-
-                    For Each coinTrx In groupedTrx
-                        Dim curCoin = coinTrx.First().Coin
-
-                        Dim bal = Await ba.GetBalanceAsync(walletAddress, curCoin).ConfigureAwait(False)
-                        retValue.Coins.Add(New WalletCoinDetails() With
-                                 {
-                                    .Balance = bal,
-                                    .Coin = curCoin,
-                                    .LastTransactionInfo = New TransactionInfo() With {.Amount = coinTrx.Last().Amount, .[Date] = coinTrx.Last().BlockDate, .IsIncoming = String.Equals(coinTrx.Last().To, walletAddress, StringComparison.OrdinalIgnoreCase) AndAlso
-                                                  Not String.Equals(coinTrx.Last().From, walletAddress, StringComparison.OrdinalIgnoreCase)}
-                                 })
-                    Next
-                End If
+                retValue.ErrorMessage = "GetWalletTransactions Not implemented for this network"
+                retValue.IsSuccess = False
             End If
         Catch ex As Exception
             retValue.ErrorMessage = If(String.IsNullOrWhiteSpace(retValue.ErrorMessage), ex.Message, $"{retValue.ErrorMessage} {ex.Message}")
+            retValue.IsSuccess = False
         End Try
         Return retValue
     End Function

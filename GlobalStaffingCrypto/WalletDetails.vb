@@ -9,6 +9,7 @@ Public Class WalletDetails
     Property IncomingTransactionCount As Integer ' up
     Property OutcomingTransactionCount As Integer ' up
     Public Property ErrorMessage As String
+    Public Property IsSuccess As Boolean
     Sub New()
 
     End Sub

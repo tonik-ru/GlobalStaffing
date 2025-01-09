@@ -58,6 +58,7 @@ Public Class EthBase
     Protected network As String
 
     Protected _etherscanApiSecret As String
+    Private _hc As HttpClient
 
     Public ReadOnly Property RecommendedGasPrices As Dictionary(Of String, Decimal)
         Get
@@ -110,6 +111,9 @@ Public Class EthBase
             _etherscanApiSecret = CStr(reader.GetValue("etherscanApiSecret", GetType(String)))
         Catch
         End Try
+        _hc = New HttpClient()
+        _hc.DefaultRequestHeaders.Add(HttpRequestHeader.ContentType.ToString(), "application/json")
+
     End Sub
 
     Friend Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
@@ -508,7 +512,7 @@ Public Class EthBase
         Return TransferEvents
     End Function
 
-    Private Async Function GetBBWalletInfo(hc As HttpClient, address As String, coin As CryptoCoin) As Task(Of AddressInfoDto)
+    Private Async Function GetBBWalletInfo(address As String, coin As CryptoCoin) As Task(Of AddressInfoDto)
         Dim url = $"{LongTimeNodeURL}api/ETH/mainnet/address/{address}/info"
         If String.IsNullOrEmpty(coin.ContractAddress) Then
             url += "?type=eth"
@@ -521,7 +525,7 @@ Public Class EthBase
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             Dim st = ExecutionTimeLogger.Start()
-            data = Await Executor.ExecuteWithRetryAsync(Function() hc.GetStringAsync(url), 3).ConfigureAwait(False)
+            data = Await Executor.ExecuteWithRetryAsync(Function() _hc.GetStringAsync(url), 3).ConfigureAwait(False)
             Await ExecutionTimeLogger.Stop("Eth.GetBBWalletInfo", st).ConfigureAwait(False)
         Catch ex As Exception
             Throw New Exception("Error in GetBBWalletInfo elapsed: " & New TimeSpan(Stopwatch.GetTimestamp() - timestamp).TotalSeconds & $" /  Url: {url}", ex)
@@ -544,10 +548,9 @@ Public Class EthBase
         Return trsData
     End Function
 
-    Private Async Function GetEtherscanWalletInfo(hc As HttpClient, address As String, coin As CryptoCoin) As Task(Of AddressInfoDto)
-        Dim client = New EtherscanClient(_etherscanApiSecret, hc)
+    Private Async Function GetEtherscanWalletInfo(address As String, coin As CryptoCoin) As Task(Of AddressInfoDto)
+        Dim client = New EtherscanClient(_etherscanApiSecret, _hc)
         Dim data As EtherscanTransactionDto
-        Dim firstTrx As TransactionResultDto
         Dim trxCountIn = 0, trxCountOut = 0
         Dim timestamp = Stopwatch.GetTimestamp()
         Try
@@ -567,13 +570,8 @@ Public Class EthBase
                 End If
 
                 If firstTrxData.result?.Count > 0 Then
-                    firstTrx = firstTrxData.result(0)
-                    data.result.Add(firstTrx)
-                Else
-                    firstTrx = data?.result.FirstOrDefault()
+                    data.result.Add(firstTrxData.result(0))
                 End If
-            Else
-                firstTrx = data?.result.FirstOrDefault()
             End If
 
             Await ExecutionTimeLogger.Stop("Eth.GetEtherscanWalletInfo", st).ConfigureAwait(False)
@@ -631,19 +629,16 @@ Public Class EthBase
         Dim address = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(walletAddress).EnsureHexPrefix
 
         Dim trsDatas As New List(Of AddressInfoDto)
-        Dim hc As New HttpClient
-        hc.DefaultRequestHeaders.Add(HttpRequestHeader.ContentType.ToString(), "application/json")
         For Each coin In coins
             Dim trsData As AddressInfoDto = Nothing
             If coin.isBBNetwork Then
-                trsData = Await GetBBWalletInfo(hc, address, coin).ConfigureAwait(False)
+                trsData = Await GetBBWalletInfo(address, coin).ConfigureAwait(False)
             Else
-                trsData = Await GetEtherscanWalletInfo(hc, address, coin).ConfigureAwait(False)
+                trsData = Await GetEtherscanWalletInfo(address, coin).ConfigureAwait(False)
             End If
             trsData.coin = coin
             trsDatas.Add(trsData)
         Next
-        hc.Dispose()
 
         Return New WalletDetails(trsDatas)
     End Function
