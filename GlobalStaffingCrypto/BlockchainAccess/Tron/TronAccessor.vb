@@ -459,7 +459,8 @@ Namespace BlockchainAccess
                     })
             Next
 
-            Return New WalletDetails(trsDatas)
+            Dim explorerUrl = $"https://tronscan.org/#/address/{walletAddress}"
+            Return New WalletDetails(trsDatas, explorerUrl)
         End Function
 
         Private Function TxResDtoToTxDataDto(txResDto As TxLogInfo) As TxDataDto

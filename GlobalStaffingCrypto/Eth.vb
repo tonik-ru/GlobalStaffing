@@ -641,7 +641,8 @@ Public Class EthBase
             trsDatas.Add(trsData)
         Next
 
-        Return New WalletDetails(trsDatas)
+        Dim explorerUrl = $"https://etherscan.io/address/{walletAddress}"
+        Return New WalletDetails(trsDatas, explorerUrl)
     End Function
 
     Private Function FindStartBlock(startDate As Date) As Task(Of BigInteger)

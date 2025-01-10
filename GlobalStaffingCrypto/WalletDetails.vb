@@ -10,12 +10,14 @@ Public Class WalletDetails
     Property OutcomingTransactionCount As Integer
     Public Property ErrorMessage As String
     Public Property IsSuccess As Boolean
+    Public Property ExplorerURL As String
     Sub New()
 
     End Sub
 
-    Sub New(addressInfosDto As IEnumerable(Of AddressInfoDto))
+    Sub New(addressInfosDto As IEnumerable(Of AddressInfoDto), publicExplorerUrs As String)
         Coins = New List(Of WalletCoinDetails)
+        ExplorerURL = publicExplorerUrs
         Dim firstDate = Date.MaxValue
 
         For Each trsData In addressInfosDto
