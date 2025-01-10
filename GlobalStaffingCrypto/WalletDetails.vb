@@ -3,11 +3,11 @@ Imports System.Numerics
 Imports System.Text.Json.Serialization
 <Serializable>
 Public Class WalletDetails
-    Property IsContract As Boolean ' up
-    Property FirstTxDate As Date ' up
+    Property IsContract As Boolean
+    Property FirstTxDate As Date
     Property Coins As List(Of WalletCoinDetails)
-    Property IncomingTransactionCount As Integer ' up
-    Property OutcomingTransactionCount As Integer ' up
+    Property IncomingTransactionCount As Integer
+    Property OutcomingTransactionCount As Integer
     Public Property ErrorMessage As String
     Public Property IsSuccess As Boolean
     Sub New()

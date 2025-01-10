@@ -1,6 +1,7 @@
 ﻿Imports Newtonsoft.Json
 Imports System.Net
 Imports System.Net.Http
+Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum.Etherscan.DTO
 
 Public Class EtherscanClient
     Implements IDisposable

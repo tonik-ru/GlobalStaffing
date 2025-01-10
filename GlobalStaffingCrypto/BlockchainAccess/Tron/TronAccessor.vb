@@ -405,18 +405,18 @@ Namespace BlockchainAccess
             For Each coin In coins
                 Dim addrTrxs As New List(Of TxLogInfo)
                 If String.IsNullOrWhiteSpace(coin.ContractAddress) Then
-                    Dim curAddrTrxs = Await _txLoader.GetTransactionsByWallet(walletAddress, maxTrsxCnt).ConfigureAwait(False)
+                    Dim curAddrTrxs = Await _wallet.GetNativeTransactionsByWallet(walletAddress, maxTrsxCnt).ConfigureAwait(False)
                     addrTrxs.AddRange(curAddrTrxs)
                     If addrTrxs.Count >= maxTrsxCnt Then
-                        curAddrTrxs = Await _txLoader.GetTransactionsByWallet(walletAddress, 1, True).ConfigureAwait(False)
+                        curAddrTrxs = Await _wallet.GetNativeTransactionsByWallet(walletAddress, 1, True).ConfigureAwait(False)
                         addrTrxs.AddRange(curAddrTrxs)
                     End If
                 ElseIf Not processedContracts.Contains(coin.ContractAddress) Then
-                    Dim curAddrTrxs = Await _txLoader.GetContractTransactionsByWallet(walletAddress, coin.ContractAddress, maxTrsxCnt).ConfigureAwait(False)
+                    Dim curAddrTrxs = Await _wallet.GetTRC20TransactionsByWallet(walletAddress, coin.ContractAddress, maxTrsxCnt).ConfigureAwait(False)
                     processedContracts.Add(coin.ContractAddress)
                     addrTrxs.AddRange(curAddrTrxs)
                     If addrTrxs.Count >= maxTrsxCnt Then
-                        curAddrTrxs = Await _txLoader.GetContractTransactionsByWallet(walletAddress, coin.ContractAddress, 1, True).ConfigureAwait(False)
+                        curAddrTrxs = Await _wallet.GetTRC20TransactionsByWallet(walletAddress, coin.ContractAddress, 1, True).ConfigureAwait(False)
                         addrTrxs.AddRange(curAddrTrxs)
                     End If
                 End If

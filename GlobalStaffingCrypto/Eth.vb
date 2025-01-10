@@ -22,6 +22,7 @@ Imports Nethereum.Util
 Imports Nethereum.Web3
 Imports Nethereum.Web3.Accounts
 Imports Newtonsoft.Json.Linq
+Imports GlobalStaffingCrypto.BlockchainAccess.Ethereum.Etherscan.DTO
 
 Public Class EthBase
 
