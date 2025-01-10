@@ -236,7 +236,7 @@
 			</div>
 		{/if}
 
-		<div class="position-relative d-flex flex-column flex-1 flex-grow-1 h-100 p-0" style="width:100%; height:100%; min-width:100%; min-height:100%;">
+		<div class="position-relative d-flex flex-column flex-1 flex-grow-1 h-100 p-0" style="width:100%; height:calc(100% - 30px); min-width:calc(100% - 30px); min-height:calc(100% - 30px);">
 			<div class="d-flex gap-1 mb-1 px-3 pt-2" style="width: calc(100% - {paneWidth}px);">
 				<Search
 					className="w25"
