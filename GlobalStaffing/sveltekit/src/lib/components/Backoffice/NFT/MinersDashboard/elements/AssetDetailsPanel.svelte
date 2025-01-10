@@ -444,7 +444,7 @@
 		min-height: 250px;
 		background-color: var(--bg-frame);
 		z-index: 3;
-		border-left: 2px solid var(--border-color);
+		border-left: 3px solid var(--border-color);
 	}
 
 	.resize-handle {

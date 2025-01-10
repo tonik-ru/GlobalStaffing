@@ -109,12 +109,6 @@
 		}
 	});
 
-	afterNavigate(async (event) => {
-		// if (event?.route?.mode == 'popState') {
-		// 	core.clearFilters();
-		// }
-	});
-
 	let tagUpdateTmr: NodeJS.Timeout;
 	const handleTagUpdate = async (tag: iAccountNFTAssetTag) => {
 		clearTimeout(tagUpdateTmr);

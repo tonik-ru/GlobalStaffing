@@ -24,7 +24,7 @@ const uploadCSVOpen = () => {
 const titleComponentCallback = (value: 0 | 1) => {
 	const assetsManagement = new AssetsManagement();
 	const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
-	_AssetsManagementInterface.search.apiParameters.mode = value;
+	_AssetsManagementInterface.search.mode = value;
 	AssetsManagementInterface.set(_AssetsManagementInterface);
 	
 	assetsManagement.loadAssets();
@@ -61,14 +61,14 @@ export const load = (async ({url, parent}) => {
 	}
 	console.log('%csrc\routes\(backoffice)\backoffice\mining\assets\+page.ts:48 availableNftView', 'color: #007acc;', availableNftView);
 
-	_AssetsManagementInterface.search.apiParameters.mode = mode as 0 | 1;
+	_AssetsManagementInterface.search.mode = mode as 0 | 1;
 
 	return {
 		title: 'Assets Management',
 		titleComponent: allowToggle ? {
 			component: 'ToggleButton',
 			values: [{ text: 'Manager', value: 0 }, { text: 'Owner', value: 1 }],
-			selectedValue: _AssetsManagementInterface.search.apiParameters.mode,
+			selectedValue: _AssetsManagementInterface.search.mode,
 			callback: titleComponentCallback
 		} : undefined,
 		action: [

@@ -87,7 +87,11 @@
 	function toggleVisible(header: Workers.GetTableColumnsWorkers) {
 		header.visible = !header.visible;
 		headerItems = [...headerItems];
-		console.log('%csrclibcomponentsBackofficeNFTMinersDashboardelementsWorkersGrid.svelte:118 headerItems', 'color: #007acc;', headerItems);
+	}
+
+	function togglePin(header: Workers.GetTableColumnsWorkers) {
+		header.frozen = !header.frozen;
+		headerItems = [...headerItems];
 	}
 
 	const handleCheckboxClickAll = () => {
@@ -117,6 +121,7 @@
 	const headerContextItems = (header: Workers.GetTableColumnsWorkers) => {
 		return [
 			{ text: header.visible ? 'Hide Column' : 'Show Column', icon: 'eye', onClick: () => toggleVisible(header) },
+			{ text: header.frozen ? 'Unpin Column' : 'Pin Column', icon: 'pin', onClick: () => togglePin(header) },
 			{ text: 'Sort Ascending', icon: 'sort-amount-asc', onClick: () => toggleSort(header, 'asc') },
 			{ text: 'Sort Descending', icon: 'sort-amount-desc', onClick: () => toggleSort(header, 'desc') },
 			{ text: 'Clear Sort', icon: 'trash-o', onClick: () => toggleSort(header) }
@@ -170,14 +175,35 @@
 	let resizeHeader: Workers.GetTableColumnsWorkers | null = null;
 	let startX = 0;
 	let startWidth = 0;
+	let resizeIndicatorPosition = 0;
+	let showResizeIndicator = false;
+	let initialIndicatorPosition = 0;
 
 	function handleResizeStart(e: MouseEvent, header: Workers.GetTableColumnsWorkers) {
 		e.stopPropagation();
 		body.classList.add('resizing');
 		resizing = true;
 		resizeHeader = header;
-		startX = e.pageX;
-		startWidth = header.width || header._autoWidth || 100;
+
+		const resizeHandle = e.target as HTMLElement;
+		const headerElement = resizeHandle.closest('.grid-cell');
+		if (headerElement) {
+			const containerRect = gridContainer.getBoundingClientRect();
+			const headerRect = headerElement.getBoundingClientRect();
+
+			// Calculate initial positions
+			initialIndicatorPosition = headerRect.right - containerRect.left;
+			resizeIndicatorPosition = initialIndicatorPosition;
+			startX = e.clientX;
+			startWidth = header.width || header._autoWidth || 100;
+
+			// Store the header's left edge position for minimum width calculations
+			const headerLeft = headerRect.left - containerRect.left;
+			(resizeHandle as HTMLElement).dataset.headerLeft = headerLeft.toString();
+
+			showResizeIndicator = true;
+		}
+
 		// Add event listeners
 		window.addEventListener('mousemove', handleResizeMove);
 		window.addEventListener('mouseup', handleResizeEnd);
@@ -185,15 +211,34 @@
 
 	function handleResizeMove(e: MouseEvent) {
 		if (!resizing || !resizeHeader) return;
-		const diff = e.pageX - startX;
-		const newWidth = Number(Math.max(60, startWidth + diff).toFixed(0));
+		const containerRect = gridContainer.getBoundingClientRect();
+		const headerElement = document.querySelector(`[data-key="${resizeHeader.bindName}"]`);
+		if (!headerElement) return;
 
-		resizeHeader.width = newWidth;
-		resizeHeader._autoWidth = undefined; // Clear auto width
-		headerItems = [...headerItems]; // Trigger reactivity
+		// Get minimum width from CSS
+		const minWidth = parseFloat(window.getComputedStyle(headerElement).minWidth) || 100;
+		const headerRect = headerElement.getBoundingClientRect();
+		const headerLeft = headerRect.left - containerRect.left;
+		const minPosition = headerLeft + minWidth;
+
+		// Calculate new position
+		const diff = e.clientX - startX;
+		const newPosition = initialIndicatorPosition + diff;
+		resizeIndicatorPosition = Math.max(minPosition, newPosition);
 	}
 
-	function handleResizeEnd() {
+	function handleResizeEnd(e: MouseEvent) {
+		if (resizing && resizeHeader) {
+			const widthDiff = resizeIndicatorPosition - initialIndicatorPosition;
+			const newWidth = startWidth + widthDiff;
+
+			resizeHeader.width = newWidth;
+			resizeHeader._autoWidth = undefined; // Clear auto width
+			headerItems = [...headerItems]; // Trigger reactivity
+		}
+
+		// Clean up
+		showResizeIndicator = false;
 		resizing = false;
 		resizeHeader = null;
 		window.removeEventListener('mousemove', handleResizeMove);
@@ -317,6 +362,9 @@
 </script>
 
 <div bind:this={gridContainer} id="bbGridMin" class="grid-container {tableClassName}" tabindex="0" tabIndex={0} role="grid">
+	{#if showResizeIndicator}
+		<div class="resize-indicator" style="left: {resizeIndicatorPosition}px; height: {gridContainer?.scrollHeight}px;" />
+	{/if}
 	{#if isMounted && items.length}
 		<VirtualList2 {items} {itemHeight} height="100%">
 			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
@@ -867,5 +915,46 @@
 	:global(body.resizing) {
 		cursor: col-resize;
 		user-select: none;
+	}
+
+	:global(.resize-indicator) {
+		position: absolute;
+		width: 2px;
+		background-color: #2196f3;
+		box-shadow: 0 0 4px rgba(33, 150, 243, 0.5);
+		z-index: 1000;
+		pointer-events: none;
+		height: 100% !important;
+		top: 0;
+		bottom: 0;
+	}
+
+	:global(.resize-indicator::after) {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		width: 8px;
+		height: 24px;
+		background-color: #2196f3;
+		border-radius: 4px;
+	}
+
+	/* Remove duplicate resize-handle styles and keep only this one */
+	:global(.resize-handle) {
+		position: absolute;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		width: 4px;
+		cursor: col-resize !important;
+		transition: background-color 0.2s;
+		padding: 0 !important;
+		z-index: 2;
+	}
+
+	:global(.resize-handle:hover) {
+		background-color: rgba(33, 150, 243, 0.3);
 	}
 </style>

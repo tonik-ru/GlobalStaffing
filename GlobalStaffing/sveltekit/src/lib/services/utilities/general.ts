@@ -405,6 +405,15 @@ export const hoverClass = (node: any, options: hcOptions = { disabled: false, se
 	};
 };
 
+export const focusOnMount = (node: HTMLElement, selectAll = false) => {
+	setTimeout(() => {
+		node.focus();
+		if (node instanceof HTMLInputElement && selectAll) {
+			node.select();
+		}
+	}, 50);
+};
+
 const loadedSrcs: any = {};
 export const loadScript = async (src: string, async = true, type = 'text/javascript') => {
 	if (loadedSrcs[src]) return;

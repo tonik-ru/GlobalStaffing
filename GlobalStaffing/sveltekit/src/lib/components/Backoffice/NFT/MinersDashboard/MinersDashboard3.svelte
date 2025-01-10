@@ -32,7 +32,7 @@
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { fly } from 'svelte/transition';
-	import { device, runA11yKeyup } from '$lib/services/utilities/general';
+	import { device, focusOnMount } from '$lib/services/utilities/general';
 	import Data from '$lib/services/utilities/data';
 	import { ActivityLoader } from '$lib/services/loaders';
 	import { FormatString } from '$lib/services/utilities/format';
@@ -151,22 +151,21 @@
 		coreDetails.openDetails(activeRowAssetID);
 	};
 
-	const handleCustomViewRename = (customView: Workers.CustomView & { _rename: boolean }) => {
-		if (customView.id === $AssetsManagementInterface.activeCustomView.id) {
-			customView._rename = true;
-			setTimeout(() => {
-				const el = document.getElementById(`cvname-${customView.id}`);
-				if (el && el instanceof HTMLInputElement) {
-					el.focus();
-					el.select();
-				}
-			}, 50);
-		}
-	};
+	// const handleCustomViewRename = (customView: Workers.CustomView & { _rename: boolean }) => {
+	// 	if (customView.id === $AssetsManagementInterface.activeCustomView.id) {
+	// 		customView._rename = true;
+	// 		setTimeout(() => {
+	// 			const el = document.getElementById(`cvname-${customView.id}`);
+	// 			if (el && el instanceof HTMLInputElement) {
+	// 				el.focus();
+	// 				el.select();
+	// 			}
+	// 		}, 50);
+	// 	}
+	// };
 
-	const handleCustomViewRenameSave = async (customView: Workers.CustomView & { _rename: boolean }) => {
-		const currentName = core.CUSTOMVIEWS.find((v) => v.id === customView.id)?.name;
-		debugger;
+	const handleCustomViewRenameSave = async (customView: Workers.CustomView) => {
+		const currentName = core.selectedCustomViewName;
 		if (currentName !== customView.name) {
 			await core.saveCustomView(customView);
 		}
@@ -176,43 +175,62 @@
 {#if $device.desktop}
 	{#if isMounted}
 		{#if $AssetsManagementInterface.customViews.length}
-			<div class="d-flex gap-0 px-3 ns bg-frame pb-1 bb-1 w100" style="z-index:2; margin-top: -3px; position: relative;">
-				{#each $AssetsManagementInterface.customViews as customView}
-					<div
-						class="customViewTab wfc position-relative d-flex ai-c jc-c px-2 py-2 h-default c-p gap-1 b-r"
-						class:active={customView.id === $AssetsManagementInterface.activeCustomView.id}
-						class:editing={customView._rename}
-						on:click={() => core.customViewSelect(customView.id)}
-						on:keyup={(e) => {
-							if (e.key === 'Enter') {
-								core.customViewSelect(customView.id);
-							}
-						}}
-						role="button"
-						tabindex={0}
-					>
-						<SvgIcon icon="document" size={12} />
-						{#if customView._rename}
-							<input
-								id={`cvname-${customView.id}`}
-								type="text"
-								bind:value={customView.name}
-								on:blur={() => {
-									handleCustomViewRenameSave(customView);
-									customView._rename = false;
-								}}
-								class="form-control px-1 t-6 py-1 lh-1 fs90 position-absolute"
-								style="height:28px; width: 100px; left: 0; top: 0;"
-							/>
-						{:else}
-							<span class="t-6 fs80 lh-1" on:click={() => handleCustomViewRename(customView)}>{customView.name}</span>
-						{/if}
-					</div>
-				{/each}
+			<div class="d-flex gap-0 flex-1 px-3 ns bg-frame bb-1 w100" style="z-index:2; margin-top: -3px; position: relative;">
+				<div class="d-flex gap-1" style="overflow-x: auto !important;overflow-y: clip; padding-bottom:5px; scrollbar-width: thin; padding-right:10px;">
+					{#each $AssetsManagementInterface.customViews as customView}
+						<div
+							class="customViewTab wfc position-relative d-flex ai-c jc-c px-1 py-2 h-default c-p gap-1 b-r"
+							class:active={customView.id === $AssetsManagementInterface.activeCustomView.id}
+							class:editing={customView.id === $AssetsManagementInterface.activeCustomView.editNameID}
+							on:click={() => core.customViewSelect(customView.id)}
+							on:keyup={(e) => {
+								if (e.key === 'Enter') {
+									core.customViewSelect(customView.id);
+								}
+							}}
+							role="button"
+							tabindex={0}
+						>
+							<SvgIcon icon="document" size={12} />
+							{#if customView.id === $AssetsManagementInterface.activeCustomView.editNameID}
+								<div class="d-flex position-absolute ai-c gap-1" style="height:28px; width: 100px; left: 0; top: 0;">
+									<input
+										id={`cvname-${customView.id}`}
+										type="text"
+										bind:value={customView.name}
+										use:focusOnMount={true}
+										on:focus={(e) => {
+											e.target.select();
+										}}
+										maxlength={15}
+										on:blur={(e) => {
+											const clickedRemoveBtn = e.relatedTarget?.id === 'cvRemoveBtn';
+											if (!clickedRemoveBtn) {
+												handleCustomViewRenameSave(customView);
+												$AssetsManagementInterface.activeCustomView.editNameID = undefined;
+											}
+										}}
+										on:keyup={(e) => {
+											if (e.key === 'Enter') {
+												handleCustomViewRenameSave(customView);
+												$AssetsManagementInterface.activeCustomView.editNameID = undefined;
+											}
+										}}
+										class="form-control px-1 t-6 py-1 lh-1 fs90"
+										style="height:28px; width: 80px;"
+									/>
+									<Button id="cvRemoveBtn" icon="trash-o" kind="transparent" size="xxs" iconSize={11} onClick={(e) => core.deleteCustomView(customView.id)} />
+								</div>
+							{:else}
+								<span class="t-6 fs80 lh-1 nowrap text-truncate">{customView.name}</span>
+							{/if}
+						</div>
+					{/each}
+				</div>
 				<div class="ms-2">
 					<Button icon="add-plus" data-tip="Add Custom View" kind="default" size="xxs" iconSize={11} onClick={() => core.newCustomView()} />
 				</div>
-				<div class="ms-auto">
+				<div class="ms-auto ps-2">
 					<Button icon="customize" text="Customize Grid" kind="default wire" size="xxs" iconSize={11} onClick={() => ($CustomizeGridInterface.open = true)} />
 				</div>
 			</div>

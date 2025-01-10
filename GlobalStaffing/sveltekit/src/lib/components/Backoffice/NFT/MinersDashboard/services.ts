@@ -1311,8 +1311,8 @@ export class AssetsManagementInterfaceMethods {
 			itemPerPage: 100000,
 			pageNumber: undefined,
 			lockState: [], // NotLocked = 1  LockedByMe = 2  LockedByAny = 3  LockedByNotMe = 4,
-			mode: 0 as 0 | 1
 		},
+		mode: 0 as 0 | 1,
 		activeFilters: false,
 		apiResponse: undefined
 	};
@@ -1340,7 +1340,8 @@ export class AssetsManagementInterfaceMethods {
 	customViews: Workers.CustomView[] = [];
 	activeCustomView = {
 		id: -1,
-		name: 'Default'
+		name: 'Default',
+		editNameID: undefined as number | undefined
 	}
 
 	// miner: {
@@ -1400,24 +1401,27 @@ export class AssetsManagement {
 	}
 
 	initialize = async () => {
+		await this.loadUserTags();
 		this.WORKERS_TABLE_COLUMNS = await this.getTableColumns();
 		this.CUSTOMVIEWS = await this.getCustomViews();
+		const nftAssetsResult = await this.customViewSelect();
+		const headerAllItems = structuredClone(this.WORKERS_TABLE_COLUMNS);
+		if (nftAssetsResult === undefined) {
+			await this.getURL();
+			const init = await this.initialLoadAssets(nftAssetsResult);
+			const assets = init.assets ?? [];
+			const nfts = init.nfts ?? [];
+			await storeUpdate(AssetsManagementInterface, { assets, nfts, headerAllItems, customViews: this.CUSTOMVIEWS }, { replace: false });
+		} else {
+			await storeUpdate(AssetsManagementInterface, { headerAllItems, customViews: this.CUSTOMVIEWS }, { replace: false });
+		}
 		
-		await this.customViewSelect();
-		await this.getURL();
-		const init = await this.initialLoadAssets();
-		const assets = init.assets ?? [];
-		const nfts = init.nfts ?? [];
-		// const headerItems = this.WORKERS_TABLE_COLUMNS.filter((i) => i.visible);
-		const headerAllItems = this.WORKERS_TABLE_COLUMNS;
-
-		await storeUpdate(AssetsManagementInterface, { assets, headerAllItems, nfts, customViews: this.CUSTOMVIEWS }, { replace: false });
 	};
 
-	initialLoadAssets = async () => {
+	initialLoadAssets = async (nftAssetaResult?:iGetNFTAssetResult) => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		await storeUpdate(AssetManagementLoading, { loadingAssets: true } as AssetManagementLoadingMethods, { replace: true });
-		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters });
+		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, mode: _AssetsManagementInterface.search.mode });
 		let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 		if (response.ok) {
 			let res: iGetNFTAssetResult = await response.json();
@@ -1431,7 +1435,6 @@ export class AssetsManagement {
 			await this.getFiltersState();
 		}
 		await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
-		await this.loadUserTags();
 		await this.resolveAssetDetails();
 		return data;
 	}
@@ -1443,7 +1446,7 @@ export class AssetsManagement {
 		return new Promise((resolve) => {
 			this.loadAssetTimeout = setTimeout(async () => {
 				const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
-				const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, refresh });
+				const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, mode: _AssetsManagementInterface.search.mode, refresh });
 				let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 
 				if (response.ok) {
@@ -1757,17 +1760,31 @@ debugger
 	saveCustomView = async (view?: Workers.CustomView) => {
 		const customView = view ?? {} as Workers.CustomView;
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		console.log('%csrc\lib\components\Backoffice\NFT\MinersDashboard\services.ts:1761 _AssetsManagementInterface', 'color: #007acc;', _AssetsManagementInterface);
 		const headerItems = _AssetsManagementInterface.headerItems;
+		customView.data = Array.isArray(customView.data) ? customView.data : [];
 		if (!view) {
 			customView.id = _AssetsManagementInterface.activeCustomView.id;
 			customView.name = _AssetsManagementInterface.activeCustomView.name;
 			customView.viewType = eViewType.MiningWorkers;
-			customView.data = [{ type: eDetailType.Column, target: "", value1: JSON.stringify(headerItems), value2: "", sort: 0, visible: true}]
+			customView.data.push({ type: eDetailType.Column, target: "", value1: JSON.stringify(headerItems), value2: "", sort: 0, visible: true});
 			customView.createDate = new Date().toISOString();
 		}
+
+		// save filters
+		if (_AssetsManagementInterface.search.activeFilters) {
+			const relevantFilters = _AssetsManagementInterface.search.apiParameters;
+			customView.data.push({ type: eDetailType.Tag, target: "", value1: JSON.stringify(relevantFilters), value2: "", sort: 0, visible: true});
+		}
+
 		const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
 		if (response.ok) {
-			this.CUSTOMVIEWS = await this.getCustomViews(customView.id);
+			this.CUSTOMVIEWS = await this.getCustomViews(customView.id !== -1 ? customView.id : undefined);
+			if (customView.id !== -1) {
+				this.selectedCustomViewName = customView.name;
+				this.selectedCustomViewID = customView.id;
+				this.selectedCustomViewData = customView.data;
+			}
 			return true;
 		} else {
 			return false;
@@ -1775,12 +1792,20 @@ debugger
 	}
 
 	newCustomView = async () => {
-		const customView = {} as Workers.CustomView;
+		let customView = {} as Workers.CustomView;
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		const headerItems = _AssetsManagementInterface.headerItems;
 		const headerAllItems = _AssetsManagementInterface.headerAllItems;
+		if (_AssetsManagementInterface.customViews.length === 1 && _AssetsManagementInterface.customViews[0].id === -1) {
+			customView = _AssetsManagementInterface.customViews[0];
+			const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
+			if (response.ok) {
+				this.CUSTOMVIEWS = await this.getCustomViews();
+				return this.newCustomView();
+			} 
+		}
 		customView.id = -1;
-		customView.name = "Default";
+		customView.name = "New View";
 		customView.viewType = eViewType.MiningWorkers;
 		customView.data = [{ type: eDetailType.Column, target: "", value1: JSON.stringify(headerAllItems), value2: "", sort: 0, visible: true}]
 		customView.createDate = new Date().toISOString();
@@ -1795,9 +1820,21 @@ debugger
 		}
 	}
 
+	selectedCustomViewName = "";
+	selectedCustomViewID = -1;
+	selectedCustomViewData = [] as Workers.CustomViewDetail[];
 	customViewSelect = async (id?: number) => {
-		
+		let nftAssetsResult;
+		const new_selectedCustomViewData: Workers.CustomViewDetail[] = [];
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		if ( id && id === _AssetsManagementInterface.activeCustomView.id) {
+			_AssetsManagementInterface.activeCustomView.editNameID = id;
+			await storeUpdate(AssetsManagementInterface, _AssetsManagementInterface, {replace: false});
+			return;
+		}
+	
+		let newID = id;
+		_AssetsManagementInterface.activeCustomView.editNameID = undefined;
 		if (id) {
 			_AssetsManagementInterface.activeCustomView.id = id;
 		} else {
@@ -1806,27 +1843,96 @@ debugger
 			if (storedCustomView_json.activeCustomView?.id) {
 				_AssetsManagementInterface.activeCustomView.id = storedCustomView_json.activeCustomView?.id;
 				_AssetsManagementInterface.activeCustomView.name = storedCustomView_json.activeCustomView?.name;
-
 			}
-			id = _AssetsManagementInterface.activeCustomView.id;
+			newID = _AssetsManagementInterface.activeCustomView.id;
 		}
-	
 		let headerItems = this.WORKERS_TABLE_COLUMNS.filter((i) => i.visible);
-		const activeCustomView = this.CUSTOMVIEWS.find((i) => i.id === id) ?? undefined;
-		const activeCustomViewData = activeCustomView?.data[0]?.value1 ?? "";
-		if (activeCustomViewData) {
-			const activeCustomViewData_json = JSON.parse(activeCustomViewData);
+		const activeCustomView = this.CUSTOMVIEWS.find((i) => i.id === newID) ?? undefined;
+		const activeCustomViewData = activeCustomView?.data ?? [] as Workers.CustomViewDetail[];
+		const activeCustomViewDataColumns = activeCustomView?.data.filter((i) => i.type === eDetailType.Column);
+		const activeCustomViewColumnsValue1 = activeCustomViewDataColumns?.[0]?.value1 ?? "";
+		if (activeCustomViewColumnsValue1) {
+			const activeCustomViewData_json = JSON.parse(activeCustomViewColumnsValue1);
+			new_selectedCustomViewData.push(...activeCustomViewData);
 			headerItems = activeCustomViewData_json;
+			const headerItemsFrozen = headerItems.filter((i) => i.frozen);
+			const headerItemsNotFrozen = headerItems.filter((i) => !i.frozen);
+			headerItems = [...headerItemsFrozen, ...headerItemsNotFrozen];
 			_AssetsManagementInterface.headerItems = headerItems;
 			_AssetsManagementInterface.activeCustomView.name = activeCustomView?.name ?? _AssetsManagementInterface.activeCustomView.name;
 		} else {
 			_AssetsManagementInterface.headerItems = this.WORKERS_TABLE_COLUMNS.filter((i) => i.visible);
+			
+			const headerItemsFrozen = _AssetsManagementInterface.headerItems.filter((i) => i.frozen);
+			const headerItemsNotFrozen = _AssetsManagementInterface.headerItems.filter((i) => !i.frozen);
+			_AssetsManagementInterface.headerItems = [...headerItemsFrozen, ...headerItemsNotFrozen];
+
+			_AssetsManagementInterface.activeCustomView.name = this.CUSTOMVIEWS[0]?.name ?? "Default";
+			_AssetsManagementInterface.activeCustomView.id = this.CUSTOMVIEWS[0]?.id ?? -1;
+			// clear local storage LOCALSTORAGE_ASSETS_MANAGEMENT_INTERFACE activeCustomView object 
+			const storedCustomView = storage.get(this.LOCALSTORAGE_ASSETS_MANAGEMENT_INTERFACE) ?? "";
+			const storedCustomView_json = storedCustomView ? JSON.parse(storedCustomView) : {};
+			storedCustomView_json.activeCustomView = undefined;
+			storage.set(this.LOCALSTORAGE_ASSETS_MANAGEMENT_INTERFACE, JSON.stringify(storedCustomView_json));
 		}
 	
+		this.selectedCustomViewName = _AssetsManagementInterface.activeCustomView.name;
+		this.selectedCustomViewID = _AssetsManagementInterface.activeCustomView.id;
 
-		// await storeUpdate(AssetsManagementInterface, { assets, headerItems, headerAllItems, nfts, customViews: this.CUSTOMVIEWS }, { replace: false });
+
+		if (id) {
+			const storedCustomView = storage.get(this.LOCALSTORAGE_ASSETS_MANAGEMENT_INTERFACE) ?? "";
+			const storedCustomView_json = storedCustomView ? JSON.parse(storedCustomView) : {};
+			storedCustomView_json.activeCustomView = {id:id, name:this.selectedCustomViewName};
+			storage.set(this.LOCALSTORAGE_ASSETS_MANAGEMENT_INTERFACE, JSON.stringify(storedCustomView_json));
+		}
+
+		// TAGS
+		let viewIncludesFilters = false;
+		const activeCustomViewDataTags = activeCustomView?.data.filter((i) => i.type === eDetailType.Tag) ?? [];
+		const currentSearchParams = structuredClone(_AssetsManagementInterface.search.apiParameters);
+		if (activeCustomViewDataTags.length) {
+			let activeCustomViewDataTags_json = JSON.parse(activeCustomViewDataTags[0]?.value1 ?? {});
+			let tagIDs = activeCustomViewDataTags_json?.tagIDs ?? [];
+			activeCustomViewDataTags_json.tagIDs = this.userTagsCleanup(tagIDs);
+			_AssetsManagementInterface.search.apiParameters = activeCustomViewDataTags_json;
+			new_selectedCustomViewData.push(...activeCustomViewDataTags);
+			viewIncludesFilters = true;
+		} else {
+			_AssetsManagementInterface.search.apiParameters = new AssetsManagementInterfaceMethods().search.apiParameters;
+		}
 
 		await storeUpdate(AssetsManagementInterface, _AssetsManagementInterface, {replace: false});
+
+		// RELOAD ASSETS
+		if (viewIncludesFilters || this.selectedCustomViewData.find((i) => i.type === eDetailType.Tag)) {
+			nftAssetsResult = await this.loadAssets(true);
+		}
+
+		this.selectedCustomViewData = new_selectedCustomViewData;
+
+		return nftAssetsResult;
+	}
+
+	userTagsCleanup = (tags: string[]): string[] => {
+		const _AssetsManagementInterface: AssetsManagementInterfaceMethods = get(AssetsManagementInterface);
+		const userTags = _AssetsManagementInterface.search.userTags.find((i: iAccountNFTAssetTagCategory) => i.Name === "Tags") ?? {Tags:[] as any[]};
+		const existingTags = userTags?.Tags ?? [];
+		const existingTagsIDs = existingTags.map((i: iAccountNFTAssetTag) => i.id);
+		const cleanTags = tags.filter((i: string) => existingTagsIDs.includes(i));
+		return cleanTags;
+	}
+
+	deleteCustomView = async (id: number) => {
+		const customView = {id:id, name:this.selectedCustomViewName, viewType:eViewType.None};
+		const response = await fetch.POSTJSONSILENT('saveCustomView', customView);
+		if (response.ok) {
+			this.CUSTOMVIEWS = await this.getCustomViews();
+			await this.customViewSelect();
+			return true;
+		} else {
+			return false;
+		}
 	}
 
 	getOwners = (nfts: iAccountNFT[] = [], assets: iAccountNFTAsset[], assetIndex: number): iNFTOwner[] => {
@@ -2101,7 +2207,6 @@ debugger
 
 		const _URLParams: URLParams = new URLParams();
 
-		_URLParams.set('mode', _AssetsManagementInterface.search.apiParameters.mode);
 		_URLParams.set('brands', _AssetsManagementInterface.search.apiParameters.brands);
 		_URLParams.set('models', _AssetsManagementInterface.search.apiParameters.models);
 		_URLParams.set('locations', _AssetsManagementInterface.search.apiParameters.locations);
