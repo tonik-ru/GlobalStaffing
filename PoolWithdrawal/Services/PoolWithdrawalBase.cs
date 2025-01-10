@@ -116,6 +116,7 @@ namespace PoolWithdrawal.Services
 
         protected IEnumerable<PoolWithdrawalItem> GetSortedAndRanged(IEnumerable<PoolWithdrawalItem> items, DateTime? from = null, DateTime? to = null)
         {
+            items = items.Where(x => x.Coin != "LKY" || !string.IsNullOrWhiteSpace(x.TxId)); // remove empty LKY txIDs
             if (items.Any(x => string.IsNullOrWhiteSpace(x.TxId)))
                 return new List<PoolWithdrawalItem>();
             if (from != null || to != null)
