@@ -126,7 +126,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") OrElse p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "saveprofile"
+                    Case "saveprofile", "getwalletdetails"
                         'profiles new
                         If p.IsInRole("AllowProfiles") Then
                             Return True

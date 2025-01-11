@@ -117,7 +117,7 @@ Public Class NftFeeHandler
                             fromFeeAmount = toFeeAmount
                         End If
 
-                        Profile = Await GetProfileAsync(customerID, "System Fee", rNFT("serviceCoinCode"), rNFT("serviceNetwork"), "Cochain OU", "", "", "", "", "", "EE").ConfigureAwait(False)
+                        Profile = Await GetProfileAsync(customerID, "Facility Fee", rNFT("serviceCoinCode"), rNFT("serviceNetwork"), "Facility Fee", "", "", "", "", "", "US").ConfigureAwait(False)
 
                         pList.Clear()
                         pList.Add(New SqlParameter("@id", -1))
@@ -130,7 +130,7 @@ Public Class NftFeeHandler
                         pList.Add(New SqlParameter("@toAmount", toFeeAmount))
                         pList.Add(New SqlParameter("@fromAmountFiat", feeAmountFiat))
                         pList.Add(New SqlParameter("@toAmountFiat", feeAmountFiat))
-                        pList.Add(New SqlParameter("@type", GlobalStaffing.eTransactionType.VendorAutoPay))
+                        pList.Add(New SqlParameter("@type", If(rNFT("serviceCustomerID").ToString <> rNFT("ownerCustomerID").ToString, GlobalStaffing.eTransactionType.VendorAutoPay, eTransactionType.Transfer)))
                         pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         pList.Add(New SqlParameter("@parentTransactionID", tID))
@@ -151,16 +151,18 @@ Public Class NftFeeHandler
                         Dim dt As DataTable = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                         serviceTransactionID = dt.Rows(0)("id")
 
-                        Dim PrivateInvoice = New GlobalStaffing.Invoice With {.items = New List(Of GlobalStaffing.InvoiceItem)}
-                        PrivateInvoice.addressID = Profile.addressID
-                        PrivateInvoice.memo = $"{rNFT("name").ToString} id: {rNFT("id").ToString}"
-                        Dim newItem As New GlobalStaffing.InvoiceItem
-                        newItem.Item = "System fee"
-                        newItem.Price = feeAmountFiat
-                        newItem.Qty = 1
-                        newItem.Description = ""
-                        PrivateInvoice.items.Add(newItem)
-                        Await PrivateInvoice.SaveAsync(CN, customerID, 1, serviceTransactionID).ConfigureAwait(False)
+                        If rNFT("serviceCustomerID").ToString <> rNFT("ownerCustomerID").ToString Then
+                            Dim PrivateInvoice = New GlobalStaffing.Invoice With {.items = New List(Of GlobalStaffing.InvoiceItem)}
+                            PrivateInvoice.addressID = Profile.addressID
+                            PrivateInvoice.memo = $"{rNFT("name").ToString} id: {rNFT("id").ToString}"
+                            Dim newItem As New GlobalStaffing.InvoiceItem
+                            newItem.Item = "service fee"
+                            newItem.Price = feeAmountFiat
+                            newItem.Qty = 1
+                            newItem.Description = ""
+                            PrivateInvoice.items.Add(newItem)
+                            Await PrivateInvoice.SaveAsync(CN, customerID, 1, serviceTransactionID).ConfigureAwait(False)
+                        End If
                     End If
 
 

@@ -684,6 +684,11 @@ Public Class SiteController
     Public Function getDestinationWalletOrigins() As HttpResponseMessage
         Return restProfiles.getDestinationWalletOrigins(Request)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function getWalletDetails(<FromBody> req As GetWalletDetailsInput) As HttpResponseMessage
+        Return restProfiles.GetWalletDetails(Request, req)
+    End Function
 
 
     <HttpPost>

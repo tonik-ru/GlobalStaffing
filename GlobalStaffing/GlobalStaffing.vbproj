@@ -615,6 +615,7 @@
     <Compile Include="Controller\Objects\Dto\getTotalBalanceTimelineResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionApprovalsResult.vb" />
     <Compile Include="Controller\Objects\Dto\GetTransactionsRecentResult.vb" />
+    <Compile Include="Controller\Objects\Dto\GetWalletDetailsInput.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlert.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorAlertTransaction.vb" />
     <Compile Include="Controller\Objects\Dto\MonitorRule.vb" />

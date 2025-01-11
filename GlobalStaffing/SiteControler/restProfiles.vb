@@ -392,6 +392,12 @@ Public Class restProfiles
         Return OK(request, res)
     End Function
 
+    Public Shared Function GetWalletDetails(request As HttpRequestMessage, req As GetWalletDetailsInput) As HttpResponseMessage
+        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.AllCoins.Select(Function(x) x.Value).ToList.FindCoin(req.coinCode, req.network)
+        Dim detail = Biz.Services.ServiceFactory.GetWalletDetailsService.GetWalletDetails(req.address, coin).GetAwaiter.GetResult()
+
+        Return OK(request, detail)
+    End Function
 
     '----------------------------
     Friend Shared Function GetProfileDebitCart(WalletTo As Account) As DestinationProfile

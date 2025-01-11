@@ -1745,6 +1745,8 @@ Public Class restNFT
         Dim DT = SessionBasket.GetNftAvailView
         Dim output As New AvailableNftViewResult
 
+        If req.customerID = 0 Then req.customerID = SessionBasket.CurrentVisitor.ActiveCustomer.ID
+
         Dim r = DT.Select($"id={req.customerID }").FirstOrDefault
         If r IsNot Nothing Then
             output.ManagerView = (r("manager").ToString = "1")

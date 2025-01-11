@@ -3522,12 +3522,15 @@ as
 			prefFromCoinCode,
 			prefFromNetwork,
 			'vendorWalletCredit' = cAppCredit.bankID,
+			'vendorCustomerID' = vapp.customerID,
+			'serviceCustomerID' = sApp.customerID,
+			'ownerCustomerID' = nfts.customerid,
 			'baseCost' = case when loc.basePriceMarketPairID is null then 0 else isnull(
 																				(select avg([close]) 
 																					from marketCandle 
 																					where pairID = loc.basePriceMarketPairID 
 																					and [date] >=  isnull(case when n.startDate > lastVendorBillDate then n.startDate else lastVendorBillDate end,isnull(n.startDate,n.createDate))
-																				),-1) end			
+																				),-1) end	
 	from customerNft n inner join @nfts nfts on n.id = nfts.nftID
 		inner join customerNftLocation loc on loc.id = n.locationID 
 		inner join customer c on c.id = nfts.customerID 
@@ -15640,7 +15643,7 @@ as
 select * from customView where userid = @userId and deletedate is null
 GO
 
-create or alter proc spSaveCustomView
+create or ALTER proc [dbo].[spSaveCustomView]
 @id int,
 @name nvarchar(50),
 @userID int,
@@ -15648,7 +15651,7 @@ create or alter proc spSaveCustomView
 @viewData xml
 as
 
-if @name = ''
+if @viewType = 0
 	update customView set deleteDate = getdate() where id = @id
 else if @id < 0
 begin
