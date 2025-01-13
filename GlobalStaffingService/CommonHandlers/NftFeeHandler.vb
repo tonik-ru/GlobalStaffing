@@ -33,7 +33,7 @@ Public Class NftFeeHandler
             DS.Tables(8).TableName = "harvest"
             DS.Tables(9).TableName = "avgHash"
             DS.Relations.Add("coins", DS.Tables("customer").Columns("customerID"), DS.Tables("coin").Columns("customerID"))
-            DS.Relations.Add("nfts", DS.Tables("customer").Columns("customerID"), DS.Tables("nft").Columns("customerID"))
+            DS.Relations.Add("nfts", DS.Tables("customer").Columns("customerID"), DS.Tables("nft").Columns("ownerCustomerID"))
             DS.Relations.Add("trans", DS.Tables("nft").Columns("id"), DS.Tables("tran").Columns("nftID"))
             DS.Relations.Add("stats", DS.Tables("nft").Columns("id"), DS.Tables("stat").Columns("nftID"))
             DS.Relations.Add("dists", DS.Tables("nft").Columns("id"), DS.Tables("dist").Columns("nftID"))
@@ -52,7 +52,7 @@ Public Class NftFeeHandler
                 For Each rNFT As DataRow In rC.GetChildRows("nfts")
                     Dim assets = rNFT.GetChildRows("assets").Select(Function(x) New asset() With {.MinerName = x("minerName").ToString.ToLower, .MinerPower = x("minerPower"), .SerialNumber = x("SerialNumber"), .OutputTH = Val(x("OutputTH").ToString)}).ToList
 
-                    'If rNFT("id") <> 165 Then
+                    'If rNFT("id") <> 190 AndAlso rNFT("id") <> 188 Then
                     '    Continue For
                     'End If
 
@@ -82,7 +82,7 @@ Public Class NftFeeHandler
 
                     Dim amountCoin As Decimal = rNFT("totalCoin")
                     Dim fiatCode As String = rNFT("fiatCode")
-                    Dim customerID As Integer = rNFT("customerID")
+                    Dim customerID As Integer = rNFT("ownerCustomerID")
 
                     Dim coin = Coins.FindCoin(origCoinCode, origNetwork)
                     Dim serviceTransactionID As Integer
@@ -94,6 +94,8 @@ Public Class NftFeeHandler
                         Dim fromFeeAmount As Decimal
                         Dim toFeeAmount As Decimal = Math.Round(amountCoin * serviceFee / 100, coin.Decimals)
                         Dim feeAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(origCoinCode, fiatCode, toFeeAmount).ConfigureAwait(False)
+
+                        toFeeAmount = Await CoinRates.GetAmountFromFiatAsync(rNFT("serviceCoinCode"), fiatCode, feeAmountFiat).ConfigureAwait(False)
 
                         If origCoinCode <> coinCode Then 'paying in different coin
                             fromFeeAmount = Await CoinRates.GetAmountFromFiatAsync(coinCode, fiatCode, feeAmountFiat).ConfigureAwait(False)
@@ -110,12 +112,10 @@ Public Class NftFeeHandler
                                 network = tranR("network").ToString
                                 fromAddress = tranR("toWallet").ToString
                                 fromAddressBB = tranR("toWallet").ToString
-
-                                fromFeeAmount = toFeeAmount
                             End If
-                        Else
-                            fromFeeAmount = toFeeAmount
                         End If
+
+                        fromFeeAmount = Await CoinRates.GetAmountFromFiatAsync(coinCode, fiatCode, feeAmountFiat).ConfigureAwait(False)
 
                         Profile = Await GetProfileAsync(customerID, "Facility Fee", rNFT("serviceCoinCode"), rNFT("serviceNetwork"), "Facility Fee", "", "", "", "", "", "US").ConfigureAwait(False)
 
@@ -130,7 +130,7 @@ Public Class NftFeeHandler
                         pList.Add(New SqlParameter("@toAmount", toFeeAmount))
                         pList.Add(New SqlParameter("@fromAmountFiat", feeAmountFiat))
                         pList.Add(New SqlParameter("@toAmountFiat", feeAmountFiat))
-                        pList.Add(New SqlParameter("@type", If(rNFT("serviceCustomerID").ToString <> rNFT("ownerCustomerID").ToString, GlobalStaffing.eTransactionType.VendorAutoPay, eTransactionType.Transfer)))
+                        pList.Add(New SqlParameter("@type", If(rNFT("serviceCustomerID").ToString <> customerID.ToString, GlobalStaffing.eTransactionType.VendorAutoPay, eTransactionType.Transfer)))
                         pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Pending))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         pList.Add(New SqlParameter("@parentTransactionID", tID))
@@ -151,7 +151,7 @@ Public Class NftFeeHandler
                         Dim dt As DataTable = Await Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDTAsync(pList).ConfigureAwait(False)
                         serviceTransactionID = dt.Rows(0)("id")
 
-                        If rNFT("serviceCustomerID").ToString <> rNFT("ownerCustomerID").ToString Then
+                        If rNFT("serviceCustomerID").ToString <> customerID.ToString Then
                             Dim PrivateInvoice = New GlobalStaffing.Invoice With {.items = New List(Of GlobalStaffing.InvoiceItem)}
                             PrivateInvoice.addressID = Profile.addressID
                             PrivateInvoice.memo = $"{rNFT("name").ToString} id: {rNFT("id").ToString}"

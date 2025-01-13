@@ -3466,15 +3466,14 @@ as
 	from nftIncomeDistribution d 
 		inner join nftIncome i on i.id = d.nftIncomeId 
 		inner join customerNft n on n.id = i.tokenId 
-		inner join (select nftID from customerNftAsset where deleteBy is null group by nftID having count(*)>0) as ct on n.id = ct.nftID 
 		inner join transactions tD on d.transactionId = tD.id
 		inner join transactions tC on tD.txIDBB = tC.txIDBB and tC.type=1 and tC.confirmStatus != 3
+		inner join (select nftid from customerNftAsset where deleteDate is null group by nftID) as a on n.id = a.nftID 
 		left join transactions tHosting on tHosting.parentTransactionID = tC.id and tHosting.notes like 'hosting% ' + cast(i.tokenId as varchar(100)) and tHosting.confirmStatus != 3 and tHosting.id > d.transactionId 
 		left join transactions tService on tService.parentTransactionID = tC.id and tService.notes like 'service% ' + cast(i.tokenId as varchar(100)) and tService.confirmStatus != 3 and tService.id > d.transactionId 
 	where feeIssued is null
 	and d.status = 100
 	and harvestData is not null
-	and (pauseDate is null or pauseDate > dateadd(day,-2,getdate()))
 	group by i.tokenId, tC.customerID, n.customerID 
 
 	update @nfts set
@@ -3535,7 +3534,7 @@ as
 																					from marketCandle 
 																					where pairID = loc.basePriceMarketPairID 
 																					and [date] >=  isnull(case when n.startDate > lastVendorBillDate then n.startDate else lastVendorBillDate end,isnull(n.startDate,n.createDate))
-																				),-1) end	
+																				),-1) end			
 	from customerNft n inner join @nfts nfts on n.id = nfts.nftID
 		inner join customerNftLocation loc on loc.id = n.locationID 
 		inner join customer c on c.id = nfts.customerID 

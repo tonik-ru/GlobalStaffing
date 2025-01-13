@@ -9,5 +9,11 @@
     Public Property visible As Boolean
     Public Property width As Integer
     Public Property group As String
+    Public Property sort As eSort
 
+    Public Enum eSort
+        None = 0
+        Asc = 1
+        Desc = 2
+    End Enum
 End Class

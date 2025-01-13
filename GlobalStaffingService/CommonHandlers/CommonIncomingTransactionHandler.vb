@@ -513,7 +513,7 @@ Public Class CommonIncomingTransactionHandler
             .Add("amountCoin", amountCoin) _
             .Add("serviceFeePercent", nft.serviceFee) _
             .Add("serviceAddress", nft.serviceAddress) _
-            .Add("serviceCustomerId", nft.serviceCustomerID) _
+            .Add("serviceCustomerId", nft.hostCustomerID) _
             .Add("appId", nftDeposit.depositAppID) _
             .Add("status", GlobalStaffing.Nft.eNftIncomeStatus.Pending) _
             .Add("etherTokenId", etherToken.Id)
