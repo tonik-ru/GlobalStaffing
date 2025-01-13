@@ -7,6 +7,7 @@
     Public Property serviceNetwork As String
     Public Property serviceFee As Decimal
     Public Property contractTokenId As Integer
+    Public Property hostCustomerID As Integer
 
     Public Property deposits As New List(Of Deposit)
     Public Property holders As New List(Of Holder)
@@ -36,6 +37,8 @@
 
         serviceFee = Common.ConvertDecimal(R("serviceFee"))
         contractTokenId = Common.ConvertInteger(R("contractTokenId"))
+
+        hostCustomerID = Common.ConvertInteger(R("hostCustomerID"))
 
         Dim rows = R.GetChildRows("holder")
         For Each rr In rows

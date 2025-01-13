@@ -7,6 +7,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customeraccount') and name='partOfTotal')
 	ALTER TABLE customeraccount ADD partOfTotal bit NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNft') and name='pauseDate')
+	alter table customerNft add pauseDate datetime null
+GO
 
 if not exists(select top 1 1 from sys.columns where object_id=object_id('config') and name='defiSlippage')
 	ALTER TABLE config ADD defiSlippage decimal null, defiRetries tinyint  null
@@ -3463,6 +3466,7 @@ as
 	from nftIncomeDistribution d 
 		inner join nftIncome i on i.id = d.nftIncomeId 
 		inner join customerNft n on n.id = i.tokenId 
+		inner join (select nftID from customerNftAsset where deleteBy is null group by nftID having count(*)>0) as ct on n.id = ct.nftID 
 		inner join transactions tD on d.transactionId = tD.id
 		inner join transactions tC on tD.txIDBB = tC.txIDBB and tC.type=1 and tC.confirmStatus != 3
 		left join transactions tHosting on tHosting.parentTransactionID = tC.id and tHosting.notes like 'hosting% ' + cast(i.tokenId as varchar(100)) and tHosting.confirmStatus != 3 and tHosting.id > d.transactionId 
@@ -3470,6 +3474,7 @@ as
 	where feeIssued is null
 	and d.status = 100
 	and harvestData is not null
+	and (pauseDate is null or pauseDate > dateadd(day,-2,getdate()))
 	group by i.tokenId, tC.customerID, n.customerID 
 
 	update @nfts set
@@ -12441,6 +12446,7 @@ from customerNft n
 where n.harvestData is not null 
 and n.id in (select distinct nftID from customerNftAsset where deleteDate is null)
 and n.startDate < getdate()
+and (n.pauseDate is null or n.pauseDate > dateadd(day,-2,getdate()))
 
 select a.nftid, 
 	'coin' = case when a.algorithm = 'Scrypt' then 'LTC' when a.algorithm = 'Kadena' then 'KDA' when a.algorithm = 'Etchash' then 'ZIL' when a.algorithm = 'kHeavyHash' then 'KAS' else 'BTC' end 
@@ -12448,6 +12454,7 @@ from customerNft n inner join customerNftAsset a on n.id = a.nftID
 where n.harvestData is not null 
 and a.deleteDate is null
 and n.startDate < getdate()
+and (n.pauseDate is null or n.pauseDate > dateadd(day,-2,getdate()))
 group by  a.nftid, case when a.algorithm = 'Scrypt' then 'LTC' when a.algorithm = 'Kadena' then 'KDA' when a.algorithm = 'Etchash' then 'ZIL' when a.algorithm = 'kHeavyHash' then 'KAS' else 'BTC' end 
 GO
 
