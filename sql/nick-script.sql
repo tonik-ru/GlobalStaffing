@@ -15694,3 +15694,17 @@ from customer c
 				and n.harvestData is not null
 				and a.deleteDate is null) as own on c.id = own.customerID 
 where man.customerID > 0 or own.customerID  > 0
+GO
+
+create or alter proc spFindCustomerByApp
+@userID int,
+@bankId NVARCHAR(100),
+@bankName NVARCHAR(50)
+as
+
+select c.id, 'name' = case when uc.customerID is not null then c.name else 'known account' end
+from customerApp a
+	inner join customer c on c.id = a.customerID 
+	left join userCustomer uc on uc.customerID = c.id and uc.userID = @userID  
+where bankID = @bankId and bankName = @bankName
+GO

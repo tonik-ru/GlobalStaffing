@@ -11,6 +11,8 @@ Public Class WalletDetails
     Public Property ErrorMessage As String
     Public Property IsSuccess As Boolean
     Public Property ExplorerURL As String
+    Public Property KnownAccountName As String
+
     Sub New()
 
     End Sub

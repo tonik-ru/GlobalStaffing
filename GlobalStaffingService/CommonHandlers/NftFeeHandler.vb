@@ -60,7 +60,7 @@ Public Class NftFeeHandler
                     If assets.Count = 0 Then
                         Continue For
                     End If
-
+                    Debug.Print("addd")
                     'skip NFT if recent statistics were not harvested
                     Dim harvestR = rNFT.GetChildRows("harvests").FirstOrDefault
                     If harvestR Is Nothing OrElse CDate(harvestR("stamp")).AddHours(2) < Now Then
