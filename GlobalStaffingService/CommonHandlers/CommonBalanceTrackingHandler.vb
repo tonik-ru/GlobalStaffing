@@ -23,7 +23,7 @@ Public Class CommonBalanceTrackingHandler
             Dim dtSave = Await DB.ExecuteDTAsyncV2(CN, "spSaveBalanceTrackingV2", {New SqlParameter("@data", json)}).ConfigureAwait(False)
             dtSave.Select().ToList.ForEach(Sub(x)
                                                Dim appID = GlobalStaffing.Common.ConvertInteger(x("appID"))
-                                               Dim R = results.FirstOrDefault(Function(rs) rs.Data.appID = appID)
+                                               Dim R = results.FirstOrDefault(Function(rs) rs.Data?.appID = appID)
                                                If R Is Nothing Then Return
                                                If R.isGood OrElse lostGoodnessCache.ContainsKey(appID) = False OrElse lostGoodnessCache(appID).AddMinutes(8) < Now Then
                                                    If R.Data.doGoodnessCheck AndAlso CInt(x("changed")) > 0 AndAlso CInt(x("isGood")) = 0 Then
