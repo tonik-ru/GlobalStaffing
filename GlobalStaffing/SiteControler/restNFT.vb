@@ -1283,7 +1283,9 @@ Public Class restNFT
             Dim rowIndex As Integer = 0
             For Each row In req.rows
                 rowIndex += 1
-                If row.Count = 1 OrElse row(colSerial).Trim = "" Then
+                If row.Count = 1 AndAlso row(0) = "" Then
+                    Continue For
+                ElseIf row.Count = 1 OrElse row(colSerial).Trim = "" Then
                     output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Row {rowIndex} missing serial # and wasn't processed"})
                     Continue For
                 End If

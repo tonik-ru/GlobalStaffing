@@ -752,6 +752,7 @@ Public Class restReports
         output.Append(vbCrLf)
 
 
+        Dim listCounter = 0
         For Each list In breakdownList
             For Each R In list
                 counter = 0
@@ -769,7 +770,10 @@ Public Class restReports
                 output.Append(vbCrLf)
             Next
 
-            output.Append(vbCrLf & vbCrLf)
+            If listCounter > 0 Then
+                output.Append(vbCrLf & vbCrLf)
+            End If
+            listCounter += 1
         Next
 
         Return output.ToString
