@@ -13,6 +13,16 @@
 	const getCheckRowsCount = () => {
 		return $TransactionsInterface.quickBooksCheckedRows.filter((item: any) => item.checked == true).length;
 	};
+
+	let searchString = '';
+	let isSearching = false;
+	$: items = Array.isArray($TransactionsInterface.quickBooksTransactions) ? $TransactionsInterface.quickBooksTransactions : [];
+	$: searchFiltered = [] as any[];
+	$: if (searchString && !isSearching) {
+		items = searchFiltered;
+	} else {
+		items = Array.isArray($TransactionsInterface.quickBooksTransactions) ? $TransactionsInterface.quickBooksTransactions : [];
+	}
 </script>
 
 <div class="maxW70 mmaxW100">
@@ -56,6 +66,10 @@
 			{/if}
 			<Grid
 				search
+				searchItems={$TransactionsInterface.quickBooksTransactions}
+				bind:searchResultItems={searchFiltered}
+				bind:searchString
+				bind:isSearching
 				sortable
 				kind="minimal"
 				dynamicHeaders={[
@@ -80,17 +94,7 @@
 					core.checkAllRows(false);
 				}}
 			>
-				<VirtualList
-					itemClass="ffff"
-					activeItemClass="ffff2"
-					className="g-r c-p"
-					topElementClass="g-r"
-					bottomElementClass="g-r"
-					items={$TransactionsInterface.quickBooksTransactions}
-					extraLoadOffset={700}
-					let:item
-					let:index
-				>
+				<VirtualList itemClass="ffff" activeItemClass="ffff2" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" {items} extraLoadOffset={700} let:item let:index>
 					<div class="ffff g-r c-p">
 						{#if $TransactionsInterface.quickBooks.requestQboStatus == eApproveStatus.Pending}
 							<div class="g-c align-vm text-center">

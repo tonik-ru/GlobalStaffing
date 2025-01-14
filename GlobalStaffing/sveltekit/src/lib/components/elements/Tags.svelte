@@ -17,12 +17,13 @@
 		availableTags: any = [],
 		selectedTags: iAccountNFTAssetTag[] = [],
 		assignedTags: any = [], // used in case where showing selected is disabled and assigned is collected from "active" tags, ie bulk tags update in workers
+		unassignedTags: any = [],
 		tagsConstructor = '',
 		search = true,
 		remove = true,
 		assign = true,
 		showSelectedTags = true,
-		size = 'xxxs',
+		size = 'xs',
 		showLabels = true;
 
 	let itemTextKey = 'text',
@@ -87,6 +88,7 @@
 		_availableTags = clone(availableTags);
 		handleConstructor();
 
+		unassignedTags = [];
 		let selTagsIDs = selectedTags.map((i: any) => i[itemValueKey]);
 
 		const newSelTagsArray = new Set(selTagsIDs);
@@ -171,6 +173,7 @@
 
 		_availableTags = _availableTags;
 		selectedTags = selectedTags;
+		unassignedTags.push(tag);
 	};
 
 	const matchingTextColor = (bgColor: string) => {
@@ -198,7 +201,7 @@
 						{#each selectedTags as tag}
 							<span
 								data-tip="Unassign Tag"
-								class="btn btn-default round btn-{size} p-0 ps-2 fs90 lh-1 d-flex ai-c"
+								class="btn btn-default round btn-{size} p-0 ps-2 fs90 lh-sm d-flex ai-c"
 								style={tagsConstructor && tag[itemColorKey] ? `background-color:${tag[itemColorKey]}; color:${matchingTextColor(tag[itemColorKey])}` : ''}
 								on:click={() => handleTagRemove(tag)}
 								on:keyup={(e) => e.key === 'Enter' && handleTagRemove(tag)}
@@ -217,7 +220,7 @@
 									{tag}
 								{/if}
 								{#if remove}
-									<div class="bg-default text-default round d-flex ai-c jc-c ms-2 ps-1 pe-2" style="border-top-right-radius:50px; border-bottom-right-radius:50px; height:100%;">
+									<div class="bg-default text-default round d-flex ai-c jc-c ms-2 ps-2 pe-2" style="border-top-right-radius:50px; border-bottom-right-radius:50px; height:100%;">
 										<SvgIcon icon="close" size={10} className="" />
 									</div>
 								{/if}
@@ -236,7 +239,7 @@
 						{#each _availableTags as tag}
 							{#if !tag._hidden}
 								<span
-									class="btn round btn-xxxs p1 fs90 {tag._active ? 'btn-primary active' : 'btn-default'}"
+									class="btn round btn-{size} p1 fs90 lh-sm {tag._active ? 'btn-primary active' : 'btn-default'}"
 									class:active={tag._active}
 									style={tagsConstructor && tag[itemColorKey] && !tag._active ? `background-color:${tag[itemColorKey]}; color:${matchingTextColor(tag[itemColorKey])}` : ''}
 									on:click={() => handleTagSelect(tag)}
@@ -250,7 +253,7 @@
 										{/if}
 										{tag[itemTextKey]}
 										{#if tag[itemDateKey] && !tag[itemDateKey].startsWith('000')}
-											<SvgIcon icon="time" size={14} data-tip={FormatString.Date(tag[itemDateKey])} className="ms-1 me-0" />
+											<SvgIcon icon="time" size={14} data-tip={FormatString.Date(tag[itemDateKey])} className="ms-1 ps-1 me-0" />
 										{/if}
 									{:else}
 										{tag}

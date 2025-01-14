@@ -28,7 +28,7 @@
 		Tabs,
 		Note
 	} from '$lib/services/elements';
-	import { Miners, MinersInterface, Assets } from './services';
+	import { Miners, MinersInterface, Assets, eBulkModes } from './services';
 	import { permissions } from '$lib/services/utilities/permissions';
 	import { delegate, type DelegateInstance, type Props } from 'tippy.js';
 	import { fly } from 'svelte/transition';
@@ -40,7 +40,7 @@
 	import type Sortable from 'sortablejs';
 	import Storage from '$lib/services/utilities/storage';
 	import { exportAssetsModal, BulkOperationsInterface } from './services';
-	import { AssetsManagementInterface, AssetsManagement, AssetDetailInterface, AssetDetails, AssetManagementLoading, CustomizeGridInterface } from './services';
+	import { AssetsManagementInterface, AssetsManagement, AssetDetailInterface, AssetDetails, AssetManagementLoading, CustomizeGridInterface, BulkOperations } from './services';
 	import WorkersGrid from './elements/WorkersGrid.svelte';
 	import { route } from '$lib/services/utilities/stores';
 	import AssetDetailsPanel from './elements/AssetDetailsPanel.svelte';
@@ -62,12 +62,11 @@
 	// let tippyIntance: DelegateInstance<Props>[] = [];
 
 	let exportAssetstType = 3;
-	let checkedRows: iAccountNFTAsset[];
 
 	$: {
-		checkedRows = $AssetsManagementInterface?.assets?.filter((i: iAccountNFTAsset) => i.checked) ?? [];
+		$AssetsManagementInterface.checkedRows = $AssetsManagementInterface?.assets?.filter((i: iAccountNFTAsset) => i.checked) ?? [];
 	}
-	$: checkedRowsCount = checkedRows.length;
+	$: checkedRowsCount = $AssetsManagementInterface.checkedRows.length;
 	$: paneWidth = 0;
 	$: activeRowAssetID = 0;
 
@@ -252,29 +251,10 @@
 				/>
 
 				<div class="d-flex ms-auto gap-1 flex-1 jc-e ai-c">
-					<!-- {#if checkedRowsCount}
-				<div class="d-flex me-2">
-					{#if $permissions.NFTEdit}
-						<Button
-							icon={checkedRows.length && checkedRows[0].lock.LockBy ? 'unlock-alt' : 'lock'}
-							data-tip={checkedRows.length && checkedRows[0].lock.LockBy ? 'Unlock' : 'Lock'}
-							kind="transparent"
-							className={checkedRows.length && checkedRows[0].lock.LockBy ? 'text-success' : 'text-danger'}
-							onClick={() => oldcore.lockAsset()}
-						/>
-						<Button icon="edit-full" kind="transparent" data-tip="Edit" onClick={() => oldcore.editMinerBulk()} />
-						<Button icon="tag" kind="transparent" data-tip="Assign/Unassign Tags" onClick={() => oldcore.editMinerTagsBulk()} />
-						<Button icon="payees" kind="transparent" data-tip="Change Owner" onClick={() => oldcore.changeOwner()} />
-					{/if}
-					<Button icon="nopack/asana" kind="transparent" data-tip="Assign Asana Task" onClick={() => oldcore.viewAsana()} />
-					<Button icon="equalizer" kind="transparent" data-tip="Stats" onClick={() => oldcore.showStats()} />
-				</div>
-			{/if} -->
-
-					{#if checkedRows.length}
+					{#if $AssetsManagementInterface.checkedRows.length}
 						<div class="d-flex ai-c jc-c mx-auto">
-							<Context kind="primary light" icon="edit-full" iconSize={14} round={false} size="xs" className="" items={$BulkOperationsInterface.bulkModes}
-								><div slot="customButton" class="t-6 fs90">Bulk Actions</div></Context
+							<Context kind="primary light" icon="edit-full" iconSize={14} itemsIconSize={14} round={false} size="xs" className="" items={$BulkOperationsInterface.bulkModes}
+								><div slot="customButton" class="t-6 d-flex ai-c jc-c gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1 mt-1">Bulk Actions</span></div></Context
 							>
 						</div>
 					{/if}
@@ -326,7 +306,7 @@
 			{/if}
 
 			{#if $AssetsManagementInterface?.assets?.length}
-				<div class="d-flex flex-row px-3 w100 jc-between">
+				<div class="d-flex flex-row px-3 w100 jc-s gap-2">
 					<span class="fs80 t-6 align-self-center mb-1">Found: {$AssetsManagementInterface?.assets?.length}</span>
 					<span class="fs80 t-6 align-self-center mb-1 ms-1" class:invisible={!checkedRowsCount}>Selected: <span class="text-primary">{checkedRowsCount}</span></span>
 				</div>
@@ -349,15 +329,16 @@
 			{/if}
 			{#if $permissions.NFTEdit}
 				<label id="w_csvFilelbl" for="w_csvFile">
-					<!-- <span class="btn btn-lg btn-primary btn-glow btn-w2">Upload CSV</span> -->
-					<input
-						id="w_csvFile"
-						type="file"
-						class="dn-i"
-						on:change={() => core.uploadCSV()}
-						bind:files={$AssetsManagementInterface.csv.files}
-						accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-					/>
+					{#key $AssetsManagementInterface.csv?.uploadID}
+						<input
+							id="w_csvFile"
+							type="file"
+							class="dn-i"
+							on:change={() => core.uploadCSV()}
+							bind:files={$AssetsManagementInterface.csv.files}
+							accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+						/>
+					{/key}
 				</label>
 			{/if}
 			{#if $AssetDetailInterface.open}
@@ -408,97 +389,44 @@
 	</Modal>
 {/if}
 
-<!-- {#if $MinersInterface.miners.edit && $MinersInterface.miners.edit.edit && ($MinersInterface.miners.edit.data || $MinersInterface.miners.edit.bulk)}
-	<Modal
-		bind:open={$MinersInterface.miners.edit.edit}
-		title="Edit Worker{$MinersInterface.miners.edit.bulk && checkedRowsCount > 1 ? 's' : ''}"
-		on:submit={() => core.saveMiner($MinersInterface.miners.edit.bulk)}
-		differentiateCloseClick
-		on:clickclose={() => core.considerUnlocking()}
-	>
-		<div id="w_dzone" class="row g-3">
-			<div class="col-12">
-				<Input label="Description:" bind:value={$MinersInterface.miners.edit.data.description} />
-			</div>
-			{#if !$MinersInterface.miners.edit.bulk}
-				<div class="col-12">
-					<Input label="Internal Name:" bind:value={$MinersInterface.miners.edit.data.internalName} />
-				</div>
-			{/if}
-			<div class="col-12">
-				<Input label="Address:" bind:value={$MinersInterface.miners.edit.data.address} />
-			</div>
-			{#if !$MinersInterface.miners.edit.bulk}
-				<div class="col-12">
-					<Input label="IP Address:" bind:value={$MinersInterface.miners.edit.data.ipAddress} />
-				</div>
-				<div class="col-12">
-					<Input label="MAC Address:" bind:value={$MinersInterface.miners.edit.data.macAddress} />
-				</div>
-				<div class="col-12">
-					<Input label="PSU Serial Number:" bind:value={$MinersInterface.miners.edit.data.psuSerialNumber} />
-				</div>
-				<div class="col-12">
-					<Label text="Images:" />
-					<ImageGallery
-						images={$MinersInterface.miners.edit.data?.images}
-						pathPrefix="/asset/"
-						itemsConstructor="image:filename"
-						className="mb-3"
-						allowRemove
-						disallowFirstImageRemoval
-						bind:removedImages={$MinersInterface.miners.edit.removedImages}
-					/>
-					<Dropzone
-						dropParent="w_dzone"
-						maxSize="20000000"
-						bind:acceptedFiles={$MinersInterface.miners.edit.newImages}
-						bind:existingFiles={$MinersInterface.miners.edit.existingImages}
-						imageFormat="jpeg"
-					/>
-				</div>
-			{/if}
-		</div>
-	</Modal>
-{/if} -->
-
 {#if $AssetsManagementInterface.tags.edit}
-	<!-- differentiateCloseClick
-on:clickclose={() => alert('core.considerUnlocking()')} -->
 	<Modal
 		bind:open={$AssetsManagementInterface.tags.edit}
 		contentClass="p0"
-		title="Assign/Unassign Tags"
+		title={$AssetsManagementInterface.tags.assets.length === 1 ? 'Assign/Unassign Tags' : $AssetsManagementInterface.tags.bulkAssignTagTab == eBulkModes.AssignTags ? 'Assign Tags' : 'Unassign Tags'}
 		width={650}
 		kind="crystal"
-		on:submit={() => core.assignTags($AssetsManagementInterface.isBulkOperation ? true : false)}
+		on:submit={() => core.assignTags()}
 	>
 		<div class="row g-3">
 			<div class="col-12">
-				{#if $AssetsManagementInterface.isBulkOperation}
-					<Tabs
-						bind:activeComponent={$MinersInterface.ui.bulkAssignTagTab}
-						tabs={[
-							{ name: 'assign', title: 'Assign Tags' },
-							{ name: 'remove', title: 'Unassign Tags' }
-						]}
-					/>
-
+				{#if $AssetsManagementInterface.tags.assets.length > 1}
+					{#if $AssetsManagementInterface.tags.bulkAssignTagTab === eBulkModes.AssignTags}
+						<Tags
+							className="p-4"
+							assign={true}
+							showSelectedTags={false}
+							bind:assignedTags={$AssetsManagementInterface.tags.bulkSelectedTags}
+							bind:availableTags={$AssetsManagementInterface.search.userTags[0].Tags}
+							tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
+							search={false}
+						/>
+					{:else}
+						<Tags
+							assign={false}
+							showSelectedTags={true}
+							className="p-4"
+							bind:unassignedTags={$AssetsManagementInterface.tags.bulkUnassignTags}
+							bind:selectedTags={$AssetsManagementInterface.tags.bulkSelectedTags}
+							bind:availableTags={$AssetsManagementInterface.search.userTags[0].Tags}
+							tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
+							search={false}
+						/>
+					{/if}
+				{:else if $AssetsManagementInterface.tags.assets?.length}
 					<Tags
 						className="p-4"
-						assign={$MinersInterface.ui.bulkAssignTagTab == 'assign' ? true : false}
-						showSelectedTags={$MinersInterface.ui.bulkAssignTagTab == 'assign' ? false : true}
-						showLabels={false}
-						bind:selectedTags={$MinersInterface.miners.edit.data.tags}
-						bind:availableTags={$AssetsManagementInterface.search.userTags[0].Tags}
-						bind:assignedTags={$MinersInterface.miners.edit.bulkAssignedTags}
-						tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
-						search={false}
-					/>
-				{:else}
-					<Tags
-						className="p-4"
-						bind:selectedTags={$AssetsManagementInterface.tags.asset.tags}
+						bind:selectedTags={$AssetsManagementInterface.tags.assets[0].tags}
 						bind:availableTags={$AssetsManagementInterface.search.userTags[0].Tags}
 						tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
 						search={false}
@@ -581,6 +509,12 @@ on:clickclose={() => alert('core.considerUnlocking()')} -->
 							core.deleteTag(tag);
 							editTagsInteracted = true;
 						}}
+						on:keyup={(e) => {
+							if (e.key === 'Enter') {
+								core.deleteTag(tag);
+								editTagsInteracted = true;
+							}
+						}}
 					>
 						<SvgIcon icon="trash-o" size={18} />
 					</span>
@@ -591,85 +525,9 @@ on:clickclose={() => alert('core.considerUnlocking()')} -->
 	</Modal>
 {/if}
 
-{#if $MinersInterface.miners.history.open && $MinersInterface.miners.history.data.length}
-	<Modal bind:open={$MinersInterface.miners.history.open} title="Asset History" kind="crystal" message width={1000}>
-		<div class="d-flex flex-row gap-1">
-			<div class="d-flex flex-column gap-2 flex-wrap flex-1">
-				{#each $MinersInterface.miners.history.data as history, i}
-					<div class="d-flex flex-column gap-1 flex-wrap mb-2">
-						<div class="d-flex flex-row gap-2 lh-1">
-							<span class="fs90 text-muted">{FormatString.Date(history.createDate)} by {history.createBy} -</span>
-							<span class="fs90">
-								{#if history.type === 0}
-									Unknown operation
-								{:else if history.type === 1}
-									Worker unlocked
-								{:else if history.type === 2}
-									Worker locked
-								{:else if history.type === 3}
-									Tags removed
-								{:else if history.type === 4}
-									Tags changed
-								{:else if history.type === 5}
-									Asset changed
-								{:else if history.type === 6}
-									Custom note
-								{:else if history.type === 7}
-									Owner changed
-								{:else if history.type === 8}
-									Physical move
-								{/if}
-							</span>
-						</div>
-						{#if history.notes}
-							<span class="fs85 lh-sm d-flex gap-1 flex-row flex-wrap">
-								{history.type === 6 ? 'Note: ' : ''}
-								{#each history.notes.split(' / ') as note}
-									<span class="bg-default px-2 py-1 br-100 d-flex gap-1 flex-row">
-										{#if note.indexOf('->') > -1}
-											<span>{note.split('->')[0]}</span>
-											<span class="fs110 lh-1 px-1">→</span>
-											<span>{note.split('->')[1]}</span>
-										{:else}
-											{note}
-										{/if}
-									</span>
-								{/each}
-								<!-- {history.notes.replace(/->/g, ' → ')} -->
-							</span>
-						{/if}
-					</div>
-				{/each}
-			</div>
-
-			{#if $MinersInterface.miners.history.tasks && $MinersInterface.miners.history.tasks.length}
-				<div class="bg-default ms-auto b-r p-3 minW30 maxW30 align-self-start">
-					<Label text="Asana Tasks" />
-					<div class="d-flex flex-column gap-2">
-						{#each $MinersInterface.miners.history.tasks as task}
-							<div class="w100">
-								<span class="fs70 dt w100 text-muted">
-									{#if task.closeDate && !task.closeDate.startsWith('000')}
-										<SvgIcon icon="check-circle-green" className="me-1" size={12} data-tip={`Task closed on ${FormatString.Date(task.closeDate)}`} />
-									{/if}
-									{FormatString.Date(task.createDate)} by {task.createBy}
-								</span>
-								<div class="d-flex flex-row gap-1">
-									<span class="fs90 flex-1">{task.title}</span>
-									<Button icon="network" size="sm" kind="default" className="align-self-center" onClick={() => window.open(task.url, '_blank')} iconSize={14} />
-								</div>
-							</div>
-						{/each}
-					</div>
-				</div>
-			{/if}
-		</div>
-	</Modal>
-{/if}
-
-{#if $MinersInterface.asana.open && $MinersInterface.asana.data && $MinersInterface.asana.data.length}
+{#if $AssetsManagementInterface.asana.open && $AssetsManagementInterface.asana.data && $AssetsManagementInterface.asana.data.length}
 	<Modal
-		bind:open={$MinersInterface.asana.open}
+		bind:open={$AssetsManagementInterface.asana.open}
 		title="Asana Tasks"
 		kind="crystal"
 		actionText="Assign Task"
@@ -683,36 +541,33 @@ on:clickclose={() => alert('core.considerUnlocking()')} -->
 			<Dropdown
 				required
 				placeholder="Department"
-				items={$MinersInterface.asana.projects}
+				items={$AssetsManagementInterface.asana.projects}
 				itemsConstructor="text:name,value:id"
 				search
 				allowInitialRun
-				className={$MinersInterface.asana.fields && $MinersInterface.asana.fields.length ? 'mb-4' : ''}
-				bind:selectedValue={$MinersInterface.asana.apiParameters.projectID}
-				on:select={() => core.prepareAsanaProject($MinersInterface.asana.apiParameters.projectID)}
+				className={$AssetsManagementInterface.asana.fields && $AssetsManagementInterface.asana.fields.length ? 'mb-4' : ''}
+				bind:selectedValue={$AssetsManagementInterface.asana.apiParameters.projectID}
+				on:select={() => core.prepareAsanaProject($AssetsManagementInterface.asana.apiParameters.projectID)}
 			/>
-			{#if $MinersInterface.asana.apiParameters.projectID !== undefined}
+			{#if $AssetsManagementInterface.asana.apiParameters.projectID !== undefined}
 				<Dropdown
 					required
 					placeholder="Assignee"
 					search
-					items={$MinersInterface.asana.projectUsers}
+					items={$AssetsManagementInterface.asana.projectUsers}
 					itemsConstructor="text:name,value:id"
-					bind:selectedValue={$MinersInterface.asana.apiParameters.userID}
+					bind:selectedValue={$AssetsManagementInterface.asana.apiParameters.userID}
 				/>
-				<Input type="date" required placeholder="Due date" bind:value={$MinersInterface.asana.apiParameters.dueDate} />
-				{#if $MinersInterface.asana.fields && $MinersInterface.asana.fields.length}
-					{#each $MinersInterface.asana.fields as field}
+				<Input type="date" required placeholder="Due date" bind:value={$AssetsManagementInterface.asana.apiParameters.dueDate} />
+				{#if $AssetsManagementInterface.asana.fields && $AssetsManagementInterface.asana.fields.length}
+					{#each $AssetsManagementInterface.asana.fields as field}
 						<Dropdown required={field.Required} search items={field.Choices} placeholder={field.Name} itemsConstructor="text:name,value:id" bind:selectedValue={field['_selectedValue']} />
 					{/each}
 
-					<Input required placeholder="Title" bind:value={$MinersInterface.asana.apiParameters.title} />
-					<TextArea placeholder="Description" height={120} bind:value={$MinersInterface.asana.apiParameters.description} />
+					<Input required placeholder="Title" bind:value={$AssetsManagementInterface.asana.apiParameters.title} />
+					<TextArea placeholder="Description" height={120} bind:value={$AssetsManagementInterface.asana.apiParameters.description} />
 				{/if}
 			{/if}
-
-			<!-- {#each $MinersInterface.asana.data as asana}
-			{/each} -->
 		</div>
 	</Modal>
 {/if}
@@ -759,37 +614,6 @@ on:clickclose={() => alert('core.considerUnlocking()')} -->
 		</div>
 	</Modal>
 {/if}
-
-<!-- {#if $MinersInterface.miners.stats.open}
-	<Modal bind:open={$MinersInterface.miners.stats.open} title="Asset Stats" kind="crystal" message width={900}>
-		<ToggleButton
-			nav
-			size="sm"
-			iconPosition="left"
-			iconSize={18}
-			className="AlignCenter p-r"
-			items={[
-				{ text: 'Hourly', value: 1, icon: 'equalizer' },
-				{ text: 'Daily', value: 2, icon: 'graph' }
-			]}
-			bind:selectedValue={$MinersInterface.miners.stats.type}
-			on:select={() => core.showStats()}
-		/>
-
-		{#key $MinersInterface.miners.stats.data?.categories}
-			<div class="row g-2 mt-3">
-				<div class="col col-12 col-md-6">
-					<Label text="Active Units" />
-					<Charts categories={$MinersInterface.miners.stats.data?.categories} series={$MinersInterface.miners.stats.data?.activeMinerData} height={210} title="Active Units" />
-				</div>
-				<div class="col col-12 col-md-6">
-					<Label text="Average Hash Rate" />
-					<Charts categories={$MinersInterface.miners.stats.data?.categories} series={$MinersInterface.miners.stats.data?.hashrateData} height={210} title="Hash Rate" />
-				</div>
-			</div>
-		{/key}
-	</Modal>
-{/if} -->
 
 <style>
 	.customViewTab.active {

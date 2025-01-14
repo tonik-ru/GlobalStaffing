@@ -1,4 +1,4 @@
-import { eViewType, eDetailType } from "$lib/services/misc/types";
+import { eViewType, eDetailType, eSort } from "$lib/services/misc/types";
 
 declare global {
     namespace Workers {
@@ -35,6 +35,13 @@ declare global {
 			visible: boolean;
             width?:number;
             _autoWidth?:number;
+            sort? : eSort;
+		}
+
+		interface AsanaField {
+			id: number;
+			field: string;
+			fieldType: string;
 		}
     }
 }

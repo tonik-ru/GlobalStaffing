@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { eSort } from '$lib/services/misc/types';
+	import { AssetsManagement } from './../services';
+	import { get } from 'svelte/store';
 	import { Checkbox, SvgIcon, Context } from '$lib/services/elements';
 	import { hoverElement, protectGenericClickableElements } from '$lib/services/utilities/general';
 	import { onMount, onDestroy } from 'svelte';
@@ -20,6 +23,7 @@
 	export let headerClassName = '';
 	export let activeRowAssetID = 0;
 
+	const core = new AssetsManagement();
 	let body: HTMLElement;
 	const dispatch = createEventDispatcher();
 	$: pinnedHeaders = headerItems.filter((header) => header.frozen) as Workers.GetTableColumnsWorkers[];
@@ -117,58 +121,23 @@
 		lastClickedCheckbox = index;
 	};
 
+	const handleIncreaseWidth = (header: Workers.GetTableColumnsWorkers) => {
+		const headerWidthMeasurte = parseInt(getComputedStyle(document.querySelector(`[data-key="${header.bindName}"]`)?.closest('.grid-cell') as HTMLElement).width) ?? 0;
+		header.width = (headerWidthMeasurte || header.width || header._autoWidth || 100) + 50;
+		headerItems = [...headerItems];
+	};
+
 	// Sorting
 	const headerContextItems = (header: Workers.GetTableColumnsWorkers) => {
 		return [
 			{ text: header.visible ? 'Hide Column' : 'Show Column', icon: 'eye', onClick: () => toggleVisible(header) },
 			{ text: header.frozen ? 'Unpin Column' : 'Pin Column', icon: 'pin', onClick: () => togglePin(header) },
-			{ text: 'Sort Ascending', icon: 'sort-amount-asc', onClick: () => toggleSort(header, 'asc') },
-			{ text: 'Sort Descending', icon: 'sort-amount-desc', onClick: () => toggleSort(header, 'desc') },
-			{ text: 'Clear Sort', icon: 'trash-o', onClick: () => toggleSort(header) }
+			{ text: 'Sort Ascending', icon: 'sort-amount-asc', onClick: () => core.toggleSort(header, 'asc'), class: header.sort === eSort.Asc ? 't-6 text-primary' : '' },
+			{ text: 'Sort Descending', icon: 'sort-amount-desc', onClick: () => core.toggleSort(header, 'desc'), class: header.sort === eSort.Desc ? 't-6 text-primary' : '' },
+			{ text: 'Clear Sort', icon: 'trash-o', onClick: () => core.toggleSort(header, 'clear') },
+			{ text: 'Increase Cell Width', icon: 'outline/viewport-wide', onClick: () => handleIncreaseWidth(header) }
 		];
 	};
-
-	function toggleSort(header: Workers.GetTableColumnsWorkers, direction?: 'asc' | 'desc') {
-		// const headers = document.querySelectorAll('.grid-cell');
-		// headers.forEach((header) => header.classList.remove('dragging', 'drag-over'));
-
-		// Sort the items
-		items = [...items].sort((a, b) => {
-			// Get the values to compare
-			const aVal = a[header.bindName];
-			const bVal = b[header.bindName];
-
-			// Handle null/undefined values
-			if (aVal == null && bVal == null) return 0;
-			if (aVal == null) return direction === 'asc' ? -1 : 1;
-			if (bVal == null) return direction === 'asc' ? 1 : -1;
-
-			// Handle numbers and numeric strings
-			const aNum = Number(aVal);
-			const bNum = Number(bVal);
-			if (!isNaN(aNum) && !isNaN(bNum)) {
-				return direction === 'asc' ? aNum - bNum : bNum - aNum;
-			}
-
-			// Handle dates
-			if (aVal instanceof Date && bVal instanceof Date) {
-				return direction === 'asc' ? aVal.getTime() - bVal.getTime() : bVal.getTime() - aVal.getTime();
-			}
-
-			// Handle strings (case-insensitive)
-			const aStr = String(aVal).toLowerCase();
-			const bStr = String(bVal).toLowerCase();
-
-			if (direction === 'asc') {
-				return aStr.localeCompare(bStr);
-			} else if (direction === 'desc') {
-				return bStr.localeCompare(aStr);
-			}
-
-			// If no direction specified, sort by original order
-			return a._index - b._index;
-		});
-	}
 
 	// Add these new functions for resize handling
 	let resizing = false;
@@ -184,6 +153,9 @@
 		body.classList.add('resizing');
 		resizing = true;
 		resizeHeader = header;
+
+		const computedWidth = parseInt(getComputedStyle(document.querySelector(`[data-key="${header.bindName}"]`)?.closest('.grid-cell') as HTMLElement).width) ?? 0;
+		header.width = computedWidth || header.width || header._autoWidth || 100;
 
 		const resizeHandle = e.target as HTMLElement;
 		const headerElement = resizeHandle.closest('.grid-cell');
@@ -332,14 +304,6 @@
 		cell?.classList.remove('drag-over');
 	}
 
-	// function handleHeaderClick(e: MouseEvent, header: Workers.GetTableColumnsWorkers) {
-	// 	// Don't sort if clicking the resize handle
-	// 	if ((e.target as HTMLElement).classList.contains('resize-handle')) {
-	// 		return;
-	// 	}
-	// 	toggleSort(header, e);
-	// }
-
 	const handleRowClick = (node: Event, index: number) => {
 		let s = isSelectingText ?? false;
 		setTimeout(() => {
@@ -389,8 +353,16 @@
 									{header.displayName}
 								</div>
 								<div class="header-actions">
-									<span class="cursor-pointer">
-										<Context items={headerContextItems(header)} size="xxs" icon="arrow-down" iconSize={10} itemsIconSize={12} className="bg-transparent p-0" kind="transparent" />
+									<span class="cursor-pointer t-4">
+										<Context
+											items={headerContextItems(header)}
+											size="xxs"
+											icon="arrow-down"
+											iconSize={10}
+											itemsIconSize={12}
+											className={header.sort !== undefined && header.sort !== eSort.None ? 'primary light' : 'bg-transparent'}
+											kind={header.sort !== undefined && header.sort !== eSort.None ? 'primary light' : 'transparent'}
+										/>
 									</span>
 								</div>
 								<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
@@ -415,8 +387,16 @@
 									{header.displayName}
 								</div>
 								<div class="header-actions">
-									<span class="cursor-pointer">
-										<Context items={headerContextItems(header)} size="xxs" icon="arrow-down" iconSize={10} itemsIconSize={12} className="bg-transparent" kind="transparent" />
+									<span class="cursor-pointer t-4">
+										<Context
+											items={headerContextItems(header)}
+											size="xxs"
+											icon="arrow-down"
+											iconSize={10}
+											itemsIconSize={12}
+											className={header.sort !== undefined && header.sort !== eSort.None ? 'primary light' : 'bg-transparent'}
+											kind={header.sort !== undefined && header.sort !== eSort.None ? 'primary light' : 'transparent'}
+										/>
 									</span>
 								</div>
 								<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
@@ -486,135 +466,7 @@
 					{/each}
 				</div>
 			</div>
-
-			<!-- <div slot="item" let:items let:index>
-				Item {index}
-			</div> -->
 		</VirtualList2>
-
-		<!-- <VirtualList2 width="100%" height="100%" itemCount={items.length} itemSize={itemHeight}>
-			<div slot="header" bind:this={gridHeader} class="grid-header {headerClassName}">
-				<div class="pinned-columns">
-					<div class="grid-tick ns d-flex align-items-center justify-content-center">
-						<Checkbox size="sm" />
-					</div>
-					<div class="grid-lock ns d-flex align-items-center justify-content-center"></div>
-					{#each pinnedHeaders as header (header.bindName)}
-						<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
-							<div
-								class="headerCellText flex-1"
-								draggable="true"
-								on:dragstart={(e) => handleDragStart(e, header)}
-								on:dragover={(e) => handleDragOver(e, header)}
-								on:dragleave={(e) => handleDragLeave(e, header)}
-								on:dragend={handleDragEnd}
-							>
-								{header.displayName}
-							</div>
-							<div class="header-actions" on:click={(e) => handleHeaderClick(e, header)}>
-								<span class="cursor-pointer">
-									<SvgIcon
-										className="text-muted-light"
-										size={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 11 : 11) : 8}
-										icon={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
-										class={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'text-primary' : 'text-primary') : 'text-muted-light'}
-									/>
-								</span>
-							</div>
-							<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
-						</div>
-					{/each}
-				</div>
-				<div class="unpinned-columns">
-					{#each unpinnedHeaders as header (header.bindName)}
-						<div class="grid-cell" class:data-icon-only={header.format === '~icon~'} style="width: {header.width || header._autoWidth || 100}px;">
-							<div
-								class="headerCellText flex-1"
-								draggable="true"
-								on:dragstart={(e) => handleDragStart(e, header)}
-								on:dragover={(e) => handleDragOver(e, header)}
-								on:dragleave={(e) => handleDragLeave(e, header)}
-								on:dragend={handleDragEnd}
-							>
-								{header.displayName}
-							</div>
-							<div class="header-actions" on:click={(e) => handleHeaderClick(e, header)}>
-								<span class="cursor-pointer">
-									<SvgIcon
-										className="text-muted-light"
-										size={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 11 : 11) : 8}
-										icon={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'sort-amount-asc' : 'sort-amount-desc') : 'sort'}
-										class={sortState.key === header.bindName ? (sortState.direction === 'asc' ? 'text-primary' : 'text-primary') : 'text-muted-light'}
-									/>
-								</span>
-							</div>
-							<div class="resize-handle" on:mousedown={(e) => handleResizeStart(e, header)}></div>
-						</div>
-					{/each}
-				</div>
-			</div>
-
-			<div
-				data-index={index}
-				slot="item"
-				let:index
-				let:style
-				{style}
-				class="grid-row"
-				use:hoverElement={{ enabled: true, delay: 0 }}
-				on:mouseenter={() => (hoverIndex = index)}
-				on:mouseleave={() => (hoverIndex = -1)}
-				role="cell"
-				tabindex={0}
-			>
-				<div class="pinned-columns">
-					<div class="grid-tick ns">
-						{#if hoverIndex === index || items[index]['checked']}
-							<Checkbox
-								size="sm"
-								checked={items[index]['checked']}
-								on:change={() => {
-									items[index]['checked'] = !items[index]['checked'];
-									handleCheckboxClick(index, items[index]['checked']);
-									items = [...items];
-								}}
-							/>
-						{:else}
-							<span class="text-muted-light fs90">{index + 1}</span>
-						{/if}
-					</div>
-					<div class="grid-lock ns">
-						<span class="text-muted-light fs90"><SvgIcon size={10} icon="lock" /></span>
-					</div>
-					{#each pinnedHeaders as header (header.bindName)}
-						<div data-key={header.bindName} class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;" role="cell" tabindex="0">
-							<WorkersGridCellItem {header} item={items[index]} />
-							{#if Array.isArray(items[index].tags) && items[index].tags.length}
-								<div class="cell-tags">
-									{#each items[index].tags as tag}
-										<span class="dn-i">{tag.tag}</span>
-									{/each}
-								</div>
-							{/if}
-						</div>
-					{/each}
-				</div>
-				<div class="unpinned-columns">
-					{#each unpinnedHeaders as header (header.bindName)}
-						<div
-							data-key={header.bindName}
-							class="grid-cell {focusedCell.row === index && focusedCell.cellKey === header.bindName ? 'focused' : ''}"
-							class:data-icon-only={header.format === '~icon~'}
-							style="width: {header.width || header._autoWidth || 100}px;"
-							role="cell"
-							tabindex="0"
-						>
-							<WorkersGridCellItem {header} item={items[index]} />
-						</div>
-					{/each}
-				</div>
-			</div>
-		</VirtualList2> -->
 	{:else if !items.length && isMounted}
 		<span class="w100 db text-center t-6">No data found</span>
 	{:else}

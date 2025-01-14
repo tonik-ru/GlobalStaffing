@@ -514,3 +514,10 @@ export enum eAccountsSortBy {
 	CreateDate = 1,
 	FrequentlyUsed = 2
 }
+
+export enum eSort {
+	None = 0,
+	Asc = 1,
+	Desc = 2
+}
+

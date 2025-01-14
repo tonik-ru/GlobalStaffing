@@ -30,6 +30,16 @@
 	const handleVLItemClick = (index) => {
 		vl?.onClick(index);
 	};
+
+	let searchString = '';
+	let isSearching = false;
+	$: items = Array.isArray($TransactionsInterface.debitTransactions) ? $TransactionsInterface.debitTransactions : [];
+	$: searchFiltered = [] as any[];
+	$: if (searchString && !isSearching) {
+		items = searchFiltered;
+	} else {
+		items = Array.isArray($TransactionsInterface.debitTransactions) ? $TransactionsInterface.debitTransactions : [];
+	}
 </script>
 
 <div class="maxW70 mmaxW100">
@@ -299,9 +309,12 @@
 		</TicketsGrid> -->
 
 		<!-- <ActivityCreditsGrid items={$TransactionsInterface.debitTransactions} /> -->
-
 		<Grid
 			search
+			searchItems={$TransactionsInterface.debitTransactions}
+			bind:searchResultItems={searchFiltered}
+			bind:searchString
+			bind:isSearching
 			dynamicHeaders={$TransactionsInterface.debitGridHeaders}
 			componentClass={$device.desktop ? 'tlf' : ''}
 			mobileFlex={false}
@@ -309,18 +322,7 @@
 			mobileColumnsIndex="0,1,2,11"
 			allowToggle={false}
 		>
-			<VirtualList
-				bind:this={vl}
-				items={$TransactionsInterface.debitTransactions}
-				extraLoadOffset={300}
-				itemClass="ffff"
-				activeItemClass="ffff2"
-				className="g-r c-p"
-				topElementClass="g-r"
-				bottomElementClass="g-r"
-				let:item
-				let:index
-			>
+			<VirtualList bind:this={vl} {items} extraLoadOffset={300} itemClass="ffff" activeItemClass="ffff2" className="g-r c-p" topElementClass="g-r" bottomElementClass="g-r" let:item let:index>
 				<div role="button" tabindex="0" class="ffff g-r c-p" on:click={(node) => handleActivityDetails(item, node)} on:keyup={(node) => handleActivityDetails(item, node)}>
 					{#if !$TransactionsInterface.debit.gridByAccountType || $TransactionsInterface.debit.gridByAccountType == 1 || $TransactionsInterface.debit.gridByAccountType == 2 || $TransactionsInterface.debit.gridByAccountType == 3}
 						<div class="g-c trans_name fs90">

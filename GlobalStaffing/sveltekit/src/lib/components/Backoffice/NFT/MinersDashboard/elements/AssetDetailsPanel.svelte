@@ -200,7 +200,7 @@
 									kind="default wire"
 									size="xxs"
 									iconSize={11}
-									onClick={() => coreManagement.initAssignTags($AssetDetailInterface.asset)}
+									onClick={() => coreManagement.initAssignTags([$AssetDetailInterface.asset])}
 								/>
 							{/if}
 						</div>
@@ -236,7 +236,7 @@
 								kind="default wire"
 								size="xxs"
 								iconSize={11}
-								onClick={() => coreManagement.changeOwner($AssetDetailInterface.asset)}
+								onClick={() => coreManagement.changeOwner([$AssetDetailInterface.asset])}
 							/>
 						</div>
 						{#if Array.isArray($AssetDetailInterface.nft?.owners)}

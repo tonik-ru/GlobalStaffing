@@ -148,12 +148,13 @@
 	}
 
 	export async function scrollToIndex(index, opts) {
-		const { scrollTop, scrollHeight } = viewport;
+		const { scrollTop, scrollHeight, scrollLeft } = viewport;
 		const itemsDelta = index - start;
 		const _itemHeight = itemHeight || average_height;
 		const distance = itemsDelta * _itemHeight;
+		const leftPosition = scrollLeft ?? 0;
 		opts = {
-			left: 0,
+			left: leftPosition,
 			top: distance,
 			behavior: 'smooth',
 			...opts

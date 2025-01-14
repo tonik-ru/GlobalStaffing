@@ -1407,6 +1407,10 @@
     <Content Include="src\assets\content\icons\icons\network.svg" />
     <Content Include="src\assets\content\icons\icons\nftstore.svg" />
     <Content Include="src\assets\content\icons\icons\outline\filter-plus.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\viewport-narrow.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\viewport-short.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\viewport-tall.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\viewport-wide.svg" />
     <Content Include="src\assets\content\icons\icons\paperclip-1.svg" />
     <Content Include="src\assets\content\icons\icons\passport.svg" />
     <Content Include="src\assets\content\icons\icons\payees.svg" />

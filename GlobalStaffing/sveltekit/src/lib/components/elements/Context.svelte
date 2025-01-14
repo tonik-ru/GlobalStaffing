@@ -554,10 +554,10 @@
 		.gs_cm_item:hover,
 		.gs_cm_item.hover {
 			font-weight: 600;
-			letter-spacing: -0.2px;
+			/* letter-spacing: -0.2px; */
 		}
 		.gs_cm_item.active:hover {
-			letter-spacing: 0px;
+			/* letter-spacing: 0px; */
 		}
 	}
 
