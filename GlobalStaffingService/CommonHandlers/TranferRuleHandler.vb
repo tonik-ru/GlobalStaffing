@@ -71,7 +71,7 @@ Public Class TranferRuleHandler
             Dim availableBalanceFiat As Decimal = Await GlobalStaffing.CoinRates.ConvertAmountAsync(monitoredCoin.CoinCode, "USD", availableBalance)
             Dim amountOverride As Boolean = False
 
-            If rule.maxBalanceFiat < availableBalanceFiat Then
+            If rule.typeID <> appTransferRule.eRuleType.MaintainBalance AndAlso rule.maxBalanceFiat < availableBalanceFiat Then
                 If rule.transferAmountFiat > 0 Then
                     If rule.transferAmountFiat <= availableBalanceFiat Then
                         outAmountUSD = rule.transferAmountFiat
@@ -89,7 +89,8 @@ Public Class TranferRuleHandler
                     outAmountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, outAmountUSD)
                 End If
             End If
-            If rule.fundAppGroupID > 0 AndAlso rule.minBalanceFiat > availableBalanceFiat Then
+
+            If rule.typeID = appTransferRule.eRuleType.MaintainBalance AndAlso rule.fundAppGroupID > 0 AndAlso rule.minBalanceFiat > availableBalanceFiat Then
                 If rule.transferAmountFiat > 0 Then
                     inAmountUSD = rule.transferAmountFiat
                     inAmountCoin = Await GlobalStaffing.CoinRates.ConvertAmountAsync("USD", monitoredCoin.CoinCode, inAmountUSD)

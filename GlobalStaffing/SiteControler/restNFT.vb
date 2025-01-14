@@ -1280,8 +1280,11 @@ Public Class restNFT
         If output.errors.Count = 0 Then
             Dim subjects As New List(Of AccountNFTAsset)
 
+            Dim rowIndex As Integer = 0
             For Each row In req.rows
+                rowIndex += 1
                 If row.Count = 1 OrElse row(colSerial).Trim = "" Then
+                    output.errors.Add(New DataItem() With {.ID = "critical", .Value = $"Row {rowIndex} missing serial # and wasn't processed"})
                     Continue For
                 End If
                 subjects.Add(New AccountNFTAsset With {.serialNumber = row(colSerial).Trim})
@@ -1350,7 +1353,7 @@ Public Class restNFT
             output.totalEntries = subjects.Count
         End If
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
@@ -1576,8 +1579,12 @@ Public Class restNFT
     End Function
 
     Public Shared Function ExportNFTAssets(Request As HttpRequestMessage, req As ExportNFTAssetsInput) As HttpResponseMessage
+        If req.assetIDs.Count = 0 Then
+            Throw New gsException("List of assets required")
+        End If
+
         Dim ActiveCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
-        Dim DS = SessionBasket.LoadNFTs(0, ActiveCustomer.ID, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, req.assetIDs, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
+        Dim DS = SessionBasket.LoadNFTs(0, 0, 0, False, False, False, GetNFTAssetInput.eSearchType.Any, "", Nothing, GetNFTAssetInput.eLogicalOperator.None, Nothing, Nothing, Nothing, Nothing, req.assetIDs, Nothing, GetNFTAssetInput.eLock.None, AccountNFTAsset.eTaskState.None, 0)
 
         Dim DT As New DataTable
         DT.Columns.Add(New DataColumn("ID", GetType(Integer)))

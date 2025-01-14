@@ -29,8 +29,8 @@ Public Class appTransferRule
         Dim rows = r.GetChildRows("targets")
         If rows IsNot Nothing AndAlso rows.Count > 0 Then
             Distributions = r.GetChildRows("targets").Select(Function(x) New Distribution(x)).ToList
-            isTranfer = Not Distributions.Exists(Function(x) x.profileID > 0)
         End If
+        isTranfer = Not Distributions.Exists(Function(x) x.profileID > 0)
 
         status = eStatus.Existing
     End Sub
@@ -70,7 +70,7 @@ Public Class appTransferRule
     Public Property frequencyID As eFrequency
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property lastRunDate As DateTime
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property isBillPay As Boolean
-    Public Property Distributions As List(Of Distribution)
+    Public Property Distributions As New List(Of Distribution)
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property lastCheckDate As DateTime
 
     Public Property status As eStatus

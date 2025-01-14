@@ -11915,7 +11915,7 @@ as
 			,'ZIL coin' = format(isnull(max(incoming.ZILcoin),0) ,'###,###,###,##0.00')
 			,'KDA coin' = format(isnull(max(incoming.KDAcoin),0) ,'###,###,###,##0.00')
 			,'KAS coin' = format(isnull(max(incoming.KAScoin),0) ,'###,###,###,##0.00')
-			,'Max Output' = format(isnull(max(algo.output),0) ,'###,###,###,##0.0000')
+			,'Max Output' = format(isnull(max(algo.output),0) ,'###,###,###,##0')
 			,'Location' = max(loc.name)
 			,(
 				select harvestData from customerNFT where id = n.id
@@ -12048,14 +12048,14 @@ as
 			case when @showEtchash = 1 then ',[Etchash Gh], [Etchash $/Gh], [Etchash $] ' else ' ' end +
 			case when @showKDA = 1 then ',[Kadena Th], [Kadena $/Th], [Kadena $] ' else ' ' end +
 			case when @showKAS = 1 then ',[kHeavyHash Th], [kHeavyHash $/Th], [kHeavyHash $] ' else ' ' end +
+			case when @breakPackages = 1 then ',[max Output], [location] ' else ' ' end +
+			case when @breakPackages is null then '' else ',poolURL	' end +
 			',[daily income], [daily hostingFee], [daily net] ' +
 			case when @showFullBreakdown = 1 or @showScrypt = 1 then ',[breakdown LTC], [breakdown DOGE], [LTC/usd], [DOGE/usd], [LTC coin], [DOGE coin] ' else ' ' end +
 			case when @showFullBreakdown = 1 or @showSHA = 1 then ',[breakdown BTC], [BTC/usd], [BTC coin] ' else ' ' end +
 			case when @showFullBreakdown = 1 or @showEtchash = 1 then ',[breakdown ETC], [breakdown ZIL], [ETC/usd], [ZIL/usd], [ETC coin], [ZIL coin] ' else ' ' end +
 			case when @showFullBreakdown = 1 or @showKDA = 1 then ',[breakdown KDA], [KDA/usd], [KDA coin] ' else ' ' end +
 			case when @showFullBreakdown = 1 or @showKAS = 1 then ',[breakdown KAS], [KAS/usd], [KAS coin] ' else ' ' end +
-			case when @breakPackages = 1 then ',[max Output], [location] ' else ' ' end +
-			case when @breakPackages is null then '' else ',poolURL	' end +
 			'from #temp t
 			order by dt' + case when @breakPackages is null then '' else ', package' end
 
