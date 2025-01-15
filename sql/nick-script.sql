@@ -6380,15 +6380,31 @@ begin
 	if @removeFlag = 1
 	begin
 		if exists(select 1 from customer where isnull(activeStatus,0) > 0 and masterUserID = @id)
+		begin
 			delete from userCustomer 
 			where userid = @id and customerID not in (select id from customer where masterUserID = @id)
 			and customerID in (select id from customer where masterUserID = (select masteruserid from customer where id = @customerID))
+
+			delete from userCustomerNotification 
+			where userid = @id and customerID not in (select id from customer where masterUserID = @id)
+			and customerID in (select id from customer where masterUserID = (select masteruserid from customer where id = @customerID))
+		end
 		else
-			update users set 
-				deleteDate = getdate(),
-				updateBy = @operatorUserID,
-				updateDate = getdate() 
-			 where id = @id
+		begin
+			delete from userCustomer 
+			where userid = @id and customerID not in (select id from customer where masterUserID = @id)
+			and customerID =@customerID
+
+			delete from userCustomerNotification 
+			where userid = @id and customerID not in (select id from customer where masterUserID = @id)
+			and customerID =@customerID
+		end
+
+		update users set 
+			deleteDate = getdate(),
+			updateBy = @operatorUserID,
+			updateDate = getdate() 
+		where id = @id
 	end
 	else
 		delete from userCustomer 
@@ -11683,6 +11699,8 @@ as
 		[max Output] varchar(50),
 		[location] varchar(50),
 		[poolURLxml] xml,
+		[Online] int,
+		[Offline] int,
 		poolURL varchar(3000)
 
 	)
@@ -11766,6 +11784,8 @@ as
 			,'ZIL coin' = format(isnull(max(incoming.ZILcoin),0) ,'###,###,###,##0.00')
 			,'KDA coin' = format(isnull(max(incoming.KDAcoin),0) ,'###,###,###,##0.00')
 			,'KAS coin' = format(isnull(max(incoming.KAScoin),0) ,'###,###,###,##0.00')
+			,null
+			,null
 			,null
 			,null
 			,null
@@ -11915,11 +11935,15 @@ as
 			,'ZIL coin' = format(isnull(max(incoming.ZILcoin),0) ,'###,###,###,##0.00')
 			,'KDA coin' = format(isnull(max(incoming.KDAcoin),0) ,'###,###,###,##0.00')
 			,'KAS coin' = format(isnull(max(incoming.KAScoin),0) ,'###,###,###,##0.00')
-			,'Max Output' = format(isnull(max(algo.output),0) ,'###,###,###,##0')
+			,'Max Output' = format(isnull(max(algo.output) * 
+										case when max(algo.algorithm) = 'Scrypt' then 1000 
+											when max(algo.algorithm) = 'Etchash' then 1000 else 1 end,0) ,'###,###,###,##0')
 			,'Location' = max(loc.name)
 			,(
 				select harvestData from customerNFT where id = n.id
 			)
+			,avgActive
+			,avgOffline 
 			,null
 			from customerNFT n inner join customerAppNft appN on n.id = appN.nftID 
 				inner join customerNftLocation loc on loc.id = n.locationID 
@@ -11963,7 +11987,7 @@ as
 								and (isnull(@nftids,'') = '' or nftid in (select id from @ids) )
 								group by nftID
 								having isnull(@algorithm,'')='' or @algorithm = max(algorithm) ) as algo on n.id = algo.nftID 
-				left join (select nftID, cast(stamp as date) 'dt', avg(hashrate) 'avg' 
+				left join (select nftID, cast(stamp as date) 'dt', avg(hashrate) 'avg', avg(activeMiners) 'avgActive', avg(totalMiners - activeMiners) 'avgOffline'
 								from nftMining.dbo.nftMiningStats 
 								where stamp>= @startDate and stamp < dateadd(day,1,@endDate) 
 								and hashrate is not null
@@ -11977,7 +12001,7 @@ as
 								and cast(dateadd(hour,-8, tFee.createDate) as date) >=dateadd(day,-2,@startDate)
 								and cast(dateadd(hour,-8, tFee.createDate) as date) < dateadd(day,2,@endDate)
 							group by inc.tokenId, cast(dateadd(hour,-8, inc.createDate) as date)) as fees on n.id = fees.tokenId and fees.createDate = incoming.createDate 
-			group by n.id,n.name, cast(incoming.createDate as date),stat.avg 
+			group by n.id,n.name, cast(incoming.createDate as date),stat.avg, stat.avgActive, stat.avgOffline
 
 
 
@@ -12043,12 +12067,12 @@ as
 		select @sql = 'select ' +
 			'dt ' +
 			case when @breakPackages is null then '' else ',package ' end +
+			case when @breakPackages = 1 then ',[location],[Online],[Offline],[max Output] ' else ' ' end +
 			case when @showScrypt=1 then ',[Scrypt Gh], [Scrypt $/Gh], [Scrypt $] ' else ' ' end +
 			case when @showSHA = 1 then ',[SHA-256 Th], [SHA-256 $/Th], [SHA-256 $] ' else ' ' end +
 			case when @showEtchash = 1 then ',[Etchash Gh], [Etchash $/Gh], [Etchash $] ' else ' ' end +
 			case when @showKDA = 1 then ',[Kadena Th], [Kadena $/Th], [Kadena $] ' else ' ' end +
 			case when @showKAS = 1 then ',[kHeavyHash Th], [kHeavyHash $/Th], [kHeavyHash $] ' else ' ' end +
-			case when @breakPackages = 1 then ',[max Output], [location] ' else ' ' end +
 			case when @breakPackages is null then '' else ',poolURL	' end +
 			',[daily income], [daily hostingFee], [daily net] ' +
 			case when @showFullBreakdown = 1 or @showScrypt = 1 then ',[breakdown LTC], [breakdown DOGE], [LTC/usd], [DOGE/usd], [LTC coin], [DOGE coin] ' else ' ' end +
