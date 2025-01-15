@@ -931,6 +931,7 @@
     <Content Include="src\assets\content\icons\icons\crypto\bcpt.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\bdl.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\beam.svg" />
+    <Content Include="src\assets\content\icons\icons\crypto\bel.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\bela.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\bell.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\bix.svg" />
@@ -1107,6 +1108,7 @@
     <Content Include="src\assets\content\icons\icons\crypto\iotx.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\iq.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\itc.svg" />
+    <Content Include="src\assets\content\icons\icons\crypto\jkc.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\jnt.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\jpy.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\kas.svg" />
@@ -1123,6 +1125,7 @@
     <Content Include="src\assets\content\icons\icons\crypto\leo.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\link.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\lkk.svg" />
+    <Content Include="src\assets\content\icons\icons\crypto\lky.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\loom.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\lpt.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\lrc.svg" />
@@ -1195,6 +1198,7 @@
     <Content Include="src\assets\content\icons\icons\crypto\paxg.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\pay.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\payx.svg" />
+    <Content Include="src\assets\content\icons\icons\crypto\pep.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\pepe.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\pink.svg" />
     <Content Include="src\assets\content\icons\icons\crypto\pirl.svg" />

@@ -23,7 +23,7 @@ let serverMode = false; // used to handle differnt API endpoints // localhost:44
 
 const buildPath = cloudflareMode ? './.svelte-kit/cloudflare' : './build';
 
-const ICONSSPRITESVERSION = 1016;
+const ICONSSPRITESVERSION = 1017;
 
 // Custom SVG sprite generation plugin
 function svgSpritePlugin(): Plugin {
