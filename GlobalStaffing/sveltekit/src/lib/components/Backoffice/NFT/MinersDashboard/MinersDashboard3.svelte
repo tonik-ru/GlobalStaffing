@@ -254,7 +254,7 @@
 					{#if $AssetsManagementInterface.checkedRows.length}
 						<div class="d-flex ai-c jc-c mx-auto">
 							<Context kind="primary light" icon="edit-full" iconSize={14} itemsIconSize={14} round={false} size="xs" className="" items={$BulkOperationsInterface.bulkModes}
-								><div slot="customButton" class="t-6 d-flex ai-c jc-c gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1 mt-1">Bulk Actions</span></div></Context
+								><div slot="customButton" class="t-6 d-flex ai-c jc-c gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1">Bulk Actions</span></div></Context
 							>
 						</div>
 					{/if}
@@ -357,34 +357,68 @@
 	<MobileNotAvailable />
 {/if}
 
-{#if $AssetsManagementInterface.ui.csvImportError?.open}
-	<Modal bind:open={$AssetsManagementInterface.ui.csvImportError.open} title="CSV Import Report" kind="crystal" message width={800}>
-		{#if $AssetsManagementInterface.ui.csvImportError.response}
-			<div class="d-flex flex-row gap-4 jc-c">
-				<div class="d-flex flex-column gap-1 jc-c ai-c">
-					<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportError.response.totalEntries}</h3>
-					<span class="fs90">Total Entries</span>
+{#if $AssetsManagementInterface.ui.csvImportReport?.open}
+	<Modal bind:open={$AssetsManagementInterface.ui.csvImportReport.open} title="CSV Import Report" kind="crystal" message width={800}>
+		{#if $AssetsManagementInterface.ui.csvImportReport.response}
+			<div class="d-flex flex-column gap-3">
+				<div class="d-flex flex-row gap-4 jc-c">
+					<div class="d-flex flex-column gap-1 jc-c ai-c">
+						<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportReport.response.totalEntries}</h3>
+						<span class="fs90">Total Entries</span>
+					</div>
+					<div class="d-flex flex-column gap-1 jc-c ai-c">
+						<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportReport.response.skipped}</h3>
+						<span class="fs90">Skipped</span>
+					</div>
+					<div class="d-flex flex-column gap-1 jc-c ai-c">
+						<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportReport.response.matchFound.length}</h3>
+						<span class="fs90">Match Found</span>
+					</div>
+					<div class="d-flex flex-column gap-1 jc-c ai-c">
+						<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportReport.response.matchNotFound.length}</h3>
+						<span class="fs90">Match Not Found</span>
+					</div>
 				</div>
-				<div class="d-flex flex-column gap-1 jc-c ai-c">
-					<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportError.response.skipped}</h3>
-					<span class="fs90">Skipped</span>
-				</div>
-				<div class="d-flex flex-column gap-1 jc-c ai-c">
-					<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportError.response.matchFound?.join(', ') ?? '0'}</h3>
-					<span class="fs90">Match Found</span>
-				</div>
-				<div class="d-flex flex-column gap-1 jc-c ai-c">
-					<h3 class="t-6">{$AssetsManagementInterface.ui.csvImportError.response.matchNotFound?.join(', ') ?? '0'}</h3>
-					<span class="fs90">Match Not Found</span>
-				</div>
+
+				{#if $AssetsManagementInterface.ui.csvImportReport.response?.errors?.length}
+					<div class="d-flex flex-column gap-2 mt-3 mb-2">
+						<div class="d-flex flex-row gap-2 ai-c mb-2">
+							<SvgIcon icon="warning-red" size={18} />
+							<h6 class="m-0 p-0">Failed Items</h6>
+						</div>
+						{#each $AssetsManagementInterface.ui.csvImportReport.response?.errors as error}
+							<Note title={error.ID} text={error.Value} kind="danger" titleClassName="text-capitalize" shortenMessage />
+						{/each}
+					</div>
+				{/if}
+
+				{#if $AssetsManagementInterface.ui.csvImportReport.response?.matchFound?.length}
+					<div class="d-flex flex-column">
+						<div class="d-flex flex-row gap-2 ai-c mb-3">
+							<SvgIcon icon="check-circle-green" size={18} />
+							<h6 class="m-0 p-0">Updated Items</h6>
+						</div>
+						<table class="table-basic fs80 w100">
+							<thead>
+								<tr>
+									<th class="w5">#</th>
+									<th>Asset Address</th>
+								</tr>
+							</thead>
+							<tbody>
+								{#each $AssetsManagementInterface.ui.csvImportReport.response?.matchFound as match, index}
+									<tr>
+										<td class="fs80 text-muted">{index + 1}</td>
+										<td>
+											{match}
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{/if}
 			</div>
-			{#if $AssetsManagementInterface.ui.csvImportError.response?.errors?.length}
-				<div class="d-flex flex-column gap-2 mt-3">
-					{#each $AssetsManagementInterface.ui.csvImportError.response?.errors as error}
-						<Note title={error.ID} text={error.Value} kind="danger" shortenMessage />
-					{/each}
-				</div>
-			{/if}
 		{/if}
 	</Modal>
 {/if}
@@ -457,14 +491,14 @@
 		<div class="d-flex flex-row gap-1 mb-3">
 			<ColorSelector bind:selectedColor={newColor} className="align-self-center" />
 			<div class="w15 p-r">
-				<Input placeholder="Emoji..." className="w100" nativeAutocomplete={false} bind:value={newEmoji} />
-				<span class="fs70 p-a" style="left:0; bottom:-20px;">
-					{#if navigator.platform.toUpperCase().indexOf('MAC') >= 0}
-						Ctrl + Cmd + Space
-					{:else}
-						WIN + .
-					{/if}
-				</span>
+				<Input
+					data-tip={navigator.platform.toUpperCase().indexOf('MAC') >= 0 ? 'Key Shortcut: Ctrl + Cmd + Space' : 'Key Shortcut: WIN + .'}
+					placeholder="Emoji..."
+					className="w100"
+					nativeAutocomplete={false}
+					bind:value={newEmoji}
+				/>
+				<span class="fs70 p-a text-center AlignCenter" style="left:0; bottom:-20px;"> </span>
 			</div>
 			<Input placeholder="New tag..." className="flex-1" nativeAutocomplete={false} bind:value={newTag} />
 			<Input placeholder="Expire date..." type="date" min={new Date(Date.now() - 86400000)} maxYear={2} className="w20" style="min-width:130px" bind:value={newDate} />
@@ -482,45 +516,51 @@
 		</div>
 		<br />
 		<div class="d-flex flex-column gap-1 ns" id="tags">
-			{#each $AssetsManagementInterface.search.userTags[0].Tags as tag}
-				<div data-id={tag.id} class="d-flex flex-row gap-1 ai-c">
-					<span class="c-h p-2">
-						<SvgIcon icon="bars" size={14} className="text-muted" />
-					</span>
-					<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
-					<Input bind:value={tag.icon} size="sm" placeholder="Emoji" nativeAutocomplete={false} className="w15" onInput={() => handleTagUpdate(tag)} />
-					<Input bind:value={tag.tag} size="sm" placeholder="Tag" nativeAutocomplete={false} className="flex-2" onKeyUp={() => handleTagUpdate(tag)} />
-					<Input
-						bind:value={tag.dueDate}
-						size="sm"
-						min={new Date(Date.now() - 86400000)}
-						maxYear={2}
-						placeholder="Expire date..."
-						type="date"
-						className="w20"
-						style="min-width:130px"
-						onInput={() => handleTagUpdate(tag)}
-					/>
-					<span
-						class="c-p p-2"
-						role="button"
-						tabindex="0"
-						on:click={() => {
-							core.deleteTag(tag);
-							editTagsInteracted = true;
-						}}
-						on:keyup={(e) => {
-							if (e.key === 'Enter') {
+			{#if $AssetsManagementInterface.search.userTags[0].Tags.length}
+				{#each $AssetsManagementInterface.search.userTags[0].Tags as tag}
+					<div data-id={tag.id} class="d-flex flex-row gap-1 ai-c">
+						<span class="c-h p-2">
+							<SvgIcon icon="bars" size={14} className="text-muted" />
+						</span>
+						<ColorSelector bind:selectedColor={tag.color} on:select={() => handleTagUpdate(tag)} />
+						<Input bind:value={tag.icon} size="sm" placeholder="Emoji" nativeAutocomplete={false} className="w15" onInput={() => handleTagUpdate(tag)} />
+						<Input bind:value={tag.tag} size="sm" placeholder="Tag" nativeAutocomplete={false} className="flex-2" onKeyUp={() => handleTagUpdate(tag)} />
+						<Input
+							bind:value={tag.dueDate}
+							size="sm"
+							min={new Date(Date.now() - 86400000)}
+							maxYear={2}
+							placeholder="Expire date..."
+							type="date"
+							className="w20"
+							style="min-width:130px"
+							onInput={() => handleTagUpdate(tag)}
+						/>
+						<span
+							class="c-p p-2"
+							role="button"
+							tabindex="0"
+							on:click={() => {
 								core.deleteTag(tag);
 								editTagsInteracted = true;
-							}
-						}}
-					>
-						<SvgIcon icon="trash-o" size={18} />
-					</span>
-					<!-- <span class="btn btn-default" on:click={() => core.deleteTag(tag)}><SvgIcon icon="trash-o" size={18} className="text-danger m0 p0" /></span> -->
+							}}
+							on:keyup={(e) => {
+								if (e.key === 'Enter') {
+									core.deleteTag(tag);
+									editTagsInteracted = true;
+								}
+							}}
+						>
+							<SvgIcon icon="trash-o" size={18} />
+						</span>
+						<!-- <span class="btn btn-default" on:click={() => core.deleteTag(tag)}><SvgIcon icon="trash-o" size={18} className="text-danger m0 p0" /></span> -->
+					</div>
+				{/each}
+			{:else}
+				<div class="d-flex flex-column gap-1 jc-c ai-c">
+					<span class="t-6">No tags found</span>
 				</div>
-			{/each}
+			{/if}
 		</div>
 	</Modal>
 {/if}

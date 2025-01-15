@@ -1271,7 +1271,7 @@ export class AssetsManagementInterfaceMethods {
 
 	ui= {
 		activeRows: [] as number[],
-		csvImportError: {
+		csvImportReport: {
 			open: false,
 			response: undefined as iSaveNFTAssetBulkResult | undefined
 		}
@@ -2054,37 +2054,57 @@ debugger
 						complete: async function (results: any) {
 							let columns = results.data[0];
 							let rows = results.data.slice(1);
-							const response = await fetch.POSTJSON('saveNFTAssetBulk', { columns, rows });
+							const response = await fetch.POSTJSON('saveNFTAssetBulk', { columns, rows }, {errorHandler:{customErrorHandler:true}});
 
+							const assetsManagement = new AssetsManagement();
 							if (response.ok) {
 								try {
 									const res: iSaveNFTAssetBulkResult = await response.json();
 									res.matchNotFound = res.matchNotFound ? res.matchNotFound.filter((i: string) => i != '') : null;
 	
 									if (res && res.errors && res.errors.length) {
-										await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
-										multiUpdateStore.store = AssetsManagementInterface;
-										multiUpdateStore.set = [{ object: 'ui.csvImportError', value: { open: true, response: res } }];
-										await multiUpdateStore.update();
-									} else {
-										await recurringModals.hellobar_success({open:true, type:'success', title:'CSV Uploaded Successfully'});
-										modal.modalKind = 'success';
-										modal.modalTitle = 'CSV Processed Successfully';
-										modal.modalText = res.matchNotFound ? 'The following serial numbers were not found or updated: ' + res.matchNotFound.join(', ') : undefined;
-										modal.modalOpen = true;
-										await modal.create();
 										
-										const assetsManagement = new AssetsManagement();
+										multiUpdateStore.store = AssetsManagementInterface;
+										multiUpdateStore.set = [{ object: 'ui.csvImportReport', value: { open: true, response: res } }];
+										await multiUpdateStore.update();
+									
+										if (res.totalEntries === res.skipped) { 
+											await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
+										} else {
+											await recurringModals.hellobar_success({open:true, type:'success', title:'CSV uploaded partially.'});
+											await assetsManagement.loadAssets(true);
+										}
+									} else {
+										await recurringModals.hellobar_success({open:true, type:'success', title:'CSV uploaded successfully'});
+										multiUpdateStore.store = AssetsManagementInterface;
+										multiUpdateStore.set = [{ object: 'ui.csvImportReport', value: { open: true, response: res } }];
+										await multiUpdateStore.update();
+										
 										await assetsManagement.loadAssets(true);
 									}
 								} catch (error) {
 									throw new Error('Error Processing CSV: ' + error);	
 								}
 							} else {
-								await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
-								multiUpdateStore.store = AssetsManagementInterface;
-								multiUpdateStore.set = [{ object: 'ui.csvImportError', value: { open: true } }];
-								await multiUpdateStore.update();
+								try {
+									const res: iSaveNFTAssetBulkResult = await response.json();
+									if (res) {
+										console.log('%csrc\lib\components\Backoffice\NFT\MinersDashboard\services.ts:2092 "errored"', 'color: #007acc;', res);
+										// await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
+										multiUpdateStore.store = AssetsManagementInterface;
+										multiUpdateStore.set = [{ object: 'ui.csvImportReport', value: { open: true, response: res } }];
+										await multiUpdateStore.update();
+										if (res.totalEntries === res.skipped) { 
+											await recurringModals.hellobar_error({open:true, type:'error', title:'Error Processing CSV'});
+										} else {
+											await recurringModals.hellobar_success({open:true, type:'success', title:'CSV uploaded partially.'});
+											await assetsManagement.loadAssets(true);
+										}
+
+									}
+								} catch (error) {
+									throw new Error('Error Processing CSV: ' + error);	
+								}
 							}
 							await storeUpdate(AssetsManagementInterface, {csv: {files: [], uploadID: Math.random()}}, {replace:false});
 						}
@@ -2113,6 +2133,7 @@ debugger
 			} else if (type == 5) {
 				generateExcelFile(res, 'Assets');
 			}
+			await storeUpdate(exportAssetsModal, false, {replace:true});
 		}
 	};
 

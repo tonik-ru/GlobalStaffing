@@ -787,6 +787,7 @@ export class Login {
 
 			// LOGIN SUCCESSFUL
 			if (_LoginInterface.objects.loginObj.status === eLoginStatus.Success) {
+				console.log('%csrc\lib\components\Login\services.ts:790 "login success"', 'color: #007acc;', "login success");
 				if (this.user) {
 					storage.setCookie('lun', this.user, 60 * 60 * 24 * 365);
 					storage.set('lun', this.user);
@@ -795,7 +796,7 @@ export class Login {
 				if (window.location.pathname.toLowerCase().startsWith('/login')) {
 					await handleInit(); // runs get sessionsettings
 				}
-
+console.log('%csrc\lib\components\Login\services.ts:799 "after handleInit after login success"', 'color: #007acc;', "after handleInit after login success");
 				_account = get(accountInformation);
 
 				/* Sentry Log */
@@ -836,6 +837,7 @@ export class Login {
 						!storage.getCookie(`pk_noof-${_account.uid}`) &&
 						!storage.get(`pk_noof-${_account.uid}`)
 					) {
+						console.log('%csrc\lib\components\Login\services.ts:840 "offer passkey"', 'color: #007acc;', "offer passkey");
 						_LoginInterface.screens.login = true;
 						_LoginInterface.state = eLoginStates.PasskeyOffer;
 						gotoDashboard = false;

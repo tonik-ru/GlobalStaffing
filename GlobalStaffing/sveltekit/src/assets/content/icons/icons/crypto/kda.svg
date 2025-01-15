@@ -1,12 +1,17 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Generator: Adobe Illustrator 28.1.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
-<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-	 viewBox="0 0 31.53 31.53" style="enable-background:new 0 0 31.53 31.53;" xml:space="preserve">
-<style type="text/css">
-	.st0{fill-rule:evenodd;clip-rule:evenodd;fill:#82034E;}
-	.st1{fill:#FFFFFF;}
-</style>
-<circle class="st0" cx="15.76" cy="15.76" r="15.76"/>
-<polygon class="st1" points="16.91,14.47 23.1,7.54 18.27,7.54 12.64,13.53 12.64,7.54 8.62,7.54 8.62,23.95 8.69,23.99 
-	12.67,23.99 12.67,19.68 14.58,17.67 18.76,23.89 23.55,23.89 "/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 31.53 31.53">
+  <!-- Generator: Adobe Illustrator 29.1.0, SVG Export Plug-In . SVG Version: 2.1.0 Build 142)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #82034e;
+      }
+
+      .st1 {
+        fill: #fff;
+      }
+    </style>
+  </defs>
+  <circle class="st0" cx="15.76" cy="15.76" r="15.76"/>
+  <polygon class="st1" points="17.07 14.47 23.26 7.54 18.43 7.54 12.8 13.53 12.8 7.54 8.78 7.54 8.78 23.95 8.85 23.99 12.83 23.99 12.83 19.68 14.74 17.67 18.92 23.88 23.71 23.88 17.07 14.47"/>
 </svg>

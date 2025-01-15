@@ -1669,6 +1669,11 @@ h5 {
 	word-break: normal;
 }
 
+h6,
+.h6 {
+	font-size: 0.9rem;
+}
+
 .nowrap {
 	white-space: nowrap;
 }

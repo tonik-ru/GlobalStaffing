@@ -4,6 +4,8 @@
 	export let title: string = '';
 	export let kind: 'danger' | 'warning' | 'info' | 'success' | 'primary' = 'primary';
 	export let className: string = '';
+	export let titleClassName: string = '';
+	export let textClassName: string = '';
 	export let showBackground: boolean = true;
 	export let customIcon: string = '';
 	export let shortenMessage: boolean = false;
@@ -33,9 +35,9 @@
 	<SvgIcon icon={kindIcon} className={kindClass} size={title && text ? 18 : 24} />
 	<div class="d-flex flex-column">
 		{#if title}
-			<span class="t-6 lh-1" class:lh-sm={text}>{title}</span>
+			<span class="t-6 lh-1 {titleClassName}" class:lh-sm={text}>{title}</span>
 		{/if}
-		<span class="lh-sm fs90" class:fs90={title}>
+		<span class="lh-sm fs90 {textClassName}" class:fs90={title}>
 			{#if !shortenMessage || showAllText}
 				{text}
 			{:else}
