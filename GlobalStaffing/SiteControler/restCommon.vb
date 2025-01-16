@@ -464,6 +464,8 @@ Public Class restCommon
 
         output.Add("Dashboard", "/Wallets")
         output.Add("Transaction", "/Transactions")
+        output.Add("Accounts", If(superUser OrElse UP.AllowAccounts, "/accounts", ""))
+        output.Add("TransferRules", If(superUser OrElse UP.AllowTransferRules, "/transerRules", ""))
         output.Add("Pay Bills", If(superUser OrElse UP.AllowTransfer, "/Pay/Bill", ""))
         output.Add("Transfer Funds", If(superUser OrElse UP.AllowTransfer, "/Wallets?tb=1", ""))
         output.Add("Withdraw To Bank", If(superUser OrElse UP.AllowTransfer, "/Pay/Withdraw", ""))
