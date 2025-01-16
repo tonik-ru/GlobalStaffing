@@ -6297,6 +6297,13 @@ where (
 order by e.id desc
 GO
 
+USE [gs-prod]
+GO
+/****** Object:  StoredProcedure [dbo].[spSaveUser]    Script Date: 1/16/2025 3:28:05 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 ALTER proc [dbo].[spSaveUser]
 	@operatorUserID int,
 	@customerID int,
@@ -6328,7 +6335,7 @@ ALTER proc [dbo].[spSaveUser]
 	@allowMasterKYC bit = null, 
 	@allowMasterTransactions bit = null,
 	@allowAccounts bit = null,
-	@allowTranferRules bit = null,
+	@allowTransferRules bit = null,
 	@twoFactorKeyID nvarchar(500) = null,
 	@passResetRequired bit = null,
 	@blockLevel tinyint = null,
@@ -6588,7 +6595,7 @@ begin
 			@allowMasterKYC,
 			@allowMasterTransactions,
 			@allowAccounts,
-			@allowTranferRules
+			@allowTransferRules
 
 		insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
 		select getdate(), 4, @operatorUserID, @customerID,@id, '',@dangerScore,@dangerScoreReason
@@ -6638,7 +6645,7 @@ begin
 			allowMasterKYC = @allowMasterKYC,
 			allowMasterTransactions = @allowMasterTransactions,
 			allowAccounts = @allowAccounts,
-			allowTransferRules = @allowTranferRules,
+			allowTransferRules = @allowTransferRules,
 			updateBy = @operatorUserID,
 			updateDate = getdate()
 		where userid = @id and customerID = @customerID 
