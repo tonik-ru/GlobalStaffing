@@ -608,6 +608,8 @@ Public Class restUsers
                                 params.Add(New SqlParameter("@allowNftAssetsEdit", Convert.ToInt16(R("allowNftAssetsEdit"))))
                                 params.Add(New SqlParameter("@allowReportPL", Convert.ToInt16(R("allowReportPL"))))
                                 params.Add(New SqlParameter("@allowReportTransactions", Convert.ToInt16(R("allowReportTransactions"))))
+                                params.Add(New SqlParameter("@AllowAccounts", Convert.ToInt16(R("AllowAccounts"))))
+                                params.Add(New SqlParameter("@AllowTransferRules", Convert.ToInt16(R("AllowTransferRules"))))
 
                                 params.Add(New SqlParameter("@username", req.username))
                                 params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(req.password, Common.Key)))
@@ -1496,6 +1498,8 @@ Public Class restUsers
                 params.Add(New SqlParameter("@allowMasterUsers", Convert.ToInt16(U.allowMasterUsers)))
                 params.Add(New SqlParameter("@allowMasterKYC", Convert.ToInt16(U.allowMasterKYC)))
                 params.Add(New SqlParameter("@allowMasterTransactions", Convert.ToInt16(U.allowMasterTransactions)))
+                params.Add(New SqlParameter("@AllowAccounts", Convert.ToInt16(R("AllowAccounts"))))
+                params.Add(New SqlParameter("@AllowTransferRules", Convert.ToInt16(R("AllowTransferRules"))))
 
                 DT = DB.ExecuteDT(CN, "spSaveUserInvite", params.ToArray)
                 U.inviteID = DT.Rows(0).Item("id") 'refresh if new record
@@ -1530,6 +1534,8 @@ Public Class restUsers
                 params.Add(New SqlParameter("@allowMasterUsers", Convert.ToInt16(U.allowMasterUsers)))
                 params.Add(New SqlParameter("@allowMasterKYC", Convert.ToInt16(U.allowMasterKYC)))
                 params.Add(New SqlParameter("@allowMasterTransactions", Convert.ToInt16(U.allowMasterTransactions)))
+                params.Add(New SqlParameter("@AllowAccounts", Convert.ToInt16(R("AllowAccounts"))))
+                params.Add(New SqlParameter("@AllowTransferRules", Convert.ToInt16(R("AllowTransferRules"))))
 
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))

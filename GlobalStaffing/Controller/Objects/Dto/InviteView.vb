@@ -17,6 +17,8 @@
     Public Property allowNftAssetsEdit As Boolean
     Public Property allowReportPL As Boolean
     Public Property allowReportTransactions As Boolean
+    Public Property allowAccounts As Boolean
+    Public Property allowTransferRules As Boolean
 
     Public Sub New()
     End Sub
@@ -40,5 +42,7 @@
         allowNftAssetsEdit = Common.ConvertBoolean(R("allowNftAssetsEdit"))
         allowReportPL = Common.ConvertBoolean(R("allowReportPL"))
         allowReportTransactions = Common.ConvertBoolean(R("allowReportTransactions"))
+        allowAccounts = Common.ConvertBoolean(R.Item("AllowAccounts"))
+        allowTransferRules = Common.ConvertBoolean(R.Item("allowTransferRules"))
     End Sub
 End Class

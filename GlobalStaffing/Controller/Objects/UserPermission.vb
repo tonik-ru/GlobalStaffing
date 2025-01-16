@@ -11,7 +11,8 @@ Public Class UserPermission
     Public Property AllowNftAssetsEdit As Boolean
     Public Property AllowReportPL As Boolean
     Public Property AllowReportTransactions As Boolean
-
+    Public Property AllowAccounts As Boolean
+    Public Property AllowTransferRules As Boolean
     Public Property AllowMasterUsers As Boolean
     Public Property AllowMasterKYC As Boolean
     Public Property AllowMasterTransactions As Boolean

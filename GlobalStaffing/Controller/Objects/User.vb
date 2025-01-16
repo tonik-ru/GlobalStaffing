@@ -258,6 +258,8 @@ Public Class User
         Public Property allowNftAssetsEdit As Boolean
         Public Property allowReportPL As Boolean
         Public Property allowReportTransactions As Boolean
+        Public Property allowAccounts As Boolean
+        Public Property allowTransferRules As Boolean
 
         Public Property allowMasterKYC As Boolean
         Public Property allowMasterUsers As Boolean
@@ -298,7 +300,9 @@ Public Class User
             allowReportTransactions = Common.ConvertBoolean(R("allowReportTransactions"))
             allowMasterKYC = Common.ConvertBoolean(R.Item("AllowMasterKYC"))
             AllowMasterUsers = Common.ConvertBoolean(R.Item("AllowMasterUsers"))
-            AllowMasterTransactions = Common.ConvertBoolean(R.Item("AllowMasterTransactions"))
+            allowMasterTransactions = Common.ConvertBoolean(R.Item("AllowMasterTransactions"))
+            allowAccounts = Common.ConvertBoolean(R.Item("AllowAccounts"))
+            allowTransferRules = Common.ConvertBoolean(R.Item("allowTransferRules"))
             status = eStatus.Existing
         End Sub
     End Class

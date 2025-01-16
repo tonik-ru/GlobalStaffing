@@ -4,6 +4,12 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('users') and name='testingLevel')
 	ALTER TABLE users ADD testingLevel tinyint NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('userCustomer') and name='allowAccounts')
+	alter table userCustomer add allowAccounts bit null, allowTransferRules bit null
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('userInvite') and name='allowAccounts')
+	alter table userInvite add allowAccounts bit null, allowTransferRules bit null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customeraccount') and name='partOfTotal')
 	ALTER TABLE customeraccount ADD partOfTotal bit NULL
 GO
@@ -2778,6 +2784,8 @@ begin
 			   ,[allowNftAssetsEdit] 
 			   ,[allowReportPL]
 	           ,[allowReportTransactions]
+			   ,[allowAccounts]
+			   ,[allowTransferRules]
 				)
 		select 
 			@id,
@@ -2792,7 +2800,9 @@ begin
 			allowNftAssets,
 			allowNftAssetsEdit,
 			allowReportPL,
-			allowReportTransactions
+			allowReportTransactions,
+			allowAccounts,
+			allowTransferRules
 		from userInvite 
 		where id = @inviteID 
 	end		
@@ -3131,6 +3141,8 @@ select c.*,
 	allowMasterUsers,
 	allowMasterKYC,
 	allowMasterTransactions,
+	allowAccounts,
+	allowTransferRules,
 	'timeStamp' = isnull(convert(bigInt,c.versionStamp),-1),
 	'exchangeApiKey' = binanceApps.apiKey,
 	'exchangeSecretKeyID' = binanceApps.secretKeyID,
@@ -5393,6 +5405,8 @@ as
 		  ,allowMasterUsers
 		  ,allowMasterKYC
 		  ,allowMasterTransactions
+		  ,[allowAccounts]
+		  ,[allowTransferRules]
 		  ,[createDate]
 		  ,[superUser]
 		  ,[twoFactorKeyID]
@@ -5475,7 +5489,6 @@ as
 			and (@searchRegisterDtFrom is null or u.createDate >= @searchRegisterDtFrom)
 			and (@searchRegisterDtTo is null or u.createDate < dateadd(day,1,@searchRegisterDtTo))
 			and (@searchActive is null or logs.userID > 0)
-
 	end
 GO
 
@@ -6314,6 +6327,8 @@ ALTER proc [dbo].[spSaveUser]
 	@allowMasterUsers bit = null, 
 	@allowMasterKYC bit = null, 
 	@allowMasterTransactions bit = null,
+	@allowAccounts bit = null,
+	@allowTranferRules bit = null,
 	@twoFactorKeyID nvarchar(500) = null,
 	@passResetRequired bit = null,
 	@blockLevel tinyint = null,
@@ -6553,6 +6568,8 @@ begin
 			   ,allowMasterUsers 
 			   ,allowMasterKYC 
 			   ,allowMasterTransactions
+			   ,allowAccounts
+			   ,allowTransferRules
 				)
 		select @id,
 			@customerID, 
@@ -6569,7 +6586,9 @@ begin
 			@allowReportTransactions,
 			@allowMasterUsers,
 			@allowMasterKYC,
-			@allowMasterTransactions
+			@allowMasterTransactions,
+			@allowAccounts,
+			@allowTranferRules
 
 		insert into globalStaffingAudit.dbo.eventLog (dt,typeid,createdBy,customerID,userID,details,dangerScore,dangerScoreReason)
 		select getdate(), 4, @operatorUserID, @customerID,@id, '',@dangerScore,@dangerScoreReason
@@ -6618,6 +6637,8 @@ begin
 			allowMasterUsers = @allowMasterUsers,
 			allowMasterKYC = @allowMasterKYC,
 			allowMasterTransactions = @allowMasterTransactions,
+			allowAccounts = @allowAccounts,
+			allowTransferRules = @allowTranferRules,
 			updateBy = @operatorUserID,
 			updateDate = getdate()
 		where userid = @id and customerID = @customerID 
@@ -7042,6 +7063,8 @@ ALTER proc [dbo].[spSaveUserInvite]
 @allowNftAssetsEdit bit = NULL,
 @allowReportPL bit = NULL,
 @allowReportTransactions bit = NULL,
+@allowAccounts bit = null,
+@allowTransferRules bit = null,
 @allowMasterUsers bit = null, --not used yet
 @allowMasterKYC bit = null, --not used yet
 @allowMasterTransactions bit = null --not used yet
@@ -7071,7 +7094,9 @@ begin
 		   ,[allowNftAssets]
 		   ,[allowNftAssetsEdit] 
 	       ,[allowReportPL]
-	       ,[allowReportTransactions]		   
+	       ,[allowReportTransactions]	
+		   ,[allowAccounts]
+		   ,[allowTransferRules]
 		   )
 	select 
 		getdate(),
@@ -7091,7 +7116,9 @@ begin
 		@allowNftAssets,
 		@allowNftAssetsEdit,
 		@allowReportPL,
-		@allowReportTransactions
+		@allowReportTransactions,
+		@allowAccounts,
+		@allowTransferRules
 
 	select @id = SCOPE_IDENTITY()
 end
@@ -8979,8 +9006,8 @@ begin
 	select @id,id from proxyZone where name = 'Default'
 
 
-	insert into userCustomer (userID,customerID,allowDepositSchedule,allowInternalInvoices,allowInvoices,allowProfiles,allowRecipient,allowTransfer,allowUsers)
-	select @updateBy, @id,1,1,1,1,1,1,1    datet
+	insert into userCustomer (userID,customerID,allowDepositSchedule,allowInternalInvoices,allowInvoices,allowProfiles,allowRecipient,allowTransfer,allowUsers, allowAccounts,allowTransferRules)
+	select @updateBy, @id,1,1,1,1,1,1,1,1,1
 
 	insert into walletBlocks(customerID,blockchain)	select @id,'ETH'
 	insert into walletBlocks(customerID,blockchain)	select @id,'BBETH'

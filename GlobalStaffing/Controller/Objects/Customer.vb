@@ -262,7 +262,9 @@ Public Class Customer
                     .AllowReportTransactions = Common.ConvertBoolean(R.Item("allowReportTransactions")),
                     .AllowMasterKYC = Common.ConvertBoolean(R.Item("AllowMasterKYC")),
                     .AllowMasterUsers = Common.ConvertBoolean(R.Item("AllowMasterUsers")),
-                    .AllowMasterTransactions = Common.ConvertBoolean(R.Item("AllowMasterTransactions"))
+                    .AllowMasterTransactions = Common.ConvertBoolean(R.Item("AllowMasterTransactions")),
+                    .AllowAccounts = Common.ConvertBoolean(R.Item("AllowAccounts")),
+                    .AllowTransferRules = Common.ConvertBoolean(R.Item("allowTransferRules"))
                 }
             End If
 
