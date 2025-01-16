@@ -12,6 +12,7 @@
 	import VirtualList2 from '$lib/components/elements/VirtualList2.svelte';
 	// import VirtualScroll from 'svelte-virtual-scroll-list';
 	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
+	import ContentLoader from '$lib/components/loaders/ContentLoader.svelte';
 
 	type T = $$Generic;
 
@@ -305,13 +306,13 @@
 	}
 
 	const handleRowClick = (node: Event, index: number) => {
+		if (items[index]?.name === 'Loading...') return;
 		let s = isSelectingText ?? false;
 		setTimeout(() => {
 			if (window && window.getSelection()?.toString()) {
 				s = true;
 			}
 			// ignore if double click
-			console.log('%csrclibcomponentsBackofficeNFTMinersDashboardelementsWorkersGrid.svelte:285 s', 'color: #007acc;', s);
 			if (node.type === 'click' && !s && protectGenericClickableElements(node)) {
 				dispatch('rowClick', index);
 			}
@@ -422,49 +423,70 @@
 				role="cell"
 				tabindex={0}
 			>
-				<div class="pinned-columns">
-					<div class="grid-tick ns">
-						{#if hoverIndex === index || items[index]['checked']}
-							<Checkbox
-								size="sm"
-								checked={items[index]['checked']}
-								on:change={() => {
-									items[index]['checked'] = !items[index]['checked'];
-									handleCheckboxClick(index, items[index]['checked'] ?? false);
-									// items = [...items];
-								}}
-							/>
-						{:else}
+				{#if items[index]?.name === 'Loading...'}
+					<div class="unpinned-columns">
+						<div class="grid-tick ns position-relative" style="z-index: 2; background:none !important;">
 							<span class="text-muted-light fs90">{index + 1}</span>
-						{/if}
+						</div>
+						<div class="grid-cell ps-2 position-relative" style="width: 200px; z-index: 2; background:none !important;">
+							<span class="text-muted-light fs90">Loading Asset...</span>
+						</div>
+						<div class="position-absolute translate-middle-y start-0 w100 z1" style="top: 50%;">
+							<ContentLoader width="100%" height="20" />
+						</div>
 					</div>
-					<div class="grid-lock ns">
-						<span class="text-muted-light fs90"><SvgIcon size={10} class={items[index]?.lock?.LockBy ? 'text-warning' : ''} icon={items[index]?.lock?.LockBy ? 'lock' : 'unlock-alt'} /></span>
+				{:else}
+					<div class="pinned-columns">
+						<div class="grid-tick ns">
+							{#if hoverIndex === index || items[index]['checked']}
+								<Checkbox
+									size="sm"
+									checked={items[index]['checked']}
+									on:change={() => {
+										items[index]['checked'] = !items[index]['checked'];
+										handleCheckboxClick(index, items[index]['checked'] ?? false);
+										// items = [...items];
+									}}
+								/>
+							{:else}
+								<span class="text-muted-light fs90">{index + 1}</span>
+							{/if}
+						</div>
+						<div class="grid-lock ns">
+							<span class="text-muted-light fs90"><SvgIcon size={10} class={items[index]?.lock?.LockBy ? 'text-warning' : ''} icon={items[index]?.lock?.LockBy ? 'lock' : 'unlock-alt'} /></span>
+						</div>
+						{#each pinnedHeaders as header (header.bindName)}
+							{#if header.visible}
+								<div
+									data-key={header.bindName}
+									class:data-icon-only={header.format === '~icon~'}
+									class="grid-cell"
+									style="width: {header.width || header._autoWidth || 100}px;"
+									role="cell"
+									tabindex="0"
+								>
+									<WorkersGridCellItem {header} item={items[index]} />
+								</div>
+							{/if}
+						{/each}
 					</div>
-					{#each pinnedHeaders as header (header.bindName)}
-						{#if header.visible}
-							<div data-key={header.bindName} class:data-icon-only={header.format === '~icon~'} class="grid-cell" style="width: {header.width || header._autoWidth || 100}px;" role="cell" tabindex="0">
-								<WorkersGridCellItem {header} item={items[index]} />
-							</div>
-						{/if}
-					{/each}
-				</div>
-				<div class="unpinned-columns">
-					{#each unpinnedHeaders as header (header.bindName)}
-						{#if header.visible}
-							<div
-								data-key={header.bindName}
-								class="grid-cell {focusedCell.row === index && focusedCell.cellKey === header.bindName ? 'focused' : ''}"
-								class:data-icon-only={header.format === '~icon~'}
-								style="width: {header.width || header._autoWidth || 100}px;"
-								role="cell"
-								tabindex="0"
-							>
-								<WorkersGridCellItem {header} item={items[index]} />
-							</div>
-						{/if}
-					{/each}
-				</div>
+					<div class="unpinned-columns">
+						{#each unpinnedHeaders as header (header.bindName)}
+							{#if header.visible}
+								<div
+									data-key={header.bindName}
+									class="grid-cell {focusedCell.row === index && focusedCell.cellKey === header.bindName ? 'focused' : ''}"
+									class:data-icon-only={header.format === '~icon~'}
+									style="width: {header.width || header._autoWidth || 100}px;"
+									role="cell"
+									tabindex="0"
+								>
+									<WorkersGridCellItem {header} item={items[index]} />
+								</div>
+							{/if}
+						{/each}
+					</div>
+				{/if}
 			</div>
 		</VirtualList2>
 	{:else if !items.length && isMounted}

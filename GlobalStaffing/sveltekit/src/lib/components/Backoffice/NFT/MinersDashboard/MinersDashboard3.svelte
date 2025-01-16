@@ -77,8 +77,11 @@
 
 	onMount(async () => {
 		$route.allowScroll = false;
-		await core.initialize();
+		const init = await core.initialize();
 		isMounted = true;
+		if (init?.totalPages && init?.totalPages > 1) {
+			await core.lazyLoadAdditionalAssets();
+		}
 	});
 
 	onDestroy(() => {
@@ -245,7 +248,7 @@
 					bind:searchString={$AssetsManagementInterface.search.apiParameters.searchPhrase}
 					bind:selectedCategory={$AssetsManagementInterface.search.apiParameters.searchType}
 					api="getNFTAsset"
-					apiPayload={$AssetsManagementInterface.search.apiParameters}
+					apiPayload={{ ...$AssetsManagementInterface.search.apiParameters, mode: $AssetsManagementInterface.search.mode }}
 					on:apiReponse={(detail) => core.handleAPIResponse(detail)}
 					on:apiSearchStart={() => ($AssetManagementLoading.loadingAssets = true)}
 				/>

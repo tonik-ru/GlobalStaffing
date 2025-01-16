@@ -88,7 +88,7 @@
 								itemsConstructor="text:tag, value:id"
 								forceDefault={[{ tag: 'Any', id: 0 }]}
 								items={$AssetsManagementInterface.search.tags.find((t) => t.Name === 'Packages')?.Tags ?? []}
-								on:select={() => core.loadAssets(false, 1000)}
+								on:select={() => core.loadAssets(false, 50)}
 							/>
 						{:else}
 							<MutliSelect

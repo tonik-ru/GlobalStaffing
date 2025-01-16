@@ -106,6 +106,14 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 	passObj['lld'] = storage.getCookie('lld');
 	passObj['switch'] = false;
 
+	if (config.auto) {
+		const preserveSessionAndUrlCookie = `${_accountInformation.cid}-${url}`;
+		storage.setCookie('bba_rses', preserveSessionAndUrlCookie, 60 * 60 * 24);
+		if (!_page || (_page && _page.route && _page.route.id && _page.route.id.indexOf('(public)') < 0)) {
+			storage.setCookie('ral', preserveSessionAndUrlCookie, config.auto === 'expired' ? 60 * 60 * 5 : 60 * 60 * 3);
+		}
+	}
+
 	await fetch.POSTJSON('usersLogoff', passObj);
 	await clearSession(config.auto);
 
@@ -117,17 +125,8 @@ export const userLogoff = async (config: userLogoffConfig = { auto: false, refre
 
 	const account: any = get(accountInformation);
 	if (account && account.loginStatus !== eLoginStatus.Success && !config.force && !config.refresh) return;
-
-	// fullPageLoader(true);
 	await bbaLoaderComponent({ open: true, identifier: 'logoff' });
-
-	if (config.auto) {
-		const preserveSessionAndUrlCookie = `${_accountInformation.cid}-${url}`;
-		storage.setCookie('bba_rses', preserveSessionAndUrlCookie, 60 * 60 * 24);
-		if (!_page || (_page && _page.route && _page.route.id && _page.route.id.indexOf('(public)') < 0)) {
-			storage.setCookie('ral', preserveSessionAndUrlCookie, config.auto === 'expired' ? 60 * 60 * 5 : 60 * 60 * 3);
-		}
-	}
+	
 
 
 	if (config.refresh) {
@@ -814,6 +813,8 @@ console.log('%csrc\lib\components\Login\services.ts:799 "after handleInit after 
 					return;
 				}
 
+				
+
 				if (_LoginInterface.objects.loginObj['lauc']) {
 					storage.setCookie('lauc', _LoginInterface.objects.loginObj['lauc'], 60 * 60 * 24);
 				}
@@ -825,6 +826,9 @@ console.log('%csrc\lib\components\Login\services.ts:799 "after handleInit after 
 				}
 
 				let gotoDashboard = true;
+
+				console.log('%csrc\lib\components\Login\services.ts:818 "loginObj"', 'color: #007acc;', _LoginInterface.objects.loginObj);
+				console.log('%csrc\lib\components\Login\services.ts:833 "gotoDashboard"', 'color: #007acc;', gotoDashboard);
 
 				if (window.location.pathname.toLowerCase().startsWith('/login')) {
 					_LoginInterface = new LoginMethods();
@@ -843,10 +847,13 @@ console.log('%csrc\lib\components\Login\services.ts:799 "after handleInit after 
 						gotoDashboard = false;
 					}
 
+					console.log('%csrc\lib\components\Login\services.ts:851 "login interface store"', 'color: #007acc;', "login interface store");
+
 					await storeUpdate(LoginInterface, _LoginInterface, { replace: true });
 
 					/* try recover previous session location or requested path location */
 					if (gotoDashboard) {
+						console.log('%csrc\lib\components\Login\services.ts:857 "gotodash"', 'color: #007acc;', "gotodash");
 						return this.gotoDashboard(_account.cid);
 					}
 				}
@@ -911,14 +918,18 @@ console.log('%csrc\lib\components\Login\services.ts:799 "after handleInit after 
 
 	gotoDashboard = async (cid?: number) => {
 		const ral = storage.getCookie('ral');
+		console.log('%csrc\lib\components\Login\services.ts:922 ral', 'color: #007acc;', ral);
 		if (ral) {
 			storage.deleteCookie('ral');
 			const ral_cid = ral.split('-')[0];
 			const ral_pathname = ral.split('-')[1];
 			if (ral && (!cid || (cid && cid === Number(ral_cid)))) {
 				location.replace(ral_pathname);
+			} else {
+				goto('/');
 			}
 		} else {
+			console.log('%csrc\lib\components\Login\services.ts:931 "goto(/)"', 'color: #007acc;', "goto(/)");
 			goto('/');
 		}
 	};

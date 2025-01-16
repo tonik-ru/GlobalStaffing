@@ -4,7 +4,7 @@ import fetch from '$lib/services/utilities/fetch';
 import Storage from '$lib/services/utilities/storage';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountInformation, allTokens, accounts, storeUpdate } from '$lib/services/utilities/stores';
-import { removeItemFromArray, generatePDFfromBlob, generateCSVFile, generateExcelFile, isProduction } from '$lib/services/utilities/general';
+import { removeItemFromArray, generatePDFfromBlob, generateCSVFile, generateExcelFile, isProduction, sleep } from '$lib/services/utilities/general';
 import { URLParams, getAllParams, getEntries } from '$lib/services/utilities/urls';
 import Papa from 'papaparse';
 
@@ -1389,9 +1389,10 @@ export class AssetsManagement {
 		this.CUSTOMVIEWS = await this.getCustomViews();
 		const nftAssetsResult = await this.customViewSelect();
 		const headerAllItems = structuredClone(this.WORKERS_TABLE_COLUMNS);
+		let init: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 		if (nftAssetsResult === undefined) {
 			await this.getURL();
-			const init = await this.initialLoadAssets(nftAssetsResult);
+			init = await this.initialLoadAssets(nftAssetsResult);
 			let assets = init.assets ?? [];
 			assets = (await this.toggleSort(undefined, undefined, assets, false))?.assets ?? assets;
 			const nfts = init.nfts ?? [];
@@ -1399,17 +1400,21 @@ export class AssetsManagement {
 		} else {
 			await storeUpdate(AssetsManagementInterface, { headerAllItems, customViews: this.CUSTOMVIEWS }, { replace: false });
 		}
-		
+
+		return init;
 	};
 
 	initialLoadAssets = async (nftAssetaResult?:iGetNFTAssetResult) => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		await storeUpdate(AssetManagementLoading, { loadingAssets: true } as AssetManagementLoadingMethods, { replace: true });
-		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, mode: _AssetsManagementInterface.search.mode });
+		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, itemPerPage:1000, mode: _AssetsManagementInterface.search.mode });
 		let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 		if (response.ok) {
 			let res: iGetNFTAssetResult = await response.json();
-			data = await this.spreadAPIData(res);
+			// create array based on length of res.totalItems and spread res.assets into it, NOT JUST res.assets?.[0]
+			let assetsArray = Array.from({ length: res.totalItems }, (_, index) => res.assets?.[index] ?? {name:'Loading...'} as iAccountNFTAsset);
+			data = await this.spreadAPIData({...res, assets: assetsArray});
+			console.log('%csrc\lib\components\Backoffice\NFT\MinersDashboard\services.ts:1413 res', 'color: #007acc;', res);
 			// if (data?.assets?.length) {
 			// 	data.assets[0].activeStatus = 1;
 			// 	data.assets[1].activeStatus = 2;
@@ -1423,6 +1428,20 @@ export class AssetsManagement {
 		return data;
 	}
 
+	lazyLoadAdditionalAssets = async () => {
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, mode: _AssetsManagementInterface.search.mode, itemPerPage:100000, refresh:true });
+		let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
+		if (response.ok) {
+			const res: iGetNFTAssetResult = await response.json();
+			data = await this.spreadAPIData(res);
+			await storeUpdate(AssetsManagementInterface, { assets: data.assets } as AssetsManagementInterfaceMethods, { replace: false });
+			await this.getFiltersState();
+		}
+		// await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
+		return data;
+	}
+
 	loadAssetTimeout: NodeJS.Timeout | undefined;
 	loadAssets = async (refresh = false, timeout = 10) => {
 		if (this.loadAssetTimeout) clearTimeout(this.loadAssetTimeout);
@@ -1430,12 +1449,14 @@ export class AssetsManagement {
 		return new Promise((resolve) => {
 			this.loadAssetTimeout = setTimeout(async () => {
 				const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
-				const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, mode: _AssetsManagementInterface.search.mode, refresh });
+				const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, itemPerPage:1000, mode: _AssetsManagementInterface.search.mode, refresh });
 				let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 
 				if (response.ok) {
 					const res: iGetNFTAssetResult = await response.json();
-					data = await this.spreadAPIData(res);
+					let assetsArray = Array.from({ length: res.totalItems }, (_, index) => res.assets?.[index] ?? {name:'Loading...'} as iAccountNFTAsset);
+					data = await this.spreadAPIData({...res, assets: assetsArray});
+					// data = await this.spreadAPIData(res);
 				}
 
 				await this.loadUserTags();
@@ -1447,6 +1468,10 @@ export class AssetsManagement {
 				await this.getFiltersState();
 
 				await this.resolveAssetDetails();
+
+				if (data.totalPages > 1) {
+					await this.lazyLoadAdditionalAssets();
+				}
 			}, timeout);
 		});
 	};

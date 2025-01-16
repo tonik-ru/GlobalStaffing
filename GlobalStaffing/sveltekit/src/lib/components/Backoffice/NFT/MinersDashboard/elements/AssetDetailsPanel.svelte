@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy, tick } from 'svelte';
+	import { permissions } from '$lib/services/utilities/permissions';
 	import Storage from '$lib/services/utilities/storage';
 	import { get } from 'svelte/store';
 	import { AssetDetailInterface, AssetDetails, AssetsManagementInterface, AssetsManagement, AssetsManagementInterfaceMethods, CustomizeGrid } from '../services';
@@ -291,23 +292,29 @@
 						{/key}
 					{/if}
 				{:else if $AssetDetailInterface.selectedTab === 'Edit'}
-					<div class="row g-2 flex-1" style="padding-bottom:30px">
-						{#each read_AssetsManagementInterface.headerAllItems.sort((a, b) => (a.allowEdit ? -1 : 1)).sort((a, b) => (a.allowEdit ? -1 : 1)) as item}
-							<div class="" class:col-6={widerPane} class:col-12={!widerPane}>
-								<!-- <span class="fs80 t-6 text-muted">{item.displayName}</span> -->
-								<Input
-									label={item.displayName}
-									disabled={!item.allowEdit}
-									type={item.format === 'date' ? 'date' : item.format === 'currency' ? 'currency' : 'text'}
-									size="sm"
-									bind:value={editedAsset[item.bindName]}
-								/>
-							</div>
-						{/each}
-					</div>
-					<div class="d-flex jc-c ai-c position-sticky bottom-0">
-						<Button text="Save" kind="primary w100" size="xl" onClick={() => core.saveAsset(editedAsset)} />
-					</div>
+					{#if $permissions.NFTEdit}
+						<div class="row g-2 flex-1" style="padding-bottom:30px">
+							{#each read_AssetsManagementInterface.headerAllItems.sort((a, b) => (a.allowEdit ? -1 : 1)).sort((a, b) => (a.allowEdit ? -1 : 1)) as item}
+								<div class="" class:col-6={widerPane} class:col-12={!widerPane}>
+									<!-- <span class="fs80 t-6 text-muted">{item.displayName}</span> -->
+									<Input
+										label={item.displayName}
+										disabled={!item.allowEdit}
+										type={item.format === 'date' ? 'date' : item.format === 'currency' ? 'currency' : 'text'}
+										size="sm"
+										bind:value={editedAsset[item.bindName]}
+									/>
+								</div>
+							{/each}
+						</div>
+						<div class="d-flex jc-c ai-c position-sticky bottom-0">
+							<Button text="Save" kind="primary w100" size="xl" onClick={() => core.saveAsset(editedAsset)} />
+						</div>
+					{:else}
+						<div class="d-flex jc-c ai-c">
+							<span class="text-muted fs80">You are not allowed to edit this asset</span>
+						</div>
+					{/if}
 				{:else if $AssetDetailInterface.selectedTab === 'History'}
 					{#if Array.isArray($AssetDetailInterface.asset.history)}
 						<div class="d-flex flex-column gap-2">

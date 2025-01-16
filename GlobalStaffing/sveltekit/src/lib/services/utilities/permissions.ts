@@ -21,6 +21,8 @@ class GetPermissions {
 	recurringDeposits = false;
 	reports = false;
 	users = false;
+	wallets = false;
+	transferRules = false;
 
 	backoffice = false;
 	backoffice_accounting = false;
@@ -67,6 +69,8 @@ class GetPermissions {
 		this.recurringDeposits = Boolean(_m['Recurring Deposits']);
 		this.reports = Boolean(_m['Reports']);
 		this.users = Boolean(_m['Users']);
+		this.wallets = Boolean(_m['Wallets']);
+		this.transferRules = Boolean(_m['TransferRules']);
 
 		//BACKOFFICE
 		// this.backoffice_accounting = Boolean(_m['Reports']);
