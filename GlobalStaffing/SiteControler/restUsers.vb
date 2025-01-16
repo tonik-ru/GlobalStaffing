@@ -1498,8 +1498,8 @@ Public Class restUsers
                 params.Add(New SqlParameter("@allowMasterUsers", Convert.ToInt16(U.allowMasterUsers)))
                 params.Add(New SqlParameter("@allowMasterKYC", Convert.ToInt16(U.allowMasterKYC)))
                 params.Add(New SqlParameter("@allowMasterTransactions", Convert.ToInt16(U.allowMasterTransactions)))
-                params.Add(New SqlParameter("@AllowAccounts", Convert.ToInt16(R("AllowAccounts"))))
-                params.Add(New SqlParameter("@AllowTransferRules", Convert.ToInt16(R("AllowTransferRules"))))
+                params.Add(New SqlParameter("@AllowAccounts", Convert.ToInt16(U.allowAccounts)))
+                params.Add(New SqlParameter("@AllowTransferRules", Convert.ToInt16(U.allowTransferRules)))
 
                 DT = DB.ExecuteDT(CN, "spSaveUserInvite", params.ToArray)
                 U.inviteID = DT.Rows(0).Item("id") 'refresh if new record
@@ -1534,8 +1534,8 @@ Public Class restUsers
                 params.Add(New SqlParameter("@allowMasterUsers", Convert.ToInt16(U.allowMasterUsers)))
                 params.Add(New SqlParameter("@allowMasterKYC", Convert.ToInt16(U.allowMasterKYC)))
                 params.Add(New SqlParameter("@allowMasterTransactions", Convert.ToInt16(U.allowMasterTransactions)))
-                params.Add(New SqlParameter("@AllowAccounts", Convert.ToInt16(R("AllowAccounts"))))
-                params.Add(New SqlParameter("@AllowTransferRules", Convert.ToInt16(R("AllowTransferRules"))))
+                params.Add(New SqlParameter("@AllowAccounts", Convert.ToInt16(U.allowAccounts)))
+                params.Add(New SqlParameter("@AllowTransferRules", Convert.ToInt16(U.allowTransferRules)))
 
                 params.Add(New SqlParameter("@dangerScore", SessionBasket.CurrentVisitor.DangerMgr.DangerScore))
                 params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
