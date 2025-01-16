@@ -261,9 +261,12 @@ Public Class User
         Public Property allowAccounts As Boolean
         Public Property allowTransferRules As Boolean
 
+        Public Property Permissions As New List(Of DataItem)
+
         Public Property allowMasterKYC As Boolean
         Public Property allowMasterUsers As Boolean
         Public Property allowMasterTransactions As Boolean
+
 
         'invitation data -write only
         Public Property inviteExpireMin As Integer
@@ -287,22 +290,25 @@ Public Class User
             lastName = R("lname").ToString
             username = R("username").ToString
             emailAddress = R("emailAddress").ToString
-            allowTransfer = Common.ConvertBoolean(R("allowTransfer"))
-            allowProfiles = Common.ConvertBoolean(R("allowProfiles"))
-            allowRecipient = Common.ConvertBoolean(R("allowRecipient"))
-            allowInvoices = Common.ConvertBoolean(R("allowInvoices"))
-            allowUsers = Common.ConvertBoolean(R("allowUsers"))
-            allowDepositSchedule = Common.ConvertBoolean(R("allowDepositSchedule"))
-            allowInternalInvoices = Common.ConvertBoolean(R("allowInternalInvoices"))
-            allowNftAssets = Common.ConvertBoolean(R("allowNftAssets"))
-            allowNftAssetsEdit = Common.ConvertBoolean(R("allowNftAssetsEdit"))
-            allowReportPL = Common.ConvertBoolean(R("allowReportPL"))
-            allowReportTransactions = Common.ConvertBoolean(R("allowReportTransactions"))
-            allowMasterKYC = Common.ConvertBoolean(R.Item("AllowMasterKYC"))
-            AllowMasterUsers = Common.ConvertBoolean(R.Item("AllowMasterUsers"))
-            allowMasterTransactions = Common.ConvertBoolean(R.Item("AllowMasterTransactions"))
-            allowAccounts = Common.ConvertBoolean(R.Item("AllowAccounts"))
-            allowTransferRules = Common.ConvertBoolean(R.Item("allowTransferRules"))
+
+            Permissions.Add(New DataItem With {.ID = "allowTransfer", .Value = Common.ConvertBoolean(R("allowTransfer")), .Value2 = "Payments"})
+            Permissions.Add(New DataItem With {.ID = "allowProfiles", .Value = Common.ConvertBoolean(R("allowProfiles")), .Value2 = "Payees"})
+            Permissions.Add(New DataItem With {.ID = "allowRecipient", .Value = Common.ConvertBoolean(R("allowRecipient")), .Value2 = "Address Book"})
+            Permissions.Add(New DataItem With {.ID = "allowInvoices", .Value = Common.ConvertBoolean(R("allowInvoices")), .Value2 = "Activity"})
+            Permissions.Add(New DataItem With {.ID = "allowUsers", .Value = Common.ConvertBoolean(R("allowUsers")), .Value2 = "Users"})
+            Permissions.Add(New DataItem With {.ID = "allowNftAssets", .Value = Common.ConvertBoolean(R("allowNftAssets")), .Value2 = "Mining Assets"})
+            Permissions.Add(New DataItem With {.ID = "allowNftAssetsEdit", .Value = Common.ConvertBoolean(R("allowNftAssetsEdit")), .Value2 = "Mining Assets Edit"})
+            Permissions.Add(New DataItem With {.ID = "allowReportPL", .Value = Common.ConvertBoolean(R("allowReportPL")), .Value2 = "P&L Reports"})
+            Permissions.Add(New DataItem With {.ID = "allowReportTransactions", .Value = Common.ConvertBoolean(R("allowReportTransactions")), .Value2 = "Financial Reports"})
+            Permissions.Add(New DataItem With {.ID = "allowAccounts", .Value = Common.ConvertBoolean(R.Item("AllowAccounts")), .Value2 = "Wallet Createion"})
+            Permissions.Add(New DataItem With {.ID = "allowTransferRules", .Value = Common.ConvertBoolean(R.Item("allowTransferRules")), .Value2 = "Transfer Rules"})
+
+            'Permissions.Add(New DataItem With {.ID = "allowInternalInvoices", .Value = Common.ConvertBoolean(R("allowInternalInvoices"))})
+            'Permissions.Add(New DataItem With {.ID = "allowDepositSchedule", .Value = Common.ConvertBoolean(R("allowDepositSchedule"))})
+            'Permissions.Add(New DataItem With {.ID = "AllowMasterKYC", .Value = Common.ConvertBoolean(R("AllowMasterKYC"))})
+            'Permissions.Add(New DataItem With {.ID = "AllowMasterUsers", .Value = Common.ConvertBoolean(R("AllowMasterUsers"))})
+            'Permissions.Add(New DataItem With {.ID = "AllowMasterTransactions", .Value = Common.ConvertBoolean(R("AllowMasterTransactions"))})
+
             status = eStatus.Existing
         End Sub
     End Class
