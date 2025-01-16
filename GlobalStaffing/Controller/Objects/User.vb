@@ -247,25 +247,25 @@ Public Class User
         Public Property lastName As String
         Public Property emailAddress As String
         Public Property username As String
-        Public Property allowTransfer As Boolean
-        Public Property allowProfiles As Boolean
-        Public Property allowRecipient As Boolean
-        Public Property allowInvoices As Boolean
-        Public Property allowUsers As Boolean
-        Public Property allowDepositSchedule As Boolean
-        Public Property allowInternalInvoices As Boolean
-        Public Property allowNftAssets As Boolean
-        Public Property allowNftAssetsEdit As Boolean
-        Public Property allowReportPL As Boolean
-        Public Property allowReportTransactions As Boolean
-        Public Property allowAccounts As Boolean
-        Public Property allowTransferRules As Boolean
+        'Public Property allowTransfer As Boolean
+        'Public Property allowProfiles As Boolean
+        'Public Property allowRecipient As Boolean
+        'Public Property allowInvoices As Boolean
+        'Public Property allowUsers As Boolean
+        'Public Property allowDepositSchedule As Boolean
+        'Public Property allowInternalInvoices As Boolean
+        'Public Property allowNftAssets As Boolean
+        'Public Property allowNftAssetsEdit As Boolean
+        'Public Property allowReportPL As Boolean
+        'Public Property allowReportTransactions As Boolean
+        'Public Property allowAccounts As Boolean
+        'Public Property allowTransferRules As Boolean
 
         Public Property Permissions As New List(Of DataItem)
 
-        Public Property allowMasterKYC As Boolean
-        Public Property allowMasterUsers As Boolean
-        Public Property allowMasterTransactions As Boolean
+        'Public Property allowMasterKYC As Boolean
+        'Public Property allowMasterUsers As Boolean
+        'Public Property allowMasterTransactions As Boolean
 
 
         'invitation data -write only
@@ -311,6 +311,15 @@ Public Class User
 
             status = eStatus.Existing
         End Sub
+
+        Public Function GetPermission(Key) As Boolean
+            Dim i = Permissions.FirstOrDefault(Function(x) x.ID = Key)
+            If i IsNot Nothing Then
+                Return Common.ConvertBoolean(i.Value)
+            Else
+                Return False
+            End If
+        End Function
     End Class
 
     Public Class UserLookup
