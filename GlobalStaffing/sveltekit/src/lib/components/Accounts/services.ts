@@ -3,6 +3,7 @@ import { eStatus, eExchangeTypes, eProxyStateTypes, eAccountType, eWalletType, e
 import { writable, get } from 'svelte/store';
 import fetch from '$lib/services/utilities/fetch';
 import clone from 'just-clone';
+import { permissions } from '$lib/services/utilities/permissions';
 import { UpdateStore, MultiUpdateStore, accounts, accountsIncludingSub, accountInformation, apps, storeUpdate } from '$lib/services/utilities/stores';
 import { loadScript, sleep } from '$lib/services/utilities/general';
 import { getAccounts, ForwardToGroupName } from '../Dashboard/services';
@@ -1127,11 +1128,16 @@ export class Accounts {
 	};
 
 	showWizard = (show=true) => {
-		updateStore.store = AccountsManagePageInterface;
-		updateStore.object = 'ui';
-		updateStore.key = 'showWizard';
-		updateStore.value = show;
-		updateStore.update();
+		const _permissions = get(permissions);
+		if (_permissions.wallets) {
+			updateStore.store = AccountsManagePageInterface;
+			updateStore.object = 'ui';
+			updateStore.key = 'showWizard';
+			updateStore.value = show;
+			updateStore.update();
+		} else {
+			recurringModals.noPermissions();
+		}
 	};
 
 	toggleAutoReplanish = (app: Partial<AddressBook.app>) => {
@@ -1204,6 +1210,11 @@ export const getForwardToAccounts = async (idToExclude?: number) => {
 };
 
 export const accountEdit = async (account: iAccountView3 & { app?: AddressBook.app[] }) => {
+	const _permissions = get(permissions);
+	if (!_permissions.wallets) {
+		recurringModals.noPermissions();
+		return;
+	}
 	const ac = clone(account);
 	const _AccountsManagePageInterface = new AccountsManagePage();
 
@@ -1214,10 +1225,15 @@ export const accountEdit = async (account: iAccountView3 & { app?: AddressBook.a
 		{ object: 'accountEditInterface.app', value: app },
 		{ object: 'accountEditInterface.open', value: true }
 	];
-	multiUpdateStore.update();
+	await multiUpdateStore.update();
 };
 
 export const appSettings = async (appID, lockedType?) => {
+	const _permissions = get(permissions);
+	if (!_permissions.wallets) {
+		recurringModals.noPermissions();
+		return;
+	}
 	// return false; // TEMP
 	const _AppSettingsInterface = get(AppSettingsInterface);
 	await getForwardToAccounts(appID);

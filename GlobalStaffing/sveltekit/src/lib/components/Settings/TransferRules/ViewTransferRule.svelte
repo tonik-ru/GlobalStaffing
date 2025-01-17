@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Modal, Label, TicketsGroup, Ticket, SvgIcon, Dropdown, Button, Input, Progress } from '$lib/services/elements';
+	import { permissions } from '$lib/services/utilities/permissions';
 	import { TransferRulesInterface } from './services';
 	import { TransferRulesClass } from './TransferRules.svelte';
 	import { accountsIncludingSub } from '$lib/services/utilities/stores';
@@ -160,7 +161,13 @@
 
 			<div class="col-12 mt-3 d-flex gap-1 flex-column">
 				<div class="d-flex flex-column gap-2 ai-s">
-					<ToggleSwitch label="Rule {rule.isPause ? 'Inactive' : 'Active'}" checked={!rule.isPause} on:change={() => TransferRulesClass.pauseTransferRule(rule)} />
+					<ToggleSwitch
+						label="Rule {rule.isPause ? 'Inactive' : 'Active'}"
+						disabled={!$permissions.transferRules}
+						data-tip={!$permissions.transferRules ? 'Rule is ' + (rule.isPause ? 'Inactive' : 'Active') + '. You do not have permission to change this rule' : ''}
+						checked={!rule.isPause}
+						on:change={() => TransferRulesClass.pauseTransferRule(rule)}
+					/>
 					<!-- <Button icon="trash-o" kind="default" size="sm" iconClass="svg-danger" text="Delete Rule" className="btw-w1" onClick={() => TransferRulesClass.deleteTransferRule(rule.id)} /> -->
 				</div>
 				<div class="d-flex flex-column gap-2 ai-s">

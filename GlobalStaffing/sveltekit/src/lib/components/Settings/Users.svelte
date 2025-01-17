@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button, SvgIcon, Table, Context, ModalHandler, Input, Dropdown, Grid, Checkbox, Modal } from '$lib/services/elements';
+	import { Button, SvgIcon, Table, Context, ModalHandler, Input, Dropdown, Grid, Checkbox, Modal, ColorCircle, Clipboard } from '$lib/services/elements';
 	import EditUserModal from './UserModals/EditUserModal.svelte';
 	import RestrictPayeesModal from './UserModals/RestrictPayeesModal.svelte';
 	import PasswordChangeModal from './UserModals/PasswordChangeModal.svelte';
@@ -9,104 +9,202 @@
 	import { device } from '$lib/services/utilities/general';
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import AuthCheckModal from '../modals/AuthCheck.svelte';
+	import Ticket from '../elements/Ticket.svelte';
+	import Search from '../elements/Search.svelte';
+	import ActivityLoader from '../loaders/ActivityLoader.svelte';
 
 	let userSettings = new UserSettings();
 	let usersWithoutLogged: any = null;
+	let isMounted = false;
 
 	onMount(async () => {
 		await userSettings.getUsers();
 		if ($SettingsInterface.data.users.users) {
 			usersWithoutLogged = $SettingsInterface.data.users.users.filter((user) => user.id != $accountInformation.uid);
 		}
+		isMounted = true;
 	});
 
 	const resettingEditState = async () => {
 		$SettingsInterface.states.inlineEditUser = {} as UserViewPermissions;
 		await userSettings.getUsers();
 	};
+
+	let searchString = '';
+	let isSearching = false;
+	$: users = Array.isArray($SettingsInterface.data.users.users) ? $SettingsInterface.data.users.users : [];
+	$: searchFiltered = [] as any[];
+	$: if (searchString && !isSearching) {
+		users = searchFiltered;
+	} else {
+		users = Array.isArray($SettingsInterface.data.users.users) ? $SettingsInterface.data.users.users : [];
+	}
+
+	$: showingUserPermissions = 11;
+	$: if ($device.width > 1400) {
+		showingUserPermissions = 13;
+	} else if ($device.width > 1200) {
+		showingUserPermissions = 11;
+	} else if ($device.width > 900) {
+		showingUserPermissions = 9;
+	} else if (!$device.desktop && $device.width > 700) {
+		showingUserPermissions = 10;
+	} else if (!$device.desktop && $device.width > 580) {
+		showingUserPermissions = 7;
+	} else {
+		showingUserPermissions = 0;
+	}
 </script>
 
-<Grid
-	mobileFlex={false}
-	noApiSorting
-	mobileColumnsIndex="0,1,2"
-	sortableColumnsIndex="0,1,2"
-	allowHorizontalScroll
-	dynamicHeaders={[
-		{ text: 'Username' },
-		{ text: 'First Name' },
-		{ text: 'Last Name' },
-		{ text: 'Transfers', class: 'fs80 p0 text-center' },
-		{ text: 'Profiles', class: 'fs80 p0 text-center' },
-		{ text: 'Recipients', class: 'fs80 p0 text-center' },
-		{ text: 'Transactions', class: 'fs80 p0 text-center' },
-		{ text: 'Users', class: 'fs80 p0 text-center' },
-		{ text: 'Deposits', class: 'fs80 p0 text-center' },
-		{ text: '', class: 'action' }
-	]}
->
+{#if isMounted}
 	{#if $SettingsInterface && $SettingsInterface.data.users}
-		{#each $SettingsInterface.data.users.users as user}
-			<div class="g-r">
-				<div class="g-c pl25">{user.username}</div>
-				<div class="g-c">{user.firstName}</div>
-				<div class="g-c">{user.lastName}</div>
-				<div class="g-c p0 text-center align-vm">
-					<Checkbox on:checked={() => ($SettingsInterface.states.inlineEditUser = user)} bind:checked={user.allowTransfer} className="ms-3" />
+		<div class="d-flex flex-column gap-2 mb-4">
+			<Search items={$SettingsInterface.data.users.users} bind:searchString bind:filteredItems={searchFiltered} bind:isSearching />
+		</div>
+		<div class="d-flex flex-column gap-2 mb-4">
+			{#if showingUserPermissions && users.length}
+				<div class="d-flex flex-row fs80 text-muted px-3 w100" style="padding-left:10px !important; padding-right:10px !important;">
+					<span class="w23">Name</span>
+					<span class="w75 ms-auto d-flex jc-e">
+						{#if users.length}
+							<div class="d-flex flex-row gap-1">
+								{#each users[0].Permissions as permission, index}
+									{#if index < showingUserPermissions}
+										<span data-tip={permission.label} class="fs75 flex-1 text-center lh-sm" style="max-width: 50px; width: 50px;">{permission.label}</span>
+									{/if}
+								{/each}
+							</div>
+						{/if}
+					</span>
+					<span class="w5">
+						<span class="fs70"></span>
+					</span>
 				</div>
-				<div class="g-c p0 text-center align-vm">
-					<Checkbox on:checked={() => ($SettingsInterface.states.inlineEditUser = user)} bind:checked={user.allowProfiles} className="ms-3" />
-				</div>
-				<div class="g-c p0 text-center align-vm">
-					<Checkbox on:checked={() => ($SettingsInterface.states.inlineEditUser = user)} bind:checked={user.allowRecipient} className="ms-3" />
-				</div>
-				<div class="g-c p0 text-center align-vm">
-					<Checkbox on:checked={() => ($SettingsInterface.states.inlineEditUser = user)} bind:checked={user.allowInvoices} className="ms-3" />
-				</div>
-				<div class="g-c p0 text-center align-vm">
-					<Checkbox on:checked={() => ($SettingsInterface.states.inlineEditUser = user)} bind:checked={user.allowUsers} className="ms-3" />
-				</div>
-				<div class="g-c p0 text-center align-vm">
-					<Checkbox on:checked={() => ($SettingsInterface.states.inlineEditUser = user)} bind:checked={user.allowDepositSchedule} className="ms-3" />
-				</div>
-
-				<div class="g-c action">
-					{#if $SettingsInterface.states.inlineEditUser && user.id == $SettingsInterface.states.inlineEditUser.id}
-						<div class="d-flex flex-row gap-2">
-							<Button size="sm" text="Save" onClick={() => userSettings.saveUser('EditUserModal', user)} />
-							<Button size="sm" iconSize="xxxxs" kind="default" icon="close" iconOnly onClick={() => resettingEditState()} />
+			{/if}
+			{#if users.length}
+				{#each users as user}
+					<Ticket className="" size="sm" selectable onClick={() => userSettings.openUser(2, user)} style="padding-left:10px !important; padding-right:10px !important;">
+						<div class="d-flex flex-row gap-0 ai-c">
+							<div class="w23 d-flex flex-row gap-2 ai-c">
+								<!-- <div class="ns">
+							<ColorCircle text={user.firstName + ' ' + user.lastName} size={32} />
+						</div> -->
+								<div class="d-flex flex-column gap-0 fs85">
+									<span class="t-6 lh-1">{user.firstName} {user.lastName}</span>
+									<span class="text-muted fs90"
+										>{user.username}
+										<Clipboard clipboard={user.username} iconSize={8} size={10} className="p0" style="min-width: 15px; height:10px !important; min-height:10px; maring-top:-1px;" /></span
+									>
+								</div>
+							</div>
+							<div class="d-flex flex-row gap-1 ms-auto w75">
+								<div class="d-flex flex-row gap-1 ai-c jc-e flex-1">
+									{#each user.Permissions as permission, index}
+										{#if index < showingUserPermissions}
+											<div data-tip={permission.label} class="d-flex flex-column gap-0 flex-1 ai-c jc-c" style="max-width: 50px; width: 50px;">
+												<!-- <span class="fs70">{permission.id.replace('allow', '')}</span> -->
+												<!-- <Checkbox data-tip={permission.label} size="sm" checked={permission.value} /> -->
+												{#if permission.value}
+													<SvgIcon icon="check-black" size={14} class="text-success" />
+												{:else}
+													<SvgIcon icon="close" size={10} class="text-muted-light" />
+												{/if}
+											</div>
+										{/if}
+									{/each}
+								</div>
+							</div>
+							<div class="w5">
+								<Context
+									size="xs"
+									kind="transparent"
+									round={false}
+									className="ms-auto"
+									items={[
+										{ text: 'Edit', onClick: () => userSettings.openUser(2, user) },
+										{
+											text: 'Restrict Payees',
+											onClick: () => userSettings.getUserProfiles(user)
+										},
+										{
+											text: 'Remove From Here',
+											class: 'text-danger',
+											onClick: () => userSettings.removeUser(user, false, true)
+										},
+										{
+											text: 'Remove From All',
+											class: 'text-danger',
+											onClick: () => userSettings.removeUser(user, true, true)
+										}
+									]}
+								/>
+							</div>
 						</div>
-					{:else}
-						<Context
-							items={[
-								{ text: 'Edit', onClick: () => userSettings.openUser(2, user) },
-								{
-									text: 'Restrict Payees',
-									onClick: () => userSettings.getUserProfiles(user)
-								},
-								{
-									text: 'Remove From Here',
-									class: 'text-danger',
-									onClick: () => userSettings.removeUser(user, false, true)
-								},
-								{
-									text: 'Remove From All',
-									class: 'text-danger',
-									onClick: () => userSettings.removeUser(user, true, true)
-								}
-							]}
-						/>
-					{/if}
+					</Ticket>
+				{/each}
+			{:else}
+				<div class="d-flex flex-column gap-2">
+					<span class="fs80 t-6">No users found</span>
 				</div>
-			</div>
-		{/each}
+			{/if}
+		</div>
 	{/if}
-</Grid>
+{:else}
+	<ActivityLoader />
+{/if}
 
-{#if $accountInformation.isMasterUser}
-	<div class="px-4">
-		<div class="db p-4 mp10 borderRadius bg-lightgrey" style="max-width: 430px;">
-			<h5 class="mb-3">Master User Settings</h5>
+<!-- Pending Users -->
+{#if $SettingsInterface.data.users && $SettingsInterface.data.users.invites.length}
+	<h6 class="mb-2 mt-4 d-flex flex-row gap-1">
+		<span class="fs90">Pending User Invites</span>
+		<span class="fs90 text-muted-light">({$SettingsInterface.data.users.invites.length})</span>
+	</h6>
+	<div class="fs90">
+		<Grid
+			mobileFlex={false}
+			mobileColumnsIndex="0,1"
+			dynamicHeaders={[{ text: 'First Name', class: 'pl10' }, { text: 'Last Name' }, { text: 'Invited' }, { text: 'Invite Link' }, { text: '', class: 'action' }]}
+		>
+			{#if $SettingsInterface && $SettingsInterface.data.users}
+				{#each $SettingsInterface.data.users.invites as user}
+					<div class="g-r">
+						<div class="g-c pl10">{user.firstName}</div>
+						<div class="g-c">{user.lastName}</div>
+						<div class="g-c">{FormatString.Date(user.createDate)}</div>
+						<div class="g-c">
+							<div class="d-flex">
+								<Input size="sm" componentClass="form-control-sm" type="text" readonly value="{location.origin}/login?invite={user.inviteData}" />
+								<Button size="sm" clipboard={location.origin + '/login?invite=' + user.inviteData} icon="clipboard" kind="default" className="ml-1 form-control-sm" />
+							</div>
+						</div>
+
+						<div class="g-c action">
+							<Context
+								round={false}
+								items={[
+									{
+										text: 'Email Invite',
+										onClick: () => userSettings.emailInvite(user.id),
+										class: `${new Date(user.expireDate).getTime() < new Date().getTime() ? 'disabled' : ''}`
+									},
+									{
+										text: 'Remove',
+										onClick: () => userSettings.removeInvite(user)
+									}
+								]}
+							/>
+						</div>
+					</div>
+				{/each}
+			{/if}
+		</Grid>
+	</div>
+{/if}
+
+{#if !$accountInformation.isMasterUser}
+	<div class="mb-4">
+		<div class="db p-3 mp10 borderRadius bg-lightgrey" style="max-width: 430px;">
+			<h6 class="mb-3">Master User Settings</h6>
 			<p style="margin-bottom: 10px;">Change Master User to:</p>
 			<div class="set_u_mstr d-flex flex-row gap-1" style="max-width:400px;">
 				<Dropdown
@@ -120,48 +218,6 @@
 			</div>
 		</div>
 	</div>
-{/if}
-
-<!-- Pending Users -->
-{#if $SettingsInterface.data.users && $SettingsInterface.data.users.invites.length}
-	<h5 class="p-4">Pending User Invites</h5>
-	<Grid
-		mobileFlex={false}
-		mobileColumnsIndex="0,1"
-		dynamicHeaders={[{ text: 'First Name', class: 'pl25' }, { text: 'Last Name' }, { text: 'Invited' }, { text: 'Invite Link' }, { text: '', class: 'action' }]}
-	>
-		{#if $SettingsInterface && $SettingsInterface.data.users}
-			{#each $SettingsInterface.data.users.invites as user}
-				<div class="g-r">
-					<div class="g-c pl25">{user.firstName}</div>
-					<div class="g-c">{user.lastName}</div>
-					<div class="g-c">{FormatString.Date(user.createDate)}</div>
-					<div class="g-c">
-						<div class="d-flex">
-							<Input componentClass="form-control-sm" type="text" readonly value="{location.origin}/login?invite={user.inviteData}" />
-							<Button clipboard={location.origin + '/login?invite=' + user.inviteData} icon="clipboard" kind="default" className="ml-1 form-control-sm" />
-						</div>
-					</div>
-
-					<div class="g-c action">
-						<Context
-							items={[
-								{
-									text: 'Email Invite',
-									onClick: () => userSettings.emailInvite(user.id),
-									class: `${new Date(user.expireDate).getTime() < new Date().getTime() ? 'disabled' : ''}`
-								},
-								{
-									text: 'Remove',
-									onClick: () => userSettings.removeInvite(user)
-								}
-							]}
-						/>
-					</div>
-				</div>
-			{/each}
-		{/if}
-	</Grid>
 {/if}
 
 <!-- these are general modals used for all user actions -->

@@ -141,7 +141,7 @@
 			<hr class="m-0 p-0" />
 
 			{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
-				<span class="t-6 fs100 p-3">Pending Approvals</span>
+				<span class="t-6 fs85 p-3 py-2">Transaction Approvals</span>
 			{/if}
 
 			<div class="p-3 pt-0" use:useScrollbar>

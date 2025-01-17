@@ -16,6 +16,7 @@ export const Selectors = {
 	bbCustomValidator: '.bbCustomValidator',
 	bbTicket: '.bbTicket',
 	bbTG: '.bbTG',
+	bbClip: '.bbClip',
 	bbProgress: '.bbProgress'
 };
 
@@ -25,7 +26,8 @@ export const genericClickableElements = {
 	bbToggle: 'bbToggle',
 	bbTicket: 'bbTicket',
 	bbButton: 'btn',
-	bbCheckbox: 'bbCB'
+	bbCheckbox: 'bbCB',
+	bbClip: 'bbClip'
 };
 
 export const protectGenericClickableElements = (node: Event) => {
@@ -47,6 +49,7 @@ class DeviceMethods {
 	desktop = false;
 	change = false;
 	deviceSize = 'xs' as 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
+	width = 0;
 	pwa_standalone = false;
 	UAParse = {} as IResult;
 	browserSupport = {
@@ -68,7 +71,7 @@ export const debounce = (func: any, time = 100) => {
 const checkDevice = (resize = false) => {
 	if (typeof WINDOW !== 'undefined') {
 		const _DeviceMethods = get(device);
-
+		_DeviceMethods.width = WINDOW.innerWidth;
 		if (WINDOW.innerWidth < 576) {
 			_DeviceMethods.deviceSize = 'xs';
 		} else if (WINDOW.innerWidth >= 576 && WINDOW.innerWidth < 768) {

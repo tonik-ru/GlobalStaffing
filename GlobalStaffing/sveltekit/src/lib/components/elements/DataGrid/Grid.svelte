@@ -729,7 +729,7 @@
 			{#if dynamicHeaders.length}
 				<div
 					id="gridHeader{id}"
-					class="g-h dynamic_h ai-c {($device.tablet || $device.mobile) && mobileFlex && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
+					class="g-h fs100 dynamic_h ai-c {($device.tablet || $device.mobile) && mobileFlex && !allowHorizontalScroll ? 'd-flex flex-row' : ''} {mobileColumnsClass}"
 					bind:this={refGridHeader}
 					class:nowrap={allowHorizontalScroll}
 					class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}

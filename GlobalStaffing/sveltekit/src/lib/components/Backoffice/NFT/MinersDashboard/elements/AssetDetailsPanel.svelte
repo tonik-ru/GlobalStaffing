@@ -141,12 +141,22 @@
 				</div>
 			</div>
 			<div id="scrollablePane" class="d-flex p-3 flex-column position-relative">
-				{#if assetLockedByOtherUser}
+				{#if assetLockedByOtherUser || assetLockedByMe}
 					<div class="d-flex flex-row gap-2 bg-default p-2 b-r mb-4 ai-c">
 						<SvgIcon size={20} icon="lock" class="text-warning" />
 						<div class="d-flex flex-column gap-1">
-							<span class="t-6 fs90 lh-1">Asset Locked by {$AssetDetailInterface.asset.lock?.LockBy?.Value ?? 'System'}</span>
-							<span class="fs80 lh-1">{FormatString.DateWithTime($AssetDetailInterface.asset.lock?.LockDate)}</span>
+							<span class="t-6 fs90 lh-1">
+								{#if assetLockedByOtherUser}
+									Asset Locked by {$AssetDetailInterface.asset.lock?.LockBy?.Value ?? 'System'}
+								{:else if assetLockedByMe}
+									Asset Locked by You
+								{/if}
+							</span>
+							{#if assetLockedByMe}
+								<span class="fs80 lh-1">Only you can edit this asset until it is unlocked.</span>
+							{:else if $AssetDetailInterface.asset.lock?.LockDate && !$AssetDetailInterface.asset.lock?.LockDate.startsWith('000')}
+								<span class="fs80 lh-1">{FormatString.DateWithTime($AssetDetailInterface.asset.lock?.LockDate)}</span>
+							{/if}
 						</div>
 					</div>
 				{/if}

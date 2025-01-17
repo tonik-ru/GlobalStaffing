@@ -151,26 +151,28 @@ declare global {
 		emailSecretCodeExists: boolean;
 	}
 
+	interface getUsersResult {
+		users: UserViewPermissions[];
+		invites: InviteView[];
+	}
+
+	interface Permission {
+		id: string;
+		value: boolean;
+		label: string;
+		toolTip: string;
+	}
+
 	interface UserViewPermissions {
 		id: number;
 		firstName: string;
 		lastName: string;
 		emailAddress: string;
 		username: string;
-		allowTransfer: boolean;
-		allowProfiles: boolean;
-		allowRecipient: boolean;
-		allowInvoices: boolean;
-		allowUsers: boolean;
-		allowDepositSchedule: boolean;
-		allowInternalInvoices: boolean;
-		allowNftAssets: boolean;
-		allowNftAssetsEdit: boolean;
-		allowReportPL: boolean;
-		allowReportTransactions: boolean;
-		allowMasterKYC: boolean;
-		allowMasterUsers: boolean;
-		allowMasterTransactions: boolean;
+		// permissions	sets must start with name "allow" !!
+		Permissions: Permission[] ;
+		
+
 		inviteExpireMin: number;
 		inviteID: number;
 		status: eStatus;

@@ -32,9 +32,9 @@
 		apiResponse = undefined;
 
 	export let filteredItems: any[] = [];
+	export let isSearching: boolean = false;
 
-	let isSearching = false,
-		hasResult: number[] = [],
+	let hasResult: number[] = [],
 		recSearchTmr: NodeJS.Timeout,
 		ref: any;
 

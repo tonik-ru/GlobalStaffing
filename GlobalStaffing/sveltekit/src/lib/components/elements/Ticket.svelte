@@ -36,7 +36,6 @@
 
 	let hasActive = false;
 	const handleSelect = async (node) => {
-		debugger;
 		if (group != '' && selectable) {
 			if (selected && sharedSelectedValue === value) {
 				if (!ref) return;
@@ -79,7 +78,9 @@
 			const event = new CustomEvent(`tg-${group}`, { detail: sharedSelectedValue });
 			document.dispatchEvent(event);
 		} else if (onClick !== undefined) {
-			onClick(node);
+			if (validateClickableTargets(node)) {
+				onClick(node);
+			}
 		}
 	};
 

@@ -2563,7 +2563,7 @@ export class AssetDetails {
 		}
 		_AssetDetailInterface.stats.loading = true;
 		await storeUpdate(AssetDetailInterface, _AssetDetailInterface, {replace:false});
-		const response = await fetch.POSTJSONSILENT('getNFTStatsByGroup', { type: _AssetDetailInterface.stats.type, assetIDs }, {cache:true, cacheMaxAgeSeconds:60});
+		const response = await fetch.POSTJSONSILENT('getNFTStatsByGroup', { type: _AssetDetailInterface.stats.type, assetIDs }, {cache:true, cacheMaxAgeSeconds:60, errorHandler:{customErrorHandler:true}});
 		if (response.ok) {
 			const res: iGetNFTStatsResult = await response.json();
 			// make sample data

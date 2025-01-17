@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { RecurringModals } from '$lib/components/modals/recurringModals';
 	import { Context, Link, SvgIcon, Button, Input, Device, Currency, Modal } from '$lib/services/elements';
 	import { FormatString } from '$lib/services/utilities/format';
 	import { device } from '$lib/services/utilities/general';
+	import { permissions } from '$lib/services/utilities/permissions';
 	import { deleteParams, gotoAdvanced, reservedURLParameters } from '$lib/services/utilities/urls';
 	import { accounts, accountsIncludingSub, route } from '$lib/services/utilities/stores';
 	import WalletGroupLoader from '../loaders/components/WalletMenuLoader.svelte';
@@ -30,6 +32,7 @@
 		isMounted = false;
 
 	const storage = new Storage();
+	const recurringModals = new RecurringModals();
 
 	onMount(async () => {
 		if (!$accounts.length) {
@@ -178,7 +181,11 @@
 	};
 
 	const handleNewAccount = () => {
-		$headerInterface.ui.openWizard = true;
+		if ($permissions.wallets) {
+			$headerInterface.ui.openWizard = true;
+		} else {
+			recurringModals.noPermissions();
+		}
 	};
 
 	afterNavigate(() => {

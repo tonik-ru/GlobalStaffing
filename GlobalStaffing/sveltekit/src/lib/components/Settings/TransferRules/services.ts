@@ -8,6 +8,7 @@ import { profilesGet } from '$lib/components/AddressBook/services';
 import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { round } from '$lib/services/utilities/format';
 import { getAccounts } from '$lib/components/Dashboard/services';
+import { permissions } from '$lib/services/utilities/permissions';
 
 const recurringModals = new RecurringModals();
 
@@ -70,6 +71,11 @@ export const TransferRulesInterface = writable(new TransferRulesMethods());
 
 export class TransferRules {
 	newTransferRule = async (account?: iAccountView3) => {
+		const _permissions = get(permissions);
+		if (!_permissions.wallets) {
+			recurringModals.noPermissions();
+			return;
+		}
 		let _TransferRulesInterface = get(TransferRulesInterface);
 		_TransferRulesInterface.ui.addRule = true;
 		_TransferRulesInterface.ui.shortcutAccount = account ?? undefined;
@@ -162,6 +168,11 @@ export class TransferRules {
 	};
 
 	saveTransferRule = async (authenticated = false, edit = false, passRule?: tGetTransferRulesResponse) => {
+		const _permissions = get(permissions);
+		if (!_permissions.wallets) {
+			recurringModals.noPermissions();
+			return;
+		}
 		const _TransferRulesInterface = get(TransferRulesInterface);
 		const _ui = _TransferRulesInterface.ui;
 
@@ -216,12 +227,22 @@ export class TransferRules {
 	};
 
 	pauseTransferRule = async (rule: tGetTransferRulesResponse) => {
+		const _permissions = get(permissions);
+		if (!_permissions.wallets) {
+			recurringModals.noPermissions();
+			return rule.isPause;
+		}
 		rule.isPause = !rule.isPause;
 
 		await this.saveTransferRule(false, true, rule);
 	};
 
 	editTransferRule = async (id: number) => {
+		const _permissions = get(permissions);
+		if (!_permissions.wallets) {
+			recurringModals.noPermissions();
+			return;
+		}
 		const _TransferRulesInterface = get(TransferRulesInterface);
 		// _TransferRulesInterface.ui.viewRule = false;
 		_TransferRulesInterface.ui.addRule = false;
@@ -277,6 +298,11 @@ export class TransferRules {
 	};
 
 	deleteTransferRule = async (id: number) => {
+		const _permissions = get(permissions);
+		if (!_permissions.transferRules) {
+			recurringModals.noPermissions();
+			return;
+		}
 		let rule = {
 			id: id,
 			status: eStatus.Deleted

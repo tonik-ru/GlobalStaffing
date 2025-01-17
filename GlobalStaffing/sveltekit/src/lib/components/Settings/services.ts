@@ -362,7 +362,7 @@ export class UserSettings {
 
 		const response = await fetch.POSTJSONSILENT('getUsers', { users: true, invites: true });
 		if (response.ok) {
-			const res = await response.json();
+			const res = await response.json() as getUsersResult;
 			_SettingsInterface.data.users = res;
 			await storeUpdate(SettingsInterface, _SettingsInterface);
 		}
@@ -372,7 +372,16 @@ export class UserSettings {
 		const _SettingsInterface = get(SettingsInterface);
 		_SettingsInterface.modal.open = true;
 		if (type == 1) {
-			_SettingsInterface.data.userData = {} as UserViewPermissions;
+			const permissions = _SettingsInterface.data.users.users?.[0].Permissions.map((user: Permission) => {
+				return {
+					id: user.id,
+					value: false,
+					label: user.label,
+					toolTip: user.toolTip
+				};
+			}) ?? [];
+			_SettingsInterface.data.userData = {Permissions: permissions } as UserViewPermissions;
+			debugger;
 			_SettingsInterface.modal.name = 'inviteUserModal';
 			_SettingsInterface.modal.title = 'Invite User';
 		} else {

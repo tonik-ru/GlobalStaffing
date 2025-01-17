@@ -19,6 +19,7 @@ import { RecurringModals } from '../modals/recurringModals';
 import { goto } from '$app/navigation';
 import { MPCImportPrivateKeyModal, MPCKeysDelete, MPCKeysStorageSync, MPCWalletRecoverInit } from '$lib/components/MPC/services';
 import { Approvals } from '../Header/services';
+import { permissions } from '$lib/services/utilities/permissions';
 
 const data = new Data();
 const storage = new Storage();
@@ -343,7 +344,6 @@ export class Accounts {
 
 
 	favoriteAccount = async (account: iAccountView3) => {
-		debugger
 		if (account.subAccounts?.length) {
 			let subAccounts: iAccountView3[] = [];
 			account.favorite = !account.favorite;
@@ -431,18 +431,12 @@ export class Accounts {
 					updateStore.store = NFTs;
 					updateStore.value = _NFTs;
 					await updateStore.update();
-
-					// this.loadMachineStats(obj);
 				}
 
 				_AccountsInterface.objects.detailsData = obj;
 				_AccountsInterface.objects.details = true;
 				await storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
-				// updateAccounts.objects('', _AccountsInterface.objects);
 			}
-
-			// const forwardedToAccount = _accounts.find((i) => i.GroupID === account.forwardToGroupID);
-			// storeUpdate(ForwardToGroupName, forwardedToAccount ? forwardedToAccount.displayNameShort : '');
 		}
 	};
 
@@ -452,8 +446,6 @@ export class Accounts {
 		const _MachinesData = get(MachinesData);
 		_AccountsInterface.objects.detailsData = {} as iAccountView3;
 		_AccountsInterface.objects.details = false;
-
-		// updateAccounts.objects('', _AccountsInterface.objects);
 		await storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
 
 		// this doesn't effect if api call is complete
@@ -531,6 +523,11 @@ export class Accounts {
 	};
 
 	deleteApp = async (account: iAccountView3, settings = false, confirmed = false) => {
+		const _permissions = get(permissions);
+		if (!_permissions.wallets) {
+			recurringModals.noPermissions();
+			return;
+		}
 		if (account && account.balanceFiat > 0 && (account.isTransferAllowed || account.isCreditAccount || account.isPaymentAllowed)) {
 			modal.modalKind = 'error';
 			modal.modalOpen = true;
@@ -593,26 +590,6 @@ export class Accounts {
 		}
 	};
 
-	// countVisibleAccounts = () => {
-	// 	const hasResult: number[] = [],
-	// 		_element: HTMLElement | null = document.getElementById('accountsList'),
-	// 		child = 'account_wrp';
-	// 	let _child = _element && _element.querySelectorAll(`.${child}`);
-
-	// 	if (!_element) return;
-	// 	if (_child && _child.length == 0) _child = _element && _element.querySelectorAll(`${child}`); // node type selected
-	// 	_child &&
-	// 		_child.forEach((element: Element) => {
-	// 			if (!element.classList.contains('dn-i')) {
-	// 				hasResult.push(1);
-	// 			}
-	// 		});
-
-	// 	setTimeout(function () {
-	// 		VisibleAccountsCount.set(hasResult.length);
-	// 		return hasResult.length;
-	// 	}, 150);
-	// };
 	filterAsset = async (asset: string) => {
 		const _AccountsInterface: AccountsMethods = get(AccountsInterface);
 
@@ -698,93 +675,9 @@ export class Accounts {
 
 	};
 
-	// getFilters = () => {
-	// 	const hasFilter = storage.get(this.filterKey);
-	// 	if (hasFilter) {
-	// 		return JSON.parse(hasFilter);
-	// 	}
-	// 	return false;
-	// };
-
-	// saveFilters = () => {
-	// 	const _AccountsInterface: AccountsMethods = get(AccountsInterface);
-	// 	const _filters: iDashboardBalanceFilter = {
-	// 		filterredAssets: _AccountsInterface.ui.filterredAssets,
-	// 		filteringAssets: _AccountsInterface.ui.filteringAssets,
-	// 		balanceFilter: _AccountsInterface.ui.balanceFilter.isActive,
-	// 		balanceFilterMod: _AccountsInterface.ui.balanceFilter.filterMod,
-	// 		balanceFilterAmount: _AccountsInterface.ui.balanceFilter.filterAmount
-	// 	};
-
-	// 	storage.set(this.filterKey, JSON.stringify(_filters));
-	// };
-
-	// handleFilters = () => {
-	// 	const _AccountsInterface = get(AccountsInterface);
-	// 	if (_AccountsInterface.ui.rememberFilter) {
-	// 		this.saveFilters();
-	// 	} else {
-	// 		this.removeFilters();
-	// 	}
-	// };
-
-	// setAllFilters = (existingFilters: iDashboardBalanceFilter) => {
-	// 	const _AccountsInterface = get(AccountsInterface);
-	// 	if (typeof existingFilters == 'object') {
-	// 		_AccountsInterface.ui.filterredAssets = existingFilters.filterredAssets;
-	// 		_AccountsInterface.ui.filteringAssets = existingFilters.filteringAssets;
-	// 		_AccountsInterface.ui.balanceFilter.isActive = existingFilters.balanceFilter;
-	// 		_AccountsInterface.ui.balanceFilter.filterMod = existingFilters.balanceFilterMod;
-	// 		_AccountsInterface.ui.balanceFilter.filterAmount = existingFilters.balanceFilterAmount;
-	// 		// if (balanceFilterRef) {
-	// 		// 	balanceFilterRef.value = $AccountsInterface.ui.balanceFilter.filterAmount;
-	// 		// }
-
-	// 		updateStore.store = AccountsInterface;
-	// 		updateStore.value = _AccountsInterface;
-	// 		updateStore.update();
-	// 	}
-	// };
-
-	// clearFilters = (scroll?: boolean) => {
-	// 	const _AccountsInterface = get(AccountsInterface);
-	// 	_AccountsInterface.ui.filters.filter	redAssets = [];
-	// 	_AccountsInterface.ui.filters.filteringAssets = false;
-	// 	_AccountsInterface.ui.filters.balanceFilter.isActive = false;
-	// 	_AccountsInterface.ui.filters.balanceFilter.filterMod = '>';
-	// 	_AccountsInterface.ui.filters.balanceFilter.filterAmount = undefined;
-	// 	_AccountsInterface.ui.filters.rememberFilter = false;
-
-	// 	updateStore.store = AccountsInterface;
-	// 	updateStore.value = _AccountsInterface;
-	// 	updateStore.update();
-
-	// 	this.removeFilters();
-
-	// 	// TEMP SOLUTION
-	// 	// retrigger search box if filters are cleared (on show all button case below accounts)
-	// 	const searchInput = document.getElementById('recSearchA');
-	// 	if (searchInput) {
-	// 		searchInput.dispatchEvent(new CustomEvent('input'));
-	// 	}
-	// 	// TEMP SOLUTION
-
-	// 	if (scroll) jumpTo(0);
-	// };
-
 	removeFilters = () => {
 		storage.remove(this.filterKey);
 	};
-
-	// filteredAccountsMessage = async () => {
-	// 	setTimeout(() => {
-	// 		const _AccountsInterface = get(AccountsInterface);
-	// 		const countVisible = _AccountsInterface.objects.accounts?.filter((a: iAccountView3) => !a._ui_hidden && (a.favorite || a.typeAccount == 'primarywallet' || a.typeAccount == 'rewardswallet'));
-	// 		updateStore.store = VisibleAccountsCount;
-	// 		updateStore.value = countVisible?.length;
-	// 		updateStore.update();
-	// 	}, 10);
-	// };
 
 	loadMachineStats = async (nft: iAccountNFT, type: eNftContractType = eNftContractType.Daily) => {
 		let _MachinesData = get(MachinesData);
@@ -903,6 +796,11 @@ export class Accounts {
 
 	currentMinWithdraw = 0;
 	changeMinWithdraw = (nftIndex: number) => {
+		const _permissions = get(permissions);
+		if (!_permissions.wallets) {
+			recurringModals.noPermissions();
+			return;
+		}
 		const _AccountsInterface = get(AccountsInterface);
 		const _NFTs: iAccountNFT[] = get(NFTs);
 		_AccountsInterface.modals.NFTModal.modalOpen = true;
@@ -917,6 +815,11 @@ export class Accounts {
 	};
 
 	modifyMinWithdrawal = async (nftID: string | number, amount: number, coinCode: string) => {
+		const _permissions = get(permissions);
+		if (!_permissions.wallets) {
+			recurringModals.noPermissions();
+			return;
+		}
 		const request = await fetch.POSTJSON('saveNFTWithdrawAmount', { nftID, amount });
 		if (request.ok) {
 			this.currentMinWithdraw = amount;
@@ -929,6 +832,11 @@ export class Accounts {
 	};
 
 	modifyNFTPaymentsAccount = async (nft: iAccountNFT, account: iAccountView3) => {
+		const _permissions = get(permissions);
+		if (!_permissions.wallets) {
+			recurringModals.noPermissions();
+			return;
+		}
 		const _accounts: iAccountView3[] = get(accounts);
 		let selectedID = 0;
 		const accountID = account.id; // NEEDS TO PULL NEW ACCOUNT TO MAKE SURE IT HAS THE LATEST NFT PAYING ACCOUNT ID
