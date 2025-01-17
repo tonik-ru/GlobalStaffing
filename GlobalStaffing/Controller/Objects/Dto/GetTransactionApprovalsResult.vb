@@ -17,6 +17,7 @@ Public Class TransactionApproval
     Public Property detail As String
     Public Property createDate As DateTime
     Public Property confirmDate As DateTime
+    Public Property userNote As String
     Public Property action As Integer
     Public Property thirdParty As Boolean
     Public Property recovery As mpcRecoveryDetails
@@ -43,6 +44,7 @@ Public Class TransactionApproval
         Me.confirmDate = R("confirmDate").ToString
         Me.amountCoin = R("fromAmount")
         Me.coinCode = R("fromCoinCode")
+        Me.userNote = R("userNote").ToString
 
         Me.action = Action
 

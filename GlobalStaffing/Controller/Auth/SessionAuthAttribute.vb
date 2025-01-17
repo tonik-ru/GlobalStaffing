@@ -61,6 +61,8 @@ Namespace Controller.Auth
                     If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowNftAssets Then points.Add("AllowNftAssets")
                     If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowNftAssetsEdit Then points.Add("AllowNftAssetsEdit")
                     If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowReports Then points.Add("AllowReports")
+                    If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowAccounts Then points.Add("AllowAccounts")
+                    If ActiveUser.SuperUser OrElse ActiveUser.ID = ActiveCustomer.MasterUserID OrElse ActiveCustomer.Permission.AllowTransferRules Then points.Add("AllowTransferRules")
 
                     If ActiveCustomer.IsMasterCustomer Then
                         points.Add("master")

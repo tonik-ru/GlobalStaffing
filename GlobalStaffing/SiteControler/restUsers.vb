@@ -2115,10 +2115,13 @@ Public Class restUsers
         Dim activeCustomer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim output As New List(Of TransactionApproval)
 
-        If user.SuperUser = False AndAlso activeCustomer.MasterUserID <> user.ID Then
+        Dim allowTransfer As Boolean = False
+        If user.SuperUser OrElse activeCustomer.MasterUserID = user.ID Then
+            allowTransfer = True
+        Else
             Dim permission = SessionBasket.Users.Tables("User").Select($"id={user.ID}").Select(Function(x) New User.UserViewPermissions(x)).FirstOrDefault
-            If permission Is Nothing OrElse (permission.GetPermission("allowTransfer") = False AndAlso permission.GetPermission("allowUsers") = False) Then
-                Return Request.CreateResponse(Net.HttpStatusCode.OK)
+            If permission IsNot Nothing AndAlso permission.GetPermission("allowTransfer") Then
+                allowTransfer = True
             End If
         End If
 
@@ -2126,8 +2129,10 @@ Public Class restUsers
         output.AddRange(DS.Tables(0).Select.Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.AdminApprove, user, activeCustomer)).ToList)
         output.AddRange(DS.Tables(1).Select.Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.AdminRecovery, user, activeCustomer)).ToList)
 
-        Dim DT = SessionBasket.GetTransactionForSign(activeCustomer.ID)
-        output.AddRange(DT.Select.Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.Sign, user, activeCustomer)))
+        If allowTransfer Then
+            Dim DT = SessionBasket.GetTransactionForSign(activeCustomer.ID)
+            output.AddRange(DT.Select.Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.Sign, user, activeCustomer)))
+        End If
 
         Dim res = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")

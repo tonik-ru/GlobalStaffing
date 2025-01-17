@@ -2,6 +2,7 @@
     Public Property ID As Integer
     Public Property CreateDate As DateTime
     Public Property CreateBy As Integer
+    Public Property RuleType As eRuleType
     Public Property TriggerBy As Integer
     Public Property TriggerByName As String
     Public Property ApproveBy1a As Integer
@@ -42,7 +43,7 @@
     Public Property ApproveBy5Email As String
     Public Property FromAccountID As Integer
     Public Property FromAccountName As String
-    Public Property ToType As eRuleType
+    Public Property ToType As eRuleTransactionType
     Public Property ToID As Integer
     Public Property ToName As String
     Public Property AmountFiat As Decimal
@@ -56,6 +57,7 @@
         ID = Common.ConvertInteger(R("id"))
         CreateDate = Common.ConvertDate(R("createDate"))
         CreateBy = Common.ConvertInteger(R("CreateBy"))
+        RuleType = Common.ConvertInteger(R("ruletypeid"))
         TriggerBy = Common.ConvertInteger(R("TriggerBy"))
         TriggerByName = Common.ConvertString(R("TriggerByName"))
         ApproveBy1a = Common.ConvertInteger(R("ApproveBy1a"))
@@ -104,6 +106,13 @@
     End Sub
 
     Public Enum eRuleType As Integer
+        None = 0
+        Transaction = 1
+        Wallet = 2
+        TransferRule = 3
+    End Enum
+
+    Public Enum eRuleTransactionType As Integer
         None = 0
         GiftCard = 1
         Account = 2

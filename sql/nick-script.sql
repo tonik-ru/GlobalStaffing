@@ -10,6 +10,27 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('userInvite') and name='allowAccounts')
 	alter table userInvite add allowAccounts bit null, allowTransferRules bit null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApp') and name='approveDate')
+begin
+	ALTER TABLE dbo.customerApp ADD approveDate datetime NULL
+	update customerApp set approveDate = '1/1/2025'
+end
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerTransferRule') and name='approveDate')
+begin
+	ALTER TABLE dbo.customerTransferRule ADD approveDate datetime NULL
+	update customerApp set approveDate = '1/1/2025'
+end
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApprovalRule') and name='ruleTypeID')
+begin
+	alter table customerApprovalRule add ruleTypeID int null
+	update customerapprovalrule set ruletypeid=1
+end
+GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('transactionsApproval') and name='appID')
+	alter table transactionsApproval add appID int null, transferRuleID int null, userNote nvarchar(200) null
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customeraccount') and name='partOfTotal')
 	ALTER TABLE customeraccount ADD partOfTotal bit NULL
 GO
@@ -1555,7 +1576,7 @@ AS
 SELECT        a.id, a.customerID, a.name, a.exchangeID, a.apiKey, a.secretKeyID, a.signerKeyID, a.bankID, a.bankName, a.plaidID, a.cardExternalID, a.wyreUserID, a.autoReplinish, a.createDate, a.deleteDate, a.updateDate, a.updateBy, 
                          a.locked, a.lockedType, a.investTypeID, a.investAccountID, a.investAccessKey, a.investSecretKeyID, a.investUsername, a.investPassword, a.proxyID, a.groupID, a.archiveDate, a.archiveScanDate, a.archiveLastTransferDate, 
                          a.recreateInterval, a.recreateCheckDate, b.storageLastBlock AS lastBlock, a.autoReplinishMinTrigger, a.autoReplinishAmount, a.multisig, a.useIntermediate, a.clearGas, a.tag, a.network, a.secretKeyExposedDate, 
-                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorageID, a.coldStorageData
+                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorageID, a.coldStorageData, a.approveDate
 FROM            dbo.customerApp AS a WITH (FORCESEEK) INNER JOIN
                              (SELECT        MAX(id) AS id
                                FROM            dbo.customerApp AS aa WITH (FORCESEEK)
@@ -3892,7 +3913,8 @@ SET NOCOUNT ON;
 		,app.providerId
 		,app.providerData
 		,app.coldStorageID
-		,app.coldStorageData 
+		,app.coldStorageData
+		,app.approveDate 
 		,'coinAmount1day' = 0 
 		,'fiatAmount1day' = 0
 		,'startAmountFiat1day' = 0 
@@ -7183,6 +7205,7 @@ ALTER proc [dbo].[spSaveCustomerApprovalRule]
 	@id int,
 	@customerID int,
 	@createBy int,
+	@ruleTypeID int,
 	@triggerBy int = NULL,
 	@approveBy1a int = NULL,
 	@approveBy1b int = NULL,
@@ -7221,8 +7244,8 @@ end
 else if @id <= 0
 begin
 	insert into customerApprovalRule 
-		(customerID,createBy,createDate,triggerBy,approveBy1a,approveBy1b,approveBy1c,approveBy2a,approveBy2b,approveBy2c,approveBy3,approveBy4,approveBy5,fromAccountID,toType,toID,amountFiat,dayInterval)  
-	select @customerID,@createBy,getdate(),@triggerBy,@approveBy1a,@approveBy1b,@approveBy1c,@approveBy2a,@approveBy2b,@approveBy2c,@approveBy3,@approveBy4,@approveBy5,@fromAccountID,@toType,@toID,@amountFiat,@dayInterval 
+		(customerID,createBy,createDate,ruletypeid,triggerBy,approveBy1a,approveBy1b,approveBy1c,approveBy2a,approveBy2b,approveBy2c,approveBy3,approveBy4,approveBy5,fromAccountID,toType,toID,amountFiat,dayInterval)  
+	select @customerID,@createBy,getdate(),@ruletypeid,@triggerBy,@approveBy1a,@approveBy1b,@approveBy1c,@approveBy2a,@approveBy2b,@approveBy2c,@approveBy3,@approveBy4,@approveBy5,@fromAccountID,@toType,@toID,@amountFiat,@dayInterval 
 
 	select @id = SCOPE_IDENTITY()
 end
@@ -7911,10 +7934,12 @@ ALTER PROC [dbo].[spSaveCustomerApp]
 @createLinkCustomerID int = NULL,
 @createLinkNftID int = null,
 @providerData NVARCHAR(512) = NULL,
-@providerId INT = NULL
+@providerId INT = NULL,
+@approveRuleId int = null
 as
 
 DECLARE @reserveId INT
+declare @approveID int
 
 
 if @customerID <= 0
@@ -7999,7 +8024,8 @@ begin
 		coldStorageID,
 		coldStorageData,
 		providerId,
-		providerData
+		providerData,
+		approveDate
 )
 	select
 		@customerID,
@@ -8042,9 +8068,20 @@ begin
 		@coldStorageID,
 		@coldStorageData,
 		@providerId,
-		@providerData
+		@providerData,
+		case when @approveRuleId is null then getdate() else null end
 
 	select @id = SCOPE_IDENTITY()
+
+	if @approveRuleId is not null
+	begin
+		insert into transactionsApproval (customerID,appID,ruleID,approveBy1aID,approveBy1bID,approveBy1cID,approveBy2aID,approveBy2bID,approveBy2cID,approveBy3ID,approveBy4ID,approveBy5ID)
+		select @customerID,@id,@approveRuleId, approveBy1a,approveBy1b,approveBy1c,approveBy2a,approveBy2b,approveBy2c,approveBy3,approveBy4,approveBy5  
+		from customerApprovalRule with (nolock)
+		where id = @approveRuleId 
+
+		select @approveID = SCOPE_IDENTITY()
+	end
 
 	if @adjustedBalanceCoin > 0
 	BEGIN
@@ -8134,8 +8171,7 @@ begin
 	where id = @id
 end
 
-select 'id' = @id, 'groupId' = @groupID
-
+select 'id' = @id, 'groupId' = @groupID, 'approveID' = @approveID
 GO
 
 create or alter proc spSaveTransferEvent
@@ -11369,7 +11405,8 @@ as
 			,isnull(t2.isCredit,0) isCredit
 			,a.providerId
 			,a.providerData
-			,a.coldStorageData 
+			,a.coldStorageData
+			,a.approveDate 
 		from customerApp  a
 			left join (select distinct appGroupID from customerAccount where typeID = 1 and deleteDate is null) as acc on a.groupID = acc.appGroupID 
 			left join etherToken t on a.bankName = t.coinCode and a.network=t.network and isnull(bbWallet,'') !=''
@@ -11440,11 +11477,13 @@ create or ALTER proc [dbo].[spSaveCustomerTransferRule]
 @versionStamp bigint = null,
 @isPause bit = null,
 @frequencyID int = null,
-@lastRunDate datetime = null
+@lastRunDate datetime = null,
+@approveRuleId int = null
 as
 
 declare @t table (appGroupID int, profileID int, percentage int)
 declare @typeID int = null
+declare @approveID int = null
 
 if isnull(@targets,'') != ''
 begin
@@ -11499,10 +11538,21 @@ begin
 	else
 		THROW 50000,'UVE:Rule Type cannot be identified',1
 
-	insert into customerTransferRule (typeid,appGroupID,customerID,minBalanceFiat,maxBalanceFiat,transferAmountFiat,fundAppGroupID,invoiceLine,createDate,createBy,frequencyID)
-	select @typeid,@appGroupID,@customerID,@minBalanceFiat,@maxBalanceFiat,@transferAmountFiat,@fundAppGroupID,@invoiceLine,getdate(),@updateBy,@frequencyID
+	insert into customerTransferRule (typeid,appGroupID,customerID,minBalanceFiat,maxBalanceFiat,transferAmountFiat,fundAppGroupID,invoiceLine,createDate,createBy,frequencyID,approveDate)
+	select @typeid,@appGroupID,@customerID,@minBalanceFiat,@maxBalanceFiat,@transferAmountFiat,@fundAppGroupID,@invoiceLine,getdate(),@updateBy,@frequencyID, case when @approveRuleId is null then getdate() else null end
 
 	select @id = SCOPE_IDENTITY()
+
+	if @approveRuleId is not null
+	begin
+		insert into transactionsApproval (customerID,transferRuleID,ruleID,approveBy1aID,approveBy1bID,approveBy1cID,approveBy2aID,approveBy2bID,approveBy2cID,approveBy3ID,approveBy4ID,approveBy5ID)
+		select @customerID,@id,@approveRuleId, approveBy1a,approveBy1b,approveBy1c,approveBy2a,approveBy2b,approveBy2c,approveBy3,approveBy4,approveBy5  
+		from customerApprovalRule with (nolock)
+		where id = @approveRuleId 
+
+		select @approveID = SCOPE_IDENTITY()
+	end
+
 end
 else
 begin
@@ -11567,7 +11617,7 @@ begin
 	from @t 
 end
 
-select 'id' = @id
+select 'id' = @id, 'approveID' = @approveID
 GO
 
 create or ALTER proc [dbo].[spGetCustomerTransferRules]
@@ -11603,8 +11653,8 @@ as
 							where aNft.preferredFeeAccountID is not null) as bills on r.appGroupID = bills.appGroupID  
 		where r.deleteDate is null
 			and dateadd(hour,1,isnull(r.lastCheckDate,'1/1/2000')) < getdate()
-			and r.appGroupID not in (select distinct fromGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,9) and fromGroupID is not null)
-			and (isnull(minBalanceFiat,0) = 0 or r.appGroupID not in (select toGroupID from transactions where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9)))
+			and r.appGroupID not in (select distinct fromGroupID from transactions WITH (NOLOCK) where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,9) and fromGroupID is not null)
+			and (isnull(minBalanceFiat,0) = 0 or r.appGroupID not in (select toGroupID from transactions WITH (NOLOCK) where createDate > DATEADD(day,-5,getdate()) and confirmStatus in (1,4,5,6,7,8,9)))
 
 
 	select 
@@ -11623,7 +11673,8 @@ as
 		r.frequencyID,
 		r.lastRunDate,
 		'billPay' = case when ids.billAccID > 0 then 1 else 0 end,
-		'versionStamp' = convert(bigint,r.versionStamp)
+		'versionStamp' = convert(bigint,r.versionStamp),
+		r.approveDate 
 	from customerTransferRule r 
 			inner join @ids as ids on r.id = ids.id 
 	where deleteDate is null
@@ -14000,6 +14051,7 @@ ALTER proc [dbo].[spGetTransactionApproval]
 @userID int
 as
 
+--transaction admin approval
 select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
 	,'type' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
@@ -14025,6 +14077,7 @@ select a.id, a.transactionID, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.
 	,t.createBy 
 	,t.createDate
 	,t.confirmDate 
+	,a.userNote 
 from transactionsApproval a inner join transactions t on t.id = a.transactionID  
 	inner join customer c on c.id = t.customerID 
 	left join users u on u.id = t.createBy
@@ -14045,6 +14098,7 @@ where (
 	and r.id is null
 
 
+-- transaction cold wallet recovery by admin
 select r.*, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' ' + u.lname 'user'   
 	,'type' = case when t.type = 2 then 'Service Fee'
 			when t.type = 3 then 'Tax Fee'
@@ -14071,6 +14125,7 @@ select r.*, t.fromAmountFiat, t.fromAmount, t.fromCoinCode, c.name, u.fname + ' 
 	,t.createDate
 	,t.confirmDate 
 	,app.secretKeyID
+	,'userNote' = null
 from transactionsRecovery r inner join transactions t on t.id = r.transactionID  
 	inner join customer c on c.id = t.customerID
 	inner join customerapp app on app.id = r.appID 
@@ -14085,6 +14140,48 @@ where (
 	or (@userID = r.admin2userID and r.admin2CompleteDate is null and r.admin1CompleteDate is not null)
 	)
 	and t.confirmStatus < 0
+
+
+--wallet creation
+select a.id, a.appID, 'object' = 'wallet', c.name, u.fname + ' ' + u.lname 'user'   
+	,'type' = app.name 
+	,'detail' = app.bankName
+	,'createBy' = app.updateBy
+	,'createDate' = app.updateDate
+	,a.userNote 
+from transactionsApproval a 
+	inner join vCustomerApp app on app.id = a.appID 
+	inner join customer c on c.id = app.customerID
+	left join users u on u.id = app.updateBy
+where (
+	(@userID in (a.approveBy1aID, a.approveBy1bID,a.approveBy1cID) and a.approveBy1Date is null)
+	or (a.approveBy1Date is not null and @userID in (a.approveBy2aID, a.approveBy2bID,a.approveBy2cID) and a.approveBy2Date is null)
+	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3ID = @userID and a.approveBy3Date is null)
+	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4ID = @userID and a.approveBy4Date is null)
+	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4Date is not null and a.approveBy5ID = @userID and a.approveBy5Date is null)
+	)
+
+UNION
+
+--transfer rules
+select a.id, a.appID, 'object' = 'transferRule', c.name, u.fname + ' ' + u.lname 'user'   
+	,'type' = case when r.typeID = 1 then 'Dust' when r.typeID = 2 then 'Partial' when r.typeID = 3 then 'Split' when r.typeID = 4 then 'Maintain Balance' end
+	,'detail' = 'from ' + app.name + ' (' + app.bankName + ')' 
+	,'createBy' = app.updateBy
+	,'createDate' = app.updateDate
+	,a.userNote 
+from transactionsApproval a 
+	inner join customerTransferRule r on r.id = a.transferRuleID  
+	inner join customer c on c.id = r.customerID
+	inner join vCustomerApp app on r.appGroupID = app.groupID 
+	left join users u on u.id = r.updateBy
+where (
+	(@userID in (a.approveBy1aID, a.approveBy1bID,a.approveBy1cID) and a.approveBy1Date is null)
+	or (a.approveBy1Date is not null and @userID in (a.approveBy2aID, a.approveBy2bID,a.approveBy2cID) and a.approveBy2Date is null)
+	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3ID = @userID and a.approveBy3Date is null)
+	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4ID = @userID and a.approveBy4Date is null)
+	or (a.approveBy1Date is not null and a.approveBy2Date is not null and a.approveBy3Date is not null and a.approveBy4Date is not null and a.approveBy5ID = @userID and a.approveBy5Date is null)
+	)
 GO
 
 create or alter proc spGetSystemExchangeID
@@ -15228,6 +15325,7 @@ select * from @input where changed = 1
 GO
 
 ALTER proc [dbo].[spProcessConfirmingTransaction]
+@id int = null,
 @transationID int = null,
 @userID int = null,
 @confirmed bit
@@ -15235,65 +15333,105 @@ as
 
 declare @affected int, @waiting int, @customerID int 
 
+declare @appID int, @transferRuleID int
+
+if @transationID is not null and @id is null
+	select @id = min(a.id) 
+	from transactionsApproval a 
+		inner join transactions t on t.id = a.transactionID 
+	where a. transactionID = @transationID 
+	and t.confirmStatus = -1
+else if @id is not null
+	select @appID = appID,
+		@transationID = transactionID,
+		@transferRuleID = transferRuleID 
+	from transactionsApproval 
+	where id = @id
+
+select @customerID = customerID from transactionsApproval where id = @id
+
 if @confirmed = 1 and @transationID is not null
 begin
-	if exists(select 1 from transactionsApproval where transactionID = @transationID and @userID in (approveBy1aID,approveBy1bID,approveBy1cID) and approveBy1Date is null)
+	if exists(select 1 from transactionsApproval where id = @id and @userID in (approveBy1aID,approveBy1bID,approveBy1cID) and approveBy1Date is null)
 		update transactionsApproval 
 		set approveBy1Date = getdate()
 			,approveBy1aID = case when approveBy1aID = @userID then approveBy1aID else null end
 			,approveBy1bID = case when approveBy1bID = @userID then approveBy1bID else null end
 			,approveBy1cID = case when approveBy1cID = @userID then approveBy1cID else null end
-		where transactionID = @transationID and @userID in (approveBy1aID,approveBy1bID,approveBy1cID)
-	else if exists(select 1 from transactionsApproval where transactionID = @transationID and @userID in (approveBy2aID,approveBy2bID,approveBy2cID) and approveBy2Date is null)
+		where id = @id and @userID in (approveBy1aID,approveBy1bID,approveBy1cID)
+	else if exists(select 1 from transactionsApproval where id = @id and @userID in (approveBy2aID,approveBy2bID,approveBy2cID) and approveBy2Date is null)
 		update transactionsApproval 
 		set approveBy2Date = getdate()
 			,approveBy2aID = case when approveBy2aID = @userID then approveBy2aID else null end
 			,approveBy2bID = case when approveBy2bID = @userID then approveBy2bID else null end
 			,approveBy2cID = case when approveBy2cID = @userID then approveBy2cID else null end
-		where transactionID = @transationID and @userID in (approveBy2aID,approveBy2bID,approveBy2cID)
-	else if exists(select 1 from transactionsApproval where transactionID = @transationID and approveBy3ID = @userID and approveBy3Date is null)
+		where id = @id and @userID in (approveBy2aID,approveBy2bID,approveBy2cID)
+	else if exists(select 1 from transactionsApproval where id = @id and approveBy3ID = @userID and approveBy3Date is null)
 		update transactionsApproval 
 		set approveBy3Date = getdate()
-		where transactionID = @transationID and approveBy3ID = @userID
-	else if exists(select 1 from transactionsApproval where transactionID = @transationID and approveBy4ID = @userID and approveBy4Date is null)
+		where id = @id and approveBy3ID = @userID
+	else if exists(select 1 from transactionsApproval where id = @id and approveBy4ID = @userID and approveBy4Date is null)
 		update transactionsApproval 
 		set approveBy4Date = getdate()
-		where transactionID = @transationID and approveBy4ID = @userID
-	else if exists(select 1 from transactionsApproval where transactionID = @transationID and approveBy5ID = @userID and approveBy5Date is null)
+		where id = @id and approveBy4ID = @userID
+	else if exists(select 1 from transactionsApproval where id = @id and approveBy5ID = @userID and approveBy5Date is null)
 		update transactionsApproval 
 		set approveBy5Date = getdate()
-		where transactionID = @transationID and approveBy5ID = @userID
+		where id = @id and approveBy5ID = @userID
 
 	if exists(select 1 from transactionsApproval 
-				where transactionID = @transationID and
+				where id = @id and
 					( ((approveBy1aID > 0 or approveBy1bID > 0 or approveBy1cID > 0) and approveBy1Date is null)
 					or ((approveBy2aID > 0 or approveBy2bID > 0 or approveBy2cID > 0) and approveBy2Date is null)
 					or (approveBy3ID > 0 and approveBy3Date is null)
 					or (approveBy4ID > 0 and approveBy4Date is null)
 					or (approveBy5ID > 0 and approveBy5Date is null)))
-		select @waiting = isnull(ruleID,0), @customerID = customerID from transactionsApproval where transactionID = @transationID
+		select @waiting = isnull(ruleID,0) from transactionsApproval where id = @id
 	else
 	begin
-		select @waiting = 0, @customerID = customerid from transactions where id = @transationID
+		select @waiting = 0
 
-		if exists(select 1 From vCustomerApp where groupID = (select fromgroupid from transactions where id = @transationID) and isnull(coldStorageID,'') = '')
-			update transactions 
-			set confirmStatus = 1
-			where id = @transationID and confirmStatus = -1
-		else
+		if @transationID is not null
 		begin
-			if exists(select 1 from transactionDetails where transactionID = @transationID and signStatus > 1)
-				THROW 50000,'Signature process already started. Reset not allowed',1
-			else
+			if exists(select 1 From vCustomerApp where groupID = (select fromgroupid from transactions where id = @transationID) and isnull(coldStorageID,'') = '')
 				update transactions 
-				set confirmStatus = -2
+				set confirmStatus = 1
 				where id = @transationID and confirmStatus = -1
+			else
+			begin
+				if exists(select 1 from transactionDetails where transactionID = @transationID and signStatus > 1)
+					THROW 50000,'Signature process already started. Reset not allowed',1
+				else
+					update transactions 
+					set confirmStatus = -2
+					where id = @transationID and confirmStatus = -1
+			end
 		end
+		else if @appID is not null
+			update customerApp 
+			set approveDate = getdate()
+			where id = @appID and approveDate is null
+		else if @transferRuleID is not null
+			update customerTransferRule 
+			set approveDate = getdate()
+			where id = @transferRuleID and approveDate is null
 	end
 
 	select @affected = @@ROWCOUNT 
 end
-else if isnull(@confirmed,0) = 0
+
+else if  isnull(@confirmed,0) = 0 and isnull(@transferRuleID,0) > 0
+begin
+	update customerTransferRule set deleteDate = getdate() where id = @transferRuleID 
+end
+
+else if isnull(@confirmed,0) = 0 and isnull(@appID,0) > 0
+begin
+	update customerApp set deleteDate = getdate() where id = @appID 
+	update customerAccount set deleteDate = getdate() where appGroupID = (select groupID from customerApp where id = @appID )
+end
+
+else if isnull(@confirmed,0) = 0 --transactions
 begin
 	declare @ids table (id int)
 
@@ -15316,8 +15454,9 @@ begin
 end
 
 select 'affected' = @affected, 'waiting' = @waiting , 'customerID' = @customerID 
-select * from transactionsApproval where ruleid = @waiting and transactionID = @transationID 
+select * from transactionsApproval where ruleid = @waiting and id = id 
 GO
+
 
 create or ALTER proc [dbo].[spSaveBalanceTrackingV2]
 @data nvarchar(max) = null
@@ -15765,4 +15904,85 @@ from customerApp a
 	inner join customer c on c.id = a.customerID 
 	left join userCustomer uc on uc.customerID = c.id and uc.userID = @userID  
 where bankID = @bankId and bankName = @bankName
+GO
+
+ALTER proc [dbo].[spGetCustomerApprovalRule]
+@customerID int
+as
+
+select
+	r.id,
+	r.createDate,
+	r.createBy,
+	r.ruletypeID,
+	triggerBy,
+	'triggerByName' = ut.fname + ' ' + ut.lname,
+	approveBy1a,
+	'approveBy1aName' = u1a.fname + ' ' + u1a.lname, 
+	'approveBy1aMobile' = case when u1a.phoneMobile != '' and u1a.phoneMobileVerified = 1 then '+' + c1a.countryPhoneCode + u1a.phoneMobile else '' end,
+	'approveBy1aEmail' = u1a.emailAddress, 
+	approveBy1b,
+	'approveBy1bName' = u1b.fname + ' ' + u1b.lname, 
+	'approveBy1bMobile' = case when u1b.phoneMobile != '' and u1b.phoneMobileVerified = 1 then '+' + c1b.countryPhoneCode + u1b.phoneMobile else '' end,
+	'approveBy1bEmail' = u1b.emailAddress, 
+	approveBy1c,
+	'approveBy1cName' = u1c.fname + ' ' + u1c.lname, 
+	'approveBy1cMobile' = case when u1c.phoneMobile != '' and u1c.phoneMobileVerified = 1 then '+' + c1c.countryPhoneCode + u1c.phoneMobile else '' end,
+	'approveBy1cEmail' = u1c.emailAddress, 
+	approveBy2a,
+	'approveBy2aMobile' = case when u2a.phoneMobile != '' and u2a.phoneMobileVerified = 1 then '+' + c2a.countryPhoneCode + u2a.phoneMobile else '' end,
+	'approveBy2aEmail' = u2a.emailAddress, 
+	'approveBy2aName' = u2a.fname + ' ' + u2a.lname, 
+	approveBy2b,
+	'approveBy2bMobile' = case when u2b.phoneMobile != '' and u2b.phoneMobileVerified = 1 then '+' + c2b.countryPhoneCode + u2b.phoneMobile else '' end,
+	'approveBy2bEmail' = u2b.emailAddress, 
+	'approveBy2bName' = u2b.fname + ' ' + u2b.lname, 
+	approveBy2c,
+	'approveBy2cMobile' = case when u2c.phoneMobile != '' and u2c.phoneMobileVerified = 1 then '+' + c2c.countryPhoneCode + u2c.phoneMobile else '' end,
+	'approveBy2cEmail' = u2c.emailAddress, 
+	'approveBy2cName' = u2c.fname + ' ' + u2c.lname, 
+	approveBy3,
+	'approveBy3Mobile' = case when u3.phoneMobile != '' and u3.phoneMobileVerified = 1 then '+' + c3.countryPhoneCode + u3.phoneMobile else '' end,
+	'approveBy3Email' = u3.emailAddress, 
+	'approveBy3Name' = u3.fname + ' ' + u3.lname, 
+	approveBy4,
+	'approveBy4Mobile' = case when u4.phoneMobile != '' and u4.phoneMobileVerified = 1 then '+' + c4.countryPhoneCode + u4.phoneMobile else '' end,
+	'approveBy4Email' = u4.emailAddress, 
+	'approveBy4Name' = u4.fname + ' ' + u4.lname, 
+	approveBy5,
+	'approveBy5Mobile' = case when u5.phoneMobile != '' and u5.phoneMobileVerified = 1 then '+' + c5.countryPhoneCode + u5.phoneMobile else '' end,
+	'approveBy5Email' = u5.emailAddress, 
+	'approveBy5Name' = u5.fname + ' ' + u5.lname, 
+	fromAccountID,
+	'fromAccountName' = fa.name, 
+	toID,
+	toType,
+	'toName' = case toType when 1 then 'Gift Card' when 2 then ft.name when 3 then tp.name end,
+	amountFiat,
+	dayInterval
+from customerApprovalRule r
+	left join users uT on r.triggerBy = uT.id 
+	left join users u1a on r.approveBy1a > 0 and r.approveBy1a = u1a.id
+	left join country c1a on u1a.phoneMobileCountryCode != '' and c1a.countryCode = u1a.phoneMobileCountryCode 
+	left join users u1b on r.approveBy1b > 0 and r.approveBy1b = u1b.id
+	left join country c1b on u1b.phoneMobileCountryCode != '' and c1b.countryCode = u1b.phoneMobileCountryCode 
+	left join users u1c on r.approveBy1c > 0 and r.approveBy1c = u1c.id
+	left join country c1c on u1c.phoneMobileCountryCode != '' and c1c.countryCode = u1c.phoneMobileCountryCode 
+	left join users u2a on r.approveBy2a > 0 and r.approveBy2a = u2a.id
+	left join country c2a on u2a.phoneMobileCountryCode != '' and  c2a.countryCode = u2a.phoneMobileCountryCode 
+	left join users u2b on r.approveBy2b > 0 and r.approveBy2b = u2b.id
+	left join country c2b on u2b.phoneMobileCountryCode != '' and  c2b.countryCode = u2b.phoneMobileCountryCode 
+	left join users u2c on r.approveBy2c > 0 and r.approveBy2c = u2c.id
+	left join country c2c on u2c.phoneMobileCountryCode != '' and  c2c.countryCode = u2c.phoneMobileCountryCode 
+	left join users u3 on r.approveBy3 > 0 and r.approveBy3 = u3.id
+	left join country c3 on u3.phoneMobileCountryCode != '' and  c3.countryCode = u3.phoneMobileCountryCode 
+	left join users u4 on r.approveBy4 > 0 and r.approveBy4 = u4.id
+	left join country c4 on u4.phoneMobileCountryCode != '' and  c4.countryCode = u4.phoneMobileCountryCode 
+	left join users u5 on r.approveBy5 > 0 and r.approveBy5 = u5.id
+	left join country c5 on u5.phoneMobileCountryCode != '' and  c5.countryCode = u5.phoneMobileCountryCode 
+	left join customerAccount fA on r.fromAccountID > 0 and fa.id = r.fromAccountID 
+	left join customerAccount fT on r.toType = 2 and fT.id = r.toID 
+	left join destinationProfile tP on r.toType = 3 and tP.id = r.toID
+where r.customerID = @customerID 
+and r.deleteDate is null
 GO

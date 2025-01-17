@@ -321,7 +321,7 @@ Public Class restCommon
                 If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID = 2 Then  'wyre reserve
                     Return ""
                 Else
-                    Return "https://explorer.btc.com/ltc/address/" & address
+                    Return "https://blockexplorer.one/litecoin/mainnet/address/" & address
                 End If
             ElseIf Type = Account.eBlockChain.Internal OrElse (Type = Account.eBlockChain.Auto AndAlso bbCoinCode <> "") Then
                 Return "https://144.168.49.239:4000/" & bbAddress & If(Balance > 0, "/token-transfers", "/transactions")

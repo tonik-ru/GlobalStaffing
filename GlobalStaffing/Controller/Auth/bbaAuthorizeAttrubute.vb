@@ -85,15 +85,22 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "getaccounts", "getappbalancetimeline", "gettotalbalancetimeline"
+                    Case "getaccounts", "getappbalancetimeline", "gettotalbalancetimeline", "refreshspritzuser", "requestspritzuserkey", "gettransferrule"
                         'accounts new - open permission
                         Return True
-                    Case "saveaccount", "saveaccountbulk", "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp", "wyrebankpaymentmethod", "walletexport", "saveaccountsortorder",
-                         "savetransferrule", "gettransferrule", "createspritzuser", "refreshspritzuser", "requestspritzuserkey",
+                    Case "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp", "walletexport",
                          "mpcstartwalletcreation", "mpcgettransactionsigningdetails", "mpcstarttransactionsigning", "mpcfinishtransactionsigning",
-                         "mpckeyvalidationgetmessage", "mpckeyvalidationstartsigning", "mpckeyvalidationfinishsigning"
+                         "mpckeyvalidationgetmessage", "mpckeyvalidationstartsigning", "mpckeyvalidationfinishsigning", "createspritzuser"
+                        If p.IsInRole("AllowAccounts") Then
+                            Return True
+                        End If
+                    Case "saveaccount", "saveaccountbulk", "wyrebankpaymentmethod", "saveaccountsortorder"
                         'accounts new
-                        If p.IsInRole("AllowTransfer") Then
+                        If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
+                            Return True
+                        End If
+                    Case "savetransferrule"
+                        If p.IsInRole("AllowTransferRules") Then
                             Return True
                         End If
                     Case "getwyredeposits", "savewyredeposit"

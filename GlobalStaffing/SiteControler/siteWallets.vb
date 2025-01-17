@@ -450,7 +450,7 @@ Public Class siteWallets
         'End If
 
         If errors.Count = 0 Then
-            Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Profile, Profile.ID, totalAmount)
+            Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(ApprovalRule.eRuleType.Transaction, WalletFrom, ApprovalRule.eRuleTransactionType.Profile, Profile.ID, totalAmount)
 
             Dim DT As DataTable
             Dim params As List(Of SqlParameter)
@@ -1312,7 +1312,7 @@ Public Class siteWallets
                 fiatAmount = CDec(GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, ActiveCustomer.fiatCode, amount).GetAwaiter.GetResult())
             End If
 
-            Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Account, WalletTo.ID, fiatAmount)
+            Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(ApprovalRule.eRuleType.Transaction, WalletFrom, ApprovalRule.eRuleTransactionType.Account, WalletTo.ID, fiatAmount)
 
             'Select Case WalletFrom.Type
             '    Case eAccountType.IncomeWallet, eAccountType.StorageWallet

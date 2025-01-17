@@ -668,6 +668,8 @@ Public Class restAccounts
         Dim params As New List(Of SqlParameter)
         Dim DT As DataTable
 
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(ApprovalRule.eRuleType.TransferRule, Nothing, ApprovalRule.eRuleTransactionType.None, 0, 0)
+
         Dim formatSettings As New Newtonsoft.Json.JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
         Dim jsonTargets As String = Nothing
         If Rule.Distributions IsNot Nothing Then jsonTargets = Newtonsoft.Json.JsonConvert.SerializeObject(Rule.Distributions, formatSettings)
@@ -677,6 +679,11 @@ Public Class restAccounts
         If Rule.status = eStatus.Deleted Then
             params.Add(New SqlParameter("@appGroupID", 0))
         ElseIf Rule.status <> eStatus.Existing Then
+
+            If holdPayment Is Nothing Then
+                params.Add(New SqlParameter("@approveRuleId", holdPayment.ID))
+            End If
+
             params.Add(New SqlParameter("@appGroupID", Rule.appGroupID))
             params.Add(New SqlParameter("@customerID", ActiveCustomer.ID))
             params.Add(New SqlParameter("@minBalanceFiat", Rule.minBalanceFiat))
@@ -693,6 +700,7 @@ Public Class restAccounts
             DT = DB.ExecuteDT(CN, "spSaveCustomerTransferRule", params.ToArray)
             If Rule.status = eStatus.NewAdded Then
                 Rule.id = DT.Rows(0).Item("id")
+                Rule.approveID = Common.ConvertInteger(DT.Rows(0).Item("approveID"))
             End If
             If Rule.status <> eStatus.Deleted Then
                 Rule.status = eStatus.Existing
@@ -713,8 +721,22 @@ Public Class restAccounts
         Dim params As New List(Of SqlParameter)
         Dim DT As DataTable = Nothing
 
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(ApprovalRule.eRuleType.Wallet, Nothing, ApprovalRule.eRuleTransactionType.None, 0, 0)
+
+
         If app.status <> eStatus.Existing OrElse app.id <= 0 Then
             params.Clear()
+
+            'check permission again.  SaveApp may be called in chain from different functions
+            Dim permission = SessionBasket.Users.Tables("User").Select($"id={SessionBasket.CurrentVisitor.User.ID}").Select(Function(x) New User.UserViewPermissions(x)).FirstOrDefault
+            If permission Is Nothing OrElse permission.GetPermission("allowAccounts") = False Then
+                Throw New gsException("Saving App is restricted")
+            End If
+
+            If holdPayment Is Nothing Then
+                params.Add(New SqlParameter("@approveRuleId", holdPayment.ID))
+            End If
+
             params.Add(New SqlParameter("@id", app.id))
             params.Add(New SqlParameter("@customerID", If(app.status = eStatus.Deleted, 0, ActiveCustomer.ID)))
             params.Add(New SqlParameter("@groupID", groupID))
@@ -828,6 +850,7 @@ Public Class restAccounts
         If app.id <= 0 Then
             app.id = DT.Rows(0).Item("id") 'refresh if new record
             app.groupID = DT.Rows(0).Item("groupID")
+            app.approveID = DT.Rows(0).Item("approveID")
         End If
 
         If createAccountType <> eAccountType.None Then

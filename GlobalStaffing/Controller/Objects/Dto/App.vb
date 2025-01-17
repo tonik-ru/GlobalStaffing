@@ -46,6 +46,8 @@ Public Class App
     Public Property reserveWalletNetwork As String
     Public Property provider As eNetworkProvider
     Public Property providerSpritzData As SpritzAccountData
+    Public Property approveDate As DateTime
+    Public Property approveID As Integer
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property ProviderData As String
     Public Property coins As List(Of CryptoCoinView1) 'write only
 
@@ -80,6 +82,7 @@ Public Class App
         useIntermediate = Common.ConvertInteger(R("useIntermediate"))
         coldStorageID = R("coldStorageID").ToString
         provider = Common.ConvertInteger(R("providerId"))
+        approveDate = Common.ConvertDate(R("approveDate"))
 
         investTypeID = Common.ConvertInteger(R("investTypeID"))
 

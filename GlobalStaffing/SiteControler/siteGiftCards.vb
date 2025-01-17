@@ -577,7 +577,7 @@ Public Class siteGiftCards
             Return resE
         End If
 
-        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(ActiveCustomer.EntryWallet, ApprovalRule.eRuleType.GiftCard, Profile.ID, ReqParams("txtAmount"))
+        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(ApprovalRule.eRuleType.Transaction, ActiveCustomer.EntryWallet, ApprovalRule.eRuleTransactionType.GiftCard, Profile.ID, ReqParams("txtAmount"))
         'If holdPayment Then
         '    Dim mobileNumber As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.MasterUserCriticalAlert)
         '    If String.IsNullOrEmpty(SessionBasket.SMSRequest(mobileNumber)) = False Then

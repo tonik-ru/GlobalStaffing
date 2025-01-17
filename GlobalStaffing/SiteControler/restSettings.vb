@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports OfficeOpenXml.ConditionalFormatting
 Imports VaultClient
 
 Public Class restSettings
@@ -145,7 +146,7 @@ Public Class restSettings
         Dim saveCustomerNotification As Boolean
 
         Dim verificationNeeded As Boolean = False
-        Dim notification = req.Notification
+        Dim notification = req.notification
 
         If notification.NotifyNewPayeeEmail <> SessionBasket.NotificationActivated(eNotificationType.NewEntity, eNotificationMethod.Email) Then
             verificationNeeded = (notification.NotifyNewPayeeEmail = False)
@@ -288,11 +289,13 @@ Public Class restSettings
             If Rule.status = eStatus.NewAdded AndAlso Rule.ID = 0 Then
                 Rule.ID = -1
             End If
+            If Rule.RuleType = ApprovalRule.eRuleType.None Then Rule.RuleType = ApprovalRule.eRuleType.Transaction 'backward compatible
 
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", Rule.ID))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@ruleTypeID", Rule.RuleType))
             If Rule.TriggerBy > 0 Then params.Add(New SqlParameter("@triggerBy", Rule.TriggerBy))
             params.Add(New SqlParameter("@approveBy1a", Rule.ApproveBy1a))
             params.Add(New SqlParameter("@approveBy1b", Rule.ApproveBy1b))

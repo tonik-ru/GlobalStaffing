@@ -490,6 +490,7 @@ Public Class Account
         Public Property endAmountCoin1day As Decimal
         Public Property endAmountCoin1month As Decimal
         Public Property lastTransactionDate As DateTime
+        Public Property approveDate As DateTime
 
         Public Property subAccounts As New List(Of AccountView3)
 
@@ -550,6 +551,7 @@ Public Class Account
                 End If
                 autoReplenish = App.autoReplenish
                 coldStorageID = App.coldStorageID
+                approveDate = App.approveDate
                 If App.mpcRecovery IsNot Nothing Then
                     recoveryAvailable = App.mpcRecovery.available
                 End If

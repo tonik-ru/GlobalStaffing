@@ -17,6 +17,7 @@ Public Class appTransferRule
         isPause = GlobalStaffing.Common.ConvertBoolean(r("isPause"))
         frequencyID = Common.ConvertInteger(r("frequencyID"))
         lastRunDate = Common.ConvertDate(r("lastRunDate"))
+        approveDate = Common.ConvertDate(r("approveDate"))
 
         If r.Table.Columns.Contains("lastCheckDate") Then 'called from service handler
             appGroupID = GlobalStaffing.Common.ConvertInteger(r("appGroupID"))
@@ -68,6 +69,8 @@ Public Class appTransferRule
     Public Property invoiceLine As String
     Public Property isPause As Boolean
     Public Property frequencyID As eFrequency
+    Public Property approveDate As DateTime
+    Public Property approveID As Integer
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property lastRunDate As DateTime
     <System.Xml.Serialization.XmlIgnore> <Script.Serialization.ScriptIgnore> <Newtonsoft.Json.JsonIgnore> Public Property isBillPay As Boolean
     Public Property Distributions As New List(Of Distribution)

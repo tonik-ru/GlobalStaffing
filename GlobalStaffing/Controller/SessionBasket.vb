@@ -8,6 +8,7 @@ Imports GlobalStaffing.Core.CacheManager
 Imports System.Threading
 Imports GlobalStaffingCrypto.Core
 Imports GlobalStaffing.DbAccess
+Imports System.Web.Management
 
 <Serializable()>
 Public Class SessionBasket
@@ -4216,39 +4217,48 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Function CustomerApprovalRule(FromAccount As Account, ToType As ApprovalRule.eRuleType, ToID As Integer, AmountFiat As Decimal) As TransactionsApprovalRule
+    Public Shared Function CustomerApprovalRule(RuleType As ApprovalRule.eRuleType, FromAccount As Account, ToType As ApprovalRule.eRuleTransactionType, ToID As Integer, AmountFiat As Decimal) As TransactionsApprovalRule
         Dim U As User = Visitor.User
         Dim C As Customer = Visitor.ActiveCustomer
 
-        Dim where As String = "(isnull(triggerBy,0) = 0 or triggerBy = " & U.ID & ") and (isnull(fromAccountID,0) = 0 or fromAccountID = " & FromAccount.ID & ")"
-        where &= " and ((isnull(toType,0) = 0 or toType = " & ToType & ") and (isnull(toID,0)=0 or toID = " & ToID & "))"
+        Dim where As String = ""
+
+        If RuleType = ApprovalRule.eRuleType.Transaction Then
+            where = "ruletypeid = " & RuleType & " and (isnull(triggerBy,0) = 0 or triggerBy = " & U.ID & ") and (isnull(fromAccountID,0) = 0 or fromAccountID = " & FromAccount.ID & ")"
+            where &= " and ((isnull(toType,0) = 0 or toType = " & ToType & ") and (isnull(toID,0)=0 or toID = " & ToID & "))"
+        Else
+            where = "ruletypeid = " & RuleType & " and  (isnull(triggerBy,0) = 0 or triggerBy = " & U.ID & ")"
+        End If
 
         Dim rows = GetCustomerApprovalRule(C.ID).Select(where, "approveBy5 desc, approveBy4 desc, approveBy3 desc, approveBy2a desc")
         Dim rule As ApprovalRule = Nothing
         If rows.Count > 0 Then
             rule = New ApprovalRule(rows(0))
-            If rows(0)("amountFiat") = 0 OrElse AmountFiat > rows(0)("amountFiat") Then 'already more then limit
-                'do nothing
-            Else
-                'check if over the limit within time interval
-                Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@ruleID", rule.ID))
-                Dim CN As SqlConnection = SessionBasket.CN
-                Dim DT As DataTable
-                Using CN
-                    DT = DB.ExecuteDT(CN, "spGetCustomerApprovalRuleSpent", params.ToArray)
-                End Using
-                If Val(DT.Rows(0)("spent").ToString) + AmountFiat > rule.AmountFiat Then
+
+            If RuleType = ApprovalRule.eRuleType.Transaction Then
+                If rows(0)("amountFiat") = 0 OrElse AmountFiat > rows(0)("amountFiat") Then 'already more then limit
                     'do nothing
                 Else
-                    rule = Nothing
+                    'check if over the limit within time interval
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@ruleID", rule.ID))
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Dim DT As DataTable
+                    Using CN
+                        DT = DB.ExecuteDT(CN, "spGetCustomerApprovalRuleSpent", params.ToArray)
+                    End Using
+                    If Val(DT.Rows(0)("spent").ToString) + AmountFiat > rule.AmountFiat Then
+                        'do nothing
+                    Else
+                        rule = Nothing
+                    End If
                 End If
             End If
         End If
 
-        If rule Is Nothing AndAlso C.ConfirmPaymentSMS = False Then
+        If RuleType = ApprovalRule.eRuleType.Transaction AndAlso rule Is Nothing AndAlso C.ConfirmPaymentSMS = False Then
             Return Nothing
-        ElseIf rule Is Nothing AndAlso C.ConfirmPaymentSMS Then
+        ElseIf RuleType = ApprovalRule.eRuleType.Transaction AndAlso rule Is Nothing AndAlso C.ConfirmPaymentSMS Then
             Dim R As New TransactionsApprovalRule
             R.ApproveBy1aID = C.MasterUserID
             Return R

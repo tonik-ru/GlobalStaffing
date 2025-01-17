@@ -954,9 +954,9 @@ Public Class restTransactions
             If Profile Is Nothing Then
                 Profile = New DestinationProfile(SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0))
 
-                holdPayment = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Account, WalletTo.ID, fiatAmount)
+                holdPayment = SessionBasket.CustomerApprovalRule(ApprovalRule.eRuleType.Transaction, WalletFrom, ApprovalRule.eRuleTransactionType.Account, WalletTo.ID, fiatAmount)
             Else
-                holdPayment = SessionBasket.CustomerApprovalRule(WalletFrom, ApprovalRule.eRuleType.Profile, Profile.ID, fiatAmount)
+                holdPayment = SessionBasket.CustomerApprovalRule(ApprovalRule.eRuleType.Transaction, WalletFrom, ApprovalRule.eRuleTransactionType.Profile, Profile.ID, fiatAmount)
             End If
         End If
 
@@ -2340,7 +2340,7 @@ Public Class restTransactions
 
     Public Shared Function ProcessTransactionApproval(Request As HttpRequestMessage, req As ProcessTransactionApprovalInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DT = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID), New SqlParameter("@transationID", req.transactionID), New SqlParameter("@confirmed", req.approved)})
+        Dim DT = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID), New SqlParameter("@transationID", req.transactionID), New SqlParameter("@confirmed", req.approved), New SqlParameter("@id", req.approveID)})
         SessionBasket.ServiceTransactionRefresh(req.transactionID) = True
         SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
         SessionBasket.GetTransactionForSign(Common.ConvertInteger(DT.Rows(0)("customerID"))) = Nothing  'use customerID in case current session is logged in into different customer

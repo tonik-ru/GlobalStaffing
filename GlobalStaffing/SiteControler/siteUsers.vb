@@ -981,7 +981,7 @@ Public Class siteUsers
             x.Add("id", R.ToID)
             x.Add("name", If(R.ToID = 0, "Any", R.ToName))
             x.Add("typeID", R.ToType)
-            x.Add("typeName", [Enum].GetName(GetType(ApprovalRule.eRuleType), R.ToType))
+            x.Add("typeName", [Enum].GetName(GetType(ApprovalRule.eRuleTransactionType), R.ToType))
             u.Add("To", x)
 
             u.Add("amountFiat", FormatCurrency(R.AmountFiat))

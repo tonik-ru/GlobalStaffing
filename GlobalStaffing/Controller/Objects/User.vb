@@ -300,7 +300,7 @@ Public Class User
             Permissions.Add(New Permission With {.id = "allowNftAssetsEdit", .value = Common.ConvertBoolean(R("allowNftAssetsEdit")), .label = "Mining Assets Edit"})
             Permissions.Add(New Permission With {.id = "allowReportPL", .value = Common.ConvertBoolean(R("allowReportPL")), .label = "P&L Reports"})
             Permissions.Add(New Permission With {.id = "allowReportTransactions", .value = Common.ConvertBoolean(R("allowReportTransactions")), .label = "Financial Reports"})
-            Permissions.Add(New Permission With {.id = "allowAccounts", .value = Common.ConvertBoolean(R.Item("AllowAccounts")), .label = "Wallet Createion"})
+            Permissions.Add(New Permission With {.id = "allowAccounts", .value = Common.ConvertBoolean(R.Item("AllowAccounts")), .label = "Wallet Createtion"})
             Permissions.Add(New Permission With {.id = "allowTransferRules", .value = Common.ConvertBoolean(R.Item("allowTransferRules")), .label = "Transfer Rules"})
 
             'Permissions.Add(New DataItem With {.ID = "allowInternalInvoices", .Value = Common.ConvertBoolean(R("allowInternalInvoices"))})
