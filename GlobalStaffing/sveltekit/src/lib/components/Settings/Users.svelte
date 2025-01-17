@@ -63,14 +63,14 @@
 		</div>
 		<div class="d-flex flex-column gap-2 mb-4">
 			{#if showingUserPermissions && users.length}
-				<div class="d-flex flex-row fs80 text-muted px-3 w100" style="padding-left:10px !important; padding-right:10px !important;">
-					<span class="w23">Name</span>
+				<div class="d-flex flex-row fs80 text-muted px-3 w100 mb-1" style="padding-left:10px !important; padding-right:10px !important;">
+					<span class="w23 mw50">Name</span>
 					<span class="w75 ms-auto d-flex jc-e">
 						{#if users.length}
 							<div class="d-flex flex-row gap-1">
 								{#each users[0].Permissions as permission, index}
 									{#if index < showingUserPermissions}
-										<span data-tip={permission.label} class="fs75 flex-1 text-center lh-sm" style="max-width: 50px; width: 50px;">{permission.label}</span>
+										<span data-tip={permission.label} class="fs85 flex-1 text-center lh-sm" style="max-width: 50px; width: 50px;">{permission.label}</span>
 									{/if}
 								{/each}
 							</div>
@@ -83,9 +83,15 @@
 			{/if}
 			{#if users.length}
 				{#each users as user}
-					<Ticket className="" size="sm" selectable onClick={() => userSettings.openUser(2, user)} style="padding-left:10px !important; padding-right:10px !important;">
+					<Ticket
+						className=""
+						size={$device.desktop ? 'sm' : 'lg'}
+						selectable
+						onClick={() => userSettings.openUser(2, user)}
+						style={$device.desktop ? 'padding-left:10px !important; padding-right:10px !important;' : ''}
+					>
 						<div class="d-flex flex-row gap-0 ai-c">
-							<div class="w23 d-flex flex-row gap-2 ai-c">
+							<div class="w23 mw70 d-flex flex-row gap-2 ai-c">
 								<!-- <div class="ns">
 							<ColorCircle text={user.firstName + ' ' + user.lastName} size={32} />
 						</div> -->
@@ -105,16 +111,16 @@
 												<!-- <span class="fs70">{permission.id.replace('allow', '')}</span> -->
 												<!-- <Checkbox data-tip={permission.label} size="sm" checked={permission.value} /> -->
 												{#if permission.value}
-													<SvgIcon icon="check-black" size={14} class="text-success" />
+													<SvgIcon icon="check-black" size={17} class="text-success" />
 												{:else}
-													<SvgIcon icon="close" size={10} class="text-muted-light" />
+													<SvgIcon icon="close" size={13} class="text-muted-light" />
 												{/if}
 											</div>
 										{/if}
 									{/each}
 								</div>
 							</div>
-							<div class="w5">
+							<div class="w5 mw10">
 								<Context
 									size="xs"
 									kind="transparent"
@@ -198,6 +204,11 @@
 				{/each}
 			{/if}
 		</Grid>
+	</div>
+{/if}
+{#if !$device.desktop}
+	<div class="d-flex flex-column gap-1">
+		<Button size="lg" kind="primary" className="" text="Invite New User" onClick={() => userSettings.openUser(1)} />
 	</div>
 {/if}
 
