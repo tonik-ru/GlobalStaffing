@@ -677,6 +677,7 @@
     <Compile Include="Controller\Objects\Dto\SaveNFTDocumentInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveNFTPaymentAccountInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveRecipientCategoryResult.vb" />
+    <Compile Include="Controller\Objects\Dto\SaveTransactionApprovalInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveTransferRuleInput.vb" />
     <Compile Include="Controller\Objects\Dto\SaveTransferRuleResult.vb" />
     <Compile Include="Controller\Objects\Dto\SaveWyreDepositInput.vb" />

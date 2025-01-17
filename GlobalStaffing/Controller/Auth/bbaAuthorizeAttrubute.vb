@@ -96,9 +96,6 @@ Namespace Controller.Auth
                         End If
                     Case "saveaccount", "saveaccountbulk", "wyrebankpaymentmethod", "saveaccountsortorder"
                         'accounts new
-                        If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") Then
-                            Return True
-                        End If
                     Case "savetransferrule"
                         If p.IsInRole("AllowTransferRules") Then
                             Return True
@@ -212,7 +209,7 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowUsers") Then
                             Return True
                         End If
-                    Case "gettransactionapprovals"
+                    Case "gettransactionapprovals", "savetransactiontpproval"
                         Return True
                     Case "userssavetransactionapproval"
                         'users old

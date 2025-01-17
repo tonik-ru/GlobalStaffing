@@ -11,22 +11,13 @@ if not exists(select top 1 1 from sys.columns where object_id=object_id('userInv
 	alter table userInvite add allowAccounts bit null, allowTransferRules bit null
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApp') and name='approveDate')
-begin
 	ALTER TABLE dbo.customerApp ADD approveDate datetime NULL
-	update customerApp set approveDate = '1/1/2025'
-end
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerTransferRule') and name='approveDate')
-begin
 	ALTER TABLE dbo.customerTransferRule ADD approveDate datetime NULL
-	update customerApp set approveDate = '1/1/2025'
-end
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApprovalRule') and name='ruleTypeID')
-begin
 	alter table customerApprovalRule add ruleTypeID int null
-	update customerapprovalrule set ruletypeid=1
-end
 GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('transactionsApproval') and name='appID')
 	alter table transactionsApproval add appID int null, transferRuleID int null, userNote nvarchar(200) null
@@ -15985,4 +15976,14 @@ from customerApprovalRule r
 	left join destinationProfile tP on r.toType = 3 and tP.id = r.toID
 where r.customerID = @customerID 
 and r.deleteDate is null
+GO
+
+create or alter proc spSaveTransactionsApproval 
+@id int,
+@userNote nvarchar(200)
+as
+
+update transactionsApproval set
+	userNote = @userNote 
+where id = @id 
 GO

@@ -2128,6 +2128,14 @@ Public Class restUsers
         Dim DS = SessionBasket.GetTransactionApprovals(user.ID)
         output.AddRange(DS.Tables(0).Select.Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.AdminApprove, user, activeCustomer)).ToList)
         output.AddRange(DS.Tables(1).Select.Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.AdminRecovery, user, activeCustomer)).ToList)
+        output.AddRange(DS.Tables(2).Select.Select(Function(r)
+                                                       Dim action As TransactionApproval.eAction
+                                                       Select Case r("objecct")
+                                                           Case "wallet" : action = TransactionApproval.eAction.Wallet
+                                                           Case "transferRule" : action = TransactionApproval.eAction.TransferRule
+                                                       End Select
+                                                       Return New TransactionApproval(r, action, user, activeCustomer)
+                                                   End Function).ToList)
 
         If allowTransfer Then
             Dim DT = SessionBasket.GetTransactionForSign(activeCustomer.ID)
@@ -2138,6 +2146,19 @@ Public Class restUsers
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res
     End Function
+
+    Public Shared Function SaveTransactionApproval(Request As HttpRequestMessage, req As SaveTransactionApprovalInput) As HttpResponseMessage
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", req.id))
+        params.Add(New SqlParameter("@userNote", req.userNote))
+
+        Dim CN As SqlConnection = SessionBasket.CN
+        Dim DT = DB.ExecuteDT(CN, "spSaveTransactionsApproval", params.ToArray)
+
+        Dim res = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
 
     '------------------------------------
 

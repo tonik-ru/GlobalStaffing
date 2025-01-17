@@ -27,6 +27,8 @@ Public Class TransactionApproval
         AdminApprove = 1
         Sign = 2
         AdminRecovery = 3
+        Wallet = 4
+        TransferRule = 5
     End Enum
 
     Public Sub New()

@@ -1632,6 +1632,12 @@ Public Class SiteController
     Public Function getTransactionApprovals() As HttpResponseMessage
         Return restUsers.GetTransactionApprovals(Request)
     End Function
+    <HttpPost>
+    <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>
+    Public Function SaveTransactionApproval(<FromBody> req As SaveTransactionApprovalInput) As HttpResponseMessage
+        Return restUsers.SaveTransactionApproval(Request, req)
+    End Function
+
 
     <HttpPost>
     <Controller.Auth.SessionAuth> <Controller.Auth.bbaAuthorizeAttrubute>

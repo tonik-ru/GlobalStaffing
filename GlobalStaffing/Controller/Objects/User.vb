@@ -312,8 +312,8 @@ Public Class User
             status = eStatus.Existing
         End Sub
 
-        Public Function GetPermission(Key) As Boolean
-            Dim i = Permissions.FirstOrDefault(Function(x) x.ID = Key)
+        Public Function GetPermission(Key As String) As Boolean
+            Dim i = Permissions.FirstOrDefault(Function(x) x.id.ToLower = Key.ToString)
             If i IsNot Nothing Then
                 Return i.value
             Else
