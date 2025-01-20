@@ -292,6 +292,13 @@ enum eRuleType {
     Profile = 3
 }
 
+export enum eApprovalRuleType {
+	None = 0,
+	Transaction = 1,
+	Wallet = 2,
+	TransferRule = 3
+}
+
 export enum eTicketPlatform {
 	None = 0,
 	Asana = 1,

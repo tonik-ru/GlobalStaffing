@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { eApprovalRuleType } from '$lib/services/misc/types';
 	import { accountInformation } from '$lib/services/utilities/stores';
 	import _ from '$lib/services/utilities/languages';
 	import { scale } from 'svelte/transition';
@@ -75,6 +76,10 @@
 		$SettingsInterface.objects.approval[`ApproveBy${approvalKey}Mobile`] = '';
 		$SettingsInterface.objects.approval[`ApproveBy${approvalKey}Name`] = '';
 	};
+
+	$: transactionRules = $SettingsInterface.data?.approvalRules?.rules?.filter((rule) => rule.RuleType === eApprovalRuleType.Transaction) ?? [];
+	$: walletRules = $SettingsInterface.data?.approvalRules?.rules?.filter((rule) => rule.RuleType === eApprovalRuleType.Wallet) ?? [];
+	$: transferRules = $SettingsInterface.data?.approvalRules?.rules?.filter((rule) => rule.RuleType === eApprovalRuleType.TransferRule) ?? [];
 </script>
 
 {#if !$SettingsInterface.data.approvalRules}
@@ -85,12 +90,12 @@
 		<h5 class="">Admin SMS Verifications</h5>
 		<p>All outgoing payments will require selected admins to confirm via SMS</p>
 		{#if $SettingsInterface.data.notifications}
-			<span class="fl me-2 fw-bold">SMS Verifications:</span>
+			<span class="fl me-2">SMS Verifications:</span>
 			<ToggleSwitch on:change={() => setTimeout(() => coreSettings.saveNotifications(), 50)} bind:checked={$SettingsInterface.data.notifications.ConfirmOutgoing} />
 		{/if}
-
-		<h5 class="mt-5">Custom Outgoing Rules</h5>
-		<p>All outgoing payments will require Admin to confirm via SMS</p>
+		<hr class="mt-4" />
+		<h5 class="mt-4">Custom Approval Rules</h5>
+		<p>Tailored approval workflows for transactions, wallet creation, and auto-transfer rules, ensuring enhanced control and security.</p>
 		<Button kind="primary" size="md" icon="add-plus" text="Add New Rule" onClick={() => coreApprovals.editApproval()} />
 	{/if}
 
@@ -99,66 +104,81 @@
 			<div class="appRuleCont_i d-flex flex-column w100 mb-3 gap-2">
 				<input hidden id="ID" name="id" value={ID} />
 				<span class="mb-2 ha t-6 mb-0">Rule Settings</span>
-				<!-- on:select={() => selectAccount()} -->
 				<Dropdown
-					id="toType"
-					label="To Account Type"
+					id="toRuleType"
+					label="Approval Rule Type"
 					disabled={$SettingsInterface.states.approvalEdit}
-					hideSelectedFromList
-					bind:selectedValue={$SettingsInterface.objects.approval.ToType}
-					on:select={() => ($SettingsInterface.objects.approval.ToID = 0)}
+					bind:selectedValue={$SettingsInterface.objects.approval.RuleType}
 					items={[
-						{ text: 'Any', value: 0 },
-						{ text: 'Gift Cards', value: 1 },
-						{ text: 'Account', value: 2 },
-						{ text: 'Profile', value: 3 }
+						{ text: 'Transaction Approval', value: eApprovalRuleType.Transaction },
+						{ text: 'Wallet Create', value: eApprovalRuleType.Wallet },
+						{ text: 'Auto-Transfer Create', value: eApprovalRuleType.TransferRule }
 					]}
 				/>
-				<Dropdown
-					id="ToID"
-					label="To Account"
-					disabled={$SettingsInterface.states.approvalEdit}
-					items={$SettingsInterface.objects.approval.ToType === 2
-						? $SettingsInterface.data.approvalRules.accounts
-						: $SettingsInterface.objects.approval.ToType === 3
-							? $SettingsInterface.data.approvalRules.profiles
-							: [{ name: 'Any', id: 0, selected: true }]}
-					bind:selectedValue={$SettingsInterface.objects.approval.ToID}
-					forceDefault={[{ name: 'Any', id: 0, selected: true }]}
-					itemsConstructor={itemConst}
-				/>
-				<Dropdown
-					search
-					id="FromAccountID"
-					label="From Account"
-					disabled={$SettingsInterface.states.approvalEdit}
-					items={$SettingsInterface.data.approvalRules.accounts}
-					forceDefault={[{ name: 'Any', id: 0 }]}
-					bind:selectedValue={$SettingsInterface.objects.approval.FromAccountID}
-					itemsConstructor="text:name,value:id"
-				/>
 
-				<Dropdown
-					id="TriggerBy"
-					label="Trigger By"
-					disabled={$SettingsInterface.states.approvalEdit}
-					items={$SettingsInterface.data.approvalsTriggerBy}
-					forceDefault={[{ firstName: 'Any', id: 0 }]}
-					bind:selectedValue={$SettingsInterface.objects.approval.TriggerBy}
-					itemsConstructor="text:firstName,value:id"
-				/>
-				<Input id="AmountFiat" type="text" bind:valueUnmasked={$SettingsInterface.objects.approval.AmountFiat} label="Minimum Trigger Amount" format="currency" />
-				<Input id="DayInterval" name="DayInterval" type="number" bind:value={$SettingsInterface.objects.approval.DayInterval} label="Day Interval" />
-				<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
+				{#if $SettingsInterface.objects.approval.RuleType === eApprovalRuleType.Transaction}
+					<Dropdown
+						id="toType"
+						label="To Account Type"
+						disabled={$SettingsInterface.states.approvalEdit}
+						hideSelectedFromList
+						bind:selectedValue={$SettingsInterface.objects.approval.ToType}
+						on:select={() => ($SettingsInterface.objects.approval.ToID = 0)}
+						items={[
+							{ text: 'Any', value: 0 },
+							{ text: 'Gift Cards', value: 1 },
+							{ text: 'Account', value: 2 },
+							{ text: 'Profile', value: 3 }
+						]}
+					/>
+					<Dropdown
+						id="ToID"
+						label="To Account"
+						disabled={$SettingsInterface.states.approvalEdit}
+						items={$SettingsInterface.objects.approval.ToType === 2
+							? $SettingsInterface.data.approvalRules.accounts
+							: $SettingsInterface.objects.approval.ToType === 3
+								? $SettingsInterface.data.approvalRules.profiles
+								: [{ name: 'Any', id: 0, selected: true }]}
+						bind:selectedValue={$SettingsInterface.objects.approval.ToID}
+						forceDefault={[{ name: 'Any', id: 0, selected: true }]}
+						itemsConstructor={itemConst}
+					/>
+					<Dropdown
+						search
+						id="FromAccountID"
+						label="From Account"
+						disabled={$SettingsInterface.states.approvalEdit}
+						items={$SettingsInterface.data.approvalRules.accounts}
+						forceDefault={[{ name: 'Any', id: 0 }]}
+						bind:selectedValue={$SettingsInterface.objects.approval.FromAccountID}
+						itemsConstructor="text:name,value:id"
+					/>
 
-				<!-- <DropdownGroup ID="approvalUsers" className="df flex-wrap w100 gap-1" sequential="sidApps" sharedItems={$SettingsInterface.data.approvalRules.users} itemsConstructor="text:firstName,value:id"> -->
+					<Dropdown
+						id="TriggerBy"
+						label="Trigger By"
+						disabled={$SettingsInterface.states.approvalEdit}
+						items={$SettingsInterface.data.approvalsTriggerBy}
+						forceDefault={[{ firstName: 'Any', id: 0 }]}
+						bind:selectedValue={$SettingsInterface.objects.approval.TriggerBy}
+						itemsConstructor="text:firstName,value:id"
+					/>
+					<Input id="AmountFiat" type="text" bind:valueUnmasked={$SettingsInterface.objects.approval.AmountFiat} label="Minimum Trigger Amount" format="currency" />
+					<Input id="DayInterval" name="DayInterval" type="number" bind:value={$SettingsInterface.objects.approval.DayInterval} label="Day Interval" />
+					<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Transfer Approval Order</label></span>
+				{/if}
+
+				{#if $SettingsInterface.objects.approval.RuleType === eApprovalRuleType.Wallet}
+					<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Creating new wallets will require approval by:</label></span>
+				{:else if $SettingsInterface.objects.approval.RuleType === eApprovalRuleType.TransferRule}
+					<span class="flex-break mb-2 ha"><label for="u" class="t-6 mb-0 mt-3">Creating new auto-transfer rules will require approval by:</label></span>
+				{/if}
+
 				<div class="d-flex flex-{$device.desktop ? 'row' : 'column'} gap-1">
 					<div class="d-flex flex-column flex-1">
 						<div class="d-flex flex-row ai-c jc-between mb-1">
 							<Label text="Approval #1" className="m0 px-0 py-1" />
-							<!-- {#if $SettingsInterface.objects.approval.ApproveBy1a && $SettingsInterface.objects.approval.ApproveBy1a !== "0"}
-									<Button icon="trash-o" kind="transparent" className="me-2 p-1" iconSize={10} size={20} data-tip="Unselect User #1" onClick={()=> {$SettingsInterface.objects.approval.ApproveBy1a = "-1"; coreApprovals.resetUsers();} } />
-								{/if} -->
 						</div>
 						<Dropdown
 							id="approveBy1a"
@@ -401,95 +421,233 @@
 	<!-- Check for exisint approvals rules and show them on screen -->
 	{#if $SettingsInterface.data.approvalRules.rules.length > 0 && !$SettingsInterface.states.approvalForm}
 		<div class="bg-default p-3 b-r mt-4">
-			<h7 class="t-6 mb-3 mt-0 db p0">Existing Custom Outgoing Rules</h7>
-			{#each $SettingsInterface.data.approvalRules.rules as rule, index}
-				<div
-					in:scale={{
-						duration: 150 + (index > 10 ? 400 : index * 100),
-						start: 0.95
-					}}
-					class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 p-r"
-					data-id={rule['id']}
-				>
-					<div class="flex-1 w100 flex-1">
-						<label for="" class="t-6 db mb-0 fs80">Triggered by:</label>
-						<span class="fs90">{rule['TriggerByName'] || 'Any'}</span>
-					</div>
-					<div class="flex-1 w100 flex-1">
-						<label for="" class="t-6 db mb-0 fs80">From:</label>
-						<span class="fs90">{rule['FromAccountName'] || 'Any'}</span>
-					</div>
+			<h7 class="t-6 mb-3 mt-0 db p0">Active Custom Approval Rules</h7>
 
-					<div class="flex-1 w100 flex-1">
-						<label for="" class="t-6 db mb-0 fs80">To:</label>
-						<span class="fs90">{rule['ToName'] || 'Any'}</span>
-					</div>
-					{#if $device.mobile}
-						<div class="flex-break mb-4"></div>
-					{/if}
-					<div class="flex-1 w100 flex-1">
-						<label for="" class="t-6 db mb-0 fs80">Amount:</label>
-						<span class="fs90">{FormatString.Currency(rule['AmountFiat'])}</span>
-					</div>
-					<div class="flex-1 w100 flex-1">
-						<label for="" class="t-6 db mb-0 fs80">Day Interval::</label>
-						<span class="fs90">{rule['DayInterval']}</span>
-					</div>
-					{#if $device.mobile}
-						<div class="flex-1"></div>
-					{/if}
+			{#if transactionRules.length > 0}
+				<span class=" text-muted t-6 fs90">Transaction Approval Rules</span>
 
-					{#if $accountInformation.isMasterUser}
-						<div class="wa {$device.mobile ? 'p-a l-r me-2' : ''}">
-							<Context
-								size="xs"
-								kind="white"
-								items={[
-									{
-										text: 'Edit',
-										value: rule['ID'],
-										onClick: () => {
-											coreApprovals.editApproval(rule);
-										}
-									},
-									{
-										text: 'Remove',
-										value: rule['ID'],
-										onClick: () => {
-											AskRemoveRule = true;
-											ID = rule.ID;
-										}
-									}
-								]}
-							/>
+				{#each transactionRules as rule, index}
+					<div
+						in:scale={{
+							duration: 150 + (index > 10 ? 400 : index * 100),
+							start: 0.95
+						}}
+						class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 p-r"
+						data-id={rule['id']}
+					>
+						<div class="flex-1 w100 flex-1">
+							<label for="" class="t-6 db mb-0 fs80">Triggered by:</label>
+							<span class="fs90">{rule['TriggerByName'] || 'Any'}</span>
 						</div>
-					{/if}
+						<div class="flex-1 w100 flex-1">
+							<label for="" class="t-6 db mb-0 fs80">From:</label>
+							<span class="fs90">{rule['FromAccountName'] || 'Any'}</span>
+						</div>
 
-					<div class="flex-break" />
-					<div class="flex-1 df w100 mt-1 mmt-3">
-						<span class="flex-1 w100 fs80 ai-c gap-0">
-							<span>Approvals by </span>
-							<span>
-								{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
-									{rule['ApproveBy1aName']}
-								{/if}
-								{#if typeof rule['ApproveBy2a'] != 'undefined' && rule['ApproveBy2aName'] != ''}
-									& {rule['ApproveBy2aName']}
-								{/if}
-								{#if typeof rule['ApproveBy3'] != 'undefined' && rule['ApproveBy3Name'] != ''}
-									& {rule['ApproveBy3Name']}
-								{/if}
-								{#if typeof rule['ApproveBy4'] != 'undefined' && rule['ApproveBy4Name'] != ''}
-									& {rule['ApproveBy4Name']}
-								{/if}
-								{#if typeof rule['ApproveBy5'] != 'undefined' && rule['ApproveBy5Name'] != ''}
-									& {rule['ApproveBy5Name']}
-								{/if}
+						<div class="flex-1 w100 flex-1">
+							<label for="" class="t-6 db mb-0 fs80">To:</label>
+							<span class="fs90">{rule['ToName'] || 'Any'}</span>
+						</div>
+						{#if $device.mobile}
+							<div class="flex-break mb-4"></div>
+						{/if}
+						<div class="flex-1 w100 flex-1">
+							<label for="" class="t-6 db mb-0 fs80">Amount:</label>
+							<span class="fs90">{FormatString.Currency(rule['AmountFiat'])}</span>
+						</div>
+						<div class="flex-1 w100 flex-1">
+							<label for="" class="t-6 db mb-0 fs80">Day Interval::</label>
+							<span class="fs90">{rule['DayInterval']}</span>
+						</div>
+						{#if $device.mobile}
+							<div class="flex-1"></div>
+						{/if}
+
+						{#if $accountInformation.isMasterUser}
+							<div class="wa {$device.mobile ? 'p-a l-r me-2' : ''}">
+								<Context
+									size="xs"
+									kind="white"
+									items={[
+										{
+											text: 'Edit',
+											value: rule['ID'],
+											onClick: () => {
+												coreApprovals.editApproval(rule);
+											}
+										},
+										{
+											text: 'Remove',
+											value: rule['ID'],
+											onClick: () => {
+												AskRemoveRule = true;
+												ID = rule.ID;
+											}
+										}
+									]}
+								/>
+							</div>
+						{/if}
+
+						<div class="flex-break" />
+						<div class="flex-1 df w100 mt-1 mmt-3">
+							<span class="flex-1 w100 fs80 ai-c gap-0">
+								<span>Approvals by </span>
+								<span>
+									{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
+										{rule['ApproveBy1aName']}
+									{/if}
+									{#if typeof rule['ApproveBy2a'] != 'undefined' && rule['ApproveBy2aName'] != ''}
+										& {rule['ApproveBy2aName']}
+									{/if}
+									{#if typeof rule['ApproveBy3'] != 'undefined' && rule['ApproveBy3Name'] != ''}
+										& {rule['ApproveBy3Name']}
+									{/if}
+									{#if typeof rule['ApproveBy4'] != 'undefined' && rule['ApproveBy4Name'] != ''}
+										& {rule['ApproveBy4Name']}
+									{/if}
+									{#if typeof rule['ApproveBy5'] != 'undefined' && rule['ApproveBy5Name'] != ''}
+										& {rule['ApproveBy5Name']}
+									{/if}
+								</span>
 							</span>
-						</span>
+						</div>
 					</div>
-				</div>
-			{/each}
+				{/each}
+			{/if}
+			{#if walletRules.length > 0}
+				<span class=" text-muted t-6 fs90 mt-3 db">Wallet Create Approval Rule</span>
+				{#each walletRules as rule, index}
+					<div
+						in:scale={{
+							duration: 150 + (index > 10 ? 400 : index * 100),
+							start: 0.95
+						}}
+						class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 p-r"
+						data-id={rule['id']}
+					>
+						<div class="d-flex flex-row flex-1 w100 ai-c">
+							<div class="flex-1 w100 flex-1">
+								<label for="" class="t-6 db mb-0 fs80">New wallets will require approval by:</label>
+								<div class="flex-break" />
+								<div class="flex-1 df w100 mt-1 mmt-3">
+									<span class="flex-1 w100 fs80 ai-c gap-0">
+										<span>
+											{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
+												{rule['ApproveBy1aName']}
+											{/if}
+											{#if typeof rule['ApproveBy2a'] != 'undefined' && rule['ApproveBy2aName'] != ''}
+												& {rule['ApproveBy2aName']}
+											{/if}
+											{#if typeof rule['ApproveBy3'] != 'undefined' && rule['ApproveBy3Name'] != ''}
+												& {rule['ApproveBy3Name']}
+											{/if}
+											{#if typeof rule['ApproveBy4'] != 'undefined' && rule['ApproveBy4Name'] != ''}
+												& {rule['ApproveBy4Name']}
+											{/if}
+											{#if typeof rule['ApproveBy5'] != 'undefined' && rule['ApproveBy5Name'] != ''}
+												& {rule['ApproveBy5Name']}
+											{/if}
+										</span>
+									</span>
+								</div>
+							</div>
+							{#if $accountInformation.isMasterUser}
+								<div class="wa {$device.mobile ? 'p-a l-r me-2' : ''}">
+									<Context
+										size="xs"
+										kind="white"
+										items={[
+											{
+												text: 'Edit',
+												value: rule['ID'],
+												onClick: () => {
+													coreApprovals.editApproval(rule);
+												}
+											},
+											{
+												text: 'Remove',
+												value: rule['ID'],
+												onClick: () => {
+													AskRemoveRule = true;
+													ID = rule.ID;
+												}
+											}
+										]}
+									/>
+								</div>
+							{/if}
+						</div>
+					</div>
+				{/each}
+			{/if}
+
+			{#if transferRules.length > 0}
+				<span class=" text-muted t-6 fs90 mt-3 db">Transfer Approval Rule</span>
+				{#each transferRules as rule, index}
+					<div
+						in:scale={{
+							duration: 150 + (index > 10 ? 400 : index * 100),
+							start: 0.95
+						}}
+						class="appRule df flex-wrap w100 bg-white p15 b-r mt-2 p-r"
+						data-id={rule['id']}
+					>
+						<div class="d-flex flex-row flex-1 w100 ai-c">
+							<div class="flex-1 w100 flex-1">
+								<label for="" class="t-6 db mb-0 fs80">New auto-transfer rules will require approval by:</label>
+								<div class="flex-break" />
+								<div class="flex-1 df w100 mt-1 mmt-3">
+									<span class="flex-1 w100 fs80 ai-c gap-0">
+										<span>
+											{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
+												{rule['ApproveBy1aName']}
+											{/if}
+											{#if typeof rule['ApproveBy2a'] != 'undefined' && rule['ApproveBy2aName'] != ''}
+												& {rule['ApproveBy2aName']}
+											{/if}
+											{#if typeof rule['ApproveBy3'] != 'undefined' && rule['ApproveBy3Name'] != ''}
+												& {rule['ApproveBy3Name']}
+											{/if}
+											{#if typeof rule['ApproveBy4'] != 'undefined' && rule['ApproveBy4Name'] != ''}
+												& {rule['ApproveBy4Name']}
+											{/if}
+											{#if typeof rule['ApproveBy5'] != 'undefined' && rule['ApproveBy5Name'] != ''}
+												& {rule['ApproveBy5Name']}
+											{/if}
+										</span>
+									</span>
+								</div>
+							</div>
+							{#if $accountInformation.isMasterUser}
+								<div class="wa {$device.mobile ? 'p-a l-r me-2' : ''}">
+									<Context
+										size="xs"
+										kind="white"
+										items={[
+											{
+												text: 'Edit',
+												value: rule['ID'],
+												onClick: () => {
+													coreApprovals.editApproval(rule);
+												}
+											},
+											{
+												text: 'Remove',
+												value: rule['ID'],
+												onClick: () => {
+													AskRemoveRule = true;
+													ID = rule.ID;
+												}
+											}
+										]}
+									/>
+								</div>
+							{/if}
+						</div>
+					</div>
+				{/each}
+			{/if}
 		</div>
 	{/if}
 {/if}

@@ -43,7 +43,8 @@ import {
 	eRuleType,
 	eBalanceViewType,
 	eTestingLevel,
-	eApprovalType
+	eApprovalType,
+	eApprovalRuleType
 } from '$lib/services/misc/types';
 import type { number } from '$lib/services/utilities/format';
 import type { APIError } from '$lib/services/utilities/fetch';
@@ -236,6 +237,8 @@ declare global {
 			providerData: string;
 			providerSpritzData: tSpritzAccountData;
 			coins: Array<iCryptoCoinView1>;
+			approveDate: Date;
+			approveID: number;
 			mpcRecovery: mpcRecoveryInfo;
 		}
 
@@ -606,6 +609,7 @@ declare global {
 				AmountFiat: number;
 				DayInterval: number;
 				status: eStatus;
+				RuleType: eApprovalRuleType;
 			}
 			
 		}
