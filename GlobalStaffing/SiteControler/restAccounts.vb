@@ -680,7 +680,7 @@ Public Class restAccounts
             params.Add(New SqlParameter("@appGroupID", 0))
         ElseIf Rule.status <> eStatus.Existing Then
 
-            If holdPayment Is Nothing Then
+            If holdPayment IsNot Nothing Then
                 params.Add(New SqlParameter("@approveRuleId", holdPayment.ID))
             End If
 
@@ -733,7 +733,7 @@ Public Class restAccounts
                 Throw New gsException("Saving App is restricted")
             End If
 
-            If holdPayment Is Nothing Then
+            If holdPayment IsNot Nothing Then
                 params.Add(New SqlParameter("@approveRuleId", holdPayment.ID))
             End If
 
