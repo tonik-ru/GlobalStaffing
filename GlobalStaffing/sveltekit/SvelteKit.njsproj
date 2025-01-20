@@ -1526,6 +1526,7 @@
     <Content Include="src\lib\components\MPC\MPCRecovery.svelte" />
     <Content Include="src\lib\components\MPC\MPCRecoveryAdmin.svelte" />
     <Content Include="src\lib\components\MPC\NoKeyAvailableImport.svelte" />
+    <Content Include="src\lib\components\Settings\Security\ApprovalRequestNote.svelte" />
     <Content Include="src\lib\layouts\BackofficeContentShell.svelte" />
     <Content Include="src\lib\money.mp3" />
     <Content Include="src\assets\css\sumsub.css" />
