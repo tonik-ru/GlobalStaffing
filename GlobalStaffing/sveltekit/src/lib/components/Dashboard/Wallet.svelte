@@ -381,8 +381,8 @@
 						<span class="dn-i">{account.address}</span>
 					</div>
 				</div>
-				<span class="fs90 lh-1 t-6 text-muted p-2 px-3 br-100 bg-white ns" data-tip="Wallet Pending Admin Approval. Once approved, you will be able to use this wallet."
-					>Wallet Pending Admin Approval</span
+				<span class="fs90 gap-1 lh-1 t-6 text-muted p-2 px-3 br-100 bg-white ns d-flex ai-c" data-tip="Wallet Pending Admin Approval. Once approved, you will be able to use this wallet."
+					><SvgIcon icon="outline/user-check" size={14} /> Wallet Pending Admin Approval</span
 				>
 			</div>
 		</div>

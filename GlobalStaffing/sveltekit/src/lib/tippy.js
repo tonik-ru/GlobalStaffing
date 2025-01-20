@@ -9,7 +9,7 @@ delegate('body', {
 		return reference.getAttribute('data-tip') || '';
 	},
 	animation: false,
-	theme: 'translucent',
+	theme: 'dark',
 	interactive: false,
 	allowHTML: false,
 	appendTo: document.body,
@@ -31,6 +31,7 @@ delegate('body', {
 
 delegate('body', {
 	target: '[data-tip-interact]',
+	theme: 'dark',
 	interactive: true,
 	delay: [0, 300], // Optional: delay hiding to allow mouse movement
 	hideOnClick: false, // Optional: prevent 
