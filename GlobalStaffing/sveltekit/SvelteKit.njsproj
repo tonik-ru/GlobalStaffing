@@ -55,6 +55,7 @@
     <TypeScriptCompile Include="src\lib\components\Payments\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Reports\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\Personal\readColorScheme.ts" />
+    <TypeScriptCompile Include="src\lib\components\Settings\Security\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\services.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\settings.d.ts" />
     <TypeScriptCompile Include="src\lib\components\Settings\TransferRules\services.ts" />
