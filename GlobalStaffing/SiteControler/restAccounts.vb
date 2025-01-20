@@ -850,7 +850,7 @@ Public Class restAccounts
         If app.id <= 0 Then
             app.id = DT.Rows(0).Item("id") 'refresh if new record
             app.groupID = DT.Rows(0).Item("groupID")
-            app.approveID = DT.Rows(0).Item("approveID")
+            app.approveID = Common.ConvertInteger(DT.Rows(0).Item("approveID"))
         End If
 
         If createAccountType <> eAccountType.None Then
