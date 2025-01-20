@@ -17,6 +17,7 @@ import { generateAndDownloadTXT } from '$lib/services/utilities/general';
 import { bbaLoaderComponent } from '$lib/components/loaders/BBALoader.svelte';
 import { MPCOperationalStepsInterface } from '$lib/components/MPC/services';
 import { headerInterface, headerInterfaceWizardClose } from '$lib/components/Header/services';
+import { ApprovalRequestNote } from '$lib/components/Settings/Security/services';
 
 const updateStore = new UpdateStore();
 const multiUpdateStore = new MultiUpdateStore();
@@ -436,10 +437,12 @@ export class Accounts {
 		try {
 			const response = await fetch.POSTJSON('saveApp', { data: passObj, ...createAccount });
 			if (response.ok) {
+				const appResponse: iSaveAppResult = await response.json();
+
+				
 				// IF NOT WALLET ACCOUNT (WALLETS ACCOUNT DON'T NEED RUNNING saveAccount SEPARATLY, SERVER DOES IT AUTOMATICALLY BASED ON API FLAG )
 				if (passObj.type != eAccountType.IncomeWallet || (passObj.type == eAccountType.IncomeWallet && _AccountsInterface.ui.createType != 1)) {
 					// NOT NEW WALLET (ALL OTHERS AND IMPORT/MONITOR WALLET)
-					const appResponse: iSaveAppResult = await response.json();
 	
 					// CREATE ACCOUNT FOR JUST CREATED APP
 					const accountObj: iSaveAccountRequestDataObject = {
@@ -491,6 +494,12 @@ export class Accounts {
 				updateStore.store = AccountsInterface;
 				updateStore.value = _AccountsInterface;
 				await updateStore.update();
+
+				if (appResponse.app?.approveID && String(appResponse.app.approveDate ?? "").startsWith('000')) {
+					const _ApprovalRequestNote = new ApprovalRequestNote();
+					await _ApprovalRequestNote.initRequest(appResponse.app.approveID);
+				}
+
 				
 				if (advancedMode) {
 					await this.initManagePage(true);
