@@ -313,7 +313,7 @@ Public Class User
         End Sub
 
         Public Function GetPermission(Key As String) As Boolean
-            Dim i = Permissions.FirstOrDefault(Function(x) x.id.ToLower = Key.ToString)
+            Dim i = Permissions.FirstOrDefault(Function(x) x.id.ToLower = Key.ToLower)
             If i IsNot Nothing Then
                 Return i.value
             Else
@@ -326,6 +326,10 @@ Public Class User
             Public Property value As Boolean
             Public Property label As String
             Public Property toolTip As String
+
+            Public Overrides Function ToString() As String
+                Return $"{id}: {value}"
+            End Function
         End Class
     End Class
 
