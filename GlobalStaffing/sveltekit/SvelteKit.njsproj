@@ -1411,6 +1411,7 @@
     <Content Include="src\assets\content\icons\icons\network.svg" />
     <Content Include="src\assets\content\icons\icons\nftstore.svg" />
     <Content Include="src\assets\content\icons\icons\outline\filter-plus.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\user-check.svg" />
     <Content Include="src\assets\content\icons\icons\outline\viewport-narrow.svg" />
     <Content Include="src\assets\content\icons\icons\outline\viewport-short.svg" />
     <Content Include="src\assets\content\icons\icons\outline\viewport-tall.svg" />
