@@ -2130,7 +2130,7 @@ Public Class restUsers
         output.AddRange(DS.Tables(1).Select.Select(Function(r) New TransactionApproval(r, TransactionApproval.eAction.AdminRecovery, user, activeCustomer)).ToList)
         output.AddRange(DS.Tables(2).Select.Select(Function(r)
                                                        Dim action As TransactionApproval.eAction
-                                                       Select Case r("objecct")
+                                                       Select Case r("object")
                                                            Case "wallet" : action = TransactionApproval.eAction.Wallet
                                                            Case "transferRule" : action = TransactionApproval.eAction.TransferRule
                                                        End Select

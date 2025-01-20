@@ -60,14 +60,22 @@
         End If
         description = R("description").ToString
         If Common.ConvertDate(R("lastErrorDate")) >= Common.ConvertDate(R("confirmDate")) AndAlso confirmStatus <> eTransactionStatus.Complete AndAlso confirmStatus <> eTransactionStatus.Cancelled AndAlso confirmStatus >= eTransactionStatus.Pending Then
-            lastError = Left(R("lastError").ToString, 200)
+            Dim falsePositive As Boolean = False
 
-            If InfoErrors.FirstOrDefault(Function(x) InStr(lastError, x, CompareMethod.Text) > 0) IsNot Nothing Then
-                lastErrorSeverity = 1
-            ElseIf WarnErrors.FirstOrDefault(Function(x) InStr(lastError, x, CompareMethod.Text) > 0) IsNot Nothing Then
-                lastErrorSeverity = 2
-            Else
-                lastErrorSeverity = 3
+            If R("lastError").ToString = "Balance error" AndAlso Common.ConvertDate(R("lastErrorDate")).AddMinutes(8) > Now Then
+                falsePositive = True
+            End If
+
+            If Not falsePositive Then
+                lastError = Left(R("lastError").ToString, 200)
+
+                If InfoErrors.FirstOrDefault(Function(x) InStr(lastError, x, CompareMethod.Text) > 0) IsNot Nothing Then
+                    lastErrorSeverity = 1
+                ElseIf WarnErrors.FirstOrDefault(Function(x) InStr(lastError, x, CompareMethod.Text) > 0) IsNot Nothing Then
+                    lastErrorSeverity = 2
+                Else
+                    lastErrorSeverity = 3
+                End If
             End If
         End If
 

@@ -6310,13 +6310,6 @@ where (
 order by e.id desc
 GO
 
-USE [gs-prod]
-GO
-/****** Object:  StoredProcedure [dbo].[spSaveUser]    Script Date: 1/16/2025 3:28:05 PM ******/
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
 ALTER proc [dbo].[spSaveUser]
 	@operatorUserID int,
 	@customerID int,
@@ -6386,12 +6379,12 @@ begin
 		if @returnExisting = 1
 			select 'id' = id, 'newRecord' = @newRecord from users where deleteDate is null and username = @username and id != @id 
 		else
-			THROW 50000,'Username already exists',1
+			THROW 50000,'UVE:Username already exists',1
 end
 if @phoneMobile != '' and exists(select 1 from users where deleteDate is null and phoneMobile = @phoneMobile and id != @id)
-	THROW 50000,'Phone number already exists',1
+	THROW 50000,'UVE:Phone number already exists',1
 if @id <= 0 and exists(select 1 from users where deleteDate is null and emailAddress = @emailAddress)
-	THROW 50000,'Email address already exists',1
+	THROW 50000,'UVE:Email address already exists',1
 
 if @password != '' and @id > 0
 begin

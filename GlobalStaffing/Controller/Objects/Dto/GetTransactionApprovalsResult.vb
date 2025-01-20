@@ -1,4 +1,5 @@
-﻿Imports GlobalStaffing.Objects.Dto.Mpc
+﻿Imports epinternal
+Imports GlobalStaffing.Objects.Dto.Mpc
 
 Public Class GetTransactionApprovalsResult
     Public Property approvals As List(Of TransactionApproval)
@@ -36,16 +37,20 @@ Public Class TransactionApproval
 
     Public Sub New(R As DataRow, Action As eAction, User As User, Customer As Customer)
         Me.id = R("id")
-        Me.transactionID = R("transactionID")
-        Me.customer = R("name")
+        Select Case Action
+            Case eAction.AdminApprove, eAction.AdminRecovery, eAction.Sign
+                Me.transactionID = Common.ConvertInteger(R("transactionID"))
+                Me.amountFiat = Common.ConvertNumeric(R("fromAmountFiat"))
+                Me.confirmDate = R("confirmDate").ToString
+                Me.amountCoin = Common.ConvertNumeric(R("fromAmount"))
+                Me.coinCode = R("fromCoinCode").ToString
+        End Select
+
+        Me.customer = R("name").ToString
         Me.triggerBy = R("user").ToString
-        Me.amountFiat = R("fromAmountFiat")
         Me.type = R("type").ToString
         Me.detail = R("detail").ToString
         Me.createDate = R("createDate").ToString
-        Me.confirmDate = R("confirmDate").ToString
-        Me.amountCoin = R("fromAmount")
-        Me.coinCode = R("fromCoinCode")
         Me.userNote = R("userNote").ToString
 
         Me.action = Action

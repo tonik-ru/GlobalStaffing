@@ -681,7 +681,7 @@ Public Class restAccounts
         ElseIf Rule.status <> eStatus.Existing Then
 
             If holdPayment IsNot Nothing Then
-                params.Add(New SqlParameter("@approveRuleId", holdPayment.ID))
+                params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
             End If
 
             params.Add(New SqlParameter("@appGroupID", Rule.appGroupID))
@@ -729,12 +729,12 @@ Public Class restAccounts
 
             'check permission again.  SaveApp may be called in chain from different functions
             Dim permission = SessionBasket.Users.Tables("User").Select($"id={SessionBasket.CurrentVisitor.User.ID}").Select(Function(x) New User.UserViewPermissions(x)).FirstOrDefault
-            If permission Is Nothing OrElse permission.GetPermission("allowAccounts") = False Then
+            If ActiveCustomer.MasterUserID <> SessionBasket.CurrentVisitor.User.ID AndAlso (permission Is Nothing OrElse permission.GetPermission("allowAccounts") = False) Then
                 Throw New gsException("Saving App is restricted")
             End If
 
             If holdPayment IsNot Nothing Then
-                params.Add(New SqlParameter("@approveRuleId", holdPayment.ID))
+                params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
             End If
 
             params.Add(New SqlParameter("@id", app.id))
