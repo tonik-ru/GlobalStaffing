@@ -321,11 +321,11 @@
 			</div>
 		{/if}
 	{:else}
-		<div in:animateWallet data-id={account.id} class="account_w shadow-ticket msn d-flex flex-column bg-default b-r type-{account.typeAccount} account-item p-r mb-1 mb-lg-0">
+		<div in:animateWallet data-id={account.id} class=" account_w shadow-ticket msn d-flex flex-column bg-lightgrey b-r type-{account.typeAccount} account-item p-r mb-1 mb-lg-0">
 			<div class="d-flex flex-row ai-c w100 gap-2 w100 px-2 px-lg-3 jc-between">
 				<div class="d-flex acc_tl flex-row ai-c gap-2 py-3">
 					<div class="acc_i">
-						<div class="acc_i_c br-100 d-flex ai-c jc-c ms-1 ms-lg-0" style={$device.desktop ? 'width:35px; height:35px;' : 'width:30px; height:30px;'}>
+						<div class="acc_i_c disabled br-100 d-flex ai-c jc-c ms-1 ms-lg-0" style={$device.desktop ? 'width:35px; height:35px;' : 'width:30px; height:30px;'}>
 							{#if account.nftStore || account.typeAccount == 'apiconnector' || account.typeAccount == 'bankconnector' || account.typeAccount == 'debitcard' || account.isCreditAccount}
 								<div class="d-flex ai-c jc-c">
 									<SvgIcon
