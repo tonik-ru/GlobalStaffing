@@ -32,6 +32,8 @@
 	import MPCRecovery from '$lib/components/MPC/MPCRecovery.svelte';
 	import MPCRecoveryAdmin from '$lib/components/MPC/MPCRecoveryAdmin.svelte';
 	import ApprovalsModal from '$lib/components/Header/ApprovalsModal.svelte';
+	import ApprovalRequestNote from '$lib/components/Settings/Security/ApprovalRequestNote.svelte';
+	import { ApprovalRequestInterface } from '$lib/components/Settings/Security/services';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
 
 	import type { LayoutData } from './$types';
@@ -266,6 +268,10 @@
 	{/if}
 	{#if $AnnouncementsInterface.approvals.states.modalOpen}
 		<ApprovalsModal bind:open={$AnnouncementsInterface.approvals.states.modalOpen} />
+	{/if}
+
+	{#if $ApprovalRequestInterface.open}
+		<ApprovalRequestNote />
 	{/if}
 {:else}
 	<LoginLoader />

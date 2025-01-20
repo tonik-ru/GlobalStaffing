@@ -1424,6 +1424,8 @@ declare global {
 		endAmountCoin1day: number;
 		endAmountCoin1month: number;
 
+		approveDate: Date;
+
 		subAccounts: Array<iAccountView3>;
 		isRemoveAllowed: boolean;
 		isPassThrough: boolean;
