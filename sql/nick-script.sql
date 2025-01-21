@@ -15334,7 +15334,7 @@ else if @id is not null
 
 select @customerID = customerID from transactionsApproval where id = @id
 
-if @confirmed = 1 and @transationID is not null
+if @confirmed = 1
 begin
 	if exists(select 1 from transactionsApproval where id = @id and @userID in (approveBy1aID,approveBy1bID,approveBy1cID) and approveBy1Date is null)
 		update transactionsApproval 
