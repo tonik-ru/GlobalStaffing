@@ -1030,6 +1030,9 @@ body .AlignCenter,
 .minW1 {
 	min-width: 1% !important;
 }
+.minW0 {
+	min-width: 0 !important;
+}
 .minWa {
 	min-width: auto !important;
 }

@@ -147,8 +147,8 @@
 					/>
 				</div>
 				<!-- </div> -->
+				<div class="dt w100 my-4" />
 			</Device>
-			<div class="dt w100 my-4" />
 			<Label text="Account" className="w100" />
 
 			<div class="hamMenuGrid">
@@ -320,7 +320,9 @@
 	}
 	.line {
 		fill: none;
-		transition: stroke-dasharray 400ms, stroke-dashoffset 400ms;
+		transition:
+			stroke-dasharray 400ms,
+			stroke-dashoffset 400ms;
 		stroke: var(--text-color);
 		stroke-width: 5.5;
 		stroke-linecap: round;

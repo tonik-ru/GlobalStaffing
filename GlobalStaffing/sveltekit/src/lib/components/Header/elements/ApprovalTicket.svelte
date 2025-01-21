@@ -16,16 +16,15 @@
 	const dispatch = createEventDispatcher();
 
 	const approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse, action) => {
-		debugger;
-		await core.approve(e, item.transactionID, action);
+		await core.approve(e, item.transactionID, item.id, action);
 		dispatch('approve', { item });
 	};
 </script>
 
 <div class="d-flex flex-column {size === 'lg' ? 'p-4 bg-white shadow_m' : 'p-3 bg-white b-1 b-r '} b-r">
 	<div class="d-flex flex-row">
-		<div class="d-flex flex-column jc-c">
-			<div class="d-flex flex-column jc-c {size === 'lg' ? '' : ''}">
+		<div class="d-flex flex-column jc-c minW0">
+			<div class="d-flex minW0 flex-column jc-c {size === 'lg' ? '' : ''}">
 				{#if approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign || approval.action === eApprovalType.Recovery}
 					<span
 						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p"
@@ -40,8 +39,8 @@
 						{approval.detail}
 					</span>
 				{:else if approval.action === eApprovalType.Wallet}
-					<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p" role="button" tabindex="0">
-						New wallet - {approval.detail}
+					<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 text-truncate" data-tip={approval.type}>
+						{approval.detail} Wallet - <span class="t-i text-truncate">{approval.type}</span>
 					</span>
 				{/if}
 				<span class="db fs80">ID: {approval.transactionID || approval.id} | {Dates.TimeAgo(approval.createDate)}</span>

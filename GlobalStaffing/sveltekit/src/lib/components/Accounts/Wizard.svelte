@@ -86,6 +86,7 @@
 		actionText="Complete"
 		centerAlign={false}
 		validate="nw_wiz"
+		isWizard
 		hideSubTitle={!$device.desktop}
 		forceCloseOtherModals
 		contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}

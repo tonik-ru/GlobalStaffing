@@ -157,8 +157,7 @@
 		mobileBarTitle={$PaymentsInterface.ui.wizardTitle}
 		mobileSubBarTitle={$PaymentsInterface.ui.wizardSubtitle}
 		mobileBarBack={$PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
-		step={$PaymentsInterface.ui.wizardStep}
-		stepDispatchBackOnly
+		isWizard
 		contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
 		footClass={$device.desktop ? 'p-r' : ''}
 		componentClass="p-r {$WizardLoading ? 'ni' : ''}"

@@ -854,7 +854,7 @@ declare global {
 				createDate: string;
 				customer: string;
 				detail: string;
-				id: string;
+				id: number;
 				transactionID: number;
 				triggerBy: string;
 				type: string;

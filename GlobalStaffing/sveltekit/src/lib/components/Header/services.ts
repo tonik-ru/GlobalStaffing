@@ -161,83 +161,100 @@ export class Approvals {
 	};
 
 	approveTmr: NodeJS.Timeout | undefined = undefined;
-	approve = async (e: boolean, transactionID: number, action:eApprovalType, trustDevice:boolean=false, keyPair?:{name:string, key:string}) => {
+	approve = async (e: boolean, transactionID: number, id: number, action:eApprovalType, trustDevice:boolean=false, keyPair?:{name:string, key:string}) => {
 		const tx = new Transactions();
 		const _AnnouncementsInterface = get(AnnouncementsInterface);
-		let item:ServerAPI.Transactions.processTransactionSignatureResponse = _AnnouncementsInterface.approvals.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
-		if (!item) {
-			item = _AnnouncementsInterface.mpcSignatures.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse
-		}
-		if (!item) {
-			return false;
-		}
-		const postData = { transactionID: item.transactionID, approved: e };
-		if (action === eApprovalType.Admin && !item._coldStorage) {
-			const response = await fetch.POSTJSON('processTransactionApproval', postData);
-			if (response.ok) {
-				// const res = await response.json();
-				await _HelloBar.open({ open: true, title: `Transaction ${e ? "Approved": "Rejected"}`, message: '', type: 'success' });
-				await getSessionSettings({ notifications: true });
-				await tx.dashboardRecentTransactions({ clearCache: true });
-				await this.getApprovals(true);
+		
+		if (action === eApprovalType.Admin || action === eApprovalType.MPCSign || action === eApprovalType.Recovery) { 
+			let item:ServerAPI.Transactions.processTransactionSignatureResponse = _AnnouncementsInterface.approvals.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse;
+			if (!item) {
+				item = _AnnouncementsInterface.mpcSignatures.data.find(i=>i.transactionID === transactionID) as ServerAPI.Transactions.processTransactionSignatureResponse
 			}
-		} else if (action !== eApprovalType.Recovery) {
-			let responseApprove;
-			if (action === eApprovalType.Admin) {
-				responseApprove = await fetch.POSTJSON('processTransactionApproval', postData);
+			if (!item) {
+				return false;
 			}
+			const postData = { transactionID: item.transactionID, approved: e, id: id ?? undefined };
+			if (action === eApprovalType.Admin && !item._coldStorage) {
+				const response = await fetch.POSTJSON('processTransactionApproval', postData);
+				if (response.ok) {
+					// const res = await response.json();
+					await _HelloBar.open({ open: true, title: `Transaction ${e ? "Approved": "Rejected"}`, message: '', type: 'success' });
+					await getSessionSettings({ notifications: true });
+					await tx.dashboardRecentTransactions({ clearCache: true });
+					await this.getApprovals(true);
+				}
+			} else if (action !== eApprovalType.Recovery) {
+				let responseApprove;
+				if (action === eApprovalType.Admin) {
+					responseApprove = await fetch.POSTJSON('processTransactionApproval', postData);
+				}
 
-			const _MPCSystemInterface = get(MPCSystemInterface);
-			_MPCSystemInterface.signature.signingItem = item;
-			_MPCSystemInterface.signature.importSeekKey = '';
-			_MPCSystemInterface.signature.importKeyNeeded = false;
-			_MPCSystemInterface.signature.signingRequestedByUser = true;
+				const _MPCSystemInterface = get(MPCSystemInterface);
+				_MPCSystemInterface.signature.signingItem = item;
+				_MPCSystemInterface.signature.importSeekKey = '';
+				_MPCSystemInterface.signature.importKeyNeeded = false;
+				_MPCSystemInterface.signature.signingRequestedByUser = true;
 
-			if (e && (responseApprove?.ok || action === eApprovalType.MPCSign)) {
-				try {
-					_MPCSystemInterface.signature.importKeyNeeded = false;
-					await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
-	
-					if (item._coldKeyAvailable || (!trustDevice && keyPair?.name)) {
-						const response = await fetch.POSTJSON('processTransactionSignature', postData);
-						if (response.ok) {
-							await getSessionSettings({ notifications: true });
-							await tx.dashboardRecentTransactions({ clearCache: true });
-							await this.getApprovals(true);
-							const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage, "", keyPair);
-							if (sign === true) {
-								await _HelloBar.open({ open: true, title: `Transaction Signed`, message:  'Transaction has been signed successfully.', type: 'success' });
+				if (e && (responseApprove?.ok || action === eApprovalType.MPCSign)) {
+					try {
+						_MPCSystemInterface.signature.importKeyNeeded = false;
+						await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+		
+						if (item._coldKeyAvailable || (!trustDevice && keyPair?.name)) {
+							const response = await fetch.POSTJSON('processTransactionSignature', postData);
+							if (response.ok) {
 								await getSessionSettings({ notifications: true });
 								await tx.dashboardRecentTransactions({ clearCache: true });
 								await this.getApprovals(true);
-							} else {
-								await MPCSystemInterfaceReset();
-								await cancelMPCSignature(item.transactionID, false);
-								await this.getApprovals(true);
+								const sign = await MPCTransactionSign(number(item.transactionID), item._coldStorage, "", keyPair);
+								if (sign === true) {
+									await _HelloBar.open({ open: true, title: `Transaction Signed`, message:  'Transaction has been signed successfully.', type: 'success' });
+									await getSessionSettings({ notifications: true });
+									await tx.dashboardRecentTransactions({ clearCache: true });
+									await this.getApprovals(true);
+								} else {
+									await MPCSystemInterfaceReset();
+									await cancelMPCSignature(item.transactionID, false);
+									await this.getApprovals(true);
+								}
 							}
+						} else {
+							const _MPCSystemInterface = get(MPCSystemInterface);
+							_MPCSystemInterface.signature.importKeyNeeded = true;
+							_MPCSystemInterface.signature.importSeekKey = item._coldStorage;
+							return await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
 						}
-					} else {
-						const _MPCSystemInterface = get(MPCSystemInterface);
-						_MPCSystemInterface.signature.importKeyNeeded = true;
-						_MPCSystemInterface.signature.importSeekKey = item._coldStorage;
-						return await storeUpdate(MPCSystemInterface, _MPCSystemInterface, { replace: true });
+					} catch (error) {
+						await MPCSystemInterfaceReset();
+						await cancelMPCSignature(item.transactionID, false);
+						await this.getApprovals(true);
+						throw error;
 					}
-				} catch (error) {
-					await MPCSystemInterfaceReset();
-					await cancelMPCSignature(item.transactionID, false);
-					await this.getApprovals(true);
-					throw error;
+				} else if (!e && action === eApprovalType.MPCSign) {
+					await cancelTransaction(item.transactionID);
 				}
-			} else if (!e && action === eApprovalType.MPCSign) {
-				await cancelTransaction(item.transactionID);
+			} else {
+				if (e) {
+					const mpcRecoveryAdmin = new MPCRecoveryAdmin();
+					await mpcRecoveryAdmin.startMPCRecoveryAdmin(postData.transactionID, item.recovery);
+				} else {
+					await cancelTransaction(postData.transactionID);
+				}
 			}
 		} else {
-			if (e) {
-				const mpcRecoveryAdmin = new MPCRecoveryAdmin();
-				await mpcRecoveryAdmin.startMPCRecoveryAdmin(postData.transactionID, item.recovery);
-			} else {
-				await cancelTransaction(postData.transactionID);
-			}
+			const postData = { id: id, approved: e };
+			const response = await fetch.POSTJSON('processTransactionApproval', postData);
+				if (response.ok) {
+					// const res = await response.json();
+					let title = "New Wallet";
+					if (action === eApprovalType.TransferRule) {
+						title = "Auto-Transfer Rule";
+					}
+					await _HelloBar.open({ open: true, title: `${title} ${e ? "Approved": "Rejected"}`, message: '', type: 'success' });
+					await getSessionSettings({ notifications: true });
+					// await tx.dashboardRecentTransactions({ clearCache: true });
+					await this.getApprovals(true);
+				}
 		}
 	};
 }

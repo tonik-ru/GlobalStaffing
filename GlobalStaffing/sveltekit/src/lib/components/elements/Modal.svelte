@@ -87,8 +87,7 @@
 		caller: string | undefined = undefined,
 		onMountURLParameter: tObject2 = undefined, // {key:value}
 		onDestroyURLParameter: tObject2 = undefined, // {key:null}
-		step: number = -1,
-		stepDispatchBackOnly: boolean = true,
+		isWizard = false,
 		mobileNavBar = kind == 'full' || kind == 'page' || (kind == 'crystal' && !$device.desktop) ? true : false,
 		mobileSubBarTitle = '',
 		mobileNavBarTitleSwap = false,
@@ -120,19 +119,44 @@
 	let touchMoveX = 0;
 	let touchMoveY = 0;
 	let touchStartTime = 0;
+	let currentTranslateX = 0;
+	let currentOpacity = 1;
+	let isDragging = false;
+	let initialTouchDirection: 'horizontal' | 'vertical' | null = null;
 
 	const handleTouchStart = (e: TouchEvent) => {
 		touchStartX = e.touches[0].clientX;
 		touchStartY = e.touches[0].clientY;
 		touchStartTime = Date.now();
+		isDragging = false;
+		initialTouchDirection = null;
+		currentTranslateX = 0;
+		currentOpacity = 1;
 	};
 
 	const handleTouchMove = (e: TouchEvent) => {
+		if (touchStartX > 20 && !mobileBarBack) return; // Only handle edge swipes unless back button is shown
+
 		touchMoveX = e.touches[0].clientX;
 		touchMoveY = e.touches[0].clientY;
 
-		// Only prevent default if swipe started from left edge (within 20px)
-		if (touchStartX <= 20) {
+		const deltaX = touchMoveX - touchStartX;
+		const deltaY = Math.abs(touchMoveY - touchStartY);
+
+		// Determine swipe direction if not yet set
+		if (!initialTouchDirection) {
+			if (Math.abs(deltaX) > deltaY && Math.abs(deltaX) > 10) {
+				initialTouchDirection = 'horizontal';
+			} else if (deltaY > Math.abs(deltaX) && deltaY > 10) {
+				initialTouchDirection = 'vertical';
+			}
+		}
+
+		// Only handle horizontal swipes
+		if (initialTouchDirection === 'horizontal') {
+			isDragging = true;
+			currentTranslateX = Math.max(0, deltaX); // Only allow right swipes
+			currentOpacity = Math.max(0, 1 - deltaX / (window.innerWidth * 1.5));
 			e.preventDefault();
 		}
 	};
@@ -145,12 +169,27 @@
 		const deltaX = touchEndX - touchStartX;
 		const deltaY = Math.abs(touchEndY - touchStartY);
 		const timeDiff = touchEndTime - touchStartTime;
+		const velocity = Math.abs(deltaX) / timeDiff;
 
-		// Check if it's a horizontal swipe (deltaY should be small)
-		// and if swipe started from left edge
-		// and if swipe is long enough (>50px) but not too slow (<300ms)
-		if (deltaY < 50 && touchStartX <= 20 && deltaX > 50 && timeDiff < 300) {
-			dispatch('back');
+		// Reset transform and opacity
+		currentTranslateX = 0;
+		currentOpacity = 1;
+		isDragging = false;
+
+		// Check if it's a horizontal swipe
+		if (initialTouchDirection === 'horizontal') {
+			// iOS-like behavior:
+			// - Fast swipe: >50px with high velocity (>0.65)
+			// - Long swipe: >1/3 of screen width
+			const shouldDismiss = deltaX > window.innerWidth / 3 || (deltaX > 50 && velocity > 0.65);
+
+			if (shouldDismiss) {
+				if (isWizard) {
+					dispatch('back');
+				} else {
+					close(true);
+				}
+			}
 		}
 	};
 
@@ -578,7 +617,6 @@
 		{#if open}
 			<div
 				{id}
-				in:fade|global={{ duration: 80 }}
 				class="bbModal {fullSize ? 'full' : ''} kind-{kind} {modalClass}"
 				bind:this={ref}
 				data-count={modals}
@@ -590,7 +628,12 @@
 				on:touchend={handleTouchEnd}
 			>
 				{#if $device.desktop || (!$device.desktop && !fullSize)}
-					<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG|global />
+					<div
+						class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}"
+						in:animateBG|global
+						style:opacity={isDragging ? currentOpacity : undefined}
+						style:transition={!isDragging ? 'opacity 0.2s ease-out' : undefined}
+					/>
 				{/if}
 				{#if allowTopClose && fullSize && $device.desktop}
 					<div class="OBClose c-p" style:top={topMargin ? topMargin + 'px' : undefined} role="button" tabindex="0" on:keyup={handleKeyUp} on:click={() => close(true)}>
@@ -614,7 +657,14 @@
 					class:scrolling
 					class:hasMB={mobileNavBar}
 					class:overflow-x-h={!$device.desktop}
-					style="width:100vw; max-width:{width}px;"
+					style={[
+						'width:100vw',
+						`max-width:${width}px`,
+						!isWizard && isDragging ? `transform:translateX(${currentTranslateX}px)` : '',
+						!isWizard && !isDragging ? 'transition:transform 0.2s ease-out' : ''
+					]
+						.filter(Boolean)
+						.join('; ')}
 				>
 					<div
 						in:animate|global
@@ -624,7 +674,14 @@
 							: ''} w100 {componentClass}"
 						class:ai-c={$device.desktop && fullSize && centerAlign}
 						class:ai-stretch={!$device.desktop && fullSize}
-						style="{fullSize && $device.desktop ? (!centerAlign ? `padding-top:8vh; max-width: ${width}px;` : `max-width:${width}px;`) : undefined} {topMargin ? 'margin-top:' + topMargin + 'px' : ''}"
+						style={[
+							fullSize && $device.desktop ? (!centerAlign ? `padding-top:8vh; max-width:${width}px` : `max-width:${width}px`) : '',
+							topMargin ? `margin-top:${topMargin}px` : '',
+							isWizard && isDragging ? `transform:translateX(${currentTranslateX}px)` : '',
+							isWizard && !isDragging ? 'transition:transform 0.2s ease-out' : ''
+						]
+							.filter(Boolean)
+							.join('; ')}
 						bind:offsetWidth={modalWidth}
 						bind:offsetHeight={modalHeight}
 					>
@@ -642,15 +699,15 @@
 								{/if}
 								<div class="m_n_b_title t-6 fs110">
 									{#if mobileBarTitle}
-										<span class="lh-1 d-flex flex-column jc-c text-center">
+										<span class="lh-1 d-flex flex-column jc-c text-center d-flex flex-row gap-1">
 											{#if !mobileNavBarTitleSwap}
 												{mobileBarTitle}
 												{#if mobileSubBarTitle}
-													<span class="fs75 text-muted lh-sm text-truncate">{mobileSubBarTitle}</span>
+													<span class="fs75 text-muted lh-1 text-truncate">{mobileSubBarTitle}</span>
 												{/if}
 											{:else if mobileSubBarTitle}
 												<span class="fs75 text-muted">{mobileBarTitle}</span>
-												<span class="fs90 text-truncate lh-sm">
+												<span class="fs90 text-truncate lh-1">
 													{mobileSubBarTitle}
 												</span>
 											{/if}
@@ -737,7 +794,7 @@
 						{#if showFooter}
 							<div
 								in:animateContent|global
-								class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-lg-4 py-3 py-lg-3' : ''} {footClass}"
+								class="OBFoot df w100 jc-c ai-c b-r-b-l b-r-b-r {fullSize ? 'gap-2' : 'gap-1'} {fullSize && !$device.desktop ? 'mt-auto px-2 px-lg-4 py-4 py-lg-3' : ''} {footClass}"
 								class:flex-dc={widget || fullSize}
 								class:mt-3={fullSize && $device.desktop && !hideContent}
 								class:bg-blur={fullSize && !$device.desktop}
