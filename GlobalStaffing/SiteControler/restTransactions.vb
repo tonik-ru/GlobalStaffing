@@ -960,7 +960,18 @@ Public Class restTransactions
             End If
         End If
 
-
+        Dim cf = SessionBasket.CheckFeeFunds(ActiveCustomer, req.fees, 0, 0, 0)
+        If cf("result") = "fail" Then
+            If SessionBasket.Visitor.ActiveCustomer.EntryWallet.Address = req.toAddress Then
+                ' ignore if sending to primary
+            ElseIf type = eTransactionType.ServiceReplenish Then
+                ' ignore if manually replenishing fee account
+            ElseIf type = eTransactionType.VendorAutoPay Then
+                ' ignore if we cannot cancel auto transactions
+            Else
+                output.errors.Add(New DataItem With {.ID = "txtAmount", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "notEnoughForFees").Replace("~FEE~", FormatCurrency(req.fees)), .Value3 = "cID-notEnoughForFees"})
+            End If
+        End If
         If req.direction = eTransferDirection.Receiving AndAlso WalletFrom.Type = eAccountType.Exchange Then
             output.errors.Add(New DataItem With {.ID = "cboFrom", .Value = LabelMgr.GetText(LabelMgr.eType.Err, "exchangeDirection")})
         ElseIf usdcAmount < 1 Then
@@ -1146,7 +1157,7 @@ Public Class restTransactions
                     convertedAmount = SessionBasket.AvailableFunds(ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode).availableCoin
 
                     If WalletFrom Is SessionBasket.Visitor.ActiveCustomer.EntryWallet AndAlso sendWyreWithdraw = False Then
-                        Dim cf = SessionBasket.CheckFeeFunds(ActiveCustomer, req.fees, 0, 0, 0)
+
                         Select Case cf("result")
                             Case "confirm", "success"
                                 If WalletFrom.CoinCode = "USDC" Then
