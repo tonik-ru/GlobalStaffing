@@ -23,6 +23,7 @@ class Announcements {
 	pullTimer: NodeJS.Timeout | undefined = undefined;
 	approvals: ApprovalMethods = new ApprovalMethods();
 	mpcSignatures: ApprovalMethods = new ApprovalMethods();
+	otherApprovals: ApprovalMethods = new ApprovalMethods();
 }
 
 class ApprovalMethods {
@@ -143,6 +144,7 @@ export class Approvals {
 						res = a;
 						_AnnouncementsInterface.approvals.data = a.filter(i=>i.action === eApprovalType.Admin && (!i._coldStorage || (i._coldStorage && !i._coldKeyAvailable)));
 						_AnnouncementsInterface.mpcSignatures.data = a.filter(i=>i.action === eApprovalType.MPCSign || (i._coldStorage && i._coldKeyAvailable) || i.action === eApprovalType.Recovery);
+						_AnnouncementsInterface.otherApprovals.data = a.filter(i=>i.action !== eApprovalType.Admin && i.action !== eApprovalType.MPCSign && i.action !== eApprovalType.Recovery);
 						await storeUpdate(AnnouncementsInterface, _AnnouncementsInterface, { replace: true });
 					} else {
 						_AnnouncementsInterface = new Announcements();

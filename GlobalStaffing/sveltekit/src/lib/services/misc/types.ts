@@ -477,7 +477,9 @@ export enum eTestingLevel {
 export enum eApprovalType {
 	Admin = 1,
 	MPCSign = 2,
-	Recovery = 3
+	Recovery = 3,
+	Wallet = 4,
+	TransferRule = 5
 }
 
 export enum eFrequency {

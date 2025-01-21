@@ -163,11 +163,13 @@
 		footClass={$device.desktop ? 'p-r' : ''}
 		componentClass="p-r {$WizardLoading ? 'ni' : ''}"
 		disabledAction={$WizardLoading}
-		on:back={() => {
-			if ($PaymentsInterface.ui.wizardStep <= 1) {
-				payments.onCloseWizard();
+		on:back={async () => {
+			if ($PaymentsInterface.ui.wizardStep === 1) {
+				console.log($PaymentsInterface.ui.wizardStep);
+				await payments.onCloseWizard();
+				open = false;
 			} else {
-				payments.navigate(false);
+				await payments.navigate(false);
 			}
 		}}
 		on:submit={() => payments.navigate()}

@@ -90,7 +90,7 @@
 		}, 1000);
 	};
 
-	$: pendingApprovalsAndSignatures = $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length;
+	$: pendingApprovalsAndSignatures = $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length + $AnnouncementsInterface.otherApprovals.data.length;
 
 	const documentClick = (event: any) => {
 		if (!event) return;
@@ -124,7 +124,7 @@
 
 	{#if (list && list.length) || pendingApprovalsAndSignatures}
 		<span class="dot bg-danger br-100 d-flex lh-1 bg-danger-text ai-c jc-c t-6 fs75 p-a c-p"
-			>{list.length + $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length}</span
+			>{list.length + $AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length + $AnnouncementsInterface.otherApprovals.data.length}</span
 		>
 	{/if}
 	<span class="">
@@ -140,12 +140,11 @@
 			</div>
 			<hr class="m-0 p-0" />
 
-			{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
-				<span class="t-6 fs85 p-3 py-2">Transaction Approvals</span>
-			{/if}
-
 			<div class="p-3 pt-0" use:useScrollbar>
-				<div class="d-flex flex-column gap-2">
+				<div class="d-flex flex-column gap-2 pt-2">
+					{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
+						<span class="t-6 fs85 p-3 py-2">Transactions Approval</span>
+					{/if}
 					{#if $AnnouncementsInterface.mpcSignatures.data.length}
 						{#each $AnnouncementsInterface.mpcSignatures.data as signature, index}
 							<ApprovalTicket approval={signature} {core} size="sm" on:approve={handleApprovals} />
@@ -153,6 +152,12 @@
 					{/if}
 					{#if $AnnouncementsInterface.approvals.data.length}
 						{#each $AnnouncementsInterface.approvals.data as approval, index}
+							<ApprovalTicket {approval} {core} size="sm" on:approve={handleApprovals} />
+						{/each}
+					{/if}
+					{#if $AnnouncementsInterface.otherApprovals.data.length}
+						<span class="t-6 fs85">Other Approvals</span>
+						{#each $AnnouncementsInterface.otherApprovals.data as approval, index}
 							<ApprovalTicket {approval} {core} size="sm" on:approve={handleApprovals} />
 						{/each}
 					{/if}
@@ -173,7 +178,7 @@
 						</div>
 						<hr class="m-0 p-0" />
 					{/each}
-				{:else if !$AnnouncementsInterface.mpcSignatures.data.length && !$AnnouncementsInterface.approvals.data.length}
+				{:else if !$AnnouncementsInterface.mpcSignatures.data.length && !$AnnouncementsInterface.approvals.data.length && !$AnnouncementsInterface.otherApprovals.data.length}
 					<div class="p-3 text-center">You have no new notifications.</div>
 				{/if}
 			</div>

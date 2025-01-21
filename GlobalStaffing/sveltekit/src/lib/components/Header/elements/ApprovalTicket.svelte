@@ -26,41 +26,47 @@
 	<div class="d-flex flex-row">
 		<div class="d-flex flex-column jc-c">
 			<div class="d-flex flex-column jc-c {size === 'lg' ? '' : ''}">
-				<span
-					class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p"
-					on:click={() => transactionDetailsInit(Number(approval.transactionID))}
-					on:keyup={() => transactionDetailsInit(Number(approval.transactionID))}
-					role="button"
-					tabindex="0"
-				>
-					{#if approval.action === eApprovalType.Recovery}
-						<SvgIcon icon="support" size={10} className="mt--1 p-r text-danger" />
-					{/if}
-					{approval.detail}
-				</span>
-				<span class="db fs80">ID: {approval.transactionID} | {Dates.TimeAgo(approval.createDate)}</span>
+				{#if approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign || approval.action === eApprovalType.Recovery}
+					<span
+						class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p"
+						on:click={() => transactionDetailsInit(Number(approval.transactionID))}
+						on:keyup={() => transactionDetailsInit(Number(approval.transactionID))}
+						role="button"
+						tabindex="0"
+					>
+						{#if approval.action === eApprovalType.Recovery}
+							<SvgIcon icon="support" size={10} className="mt--1 p-r text-danger" />
+						{/if}
+						{approval.detail}
+					</span>
+				{:else if approval.action === eApprovalType.Wallet}
+					<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 bbLink c-p" role="button" tabindex="0">
+						New wallet - {approval.detail}
+					</span>
+				{/if}
+				<span class="db fs80">ID: {approval.transactionID || approval.id} | {Dates.TimeAgo(approval.createDate)}</span>
 				<div class="fs80 {size === 'lg' ? 'lh-md' : 'lh-md'} ">
-					<!-- {#if approval.thirdParty} -->
 					{#if approval.triggerBy}
 						<span>By: {approval.triggerBy}</span>
 						<span class="text-muted">&nbsp;|&nbsp;</span>
 					{/if}
 					<span>{approval.customer}</span>
-					<!-- {/if} -->
 				</div>
 			</div>
 		</div>
 
-		<div class="t-6 {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 p-r mt--1'} ms-auto text-end p-r {approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'mb-2' : ''}">
-			<span class="db fs90 lh-1">
-				{#if approval.amountCoin < 0}
-					DUST
-				{:else}
-					{FormatString.Currency(approval.amountCoin, { forceCrypto: true, currency: approval.coinCode })}
-				{/if}
-			</span>
-			<span class="db fs80 t-4 lh-sm mb-1">~{FormatString.Currency(approval.amountFiat, { forceCrypto: false })}</span>
-			<!-- TODO: fix formatter if data is string (works only when number) {FormatString.Currency('10000.50', { forceCrypto: false })} -->
+		<div class="t-6 jc-e ac-e {size === 'lg' ? 'mt-1 fs130' : 'fs110 mt-0 pt-0 p-r mt--1'} ms-auto text-end p-r {approval.action === eApprovalType.MPCSign || approval._coldStorage ? 'mb-2' : ''}">
+			{#if approval.action === eApprovalType.Admin || approval.action === eApprovalType.MPCSign || approval.action === eApprovalType.Recovery}
+				<span class="db fs90 lh-1">
+					{#if approval.amountCoin < 0}
+						DUST
+					{:else}
+						{FormatString.Currency(approval.amountCoin, { forceCrypto: true, currency: approval.coinCode })}
+					{/if}
+				</span>
+				<span class="db fs80 t-4 lh-sm mb-1">~{FormatString.Currency(approval.amountFiat, { forceCrypto: false })}</span>
+			{/if}
+
 			{#if size === 'sm'}
 				<div class="d-flex gap-0 ai-c flex-row approveRejectBtns">
 					<Button
