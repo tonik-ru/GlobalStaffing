@@ -115,6 +115,45 @@
 		closeTriggered = false,
 		prevShowState = false;
 
+	let touchStartX = 0;
+	let touchStartY = 0;
+	let touchMoveX = 0;
+	let touchMoveY = 0;
+	let touchStartTime = 0;
+
+	const handleTouchStart = (e: TouchEvent) => {
+		touchStartX = e.touches[0].clientX;
+		touchStartY = e.touches[0].clientY;
+		touchStartTime = Date.now();
+	};
+
+	const handleTouchMove = (e: TouchEvent) => {
+		touchMoveX = e.touches[0].clientX;
+		touchMoveY = e.touches[0].clientY;
+
+		// Only prevent default if swipe started from left edge (within 20px)
+		if (touchStartX <= 20) {
+			e.preventDefault();
+		}
+	};
+
+	const handleTouchEnd = (e: TouchEvent) => {
+		const touchEndX = e.changedTouches[0].clientX;
+		const touchEndY = e.changedTouches[0].clientY;
+		const touchEndTime = Date.now();
+
+		const deltaX = touchEndX - touchStartX;
+		const deltaY = Math.abs(touchEndY - touchStartY);
+		const timeDiff = touchEndTime - touchStartTime;
+
+		// Check if it's a horizontal swipe (deltaY should be small)
+		// and if swipe started from left edge
+		// and if swipe is long enough (>50px) but not too slow (<300ms)
+		if (deltaY < 50 && touchStartX <= 20 && deltaX > 50 && timeDiff < 300) {
+			dispatch('back');
+		}
+	};
+
 	$: if (actionText || !actionText) {
 		if (!actionText) {
 			if (message && singleAction) {
@@ -546,6 +585,9 @@
 				data-caller={caller || undefined}
 				data-uniq={uniqueID}
 				data-routify-scroll="lock"
+				on:touchstart={handleTouchStart}
+				on:touchmove={handleTouchMove}
+				on:touchend={handleTouchEnd}
 			>
 				{#if $device.desktop || (!$device.desktop && !fullSize)}
 					<div class="OBBG {fullSize ? 'full' : ''} {look == 'crystal' ? 'bg-blur' : ''}" in:animateBG|global />
@@ -604,13 +646,13 @@
 											{#if !mobileNavBarTitleSwap}
 												{mobileBarTitle}
 												{#if mobileSubBarTitle}
-													<span class="fs75 text-muted">{mobileSubBarTitle}</span>
+													<span class="fs75 text-muted lh-sm text-truncate">{mobileSubBarTitle}</span>
 												{/if}
-											{:else}
-												{#if mobileSubBarTitle}
-													<span class="fs75 text-muted">{mobileBarTitle}</span>
-												{/if}
-												{mobileSubBarTitle}
+											{:else if mobileSubBarTitle}
+												<span class="fs75 text-muted">{mobileBarTitle}</span>
+												<span class="fs90 text-truncate lh-sm">
+													{mobileSubBarTitle}
+												</span>
 											{/if}
 										</span>
 									{:else}
@@ -970,17 +1012,17 @@
 			height: 46px;
 		}
 		.mobileNavBar {
-			height: 3rem;
-			min-height: 3rem;
-			max-height: 3rem;
+			height: 3.3rem;
+			min-height: 3.3rem;
+			max-height: 3.3rem;
 		}
 		.m_n_b_bb {
-			width: 3rem;
+			width: 3.3rem;
 			left: 0;
 		}
 		.m_n_b_bb,
 		.m_n_b_rb {
-			height: 3rem;
+			height: 3.3rem;
 		}
 		.m_n_b_rb {
 			right: 0;

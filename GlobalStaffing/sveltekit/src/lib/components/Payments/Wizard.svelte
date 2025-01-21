@@ -157,14 +157,19 @@
 		mobileBarTitle={$PaymentsInterface.ui.wizardTitle}
 		mobileSubBarTitle={$PaymentsInterface.ui.wizardSubtitle}
 		mobileBarBack={$PaymentsInterface.ui.wizardStep > 1 && !$PaymentsInterface.ui.transactionSuccess}
-		mobileNavBarTitleSwap={$PaymentsInterface.ui.wizardStep > 1}
 		step={$PaymentsInterface.ui.wizardStep}
 		stepDispatchBackOnly
 		contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
 		footClass={$device.desktop ? 'p-r' : ''}
 		componentClass="p-r {$WizardLoading ? 'ni' : ''}"
 		disabledAction={$WizardLoading}
-		on:back={() => payments.navigate(false)}
+		on:back={() => {
+			if ($PaymentsInterface.ui.wizardStep <= 1) {
+				payments.onCloseWizard();
+			} else {
+				payments.navigate(false);
+			}
+		}}
 		on:submit={() => payments.navigate()}
 		on:close={() => payments.onCloseWizard()}
 	>
@@ -232,7 +237,7 @@
 				{#if !$WizardNavigatingInProgress}
 					<!-- WIZARD STEPS BAR-->
 					{#if !$PaymentsInterface.ui.isInvoice || ($PaymentsInterface.ui.isInvoice && $PaymentsInterface.ui.wizardStep !== 1)}
-						<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c mt-3 mt-lg-0">
+						<div class="wiz_sbar w100 z2 d-flex flex-row ai-c jc-c mt-1 mt-lg-0">
 							{#if $PaymentsInterface.ui.wizardStep == 1}
 								<ToggleButton
 									nav
@@ -249,7 +254,7 @@
 								/>
 							{:else if $PaymentsInterface.ui.wizardStep == 2 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
 								{#if $PaymentsInterface.ui.wizardType == 0 || ($PaymentsInterface.ui.wizardStep == 3 && ($PaymentsInterface.ui.wizardType == 1 || $PaymentsInterface.ui.wizardType == 2))}
-									<div class="d-flex flex-column gap-1 ai-c jc-c">
+									<div class="d-flex flex-column gap-1 ai-c jc-c mw100">
 										<ToggleButton
 											nav
 											className="AlignCenter"
@@ -309,7 +314,7 @@
 											{:else if $SpritzApp.ui.step === eSpritzUI.EnterBankingInformation}
 												Enter Banking Information
 											{:else if $SpritzApp.ui.step === eSpritzUI.LinkAccountEnterCode}
-												Enter Verification Code
+												Verification
 											{/if}
 										{:else if $PaymentsInterface.ui.newProfile && !$PaymentsInterface.ui.editProfile}
 											{#if $PaymentsInterface.ui.ignoreRecipient}
