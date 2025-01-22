@@ -22,8 +22,8 @@
 		width={450}
 	>
 		<div class="d-flex w100 ai-c">
-			<span class="flex-1 w100 fs100 mb-3">This action requires administrator approval. Please provide a note for the approver to help identify your request.</span>
+			<span class="flex-1 w100 fs100 mb-3">This action requires administrator approval. Optionally you can provide a note for the approver to help identify your request.</span>
 		</div>
-		<Input label="Request Note *" required={true} placeholder="Enter your request note here" bind:value={$ApprovalRequestInterface.userNote} />
+		<Input label="Request Note" placeholder="Optional request note..." bind:value={$ApprovalRequestInterface.userNote} />
 	</Modal>
 {/if}

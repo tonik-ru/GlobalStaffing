@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ContentLoader from './ContentLoader.svelte';
 	export let width = '100%';
-	export let height = '400';
+	export let height: number | string = '400';
 	export let contentR = 3;
 
 	/* if new component, YOU MUST SET A NEW UNIQUEKEY !!! */

@@ -52,14 +52,17 @@
 					}}
 					selectable
 				>
-					{#if rule.isPause}
+					{#if rule.isPause || String(rule.approveDate).startsWith('000')}
 						<span class="t-6 text-muted fs80 lh-1 d-flex ai-c gap-1 mb-1">
 							<SvgIcon icon="warning-black" size={12} />
 							INACTIVE
+							{#if String(rule.approveDate).startsWith('000')}
+								- PENDING ADMIN APPROVAL
+							{/if}
 						</span>
 					{/if}
 					<div class="row ai-s p-r">
-						<div class="col-12 col-xl-4 d-flex flex-column mb-3 mb-xl-0" class:opacity-50={rule.isPause}>
+						<div class="col-12 col-xl-4 d-flex flex-column mb-3 mb-xl-0" class:opacity-50={rule.isPause || String(rule.approveDate).startsWith('000')}>
 							<!-- <span class="fs80 text-muted lh-1 mb-1">Rule</span> -->
 							<span class="fs85 lh-1 d-flex flex-column gap-1">
 								{#if rule.typeID === eTransferRuleType.MaintainBalance}
@@ -94,7 +97,7 @@
 							{/if}
 						</div>
 
-						<div class="col-12 col-xl-7 d-flex flex-row as-stretch" class:opacity-50={rule.isPause}>
+						<div class="col-12 col-xl-7 d-flex flex-row as-stretch" class:opacity-50={rule.isPause || String(rule.approveDate).startsWith('000')}>
 							<div class="d-flex flex-column flex-1">
 								<span class="fs80 text-muted lh-1 mb-1">Source</span>
 								<span class="t-6 fs80 lh-sm">
@@ -150,6 +153,7 @@
 								</span>
 							</div>
 						</div>
+
 						<div class="p-a d-flex flex-column t-0 actions ai-e">
 							<Context
 								title="Rule ID: {rule.id}"

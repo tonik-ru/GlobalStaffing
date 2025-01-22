@@ -287,9 +287,14 @@
 
 	$: if (multiple !== prevMultiple) {
 		if ($$props.selectedValueArray !== undefined) {
+			const r_value = selectedValue;
+			const r_value2 = selectedValue2;
+			const r_arrayValue = selectedValueArray?.[0] ?? undefined;
+
 			selectedValue = undefined;
 			selectedValue2 = undefined;
 			selectedValueArray = [];
+
 			updateActive('266');
 		}
 		prevMultiple = multiple;
@@ -298,9 +303,6 @@
 	$: {
 		if (itemSelectedKey) {
 			itemsWPreselectData = items.filter((i: any) => i[itemSelectedKey]);
-			// if (itemsWPreselectData.length > 1) {
-			// 	itemsWPreselectData = itemsWPreselectData.slice(0, 1);
-			// }
 		}
 		let itemsChanged = false;
 

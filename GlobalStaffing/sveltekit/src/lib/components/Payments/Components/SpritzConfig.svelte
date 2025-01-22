@@ -161,10 +161,10 @@
 {:else if $SpritzApp.ui.step === eSpritzUI.LinkAccountEnterCode}
 	<div class="row g-3">
 		<div class="col-12">
-			<Note kind="info" customIcon="envelope-o" className="t-6" text="OTC code has been sent to {$SpritzApp.spritzConstructor.accountEmail ?? 'your email address.'}" />
+			<Note kind="info" customIcon="envelope-o" className="t-6" text="OTP code has been sent to {$SpritzApp.spritzConstructor.accountEmail ?? 'your email address.'}" />
 		</div>
 		<div class="col-12">
-			<Input label="Verification code" required bind:value={$SpritzApp.spritzConstructor.linkExistingCode} placeholder="Enter your OTC code..." />
+			<Input label="Verification code" required bind:value={$SpritzApp.spritzConstructor.linkExistingCode} placeholder="Enter your OTP code..." />
 		</div>
 	</div>
 {/if}

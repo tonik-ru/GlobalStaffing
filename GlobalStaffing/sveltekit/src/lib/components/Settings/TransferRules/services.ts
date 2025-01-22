@@ -9,8 +9,10 @@ import { RecurringModals } from '$lib/components/modals/recurringModals';
 import { round } from '$lib/services/utilities/format';
 import { getAccounts } from '$lib/components/Dashboard/services';
 import { permissions } from '$lib/services/utilities/permissions';
+import { ApprovalRequestNote } from '../Security/services';
 
 const recurringModals = new RecurringModals();
+const approvalRequestNote = new ApprovalRequestNote();
 
 export enum eTransferRulesMode {
 	None = 0,
@@ -215,9 +217,18 @@ export class TransferRules {
 		if (response.ok) {
 			let res = await response.json();
 			if (res.authentication.success) {
+
+				const approveID = res.rule?.approveID ?? 0;
+				const approveDate = res.rule?.approveDate ?? '';
+				if (approveID === 0 && approveDate.startsWith('000')) {
+					//request note
+					await approvalRequestNote.initRequest(approveID);
+				}
+
 				recurringModals.hellobar_success({ title: 'Transfer Rule Created', open: true, type: 'success', timeout: 2000 });
 				await this.clearAddRuleScreen(true);
 				await this.getTransferRules(true);
+				
 			} else {
 				_ui.authentication = res.authentication;
 				_ui.openAuth = true;
@@ -407,6 +418,7 @@ export class TransferRules {
 		const _rules = get(TransferRulesInterface).rules;
 		const rule = _rules.find((r) => r.id === id);
 		if (rule) {
+			
 			const _TransferRulesInterface = get(TransferRulesInterface);
 			_TransferRulesInterface.ui.viewRule = true;
 			_TransferRulesInterface.viewRule = rule;

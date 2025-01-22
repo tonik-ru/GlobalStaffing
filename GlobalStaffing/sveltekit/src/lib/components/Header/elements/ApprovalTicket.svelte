@@ -16,7 +16,7 @@
 	const dispatch = createEventDispatcher();
 
 	const approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse, action) => {
-		await core.approve(e, item.transactionID, item.id, action);
+		await core.approve(e, item.transactionID ?? 0, item.id, action);
 		dispatch('approve', { item });
 	};
 </script>
@@ -42,6 +42,8 @@
 					<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 text-truncate" data-tip={approval.type}>
 						{approval.detail} Wallet - <span class="t-i text-truncate">{approval.type}</span>
 					</span>
+				{:else if approval.action === eApprovalType.TransferRule}
+					<span class="{size === 'lg' ? 'fs100' : 'fs90'} lh-md t-6 mb-1 text-truncate">New Auto-Transfer Rule</span>
 				{/if}
 				<span class="db fs80">ID: {approval.transactionID || approval.id} | {Dates.TimeAgo(approval.createDate)}</span>
 				<div class="fs80 {size === 'lg' ? 'lh-md' : 'lh-md'} ">

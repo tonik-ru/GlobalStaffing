@@ -10,7 +10,7 @@
 		primaryOpacity = 1,
 		animate = true,
 		baseUrl = '',
-		height = '150',
+		height: string | number = '150',
 		width = '100%',
 		speed = 2,
 		uniqueKey = randomN;

@@ -107,6 +107,8 @@ declare global {
 			percentage: number;
 		}[];
 		versionStamp: number;
+		approveDate: Date;
+		approveID: number;
 	};
 
 	interface Distribution {

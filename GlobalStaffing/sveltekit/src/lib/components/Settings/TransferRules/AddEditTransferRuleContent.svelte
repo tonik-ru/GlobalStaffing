@@ -12,6 +12,7 @@
 	import EditDestination from '$lib/components/Payments/Components/EditDestination.svelte';
 	import { RecurringModals } from '$lib/components/modals/recurringModals';
 	import { eFrequency } from '$lib/services/misc/types';
+	import ActivityLoader from '$lib/components/loaders/ActivityLoader.svelte';
 
 	let isMounted = false;
 	let addressBook = new AddressBook();
@@ -106,11 +107,6 @@
 					bind:selectedValue2={$TransferRulesInterface.ui.sourceID}
 				/>
 			</div>
-			<!-- {#if $TransferRulesInterface.ui.mode === eTransferRulesMode.DistributeByPercentage}
-            <div class="col-12">
-                <Input label="Transfer Amount *" className="mb-4" required format="currency" bind:valueUnmasked={$TransferRulesInterface.ui.transferAmountFiat} selectAll />
-            </div>
-        {/if} -->
 			<div class="col-12">
 				<Label text={$TransferRulesInterface.ui.mode === eTransferRulesMode.DistributeByPercentage ? 'Destinations Distribution *' : 'Destination *'} />
 				{#if $TransferRulesInterface.ui.mode === eTransferRulesMode.DistributeByPercentage}
@@ -278,6 +274,8 @@
 			{/if}
 		{/if}
 	</div>
+{:else}
+	<ActivityLoader height={290} />
 {/if}
 
 <!-- <Modal bind:open={recipientEdit} kind="crystal" title="Edit Recipient" on:close={handleRecipientEditClose}>

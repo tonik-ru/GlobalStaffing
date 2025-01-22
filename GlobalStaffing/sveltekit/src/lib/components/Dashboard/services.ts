@@ -904,43 +904,62 @@ export class Accounts {
 
 	generateAccountContextItems = (account: iAccountView3, advancedMode = false) => {
 		const a = account;
-		const items = [
-			a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => gotoAdvanced('/transfer', { d: a.id }) } : null,
-			(a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'bankconnector') && !a.multiCoin && !a.nftStore && a.typeAccount != 'apiconnector'
+
+		let fundCard = a.typeAccount == 'debitcard' ? { text: 'Fund Card', value: '1', onClick: () => gotoAdvanced('/transfer', { d: a.id }) } : null;
+		let walletActivity = (a.isTransferAllowed || a.typeAccount == 'debitcard' || a.typeAccount == 'bankconnector') && !a.multiCoin && !a.nftStore && a.typeAccount != 'apiconnector'
 				? { text: 'Wallet Activity', value: '0', onClick: () => accountActivity(a) }
-				: null,
-			a.isPaymentAllowed && a.balanceFiat > 0 ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(a.id) } : null,
-			a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(a.id) } : null,
-			a.isDepositAllowed && !a.multiCoin ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(a) } : null,
-			// a.type == 3 ? {text: "Withdraw", value: "3", onClick: () => withdrawAccount(a.id)} : null,
-			// {},
-			a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB && !a.isCreditAccount
-				? {
-						text: 'Internal Blockchain',
-						value: '5',
-						onClick: () => window.open(a.blockchainInternalURL, '_blank')
-					}
-				: null,
-			a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount
-				? {
-						text: a.isBB ? 'External Blockchain' : 'View Blockchain',
-						value: '6',
-						onClick: () => window.open(a.blockchainExternalURL, '_blank')
-					}
-				: null,
-			!a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null,
-			!a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
+				: null;
+		let payBills = a.isPaymentAllowed && a.balanceFiat > 0 ? { text: 'Pay Bills', value: '1', onClick: () => this.payFromAccount(a.id) } : null;
+		let transferFunds = a.isTransferAllowed ? { text: 'Transfer Funds', value: '4', onClick: () => this.transferFromAccount(a.id) } : null;
+		let depositFunds = a.isDepositAllowed && !a.multiCoin ? { text: 'Deposit Funds', value: '2', onClick: () => this.details(a) } : null;
+
+		let internalBlockchain = a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainInternalURL && a.isBB && !a.isCreditAccount
+				? { text: 'Internal Blockchain', value: '5', onClick: () => window.open(a.blockchainInternalURL, '_blank') }
+				: null;
+				let externalBlockchain = a.typeAccount != 'bankconnector' && a.typeAccount != 'apiconnector' && a.blockchainExternalURL && !a.isCreditAccount
+				? { text: a.isBB ? 'External Blockchain' : 'View Blockchain', value: '6', onClick: () => window.open(a.blockchainExternalURL, '_blank') }
+				: null;
+		
+		let pinToDashboard = !a.favorite && !a.isDefault && a.typeAccount != 'rewardswallet' && a.type != eAccountType.InterestWalet
 				? { text: 'Pin To Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) }
-				: null,
-			{},
-			!a.isCreditAccount ? { text: 'Edit Wallet', value: a.id, onClick: () => accountEdit(a) } : null,
-			(a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length
-				? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
-				: null,
-				!advancedMode ? {text: "Manage All Wallets", value:1, onClick: ()=> goto('/settings/accounts')} : null,
-			a.coldStorageID ? { text: 'Import Private Key', value: `1`, onClick: () => MPCImportPrivateKeyModal(a) } : null,
-			a.coldStorageID && a.recoveryAvailable ? {text: "Recover Wallet", value:a.id, onClick: ()=> MPCWalletRecoverInit(a)} : null,
-			a.isRemoveAllowed ? { text: 'Delete Wallet', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null,
+				: null;
+		let unpinFromDashboard = a.favorite ? { text: 'Unpin From Dashboard', value: a.id, onClick: () => this.favoriteAccount(a) } : null;
+		let editWallet = !a.isCreditAccount ? { text: 'Edit Wallet', value: a.id, onClick: () => accountEdit(a) } : null;
+		let setAutoTransfer =  (a.type == eAccountType.IncomeWallet || a.type == eAccountType.StorageWallet) && !a.isCreditAccount && !a.subAccounts?.length
+			? { text: 'Set Auto-Transfer', value: a.id, onClick: () => this.TransferRules.newTransferRule(a) }
+			: null;
+		let recoverWallet = a.coldStorageID && a.recoveryAvailable ? {text: "Recover Wallet", value:a.id, onClick: ()=> MPCWalletRecoverInit(a)} : null;
+		let deleteWallet = a.isRemoveAllowed ? { text: 'Delete Wallet', value: a.id, onClick: () => this.deleteApp(a), class: 'text-danger' } : null;
+
+		let SEPARATOR: {} | undefined = {};
+
+		// prevent wallet features if wallet not approved by admin yet
+		if (String(a.approveDate).startsWith('000')) {
+			fundCard = null;
+			walletActivity = null;
+			payBills = null;
+			transferFunds = null;
+			depositFunds = null;
+			internalBlockchain = null;
+			externalBlockchain = null;
+			SEPARATOR = undefined;
+		}
+
+		const items = [
+			fundCard,
+			walletActivity,
+			payBills,
+			transferFunds,
+			depositFunds,
+			internalBlockchain,
+			externalBlockchain,
+			SEPARATOR,
+			pinToDashboard,
+			unpinFromDashboard,
+			editWallet,
+			setAutoTransfer,
+			recoverWallet,
+			deleteWallet
 		];
 
 		return items;

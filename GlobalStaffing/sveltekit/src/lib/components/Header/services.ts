@@ -161,7 +161,7 @@ export class Approvals {
 	};
 
 	approveTmr: NodeJS.Timeout | undefined = undefined;
-	approve = async (e: boolean, transactionID: number, id: number, action:eApprovalType, trustDevice:boolean=false, keyPair?:{name:string, key:string}) => {
+	approve = async (e: boolean, transactionID: number, approveID: number, action:eApprovalType, trustDevice:boolean=false, keyPair?:{name:string, key:string}) => {
 		const tx = new Transactions();
 		const _AnnouncementsInterface = get(AnnouncementsInterface);
 		
@@ -173,7 +173,7 @@ export class Approvals {
 			if (!item) {
 				return false;
 			}
-			const postData = { transactionID: item.transactionID, approved: e, id: id ?? undefined };
+			const postData = { transactionID: item.transactionID, approved: e, approveID: approveID ?? undefined };
 			if (action === eApprovalType.Admin && !item._coldStorage) {
 				const response = await fetch.POSTJSON('processTransactionApproval', postData);
 				if (response.ok) {
@@ -242,7 +242,7 @@ export class Approvals {
 				}
 			}
 		} else {
-			const postData = { id: id, approved: e };
+			const postData = { approveID: approveID, transactionID: transactionID, approved: e };
 			const response = await fetch.POSTJSON('processTransactionApproval', postData);
 				if (response.ok) {
 					// const res = await response.json();

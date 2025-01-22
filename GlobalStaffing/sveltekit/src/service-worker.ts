@@ -72,33 +72,34 @@ self.addEventListener('fetch', (event: any) => {
 	// ignore POST requests etc
 	if (event.request.method !== 'GET') return;
 
+	// Only handle http(s) requests and requests for assets we know about
+	const url = new URL(event.request.url);
+	if (!event.request.url.startsWith('http') || (!ASSETS.includes(url.pathname) && !url.origin.includes(self.location.origin))) {
+		return;
+	}
+
 	async function respond() {
-		const url = new URL(event.request.url);
 		const cache = await caches.open(CACHE);
-		// `build`/`files` can always be served from the cache
+		
 		if (ASSETS.includes(url.pathname)) {
 			const aw = await cache.match(event.request);
 			if (aw) {
-				return cache.match(event.request);
+				return aw;
 			}
 		}
 
-		// for everything else, try the network first, but
-		// fall back to the cache if we're offline
 		try {
-			if (!event.request.url.startsWith('http')) {
-				return;
-				//skip request
-			}
 			const response = await fetch(event.request);
-
 			if (response.status === 200) {
 				cache.put(event.request, response.clone());
 			}
-
 			return response;
-		} catch {
-			return cache.match(event.request);
+		} catch (error) {
+			const cachedResponse = await cache.match(event.request);
+			if (cachedResponse) {
+				return cachedResponse;
+			}
+			throw error; // Re-throw to let browser handle naturally
 		}
 	}
 

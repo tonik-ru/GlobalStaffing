@@ -28,7 +28,7 @@
 	}
 
 	/* Element options */
-	export let items: (iContextItem | null)[] = [];
+	export let items: (iContextItem | null | undefined)[] = [];
 	export let itemsIconSize: number | undefined = undefined;
 	export let keepOpen = false; // if true it will keep context menu open when item is clicked
 	export let activate = false; // will toggle active class on item when clicked

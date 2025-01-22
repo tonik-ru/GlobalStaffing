@@ -381,15 +381,20 @@
 						<span class="dn-i">{account.address}</span>
 					</div>
 				</div>
-				<span
-					class="fs90 mfs80 gap-1 lh-1 t-6 text-muted p-2 px-2 px-md-3 br-100 bg-white ns d-flex ai-c nowrap"
-					data-tip="Wallet Pending Admin Approval. Once approved, you will be able to use this wallet."
-				>
-					{#if $device.desktop}
-						<SvgIcon icon="outline/user-check" size={14} />
+				<div class="d-flex ai-c gap-2">
+					<span
+						class="fs90 mfs80 gap-1 lh-1 t-6 text-muted p-2 px-2 px-md-3 br-100 bg-white ns d-flex ai-c nowrap"
+						data-tip="Wallet Pending Admin Approval. Once approved, you will be able to use this wallet."
+					>
+						{#if $device.desktop}
+							<SvgIcon icon="outline/user-check" size={14} />
+						{/if}
+						Pending {$device.desktop ? 'Admin' : ''} Approval</span
+					>
+					{#if !$AccountsInterface.ui.dashSettings && !account.nftStore}
+						<Context className="ms-auto transparent" size="xs" items={core.generateAccountContextItems(account)} />
 					{/if}
-					Pending {$device.desktop ? 'Admin' : ''} Approval</span
-				>
+				</div>
 			</div>
 		</div>
 	{/if}

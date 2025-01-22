@@ -59,7 +59,9 @@
 
 	const disableBBWalletAndDeselectCoins = () => {
 		isBBWallet = false;
-		$AccountsInterface.account.coins = [];
+		if ($AccountsInterface.account.coins.length > 1) {
+			$AccountsInterface.account.coins = [];
+		}
 	};
 
 	const checkBBWalletAllowed = async () => {
