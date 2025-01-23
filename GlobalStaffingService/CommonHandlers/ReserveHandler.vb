@@ -525,7 +525,10 @@ Public Class ReserveHandler
                 Continue For
             End If
 
-            Dim maturitySeconds = GetRequestMaturitySeconds(tr.Network)
+            Dim maturitySecondsTo = GetRequestMaturitySeconds(tr.Network)
+            Dim maturitySecondsFrom = GetRequestMaturitySeconds(tr.FromWallet.network)
+            Dim maturitySeconds = Math.Max(maturitySecondsTo, maturitySecondsFrom)
+
             Dim isTr1ToMaster = Await ReservePoolMgr.IsPreferredReserveWalletAddress(tr.ToWallet.address)
             Dim isTr1FromMaster = Await ReservePoolMgr.IsPreferredReserveWalletAddress(tr.FromWallet.address)
 
