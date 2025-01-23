@@ -34,6 +34,7 @@ Public Class App
     Public Property bbWallet As String
     Public Property secretKeyExposedDate As DateTime
     Public Property coldStorageID As String
+    Public Property coldStorageApproveBy As Integer
 
     Public Property type As eAppType
     Public Property withdrawAvailable As Boolean
@@ -81,6 +82,7 @@ Public Class App
         tag = Common.ConvertString(R("tag"))
         useIntermediate = Common.ConvertInteger(R("useIntermediate"))
         coldStorageID = R("coldStorageID").ToString
+        coldStorageApproveBy = Common.ConvertInteger(R("coldStorageApproveBy"))
         provider = Common.ConvertInteger(R("providerId"))
         approveDate = Common.ConvertDate(R("approveDate"))
 

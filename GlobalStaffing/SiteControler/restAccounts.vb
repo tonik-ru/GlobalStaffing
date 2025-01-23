@@ -758,6 +758,7 @@ Public Class restAccounts
             If Not String.IsNullOrEmpty(app.ProviderData) Then params.Add(New SqlParameter("@ProviderData", app.ProviderData))
             params.Add(New SqlParameter("@providerId", app.provider))
             params.Add(New SqlParameter("@coldStorageID", app.coldStorageID))
+            If app.coldStorageApproveBy > 0 Then params.Add(New SqlParameter("@coldStorageApproveBy", app.coldStorageApproveBy))
             If app.coldStorageID <> "" AndAlso app.mpcRecovery IsNot Nothing Then
                 If app.mpcRecovery.available = True Then
                     Dim dtA = SessionBasket.mpcRecoveryAdmins

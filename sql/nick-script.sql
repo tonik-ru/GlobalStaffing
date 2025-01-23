@@ -13,6 +13,9 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApp') and name='approveDate')
 	ALTER TABLE dbo.customerApp ADD approveDate datetime NULL
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerApp') and name='coldStorageApproveBy')
+	ALTER TABLE dbo.customerApp ADD coldStorageApproveBy int NULL
+GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerTransferRule') and name='approveDate')
 	ALTER TABLE dbo.customerTransferRule ADD approveDate datetime NULL
 GO
@@ -1567,7 +1570,7 @@ AS
 SELECT        a.id, a.customerID, a.name, a.exchangeID, a.apiKey, a.secretKeyID, a.signerKeyID, a.bankID, a.bankName, a.plaidID, a.cardExternalID, a.wyreUserID, a.autoReplinish, a.createDate, a.deleteDate, a.updateDate, a.updateBy, 
                          a.locked, a.lockedType, a.investTypeID, a.investAccountID, a.investAccessKey, a.investSecretKeyID, a.investUsername, a.investPassword, a.proxyID, a.groupID, a.archiveDate, a.archiveScanDate, a.archiveLastTransferDate, 
                          a.recreateInterval, a.recreateCheckDate, b.storageLastBlock AS lastBlock, a.autoReplinishMinTrigger, a.autoReplinishAmount, a.multisig, a.useIntermediate, a.clearGas, a.tag, a.network, a.secretKeyExposedDate, 
-                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorageID, a.coldStorageData, a.approveDate
+                         a.secretKeyExposedBy, bb.storageLastBlock AS lastBlockBB, a.bbWallet, a.bbSecretKeyID, t.bbCoinCode, t2.isCredit, a.providerId, a.providerData, a.coldStorageID, a.coldStorageData, a.coldStorageApproveBy, a.approveDate
 FROM            dbo.customerApp AS a WITH (FORCESEEK) INNER JOIN
                              (SELECT        MAX(id) AS id
                                FROM            dbo.customerApp AS aa WITH (FORCESEEK)
@@ -3905,6 +3908,7 @@ SET NOCOUNT ON;
 		,app.providerData
 		,app.coldStorageID
 		,app.coldStorageData
+		,app.coldStorageApproveBy
 		,app.approveDate 
 		,'coinAmount1day' = 0 
 		,'fiatAmount1day' = 0
@@ -7914,6 +7918,7 @@ ALTER PROC [dbo].[spSaveCustomerApp]
 @secretKeyExposedBy int = null,
 @coldStorageID nvarchar(50) = null,
 @coldStorageData nvarchar(max) = null,
+@coldStorageApproveBy int = null,
 
 @createLinkCustomerID int = NULL,
 @createLinkNftID int = null,
@@ -8007,6 +8012,7 @@ begin
 		secretKeyExposedBy,
 		coldStorageID,
 		coldStorageData,
+		coldStorageApproveBy,
 		providerId,
 		providerData,
 		approveDate
@@ -8051,6 +8057,7 @@ begin
 		@secretKeyExposedBy,
 		@coldStorageID,
 		@coldStorageData,
+		@coldStorageApproveBy,
 		@providerId,
 		@providerData,
 		case when @approveRuleId is null then getdate() else null end
@@ -8150,6 +8157,7 @@ begin
 		secretKeyExposedBy = isnull(@secretKeyExposedBy,secretKeyExposedBy),
 		providerId = isnull(@providerId,providerId),
 		providerData = isnull(@providerData,providerData),  
+		coldStorageApproveBy = isnull(@coldStorageApproveBy,coldStorageApproveBy),
 		updateDate = getdate(),
 		updateBy = @updateBy
 	where id = @id
@@ -11390,6 +11398,7 @@ as
 			,a.providerId
 			,a.providerData
 			,a.coldStorageData
+			,a.coldStorageApproveBy
 			,a.approveDate 
 		from customerApp  a
 			left join (select distinct appGroupID from customerAccount where typeID = 1 and deleteDate is null) as acc on a.groupID = acc.appGroupID 

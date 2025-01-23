@@ -471,6 +471,7 @@ Public Class Account
         Public Property isBB As Boolean
         Public Property isRemoveAllowed As Boolean
         Public Property coldStorageID As String
+        Public Property coldStorageApproveBy As Integer
         Public Property recoveryAvailable As Boolean
         Public Property transferRules As List(Of appTransferRule)
         Public Property autoReplenish As Boolean
@@ -552,6 +553,7 @@ Public Class Account
                 autoReplenish = App.autoReplenish
                 coldStorageID = App.coldStorageID
                 approveDate = App.approveDate
+                coldStorageApproveBy = App.coldStorageApproveBy
                 If App.mpcRecovery IsNot Nothing Then
                     recoveryAvailable = App.mpcRecovery.available
                 End If
