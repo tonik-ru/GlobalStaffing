@@ -15411,8 +15411,13 @@ end
 
 else if isnull(@confirmed,0) = 0 and isnull(@appID,0) > 0
 begin
+	declare @groupID int 
+	select groupID from customerApp where id = @appID
+
 	update customerApp set deleteDate = getdate() where id = @appID 
-	update customerAccount set deleteDate = getdate() where appGroupID = (select groupID from customerApp where id = @appID )
+
+	if not exists(select 1 from customerapp where deleteDate is null and groupID = @groupID)
+		update customerAccount set deleteDate = getdate() where appGroupID = @groupID 
 end
 
 else if isnull(@confirmed,0) = 0 --transactions

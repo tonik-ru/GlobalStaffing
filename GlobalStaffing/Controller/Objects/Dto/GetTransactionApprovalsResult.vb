@@ -22,6 +22,7 @@ Public Class TransactionApproval
     Public Property action As Integer
     Public Property thirdParty As Boolean
     Public Property recovery As mpcRecoveryDetails
+    Public Property parentID As Integer
 
     Enum eAction
         None = 0
@@ -46,6 +47,7 @@ Public Class TransactionApproval
                 Me.coinCode = R("fromCoinCode").ToString
             Case eAction.TransferRule, eAction.Wallet
                 Me.userNote = R("userNote").ToString
+                Me.parentID = Common.ConvertInteger(R("parentID"))
         End Select
 
         Me.customer = R("name").ToString
