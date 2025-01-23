@@ -184,10 +184,9 @@
 		{:else}
 			<!-- <link rel="preload" as="style" onload="this.rel='stylesheet'" href="{assets}/ContentTheme/{$themeID}/webapp-theme.css" /> -->
 			<link rel="apple-touch-icon" sizes="180x180" href="{assets}/ContentTheme/{$themeID}/favicon/apple-touch-icon.png" />
-			<link rel="icon" type="image/png" sizes="32x32" href="{assets}/ContentTheme/{$themeID}/favicon/favicon-32x32.png" />
-			<link rel="icon" type="image/png" sizes="16x16" href="{assets}/ContentTheme/{$themeID}/favicon/favicon-16x16.png" />
+			<link rel="icon" type="image/png" sizes="32x32" href="{assets}/ContentTheme/{$themeID}/favicon/favicon-dev.png" />
 			<link rel="mask-icon" href="{assets}/ContentTheme/{$themeID}/favicon/safari-pinned-tab.svg" color={themeSettings.maskIconColor} />
-			<link rel="shortcut icon" href="{assets}/ContentTheme/{$themeID}/favicon/favicon.ico" />
+			<link rel="shortcut icon" href="{assets}/ContentTheme/{$themeID}/favicon/favicon-dev.ico" />
 			<link rel="manifest" crossorigin="use-credentials" href="{assets}/ContentTheme/{$themeID}/favicon/manifest.json" />
 		{/if}
 

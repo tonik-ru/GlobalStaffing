@@ -427,6 +427,8 @@
     <Content Include="src\assets\ContentTheme\11\favicon\browserconfig.xml" />
     <Content Include="src\assets\ContentTheme\11\favicon\favicon-16x16.png" />
     <Content Include="src\assets\ContentTheme\11\favicon\favicon-32x32.png" />
+    <Content Include="src\assets\ContentTheme\11\favicon\favicon-dev.ico" />
+    <Content Include="src\assets\ContentTheme\11\favicon\favicon-dev.png" />
     <Content Include="src\assets\ContentTheme\11\favicon\favicon.ico" />
     <Content Include="src\assets\ContentTheme\11\favicon\manifest.json" />
     <Content Include="src\assets\ContentTheme\11\favicon\mstile-144x144.png" />
