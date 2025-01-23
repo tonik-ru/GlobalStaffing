@@ -279,7 +279,7 @@ Public Class restAccounts
 
         Dim output As New SaveAccountResult
         output.errors = errors
-        output.account = If(req.data.status <> eStatus.Deleted, req.data, Nothing)
+        output.account = If(req.data.status <> eStatus.Deleted, New Account.AccountView3(W, ActiveCustomer), Nothing)
         Dim res As HttpResponseMessage = Request.CreateResponse(If(errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
         Return res

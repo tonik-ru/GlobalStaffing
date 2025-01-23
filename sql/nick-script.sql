@@ -3259,6 +3259,7 @@ select
 	,app.lockedType
 	,app.isCredit
 	,app.providerId
+	,app.coldStorageApproveBy
 	,'coinAmount1day' = b1.amountCoin 
 	,'fiatAmount1day' = b1.amountFiat 
 	,'startAmountFiat1day' = b1.startAmountFiat 
