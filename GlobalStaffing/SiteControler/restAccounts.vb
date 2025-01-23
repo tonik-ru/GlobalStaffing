@@ -288,7 +288,7 @@ Public Class restAccounts
     Public Shared Function getTransferRules(Request As HttpRequestMessage) As HttpResponseMessage
         Return OK(Request, SessionBasket.TransferRules)
     End Function
-    Public Shared Function saveTransferRule(Request As HttpRequestMessage, req As SaveTransferRuleInput) As HttpResponseMessage
+    Public Shared Function SaveTransferRule(Request As HttpRequestMessage, req As SaveTransferRuleInput) As HttpResponseMessage
         Dim output As New SaveTransferRuleResult With {.errors = New List(Of DataItem)}
 
         If req.rule.status = eStatus.NewAdded AndAlso req.rule.Distributions IsNot Nothing AndAlso req.rule.Distributions.Exists(Function(x) x.profileID > 0) Then
@@ -729,7 +729,8 @@ Public Class restAccounts
 
             'check permission again.  SaveApp may be called in chain from different functions
             Dim permission = SessionBasket.Users.Tables("User").Select($"id={SessionBasket.CurrentVisitor.User.ID}").Select(Function(x) New User.UserViewPermissions(x)).FirstOrDefault
-            If ActiveCustomer.MasterUserID <> SessionBasket.CurrentVisitor.User.ID AndAlso (permission Is Nothing OrElse permission.GetPermission("allowAccounts") = False) Then
+            Dim superUser As Boolean = SessionBasket.CurrentVisitor.User.SuperUser OrElse ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID
+            If superUser = False AndAlso (permission Is Nothing OrElse permission.GetPermission("allowAccounts") = False) Then
                 Throw New gsException("Saving App is restricted")
             End If
 

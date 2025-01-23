@@ -44,6 +44,8 @@ Public Class TransactionApproval
                 Me.confirmDate = R("confirmDate").ToString
                 Me.amountCoin = Common.ConvertNumeric(R("fromAmount"))
                 Me.coinCode = R("fromCoinCode").ToString
+            Case eAction.TransferRule, eAction.Wallet
+                Me.userNote = R("userNote").ToString
         End Select
 
         Me.customer = R("name").ToString
@@ -51,11 +53,10 @@ Public Class TransactionApproval
         Me.type = R("type").ToString
         Me.detail = R("detail").ToString
         Me.createDate = R("createDate").ToString
-        Me.userNote = R("userNote").ToString
 
         Me.action = Action
 
-        If Action = 3 Then
+        If Action = eAction.AdminRecovery Then
             recovery = New mpcRecoveryDetails With {
                 .id = R("id"),
                 .appID = R("appID"),

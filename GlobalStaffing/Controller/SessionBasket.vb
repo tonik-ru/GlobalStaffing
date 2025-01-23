@@ -580,15 +580,21 @@ Public Class SessionBasket
 
     Public Shared Property TransferRules() As List(Of appTransferRule)
         Get
-            Dim customerId = CurrentVisitor.ActiveCustomer.ID
-            Dim key = $"TransferRules{customerId}"
+            Return TransferRules(CurrentVisitor.ActiveCustomer.ID)
+        End Get
+        Set(value As List(Of appTransferRule))
+            TransferRules(CurrentVisitor.ActiveCustomer.ID) = value
+        End Set
+    End Property
+    Public Shared Property TransferRules(CustomerID As Integer) As List(Of appTransferRule)
+        Get
+            Dim key = $"TransferRules{CustomerID}"
             Dim output = _cache.GetOrAddUsingDS(Of appTransferRule)(key, Function() GetTransferRulesDSImp(customerId), 5, True)
             Return output
         End Get
         Set(value As List(Of appTransferRule))
             If value Is Nothing Then
-                Dim customerId = CurrentVisitor.ActiveCustomer.ID
-                Dim key As String = $"TransferRules{customerId}"
+                Dim key As String = $"TransferRules{CustomerID}"
                 Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
                 cache.Remove(key)
 

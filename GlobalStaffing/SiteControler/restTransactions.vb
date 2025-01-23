@@ -2352,10 +2352,19 @@ Public Class restTransactions
     Public Shared Function ProcessTransactionApproval(Request As HttpRequestMessage, req As ProcessTransactionApprovalInput) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim DT = DB.ExecuteDT(CN, "spProcessConfirmingTransaction", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID), New SqlParameter("@transationID", req.transactionID), New SqlParameter("@confirmed", req.approved), New SqlParameter("@id", req.approveID)})
-        SessionBasket.ServiceTransactionRefresh(req.transactionID) = True
+        If req.transactionID > 0 Then
+            SessionBasket.ServiceTransactionRefresh(req.transactionID) = True
+        Else
+            SessionBasket.Apps(DT.Rows(0)("customerID")) = Nothing
+            SessionBasket.TransferRules(DT.Rows(0)("customerID")) = Nothing
+        End If
+
         SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
-        SessionBasket.GetTransactionForSign(Common.ConvertInteger(DT.Rows(0)("customerID"))) = Nothing  'use customerID in case current session is logged in into different customer
-        SessionBasket.IsNewTransactionWaiting = True
+
+        If req.transactionID > 0 Then
+            SessionBasket.GetTransactionForSign(Common.ConvertInteger(DT.Rows(0)("customerID"))) = Nothing  'use customerID in case current session is logged in into different customer
+            SessionBasket.IsNewTransactionWaiting = True
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim js As New Script.Serialization.JavaScriptSerializer()

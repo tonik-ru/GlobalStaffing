@@ -2116,7 +2116,9 @@ Public Class restUsers
         Dim output As New List(Of TransactionApproval)
 
         Dim allowTransfer As Boolean = False
-        If user.SuperUser OrElse activeCustomer.MasterUserID = user.ID Then
+        Dim superUser As Boolean = user.SuperUser OrElse activeCustomer.MasterUserID = user.ID
+
+        If superUser Then
             allowTransfer = True
         Else
             Dim permission = SessionBasket.Users.Tables("User").Select($"id={user.ID}").Select(Function(x) New User.UserViewPermissions(x)).FirstOrDefault
