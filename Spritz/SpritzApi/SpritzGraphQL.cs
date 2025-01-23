@@ -4152,7 +4152,7 @@ namespace Spritz.GraphQL
             {
                 new GraphQlFieldMetadata { Name = "id" },
                 new GraphQlFieldMetadata { Name = "userId", IsComplex = true },
-                new GraphQlFieldMetadata { Name = "userCompleted" },
+                //new GraphQlFieldMetadata { Name = "userCompleted" },
                 new GraphQlFieldMetadata { Name = "created_at" },
                 new GraphQlFieldMetadata { Name = "completed_at" },
                 new GraphQlFieldMetadata { Name = "status" },
