@@ -2150,6 +2150,10 @@ Public Class restUsers
     End Function
 
     Public Shared Function SaveTransactionApproval(Request As HttpRequestMessage, req As SaveTransactionApprovalInput) As HttpResponseMessage
+        If String.IsNullOrEmpty(req.userNote) Then
+            Throw New gsException("Reason is required")
+        End If
+
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", req.id))
         params.Add(New SqlParameter("@userNote", req.userNote))

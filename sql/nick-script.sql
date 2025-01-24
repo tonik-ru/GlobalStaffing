@@ -14137,7 +14137,7 @@ where (
 
 
 --wallet creation
-select a.id, a.appID, 'object' = 'wallet', c.name, u.fname + ' ' + u.lname 'user'   
+select a.id, 'parentID'= a.appID, 'object' = 'wallet', c.name, u.fname + ' ' + u.lname 'user'   
 	,'type' = app.name 
 	,'detail' = app.bankName
 	,'createBy' = app.updateBy
@@ -14158,7 +14158,7 @@ where (
 UNION
 
 --transfer rules
-select a.id, a.appID, 'object' = 'transferRule', c.name, u.fname + ' ' + u.lname 'user'   
+select a.id, 'parentID' = r.id, 'object' = 'transferRule', c.name, u.fname + ' ' + u.lname 'user'   
 	,'type' = case when r.typeID = 1 then 'Dust' when r.typeID = 2 then 'Partial' when r.typeID = 3 then 'Split' when r.typeID = 4 then 'Maintain Balance' end
 	,'detail' = 'from ' + app.name + ' (' + app.bankName + ')' 
 	,'createBy' = app.updateBy
