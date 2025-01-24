@@ -841,6 +841,12 @@ declare global {
 				admin2Name: string;
 				admin2Key: string;
 			}
+
+			interface KeyValidationGetMessageRequestDto {
+				Address: string;
+			}
+
+		
 			
 		}
 
@@ -1409,6 +1415,7 @@ declare global {
 		recoveryAvailable:boolean;
 		status: eStatus;
 
+		coldStorageApproveBy: number; // passes uid
 		transferRules: iAppTransferRule[];
 
 		avgCoinAmount1day: number;

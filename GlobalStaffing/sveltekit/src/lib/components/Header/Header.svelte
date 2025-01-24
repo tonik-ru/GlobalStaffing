@@ -17,6 +17,7 @@
 	import { updateStatusBarColor } from '$lib/services/misc/statusBarColor';
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	import { reservedURLParameters } from '$lib/services/utilities/urls';
+	import { accountActivity } from '../Dashboard/services';
 
 	export let wide = false;
 

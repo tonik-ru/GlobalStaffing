@@ -93,6 +93,7 @@ export class MPCKeysExport {
 export class MPCKeysImport {
     open: boolean = false;
 	bbkPass: string = '';
+
 	importKeys = async (keys:any[], announceResult=true, seekKey:string = "", importedByFile=true, storeKey=false) => {
 		const storage = new Storage();
 		const approvals = new Approvals();
@@ -174,6 +175,13 @@ export class MPCKeysImport {
 		return {imported:r, keyPair: {name:keyPairName, key: keyPair[1]}};
 	}
 }
+export class MPCKeysImportMethod {
+	droppedFileEvent:any = undefined;
+	mpcKeyByClip:string = '';
+	trustDevice:boolean = false;
+}
+export const MPCKeysImportMethodInterface = writable(new MPCKeysImportMethod());
+
 
 export const MPCKeysStorageSync = async () => {
 	const storage = new Storage();
@@ -346,4 +354,37 @@ export const MPCSystemInterfaceReset = async () => {
 
 export const MPCWalletCreateInterfaceReset = async () => {
 	await storeUpdate(MPCWalletCreateInterface, new MPCGenerate(), {replace:true});
+}
+
+
+export class MPCKeyValidation {
+
+	mpcKeyValidationGetMessage = async (address:string) => {
+		const request = await fetch.POSTJSON('mpcKeyValidationGetMessage', {Address:''} satisfies ServerAPI.MPC.KeyValidationGetMessageRequestDto);
+		let r:ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined;
+		if (request.ok) {
+			r = request.json();
+		}
+		return r;
+	}
+
+	mpcKeyValidationStartSigning = async () => {
+		const payload: ServerAPI.MPC.TransactionSigningDetailsResponseDto = {} as ServerAPI.MPC.TransactionSigningDetailsResponseDto;
+		const request = await fetch.POSTJSON('mpcKeyValidationStartSigning', payload);
+		let r;
+		if (request.ok) {
+			r = request.json();
+		}
+		return r;
+	}
+
+	mpcKeyValidationFinishSigning = async () => {
+		
+		const request = await fetch.POSTJSON('mpcKeyValidationFinishSigning', {});
+		let r;
+		if (request.ok) {
+			r = request.json();
+		}
+		return r;
+	}
 }

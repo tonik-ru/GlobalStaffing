@@ -1,35 +1,47 @@
+<script context="module">
+	import { MPCKeysImportMethodInterface as mpcinterface } from './services';
+	import { get } from 'svelte/store';
+	export const importKey = async () => {
+		const _MPCKeysImportMethodInterface = get(mpcinterface);
+		const _MPCKeysImport = new MPCKeysImport();
+		const keys = _MPCKeysImportMethodInterface.droppedFileEvent ? _MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? [] : [_MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
+		if (!keys.length) return;
+		const imported = await _MPCKeysImport.importKeys(keys, false, '', _MPCKeysImportMethodInterface.droppedFileEvent ? true : false, _MPCKeysImportMethodInterface.trustDevice);
+		return imported;
+	};
+</script>
+
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import { Button, Dropzone, SvgIcon, Checkbox } from '$lib/services/elements';
-	import { MPCSystemInterface, MPCKeysImport, MPCInterface } from './services';
+	import { MPCSystemInterface, MPCKeysImport, MPCInterface, MPCKeysImportMethodInterface, MPCKeysImportMethod } from './services';
 	import { fly, fade } from 'svelte/transition';
 	import { Approvals } from '$lib/components/Header/services';
 	import { eApprovalType } from '$lib/services/misc/types';
 	import { helloBar } from '../elements/services';
-
 	export let open = false;
+	export let modal = true;
 
 	const _MPCKeysImport = new MPCKeysImport();
-	$: mpcKeyByClip = '';
-	$: allowProceed = mpcKeyByClip.trim().length > 0;
+	// $: mpcKeyByClip = '';
+	$: allowProceed = $MPCKeysImportMethodInterface.mpcKeyByClip.trim().length > 0;
 	$: droppedFile = '';
-	$: droppedFileEvent = undefined as any;
-	$: trustDevice = false;
+	// $: droppedFileEvent = undefined as any;
 
 	onMount(() => {
 		if ($MPCSystemInterface.signature.signingRequestedByUser) {
 			// not signingRequestedByUser means user is importing key on his own from accounts area
-			trustDevice = false;
+			$MPCKeysImportMethodInterface.trustDevice = false;
 		}
 	});
 
 	const dropped = (e?) => {
-		const keys = e ? e?.acceptedFiles ?? [] : [mpcKeyByClip.trim()];
+		const keys = e ? e?.acceptedFiles ?? [] : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
 		if (e) {
-			droppedFileEvent = e;
+			$MPCKeysImportMethodInterface.droppedFileEvent = e;
 		} else {
-			droppedFileEvent = undefined;
+			$MPCKeysImportMethodInterface.droppedFileEvent = undefined;
 		}
 		if (keys.length) {
 			droppedFile = keys[0].file.path ?? 'BBK File';
@@ -40,19 +52,32 @@
 	const removeDroppedFile = () => {
 		droppedFile = '';
 		allowProceed = false;
-		droppedFileEvent = undefined;
+		$MPCKeysImportMethodInterface.droppedFileEvent = undefined;
 	};
 	const handleImport = async () => {
-		const keys = droppedFileEvent ? droppedFileEvent.acceptedFiles ?? [] : [mpcKeyByClip.trim()];
+		const keys = $MPCKeysImportMethodInterface.droppedFileEvent ? $MPCKeysImportMethodInterface.droppedFileEvent.acceptedFiles ?? [] : [$MPCKeysImportMethodInterface.mpcKeyByClip.trim()];
 		if (!keys.length) return;
 		debugger;
-		const imported = await _MPCKeysImport.importKeys(keys, false, $MPCSystemInterface.signature.importSeekKey, droppedFileEvent ? true : false, trustDevice);
+		const imported = await _MPCKeysImport.importKeys(
+			keys,
+			false,
+			$MPCSystemInterface.signature.importSeekKey,
+			$MPCKeysImportMethodInterface.droppedFileEvent ? true : false,
+			$MPCKeysImportMethodInterface.trustDevice
+		);
 		if (imported?.imported) {
 			if ($MPCSystemInterface.signature.signingRequestedByUser) {
 				const _Approvals = new Approvals();
 				open = false;
 				$MPCSystemInterface.signature.importKeyNeeded = open;
-				await _Approvals.approve(true, $MPCSystemInterface.signature.signingItem.transactionID, eApprovalType.MPCSign, trustDevice, imported.keyPair);
+				await _Approvals.approve(
+					true,
+					$MPCSystemInterface.signature.signingItem.transactionID,
+					$MPCSystemInterface.signature.signingItem.id,
+					eApprovalType.MPCSign,
+					$MPCKeysImportMethodInterface.trustDevice,
+					imported.keyPair
+				);
 			} else {
 				open = false;
 				handleCancel();
@@ -63,18 +88,21 @@
 
 	const handleCancel = () => {
 		$MPCSystemInterface = new MPCInterface();
+		$MPCKeysImportMethodInterface = new MPCKeysImportMethod();
 	};
 </script>
 
 {#if open}
-	<div transition:fade={{ duration: 100 }} class="mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating">
-		<div transition:fly={{ y: 100, duration: 500 }} class="keyimported d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket">
-			<div class="d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 p-4 c-p">
+	<div transition:fade={{ duration: 100 }} class={modal ? 'mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating' : ''}>
+		<div transition:fly={{ y: 100, duration: 500 }} class="keyimported d-flex ai-c jc-c flex-column gap-1 b-r z3 overflow-hidden shadow-ticket">
+			<div class="d-flex ai-c jc-c flex-column gap-1 b-r z3 p-4 c-p" style="background-color:rgb(255 255 255 / 63%); ">
 				<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => dropped(e.detail)}>
-					<!-- <CubeLoader /> -->
-					<h6 class="mt-2 mb-2 fs130">Provide Your Private Key</h6>
-					<span class="t-6 fs80 mb-1">Required Key Identifier</span>
-					<span class="bg-default b-r px-2 py-1 lh-md fs90 t-6 mb-1">{$MPCSystemInterface.signature.signingItem._accountID}-{$MPCSystemInterface.signature.signingItem._accountName}</span
+					{#if modal}
+						<h6 class="mt-2 mb-3 fs130">Sign With Your Private Key</h6>
+					{/if}
+					<span class="t-4 fs80 mb-1">Required Key Identifier</span>
+					<span class="bg-white b-1 br-100 px-3 py-1 lh-md fs90 t-6 mb-1" style="max-width:250px; break-word:break-all;"
+						>{$MPCSystemInterface.signature.signingItem._accountID}-{$MPCSystemInterface.signature.signingItem._accountName}</span
 					><!-- TODO: make BBK dynamic-->
 					<!-- <span class="t-4 fs100 lh-sm text-center mb-1" style="max-width:300px"> It looks like you don't have your signing wallet key or you're using a new device. </span> -->
 					{#if droppedFile}
@@ -91,28 +119,38 @@
 					<div class="d-flex flex-column ai-c w100 mt-1">
 						<span class="fs80 t-6 text-muted mb-2 lh-1">OR</span>
 						<div class="mpcbyclip w100 d-flex flex-column gap-1">
-							<textarea class="form-control w100" placeholder="Paste your private key..." bind:value={mpcKeyByClip}></textarea>
+							<textarea class="form-control w100" placeholder="Paste your private key..." bind:value={$MPCKeysImportMethodInterface.mpcKeyByClip}></textarea>
 						</div>
 					</div>
 				{/if}
-				<div class="mt-3 w100 d-flex flex-column gap-2 ai-c text-center">
-					{#if $MPCSystemInterface.signature.signingRequestedByUser}
-						<Checkbox bind:checked={trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
-						<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, we will store your key on this device for faster future access.</span>
-					{/if}
-					<Button
-						kind="primary"
-						disabled={!allowProceed}
-						text={$MPCSystemInterface.signature.signingRequestedByUser ? 'Proceed' : 'Import'}
-						size="lg"
-						className="w100"
-						onClick={() => handleImport()}
-					/>
-					<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
-				</div>
+				{#if modal}
+					<div class="mt-3 w100 d-flex flex-column gap-2 ai-c text-center">
+						{#if $MPCSystemInterface.signature.signingRequestedByUser}
+							<Checkbox bind:checked={$MPCKeysImportMethodInterface.trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
+							<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, we will store your key on this device for faster future access.</span>
+						{/if}
+						<Button
+							kind="primary"
+							disabled={!allowProceed}
+							text={$MPCSystemInterface.signature.signingRequestedByUser ? 'Proceed' : 'Sign'}
+							size="lg"
+							className="w100"
+							onClick={() => handleImport()}
+						/>
+						<Button text="Cancel" kind="default" size="xs" className="align-self-center" onClick={handleCancel} />
+					</div>
+				{/if}
 			</div>
-			<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={5} speed="30s" />
+			{#if modal}
+				<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={5} speed="30s" />
+			{/if}
 		</div>
+		{#if !modal}
+			<div class="d-flex flex-column ai-c jc-c gap-2 mt-4 text-center">
+				<Checkbox bind:checked={$MPCKeysImportMethodInterface.trustDevice} on:checked={() => console.log('checked')} size="sm" className="fs100" labelClass="lh-sm" text="Trust this device?" />
+				<span class="fs80 lh-sm text-ceenter mb-2 db" style="max-width:230px;">If trusted, we will store your key on this device for faster future access.</span>
+			</div>
+		{/if}
 	</div>
 {/if}
 

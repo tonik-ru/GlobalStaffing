@@ -2257,6 +2257,9 @@ body .bg-none {
 .bg-primary {
 	background: var(--bg-primary) !important;
 }
+.bg-primary-light {
+	background: var(--primary-light) !important;
+}
 .bg-primary-hover {
 	background: var(--bg-primary-hover) !important;
 }

@@ -61,10 +61,13 @@
 		}
 		return r >= 0 ? '+' + r : r;
 	};
+
+	$: approvalDate = account.approveDate && !String(account.approveDate).startsWith('000');
+	$: walletSigned = !account.coldStorageID || (account.coldStorageID && account.coldStorageApproveBy);
 </script>
 
 <div class="account_wrp">
-	{#if account.approveDate && !String(account.approveDate).startsWith('000')}
+	{#if approvalDate && walletSigned}
 		<div
 			in:animateWallet
 			data-id={account.id}

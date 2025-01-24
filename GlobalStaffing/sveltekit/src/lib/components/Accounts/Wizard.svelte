@@ -94,6 +94,7 @@
 		contentClass={!$device.desktop ? 'bg-none shadow_n' : ''}
 		on:submit={() => accounts.create(advancedMode)}
 		on:open={() => accounts.init()}
+		on:close={async () => await accounts.resetWizard()}
 	>
 		<div slot="subtitle" class="mt-2 d-flex w100 flex-column">
 			<div class="d-flex ai-c jc-c gap-1">
@@ -430,7 +431,7 @@
 		title="Non-Recoverable Wallet Selected"
 		kind="warning"
 		actionText={$AccountsInterface.account.mpcRecovery.available ? 'Continue With Recoverable' : 'Continue With Non-Recoverable'}
-		on:submit={() => accounts.create(advancedMode, { mpc: { term_skip_recovery_feature: !$AccountsInterface.account.mpcRecovery.available } })}
+		on:submit={() => accounts.create(advancedMode, { mpc: { term_skip_recovery_feature: !$AccountsInterface.account.mpcRecovery.available, mpc_signed: false } })}
 	>
 		<p>You've chosen not to opt-in for the Recoverable MPC Wallet feature. Please be aware that if you lose access to your wallet keys, your funds may be permanently unrecoverable.</p>
 		<p>The Recoverable MPC Wallet allows administrators to assist in key recovery, ensuring you never lose access to your assets.</p>

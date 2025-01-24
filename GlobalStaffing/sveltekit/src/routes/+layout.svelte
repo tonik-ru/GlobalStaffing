@@ -164,6 +164,7 @@
 	} else {
 		BODY.classList.add('noScroll');
 	}
+	// $DownloadMPCKeyInterface.open = true;
 </script>
 
 <svelte:head>

@@ -8,6 +8,7 @@
 	import { type Approvals } from '$lib/components/Header/services';
 	import { eApprovalType } from '$lib/services/misc/types';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import ViewTransferRule from '$lib/components/Settings/TransferRules/ViewTransferRule.svelte';
 
 	export let approval: ServerAPI.Transactions.processTransactionSignatureResponse;
 	export let core: Approvals;

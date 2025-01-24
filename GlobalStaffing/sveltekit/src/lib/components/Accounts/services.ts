@@ -305,7 +305,8 @@ let handleAPIInput_tmr: NodeJS.Timeout;
 
 class createAccountParams {
 	mpc = {
-		term_skip_recovery_feature: false
+		term_skip_recovery_feature: false,
+		mpc_signed: false
 	}
 }
 export class Accounts {
@@ -391,7 +392,7 @@ export class Accounts {
 			r: ServerAPI.MPC.CreateWalletResponseDto | undefined;
 			mpc: Storage.LocalStorage[];
 		}  | undefined | Response = undefined;
-		if (_AccountsInterface.ui.createType == eWalletType.COLD_WALLET) {
+		if (_AccountsInterface.ui.createType === eWalletType.COLD_WALLET) {
 			try {
 				
 				
@@ -475,22 +476,34 @@ export class Accounts {
 								_downloadMPCKeyInterface.keyString = keyString;
 								_downloadMPCKeyInterface.account = accountResponse;
 								await storeUpdate(DownloadMPCKeyInterface, _downloadMPCKeyInterface, {replace:true});
+								const _MPCSystemInterface = get(MPCSystemInterface);
+								_MPCSystemInterface.signature.signingItem._accountID = accountResponse.account?.id ?? 0;
+								_MPCSystemInterface.signature.signingItem._accountName = accountResponse.account?.name ?? '';
+								await storeUpdate(MPCSystemInterface, _MPCSystemInterface);
 							}
 							_AccountsInterface = await this.resetWizard();
 							await storeUpdate(headerInterface, {ui:{openWizard:false}});
 						} else {
 							// await recurringModals.hellobar_success({open:true, type:'success', title:`${_AccountsInterface.ui.wizardTitle} Created`});
-							_AccountsInterface.objects.modal.open = true;
-							_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
+							// _AccountsInterface.objects.modal.open = true;
+							// _AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
 						}
 	
 					}
 				} else {
 					// await recurringModals.hellobar_success({open:true, type:'success', title:`${_AccountsInterface.ui.wizardTitle} Created`});
-					_AccountsInterface.objects.modal.open = true;
-					_AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
+					// _AccountsInterface.objects.modal.open = true;
+					// _AccountsInterface.objects.modal.title = `${_AccountsInterface.ui.wizardTitle} Created`;
 				}
-	
+
+				// check for $headerInterface.ui.openWizard OR $AccountsManagePageInterface.ui.showWizard
+				// then close whichever is open
+				if (_AccountsInterface.ui.createType !== eWalletType.COLD_WALLET) {
+					await recurringModals.hellobar_success({open:true, type:'success', title:`Wallet "${_AccountsInterface.ui.wizardTitle}" Created Successfully`});
+				} else {
+					
+				}
+
 				updateStore.store = AccountsInterface;
 				updateStore.value = _AccountsInterface;
 				await updateStore.update();
@@ -504,6 +517,14 @@ export class Accounts {
 				if (advancedMode) {
 					await this.initManagePage(true);
 				}
+
+				const _headerInterface = get(headerInterface);
+				const _AccountsManagePageInterface = get(AccountsManagePageInterface);
+				_headerInterface.ui.openWizard = false;
+				_AccountsManagePageInterface.ui.showWizard = false;
+				await storeUpdate(headerInterface, {ui:{openWizard:false}}, {replace:false});
+				await storeUpdate(AccountsManagePageInterface, {ui:{showWizard:false}}, {replace:false});
+
 				await bbaLoaderComponent({ open: false, identifier: 'createAccount' });
 			}
 			
@@ -593,7 +614,7 @@ export class Accounts {
 		const _AccountsInterface = get(AccountsInterface);
 		const _AccountsMethods = new AccountsMethods();
 		const currentType = _AccountsInterface.account.type;
-
+console.log('%csrc\lib\components\Accounts\services.ts:608 "account wwizar"resetz', 'color: #007acc;', "account wwizar reset");
 		if (type && type > 0) {
 			// tab switch only
 			_AccountsMethods.account.type = currentType;
@@ -604,11 +625,6 @@ export class Accounts {
 			linkHandler.destory();
 			delete window['linkHandler'];
 		}
-
-		// _AccountsMethods.ui.w_count = _AccountsInterface.ui.w_count !== 0 ? _AccountsInterface.ui.w_count : _AccountsMethods.ui.w_count;
-		// _AccountsMethods.ui.a_count = _AccountsInterface.ui.a_count !== 0 ? _AccountsInterface.ui.a_count : _AccountsMethods.ui.a_count;
-		// _AccountsMethods.ui.c_count = _AccountsInterface.ui.c_count !== 0 ? _AccountsInterface.ui.c_count : _AccountsMethods.ui.c_count;
-		// _AccountsMethods.ui.b_count = _AccountsInterface.ui.b_count !== 0 ? _AccountsInterface.ui.b_count : _AccountsMethods.ui.b_count;
 
 		multiUpdateStore.store = AccountsInterface;
 		multiUpdateStore.set = _AccountsMethods;
