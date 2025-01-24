@@ -1413,6 +1413,9 @@
     <Content Include="src\assets\content\icons\icons\minus.svg" />
     <Content Include="src\assets\content\icons\icons\network.svg" />
     <Content Include="src\assets\content\icons\icons\nftstore.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\file-download.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\file-invoice.svg" />
+    <Content Include="src\assets\content\icons\icons\outline\file-upload.svg" />
     <Content Include="src\assets\content\icons\icons\outline\filter-plus.svg" />
     <Content Include="src\assets\content\icons\icons\outline\user-check.svg" />
     <Content Include="src\assets\content\icons\icons\outline\viewport-narrow.svg" />

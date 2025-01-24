@@ -786,6 +786,7 @@
 	/* NAV MODE */
 	.bbTB_w.nav .bbTB_b {
 		font-weight: 600;
+		flex: 1;
 	}
 
 	.bbTB_w.nav .bbTB_b.xs {

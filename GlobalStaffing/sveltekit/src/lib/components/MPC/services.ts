@@ -13,6 +13,7 @@ import { Payments, PaymentsInterface } from '$lib/components/Payments/services';
 import fetch from '$lib/services/utilities/fetch';
 import * as bigintConversion from 'bigint-conversion';
 import { Accounts, paddedBigintToHex } from '../Accounts/services';
+import { getAccounts } from '../Dashboard/services';
 
 const recurringModals = new RecurringModals();
 
@@ -429,6 +430,7 @@ export class MPCKeyValidation {
 						const _accounts = new Accounts();
 						const _accountInformation = get(accountInformation);
 						r = await _accounts.saveAccount({...account, status:eStatus.Updated, coldStorageApproveBy:_accountInformation.uid});
+						await getAccounts({forceRerender:true});
 					} else {
 						r = false;
 					}

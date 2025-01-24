@@ -13,6 +13,7 @@
 	import { MPCKeyValidation } from './services';
 	import { importKey } from '$lib/components/MPC/NoKeyAvailableImport.svelte';
 	import { RecurringModals } from '../modals/recurringModals';
+
 	export let open = false;
 
 	const _recurringModals = new RecurringModals();
@@ -67,19 +68,26 @@
 		activeStep = 2;
 	};
 
+	const signFailedMessage = async () => {
+		await _recurringModals.hellobar_error({ open: true, type: 'error', title: 'Your signature verification failed, please try again' });
+		return false;
+	};
+
 	const handleSign = async () => {
 		const key = await importKey();
-		if (!key) return;
+		if (!key) return signFailedMessage();
 		const _DownloadMPCKeyInterface = get(DownloadMPCKeyInterface);
 		const account = _DownloadMPCKeyInterface.account?.account ?? undefined;
 		const mpcKeyValidation = new MPCKeyValidation();
 		const message = await mpcKeyValidation.mpcKeyValidationGetMessage($DownloadMPCKeyInterface.account?.account?.address ?? '');
 		const start = await mpcKeyValidation.mpcKeyValidationStartSigning(message, key);
-		if (!start || !message) return;
+		if (!start || !message) return signFailedMessage();
 		const finish = await mpcKeyValidation.mpcKeyValidationFinishSigning(start, message, account);
 		if (finish) {
 			await _recurringModals.hellobar_success({ open: true, type: 'success', title: 'Your signature has been verified successfully' });
 			handleClose();
+		} else {
+			await signFailedMessage();
 		}
 		return finish;
 	};
@@ -110,7 +118,7 @@
 					{/if}
 				</h4>
 
-				<div class="d-flex w100 flex-column gap-2 AlignCenter mw80 br-100 p-2" class:w40={activeStep == 1} class:w95={activeStep == 2} style="background-color:rgb(255 255 255 / 33%); zoom:0.85;">
+				<div class="d-flex w100 flex-column gap-2 AlignCenter mw80 br-100 p-2" class:w40={activeStep == 1} class:w95={activeStep == 2} style="background-color:rgb(255 255 255 / 70%); zoom:0.85;">
 					<StepsBar
 						className="mt-4"
 						steps={[
@@ -175,7 +183,7 @@
 							</div> -->
 									<Button text="Copy to Clipboard" iconAlign="left" className="" clipboard={$DownloadMPCKeyInterface.keyString} kind="primary wire" icon="clipboard" />
 									<span class="t-6 fs70 db lh-1 text-center text-muted">OR</span>
-									<Button text="Download as File (BBK)" icon="file" kind="primary wire" onClick={handleDownload} />
+									<Button text="Download as File (BBK)" icon="outline/file-upload" kind="primary wire" onClick={handleDownload} />
 									<span class="t-4 mt-1 fs80 db lh-sm text-center">For extra security, it is recommended to store the private key in a secure vault and download the file.</span>
 								</div>
 							</div>
