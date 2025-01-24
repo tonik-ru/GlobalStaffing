@@ -5,13 +5,14 @@ import { writable, get } from 'svelte/store';
 import Storage from '$lib/services/utilities/storage';
 import { AesEncryptor } from '$lib/services/mpcWallet/services/aesEncryptor';
 import { arrayBufferToBase64, base64StringToArrayBuffer } from '$lib/services/utilities/converter';
-import { generateAndDownloadTXT } from '$lib/services/utilities/general';
+import { generateAndDownloadTXT, sleep } from '$lib/services/utilities/general';
 import { accountInformation, accounts, storeUpdate } from '$lib/services/utilities/stores';
 import { RecurringModals } from '../modals/recurringModals';
 import { Approvals } from '$lib/components/Header/services';
 import { Payments, PaymentsInterface } from '$lib/components/Payments/services';
 import fetch from '$lib/services/utilities/fetch';
 import * as bigintConversion from 'bigint-conversion';
+import { Accounts, paddedBigintToHex } from '../Accounts/services';
 
 const recurringModals = new RecurringModals();
 
@@ -360,7 +361,7 @@ export const MPCWalletCreateInterfaceReset = async () => {
 export class MPCKeyValidation {
 
 	mpcKeyValidationGetMessage = async (address:string) => {
-		const request = await fetch.POSTJSON('mpcKeyValidationGetMessage', {Address:''} satisfies ServerAPI.MPC.KeyValidationGetMessageRequestDto);
+		const request = await fetch.POSTJSON('mpcKeyValidationGetMessage', {Address:address} satisfies ServerAPI.MPC.KeyValidationGetMessageRequestDto);
 		let r:ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined;
 		if (request.ok) {
 			r = request.json();
@@ -368,22 +369,71 @@ export class MPCKeyValidation {
 		return r;
 	}
 
-	mpcKeyValidationStartSigning = async () => {
-		const payload: ServerAPI.MPC.TransactionSigningDetailsResponseDto = {} as ServerAPI.MPC.TransactionSigningDetailsResponseDto;
-		const request = await fetch.POSTJSON('mpcKeyValidationStartSigning', payload);
-		let r;
+	mpcKeyValidationStartSigning = async (message:ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined, key: {imported:boolean, keyPair: {name:string, key: string, cid?:string}}) => {
+		const request = await fetch.POSTJSON('mpcKeyValidationStartSigning', message);
+		
+		const _MPCSystemInterface = get(MPCSystemInterface);
+		_MPCSystemInterface.signature.signingInProgress = true;
+		_MPCSystemInterface.signature.signingRequestedByUser = true;
+		_MPCSystemInterface.signature.transactionID = 0;
+		_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
+	
+		// UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+		const _MPCOperationalStepsInterface = get(MPCOperationalStepsInterface);
+		_MPCOperationalStepsInterface.prepareStepsActive = 1;
+		_MPCOperationalStepsInterface.prepareStepsTotal = 2;
+		_MPCOperationalStepsInterface.mpcSpecificActiveStepText = "Preparing Transaction";
+		await storeUpdate(MPCOperationalStepsInterface, _MPCOperationalStepsInterface, { replace: true });
+		// END UI STEPS PURPOSE - NOT RELATED TO MPC CALCULATIONS
+	
+		_MPCSystemInterface.signature.signingInProgress = true;
+		_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = false;
+		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+	
+		await sleep(1000);
+	
+		let r:MpcWallet.Model.SignatureRecid[] | undefined;
 		if (request.ok) {
-			r = request.json();
+			r = await this.mpcKeyValidationSign(message, key);
+			_MPCSystemInterface.signature.signingInProgress = false;
+			await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
 		}
 		return r;
 	}
 
-	mpcKeyValidationFinishSigning = async () => {
+	mpcKeyValidationSign = async (message:ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined, key: {imported:boolean, keyPair: {name:string, key: string, cid?:string}}) => {
+		if (!message) return;
+		const module = await import('$lib/services/mpcWallet/services');
+		const mpcWallet = new module.MpcWallet();
+		const p: MpcWallet.Model.GenerateKeyParams = {
+			shareCount: 3,
+			threshold: 1,
+			uuid: message.SessionUuid
+		}
 		
-		const request = await fetch.POSTJSON('mpcKeyValidationFinishSigning', {});
-		let r;
-		if (request.ok) {
-			r = request.json();
+		const keyID = key.keyPair.name;
+		const mpc = await mpcWallet.sign(p, message, keyID, "", key.keyPair);
+		return mpc as MpcWallet.Model.SignatureRecid[];
+	}
+
+	mpcKeyValidationFinishSigning = async (mpc:MpcWallet.Model.SignatureRecid[], message:ServerAPI.MPC.TransactionSigningDetailsResponseDto, account:iAccountView3 | undefined) => {
+		let r = false;
+		if (Array.isArray(mpc) && mpc.length > 0 && !(mpc[0] instanceof Response)) {
+			const sig = mpc[0] ?? undefined;
+			if (sig) {
+				const prepSignature = `${paddedBigintToHex(sig.r)}${paddedBigintToHex(sig.s)}0${sig.recid}`;
+				const finish = await fetch.POSTJSON('mpcKeyValidationFinishSigning', {TransactionId: 0, SessionUuid:message.SessionUuid, ExtSignature: prepSignature});
+				if (finish.ok) {
+					r = true;
+					if (r && account) {
+						const _accounts = new Accounts();
+						const _accountInformation = get(accountInformation);
+						r = await _accounts.saveAccount({...account, status:eStatus.Updated, coldStorageApproveBy:_accountInformation.uid});
+					} else {
+						r = false;
+					}
+				}
+			}
 		}
 		return r;
 	}

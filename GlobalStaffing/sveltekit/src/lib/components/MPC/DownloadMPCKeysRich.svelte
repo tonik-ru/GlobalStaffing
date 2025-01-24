@@ -12,7 +12,10 @@
 	import { device } from '$lib/services/utilities/general';
 	import { MPCKeyValidation } from './services';
 	import { importKey } from '$lib/components/MPC/NoKeyAvailableImport.svelte';
+	import { RecurringModals } from '../modals/recurringModals';
 	export let open = false;
+
+	const _recurringModals = new RecurringModals();
 
 	let textArea;
 	$: doneAccepted = false;
@@ -65,14 +68,20 @@
 	};
 
 	const handleSign = async () => {
-		const keys = await importKey();
+		const key = await importKey();
+		if (!key) return;
 		const _DownloadMPCKeyInterface = get(DownloadMPCKeyInterface);
-		debugger;
+		const account = _DownloadMPCKeyInterface.account?.account ?? undefined;
 		const mpcKeyValidation = new MPCKeyValidation();
 		const message = await mpcKeyValidation.mpcKeyValidationGetMessage($DownloadMPCKeyInterface.account?.account?.address ?? '');
-		console.log(message);
-		const start = await mpcKeyValidation.mpcKeyValidationStartSigning();
-		console.log(start);
+		const start = await mpcKeyValidation.mpcKeyValidationStartSigning(message, key);
+		if (!start || !message) return;
+		const finish = await mpcKeyValidation.mpcKeyValidationFinishSigning(start, message, account);
+		if (finish) {
+			await _recurringModals.hellobar_success({ open: true, type: 'success', title: 'Your signature has been verified successfully' });
+			handleClose();
+		}
+		return finish;
 	};
 
 	$: activeStep = 1;

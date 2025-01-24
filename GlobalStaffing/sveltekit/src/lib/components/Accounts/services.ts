@@ -614,7 +614,7 @@ export class Accounts {
 		const _AccountsInterface = get(AccountsInterface);
 		const _AccountsMethods = new AccountsMethods();
 		const currentType = _AccountsInterface.account.type;
-console.log('%csrc\lib\components\Accounts\services.ts:608 "account wwizar"resetz', 'color: #007acc;', "account wwizar reset");
+
 		if (type && type > 0) {
 			// tab switch only
 			_AccountsMethods.account.type = currentType;
