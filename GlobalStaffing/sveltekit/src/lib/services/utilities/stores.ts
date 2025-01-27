@@ -195,6 +195,12 @@ export const fetchPendingEndpoints:Writable<string[]> = writable([]);
 export const fetchAPIErrorID = writable('');
 export const latestLoginStatus = writable(0);
 
+class SystemInformationClass {
+	ISRUNNING = true;
+	MAINTENANCE = false;
+}
+export const SystemInformation = writable(new SystemInformationClass());
+
 /* ROUTE */
 interface routeObjectModalComponent {
 	modals: number;

@@ -2166,20 +2166,19 @@ debugger
 
 	changeOwner = async (assets?: iAccountNFTAsset[]) => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
-		const response = await fetch.POSTJSONSILENT('getNFTClients', {}, {cache:true, cacheMaxAgeSeconds:100});
-		_AssetsManagementInterface.owner.assets = assets ?? []
-		;
-		if (response.ok) {
-			const res: iAccountNFTAssetTag[] = await response.json();
-			multiUpdateStore.store = AssetsManagementInterface;
-			multiUpdateStore.set = [
-				{ object: 'owner.listOfAllCustomers', value: res },
-				{ object: 'owner.customerID', value: 0 },
-				{ object: 'owner.nftID', value: 0 },
-				{ object: 'owner.edit', value: true }
-			];
-			await multiUpdateStore.update();
-		}
+		// const response = await fetch.POSTJSONSILENT('getNFTClients', {}, {cache:true, cacheMaxAgeSeconds:100});
+		// _AssetsManagementInterface.owner.assets = assets ?? [];
+		// if (response.ok) {
+		// }
+		// const res: iAccountNFTAssetTag[] = await response.json();
+		multiUpdateStore.store = AssetsManagementInterface;
+		multiUpdateStore.set = [
+			{ object: 'owner.listOfAllCustomers', value: _AssetsManagementInterface.nfts },
+			{ object: 'owner.customerID', value: 0 },
+			{ object: 'owner.nftID', value: 0 },
+			{ object: 'owner.edit', value: true }
+		];
+		await multiUpdateStore.update();
 	};
 
 	saveOwner = async (confirmed = false) => {
@@ -2626,6 +2625,11 @@ export class BulkOperations {
 	initBulkOperation = async (mode: eBulkModes) => {
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		const _AssetsManagement = new AssetsManagement();
+
+		if (_AssetsManagementInterface.search.mode === 0) {
+			await recurringModals.hellobar_error({ open: true, title: 'Changing owner is not allowed', type: 'error' });
+			return;
+		}
 
 		if (mode == eBulkModes.AssignTags || mode == eBulkModes.UnassignTags) {
 			await storeUpdate(AssetsManagementInterface, {tags:{bulkAssignTagTab:mode}}, {replace:false});

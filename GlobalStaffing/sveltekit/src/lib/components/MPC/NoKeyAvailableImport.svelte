@@ -25,9 +25,13 @@
 
 	const _MPCKeysImport = new MPCKeysImport();
 	// $: mpcKeyByClip = '';
-	$: allowProceed = $MPCKeysImportMethodInterface.mpcKeyByClip.trim().length > 0;
+	$: allowProceed = false;
 	$: droppedFile = '';
 	// $: droppedFileEvent = undefined as any;
+
+	$: if ($MPCKeysImportMethodInterface.mpcKeyByClip.trim().length > 0 && uploadMode === 1) {
+		allowProceed = true;
+	}
 
 	onMount(() => {
 		if ($MPCSystemInterface.signature.signingRequestedByUser) {
@@ -91,13 +95,22 @@
 		$MPCKeysImportMethodInterface = new MPCKeysImportMethod();
 	};
 
+	const clearKeyDrop = () => {
+		allowProceed = false;
+		$MPCKeysImportMethodInterface.mpcKeyByClip = '';
+		droppedFile = '';
+	};
+
 	$: uploadMode = 0;
 </script>
 
 {#if open}
 	<div transition:fade={{ duration: 100 }} class={modal ? 'mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating' : ''}>
-		<div transition:fly={{ y: 100, duration: 500 }} class="keyimported d-flex ai-c jc-c flex-column gap-1 b-r z3 overflow-hidden shadow-ticket">
-			<div class="d-flex ai-c jc-c flex-column gap-1 b-r z3 p-4 c-p" style="background-color:rgb(255 255 255 / 90%); ">
+		<div
+			transition:fly={{ y: 100, duration: 500 }}
+			class="keyimported d-flex ai-c jc-c flex-column gap-1 b-r z3 overflow-hidden {modal ? 'bg-blur overflow-hidden position-relative shadow-ticket' : 'bg-transparent'}"
+		>
+			<div class="d-flex ai-c jc-c flex-column gap-1 b-r z3 c-p {modal ? 'bg-blur overflow-hidden position-relative p-4' : ''}">
 				{#if modal}
 					<h6 class="mt-2 mb-3 fs130">Sign With Your Private Key</h6>
 				{/if}
@@ -114,6 +127,7 @@
 						{ text: 'Clipboard', value: 1, icon: 'clipboard', size: 14 }
 					]}
 					bind:selectedValue={uploadMode}
+					on:select={clearKeyDrop}
 				/>
 
 				{#if uploadMode == 0}

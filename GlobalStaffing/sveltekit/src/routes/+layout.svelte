@@ -254,7 +254,7 @@
 		<MpcGeneratingLoader floating type="signing" />
 	{/if}
 	{#if $MPCSystemInterface?.signature?.importKeyNeeded}
-		<NoKeyAvailableImport bind:open={$MPCSystemInterface.signature.importKeyNeeded} />
+		<NoKeyAvailableImport bind:open={$MPCSystemInterface.signature.importKeyNeeded} modal />
 	{/if}
 
 	{#if $DownloadMPCKeyInterface.open}

@@ -227,6 +227,9 @@ declare global {
 			type: eAppType;
 			withdrawAvailable: boolean;
 			wireAvailable: boolean;
+
+			coldStorageApproveBy: number;
+
 			status: eStatus;
 
 			secretKey: string;

@@ -1194,7 +1194,7 @@ export class Accounts {
 	};
 }
 
-const saveApp = async (e: AddressBook.app) => {
+export const saveApp = async (e: AddressBook.app) => {
 	const response = await fetch.POSTJSON('SaveApp', { data: e });
 	let res: AddressBook.app | undefined = undefined;
 	if (response.ok) {

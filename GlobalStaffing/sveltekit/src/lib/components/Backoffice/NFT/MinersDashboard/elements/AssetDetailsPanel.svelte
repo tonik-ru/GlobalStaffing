@@ -241,7 +241,7 @@
 							<Button
 								icon="payees"
 								text="Change Owner"
-								disabled={assetLockedByOtherUser}
+								disabled={assetLockedByOtherUser || $AssetsManagementInterface.search.mode === 0}
 								data-tip={assetLockedByOtherUser ? 'Asset Locked' : 'Change Owner'}
 								className="p-1 fs80 t-6 zoom-09"
 								kind="default wire"
