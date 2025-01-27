@@ -88,10 +88,19 @@ Namespace Controller.Auth
                     Case "getaccounts", "getappbalancetimeline", "gettotalbalancetimeline", "refreshspritzuser", "requestspritzuserkey", "gettransferrule"
                         'accounts new - open permission
                         Return True
-                    Case "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp", "walletexport",
-                         "mpcstartwalletcreation", "mpcgettransactionsigningdetails", "mpcstarttransactionsigning", "mpcfinishtransactionsigning",
-                         "mpckeyvalidationgetmessage", "mpckeyvalidationstartsigning", "mpckeyvalidationfinishsigning", "createspritzuser"
+                    Case "getapps", "getplaids", "getbankaccount", "getproxies", "getdebitcards", "saveapp",
+                         "mpcstartwalletcreation"
+                        If p.IsInRole("AllowAccounts") OrElse p.IsInRole("AllowProfiles") Then
+                            Return True
+                        End If
+                    Case "walletexport"
                         If p.IsInRole("AllowAccounts") Then
+                            Return True
+                        End If
+                    Case "mpcgettransactionsigningdetails", "mpcstarttransactionsigning", "mpcfinishtransactionsigning",
+                         "mpckeyvalidationgetmessage", "mpckeyvalidationstartsigning", "mpckeyvalidationfinishsigning"
+                        'accounts new
+                        If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
                     Case "saveaccount", "saveaccountbulk", "wyrebankpaymentmethod", "saveaccountsortorder"
@@ -128,12 +137,12 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowProfiles") Then
                             Return True
                         End If
-                    Case "getprofiles", "getprofiletypes", "getdestinationwalletorigins", "getspritzbilltypes", "getspritzinstitutions", "getspritzbillaccounts"
+                    Case "getprofiles", "getprofiletypes", "getspritzbilltypes", "getspritzinstitutions", "getspritzbillaccounts"
                         'profiles new
                         If p.IsInRole("AllowInvoices") OrElse p.IsInRole("AllowInternalInvoices") OrElse p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "saveprofile", "getwalletdetails"
+                    Case "saveprofile", "getwalletdetails", "createspritzuser"
                         'profiles new
                         If p.IsInRole("AllowProfiles") Then
                             Return True
@@ -178,11 +187,13 @@ Namespace Controller.Auth
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
-                    Case "estimatetransaction", "createtransaction", "convertamount", "createcredit", "getcustomersforcredit", "availableexchangeproviders", "processtransactionapproval", "processtransactionsignature", "processtransactionrecovery"
+                    Case "estimatetransaction", "createtransaction", "convertamount", "createcredit", "getcustomersforcredit", "processtransactionapproval", "processtransactionsignature", "processtransactionrecovery"
                         'pay new
                         If p.IsInRole("AllowTransfer") Then
                             Return True
                         End If
+                    Case "availableexchangeproviders", "getdestinationwalletorigins"
+                        Return True
                     Case "userslogin", "userslogoff", "usersregister", "savecustomerpin", "savecustomergroup", "savekyc", "sessionsettings", "getcaptchakey", "savekycdoc", "usersgetkyc", "userstempinfo", "getannouncement", "saveannouncement", "getuniqueid",
                          "getcredentials", "updatecredentials", "makecredentialoptions", "makecredential", "assertionoptions", "makeassertion"
                         'users new - open permissions

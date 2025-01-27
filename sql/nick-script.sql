@@ -3502,6 +3502,7 @@ as
 	where feeIssued is null
 	and d.status = 100
 	and harvestData is not null
+	and isnull(pauseDate,getdate()) > dateadd(day,-1,getdate())
 	group by i.tokenId, tC.customerID, n.customerID 
 
 	update @nfts set
