@@ -543,7 +543,12 @@ Public Class Account
             lastTransactionDate = Source.lastTransactionDate
 
             If type = eAccountType.IncomeWallet OrElse type = eAccountType.StorageWallet Then
-                Dim appR = SessionBasket.Apps.Select("id = " & appID)(0)
+                Dim appR As DataRow
+                Try
+                    appR = SessionBasket.Apps.Select("id = " & appID)(0)
+                Catch ex As Exception
+                    Throw New gsException($"App wasn't found int store cache [id:{appID}]")
+                End Try
                 Dim App = New App(appR)
                 Dim rows = appR.GetChildRows("TransferRule")
                 If rows IsNot Nothing Then

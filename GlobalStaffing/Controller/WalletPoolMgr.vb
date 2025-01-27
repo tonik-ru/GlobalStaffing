@@ -7,8 +7,18 @@ Public Class WalletPoolMgr
     Public Const CacheName As String = "globalStaffing_pool"
     'Public Const CacheNameBB As String = "globalStaffingBBwallet"
 
-    Public Const minWallets As Integer = 120
+    Public Shared minWallets As Integer
     Public Const minAge As Integer = 5400 ' 90 min
+
+    Public Sub New()
+        Try
+            minWallets = Common.ConvertInteger(ConfigurationManager.AppSettings.Item("minWalletsPrepared"))
+        Catch
+        End Try
+        If minWallets = 0 Then
+            minWallets = 120
+        End If
+    End Sub
 
     Shared Async Function Load() As Threading.Tasks.Task
         Dim allCoins = Await SessionBasket.AllCoins().ConfigureAwait(False)

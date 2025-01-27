@@ -541,6 +541,9 @@ Public Class SessionBasket
             If value Is Nothing Then
                 cache.Remove(key)
                 WalletPoolMgr.bbWalletReset()
+                If Web.HttpContext.Current IsNot Nothing Then
+                    Web.HttpContext.Current.Items("_Apps") = Nothing
+                End If
             End If
         End Set
     End Property

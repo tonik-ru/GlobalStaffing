@@ -282,6 +282,28 @@ Public Class NftHarvestStatsHandler
 
     End Sub
 
+    Private logDict As New Dictionary(Of eLogErrorType, DateTime)
+    Private Sub LogError(ProcessType As eLogErrorType, ErrLocation As String, ErrText As String)
+        Dim lastDate As DateTime
+        logDict.TryGetValue(ProcessType, lastDate)
+
+        If lastDate = DateTime.MinValue Then
+            logDict(ProcessType) = Now
+        End If
+
+        If lastDate = DateTime.MinValue OrElse lastDate.AddMinutes(30) > Now Then
+            Exit Sub
+        End If
+
+        logDict(ProcessType) = Now
+        Logger.Log(ErrLocation, ErrText)
+    End Sub
+    Public Enum eLogErrorType
+        none = 0
+        Zil = 1
+        f2Pool = 2
+        viaBTC = 3
+    End Enum
     Private Async Function ProcessViaBTCBalance(rNft As DataRow, hfd As HarvesterFullData, harvestData As NFTHarvestData) As Task
         If harvestData.apiKey <> "" AndAlso harvestData.userID <> "" Then
             Using client = New HttpClient
@@ -332,7 +354,7 @@ Public Class NftHarvestStatsHandler
                 balances = Newtonsoft.Json.JsonConvert.DeserializeObject(Of zilBalances)(res, New JsonSerializerSettings With {.NullValueHandling = NullValueHandling.Ignore})
             End Using
         Catch ex As Exception
-            Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve eZil balance . nftID: " & rNft("id").ToString & " res: " & ex.Message)
+            LogError(eLogErrorType.Zil, "NftHarvestStatsHandler.ProcessZilBalance", "failed to retrieve eZil balance . nftID: " & rNft("id").ToString & " res: " & ex.Message)
             Return
         End Try
 
@@ -424,7 +446,7 @@ Public Class NftHarvestStatsHandler
                 hfd.PendingBalances(coin.ToUpper) += b.balance_info.balance
             Next
         Catch ex As Exception
-            Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve F2Pool balance . nftID: " & rNFT("id").ToString & " res: " & ex.Message)
+            LogError(eLogErrorType.f2Pool, "NftHarvestStatsHandler.ProcessF2PoolBalance", "failed to retrieve F2Pool balance . nftID: " & rNFT("id").ToString & " res: " & ex.Message)
             Return
         End Try
     End Function
@@ -456,7 +478,7 @@ Public Class NftHarvestStatsHandler
                 lines = Split(response, vbLf)
             End Using
         Catch ex As Exception
-            Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve eZil stat . nftID: " & rNft("id").ToString & " res: " & ex.Message)
+            LogError(eLogErrorType.Zil, "NftHarvestStatsHandler.CollectZilData", "failed to retrieve eZil stat . nftID: " & rNft("id").ToString & " res: " & ex.Message)
             Return
         End Try
 
@@ -488,7 +510,7 @@ Public Class NftHarvestStatsHandler
                 zilChartRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of List(Of zilChartResponseData))(res)
             End Using
         Catch ex As Exception
-            Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve eZil hashrate stat . nftID: " & rNft("id").ToString & " res: " & ex.Message)
+            LogError(eLogErrorType.Zil, "NftHarvestStatsHandler.CollectZilData", "failed to retrieve eZil hashrate stat . nftID: " & rNft("id").ToString & " res: " & ex.Message)
             Return
         End Try
 
@@ -525,18 +547,18 @@ Public Class NftHarvestStatsHandler
                     Try
                         res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
                     Catch ex As Exception
-                        Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception($"Error getting data (nftID: {rNft("id").ToString}) from viaBTC {url}", ex))
+                        LogError(eLogErrorType.viaBTC, "NftHarvestStatsHandler.CollectViaBtcData", New Exception($"Error getting data (nftID: {rNft("id").ToString}) from viaBTC {url}", ex).ToString)
                         Return
                     End Try
                     Try
                         viaBTCWorkerRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of viaBTCWorkerResponse)(res)
                     Catch ex As Exception
-                        Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception("Error parsing " & url & ".  payload: " & res))
+                        LogError(eLogErrorType.viaBTC, "NftHarvestStatsHandler.CollectViaBtcData", "Error parsing " & url & ".  payload: " & res)
                         Return
                     End Try
 
                     If viaBTCWorkerRes.message <> "OK" Then
-                        Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve viaBTC worker stat . nftID: " & rNft("id").ToString & " res: " & res)
+                        LogError(eLogErrorType.viaBTC,"NftHarvestStatsHandler.CollectViaBtcData", "failed to retrieve viaBTC worker stat . nftID: " & rNft("id").ToString & " res: " & res)
                         Return
                     End If
                 End Using
@@ -567,7 +589,7 @@ Public Class NftHarvestStatsHandler
                 Dim res = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
                 viaBTCChartRes = Newtonsoft.Json.JsonConvert.DeserializeObject(Of viaBTCChartResponse)(res)
                 If viaBTCChartRes.message <> "OK" Then
-                    Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve viaBTC stat . nftID: " & rNft("id").ToString & " res: " & res)
+                    LogError(eLogErrorType.viaBTC, "NftHarvestStatsHandler.CollectViaBtcData", "failed to retrieve viaBTC stat . nftID: " & rNft("id").ToString & " res: " & res)
                     Return
                 End If
             End Using
@@ -609,7 +631,7 @@ Public Class NftHarvestStatsHandler
                 Dim currency As String = Nothing
                 If Not TryGetF2PoolCurrecy(coin, currency) Then
                     If Not TryGetF2PoolCurrecyV1(coin, currency) Then
-                        Logger.Log("NftHarvestStatsHandler.RunAsync", New Exception($"Unsupported coin on F2Pool: {coin}, supported coins for hashrate module V2: {String.Join(",", F2Pool.CoinsMapper.GetHashRateSupportedCoins())}; supported coins for V1: {String.Join(",", F2Pool.CoinsMapper.GetSupportedCoins())}"))
+                        Logger.Log("NftHarvestStatsHandler.CollectF2PoolData", New Exception($"Unsupported coin on F2Pool: {coin}, supported coins for hashrate module V2: {String.Join(",", F2Pool.CoinsMapper.GetHashRateSupportedCoins())}; supported coins for V1: {String.Join(",", F2Pool.CoinsMapper.GetSupportedCoins())}"))
                         Continue For
                     End If
                     Await ProcessCollectF2PoolDataV1(hfd, h, currency)
@@ -618,7 +640,7 @@ Public Class NftHarvestStatsHandler
                 End If
             Next
         Catch ex As Exception
-            Logger.Log("NftHarvestStatsHandler.RunAsync", "failed to retrieve F2Pool stat . nftID: " & rNFT("id").ToString & " res: " & ex.Message)
+            LogError(eLogErrorType.f2Pool, "NftHarvestStatsHandler.CollectF2PoolData", "failed to retrieve F2Pool stat . nftID: " & rNFT("id").ToString & " res: " & ex.Message)
             Return
         End Try
 
