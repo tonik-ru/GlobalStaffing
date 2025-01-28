@@ -228,6 +228,10 @@
 
 <style>
 	/* bordered style // accounts example */
+
+	:global(.gs_cmw_i .scroll-content) {
+		width: fit-content;
+	}
 	:global(.bbDropDown.bordered .gs_cmw) {
 		padding: 0;
 	}
