@@ -17,7 +17,7 @@ amountMustBeMin	Amount must be greater than $50
 amountMustBeMin2	Transfer Amount must be greater than 20 or Minimum Balance must be defined
 coinmissing	Coin wasn't found
 exchangeDirection	Exchange fee cannot be covered when source of funds is 'exchange' type
-amountRequired	Amount is required
+amountRequired	Amount is required and must be greater than $1
 NameRequired	Name is required
 accountNameRequired	Account Name is required
 accountNameLength	Account Name cannot exceed 100 characters

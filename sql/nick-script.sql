@@ -11524,7 +11524,7 @@ begin
 
 	if @fundAppGroupID > 0 and isnull(@minBalanceFiat,0) > 0
 		set @typeID = 4 --maintain balance
-	else if (select count(*) from @t) > 1
+	else if (select count(*) from @t) > 1 or (select count(*) from @t where profileID > 0) > 0
 		set @typeID = 3 --autoForward split
 	else if @transferAmountFiat > 0 or @maxBalanceFiat > 0
 		set @typeID = 2 --autoForward partial
@@ -11555,7 +11555,7 @@ begin
 	begin
 		if isnull(@fundAppGroupID,0) > 0 and isnull(@minBalanceFiat,0) > 0
 			set @typeID = 4 --maintain balance
-		else if (select count(*) from @t) > 1
+		else if (select count(*) from @t) > 1 or (select count(*) from @t where profileID > 0) > 0
 			set @typeID = 3 --autoForward split
 		else if @transferAmountFiat > 0 or @maxBalanceFiat > 0
 			set @typeID = 2 --autoForward partial

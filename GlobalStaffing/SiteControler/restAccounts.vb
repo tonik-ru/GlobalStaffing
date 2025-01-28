@@ -697,7 +697,7 @@ Public Class restAccounts
         End If
 
         Try
-            DT = DB.ExecuteDT(CN, "spSaveCustomerTransferRule", params.ToArray)
+            DT = DB.ExecuteDT(CN, "c", params.ToArray)
             If Rule.status = eStatus.NewAdded Then
                 Rule.id = DT.Rows(0).Item("id")
                 Rule.approveID = Common.ConvertInteger(DT.Rows(0).Item("approveID"))
