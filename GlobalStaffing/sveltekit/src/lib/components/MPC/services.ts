@@ -35,6 +35,7 @@ export class MPCInterface {
 		transactionID: 0,
 		keysAvailable: [] as string[],
 		signingInProgress: false,
+		signingSuccess: false,
 		signingRequestedByUser: false,
 		signingStartedWaitingTransactionDetails: false,
 		importKeyNeeded:false,
@@ -413,12 +414,22 @@ export class MPCKeyValidation {
 		}
 		
 		const keyID = key.keyPair.name;
-		const mpc = await mpcWallet.sign(p, message, keyID, "", key.keyPair);
-		return mpc as MpcWallet.Model.SignatureRecid[];
+		try {
+			const mpc = await mpcWallet.sign(p, message, keyID, "", key.keyPair);
+			return mpc as MpcWallet.Model.SignatureRecid[];
+		} catch (error) {
+			return undefined;
+		}
 	}
 
 	mpcKeyValidationFinishSigning = async (mpc:MpcWallet.Model.SignatureRecid[], message:ServerAPI.MPC.TransactionSigningDetailsResponseDto, account:iAccountView3 | undefined) => {
 		let r = false;
+		const _MPCSystemInterface = get(MPCSystemInterface);
+		// prevents mpc loader to disapear before accounts is finalized
+		_MPCSystemInterface.signature.signingInProgress = true;
+		_MPCSystemInterface.signature.signingSuccess = false;
+		await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
+
 		if (Array.isArray(mpc) && mpc.length > 0 && !(mpc[0] instanceof Response)) {
 			const sig = mpc[0] ?? undefined;
 			if (sig) {
@@ -435,6 +446,9 @@ export class MPCKeyValidation {
 							if (savedApp) {
 								r = true;
 								await getAccounts({forceRerender:true});
+								_MPCSystemInterface.signature.signingInProgress = false;
+								_MPCSystemInterface.signature.signingSuccess = true;
+								await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
 							} else {
 								r = false;
 							}
@@ -442,6 +456,9 @@ export class MPCKeyValidation {
 					} else {
 						r = false;
 					}
+
+					_MPCSystemInterface.signature.signingInProgress = false;
+					await storeUpdate(MPCSystemInterface, _MPCSystemInterface, {replace:true});
 				}
 			}
 		}

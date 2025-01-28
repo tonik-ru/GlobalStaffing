@@ -14,6 +14,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
+	import AnimatedDots from '$lib/components/elements/AnimatedDots.svelte';
+	import { device } from '$lib/services/utilities/general';
 	import { Button, Dropzone, SvgIcon, Checkbox, ToggleButton } from '$lib/services/elements';
 	import { MPCSystemInterface, MPCKeysImport, MPCInterface, MPCKeysImportMethodInterface, MPCKeysImportMethod } from './services';
 	import { fly, fade } from 'svelte/transition';
@@ -25,13 +27,17 @@
 
 	const _MPCKeysImport = new MPCKeysImport();
 	// $: mpcKeyByClip = '';
-	$: allowProceed = false;
+	export let allowProceed = false;
 	$: droppedFile = '';
 	// $: droppedFileEvent = undefined as any;
 
 	$: if ($MPCKeysImportMethodInterface.mpcKeyByClip.trim().length > 0 && uploadMode === 1) {
 		allowProceed = true;
 	}
+	$: if ($MPCKeysImportMethodInterface.mpcKeyByClip.trim() === '' && uploadMode === 1) {
+		allowProceed = false;
+	}
+	$: signingInProgress = $MPCSystemInterface?.signature?.signingInProgress ?? false;
 
 	onMount(() => {
 		if ($MPCSystemInterface.signature.signingRequestedByUser) {
@@ -93,11 +99,13 @@
 	const handleCancel = () => {
 		$MPCSystemInterface = new MPCInterface();
 		$MPCKeysImportMethodInterface = new MPCKeysImportMethod();
+		signingInProgress = false;
 	};
 
 	const clearKeyDrop = () => {
 		allowProceed = false;
 		$MPCKeysImportMethodInterface.mpcKeyByClip = '';
+		$MPCKeysImportMethodInterface.droppedFileEvent = undefined;
 		droppedFile = '';
 	};
 
@@ -105,10 +113,20 @@
 </script>
 
 {#if open}
-	<div transition:fade={{ duration: 100 }} class={modal ? 'mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating' : ''}>
+	<div transition:fade={{ duration: 100 }} class={modal ? 'mpcgenloader d-flex ai-c jc-c flex-column gap-1 p-r ns bg-blur floating' : 'd-flex flex-column h100 pt-3'}>
+		{#if signingInProgress}
+			<div class="d-flex ai-c jc-c flex-column gap-1 position-absolute w100 h100" style=" z-index:5; top:0; left:0; right:0; bottom:0; background:rgba(255,255,255,0.2); backdrop-filter:blur(40px);">
+				<CubeLoader />
+				<h6 class="mt-2 fs90 t-6">Verifying Your Signature <AnimatedDots /></h6>
+
+				<Button text="Cancel" kind="default" size="xs" className="position-absolute" onClick={handleCancel} style="bottom:38px;" />
+			</div>
+		{/if}
+
 		<div
 			transition:fly={{ y: 100, duration: 500 }}
-			class="keyimported d-flex ai-c jc-c flex-column gap-1 b-r z3 overflow-hidden {modal ? 'bg-blur overflow-hidden position-relative shadow-ticket' : 'bg-transparent'}"
+			class:disabled={signingInProgress}
+			class="keyimported d-flex ai-c jc-s flex-column gap-1 b-r z3 overflow-hidden {modal ? 'bg-blur overflow-hidden position-relative shadow-ticket' : 'bg-transparent flex-1 pb-4'}"
 		>
 			<div class="d-flex ai-c jc-c flex-column gap-1 b-r z3 c-p {modal ? 'bg-blur overflow-hidden position-relative p-4' : ''}">
 				{#if modal}
@@ -120,28 +138,35 @@
 				>
 				<ToggleButton
 					className="w100"
-					size="sm"
+					size={$device.desktop ? 'sm' : 'lg'}
 					nav
 					items={[
-						{ text: 'BBK File', value: 0, icon: 'outline/file-upload', size: 14 },
-						{ text: 'Clipboard', value: 1, icon: 'clipboard', size: 14 }
+						{ text: 'BBK File', value: 0, icon: 'outline/file-upload', size: $device.desktop ? 14 : 20 },
+						{ text: 'Clipboard', value: 1, icon: 'clipboard', size: $device.desktop ? 14 : 20 }
 					]}
 					bind:selectedValue={uploadMode}
 					on:select={clearKeyDrop}
 				/>
 
 				{#if uploadMode == 0}
-					<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => dropped(e.detail)}>
+					<div class="position-relative" class:mb-3={modal}>
+						<Dropzone accept=".bbk" customDropzone optimizeImage={false} showUploadManager={false} on:accept={(e) => dropped(e.detail)}>
+							{#if droppedFile}
+								<span class="d-flex flex-column p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
+							{:else}
+								<span class="d-flex flex-column gap-3 p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">
+									<SvgIcon icon="outline/file-upload" size={30} />
+									Drop your BBK file here to proceed
+								</span>
+							{/if}
+							<input type="file" class="d-none" id="file" name="file" accept=".bbk" />
+						</Dropzone>
 						{#if droppedFile}
-							<span class="d-flex flex-column p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c">Provided key: {droppedFile} <span class="fs80">You may proceed</span></span>
-						{:else}
-							<span class="d-flex p-3 dropfilebox text-center t-6 mt-3 ai-c jc-c"> Drop your BBK file here to proceed </span>
+							<span class="fs90 db t-6 position-absolute w100 text-center d-flex ai-c jc-c" style="top:100%; z-index:3; width:100%; padding-top:5px;" on:click={removeDroppedFile}
+								><SvgIcon icon="trash-o" size={14} className="svg-danger me-1" /> Remove provided key</span
+							>
 						{/if}
-						<input type="file" class="d-none" id="file" name="file" accept=".bbk" />
-					</Dropzone>
-					{#if droppedFile}
-						<span class="fs90 db mt-1 t-6" on:click={removeDroppedFile}><SvgIcon icon="trash-o" size={14} className="svg-danger" /> Remove provided file</span>
-					{/if}
+					</div>
 				{:else if !droppedFile}
 					<div class="d-flex flex-column ai-c w100 mt-1">
 						<div class="mpcbyclip w100 d-flex flex-column gap-1 mt-3">
@@ -181,33 +206,31 @@
 {/if}
 
 <style>
-	.mpcbyclip {
-		max-width: 300px;
-	}
 	textarea {
-		height: 100px;
-		max-height: 100px;
-		min-height: 100px;
-		max-width: 250px;
-		min-width: 250px;
+		height: 200px;
+		max-height: 200px;
+		min-height: 200px;
+		max-width: 300px;
+		min-width: 300px;
 		width: 100%;
 		font-size: 12px;
-
+		padding: 15px;
 		background: rgba(255, 255, 255, 0.8);
 
 		color: var(--bba-primary);
 	}
 	.dropfilebox,
 	.mpcbyclip {
-		height: 100px;
-		max-height: 100px;
-		min-height: 100px;
-		max-width: 250px;
-		min-width: 250px;
+		height: 200px;
+		max-height: 200px;
+		min-height: 200px;
+		max-width: 300px;
+		min-width: 300px;
 		width: 100%;
 		border-radius: 10px;
 		font-size: 14px;
 		color: var(--bba-primary);
+
 		background: rgba(255, 255, 255, 0.8);
 	}
 
@@ -218,6 +241,24 @@
 	@media (min-width: 992px) {
 		:global(.dropfilebox:hover) {
 			opacity: 1;
+		}
+	}
+
+	@media (max-width: 991px) {
+		.dropfilebox,
+		.mpcbyclip,
+		textarea {
+			height: 300px;
+			max-height: 300px;
+			min-height: 300px;
+			max-width: 90%;
+			min-width: 320px;
+			width: 100%;
+			border-radius: 10px;
+			font-size: 14px;
+			color: var(--bba-primary);
+
+			background: rgba(255, 255, 255, 0.8);
 		}
 	}
 

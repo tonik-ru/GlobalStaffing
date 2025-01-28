@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import 'external-svg-loader';
 	import type { AfterNavigate, BeforeNavigate } from '@sveltejs/kit';
-	import { ModalHandler, HelloBar } from '$lib/services/elements';
+	import { ModalHandler, HelloBar, SvgIcon } from '$lib/services/elements';
 	import { themeID, themeData, route, fetchPendingEndpoints, accountInformation } from '$lib/services/utilities/stores';
 	import { device, isProduction, assets } from '$lib/services/utilities/general';
 	import Theme from '$lib/services/misc/themes';
@@ -164,6 +164,7 @@
 	} else {
 		BODY.classList.add('noScroll');
 	}
+	// $DownloadMPCKeyInterface.keyString = 'asdasdaskdjasdkasjdaskjdaskjd';
 	// $DownloadMPCKeyInterface.open = true;
 </script>
 
@@ -215,7 +216,6 @@
 	>
 		Throw error
 	</button>; -->
-
 	<ReloadPrompt />
 	<HelloBar />
 	<BBALoader />

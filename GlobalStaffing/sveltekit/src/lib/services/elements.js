@@ -90,6 +90,10 @@ import QR from '$lib/components/elements/QR.svelte';
 import QuickEditInline from '$lib/components/elements/QuickEditInline.svelte';
 import Status from '$lib/components/elements/Status.svelte';
 import Accordion from '$lib/components/elements/Accordion.svelte';
+
+import FlexParent from '$lib/components/elements/FlexShell/FlexParent.svelte';
+import FlexChild from '$lib/components/elements/FlexShell/FlexChild.svelte';
+
 // import Boundary from '$lib/services/misc/Boundary/DefaultBoundary';
 
 export {
@@ -98,6 +102,8 @@ export {
 	Input,
 	Context,
 	Currency,
+	FlexParent,
+	FlexChild,
 	HoverMenu,
 	Dropdown,
 	DropdownGroup,

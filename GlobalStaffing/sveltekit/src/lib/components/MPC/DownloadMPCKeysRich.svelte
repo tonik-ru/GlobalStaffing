@@ -2,8 +2,9 @@
 	import { get } from 'svelte/store';
 	import CubeLoader from '$lib/components/loaders/CubeLoader.svelte';
 	import { onMount, onDestroy } from 'svelte';
-	import { Button, Checkbox, SvgIcon, Tip, StepsBar } from '$lib/services/elements';
+	import { Button, Checkbox, SvgIcon, Tip, StepsBar, FlexParent, FlexChild, SectionReveal } from '$lib/services/elements';
 	import { cancelMPCSignature } from '$lib/components/Transactions/services';
+	import { MPCSystemInterface } from '$lib/components/MPC/services';
 	import { DownloadMPCKeyInterface, DownloadMPCKey } from '../Accounts/services';
 	import { Accounts } from '../Accounts/services';
 	import NoKeyAvailableImport from '$lib/components/MPC/NoKeyAvailableImport.svelte';
@@ -20,6 +21,7 @@
 
 	let textArea;
 	$: doneAccepted = false;
+	$: verifyEnabled = false;
 
 	$: if (open) {
 		$route.allowScroll = false;
@@ -70,21 +72,31 @@
 
 	const signFailedMessage = async () => {
 		await _recurringModals.hellobar_error({ open: true, type: 'error', title: 'Your signature verification failed, please try again' });
+		$MPCSystemInterface.signature.signingInProgress = false;
+		$MPCSystemInterface.signature.signingSuccess = false;
 		return false;
 	};
 
 	const handleSign = async () => {
+		debugger;
 		const key = await importKey();
-		if (!key) return signFailedMessage();
+		if (!key) return await signFailedMessage();
 		const _DownloadMPCKeyInterface = get(DownloadMPCKeyInterface);
 		const account = _DownloadMPCKeyInterface.account?.account ?? undefined;
 		const mpcKeyValidation = new MPCKeyValidation();
+		debugger;
 		const message = await mpcKeyValidation.mpcKeyValidationGetMessage($DownloadMPCKeyInterface.account?.account?.address ?? '');
+		debugger;
 		const start = await mpcKeyValidation.mpcKeyValidationStartSigning(message, key);
-		if (!start || !message) return signFailedMessage();
+		debugger;
+		if (!start || !message) return await signFailedMessage();
+		if (Array.isArray(start) && !start[0]?.r) {
+			return await signFailedMessage();
+		}
 		const finish = await mpcKeyValidation.mpcKeyValidationFinishSigning(start, message, account);
+		debugger;
 		if (finish) {
-			await _recurringModals.hellobar_success({ open: true, type: 'success', title: 'Your signature has been verified successfully' });
+			await _recurringModals.hellobar_success({ open: true, type: 'success', title: 'Signature verified. Your new MPC wallet has been added to your account.' });
 			handleClose();
 		} else {
 			await signFailedMessage();
@@ -99,121 +111,131 @@
 	<div
 		bind:this={modalContainer}
 		transition:fade={{ duration: 100 }}
-		class="mpcgenloader mpcVerifyPrivateKey protectkeys d-flex ai-c flex-column gap-1 p-r ns bg-blur floating overflow-auto overflow-x-h"
+		class="mpcgenloader mpcVerifyPrivateKey protectkeys d-flex flex-column gap-1 p-r ns bg-blur floating overflow-auto overflow-x-h {$device.desktop ? 'ai-c' : 'ai-s'} "
 		class:jc-c={!useTopAlignment}
 		class:jc-s={useTopAlignment}
 	>
 		<div
 			bind:this={modalContent}
 			transition:fly={{ y: 100, duration: 500 }}
-			class="mpcVerifyPrivateKeyInner d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket flex-shrink-0"
+			class="mpcVerifyPrivateKeyInner step-{activeStep} d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket flex-shrink-0"
 		>
-			<div class="d-flex flex-column jc-s gap-1 bg-blur b-r z3 p-4">
-				<h4 class="d-flex gap-2 fs130 ai-c ai-c jc-c mb-4 mt-2">
-					<!-- <SvgIcon icon="check-circle-green" size={$device.desktop ? 24 : 42} />Your New MPC Wallet Has Been Created -->
+			<div class="d-flex flex-column jc-s gap-1 bg-blur b-r z3 w100 h100">
+				<FlexParent direction="column" mode="app" padding={4} paddingMobile={4}>
+					<FlexChild mode="header" className="mb-3 mb-md-0">
+						{#if activeStep == 2 && !$MPCSystemInterface.signature.signingInProgress}
+							<div class="position-fixed" style="z-index:10; top:13px; left:20px; ">
+								<Button text="" tip="Back" icon="arrow-left" kind="transparent round" className="" onClick={() => (activeStep = 1)} />
+							</div>
+						{/if}
+						<h3 class="d-flex gap-2 fs130 ai-c ai-c jc-c mb-4 mb-md-3 mt-2 mt-md-0">
+							<!-- <SvgIcon icon="check-circle-green" size={$device.desktop ? 24 : 42} />Your New MPC Wallet Has Been Created -->
+							{#if activeStep == 1}
+								Store Your Private Key
+							{:else}
+								Verify Signature
+							{/if}
+						</h3>
+
+						<div class="d-flex w100 flex-column gap-2 AlignCenter br-100 p-2 w70" style="background-color:rgb(255 255 255 / 70%); zoom:0.85;">
+							<StepsBar
+								className="mt-4"
+								steps={[
+									{ step: 1, name: 'Store Private Key' },
+									{ step: 2, name: 'Verify Signature' }
+								]}
+								bind:activeStep
+							/>
+						</div>
+					</FlexChild>
+
 					{#if activeStep == 1}
-						Store Your Private Key
-					{:else}
-						Verify Signature
-					{/if}
-				</h4>
-
-				<div class="d-flex w100 flex-column gap-2 AlignCenter mw80 br-100 p-2" class:w40={activeStep == 1} class:w95={activeStep == 2} style="background-color:rgb(255 255 255 / 70%); zoom:0.85;">
-					<StepsBar
-						className="mt-4"
-						steps={[
-							{ step: 1, name: 'Store Private Key' },
-							{ step: 2, name: 'Verify Signature' }
-						]}
-						bind:activeStep
-					/>
-				</div>
-				{#if activeStep == 1}
-					<div in:scale={{ duration: 300, start: 0.9 }}>
-						<span class="t-6 fs100 db mt-3 mmb-3">Your private key is essential for signing transactions and accessing your wallet. </span>
-						<!-- <span class="t-6 fs110 db mt-1">Your BBK private key is essential for signing transactions and accessing your wallet. </span> -->
-						<!-- <h6 class="fs100">Make sure to save and keep your <u class="">BBK private key safe!</u></h6> -->
-						<!-- <span class="t-4 fs110 lh-sm text-center mb-3 mt-2" style="max-width:350px">Your <b>{$DownloadMPCKeyInterface?.account?.account?.name ?? 'new'}</b> wallet is ready.</span> -->
-						<!-- <span class="t-4 fs110 lh-sm text-center mb-3" style="max-width:300px">Keep your personal keys safe for easy recovery or device transfers.</span> -->
-						<div class="fs100 d-flex flex-column gap-1 mmb-3" style="max-width: 700px">
-							<span
-								>Please store your private key securely, as you’ll need it for all future transactions. You can save it in a secure vault app (e.g., 1Password) or download it as a .BBK file, a
-								specially encrypted file type recognized and read only by your wallet.</span
-							>
-							<!-- <span class="mt-2 fs90">Optionally, you can mark this device as trusted during your first transaction, which will store your key securely on your device for future easy access.</span> -->
-						</div>
-						<div class="d-flex w100 flex-column gap-2 mt-3 bg-blur-light b-r z3 p-4">
-							<span class=" t-6 db mb-1 d-flex flex-column flex-md-row gap-1 ai-c lh-1">
-								<span class="d-flex gap-1 ai-c mmb-2">
-									<Tip
-										title="Identifier Name"
-										text="The identifier name combines your wallet ID with a name you choose for your wallet, helping you identify the correct key during the signing process."
+						<FlexChild mode="content">
+							<div class="d-flex flex-column gap-{$device.desktop ? 1 : 2}" in:scale={{ duration: 300, start: 0.9 }}>
+								<span class="t-6 fs100 db mt-4 mt-md-3 mb-2">Your private key is essential for signing transactions and accessing your wallet.</span>
+								<!-- <span class="t-6 fs110 db mt-1">Your BBK private key is essential for signing transactions and accessing your wallet. </span> -->
+								<!-- <h6 class="fs100">Make sure to save and keep your <u class="">BBK private key safe!</u></h6> -->
+								<!-- <span class="t-4 fs110 lh-sm text-center mb-3 mt-2" style="max-width:350px">Your <b>{$DownloadMPCKeyInterface?.account?.account?.name ?? 'new'}</b> wallet is ready.</span> -->
+								<!-- <span class="t-4 fs110 lh-sm text-center mb-3" style="max-width:300px">Keep your personal keys safe for easy recovery or device transfers.</span> -->
+								<div class="fs100 d-flex flex-column gap-1 mmb-3 fs90" style="max-width: 700px">
+									<span
+										>Please store your private key securely, as you’ll need it for all future transactions. You can save it in a secure vault app (e.g., 1Password) or download it as a .BBK file, a
+										specially encrypted file type recognized and read only by your wallet.</span
 									>
-										<div class="d-flex flex-column gap-3">
-											<span class="db"
-												>If you are storing your private key in a secure vault, ensure you also save the identifier name to easily locate the right key, especially if you manage multiple keys.</span
+									<!-- <span class="mt-2 fs90">Optionally, you can mark this device as trusted during your first transaction, which will store your key securely on your device for future easy access.</span> -->
+								</div>
+								<div class="d-flex w100 flex-column gap-2 mt-2 mt-mb-3 bg-blur-light b-r z3 p-4">
+									<span class=" t-6 db mb-1 d-flex flex-column flex-md-row gap-1 ai-c lh-1">
+										<span class="d-flex gap-1 ai-c mmb-2 fs90">
+											<Tip
+												title="Identifier Name"
+												text="The identifier name combines your wallet ID with a name you choose for your wallet, helping you identify the correct key during the signing process."
 											>
-											<span class="db">If you are storing your private key as a BBK file, the file name will be the identifier name.</span>
+												<div class="d-flex flex-column gap-3">
+													<span class="db"
+														>If you are storing your private key in a secure vault, ensure you also save the identifier name to easily locate the right key, especially if you manage multiple keys.</span
+													>
+													<span class="db">If you are storing your private key as a BBK file, the file name will be the identifier name.</span>
 
-											<span class="db">If you change your wallet name, it's recommended to update the identifier name in your secure vault or rename the BBK file to match.</span>
+													<span class="db">If you change your wallet name, it's recommended to update the identifier name in your secure vault or rename the BBK file to match.</span>
+												</div>
+											</Tip>
+											Identifier Name:
+										</span>
+										<span class="user-select-all t-4 mfs110 mmb-2">{$DownloadMPCKeyInterface.fileName}</span>
+									</span>
+									<div class="d-flex flex-column flex-md-row flex-column-reverse gap-3 bt-1 pt-3">
+										<div class="flex-1 d-flex flex-column gap-1">
+											<span class="t-6 fs90 db mb-2 text-center text-md-start">Ways to store your key</span>
+											<Button text="Copy to Clipboard" iconAlign="left" className="" clipboard={$DownloadMPCKeyInterface.keyString} kind="primary wire" icon="clipboard" />
+											<span class="t-6 fs70 db lh-1 text-center text-muted">OR</span>
+											<Button text="Download as File (BBK)" icon="outline/file-upload" kind="primary wire" onClick={handleDownload} />
+											<span class="t-4 mt-1 fs80 db lh-sm text-center">For extra security, it is recommended to store the private key in a secure vault and download the file.</span>
+											<SectionReveal text="Show Private Key" textOnShow="Hide Private Key" className="mt-2">
+												<div class="flex-1 d-flex flex-column gap-1">
+													<!-- <span class="t-6 fs90 db mb-2 text-center text-md-start">Your Private Key</span> -->
+													<textarea bind:this={textArea} class="form-control w100 fs80" readonly style="height:155px;" on:focus={handleTextAreaFocus}>{$DownloadMPCKeyInterface.keyString}</textarea>
+												</div>
+											</SectionReveal>
 										</div>
-									</Tip>
-									Identifier Name:
-								</span>
-								<span class="user-select-all t-4 mfs110 mmb-2">{$DownloadMPCKeyInterface.fileName}</span>
-							</span>
-							<div class="d-flex flex-column flex-md-row flex-column-reverse gap-3 bt-1 pt-3">
-								<div class="flex-1 d-flex flex-column gap-1">
-									<!-- <div class="bg-default b-r px-2 py-1 t-6 fs90 d-flex flex-row align-items-center justify-content-between">
-								<span>Option A</span>
-								<span class="fs80">Store in a vault</span>
-							</div> -->
-									<span class="t-6 fs90 db mb-2 text-center text-md-start">Your Private Key</span>
-									<textarea bind:this={textArea} class="form-control w100 fs80" readonly style="height:155px; max-width:350px; max-height:155px;" on:focus={handleTextAreaFocus}
-										>{$DownloadMPCKeyInterface.keyString}</textarea
-									>
-									<!-- <Button text="Copy to clipboard" clipboard={$DownloadMPCKeyInterface.keyString} kind="transparent" className="p-0 m-0" size="xxs" icon="clipboard" /> -->
+									</div>
 								</div>
-								<!-- <span class="d-b text-center w100 text-muted t-4 fs80 mb-1">OR</span> -->
-								<div class="flex-1 d-flex flex-column gap-1">
-									<span class="t-6 fs90 db mb-2 text-center text-md-start">Ways to store your key</span>
-									<!-- <div class="bg-default b-r px-2 py-1 t-6 fs90 d-flex flex-row align-items-center justify-content-between">
-								<span>Option B</span>
-								<span class="fs80">Download file</span>
-							</div> -->
-									<Button text="Copy to Clipboard" iconAlign="left" className="" clipboard={$DownloadMPCKeyInterface.keyString} kind="primary wire" icon="clipboard" />
-									<span class="t-6 fs70 db lh-1 text-center text-muted">OR</span>
-									<Button text="Download as File (BBK)" icon="outline/file-upload" kind="primary wire" onClick={handleDownload} />
-									<span class="t-4 mt-1 fs80 db lh-sm text-center">For extra security, it is recommended to store the private key in a secure vault and download the file.</span>
+								<!-- <div class="mt-3" style="max-width: 700px">
+									<span class="t-6 fs120 db mt-1 mb-2">How will I use my key?</span>
+									<span class="db">Each time you interact with your wallet, you will need to provide your private key, either by pasting it from your secure vault or uploading the BBK file.</span>
+									<span class="db mt-2 fs90 lh-sm">
+										Optionally, you can mark your device as trusted when providing your private key, securely storing it on the device for easier and faster future access.</span
+									> 
+								</div> -->
+							</div>
+						</FlexChild>
+						<FlexChild mode="footer">
+							<div class="acceptNextWrapMobile mt-3 d-flex ai-c jc-c flex-column gap-3">
+								<div class=" w80 mw100">
+									<Checkbox bind:checked={doneAccepted} className="fs80" labelClass="lh-sm" text="I have securely stored my key, understand its use, and accept the risks of losing it." />
+								</div>
+								<Button text="Proceed" className="btn-w1 {$device.desktop ? 'w50' : 'w100'}" kind="primary" size={$device.desktop ? 'xl' : 'xl'} onClick={handleNextStep} disabled={!doneAccepted} />
+							</div>
+						</FlexChild>
+					{:else}
+						<FlexChild mode="content">
+							<div class="h100" in:scale={{ duration: 300, start: 0.9 }}>
+								<div class="d-flex ai-c jc-c flex-column gap-3 h100">
+									<NoKeyAvailableImport open={true} modal={false} bind:allowProceed={verifyEnabled} />
 								</div>
 							</div>
-						</div>
-						<div class="mt-3" style="max-width: 700px">
-							<span class="t-6 fs120 db mt-1 mb-2">How will I use my key?</span>
-							<span class="db">Each time you interact with your wallet, you will need to provide your private key, either by pasting it from your secure vault or uploading the BBK file.</span>
-							<span class="db mt-2 fs90 lh-sm">
-								Optionally, you can mark your device as trusted when providing your private key, securely storing it on the device for easier and faster future access.</span
-							>
-						</div>
-						<div class="mt-3 d-flex ai-c jc-c flex-column gap-3">
-							<div class="maxW40 mmaxW100">
-								<Checkbox bind:checked={doneAccepted} className="fs80" labelClass="lh-sm" text="I have securely stored my key, understand its use, and accept the risks of losing it." />
+						</FlexChild>
+						<FlexChild mode="footer">
+							<div class="mt-3 d-flex ai-c jc-c flex-column gap-2">
+								{#if activeStep === 1}
+									<Button text="Verify Signature" className="btn-w1 {$device.desktop ? 'w60' : 'w100'}" kind="primary" size="xl" onClick={handleSign} disabled={!doneAccepted} />
+								{:else}
+									<Button text="Verify Signature" className="btn-w1 {$device.desktop ? 'w60' : 'w100'}" kind="primary" size="xl" onClick={handleSign} disabled={!verifyEnabled} />
+								{/if}
 							</div>
-							<Button text="Next" className="btn-w1 {$device.desktop ? '' : 'w100'}" kind="primary" size={$device.desktop ? 'sm' : 'lg'} onClick={handleNextStep} disabled={!doneAccepted} />
-						</div>
-					</div>
-				{:else}
-					<div in:scale={{ duration: 300, start: 0.9 }}>
-						<div class="mt-3 d-flex ai-c jc-c flex-column gap-3">
-							<NoKeyAvailableImport open={true} modal={false} />
-						</div>
-
-						<div class="mt-3 d-flex ai-c jc-c flex-column gap-2">
-							<Button text="Verify Signature" className="btn-w1 w100" kind="primary" size="lg" onClick={handleSign} disabled={!doneAccepted} />
-							<Button text="Back" kind="default" size="xxs" className="" onClick={() => (activeStep = 1)} />
-						</div>
-					</div>
-				{/if}
+						</FlexChild>
+					{/if}
+				</FlexParent>
 			</div>
 			<CubeLoader style="position:absolute; top:20px; z-index:1; opacity:0.7" size={8} speed="100s" />
 		</div>
@@ -223,14 +245,30 @@
 <style>
 	/* desktop only media */
 	@media (min-width: 992px) {
+		.mpcVerifyPrivateKeyInner {
+			width: 450px;
+			min-height: 700px;
+			transition: all 0.3s ease-in-out;
+		}
+		.mpcVerifyPrivateKeyInner.step-2 {
+			width: 400px;
+			min-height: 550px;
+		}
 		:global(.mpcgenloader .keyimported:hover .dropfilebox) {
 			opacity: 0.7;
 		}
 
 		:global(.mpcVerifyPrivateKey) {
-			min-width: 700px;
+			min-width: 500px;
 			transition: all 0.3s ease-in-out;
 		}
+	}
+
+	@media (max-width: 991px) {
+		/* .acceptNextWrapMobile {
+			position: fixed;
+			bottom: 0;
+		} */
 	}
 
 	:global(.mpcgenloader.protectkeys.floating:before) {

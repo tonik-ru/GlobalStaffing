@@ -58,6 +58,7 @@ export const MPCTransactionSign = async (TransactionId:number, keyID:string, rec
 	try {
 		const _MPCSystemInterface = get(MPCSystemInterface);
 		_MPCSystemInterface.signature.signingInProgress = true;
+		_MPCSystemInterface.signature.signingSuccess = false;
 		_MPCSystemInterface.signature.signingRequestedByUser = true;
 		_MPCSystemInterface.signature.transactionID = TransactionId;
 		_MPCSystemInterface.signature.signingStartedWaitingTransactionDetails = true;
@@ -106,6 +107,7 @@ export const MPCTransactionSign = async (TransactionId:number, keyID:string, rec
 							const finish = await fetch.POSTJSONSILENT(isProduction ? 'mpcFinishTransactionSigning' : 'mpcTestFinishTransactionSigning', {TransactionId: TransactionId, SessionUuid:res.SessionUuid, ExtSignature: prepSignature});
 							if (finish.ok) {
 								r = true;
+								_MPCSystemInterface.signature.signingSuccess = true;
 							}
 						}
 					}
