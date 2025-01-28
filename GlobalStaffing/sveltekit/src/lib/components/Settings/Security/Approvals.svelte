@@ -491,26 +491,54 @@
 
 						<div class="flex-break" />
 						<div class="flex-1 df w100 mt-1 mmt-3">
-							<span class="flex-1 w100 fs80 ai-c gap-0">
-								<span>Approvals by </span>
-								<span>
+							<div class="d-flex flex-1 w100 fs80 ai-c jc-s gap-1 mt-1 flex-wrap">
+								<span class="nowrap">Approval by:</span>
+								<div class="d-flex flex-row ai-c gap-x-1 gap-y-0 flex-wrap">
 									{#if typeof rule['ApproveBy1a'] != 'undefined' && rule['ApproveBy1aName'] != ''}
-										{rule['ApproveBy1aName']}
+										<div class="d-flex ai-c gap-1 p-1 lh-1">
+											<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">1</span>
+											<span class="t-6 nowrap">{rule['ApproveBy1aName']}</span>
+											{#if rule['ApproveBy1b'] && rule['ApproveBy1bName']}
+												<span class="t-4 nowrap">or {rule['ApproveBy1bName']}</span>
+											{/if}
+											{#if rule['ApproveBy1c'] && rule['ApproveBy1cName']}
+												<span class="t-4 nowrap">or {rule['ApproveBy1cName']}</span>
+											{/if}
+										</div>
 									{/if}
+
 									{#if typeof rule['ApproveBy2a'] != 'undefined' && rule['ApproveBy2aName'] != ''}
-										& {rule['ApproveBy2aName']}
+										<div class="d-flex ai-c gap-1 p-1 lh-1">
+											<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">2</span>
+											<span class="t-6 nowrap">{rule['ApproveBy2aName']}</span>
+											{#if rule['ApproveBy2b'] && rule['ApproveBy2bName']}
+												<span class="t-4 nowrap">or {rule['ApproveBy2bName']}</span>
+											{/if}
+											{#if rule['ApproveBy2c'] && rule['ApproveBy2cName']}
+												<span class="t-4 nowrap">or {rule['ApproveBy2cName']}</span>
+											{/if}
+										</div>
 									{/if}
 									{#if typeof rule['ApproveBy3'] != 'undefined' && rule['ApproveBy3Name'] != ''}
-										& {rule['ApproveBy3Name']}
+										<div class="d-flex ai-c gap-1 p-1 lh-1">
+											<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">3</span>
+											<span class="t-6 nowrap">{rule['ApproveBy3Name']}</span>
+										</div>
 									{/if}
 									{#if typeof rule['ApproveBy4'] != 'undefined' && rule['ApproveBy4Name'] != ''}
-										& {rule['ApproveBy4Name']}
+										<div class="d-flex ai-c gap-1 p-1 lh-1">
+											<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">4</span>
+											<span class="t-6 nowrap">{rule['ApproveBy4Name']}</span>
+										</div>
 									{/if}
 									{#if typeof rule['ApproveBy5'] != 'undefined' && rule['ApproveBy5Name'] != ''}
-										& {rule['ApproveBy5Name']}
+										<div class="d-flex ai-c gap-1 p-1 lh-1">
+											<span class="lh-1 bg-default p-1 br-100 d-flex ai-c jc-c fs90" style="width:20px; height:20px; ">5</span>
+											<span class="t-6 nowrap">{rule['ApproveBy5Name']}</span>
+										</div>
 									{/if}
-								</span>
-							</span>
+								</div>
+							</div>
 						</div>
 					</div>
 				{/each}
