@@ -21,8 +21,17 @@ export enum eTransferRulesMode {
 	DistributeByPercentage = 4
 }
 
+export enum eRuleType {
+	None = 0,
+	AutoForwardDust = 1,
+	AutoForwardPartial = 2,
+	AutoForwardSplit = 3,
+	MaintainBalance = 4
+}
+
 class UI {
 	id = -1;
+	typeID = eRuleType.None as eRuleType;
 	authentication = {} as iUserAuthenticationResult;
 	addRule = false;
 	editRule = false;
@@ -184,8 +193,18 @@ export class TransferRules {
 
 		let rule: TransferRule = _ui;
 
+		let _ruleType = eRuleType.None;
+
+		if (_ui.mode === eTransferRulesMode.MaintainBalance) {
+			_ruleType = eRuleType.MaintainBalance;
+		} else if (_ui.mode === eTransferRulesMode.KeepZeroBalance) {
+			_ruleType = eRuleType.AutoForwardDust;
+		} else {
+			_ruleType = eRuleType.AutoForwardSplit;
+		}
+
 		if (passRule) {
-			rule = { ...rule, ...passRule };
+			rule = { ...rule, ...passRule, typeID: _ruleType };
 			rule.status = eStatus.Updated;
 		} else {
 			if (_ui.sourceGroupID < 1) return;
@@ -194,6 +213,7 @@ export class TransferRules {
 				_ui.id = _TransferRulesInterface.viewRule.id;
 				rule.status = eStatus.Updated;
 			}
+			rule.typeID = _ruleType;
 
 			if (_ui.mode === eTransferRulesMode.MaintainBalance) {
 				rule = { ...rule, minBalanceFiat: _ui.minBalanceFiat, transferAmountFiat: _ui.transferAmountFiat, fundAppGroupID: _ui.sourceGroupID, appGroupID: _ui.destinationGroupID };
@@ -206,7 +226,7 @@ export class TransferRules {
 				}
 
 				if (_ui.mode === eTransferRulesMode.DistributeByPercentage) {
-					rule = { ...rule, frequencyID: _ui.frequencyID}
+					rule = { ...rule, frequencyID: _ui.frequencyID };
 				}
 
 				rule = _ui;
