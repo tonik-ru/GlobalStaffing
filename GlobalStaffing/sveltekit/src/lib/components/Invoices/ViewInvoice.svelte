@@ -168,7 +168,7 @@
 							<p>Waiting on payment.</p>
 						{/if}
 						<div class="d-flex gap-2 justify-content-md-start jc-s flex-column flex-md-row">
-							{#if $permissions.isLoggedIn && $permissions.pay}
+							{#if $permissions.isLoggedIn && $permissions.payment}
 								<Button text="Pay Now" size="md" disabled={$InvoicesInterface.objects.loadedInvoice.invoices[0].invoiceStatus === 6} className="btn-w2" onClick={handleInitPayInvoice} />
 							{/if}
 							<Button text="Pay From External" size="md" kind="default" className="btn-w2" onClick={() => coreInvoices.payInvoice()} />
@@ -182,7 +182,7 @@
 								<span class="t-6 db lh-1">Payment actions are disabled because a payment request was already initiated and is awaiting completion.</span>
 							</div>
 						{/if}
-						{#if $permissions.isLoggedIn && !$permissions.pay}
+						{#if $permissions.isLoggedIn && !$permissions.payment}
 							<div class="d-flex ai-c jc-s gap-1 mt-2">
 								<SvgIcon icon="warning-black" className="text-warning" size={18} />
 								<span class="t-6 db lh-1">External payment is the only option due to missing payment permissions on your account.</span>

@@ -139,7 +139,7 @@
 	$: dashboardUrl = $page.url && $page.url.href.substring(0, $page.url.href.indexOf('?')) == '/';
 </script>
 
-{#if isMounted && (($PaymentsInterface.ui.wizardType == 1 && $permissions.pay) || ($PaymentsInterface.ui.wizardType == 0 && $permissions.transfer) || ($PaymentsInterface.ui.wizardType == 2 && $permissions.bankWithdrawal))}
+{#if isMounted && (($PaymentsInterface.ui.wizardType == 1 && $permissions.payment) || ($PaymentsInterface.ui.wizardType == 0 && $permissions.payment) || ($PaymentsInterface.ui.wizardType == 2 && $permissions.payment))}
 	<svelte:component
 		this={Modal}
 		bind:open

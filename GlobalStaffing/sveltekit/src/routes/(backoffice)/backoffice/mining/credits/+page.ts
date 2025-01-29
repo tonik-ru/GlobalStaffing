@@ -9,7 +9,7 @@ const _RecurringModals = new RecurringModals();
 
 const handleIssueNewCredit = () => {
 	const _permissions = get(permissions);
-	if (_permissions.transfer) {
+	if (_permissions.payment) {
 		_Credits.issueNewCredit();
 	} else {
 		_RecurringModals.noPermissions();

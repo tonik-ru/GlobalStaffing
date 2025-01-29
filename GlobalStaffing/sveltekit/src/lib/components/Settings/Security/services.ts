@@ -24,10 +24,14 @@ export class ApprovalRequestNote {
 
     saveTransactionApproval = async () => {
         const _ApprovalRequestInterface = get(ApprovalRequestInterface);
-        const response = await fetch.POSTJSONSILENT('SaveTransactionApproval', { id: _ApprovalRequestInterface.requestID, userNote: _ApprovalRequestInterface.userNote } as SaveTransactionApprovalInput);
-        if (response.ok) {
-            await recurringModals.hellobar_success({open:true, type:'success', message:'Your request has been submitted successfully.'});
-            this.clear();
+        if (_ApprovalRequestInterface.userNote) {
+            const response = await fetch.POSTJSONSILENT('SaveTransactionApproval', { id: _ApprovalRequestInterface.requestID, userNote: _ApprovalRequestInterface.userNote } as SaveTransactionApprovalInput);
+            if (response.ok) {
+                await recurringModals.hellobar_success({open:true, type:'success', message:'Your request has been submitted successfully.'});
+                this.clear();
+            }
+        } else {
+            return true;
         }
     }
 

@@ -1066,6 +1066,7 @@ type tTransactionsPayload = {
 	onErrorClose?: () => void | Promise<void>;
 };
 export class Transactions {
+	permissions = get(permissions);
 	getTransactions = async (config?: tTransactionsPayload) => {
 		const _AccountsInterface = get(AccountsInterface);
 		let toDate, fromDate;
@@ -1133,6 +1134,7 @@ export class Transactions {
 	};
 
 	dashboardRecentTransactions = async (config?: tTransactionsPayload) => {
+		if (this.permissions.activity || this.permissions.payment) {
 		const transactions = await this.getTransactions(config);
 		// updateAccounts.objects('transactions', transactions);
 
@@ -1140,6 +1142,9 @@ export class Transactions {
 			await storeUpdate(AccountsInterface, { 'objects.transactions': transactions }, { replace: false });
 		}
 		return transactions;
+		} else {
+			return undefined;
+		}
 	};
 
 	cancelTransaction = async (id: string | number) => {
@@ -1160,10 +1165,14 @@ export class Transactions {
 	};
 
 	accountDetailsGetTransactions = async (wallet: string, days: number, coinCode?: string) => {
-		const transactions = await this.getTransactions({ walletAddress: wallet, days: days, coinCode: coinCode });
-		// updateAccounts.objects('detailsTransactions', { ...transactions });
-		await storeUpdate(AccountsInterface, { 'objects.detailsTransactions': { ...transactions } }, { replace: false });
-		return transactions;
+		if (this.permissions.activity || this.permissions.payment) {
+			const transactions = await this.getTransactions({ walletAddress: wallet, days: days, coinCode: coinCode });
+			// updateAccounts.objects('detailsTransactions', { ...transactions });
+			await storeUpdate(AccountsInterface, { 'objects.detailsTransactions': { ...transactions } }, { replace: false });
+			return transactions;
+		} else {
+			return undefined;
+		}
 	};
 
 	goToTransactionDetail = async (data: Transactions.iTransactionView1) => {

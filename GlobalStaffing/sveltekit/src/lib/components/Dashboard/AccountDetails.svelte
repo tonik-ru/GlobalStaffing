@@ -26,6 +26,7 @@
 	import { FormatString, round } from '$lib/services/utilities/format';
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import QrDeposit from '../Desposit/QRDeposit.svelte';
+	import { permissions } from '$lib/services/utilities/permissions';
 	import { Accounts, Transactions, accountActivity, NFTs, MachinesData, AccountsInterface as DashboardAccountsInterface, NFTContracts } from './services';
 	import NFTType from './NFTType.svelte';
 	import ActivityLoader from '../loaders/ActivityLoader.svelte';
@@ -136,8 +137,10 @@
 
 	let promise: Promise<iDashboardTransactions | undefined> = Promise.resolve(undefined);
 	const activity = async (wallet: string, days: number, coinCode?: string) => {
-		promise = core.accountDetailsGetTransactions(wallet, days, coinCode);
-		showingMore = false;
+		if ($permissions.activity || $permissions.payment) {
+			promise = core.accountDetailsGetTransactions(wallet, days, coinCode);
+			showingMore = false;
+		}
 	};
 
 	const getItems = () => {
@@ -606,67 +609,86 @@
 				<div class="recent">
 					<div class="row gx-lg-5 gy-5 gx-0">
 						<div class="col col-12 p-r">
-							<div class="d-flex flex-lg-row flex-column ai-c jc-between mb-2">
-								<h6 class="mb0 pb0 mmb-4">Recent Activity</h6>
+							{#if $permissions.activity || $permissions.payment}
+								<div class="d-flex flex-lg-row flex-column ai-c jc-between mb-2">
+									<h6 class="mb0 pb0 mmb-4">Recent Activity</h6>
 
-								<div class="d-flex mAlignCenter mx-lg-end ms-lg-auto gap-2 mmb-2">
-									{#if $accountsTokens.length}
-										<Dropdown
-											size="sm"
-											className="wfc"
-											style="top:0; {$device.mobile ? 'right:15px' : 'right:25px'} ;"
-											forceDefault={[{ text: 'All Coins', value: '' }]}
-											items={$accountsTokens}
-											bind:selectedValue={filterByCoin}
-											on:select={() => handleActivityCoinFilter()}
-										/>
-									{/if}
+									{#if $permissions.activity}
+										<div class="d-flex mAlignCenter mx-lg-end ms-lg-auto gap-2 mmb-2">
+											{#if $accountsTokens.length}
+												<Dropdown
+													size="sm"
+													className="wfc"
+													style="top:0; {$device.mobile ? 'right:15px' : 'right:25px'} ;"
+													forceDefault={[{ text: 'All Coins', value: '' }]}
+													items={$accountsTokens}
+													bind:selectedValue={filterByCoin}
+													on:select={() => handleActivityCoinFilter()}
+												/>
+											{/if}
 
-									<Dropdown
-										size="sm"
-										className="wfc"
-										style="top:0; {$device.mobile ? 'right:15px' : 'right:25px'} ;"
-										items={[
-											{ text: 'Today', value: 1 },
-											{ text: '3 days', value: 3 },
-											{ text: '10 days', value: 10 },
-											{ text: '30 days', value: 30 },
-											{ text: '60 days', value: 60 }
-										]}
-										bind:selectedValue={activityDays}
-										on:select={() => activity(walletAddress, activityDays, filterByCoin)}
-									/>
-								</div>
-							</div>
-
-							{#if activities && (activities.recent?.length > 0 || activities.pending.length > 0)}
-								<div class="d-flex flex-column gap-2">
-									{#if activities.pending.length > 0}
-										<Label text="Pending Transactions" />
-									{/if}
-
-									{#each activities.pending as activity}
-										<PendingTransaction data={activity} {core} expand />
-									{/each}
-
-									{#if activities.recent.length > 0}
-										<Label text="Recent Activity" className="mt-3" />
-									{/if}
-
-									{#each activities.recent as activity, i}
-										<RecentTransaction data={activity} {core} expand className={i > 10 && !showingMore ? 'dn-i' : ''} />
-									{/each}
-
-									{#if activities.recent.length > 10 && !showingMore}
-										<Button text="Show More" size="sm" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => (showingMore = true)} />
-									{:else}
-										<Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => gotoAdvanced(`/activity`, { id: accountAddress })} />
+											<Dropdown
+												size="sm"
+												className="wfc"
+												style="top:0; {$device.mobile ? 'right:15px' : 'right:25px'} ;"
+												items={[
+													{ text: 'Today', value: 1 },
+													{ text: '3 days', value: 3 },
+													{ text: '10 days', value: 10 },
+													{ text: '30 days', value: 30 },
+													{ text: '60 days', value: 60 }
+												]}
+												bind:selectedValue={activityDays}
+												on:select={() => activity(walletAddress, activityDays, filterByCoin)}
+											/>
+										</div>
 									{/if}
 								</div>
+
+								{#if activities && (activities.recent?.length > 0 || activities.pending.length > 0)}
+									<div class="d-flex flex-column gap-2">
+										{#if $permissions.payment}
+											{#if activities.pending.length > 0}
+												<Label text="Pending Transactions" />
+											{/if}
+
+											{#each activities.pending as activity}
+												<PendingTransaction data={activity} {core} expand />
+											{/each}
+										{/if}
+
+										{#if activities.recent.length > 0}
+											<Label text="Recent Activity" className="mt-3" />
+										{/if}
+
+										{#each activities.recent as activity, i}
+											<RecentTransaction data={activity} {core} expand className={i > 10 && !showingMore ? 'dn-i' : ''} />
+										{/each}
+
+										{#if activities.recent.length > 10 && !showingMore}
+											<Button text="Show More" size="sm" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => (showingMore = true)} />
+										{:else if $permissions.activity}
+											<Button text="View All Transactions" size="md" icon="graph" kind="default round btn-w1 mt-2 dAlignCenter" onClick={() => gotoAdvanced(`/activity`, { id: accountAddress })} />
+										{/if}
+									</div>
+								{:else}
+									<div class="b-r bg-default text-center p-3">
+										<span class="db text-center t-i">No Recent Activity</span>
+										{#if $permissions.activity}
+											<Button
+												text="View All Transactions"
+												size="md"
+												className="btn-lg-sm mt-2"
+												icon="graph"
+												kind="white round btn-w1"
+												onClick={() => gotoAdvanced(`/activity`, { id: accountAddress })}
+											/>
+										{/if}
+									</div>
+								{/if}
 							{:else}
 								<div class="b-r bg-default text-center p-3">
-									<span class="db text-center t-i mb-2">No Recent Activity</span>
-									<Button text="View All Transactions" size="md" className="btn-lg-sm" icon="graph" kind="white round btn-w1" onClick={() => gotoAdvanced(`/activity`, { id: accountAddress })} />
+									<span class="db text-center t-i mb-2">No Permissions to View Activity</span>
 								</div>
 							{/if}
 						</div>

@@ -30,7 +30,7 @@
 </script>
 
 <div id="w_pt_btns" class="fr cb">
-	{#if $permissions.transfer}
+	{#if $permissions.payment}
 		<Button text="Issue Credit" size="lg" className="btn-glow btn-w2" onClick={() => core.issueNewCredit()} />
 	{/if}
 </div>

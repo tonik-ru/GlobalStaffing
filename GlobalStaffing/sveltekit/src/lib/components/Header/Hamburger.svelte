@@ -182,13 +182,13 @@
 				/>
 			</div>
 
-			{#if $permissions.pay || $permissions.transfer || $permissions.invoices || $permissions.bankWithdrawal || $permissions.wire || $permissions.deposit || $permissions.giftCards}
+			{#if $permissions.payment}
 				<Label text="Payments & Transfers" className="w100 mt-4 dti" />
 			{/if}
 
 			<div class="hamMenuGrid">
 				<!-- TEMPORARY UNTIL MOBILE WIZARDS ARE POLISHED-->
-				{#if $permissions.pay}
+				{#if $permissions.payment}
 					<Card
 						delay={160}
 						icon="mc-paybills"
@@ -199,9 +199,6 @@
 						}}
 						menuTitle="Pay"
 					/>
-				{/if}
-
-				{#if $permissions.transfer}
 					<Card
 						delay={180}
 						icon="mc-transfer"
@@ -212,18 +209,9 @@
 						}}
 						menuTitle="Transfer"
 					/>
-				{/if}
-
-				{#if $permissions.invoices}
 					<Card delay={160} icon="mc-paybills" onKeyup={handleKeyUp2('/invoices')} onClick={() => handleGoTo('/invoices')} menuTitle="Request Payment" />
-				{/if}
-
-				{#if $permissions.giftCards}
-					<Card delay={160} icon="mc-giftcards" onKeyup={handleKeyUp6('giftcards')} onClick={() => handleGoTo('/v0/giftcards')} menuTitle="Gift Cards" />
-				{/if}
-
-				{#if $permissions.deposit}
-					<Card delay={160} icon="mc-deposit" onKeyup={handleKeyUp6('deposits')} onClick={() => handleGoTo('/v0/deposits')} menuTitle="Deposit" />
+					<!-- <Card delay={160} icon="mc-giftcards" onKeyup={handleKeyUp6('giftcards')} onClick={() => handleGoTo('/v0/giftcards')} menuTitle="Gift Cards" /> -->
+					<!-- <Card delay={160} icon="mc-deposit" onKeyup={handleKeyUp6('deposits')} onClick={() => handleGoTo('/v0/deposits')} menuTitle="Deposit" /> -->
 				{/if}
 			</div>
 

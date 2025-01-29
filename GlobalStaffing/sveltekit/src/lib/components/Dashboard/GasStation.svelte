@@ -11,6 +11,7 @@
 	import { runA11yKeyup } from '$lib/services/utilities/general';
 	import { goto } from '$app/navigation';
 	import SvgIcon from '../elements/SvgIcon.svelte';
+	import { permissions } from '$lib/services/utilities/permissions';
 
 	const storage = new Storage();
 	const gas = new Gas();
@@ -93,7 +94,7 @@
 	</span>
 	<!-- <span class="flex-break t-6 mb-1 dt w100 muted fs90">Blockchain Gas Prices</span> -->
 
-	{#if isMounted}
+	{#if isMounted && $permissions.payment}
 		<div class="d-flex flex-row mp0 mb-3">
 			<div class="col shadow-ticket msn br-100 d-flex jc-s ai-c bg-white p-1 gap-2 c-p h-default" role="button" tabindex="0" on:click={() => gotoBilling()} on:keyup={(e) => handleKeyUp(e)}>
 				<span class="bg-default br-100 d-flex ai-c jc-c ms-1" style="width:26px; height:26px">

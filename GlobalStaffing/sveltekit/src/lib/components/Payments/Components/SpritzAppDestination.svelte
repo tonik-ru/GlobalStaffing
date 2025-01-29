@@ -81,7 +81,7 @@
 			
 				{/if} -->
 						<div class="d-flex ms-auto ai-c jc-c gap-1">
-							{#if $permissions.pay}
+							{#if $permissions.payment}
 								<!-- <span data-tip="Edit Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => alert(1)}>
 									<SvgIcon icon="pencil-square-o" size={18} />
 								</span> -->
@@ -110,7 +110,7 @@
 					</div>
 
 					<div class="d-flex ms-auto ai-c jc-c gap-1">
-						{#if $permissions.pay}
+						{#if $permissions.payment}
 							<span data-tip="Edit Profile" class="c-p lh-1" role="button" tabindex="0" on:click|preventDefault|stopPropagation={() => payments.wizardEditProfile(destination.id)}>
 								<SvgIcon icon="pencil-square-o" size={18} />
 							</span>

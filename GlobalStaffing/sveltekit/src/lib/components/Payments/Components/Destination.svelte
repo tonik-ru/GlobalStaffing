@@ -79,7 +79,7 @@
 				</span>
 			</div>
 		{/if}
-		{#if $permissions.pay}
+		{#if $permissions.payment}
 			<div class="d-flex ms-auto ai-c jc-c gap-2">
 				<span
 					data-tip="Edit Profile"

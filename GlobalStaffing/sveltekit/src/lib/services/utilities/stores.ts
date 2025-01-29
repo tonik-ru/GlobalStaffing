@@ -45,7 +45,8 @@ class SessionSettingsInitial implements Session.sessionSettingsResult {
 	captchaNeeded = false;
 	advancedSettings = false;
 	publicTokens = [];
-	headerMenu = {};
+	// headerMenu = {};
+	permissions = {} as Session.Permissions;
 	testingLevel = eTestingLevel.None;
 }
 export const sessionSettings = writable<Session.sessionSettingsResult>(new SessionSettingsInitial());

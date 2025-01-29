@@ -193,15 +193,9 @@
 									<a href="/activity" class:active={$page.url.pathname.includes('/activity')}>Activity</a>
 								{/if}
 
-								{#if $permissions.pay}
+								{#if $permissions.payment}
 									<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp(1)} on:click={() => handleWizardOpen(1)}>Pay</span>
-								{/if}
-
-								{#if $permissions.transfer}
 									<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp(0)} on:click={() => handleWizardOpen(0)}>Transfer</span>
-								{/if}
-
-								{#if $permissions.invoices}
 									<a href="/invoices" class:active={$page.url.pathname.includes('/invoices')}>Request Payment</a>
 								{/if}
 

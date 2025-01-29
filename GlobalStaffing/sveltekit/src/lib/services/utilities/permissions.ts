@@ -9,10 +9,12 @@ class GetPermissions {
 	testingLevel = eTestingLevel.None;
 	dashboard = false;
 	activity = false;
+	payment = false;
 	pay = false;
 	transfer = false;
 	wire = false;
 	bankWithdrawal = false;
+	anyTransaction = false;
 	accounts = false;
 	recipients = false;
 	giftCards = false;
@@ -48,52 +50,48 @@ class GetPermissions {
 
 	constructor(sessionsettings?: Session.sessionSettingsResult) {
 		const _ai: Partial<Session.sessionSettingsResult> = sessionsettings ? sessionsettings : {};
-		const _m: UI.menus = sessionsettings && sessionsettings.headerMenu ? sessionsettings.headerMenu : {};
+		// const _m: UI.menus = sessionsettings && sessionsettings.headerMenu ? sessionsettings.headerMenu : {};
+		const _permissions = sessionsettings && sessionsettings.permissions ? sessionsettings.permissions : {} as Session.Permissions;
 
-		// this.staticReturnPermissions();
 		this.isLoggedIn = Boolean(_ai['isLoggedIn']);
 		this.isMasterUser = Boolean(_ai['isMasterUser']);
 		this.isSuperUser = Boolean(_ai['isSuperUser']);
 		this.testingLevel = _ai.testingLevel ?? eTestingLevel.None;
-		this.dashboard = Boolean(_m['Dashboard']);
-		this.activity = Boolean(_m['Transaction']);
-		this.pay = Boolean(_m['Pay Bills']);
-		this.transfer = Boolean(_m['Transfer Funds']);
-		this.wire = Boolean(_m['Send Wire Transfer']);
-		this.bankWithdrawal = Boolean(_m['Withdraw To Bank']);
-		this.accounts = Boolean(_m['Accounts']);
-		this.recipients = Boolean(_m['Recipients']);
-		this.giftCards = Boolean(_m['Gift Cards']);
-		this.invoices = Boolean(_m['Invoices']);
-		this.deposit = Boolean(_m['Onetime Depost']);
-		this.recurringDeposits = Boolean(_m['Recurring Deposits']);
-		this.reports = Boolean(_m['Reports']);
-		this.users = Boolean(_m['Users']);
-		this.wallets = Boolean(_m['Wallets']);
-		this.transferRules = Boolean(_m['TransferRules']);
+
+		this.dashboard = true;
+		this.activity = _permissions.activity;
+		this.payment = _permissions.payment
+		this.accounts = _permissions.wallets;
+		this.recipients = _permissions.recipient;
+		this.giftCards = true;
+		this.deposit = true;
+		this.recurringDeposits =true;
+		this.reports = _permissions.reports;
+		this.users = _permissions.users;
+		this.wallets = _permissions.wallets;
+		this.transferRules = _permissions.transferRules;
 
 		//BACKOFFICE
 		// this.backoffice_accounting = Boolean(_m['Reports']);
-		this.backoffice_compliance = Boolean(_m['Clients']) || Boolean(_m['Compliance']) ? true : false;
-		this.backoffice_mining = Boolean(_m['NFT Assets']) || Boolean(_m['NFT Assets Edit']) ? true : false;
-		// this.backoffice = Boolean(_m['Reports']) || this.backoffice_compliance || this.backoffice_mining ? true : false;
+		this.backoffice_compliance = _permissions.globalKYC ||  _permissions.globalTransactions || _permissions.globalUsers ? true : false;
+		this.backoffice_mining = _permissions.nftAssets || _permissions.nftAssetsEdit ? true : false;
 		this.backoffice = true;
 
 		// SUPERUSER
-		this.clients = Boolean(_m['Clients']); // can access backoffice users screen - identity verification is required to see user details (Pid1)
-		this.compliance = Boolean(_m['Compliance']); // Pid1 extended -> such permission doesn't need identity verification to see the details
-		this.adhoc = Boolean(_m['Adhoc Reports']);
-		this.blockedIPs = Boolean(_m['Blocked IPs']);
-		this.cashflow = Boolean(_m['Cashflow']);
-		this.exchanges = Boolean(_m['Exchanges']);
-		this.newCustomer = Boolean(_m['New Customer']);
-		this.proxies = Boolean(_m['Proxies']);
-		this.reserves = Boolean(_m['Reserves']);
+		this.clients = _permissions.globalUsers;
+		this.compliance = _permissions.globalKYC;
+		this.adhoc = this.isMasterUser ? true : false; //Boolean(_m['Adhoc Reports']);
+		this.blockedIPs = this.isMasterUser ? true : false;  //Boolean(_m['Blocked IPs']);
+		this.cashflow = this.isMasterUser ? true : false;  //Boolean(_m['Cashflow']);
+		this.exchanges = this.isMasterUser && this.isSuperUser ? true : false;  //Boolean(_m['Exchanges']);
+		this.newCustomer = this.isMasterUser && (this.isSuperUser || this.users) ? true : false;  //Boolean(_m['New Customer']);
+		this.proxies = this.isMasterUser ? true : false;  //Boolean(_m['Proxies']);
+		this.reserves = this.isMasterUser && this.isSuperUser ? true : false;  //Boolean(_m['Reserves']);
 		this.backoffice_superuser = this.clients || this.compliance || this.adhoc || this.blockedIPs || this.cashflow || this.exchanges || this.newCustomer || this.proxies || this.reserves ? true : false;
 
 		// NFTS ADMIN / MINING
-		this.NFTView = Boolean(_m['NFT Assets']);
-		this.NFTEdit = Boolean(_m['NFT Assets Edit']);
+		this.NFTView = _permissions.nftAssets//Boolean(_m['NFT Assets']);
+		this.NFTEdit = _permissions.nftAssetsEdit//Boolean(_m['NFT Assets Edit']);
 	}
 }
 

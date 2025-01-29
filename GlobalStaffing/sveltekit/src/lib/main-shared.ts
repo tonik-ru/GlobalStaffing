@@ -34,9 +34,9 @@ export const getSessionSettings = async (payload?: Partial<Session.getSessionSet
 
 			const set = await request.json();
 			if (typeof set != 'object' || set == undefined) return undefined; // could be 520 CF error or similar, ignore
-			if (set && set.headerMenu) {
-				await updatePermissions(set);
-			}
+			await updatePermissions(set);
+			// if (set && set.headerMenu) {
+			// }
 		
 			if (set && set.tokenDt && !set.tokenDt.startsWith('000')) {
 				const dateNow = new Date().getTime();

@@ -63,6 +63,22 @@ declare global {
 
 	namespace Session {
 		type domains = { id: number; domain: string; name: string; api: string; cf: string; meta_content: string }[];
+
+		interface Permissions {
+			activity: boolean;
+			payee: boolean;
+			recipient: boolean;
+			payment: boolean;
+			users: boolean;
+			nftAssets: boolean;
+			nftAssetsEdit: boolean;
+			reports: boolean;
+			wallets: boolean;
+			transferRules: boolean;
+			globalKYC: boolean;
+			globalUsers: boolean;
+			globalTransactions: boolean;
+		}
 		interface sessionSettingsResult {
 			locale: string;
 			currency: string;
@@ -77,7 +93,8 @@ declare global {
 			isMasterUser: boolean;
 			tokenDt: string;
 			publicTokens: iCryptoCoinView1[];
-			headerMenu: Record<string, string>;
+			// headerMenu: Record<string, string>;
+			permissions: Permissions;
 			customerName: string;
 			startDate: string;
 			firstName: string;
