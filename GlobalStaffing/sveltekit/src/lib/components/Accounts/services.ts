@@ -548,16 +548,19 @@ export class Accounts {
 			// IF WALLET
 			if (_AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET) {
 				_AccountsInterface.ui.wizardTitle = 'New Wallet';
-				if (_AccountsInterface.account?.name == '' || (_AccountsInterface.account?.name?.startsWith('My') && _AccountsInterface.account?.name?.endsWith('Wallet'))) {
-					// _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
-					if (_AccountsInterface.account.coins.length) {
-						if (_AccountsInterface.account.coins.length == 1) {
-							_AccountsInterface.account.name = `My ${_AccountsInterface.account.coins[0].coinCode} Wallet`;
-						} else if (_AccountsInterface.account.coins.length > 1) {
-							_AccountsInterface.account.name = `My Multicoin Wallet`;
-							_AccountsInterface.account.forceOriginalBlockchain = false;
-						}
-					}
+				// if (_AccountsInterface.account?.name == '' || (_AccountsInterface.account?.name?.startsWith('My') && _AccountsInterface.account?.name?.endsWith('Wallet'))) {
+				// 	// _AccountsInterface.account.name = `My ${_AccountsInterface.account.bankName} Wallet`;
+				// 	if (_AccountsInterface.account.coins.length) {
+				// 		if (_AccountsInterface.account.coins.length == 1) {
+				// 			_AccountsInterface.account.name = `My ${_AccountsInterface.account.coins[0].coinCode} Wallet`;
+				// 		} else if (_AccountsInterface.account.coins.length > 1) {
+				// 			_AccountsInterface.account.name = `My Multicoin Wallet`;
+				// 			_AccountsInterface.account.forceOriginalBlockchain = false;
+				// 		}
+				// 	}
+				// }
+				if (_AccountsInterface.account.coins.length > 1) {
+					_AccountsInterface.account.forceOriginalBlockchain = false;
 				}
 			} else if (_AccountsInterface.ui.createType == eWalletType.IMPORT_WALLET) {
 				_AccountsInterface.account.name = '';

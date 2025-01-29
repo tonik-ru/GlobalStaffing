@@ -119,7 +119,7 @@
 				<CubeLoader />
 				<h6 class="mt-2 fs90 t-6">Verifying Your Signature <AnimatedDots /></h6>
 
-				<Button text="Cancel" kind="default" size="xs" className="position-absolute" onClick={handleCancel} style="bottom:38px;" />
+				<!-- <Button text="Cancel" kind="default" size="xs" className="position-absolute" onClick={handleCancel} style="bottom:38px;" /> -->
 			</div>
 		{/if}
 

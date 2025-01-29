@@ -118,7 +118,7 @@
 		<div
 			bind:this={modalContent}
 			transition:fly={{ y: 100, duration: 500 }}
-			class="mpcVerifyPrivateKeyInner step-{activeStep} d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket flex-shrink-0"
+			class="mpcVerifyPrivateKeyInner mw100 step-{activeStep} d-flex ai-c jc-c flex-column gap-1 bg-blur b-r z3 overflow-hidden shadow-ticket flex-shrink-0"
 		>
 			<div class="d-flex flex-column jc-s gap-1 bg-blur b-r z3 w100 h100">
 				<FlexParent direction="column" mode="app" padding={4} paddingMobile={4}>

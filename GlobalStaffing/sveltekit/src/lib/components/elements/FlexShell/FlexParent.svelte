@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { device } from '$lib/services/utilities/general';
 	import { viewportSize } from '$lib/services/misc/window-stores/viewport';
 	export let className: string = '';
 	export let direction: 'row' | 'column' | 'row-reverse' | 'column-reverse' = 'row';
@@ -31,7 +32,7 @@
 	$: setPadding = paddingMobile ? `p-${paddingMobile} p-md-${padding}` : `p-${padding}`;
 </script>
 
-<flex-parent bind:this={shell} class="bbFlexShell {overflows ? 'shell-overflows' : ''} d-flex {className} flex-{direction} mode-{mode ?? 'default'} {setPadding} " {...$$restProps}>
+<flex-parent bind:this={shell} class="bbFlexShell {overflows ? 'shell-overflows' : ''} d-flex {className} flex-{direction} mode-{mode ?? 'default'} {setPadding} mhviewport" {...$$restProps}>
 	<slot />
 </flex-parent>
 
@@ -42,20 +43,14 @@
 
 	.shell-overflows {
 		max-height: 100vh;
+		max-height: 100dvh;
+		max-height: calc(var(--app-height) * 100);
 	}
+
 	@media (max-width: 991px) {
 		:global(.bbFlexShell.mode-app) {
 			overflow: hidden;
-			height: 100vh;
-			width: 100vw;
-			min-height: 100vh;
-			min-width: 100vw;
-			max-height: 100vh;
-			max-width: 100vw;
+			width: 100%;
 		}
-
-		/* :global(.bbFlexShell.mode-app > flex-child) {
-			flex: 1;
-		} */
 	}
 </style>

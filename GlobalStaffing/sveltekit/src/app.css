@@ -1,0 +1,10 @@
+:root {
+    --app-height: 100vh;
+}
+
+/* Use this class for full-height containers */
+.full-height {
+    height: 100vh; /* fallback */
+    height: 100dvh; /* modern browsers */
+    height: calc(var(--app-height) * 100); /* js fallback */
+} 

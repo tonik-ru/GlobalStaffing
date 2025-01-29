@@ -75,6 +75,7 @@
     <TypeScriptCompile Include="src\lib\services\misc\window-stores\document\index.d.ts" />
     <TypeScriptCompile Include="src\lib\services\misc\window-stores\document\_size.d.ts" />
     <TypeScriptCompile Include="src\lib\services\misc\window-stores\ssr-shim.d.ts" />
+    <TypeScriptCompile Include="src\lib\services\misc\window-stores\viewport-height.ts" />
     <TypeScriptCompile Include="src\lib\services\misc\window-stores\viewport\index.d.ts" />
     <TypeScriptCompile Include="src\lib\services\misc\window-stores\viewport\_orientation.d.ts" />
     <TypeScriptCompile Include="src\lib\services\misc\window-stores\viewport\_screen.d.ts" />
@@ -398,6 +399,7 @@
     <Content Include="index.html" />
     <Content Include="package.json" />
     <Content Include="README.md" />
+    <Content Include="src\app.css" />
     <Content Include="src\app.html" />
     <Content Include="src\assets\ContentTheme\10\altStyle-1.jpg" />
     <Content Include="src\assets\ContentTheme\10\favicon\android-chrome-192x192.png" />

@@ -231,6 +231,7 @@
 
 	:global(.gs_cmw_i .scroll-content) {
 		width: fit-content;
+		min-width: 100%;
 	}
 	:global(.bbDropDown.bordered .gs_cmw) {
 		padding: 0;

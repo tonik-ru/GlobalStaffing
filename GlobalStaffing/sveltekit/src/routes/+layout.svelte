@@ -35,6 +35,7 @@
 	import ApprovalRequestNote from '$lib/components/Settings/Security/ApprovalRequestNote.svelte';
 	import { ApprovalRequestInterface } from '$lib/components/Settings/Security/services';
 	import 'mobile-pull-to-refresh/dist/styles/ios/style.css';
+	import '$lib/services/misc/window-stores/viewport-height';
 
 	import type { LayoutData } from './$types';
 	export let data: LayoutData;

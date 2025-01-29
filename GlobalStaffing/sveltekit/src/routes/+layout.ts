@@ -6,6 +6,7 @@ import { themeID, themeData, accountsIncludingSub, route, storeUpdate, accountIn
 import { updateStatusBarColor } from '$lib/services/misc/statusBarColor.js';
 import { browserSupportClasses } from '$lib/services/utilities/browsersupport';
 import { get } from 'svelte/store';
+import '../app.css';
 import '$lib/css/bootstrap.css';
 import '$lib/css/webapp.css';
 import '$lib/css/webapp-desktop-tablet.css';
