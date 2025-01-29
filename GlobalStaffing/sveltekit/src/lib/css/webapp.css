@@ -300,6 +300,10 @@ div[role='button']:focus-visible {
 	outline: none;
 }
 
+.scrollbar-thin {
+	scrollbar-width: thin;
+}
+
 /* */
 .tpl_lock button,
 .tpl_lock a {
@@ -392,7 +396,9 @@ div[role='button']:focus-visible {
 }
 .overflow-y-h {
 	overflow-y: hidden;
-	overflow-y: hidden;
+}
+.overflow-y-v {
+	overflow-y: visible;
 }
 .f_scroll {
 	overflow-y: auto;

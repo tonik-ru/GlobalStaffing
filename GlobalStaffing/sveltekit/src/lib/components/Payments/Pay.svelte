@@ -192,6 +192,7 @@
 							acItemDetailsShow="toggle"
 							acItemDetailsArrayKey="profilesFull"
 							acItemDetailsKey="toAddress"
+							acItemDetailsFilter={[{ active: true }]}
 							acItemDetailsMaxLength={4}
 							acItemDetailsMaxLengthReverse
 							acItemDetailsWrapClass="fs80 bg-default px-1 py-1 br-100 lh-1"

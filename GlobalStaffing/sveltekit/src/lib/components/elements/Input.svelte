@@ -83,6 +83,7 @@
 		acItemDetailsShow: boolean | 'toggle' = false,
 		acItemDetailsToggleLabel = 'Details',
 		acItemDetailsArrayKey = '',
+		acItemDetailsFilter: undefined | Array<Record<string, any>> = undefined,
 		actItemDetailsArrayMaxLength = 50,
 		acItemDetailsKey = '',
 		acItemDetailsMaxLength = 50,
@@ -1187,7 +1188,12 @@
 									{#if acItemDetailsShowToggle}
 										<div class="d-flex gap-1 maxW100 wrap flex-wrap">
 											{#if acItemDetailsArrayKey && Array.isArray(acItem[acItemDetailsArrayKey])}
-												{#each acItem[acItemDetailsArrayKey] as detail, i}
+												{#each acItem[acItemDetailsArrayKey].filter((detail) => {
+													if (!acItemDetailsFilter) return true;
+													return acItemDetailsFilter.every((filterObj) => {
+														return Object.entries(filterObj).every(([key, value]) => detail[key] === value);
+													});
+												}) as detail, i}
 													{#if detail && detail[acItemDetailsKey] && i < actItemDetailsArrayMaxLength}
 														<span class="d-flex ai-c jc-c gap-1 {acItemDetailsWrapClass}">
 															{#if acItemDetailsCoinCodeKey && detail[acItemDetailsCoinCodeKey]}

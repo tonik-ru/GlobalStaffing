@@ -601,7 +601,7 @@
 {#if items.length > 0}
 	<div
 		bind:this={ref}
-		class="bbToggleButton {!$device.desktop && nav ? 'w100' : ''} {className}"
+		class="bbToggleButton scrollbar-thin {!$device.desktop && nav ? 'w100' : ''} {className}"
 		class:nav
 		class:moreItemsTop
 		class:mount={!isMounted}
@@ -615,7 +615,9 @@
 			<Label text={label} {tip} />
 		{/if}
 		<div
-			class="bbTB_w overflow-y-h overflow-x-a d-flex flex-{ticket ? 'column gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {ticket ? 'ticket' : ''} {componentClass}"
+			class="bbTB_w scrollbar-thin overflow-y-v overflow-x-a d-flex flex-{ticket ? 'column gap-2' : 'row gap-1'}  ns {size} {nav ? 'nav' : ''} {nav ? 'br-100' : ''} {ticket
+				? 'ticket'
+				: ''} {componentClass}"
 			{...$$restProps}
 		>
 			{#each items as item, i}
@@ -722,6 +724,10 @@
 		background: var(--bg-white);
 		color: var(--text-color);
 		height: var(--control-size-md);
+	}
+
+	.bbTB_w {
+		padding-bottom: 2px;
 	}
 
 	.bbTB_w:not(.nav) .bbTB_b {
