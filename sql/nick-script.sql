@@ -9063,8 +9063,8 @@ begin
 	select @groupID = SCOPE_IDENTITY()
 
 	declare @appID int
-	insert into customerApp (customerID,name,bankName,  bankID,SecretKeyID, locked, createDate, groupID,useIntermediate,cleargas,network,bbWallet,bbSecretKeyID, providerId, providerData)
-	select @id, 'Primary Wallet ' + right(@entryWallet,5),'USDC', @entryWallet, @privateKeyID, 1, getdate(), @groupID,2,2,'ETH', @bbWallet, @bbSecretKeyID, @entryWalletProviderId, @entryWalletProviderData
+	insert into customerApp (customerID,name,bankName,  bankID,SecretKeyID, locked, createDate, groupID,useIntermediate,cleargas,network,bbWallet,bbSecretKeyID, providerId, providerData,approveDate)
+	select @id, 'Primary Wallet ' + right(@entryWallet,5),'USDC', @entryWallet, @privateKeyID, 1, getdate(), @groupID,2,2,'ETH', @bbWallet, @bbSecretKeyID, @entryWalletProviderId, @entryWalletProviderData,getdate()
 
 	select @appID = SCOPE_IDENTITY()
 
@@ -9157,8 +9157,8 @@ begin
 
 		select @groupID = SCOPE_IDENTITY()
 
-		insert into customerApp (customerID,name,bankName,  bankID,SecretKeyID, createDate, groupID,useIntermediate,cleargas,network,bbWallet,bbSecretKeyID, providerId)
-		select @id, 'Gross Services','USDC', @miningHostingWallet, @miningHostingPrivateKeyID, getdate(), @groupID,0,2,'ETH', @miningHostingWallet, @miningHostingPrivateKeyID, 0
+		insert into customerApp (customerID,name,bankName,  bankID,SecretKeyID, createDate, groupID,useIntermediate,cleargas,network,bbWallet,bbSecretKeyID, providerId,approveDate)
+		select @id, 'Gross Services','USDC', @miningHostingWallet, @miningHostingPrivateKeyID, getdate(), @groupID,0,2,'ETH', @miningHostingWallet, @miningHostingPrivateKeyID, 0, getdate()
 
 		select @appID = SCOPE_IDENTITY()
 
@@ -11524,7 +11524,7 @@ begin
 
 	if @fundAppGroupID > 0 and isnull(@minBalanceFiat,0) > 0
 		set @typeID = 4 --maintain balance
-	else if (select count(*) from @t) > 1 or (select count(*) from @t where profileID > 0) > 0
+	else if (select count(*) from @t) > 1 or (select count(*) from @t where profileID > 0) > 0 or @frequencyID > 0
 		set @typeID = 3 --autoForward split
 	else if @transferAmountFiat > 0 or @maxBalanceFiat > 0
 		set @typeID = 2 --autoForward partial
@@ -11555,7 +11555,7 @@ begin
 	begin
 		if isnull(@fundAppGroupID,0) > 0 and isnull(@minBalanceFiat,0) > 0
 			set @typeID = 4 --maintain balance
-		else if (select count(*) from @t) > 1 or (select count(*) from @t where profileID > 0) > 0
+		else if (select count(*) from @t) > 1 or (select count(*) from @t where profileID > 0) > 0 or @frequencyID > 0
 			set @typeID = 3 --autoForward split
 		else if @transferAmountFiat > 0 or @maxBalanceFiat > 0
 			set @typeID = 2 --autoForward partial
@@ -14142,7 +14142,7 @@ select a.id, 'parentID'= a.appID, 'object' = 'wallet', c.name, u.fname + ' ' + u
 	,'type' = app.name 
 	,'detail' = app.bankName
 	,'createBy' = app.updateBy
-	,'createDate' = app.updateDate
+	,'createDate' = isnull(app.updateDate,app.createDate)
 	,a.userNote 
 from transactionsApproval a 
 	inner join vCustomerApp app on app.id = a.appID 
@@ -14163,7 +14163,7 @@ select a.id, 'parentID' = r.id, 'object' = 'transferRule', c.name, u.fname + ' '
 	,'type' = case when r.typeID = 1 then 'Dust' when r.typeID = 2 then 'Partial' when r.typeID = 3 then 'Split' when r.typeID = 4 then 'Maintain Balance' end
 	,'detail' = 'from ' + app.name + ' (' + app.bankName + ')' 
 	,'createBy' = app.updateBy
-	,'createDate' = app.updateDate
+	,'createDate' = isnull(app.updateDate,app.createDate)
 	,a.userNote 
 from transactionsApproval a 
 	inner join customerTransferRule r on r.id = a.transferRuleID  

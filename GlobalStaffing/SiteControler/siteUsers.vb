@@ -1105,7 +1105,7 @@ Public Class siteUsers
         Dim output As New List(Of Dictionary(Of String, String))
 
         If user.SuperUser = False AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID <> user.ID Then
-            Dim permission = SessionBasket.Users.Tables("User").Select($"id={user.ID}").Select(Function(x) New User.UserViewPermissions(x)).FirstOrDefault
+            Dim permission = SessionBasket.Users.Tables("User").Select($"id={user.ID}").Select(Function(x) New User.UserViewPermissionsViewFull(x)).FirstOrDefault
             If permission Is Nothing OrElse (permission.GetPermission("allowTransfer") = False AndAlso permission.GetPermission("allowUsers") = False) Then
                 Return output
             End If

@@ -241,7 +241,7 @@ Public Class User
         End Sub
     End Class
 
-    Public Class UserViewPermissions
+    Public Class UserViewPermissionsViewFull
         Public Property id As Integer
         Public Property firstName As String
         Public Property lastName As String

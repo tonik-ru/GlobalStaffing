@@ -1425,13 +1425,13 @@ Public Class restUsers
     Public Shared Function GetUsers(Request As HttpRequestMessage, req As GetUsersInput) As HttpResponseMessage
         Dim output As New GetUsersResult
         If req.users Then
-            output.users = SessionBasket.Users.Tables("User").Select.Select(Function(x) New User.UserViewPermissions(x)).ToList
+            output.users = SessionBasket.Users.Tables("User").Select.Select(Function(x) New User.UserViewPermissionsViewFull(x)).ToList
         End If
         If req.newUser Then
             If output.users Is Nothing Then
-                output.users = New List(Of User.UserViewPermissions)
+                output.users = New List(Of User.UserViewPermissionsViewFull)
             End If
-            output.users.Add(New User.UserViewPermissions(True))
+            output.users.Add(New User.UserViewPermissionsViewFull(True))
         End If
         If req.invites Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -2121,8 +2121,7 @@ Public Class restUsers
         If superUser Then
             allowTransfer = True
         Else
-            Dim permission = SessionBasket.Users.Tables("User").Select($"id={user.ID}").Select(Function(x) New User.UserViewPermissions(x)).FirstOrDefault
-            If permission IsNot Nothing AndAlso permission.GetPermission("allowTransfer") Then
+            If activeCustomer.Permission.AllowTransfer Then
                 allowTransfer = True
             End If
         End If

@@ -728,9 +728,8 @@ Public Class restAccounts
             params.Clear()
 
             'check permission again.  SaveApp may be called in chain from different functions
-            Dim permission = SessionBasket.Users.Tables("User").Select($"id={SessionBasket.CurrentVisitor.User.ID}").Select(Function(x) New User.UserViewPermissions(x)).FirstOrDefault
             Dim superUser As Boolean = SessionBasket.CurrentVisitor.User.SuperUser OrElse ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID
-            If superUser = False AndAlso (permission Is Nothing OrElse (permission.GetPermission("allowAccounts") = False AndAlso permission.GetPermission("allowTransfer") = False)) Then
+            If superUser = False AndAlso ActiveCustomer.Permission.AllowAccounts = False AndAlso ActiveCustomer.Permission.AllowTransfer = False Then
                 Throw New gsException("Saving App is restricted")
             End If
 
