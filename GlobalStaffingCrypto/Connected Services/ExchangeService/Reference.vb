@@ -1433,6 +1433,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         AnyCentralizedExchange = 14
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Mexc = 15
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -5945,6 +5948,9 @@ Namespace ExchangeService
         Private InputBlockchainField As ExchangeService.Blockchain
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private InputNetworkField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private IntermediateWalletsField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -6070,6 +6076,19 @@ Namespace ExchangeService
                 If (Me.InputBlockchainField.Equals(value) <> true) Then
                     Me.InputBlockchainField = value
                     Me.RaisePropertyChanged("InputBlockchain")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property InputNetwork() As String
+            Get
+                Return Me.InputNetworkField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.InputNetworkField, value) <> true) Then
+                    Me.InputNetworkField = value
+                    Me.RaisePropertyChanged("InputNetwork")
                 End If
             End Set
         End Property
@@ -10914,6 +10933,12 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExchangeInfoField As ExchangeService.ExchangeAccountAuth
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private InputAssetField As ExchangeService.AssetInfo
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private OutputAssetField As ExchangeService.AssetInfo
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -10933,6 +10958,32 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.ExchangeInfoField, value) <> true) Then
                     Me.ExchangeInfoField = value
                     Me.RaisePropertyChanged("ExchangeInfo")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property InputAsset() As ExchangeService.AssetInfo
+            Get
+                Return Me.InputAssetField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.InputAssetField, value) <> true) Then
+                    Me.InputAssetField = value
+                    Me.RaisePropertyChanged("InputAsset")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property OutputAsset() As ExchangeService.AssetInfo
+            Get
+                Return Me.OutputAssetField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.OutputAssetField, value) <> true) Then
+                    Me.OutputAssetField = value
+                    Me.RaisePropertyChanged("OutputAsset")
                 End If
             End Set
         End Property

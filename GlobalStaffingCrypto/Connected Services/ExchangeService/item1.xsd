@@ -70,6 +70,7 @@
       <xs:enumeration value="GateIo" />
       <xs:enumeration value="Nonkyc" />
       <xs:enumeration value="AnyCentralizedExchange" />
+      <xs:enumeration value="Mexc" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
@@ -1128,6 +1129,7 @@
       <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="Input" nillable="true" type="tns:AssetAmount" />
       <xs:element minOccurs="0" name="InputBlockchain" type="tns:Blockchain" />
+      <xs:element minOccurs="0" name="InputNetwork" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="IntermediateWallets" type="xs:int" />
       <xs:element minOccurs="0" name="MaxSlippagePercent" type="xs:double" />
       <xs:element minOccurs="0" name="MaxTransferAttempts" type="xs:int" />
@@ -1622,6 +1624,8 @@
   <xs:complexType name="GetMaximumExchangeAmountRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
+      <xs:element minOccurs="0" name="InputAsset" nillable="true" type="tns:AssetInfo" />
+      <xs:element minOccurs="0" name="OutputAsset" nillable="true" type="tns:AssetInfo" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="GetMaximumExchangeAmountRequest" nillable="true" type="tns:GetMaximumExchangeAmountRequest" />
