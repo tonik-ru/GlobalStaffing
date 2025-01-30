@@ -10590,7 +10590,7 @@ select
 	t.icon,
 	t.dueDate,
 	'count' = count( * )
-from nftTags t left join nftTag ta on t.id = ta.assetID 
+from nftTags t left join nftTag ta on t.id = ta.tagID 
 where (t.customerID = @depositCustomerID or t.customerID = @ownerCustomerID)
 group by t.id, t.tag,t.displayOrder,t.color,t.icon,t.dueDate
 order by isnull(t.displayOrder,100000), t.tag 
