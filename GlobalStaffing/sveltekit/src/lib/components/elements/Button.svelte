@@ -179,13 +179,13 @@
 	};
 
 	const handleValidateOnClick = async () => {
+		// if (loadingShowOnClick) {
+		// 	loading = true;
+		// }
 		if (onClick && validateFunction) {
 			valid = await validateFunction(validate);
 			if (valid && typeof onClick == 'function') {
 				await onClickHandler();
-				// if (loadingShowOnClick) {
-				// 	loading = true;
-				// }
 			}
 		}
 	};
