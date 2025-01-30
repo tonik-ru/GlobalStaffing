@@ -1186,7 +1186,7 @@ export class Accounts {
 
 	formatIfDashboard = async () => {
 		const _AccountsManagePageInterface = get(AccountsManagePageInterface);
-		await getApps(true);
+		await getApps();
 
 		const app = get(apps).filter((e: AddressBook.app) => {
 			return e.id === _AccountsManagePageInterface.accountEditInterface.data['appID'];
@@ -1246,8 +1246,7 @@ export const accountEdit = async (account: iAccountView3 & { app?: AddressBook.a
 		return;
 	}
 	const ac = clone(account);
-	const _AccountsManagePageInterface = new AccountsManagePage();
-
+	// const _AccountsManagePageInterface = new AccountsManagePage();
 	const app = account.app && account.app[0] ? clone(account.app[0]) : ({} as AddressBook.app);
 	multiUpdateStore.store = AccountsManagePageInterface;
 	multiUpdateStore.set = [
@@ -1256,6 +1255,7 @@ export const accountEdit = async (account: iAccountView3 & { app?: AddressBook.a
 		{ object: 'accountEditInterface.open', value: true }
 	];
 	await multiUpdateStore.update();
+	return true;
 };
 
 export const appSettings = async (appID, lockedType?) => {

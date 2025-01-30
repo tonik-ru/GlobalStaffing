@@ -27,9 +27,19 @@
 		on:close={() => dispatch('close')}
 		on:clickclose={() => dispatch('clickclose')}
 	>
-		<div slot="subtitle" class="w100" class:dn-i={!$$slots.subtitle}><slot name="subtitle" /></div>
+		{#if $$slots.aboveTitle}
+			<slot name="aboveTitle" />
+		{/if}
+		{#if $$slots.subtitle}
+			<slot name="subtitle" />
+		{/if}
+		{#if $$slots.aboveContent}
+			<slot name="aboveContent" />
+		{/if}
 		<slot />
-		<!-- <slot name="footSlot" /> -->
+		{#if $$slots.footSlot}
+			<slot name="footSlot" />
+		{/if}
 	</svelte:component>
 {/if}
 

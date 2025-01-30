@@ -10,6 +10,7 @@
 	export let customIcon: string = '';
 	export let shortenMessage: boolean = false;
 	export let shortenAt: number = 150;
+	export let iconSize: number | undefined = undefined;
 
 	let kindIcon = 'warning-red';
 	let kindClass = '';
@@ -32,7 +33,7 @@
 </script>
 
 <div class="bb_note d-flex flex-row gap-2 ai-{title && text ? 't' : 'c'} {showBackground ? 'bg-lightgrey p-3 b-r' : ''} {className}" role="alert">
-	<SvgIcon icon={kindIcon} className={kindClass} size={title && text ? 18 : 24} />
+	<SvgIcon icon={kindIcon} className={kindClass} size={iconSize ?? (title && text ? 18 : 24)} />
 	<div class="d-flex flex-column">
 		{#if title}
 			<span class="t-6 lh-1 {titleClassName}" class:lh-sm={text}>{title}</span>

@@ -177,7 +177,6 @@
 
 	{#if appStarted}
 		{#if isProduction}
-			<!-- <link rel="stylesheet" href="{/ContentTheme/}{$themeID}/webapp-theme-{process.env.__AppVersionND__}.css?v={process.env.__AppVersion__}" /> -->
 			<link rel="apple-touch-icon" sizes="180x180" href="/ContentTheme/{$themeID}/favicon/apple-touch-icon.png?v={process.env.__AppVersion__}" />
 			<link rel="icon" type="image/png" sizes="32x32" href="/ContentTheme/{$themeID}/favicon/favicon-32x32.png?v={process.env.__AppVersion__}" />
 			<link rel="icon" type="image/png" sizes="16x16" href="/ContentTheme/{$themeID}/favicon/favicon-16x16.png?v={process.env.__AppVersion__}" />

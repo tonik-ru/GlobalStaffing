@@ -319,7 +319,7 @@
 
 						{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
 							<!-- {#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet} -->
-							<div class="col-12 mt-4">
+							<div class="col-12 mt-3">
 								<ToggleSwitch
 									disabled={isBBWallet}
 									data-tip={isBBWallet ? 'BB Wallet cannot use DeFi feature' : ''}

@@ -133,7 +133,19 @@
 			dispatch('close');
 		}}
 	>
+		{#if $$slots.aboveTitle}
+			<slot name="aboveTitle" />
+		{/if}
+		{#if $$slots.subtitle}
+			<slot name="subtitle" />
+		{/if}
+		{#if $$slots.aboveContent}
+			<slot name="aboveContent" />
+		{/if}
 		<slot />
+		{#if $$slots.footSlot}
+			<slot name="footSlot" />
+		{/if}
 	</svelte:component>
 {/if}
 

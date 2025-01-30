@@ -9,7 +9,7 @@
 		if (_registration.active) {
 			_registration.active.postMessage({
 				type: 'STORE_VERSION',
-				version: process.env.__AppVersionND__
+				version: process.env.__AppVersion__
 			});
 		}
 
@@ -130,7 +130,7 @@
 						navigator.serviceWorker.addEventListener('message', (event) => {
 							if (event.data.type === 'VERSION_INFO') {
 								const swVersion = event.data.version;
-								if (swVersion !== process.env.__AppVersionND__) {
+								if (swVersion !== process.env.__AppVersion__) {
 									console.log('checkUpdate: Update ready and waiting');
 									showNotification = true;
 									updateColor = '#f13939';

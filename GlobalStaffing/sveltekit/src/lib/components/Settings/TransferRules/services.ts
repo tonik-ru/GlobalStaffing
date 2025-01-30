@@ -245,7 +245,11 @@ export class TransferRules {
 					await approvalRequestNote.initRequest(approveID);
 				}
 
-				recurringModals.hellobar_success({ title: 'Transfer Rule Created', open: true, type: 'success', timeout: 2000 });
+				let _message = 'Transfer Rule Created';
+				if (edit) {
+					_message = 'Transfer Rule Updated';
+				}
+				recurringModals.hellobar_success({ title: _message, open: true, type: 'success', timeout: 2000 });
 				await this.clearAddRuleScreen(true);
 				await this.getTransferRules(true);
 				

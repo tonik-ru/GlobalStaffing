@@ -363,7 +363,7 @@ export const MPCWalletCreateInterfaceReset = async () => {
 export class MPCKeyValidation {
 
 	mpcKeyValidationGetMessage = async (address:string) => {
-		const request = await fetch.POSTJSON('mpcKeyValidationGetMessage', {Address:address} satisfies ServerAPI.MPC.KeyValidationGetMessageRequestDto);
+		const request = await fetch.POSTJSONSILENT('mpcKeyValidationGetMessage', {Address:address} satisfies ServerAPI.MPC.KeyValidationGetMessageRequestDto);
 		let r:ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined;
 		if (request.ok) {
 			r = request.json();
@@ -372,7 +372,7 @@ export class MPCKeyValidation {
 	}
 
 	mpcKeyValidationStartSigning = async (message:ServerAPI.MPC.TransactionSigningDetailsResponseDto | undefined, key: {imported:boolean, keyPair: {name:string, key: string, cid?:string}}) => {
-		const request = await fetch.POSTJSON('mpcKeyValidationStartSigning', message);
+		const request = await fetch.POSTJSONSILENT('mpcKeyValidationStartSigning', message);
 		
 		const _MPCSystemInterface = get(MPCSystemInterface);
 		_MPCSystemInterface.signature.signingInProgress = true;
@@ -434,7 +434,7 @@ export class MPCKeyValidation {
 			const sig = mpc[0] ?? undefined;
 			if (sig) {
 				const prepSignature = `${paddedBigintToHex(sig.r)}${paddedBigintToHex(sig.s)}0${sig.recid}`;
-				const finish = await fetch.POSTJSON('mpcKeyValidationFinishSigning', {TransactionId: 0, SessionUuid:message.SessionUuid, ExtSignature: prepSignature});
+				const finish = await fetch.POSTJSONSILENT('mpcKeyValidationFinishSigning', {TransactionId: 0, SessionUuid:message.SessionUuid, ExtSignature: prepSignature});
 				if (finish.ok) {
 					r = true;
 					if (r && account) {

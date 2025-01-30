@@ -1,3 +1,4 @@
+import { eApprovalRuleType } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
 import clone from 'just-clone';
 import fetch from '$lib/services/utilities/fetch';
@@ -880,7 +881,22 @@ export class Approvals {
 
 	saveRulesData = async () => {
 		const _SettingsInterface = get(SettingsInterface);
-		if (_SettingsInterface.objects.approval.ID > 0) {
+		const editMode = _SettingsInterface.objects.approval.ID > 0;
+
+		// look for existing rules of which only single can exist and reject save
+		const walletRules = _SettingsInterface.data?.approvalRules?.rules?.filter((rule) => rule.RuleType === eApprovalRuleType.Wallet) ?? [];
+		const transferRules = _SettingsInterface.data?.approvalRules?.rules?.filter((rule) => rule.RuleType === eApprovalRuleType.TransferRule) ?? [];
+
+		if (!editMode) {
+			if (walletRules.length && _SettingsInterface.objects.approval.RuleType === eApprovalRuleType.Wallet) {
+				return recurringModals.hellobar_error({open:true, type:'error', message:'Wallet creation approval rule already exists. Only one of this type is allowed.'});
+			} else if (transferRules.length && _SettingsInterface.objects.approval.RuleType === eApprovalRuleType.TransferRule) {
+				return recurringModals.hellobar_error({open:true, type:'error', message:'Auto-transfer creation approval rule already exists. Only one of this type is allowed.'});
+			}
+		}
+
+		
+		if (editMode) {
 			_SettingsInterface.objects.approval.status = 3; // updated status
 		} else {
 			_SettingsInterface.objects.approval.ID = 0;

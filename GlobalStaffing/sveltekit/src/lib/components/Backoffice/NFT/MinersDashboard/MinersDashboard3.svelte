@@ -230,7 +230,7 @@
 					{/each}
 				</div>
 				<div class="ms-2">
-					<Button icon="add-plus" data-tip="Add Custom View" kind="default" size="xxs" iconSize={11} onClick={() => core.newCustomView()} />
+					<Button icon="add-plus" data-tip="Add New Personal Custom View" kind="default" size="xxs" iconSize={11} onClick={() => core.newCustomView()} />
 				</div>
 				<div class="ms-auto ps-2">
 					<Button icon="customize" text="Customize Grid" kind="default wire" size="xxs" iconSize={11} onClick={() => ($CustomizeGridInterface.open = true)} />
@@ -255,7 +255,7 @@
 
 				<div class="d-flex ms-auto gap-1 flex-1 jc-e ai-c">
 					{#if $AssetsManagementInterface.checkedRows.length}
-						<div class="d-flex ai-c jc-c mx-auto">
+						<div class="d-flex ai-c jc-c ms-auto">
 							<Context kind="primary light" icon="edit-full" iconSize={14} itemsIconSize={14} round={false} size="xs" className="" items={$BulkOperationsInterface.bulkModes}
 								><div slot="customButton" class="t-6 d-flex ai-c jc-c gap-1"><SvgIcon icon="bars" size={11} /><span class="fs90 lh-1">Bulk Actions</span></div></Context
 							>
@@ -438,27 +438,48 @@
 		<div class="row g-3">
 			<div class="col-12">
 				{#if $AssetsManagementInterface.tags.assets.length > 1}
-					{#if $AssetsManagementInterface.tags.bulkAssignTagTab === eBulkModes.AssignTags}
-						<Tags
-							className="p-4"
-							assign={true}
-							showSelectedTags={false}
-							bind:assignedTags={$AssetsManagementInterface.tags.bulkSelectedTags}
-							bind:availableTags={$AssetsManagementInterface.search.userTags[0].Tags}
-							tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
-							search={false}
-						/>
+					{#if $AssetsManagementInterface.search.userTags[0].Tags.length}
+						{#if $AssetsManagementInterface.tags.bulkAssignTagTab === eBulkModes.AssignTags}
+							<Tags
+								className="p-4"
+								assign={true}
+								showSelectedTags={false}
+								bind:assignedTags={$AssetsManagementInterface.tags.bulkSelectedTags}
+								bind:availableTags={$AssetsManagementInterface.search.userTags[0].Tags}
+								tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
+								search={false}
+							/>
+						{:else if $AssetsManagementInterface.tags.bulkSelectedTags.length}
+							<Tags
+								assign={false}
+								showSelectedTags={true}
+								className="p-4"
+								bind:unassignedTags={$AssetsManagementInterface.tags.bulkUnassignTags}
+								bind:selectedTags={$AssetsManagementInterface.tags.bulkSelectedTags}
+								bind:availableTags={$AssetsManagementInterface.search.userTags[0].Tags}
+								tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
+								search={false}
+							/>
+						{:else}
+							<div class="d-flex flex-column gap-1 jc-c ai-c p-4">
+								<span class="t-6">No tags available to unassign</span>
+							</div>
+						{/if}
 					{:else}
-						<Tags
-							assign={false}
-							showSelectedTags={true}
-							className="p-4"
-							bind:unassignedTags={$AssetsManagementInterface.tags.bulkUnassignTags}
-							bind:selectedTags={$AssetsManagementInterface.tags.bulkSelectedTags}
-							bind:availableTags={$AssetsManagementInterface.search.userTags[0].Tags}
-							tagsConstructor="text:tag,value:id,color:color,icon:icon,date:dueDate"
-							search={false}
-						/>
+						<div class="d-flex flex-column gap-1 jc-c ai-c p-4">
+							<span class="t-6">No tags available</span>
+							<Button
+								text="Create New Tags"
+								kind="default wire"
+								size="sm"
+								iconSize="sm"
+								className="fs90"
+								onClick={() => {
+									$AssetsManagementInterface.tags.edit = false;
+									editTags = !editTags;
+								}}
+							/>
+						</div>
 					{/if}
 				{:else if $AssetsManagementInterface.tags.assets?.length}
 					<Tags

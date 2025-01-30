@@ -385,10 +385,7 @@
 					</div>
 				</div>
 				<div class="d-flex ai-c gap-2">
-					<span
-						class="fs90 mfs80 gap-1 lh-1 t-6 text-muted p-2 px-2 px-md-3 br-100 bg-white ns d-flex ai-c nowrap"
-						data-tip="Wallet Pending Admin Approval. Once approved, you will be able to use this wallet."
-					>
+					<span class="fs90 mfs80 gap-1 lh-1 t-6 text-muted p-2 px-2 px-md-3 br-100 bg-white ns d-flex ai-c nowrap" data-tip="Admin notified. Once approved, you will be able to use this wallet.">
 						{#if $device.desktop}
 							<SvgIcon icon="outline/user-check" size={14} />
 						{/if}

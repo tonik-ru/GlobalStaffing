@@ -221,7 +221,7 @@
 			(!singleAction || (singleAction && hidePrimaryButton))) ||
 		$$props.hideCloseButton === false;
 
-	$: showFooter = allowFootSlot || !hidePrimaryButton || showCloseButton;
+	$: showFooter = (allowFootSlot && $$slots.footSlot) || !hidePrimaryButton || showCloseButton;
 
 	afterUpdate(async () => {
 		if (!open) {

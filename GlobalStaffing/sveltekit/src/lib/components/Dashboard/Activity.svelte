@@ -210,7 +210,7 @@
 			<span class="t-6 fs100 db lh-sm">Stats For Nerds</span>
 			<span class="t-6 fs80 db lh-1 mb-2">Not visible to others</span>
 			<div class="d-flex flex-column fs80">
-				<span>Version: {process.env.__AppVersion__} | {version}</span>
+				<span>Version: {process.env.__AppVersionView__ ?? process.env.__AppVersion__} | {version}</span>
 				<span>{$accountInformation.customerName} ({$accountInformation.cid})</span>
 				<span>{$accountInformation.firstName} ({$accountInformation.uid})</span>
 				<span>ThemeID: {$themeID}</span>

@@ -91,6 +91,7 @@
 				</div>
 			</div>
 		{/each}
+		<span class="text-muted fs90 db mb-2 mt-2 t-i"> Note: permission changes will take effect after the user logs in again.</span>
 		<br />
 	</div>
 {/if}

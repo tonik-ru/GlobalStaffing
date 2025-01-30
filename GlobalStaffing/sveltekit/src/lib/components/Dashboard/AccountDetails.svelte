@@ -165,7 +165,7 @@
 		onMountURLParameter={{ aid: account.id }}
 		onDestroyURLParameter={{ aid: account.id }}
 		componentClass="bg-white b-r shadow-ticket"
-		contentClass="m0 shadow_n"
+		contentClass="m0 shadow_n p-0 p-lg-3"
 		allowFootSlot={true}
 		{...$$restProps}
 		mobileBarTitle={account.nftStore ? account.displayName : undefined}
@@ -186,18 +186,6 @@
 						<div class="d-flex flex-column flex-lg-row gap-2 ai-c p-4 bb-1 mb-1">
 							{#if singleAssetWallet && account.type !== eAccountType.DebitCard && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 								<SvgIcon coinCode={account?.coins[0]?.coinCodeDisplay} showCoinCode={false} size={$device.desktop ? 32 : 42} />
-								<!-- {#if account.isDepositAllowed}
-							<div class="" style="zoom:0.6;">
-								<QrDeposit
-									address={account.address}
-									coinCode={account.coins[0]?.coinCode}
-									network={account.coins[0]?.network}
-									size={$device.mobile ? '60' : '60'}
-									title={account.name}
-									text="Deposit {coins.join(', ')} only!"
-								/>
-							</div>
-						{/if} -->
 							{/if}
 							<div class="d-flex flex-column align-items-center align-items-lg-start gap-2 gap-lg-0">
 								{#if !account.nftStore || $device.desktop}
@@ -280,16 +268,6 @@
 													<SvgIcon icon="forward" className="text-success me-1" size={14} />
 													Add Auto Transfer Rule
 												</span>
-												<!-- <Button
-												text="Set Auto Transfer"
-												icon="forward"
-												size="sm"
-												kind="default"
-												className="round jc-between"
-												iconAlign="right"
-												iconClass="text-success"
-												onClick={() => _TransferRules.newTransferRule(account)}
-											/> -->
 											</td>
 										{/if}
 									</tr>
@@ -300,7 +278,7 @@
 								<div class="d-flex flex-row flex-lg-column gap-2 {$device.desktop ? 'ms-auto' : 'jc-c ai-c mt-3'}">
 									<div class="d-flex {$device.desktop ? 'ms-auto  gap-2 ai-c' : 'ai-c jc-c'} gap-2 flex-column-reverse flex-lg-row">
 										<div class="d-flex gap-2 gap-lg-1 me-2">
-											<Button icon="edit-full" kind="white h-white" size="xs" data-tip="Edit Account" onClick={() => accountEdit(account)} />
+											<Button icon="edit-full" kind="white h-white" size="xs" data-tip="Edit Account" onClick={async () => await accountEdit(account)} />
 											{#if account.typeAccount != 'debitcard' && account.typeAccount != 'bankconnector' && account.typeAccount != 'apiconnector'}
 												{#if account.isBB}
 													<Button size="xs" kind="white h-white" data-tip="Internal Blockchain" icon="cube" onClick={() => window.open(blockchainInternalURL, '_blank')} />

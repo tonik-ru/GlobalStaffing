@@ -14,16 +14,13 @@ import type { Plugin } from 'vite';
 
 dns.setDefaultResultOrder('verbatim');
 
+const ICONSSPRITESVERSION = 1018;
 const appVersion = process.env.npm_package_version;
 const appVersionND = appVersion != undefined ? appVersion.replaceAll('.', '') : '';
 let production = process.env.NODE_ENV === 'production';
-
 const cloudflareMode = typeof process.env.CF_PAGES !== 'undefined' || typeof process.env.GITHUB_ENV !== 'undefined' ? true : false;
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
-
 const buildPath = cloudflareMode ? './.svelte-kit/cloudflare' : './build';
-
-const ICONSSPRITESVERSION = 1017;
 
 // Custom SVG sprite generation plugin
 function svgSpritePlugin(): Plugin {
@@ -48,8 +45,8 @@ function svgSpritePlugin(): Plugin {
 			const preserveAspectRatioMatch = content.match(/preserveAspectRatio=["']([^"']+)["']/);
 			const preserveAspectRatio = preserveAspectRatioMatch ? ` preserveAspectRatio="${preserveAspectRatioMatch[1]}"` : '';
 			
-			// Get the content between opening and closing SVG tags
-			const svgContentMatch = content.match(/<svg[^>]*>([\s\S]*?)<\/svg>/);
+			// Get the content between opening and closing SVG tags, ignoring XML declaration
+			const svgContentMatch = content.replace(/^<\?xml[^>]*>\s*/i, '').match(/<svg[^>]*>([\s\S]*?)<\/svg>/);
 			if (!svgContentMatch) {
 				console.warn(`Warning: Could not parse SVG content for ${file.path}`);
 				continue;
@@ -62,41 +59,84 @@ function svgSpritePlugin(): Plugin {
 			// Start building symbol content
 			let symbolContent = `<symbol id="${file.name}"${viewBox}${preserveAspectRatio}>`;
 			
+			// Generate unique class names for this SVG
+			const classMap = new Map<string, string>();
+			const getUniqueClassName = (originalClass: string) => {
+				if (!classMap.has(originalClass)) {
+					classMap.set(originalClass, `svg-${scopeId}-${originalClass}`);
+				}
+				return classMap.get(originalClass)!;
+			};
+			
 			// Add defs section if we have either defs or styles
 			if (defsMatch || styleMatch) {
 				symbolContent += '<defs>';
 				if (defsMatch) {
 					// Add non-style defs content
-					const defsContent = defsMatch[1].replace(/<style[\s\S]*?<\/style>/g, '').trim();
+					let defsContent = defsMatch[1].replace(/<style[\s\S]*?<\/style>/g, '').trim();
+					
+					// Handle gradient and other defs with IDs
+					const idsInDefs = new Set<string>();
+					defsContent.replace(/id="([^"]+)"/g, (_, id) => {
+						idsInDefs.add(id);
+						return '';
+					});
+					
+					// Scope the IDs in defs
+					idsInDefs.forEach(id => {
+						const scopedId = `${scopeId}-${id}`;
+						defsContent = defsContent.replace(
+							new RegExp(`(id="|url\\(#)${id}("|\\))`, 'g'),
+							`$1${scopedId}$2`
+						);
+					});
+					
 					if (defsContent) {
 						symbolContent += defsContent;
 					}
 				}
 				if (styleMatch) {
-					// Scope the styles by prefixing all class names with the random scope ID
 					let styles = styleMatch[1];
-					// Find all class definitions and scope them
-					styles = styles.replace(/\.([\w-]+)\s*{/g, `.${scopeId}-$1 {`);
+					
+					// Extract all class names from styles
+					const styleClassesMatch = styles.match(/\.([\w-]+)\s*{/g);
+					if (styleClassesMatch) {
+						styleClassesMatch.forEach(classMatch => {
+							const className = classMatch.slice(1, -1).trim();
+							const uniqueClassName = getUniqueClassName(className);
+							styles = styles.replace(
+								new RegExp(`\\.${className}\\s*{`, 'g'),
+								`.${uniqueClassName} {`
+							);
+						});
+					}
+					
+					// Update url() references in styles
+					styles = styles.replace(/url\(#([^)]+)\)/g, `url(#${scopeId}-$1)`);
+					
 					symbolContent += `<style>${styles}</style>`;
 				}
 				symbolContent += '</defs>';
 			}
 			
-			// Add the main content, excluding defs and styles since we've handled them
+			// Add the main content, excluding defs, styles, and comments
 			let mainContent = svgContentMatch[1]
+				.replace(/<!--[\s\S]*?-->/g, '') // Remove comments
 				.replace(/<title>.*?<\/title>/g, '') // Remove title tags
 				.replace(/<desc>.*?<\/desc>/g, '') // Remove desc tags
 				.replace(/<defs>.*?<\/defs>/g, '') // Remove original defs as we've moved them
 				.replace(/<style>.*?<\/style>/g, '') // Remove original styles as we've moved them
 				.trim();
 			
-			// Update class references in the content to match the scoped style names
-			mainContent = mainContent.replace(/class="([^"]+)"/g, (match, classes) => {
-				const scopedClasses = classes.split(' ')
-					.map(className => `${scopeId}-${className}`)
-					.join(' ');
-				return `class="${scopedClasses}"`;
-			});
+			// Update class references and url() references in the content
+			mainContent = mainContent
+				.replace(/class="([^"]+)"/g, (_, classes) => {
+					const uniqueClasses = classes.split(' ')
+						.map(className => getUniqueClassName(className))
+						.join(' ');
+					return `class="${uniqueClasses}"`;
+				})
+				.replace(/url\(#([^)]+)\)/g, `url(#${scopeId}-$1)`);
 			
 			symbolContent += mainContent + '</symbol>';
 			spriteContent += symbolContent;
@@ -293,8 +333,8 @@ export default defineConfig({
 		'process.env.DEVICE': JSON.stringify('desktop'),
 		'process.env.PRODUCTION': production,
 		'process.env.SERVERMODE': serverMode,
-		'process.env.__AppVersion__': appVersionND,
-		'process.env.__AppVersionND__': appVersionND,
+		'process.env.__AppVersion__': JSON.stringify(appVersionND),
+		'process.env.__AppVersionView__': JSON.stringify(appVersion),
 		'process.env.__ICONSVERSION__': ICONSSPRITESVERSION,
 		'process.env.DOMAINS': JSON.stringify(domains)
 	}

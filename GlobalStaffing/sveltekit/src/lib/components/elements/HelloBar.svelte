@@ -34,12 +34,12 @@
 		<div class="flow" in:fly={{ x: -$viewportSize.width, duration: $helloBar.config.timeout }} />
 		<!-- {#key $helloBar.config.timeout}{/key} -->
 		{#key $helloBar.config.title}
-			<div class="d-flex w100 ai-c jc-c p-2 {$device.mobile ? 'gap-1 flex-column' : 'gap-2 '}" in:fly={{ y: -50, duration: 300 }}>
+			<div class="d-flex w100 ai-c jc-c p-2 mfs85 fs100 text-start {!$device.desktop ? 'gap-1 flex-column pe-5 ps-3' : 'gap-2 '}" in:fly={{ y: -50, duration: 300 }}>
 				{#if $helloBar.config.title}
-					<span class="bb_hb_title t-6 nowrap lh-1">{$helloBar.config.title}</span>
+					<span class="bb_hb_title t-6 nowrap lh-sm">{$helloBar.config.title}</span>
 				{/if}
 				{#if $helloBar.config.message}
-					<span class="bb_hb_message t-4 lh-1" class:text-center={$device.mobile}>
+					<span class="bb_hb_message t-4 lh-sm word-break text-start">
 						{#if $helloBar.config.title && $device.desktop}
 							–
 						{/if}
@@ -57,7 +57,7 @@
 
 <style>
 	.bb_hb {
-		height: 55px;
+		height: 45px;
 		bottom: 0;
 		left: 0;
 		z-index: 10001;
@@ -71,13 +71,14 @@
 		left: 0;
 		z-index: 2;
 	}
-
+	/* 
 	.bb_hb_title {
 		font-size: 16px;
 	}
 	.bb_hb_message {
 		font-size: 16px;
-	}
+		text-align: left;
+	} */
 
 	@media (max-width: 767px), only screen and (max-width: 991px) and (orientation: landscape) {
 		.bb_hb {
