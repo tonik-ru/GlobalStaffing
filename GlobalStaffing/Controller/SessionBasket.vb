@@ -981,6 +981,7 @@ Public Class SessionBasket
                 Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
                 cache.Remove(key)
 
+                Web.HttpContext.Current.Items($"_nfttags: {0}:{0}:{0}:{0}") = Nothing
                 Web.HttpContext.Current.Items("_NFTTagsRaw") = Nothing
             End If
         End Set
