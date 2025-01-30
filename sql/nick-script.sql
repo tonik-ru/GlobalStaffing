@@ -31,6 +31,12 @@ GO
 if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNft') and name='pauseDate')
 	alter table customerNft add pauseDate datetime null
 GO
+if not exists(select top 1 1 from sys.columns where object_id=object_id('customerNftAsset') and name='soIDqty')
+begin
+	alter table customerNftAsset add soIDqty nvarchar(50) null
+	alter table customerNftAsset add orderDate datetime null, deliveryDate datetime null
+end
+GO
 
 if not exists(select top 1 1 from sys.columns where object_id=object_id('config') and name='defiSlippage')
 	ALTER TABLE config ADD defiSlippage decimal null, defiRetries tinyint  null
@@ -2452,7 +2458,10 @@ as
 		a.purchasePO,
 		a.poID,
 		a.soID,
-		a.shipDate
+		a.shipDate,
+		a.orderDate,
+		a.deliveryDate,
+		a.soIDqty 
 	FROM customerNftAsset a
 		inner join @aids as ids on a.id = ids.id
 		inner join customerNft n on n.id = a.nftID 
@@ -12195,7 +12204,10 @@ ALTER proc [dbo].[spSaveCustomerNftAssset]
 @purchasePO nvarchar(50) = null,
 @poID nvarchar(50) = null,
 @soID nvarchar(50) = null,
-@shipDate datetime = null
+@shipDate datetime = null,
+@orderDate datetime = null,
+@deliveryDate datetime = null,
+@soIDqty nvarchar(50) = null
 as
 
 declare @refreshTags bit
@@ -12229,7 +12241,10 @@ begin
 		   ,purchasePO
 		   ,poID
 		   ,soID
-		   ,shipDate)
+		   ,shipDate
+		   ,orderDate
+		   ,deliveryDate
+		   ,soIDqty)
      select
 			@nftID,
 			getdate(),
@@ -12263,7 +12278,10 @@ begin
 			@purchasePO,
 			@poID,
 			@soID,
-			@shipDate 
+			@shipDate,
+			@orderDate,
+			@deliveryDate,
+			@soIDqty			
 
 	select @id = SCOPE_IDENTITY()
 
@@ -12297,6 +12315,9 @@ begin
 		  ,poID = isnull(@poID,poID)
 		  ,soID = isnull(@soID,soID)
 		  ,shipDate = isnull(@shipDate,shipDate)
+		  ,orderDate = isnull(@orderDate,orderDate)
+		  ,deliveryDate = isnull(@deliveryDate,deliveryDate)
+		  ,soIDqty = isnull(@soIDqty,soIDqty)
 		  ,[updateBy] = @updateBy
 		  ,updateDate = getdate()
 	 WHERE id = @id

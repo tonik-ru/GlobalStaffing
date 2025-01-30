@@ -1104,9 +1104,20 @@ Public Class restNFT
             ElseIf A.shipDate = #1/1/2000# Then
                 params.Add(New SqlParameter("@shipDate", DBNull.Value))
             End If
+            If A.orderDate > #1/1/2000# Then
+                params.Add(New SqlParameter("@orderDate", A.orderDate))
+            ElseIf A.orderDate = #1/1/2000# Then
+                params.Add(New SqlParameter("@orderDate", DBNull.Value))
+            End If
+            If A.deliveryDate > #1/1/2000# Then
+                params.Add(New SqlParameter("@deliveryDate", A.deliveryDate))
+            ElseIf A.deliveryDate = #1/1/2000# Then
+                params.Add(New SqlParameter("@deliveryDate", DBNull.Value))
+            End If
             If A.purchasePO <> "" Then params.Add(New SqlParameter("@purchasePO", If(A.purchasePO = "null", DBNull.Value, A.purchasePO)))
             If A.poID <> "" Then params.Add(New SqlParameter("@poID", If(A.poID = "null", DBNull.Value, A.poID)))
             If A.soID <> "" Then params.Add(New SqlParameter("@soID", If(A.soID = "null", DBNull.Value, A.soID)))
+            If A.soIDqty <> "" Then params.Add(New SqlParameter("@soIDqty", If(A.soIDqty = "null", DBNull.Value, A.soIDqty)))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAssset", params.ToArray)
 
@@ -1129,7 +1140,7 @@ Public Class restNFT
             'resetCache = True
         Next
 
-
+        Dim tagChanged As Boolean = False
         For Each A In req.assets.Where(Function(x) x.forceSaveTags OrElse x.tags?.Exists(Function(z) z.status <> eStatus.Existing AndAlso z.status <> eStatus.Invalid))
             Dim params As List(Of SqlParameter)
             params = New List(Of SqlParameter)
@@ -1137,6 +1148,8 @@ Public Class restNFT
             If A.tags IsNot Nothing Then params.Add(New SqlParameter("@tagIDs", Join(A.tags.Where(Function(x) x.status <> eStatus.Deleted).Select(Function(x) x.id.ToString).ToArray, ",")))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerNftAsssetTag", params.ToArray)
+
+            tagChanged = True
         Next
 
         For Each A In req.assets.Where(Function(x) x.history IsNot Nothing AndAlso x.history.Exists(Function(z) z.status <> eStatus.Existing AndAlso z.status <> eStatus.Invalid))
@@ -1195,6 +1208,9 @@ Public Class restNFT
         If resetCache AndAlso req.searchID <> "" Then
             SessionBasket.SessionData(req.searchID) = Nothing
         End If
+        If tagChanged Then
+            SessionBasket.NFTTagsRaw(req.mode) = Nothing
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(If(output.errors.Count = 0, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(output), Encoding.UTF8, "application/json")
@@ -1222,6 +1238,9 @@ Public Class restNFT
         Dim colpoID As Integer = -1
         Dim colsoID As Integer = -1
         Dim colshipDate As Integer = -1
+        Dim colOrderDate As Integer = -1
+        Dim colDeliveryDate As Integer = -1
+        Dim colsoIDqty As Integer = -1
         Dim colManagementID As Integer = -1
 
         For i = 0 To req.columns.Count - 1
@@ -1258,6 +1277,12 @@ Public Class restNFT
                     colpurchaseDate = i
                 Case "shipdate"
                     colshipDate = i
+                Case "orderdate"
+                    colOrderDate = i
+                Case "deliverydate"
+                    colDeliveryDate = i
+                Case "soidqty"
+                    colsoIDqty = i
                 Case "purchasepo"
                     colpurchasePO = i
                 Case "poid"
@@ -1331,6 +1356,9 @@ Public Class restNFT
                         asset.poID = ParseInput(data, asset.poID, colpoID, t.GetProperty("poID"), False)
                         asset.soID = ParseInput(data, asset.soID, colsoID, t.GetProperty("soID"), False)
                         asset.shipDate = ParseInput(data, asset.shipDate, colshipDate, t.GetProperty("shipDate"), False)
+                        asset.orderDate = ParseInput(data, asset.orderDate, colOrderDate, t.GetProperty("orderDate"), False)
+                        asset.deliveryDate = ParseInput(data, asset.deliveryDate, colDeliveryDate, t.GetProperty("deliveryDate"), False)
+                        asset.soIDqty = ParseInput(data, asset.soIDqty, colsoIDqty, t.GetProperty("soIDqty"), False)
                         asset.managementID = ParseInput(data, asset.managementID, colManagementID, t.GetProperty("managementID"), True)
 
                         asset.id = row("assetID")
@@ -1606,9 +1634,12 @@ Public Class restNFT
         DT.Columns.Add(New DataColumn("Unit Cost Final", GetType(Decimal)))
         DT.Columns.Add(New DataColumn("Purchase Date", GetType(DateTime)))
         DT.Columns.Add(New DataColumn("Ship Date", GetType(DateTime)))
+        DT.Columns.Add(New DataColumn("Order Date", GetType(DateTime)))
+        DT.Columns.Add(New DataColumn("Delivery Date", GetType(DateTime)))
         DT.Columns.Add(New DataColumn("Purchase PO", GetType(String)))
         DT.Columns.Add(New DataColumn("PO ID", GetType(String)))
         DT.Columns.Add(New DataColumn("SO ID", GetType(String)))
+        DT.Columns.Add(New DataColumn("SO ID qty", GetType(String)))
         DT.Columns.Add(New DataColumn("managementID", GetType(String)))
 
         DT.Columns.Add(New DataColumn("Location", GetType(String)))
@@ -1637,9 +1668,12 @@ Public Class restNFT
             If Common.ConvertInteger(sourceR("unitCostFinal")) > 0 Then R("Unit Cost Final") = Val(sourceR("unitCostFinal").ToString)
             If Common.ConvertDate(sourceR("purchaseDate")) > #1/1/2000# Then R("Purchase Date") = Common.ConvertDate(sourceR("purchaseDate"))
             If Common.ConvertDate(sourceR("shipDate")) > #1/1/2000# Then R("Ship Date") = Common.ConvertDate(sourceR("shipDate"))
+            If Common.ConvertDate(sourceR("orderDate")) > #1/1/2000# Then R("Order Date") = Common.ConvertDate(sourceR("orderDate"))
+            If Common.ConvertDate(sourceR("deliveryDate")) > #1/1/2000# Then R("Delivery Date") = Common.ConvertDate(sourceR("deliveryDate"))
             R("Purchase PO") = sourceR("purchasePO").ToString
             R("PO ID") = sourceR("poID").ToString
             R("SO ID") = sourceR("soID").ToString
+            R("SO ID qty") = sourceR("soIDqty").ToString
             R("managementID") = sourceR("managementID").ToString
             R("description") = sourceR("description").ToString
 
@@ -1744,6 +1778,9 @@ Public Class restNFT
         output.Add(New TableColumn With {.displayName = "PO id", .group = "Organization", .bindName = "poID", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "SO id", .group = "Organization", .bindName = "soID", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
         output.Add(New TableColumn With {.displayName = "Shipped", .group = "Organization", .bindName = "shipDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Ordered", .group = "Organization", .bindName = "orderDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "Delivered", .group = "Organization", .bindName = "deliveryDate", .format = "date", .visible = False, .dataType = "datetime", .allowEdit = True, .allowSort = True})
+        output.Add(New TableColumn With {.displayName = "SO id qty", .group = "Organization", .bindName = "soIDqty", .format = "", .visible = False, .dataType = "string", .allowEdit = True, .allowSort = True})
 
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

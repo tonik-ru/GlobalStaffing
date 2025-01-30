@@ -52,6 +52,9 @@
     Public Property poID As String
     Public Property soID As String
     Public Property shipDate As DateTime
+    Public Property orderDate As DateTime
+    Public Property deliveryDate As DateTime
+    Public Property soIDqty As String
 
     Public Property minHashrate As Decimal
     Public Property hourHashrate As Decimal
@@ -110,6 +113,9 @@
             .poID = R("poID").ToString
             .soID = R("soID").ToString
             .shipDate = Common.ConvertDate(R("shipDate"))
+            .orderDate = Common.ConvertDate(R("orderDate"))
+            .deliveryDate = Common.ConvertDate(R("deliveryDate"))
+            .soIDqty = R("soIDqty").ToString
 
             .tags = R.GetChildRows("tags").Select(Function(z) New AccountNFTAssetTag() With {.id = z("tagid"), .tag = z("tag").ToString, .color = z("color").ToString, .icon = z("icon").ToString, .dueDate = Common.ConvertDate(z("dueDate")), .status = eStatus.Existing}).ToList
             .images = R.GetChildRows("attachmentA").Select(Function(x) New AccountNFTAttachment(x)).ToList
