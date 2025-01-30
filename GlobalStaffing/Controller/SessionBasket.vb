@@ -980,6 +980,8 @@ Public Class SessionBasket
                 Dim key As String = $"nfttags-{mode}-{CurrentVisitor.ActiveCustomer.ID}"
                 Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
                 cache.Remove(key)
+
+                Web.HttpContext.Current.Items("_NFTTagsRaw") = Nothing
             End If
         End Set
     End Property
