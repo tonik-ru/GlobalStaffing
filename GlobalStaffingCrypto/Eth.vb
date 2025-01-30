@@ -113,6 +113,7 @@ Public Class EthBase
             _etherscanApiSecret = CStr(reader.GetValue("etherscanApiSecret", GetType(String)))
         Catch
         End Try
+        If String.IsNullOrWhiteSpace(_etherscanApiSecret) Then _etherscanApiSecret = "UGSWU26N2IM4YV1WD3TEAYF7T546C342QD"
         _hc = New HttpClient()
         _hc.DefaultRequestHeaders.Add(HttpRequestHeader.ContentType.ToString(), "application/json")
         _etherscanBaseUrl = "https://api.etherscan.io/v2"

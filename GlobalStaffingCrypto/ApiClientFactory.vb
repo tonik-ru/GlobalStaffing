@@ -66,7 +66,7 @@ Public Class ApiClientFactory
 
     Public Shared Function GetZilGraphQLClient() As Zilliqa.GraphQLClient
         Dim reader = New System.Configuration.AppSettingsReader()
-        Dim graphQLEvmEndpoint = reader.GetValue("ZilGraphQLEndpoint", "")
+        Dim graphQLEvmEndpoint = reader.GetValue("ZilGraphQLEndpoint", "https://devex-apollo.zilliqa.com")
         Return New Zilliqa.GraphQLClient(graphQLEvmEndpoint)
     End Function
 

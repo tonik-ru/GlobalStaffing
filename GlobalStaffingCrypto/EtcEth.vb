@@ -37,6 +37,7 @@ Public Class EtcEth
             _etherscanApiSecret = CStr(reader.GetValue("etcBlockscoutApiSecret", GetType(String)))
         Catch
         End Try
+        If String.IsNullOrWhiteSpace(_etherscanApiSecret) Then _etherscanApiSecret = "c0d11176-763b-425d-9519-b0ceaace3cfc"
         _etherscanBaseUrl = "https://etc.blockscout.com"
     End Sub
 
