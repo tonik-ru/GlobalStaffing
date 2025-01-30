@@ -150,7 +150,7 @@
 			});
 		} else {
 			if (_sortable) {
-				_sortable.option('disabled', true);
+				_sortable?.option('disabled', true);
 			}
 			if (sortResults) {
 				await getAccounts({ forceRerender: true, cache: true, forceNewCache: true });

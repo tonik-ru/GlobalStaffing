@@ -166,7 +166,7 @@
 				}, 100);
 			});
 		} else {
-			_sortable.option('disabled', true);
+			_sortable?.option('disabled', true);
 			if (sortResults) {
 			}
 			sortResults = undefined;

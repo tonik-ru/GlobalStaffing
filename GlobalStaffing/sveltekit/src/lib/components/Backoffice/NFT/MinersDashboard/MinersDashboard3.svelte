@@ -141,7 +141,7 @@
 				}, 100);
 			});
 		} else {
-			_sortable.option('disabled', true);
+			_sortable?.option('disabled', true);
 			if (sortResults) {
 			}
 			sortResults = undefined;
@@ -171,6 +171,11 @@
 		if (currentName !== customView.name) {
 			await core.saveCustomView(customView);
 		}
+	};
+
+	const handleEditTags = async () => {
+		await core.loadUserTags();
+		editTags = !editTags;
 	};
 </script>
 
@@ -280,7 +285,7 @@
 							size="sm"
 							iconSize="sm"
 							onClick={() => {
-								editTags = !editTags;
+								handleEditTags();
 								enableSortable();
 							}}
 						/>
@@ -476,7 +481,7 @@
 								className="fs90"
 								onClick={() => {
 									$AssetsManagementInterface.tags.edit = false;
-									editTags = !editTags;
+									handleEditTags();
 								}}
 							/>
 						</div>
@@ -542,7 +547,7 @@
 		<div class="d-flex flex-column gap-1 ns" id="tags">
 			{#if $AssetsManagementInterface.search.userTags[0].Tags.length}
 				{#each $AssetsManagementInterface.search.userTags[0].Tags as tag}
-					<div data-id={tag.id} class="d-flex flex-row gap-1 ai-c">
+					<div data-id={tag.id} class="d-flex flex-row gap-1 ai-c jc-c">
 						<span class="c-h p-2">
 							<SvgIcon icon="bars" size={14} className="text-muted" />
 						</span>
@@ -561,7 +566,8 @@
 							onInput={() => handleTagUpdate(tag)}
 						/>
 						<span
-							class="c-p p-2"
+							class=" p-2 {tag.usedCount ? 'text-muted' : 'text-danger c-p'}"
+							data-tip={tag.usedCount ? 'Tag is assigned to assets. Please unassign it first.' : 'Delete tag'}
 							role="button"
 							tabindex="0"
 							on:click={() => {
@@ -575,7 +581,7 @@
 								}
 							}}
 						>
-							<SvgIcon icon="trash-o" size={18} />
+							<SvgIcon icon="trash-o" size={16} />
 						</span>
 						<!-- <span class="btn btn-default" on:click={() => core.deleteTag(tag)}><SvgIcon icon="trash-o" size={18} className="text-danger m0 p0" /></span> -->
 					</div>

@@ -58,12 +58,17 @@ export interface fetchOptions {
 	cache?: boolean;
 	cacheMaxAgeSeconds?: number;
 	forceNewCache?: boolean;
+	singleInstance?: boolean;
 	signal?: AbortSignal;
 	errorHandler?: {
 		customErrorHandler?: boolean;
 		onErrorClose?: () => void | Promise<void>;
 	};
+	isRetry?: boolean;
 }
+
+// Track active requests for singleInstance handling
+const activeRequests = new Map<string, { controller: AbortController; promise: Promise<any> }>();
 
 declare global {
 	interface Window {
@@ -305,6 +310,43 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 		await storeUpdate(latestFetchStatus, -1, { replace: true });
 		const lastErrorID = get(fetchAPIErrorID);
 		const _fetchPendingEndpoints = get(fetchPendingEndpoints);
+		
+		// Handle single instance requests
+		if (options?.singleInstance && !options?.isRetry) {
+			const existingRequest = activeRequests.get(actionName);
+			if (existingRequest) {
+				// Abort the existing request
+				existingRequest.controller.abort();
+				activeRequests.delete(actionName);
+			}
+
+			// Create new controller for this request
+			const controller = new AbortController();
+			config = { ...config, signal: controller.signal };
+
+			// Create a cleanup function to remove from activeRequests
+			const cleanup = () => {
+				const current = activeRequests.get(actionName);
+				if (current?.controller === controller) {
+					activeRequests.delete(actionName);
+				}
+			};
+
+			// Store the new request immediately to prevent race conditions
+			const promise = (async () => {
+				try {
+					const result = await runFetch(actionName, config, silent, { ...options, singleInstance: false, isRetry: true });
+					cleanup();
+					return result;
+				} catch (error) {
+					cleanup();
+					throw error;
+				}
+			})();
+
+			activeRequests.set(actionName, { controller, promise });
+			return promise;
+		}
 		
 		if (lastErrorID === actionName) {
 			return {
