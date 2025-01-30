@@ -637,13 +637,21 @@
 {/if}
 
 {#if $exportAssetsModal}
-	<Modal bind:open={$exportAssetsModal} title="Assets Export" kind="crystal" actionText="Download" width={400} on:submit={() => core.exportAssets(exportAssetstType)}>
+	<Modal
+		bind:open={$exportAssetsModal}
+		title="Assets Export"
+		kind="crystal"
+		actionText="Download"
+		disabledAction={checkedRowsCount === 0}
+		width={400}
+		on:submit={() => core.exportAssets(exportAssetstType)}
+	>
 		<div class="d-flex flex-column gap-2 flex-wrap">
 			<span class="t-6">
 				{#if checkedRowsCount}
 					Export {checkedRowsCount} selected assets
 				{:else}
-					Export all assets ({$AssetsManagementInterface.assets.length})
+					No assets selected to export
 				{/if}
 			</span>
 			<Dropdown

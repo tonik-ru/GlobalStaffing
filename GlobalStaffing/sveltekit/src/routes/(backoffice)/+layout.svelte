@@ -70,13 +70,13 @@
 										icon: 'shield',
 										iconSize: 14
 									},
-									{
-										title: 'Workers',
-										route: '/backoffice/mining/workers',
-										routeName: 'workers',
-										icon: 'shield',
-										iconSize: 14
-									},
+									// {
+									// 	title: 'Workers',
+									// 	route: '/backoffice/mining/workers',
+									// 	routeName: 'workers',
+									// 	icon: 'shield',
+									// 	iconSize: 14
+									// },
 									{
 										title: 'Assets Management',
 										route: '/backoffice/mining/assets',

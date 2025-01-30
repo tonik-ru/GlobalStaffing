@@ -53,31 +53,19 @@ export const getToken = async () => {
 	return sid;
 };
 
-export class abortFetch {
-	fetchController = new AbortController();
-	signal = this.fetchController.signal;
-
-	public newController() {
-		this.fetchController = new AbortController();
-		this.signal = this.fetchController.signal; // resetting signal
-	}
-
-	public abortFetchCall() {
-		this.fetchController.abort();
-		this.newController(); // without calling this won't able to call aborted API again
-	}
+// Type definitions
+export interface fetchOptions {
+	cache?: boolean;
+	cacheMaxAgeSeconds?: number;
+	forceNewCache?: boolean;
+	signal?: AbortSignal;
+	errorHandler?: {
+		customErrorHandler?: boolean;
+		onErrorClose?: () => void | Promise<void>;
+	};
 }
 
 declare global {
-	interface fetchOptions {
-		cache?: boolean;
-		cacheMaxAgeSeconds?: number;
-		forceNewCache?: boolean;
-		errorHandler?: {
-			customErrorHandler?: boolean
-			onErrorClose?: () => void | Promise<void>;
-		};
-	}
 	interface Window {
 		sid: string | null;
 		sessionSettings: {
@@ -86,8 +74,38 @@ declare global {
 	}
 }
 
-class Fetch extends abortFetch {
-	async handleSessionID() {
+// Base class for fetch functionality
+export class BaseFetch {
+	protected static _config(config: RequestInit = {}) {
+		let sid = '';
+		let lin = '0'; // user logged in
+		if (WINDOW && WINDOW['sid']) {
+			sid = WINDOW['sid'];
+		}
+
+		lin = WINDOW && WINDOW.sessionSettings?.isLoggedIn ? '1' : '0';
+		const headers: HeadersInit = {
+			'Content-Type': 'application/json'
+		};
+		if (sid) {
+			headers['sid'] = sid;
+			headers['lin'] = lin;
+		}
+
+		const _config: RequestInit = {
+			method: 'POST',
+			cache: 'no-cache',
+			credentials: 'same-origin',
+			headers: headers,
+			redirect: 'follow',
+			referrerPolicy: 'no-referrer',
+			signal: config.signal
+		};
+		const final = { ..._config, ...config };
+		return final;
+	}
+
+	protected async handleSessionID() {
 		let sid;
 		let forceGetSid = false;
 		const sidDt = storage.get('sidDt');
@@ -108,48 +126,55 @@ class Fetch extends abortFetch {
 			return await getToken();
 		}
 	}
+}
 
-	static _config(config: RequestInit = {}) {
-		let sid = '';
-		let lin = '0'; // user logged in
-		if (WINDOW && WINDOW['sid']) {
-			sid = WINDOW['sid'];
-		}
+// Fetch class with abort functionality
+export class abortFetch extends BaseFetch {
+	private controller: AbortController;
+	public signal: AbortSignal;
 
-		lin = WINDOW && WINDOW.sessionSettings && WINDOW.sessionSettings.isLoggedIn ? '1' : '0';
-		const headers: HeadersInit = {
-			'Content-Type': 'application/json'
-		};
-		if (sid) {
-			headers['sid'] = sid;
-			headers['lin'] = lin;
-		}
-
-		const _config: RequestInit = {
-			// setting default values here
-			method: 'POST', // *GET, POST, PUT, DELETE, etc.
-			cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-			credentials: 'same-origin', // include, *same-origin, omit
-			headers: headers,
-			redirect: 'follow', // manual, *follow, error
-			referrerPolicy: 'no-referrer' // no-referrer, *no-referrer-when-downgrade, origin, origin-when-cross-origin, same-origin, strict-origin, strict-origin-when-cross-origin, unsafe-url
-			//body: "" // body data type must match "Content-Type" header
-		};
-		const final = { ..._config, ...config };
-		return final;
+	constructor() {
+		super();
+		this.controller = new AbortController();
+		this.signal = this.controller.signal;
 	}
+
+	public abortFetchCall() {
+		if (this.controller) {
+			this.controller.abort();
+			// Create a new controller for any subsequent requests
+			this.controller = new AbortController();
+			this.signal = this.controller.signal;
+		}
+	}
+
+	public async POSTJSONSILENT(actionName = '', data: any = null, options?: fetchOptions) {
+		await this.handleSessionID();
+		data = JSON.stringify(data);
+		actionName = handleURL(actionName);
+
+		return runFetch(actionName, BaseFetch._config({ 
+			body: data, 
+			signal: options?.signal || this.signal 
+		}), true, options);
+	}
+}
+
+// Main Fetch class
+export class Fetch extends BaseFetch {
+	public signal?: AbortSignal;
 
 	public async GETTOKEN(actionName = '') {
 		actionName = handleURL(actionName);
 		// return runFetch(fetch(actionName, Fetch._config()));
-		return runFetch(actionName, Fetch._config());
+		return runFetch(actionName, BaseFetch._config());
 	}
 
 	public async POST(actionName = '', data: any = null, stringify = true, options?: fetchOptions) {
 		await this.handleSessionID();
 		actionName = handleURL(actionName);
 		if (stringify) data = JSON.stringify(data);
-		const config = Fetch._config();
+		const config = BaseFetch._config();
 
 		config.headers = {
 			...config.headers,
@@ -173,7 +198,7 @@ class Fetch extends abortFetch {
 			data = compareObjects(data, initialObject);
 		}
 		data = JSON.stringify(data);
-		return runFetch(actionName, Fetch._config({ body: data }));
+		return runFetch(actionName, BaseFetch._config({ body: data }));
 	}
 
 	public async POSTJSON(actionName = '', data: any = null, options?: fetchOptions) {
@@ -181,20 +206,23 @@ class Fetch extends abortFetch {
 		await this.handleSessionID();
 		actionName = handleURL(actionName);
 		data = JSON.stringify(data);
-		return runFetch(actionName, Fetch._config({ body: data }), false, options);
+		return runFetch(actionName, BaseFetch._config({ body: data, signal: this.signal }), false, options);
 	}
 	public async POSTJSONSILENT(actionName = '', data: any = null, options?: fetchOptions) {
 		await this.handleSessionID();
 		data = JSON.stringify(data);
 		actionName = handleURL(actionName);
 
-		return runFetch(actionName, Fetch._config({ body: data, signal: this.signal }), true, options);
+		return runFetch(actionName, BaseFetch._config({ 
+			body: data,
+			signal: options?.signal
+		}), true, options);
 	}
 	public async POSTJSONIGNORESID(actionName = '', data: any = null) {
 		// POSTJSONIGNORESID - IGNORE SESSION ID HANDLER
 		actionName = handleURL(actionName);
 		data = JSON.stringify(data);
-		return runFetch(actionName, Fetch._config({ body: data }));
+		return runFetch(actionName, BaseFetch._config({ body: data }));
 	}
 
 	public async POSTFILE(actionName = '', data = null) {
@@ -208,7 +236,7 @@ class Fetch extends abortFetch {
 		await this.handleSessionID();
 		actionName = handleURL(actionName);
 
-		return runFetch(actionName, Fetch._config({ method: 'GET' }));
+		return runFetch(actionName, BaseFetch._config({ method: 'GET' }));
 	}
 
 	// native fetch (regular)
@@ -284,8 +312,6 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				error: new APIError('Server Error', 500, actionName)
 			};
 		} 
-		// TODO: Figure out how to prevent multiple fetches of the same endpoint if endpoint pending, BUT BE CAREFUL WITH MPC BROADCASTS!!!!!!
-		//|| _fetchPendingEndpoints.includes(actionName)
 
 		_fetchPendingEndpoints.push(actionName);
 		await storeUpdate(fetchPendingEndpoints, _fetchPendingEndpoints,  {replace: true});
@@ -369,84 +395,103 @@ const runFetch = async (actionName: string, config: any, silent = false, options
 				await sleep(randomSleep);
 			}
 
-			run = await fetch(actionName, config);
-			const contentType = run.headers.get('content-type');
-			const contentLength = run.headers?.get('content-length');
-			const resIsJSON = contentType?.indexOf('application/json') !== -1 || false;
-			const isEmpty = contentLength === '0' || contentLength === null;
-			
 			try {
+				// Ensure we pass the signal through to the actual fetch call
+				run = await fetch(actionName, {
+					...config,
+					signal: config.signal // Make sure signal is passed through
+				});
+				
+				// Check if request was aborted before proceeding
+				if (config.signal?.aborted) {
+					return {
+						ok: false,
+						error: new APIError('Request Aborted', 0, actionName)
+					};
+				}
+
+				const contentType = run.headers.get('content-type');
+				const contentLength = run.headers?.get('content-length');
+				const resIsJSON = contentType?.indexOf('application/json') !== -1 || false;
+				const isEmpty = contentLength === '0' || contentLength === null;
+				
 				try {
-					runClone = await run.clone().json();
-				} catch (error) {
-					runClone = await run.clone().text();
+					try {
+						runClone = await run.clone().json();
+					} catch (error) {
+						runClone = await run.clone().text();
+					}
+				} catch (e) {
+					console.error('Failed to parse response:', e);
+					runClone = await run.clone().text(); // fallback to raw text
 				}
-				// runClone = !isEmpty ? 
-				// 	(resIsJSON ? await run.clone().json() : await run.clone().text()) 
-				// 	: await run.clone().text();
-			} catch (e) {
-				console.error('Failed to parse response:', e);
-				runClone = await run.clone().text(); // fallback to raw text
-			}
 
-			if (contentType && contentType.indexOf('application/json') !== -1) {
-				if (!run.ok) {
-					if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type')?.startsWith('application/json')) {
-						console.log('Server did not return application/json object');
-						return;
-					}
+				if (contentType && contentType.indexOf('application/json') !== -1) {
+					if (!run.ok) {
+						if (!run.headers.get('Content-Type') || !run.headers.get('Content-Type')?.startsWith('application/json')) {
+							console.log('Server did not return application/json object');
+							return;
+						}
 
-					const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
-					
-					const error = resIsJSON ? await run.clone().json() : await run.clone().text(); // clone response so initial function receives unfulfilled promise
-					console.log('Fetch error', error);
-					if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
-						const rt = await refreshToken();
-						if (rt) {
-							storage.set('sid', rt);
-							storage.setCookie('sid', rt, 60 * 60 * 24);
-							storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString()); // time + 15 minutes
-							if (WINDOW) {
-								WINDOW['sid'] = rt;
-							}
-							// update config with new sid
-							if (config && config.headers) {
-								config.headers.sid = rt;
-							} else {
-								config = { headers: { sid: rt } };
-							}
-							// rerun initial fetch with new sid
-							run = await runFetch(actionName, config, silent);
-						}
-					} else if (error && (options?.errorHandler?.customErrorHandler === undefined || options?.errorHandler?.customErrorHandler === false)) {
-						if (run.status >= 400 || error?.ID === 'abort' || (Array.isArray(error) && error[0]?.ID === 'abort')) {
-							await storeUpdate(fetchAPIErrorID, actionName, { replace: true });
-						} else if (lastErrorID === actionName) {
-							await storeUpdate(fetchAPIErrorID, "", { replace: true });
-						}
-						await sessionErrorsHandler(error, options);
-					}
-					await storeUpdate(latestFetchStatus, 300, { replace: true });
-				} else {
-					if (options && options.cache) {
 						const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
-						const resIsJSON = contentType.indexOf('application/json') !== -1;
-						const resClone = resIsJSON ? await run.clone().json() : await run.clone().text();
-						const _fetchCache = get(fetchCache);
-						let timeNow: string | number = new Date().toUTCString();
-						timeNow = new Date(timeNow).getTime();
-						const newCache: FetchCacheObject = {
-							cacheName: actionName,
-							cachePayload: config.body,
-							cacheResponse: JSON.stringify(resClone),
-							expireSeconds: options.cacheMaxAgeSeconds || 0,
-							cacheExpireUTC: timeNow + (options.cacheMaxAgeSeconds || 0) * 1000
-						};
-						_fetchCache.push(newCache);
-					}
+						
+						const error = resIsJSON ? await run.clone().json() : await run.clone().text();
+						console.log('Fetch error', error);
+						if (error && error.Message && error.Message.toLowerCase() == 'token expired') {
+							const rt = await refreshToken();
+							if (rt) {
+								storage.set('sid', rt);
+								storage.setCookie('sid', rt, 60 * 60 * 24);
+								storage.set('sidDt', new Date(new Date().getTime() + 60000 * 15).toUTCString());
+								if (WINDOW) {
+									WINDOW['sid'] = rt;
+								}
+								if (config && config.headers) {
+									config.headers.sid = rt;
+								} else {
+									config = { headers: { sid: rt } };
+								}
+								run = await runFetch(actionName, config, silent);
+							}
+						} else if (error && (options?.errorHandler?.customErrorHandler === undefined || options?.errorHandler?.customErrorHandler === false)) {
+							if (run.status >= 400 || error?.ID === 'abort' || (Array.isArray(error) && error[0]?.ID === 'abort')) {
+								await storeUpdate(fetchAPIErrorID, actionName, { replace: true });
+							} else if (lastErrorID === actionName) {
+								await storeUpdate(fetchAPIErrorID, "", { replace: true });
+							}
+							await sessionErrorsHandler(error, options);
+						}
+						await storeUpdate(latestFetchStatus, 300, { replace: true });
+					} else {
+						if (options && options.cache) {
+							const contentType = run.headers?.get('content-type') ?? 'application/json; charset=utf-8';
+							const resIsJSON = contentType.indexOf('application/json') !== -1;
+							const resClone = resIsJSON ? await run.clone().json() : await run.clone().text();
+							const _fetchCache = get(fetchCache);
+							let timeNow: string | number = new Date().toUTCString();
+							timeNow = new Date(timeNow).getTime();
+							const newCache: FetchCacheObject = {
+								cacheName: actionName,
+								cachePayload: config.body,
+								cacheResponse: JSON.stringify(resClone),
+								expireSeconds: options.cacheMaxAgeSeconds || 0,
+								cacheExpireUTC: timeNow + (options.cacheMaxAgeSeconds || 0) * 1000
+							};
+							_fetchCache.push(newCache);
+						}
 
-					await storeUpdate(latestFetchStatus, 200, { replace: true });
+						await storeUpdate(latestFetchStatus, 200, { replace: true });
+					}
 				}
+			} catch (error) {
+				if (error instanceof Error && error.name === 'AbortError') {
+					console.log('Fetch aborted:', actionName);
+					return {
+						ok: false,
+						error: new APIError('Request Aborted', 0, actionName)
+					};
+				}
+				throw error;
 			}
 		} else {
 			run = {

@@ -1,6 +1,6 @@
 import { eNFTHarvestDataType, eViewType, eSearchType, eDetailType, eSort } from '$lib/services/misc/types';
 import { writable, get } from 'svelte/store';
-import fetch from '$lib/services/utilities/fetch';
+import fetch, { abortFetch } from '$lib/services/utilities/fetch';
 import Storage from '$lib/services/utilities/storage';
 import clone from 'just-clone';
 import { MultiUpdateStore, UpdateStore, accountInformation, allTokens, accounts, storeUpdate } from '$lib/services/utilities/stores';
@@ -1429,8 +1429,21 @@ export class AssetsManagement {
 	}
 
 	lazyLoadAdditionalAssets = async () => {
+		// Abort any pending fetch request
+		if (this.currentFetch) {
+			this.currentFetch.abortFetchCall();
+		}
+		this.currentFetch = new abortFetch();
+
 		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
-		const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, mode: _AssetsManagementInterface.search.mode, itemPerPage:100000, refresh:true });
+		const response = await fetch.POSTJSONSILENT('getNFTAsset', { 
+			..._AssetsManagementInterface.search.apiParameters, 
+			mode: _AssetsManagementInterface.search.mode, 
+			itemPerPage:100000, 
+			refresh:true 
+		}, {
+			signal: this.currentFetch?.signal
+		});
 		let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
 		if (response.ok) {
 			const res: iGetNFTAssetResult = await response.json();
@@ -1438,39 +1451,77 @@ export class AssetsManagement {
 			await storeUpdate(AssetsManagementInterface, { assets: data.assets } as AssetsManagementInterfaceMethods, { replace: false });
 			await this.getFiltersState();
 		}
-		// await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
 		return data;
-	}
+	};
 
 	loadAssetTimeout: NodeJS.Timeout | undefined;
+	currentFetch: abortFetch | undefined;
 	loadAssets = async (refresh = false, timeout = 10) => {
-		if (this.loadAssetTimeout) clearTimeout(this.loadAssetTimeout);
+		// Abort any pending fetch request
+		if (this.currentFetch) {
+			this.currentFetch.abortFetchCall();
+		}
+		if (this.loadAssetTimeout) {
+			clearTimeout(this.loadAssetTimeout);
+		}
+
+		// Create new abort controller for this request
+		this.currentFetch = new abortFetch();
+		const currentFetchInstance = this.currentFetch; // Store reference to current fetch instance
+
 		await storeUpdate(AssetManagementLoading, { loadingAssets: true } as AssetManagementLoadingMethods, { replace: true });
 		return new Promise((resolve) => {
 			this.loadAssetTimeout = setTimeout(async () => {
-				const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
-				const response = await fetch.POSTJSONSILENT('getNFTAsset', { ..._AssetsManagementInterface.search.apiParameters, itemPerPage:1000, mode: _AssetsManagementInterface.search.mode, refresh });
-				let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
+				try {
+					// Only proceed if this is still the current fetch instance
+					if (this.currentFetch !== currentFetchInstance) {
+						return;
+					}
 
-				if (response.ok) {
-					const res: iGetNFTAssetResult = await response.json();
-					let assetsArray = Array.from({ length: res.totalItems }, (_, index) => res.assets?.[index] ?? {name:'Loading...'} as iAccountNFTAsset);
-					data = await this.spreadAPIData({...res, assets: assetsArray});
-					// data = await this.spreadAPIData(res);
-				}
+					const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
+					const response = await fetch.POSTJSONSILENT('getNFTAsset', { 
+						..._AssetsManagementInterface.search.apiParameters, 
+						itemPerPage:1000, 
+						mode: _AssetsManagementInterface.search.mode, 
+						refresh 
+					}, {
+						signal: this.currentFetch?.signal
+					});
 
-				await this.loadUserTags();
-				data.assets = (await this.toggleSort(undefined, undefined, data.assets, false))?.assets ?? data.assets;
-				await storeUpdate(AssetsManagementInterface, { assets: data.assets } as AssetsManagementInterfaceMethods, { replace: false });
-				await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
-				resolve(data);
-				await this.setURL();
-				await this.getFiltersState();
+					// Check if request was aborted or superseded
+					if (!response.ok && response.error?.message === 'Request Aborted') {
+						return;
+					}
 
-				await this.resolveAssetDetails();
+					let data: iGetNFTAssetResult = {} as iGetNFTAssetResult;
+					if (response.ok) {
+						const res: iGetNFTAssetResult = await response.json();
+						let assetsArray = Array.from({ length: res.totalItems }, (_, index) => res.assets?.[index] ?? {name:'Loading...'} as iAccountNFTAsset);
+						data = await this.spreadAPIData({...res, assets: assetsArray});
+					}
 
-				if (data.totalPages > 1) {
-					await this.lazyLoadAdditionalAssets();
+					// Only update state if this is still the current fetch instance
+					if (this.currentFetch === currentFetchInstance) {
+						await this.loadUserTags();
+						data.assets = (await this.toggleSort(undefined, undefined, data.assets, false))?.assets ?? data.assets;
+						await storeUpdate(AssetsManagementInterface, { assets: data.assets } as AssetsManagementInterfaceMethods, { replace: false });
+						await this.setURL();
+						await this.getFiltersState();
+						await this.resolveAssetDetails();
+
+						if (data.totalPages > 1) {
+							await this.lazyLoadAdditionalAssets();
+						}
+						resolve(data);
+					}
+				} catch (error) {
+					console.error('Error in loadAssets:', error);
+					resolve({} as iGetNFTAssetResult);
+				} finally {
+					if (this.currentFetch === currentFetchInstance) {
+						await storeUpdate(AssetManagementLoading, { loadingAssets: false } as AssetManagementLoadingMethods, { replace: true });
+						this.currentFetch = undefined;
+					}
 				}
 			}, timeout);
 		});
@@ -1597,7 +1648,7 @@ export class AssetsManagement {
 	};
 
 	saveMiner = async (asset: iAccountNFTAsset) => {
-
+		const _AssetsManagementInterface = get(AssetsManagementInterface) as AssetsManagementInterfaceMethods;
 		if (asset.lock?.LockBy) {
 			const currentVersionStamp = asset.lock.VersionStamp ?? 0;
 			asset.lock.LockBy = null;
@@ -1605,7 +1656,7 @@ export class AssetsManagement {
 			asset.lock['systemLock'] = undefined;
 			asset.lock['VersionStamp'] = currentVersionStamp;
 		}
-		const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ...asset, status: 3 }] });
+		const response = await fetch.POSTJSON('saveNFTAsset', { assets: [{ ...asset, status: 3 } ],mode: _AssetsManagementInterface.search.mode });
 		let res: iSaveNFTAssetResult | undefined = undefined;
 		if (response?.ok) {
 			res = await response.json();
@@ -1665,7 +1716,7 @@ debugger
 				asset.lock['VersionStamp'] = currentVersionStamp;
 			}
 
-			const response = await fetch.POSTJSONSILENT('saveNFTAsset', { assets: assets });
+			const response = await fetch.POSTJSONSILENT('saveNFTAsset', { assets: assets, mode: _AssetsManagementInterface.search.mode });
 			if (response?.ok) {
 				const res: iSaveNFTAssetResult = await response.json();
 				if (res && res.assets) {
@@ -2058,7 +2109,7 @@ debugger
 				passObj = [{ ..._AssetsManagementInterface.tags.assets[0], forceSaveTags: true }];
 			}
 		}
-		const response = await fetch.POSTJSON('saveNFTAsset', { assets: passObj });
+		const response = await fetch.POSTJSON('saveNFTAsset', { assets: passObj, mode: _AssetsManagementInterface.search.mode });
 		if (response.ok) {
 			const newAssetsManagementInterface = new AssetsManagementInterfaceMethods();
 			await storeUpdate(AssetsManagementInterface, {tags: newAssetsManagementInterface.tags }, { replace: false });

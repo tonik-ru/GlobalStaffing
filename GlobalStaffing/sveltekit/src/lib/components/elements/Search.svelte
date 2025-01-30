@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { SvgIcon, Input, Dropdown } from '$lib/services/elements';
 	import { runA11yKeyup } from '$lib/services/utilities/general';
-	import Fetch from '$lib/services/utilities/fetch';
+	import Fetch, { abortFetch } from '$lib/services/utilities/fetch';
 	import { deepSearch } from '$lib/services/utilities/array';
 	import { createEventDispatcher, onMount } from 'svelte';
 
@@ -37,6 +37,8 @@
 	let hasResult: number[] = [],
 		recSearchTmr: NodeJS.Timeout,
 		ref: any;
+
+	let currentFetch: abortFetch; // Add instance for tracking current fetch
 
 	const dispatch = createEventDispatcher();
 
@@ -110,15 +112,32 @@
 		clearTimeout(recSearchTmr);
 		isSearching = true;
 		dispatch('apiSearchStart');
+
+		// Abort any pending fetch request
+		if (currentFetch) {
+			currentFetch.abortFetchCall();
+		}
+
+		// Create new abort controller for this request
+		currentFetch = new abortFetch();
+
 		recSearchTmr = setTimeout(async () => {
-			let request = await Fetch.POSTJSONSILENT(api, apiPayload);
-			if (request.ok) {
-				let res = await request.json();
-				apiResponse = res;
-				isSearching = false;
-				dispatch('apiReponse', res);
-				return res;
-			} else {
+			try {
+				let request = await currentFetch.POSTJSONSILENT(api, apiPayload);
+				if (request.ok) {
+					let res = await request.json();
+					apiResponse = res;
+					dispatch('apiReponse', res);
+					return res;
+				}
+			} catch (error) {
+				// Handle aborted request case
+				if (error instanceof Error && error.name === 'AbortError') {
+					console.log('Search request aborted');
+				} else {
+					console.error('Search error:', error);
+				}
+			} finally {
 				isSearching = false;
 			}
 		}, 350);

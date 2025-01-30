@@ -1433,6 +1433,7 @@ Public Class restNFT
         Return res
     End Function
     Public Shared Function GetNFTAsset(Request As HttpRequestMessage, req As GetNFTAssetInput) As HttpResponseMessage
+        'Threading.Thread.Sleep(3000)
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(GetNFtAsset(req, SessionBasket.Visitor.ActiveCustomer.ID)), Encoding.UTF8, "application/json")
 
@@ -1730,7 +1731,7 @@ Public Class restNFT
         Using strignWriter = New IO.StringWriter
             Dim writerSettings = New XmlWriterSettings() With {.Indent = False, .OmitXmlDeclaration = True}
             Using writer = XmlWriter.Create(strignWriter, writerSettings)
-                XmlSerializer.Serialize(writer, req.data, emptyNamespaces)
+                xmlserializer.Serialize(writer, req.data, emptyNamespaces)
                 xmlData = strignWriter.ToString()
             End Using
         End Using
