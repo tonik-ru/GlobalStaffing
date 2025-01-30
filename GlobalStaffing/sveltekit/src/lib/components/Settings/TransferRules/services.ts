@@ -159,6 +159,12 @@ export class TransferRules {
 	handleMode = async () => {
 		const _ui = get(TransferRulesInterface).ui;
 
+		_ui.sourceID = -1;
+		_ui.destinationID = -1;
+		_ui.Distributions = [];
+		_ui.sourceGroupID = -1;
+		_ui.destinationGroupID = -1;
+
 		if (_ui.shortcutAccount) {
 			if (_ui.mode === eTransferRulesMode.MaintainBalance) {
 				_ui.destinationGroupID = _ui.shortcutAccount.GroupID;
@@ -170,7 +176,7 @@ export class TransferRules {
 		}
 
 		if (_ui.mode === eTransferRulesMode.DistributeByPercentage || _ui.mode === eTransferRulesMode.KeepZeroBalance) {
-			_ui.Distributions = [{ appGroupID: -1, profileID: -1, percentage: 100 }];
+			_ui.Distributions = [{ appGroupID: -1, profileID: -1, percentage: 100, _destinationType:1 }];
 			_ui._distributionsCount = 1;
 		}
 
@@ -186,6 +192,11 @@ export class TransferRules {
 		}
 		const _TransferRulesInterface = get(TransferRulesInterface);
 		const _ui = _TransferRulesInterface.ui;
+
+
+		if (_ui.sourceGroupID && (_ui.sourceGroupID === _ui.destinationGroupID || (_ui.mode === eTransferRulesMode.DistributeByPercentage && _ui.Distributions.length && _ui.Distributions.some(d => d.appGroupID === _ui.sourceGroupID)))) {
+			return recurringModals.hellobar_error({ title: 'Source and destination cannot be the same.', open: true, type: 'error', timeout: 2000 });
+		}
 
 		if (_ui.openAuth && !authenticated && !edit && !passRule) return;
 

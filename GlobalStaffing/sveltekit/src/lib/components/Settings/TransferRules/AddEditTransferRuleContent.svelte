@@ -267,7 +267,7 @@
 					</div>
 				{/key}
 			{/if}
-			{#if $TransferRulesInterface.ui.mode !== eTransferRulesMode.MaintainBalance}
+			{#if $TransferRulesInterface.ui.mode !== eTransferRulesMode.MaintainBalance && $TransferRulesInterface.ui.mode !== eTransferRulesMode.KeepZeroBalance}
 				<div class="col-12">
 					<Input label="Invoice Description. Leave blank if invoice is not required." bind:value={$TransferRulesInterface.ui.invoiceLine} />
 				</div>
