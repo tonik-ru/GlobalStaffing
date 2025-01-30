@@ -59,6 +59,7 @@ Public Class EthBase
     Protected network As String
 
     Protected _etherscanApiSecret As String
+    Protected _etherscanBaseUrl As String
     Private _hc As HttpClient
 
     Public ReadOnly Property RecommendedGasPrices As Dictionary(Of String, Decimal)
@@ -114,7 +115,7 @@ Public Class EthBase
         End Try
         _hc = New HttpClient()
         _hc.DefaultRequestHeaders.Add(HttpRequestHeader.ContentType.ToString(), "application/json")
-
+        _etherscanBaseUrl = "https://api.etherscan.io/v2"
     End Sub
 
     Friend Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin, Optional blockNumber As ULong = 0) As Task(Of BigInteger)
@@ -550,7 +551,7 @@ Public Class EthBase
     End Function
 
     Private Async Function GetEtherscanWalletInfo(address As String, coin As CryptoCoin) As Task(Of AddressInfoDto)
-        Dim client = New EtherscanClient(_etherscanApiSecret, _hc)
+        Dim client = New EtherscanClient(_etherscanBaseUrl, _etherscanApiSecret, _hc)
         Dim data As EtherscanTransactionDto
         Dim trxCountIn = 0, trxCountOut = 0
         Dim timestamp = Stopwatch.GetTimestamp()
@@ -641,8 +642,11 @@ Public Class EthBase
             trsDatas.Add(trsData)
         Next
 
-        Dim explorerUrl = $"https://etherscan.io/address/{walletAddress}"
-        Return New WalletDetails(trsDatas, explorerUrl)
+        Return New WalletDetails(trsDatas, GetExplorerURL(walletAddress))
+    End Function
+
+    Protected Overridable Function GetExplorerURL(walletAddress As String) As String
+        Return $"https://etherscan.io/address/{walletAddress}"
     End Function
 
     Private Function FindStartBlock(startDate As Date) As Task(Of BigInteger)

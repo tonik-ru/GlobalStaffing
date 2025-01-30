@@ -48,6 +48,11 @@ namespace Zilliqa
             return ExecuteRpcRequest<GetBlockInfoResponse>("GetLatestTxBlock");
         }
 
+        public Task<GetSmartContractCodeResponse> GetSmartContractCode(string address)
+        {
+            return ExecuteRpcRequest<GetSmartContractCodeResponse>("GetSmartContractCode", address);
+        }
+
         private Task<T> ExecuteRpcRequest<T>(string methodName, params object[] bodyParams) where T : new()
         {
             var req = new RestRequest($"", Method.POST, DataFormat.Json);

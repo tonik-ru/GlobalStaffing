@@ -111,6 +111,7 @@
     <Compile Include="Types\ChainwebBlockHeader.cs" />
     <Compile Include="Types\ChainwebBlockPayload.cs" />
     <Compile Include="Types\ChainwebMetadata.cs" />
+    <Compile Include="Types\EstatsChainwebTransaction.cs" />
     <Compile Include="Types\EstatsTransaction.cs" />
     <Compile Include="Types\FungibleV2Account.cs" />
     <Compile Include="Types\PactCapability.cs" />

@@ -205,6 +205,18 @@ namespace PactSharp.Services
             return (await GetModuleMetadataAsync(chain, new[] { module })).Single();
         }
 
+        public async Task<bool> IsModuleExist(string chain, string moduleName)
+        {
+            if (moduleName.ToLower().StartsWith("k:")) return false;
+            var query = $"[{{ 'module: \"{moduleName}\", 'metadata: (try {{}} (describe-module \"{moduleName}\")) }}]";
+            var queryCmd = PactClient.GenerateExecCommand(chain, query);
+            var queryCommand = PactClient.BuildCommand(queryCmd);
+
+            var result = await PactClient.ExecuteLocalAsync(queryCommand);
+
+            return result.Result.Status != "success";
+        }
+
         public async Task<IEnumerable<PactModuleMetadata>> GetModuleMetadataAsync(string chain, string[] modules)
         {
             var cacheKeys = modules.Select(module => new

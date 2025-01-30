@@ -64,6 +64,12 @@ Public Class ApiClientFactory
         Return New Zilliqa.ApiClient(apiEvmEndpoint)
     End Function
 
+    Public Shared Function GetZilGraphQLClient() As Zilliqa.GraphQLClient
+        Dim reader = New System.Configuration.AppSettingsReader()
+        Dim graphQLEvmEndpoint = reader.GetValue("ZilGraphQLEndpoint", "")
+        Return New Zilliqa.GraphQLClient(graphQLEvmEndpoint)
+    End Function
+
     Public Shared Function GetSignerApiClient() As SignerApi.SignerApiClient
         Dim reader = New System.Configuration.AppSettingsReader()
         Dim url = reader.GetValue("SignerServiceUrl", "https://66.216.18.211:7090")

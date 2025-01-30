@@ -12,7 +12,7 @@ Imports PactSharp.Types
 
 Namespace BlockchainAccess.Kadena
     Public Class KadenaAccessor
-        Implements IBlockchainAccess, IAddressVariants
+        Implements IBlockchainAccess, IAddressVariants, IIsContractAddress, IGetWalletTransactions
 
         Protected Shared ReadOnly _nativeCoin As New CryptoCoin() With {.CoinCode = "KDA", .Decimals = 12, .Network = "KDA"}
 
@@ -506,6 +506,57 @@ Namespace BlockchainAccess.Kadena
 
         Public Function GetWaitAdjustCancelled() As Boolean Implements IBlockchainAccess.GetWaitAdjustCancelled
             Return True
+        End Function
+
+        Public Async Function IsContractAddress(address As String) As Task(Of Boolean) Implements IIsContractAddress.IsContractAddress
+            Dim ac = ParseAddressChain(address)
+            Return Await Executor.ExecuteWithRetryAsync(Function() _cqs.IsModuleExist(ac.Chain, ac.Address), 5).ConfigureAwait(False)
+        End Function
+
+        Public Async Function GetWalletTransactionsAsync(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails) Implements IGetWalletTransactions.GetWalletTransactionsAsync
+            Dim ac = ParseAddressChain(walletAddress)
+            Dim trxs = Await Executor.ExecuteWithRetryAsync(Function() _client.GetWalletTransactionsAsync(ac.Address), 3).ConfigureAwait(False)
+            Dim coin = coins.First()
+
+            If Not trxs?.Any() Then
+                Return New WalletDetails({coin}, GetExplorerUrl(ac.Address))
+            End If
+
+            Dim lastTx = trxs.First()
+            Dim firstTxDate As Date = trxs.Last().blockTime
+            Dim inCount = 0, outCount = 0
+            For Each tx In trxs
+                If Not String.Equals(tx.toAccount, ac.Address, StringComparison.OrdinalIgnoreCase) Then
+                    outCount += 1
+                Else
+                    inCount += 1
+                End If
+            Next
+
+            Dim lastTi As New TransactionInfo() With {
+                    .Amount = New BigInteger(Decimal.Parse(lastTx.amount, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture) * CDec(Math.Pow(10, _nativeCoin.Decimals))),
+                    .[Date] = lastTx.blockTime.ToLocalTime,
+                    .IsIncoming = String.Equals(lastTx.toAccount, ac.Address, StringComparison.OrdinalIgnoreCase)
+                }
+
+            Return New WalletDetails(
+                {
+                    New WalletCoinDetails() With {
+                        .Balance = Await GetBalanceAsync(walletAddress, coin),
+                        .Coin = coin,
+                        .LastTransactionInfo = lastTi
+                    }
+                }.ToList(),
+                GetExplorerUrl(ac.Address)
+            ) With {
+                .FirstTxDate = firstTxDate,
+                .IncomingTransactionCount = inCount,
+                .OutcomingTransactionCount = outCount
+            }
+        End Function
+
+        Private Function GetExplorerUrl(walledAddress As String) As String
+            Return $"https://explorer.chainweb.com/mainnet/account/{walledAddress}?token=coin"
         End Function
     End Class
 End Namespace

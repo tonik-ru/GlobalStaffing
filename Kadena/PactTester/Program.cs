@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.Diagnostics.Tracing;
+using PactSharp.Services;
 
 namespace PactTester
 {
@@ -15,13 +16,41 @@ namespace PactTester
     {
         static async Task Main(string[] args)
         {
-            await ComposeTransaction();
+            await GetBallance();
+            await IsContract();
+            //await ComposeTransaction();
             //await LoadBlocks();
         }
 
-        private static async Task<PactClient> GetPactClient()
+        private static async Task GetBallance()
         {
             var sm = new SettingsModel();
+            var pactClient = await GetPactClient(Network.Mainnet);
+
+            var _ncs = new NullCacheService();
+            var _cqs = new ChainwebQueryService(pactClient, _ncs);
+
+            var res = await _cqs.GetAccountDetailsAsync("0", "coin", new AccountIdentifier("k:5e5195597b27c374bd846d233db82bbfe5ad8913e66fa9d0a9d1a42d404e02ab"), true);
+
+        }
+
+        private static async Task IsContract()
+        {
+            var sm = new SettingsModel();
+            var pactClient = await GetPactClient(Network.Mainnet);
+
+            var _ncs = new NullCacheService();
+            var _cqs = new ChainwebQueryService(pactClient, _ncs);
+
+
+            var res = await _cqs.IsModuleExist("2", "free.btc-oracle-v5");
+            res = await _cqs.IsModuleExist("1", "k:5e5195597b27c374bd846d233db82bbfe5ad8913e66fa9d0a9d1a42d404e02ab");
+        }
+
+        private static async Task<PactClient> GetPactClient(Network network = Network.Testnet)
+        {
+            var sm = new SettingsModel();
+            sm.Network = network;
             var pactClient = new PactClient();
             await pactClient.UpdateSettings(sm.GenerateClientSettings());
             //var pactClient = new PactClient(new System.Net.Http.HttpClient());

@@ -19,7 +19,7 @@ namespace Zilliqa
 
         public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
         {
-            return _epoch.AddMilliseconds(ulong.Parse((string)reader.Value) / Math.Pow(10, 3));
+            return _epoch.AddMilliseconds(ulong.Parse(reader.Value.ToString()) / Math.Pow(10, 3));
         }
     }
 }

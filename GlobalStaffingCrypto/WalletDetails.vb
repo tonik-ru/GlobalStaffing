@@ -13,8 +13,20 @@ Public Class WalletDetails
     Public Property ExplorerURL As String
     Public Property KnownAccountName As String
 
-    Sub New()
+    Sub New(errorMsg As String)
+        ErrorMessage = errorMsg
+    End Sub
 
+    Sub New(coins As IEnumerable(Of CryptoCoin), explorerUrl As String)
+        Me.Coins = coins?.Select(Function(x) New WalletCoinDetails() With {.Coin = x}).ToList()
+        Me.ExplorerURL = explorerUrl
+        IsSuccess = True
+    End Sub
+
+    Sub New(coins As List(Of WalletCoinDetails), explorerUrl As String)
+        Me.Coins = coins
+        Me.ExplorerURL = explorerUrl
+        IsSuccess = True
     End Sub
 
     Sub New(addressInfosDto As IEnumerable(Of AddressInfoDto), publicExplorerUrs As String)
@@ -88,7 +100,7 @@ Public Class TxDataDto
 End Class
 
 Public Class Balance
-    Public Property confirmed As Integer
-    Public Property unconfirmed As Integer
+    Public Property confirmed As BigInteger
+    Public Property unconfirmed As BigInteger
     Public Property balance As BigInteger
 End Class

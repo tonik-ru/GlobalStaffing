@@ -25,6 +25,7 @@ namespace PactSharp
         private PactClientSettings _settings;
 
         public string ApiHost { get; set; } = "";
+        public string EstatsHost { get; set; } = "";
         public string P2PHost { get; set; }
         public string NetworkId { get; set; } = "";
         public ServerType ServerType { get; set; }
@@ -54,7 +55,11 @@ namespace PactSharp
 
         public PactClient()
         {
-            this._http = new HttpClient();
+            var handler = new HttpClientHandler
+            {
+                ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true
+            };
+            this._http = new HttpClient(handler);
             //this._settings = settings;
             _http.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "application/json;blockheader-encoding=object,application/json");
         }
@@ -79,6 +84,7 @@ namespace PactSharp
                 case Network.Mainnet:
                     ApiHost = "https://api.chainweb.com";
                     P2PHost = "https://us-e1.chainweb.com";
+                    EstatsHost = "https://estats.chainweb.com";
                     NetworkId = "mainnet01";
                     ServerType = ServerType.Chainweb;
                     break;
@@ -367,6 +373,23 @@ namespace PactSharp
                 var parsed = await JsonDocument.ParseAsync(await resp.Content.ReadAsStreamAsync());
                 return parsed.RootElement.GetProperty("items").EnumerateArray()
                     .Select(e => e.Deserialize<ChainwebBlockHeader>(PactJsonOptions));
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<IEnumerable<EstatsChainwebTransaction>> GetWalletTransactionsAsync(string walletAddress, int limit = 100, int offset = 0)
+        {
+            var req = new HttpRequestMessage(HttpMethod.Get, $"{EstatsHost}/txs/account/{walletAddress}?limit={limit}&token=coin&offset={offset}");
+            req.Headers.Remove("Accept");
+            var resp = await _http.SendAsync(req);
+            await EnsureSuccessStatusCode(resp);
+
+            try
+            {
+                return JsonSerializer.Deserialize<IEnumerable<EstatsChainwebTransaction>>(await resp.Content.ReadAsStreamAsync());
             }
             catch
             {

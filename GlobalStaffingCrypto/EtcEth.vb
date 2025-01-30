@@ -31,7 +31,18 @@ Public Class EtcEth
         web3 = New Web3(Url, Nothing, AuthenticationHeader)
         network = "ETC"
         _supportsEIP1559 = False
+
+        'https://docs.blockscout.com/devs/apis/rpc/account#get-transactions-by-address
+        Try
+            _etherscanApiSecret = CStr(reader.GetValue("etcBlockscoutApiSecret", GetType(String)))
+        Catch
+        End Try
+        _etherscanBaseUrl = "https://etc.blockscout.com"
     End Sub
+
+    Protected Overrides Function GetExplorerURL(walletAddress As String) As String
+        Return $"https://etc.blockscout.com/address/{walletAddress}"
+    End Function
 
     'Public Overrides Async Function PrepareSendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As HexBigInteger = Nothing, Optional gasLimit As HexBigInteger = Nothing) As Task(Of TransferEvent)
     '    Dim needRestart = False

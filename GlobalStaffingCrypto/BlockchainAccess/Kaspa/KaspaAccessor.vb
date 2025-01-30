@@ -17,7 +17,7 @@ Imports Protowire
 Namespace BlockchainAccess.Kaspa
 
     Public Class KaspaAccessor
-        Implements IBlockchainAccess
+        Implements IBlockchainAccess, IGetWalletTransactions, IIsContractAddress
 
         Protected Property KaspadUrl As String
         Protected Property RestUrl As String
@@ -436,6 +436,95 @@ Namespace BlockchainAccess.Kaspa
 
         Public Function GetWaitAdjustCancelled() As Boolean Implements IBlockchainAccess.GetWaitAdjustCancelled
             Return True
+        End Function
+
+        Private Function ParseTxModelToTransactionInfo(isIncome As Boolean, tx As TxModel, walletAddress As String) As TransactionInfo
+            Dim amount As BigInteger = 0
+            Dim txs As IEnumerable(Of TxOutput)
+            If isIncome Then
+                txs = tx.Outputs.Where(Function(x) String.Equals(x.Script_public_key_address, walletAddress, StringComparison.OrdinalIgnoreCase))
+            Else
+                txs = tx.Outputs.Where(Function(x) Not String.Equals(x.Script_public_key_address, walletAddress, StringComparison.OrdinalIgnoreCase))
+            End If
+            For Each txO In txs
+                amount += txO.Amount
+            Next
+            Return New TransactionInfo With {
+                .Date = #1/1/1970#.AddMilliseconds(tx.Block_time).ToLocalTime(),
+                .IsIncoming = isIncome,
+                .Amount = amount
+            }
+        End Function
+
+        Public Async Function GetWalletTransactionsAsync(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails) Implements IGetWalletTransactions.GetWalletTransactionsAsync
+            Dim coin = coins.First()
+            Dim acceptedTrxs As New Dictionary(Of String, TxModel)
+            Dim firstTx As TxModel = Nothing
+            Dim inCount = 0, outCount = 0, offset = 0, bucketSize = 50
+            Dim lastTi As TransactionInfo = Nothing
+            While acceptedTrxs.Count < 100
+                Dim lastTxs = Await Executor.ExecuteWithRetryAsync(Function() _rc.GetFullTransactionsForAddressAsync(walletAddress, bucketSize, offset, "", Endpoints__get_address_transactions__PreviousOutpointLookupMode.Light), 3).ConfigureAwait(False)
+                For Each tx As TxModel In lastTxs
+                    If Not tx.Is_accepted OrElse acceptedTrxs.ContainsKey(tx.Transaction_id) Then Continue For
+                    acceptedTrxs.Add(tx.Transaction_id, tx)
+                    Dim isIncome = tx.Inputs?.FirstOrDefault(Function(x) String.Equals(walletAddress, x.Previous_outpoint_address, StringComparison.OrdinalIgnoreCase)) Is Nothing
+                    If isIncome Then
+                        inCount += 1
+                    Else
+                        outCount += 1
+                    End If
+                    If lastTi Is Nothing Then
+                        lastTi = ParseTxModelToTransactionInfo(isIncome, tx, walletAddress)
+                    End If
+                    firstTx = tx
+                Next
+                If lastTxs Is Nothing OrElse Not lastTxs.Any() Then
+                    Exit While
+                End If
+                offset += bucketSize
+            End While
+
+            If acceptedTrxs.Count = 0 Then
+                Return New WalletDetails({coin}, GetExplorerUrl(walletAddress))
+            End If
+
+            If acceptedTrxs.Count >= 100 Then
+                For i As Integer = 0 To 2
+                    Dim firstTxRes = Await Executor.ExecuteWithRetryAsync(Async Function()
+                                                                              Dim cnt = Await _rc.GetTransactionCountAsync(walletAddress)
+                                                                              Return Await _rc.GetFullTransactionsForAddressAsync(walletAddress, 1, cnt.Total - 1, "", Endpoints__get_address_transactions__PreviousOutpointLookupMode.No)
+                                                                          End Function, 3).ConfigureAwait(False)
+                    Dim fTx = firstTxRes?.FirstOrDefault()
+                    If fTx IsNot Nothing Then
+                        firstTx = fTx
+                        Exit For
+                    End If
+                Next
+            End If
+
+            Return New WalletDetails(
+                {
+                    New WalletCoinDetails() With {
+                        .Balance = Await GetBalanceAsync(walletAddress, coin),
+                        .Coin = coin,
+                        .LastTransactionInfo = lastTi
+                    }
+                }.ToList(),
+                GetExplorerUrl(walletAddress)
+            ) With {
+                .FirstTxDate = #1/1/1970#.AddMilliseconds(firstTx.Block_time).ToLocalTime(),
+                .IncomingTransactionCount = inCount,
+                .OutcomingTransactionCount = outCount
+            }
+
+        End Function
+
+        Private Function GetExplorerUrl(walledAddress As String) As String
+            Return $"https://explorer.kaspa.org/addresses/{walledAddress}"
+        End Function
+
+        Public Function IsContractAddress(address As String) As Task(Of Boolean) Implements IIsContractAddress.IsContractAddress
+            Return Task.FromResult(False)
         End Function
 
         <Serializable>

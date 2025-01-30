@@ -27,7 +27,7 @@ Imports Newtonsoft.Json.Linq
 
 Namespace BlockchainAccess.Zil
     Public Class ZilliqaAccessor
-        Implements IBlockchainAccess
+        Implements IBlockchainAccess, IIsContractAddress, IGetWalletTransactions
 
         Protected Shared ReadOnly _nativeCoin As New CryptoCoin() With {.CoinCode = "ZIL", .Decimals = 12, .Network = "ZIL"}
         Private Const _evmDecimals As Integer = 18
@@ -54,6 +54,7 @@ Namespace BlockchainAccess.Zil
         Protected _defaultFeeRate As String = "average"
         Protected _recommendedFeeRate As New Dictionary(Of String, Decimal)
         Protected _apiClient As Zilliqa.ApiClient
+        Protected _graphQLClient As Zilliqa.GraphQLClient
         Protected _blockCachePeriod As TimeSpan = TimeSpan.FromSeconds(15)
 
         Sub New(apiEvmEndpoint As String)
@@ -64,6 +65,7 @@ Namespace BlockchainAccess.Zil
 
             _web3 = New Web3(_apiEvmEndpoint, Nothing, _authenticationHeader)
             _apiClient = ApiClientFactory.GetZilApiClient()
+            _graphQLClient = ApiClientFactory.GetZilGraphQLClient()
         End Sub
 
         Private Function GetWeb3(privateKey As String) As IWeb3
@@ -377,11 +379,11 @@ Namespace BlockchainAccess.Zil
             Return ToZilAddress(k1.GetPublicAddress())
         End Function
 
-        Public Function ToEvmAddress(address As String) As String
+        Public Function ToEvmAddress(address As String, Optional prefix As Boolean = False) As String
             If address.StartsWith("0x") Then
                 Return address
             End If
-            Return HexByteConvertorExtensions.ToHex(Zilliqa.Bech32Converter.DecodeBech32("zil", address))
+            Return HexByteConvertorExtensions.ToHex(Zilliqa.Bech32Converter.DecodeBech32("zil", address), prefix)
         End Function
 
         Public Function ToZilAddress(address As String) As String
@@ -422,6 +424,125 @@ Namespace BlockchainAccess.Zil
 
         Public Function GetWaitAdjustCancelled() As Boolean Implements IBlockchainAccess.GetWaitAdjustCancelled
             Return True
+        End Function
+
+        Public Async Function IsContractAddress(address As String) As Task(Of Boolean) Implements IIsContractAddress.IsContractAddress
+            Dim contract = Await Executor.ExecuteWithRetryAsync(Function() _apiClient.GetSmartContractCode(address), 3).ConfigureAwait(False)
+            Return contract?.error?.message <> "Address not contract address"
+        End Function
+
+        Public Async Function GetWalletTransactionsAsync(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails) Implements IGetWalletTransactions.GetWalletTransactionsAsync
+            Return Await ProcessGetWalletTrxDevexApollo(walletAddress, coins).ConfigureAwait(False)
+        End Function
+
+        Private Async Function ProcessGetWalletTrxDevexApollo(address As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails)
+            Dim walletAddress = ToEvmAddress(address, True)
+
+            Dim coin = coins.First()
+            Dim firstTxs As Zilliqa.GetTransactionsResponse = Nothing
+            Try
+                firstTxs = Await _graphQLClient.GetTransactionDetailsDevexApollo(walletAddress, True, True, Zilliqa.SortType.ASC).ConfigureAwait(False)
+            Catch ex As Exception
+            End Try
+            If firstTxs Is Nothing Then ' if not loaded first tx it may be because of filer dificulty, so we have to get random first tx
+                firstTxs = Await Executor.ExecuteWithRetryAsync(Function() _graphQLClient.GetTransactionDetailsDevexApollo(walletAddress, True, True, Zilliqa.SortType.NONE), 2).ConfigureAwait(False)
+            End If
+            Dim firstIsIncome = False, lastIsIncome = False
+            Dim lastTx As Zilliqa.GetTransactionsItem = Nothing
+            Dim inCount = 0, outCount = 0
+
+            lastTx = firstTxs.data.txPagination.items.FirstOrDefault()
+            Dim firstDate = If(lastTx?.timestamp, Date.MinValue).ToLocalTime()
+
+            If firstTxs.data.txPagination.count = 1 Then
+                If String.Equals(lastTx?.toAddr, walletAddress, StringComparison.OrdinalIgnoreCase) Then
+                    inCount = firstTxs.data.txPagination.count
+                    firstIsIncome = True
+                Else
+                    outCount = firstTxs.data.txPagination.count
+                End If
+            ElseIf firstTxs.data.txPagination.count > 1 Then
+                Dim lastInTxs = Await Executor.ExecuteWithRetryAsync(Function() _graphQLClient.GetTransactionDetailsDevexApollo(walletAddress, True, False), 3).ConfigureAwait(False)
+                lastTx = lastInTxs.data.txPagination.items.FirstOrDefault()
+                If lastInTxs.data.txPagination.count <> firstTxs.data.txPagination.count Then ' has incomes
+                    Dim lastOutTxs = Await Executor.ExecuteWithRetryAsync(Function() _graphQLClient.GetTransactionDetailsDevexApollo(walletAddress, False, True), 3).ConfigureAwait(False)
+                    outCount = lastOutTxs.data.txPagination.count
+                    lastTx = If(lastTx.timestamp > If(lastOutTxs.data.txPagination.items.FirstOrDefault()?.timestamp, Date.MinValue), lastTx, lastOutTxs.data.txPagination.items.First())
+                End If
+                inCount = lastInTxs.data.txPagination.count
+            End If
+
+            Dim lastAmount As BigInteger = 0
+            BigInteger.TryParse(lastTx?.amount, lastAmount)
+            Dim lastTi As New TransactionInfo() With {
+                    .Amount = lastAmount,
+                    .[Date] = If(lastTx?.timestamp.ToLocalTime, Date.MinValue),
+                    .IsIncoming = firstIsIncome
+                }
+
+            Return New WalletDetails(
+                {
+                    New WalletCoinDetails() With {
+                        .Balance = Await GetBalanceAsync(walletAddress, coin),
+                        .Coin = coin,
+                        .LastTransactionInfo = lastTi
+                    }
+                }.ToList(),
+                GetExplorerUrl(address)
+            ) With {
+                .FirstTxDate = firstDate,
+                .IncomingTransactionCount = inCount,
+                .OutcomingTransactionCount = outCount
+            }
+        End Function
+
+        Private Async Function ProcessGetWalletTrxZinda(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails)
+            Dim coin = coins.First()
+
+            Dim inTransactions = Await Executor.ExecuteWithRetryAsync(Function() _graphQLClient.GetTransactionDetailsZinda(walletAddress, ""), 3).ConfigureAwait(False)
+            Dim outTransactions = Await Executor.ExecuteWithRetryAsync(Function() _graphQLClient.GetTransactionDetailsZinda("", walletAddress), 3).ConfigureAwait(False)
+
+            Dim firstIsIncome = False, lastIsIncome = False
+            Dim lastTx As Zilliqa.GetTransactionDetailsItem = Nothing
+            Dim firstDate As Date = Date.MinValue
+            If If(inTransactions.data?.getTransactionDetails.list.FirstOrDefault()?.timestamp, DateTime.MaxValue) < If(outTransactions.data?.getTransactionDetails.list.FirstOrDefault()?.timestamp, DateTime.MaxValue) Then
+                lastTx = inTransactions.data?.getTransactionDetails.list.FirstOrDefault()
+                firstIsIncome = True
+            Else
+                lastTx = outTransactions.data?.getTransactionDetails.list.FirstOrDefault()
+            End If
+
+            If If(inTransactions.data?.getTransactionDetails.list.FirstOrDefault()?.timestamp, DateTime.MinValue) > If(outTransactions.data?.getTransactionDetails.list.FirstOrDefault()?.timestamp, DateTime.MinValue) Then
+                firstDate = inTransactions.data.getTransactionDetails.list.FirstOrDefault().timestamp
+                lastIsIncome = True
+            Else
+                firstDate = outTransactions.data.getTransactionDetails.list.FirstOrDefault().timestamp
+            End If
+
+            Dim lastTi As New TransactionInfo() With {
+                    .Amount = New BigInteger(Decimal.Parse(If(lastTx.amount, "0"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture) * CDec(Math.Pow(10, _nativeCoin.Decimals))),
+                    .[Date] = If(lastTx?.timestamp.ToLocalTime, Date.MinValue),
+                    .IsIncoming = firstIsIncome
+                }
+
+            Return New WalletDetails(
+                {
+                    New WalletCoinDetails() With {
+                        .Balance = Await GetBalanceAsync(walletAddress, coin),
+                        .Coin = coin,
+                        .LastTransactionInfo = lastTi
+                    }
+                }.ToList(),
+                GetExplorerUrl(walletAddress)
+            ) With {
+                .FirstTxDate = firstDate,
+                .IncomingTransactionCount = If(inTransactions.data?.getTransactionDetails.list.Count, 0),
+                .OutcomingTransactionCount = If(outTransactions.data?.getTransactionDetails.list.Count, 0)
+            }
+        End Function
+
+        Private Function GetExplorerUrl(address As String) As String
+            Return $"https://devex.zilliqa.com/address/{ToZilAddress(address)}"
         End Function
     End Class
 End Namespace

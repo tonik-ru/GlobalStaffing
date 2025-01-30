@@ -54,6 +54,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ApiClient.cs" />
+    <Compile Include="BaseGraphQLResponse.cs" />
     <Compile Include="BaseRequest.cs" />
     <Compile Include="BaseResponse.cs" />
     <Compile Include="Bech32Converter.cs" />
@@ -61,7 +62,11 @@
     <Compile Include="GetBlockInfoResponse.cs" />
     <Compile Include="GetBlockTransactionsResponse.cs" />
     <Compile Include="GetMinimumGasPriceResponse.cs" />
+    <Compile Include="GetSmartContractCodeResponse.cs" />
+    <Compile Include="GetTransactionDetailsResponse.cs" />
     <Compile Include="GetTransactionResponse.cs" />
+    <Compile Include="GetTransactionsResponse.cs" />
+    <Compile Include="GraphQLClient.cs" />
     <Compile Include="MicrosecondsEpochConverter.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="TransactionStatus.cs" />

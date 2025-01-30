@@ -68,5 +68,9 @@ Namespace BlockchainAccess.Dogecoin
             builder.StandardTransactionPolicy.MinFee = NBitcoin.Money.Coins(0.005D)
             Return builder
         End Function
+
+        Protected Overrides Function GetExplorerURL(walletAddress As String) As String
+            Return $"https://dogechain.info/address/{walletAddress}"
+        End Function
     End Class
 End Namespace

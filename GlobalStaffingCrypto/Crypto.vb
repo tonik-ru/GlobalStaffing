@@ -891,42 +891,36 @@ Public Class Crypto
     End Function
 
     Public Shared Async Function GetWalletDetails(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails)
-        Dim retValue As New WalletDetails With {.Coins = New List(Of WalletCoinDetails), .IsSuccess = True}
-        If coins Is Nothing OrElse Not coins.Any() Then Return retValue
+        If coins Is Nothing OrElse Not coins.Any() Then Return New WalletDetails("Empty coins")
         Try
             Dim natCoin = coins.FirstOrDefault(Function(x) x.IsNative)
-
+            Dim isContract = False
             Dim ica = TryCast(ResolveChainAccessor(coins.First()), IIsContractAddress)
             If (ica IsNot Nothing) Then
                 Try
-                    retValue.IsContract = Await ica.IsContractAddress(walletAddress)
-                Catch
-                    retValue.ErrorMessage = "Failed to determine whether the address is a contract"
-                    retValue.IsSuccess = False
+                    isContract = Await ica.IsContractAddress(walletAddress)
+                Catch ex As Exception
+                    Return New WalletDetails($"Failed to determine whether the address is a contract. Error: {ex.Message}")
                 End Try
             Else
-                retValue.ErrorMessage = "Can not determine whether the address is a contract"
+                Return New WalletDetails("Can not determine whether the address is a contract")
             End If
 
-            Dim coinList = If(retValue.IsContract, {natCoin}.ToList(), coins)
+            Dim coinList = If(isContract, {natCoin}.ToList(), coins)
 
             Dim gwt = TryCast(ResolveChainAccessor(coins.First()), IGetWalletTransactions)
             If (gwt IsNot Nothing) Then
                 Dim wInfo = Await gwt.GetWalletTransactionsAsync(walletAddress, coinList)
-                wInfo.IsContract = retValue.IsContract
-                wInfo.ErrorMessage = retValue.ErrorMessage
-                wInfo.IsSuccess = retValue.IsSuccess
-                retValue = wInfo
+                wInfo.IsContract = isContract
+                Return wInfo
             Else
-                retValue.ErrorMessage = "GetWalletTransactions Not implemented for this network"
-                retValue.IsSuccess = False
+                Return New WalletDetails("GetWalletTransactions Not implemented for this network")
             End If
         Catch ex As Exception
-            retValue.ErrorMessage = If(String.IsNullOrWhiteSpace(retValue.ErrorMessage), ex.Message, $"{retValue.ErrorMessage} {ex.Message}")
-            retValue.IsSuccess = False
+            Return New WalletDetails(ex.Message)
         End Try
-        Return retValue
     End Function
+
     Public Shared Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
             Dim accessor As EthAccessor = ResolveChainAccessor(CryptoCoin.NetworkEth)

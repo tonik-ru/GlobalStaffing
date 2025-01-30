@@ -28,5 +28,9 @@ Namespace BlockchainAccess.Litecoin
             tmpFeeRate("fastest") = 20
             Return tmpFeeRate
         End Function
+
+        Protected Overrides Function GetExplorerURL(walletAddress As String) As String
+            Return $"https://litecoinspace.org/address/{walletAddress}"
+        End Function
     End Class
 End Namespace

@@ -18,7 +18,7 @@ Imports NBitcoin.Altcoins.HashX11
 
 Namespace BlockchainAccess.Bitcoin
     Public Class BitcoinAccessor
-        Implements IBlockchainAccess, IGetWalletTransactions
+        Implements IBlockchainAccess, IGetWalletTransactions, IIsContractAddress
 
         Protected _nodeUrl As String
         Protected _rpcUrl As String
@@ -1063,10 +1063,19 @@ Namespace BlockchainAccess.Bitcoin
         End Function
 
         Public Async Function GetWalletTransactionsAsync(walletAddress As String, coins As List(Of CryptoCoin)) As Task(Of WalletDetails) Implements IGetWalletTransactions.GetWalletTransactionsAsync
-            If coins.FirstOrDefault(Function(x) IsValidCoin(x)) Is Nothing Then Return New WalletDetails()
+            Dim coin = coins.FirstOrDefault(Function(x) IsValidCoin(x))
+            If coin Is Nothing Then Return New WalletDetails("No valid coin")
             Dim trxData = Await LoadWalletTxs(walletAddress)
-            Dim explorerUrl = $"https://www.blockchain.com/explorer/addresses/btc/{walletAddress}"
-            Return New WalletDetails({trxData}, explorerUrl)
+            trxData.coin = coin
+            Return New WalletDetails({trxData}, GetExplorerURL(walletAddress))
+        End Function
+
+        Protected Overridable Function GetExplorerURL(walletAddress As String) As String
+            Return $"https://www.blockchain.com/explorer/addresses/btc/{walletAddress}"
+        End Function
+
+        Public Function IsContractAddress(address As String) As Task(Of Boolean) Implements IIsContractAddress.IsContractAddress
+            Return Task.FromResult(False)
         End Function
     End Class
 End Namespace
