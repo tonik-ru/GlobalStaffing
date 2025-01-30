@@ -2024,7 +2024,7 @@ debugger
 	/////////////// TAGS ///////////////
 
 	loadUserTags = async () => {
-		const tags = await fetch.POSTJSONSILENT('getNFTAssetTags', {});
+		const tags = await fetch.POSTJSONSILENT('getNFTAssetTags', {}, {cache:true, cacheMaxAgeSeconds:2});
 		if (tags.ok) {
 			const resTags: iAccountNFTAssetTagCategory[] = await tags.json();
 
