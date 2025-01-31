@@ -26,11 +26,11 @@ class Announcements {
 	otherApprovals: ApprovalMethods = new ApprovalMethods();
 }
 
-class ApprovalMethods {
+export class ApprovalMethods {
 	data = [] as ServerAPI.Transactions.processTransactionSignatureResponse[];
 	states = {
 		modalOpen: false,
-		modalSuccessOpen: false,
+		transactionID: -1,
 		key: new Date().getTime()
 	}
 };

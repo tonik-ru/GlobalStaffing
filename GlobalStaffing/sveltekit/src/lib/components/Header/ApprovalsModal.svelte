@@ -19,10 +19,16 @@
 	onMount(async () => {
 		await core.getApprovals(false, eApprovalType.Admin);
 	});
+
+	$: mpcApprovals = !$AnnouncementsInterface.approvals.states.transactionID
+		? $AnnouncementsInterface.mpcSignatures.data
+		: $AnnouncementsInterface.mpcSignatures.data.filter((i) => i.transactionID == $AnnouncementsInterface.approvals.states.transactionID) ?? $AnnouncementsInterface.mpcSignatures.data;
+	$: otherApprovals = !$AnnouncementsInterface.approvals.states.transactionID
+		? $AnnouncementsInterface.approvals.data
+		: $AnnouncementsInterface.approvals.data.filter((i) => i.transactionID == $AnnouncementsInterface.approvals.states.transactionID) ?? $AnnouncementsInterface.approvals.data;
 </script>
 
 {#if $AnnouncementsInterface.approvals.states.modalOpen && ($AnnouncementsInterface.approvals.data.length || $AnnouncementsInterface.mpcSignatures.data.length)}
-	<!-- on:close={() => core.handleCloseModal()} -->
 	<svelte:component
 		this={Modal}
 		kind="crystal"
@@ -48,10 +54,10 @@
 		<div id="Approvals" class="db dmaxW50 W100 mx-auto">
 			<div class="d-flex gap-2 flex-column flex-1">
 				{#key $AnnouncementsInterface.approvals.states.key}
-					{#each $AnnouncementsInterface.mpcSignatures.data as approval}
+					{#each mpcApprovals as approval}
 						<ApprovalTicket {approval} {core} />
 					{/each}
-					{#each $AnnouncementsInterface.approvals.data as approval}
+					{#each otherApprovals as approval}
 						<ApprovalTicket {approval} {core} />
 					{/each}
 				{/key}

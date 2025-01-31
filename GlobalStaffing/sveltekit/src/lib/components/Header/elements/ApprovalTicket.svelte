@@ -5,9 +5,10 @@
 	import { device } from '$lib/services/utilities/general';
 	import { Dates } from '$lib/services/utilities/dates';
 	import { Button } from '$lib/services/elements';
-	import { type Approvals } from '$lib/components/Header/services';
+	import { Approvals } from '$lib/components/Header/services';
 	import { eApprovalType } from '$lib/services/misc/types';
 	import SvgIcon from '$lib/components/elements/SvgIcon.svelte';
+	import { AnnouncementsInterface, ApprovalMethods } from '$lib/components/Header/services';
 	import ViewTransferRule from '$lib/components/Settings/TransferRules/ViewTransferRule.svelte';
 
 	export let approval: ServerAPI.Transactions.processTransactionSignatureResponse;
@@ -18,6 +19,17 @@
 
 	const approve = async (e: boolean, item: ServerAPI.Transactions.processTransactionSignatureResponse, action) => {
 		await core.approve(e, item.transactionID ?? 0, item.id, action);
+		await core.getApprovals();
+		const combineApprovals = [...$AnnouncementsInterface.approvals.data, ...$AnnouncementsInterface.mpcSignatures.data];
+		let transactionID_isolated = false;
+		if (item.transactionID && $AnnouncementsInterface.approvals.states.transactionID === item.transactionID) {
+			$AnnouncementsInterface.approvals.states.transactionID = -1;
+			transactionID_isolated = true;
+		}
+		if (!combineApprovals.length || transactionID_isolated) {
+			const approvalsMethods = new ApprovalMethods();
+			$AnnouncementsInterface.approvals.states = approvalsMethods.states;
+		}
 		dispatch('approve', { item });
 	};
 </script>
