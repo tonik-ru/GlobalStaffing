@@ -222,10 +222,9 @@
 								}}
 							>
 								<span class="d-flex gap-2 t-6"
-									>Approve Pending Transactions <span class="d-flex bg-warning bg-warning-text p-2 br-100 fs80 lh-1 ai-c jc-c" style="width:20px; height:20px;"
-										>{$AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length}</span
-									></span
-								>
+									>Approve Pending Transactions
+									<!-- <span class="d-flex bg-warning bg-warning-text p-2 br-100 fs80 lh-1 ai-c jc-c" style="width:20px; height:20px;">{$AnnouncementsInterface.approvals.data.length + $AnnouncementsInterface.mpcSignatures.data.length}</span> -->
+								</span>
 							</div>
 						</div>
 					{/if}

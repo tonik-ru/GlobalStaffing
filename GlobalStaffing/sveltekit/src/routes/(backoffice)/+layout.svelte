@@ -24,7 +24,7 @@
 
 	<div class="container-fluid p-0 flex-1 d-flex flex-column bt-1">
 		<div class="d-flex flex-row flex-1 {$device.desktop ? '' : ''}">
-			<div class="{$device.desktop ? 'br-1' : 'w100'} " style={$device.desktop ? 'width:250px; min-width:250px' : ''}>
+			<div id="boShellL" class="{$device.desktop ? 'br-1' : 'w100'} " style={$device.desktop ? 'width:250px; min-width:250px' : ''}>
 				<Tabs
 					side
 					minimal
