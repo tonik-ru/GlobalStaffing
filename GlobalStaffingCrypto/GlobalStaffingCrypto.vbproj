@@ -582,6 +582,10 @@
       <Project>{7a85f016-628a-40f2-9a99-2e8a26942b5d}</Project>
       <Name>KaspaClient</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Luckycoin\LuckycoinAlt\LuckycoinAlt.csproj">
+      <Project>{07d808d9-33e5-4f58-b859-d9270a1edb79}</Project>
+      <Name>LuckycoinAlt</Name>
+    </ProjectReference>
     <ProjectReference Include="..\SignerServiceClient\SignerServiceClient.csproj">
       <Project>{498e0575-e814-4c57-b882-a7bcf49306b5}</Project>
       <Name>SignerServiceClient</Name>

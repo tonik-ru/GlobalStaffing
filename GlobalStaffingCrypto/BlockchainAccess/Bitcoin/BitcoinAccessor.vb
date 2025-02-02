@@ -173,7 +173,7 @@ Namespace BlockchainAccess.Bitcoin
                 Dim btcAmount = amount / CDec(Math.Pow(10, coin.Decimals))
                 Throw New Exception("Not enough funds to send transaction + fee. Available amount: " & listCoins.Sum(Function(x) x.Amount.ToUnit(MoneyUnit.BTC)).ToString() & " Needed: " & neededAmount.ToString() & " (amount: " & btcAmount.ToString() & " + fee: " & (neededAmount - btcAmount).ToString() & ")")
             End If
-            Dim builder = Network.CreateTransactionBuilder()
+            Dim builder = CreateTransactionBuilder()
             builder.OptInRBF = True
             Dim Coins = New Queue(Of Coin)(listCoins)
             Dim t As NBitcoin.Transaction = Nothing
@@ -224,7 +224,9 @@ Namespace BlockchainAccess.Bitcoin
                 End While
                 'End If
                 If t Is Nothing AndAlso allowDecreaseAmount AndAlso enoughFunds = False Then
-                    builder = Network.CreateTransactionBuilder()
+                    builder = CreateTransactionBuilder()
+                    builder.OptInRBF = True
+
                     If fee Is Nothing Then
                         t = builder.AddCoins(listCoins).AddKeys(key) _
                             .SendAllRemaining(BitcoinAddress.Create(toAddress, Network)) _
