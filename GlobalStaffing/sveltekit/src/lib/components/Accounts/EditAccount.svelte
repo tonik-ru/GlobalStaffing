@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { eWalletType } from '$lib/services/misc/types';
 	import _ from '$lib/services/utilities/languages';
 	import { Button, ToggleButton, Context, Grid, Label, Link, Device, ModalHandler, Modal, Ticket, Tabs, Input, Dropdown, SvgIcon, ToggleSwitch } from '$lib/services/elements';
 	import { onMount, onDestroy } from 'svelte';
@@ -105,7 +106,7 @@
 						</div>
 					{/if}
 
-					{#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet}
+					{#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet && $AccountsManagePageInterface.accountEditInterface.data.coldStorageID == ''}
 						<div class="col-12">
 							<div class="d-flex gap-1">
 								<ToggleSwitch bind:checked={$AccountsManagePageInterface.accountEditInterface.data.autoReplenish} />

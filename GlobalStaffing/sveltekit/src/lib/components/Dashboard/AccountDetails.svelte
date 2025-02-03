@@ -89,7 +89,6 @@
 	const handleAccounts = async () => {
 		allAccountsCombined = [...$accountsIncludingSub, ...$accounts];
 		account = allAccountsCombined.find((a: iAccountView3) => a.id === data.id) as iAccountView3;
-
 		if (account) {
 			walletAddress = account != undefined ? account.address : '';
 			blockchainExternalURL = account ? account.blockchainExternalURL : '';
@@ -160,7 +159,6 @@
 		width={$NFTs.length > 0 ? 1100 : 950}
 		kind="crystal"
 		centerAlign={true}
-		hideContent={account.nfts ? true : undefined}
 		hideCloseButton
 		onMountURLParameter={{ aid: account.id }}
 		onDestroyURLParameter={{ aid: account.id }}
@@ -328,7 +326,6 @@
 				{/if}
 
 				<!-- NFT COLLECTION -->
-
 				{#if $NFTs.length > 0}
 					<div class="nftCollection {$device.desktop ? 'p-4' : 'bg-default p-4'}">
 						<div class="d-flex flex-row ai-c justify-content-center justify-content-lg-between">

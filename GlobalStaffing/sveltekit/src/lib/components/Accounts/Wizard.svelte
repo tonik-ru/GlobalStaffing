@@ -317,7 +317,7 @@
 							</div>
 						{/if}
 
-						{#if $AccountsInterface.ui.createType == eWalletType.DEFAULT_WALLET}
+						{#if $AccountsInterface.ui.createType === eWalletType.DEFAULT_WALLET}
 							<!-- {#if !$AccountsManagePageInterface.accountEditInterface.data.isBB && $AccountsManagePageInterface.accountEditInterface.data.type === eAccountType.StorageWallet} -->
 							<div class="col-12 mt-3">
 								<ToggleSwitch

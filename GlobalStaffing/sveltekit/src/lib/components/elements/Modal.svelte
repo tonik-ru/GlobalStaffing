@@ -291,7 +291,7 @@
 			modalsArrayID.push(id);
 		}
 		if (onMountURLParameter && typeof onMountURLParameter == 'object') {
-			gotoAdvanced(
+			await gotoAdvanced(
 				$page.url.pathname,
 				{
 					...$route.params,

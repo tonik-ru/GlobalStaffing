@@ -1159,6 +1159,8 @@ declare global {
 		lockedType: string;
 		tag: string;
 		isSecretKeyExists: boolean;
+		coldStorageApproveBy: number;
+		coldStorageID: string;
 
 		subAccounts: Array<iAccountView3>;
 

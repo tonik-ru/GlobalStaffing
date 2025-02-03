@@ -17,6 +17,8 @@
 	const handleTabNav = () => {
 		goto(activePath);
 	};
+
+	$: toggleShellLeft = true;
 </script>
 
 {#if $permissions.isLoggedIn}

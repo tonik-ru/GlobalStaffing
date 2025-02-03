@@ -1,6 +1,6 @@
 import { eAccountType, eNftContractType, eNFTHarvestDataType, eBalanceViewType, eTestingLevel, eAccountsSortBy } from '$lib/services/misc/types';
 import { writable, get, type Writable } from 'svelte/store';
-import fetch from '$lib/services/utilities/fetch';
+import fetch, { abortFetch } from '$lib/services/utilities/fetch';
 import Data from '$lib/services/utilities/data';
 import clone from 'just-clone';
 import { Regex } from '$lib/services/utilities/regex';
@@ -448,8 +448,9 @@ export class Accounts {
 		_AccountsInterface.objects.details = false;
 		await storeUpdate(AccountsInterface, { objects: _AccountsInterface.objects }, { replace: false });
 
-		// this doesn't effect if api call is complete
-		fetch.abortFetchCall();
+		// Create abortFetch instance to abort any pending requests
+		// const abortFetchInstance = new abortFetch();
+		// abortFetchInstance.abortFetchCall();
 
 		if (_NFTs.length > 0) {
 			updateStore.store = NFTs;
