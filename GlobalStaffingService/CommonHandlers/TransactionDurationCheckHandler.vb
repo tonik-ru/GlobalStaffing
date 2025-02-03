@@ -76,9 +76,12 @@ Public Class TransactionDurationCheckHandler
 
     Private Async Function ProcessTransaction(tx As Transaction) As Task
         Dim skipErrors = {"Not enough balance to complete forced transaction", "Transfer amount exceeds balance"}
+        Dim skipErrors2 = {"Not enough balance to complete transaction", "Waiting in queue for transaction"}
 
-        If tx.type = eTransactionType.VendorAutoPay AndAlso skipErrors.Any(Function(x) If(tx.LastError, "").ToLower().Contains(x.ToLower())) Then
+        If (tx.type = eTransactionType.VendorAutoPay AndAlso skipErrors.Any(Function(x) If(tx.LastError, "").ToLower().Contains(x.ToLower()))) Then
             _skipCustomers.Add(tx.CustomerID)
+            Return
+        ElseIf skipErrors2.Any(Function(x) If(tx.LastError, "").ToLower().Contains(x.ToLower())) Then
             Return
         ElseIf tx.confirmStatus = eTransactionStatus.AdminConfirmation Then
             Return
