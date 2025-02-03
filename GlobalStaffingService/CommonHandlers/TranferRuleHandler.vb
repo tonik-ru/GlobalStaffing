@@ -196,6 +196,8 @@ Public Class TranferRuleHandler
 
 
             If inAmountUSD > 0 Then
+                fundApp = SessionBasket.Apps(rule.customerID).Select($"groupID={rule.appGroupID}").Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
+
                 Dim coin = (Await GetCoinList()).FindCoin(fundApp.bankName, fundApp.Network)
                 If String.IsNullOrEmpty(fundApp.bbWallet) = False Then
                     coin = (Await GetCoinList()).FindCoin(coin.bbCoinCode, "BB")
@@ -208,8 +210,6 @@ Public Class TranferRuleHandler
             End If
 
             If inAmountUSD > 0 Then
-                fundApp = SessionBasket.Apps(rule.customerID).Select($"groupID={rule.appGroupID}").Select(Function(x) New CustomerApp(x, "")).FirstOrDefault
-
                 params = New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", rule.customerID))

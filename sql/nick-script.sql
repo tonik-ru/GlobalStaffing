@@ -4087,7 +4087,7 @@ begin
 				assets.value('(Mac/text())[1]', 'nvarchar(50)') AS Mac,
 				case 
 					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') like 'v1%' then 'Etchash'
-					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('l7','l9') then 'Scrypt'
+					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('l7','l9','DG1') then 'Scrypt'
 					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('KA3') then 'Kadena'
 					when assets.value('(MinerName/text())[1]', 'nvarchar(100)') in ('KS5') then 'KHeavyHash'
 					else 'SHA-256'
@@ -12264,7 +12264,7 @@ begin
 			@manufwarrantydate,
 			case 
 				when @name like 'v1%' then 'Etchash'
-				when @name in ('l7','l9') then 'Scrypt'
+				when @name in ('l7','l9', 'DG1') then 'Scrypt'
 				when @name in ('KA3') then 'Kadena'
 				when @name in ('KS5') then 'KHeavyHash'
 				else 'SHA-256'
@@ -15225,18 +15225,18 @@ as
 if @status = 0 or exists(select 1 from transactionDetails where transactionID = @transationID and status != 1 and signStatus = 1 and dt < dateadd(minute,-10,getdate()))
 begin
 	if exists(select 1 from transactionDetails where transactionID = @transationID and signStatus >= 10)
-		THROW 50000,'Signature process already started. Reset not allowed',1
+		THROW 50000,'UVE:Signature process already started. Reset not allowed',1
 
 	update transactionDetails set status=1 where transactionID = @transationID and status != 1 and signStatus = 1
 	update transactions set confirmStatus = -2, exchangeState = 201, lastError = null, lastErrorDate = null where id = @transationID 
 
 	if @status = 1
-		THROW 50000,'Signature process expired.  Need to restart',1
+		THROW 50000,'UVE:Signature process expired.  Need to restart',1
 end
 else
 begin
 	if exists(select 1 from transactions where id = @transationID and confirmStatus > 1)
-		THROW 50000,'Cannot change the status. Transaction in progress',1
+		THROW 50000,'UVE:Cannot change the status. Transaction in progress',1
 
 	update transactions set confirmStatus = 1, exchangeState = 202 where id = @transationID 
 end
@@ -15590,12 +15590,11 @@ from customerWalletBalanceTracking t inner join @newIds i on t.id = i.id
 where t.id= i.id
 GO
 
-create or alter proc spGetCustomerAppMpcAdmins
+create or ALTER proc [dbo].[spGetCustomerAppMpcAdmins]
 as
-select userid, publicKey, u.fname, u.lname 
+select userid, publicKey, u.fname, u.lname, a.active 
 from customerAppMpcAdmins a 
 inner join users u on u.id = a.userID 
-where active = 1
 order by a.id
 GO
 

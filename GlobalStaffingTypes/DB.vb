@@ -88,9 +88,9 @@ Public Class DB
         Loop While retryCount > 0 AndAlso retryCount < 3
 
         If err.ToString.Contains(" outdated") Then
-            Throw New Exception(err.Message)
+            Throw New gsException(err.Message)
         ElseIf err.ToString.Contains("UVE:") Then
-            Throw New Exception(err.Message)
+            Throw New gsException(err.Message)
         Else
             Dim pText As String = ""
             If params IsNot Nothing AndAlso params.Length > 0 Then

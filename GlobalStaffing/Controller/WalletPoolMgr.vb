@@ -10,14 +10,12 @@ Public Class WalletPoolMgr
     Public Shared minWallets As Integer
     Public Const minAge As Integer = 5400 ' 90 min
 
-    Public Sub New()
+    Shared Sub New()
         Try
-            minWallets = Common.ConvertInteger(ConfigurationManager.AppSettings.Item("minWalletsPrepared"))
+            minWallets = Int32.Parse(ConfigurationManager.AppSettings.Item("minWalletsPrepared"))
         Catch
-        End Try
-        If minWallets = 0 Then
             minWallets = 120
-        End If
+        End Try
     End Sub
 
     Shared Async Function Load() As Threading.Tasks.Task
@@ -64,7 +62,7 @@ Public Class WalletPoolMgr
         Try
             Await PrepareWalletsAsyncImp(network).ConfigureAwait(False)
         Catch ex As Exception
-
+            IO.File.AppendAllText("c:\log\GlobalStaffingWalletPrep.txt", Now & " - SafePrepareWalletsAsync" & vbCrLf & ex.ToString)
         End Try
     End Function
 
@@ -96,12 +94,13 @@ Public Class WalletPoolMgr
 
             Dim result As ICollection = cache.Query(querySpec)
             Dim cacheCount As Integer = result.Count
-            If cacheCount < minWallets / 2 Then
+            If (cacheCount = 0 AndAlso minWallets = 0) OrElse (cacheCount < minWallets / 2) Then
                 Dim dt = Await DB.ExecuteDTAsync(CN, "spGetWalletLog", New SqlParameter() {New SqlParameter("@coin", network)}).ConfigureAwait(False)
                 For Each R As DataRow In dt.Rows
                     Dim basket As New WalletBasket With {.CreateDate = R("createDate"), .Wallet = New NewWallet}
                     basket.Wallet.address = R("address")
                     basket.Wallet.privateKey = Common.Decrypt(R("wKey1"))
+                    basket.Wallet.network = network
                     basket.EncodedKey = R("wID1").ToString
                     If R("wKey2").ToString <> "" Then
                         basket.Wallet.signerKey = Common.Decrypt(R("wKey2"))

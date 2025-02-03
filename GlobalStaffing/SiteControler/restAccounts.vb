@@ -668,6 +668,12 @@ Public Class restAccounts
         Dim params As New List(Of SqlParameter)
         Dim DT As DataTable
 
+        If Rule.fundAppGroupID > 0 AndAlso Rule.appGroupID = Rule.fundAppGroupID Then
+            Throw New gsException("Source and destination cannot be the same")
+        ElseIf Rule.Distributions IsNot Nothing AndAlso Rule.Distributions.Exists(Function(x) x.appGroupID = Rule.appGroupID) Then
+            Throw New gsException("Source and distribution destination cannot be the same")
+        End If
+
         Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(ApprovalRule.eRuleType.TransferRule, Nothing, ApprovalRule.eRuleTransactionType.None, 0, 0)
 
         Dim formatSettings As New Newtonsoft.Json.JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
@@ -733,6 +739,10 @@ Public Class restAccounts
                 Throw New gsException("Saving App is restricted")
             End If
 
+            If app.autoReplenish AndAlso app.coldStorageID <> "" Then
+                Throw New gsException("Cold storage wallt cannot be optimized for DeFi")
+            End If
+
             If holdPayment IsNot Nothing Then
                 params.Add(New SqlParameter("@approveRuleId", holdPayment.Rule.ID))
             End If
@@ -760,12 +770,12 @@ Public Class restAccounts
             If app.coldStorageApproveBy > 0 Then params.Add(New SqlParameter("@coldStorageApproveBy", app.coldStorageApproveBy))
             If app.coldStorageID <> "" AndAlso app.mpcRecovery IsNot Nothing Then
                 If app.mpcRecovery.available = True Then
-                    Dim dtA = SessionBasket.mpcRecoveryAdmins
+                    Dim rows = SessionBasket.mpcRecoveryAdmins.Select($"active=1")
 
-                    app.mpcRecovery.admin1ID = dtA.Rows(0)("userid")
-                    app.mpcRecovery.admin1Name = $"{dtA.Rows(0)("fname").ToString} {dtA.Rows(0)("lname").ToString}"
-                    app.mpcRecovery.admin2ID = dtA.Rows(1)("userid")
-                    app.mpcRecovery.admin2Name = $"{dtA.Rows(1)("fname").ToString} {dtA.Rows(1)("lname").ToString}"
+                    app.mpcRecovery.admin1ID = rows(0)("userid")
+                    app.mpcRecovery.admin1Name = $"{rows(0)("fname").ToString} {rows(0)("lname").ToString}"
+                    app.mpcRecovery.admin2ID = rows(1)("userid")
+                    app.mpcRecovery.admin2Name = $"{rows(1)("fname").ToString} {rows(1)("lname").ToString}"
                 End If
                 Dim dataStr = ObjectMapper.Stringify(app.mpcRecovery)
                 params.Add(New SqlParameter("@coldStorageData", dataStr))
@@ -1423,7 +1433,7 @@ Public Class restAccounts
 
         Dim App As New App(appRow)
 
-        If App.type = eAppType.Wallet AndAlso App.bbWallet = "" Then
+        If App.type = eAppType.Wallet AndAlso App.bbWallet = "" AndAlso App.coldStorageID = "" Then
             Dim ActiveCustomer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
             Dim ec As New ExchangeService.TokensExchangeServiceClient()
             Dim cCoin = ActiveCustomer.Coin(App.bankName, App.network)

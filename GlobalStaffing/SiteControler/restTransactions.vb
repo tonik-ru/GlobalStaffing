@@ -1127,17 +1127,17 @@ Public Class restTransactions
                 SessionBasket.Schedules = Nothing
             End If
 
-            If req.speed = eTransferSpeed.Immediate Then
-                If appFrom.autoReplenish = False Then
-                    appFrom.autoReplenish = True
-                    restAccounts.SaveApp(appFrom, 0, False, False, eAccountType.None, "")
-                    SessionBasket.Apps = Nothing
+            'If req.speed = eTransferSpeed.Immediate Then
+            '    If appFrom.autoReplenish = False Then
+            '        appFrom.autoReplenish = True
+            '        restAccounts.SaveApp(appFrom, 0, False, False, eAccountType.None, "")
+            '        SessionBasket.Apps = Nothing
 
-                    If appFrom.status <> eStatus.Deleted Then
-                        restAccounts.CheckAppAllowance(appFromR)
-                    End If
-                End If
-            End If
+            '        If appFrom.status <> eStatus.Deleted Then
+            '            restAccounts.CheckAppAllowance(appFromR)
+            '        End If
+            '    End If
+            'End If
 
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))

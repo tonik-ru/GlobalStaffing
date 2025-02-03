@@ -165,6 +165,7 @@
     <Compile Include="FeeInfo.vb" />
     <Compile Include="ExchangeFeeAmount.vb" />
     <Compile Include="FinalizationTransaction.vb" />
+    <Compile Include="gsException.vb" />
     <Compile Include="HackException.vb" />
     <Compile Include="ILogger.vb" />
     <Compile Include="IntermediateInfo.vb" />

@@ -999,7 +999,6 @@
       <DependentUpon>Reserves.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
-    <Compile Include="SiteControler\gsException.vb" />
     <Compile Include="SiteControler\restAccounts.vb" />
     <Compile Include="SiteControler\restBilling.vb" />
     <Compile Include="SiteControler\restCommon.vb" />
