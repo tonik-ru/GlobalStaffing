@@ -4246,7 +4246,8 @@ Public Class PendingTransactionHandler
                 P.Type <> eDestinationProfileType.BitRefill AndAlso (Spritz1000 OrElse (P.Type <> eDestinationProfileType.SpritzBill AndAlso
                 P.Type <> eDestinationProfileType.SpritzBank AndAlso P.Type <> eDestinationProfileType.SpritzCard)) AndAlso
                 Not ReservePoolMgr.IsWyreReserveNeeded(Wfrom.App) AndAlso
-                ((T.fromAddress <> T.toAddress OrElse T.type = eTransactionType.Consolidation) AndAlso (T.fromCoinCode.ToLower = T.toCoinCode.ToLower OrElse T.exchangeProviderType <> eExchangeProviderType.Defi)) AndAlso T.toCoinCode.ToLower <> "xrp" Then
+                ((T.fromAddress <> T.toAddress OrElse T.type = eTransactionType.Consolidation) AndAlso (T.fromCoinCode.ToLower = T.toCoinCode.ToLower OrElse T.exchangeProviderType <> eExchangeProviderType.Defi)) AndAlso
+                T.toCoinCode.ToLower <> "xrp" AndAlso Not forceDeFi(T) Then
                 If Not String.IsNullOrEmpty(Wfrom.bbAddress) Then
                     Dim toAddress = Nothing
                     If T.exchangeTicketID > 0 Then
