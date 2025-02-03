@@ -100,7 +100,7 @@ Public Class WalletPoolMgr
                     Dim basket As New WalletBasket With {.CreateDate = R("createDate"), .Wallet = New NewWallet}
                     basket.Wallet.address = R("address")
                     basket.Wallet.privateKey = Common.Decrypt(R("wKey1"))
-                    basket.Wallet.network = network
+                    basket.Network = network
                     basket.EncodedKey = R("wID1").ToString
                     If R("wKey2").ToString <> "" Then
                         basket.Wallet.signerKey = Common.Decrypt(R("wKey2"))
