@@ -7793,6 +7793,9 @@ begin
 	if exists(select 1 from transactions where (fromGroupID = @groupID or toGroupID = @groupID) and confirmStatus not in (2,3))
 		THROW 50000,'UVE:Cannot remove account while associated transaction in progress',1
 
+	if exists(select 1 from customerTransferRule where appGroupID = @groupID and deleteDate is null)
+		THROW 50000,'UVE:Cannot remove account while transfer rule exists',1
+
 	update customerAccount set deleteDate = getdate() where id = @id 
 end
 else if @id < 0
@@ -15224,7 +15227,7 @@ as
 
 if @status = 0 or exists(select 1 from transactionDetails where transactionID = @transationID and status != 1 and signStatus = 1 and dt < dateadd(minute,-10,getdate()))
 begin
-	if exists(select 1 from transactionDetails where transactionID = @transationID and signStatus >= 10)
+	if exists(select 1 from transactionDetails where transactionID = @transationID and signStatus >= 10 and isGas=0)
 		THROW 50000,'UVE:Signature process already started. Reset not allowed',1
 
 	update transactionDetails set status=1 where transactionID = @transationID and status != 1 and signStatus = 1

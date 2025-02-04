@@ -1212,7 +1212,7 @@ Public Class PendingTransactionHandler
                         st = ExecutionTimeLogger.Start()
                         Dim gasprice = GasMgr.NetworkFeeV2(fromCoin, eTransferSpeed.Fast)
                         If gasprice > ConfigurationManager.AppSettings.Item("EthGasMaxCost") Then
-                            pList.Add(New SqlParameter("@lastError", $"Gas Price ({gasprice}) is above allowed threshold"))
+                            pList.Add(New SqlParameter("@lastError", $"Gas Price ({gasprice}) is above allowed threshold of {ConfigurationManager.AppSettings.Item("EthGasMaxCost")}. Waiting for gas price to go down. Expedite transaction to pay current gas fee"))
                             feeFailed = True
                         End If
                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.EstimateFees2({T.id})", st).ConfigureAwait(False)

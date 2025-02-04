@@ -28,7 +28,7 @@
 
 
     Public Shared InfoErrors As String() = {"waiting", "in-progress", "cancelled by", "Requesting more gas"}
-    Public Shared WarnErrors As String() = {"not enough", "Preparing reserves", "Gas Price is", "Transfer amount exceeds", "may take up", "Account already has pending tasks"}
+    Public Shared WarnErrors As String() = {"not enough", "Preparing reserves", "Gas Price is", "Transfer amount exceeds", "may take up", "Account already has pending tasks", "above allowed threshold"}
 
     Public Sub New()
 
@@ -59,7 +59,7 @@
             name = ""
         End If
         description = R("description").ToString
-        If Common.ConvertDate(R("lastErrorDate")) >= Common.ConvertDate(R("confirmDate")) AndAlso confirmStatus <> eTransactionStatus.Complete AndAlso confirmStatus <> eTransactionStatus.Cancelled AndAlso confirmStatus >= eTransactionStatus.Pending Then
+        If Common.ConvertDate(R("lastErrorDate")) >= Common.ConvertDate(R("confirmDate")) AndAlso confirmStatus <> eTransactionStatus.Complete AndAlso confirmStatus >= eTransactionStatus.Pending Then
             Dim falsePositive As Boolean = False
 
             If R("lastError").ToString = "Balance error" AndAlso Common.ConvertDate(R("lastErrorDate")).AddMinutes(8) > Now Then

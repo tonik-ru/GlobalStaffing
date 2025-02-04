@@ -663,6 +663,7 @@ Public Class restTransactions
                     params.Add(New SqlParameter("@cancelBy", SessionBasket.CurrentVisitor.User.ID))
 
                     DT = DB.ExecuteDT(CN, "spSaveTransactionCancelBy", params.ToArray)
+                    SessionBasket.ServiceTransactionRefresh(req.ID) = True
                 Catch ex As Exception
                     Throw New gsException("Transaction cannot be cancelled at this time")
                 End Try
@@ -670,6 +671,7 @@ Public Class restTransactions
                 DB.ExecuteDT(CN, "spDeleteTransaction", New SqlParameter() {New SqlParameter("id", Tr.id)})
                 SessionBasket.Schedules = Nothing
                 SessionBasket.IsNewTransactionWaiting = True
+                SessionBasket.ServiceTransactionRefresh(req.ID) = True
             Else
                 SessionBasket.TransactionCancelPending(Tr.id) = True
 
@@ -699,6 +701,7 @@ Public Class restTransactions
                         Throw New gsException("Transaction cannot be cancelled at this time")
                     End Try
                 End If
+                SessionBasket.ServiceTransactionRefresh(req.ID) = True
             End If
             SessionBasket.GetTransactionForSign(ActiveCustomer.ID) = Nothing
             SessionBasket.GetTransactionApprovals(SessionBasket.CurrentVisitor.User.ID) = Nothing
@@ -724,6 +727,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
             Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
+            SessionBasket.ServiceTransactionRefresh(req.ID) = True
         End If
 
         If req.ChangeInvoice Then
@@ -752,6 +756,7 @@ Public Class restTransactions
             params.Add(New SqlParameter("@dangerScoreReason", SessionBasket.CurrentVisitor.DangerMgr.DangerScoreIDs))
 
             Biz.Services.ServiceFactory.GetTransactionsService().SaveTransactionDT(params, False)
+            SessionBasket.ServiceTransactionRefresh(req.ID) = True
         End If
 
         If req.ChangeSlippage Then
@@ -1127,17 +1132,17 @@ Public Class restTransactions
                 SessionBasket.Schedules = Nothing
             End If
 
-            'If req.speed = eTransferSpeed.Immediate Then
-            '    If appFrom.autoReplenish = False Then
-            '        appFrom.autoReplenish = True
-            '        restAccounts.SaveApp(appFrom, 0, False, False, eAccountType.None, "")
-            '        SessionBasket.Apps = Nothing
+            If req.defiOptimize Then
+                If appFrom.autoReplenish = False AndAlso appFrom.coldStorageID = "" Then
+                    appFrom.autoReplenish = True
+                    restAccounts.SaveApp(appFrom, 0, False, False, eAccountType.None, "")
+                    SessionBasket.Apps = Nothing
 
-            '        If appFrom.status <> eStatus.Deleted Then
-            '            restAccounts.CheckAppAllowance(appFromR)
-            '        End If
-            '    End If
-            'End If
+                    If appFrom.status <> eStatus.Deleted Then
+                        restAccounts.CheckAppAllowance(appFromR)
+                    End If
+                End If
+            End If
 
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
