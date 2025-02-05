@@ -10,6 +10,7 @@
 	import { gotoAdvanced } from '$lib/services/utilities/urls';
 	import Card from './elements/Card.svelte';
 	import SvgIcon from '../elements/SvgIcon.svelte';
+	import { navigationInterface } from './services';
 
 	export let className = '',
 		hamburgerActive = false,
@@ -53,47 +54,14 @@
 			goto(path);
 		}
 	};
-
-	const handleKeyUp = (e: any) => {
-		runA11yKeyup(e, handleClick);
-	};
-
-	const handleKeyUp2 = (path: string) => (e: any) => {
-		runA11yKeyup(e, handleGoTo, path);
-	};
-
-	const handleKeyUp3 = (e: any) => {
-		runA11yKeyup(e, () => {
-			hamburgerActive = false;
-			switchUser();
-		});
-	};
-
-	const handleKeyUp4 = (e: any) => {
-		runA11yKeyup(e, () => {
-			hamburgerActive = false;
-			userLogoff({ auto: false, refresh: true, force: false });
-		});
-	};
-
-	const handleKeyUp5 = (passFunction: string) => (e: any) => {
-		runA11yKeyup(e, () => {
-			hamburgerActive = false;
-			passFunction = passFunction;
-		});
-	};
-
-	const handleKeyUp6 = (path: string) => (e: any) => {
-		runA11yKeyup(e, handleGoTo, [`/v0/${path}`]);
-	};
 </script>
 
 <div
 	class="bbHam {className} tam"
 	role="button"
 	tabindex="0"
-	on:keyup={handleKeyUp}
 	on:click|preventDefault|stopPropagation={$device.desktop || $device.browserSupport.touch === false ? handleClick : undefined}
+	on:keydown={(e) => e.key === 'Enter' && handleClick()}
 	on:touchstart|preventDefault|stopPropagation|trusted|nonpassive={$device.mobile ? handleClick : undefined}
 >
 	<svg class="ham hamRotate ham1" viewBox="0 0 100 100" width={hamSize} class:active>
@@ -119,12 +87,13 @@
 		message
 		singleAction
 		on:close={handleClose}
+		onMountURLParameter={{ m: 'h' }}
+		onDestroyURLParameter={{ m: 'h' }}
 		footClass={!$device.desktop ? 'dn-i' : ''}
 		className={!$device.desktop ? '' : ''}
 	>
 		<div class="ns">
 			<Device type="mobile,tablet">
-				<!-- <div class="mb-4 d-flex jc-between ai-c gap-2 p-2 flex-row"> -->
 				<div class="d-flex flex-row ai-c gap-2 fl cl ms-1 mt-2">
 					<div class="d-flex flex-column gap-x-2">
 						<span class="t-6">{$accountInformation?.firstName}</span>
@@ -142,16 +111,44 @@
 						iconSize={18}
 						onClick={() => {
 							goto('/settings');
-							hamburgerActive = false;
+							// hamburgerActive = false;
 						}}
 					/>
 				</div>
-				<!-- </div> -->
 				<div class="dt w100 my-4" />
 			</Device>
-			<Label text="Account" className="w100" />
 
-			<div class="hamMenuGrid">
+			<div class="menuGroup d-flex flex-column mb-2">
+				{#each $navigationInterface.mainMenus.menus as menu, index}
+					{#if menu.visibility === true || menu.visibility === undefined}
+						<a href={menu.route} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2">
+							<SvgIcon icon={menu.icon} size={16} />
+							<span class="lh-1">
+								{menu.title}
+							</span>
+						</a>
+					{/if}
+				{/each}
+			</div>
+
+			<div class="menuGroup d-flex flex-column mb-2">
+				{#each $navigationInterface.generalMenus.menus as menu, index}
+					{#if menu.visibility === true || menu.visibility === undefined}
+						<a href={menu.route} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2">
+							<SvgIcon icon={menu.icon} size={16} />
+							<span class="lh-1">
+								{menu.title}
+							</span>
+						</a>
+					{/if}
+				{/each}
+			</div>
+
+			<a href="/settings" class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2">
+				<span class="lh-1"> Settings </span>
+			</a>
+
+			<!-- <div class="hamMenuGrid">
 				<Card delay={100} icon="mc-wallet" onKeyup={handleKeyUp2('/')} onClick={() => handleGoTo('/')} menuTitle="Dashboard" />
 				{#if $permissions.activity}
 					<Card delay={100} icon="mc-recurringdeposit" onKeyup={handleKeyUp2('/activity')} onClick={() => handleGoTo('/activity')} menuTitle="Activity" />
@@ -187,7 +184,6 @@
 			{/if}
 
 			<div class="hamMenuGrid">
-				<!-- TEMPORARY UNTIL MOBILE WIZARDS ARE POLISHED-->
 				{#if $permissions.payment}
 					<Card
 						delay={160}
@@ -210,8 +206,6 @@
 						menuTitle="Transfer"
 					/>
 					<Card delay={160} icon="mc-paybills" onKeyup={handleKeyUp2('/invoices')} onClick={() => handleGoTo('/invoices')} menuTitle="Request Payment" />
-					<!-- <Card delay={160} icon="mc-giftcards" onKeyup={handleKeyUp6('giftcards')} onClick={() => handleGoTo('/v0/giftcards')} menuTitle="Gift Cards" /> -->
-					<!-- <Card delay={160} icon="mc-deposit" onKeyup={handleKeyUp6('deposits')} onClick={() => handleGoTo('/v0/deposits')} menuTitle="Deposit" /> -->
 				{/if}
 			</div>
 
@@ -226,17 +220,7 @@
 				{#if $permissions.backoffice}
 					<Card delay={160} icon="mc-recurringdeposit" onKeyup={handleKeyUp6('/backoffice')} onClick={() => handleGoTo('/backoffice')} menuTitle="Backoffice" />
 				{/if}
-
-				<!-- {#if $permissions.NFTView || $permissions.NFTEdit}
-					<Card delay={260} icon="mc-scheduledpay" onKeyup={handleKeyUp2('/mining')} onClick={() => handleGoTo('/backoffice/mining')} menuTitle="Mining" />
-				{/if} -->
 			</div>
-
-			<!-- <Label text="Help" className="w100" />
-
-			<div class="hamMenuGrid">
-				<Card delay={100} icon="mc-users" onKeyup={handleKeyUp2('/helpdesk')} onClick={() => handleGoTo('/helpdesk')} menuTitle="Help Desk" />
-			</div> -->
 
 			{#if $permissions.backoffice_superuser}
 				<Label text="Superuser" className="w100 mt-4 dti" />
@@ -248,31 +232,11 @@
 					{#if $permissions.compliance}
 						<Card delay={320} icon="mc-proxies" onKeyup={handleKeyUp6('kyc')} onClick={() => handleGoTo('/backoffice/users')} menuTitle="Compliance" />
 					{/if}
-					<!-- {#if $permissions.exchanges}
-						<Card delay={300} icon="mc-exchanges" onKeyup={handleKeyUp6('exchanges')} onClick={() => handleGoTo('/v0/exchanges')} menuTitle="Exchanges" />
-					{/if}
-					{#if $permissions.reserves}
-						<Card delay={305} icon="mc-proxies" onKeyup={handleKeyUp6('reserves')} onClick={() => handleGoTo('/v0/reserves')} menuTitle="Reserves" />
-					{/if}
-					{#if $permissions.cashflow}
-						<Card delay={310} icon="mc-proxies" onKeyup={handleKeyUp6('cashflow')} onClick={() => handleGoTo('/v0/cashflow')} menuTitle="Cashflow" />
-					{/if}
-					{#if $permissions.proxies}
-						<Card delay={315} icon="mc-proxies" onKeyup={handleKeyUp6('proxies')} onClick={() => handleGoTo('/v0/proxies')} menuTitle="Proxies" />
-					{/if}
-					{#if $permissions.compliance}
-						<Card delay={320} icon="mc-proxies" onKeyup={handleKeyUp6('kyc')} onClick={() => handleGoTo('/v0/kyc')} menuTitle="Compliance" />
-					{/if}
-					{#if $permissions.blockedIPs}
-						<Card delay={325} icon="mc-proxies" onKeyup={handleKeyUp6('blockedips')} onClick={() => handleGoTo('/v0/blockedips')} menuTitle="Blocked IPs" />
-					{/if}
-					{#if $permissions.adhoc}
-						<Card delay={330} icon="mc-proxies" onKeyup={handleKeyUp6('ReportAdhoc')} onClick={() => handleGoTo('/v0/ReportAdhoc')} menuTitle="Adhoc Reports" />
-					{/if} -->
 				</div>
 			{/if}
-		</div>
-	</svelte:component>
+		</div> -->
+		</div></svelte:component
+	>
 {/if}
 
 <style>

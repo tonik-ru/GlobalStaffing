@@ -182,7 +182,7 @@
 {#if $device.desktop}
 	{#if isMounted}
 		{#if $AssetsManagementInterface.customViews.length}
-			<div class="d-flex gap-0 flex-1 px-3 ns bg-frame bb-1 w100" style="z-index:2; margin-top: -3px; position: relative;">
+			<div class="d-flex gap-0 px-3 ns bg-frame bb-1 w100" style="z-index:2; margin-top: -3px; position: relative;">
 				<div class="d-flex gap-1" style="overflow-x: auto !important;overflow-y: clip; padding-bottom:5px; scrollbar-width: thin; padding-right:10px;">
 					{#each $AssetsManagementInterface.customViews as customView}
 						<div

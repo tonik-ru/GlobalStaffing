@@ -233,7 +233,7 @@
 	};
 </script>
 
-<div class="grid_regular borderRadius shadow-normal">
+<div class="grid_regular">
 	{#if search && id}
 		<div class="dgSearch d-flex flex-row gap-1 p-3">
 			<Dropdown className="wfc minW20" forceDefault={[{ text: 'Any', value: -100 }]} bind:selectedValue={searchIsolate} items={THs} on:select={searchTable} />

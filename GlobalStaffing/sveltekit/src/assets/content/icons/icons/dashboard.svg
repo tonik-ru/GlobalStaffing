@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 20 20">
+  <!-- Generator: Adobe Illustrator 29.1.0, SVG Export Plug-In . SVG Version: 2.1.0 Build 142)  -->
+  <path d="M17,20H3c-1.65,0-3-1.35-3-3V3C0,1.35,1.35,0,3,0h14C18.65,0,20,1.35,20,3v14c0,1.65-1.35,3-3,3ZM3,2c-.55,0-1,.45-1,1v14c0,.55.45,1,1,1h14c.55,0,1-.45,1-1V3c0-.55-.45-1-1-1H3Z"/>
+  <rect x="13.93" y="4" width="2" height="12.33" rx="1" ry="1"/>
+  <rect x="9.23" y="7.34" width="2" height="9" rx="1" ry="1"/>
+  <rect x="4.54" y="10.77" width="2" height="5.57" rx="1" ry="1"/>
+</svg>

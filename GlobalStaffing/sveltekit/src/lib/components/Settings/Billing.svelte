@@ -75,7 +75,7 @@
 <div class={activeComponent == 'History' ? '' : 'dn'}>
 	<div class="AlignCenter w100" style="max-width: 400px;">
 		<div class="billing_acc_info my-4">
-			<div class="mb-0 b-r shadow-normal p-r p-4 w100" style="z-index: 2;">
+			<div class="w100" style="z-index: 2;">
 				<span class="h2 t-6 db mb-0 text-center">
 					<span>{FormatString.Currency($escrow)}</span>
 				</span>
@@ -121,7 +121,7 @@
 			{/if}
 		</div>
 	</div>
-	<div class="form_regular w100 maxW100 b-r shadow-normal mb-0 mp0 mmb-2">
+	<div class=" pb-3">
 		<div class="float-end">
 			<button
 				type="button"
@@ -134,7 +134,7 @@
 				Download
 			</button>
 		</div>
-		<h3 class="mb-0 mh5 mfl mmt-1 mh5">Transaction History</h3>
+		<h6 class="mb-0 mh5 mfl mmt-1 mh5">Transaction History</h6>
 	</div>
 
 	<Table id="transactionHistory" clickable onClickWeb={handleClickWeb} clearStoreWeb={() => coreSettings.clearTransactionID()} mobileColumnsIndex="0,1,2,3">

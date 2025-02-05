@@ -19,7 +19,7 @@
 	import { reservedURLParameters } from '$lib/services/utilities/urls';
 	import { accountActivity } from '../Dashboard/services';
 
-	export let wide = false;
+	export let wide = true;
 
 	let data = new Data();
 	let hamburgerActive = false;
@@ -134,7 +134,7 @@
 				startingType = 2;
 			}
 		}
-		hamburgerActive = false;
+		// hamburgerActive = false;
 	});
 
 	let isMounted = false;
@@ -158,7 +158,7 @@
 
 <!-- {$device.mobile ? 'mobile' : $device.desktop ? 'desktop' : 'tablet'}
 {$viewportSize.width} -->
-<div id="bbHeader" class="container-fluid p0 w100 {$route.isDashboard && !$device.desktop ? 'bbH_dash' : ''}" bind:this={ref} class:wide>
+<div id="bbHeader" class="d-flex wide w100" class:dashboard={$route.isDashboard} class:bg-blur={$device.desktop || (!$route.isDashboard && !$device.desktop)} bind:this={ref}>
 	{#if $permissions.isLoggedIn}
 		<Notifications />
 	{/if}
@@ -167,116 +167,16 @@
 			<div class="hdrPh w100 p-r z1"></div>
 		{/if}
 		{#if $device.desktop}
-			<header class="w100 bg-blur d-flex ai-c {$scrollY < 1 || !$device.desktop ? 'p-r' : 'p-f sticky'} {hamburgerActive ? 'hamActive' : ''}" bind:this={refHeader}>
-				{#if $device.desktop}
-					<div class="flex-1 ai-c jc-s d-flex">
-						<img
-							class="bbLogo c-p"
-							class:flex-shrink-0={wide}
-							class:me-4={wide}
-							on:click={() => goto('/')}
-							on:keyup
-							src={`${contentTheme}/${$themeID}/logo-icon.svg`}
-							alt={$themeData.domain.name}
-							style="margin-left:15px;"
-						/>
+			<header class="w100 d-flex ai-c flex-1" bind:this={refHeader}>
+				<div class="ms-auto d-flex flex-row gap-3" style="height:100%;">
+					<div class="d-flex ai-c">
+						<Announcements />
 					</div>
-				{/if}
-				<div class={!wide ? 'container' : 'container-fluid'}>
-					<div class="d-flex jc-s gap-2 p-r">
-						<Hamburger className="flex-shrink-0 align-self-center {wide ? 'ms-2' : ''}" bind:hamburgerActive bind:passFunction />
-						{#if $device.desktop}
-							<div class="bbMenu d-flex gap-4 p-r ai-c">
-								<!-- MENUS-->
-								<a href="/" class:active={$page.url.pathname === '/'}>Dashboard</a>
-								{#if $permissions.activity}
-									<a href="/activity" class:active={$page.url.pathname.includes('/activity')}>Activity</a>
-								{/if}
 
-								{#if $permissions.payment}
-									<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp(1)} on:click={() => handleWizardOpen(1)}>Pay</span>
-									<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp(0)} on:click={() => handleWizardOpen(0)}>Transfer</span>
-									<a href="/invoices" class:active={$page.url.pathname.includes('/invoices')}>Request Payment</a>
-								{/if}
-
-								<!-- {#if $permissions.NFTView || $permissions.NFTEdit}
-										<span class="link" role="button" tabindex="0" on:keyup={handleKeyUp2('/mining')} on:click={() => goto('/mining')}>Mining</span>
-									{/if} -->
-								{#if $permissions.clients || $permissions.compliance || $permissions.NFTView || $permissions.NFTEdit}
-									<span class="link" class:active={$page.url.pathname.includes('/backoffice')} role="button" tabindex="0" on:keyup={handleKeyUp2('/backoffice')} on:click={() => goto('/backoffice')}>
-										Backoffice
-									</span>
-								{/if}
-
-								<!-- {#if $menus['New Customer'] || $menus['Compliance'] || $menus['Reserves'] || $menus['Exchanges'] || $menus['Blocked IPs'] || $menus['Reports'] || $menus['Cashflow']}
-											<span class="link" use:subMenu class:active={showSubMenu && subID == 'backoffice'} data-id="backoffice">Backoffice</span>
-										{/if} -->
-
-								<!-- SUB MENUS-->
-								<!-- {#if showSubMenu}
-											<div
-												use:subMenuEnter
-												in:fly={{ y: 30, duration: 300, easing: quintOut }}
-												on:mouseenter={subMenuEnter}
-												on:mouseleave={subMenuLeave}
-												class="bbSubMenu b-r bg-white shadow-menu p20 p-a z5 wfc align-self-start"
-												style="left:{subPositionLeft}px">
-
-												{#if subID == 'backoffice'}
-													<div class="row g-5">
-														<div class="col-6">
-															<Label text="System" />
-															{#if $menus['New Customer']}
-																<a href={$menus['New Customer']} class="pl0">New Customer</a>
-															{/if}
-															{#if $menus['Compliance']}
-																<a href={$menus['Compliance']} class="pl0">Compliance</a>
-															{/if}
-															{#if $menus['Reserves']}
-																<a href={$menus['Reserves']} class="pl0">Reserves</a>
-															{/if}
-															{#if $menus['Exchanges']}
-																<a href={$menus['Exchanges']} class="pl0">Exchanges</a>
-															{/if}
-															{#if $menus['Blocked IPs']}
-																<a href={$menus['Blocked IPs']} class="pl0">Blocked IPs</a>
-															{/if}
-															{#if $menus['Reports']}
-																<a href={$menus['Reports']} class="pl0">Reports</a>
-															{/if}
-														</div>
-														{#if $menus['Cashflow']}
-															<div class="col-6">
-																<Label text="Operation" />
-																{#if $menus['Cashflow']}
-																	<a href={$menus['Cashflow']} class="pl0">Cashflow</a>
-																{/if}
-															</div>
-														{/if}
-													</div>
-												{/if}
-											</div>
-										{/if} -->
-							</div>
-						{/if}
-						{#if !$device.desktop}
-							<div class="flex-1 ai-c jc-c d-flex" on:keyup on:click={() => goto('/')}>
-								<img class="bbLogo" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt="logo" />
-							</div>
-						{/if}
-						{#if $device.desktop || $device.tablet}
-							<div class="ms-auto d-flex flex-row gap-3 ai-c jc-e">
-								<div>
-									<Announcements />
-								</div>
-								<div>
-									<CompanySwitch deviceType={$device} />
-								</div>
-							</div>
-						{/if}
+					<div class="bl-1 ps-2">
+						<CompanySwitch deviceType={$device} />
 					</div>
 				</div>
-				<div class="flex-1" />
 			</header>
 		{:else}
 			<div class="hdr_ham_title w100 d-flex ai-c jc-c p-r">
@@ -301,110 +201,23 @@
 {/if}
 
 <style>
-	#bbHeader {
-		min-height: 65px;
-	}
-	#bbHeader header {
-		border-bottom: 1px solid var(--border-color-light);
-		padding: 12px 0;
-		z-index: 4;
-		transition: padding 0.1s ease;
-		height: 65px;
-	}
-	#bbHeader.wide header {
-		border-bottom: none;
-	}
-	#bbHeader header.sticky {
-		padding: 4px 0;
-		height: auto;
-		top: 0;
-	}
-	#bbHeader header.hamActive {
-		z-index: 7 !important;
-	}
-	.hdrPh {
-		height: 65px;
-	}
-	.bbLogo {
-		display: block;
-		max-width: 50px;
-		max-height: 28px;
-		width: 100%;
-	}
-	#bbHeader header.sticky .bbLogo {
-		max-height: 22px;
-	}
-
 	:global(body.ham .topNotice) {
 		display: none !important;
 	}
-
-	.bbMenu a,
-	.bbMenu span.link {
-		font-weight: 600;
-		color: var(--text-color);
-		text-decoration: none !important;
-		white-space: nowrap;
-		word-break: keep-all;
-	}
-	.bbMenu > a,
-	.bbMenu > span.link {
-		font-size: 14px;
-		position: relative;
-	}
-	.bbMenu > a[data-id],
-	.bbMenu > span.link[data-id] {
-		margin-right: 25px;
-	}
-	.bbMenu > a[data-id]:after,
-	.bbMenu > span.link[data-id]:after {
-		content: '';
-		position: absolute;
-		top: calc(50% - 3px);
-		right: -22px;
-		display: block;
-		width: 12px;
-		height: 7px;
-		transition: all 0.2s ease;
-		background-color: var(--text-color);
-		-webkit-mask-image: url(/assets/content/icons/icons/arrow-down.svg);
-		mask-image: url(/assets/content/icons/icons/arrow-down.svg);
-		mask-repeat: no-repeat;
-		-webkit-mask-repeat: no-repeat;
-	}
-	.bbMenu > a[data-id]:hover:after,
-	.bbMenu > a[data-id].active:after,
-	.bbMenu > span.link[data-id]:hover:after,
-	.bbMenu > span.link[data-id].active:after {
-		background-color: var(--link-color);
-		transform: rotate(180deg);
-	}
-	#bbHeader header.sticky .bbMenu > a,
-	#bbHeader header.sticky .bbMenu > span.link {
-		font-size: 14px;
-	}
-	.bbMenu a:hover,
-	.bbMenu a.active,
-	.bbMenu span.link:hover,
-	.bbMenu span.link.active {
-		color: var(--link-color);
-	}
-
-	.bbSubMenu {
-		margin-top: 40px;
-		transition: left 0.15s ease;
-		min-width: 250px;
-	}
-	.bbSubMenu a,
-	.bbSubMenu span.link {
-		display: block;
-		padding: 5px;
-		white-space: nowrap;
-		word-break: keep-all;
-	}
-
 	.pageName {
 		text-transform: capitalize;
+	}
+
+	/* ==========================================================================
+   DESKTOP ONLY
+   ========================================================================== */
+	@media (min-width: 992px) {
+		#bbHeader {
+			min-height: 45px;
+			z-index: 3;
+			border-bottom: 1px solid var(--border-color);
+			width: 100%;
+		}
 	}
 
 	/* ==========================================================================
@@ -417,7 +230,7 @@
 	MOBILE  AND TABLET ONLY
 	========================================================================== */
 	@media only screen and (max-width: 991px) {
-		#bbHeader.bbH_dash {
+		#bbHeader.dashboard {
 			background: var(--bg-panels);
 		}
 		#bbHeader {

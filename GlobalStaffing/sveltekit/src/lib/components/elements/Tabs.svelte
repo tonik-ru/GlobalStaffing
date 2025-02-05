@@ -57,7 +57,6 @@
 		}
 
 		let fragments: string[] = $page.url.pathname ? $page.url.pathname.split('/') : [];
-		// debugger;
 		if (unwrappedTabs.length) {
 			let filterTabs: Array<UI.tabs> = unwrappedTabs.filter((i) => fragments.includes(typeof i.route != undefined && i.routeName != undefined ? i.routeName : '_____'));
 			if (filterTabs.length) {
@@ -495,7 +494,7 @@
 
 	:global(.bbTabs:not(.side):not(.nav) .bbTab.active:after, .bbTabs.sub:not(.nav) .bbTab.active:after) {
 		height: 3px;
-		background: var(--bba-primary);
+		background: var(--text-color);
 		bottom: -1px;
 		z-index: 3;
 	}
@@ -527,14 +526,14 @@
 			position: absolute;
 		}
 		:global(.bbTabs:not(.side):not(.minimal) .bbTab) {
-			padding: 20px 28px;
+			padding: 15px 25px;
 			text-align: center;
 			border: none !important;
 			position: relative;
 		}
 		:global(.bbTabs:not(.side):not(.minimal) .bbTab:hover:after, .bbTabs.sub .bbTab:hover:after) {
 			height: 3px;
-			background: var(--bba-primary);
+			background: var(--text-color);
 			bottom: -1px;
 			z-index: 3;
 		}
@@ -560,7 +559,7 @@
 			box-shadow: var(--shadow-ticket);
 		}
 		:global(.bbTabs.side .bbTab.active, .bbTabs.side .bbTab:hover) {
-			color: var(--bba-primary);
+			color: var(--text-color);
 		}
 
 		/* MINIMAL SIDE */

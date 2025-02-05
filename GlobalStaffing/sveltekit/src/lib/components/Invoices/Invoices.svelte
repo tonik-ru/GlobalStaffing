@@ -52,21 +52,6 @@
 
 <!-- ##################### -->
 
-<PageTitle
-	type={'all'}
-	title={!$InvoicesInterface.states.editInvoice
-		? 'Payment Requests'
-		: !$InvoicesInterface.states.invoiceID || $InvoicesInterface.states.invoiceID == -1
-			? 'New Request'
-			: 'Request #' + $InvoicesInterface.states.invoiceID}
->
-	<svelte:fragment slot="button">
-		{#if !$InvoicesInterface.states.editInvoice}
-			<Button text="New Request" size="lg" className="btn-glow btn-w2" icon="add-plus" onClick={() => invoices.loadInvoice()} />
-		{/if}
-	</svelte:fragment>
-</PageTitle>
-
 <div class="container mb-5">
 	{#if isMounted}
 		{#key $InvoicesInterface.timestamp}

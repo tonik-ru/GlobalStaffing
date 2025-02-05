@@ -7,11 +7,12 @@ import { writable, get } from 'svelte/store';
 import { Transactions, AccountsInterface } from '../Dashboard/services';
 import { getSessionSettings } from '$lib/main-shared';
 import { HelloBar } from '$lib/components/elements/services';
-import { eApprovalType } from '$lib/services/misc/types';
+import { eApprovalType, eTestingLevel } from '$lib/services/misc/types';
 import { number } from '$lib/services/utilities/format';
 import { MPCRecovery, MPCRecoveryAdmin, MPCSystemInterface, MPCSystemInterfaceReset } from '$lib/components/MPC/services';
 import { MPCTransactionSign } from '$lib/components/Accounts/services';
 import { cancelMPCSignature, cancelTransaction } from '$lib/components/Transactions//services';
+import { permissions, GetPermissions } from '$lib/services/utilities/permissions';
 	
 
 const storage = new Storage();
@@ -258,3 +259,150 @@ export class Approvals {
 		}
 	};
 }
+
+export class Navigation {
+	permissions = get(permissions);
+	accountInformation = get(accountInformation);
+	constructor() {
+		this.permissions = get(permissions);
+		this.accountInformation = get(accountInformation);
+	}
+	mainMenus = {
+		active:true,
+		_groupactive:false,
+		visibility: true,
+		menus: [
+			{title: 'Dashboard', route: '/', icon: 'dashboard', visibility: true},
+			{title: 'Pay', route: '/pay', icon: 'bolt', visibility: true},
+			{title: 'Transfer', route: '/transfer', icon: 'transfer', visibility: true}
+			// {name: 'Backoffice', route: '/backoffice', icon: 'outline/api-app', visibility: true},
+			// {name: 'Settings', route: '/settings', icon: 'outline/settings', visibility: true},
+		] as UI.tabs[]
+	};
+
+	generalMenus = {
+		active:true,
+		_groupactive:false,
+		visibility: true,
+		menus: [
+			{title: 'Activity', route: '/activity', icon: 'outline/activity', visibility: true},
+			{title: 'Request Payment', route: '/invoices', icon: 'outline/invoice', visibility: true},
+			{title: 'Address Book', route: '/settings/recipients', icon: 'outline/address-book', visibility: true}
+		] as UI.tabs[]
+	}
+
+	settingsMenus = {
+		active:true,
+		_groupactive:false,
+		visibility: true,
+		menus: [
+			{ title: 'Personal', name: 'Personal', route: '/settings/personal/user', routeName: 'user', icon: 'outline/user-square'},
+			{ title: 'Security', name: 'Security', route: '/settings/security/access', routeName: 'access', icon: 'outline/shield'},
+			{ title: 'Users Control', name: 'Users', route: '/settings/users', routeName: 'users', icon: 'outline/users', visibility: this.permissions.users },
+			{ title: 'Notifications', route: '/settings/notifications', routeName: 'notifications', icon: 'outline/notification' },
+			{ title: 'Gas Account', name: 'Gas', route: '/settings/gas', routeName: 'gas', icon: 'outline/gas-station' },
+			{
+				title: 'Billing Information',
+				route: '/settings/billing',
+				routeName: 'billing',
+				icon: 'outline/receipt',
+				visibility: this.permissions.accounts
+			},
+			{
+				title: 'Quickbooks',
+				route: '/settings/quickbooks',
+				routeName: 'quickbooks',
+				icon: 'outline/book-2',
+				visibility: this.permissions.accounts
+			},
+
+			{
+				name: 'Wallets',
+				title: 'Manage Wallets',
+				route: '/settings/accounts',
+				routeName: 'accounts',
+				icon: 'outline/wallet',
+				visibility: this.permissions.accounts
+			},
+			{
+				name: 'Auto Transfer Rules',
+
+				title: 'Auto Transfer Rules',
+				route: '/settings/transferrules',
+				routeName: 'transferrules',
+				icon: 'outline/arrows-split-2',
+				visibility: this.permissions.accounts
+
+			},
+			{
+				title: 'Processing Gateway',
+				name: 'Gateway',
+				route: '/settings/gateway',
+				routeName: 'gateway',
+				icon: 'outline/shopping-cart',
+				visibility: this.permissions.isSuperUser
+			}
+		] as UI.tabs[]
+	}
+
+	backofficeMenus = {
+		active:true,
+		_groupactive:false,
+		visibility: this.permissions.backoffice,
+		menus: [
+			{
+				title: 'Reports',
+				route: '/backoffice/reports',
+				routeName: 'reports',
+				icon: 'outline/chart-histogram',
+				visibility: this.permissions.reports
+			},
+			{
+				title: 'Assets',
+				route: '/backoffice/mining',
+				routeName: 'mining',
+				icon: 'outline/cpu',
+				visibility: this.permissions.backoffice_mining
+			},
+			{
+				title: 'Assets Management',
+				route: '/backoffice/mining/assets',
+				routeName: 'assets',
+				icon: 'outline/click',
+				visibility: this.permissions.backoffice_mining
+			},
+			{ title: 'Credits', route: '/backoffice/mining/credits', routeName: 'credits', icon: 'outline/credit-card-pay', visibility: this.permissions.backoffice_mining },
+			{ title: 'Compliance', route: '/backoffice/users', routeName: 'users', icon: 'outline/file-invoice', visibility: this.permissions.backoffice_compliance, },
+			{ title: 'New Customer', route: '/backoffice/newcustomer', routeName: 'newcustomer', icon: 'outline/user-plus', visibility: this.permissions.backoffice_superuser || this.accountInformation.uid === 14 || this.accountInformation.uid === 15 || this.accountInformation.uid === 37},
+			{ title: 'RSA Generate', route: '/backoffice/rsa', routeName: 'rsa', icon: 'outline/key', visibility: this.permissions.backoffice_superuser || this.accountInformation.uid === 14 || this.accountInformation.uid === 15 || this.accountInformation.uid === 37},
+			{
+				title: 'Playground',
+				route: '/backoffice/playground',
+				routeName: 'playground',
+				icon: 'outline/sandbox',
+				visibility: this.permissions.testingLevel === eTestingLevel.Alpha,
+			}
+		] as UI.tabs[]
+	}
+	
+	// [
+	// 	{
+	// 		group: {
+	// 			name: 'Account Settings',
+	// 			tabs: 
+	// 		}
+	// 	},
+	// 	{
+	// 		group: {
+	// 			name: 'Address Book',
+	// 			tabs: [
+	// 				{ title: 'Recipients', route: '/settings/recipients', routeName: 'recipients', visibility: this.permissions.recipients, icon: 'payees', iconSize: 14 },
+	// 				{ title: 'Customers', route: '/settings/customers', routeName: 'customers', visibility: this.permissions.recipients, icon: 'payees', iconSize: 14 }
+	// 			]
+	// 		}
+	// 	},
+
+	// ] as UI.tabs[];
+}
+
+export const navigationInterface = writable(new Navigation());

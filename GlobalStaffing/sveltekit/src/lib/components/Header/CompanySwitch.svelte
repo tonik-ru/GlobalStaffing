@@ -95,7 +95,7 @@
 </script>
 
 {#if deviceType.desktop || deviceType.tablet}
-	<div class="bbCSw d-flex ai-c round bg-white shadow-ticket br-100 ps-1 pe-4 py-1 p-r" use:subMenu>
+	<div class="bbCSw d-flex ai-c p-r gap-2" use:subMenu>
 		{#if $accountInformation}
 			<div class="w100 d-flex flex-row ai-c gap-2">
 				<span class="bbCSw_usr_ic bg-default br-100 d-flex ai-c jc-c">
@@ -109,7 +109,7 @@
 				</span>
 			</div>
 			<div class="bbCSw_ar_w flex-1 d-flex ai-c">
-				<SvgIcon className="bbCSw_ar" icon="arrow-down" size="xxxxs" />
+				<SvgIcon className="bbCSw_ar" icon="arrow-down" size={10} />
 			</div>
 		{/if}
 		{#if showSubMenu}
@@ -118,8 +118,10 @@
 				in:fly={{ y: 25, duration: 200, easing: quadIn }}
 				on:mouseenter={subMenuEnter}
 				on:mouseleave={subMenuLeave}
+				role="menu"
+				tabindex="0"
 				class="bbSubMenu b-r bg-frame shadow-menu p0 p-a z5 wfc align-self-start d-flex flex-column"
-				style="top:110%;right:0px"
+				style="top:102%;right:0px"
 			>
 				{#if switchComponent}
 					<svelte:component this={switchComponent} customers={$userAccounts} bind:preventCompClose={preventClose} bind:compTimer={subTmr} on:closeMenu={() => (showSubMenu = false)} />
@@ -139,9 +141,9 @@
 
 <style>
 	.bbCSw {
-		min-width: 150px;
+		min-width: 190px;
 		cursor: pointer;
-		min-height: 35px;
+		height: 100%;
 	}
 	.bbCSw_fn {
 		font-size: 14px;
@@ -154,12 +156,7 @@
 	.bbCSw_ar_w {
 		min-width: 20px;
 	}
-	:global(.bbCSw .bbCSw_ar) {
-		transition: all 0.2s ease;
-		position: relative;
-		right: -15px;
-		transform: rotate(0deg);
-	}
+
 	:global(.bbCSw:hover .bbCSw_ar) {
 		transform: rotate(180deg);
 	}
@@ -171,7 +168,7 @@
 		min-height: fit-content;
 	}
 	.bbCSw_usr_ic {
-		width: 33px;
-		height: 33px;
+		width: 28px;
+		height: 28px;
 	}
 </style>

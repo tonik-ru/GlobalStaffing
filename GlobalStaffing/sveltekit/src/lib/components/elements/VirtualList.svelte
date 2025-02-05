@@ -211,8 +211,9 @@
 	};
 
 	onMount(async () => {
-		if (parentElement === window && !$device.desktop) {
-			parentElement = document.querySelector('.bba_content');
+		if (parentElement === window) {
+			// parentElement = document.querySelector('.bba_content');
+			parentElement = document.getElementById('bbAppShellMain');
 		}
 		await getRows();
 		if (typeof parentElement == 'string') {

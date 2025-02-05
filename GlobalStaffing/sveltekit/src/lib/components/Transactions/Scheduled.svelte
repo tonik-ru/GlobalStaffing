@@ -34,7 +34,9 @@
 	</div>
 </div>
 
-<Button text="Show Activity" kind="primary" size="md" className="btn-w2 btn-glow my-3" onClick={() => core.search(1)} />
+<div>
+	<Button text="Show Activity" kind="primary" size="md" className="btn-w2 my-3" onClick={() => core.search(1)} />
+</div>
 
 <div class="my-3">
 	{#if $TransactionsInterface.ui.resultsLoading}

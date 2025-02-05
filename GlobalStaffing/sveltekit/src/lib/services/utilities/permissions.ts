@@ -2,7 +2,7 @@ import { writable, get } from 'svelte/store';
 import { getSessionSettings } from '$lib/main-shared';
 import { eTestingLevel } from '../misc/types';
 
-class GetPermissions {
+export class GetPermissions {
 	isLoggedIn = false;
 	isMasterUser = false;
 	isSuperUser = false;
@@ -71,11 +71,10 @@ class GetPermissions {
 		this.wallets = _permissions.wallets;
 		this.transferRules = _permissions.transferRules;
 
-		//BACKOFFICE
+		//BACKOFFICE ITEMS
 		// this.backoffice_accounting = Boolean(_m['Reports']);
 		this.backoffice_compliance = _permissions.globalKYC ||  _permissions.globalTransactions || _permissions.globalUsers ? true : false;
 		this.backoffice_mining = _permissions.nftAssets || _permissions.nftAssetsEdit ? true : false;
-		this.backoffice = true;
 
 		// SUPERUSER
 		this.clients = _permissions.globalUsers;
@@ -92,6 +91,9 @@ class GetPermissions {
 		// NFTS ADMIN / MINING
 		this.NFTView = _permissions.nftAssets//Boolean(_m['NFT Assets']);
 		this.NFTEdit = _permissions.nftAssetsEdit//Boolean(_m['NFT Assets Edit']);
+
+		// BACKOFFICE
+		this.backoffice = this.reports || this.backoffice_compliance || this.backoffice_mining || this.backoffice_superuser || this.testingLevel === eTestingLevel.Alpha ? true : false;
 	}
 }
 

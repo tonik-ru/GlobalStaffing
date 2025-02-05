@@ -683,14 +683,12 @@
 <div
 	{id}
 	bind:this={ref}
-	class="bbDG grid_regular b-r {className} {kind ? 'kind-' + kind : ''} {flex ? 'mode_flex' : ''} {mobileFlex ? 'mode_mobileFlex' : ''} {col ? 'mode_col' : ''} {compact
+	class="bbDG grid_regular bg-frame b-r {className} {kind ? 'kind-' + kind : ''} {flex ? 'mode_flex' : ''} {mobileFlex ? 'mode_mobileFlex' : ''} {col ? 'mode_col' : ''} {compact
 		? 'compact'
 		: ''} {allowHorizontalScroll ? 'd-flex flex-column mb-2 hScr' : ''}  {mobileColumnsClass}"
 	class:isTable={allowHorizontalScroll || (!flex && !col && ($device.desktop || !mobileFlex))}
 	class:mTbl_tgl={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsIndex && mobileColumnsClass && allowToggle}
 	class:mTbl_coli={mobileColumnsIndex && mobileColumnsClass}
-	class:shadow-ticket={$device.desktop && kind != 'minimal'}
-	class:bg-none={flex || mobileFlex}
 	class:semiCompact
 	on:click={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass && allowToggle ? handleTableClick : undefined}
 	on:keyup={($device.tablet || $device.mobile) && !mobileFlex && mobileColumnsClass && allowToggle ? handleTableClick : undefined}

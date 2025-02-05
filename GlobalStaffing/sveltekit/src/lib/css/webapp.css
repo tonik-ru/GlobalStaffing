@@ -5,12 +5,15 @@ html {
 
 html,
 body {
-	min-height: 100vh;
+	height: calc(var(--app-height) * 100);
+	max-height: 100vh;
+	max-height: 100dvh;
+	max-height: calc(var(--app-height) * 100);
+	overflow: hidden !important;
+	scrollbar-width: thin;
 }
 body {
 	opacity: 1 !important;
-	overflow-x: hidden;
-	overflow-y: auto;
 	font-family: "Noto Sans", sans-serif !important;
   	font-optical-sizing: auto;
 }
@@ -59,6 +62,7 @@ body > form {
 	--bg-default: #eef1f6;
 	--bg-default-hover: #e1e3e5;
 	--bg-default-hover-text: #1e1f21;
+	--bg-navigation-active: #e6eaef;
 	--default-wire-border: #e1e3e5;
 	--bg-danger-text: white;
 	--bg-danger-light: #fb0d0d29;
@@ -108,6 +112,7 @@ body > form {
 	--bg-default-hover: #141418;
 	--bg-default-hover-text: #e1e3e5;
 	--default-wire-border: #5a5d607e;
+	--bg-navigation-active: #2b2b2f;
 	--bg-frame: #121213;
 	--bg-white: #242428;
 	--bg-whitesmoke: #1d1d20;
@@ -199,6 +204,25 @@ body.noScroll {
 	--input-bg: #141417;
 	--loader-primary: #22222798;
 	--loader-secondary:rgba(40, 40, 45, 0.559);
+}
+
+.scrollbar-track {
+	background: transparent !important;
+	width: 4px !important;
+}
+
+.scrollbar-track-y {
+	width: 4px !important;
+}
+
+.scrollbar-thumb {
+	background: var(--scrollbar-thumb, rgba(0, 0, 0, 0.2)) !important;
+	width: 4px !important;
+	border-radius: 1.5px !important;
+}
+
+.scrollbar-thumb:hover {
+	background: var(--scrollbar-thumb-hover, rgba(0, 0, 0, 0.3)) !important;
 }
 
 button,

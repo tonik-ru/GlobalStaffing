@@ -14,7 +14,7 @@
 	};
 </script>
 
-<div class="flex-1 {$device.desktop ? 'bg-frame shadow-ticket b-r mt-3' : ''}" {...$$restProps}>
+<div class="flex-1" {...$$restProps}>
 	<div class="d-flex fs120 t-6 jc-between ai-c panel_title {$device.desktop ? (tabs.length ? 'px-4 pt-3 pb-0 tabs' : 'bb-1 p-4 py-3') : ''}">
 		{#if $device.desktop}
 			<span class="py-2">

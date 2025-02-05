@@ -21,7 +21,7 @@
 {#if isMounted}
 	<Dropdown
 		allowInitialRun
-		className="wfc minW20 mminW100"
+		className=""
 		search
 		{size}
 		forceDefault={[{ displayNameShort: 'All Wallets', id: 'all' }]}

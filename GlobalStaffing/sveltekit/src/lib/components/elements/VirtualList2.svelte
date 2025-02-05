@@ -205,6 +205,7 @@
 		overflow-y: auto;
 		-webkit-overflow-scrolling: touch;
 		display: block;
+		scrollbar-width: thin;
 	}
 
 	vlc {

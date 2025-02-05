@@ -104,7 +104,7 @@
 </script>
 
 <div
-	class="bbAnnouncements p-r d-flex ai-c jc-c gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-2 ' : ''}"
+	class="bbAnnouncements p-r d-flex ai-c jc-c gap-1 {pendingApprovalsAndSignatures && $device.desktop ? 'bg-default br-100 p-1 ' : ''}"
 	use:hover={{ enabled: true }}
 	on:in={() => showMenuFunc(true)}
 	on:out={() => showMenuFunc(false)}
@@ -116,7 +116,7 @@
 	{#if $device.desktop}
 		{#if pendingApprovalsAndSignatures}
 			<span class="pending br-100 bg-default fs70 t-6 lh-1 d-flex gap-1 jc-c ai-c ns c-p">
-				<SvgIcon icon="nopack/animated-loader.svg" size={11} />
+				<SvgIcon icon="nopack/animated-loader.svg" size={14} />
 				<span>Pending Approvals</span>
 			</span>
 		{/if}
@@ -167,11 +167,11 @@
 						<div class="p-3">
 							<div class="d-flex flex-row gap-2">
 								<SvgIcon icon={announce.type == 1 ? 'info' : 'warning-black'} size={18} className="mt-1 {announce.type == 1 ? 'text-muted-light' : 'text-warning'}" />
-								<div class="d-flex flex-column c-p flex-1" on:click={() => gotoAdvanced(`/announcements`, { id: announce.id })} on:keyup>
+								<div class="d-flex flex-column c-p flex-1" on:click={() => gotoAdvanced(`/announcements`, { id: announce.id })} on:keyup role="button" tabindex="0">
 									<span class="h-link-text">{announce.text}</span>
 									<span class="fs75 text-muted mt-2">{Dates.TimeAgo(announce.dt)}</span>
 								</div>
-								<span class="p-1 c-p mt--1 ms-auto" data-tip="Clear" on:click={() => discardAnnouncements(announce.id)} on:keyup>
+								<span class="p-1 c-p mt--1 ms-auto" data-tip="Clear" on:click={() => discardAnnouncements(announce.id)} on:keyup role="button" tabindex="0">
 									<SvgIcon icon="close" size={12} className="" />
 								</span>
 							</div>
@@ -205,6 +205,9 @@
 </div>
 
 <style>
+	.bbAnnouncements {
+		min-height: 32px;
+	}
 	:global(body .bbAnnouncements .dot) {
 		width: 16px;
 		height: 16px;

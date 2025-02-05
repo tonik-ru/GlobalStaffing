@@ -138,7 +138,9 @@
 	</SectionReveal>
 </div>
 
-<Button text="Show Activity" kind="primary" size="md" className="btn-w2 btn-glow trans_acBtn mw100 my-3" onClick={() => core.search(2)} />
+<div>
+	<Button text="Show Activity" kind="primary" size="md" className="btn-w2 mt-2" onClick={() => core.search(2)} />
+</div>
 
 <div class="my-3">
 	{#if $TransactionsInterface.ui.resultsLoading}
@@ -189,126 +191,6 @@
 			{/if}
 		</div>
 
-		<!-- <VirtualList
-			container={$device.desktop ? 'body' : 'bba-content'}
-			items={$TransactionsInterface.debitTransactions}
-			height={0}
-			itemSize={50}
-			expandItemSize={$device.desktop ? 100 : 300}
-			bind:this={vl}
-		>
-			<div slot="item" let:index let:style {style} let:item on:click={() => handleVLItemClick(index)}>
-				{item.name}
-				Letter: {index}, Row: #{index}
-			</div>
-			<div slot="expandItem" let:item let:index let:style {style}>
-				<div style="display:block; width:100%; height:1000px; background:blue;">expanded</div>
-			</div>
-		</VirtualList> -->
-
-		<!-- <TicketsGrid>
-			{#each $TransactionsInterface.debitTransactions as item}
-				<Ticket selectable onClick={(node) => handleActivityDetails(item, node)}>
-					<div class="row g-0">
-						<div class="col-4 d-flex flex-row gap-3">
-							<span class="fs80 lh-sm">
-								{@html FormatString.DateWithTime(item.createDate, true)}
-							</span>
-							<div class="d-flex flex-column gap-1">
-								<span class="fs80 lh-1">
-									{#if item.type !== 9 && item.toWalletBB && !item.toWalletBB.startsWith('card:') && !item.toWalletBB.startsWith('DebitCard:')}
-										{getETransactionType(item)}
-										( {item.toWalletBB.slice(-4)} )
-									{:else}
-										{getETransactionType(item)}
-									{/if}
-								</span>
-
-								<span class="lh-1">
-									{#if item.description !== ''}
-										{#if item.agreement !== ''}
-											{item.name}
-											<br />
-											<span class="muted smaller">{item.description}</span>
-											<br />
-											<span class="muted smaller">{item.agreement}</span>
-										{:else}
-											{item.name}
-											<br />
-											<span class="muted smaller">{item.description}</span>
-										{/if}
-									{:else if item.agreement !== ''}
-										{item.name}
-										<br />
-										<span class="muted smaller">{item.agreement}</span>
-									{:else}
-										{item.name}
-									{/if}
-								</span>
-							</div>
-						</div>
-
-						<div class="col-6">
-							<div class="row">
-								<div class="col-4">
-									<div class="d-flex flex-column">
-										{#if item.fromAmount && item.toAmount}
-											<span class="db fs90">
-												-{`${item.fromAmount} ${item.fromCoinCode}`}
-											</span>
-											<span class="db fs80 text-muted">
-												{FormatString.Currency(item.fromAmountFiat)}
-											</span>
-										{:else}
-											--
-										{/if}
-									</div>
-								</div>
-								<div class="col-4">
-									<div class="d-flex flex-column">
-										{#if item.fromAmount && item.toAmount}
-											<span class="db fs90">
-												{`${item.toAmount} ${item.toCoinCode}`}
-											</span>
-											<span class="db fs80 text-muted">
-												{FormatString.Currency(item.toAmountFiat)}
-											</span>
-										{:else}
-											--
-										{/if}
-									</div>
-								</div>
-
-								{#if $device.deviceSize !== 'xs'}
-									<div class="col-4">
-										<span class="">{FormatString.Currency(item.runningBalance)}</span>
-									</div>
-								{/if}
-							</div>
-						</div>
-
-						<div class="col-1">
-							<Text className="fs80" text={item.notes} cutAt={15} />
-						</div>
-
-						<div class="col-1">
-							<div class="trans_status">
-								<div class="d-flex flex-column wfc">
-									<span class="db lh-sm fs75 text-muted">
-										{item.processStateText}
-									</span>
-									{#if item.processState != 2 && item.processState != 3}
-										<Progress className="trans_p_prog mb-1" progress={item.processState} confirmStatus={item.confirmStatus} />
-									{/if}
-								</div>
-							</div>
-						</div>
-					</div>
-				</Ticket>
-			{/each}
-		</TicketsGrid> -->
-
-		<!-- <ActivityCreditsGrid items={$TransactionsInterface.debitTransactions} /> -->
 		<Grid
 			search
 			searchItems={$TransactionsInterface.debitTransactions}

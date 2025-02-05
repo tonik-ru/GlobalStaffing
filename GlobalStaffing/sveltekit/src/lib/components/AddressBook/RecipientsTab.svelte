@@ -83,7 +83,6 @@
 		bind:isSearching
 		sortable
 		mobileColumnsIndex="0,6"
-		className="mb-0"
 		componentClass="tlf fs90"
 		let:gridWidth
 	>
