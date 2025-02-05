@@ -77,6 +77,8 @@ export const load = async () => {
 		permissions: _permissions,
 		title: '',
 		mobileView: 'page' as mobileView,
+		autoScale: true,
+		allowScroll:true,
 		slug: '',
 		tabs: [] as UI.tabs[]
 	};

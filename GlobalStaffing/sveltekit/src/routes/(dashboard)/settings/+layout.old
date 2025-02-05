@@ -59,7 +59,7 @@
 </script>
 
 {#if isMounted}
-	<div class="container">
+	<!-- <div class="container">
 		<div class="d-flex">
 			<div class={$device.desktop ? 'w20' : 'w100'}>
 				<Tabs
@@ -174,5 +174,8 @@
 				</div>
 			{/if}
 		</div>
-	</div>
+	</div> -->
+	<SettingsContentShell bind:title={$page.data.title} tabs={$page.data.tabs} action={$page.data.action}>
+		<slot />
+	</SettingsContentShell>
 {/if}

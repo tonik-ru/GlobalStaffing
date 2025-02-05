@@ -18,14 +18,15 @@
 	import { AnnouncementsInterface } from '$lib/components/Header/services';
 	import { sentryInit, sentrySetTag } from '$lib/services/sentry';
 	import { readColorScheme } from '$lib/components/Settings/Personal/readColorScheme';
+	import { Navigation, navigationInterface } from '$lib/components/Header/services';
 
+	import AppShell from '$lib/layouts/AppShell.svelte';
 	import BSHandler from '$lib/components/modals/BSHandler.svelte';
-	import { onBSClose, onBSOpen } from '$lib/components/modals/BSHandler.svelte';
+
 	import ReloadPrompt, { externalUpdatePWA } from '../ReloadPrompt.svelte';
 	import AuthGlobal from '$lib/components/modals/AuthGlobal.svelte';
 	import BBALoader from '$lib/components/loaders/BBALoader.svelte';
-	import pullToRefresh from 'mobile-pull-to-refresh';
-	import ptrAnimatesIos from 'mobile-pull-to-refresh/dist/styles/ios/animates';
+
 	import MpcGeneratingLoader from '$lib/components/MPC/MPCGeneratingLoader.svelte';
 	import NoKeyAvailableImport from '$lib/components/MPC/NoKeyAvailableImport.svelte';
 	import DownloadMPCKeysRich from '$lib/components/MPC/DownloadMPCKeysRich.svelte';
@@ -45,7 +46,6 @@
 		hostname = window.location.hostname,
 		bodyTag = document.body,
 		themeSettings: Theme,
-		deviceName = 'd',
 		webName = '';
 
 	const appHTMLLoader = document.getElementById('lds-ellipsis');
@@ -54,13 +54,6 @@
 
 	onMount(async () => {
 		await readColorScheme();
-		if ($device.desktop) {
-			deviceName = 'd';
-		} else if ($device.mobile) {
-			deviceName = 'm';
-		} else {
-			deviceName = 't';
-		}
 
 		themeSettings = new Theme($themeID);
 		webName = themeSettings.themeName;
@@ -89,6 +82,8 @@
 				}
 			});
 		}
+
+		navigationInterface.set(new Navigation());
 
 		if (isProduction && !location.hostname.includes('globaltest')) {
 			await sentryInit();
@@ -131,34 +126,6 @@
 		$route.page = config.navigation.to?.route?.id;
 		return p;
 	};
-
-	let pull: any = undefined;
-
-	const pullManage = (node) => {
-		if ($device.desktop) return;
-
-		pull = pullToRefresh({
-			container: document.querySelector('#bba'),
-			animates: ptrAnimatesIos,
-			scrollable: document.querySelector('bba-content'),
-			threshold: 300,
-			refresh() {
-				return new Promise(async (resolve) => {
-					await externalUpdatePWA();
-					window.location.reload();
-				});
-			}
-		});
-	};
-
-	onBSClose(() => {
-		pullManage(null);
-	});
-	onBSOpen(() => {
-		if (pull) {
-			pull();
-		}
-	});
 
 	$: if ($route.allowScroll) {
 		BODY.classList.remove('noScroll');
@@ -208,44 +175,17 @@
 </svelte:head>
 
 {#if appStarted}
-	<!-- <button
-		type="button"
-		on:click={() => {
-			throw new Error('Sentry Frontend Error');
-		}}
-	>
-		Throw error
-	</button>; -->
 	<ReloadPrompt />
 	<HelloBar />
 	<BBALoader />
-	<div id="bba" class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r" class:z2={$route.modalComponent.fullscreenModals === 0} class:pwa_sa={$device.pwa_standalone}>
-		<div class="pull-to-refresh-ios__spinner">
-			<div class="pull-to-refresh-ios__blade" />
-			<div class="pull-to-refresh-ios__blade" />
-			<div class="pull-to-refresh-ios__blade" />
-			<div class="pull-to-refresh-ios__blade" />
-			<div class="pull-to-refresh-ios__blade" />
-			<div class="pull-to-refresh-ios__blade" />
-			<div class="pull-to-refresh-ios__blade" />
-			<div class="pull-to-refresh-ios__blade" />
-			<div class="pull-to-refresh-ios__blade" />
-			<div class="pull-to-refresh-ios__blade" />
-			<div class="pull-to-refresh-ios__blade" />
-			<div class="pull-to-refresh-ios__blade" />
-		</div>
 
-		<bba-content class:d-flex={!$device.desktop} class:flex-column={!$device.desktop} use:pullManage scroll-y class="pull-to-refresh-ios__main bba_content">
-			<slot data-sveltekit-noscroll />
-		</bba-content>
-
-		<ModalHandler bind:open={modalOpen} uniqueID={1} />
-		{#if !$device.desktop}
-			<BSHandler className="app_BSH" />
-		{/if}
-	</div>
+	<slot data-sveltekit-noscroll />
 
 	<AuthGlobal />
+	<ModalHandler bind:open={modalOpen} uniqueID={1} />
+	{#if !$device.desktop}
+		<BSHandler className="app_BSH" />
+	{/if}
 
 	{#if $MPCWalletCreateInterface.generating}
 		<MpcGeneratingLoader floating type="generating" />
@@ -278,9 +218,6 @@
 {/if}
 
 <style>
-	#bba {
-		height: 100%;
-	}
 	.device_m {
 		width: 100%;
 		overflow-x: hidden;

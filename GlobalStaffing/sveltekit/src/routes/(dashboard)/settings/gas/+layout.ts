@@ -8,6 +8,8 @@ export const load = (async () => {
 	return {
 		mobileView: 'modal',
 		title: 'Gas Station',
+		autoScale:true,
+		wide:false,
 		tabs: [
 			{ route: '/settings/gas', routeName: 'gas', title: 'Spend' },
 			{ route: '/settings/gas/details', routeName: 'details', title: 'Details' }

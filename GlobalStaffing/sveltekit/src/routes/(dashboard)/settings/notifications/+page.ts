@@ -4,6 +4,8 @@ export const load = (async ({url, parent}) => {
 	await parent();
 	return {
 		title: 'Notifications',
-		mobileView: 'modal'
+		mobileView: 'modal',
+		autoScale:true,
+		wide:false
 	};
 }) satisfies PageLoad;

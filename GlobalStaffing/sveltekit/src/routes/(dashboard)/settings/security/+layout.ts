@@ -8,6 +8,7 @@ export const load = (async ({url, parent}) => {
 	return {
 		mobileView: 'modal',
 		title: 'Security',
+		autoScale:true,
 		tabs: [
 			{ route: '/settings/security/access', routeName: 'access', title: 'Access' },
 			{

@@ -7,6 +7,8 @@ export const load = (async ({url, parent}) => {
 	await parent();
 	return {
 		title: 'Recipients',
+		wide: false,
+		autoScale:true,
 		mobileView: 'modal',
 		action: [{ text: 'New', callback: () => addressBook.newRecipient() }]
 	};

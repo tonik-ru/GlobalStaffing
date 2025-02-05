@@ -8,6 +8,7 @@ export const load = (async ({url, parent}) => {
 	return {
 		title: 'Users',
 		mobileView: 'modal',
+		wide:false,
 		action: [{ text: 'Invite', callback: () => $UserSettings.openUser(1) }]
 	};
 }) satisfies PageLoad;

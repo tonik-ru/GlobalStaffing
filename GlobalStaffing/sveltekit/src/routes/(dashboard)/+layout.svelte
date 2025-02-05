@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { LayoutData } from './../$types';
+	import type { LayoutData, PageData } from './../$types';
 	import { contentTheme } from '$lib/services/utilities/general';
 	import { themeID, accountInformation } from '$lib/services/utilities/stores';
 	import { onMount } from 'svelte';
@@ -11,6 +11,8 @@
 	import { accounts, accountsIncludingSub } from '$lib/services/utilities/stores';
 	import { MPCSystemInterface, MPCInterface } from '$lib/components/MPC/services';
 	import DashboardLoader from '$lib/components/loaders/layouts/DashboardLoader.svelte';
+	import AppShell from '$lib/layouts/AppShell.svelte';
+	import BackofficeContentShell from '$lib/layouts/BackofficeContentShell.svelte';
 
 	export let data: LayoutData;
 
@@ -36,12 +38,20 @@
 
 {#if isMounted}
 	{#if $permissions.isLoggedIn}
-		<Header wide={false} />
-		<main class="{$page.data.wide ? 'mt-0 mb-0' : 'my-0 my-lg-4'} flex-1 d-flex flex-column">
-			<div class="{$page.data.wide ? 'container-fluid p-0' : 'container'} mainContainer d-flex flex-column flex-1">
+		<AppShell allowScroll={$page.data.allowScroll ?? true}>
+			<BackofficeContentShell
+				title={$page.data.title || ''}
+				background={$page.data.background ?? true}
+				contentPadding={$page.data.contentPadding ?? 4}
+				fullWidth={$page.data.wide ?? false}
+				action={$page.data.action ?? []}
+				tabs={$page.data.tabs ?? []}
+				autoScale={$page.data.autoScale ?? true}
+				allowScroll={$page.data.allowScroll ?? true}
+			>
 				<slot />
-			</div>
-		</main>
+			</BackofficeContentShell>
+		</AppShell>
 	{:else}
 		<div class="d-flex flex-column ai-c jc-c" style="height:100vh">
 			<img class="bbLogo mb-3" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt="logo" height="35" />

@@ -1,8 +1,14 @@
 <script lang="ts">
 	import type { PageData } from './$types';
+	import { TransactionsInterface } from '$lib/components/Transactions/services';
+	import WalletsDropDown from '$lib/components/Transactions/elements/WalletsDropDown.svelte';
 	import Credits from '$lib/components/Transactions/Credits.svelte';
-
 	export let data: PageData;
 </script>
 
+<div class="row w100 mb-3">
+	<div class="col-12 col-lg-3">
+		<WalletsDropDown bind:dataStore={$TransactionsInterface} />
+	</div>
+</div>
 <Credits />

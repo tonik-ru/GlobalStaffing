@@ -16,21 +16,15 @@
 	const core = new Transactions();
 
 	let isMounted = false;
-	let pageTitleMounted = false;
-	let activePath: string;
 	onMount(async () => {
 		await getAccounts({ cache: true });
 		await core.getProfiles();
 		await core.initData();
 		isMounted = true;
 	});
-
-	const handleTabNav = () => {
-		goto(activePath);
-	};
 </script>
 
-<PageTitle title={_.GetLabel('Transactions')}>
+<!-- <PageTitle title={_.GetLabel('Transactions')}>
 	<svelte:fragment slot="afterTitle">
 		<WalletsDropDown bind:dataStore={$TransactionsInterface} />
 	</svelte:fragment>
@@ -53,11 +47,9 @@
 			<WalletsDropDown bind:dataStore={$TransactionsInterface} />
 		{/if}
 	</svelte:fragment>
-</PageTitle>
+</PageTitle> -->
 
-<div class="container">
-	<slot />
-</div>
+<slot />
 
 <ModalHandler title="Edit Note" on:submit={() => core.saveTransaction()} on:close={() => core.closeModal()} bind:open={$TransactionsInterface.modal.open} actionText="Confirm">
 	<div class="px-4">

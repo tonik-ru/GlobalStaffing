@@ -65,6 +65,8 @@ export const load = (async ({url, parent}) => {
 
 	return {
 		title: 'Assets Management',
+		wide:true,
+		allowScroll:false,
 		titleComponent: allowToggle ? {
 			component: 'ToggleButton',
 			values: [{ text: 'Manager', value: 0 }, { text: 'Owner', value: 1 }],
