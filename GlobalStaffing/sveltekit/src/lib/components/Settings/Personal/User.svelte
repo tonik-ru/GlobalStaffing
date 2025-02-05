@@ -51,7 +51,9 @@
 		</span>
 	{:else}
 		<span class="d-flex flex-row gap-2"><SvgIcon icon="warning-red" /> Your KYC is not yet submitted! Please submit it as soon as possible.</span>
-		<Button kind="primary mt-3" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="btn-w1" text="Submit KYC" onClick={() => location.replace('/login?getKYC')} />
+		<div>
+			<Button kind="primary mt-3" size="sm" icon="arrow-right" iconAlign="right" iconSize={12} className="btn-w1" text="Submit KYC" onClick={() => location.replace('/login?getKYC')} />
+		</div>
 	{/if}
 
 	<h5 class="mt-5 mb-4">User Information</h5>

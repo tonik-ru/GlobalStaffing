@@ -159,9 +159,9 @@
 <!-- {$device.mobile ? 'mobile' : $device.desktop ? 'desktop' : 'tablet'}
 {$viewportSize.width} -->
 <div id="bbHeader" class="d-flex wide w100" class:dashboard={$route.isDashboard} class:bg-blur={$device.desktop || (!$route.isDashboard && !$device.desktop)} bind:this={ref}>
-	{#if $permissions.isLoggedIn}
+	<!-- {#if $permissions.isLoggedIn}
 		<Notifications />
-	{/if}
+	{/if} -->
 	{#if $permissions.isLoggedIn}
 		{#if $device.desktop && $scrollY > 1}
 			<div class="hdrPh w100 p-r z1"></div>
