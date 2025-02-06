@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { LayoutData, PageData } from './../$types';
+	import type { LayoutData } from './../$types';
 	import { contentTheme } from '$lib/services/utilities/general';
 	import { themeID, accountInformation } from '$lib/services/utilities/stores';
 	import { onMount } from 'svelte';

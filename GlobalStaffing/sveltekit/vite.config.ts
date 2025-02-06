@@ -14,7 +14,7 @@ import type { Plugin } from 'vite';
 
 dns.setDefaultResultOrder('verbatim');
 
-const ICONSSPRITESVERSION = 1019;
+const ICONSSPRITESVERSION = 1020;
 const appVersion = process.env.npm_package_version;
 const appVersionND = appVersion != undefined ? appVersion.replaceAll('.', '') : '';
 let production = process.env.NODE_ENV === 'production';
