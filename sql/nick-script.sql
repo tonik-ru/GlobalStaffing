@@ -3785,7 +3785,7 @@ SET NOCOUNT ON;
 
 	insert @customerSubject
 	select c.id, app.id, w.id, runBatch   
-	from customer c inner join customerAccount w on c.id = w.customerID and w.typeID = 1
+	from customer c inner join customerAccount w WITH(NOLOCK) on c.id = w.customerID and w.typeID = 1
 		inner join vCustomerApp app on w.appGroupID = app.groupID 
 		left join (select distinct masterCustomerID from theme) th on c.id = th.masterCustomerID 
 	where (@getAll>0 or (((DATALENGTH (app.bankID)>0 and DATALENGTH (app.secretKeyID)>0) or app.providerId = 1) ))
@@ -3812,7 +3812,7 @@ SET NOCOUNT ON;
 	else
 		insert into @apps
 		select s.customerID, app.groupID, max(app.id) 
-		from CustomerApp app inner join  (select distinct appGroupID from customerAccount where typeID = 1 and deleteDate is null) as a on a.appGroupID = app.groupID 
+		from CustomerApp app inner join  (select distinct appGroupID from customerAccount WITH(NOLOCK) where typeID = 1 and deleteDate is null) as a on a.appGroupID = app.groupID 
 		cross apply @customerSubject s
 		where app.deleteDate is null
 		and (exchangeId is not null or (exchangeId is null and bankName !=''))
@@ -3935,7 +3935,7 @@ SET NOCOUNT ON;
 		,'endAmountCoin1month' = 0
 		,'lastTransDt' = null
 
-	from customerAccount w 
+	from customerAccount w WITH(NOLOCK) 
 		inner join @customerSubject s on ((s.runBatch = 1 and w.typeID = 1) or w.customerID = s.customerID )
 		inner join @apps apps on apps.groupID = w.appGroupID 
 		inner join vCustomerApp app on apps.appID = app.id 
@@ -7267,13 +7267,18 @@ select 'id' = @id
 GO
 
 ALTER proc [dbo].[spSaveNFTMiningStat]
-@nftID int,
-@total int = null,
-@active int = null,
-@stats nvarchar(max) = null,
-@inactiveWorkers nvarchar(max) = null,
-@workers nvarchar(max) = null
+	@nftID int,
+	@total int = null,
+	@active int = null,
+	@stats nvarchar(max) = null,
+	@inactiveWorkers nvarchar(max) = null,
+	@workers nvarchar(max) = null
 as
+
+declare @nftIDPrm int
+
+SET @nftIDPrm = @nftID
+
 	declare @msg varchar(100), @timestamp datetime
 
 	declare @newInactiveWorker bit = 0, @id int = null
@@ -7288,17 +7293,17 @@ as
 		--												select 1
 		--												from (
 		--													select *
-		--													from string_split((select top 1 inactiveWorkers from nftMiningStats where nftID=@nftID order by createDate desc),',')  as rawData
+		--													from string_split((select top 1 inactiveWorkers from nftMiningStats where nftID=@nftIDPrm order by createDate desc),',')  as rawData
 		--													) as data
 		--												where data.value in (select * from string_split(@inactiveWorkers,',')    )
 		--											  )
 		--		select @newInactiveWorker=1
 
-		if @newInactiveWorker = 1 or not exists(select 1 from nftMining.dbo.nftMiningStats where nftID = @nftID and stamp = DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0))
+		if @newInactiveWorker = 1 or not exists(select 1 from nftMining.dbo.nftMiningStats where nftID = @nftIDPrm and stamp = DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0))
 		begin
 			insert into nftMining.dbo.nftMiningStats (nftid,createDate,totalMiners,activeMiners,stamp,inactiveWorkers )
 			select 
-				@nftID,
+				@nftIDPrm,
 				getdate(),
 				@total,
 				@active,
@@ -7309,7 +7314,7 @@ as
 		end
 		else
 		begin
-			select top 1 @id=id from nftMining.dbo.nftMiningStats where nftID = @nftID order by createDate desc
+			select top 1 @id=id from nftMining.dbo.nftMiningStats where nftID = @nftIDPrm order by createDate desc OPTION (RECOMPILE)
 		end
 
 		set @msg = 'b - ' + convert(varchar(20),getdate() - @timeStamp,114)
@@ -7319,7 +7324,7 @@ as
 		declare @dt datetime = getdate()
 
 		insert into nftMining.dbo.nftMininStatsWorkers (nftID,statID,createDate,stamp,assetID,minHashrate,hourHashrate)
-		select @nftID,@id,@dt,
+		select @nftIDPrm,@id,@dt,
 			DATETIMEFROMPARTS(year(getdate()),month(getdate()),day(getdate()),DATEPART(HOUR, getdate()),0,0,0),
 			a.id,
 			j.minHashrate,
@@ -7329,7 +7334,7 @@ as
 				(minHashrate bigint
 				,hourHashrate bigint
 				,name nvarchar(50)) j right join customerNftAsset a on j.name = a.internalName
-		where a.nftID = @nftID and a.deleteDate is null
+		where a.nftID = @nftIDPrm and a.deleteDate is null
 
 		set @msg = 'c - ' + convert(varchar(20),getdate() - @timeStamp,114)
 		print @msg
@@ -7338,7 +7343,8 @@ as
 		--update status and current hashrate
 		declare @wID int, @aID int, @status int
 		declare cur CURSOR FORWARD_ONLY FOR 
-			SELECT id, assetID  from nftMining.dbo.nftMininStatsWorkers where nftID = @nftID and createDate = @dt 
+			SELECT id, assetID  from nftMining.dbo.nftMininStatsWorkers  WITH(INDEX(IX_nftMininStatsWorkers_nftID_createData_INCL_assetID))--with (forceseek) 
+			where nftID = @nftIDPrm and createDate = @dt  OPTION (RECOMPILE)
 		open cur
 		FETCH NEXT FROM cur into @wID,@aID
 		WHILE @@FETCH_STATUS = 0
@@ -7351,23 +7357,23 @@ as
 				@upTime int = null
 
 			select @wShortMaxHr = max(isnull(hourHashrate,0)), @wShortMinHr = min(isnull(hourHashrate,0)), @wShortMaxMin = max(isnull(minHashrate,0))
-			from nftMining.dbo.nftMininStatsWorkers 
+			from nftMining.dbo.nftMininStatsWorkers  with (forceseek)
 			where createDate = @dt and assetID = @aID
 
 			select @wMedMaxMin = max(isnull(minHashrate,0))
-			from nftMining.dbo.nftMininStatsWorkers 
-			where createDate > dateadd(hour,-2,getdate()) and assetID = @aID
+			from nftMining.dbo.nftMininStatsWorkers  with (forceseek)
+			where assetID = @aID and createDate > dateadd(hour,-2,getdate())  
 
 			select @wLongAvgHr = avg(isnull(hourHashrate,0) / 100000000) * 100000000
-			from nftMining.dbo.nftMininStatsWorkers 
-			where createDate > dateadd(hour,-3,getdate()) and assetID = @aID
+			from nftMining.dbo.nftMininStatsWorkers  with (forceseek)
+			where assetID = @aID and createDate > dateadd(hour,-3,getdate()) 
 
 			select @wVeryLongAvgHr = avg(isnull(hourHashrate,0) / 100000000) * 100000000
-			from nftMining.dbo.nftMininStatsWorkers 
-			where createDate > dateadd(day,-3,getdate()) and assetID = @aID
+			from nftMining.dbo.nftMininStatsWorkers  with (forceseek)
+			where assetID = @aID and createDate > dateadd(day,-3,getdate())
 		
 			select @wHistMaxHr = max(isnull(hourHashrate,0))
-			from nftMining.dbo.nftMininStatsWorkers 
+			from nftMining.dbo.nftMininStatsWorkers  with (forceseek)
 			where assetID = @aID
 
 			select @status = case 
@@ -7380,13 +7386,15 @@ as
 
 			if @status = 1
 			begin
-				select top 1 @upTime = DATEDIFF(MINUTE,createDate,getdate()) from nftMining.dbo.nftMininStatsWorkers where assetID = @aID and activeStatus in (2,3,4) order by createDate desc
+				select top 1 @upTime = DATEDIFF(MINUTE,createDate,getdate()) 
+				from nftMining.dbo.nftMininStatsWorkers  WITH(INDEX(ix_nftMininStatsWorkers_assetID_activeStatus)) 
+				where assetID = @aID and activeStatus in (2,3,4) order by createDate desc
 				if @upTime is null
 					select @upTime = DATEDIFF(minute,createDate,getdate()) from customerNftAsset where id = @aID 
 			end
 			else if @status in (3,4)
 			begin
-				select top 1 @upTime = DATEDIFF(MINUTE,createDate,getdate()) * -1 from nftMining.dbo.nftMininStatsWorkers where assetID = @aID and activeStatus in (1,2) order by createDate desc
+				select top 1 @upTime = DATEDIFF(MINUTE,createDate,getdate()) * -1 from nftMining.dbo.nftMininStatsWorkers WITH(INDEX(ix_nftMininStatsWorkers_assetID_activeStatus)) where assetID = @aID and activeStatus in (1,2) order by createDate desc
 				if @upTime is null
 					select @upTime = DATEDIFF(minute,createDate,getdate()) * -1 from customerNftAsset where id = @aID 
 			end
@@ -7404,7 +7412,7 @@ as
 			if @status in (2,3,4)
 			begin
 				declare @lastOnlineDt datetime 
-				select top 1 @lastOnlineDt = createDate from nftMining.dbo.nftMininStatsWorkers where assetID = @aID and activeStatus = 1 order by createDate desc
+				select top 1 @lastOnlineDt = createDate from nftMining.dbo.nftMininStatsWorkers WITH(INDEX(ix_nftMininStatsWorkers_assetID_activeStatus)) where assetID = @aID and activeStatus = 1 order by createDate desc
 
 				if not exists(select 1 from customerNftAssetAlert where assetID = @aID and createDate > isnull(@lastOnlineDt,'1/1/2000') and status = @status)
 					and not exists(select 1 from @alertWorkers where assetID = @aID)
@@ -7438,7 +7446,7 @@ as
 			hashrate = case when s.hashrate is null then j.hashrate when isnull(s.hashrate,0) > isnull(j.hashrate,0) then s.hashrate else j.hashrate end ,
 			rejectrate = case when s.rejectrate is null then j.rejectrate when isnull(s.rejectrate,0) > isnull(j.rejectrate,0) then s.rejectrate else j.rejectrate end
 		from nftMining.dbo.nftMiningStats s inner join @allstats as j on s.stamp = j.dt
-		where s.nftID = @nftID
+		where s.nftID = @nftIDPrm
 		and (
 			(s.hashrate is null and s.rejectrate is null)
 			or
@@ -7456,8 +7464,8 @@ as
 		SELECT @min = MIN(stamp), @max = MAX(stamp), @diff = DATEDIFF(HOUR, MIN(stamp), MAX(stamp)) + 1
 		FROM    nftMining.dbo.nftMiningStats
 		WHERE	DATEADD(WEEK,1,createDate) >  getdate()
-		and nftID = @nftID
-
+		and nftID = @nftIDPrm
+		 OPTION (RECOMPILE)
 
 		;with cte as
 		(
@@ -7468,16 +7476,17 @@ as
 		 from cte LEFT JOIN
 				(SELECT stamp FROM nftMining.dbo.nftMiningStats
 				WHERE DATEADD(WEEK,1,createDate) >  getdate()
-				and nftID = @nftID and totalMiners > 0
+				and nftID = @nftIDPrm and totalMiners > 0
 				) mis ON DATEADD(HOUR, hr-1, @min) = stamp
 		 where stamp IS NULL
+		  OPTION (RECOMPILE)
 /*
 			;WITH    q(s, e) AS
 					(
 					SELECT  MIN(stamp), MAX(stamp)
 					FROM    nftMiningStats
 					WHERE	DATEADD(MONTH,3,getdate()) > createDate 
-					and nftID = @nftID
+					and nftID = @nftIDPrm
 					UNION ALL
 					SELECT  DATEADD(hour, 1, s), e
 					FROM    q
@@ -7488,7 +7497,7 @@ as
 			WHERE   s NOT IN
 					(SELECT  stamp FROM    nftMiningStats
 					WHERE DATEADD(MONTH,3,getdate()) > createDate 
-					and nftID = @nftID and totalMiners > 0)
+					and nftID = @nftIDPrm and totalMiners > 0)
 			OPTION (MAXRECURSION 0);
 */
 		set @msg = 'e - ' + convert(varchar(20),getdate() - @timeStamp,114)
@@ -7510,7 +7519,7 @@ as
 					select @totalMachines = max(totalMiners) 
 						,@knownRate = avg((hashrate + rejectrate) / activeMiners) 
 						,@activeMachines = max(activeMiners)
-					from nftMining.dbo.nftMiningStats where nftid = @nftID and createDate > dateadd(day,-3,@missingDt) and createDate < dateadd(day,3,@missingDt) and hashrate > 0 and activeMiners > 0
+					from nftMining.dbo.nftMiningStats where nftid = @nftIDPrm and createDate > dateadd(day,-3,@missingDt) and createDate < dateadd(day,3,@missingDt) and hashrate > 0 and activeMiners > 0
 
 					select @units = (hashrate + rejectrate) / @knownRate
 					from @allstats where dt = @missingDt 
@@ -7522,10 +7531,10 @@ as
 
 					if @units is not null
 					begin
-						delete from nftMining.dbo.nftMiningStats where nftID = @nftID and isnull(activeMiners,0) = 0 and createDate = @missingDt
+						delete from nftMining.dbo.nftMiningStats where nftID = @nftIDPrm and isnull(activeMiners,0) = 0 and createDate = @missingDt
 						insert into nftMining.dbo.nftMiningStats (nftid,createDate,totalMiners,activeMiners,stamp)
 						select 
-							@nftID,
+							@nftIDPrm,
 							@missingDt,
 							@units,
 							@units,

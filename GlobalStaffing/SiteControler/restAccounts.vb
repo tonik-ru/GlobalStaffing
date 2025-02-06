@@ -674,7 +674,18 @@ Public Class restAccounts
             Throw New gsException("Source and distribution destination cannot be the same")
         End If
 
-        Dim holdPayment As TransactionsApprovalRule = SessionBasket.CustomerApprovalRule(ApprovalRule.eRuleType.TransferRule, Nothing, ApprovalRule.eRuleTransactionType.None, 0, 0)
+        Dim holdPayment As TransactionsApprovalRule = Nothing
+
+        If Rule.id > 0 AndAlso Rule.status <> eStatus.Existing AndAlso Rule.status <> eStatus.Deleted Then
+            Dim extRule = SessionBasket.TransferRules.FirstOrDefault(Function(x) x.id = Rule.id)
+
+            'skip approval if changing anything on existing rule except isPause
+            If extRule Is Nothing OrElse extRule.isPause = Rule.isPause Then
+                holdPayment = SessionBasket.CustomerApprovalRule(ApprovalRule.eRuleType.TransferRule, Nothing, ApprovalRule.eRuleTransactionType.None, 0, 0)
+            End If
+        Else
+            holdPayment = SessionBasket.CustomerApprovalRule(ApprovalRule.eRuleType.TransferRule, Nothing, ApprovalRule.eRuleTransactionType.None, 0, 0)
+        End If
 
         Dim formatSettings As New Newtonsoft.Json.JsonSerializerSettings With {.DateFormatString = "yyyy-MM-dd HH:00"}
         Dim jsonTargets As String = Nothing
