@@ -118,12 +118,35 @@
 				<div class="dt w100 my-4" />
 			</Device>
 
-			<div class="menuGroup d-flex flex-column mb-2">
+			<div class="menuGroup">
+				<span
+					class="menuItem"
+					onClick={() => {
+						hamburgerActive = false;
+						userLogoff({ auto: false, refresh: true, force: false });
+					}}
+				>
+					<SvgIcon icon="power-off" size={26} />
+					<span class=""> Logoff </span>
+				</span>
+				<span
+					class="menuItem"
+					onClick={() => {
+						hamburgerActive = false;
+						switchUser();
+					}}
+				>
+					<SvgIcon icon="outline/api-app" size={26} />
+					<span class=""> Switch Account </span>
+				</span>
+			</div>
+
+			<div class="menuGroup">
 				{#each $navigationInterface.mainMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
-						<a href={menu.route} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2">
-							<SvgIcon icon={menu.icon} size={16} />
-							<span class="lh-1">
+						<a href={menu.route} class="menuItem">
+							<SvgIcon icon={menu.icon} size={26} />
+							<span class="">
 								{menu.title}
 							</span>
 						</a>
@@ -131,12 +154,12 @@
 				{/each}
 			</div>
 
-			<div class="menuGroup d-flex flex-column mb-2">
+			<div class="menuGroup">
 				{#each $navigationInterface.generalMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
-						<a href={menu.route} class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2">
-							<SvgIcon icon={menu.icon} size={16} />
-							<span class="lh-1">
+						<a href={menu.route} class="menuItem">
+							<SvgIcon icon={menu.icon} size={26} />
+							<span class="">
 								{menu.title}
 							</span>
 						</a>
@@ -144,9 +167,16 @@
 				{/each}
 			</div>
 
-			<a href="/settings" class="menuItem text-truncate px-2 py-2 d-flex ai-c jc-s b-r fs95 lh-md d-flex gap-2">
-				<span class="lh-1"> Settings </span>
-			</a>
+			<div class="menuGroup">
+				<a href="/backoffice" class="menuItem">
+					<SvgIcon icon="outline/api-app" size={26} />
+					<span class=""> Backoffice </span>
+				</a>
+				<a href="/settings" class="menuItem">
+					<SvgIcon icon="outline/settings" size={26} />
+					<span class=""> Settings </span>
+				</a>
+			</div>
 
 			<!-- <div class="hamMenuGrid">
 				<Card delay={100} icon="mc-wallet" onKeyup={handleKeyUp2('/')} onClick={() => handleGoTo('/')} menuTitle="Dashboard" />
@@ -240,6 +270,39 @@
 {/if}
 
 <style>
+	.menuGroup {
+		display: grid;
+
+		grid-template-columns: repeat(3, 1fr);
+		grid-column-gap: 15px;
+		grid-row-gap: 15px;
+		margin: 15px 0;
+		cursor: pointer;
+	}
+	.menuGroup .menuItem {
+		text-align: center !important;
+		align-items: center !important;
+		justify-content: center !important;
+		flex-direction: column !important;
+		color: var(--text-color) !important;
+		font-weight: 500;
+		font-size: 0.82em !important;
+		line-height: 1.2 !important;
+		background: var(--bg-default);
+		padding: 20px !important;
+		word-break: normal;
+		white-space: normal;
+		display: flex;
+		border-radius: var(--border-radius);
+		gap: 10px;
+	}
+	.menuGroup .menuItem span {
+		height: 26px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
 	.hamMenuGrid {
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);

@@ -131,7 +131,7 @@
 
 <style>
 	._login {
-		max-width: 400px;
+		max-width: 500px;
 	}
 
 	.login_passFieldW {
