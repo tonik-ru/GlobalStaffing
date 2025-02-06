@@ -31,7 +31,7 @@
 </script>
 
 {#if isMounted}
-	<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
+	<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-blur b-r ss">
 		<h5 class="db p30 text-center mb-0">Two-Factor Authentication</h5>
 		<hr class="w100 m0 p0" />
 		<div class="w100 p30">
@@ -73,7 +73,7 @@
 						/>
 					</div>
 					{#if browserClipboardReadSupport}
-						<Button size="xl" className="btl0 bbl0" icon="clipboard" kind="default" onClick={autoClipboardFAGrab} data-tip="Paste from clipboard" />
+						<Button size="xl" className="btl0 bbl0 b-1 bl-0 px-3" icon="clipboard" kind="white" onClick={autoClipboardFAGrab} data-tip="Paste from clipboard" />
 					{/if}
 				</div>
 				<div class="d-flex ai-c jc-c">
@@ -85,9 +85,9 @@
 		</div>
 	</div>
 	{#if _getCredentials && _getCredentials.length}
-		<Link text="Link Existing Passkeys" icon="biometric" iconSize={14} className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.linkExistingPasskey()} />
+		<Link text="Link Existing Passkeys" icon="biometric" iconSize={14} className="loginNote AlignCenter mt-1" kind="default" onClick={() => core.linkExistingPasskey()} />
 	{/if}
-	<Link text="Cancel" className="loginNote AlignCenter {_getCredentials && _getCredentials.length ? 'mt-0 p-0' : ''}" kind="white" onClick={() => forceuserLogoff()} />
+	<Link text="Cancel" className="loginNote AlignCenter {_getCredentials && _getCredentials.length ? 'mt-0 p-0' : ''}" kind="default" onClick={() => forceuserLogoff()} />
 {/if}
 
 <style>

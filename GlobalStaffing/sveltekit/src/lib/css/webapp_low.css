@@ -694,7 +694,7 @@ html.no_flexgap .gap-y-5 > * + * {
 /* ==========================================================================
    MOBILE AND TABLETS ONLY
    ========================================================================== */
-@media (max-width: 991px) {
+/* @media (max-width: 991px) {
 	@supports (-webkit-backdrop-filter: none) or (backdrop-filter: none) {
 		body .bg-blur {
 			background: rgba(255, 255, 255, 0.7) !important;
@@ -711,12 +711,12 @@ html.no_flexgap .gap-y-5 > * + * {
 			backdrop-filter: blur(8px);
 		}
 	}
-}
+} */
 
 /* ==========================================================================
    DESKTOP AND TABLETS ONLY
    ========================================================================== */
-@media (min-width: 992px) {
+/* @media (min-width: 992px) {
 	@supports (-webkit-backdrop-filter: none) or (backdrop-filter: none) {
 		body .bg-blur {
 			background: rgba(255, 255, 255, 0.7) !important;
@@ -729,7 +729,7 @@ html.no_flexgap .gap-y-5 > * + * {
 			backdrop-filter: blur(10px);
 		}
 	}
-}
+} */
 
 /* ==========================================================================
    DESKTOP AND TABLETS ONLY

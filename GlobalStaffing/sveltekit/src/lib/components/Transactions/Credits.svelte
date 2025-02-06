@@ -42,7 +42,7 @@
 	}
 </script>
 
-<div class="maxW70 mmaxW100">
+<div class="w100" style="max-width:1000px;">
 	<div class="row g-2">
 		<div class="col col-12 col-lg-4 mb-2">
 			<Dropdown
@@ -142,18 +142,17 @@
 	<Button text="Show Activity" kind="primary" size="md" className="btn-w2 mt-2" onClick={() => core.search(2)} />
 </div>
 
-<div class="my-3">
+<div class="mt-5 mb-3">
 	{#if $TransactionsInterface.ui.resultsLoading}
 		<ActivityLoader />
 	{:else if $TransactionsInterface.debitTransactions.length === 0}
 		{#if $TransactionsInterface.debit.searched}
-			<h6 class="w100 db text-center mt-3">{_.GetLabel('No records were found')}</h6>
+			<h6 class="w100 db text-center mt-3 fs110">{_.GetLabel('No records were found')}</h6>
 		{/if}
 	{:else}
 		<div class="d-flex ai-c gap-4 mb-2">
 			<div class="d-flex flex-column gap-1 ai-c">
-				<Label text={_.GetLabel('Transactions')} className="mb-0" />
-				<h5>{$TransactionsInterface.debit.totalTransactions}</h5>
+				<span class="t-6 fs110">Transactions found: {$TransactionsInterface.debit.totalTransactions}</span>
 			</div>
 			{#if $TransactionsInterface.debit.searchSource != 'all'}
 				<div class="d-flex flex-column gap-1 ai-c">

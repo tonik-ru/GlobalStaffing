@@ -14,7 +14,7 @@
 </script>
 
 {#if isMounted}
-	<div class="_resetPass d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
+	<div class="_resetPass d-flex flex-column ac-c ai-c w100 bg-blur b-r ss">
 		<div class="w100 p30 text-center">
 			<h5 class="db text-center mb-2">{_.GetLabel('Recover Your Password')}</h5>
 			<p class="fs90 mb-0">{_.GetHelp('recoverPass')}</p>
@@ -25,11 +25,11 @@
 			<Button text="Recover" size="lg" className="w100" validate="_resetPass" onClick={() => core.requestPassResetCode()} />
 		</div>
 	</div>
-	<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.cancelLogin()} />
+	<Link text="Cancel" className="loginNote AlignCenter mt-1" kind="default" onClick={() => core.cancelLogin()} />
 {/if}
 
 <style>
 	._resetPass {
-		max-width: 500px;
+		max-width: 400px;
 	}
 </style>

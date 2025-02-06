@@ -696,11 +696,7 @@
 	role="button"
 >
 	{#if search && id}
-		<!-- id is mendatory for search feature -->
-		<div class="dgSearch d-flex flex-row gap-1 p-3" bind:this={refSearch}>
-			<!-- {#if !Array.isArray(search) || (Array.isArray(search) && search.length)}
-				<Dropdown className="wfc minW20" forceDefault={[{ text: 'Any', value: -100 }]} bind:selectedValue={searchIsolate} items={THs} on:select={searchTable} />
-			{/if} -->
+		<div class="dgSearch d-flex flex-row gap-1 pb-3" bind:this={refSearch}>
 			<div class="flex-1 p-r z2 d-flex">
 				<span class="p-a z3 top-50 translate-middle-y ms-3" style="height:23px">
 					{#if isSearching}
@@ -709,7 +705,7 @@
 						<SvgIcon icon="search-find" fill="grey" className="svg-16" />
 					{/if}
 				</span>
-				<input type="text" id="recSearchA" class="recSearch form-control pl40 pr40" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
+				<input type="text" id="recSearchA" class="recSearch form-control md pl40 pr40" bind:value={searchString} on:input={searchTable} placeholder="Search..." autocomplete="off" />
 
 				{#if searchString != ''}
 					<span class="p-a z3 top-50 translate-middle-y" style="right: 15px; cursor: pointer;" on:click={clearSearch}>
@@ -907,8 +903,8 @@
 		width: 100%;
 	}
 	:global(.isTable .g-h) {
-		height: 38px;
-		font-size: 14px;
+		height: 32px;
+		font-size: 13px;
 	}
 	:global(.isTable.compact .g-h) {
 		height: 40px;

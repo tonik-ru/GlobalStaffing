@@ -52,7 +52,7 @@
 
 <!-- ##################### -->
 
-<div class="container mb-5">
+<div class="">
 	{#if isMounted}
 		{#key $InvoicesInterface.timestamp}
 			{#if $InvoicesInterface.objects.incomingInvoices.length && !$InvoicesInterface.states.editInvoice}

@@ -16,7 +16,7 @@
 </script>
 
 {#if isMounted}
-	<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
+	<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-blur b-r ss">
 		<div class="d-flex ai-c jc-c gap-2 p30">
 			<h5 class="db p0 text-center mb-0">Passkey Protection</h5>
 			<span class="badge badge-bba-primary fs70">NEW</span>
@@ -74,8 +74,17 @@
 			<Button text="Add New Authenticator" size="xl" className="w100 mt-3" onClick={() => core.createPasskey()} />
 		</div>
 	</div>
-	<Link text="Skip" className="loginNote AlignCenter mt-1" kind="white" onClick={() => core.gotoDashboard()} />
-	<Link text="Don't Ask Again (on this device)" className="loginNote AlignCenter p-0" kind="white" onClick={() => core.skipPasskeyOffer()} />
+	<Link text="Skip" className="loginNote AlignCenter mt-1" icon="arrowup-strong" iconClass="r90" kind="default" iconSize={12} iconAlign="right" onClick={() => core.gotoDashboard()} />
+	<Link
+		text="Skip & don't ask again (for this device)"
+		className="loginNote AlignCenter p-0"
+		kind="default"
+		icon="arrowup-strong"
+		iconClass="r90"
+		iconSize={12}
+		iconAlign="right"
+		onClick={() => core.skipPasskeyOffer()}
+	/>
 {/if}
 
 <style>

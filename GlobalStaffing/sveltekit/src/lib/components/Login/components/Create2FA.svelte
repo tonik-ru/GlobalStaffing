@@ -17,22 +17,21 @@
 </script>
 
 {#if isMounted}
-	<div class="_2faCreate d-flex flex-column ac-c ai-c bg-white b-r shadow-normal">
-		<div class="w100 p30 text-center">
+	<div class="_2faCreate d-flex flex-column ac-c ai-c bg-blur b-r ss p-4" style="max-width:700px;">
+		<div class="w100 text-center pb-4">
 			<h5 class="db text-center mb-3">Two-Factor Authentication</h5>
 			<p class="fs90 mb-0 text-center maxW70 AlignCenter mmaxW100">
 				Your accounts needs a 2FA protection in order to login. Please scan the QR code generated, or enter key manually into your Google Authenticator application.
 			</p>
 		</div>
 		<hr class="w100 m0 p0" />
-		<div class="w100 p30">
-			<div class="row g-3">
-				<div class="col-12 col-lg-4 text-center">
+		<div class="w100">
+			<div class="row g-3 pt-4">
+				<!-- <div class="col-12 col-lg-4 text-center br-1">
 					<Label text="Step 1" className="mb-1 AlignCenter" />
-					<h6 class="db w100 mb-3">Get the Authenticator App</h6>
+					<h6 class="db w100 mb-3">Use Authenticator App</h6>
 
-					<img class="w50 mb-4" src="{assets}/content/images/google-auth.png" alt="Google Authenticator Logo" />
-
+					<span class="db w100 mb-3 fs90">We recommend using Google Authenticator</span>
 					<div class="dt wa AlignCenter">
 						<Link className="fl cl me-1" href="https://apps.apple.com/us/app/google-authenticator/id388497605" target="_new">
 							<img width="80" src="{assets}/content/images/apple-store.svg" alt="Google Authenticator App - Apple Store" />
@@ -41,9 +40,9 @@
 							<img width="90" src="{assets}/content/images/googe-play.svg" alt="Google Authenticator App - Google Play" />
 						</Link>
 					</div>
-				</div>
-				<div class="col-12 col-lg-4 text-center">
-					<Label text="Step 2" className="mb-1 AlignCenter" />
+				</div> -->
+				<div class="col-12 col-lg-6 text-center">
+					<Label text="Step 1" className="mb-1 AlignCenter" />
 					<h6 class="db w100">Scan this QR code</h6>
 					{#if isSafe(() => $LoginInterface.objects.loginObj.data.url)}
 						<img class="w60 AlignCenter" src={$LoginInterface.objects.loginObj.data.url} alt="Authenticator QR Code" />
@@ -60,15 +59,15 @@
 						<Link text="Can't scan?" className="AlignCenter dib" onClick={() => (showManual2FA = true)} />
 					{/if}
 				</div>
-				<div class="_2faEnterNew col-12 col-lg-4 text-center">
-					<Label text="Step 3" className="mb-1 AlignCenter" />
+				<div class="_2faEnterNew col-12 col-lg-6 text-center px-3">
+					<Label text="Step 2" className="mb-1 AlignCenter" />
 					<h6 class="db w100">Set up Authenticator</h6>
-					<p class="mb-4 db">Enter the six-digit token that the app generated for you.</p>
-					<Input size="xl" required componentClass="text-center" className="mb-2" placeholder="Token" bind:value={core.user2FACode} on:enterKey={() => core.submit2FA()} />
-					<Button text="Confirm" size="xl" className="w100" validate="_2faEnterNew" onClick={() => core.submit2FA()} />
+					<p class="mb-4 db fs95">Enter the six-digit token that the authenticator app generated for you.</p>
+					<Input size="lg" required componentClass="text-center" className="mb-2" placeholder="Token" bind:value={core.user2FACode} on:enterKey={() => core.submit2FA()} />
+					<Button text="Confirm" size="lg" icon="arrow-right" iconAlign="right" iconSize={8} iconSizeH={8} className="w100" validate="_2faEnterNew" onClick={() => core.submit2FA()} />
 				</div>
 			</div>
 		</div>
 	</div>
-	<Link text={_.GetLabel('cancel')} kind="white" className="loginNote AlignCenter" onClick={() => forceuserLogoff()} />
+	<Link text={_.GetLabel('cancel')} kind="default" className="loginNote AlignCenter" onClick={() => forceuserLogoff()} />
 {/if}

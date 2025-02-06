@@ -16,7 +16,7 @@
 </script>
 
 {#if isMounted}
-	<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-white b-r shadow-normal">
+	<div class="_2fa d-flex flex-column ac-c ai-c w100 bg-blur b-r ss">
 		<div class="d-flex ai-c jc-c gap-2 p30">
 			<h5 class="db p0 text-center mb-0">Passkey Created</h5>
 		</div>

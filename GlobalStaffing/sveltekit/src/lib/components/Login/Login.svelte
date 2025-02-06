@@ -115,7 +115,7 @@
 		pageAlignment = 'jc-c';
 	} else {
 		if ($LoginInterface.screens.login) {
-			if ($LoginInterface.state === eLoginStates.Customers || $LoginInterface.state === eLoginStates.Create2fa || $LoginInterface.state === eLoginStates.Questions) {
+			if ($LoginInterface.state === eLoginStates.Create2fa || $LoginInterface.state === eLoginStates.Questions) {
 				pageAlignment = 'jc-s';
 			}
 		} else if ($LoginInterface.screens.register) {
@@ -142,10 +142,9 @@
 				: 'login'}"
 	>
 		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'p-3'}">
-			<!-- {$accountInformation.uid}
-			{$accountInformation.cid} -->
 			<img class="logo {$device.mobile ? 'my-2' : 'my-4'}" src={$themeData.darkMode ? `${contentTheme}/${$themeID}/logo-white.svg` : `${contentTheme}/${$themeID}/logo.svg`} alt="Logo" />
 		</div>
+
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
 			<div
 				class="loginPage_i maxW100 z2 w100 d-flex flex-column ai-c jc-c"
@@ -216,7 +215,7 @@
 		{/if}
 		{#if $LoginInterface.screens.register || $LoginInterface.screens.kyc}
 			<div class="_fullpage maxW100 ai-c jc-c b-r d-flex z2">
-				<div class="_fullpage_r maxW100 b-r shadow-menu bg-white {$device.desktop ? 'p-5' : 'p-4'} d-flex flex-1 flex-column ai-c jc-c">
+				<div class="_fullpage_r maxW100 b-r ss bg-blur {$device.desktop ? 'p-5' : 'p-4'} d-flex flex-1 flex-column ai-c jc-c">
 					{#if $LoginInterface.screens.register}
 						<Register
 							on:reject={() => forceuserLogoff()}
@@ -267,6 +266,21 @@
 		z-index: 1;
 		position: fixed;
 		overflow: hidden !important;
+	}
+	.altBg_w:before {
+		content: '';
+		position: fixed;
+		z-index: 2;
+		top: 0;
+		left: 0;
+		right: 0;
+		background: rgb(255, 255, 255);
+		background: linear-gradient(40deg, rgba(255, 255, 255, 0.562) 0%, rgba(229, 237, 255, 0.8883928571428571) 48%, rgba(255, 255, 255, 0.4654236694677871) 100%);
+		width: 100%;
+		height: 100%;
+		min-width: 100dvw;
+
+		min-height: 100dvh;
 	}
 
 	:global([data-theme='dark'] .altBg_w:before) {
@@ -329,18 +343,16 @@
 	}
 	:global(.loginNote) {
 		display: block;
-		color: white !important;
 		text-align: center;
 		padding: 10px 0;
 		margin: 0;
 		font-size: 13px;
 		font-weight: 600;
-		text-shadow: 1px 2px 5px rgb(0 0 0 / 60%);
 	}
 
-	.login-bottom-space {
+	/* .login-bottom-space {
 		padding-bottom: 150px;
-	}
+	} */
 
 	:global(._login .bbInput input.error) {
 		background-color: #fff0f0 !important;

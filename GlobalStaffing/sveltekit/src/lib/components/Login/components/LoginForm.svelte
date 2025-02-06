@@ -45,10 +45,10 @@
 </script>
 
 {#if isMounted}
-	<div class="_login d-flex flex-column ac-c ai-c w100">
+	<div class="_login d-flex flex-column ac-c ai-c w100 bg-blur b-r flex-column p-5 ss">
 		<!-- SESSION EXPIRED MESSAGE -->
 		{#if sessionExpired}
-			<div class="bg-white w100 b-r p-4 mb-3 ss">
+			<div class="w100">
 				<SvgIcon icon="app/cactus.svg" size={80} className="AlignCenter mb-2" />
 				<span class="db w100 fs120 t-6 text-center mb-2">Session expired</span>
 				<span class="db text-center mb-3">Your session has expired due to inactivity.</span>
@@ -57,14 +57,18 @@
 		{:else}
 			<!-- NORMAL LOGIN SCREEN -->
 			{#if !$accountInformation.isLoggedIn}
-				<div class="w100">
+				<div class="w100 d-flex flex-column gap-1" style="min-width:320px">
+					<div class="d-flex flex-column gap-1 mb-4">
+						<h5 class="m0 p0">Welcome back</h5>
+						<span class="fs100 lh-sm t-5">Enter your username and password.</span>
+					</div>
 					<div class="login_passFieldW p-r d-flex flex-row">
 						<Input
 							required="silent"
 							rejectPattern={Regex.Email()}
 							on:rejectPattern={() => core.loginUserNameIsEmailError()}
-							placeholder="Username"
-							componentClass="bbl0 bbr0 {bioPassword ? 'btr0' : ''}"
+							placeholder="Username..."
+							componentClass={bioPassword ? 'btr0 bbr0' : ''}
 							bind:value={core.user}
 							size="xl"
 							autoFocus
@@ -72,7 +76,7 @@
 						/>
 						{#if bioPassword}
 							<span
-								class="bg-input c-p d-flex ai-c jc-c p-3 b-r btl0 bbl0 bbr0 opacity-1"
+								class="bg-input c-p d-flex ai-c jc-c px-3 py-2 b-r btl0 bbl0 bbr0 opacity-1 b-1 bl-0 h-default"
 								data-tip="Use Passkeys to log into your account"
 								style="opacity:1 !important;"
 								on:click={() => core.sendPasskey(core.user)}
@@ -83,55 +87,42 @@
 							>
 								<SvgIcon icon="biometric" className="text-default" />
 							</span>
-							<!-- <Button
-								icon="biometric"
-								className="btl0 bbl0 bbr0 btn-w1"
-								tip="Use Passkeys to log into your account"
-								kind="white"
-								size="xl"
-								onClick={() => core.sendPasskey(core.user)}
-								disabled={!core.user}
-								iconSize={20}
-							/> -->
 						{/if}
 					</div>
 
-					<Input
-						required="ignorePattern"
-						hideErrorMessage
-						type="password"
-						placeholder="Password"
-						componentClass="btl0 btr0"
-						bind:value={core.pass}
-						size="xl"
-						on:enterKey={() => (core.pass ? core.userLogin() : undefined)}
-					/>
+					<Input required="ignorePattern" hideErrorMessage type="password" placeholder="Password..." bind:value={core.pass} size="xl" on:enterKey={() => (core.pass ? core.userLogin() : undefined)} />
 
-					<p class="loginNote">Never share your login credentials with anyone else.</p>
-					<Button text={_.GetLabel('login')} validate="_login" kind="primary" size="xl" className="w100" on:submit={() => core.userLogin()} />
+					<!-- <p class="loginNote">Never share your login credentials with anyone else.</p> -->
+					<Button text={_.GetLabel('login')} validate="_login" kind="primary mt-3" size="xl" className="w100" on:submit={() => core.userLogin()} />
 				</div>
+
+				<Link
+					text="Forgot Password ?"
+					className="loginNote pb-0 mb-0"
+					kind="default"
+					onClick={async () => {
+						await loginStateSwitch(eLoginStates.Reset);
+					}}
+				/>
 
 				{#if $route.params.invite}
 					<Link
 						text="Cancel Invite"
 						className="loginNote p-0 mt-2"
-						kind="white"
+						kind="default"
 						onClick={() => {
 							goto('/login');
 						}}
 					/>
 				{/if}
-
-				<Link
-					text="Forgot Password ?"
-					className="loginNote"
-					kind="white"
-					onClick={async () => {
-						await loginStateSwitch(eLoginStates.Reset);
-					}}
-				/>
 			{:else}
-				<Button text="Logoff" kind="primary" size="lg" className="w100" onClick={() => forceuserLogoff()} />
+				<div class="d-flex flex-column gap-1 mb-4 align-self-start">
+					<h5 class="m0 p0 text-capitalize">Hi, {String($accountInformation.firstName ?? 'User')}</h5>
+					<span class="fs100 lh-sm t-5">Your session is active. Please proceed to the dashboard or logoff.</span>
+				</div>
+
+				<Button text="Proceed" kind="primary" size="lg" className="w100 mb-1" onClick={() => goto('/')} />
+				<Button text="Logoff" kind="primary wire" size="lg" className="w100" onClick={() => forceuserLogoff()} />
 				<!-- <Button text="Switch" kind="primary" size="lg" className="w100" onClick={switchUser} /> -->
 			{/if}
 		{/if}

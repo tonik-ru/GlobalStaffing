@@ -45,10 +45,11 @@
 		if ($device.desktop) return;
 
 		pull = pullToRefresh({
-			container: document.querySelector('#bba'),
+			container: document.querySelector('#bbAppShell'),
 			animates: ptrAnimatesIos,
-			scrollable: document.querySelector('bba-content'),
+			scrollable: document.querySelector('#bbAppShellMain'),
 			threshold: 300,
+
 			refresh() {
 				return new Promise(async (resolve) => {
 					await externalUpdatePWA();
@@ -104,8 +105,23 @@
 	}
 </script>
 
-<div class="bbAppShell d-flex flex-column">
-	<div class="bbAppShellI d-flex" class:flex-row={$device.desktop} class:flex-column={!$device.desktop}>
+<div id="bbAppShell" class="bbAppShell d-flex flex-column">
+	<div class="pull-to-refresh-ios__spinner">
+		<div class="pull-to-refresh-ios__blade" />
+		<div class="pull-to-refresh-ios__blade" />
+		<div class="pull-to-refresh-ios__blade" />
+		<div class="pull-to-refresh-ios__blade" />
+		<div class="pull-to-refresh-ios__blade" />
+		<div class="pull-to-refresh-ios__blade" />
+		<div class="pull-to-refresh-ios__blade" />
+		<div class="pull-to-refresh-ios__blade" />
+		<div class="pull-to-refresh-ios__blade" />
+		<div class="pull-to-refresh-ios__blade" />
+		<div class="pull-to-refresh-ios__blade" />
+		<div class="pull-to-refresh-ios__blade" />
+	</div>
+
+	<div id="bbAppShellI" class="bbAppShellI d-flex" class:flex-row={$device.desktop} class:flex-column={!$device.desktop}>
 		{#if $permissions.isLoggedIn && $device.desktop}
 			<div id="bbAppShellNav" class="d-flex flex-column hviewport overflow-visible position-relative" class:navFull={navigationFull} style="width: {sideWidth}px; min-width: {sideWidth}px;">
 				<!-- {#if navigationFull} -->
@@ -142,38 +158,18 @@
 			{/if}
 		{/if}
 
-		<div id="bbAppShellMain" class="position-relative {allowScroll ? '' : 'd-flex flex-column'}" class:allowScroll>
+		<app-shell-main id="bbAppShellMain" class="position-relative {allowScroll ? '' : 'd-flex flex-column'} pull-to-refresh-ios__main bba_content" class:allowScroll use:pullManage scroll-y>
 			{#if $permissions.isLoggedIn}
 				<div class="{allowScroll ? 'sticky-container' : 'position-relative'} d-flex flex-row">
-					<!-- {#if !navigationFull}
-						<div class="bbLogoCont ai-c jc-s d-flex" on:click={() => goto('/')} role="button" tabindex="0" on:keyup={() => goto('/')}>
-							<img class="bbLogo c-p" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt={$themeData.domain.name} />
-						</div>
-					{/if} -->
 					<Header />
 				</div>
 			{/if}
 			<div id="bba" class="device_{deviceName} d-flex flex-column opacity-0 pull-to-refresh-ios p-r" class:z2={$route.modalComponent.fullscreenModals === 0} class:pwa_sa={$device.pwa_standalone}>
-				<div class="pull-to-refresh-ios__spinner">
-					<div class="pull-to-refresh-ios__blade" />
-					<div class="pull-to-refresh-ios__blade" />
-					<div class="pull-to-refresh-ios__blade" />
-					<div class="pull-to-refresh-ios__blade" />
-					<div class="pull-to-refresh-ios__blade" />
-					<div class="pull-to-refresh-ios__blade" />
-					<div class="pull-to-refresh-ios__blade" />
-					<div class="pull-to-refresh-ios__blade" />
-					<div class="pull-to-refresh-ios__blade" />
-					<div class="pull-to-refresh-ios__blade" />
-					<div class="pull-to-refresh-ios__blade" />
-					<div class="pull-to-refresh-ios__blade" />
-				</div>
-
-				<bba-content use:pullManage scroll-y class="pull-to-refresh-ios__main bba_content">
-					<slot data-sveltekit-noscroll />
-				</bba-content>
+				<slot data-sveltekit-noscroll />
+				<!-- <bba-content use:pullManage scroll-y class="pull-to-refresh-ios__main bba_content">
+				</bba-content> -->
 			</div>
-		</div>
+		</app-shell-main>
 	</div>
 </div>
 

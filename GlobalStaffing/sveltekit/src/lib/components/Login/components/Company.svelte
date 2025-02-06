@@ -28,8 +28,8 @@
 </script>
 
 {#if isMounted}
-	<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company d-flex flex-column ac-c ai-c w100 bg-blur b-r shadow-normal">
-		<div class="c_head w100 p20 bg-blur d-flex flex-column ai-c jc-c b-r ss z10">
+	<div in:scale={{ duration: 300, start: 0.8, opacity: 1, easing: circOut }} class="_company d-flex flex-column ac-c ai-c w100 bg-blur-thin b-r">
+		<div class="c_head w100 p20 bg-blur d-flex flex-column ai-c jc-c b-r z10">
 			<h6 class="mb0">Choose a Customer</h6>
 			<div class="d-flex gap-2 mt-3 w100">
 				<!-- {#if $LoginInterface.objects.companyList.groups.length > 0}
@@ -90,9 +90,9 @@
 				</ul>
 			{/if}
 		</div>
-		<div class="w100 p20">
-			<Button text="Logoff" kind="default" className="btn-w1 AlignCenter" onClick={() => forceuserLogoff()} />
-		</div>
+	</div>
+	<div class="w100 p20">
+		<Button text="Logoff" size="sm" kind="default" className="btn-w1 AlignCenter" onClick={() => forceuserLogoff()} />
 	</div>
 {/if}
 
@@ -104,9 +104,9 @@
 		max-height: 50vh;
 		overflow-x: hidden;
 		overflow-y: auto;
-		-webkit-overflow-scrolling: touch;
+		/* -webkit-overflow-scrolling: touch;
 		overscroll-behavior: contain !important;
-		overscroll-behavior-block: contain !important;
+		overscroll-behavior-block: contain !important; */
 	}
 	.companyList ul {
 		list-style: none;

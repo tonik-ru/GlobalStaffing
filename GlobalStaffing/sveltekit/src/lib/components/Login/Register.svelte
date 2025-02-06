@@ -39,8 +39,8 @@
 				type == 1 && $RegisterInterface.objects.registerObj.terms
 					? $RegisterInterface.objects.registerObj.terms
 					: $RegisterInterface.objects.registerObj.privacy
-					? $RegisterInterface.objects.registerObj.privacy
-					: '';
+						? $RegisterInterface.objects.registerObj.privacy
+						: '';
 			modalProps['width'] = 1000;
 			modalOpen = true;
 			let newObj = { ...$RegisterInterface };
@@ -63,7 +63,7 @@
 
 {#if isMounted}
 	{#if $RegisterInterface.states.terms}
-		<div class="_terms d-flex flex-column ac-c ai-c w100 bg-white b-r">
+		<div class="_terms d-flex flex-column ac-c ai-c w100">
 			<h5 class="db text-center mb-4">{_.GetLabel('Terms of Use')}</h5>
 			<div class="w100 mb-4">
 				<Checkbox required className="mb-4" align="start">
@@ -189,15 +189,6 @@
 		</div>
 	{/if}
 {/if}
-<!-- {#if $RegisterInterface.objects.modal && $RegisterInterface.objects.modal.modalOpen}
-<svelte:component
-    bind:open={$RegisterInterface.objects.modal.modalOpen}
-    this={$RegisterInterface.objects.modal.modalComponent}
-    data={$RegisterInterface.objects.error ? $RegisterInterface.objects.error : undefined}
-	on:close={()=> trackDispatch ? dispatch(trackDispatch) : undefined}
-    {...$RegisterInterface.objects.modal.modalProps ? $RegisterInterface.objects.modal.modalProps : undefined}
-/>
-{/if} -->
 
 {#if $RegisterInterface.objects.modal && $RegisterInterface.objects.modal.modalOpen}
 	<ModalHandler
