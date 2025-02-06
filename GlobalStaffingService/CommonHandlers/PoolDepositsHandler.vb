@@ -7,7 +7,7 @@ Imports GlobalStaffingService.Dto
 Imports PoolWithdrawal.Model
 Imports System.Data.SqlClient
 
-<WorkingPeriod(300, 600)>
+<WorkingPeriod(900, 600)>
 Public Class PoolDepositsHandler
     Inherits CommonHandlerBase
 
