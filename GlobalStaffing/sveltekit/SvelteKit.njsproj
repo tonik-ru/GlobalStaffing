@@ -126,6 +126,9 @@
     <TypeScriptCompile Include="src\lib\services\utilities\urls.ts" />
     <TypeScriptCompile Include="src\lib\services\utilities\validate.ts" />
     <TypeScriptCompile Include="src\registerSW.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\+layout.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\+page.ts" />
+    <TypeScriptCompile Include="src\routes\%28dashboard%29\addressbook\customers\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\mining\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\mining\credits\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\backoffice\mining\minting.d.ts" />
@@ -151,7 +154,6 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\accounts\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\billing\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\customers\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\gas\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\gas\details\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\gateway\+layout.ts" />
@@ -160,7 +162,6 @@
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\notifications\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\personal\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\quickbooks\+page.ts" />
-    <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\recipients\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\security\+layout.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\transferrules\+page.ts" />
     <TypeScriptCompile Include="src\routes\%28dashboard%29\settings\users\+page.ts" />
@@ -316,6 +317,8 @@
     <Folder Include="src\lib\services\mpcWallet\Services\" />
     <Folder Include="src\lib\services\utilities\" />
     <Folder Include="src\routes\" />
+    <Folder Include="src\routes\%28dashboard%29\addressbook\" />
+    <Folder Include="src\routes\%28dashboard%29\addressbook\customers\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\mining\" />
     <Folder Include="src\routes\%28dashboard%29\backoffice\mining\credits\" />
@@ -344,7 +347,6 @@
     <Folder Include="src\routes\%28dashboard%29\settings\" />
     <Folder Include="src\routes\%28dashboard%29\settings\accounts\" />
     <Folder Include="src\routes\%28dashboard%29\settings\billing\" />
-    <Folder Include="src\routes\%28dashboard%29\settings\customers\" />
     <Folder Include="src\routes\%28dashboard%29\settings\gas\" />
     <Folder Include="src\routes\%28dashboard%29\settings\gas\details\" />
     <Folder Include="src\routes\%28dashboard%29\settings\gateway\" />
@@ -355,7 +357,6 @@
     <Folder Include="src\routes\%28dashboard%29\settings\personal\appearance\" />
     <Folder Include="src\routes\%28dashboard%29\settings\personal\user\" />
     <Folder Include="src\routes\%28dashboard%29\settings\quickbooks\" />
-    <Folder Include="src\routes\%28dashboard%29\settings\recipients\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\access\" />
     <Folder Include="src\routes\%28dashboard%29\settings\security\activity\" />
@@ -1852,6 +1853,8 @@
     <Content Include="src\lib\services\utilities\submitform.js" />
     <Content Include="src\lib\tippy.js" />
     <Content Include="src\ReloadPrompt.svelte" />
+    <Content Include="src\routes\%28dashboard%29\addressbook\+page.svelte" />
+    <Content Include="src\routes\%28dashboard%29\addressbook\customers\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\mining\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\backoffice\mining\credits\+page.svelte" />
@@ -1885,7 +1888,6 @@
     <Content Include="src\routes\%28dashboard%29\settings\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\accounts\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\billing\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\settings\customers\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\gas\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\gas\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\gas\details\+page.svelte" />
@@ -1897,7 +1899,6 @@
     <Content Include="src\routes\%28dashboard%29\settings\personal\appearance\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\personal\user\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\quickbooks\+page.svelte" />
-    <Content Include="src\routes\%28dashboard%29\settings\recipients\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\+layout.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\+page.svelte" />
     <Content Include="src\routes\%28dashboard%29\settings\security\access\+page.svelte" />

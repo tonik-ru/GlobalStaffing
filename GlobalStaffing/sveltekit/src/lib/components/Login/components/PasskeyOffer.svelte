@@ -74,14 +74,14 @@
 			<Button text="Add New Authenticator" size="xl" className="w100 mt-3" onClick={() => core.createPasskey()} />
 		</div>
 	</div>
-	<Link text="Skip" className="loginNote AlignCenter mt-1" icon="arrowup-strong" iconClass="r90" kind="default" iconSize={12} iconAlign="right" onClick={() => core.gotoDashboard()} />
+	<Link text="Skip" className="loginNote AlignCenter mt-1" icon="arrowup-strong" iconClass="r90" kind="default" iconSize={8} iconAlign="right" onClick={() => core.gotoDashboard()} />
 	<Link
 		text="Skip & don't ask again (for this device)"
 		className="loginNote AlignCenter p-0"
 		kind="default"
 		icon="arrowup-strong"
 		iconClass="r90"
-		iconSize={12}
+		iconSize={8}
 		iconAlign="right"
 		onClick={() => core.skipPasskeyOffer()}
 	/>

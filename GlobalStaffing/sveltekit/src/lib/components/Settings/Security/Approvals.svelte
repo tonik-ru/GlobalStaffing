@@ -103,7 +103,9 @@
 		<hr class="mt-4" />
 		<h5 class="mt-4">Custom Approval Rules</h5>
 		<p>Tailored approval workflows for transactions, wallet creation, and auto-transfer rules, ensuring enhanced control and security.</p>
-		<Button kind="primary" size="md" icon="add-plus" text="Add New Rule" onClick={() => coreApprovals.editApproval()} />
+		<div>
+			<Button kind="primary" size="md" icon="add-plus" text="Add New Rule" onClick={() => coreApprovals.editApproval()} />
+		</div>
 	{/if}
 
 	{#if $SettingsInterface.objects.approval && $SettingsInterface.states.approvalForm}

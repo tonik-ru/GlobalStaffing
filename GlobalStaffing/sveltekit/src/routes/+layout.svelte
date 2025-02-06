@@ -132,6 +132,11 @@
 	} else {
 		BODY.classList.add('noScroll');
 	}
+	$: if ($page.data.allowBodyScroll) {
+		BODY.classList.add('allowScroll');
+	} else {
+		BODY.classList.remove('allowScroll');
+	}
 	// $DownloadMPCKeyInterface.keyString = 'asdasdaskdjasdkasjdaskjdaskjd';
 	// $DownloadMPCKeyInterface.open = true;
 </script>

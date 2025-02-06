@@ -143,7 +143,7 @@
 			<div class="p-3 pt-0" use:useScrollbar>
 				<div class="d-flex flex-column gap-2 pt-2">
 					{#if $AnnouncementsInterface.mpcSignatures.data.length || $AnnouncementsInterface.approvals.data.length}
-						<span class="t-6 fs85 p-3 py-2">Transactions Approval</span>
+						<span class="t-6 fs85 py-1">Transactions Approval</span>
 					{/if}
 					{#if $AnnouncementsInterface.mpcSignatures.data.length}
 						{#each $AnnouncementsInterface.mpcSignatures.data as signature, index}

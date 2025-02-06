@@ -287,7 +287,7 @@ export class Navigation {
 		menus: [
 			{title: 'Activity', route: '/activity', icon: 'outline/activity', visibility: true},
 			{title: 'Request Payment', route: '/invoices', icon: 'outline/invoice', visibility: true},
-			{title: 'Address Book', route: '/settings/recipients', icon: 'outline/address-book', visibility: true}
+			{title: 'Address Book', route: '/addressbook', icon: 'outline/address-book', visibility: true}
 		] as UI.tabs[]
 	}
 

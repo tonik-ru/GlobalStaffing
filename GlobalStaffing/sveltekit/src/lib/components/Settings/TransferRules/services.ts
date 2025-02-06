@@ -193,9 +193,10 @@ export class TransferRules {
 		const _TransferRulesInterface = get(TransferRulesInterface);
 		const _ui = _TransferRulesInterface.ui;
 
-
-		if (_ui.sourceGroupID && (_ui.sourceGroupID === _ui.destinationGroupID || (_ui.mode === eTransferRulesMode.DistributeByPercentage && _ui.Distributions.length && _ui.Distributions.some(d => d.appGroupID === _ui.sourceGroupID)))) {
-			return recurringModals.hellobar_error({ title: 'Source and destination cannot be the same.', open: true, type: 'error', timeout: 2000 });
+		if (_ui.sourceGroupID > 0) { // un/pausing doesn't have a sourceGroupID in UI since UI is not spread
+			if (_ui.sourceGroupID && (_ui.sourceGroupID === _ui.destinationGroupID || (_ui.mode === eTransferRulesMode.DistributeByPercentage && _ui.Distributions.length && _ui.Distributions.some(d => d.appGroupID === _ui.sourceGroupID)))) {
+				return recurringModals.hellobar_error({ title: 'Source and destination cannot be the same.', open: true, type: 'error', timeout: 2000 });
+			}
 		}
 
 		if (_ui.openAuth && !authenticated && !edit && !passRule) return;
@@ -279,7 +280,6 @@ export class TransferRules {
 			return rule.isPause;
 		}
 		rule.isPause = !rule.isPause;
-
 		await this.saveTransferRule(false, true, rule);
 	};
 

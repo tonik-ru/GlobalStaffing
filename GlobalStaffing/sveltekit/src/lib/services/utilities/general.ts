@@ -50,6 +50,7 @@ class DeviceMethods {
 	change = false;
 	deviceSize = 'xs' as 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
 	width = 0;
+	height = 0;
 	pwa_standalone = false;
 	UAParse = {} as IResult;
 	browserSupport = {
@@ -72,6 +73,7 @@ const checkDevice = (resize = false) => {
 	if (typeof WINDOW !== 'undefined') {
 		const _DeviceMethods = get(device);
 		_DeviceMethods.width = WINDOW.innerWidth;
+		_DeviceMethods.height = WINDOW.innerHeight;
 		if (WINDOW.innerWidth < 576) {
 			_DeviceMethods.deviceSize = 'xs';
 		} else if (WINDOW.innerWidth >= 576 && WINDOW.innerWidth < 768) {

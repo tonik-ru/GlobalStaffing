@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { innerHeight } from './../../services/misc/window-stores/viewport/_size.js';
 	import _ from '$lib/services/utilities/languages';
 	import { accountInformation, themeID, themeData } from '$lib/services/utilities/stores';
 	import { Button } from '$lib/services/elements';
@@ -34,6 +35,7 @@
 	const modalCreate = new ModalCreate();
 
 	let isMounted = false;
+	let main: HTMLElement;
 
 	onMount(async () => {
 		topPageLoader({ open: true, lock: true });
@@ -114,7 +116,9 @@
 	$: if ($device.desktop) {
 		pageAlignment = 'jc-c';
 	} else {
-		if ($LoginInterface.screens.login) {
+		if (main && main.scrollHeight > $device.height) {
+			pageAlignment = 'jc-s';
+		} else if ($LoginInterface.screens.login) {
 			if ($LoginInterface.state === eLoginStates.Create2fa || $LoginInterface.state === eLoginStates.Questions) {
 				pageAlignment = 'jc-s';
 			}
@@ -134,6 +138,7 @@
 
 {#if isMounted}
 	<main
+		bind:this={main}
 		data-st={$LoginInterface.state}
 		class="d-flex ns {pageAlignment} ai-c z2 {$device.desktop ? 'p-3' : $LoginInterface.screens.login ? 'p-2' : 'p-1'} p-r flex-column {$LoginInterface.screens.register
 			? 'register'
@@ -214,26 +219,27 @@
 			</div>
 		{/if}
 		{#if $LoginInterface.screens.register || $LoginInterface.screens.kyc}
-			<div class="_fullpage maxW100 ai-c jc-c b-r d-flex z2">
+			<div class="_fullpage maxW100 ai-c jc-c b-r d-flex z2 flex-column">
 				<div class="_fullpage_r maxW100 b-r ss bg-blur {$device.desktop ? 'p-5' : 'p-4'} d-flex flex-1 flex-column ai-c jc-c">
 					{#if $LoginInterface.screens.register}
 						<Register
 							on:reject={() => forceuserLogoff()}
 							on:success={() => {
 								location.replace('login');
-								// loginState('login');
-								// loginScreen('login');
 							}}
 						/>
-						<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} kind="default round btn-w1" className="mt-2" onClick={() => handleCancel('register')} />
 					{/if}
 					{#if $LoginInterface.screens.kyc}
 						<KYC data={$LoginInterface.objects.loginObj} on:logout={() => forceuserLogoff()} on:complete={async () => await loginStateSwitch(eLoginStates.KycComplete)} />
-						{#if $LoginInterface.state !== eLoginStates.KycComplete}
-							<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} kind="default round btn-w1" className="mt-2" onClick={() => handleCancel('kyc')} />
-						{/if}
 					{/if}
 				</div>
+				{#if $LoginInterface.screens.register}
+					<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} size="sm" kind="default round btn-w1" className="mt-3" onClick={() => handleCancel('register')} />
+				{:else if $LoginInterface.screens.kyc}
+					{#if $LoginInterface.state !== eLoginStates.KycComplete}
+						<Button text={$LoginInterface.screens.kyc ? 'Skip KYC' : 'Cancel'} size="sm" kind="default round btn-w1" className="mt-3" onClick={() => handleCancel('kyc')} />
+					{/if}
+				{/if}
 			</div>
 		{/if}
 
@@ -247,8 +253,12 @@
 
 <style>
 	main {
-		width: 100vw;
-		min-height: 100vh;
+		width: 100%;
+		min-height: 100dvh;
+		min-height: calc(var(--app-height) * 100);
+		/* max-height: 100vh;
+		max-height: 100dvh;
+		max-height: calc(var(--app-height) * 100); */
 	}
 
 	.loginPage_i {
@@ -267,7 +277,7 @@
 		position: fixed;
 		overflow: hidden !important;
 	}
-	.altBg_w:before {
+	:global(.altBg_w:before) {
 		content: '';
 		position: fixed;
 		z-index: 2;
@@ -275,7 +285,7 @@
 		left: 0;
 		right: 0;
 		background: rgb(255, 255, 255);
-		background: linear-gradient(40deg, rgba(255, 255, 255, 0.562) 0%, rgba(229, 237, 255, 0.8883928571428571) 48%, rgba(255, 255, 255, 0.4654236694677871) 100%);
+		background: linear-gradient(40deg, rgba(255, 255, 255, 0.55) -20%, rgba(229, 237, 255, 0.99) 55%, rgba(255, 255, 255, 0.45) 110%);
 		width: 100%;
 		height: 100%;
 		min-width: 100dvw;

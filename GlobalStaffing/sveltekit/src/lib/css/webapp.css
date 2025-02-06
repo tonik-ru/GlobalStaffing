@@ -9,7 +9,6 @@ body {
 	max-height: 100vh;
 	max-height: 100dvh;
 	max-height: calc(var(--app-height) * 100);
-	overflow: hidden !important;
 	scrollbar-width: thin;
 }
 body {
@@ -17,11 +16,15 @@ body {
 	font-family: "Noto Sans", sans-serif !important;
   	font-optical-sizing: auto;
 }
+body:not(.allowScroll) {
+	overflow: hidden !important;
+}
 body > form {
 	height: 100%;
 	overflow: visible !important;
 	min-height: 100vh;
 }
+
 
 ::selection {
 	background: rgb(87, 96, 197);

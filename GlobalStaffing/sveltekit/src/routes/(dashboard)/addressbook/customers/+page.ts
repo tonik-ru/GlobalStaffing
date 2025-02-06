@@ -5,9 +5,7 @@ const customers = new Customers();
 
 export const load = (async ({url, parent}) => {
 	await parent();
-	return {
-		title: 'Customers',
-		mobileView: 'modal',
-		action: [{ text: 'New', callback: () => customers.newCustomer() }]
-	};
+    return {
+        action: [{ text: 'New', callback: () => customers.newCustomer() }]
+    };
 }) satisfies PageLoad;
