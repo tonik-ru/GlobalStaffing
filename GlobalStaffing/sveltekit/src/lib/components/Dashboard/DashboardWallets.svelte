@@ -226,7 +226,7 @@
 		<div class={!$device.desktop ? 'w100 flex-1' : ''}>
 			{#if !$device.desktop}
 				<div
-					class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3"
+					class="dash_m_balance d-flex flex-column jc-c ai-c py-4"
 					on:click={() => ($TotalBalanceViewInterface.open = true)}
 					on:keypress={() => ($TotalBalanceViewInterface.open = true)}
 					role="button"
@@ -262,14 +262,14 @@
 
 	{#if $DashboardWallets.length > 0}
 		{#if !$device.desktop}
-			<div class="d-flex flex-row gap-1 jc-between ai-c px-3 mt-2">
+			<div class="d-flex flex-row gap-1 jc-between ai-c mt-2">
 				<span class="text-start fs130 t-6 w100 m0 lh-md px-0 py-3">{$AccountsInterface.ui.dashSettings ? 'All' : 'Pinned'} Wallets</span>
 				<DashboardToolBar bind:core bind:AccountsInterface={$AccountsInterface} bind:anyFilter bind:balanceFilterRef {handleBalanceFilter} {enableSortable} />
 			</div>
 		{/if}
 		<div
 			id="accountsList"
-			class="d-flex {!$device.desktop ? 'gap-2 px-2' : $AccountsInterface.ui.dashSettings ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4"
+			class="d-flex {!$device.desktop ? 'gap-2 ' : $AccountsInterface.ui.dashSettings ? 'gap-2' : 'gap-3'} flex-column accounts_w mb-4"
 			class:gap-0={$AccountsInterface.ui.dashSettings || $AccountsInterface.ui.largeList}
 			class:dashSettings={$AccountsInterface.ui.dashSettings}
 			class:ns={$AccountsInterface.ui.dashSettings}
@@ -375,8 +375,7 @@
 		.dash_hdr_w {
 			min-height: 130px;
 			background: var(--bg-panels);
-			border-bottom-left-radius: 25px;
-			border-bottom-right-radius: 25px;
+			border-radius: 25px;
 		}
 		.accounts_w {
 			position: relative;

@@ -103,13 +103,13 @@
 				</div>
 
 				<div class="d-flex flex-row fr cr clearfix position-sticky z10 mt-2" style="top:2px">
-					<Button icon={$themeData.darkMode ? 'light' : 'dark'} kind="transparent" className="btn-circle" iconSize={18} onClick={() => goto('/settings/personal/appearance')} />
+					<Button icon={$themeData.darkMode ? 'light' : 'dark'} kind="transparent" className="btn-circle" iconSize={18} on:click={() => goto('/settings/personal/appearance')} />
 					<Button
 						icon="gear-full"
 						kind="transparent"
 						className="btn-circle"
 						iconSize={18}
-						onClick={() => {
+						on:click={() => {
 							goto('/settings');
 							// hamburgerActive = false;
 						}}
@@ -118,33 +118,12 @@
 				<div class="dt w100 my-4" />
 			</Device>
 
-			<div class="menuGroup">
-				<span
-					class="menuItem"
-					onClick={() => {
-						hamburgerActive = false;
-						userLogoff({ auto: false, refresh: true, force: false });
-					}}
-				>
-					<SvgIcon icon="power-off" size={26} />
-					<span class=""> Logoff </span>
-				</span>
-				<span
-					class="menuItem"
-					onClick={() => {
-						hamburgerActive = false;
-						switchUser();
-					}}
-				>
-					<SvgIcon icon="outline/api-app" size={26} />
-					<span class=""> Switch Account </span>
-				</span>
-			</div>
+			<Label text="General" className="w100 mt-4 dti" />
 
 			<div class="menuGroup">
 				{#each $navigationInterface.mainMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
-						<a href={menu.route} class="menuItem">
+						<a href={menu.route} class="menuItem bg-lightgrey">
 							<SvgIcon icon={menu.icon} size={26} />
 							<span class="">
 								{menu.title}
@@ -157,7 +136,7 @@
 			<div class="menuGroup">
 				{#each $navigationInterface.generalMenus.menus as menu, index}
 					{#if menu.visibility === true || menu.visibility === undefined}
-						<a href={menu.route} class="menuItem">
+						<a href={menu.route} class="menuItem bg-lightgrey">
 							<SvgIcon icon={menu.icon} size={26} />
 							<span class="">
 								{menu.title}
@@ -167,15 +146,56 @@
 				{/each}
 			</div>
 
+			<Label text="Manage" className="w100 mt-4 dti" />
+
 			<div class="menuGroup">
-				<a href="/backoffice" class="menuItem">
-					<SvgIcon icon="outline/api-app" size={26} />
-					<span class=""> Backoffice </span>
-				</a>
-				<a href="/settings" class="menuItem">
+				{#if $navigationInterface.settingsMenus.menus.find((menu) => menu.route === '/settings/accounts')?.visibility !== false}
+					<a href="/settings/accounts" class="menuItem bg-lightgrey">
+						<SvgIcon icon="outline/wallet" size={26} />
+						<span class=""> Wallets </span>
+					</a>
+				{/if}
+				{#if $navigationInterface.settingsMenus.menus.find((menu) => menu.route === '/settings/users')?.visibility !== false}
+					<a href="/settings/users" class="menuItem bg-lightgrey">
+						<SvgIcon icon="outline/users" size={26} />
+						<span class=""> Users </span>
+					</a>
+				{/if}
+				{#if $navigationInterface.backofficeMenus.visibility !== false}
+					<a href="/backoffice" class="menuItem bg-lightgrey">
+						<SvgIcon icon="outline/api-app" size={26} />
+						<span class=""> Backoffice </span>
+					</a>
+				{/if}
+			</div>
+
+			<Label text="Account" className="w100 mt-4 dti" />
+
+			<div class="menuGroup">
+				<a href="/settings" class="menuItem bg-lightgrey">
 					<SvgIcon icon="outline/settings" size={26} />
 					<span class=""> Settings </span>
 				</a>
+				<span
+					class="menuItem bg-lightgrey"
+					on:click={() => {
+						hamburgerActive = false;
+						switchUser();
+					}}
+				>
+					<SvgIcon icon="outline/user-share" size={26} />
+					<span class=""> Switch Account </span>
+				</span>
+				<span
+					class="menuItem bg-lightgrey"
+					on:click={() => {
+						hamburgerActive = false;
+						userLogoff({ auto: false, refresh: true, force: false });
+					}}
+				>
+					<SvgIcon icon="power-off" size={26} />
+					<span class=""> Logoff </span>
+				</span>
 			</div>
 
 			<!-- <div class="hamMenuGrid">
@@ -288,7 +308,6 @@
 		font-weight: 500;
 		font-size: 0.82em !important;
 		line-height: 1.2 !important;
-		background: var(--bg-default);
 		padding: 20px !important;
 		word-break: normal;
 		white-space: normal;

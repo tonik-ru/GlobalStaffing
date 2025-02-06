@@ -45,7 +45,7 @@
 </script>
 
 {#if isMounted}
-	<div class="_login d-flex flex-column ac-c ai-c w100 bg-blur b-r flex-column p-5 ss">
+	<div class="_login d-flex flex-column ac-c ai-c w100 b-r flex-column pt-3">
 		<!-- SESSION EXPIRED MESSAGE -->
 		{#if sessionExpired}
 			<div class="w100">
@@ -131,7 +131,7 @@
 
 <style>
 	._login {
-		max-width: 500px;
+		max-width: 450px;
 	}
 
 	.login_passFieldW {

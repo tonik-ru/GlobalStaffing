@@ -4,6 +4,7 @@
 	import { Button, Tabs } from '$lib/services/elements';
 	import { goto } from '$app/navigation';
 	import ToggleButton from '$lib/components/elements/ToggleButton.svelte';
+	import { route } from '$lib/services/utilities/stores';
 
 	export let title: string = '';
 	export let titleComponent: UI.Layout.TitleComponent | undefined = undefined;
@@ -16,6 +17,13 @@
 	export let allowScroll = true;
 	let activePath: string;
 	let isMounted = false;
+
+	let contentPaddingMobile = 3;
+	$: if ($route.isDashboard) {
+		contentPaddingMobile = 0;
+	} else {
+		contentPaddingMobile = 3;
+	}
 
 	$: titleBar = title || action?.length ? true : false;
 
@@ -71,7 +79,11 @@
 			id="panel-content"
 			class="bbContentPanel {background ? 'bg-frame' : ''} {allowScroll ? 'allowScroll' : ''} b-r d-flex flex-column {allowScroll
 				? ''
-				: 'flex-1 flex-grow-1'} h-100 position-relative p-{$device.desktop ? contentPadding : 0} {fullWidth || (autoScale && $device.width < 1250) ? 'fullWidth' : background ? 'ss' : ''}"
+				: 'flex-1 flex-grow-1'} h-100 position-relative p-{$device.desktop ? contentPadding : contentPaddingMobile} {fullWidth || (autoScale && $device.width < 1250)
+				? 'fullWidth'
+				: background
+					? 'ss'
+					: ''}"
 		>
 			<slot />
 		</div>

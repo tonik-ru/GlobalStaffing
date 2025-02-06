@@ -158,7 +158,7 @@
 
 <!-- {$device.mobile ? 'mobile' : $device.desktop ? 'desktop' : 'tablet'}
 {$viewportSize.width} -->
-<div id="bbHeader" class="d-flex wide w100" class:dashboard={$route.isDashboard} class:bg-blur={$device.desktop || (!$route.isDashboard && !$device.desktop)} bind:this={ref}>
+<div id="bbHeader" class="d-flex wide w100 bg-blur" class:dashboard={$route.isDashboard} bind:this={ref}>
 	<!-- {#if $permissions.isLoggedIn}
 		<Notifications />
 	{/if} -->
@@ -230,9 +230,9 @@
 	MOBILE  AND TABLET ONLY
 	========================================================================== */
 	@media only screen and (max-width: 991px) {
-		#bbHeader.dashboard {
+		/* #bbHeader.dashboard {
 			background: var(--bg-panels);
-		}
+		} */
 		#bbHeader {
 			min-height: 4rem;
 		}

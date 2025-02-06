@@ -24,7 +24,7 @@
 
 {#if $permissions.isLoggedIn}
 	<div class="row g-0 g-3 g-lg-4 g-xl-5">
-		<div class="dash_accounts p-r col col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 col-xxl-7">
+		<div class="dash_accounts p-r col col-12 col-sm-12 col-md-12 col-lg-7 col-xl-7 col-xxl-7 p-4 p-md-0 pt-0">
 			{#if isMounted}
 				<Wallets />
 			{:else}

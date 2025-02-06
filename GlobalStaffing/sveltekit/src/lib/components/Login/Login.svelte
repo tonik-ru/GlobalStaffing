@@ -382,6 +382,15 @@
 
 	/* mobile only and tablet */
 	@media only screen and (max-width: 991px) {
+		:global(.altBg_w:before) {
+			background: rgb(255, 255, 255);
+			background: linear-gradient(169deg, rgba(255, 255, 255, 1) 0%, rgba(229, 237, 255, 0.99) 15%, rgba(255, 255, 255, 0.45) 100%);
+		}
+		:global([data-theme='dark'] .altBg_w:before) {
+			background: rgb(0, 0, 0);
+			background: linear-gradient(169deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.99) 15%, rgba(0, 0, 0, 0.45) 100%);
+		}
+
 		/* main {
 			overflow: hidden;
 		} */
