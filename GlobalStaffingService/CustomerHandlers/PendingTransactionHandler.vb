@@ -1769,6 +1769,7 @@ Public Class PendingTransactionHandler
                                     params.Add(New SqlParameter("@id", info.it.ID))
                                     st = ExecutionTimeLogger.Start()
                                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", params.ToArray).ConfigureAwait(False)
+                                    T.IntermediateInfo = Nothing
                                     Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.spSaveIntermediateTransaction({T.id})", st).ConfigureAwait(False)
                                     pList.Add(New SqlParameter("@id", T.id))
                                     pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -1789,6 +1790,7 @@ Public Class PendingTransactionHandler
                                         }
                                         st = ExecutionTimeLogger.Start()
                                         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", params.ToArray).ConfigureAwait(False)
+                                        T.IntermediateInfo = Nothing
                                         Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.spSaveIntermediateTransaction2({T.id})", st).ConfigureAwait(False)
                                     End If
                                     Return True
@@ -1870,6 +1872,7 @@ Public Class PendingTransactionHandler
                                 New SqlParameter("@amount", sendAmount / CDec(Math.Pow(10, fromCoin.Decimals)))}
                                 st = ExecutionTimeLogger.Start()
                                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", params.ToArray).ConfigureAwait(False)
+                                T.IntermediateInfo = Nothing
                                 Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step1.CP4.spSaveIntermediateTransaction3({T.id})", st).ConfigureAwait(False)
                                 If fromCoin.isbbEthBlockchain = False Then
                                     st = ExecutionTimeLogger.Start()
@@ -2710,7 +2713,7 @@ Public Class PendingTransactionHandler
                         pLst.Add(New SqlParameter("@id", info.it.ID))
                         pLst.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
                         Dim dtsave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
-
+                        T.IntermediateInfo.it.confirmStatus = eTransactionStatus.Complete
                     End If
                     newConfirmStatus = eTransactionStatus.Step6
                 End If
