@@ -29,7 +29,7 @@ namespace PoolWithdrawal.Model.DTO.Antpool
         //public int payId { get; set; }
         public long creatDate { get; set; }
         public string amount { get; set; }
-        //public string status { get; set; }
+        public string status { get; set; }
         public string walletAddress { get; set; }
         public string transactionHash { get; set; }
         //public string transactionLink { get; set; }

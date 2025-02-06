@@ -50,7 +50,8 @@ namespace PoolWithdrawal.Services
                             Amount = decimal.Parse(x.amount),
                             Date = DateTimeOffset.FromUnixTimeMilliseconds(x.creatDate).LocalDateTime,
                             TxId = x.transactionHash,
-                            Coin = curCoin
+                            Coin = curCoin,
+                            Status = x.status
                         }).ToList());
                     if (from != null && totalResult.LastOrDefault()?.Date < from)
                         break;
