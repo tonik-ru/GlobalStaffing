@@ -1124,8 +1124,8 @@ Public Class Crypto
         Return res.AmountUsd
     End Function
 
-    Public Shared Async Function GetBlockInfo(network As String, blockNum As BigInteger, blockHash As String) As Task(Of BlockInfo)
-        Dim accessor = ResolveChainAccessor(network)
+    Public Shared Async Function GetBlockInfo(network As String, blockNum As BigInteger, blockHash As String, , Optional extData As ExtData = Nothing) As Task(Of BlockInfo)
+        Dim accessor = ResolveChainAccessor(network, extData)
         Dim ica = TryCast(accessor, IGetBlockInfo)
         If ica Is Nothing Then Throw New Exception($"GetBlockInfo method is not implemented for {network} blockchain")
         Dim ret = Await ica.GetBlockInfo(blockNum, blockHash).ConfigureAwait(False)
