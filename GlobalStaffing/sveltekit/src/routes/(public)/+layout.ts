@@ -8,5 +8,7 @@ export const load = (async ({url, parent}) => {
 	_route.isPublic = true;
 	route.set(_route);
 
-	return {};
+	return {
+		allowHeader: false
+	};
 }) satisfies LayoutLoad;

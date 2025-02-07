@@ -5,9 +5,9 @@
 	/* if new component, YOU MUST SET A NEW UNIQUEKEY !!! */
 </script>
 
-<div id="bbHeader" class={$device.mobile ? 'bbH_dash' : ''}>
+<div id="bbHeader" class="{$device.mobile ? 'bbH_dash' : ''} bg-blur">
 	{#if $device.desktop}
-		<header class="bg-blur">
+		<header>
 			<div class="flex-1" />
 			<div class="container">
 				<ContentLoader width="100%" height="65" primaryColor="var(--loader-primary)" secondaryColor="var(--loader-secondary)">
@@ -40,9 +40,6 @@
 	MOBILE  AND TABLET ONLY
 	========================================================================== */
 	@media only screen and (max-width: 991px) {
-		#bbHeader.bbH_dash {
-			background: var(--bg-panels);
-		}
 		#bbHeader {
 			min-height: 4rem;
 		}

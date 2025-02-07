@@ -9,6 +9,14 @@
 	},
 	{
 		"id": 2,
+		"domain": "http://192.168.1.168:5555",
+		"name": "DEV EZB",
+		"api": "https://192.168.185.14:45455",
+		"cf": "local",
+		"meta_content": "Demo meta content text..."
+	},
+	{
+		"id": 2,
 		"domain": "https://stage.zephyrmining.com",
 		"name": "STAGE ZM",
 		"api": "https://api.zephyrmining.com",

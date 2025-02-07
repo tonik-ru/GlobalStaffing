@@ -32,30 +32,24 @@
 
 	html {
 		width: 100%;
-		height: 100%;
+		height: 100lvh;
 		-webkit-text-size-adjust: 100%;
 		text-size-adjust: 100%;
-	}
-
-	/* body {
-		-webkit-overflow-scrolling: touch;
-		overscroll-behavior: contain !important;
-		overscroll-behavior-block: contain !important;
-	} */
-	html {
-		height: 100dvh;
-		max-height: 100dvh;
+		max-height: 100lvh;
 	}
 	body {
 		-moz-osx-font-smoothing: grayscale;
 		-webkit-font-smoothing: antialiased;
 		padding: 0 !important;
+		/* padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important; */
 		margin: 0 !important;
 		position: fixed;
 		width: 100%;
 		max-width: 100%;
-		height: 100dvh;
-		max-height: 100dvh;
+		height: 100lvh !important;
+		min-height: 100lvh;
+		max-height: 100lvh;
+		/* max-height: calc(var(--app-height) * 100); */
 		/**
 		 * Because body has position: fixed,
 		 * it should be promoted to its own
@@ -90,7 +84,7 @@
 	}
 
 	/* FRAMING */
-	body bba-content {
+	/* body bba-content {
 		overflow: hidden;
 		overflow-y: scroll;
 		height: 100%;
@@ -102,7 +96,7 @@
 	}
 	bba-content > div {
 		flex-shrink: 0;
-	}
+	} */
 
 	a,
 	button,

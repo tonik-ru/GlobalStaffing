@@ -232,12 +232,10 @@
 			if (!$route.modalComponent.fullscreenModals) {
 				body.classList.remove('modal_fs');
 
-				bodyScroller = true;
-				body.classList.remove('noScroll');
-				htmlTag.classList.remove('noScroll');
-				if (rememberPositionTop != undefined) {
-					jumpTo(rememberPositionTop, { smooth: false });
-				}
+				// bodyScroller = true;
+				// if (rememberPositionTop != undefined) {
+				// 	jumpTo(rememberPositionTop, { smooth: false });
+				// }
 			}
 			await sleep(10);
 			$route.modalComponent.modals = modals;
@@ -347,9 +345,9 @@
 			}
 		} else {
 			if (!modals) {
-				bodyScroller = true;
-				body.classList.remove('noScroll');
-				htmlTag.classList.remove('noScroll');
+				// bodyScroller = true;
+				// body.classList.remove('noScroll');
+				// htmlTag.classList.remove('noScroll');
 			}
 			if (!$route.modalComponent.fullscreenModals) body.classList.remove('modal_fs');
 		}
@@ -366,12 +364,12 @@
 		$route.modalComponent.fullscreenModals = fullscreenModals;
 
 		if (!modals) {
-			bodyScroller = true;
-			body.classList.remove('noScroll');
-			htmlTag.classList.remove('noScroll');
-			if (rememberPositionTop != undefined) {
-				jumpTo(rememberPositionTop, { smooth: false });
-			}
+			// bodyScroller = true;
+			// body.classList.remove('noScroll');
+			// htmlTag.classList.remove('noScroll');
+			// if (rememberPositionTop != undefined) {
+			// 	jumpTo(rememberPositionTop, { smooth: false });
+			// }
 		}
 		open = typeof $$props.open === 'number' ? 0 : false;
 		prevShowState = false;

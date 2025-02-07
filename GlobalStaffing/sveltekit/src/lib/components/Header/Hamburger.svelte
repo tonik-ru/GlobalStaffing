@@ -92,7 +92,7 @@
 		footClass={!$device.desktop ? 'dn-i' : ''}
 		className={!$device.desktop ? '' : ''}
 	>
-		<div class="ns">
+		<div class="ns hamNav">
 			<Device type="mobile,tablet">
 				<div class="d-flex flex-row ai-c gap-2 fl cl ms-1 mt-2">
 					<div class="d-flex flex-column gap-x-2">
@@ -320,6 +320,9 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+	}
+	:global(.hamNav .menuGroup .menuItem svg) {
+		min-height: 26px;
 	}
 
 	.hamMenuGrid {

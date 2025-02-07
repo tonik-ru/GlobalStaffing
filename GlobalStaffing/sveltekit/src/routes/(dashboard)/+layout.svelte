@@ -38,20 +38,20 @@
 
 {#if isMounted}
 	{#if $permissions.isLoggedIn}
-		<AppShell allowScroll={$page.data.allowScroll ?? true}>
-			<BackofficeContentShell
-				title={$page.data.title || ''}
-				background={$page.data.background ?? true}
-				contentPadding={$page.data.contentPadding ?? 4}
-				fullWidth={$page.data.wide ?? false}
-				action={$page.data.action ?? []}
-				tabs={$page.data.tabs ?? []}
-				autoScale={$page.data.autoScale ?? true}
-				allowScroll={$page.data.allowScroll ?? true}
-			>
-				<slot />
-			</BackofficeContentShell>
-		</AppShell>
+		<!-- <AppShell allowScroll={$page.data.allowScroll ?? true}> -->
+		<BackofficeContentShell
+			title={$page.data.title || ''}
+			background={$page.data.background ?? true}
+			contentPadding={$page.data.contentPadding ?? 4}
+			fullWidth={$page.data.wide ?? false}
+			action={$page.data.action ?? []}
+			tabs={$page.data.tabs ?? []}
+			autoScale={$page.data.autoScale ?? true}
+			allowScroll={$page.data.allowScroll ?? true}
+		>
+			<slot />
+		</BackofficeContentShell>
+		<!-- </AppShell> -->
 	{:else}
 		<div class="d-flex flex-column ai-c jc-c" style="height:100vh">
 			<img class="bbLogo mb-3" src={`${contentTheme}/${$themeID}/logo-icon.svg`} alt="logo" height="35" />

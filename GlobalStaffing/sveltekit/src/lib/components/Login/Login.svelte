@@ -146,8 +146,8 @@
 				? 'kyc'
 				: 'login'}"
 	>
-		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'p-3'}">
-			<img class="logo {$device.mobile ? 'my-2' : 'my-4'}" src={$themeData.darkMode ? `${contentTheme}/${$themeID}/logo-white.svg` : `${contentTheme}/${$themeID}/logo.svg`} alt="Logo" />
+		<div class="logo_w z2 maxW100 d-flex flex-column ai-c jc-c {$device.desktop ? '' : 'pb-1'}">
+			<img class="logo {$device.mobile ? 'mb-2' : 'mb-4'}" src={$themeData.darkMode ? `${contentTheme}/${$themeID}/logo-white.svg` : `${contentTheme}/${$themeID}/logo.svg`} alt="Logo" />
 		</div>
 
 		{#if $LoginInterface.screens.login || $LoginInterface.screens.invite}
@@ -254,11 +254,10 @@
 <style>
 	main {
 		width: 100%;
-		min-height: 100dvh;
-		min-height: calc(var(--app-height) * 100);
-		/* max-height: 100vh;
+		height: calc(var(--app-height) * 100);
+		max-height: 100vh;
 		max-height: 100dvh;
-		max-height: calc(var(--app-height) * 100); */
+		max-height: calc(var(--app-height) * 100);
 	}
 
 	.loginPage_i {
@@ -382,6 +381,9 @@
 
 	/* mobile only and tablet */
 	@media only screen and (max-width: 991px) {
+		.altBg_w {
+			z-index: -1 !important;
+		}
 		:global(.altBg_w:before) {
 			background: rgb(255, 255, 255);
 			background: linear-gradient(169deg, rgba(255, 255, 255, 1) 0%, rgba(229, 237, 255, 0.99) 15%, rgba(255, 255, 255, 0.45) 100%);

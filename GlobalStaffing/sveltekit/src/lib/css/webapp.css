@@ -10,15 +10,19 @@ body {
 	max-height: 100dvh;
 	max-height: calc(var(--app-height) * 100);
 	scrollbar-width: thin;
+	-webkit-overflow-scrolling: touch;
 }
 body {
 	opacity: 1 !important;
 	font-family: "Noto Sans", sans-serif !important;
   	font-optical-sizing: auto;
+	  overflow: hidden !important;
+	  overscroll-behavior: none !important;
 }
-body:not(.allowScroll) {
+/* body:not(.allowScroll) {
 	overflow: hidden !important;
-}
+	  overscroll-behavior: none !important;
+} */
 body > form {
 	height: 100%;
 	overflow: visible !important;
@@ -157,12 +161,6 @@ body.mounted {
 .body-bg,
 .bg-body {
 	background: var(--body-bg) !important;
-}
-html.noScroll,
-body.noScroll {
-	overflow: hidden !important;
-	/* touch-action: none;
-	-ms-touch-action: none; */
 }
 
 :root {

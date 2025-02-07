@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { scrollX, scrollY } from './../lib/services/misc/window-stores/viewport/_scroll.js';
 	import { onMount } from 'svelte';
 	import 'external-svg-loader';
 	import type { AfterNavigate, BeforeNavigate } from '@sveltejs/kit';
@@ -109,6 +110,7 @@
 
 	afterNavigate(async ({ to, type }) => {
 		await updateRouteParams({ params: '', navigation: { to: to, type: type } as AfterNavigate });
+		BODY?.scrollTo({ left: 0, top: 0 });
 		themeSettings = themeSettings ? themeSettings : new Theme($themeID);
 		webName = themeSettings.themeName;
 		if ($page.data.title) {
@@ -127,23 +129,19 @@
 		return p;
 	};
 
-	$: if ($route.allowScroll) {
-		BODY.classList.remove('noScroll');
-	} else {
-		BODY.classList.add('noScroll');
-	}
-	$: if ($page.data.allowBodyScroll) {
-		BODY.classList.add('allowScroll');
-	} else {
-		BODY.classList.remove('allowScroll');
-	}
+	// $: if ($route.allowScroll) {
+	// 	BODY.classList.remove('noScroll');
+	// } else {
+	// 	BODY.classList.add('noScroll');
+	// }
+
 	// $DownloadMPCKeyInterface.keyString = 'asdasdaskdjasdkasjdaskjdaskjd';
 	// $DownloadMPCKeyInterface.open = true;
 </script>
 
 <svelte:head>
 	<title>{webName}</title>
-	<meta id="viewport" name="viewport" content="height=device-height,width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no" />
+
 	<meta name="description" content={$themeData.domain.meta.content} />
 	<meta name="appVersion" content={process.env.__AppVersion__} />
 
@@ -168,8 +166,8 @@
 		<meta name="msapplication-TileColor" content={themeSettings.tileColor} />
 		<meta name="theme-color" content={$themeData.statusBarColor} />
 		<meta name="msapplication-navbutton-color" content={$themeData.statusBarColor} />
-		<meta name="apple-mobile-web-app-capable" content="yes" />
-		<meta name="apple-mobile-web-app-status-bar-style" content={$themeData.statusBarColor} />
+		<!-- <meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content={$themeData.statusBarColor} /> -->
 		<meta name="color-scheme" content={$themeData.darkMode ? 'dark' : 'light'} />
 		<!-- <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /> -->
 		<!-- END PWA COLORS AND ICONS -->
@@ -184,7 +182,9 @@
 	<HelloBar />
 	<BBALoader />
 
-	<slot data-sveltekit-noscroll />
+	<AppShell allowScroll={$page.data.allowScroll ?? true} allowHeader={$page.data.allowHeader ?? true}>
+		<slot data-sveltekit-noscroll />
+	</AppShell>
 
 	<AuthGlobal />
 	<ModalHandler bind:open={modalOpen} uniqueID={1} />

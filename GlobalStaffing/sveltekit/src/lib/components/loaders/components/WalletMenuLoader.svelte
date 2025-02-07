@@ -19,7 +19,7 @@
 	</div>
 {:else}
 	<!-- <div class="dash_m_balance d-flex flex-column jc-c ai-c bg-panels pb-4 pt-3"> -->
-	<div class="jc-c ai-c bg-panels" style="border-bottom-left-radius: 25px;border-bottom-right-radius: 25px;">
+	<div class="jc-c ai-c bg-panels" style="border-radius: 25px;">
 		<span class="db fs120 mfs160 t-bold lh-1 mb-1 bg-panels-text mb-3 pt-3"><Lineloader width="40%" /></span>
 		<span class="db text-muted fs70 w100 lh-1 nowrap text-center text-lg-start bg-panels-text mt-2">Total Available Balance</span>
 		<div class="px-3 py-2" style="margin-top:108px;">

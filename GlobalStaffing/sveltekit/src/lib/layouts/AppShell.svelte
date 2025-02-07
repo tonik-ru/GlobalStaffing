@@ -17,6 +17,7 @@
 	import SmoothScrollbar from 'smooth-scrollbar';
 
 	export let allowScroll = true;
+	export let allowHeader = true;
 
 	const storage = new Storage();
 	let deviceName = 'd';
@@ -42,21 +43,25 @@
 	});
 
 	const pullManage = (node) => {
-		if ($device.desktop) return;
+		try {
+			if ($device.desktop) return;
 
-		pull = pullToRefresh({
-			container: document.querySelector('#bbAppShell'),
-			animates: ptrAnimatesIos,
-			scrollable: document.querySelector('#bbAppShellMain'),
-			threshold: 300,
+			pull = pullToRefresh({
+				container: document.querySelector('#bbAppShell'),
+				animates: ptrAnimatesIos,
+				scrollable: document.querySelector('#bbAppShellMain'),
+				threshold: 300,
 
-			refresh() {
-				return new Promise(async (resolve) => {
-					await externalUpdatePWA();
-					window.location.reload();
-				});
-			}
-		});
+				refresh() {
+					return new Promise(async (resolve) => {
+						await externalUpdatePWA();
+						window.location.reload();
+					});
+				}
+			});
+		} catch (error) {
+			console.error(error);
+		}
 	};
 
 	onBSClose(() => {
@@ -159,7 +164,7 @@
 		{/if}
 
 		<app-shell-main id="bbAppShellMain" class="position-relative {allowScroll ? '' : 'd-flex flex-column'} pull-to-refresh-ios__main bba_content" class:allowScroll use:pullManage scroll-y>
-			{#if $permissions.isLoggedIn}
+			{#if $permissions.isLoggedIn && allowHeader}
 				<div class="{allowScroll ? 'sticky-container' : 'position-relative'} d-flex flex-row">
 					<Header />
 				</div>
@@ -180,6 +185,8 @@
 		max-height: 100vh;
 		max-height: 100dvh;
 		max-height: calc(var(--app-height) * 100);
+		padding-top: env(safe-area-inset-top);
+		padding-top: constant(safe-area-inset-top);
 	}
 	#bbAppShellNav {
 		background: rgb(251, 248, 249);
