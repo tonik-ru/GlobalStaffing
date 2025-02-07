@@ -3274,10 +3274,12 @@ Public Class PendingTransactionHandler
                         st = ExecutionTimeLogger.Start()
                         If info?.wallet IsNot Nothing AndAlso info?.it IsNot Nothing Then
                             balance = info.it.amount
-                            Dim DTfee = Await DB.ExecuteDTAsyncV2(CN, "spGetSpreads", {New SqlParameter("@transactionID", T.id)}).ConfigureAwait(False)
-                            Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.spGetSpreads({T.id})", st).ConfigureAwait(False)
-                            If DTfee.Rows.Count > 0 Then
-                                balance -= DTfee.Select($"coincode='{T.fromCoinCode}'").Sum(Function(x) GlobalStaffing.Common.ConvertDecimal(x("coinAmount")))
+                            If fromCoin.isbbEthBlockchain = False Then
+                                Dim DTfee = Await DB.ExecuteDTAsyncV2(CN, "spGetSpreads", {New SqlParameter("@transactionID", T.id)}).ConfigureAwait(False)
+                                Await ExecutionTimeLogger.Stop($"TransactionProcessor.Step6.spGetSpreads({T.id})", st).ConfigureAwait(False)
+                                If DTfee.Rows.Count > 0 Then
+                                    balance -= DTfee.Select($"coincode='{T.fromCoinCode}'").Sum(Function(x) GlobalStaffing.Common.ConvertDecimal(x("coinAmount")))
+                                End If
                             End If
                         Else
                             balance = fromCoin.AmountToDecimal(Await GetBalanceAsync(wFrom, fromCoin).ConfigureAwait(False)) / CDec(Math.Pow(10, fromCoin.Decimals))
