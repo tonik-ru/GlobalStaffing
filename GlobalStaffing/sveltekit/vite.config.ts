@@ -15,12 +15,16 @@ import type { Plugin } from 'vite';
 dns.setDefaultResultOrder('verbatim');
 
 const ICONSSPRITESVERSION = 1020;
+let rebuildAdditionals = false;
 const appVersion = process.env.npm_package_version;
 const appVersionND = appVersion != undefined ? appVersion.replaceAll('.', '') : '';
 let production = process.env.NODE_ENV === 'production';
 const cloudflareMode = typeof process.env.CF_PAGES !== 'undefined' || typeof process.env.GITHUB_ENV !== 'undefined' ? true : false;
 let serverMode = false; // used to handle differnt API endpoints // localhost:44339 or globaltest.com // will also set PRODUCTION to TRUE!
 const buildPath = cloudflareMode ? './.svelte-kit/cloudflare' : './build';
+if (cloudflareMode) {
+	rebuildAdditionals = true;
+}
 
 // Custom SVG sprite generation plugin
 function svgSpritePlugin(): Plugin {
@@ -196,16 +200,60 @@ function svgSpritePlugin(): Plugin {
 		}
 	}
 
+	let preservedSpriteContent: Buffer | null = null;
+
 	return {
 		name: 'vite-plugin-svg-sprite',
 		enforce: 'post',
 
 		async buildStart() {
-			if (!production) {
+			const assetsDir = path.resolve(process.cwd(), cloudflareMode ? '.svelte-kit/cloudflare/assets' : 'build/assets');
+			const spritePath = path.resolve(assetsDir, `sprites-${ICONSSPRITESVERSION}.svg`);
+			const devSpritePath = path.resolve(process.cwd(), 'src/assets/sprites.svg');
+			const devVersionedPath = path.resolve(process.cwd(), 'static/assets', `sprites-${ICONSSPRITESVERSION}.svg`);
+
+			if (production && !rebuildAdditionals) {
+				try {
+					// Try to find the sprite file in any of the possible locations
+					let sourceFile: string | undefined;
+					if (fs.existsSync(spritePath)) {
+						sourceFile = spritePath;
+					} else if (fs.existsSync(devVersionedPath)) {
+						sourceFile = devVersionedPath;
+					} else if (fs.existsSync(devSpritePath)) {
+						sourceFile = devSpritePath;
+					}
+
+					if (sourceFile) {
+						preservedSpriteContent = await fs.promises.readFile(sourceFile);
+						console.log('Preserved existing sprite file for later restoration');
+
+						// Ensure the static/assets directory exists
+						await fs.promises.mkdir(path.dirname(devVersionedPath), { recursive: true });
+						
+						// Copy to all necessary locations
+						await fs.promises.writeFile(devVersionedPath, preservedSpriteContent);
+						await fs.promises.writeFile(devSpritePath, preservedSpriteContent);
+						console.log('Copied sprite file to all necessary locations');
+					}
+				} catch (err) {
+					console.warn('Could not preserve sprite file:', err);
+				}
+			} else if (!production) {
 				const baseIconDir = path.resolve(process.cwd(), 'src/assets/content/icons/icons');
-				const outputPath = path.resolve(process.cwd(), 'src/assets/sprites.svg');
+				
+				// In dev mode, if we don't want to rebuild and sprites exist, skip generation
+				if (!rebuildAdditionals && (fs.existsSync(devSpritePath) || fs.existsSync(devVersionedPath))) {
+					console.log('Using existing sprites file in development');
+					return;
+				}
+				
 				console.log('Generating initial sprites on dev server start...');
-				await generateSprites(baseIconDir, outputPath);
+				await generateSprites(baseIconDir, devSpritePath);
+				
+				// Also copy to versioned path for production-like testing
+				await fs.promises.mkdir(path.dirname(devVersionedPath), { recursive: true });
+				await fs.promises.copyFile(devSpritePath, devVersionedPath);
 			}
 		},
 
@@ -214,37 +262,77 @@ function svgSpritePlugin(): Plugin {
 
 			const baseIconDir = path.resolve(process.cwd(), 'src/assets/content/icons/icons');
 			const outputPath = path.resolve(process.cwd(), 'src/assets/sprites.svg');
+			const devVersionedPath = path.resolve(process.cwd(), 'static/assets', `sprites-${ICONSSPRITESVERSION}.svg`);
+
+			// In dev mode, if we don't want to rebuild and sprites exist, skip generation
+			if (!rebuildAdditionals && (fs.existsSync(outputPath) || fs.existsSync(devVersionedPath))) {
+				console.log('Using existing sprites file in development server');
+				return;
+			}
 
 			// Generate sprites once on server start
-			generateSprites(baseIconDir, outputPath, server);
+			generateSprites(baseIconDir, outputPath).then(() => {
+				// Copy to versioned path for production-like testing
+				fs.promises.mkdir(path.dirname(devVersionedPath), { recursive: true })
+					.then(() => fs.promises.copyFile(outputPath, devVersionedPath))
+					.catch(console.error);
+			});
 		},
 
 		async closeBundle() {
 			if (!production) return;
 
-			try {
-				// First delete old sprite files
-				const assetsDir = path.resolve(process.cwd(), cloudflareMode ? '.svelte-kit/cloudflare/assets' : 'build/assets');
-				if (fs.existsSync(assetsDir)) {
-					const files = await fs.promises.readdir(assetsDir);
-					for (const file of files) {
-						if (file.startsWith('sprites-') && file !== `sprites-${ICONSSPRITESVERSION}.svg`) {
-							await fs.promises.unlink(path.join(assetsDir, file));
+			const assetsDir = path.resolve(process.cwd(), cloudflareMode ? '.svelte-kit/cloudflare/assets' : 'build/assets');
+			const spritePath = path.resolve(assetsDir, `sprites-${ICONSSPRITESVERSION}.svg`);
+			const devSpritePath = path.resolve(process.cwd(), 'src/assets/sprites.svg');
+			const devVersionedPath = path.resolve(process.cwd(), 'static/assets', `sprites-${ICONSSPRITESVERSION}.svg`);
+
+			if (rebuildAdditionals) {
+				try {
+					// First delete old sprite files
+					if (fs.existsSync(assetsDir)) {
+						const files = await fs.promises.readdir(assetsDir);
+						for (const file of files) {
+							if (file.startsWith('sprites-') && file !== `sprites-${ICONSSPRITESVERSION}.svg`) {
+								await fs.promises.unlink(path.join(assetsDir, file));
+							}
 						}
 					}
+
+					// Ensure output directories exist
+					await fs.promises.mkdir(assetsDir, { recursive: true });
+					await fs.promises.mkdir(path.dirname(devVersionedPath), { recursive: true });
+
+					const baseIconDir = path.resolve(process.cwd(), 'src/assets/content/icons/icons');
+
+					// Generate sprites
+					await generateSprites(baseIconDir, spritePath);
+					
+					// Copy to all necessary locations
+					await fs.promises.copyFile(spritePath, devSpritePath);
+					await fs.promises.copyFile(spritePath, devVersionedPath);
+				} catch (err) {
+					console.error('Error generating sprite file:', err);
+					throw err;
 				}
-
-				// Ensure output directory exists
-				await fs.promises.mkdir(assetsDir, { recursive: true });
-
-				const baseIconDir = path.resolve(process.cwd(), 'src/assets/content/icons/icons');
-				const outputPath = path.resolve(assetsDir, `sprites-${ICONSSPRITESVERSION}.svg`);
-
-				// Generate sprites
-				await generateSprites(baseIconDir, outputPath);
-			} catch (err) {
-				console.error('Error generating sprite file:', err);
-				throw err;
+			} else if (preservedSpriteContent) {
+				// Restore preserved sprite file after build
+				try {
+					// Ensure directories exist
+					await fs.promises.mkdir(assetsDir, { recursive: true });
+					await fs.promises.mkdir(path.dirname(devVersionedPath), { recursive: true });
+					
+					// Write to all necessary locations
+					await fs.promises.writeFile(spritePath, preservedSpriteContent);
+					await fs.promises.writeFile(devSpritePath, preservedSpriteContent);
+					await fs.promises.writeFile(devVersionedPath, preservedSpriteContent);
+					console.log('Successfully restored preserved sprite file to all locations');
+					
+					preservedSpriteContent = null; // Clear the preserved content
+				} catch (err) {
+					console.error('Error restoring sprite file:', err);
+					throw err;
+				}
 			}
 		}
 	};
@@ -320,7 +408,7 @@ export default defineConfig({
 				// Removed deleteOldSprites() call since it's now handled in svgSpritePlugin
 			}
 		},
-		production ? sentryVitePlugin({
+		production && cloudflareMode ? sentryVitePlugin({
 			org: "minting-dome",
 			project: "javascript-svelte"
 		}) : null

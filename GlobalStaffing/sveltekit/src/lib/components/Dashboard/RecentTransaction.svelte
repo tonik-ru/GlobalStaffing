@@ -84,9 +84,9 @@
 								{/if}
 							</span>
 						</div>
-						{#if data.lastError && data.confirmStatus != 2}
-							<!-- if transaction cancelled-->
-
+						{#if data.confirmStatus == 3}
+							<SvgIcon icon="warning-black" className="text-warning" size="xxxs" />
+						{:else if data.lastError && data.confirmStatus !== 2}
 							{#if data.lastErrorSeverity === eTransactionErrorSeverity.Info}
 								<SvgIcon icon="info" className="bba-primary" size={14} />
 							{:else if data.lastErrorSeverity === eTransactionErrorSeverity.Warning}
@@ -94,8 +94,6 @@
 							{:else}
 								<SvgIcon icon="warning-red" size="xxxs" />
 							{/if}
-						{:else if data.confirmStatus == 3}
-							<SvgIcon icon="warning-black" className="text-warning" size="xxxs" />
 						{/if}
 					</span>
 				</span>

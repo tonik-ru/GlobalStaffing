@@ -158,7 +158,7 @@
 
 <!-- {$device.mobile ? 'mobile' : $device.desktop ? 'desktop' : 'tablet'}
 {$viewportSize.width} -->
-<div id="bbHeader" class="d-flex wide w100 bg-blur" class:dashboard={$route.isDashboard} bind:this={ref}>
+<div id="bbHeader" class="d-flex wide w100 bg-blur device-top-padding" class:dashboard={$route.isDashboard} bind:this={ref}>
 	<!-- {#if $permissions.isLoggedIn}
 		<Notifications />
 	{/if} -->

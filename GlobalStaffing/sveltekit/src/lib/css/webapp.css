@@ -207,6 +207,8 @@ body.mounted {
 	--loader-secondary:rgba(40, 40, 45, 0.559);
 }
 
+
+
 .scrollbar-track {
 	background: transparent !important;
 	width: 4px !important;

@@ -110,6 +110,11 @@
 		user-select: none;
 	}
 
+	.device-top-padding {
+		padding-top: env(safe-area-inset-top);
+		padding-top: constant(safe-area-inset-top);
+	}
+
 	.mhviewport {
 		height: 100vh;
 		height: 100dvh;

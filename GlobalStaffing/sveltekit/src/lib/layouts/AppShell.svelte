@@ -111,7 +111,7 @@
 </script>
 
 <div id="bbAppShell" class="bbAppShell d-flex flex-column">
-	<div class="pull-to-refresh-ios__spinner">
+	<div class="pull-spinner pull-to-refresh-ios__spinner">
 		<div class="pull-to-refresh-ios__blade" />
 		<div class="pull-to-refresh-ios__blade" />
 		<div class="pull-to-refresh-ios__blade" />
@@ -185,8 +185,6 @@
 		max-height: 100vh;
 		max-height: 100dvh;
 		max-height: calc(var(--app-height) * 100);
-		padding-top: env(safe-area-inset-top);
-		padding-top: constant(safe-area-inset-top);
 	}
 	#bbAppShellNav {
 		background: rgb(251, 248, 249);
@@ -209,6 +207,7 @@
 		overflow-y: auto !important;
 		overflow-x: hidden !important;
 		scrollbar-width: thin;
+		overscroll-behavior: contain;
 	}
 	#bbAppShellMain:not(.allowScroll) {
 		overflow: hidden !important;
@@ -265,6 +264,8 @@
 	.ham1 .bottom {
 		stroke-dasharray: 40 180;
 	}
+
+	.pull-spinner {position: fixed; z-index: 1000; top:6%;}
 
 	/* ==========================================================================
    DESKTOP ONLY

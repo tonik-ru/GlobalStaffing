@@ -15,7 +15,6 @@
 		"types": ["node", "svelte", "vite/client"], //, "ionic-svelte"
 		"noEmit": true,
 		"incremental": true,
-		"tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo",
 		"noImplicitAny": false, // TODO: WHY DOES TRUE CAUSE ERRORS IN .SVELTE FILES IN HTML TEMPLATING, EXAMPLE: on:keyup={(e) => handleKeyUp(e, core.toggleList, 'wallets')}
 		"moduleResolution": "bundler",
 		"lib": ["ES2021.String", "dom", "webworker"]

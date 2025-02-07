@@ -178,7 +178,7 @@
 					<Button icon="edit-full" kind="transparent" size="md" iconSize={20} className="bg-primary-text" onClick={() => accountEdit(account)} />
 				</div>
 			{/if}
-			<div class="p-r z2 bg-blur">
+			<div class="p-r z2 bg-blur p-3 p-md-0">
 				<div class="d-flex flex-column">
 					{#if $device.desktop || singleAssetWallet}
 						<div class="d-flex flex-column flex-lg-row gap-2 ai-c p-4 bb-1 mb-1">
@@ -581,7 +581,7 @@
 			{#await promise}
 				<ActivityLoader height="160" />
 			{:then activities}
-				<div class="recent">
+				<div class="recent p-3 p-md-0">
 					<div class="row gx-lg-5 gy-5 gx-0">
 						<div class="col col-12 p-r">
 							{#if $permissions.activity || $permissions.payment}

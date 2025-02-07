@@ -38,7 +38,7 @@
 				<Search element="companyList" size="lg" className="w100" child="company_btn" />
 			</div>
 		</div>
-		<div id="companyList" class="companyList w100 p20 shadow-normal">
+		<div id="companyList" class="companyList w100 p20 shadow-normal" style="overscroll-behavior: contain;">
 			{#if $LoginInterface.objects.companyList['pinned'].length > 0}
 				<ul>
 					{#each $LoginInterface.objects.companyList['pinned'] as company, i}
